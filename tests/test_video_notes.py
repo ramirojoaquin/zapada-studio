@@ -83,3 +83,24 @@ def test_falling_bar_gives_note_with_subframe_timing():
     notes, _ = vn.build_notes(observations, FPS, 3.0, layout=LAYOUT)
     assert len(notes) == 1 and notes[0]["pitch"] == 64
     assert notes[0]["start"] == pytest.approx(true_start, abs=0.04)
+
+
+def test_narrow_run_between_black_and_white_key_is_ambiguous_by_default():
+    black_left, black_right = LAYOUT.key_extents()[70]
+    # Borde superior de una barra negra con la esquina izquierda mas oscura: 5 px mas angosto.
+    assert vn.locate_keys(LAYOUT, black_left + 5, black_right + 1) == ()
+
+
+def test_narrow_run_resolves_to_black_key_when_it_clearly_fits_best():
+    black_left, black_right = LAYOUT.key_extents()[70]
+    found = vn.locate_keys(LAYOUT, black_left + 5, black_right + 1, resolve_ambiguity=True)
+    assert found == (70,)
+
+
+def test_top_edge_of_narrow_black_bar_is_assigned_but_bottom_edge_is_not():
+    black_left, black_right = LAYOUT.key_extents()[70]
+    columns = [np.array([value], dtype=np.float32) for value in (0.0, 100.0, black_left + 5, black_right + 1)]
+    for kind, expected in ((vn.TOP_EDGE, 70), (vn.BOTTOM_EDGE, None)):
+        observations = vn.EdgeObservations(*columns, np.array([kind], dtype=np.float32))
+        edges = vn.assign_keys(observations, LAYOUT)
+        assert (list(edges.pitch) == [expected]) if expected else len(edges.pitch) == 0

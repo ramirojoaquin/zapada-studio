@@ -54,6 +54,7 @@ WHITE_EDGE_WIDTH = 41.0 - 2 * CORNER_INSET
 BLACK_EDGE_WIDTH = 27.0 - 2 * CORNER_INSET
 RUN_MATCH_TOLERANCE = 4.0
 PARTIAL_MIN_WIDTH = 8
+PARTIAL_AMBIGUITY_RATIO = 0.5
 
 # Posicion de la tecla negra respecto al limite entre sus dos blancas, en anchos de tecla blanca.
 BLACK_OFFSET_FRACTIONS = {1: -0.083, 3: 0.096, 6: -0.141, 8: -0.006, 10: 0.134}
@@ -270,13 +271,18 @@ def calibrate_layout(observations: EdgeObservations) -> KeyboardLayout:
     return best_layout
 
 
-def locate_keys(layout: KeyboardLayout, left: float, right: float) -> tuple[int, ...]:
-    """Teclas cuyo conjunto de barras cubre exactamente el tramo [left, right]; vacio si no encaja."""
-    return _locate_keys_cached(layout, int(round(left)), int(round(right)))
+def locate_keys(layout: KeyboardLayout, left: float, right: float,
+                resolve_ambiguity: bool = False) -> tuple[int, ...]:
+    """Teclas cuyo conjunto de barras cubre exactamente el tramo [left, right]; vacio si no encaja.
+
+    resolve_ambiguity elige la mejor tecla cuando un tramo angosto encaja con varias (ver
+    _locate_partially_hidden_key); solo se usa en bordes superiores, donde un error no crea notas.
+    """
+    return _locate_keys_cached(layout, int(round(left)), int(round(right)), resolve_ambiguity)
 
 
 @lru_cache(maxsize=65536)
-def _locate_keys_cached(layout: KeyboardLayout, left: int, right: int) -> tuple[int, ...]:
+def _locate_keys_cached(layout: KeyboardLayout, left: int, right: int, resolve_ambiguity: bool) -> tuple[int, ...]:
     candidates = [
         (pitch, key_left, key_right)
         for pitch, (key_left, key_right) in layout.key_extents().items()
@@ -300,19 +306,27 @@ def _locate_keys_cached(layout: KeyboardLayout, left: int, right: int) -> tuple[
         extend(key_right, (pitch,))
     if best or right - left + 1 < PARTIAL_MIN_WIDTH:
         return best
-    return _locate_partially_hidden_key(layout, left, right)
+    return _locate_partially_hidden_key(layout, left, right, resolve_ambiguity)
 
 
-def _locate_partially_hidden_key(layout: KeyboardLayout, left: int, right: int) -> tuple[int, ...]:
-    """Borde de una barra tapada por otra de color igual: coincide con un solo lado de la tecla."""
-    options: list[tuple[float, int]] = []
+def _locate_partially_hidden_key(layout: KeyboardLayout, left: int, right: int,
+                                 resolve_ambiguity: bool) -> tuple[int, ...]:
+    """Borde de una barra tapada por otra de color igual: coincide con un solo lado de la tecla.
+
+    Si varias teclas encajan, gana la que deja menos ancho sin cubrir cuando es claramente
+    la mejor (una barra negra de 13 px cerca de una blanca de 30 px es la negra); si no, se descarta.
+    """
+    options: list[tuple[float, float, int]] = []
     for pitch, (key_left, key_right) in layout.key_extents().items():
         if abs(right - key_right) <= RUN_MATCH_TOLERANCE and key_left < left - RUN_MATCH_TOLERANCE:
-            options.append((abs(right - key_right), pitch))
+            options.append((abs(right - key_right), left - key_left, pitch))
         elif abs(left - key_left) <= RUN_MATCH_TOLERANCE and key_right > right + RUN_MATCH_TOLERANCE:
-            options.append((abs(left - key_left), pitch))
+            options.append((abs(left - key_left), key_right - right, pitch))
     if len(options) == 1:
-        return (options[0][1],)
+        return (options[0][2],)
+    uncovered = sorted((missing, pitch) for _, missing, pitch in options)
+    if resolve_ambiguity and len(uncovered) > 1 and uncovered[0][0] <= PARTIAL_AMBIGUITY_RATIO * uncovered[1][0]:
+        return (uncovered[0][1],)
     return ()
 
 
@@ -335,7 +349,8 @@ class KeyEdges:
 def assign_keys(observations: EdgeObservations, layout: KeyboardLayout) -> KeyEdges:
     pitches, frames, ys, kinds = [], [], [], []
     for index in range(len(observations)):
-        for pitch in locate_keys(layout, observations.left[index], observations.right[index]):
+        for pitch in locate_keys(layout, observations.left[index], observations.right[index],
+                                 resolve_ambiguity=observations.kind[index] == TOP_EDGE):
             pitches.append(pitch)
             frames.append(observations.frame[index])
             ys.append(observations.y[index])
