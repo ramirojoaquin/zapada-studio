@@ -37,9 +37,16 @@ class SavedLoop:
 
 
 @dataclass
+class Downbeat:
+    id: str
+    time: float
+
+
+@dataclass
 class MarkersData:
     markers: list[Marker] = field(default_factory=list)
     loops: list[SavedLoop] = field(default_factory=list)
+    downbeats: list[Downbeat] = field(default_factory=list)
 
 
 def build_identifier(prefix: str, taken: set[str]) -> str:
@@ -48,6 +55,11 @@ def build_identifier(prefix: str, taken: set[str]) -> str:
     while f"{prefix}-{stamp}" in taken:
         stamp += 1
     return f"{prefix}-{stamp}"
+
+
+def _identifier_stamp(identifier: str) -> int:
+    suffix = identifier.rsplit("-", 1)[-1]
+    return int(suffix) if suffix.isdigit() else 0
 
 
 def parse_markers_document(document: dict) -> MarkersData:
@@ -62,8 +74,10 @@ def parse_markers_document(document: dict) -> MarkersData:
                   label=str(entry.get("label", "")))
         for entry in document.get("loops", [])
     ]
+    downbeats = [Downbeat(id=str(entry["id"]), time=float(entry["time"])) for entry in document.get("downbeats", [])]
     markers.sort(key=lambda marker: marker.time)
-    return MarkersData(markers=markers, loops=loops)
+    downbeats.sort(key=lambda downbeat: downbeat.time)
+    return MarkersData(markers=markers, loops=loops, downbeats=downbeats)
 
 
 def build_markers_document(data: MarkersData) -> dict:
@@ -77,6 +91,10 @@ def build_markers_document(data: MarkersData) -> dict:
         "loops": [
             {"id": loop.id, "start": round(loop.start, 3), "end": round(loop.end, 3), "label": loop.label}
             for loop in data.loops
+        ],
+        "downbeats": [
+            {"id": downbeat.id, "time": round(downbeat.time, 3)}
+            for downbeat in sorted(data.downbeats, key=lambda downbeat: downbeat.time)
         ],
     }
 
@@ -214,6 +232,29 @@ class MarkersDocument(QObject):
     def delete_loop(self, loop_id: str) -> None:
         self.data.loops = [loop for loop in self.data.loops if loop.id != loop_id]
         self.save()
+
+    def add_downbeat(self, at_seconds: float) -> Downbeat:
+        """Primer tiempo de un compás tocado a mano; la lista queda ordenada por tiempo."""
+        taken = {downbeat.id for downbeat in self.data.downbeats}
+        downbeat = Downbeat(id=build_identifier("d", taken), time=max(0.0, at_seconds))
+        self.data.downbeats.append(downbeat)
+        self.data.downbeats.sort(key=lambda entry: entry.time)
+        self.save()
+        return downbeat
+
+    def undo_downbeat(self) -> Downbeat | None:
+        """Quita el último compás tocado (el de id más reciente, no el de tiempo mayor)."""
+        if not self.data.downbeats:
+            return None
+        latest = max(self.data.downbeats, key=lambda downbeat: _identifier_stamp(downbeat.id))
+        self.data.downbeats.remove(latest)
+        self.save()
+        return latest
+
+    def clear_downbeats(self) -> None:
+        if self.data.downbeats:
+            self.data.downbeats = []
+            self.save()
 
     def previous_marker_time(self, at_seconds: float) -> float | None:
         earlier = [marker.time for marker in self.data.markers if marker.time < at_seconds - 0.5]

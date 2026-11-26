@@ -4,7 +4,7 @@ from __future__ import annotations
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QListWidgetItem,
-    QPushButton, QSlider, QSpinBox, QVBoxLayout, QWidget,
+    QMessageBox, QPushButton, QSlider, QSpinBox, QVBoxLayout, QWidget,
 )
 
 from piano_lab.app.jobs import PIPELINE_LABELS
@@ -52,6 +52,13 @@ class MarkersPanel(QWidget):
         hint = QLabel("Doble clic en un marcador para ir a él.")
         hint.setObjectName("muted")
         layout.addWidget(hint)
+        self.downbeat_label = QLabel("0 compases marcados")
+        clear_downbeats_button = make_button("Borrar compases", "Borra todos los compases marcados (B los marca, Shift+B deshace)")
+        downbeat_row = QHBoxLayout()
+        downbeat_row.addWidget(self.downbeat_label, 1)
+        downbeat_row.addWidget(clear_downbeats_button)
+        layout.addLayout(downbeat_row)
+        clear_downbeats_button.clicked.connect(self.clear_downbeats)
         add_button.clicked.connect(self.add_requested)
         rename_button.clicked.connect(self.rename_selected)
         delete_button.clicked.connect(self.delete_selected)
@@ -68,6 +75,8 @@ class MarkersPanel(QWidget):
     def refresh(self) -> None:
         selected = self._selected_id()
         self.marker_list.clear()
+        count = 0 if self.document is None else len(self.document.data.downbeats)
+        self.downbeat_label.setText(f"{count} compás marcado" if count == 1 else f"{count} compases marcados")
         if self.document is None:
             return
         for marker in self.document.data.markers:
@@ -101,6 +110,15 @@ class MarkersPanel(QWidget):
         label, accepted = QInputDialog.getText(self, "Renombrar marcador", "Nombre:", text=current)
         if accepted:
             self.document.rename_marker(marker_id, label.strip())
+
+    def clear_downbeats(self) -> None:
+        if self.document is None or not self.document.data.downbeats:
+            return
+        answer = QMessageBox.question(
+            self, "Borrar compases", f"¿Borrar los {len(self.document.data.downbeats)} compases marcados?"
+        )
+        if answer == QMessageBox.StandardButton.Yes:
+            self.document.clear_downbeats()
 
     def delete_selected(self) -> None:
         marker_id = self._selected_id()

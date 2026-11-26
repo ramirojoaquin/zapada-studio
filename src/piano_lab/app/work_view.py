@@ -265,6 +265,9 @@ class WorkView(QWidget):
             "go_end": lambda: controller.seek(max(0.0, controller.clock.duration - 0.1)),
             "add_marker": self.add_marker_here,
             "add_marker_named": lambda: self.add_marker_here(ask_label=True),
+            "add_downbeat": self.add_downbeat_here,
+            "undo_downbeat": self.undo_downbeat,
+            "clear_downbeats": self.markers_panel.clear_downbeats,
             "previous_marker": self.jump_previous_marker,
             "next_marker": self.jump_next_marker,
             "cycle_loop": controller.cycle_loop_point,
@@ -341,6 +344,9 @@ class WorkView(QWidget):
         self.controller.pause()
 
     def shutdown(self) -> None:
+        """Idempotente: closeEvent puede llegar más de una vez y mpv ya no responde tras terminarlo."""
+        if self.controller.is_terminated:
+            return
         self.close_work()
         self.video.release_render_context()
         self.controller.shutdown()
@@ -405,6 +411,17 @@ class WorkView(QWidget):
         marker = self.markers.add_marker(position, label.strip())
         self.markers_panel.select_marker(marker.id)
         self.message_posted.emit(f"Marcador agregado en {format_precise_time(position)}")
+
+    def add_downbeat_here(self) -> None:
+        if self.markers is None:
+            return
+        self.markers.add_downbeat(self.controller.current_time())
+
+    def undo_downbeat(self) -> None:
+        if self.markers is None:
+            return
+        if self.markers.undo_downbeat() is None:
+            self.message_posted.emit("No hay compases marcados para deshacer.")
 
     def jump_previous_marker(self) -> None:
         target = None if self.markers is None else self.markers.previous_marker_time(self.controller.current_time())

@@ -134,6 +134,7 @@ class PlayerController(QObject):
         self.transcription_path: Path | None = None
         self.mix_balance = 0.5
         self._previous_time = 0.0
+        self.is_terminated = False
         self._time_observed.connect(self._on_time_observed)
         self._pause_observed.connect(self._on_pause_observed)
         self._duration_observed.connect(self._on_duration_observed)
@@ -194,6 +195,8 @@ class PlayerController(QObject):
 
     def _run(self, description: str, action) -> None:
         """Ejecuta una orden de mpv; una falla se informa a la interfaz y queda en el log."""
+        if self.is_terminated:
+            return
         try:
             action()
         except (mpv.ShutdownError, SystemError, TypeError, ValueError) as error:
@@ -367,6 +370,9 @@ class PlayerController(QObject):
         self.listening_changed.emit()
 
     def shutdown(self) -> None:
+        if self.is_terminated:
+            return
+        self.is_terminated = True
         try:
             self.player.terminate()
         except (mpv.ShutdownError, SystemError) as error:

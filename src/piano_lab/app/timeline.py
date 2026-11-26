@@ -15,6 +15,7 @@ SIDE_MARGIN = 12
 BAR_TOP = 30
 BAR_HEIGHT = 18
 MARKER_SNAP_PIXELS = 7
+DOWNBEAT_COLOR = QColor(167, 139, 250, 200)
 
 
 def time_to_x(seconds: float, duration: float, width: float) -> float:
@@ -71,12 +72,19 @@ class TimelineWidget(QWidget):
         played = time_to_x(now, duration, width)
         painter.fillRect(QRectF(SIDE_MARGIN, BAR_TOP + BAR_HEIGHT - 3, played - SIDE_MARGIN, 3), theme.ACCENT)
         painter.setFont(self._font)
+        self._paint_downbeats(painter, duration, width)
         self._paint_markers(painter, duration, width)
         painter.setPen(QPen(theme.DANGER, 2))
         painter.drawLine(QPointF(played, BAR_TOP - 4), QPointF(played, BAR_TOP + BAR_HEIGHT + 4))
         painter.setPen(theme.TEXT_MUTED)
         painter.drawText(QPointF(SIDE_MARGIN, TIMELINE_HEIGHT - 4), f"{format_time(now)} / {format_time(duration)}")
         painter.end()
+
+    def _paint_downbeats(self, painter: QPainter, duration: float, width: float) -> None:
+        painter.setPen(QPen(DOWNBEAT_COLOR, 1))
+        for downbeat in self.markers.downbeats:
+            x = time_to_x(downbeat.time, duration, width)
+            painter.drawLine(QPointF(x, BAR_TOP + 4), QPointF(x, BAR_TOP + BAR_HEIGHT))
 
     def _paint_markers(self, painter: QPainter, duration: float, width: float) -> None:
         last_label_right = -1e9
