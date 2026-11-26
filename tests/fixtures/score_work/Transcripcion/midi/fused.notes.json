@@ -1,0 +1,693 @@
+{
+ "version": 1,
+ "source": "fused",
+ "notes": [
+  {
+   "pitch": 74,
+   "start": 0.488,
+   "end": 1.2745672280493228,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 43,
+   "start": 0.5,
+   "end": 0.880576441587903,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 50,
+   "start": 0.9045764415879031,
+   "end": 1.2845672280493228,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 58,
+   "start": 1.3125672280493228,
+   "end": 1.6951677348927712,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 72,
+   "start": 1.3165672280493228,
+   "end": 2.1051471862576148,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 50,
+   "start": 1.7151677348927712,
+   "end": 2.1151471862576146,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 70,
+   "start": 2.1351471862576146,
+   "end": 2.9811169821742842,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 43,
+   "start": 2.1391471862576146,
+   "end": 2.54666446504706,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 50,
+   "start": 2.57466446504706,
+   "end": 2.991116982174284,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 69,
+   "start": 2.999116982174284,
+   "end": 3.91,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 58,
+   "start": 3.011116982174284,
+   "end": 3.449031032376613,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 50,
+   "start": 3.473031032376613,
+   "end": 3.92,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 67,
+   "start": 3.928,
+   "end": 4.8848050297095265,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 43,
+   "start": 3.94,
+   "end": 4.402674386944355,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 50,
+   "start": 4.426674386944354,
+   "end": 4.894805029709527,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 58,
+   "start": 4.922805029709527,
+   "end": 5.393338176896469,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 69,
+   "start": 4.926805029709526,
+   "end": 5.884558441227157,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 50,
+   "start": 5.413338176896469,
+   "end": 5.894558441227158,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 70,
+   "start": 5.9145584412271575,
+   "end": 6.8780294036547405,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 43,
+   "start": 5.918558441227157,
+   "end": 6.394273148797994,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 50,
+   "start": 6.422273148797993,
+   "end": 6.888029403654741,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 72,
+   "start": 6.896029403654741,
+   "end": 7.83,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 58,
+   "start": 6.908029403654741,
+   "end": 7.371353376181454,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 50,
+   "start": 7.395353376181453,
+   "end": 7.840000000000001,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 74,
+   "start": 7.848000000000001,
+   "end": 8.708894947556095,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 39,
+   "start": 7.86,
+   "end": 8.29020049300565,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 46,
+   "start": 8.314200493005648,
+   "end": 8.718894947556095,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 55,
+   "start": 8.746894947556093,
+   "end": 9.123937679012453,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 77,
+   "start": 8.750894947556095,
+   "end": 9.49426406871193,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 46,
+   "start": 9.143937679012453,
+   "end": 9.50426406871193,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 76,
+   "start": 9.524264068711929,
+   "end": 10.18257106536096,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 39,
+   "start": 9.528264068711929,
+   "end": 9.86000924680235,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 46,
+   "start": 9.88800924680235,
+   "end": 10.19257106536096,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 74,
+   "start": 10.20057106536096,
+   "end": 10.790000000000003,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 55,
+   "start": 10.21257106536096,
+   "end": 10.50461232219113,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 46,
+   "start": 10.52861232219113,
+   "end": 10.800000000000002,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 72,
+   "start": 10.808000000000002,
+   "end": 11.351506922755231,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 39,
+   "start": 10.820000000000002,
+   "end": 11.083682258487904,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 46,
+   "start": 11.107682258487904,
+   "end": 11.36150692275523,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 55,
+   "start": 11.38950692275523,
+   "end": 11.639988111254123,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 70,
+   "start": 11.39350692275523,
+   "end": 11.916030303803302,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 46,
+   "start": 11.659988111254123,
+   "end": 11.926030303803302,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 39,
+   "start": 11.9500303038033,
+   "end": 12.226621437296787,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 69,
+   "start": 11.956030303803301,
+   "end": 12.124382794016206,
+   "velocity": 80,
+   "hand": null
+  },
+  {
+   "pitch": 70,
+   "start": 12.154382794016206,
+   "end": 12.33123097800303,
+   "velocity": 80,
+   "hand": null
+  },
+  {
+   "pitch": 46,
+   "start": 12.254621437296786,
+   "end": 12.548508420739843,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 71,
+   "start": 12.361230978003029,
+   "end": 12.548508420739843,
+   "velocity": 80,
+   "hand": null
+  },
+  {
+   "pitch": 67,
+   "start": 12.556508420739842,
+   "end": 13.270000000000001,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 55,
+   "start": 12.568508420739843,
+   "end": 12.897869689224997,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 46,
+   "start": 12.921869689224996,
+   "end": 13.280000000000001,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 74,
+   "start": 13.288,
+   "end": 14.074567228049325,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 38,
+   "start": 13.3,
+   "end": 13.680576441587904,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 45,
+   "start": 13.704576441587903,
+   "end": 14.084567228049325,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 54,
+   "start": 14.112567228049324,
+   "end": 14.495167734892771,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 72,
+   "start": 14.116567228049325,
+   "end": 14.905147186257615,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 45,
+   "start": 14.51516773489277,
+   "end": 14.915147186257615,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 70,
+   "start": 14.935147186257614,
+   "end": 15.781116982174286,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 38,
+   "start": 14.939147186257614,
+   "end": 15.346664465047061,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 45,
+   "start": 15.37466446504706,
+   "end": 15.791116982174286,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 69,
+   "start": 15.799116982174285,
+   "end": 16.709999999999997,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 54,
+   "start": 15.811116982174285,
+   "end": 16.249031032376614,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 45,
+   "start": 16.273031032376615,
+   "end": 16.72,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 67,
+   "start": 16.727999999999998,
+   "end": 17.684805029709526,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 38,
+   "start": 16.74,
+   "end": 17.202674386944356,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 45,
+   "start": 17.226674386944357,
+   "end": 17.694805029709528,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 54,
+   "start": 17.722805029709527,
+   "end": 18.193338176896468,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 69,
+   "start": 17.726805029709528,
+   "end": 18.684558441227157,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 45,
+   "start": 18.213338176896468,
+   "end": 18.69455844122716,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 70,
+   "start": 18.714558441227158,
+   "end": 19.67802940365474,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 38,
+   "start": 18.71855844122716,
+   "end": 19.194273148797993,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 45,
+   "start": 19.222273148797992,
+   "end": 19.688029403654742,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 72,
+   "start": 19.69602940365474,
+   "end": 20.630000000000003,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 54,
+   "start": 19.70802940365474,
+   "end": 20.171353376181454,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 45,
+   "start": 20.195353376181455,
+   "end": 20.640000000000004,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 74,
+   "start": 20.648000000000003,
+   "end": 21.508894947556094,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 43,
+   "start": 20.660000000000004,
+   "end": 21.09020049300565,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 50,
+   "start": 21.11420049300565,
+   "end": 21.518894947556095,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 58,
+   "start": 21.546894947556094,
+   "end": 21.923937679012454,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 77,
+   "start": 21.550894947556095,
+   "end": 22.29426406871193,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 50,
+   "start": 21.943937679012453,
+   "end": 22.30426406871193,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 76,
+   "start": 22.32426406871193,
+   "end": 22.98257106536096,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 43,
+   "start": 22.32826406871193,
+   "end": 22.660009246802353,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 50,
+   "start": 22.688009246802352,
+   "end": 22.992571065360963,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 74,
+   "start": 23.000571065360962,
+   "end": 23.59,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 58,
+   "start": 23.012571065360962,
+   "end": 23.30461232219113,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 50,
+   "start": 23.32861232219113,
+   "end": 23.6,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 72,
+   "start": 23.608,
+   "end": 24.15150692275523,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 43,
+   "start": 23.62,
+   "end": 23.883682258487905,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 50,
+   "start": 23.907682258487906,
+   "end": 24.161506922755233,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 58,
+   "start": 24.189506922755232,
+   "end": 24.439988111254124,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 70,
+   "start": 24.193506922755233,
+   "end": 24.7160303038033,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 50,
+   "start": 24.459988111254123,
+   "end": 24.726030303803302,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 69,
+   "start": 24.746030303803302,
+   "end": 25.338508420739842,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 43,
+   "start": 24.750030303803303,
+   "end": 25.02662143729679,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 50,
+   "start": 25.054621437296788,
+   "end": 25.348508420739844,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 67,
+   "start": 25.356508420739843,
+   "end": 26.07,
+   "velocity": 85,
+   "hand": null
+  },
+  {
+   "pitch": 58,
+   "start": 25.368508420739843,
+   "end": 25.697869689224998,
+   "velocity": 60,
+   "hand": null
+  },
+  {
+   "pitch": 50,
+   "start": 25.721869689225,
+   "end": 26.080000000000002,
+   "velocity": 60,
+   "hand": null
+  }
+ ],
+ "pedal": []
+}

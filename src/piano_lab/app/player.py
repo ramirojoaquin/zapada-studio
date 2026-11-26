@@ -1,0 +1,437 @@
+"""Reproductor: libmpv embebido con la API de render en un QOpenGLWidget, y su controlador."""
+from __future__ import annotations
+
+import locale
+import logging
+from enum import Enum
+from pathlib import Path
+
+import mpv
+from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtGui import QGuiApplication, QOpenGLContext
+from PySide6.QtOpenGLWidgets import QOpenGLWidget
+
+from piano_lab.app.clock import PlaybackClock
+from piano_lab.app.practice import LoopBounds, PracticeSession, has_loop_wrapped
+
+logger = logging.getLogger(__name__)
+
+MIN_SPEED_PERCENT = 25
+MAX_SPEED_PERCENT = 150
+SPEED_STEP_PERCENT = 5
+MAX_TRANSPOSE_SEMITONES = 12
+BACK_CACHE_BYTES = "1GiB"
+FORWARD_CACHE_BYTES = "512MiB"
+
+
+class ListeningMode(Enum):
+    ORIGINAL = "Original"
+    TRANSCRIPTION = "Transcripción"
+    BOTH = "Ambos"
+
+
+def is_headless() -> bool:
+    """Con la plataforma offscreen no hay contexto GL: mpv corre sin video (vo=null)."""
+    return QGuiApplication.platformName() in ("offscreen", "minimal")
+
+
+def build_mpv_options(headless: bool) -> dict:
+    """Opciones de mpv: sin config ni scripts del usuario (uosc), la app dibuja sus controles."""
+    options = {
+        "config": False,
+        "load_scripts": False,
+        "input_default_bindings": False,
+        "input_vo_keyboard": False,
+        "osc": False,
+        "osd_level": 0,
+        "ytdl": False,
+        "idle": "yes",
+        "keep_open": "yes",
+        "pause": True,
+        "hr_seek": "yes",
+        "hr_seek_framedrop": False,
+        "hwdec": "no",
+        "audio_display": "no",
+        "sid": "no",
+        "cache": "yes",
+        "demuxer_max_bytes": FORWARD_CACHE_BYTES,
+        "demuxer_max_back_bytes": BACK_CACHE_BYTES,
+        "audio_pitch_correction": True,
+        "vo": "null" if headless else "libmpv",
+        "log_handler": log_mpv_message,
+        "loglevel": "warn",
+    }
+    if headless:
+        options["ao"] = "null"
+    return options
+
+
+def create_mpv(headless: bool) -> mpv.MPV:
+    """Crea el mpv de la app; libmpv exige el locale numérico C o termina el proceso."""
+    locale.setlocale(locale.LC_NUMERIC, "C")
+    return mpv.MPV(**build_mpv_options(headless))
+
+
+def log_mpv_message(level: str, prefix: str, text: str) -> None:
+    if level in ("fatal", "error"):
+        logger.error("mpv %s: %s", prefix, text.strip())
+    else:
+        logger.warning("mpv %s: %s", prefix, text.strip())
+
+
+def clamp_speed_percent(percent: int) -> int:
+    return max(MIN_SPEED_PERCENT, min(MAX_SPEED_PERCENT, percent))
+
+
+def transpose_to_pitch_ratio(semitones: int) -> float:
+    return 2.0 ** (semitones / 12.0)
+
+
+def build_mix_filter(original_id: int, transcription_id: int, balance: float) -> str:
+    """Filtro lavfi-complex que mezcla el audio original y la transcripción.
+
+    balance va de 0 (solo original) a 1 (solo transcripción); el centro deja ambos a volumen pleno.
+    """
+    original_gain = 1.0 if balance <= 0.5 else 2.0 * (1.0 - balance)
+    transcription_gain = 1.0 if balance >= 0.5 else 2.0 * balance
+    return (
+        f"[aid{original_id}]volume={original_gain:.3f}[original];"
+        f"[aid{transcription_id}]volume={transcription_gain:.3f}[transcription];"
+        "[original][transcription]amix=inputs=2:duration=longest:normalize=0[ao]"
+    )
+
+
+class PlayerController(QObject):
+    """Envuelve una instancia de mpv: transporte, velocidad, transposición, loop A-B y práctica."""
+
+    position_changed = Signal(float)
+    pause_changed = Signal(bool)
+    speed_changed = Signal(int)
+    transpose_changed = Signal(int)
+    duration_changed = Signal(float)
+    loop_changed = Signal(object, object)
+    file_loaded = Signal()
+    practice_changed = Signal()
+    error_occurred = Signal(str)
+    listening_changed = Signal()
+
+    _time_observed = Signal(float)
+    _pause_observed = Signal(bool)
+    _duration_observed = Signal(float)
+    _loop_observed = Signal()
+    _file_loaded_event = Signal()
+
+    def __init__(self, player: mpv.MPV, parent: QObject | None = None) -> None:
+        super().__init__(parent)
+        self.player = player
+        self.clock = PlaybackClock()
+        self.speed_percent = 100
+        self.transpose_semitones = 0
+        self.loop_start: float | None = None
+        self.loop_end: float | None = None
+        self.practice: PracticeSession | None = None
+        self.listening_mode = ListeningMode.ORIGINAL
+        self.transcription_path: Path | None = None
+        self.mix_balance = 0.5
+        self._previous_time = 0.0
+        self._time_observed.connect(self._on_time_observed)
+        self._pause_observed.connect(self._on_pause_observed)
+        self._duration_observed.connect(self._on_duration_observed)
+        self._loop_observed.connect(self._on_loop_observed)
+        self._file_loaded_event.connect(self.file_loaded)
+        player.observe_property("time-pos", self._observe_time)
+        player.observe_property("pause", self._observe_pause)
+        player.observe_property("duration", self._observe_duration)
+        player.observe_property("ab-loop-a", self._observe_loop)
+        player.observe_property("ab-loop-b", self._observe_loop)
+        player.event_callback("file-loaded")(self._observe_file_loaded)
+
+    def _observe_time(self, _name: str, value: float | None) -> None:
+        if value is not None:
+            self._time_observed.emit(float(value))
+
+    def _observe_pause(self, _name: str, value: bool | None) -> None:
+        if value is not None:
+            self._pause_observed.emit(bool(value))
+
+    def _observe_duration(self, _name: str, value: float | None) -> None:
+        if value is not None:
+            self._duration_observed.emit(float(value))
+
+    def _observe_loop(self, _name: str, _value: float | str | None) -> None:
+        self._loop_observed.emit()
+
+    def _observe_file_loaded(self, _event: object) -> None:
+        self._file_loaded_event.emit()
+
+    def _on_time_observed(self, position: float) -> None:
+        self.clock.observe(position)
+        self._count_loop_repetition(position)
+        self._previous_time = position
+        self.position_changed.emit(position)
+
+    def _on_pause_observed(self, is_paused: bool) -> None:
+        self.clock.set_playing(not is_paused)
+        self.pause_changed.emit(is_paused)
+
+    def _on_duration_observed(self, duration: float) -> None:
+        self.clock.duration = duration
+        self.duration_changed.emit(duration)
+
+    def _on_loop_observed(self) -> None:
+        self.loop_start = self._read_loop_point("ab-loop-a")
+        self.loop_end = self._read_loop_point("ab-loop-b")
+        if self.practice is not None and not self.has_loop():
+            self.stop_practice()
+        self.loop_changed.emit(self.loop_start, self.loop_end)
+
+    def _read_loop_point(self, name: str) -> float | None:
+        try:
+            value = getattr(self.player, name.replace("-", "_"))
+        except (mpv.ShutdownError, SystemError):
+            return None
+        return float(value) if isinstance(value, (int, float)) else None
+
+    def _run(self, description: str, action) -> None:
+        """Ejecuta una orden de mpv; una falla se informa a la interfaz y queda en el log."""
+        try:
+            action()
+        except (mpv.ShutdownError, SystemError, TypeError, ValueError) as error:
+            logger.error("mpv: falló %s: %s", description, error)
+            self.error_occurred.emit(f"No se pudo {description}: {error}")
+
+    def load(self, video: Path) -> None:
+        self._run("cargar el video", lambda: self.player.loadfile(str(video)))
+
+    def has_loop(self) -> bool:
+        return self.loop_start is not None and self.loop_end is not None
+
+    def is_paused(self) -> bool:
+        return not self.clock.is_playing
+
+    def current_time(self) -> float:
+        return self.clock.now()
+
+    def toggle_pause(self) -> None:
+        self._run("pausar", lambda: setattr(self.player, "pause", self.clock.is_playing))
+
+    def pause(self) -> None:
+        self._run("pausar", lambda: setattr(self.player, "pause", True))
+
+    def seek(self, seconds: float) -> None:
+        """Posición absoluta y exacta (hr-seek); el reloj salta enseguida para que la interfaz no espere a mpv."""
+        target = max(0.0, min(seconds, self.clock.duration or seconds))
+        self.clock.jump(target)
+        self._previous_time = target
+        self._run("buscar la posición", lambda: self.player.command("seek", str(target), "absolute+exact"))
+        self.position_changed.emit(target)
+
+    def seek_relative(self, delta_seconds: float) -> None:
+        self.seek(self.clock.now() + delta_seconds)
+
+    def step_frame(self, direction: int) -> None:
+        command = "frame-step" if direction > 0 else "frame-back-step"
+        self._run("avanzar un cuadro", lambda: self.player.command(command))
+
+    def set_speed_percent(self, percent: int) -> None:
+        self.speed_percent = clamp_speed_percent(percent)
+        self.clock.set_speed(self.speed_percent / 100)
+        self._run("cambiar la velocidad", lambda: setattr(self.player, "speed", self.speed_percent / 100))
+        self.speed_changed.emit(self.speed_percent)
+
+    def change_speed(self, steps: int) -> None:
+        self.set_speed_percent(self.speed_percent + steps * SPEED_STEP_PERCENT)
+
+    def set_transpose(self, semitones: int) -> None:
+        self.transpose_semitones = max(-MAX_TRANSPOSE_SEMITONES, min(MAX_TRANSPOSE_SEMITONES, semitones))
+        ratio = transpose_to_pitch_ratio(self.transpose_semitones)
+        self._run("transponer", lambda: setattr(self.player, "pitch", ratio))
+        self.transpose_changed.emit(self.transpose_semitones)
+
+    def set_loop(self, start: float | None, end: float | None) -> None:
+        def apply() -> None:
+            self.player.ab_loop_a = "no" if start is None else start
+            self.player.ab_loop_b = "no" if end is None else end
+
+        self._run("fijar el loop", apply)
+
+    def cycle_loop_point(self) -> None:
+        """L: la primera vez marca A, la segunda marca B y la tercera borra el loop."""
+        position = self.clock.now()
+        if self.loop_start is None:
+            self.set_loop(position, None)
+        elif self.loop_end is None:
+            if position <= self.loop_start:
+                self.set_loop(position, self.loop_start)
+            else:
+                self.set_loop(self.loop_start, position)
+        else:
+            self.clear_loop()
+
+    def mark_loop_start(self) -> None:
+        position = self.clock.now()
+        end = self.loop_end if self.loop_end is not None and self.loop_end > position else None
+        self.set_loop(position, end)
+
+    def mark_loop_end(self) -> None:
+        position = self.clock.now()
+        start = self.loop_start if self.loop_start is not None and self.loop_start < position else 0.0
+        self.set_loop(start, position)
+
+    def clear_loop(self) -> None:
+        self.stop_practice()
+        self.set_loop(None, None)
+
+    def play_loop(self, start: float, end: float) -> None:
+        self.set_loop(start, end)
+        self.seek(start)
+        self._run("reproducir", lambda: setattr(self.player, "pause", False))
+
+    def start_practice(self, session: PracticeSession) -> bool:
+        """Empieza la práctica progresiva sobre el loop actual; devuelve False si no hay loop."""
+        if not self.has_loop():
+            return False
+        self.practice = session
+        self.set_speed_percent(session.speed_percent)
+        self.seek(self.loop_start)
+        self._run("reproducir", lambda: setattr(self.player, "pause", False))
+        self.practice_changed.emit()
+        return True
+
+    def stop_practice(self) -> None:
+        if self.practice is not None:
+            self.practice = None
+            self.practice_changed.emit()
+
+    def _count_loop_repetition(self, position: float) -> None:
+        if self.practice is None or not self.has_loop() or not self.clock.is_playing:
+            return
+        bounds = LoopBounds(self.loop_start, self.loop_end)
+        if not has_loop_wrapped(self._previous_time, position, bounds):
+            return
+        if self.practice.complete_repetition():
+            if self.practice.is_finished:
+                self.pause()
+                self.practice_changed.emit()
+                return
+            self.set_speed_percent(self.practice.speed_percent)
+        self.practice_changed.emit()
+
+    def _audio_track_ids(self) -> tuple[int | None, int | None]:
+        """Id de la pista de audio original y de la agregada (la transcripción), si existen."""
+        original = transcription = None
+        for track in self.player.track_list:
+            if track.get("type") != "audio":
+                continue
+            if track.get("external"):
+                transcription = track["id"]
+            elif original is None:
+                original = track["id"]
+        return original, transcription
+
+    def attach_transcription(self, wav: Path) -> None:
+        """Agrega el WAV renderizado como pista extra (sigue velocidad, loops y seeks) y lo deja disponible."""
+        def apply() -> None:
+            self.player.lavfi_complex = ""
+            _, previous = self._audio_track_ids()
+            if previous is not None:
+                self.player.command("audio-remove", str(previous))
+            self.player.command("audio-add", str(wav), "select", "Transcripción")
+        self._run("agregar la transcripción", apply)
+        self.transcription_path = wav
+        self.apply_listening_mode()
+
+    def set_listening_mode(self, mode: ListeningMode) -> None:
+        self.listening_mode = mode
+        self.apply_listening_mode()
+
+    def set_mix_balance(self, balance: float) -> None:
+        self.mix_balance = max(0.0, min(1.0, balance))
+        if self.listening_mode == ListeningMode.BOTH:
+            self.apply_listening_mode()
+
+    def apply_listening_mode(self) -> None:
+        def apply() -> None:
+            original, transcription = self._audio_track_ids()
+            mode = self.listening_mode
+            if transcription is None or original is None:
+                mode = ListeningMode.ORIGINAL
+            if mode == ListeningMode.BOTH:
+                self.player.lavfi_complex = build_mix_filter(original, transcription, self.mix_balance)
+                return
+            self.player.lavfi_complex = ""
+            if transcription is not None and original is not None:
+                self.player.aid = transcription if mode == ListeningMode.TRANSCRIPTION else original
+
+        self._run("cambiar lo que se escucha", apply)
+        self.listening_changed.emit()
+
+    def shutdown(self) -> None:
+        try:
+            self.player.terminate()
+        except (mpv.ShutdownError, SystemError) as error:
+            logger.error("mpv: falló al cerrar: %s", error)
+
+
+class MpvVideoWidget(QOpenGLWidget):
+    """Superficie de video: mpv dibuja en el framebuffer del widget con la API de render (sirve en Wayland)."""
+
+    frame_requested = Signal()
+    clicked = Signal()
+    render_ready = Signal()
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.is_headless = is_headless()
+        self.player = create_mpv(self.is_headless)
+        self._render_context: mpv.MpvRenderContext | None = None
+        self._proc_address_function = mpv.MpvGlGetProcAddressFn(self._resolve_symbol)
+        self.frame_requested.connect(self.update)
+        self.setMinimumSize(320, 180)
+
+    def _resolve_symbol(self, _context: object, name: bytes) -> int:
+        gl_context = QOpenGLContext.currentContext()
+        if gl_context is None:
+            return 0
+        address = gl_context.getProcAddress(name)
+        return int(address) if address else 0
+
+    def is_ready_for_playback(self) -> bool:
+        """mpv solo puede abrir el vo libmpv cuando ya existe el contexto de render."""
+        return self.is_headless or self._render_context is not None
+
+    def initializeGL(self) -> None:
+        if self.is_headless:
+            return
+        self._render_context = mpv.MpvRenderContext(
+            self.player, "opengl", opengl_init_params={"get_proc_address": self._proc_address_function}
+        )
+        self._render_context.update_cb = self.frame_requested.emit
+        self.render_ready.emit()
+
+    def paintGL(self) -> None:
+        if self._render_context is None:
+            return
+        ratio = self.devicePixelRatioF()
+        self._render_context.render(
+            flip_y=True,
+            opengl_fbo={
+                "fbo": self.defaultFramebufferObject(),
+                "w": int(self.width() * ratio),
+                "h": int(self.height() * ratio),
+            },
+        )
+
+    def mousePressEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.clicked.emit()
+
+    def release_render_context(self) -> None:
+        """Libera el contexto de render con el contexto GL activo; va antes de terminar mpv."""
+        if self._render_context is None:
+            return
+        self.makeCurrent()
+        self._render_context.update_cb = None
+        self._render_context.free()
+        self._render_context = None
+        self.doneCurrent()

@@ -1,0 +1,63 @@
+"""Rutas y lectura de una carpeta de obra. Contrato en docs/formats.md."""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+PROXY_ROOT = Path("<carpeta de proxies>")
+WORK_FILE_NAME = "obra.json"
+
+
+@dataclass(frozen=True)
+class WorkPaths:
+    root: Path
+
+    @property
+    def video_dir(self) -> Path:
+        return self.root / "Video"
+
+    @property
+    def transcription_dir(self) -> Path:
+        return self.root / "Transcripcion"
+
+    @property
+    def work_file(self) -> Path:
+        return self.transcription_dir / WORK_FILE_NAME
+
+    @property
+    def markers_file(self) -> Path:
+        return self.transcription_dir / "markers.json"
+
+    @property
+    def audio_file(self) -> Path:
+        return self.transcription_dir / "audio.wav"
+
+    @property
+    def midi_dir(self) -> Path:
+        return self.transcription_dir / "midi"
+
+    @property
+    def score_dir(self) -> Path:
+        return self.transcription_dir / "score"
+
+    @property
+    def analysis_dir(self) -> Path:
+        return self.transcription_dir / "analysis"
+
+    def notes_file(self, source: str) -> Path:
+        return self.midi_dir / f"{source}.notes.json"
+
+    def midi_file(self, source: str) -> Path:
+        return self.midi_dir / f"{source}.mid"
+
+
+def load_work(root: str | Path) -> tuple[WorkPaths, dict]:
+    """Devuelve las rutas y el contenido de obra.json; falla si la obra no existe."""
+    paths = WorkPaths(Path(root).expanduser().resolve())
+    if not paths.work_file.is_file():
+        raise FileNotFoundError(
+            f"No existe {paths.work_file}: corré primero ./run.sh fetch <url> {paths.root}"
+        )
+    with paths.work_file.open(encoding="utf-8") as work_file:
+        return paths, json.load(work_file)

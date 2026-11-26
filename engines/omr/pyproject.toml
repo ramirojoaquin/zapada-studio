@@ -1,0 +1,6 @@
+[project]
+name = "piano-lab-omr"
+version = "0.1.0"
+description = "Motor OMR y partitura de piano-lab (dependencias fijadas en requirements.txt)"
+requires-python = ">=3.12,<3.13"
+dependencies = []

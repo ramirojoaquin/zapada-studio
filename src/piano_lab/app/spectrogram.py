@@ -1,0 +1,133 @@
+"""Teselas del espectrograma CQT (analysis/cqt.json): carga perezosa y color."""
+from __future__ import annotations
+
+import json
+import logging
+from collections import OrderedDict
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+from PySide6.QtCore import QRectF
+from PySide6.QtGui import QImage, QPainter
+
+logger = logging.getLogger(__name__)
+
+MAX_CACHED_TILES = 6
+COLOR_STOPS = (
+    (0.00, (0, 0, 0)),
+    (0.25, (45, 20, 90)),
+    (0.55, (190, 60, 110)),
+    (0.80, (250, 150, 40)),
+    (1.00, (255, 245, 170)),
+)
+
+
+def build_color_table() -> np.ndarray:
+    """Tabla de 256 colores RGBA: negro (silencio) a amarillo claro (energía máxima)."""
+    positions = np.linspace(0.0, 1.0, 256)
+    stops = np.array([stop for stop, _ in COLOR_STOPS])
+    table = np.zeros((256, 4), dtype=np.uint8)
+    for channel in range(3):
+        values = np.array([color[channel] for _, color in COLOR_STOPS], dtype=np.float64)
+        table[:, channel] = np.interp(positions, stops, values).astype(np.uint8)
+    table[:, 3] = 255
+    return table
+
+
+COLOR_TABLE = build_color_table()
+
+
+@dataclass(frozen=True)
+class SpectrogramInfo:
+    duration: float
+    pixels_per_second: float
+    tile_seconds: float
+    tiles: tuple[str, ...]
+
+
+def read_spectrogram_info(path: Path) -> SpectrogramInfo:
+    document = json.loads(path.read_text(encoding="utf-8"))
+    if document.get("version") != 1:
+        raise ValueError(f"{path}: versión de cqt.json no soportada: {document.get('version')}")
+    return SpectrogramInfo(
+        duration=float(document["duration"]),
+        pixels_per_second=float(document["pixelsPerSecond"]),
+        tile_seconds=float(document["tileSeconds"]),
+        tiles=tuple(document["tiles"]),
+    )
+
+
+def colorize_gray_image(gray: QImage) -> QImage:
+    """Aplica el mapa de color a una imagen en escala de grises."""
+    converted = gray.convertToFormat(QImage.Format.Format_Grayscale8)
+    height, width = converted.height(), converted.width()
+    raw = np.frombuffer(converted.constBits(), dtype=np.uint8, count=converted.bytesPerLine() * height)
+    pixels = raw.reshape(height, converted.bytesPerLine())[:, :width]
+    colored = np.ascontiguousarray(COLOR_TABLE[pixels])
+    return QImage(colored.data, width, height, width * 4, QImage.Format.Format_RGBA8888).copy()
+
+
+class SpectrogramTiles:
+    """Teselas CQT alineadas en tiempo; el alto de cada una cubre las 88 teclas (21 a 108)."""
+
+    def __init__(self, directory: Path, info: SpectrogramInfo) -> None:
+        self.directory = directory
+        self.info = info
+        self._cache: OrderedDict[int, QImage | None] = OrderedDict()
+
+    @classmethod
+    def load(cls, directory: Path) -> SpectrogramTiles | None:
+        """None si todavía no hay análisis; un cqt.json roto se informa por log y se trata como ausente."""
+        index = directory / "cqt.json"
+        if not index.is_file():
+            return None
+        try:
+            return cls(directory, read_spectrogram_info(index))
+        except (OSError, ValueError, KeyError, json.JSONDecodeError) as error:
+            logger.error("No se pudo leer %s: %s", index, error)
+            return None
+
+    def tile_image(self, index: int) -> QImage | None:
+        if index in self._cache:
+            self._cache.move_to_end(index)
+            return self._cache[index]
+        path = self.directory / self.info.tiles[index]
+        gray = QImage(str(path))
+        if gray.isNull():
+            logger.error("No se pudo cargar la tesela %s", path)
+            image = None
+        else:
+            image = colorize_gray_image(gray)
+        self._cache[index] = image
+        while len(self._cache) > MAX_CACHED_TILES:
+            self._cache.popitem(last=False)
+        return image
+
+    def visible_tile_indexes(self, start: float, end: float) -> range:
+        first = max(0, int(start // self.info.tile_seconds))
+        last = min(len(self.info.tiles) - 1, int(end // self.info.tile_seconds))
+        return range(first, last + 1)
+
+    def draw(self, painter: QPainter, plot: QRectF, window_start: float, window_end: float) -> None:
+        """Dibuja las teselas visibles; x en segundos de video, y cubre todo el alto del área (88 teclas)."""
+        seconds_to_x = plot.width() / (window_end - window_start)
+        for index in self.visible_tile_indexes(window_start, window_end):
+            image = self.tile_image(index)
+            if image is None:
+                continue
+            tile_start = index * self.info.tile_seconds
+            tile_end = tile_start + image.width() / self.info.pixels_per_second
+            visible_start = max(window_start, tile_start)
+            visible_end = min(window_end, tile_end)
+            if visible_end <= visible_start:
+                continue
+            source = QRectF(
+                (visible_start - tile_start) * self.info.pixels_per_second, 0,
+                (visible_end - visible_start) * self.info.pixels_per_second, image.height(),
+            )
+            target = QRectF(
+                plot.left() + (visible_start - window_start) * seconds_to_x, plot.top(),
+                (visible_end - visible_start) * seconds_to_x, plot.height(),
+            )
+            painter.drawImage(target, image, source)

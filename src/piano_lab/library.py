@@ -1,0 +1,123 @@
+"""Biblioteca de obras: encuentra proyectos y obras rápidas, crea carpetas y convierte obras rápidas en proyectos."""
+from __future__ import annotations
+
+import json
+import logging
+import re
+import shutil
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+
+from piano_lab.work import WORK_FILE_NAME, WorkPaths
+
+logger = logging.getLogger(__name__)
+
+PROJECTS_ROOT = Path.home() / "projects"
+QUICK_ROOT = Path.home() / "scratch" / "piano-lab"
+TRANSCRIPTION_DIR_NAME = "Transcripcion"
+NOTE_SOURCES = ("audio", "video", "fused", "omr")
+INVALID_NAME_CHARACTERS = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
+
+
+class LibraryError(RuntimeError):
+    """Falla de la biblioteca con un mensaje listo para mostrar al usuario."""
+
+
+@dataclass(frozen=True)
+class WorkEntry:
+    root: Path
+    title: str
+    is_quick: bool
+    duration: float
+    created: str
+    sources: tuple[str, ...] = field(default_factory=tuple)
+
+    @property
+    def paths(self) -> WorkPaths:
+        return WorkPaths(self.root)
+
+
+def list_available_sources(paths: WorkPaths) -> tuple[str, ...]:
+    """Fuentes de notas con archivo .notes.json, en el orden canónico."""
+    return tuple(source for source in NOTE_SOURCES if paths.notes_file(source).is_file())
+
+
+def read_work_entry(root: Path, is_quick: bool) -> WorkEntry | None:
+    """Lee una obra; devuelve None (y lo registra) si su obra.json está roto."""
+    paths = WorkPaths(root)
+    try:
+        document = json.loads(paths.work_file.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        logger.warning("Se omite la obra %s: no se pudo leer obra.json (%s)", root, error)
+        return None
+    return WorkEntry(
+        root=root,
+        title=str(document.get("title") or root.name),
+        is_quick=is_quick,
+        duration=float(document.get("duration") or 0.0),
+        created=str(document.get("created") or ""),
+        sources=list_available_sources(paths),
+    )
+
+
+def find_works_in(base: Path, is_quick: bool) -> list[WorkEntry]:
+    if not base.is_dir():
+        return []
+    entries = []
+    for work_file in sorted(base.glob(f"*/{TRANSCRIPTION_DIR_NAME}/{WORK_FILE_NAME}")):
+        entry = read_work_entry(work_file.parent.parent, is_quick)
+        if entry is not None:
+            entries.append(entry)
+    return entries
+
+
+def find_works(projects_root: Path = PROJECTS_ROOT, quick_root: Path = QUICK_ROOT) -> list[WorkEntry]:
+    """Proyectos primero y obras rápidas después, cada grupo de la más nueva a la más vieja."""
+    projects = find_works_in(projects_root, is_quick=False)
+    quick = find_works_in(quick_root, is_quick=True)
+    return sorted(projects, key=lambda entry: entry.created, reverse=True) + sorted(
+        quick, key=lambda entry: entry.created, reverse=True
+    )
+
+
+def sanitize_work_name(name: str) -> str:
+    """Nombre válido de carpeta: sin separadores ni caracteres de control, sin punto inicial."""
+    cleaned = INVALID_NAME_CHARACTERS.sub(" ", name)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip().lstrip(".").strip()
+    if not cleaned:
+        raise LibraryError("El nombre de la obra quedó vacío")
+    return cleaned[:150]
+
+
+def project_dir_for(name: str, projects_root: Path = PROJECTS_ROOT) -> Path:
+    """Carpeta de un proyecto nuevo; rechaza si ya hay una obra con ese nombre."""
+    target = projects_root / sanitize_work_name(name)
+    if (target / TRANSCRIPTION_DIR_NAME / WORK_FILE_NAME).exists():
+        raise LibraryError(f"Ya existe un proyecto con ese nombre: {target}")
+    return target
+
+
+def quick_dir_for(quick_root: Path = QUICK_ROOT) -> Path:
+    """Carpeta única para una obra rápida (fecha y hora más un sufijo corto)."""
+    identifier = f"{datetime.now():%Y%m%d-%H%M%S}-{uuid.uuid4().hex[:6]}"
+    return quick_root / identifier
+
+
+def convert_quick_to_project(
+    quick_root_dir: Path, name: str, projects_root: Path = PROJECTS_ROOT, quick_root: Path = QUICK_ROOT
+) -> Path:
+    """Mueve una obra rápida entera a ~/projects/<nombre>; se niega a pisar una carpeta existente."""
+    source = quick_root_dir.resolve()
+    if source.parent != quick_root.resolve():
+        raise LibraryError(f"{source} no es una obra rápida de {quick_root}")
+    if not WorkPaths(source).work_file.is_file():
+        raise LibraryError(f"{source} no tiene obra.json")
+    target = projects_root / sanitize_work_name(name)
+    if target.exists():
+        raise LibraryError(f"Ya existe {target}: elegí otro nombre, no se pisa nada")
+    projects_root.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(source), str(target))
+    logger.info("Obra rápida %s convertida en proyecto %s", source, target)
+    return target

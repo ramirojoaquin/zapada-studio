@@ -1,0 +1,51 @@
+import mido
+import pytest
+
+from piano_lab import notes_io
+
+NOTES = [
+    {"pitch": 64, "start": 1.0, "end": 1.5, "velocity": 90, "hand": None},
+    {"pitch": 60, "start": 0.5, "end": 2.0, "velocity": None, "hand": "L"},
+]
+PEDAL = [{"start": 0.25, "end": 1.75}]
+
+
+def test_notes_file_round_trip(tmp_path):
+    path = tmp_path / "a.notes.json"
+    notes_io.write_notes_file(path, "audio", NOTES, PEDAL)
+    notes, pedal = notes_io.read_notes_file(path)
+    assert [n["pitch"] for n in notes] == [60, 64]
+    assert notes[0]["velocity"] is None and notes[0]["hand"] == "L"
+    assert pedal == PEDAL
+
+
+def test_unsupported_version_is_rejected(tmp_path):
+    path = tmp_path / "bad.json"
+    path.write_text('{"version": 2, "notes": []}', encoding="utf-8")
+    with pytest.raises(ValueError):
+        notes_io.read_notes_file(path)
+
+
+def test_midi_conventions(tmp_path):
+    path = tmp_path / "a.mid"
+    notes_io.write_midi_file(path, NOTES, PEDAL)
+    midi = mido.MidiFile(path)
+    assert midi.type == 1 and midi.ticks_per_beat == 480
+    tempo = [m for m in midi.tracks[0] if m.type == "set_tempo"]
+    assert tempo[0].tempo == 500_000
+    assert any(m.type == "control_change" and m.control == 64 for m in midi.tracks[1])
+
+
+def test_midi_round_trip_keeps_timing_and_default_velocity(tmp_path):
+    path = tmp_path / "a.mid"
+    notes_io.write_midi_file(path, NOTES, PEDAL)
+    notes, pedal = notes_io.read_midi_file(path)
+    by_pitch = {n["pitch"]: n for n in notes}
+    assert by_pitch[64]["start"] == pytest.approx(1.0, abs=0.002)
+    assert by_pitch[60]["velocity"] == notes_io.DEFAULT_VELOCITY
+    assert pedal[0]["end"] == pytest.approx(1.75, abs=0.002)
+
+
+def test_tick_conversion_is_960_per_second():
+    assert notes_io.seconds_to_ticks(1.0) == 960
+    assert notes_io.ticks_to_seconds(480) == pytest.approx(0.5)
