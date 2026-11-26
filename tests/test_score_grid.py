@@ -82,3 +82,11 @@ def test_notatable_length_keeps_start_and_end_on_one_grid():
     assert notatable_length(Fraction(0), Fraction(1)) == Fraction(1)
     assert notatable_length(Fraction(1, 4), Fraction(3, 4)) == Fraction(1, 2)
     assert notatable_length(Fraction(0), Fraction(2, 3)) == Fraction(2, 3)
+
+
+def test_is_writable_cuts_at_beats_and_needs_one_grid_per_piece():
+    from omr_tools.grid import is_writable
+    assert is_writable(Fraction(3, 4), Fraction(4, 3))  # semicorchea y después un tercio del pulso siguiente
+    assert not is_writable(Fraction(5, 4), Fraction(5, 3))  # mezcla cuartos y tercios en el mismo pulso
+    assert is_writable(Fraction(0), Fraction(2))
+    assert not is_writable(Fraction(1), Fraction(1))

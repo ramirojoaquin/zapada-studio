@@ -64,7 +64,21 @@ def _is_triplet_position(value: Fraction) -> bool:
 
 
 def _writable_segments(start: Fraction, end: Fraction) -> list[tuple[Fraction, Fraction]]:
-    """Parte un tramo que mezcla cuadrícula binaria y de tresillos para que cada trozo se pueda escribir."""
+    """Parte un tramo que mezcla cuadrícula binaria y de tresillos para que cada trozo se pueda escribir;
+    un trozo de tresillo que cruza un pulso se corta en el pulso, así cada grupo de tresillo queda completo."""
+    return [piece for segment_start, segment_end in _grid_segments(start, end)
+            for piece in _split_triplets_at_beats(segment_start, segment_end)]
+
+
+def _split_triplets_at_beats(start: Fraction, end: Fraction) -> list[tuple[Fraction, Fraction]]:
+    if not (_is_triplet_position(start) or _is_triplet_position(end)):
+        return [(start, end)]
+    inner_beats = [Fraction(beat) for beat in range(int(start) + 1, -(-end.numerator // end.denominator))]
+    cuts = [start] + inner_beats + [end]
+    return [(a, b) for a, b in zip(cuts, cuts[1:]) if b > a]
+
+
+def _grid_segments(start: Fraction, end: Fraction) -> list[tuple[Fraction, Fraction]]:
     if _is_triplet_position(start) == _is_triplet_position(end):
         return [(start, end)]
     first_beat = Fraction(-(-start.numerator // start.denominator))

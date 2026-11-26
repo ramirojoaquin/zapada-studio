@@ -67,3 +67,10 @@ def test_note_count_is_preserved_for_single_note_hands():
     expected = len({(n.hand, n.start) for n in quantized})
     produced = sum(len(part.flatten().notes) for part in score.parts)
     assert produced >= expected
+
+
+def test_triplet_pieces_are_cut_at_beats():
+    from fractions import Fraction
+    from omr_tools.build_score import _writable_segments
+    assert _writable_segments(Fraction(5, 3), Fraction(7, 3)) == [(Fraction(5, 3), Fraction(2)), (Fraction(2), Fraction(7, 3))]
+    assert _writable_segments(Fraction(0), Fraction(2, 3)) == [(Fraction(0), Fraction(2, 3))]

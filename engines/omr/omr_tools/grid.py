@@ -140,9 +140,30 @@ def fit_beats_to_notes(notes: list[dict], beats: list[float]) -> list[float]:
 NOTATABLE_DENOMINATORS = (1, 2, 3, 4, 6, 8)
 
 
+def _grid_of(value: Fraction) -> int | None:
+    """3 si cae en tercios, 4 si cae en cuartos, None si es un pulso entero (sirve a las dos)."""
+    if value.denominator == 1:
+        return None
+    return TRIPLET_DIVISIONS if value.denominator % 3 == 0 else DUPLE_DIVISIONS
+
+
+def is_writable(start: Fraction, end: Fraction) -> bool:
+    """Un tramo se escribe si, cortado en los pulsos que cruza, cada trozo queda en una sola cuadrícula."""
+    if end <= start:
+        return False
+    cuts = [start] + [Fraction(beat) for beat in range(math.floor(start) + 1, math.ceil(end))] + [end]
+    for piece_start, piece_end in zip(cuts, cuts[1:]):
+        grids = {_grid_of(piece_start), _grid_of(piece_end)} - {None}
+        if len(grids) > 1 or (piece_end - piece_start).denominator not in NOTATABLE_DENOMINATORS:
+            return False
+    return True
+
+
 def notatable_length(start: Fraction, end: Fraction, next_start: Fraction | None = None) -> Fraction:
     """Duración escribible: el final cae en la misma cuadrícula (cuartos o tercios) que el inicio, o en un pulso entero."""
     candidates = [Fraction(round(end * 4), 4)]
+    if is_writable(start, end):
+        candidates.append(end)
     if start.denominator % 3 == 0 or start.denominator == 1:
         candidates.append(Fraction(round(end * 3), 3))
     snapped_end = min(candidates, key=lambda candidate: abs(candidate - end))
@@ -156,6 +177,6 @@ def notatable_length(start: Fraction, end: Fraction, next_start: Fraction | None
             if candidate > start:
                 snapped_end = candidate
     length = snapped_end - start
-    if length.denominator not in NOTATABLE_DENOMINATORS or length < MIN_DURATION / 2:
+    if not is_writable(start, start + length) or length < MIN_DURATION / 2:
         length = max(Fraction(round(float(end - start) * 4), 4), MIN_DURATION)
     return length

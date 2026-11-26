@@ -3,18 +3,29 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import sys
 from pathlib import Path
 
+from omr_tools.align import ONSET_GROUP_SECONDS, align_performance, group_onsets
 from omr_tools.beats import load_or_track_beats
 from omr_tools.build_score import build_score
 from omr_tools.engrave import engrave_pdf
-from omr_tools.grid import (estimate_fixed_beats, fit_beats_to_notes, measure_lengths, measure_starts,
-                            quantize_notes)
+from omr_tools.grid import estimate_fixed_beats, quantize_notes
 from omr_tools.hands import split_hands
+from omr_tools.score_reference import load_reference
+from omr_tools.tempo_map import (SOURCE_ALIGNMENT, SOURCE_ALIGNMENT_DOWNBEATS, SOURCE_BEAT_TRACKER, SOURCE_DOWNBEATS,
+                                 SOURCE_FIXED, TempoMap, filter_notes_to_span, read_downbeats, save_tempo_map,
+                                 tempo_map_from_alignment, tempo_map_from_beat_tracker, tempo_map_from_downbeats)
 
 SOURCE_ORDER = ("fused", "audio", "video")
+MIN_MATCHED_RATIO = 0.3  # con menos eventos de partitura anclados, la alineación no es confiable
+SOURCE_DESCRIPTIONS = {
+    SOURCE_ALIGNMENT: "alineación con la partitura (score/omr.musicxml)",
+    SOURCE_ALIGNMENT_DOWNBEATS: "alineación con la partitura (score/omr.musicxml) corregida con tiempos fuertes marcados",
+    SOURCE_DOWNBEATS: "tiempos fuertes marcados en la app, pulsos de Beat This",
+    SOURCE_BEAT_TRACKER: "pulsos y tiempos fuertes de Beat This",
+    SOURCE_FIXED: "tempo fijo estimado de las notas (sin seguir el rubato)",
+}
 
 
 def find_source(transcription_dir: Path, requested: str | None) -> str:
@@ -28,39 +39,94 @@ def find_source(transcription_dir: Path, requested: str | None) -> str:
     )
 
 
+def tracked_beats(transcription_dir: Path, source: str, notes: list[dict]) -> tuple[list[float], list[float], bool]:
+    """Pulsos y tiempos fuertes de Beat This (o de la caché); si no hay audio ni caché, un tempo fijo."""
+    audio_path = transcription_dir / "audio.wav"
+    beats_cache = transcription_dir / "score" / f"{source}.beats.json"
+    if audio_path.is_file():
+        beats, downbeats = load_or_track_beats(audio_path, beats_cache)
+        return beats, downbeats, True
+    if beats_cache.is_file():
+        cached = json.loads(beats_cache.read_text(encoding="utf-8"))
+        return cached["beats"], cached["downbeats"], True
+    beats, downbeats = estimate_fixed_beats(notes)
+    return beats, downbeats, False
+
+
+def align_with_reference(reference_path: Path, notes: list[dict], taps: list[float]) -> TempoMap | None:
+    """Mapa de tempo desde la partitura del OMR, o None (con aviso) si la alineación no es confiable."""
+    try:
+        reference = load_reference(reference_path)
+        performance_events = group_onsets([(note["start"], note["pitch"]) for note in notes], ONSET_GROUP_SECONDS)
+        alignment = align_performance(reference.events, performance_events, reference.measure_boundaries())
+    except ValueError as error:
+        print(f"Aviso: no se pudo alinear con {reference_path.name} ({error}); se usa otra fuente de tempo",
+              file=sys.stderr)
+        return None
+    ratio = alignment.matched_events / alignment.score_events
+    if ratio < MIN_MATCHED_RATIO:
+        print(f"Aviso: la alineación con {reference_path.name} ancló solo {ratio:.0%} de la partitura; "
+              "se usa otra fuente de tempo", file=sys.stderr)
+        return None
+    return tempo_map_from_alignment(reference, alignment, taps)
+
+
+def build_tempo_map(transcription_dir: Path, source: str, notes: list[dict]) -> TempoMap:
+    """Prioridad: alineación con la partitura del OMR, tiempos fuertes marcados, seguimiento de pulsos."""
+    taps = read_downbeats(transcription_dir / "markers.json")
+    reference_path = transcription_dir / "score" / "omr.musicxml"
+    if reference_path.is_file():
+        tempo_map = align_with_reference(reference_path, notes, taps)
+        if tempo_map is not None:
+            return tempo_map
+    beats, downbeats, is_tracked = tracked_beats(transcription_dir, source, notes)
+    if len(taps) >= 2:
+        return tempo_map_from_downbeats(taps, beats, downbeats if is_tracked else [])
+    if not is_tracked:
+        print("Aviso: no hay audio.wav, se usa un tempo fijo estimado de las notas (sin seguir el rubato)", file=sys.stderr)
+    return tempo_map_from_beat_tracker(notes, beats, downbeats, SOURCE_BEAT_TRACKER if is_tracked else SOURCE_FIXED)
+
+
 def draft_score(transcription_dir: Path, source: str, title: str) -> tuple[Path, Path, dict]:
     notes_document = json.loads((transcription_dir / "midi" / f"{source}.notes.json").read_text(encoding="utf-8"))
     notes = sorted(notes_document["notes"], key=lambda item: (item["start"], item["pitch"]))
     if not notes:
         raise ValueError(f"{source}.notes.json no tiene notas")
 
-    audio_path = transcription_dir / "audio.wav"
-    beats_cache = transcription_dir / "score" / f"{source}.beats.json"
-    if audio_path.is_file():
-        beats, downbeats = load_or_track_beats(audio_path, beats_cache)
-    elif beats_cache.is_file():
-        cached = json.loads(beats_cache.read_text(encoding="utf-8"))
-        beats, downbeats = cached["beats"], cached["downbeats"]
-    else:
-        print("Aviso: no hay audio.wav, se usa un tempo fijo estimado de las notas (sin seguir el rubato)", file=sys.stderr)
-        beats, downbeats = estimate_fixed_beats(notes)
-
     for note, hand in zip(notes, split_hands(notes)):
         note["hand"] = hand
-    beats = fit_beats_to_notes(notes, beats)
-    quantized = quantize_notes(notes, beats)
-    starts = measure_starts(beats, downbeats)
-    last_beat = math.ceil(max(item.end for item in quantized))
-    measures = measure_lengths([start for start in starts if start < last_beat], last_beat)
-    score = build_score(quantized, measures, beats, title)
+    tempo_map = build_tempo_map(transcription_dir, source, notes)
+    kept_notes, span_warnings = filter_notes_to_span(notes, tempo_map.span)
+    for warning in tempo_map.warnings + span_warnings:
+        print(f"Aviso: {warning}", file=sys.stderr)
+    if not kept_notes:
+        raise ValueError("Ninguna nota cae dentro del tramo del mapa de tempo")
+    quantized = quantize_notes(kept_notes, tempo_map.beats)
+    score = build_score(quantized, tempo_map.measures, tempo_map.beats, title)
 
     score_dir = transcription_dir / "score"
     score_dir.mkdir(parents=True, exist_ok=True)
+    save_tempo_map(tempo_map, score_dir / f"{source}.tempo.json")
     musicxml_path = score_dir / f"{source}.musicxml"
     pdf_path = score_dir / f"{source}.pdf"
     score.write("musicxml", fp=str(musicxml_path))
     engrave_pdf(musicxml_path, pdf_path)
-    return musicxml_path, pdf_path, {"notes": len(notes), "measures": len(measures), "key": str(score.analyze("key"))}
+    summary = {"notes": len(kept_notes), "measures": len(tempo_map.measures), "key": str(score.analyze("key")),
+               "tempo_source": tempo_map.source, "span": tempo_map.span, "details": tempo_map.details}
+    return musicxml_path, pdf_path, summary
+
+
+def describe_tempo_map(summary: dict) -> str:
+    text = f"Mapa de tempo: {SOURCE_DESCRIPTIONS[summary['tempo_source']]}"
+    alignment = summary["details"].get("alignment")
+    if alignment:
+        text += (f"; {alignment['matched_events']} de {alignment['score_events']} eventos de la partitura anclados "
+                 f"a {alignment['performance_events']} eventos interpretados")
+    if summary["details"].get("downbeats_used"):
+        text += f"; {summary['details']['downbeats_used']} tiempos fuertes marcados usados"
+    if summary["span"]:
+        text += f"; tramo {summary['span'][0]:.2f} a {summary['span'][1]:.2f} s"
+    return text
 
 
 def main() -> int:
@@ -75,6 +141,7 @@ def main() -> int:
     title = json.loads(work_file.read_text(encoding="utf-8")).get("title", root.name) if work_file.is_file() else root.name
     musicxml_path, pdf_path, summary = draft_score(transcription_dir, source, title)
     print(f"Borrador listo desde {source}: {summary['measures']} compases, {summary['notes']} notas, tonalidad {summary['key']}")
+    print(f"  {describe_tempo_map(summary)}")
     print(f"  MusicXML: {musicxml_path}")
     print(f"  PDF:      {pdf_path}")
     return 0
