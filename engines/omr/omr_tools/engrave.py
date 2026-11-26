@@ -7,6 +7,7 @@ from pathlib import Path
 
 DEFAULT_MUSESCORE = Path("~/.local/bin/MuseScore4.AppImage")
 ENGRAVE_TIMEOUT_SECONDS = 900
+LOG_ERROR_MARKERS = ("failed load notation", "failed convert")
 
 
 def engrave_pdf(musicxml_path: Path, pdf_path: Path) -> None:
@@ -20,5 +21,17 @@ def engrave_pdf(musicxml_path: Path, pdf_path: Path) -> None:
         capture_output=True, text=True, env=environment, timeout=ENGRAVE_TIMEOUT_SECONDS, check=False,
     )
     if result.returncode != 0 or not pdf_path.is_file():
-        tail = "\n".join((result.stdout + result.stderr).splitlines()[-10:])
-        raise RuntimeError(f"MuseScore no generó el PDF (código {result.returncode}):\n{tail}")
+        detail = "\n".join(read_musescore_errors(environment) or (result.stdout + result.stderr).splitlines()[-10:])
+        raise RuntimeError(f"MuseScore no generó el PDF (código {result.returncode}):\n{detail}")
+
+
+def read_musescore_log(environment: dict[str, str]) -> str:
+    """MuseScore no escribe sus errores en la consola: están en el último archivo de su carpeta de logs."""
+    data_home = Path(environment.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
+    logs = sorted((data_home / "MuseScore" / "MuseScore4" / "logs").glob("MuseScore_*.log"))
+    return logs[-1].read_text(encoding="utf-8", errors="replace") if logs else ""
+
+
+def read_musescore_errors(environment: dict[str, str]) -> list[str]:
+    lines = read_musescore_log(environment).splitlines()
+    return [line.split(" | ", 3)[-1][:400] for line in lines if any(marker in line for marker in LOG_ERROR_MARKERS)][:10]

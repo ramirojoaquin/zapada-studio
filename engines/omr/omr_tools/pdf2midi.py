@@ -13,18 +13,31 @@ from pathlib import Path
 
 import mido
 
+from omr_tools.engrave import engrave_pdf
+from omr_tools.musicxml_repair import RepairReport, repair_musicxml
 from omr_tools.paths import OmrOutputs, resolve_omr_outputs
 
 ENGINE_DIR = Path(__file__).resolve().parent.parent
 AUDIVERIS_BIN = ENGINE_DIR / "vendor" / "audiveris" / "bin" / "Audiveris"
 RIGHT_HAND_TRACK = 1  # music21 escribe el pentagrama superior primero
+# Resolución a la que Audiveris rasteriza el PDF vectorial (su valor por defecto es 300)
+PDF_RESOLUTION_DPI = int(os.environ.get("OMR_PDF_DPI", "300"))
+# Sin hairpins: cuando falla el ritmo de un compás, el exportador de Audiveris 5.11 lanza NullPointerException al ordenar
+# los reguladores por su tiempo (PartwiseBuilder.WedgeIterators) y descarta el compás entero. Un largo mínimo imposible
+# (en interlíneas) los deja sin detectar. Se pierde el regulador, no las notas.
+AUDIVERIS_CONSTANTS = {
+    "org.audiveris.omr.image.ImageLoading.pdfResolution": str(PDF_RESOLUTION_DPI),
+    "org.audiveris.omr.sheet.curve.WedgesBuilder.minLengthLow": "500",
+    "org.audiveris.omr.sheet.curve.WedgesBuilder.minLengthHigh": "500",
+}
 
 
 def run_audiveris(pdf_path: Path, work_dir: Path) -> Path:
     """Corre Audiveris en lote y devuelve el .mxl exportado."""
     if not AUDIVERIS_BIN.is_file():
         raise FileNotFoundError(f"Falta Audiveris en {AUDIVERIS_BIN}: ver docs/omr.md para reinstalarlo")
-    command = [str(AUDIVERIS_BIN), "-batch", "-transcribe", "-export", "-output", str(work_dir), str(pdf_path)]
+    constants = [argument for key, value in AUDIVERIS_CONSTANTS.items() for argument in ("-constant", f"{key}={value}")]
+    command = [str(AUDIVERIS_BIN), "-batch", "-transcribe", "-export", "-output", str(work_dir), *constants, str(pdf_path)]
     result = subprocess.run(command, capture_output=True, text=True, check=False)
     exported = sorted(work_dir.glob("*.mxl"))
     if result.returncode != 0 or not exported:
@@ -98,16 +111,36 @@ def notes_from_midi(midi_path: Path) -> list[dict]:
     return sorted(notes, key=lambda note: (note["start"], note["pitch"]))
 
 
+def engrave(musicxml_path: Path) -> str | None:
+    """Graba el PDF junto al MusicXML. Devuelve el motivo si MuseScore falla."""
+    try:
+        engrave_pdf(musicxml_path, musicxml_path.with_suffix(".pdf"))
+    except (RuntimeError, FileNotFoundError, subprocess.TimeoutExpired) as error:
+        return str(error)
+    return None
+
+
 def convert_pdf(pdf_path: Path, output_dir: Path) -> dict:
+    """PDF a MusicXML reparado, MIDI, notes.json y PDF grabado. Si MuseScore falla, `pdf_error` lleva el motivo."""
     outputs = resolve_omr_outputs(output_dir)
     scratch_root = Path(os.environ.get("PIANO_LAB_SCRATCH", "<ruta local>"))
     scratch_root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=scratch_root, prefix="omr-") as work_name:
         exported = run_audiveris(pdf_path, Path(work_name))
-        extract_musicxml(exported, outputs.musicxml)
+        raw_musicxml = Path(work_name) / "raw.musicxml"
+        extract_musicxml(exported, raw_musicxml)
+        repair = repair_musicxml(raw_musicxml, outputs.musicxml)
+        summary = write_midi_and_notes(outputs.musicxml, outputs) | {"midi": str(outputs.midi)}
+        pdf_error = engrave(outputs.musicxml)
         for log_file in Path(work_name).glob("*.log"):
             shutil.copy(log_file, outputs.musicxml.with_suffix(".log"))
-    return write_midi_and_notes(outputs.musicxml, outputs) | {"musicxml": str(outputs.musicxml), "midi": str(outputs.midi)}
+    summary["musicxml"] = str(outputs.musicxml)
+    summary["repair"] = repair
+    if pdf_error is None:
+        summary["pdf"] = str(outputs.musicxml.with_suffix(".pdf"))
+    else:
+        summary["pdf_error"] = pdf_error
+    return summary
 
 
 def main() -> int:
@@ -123,6 +156,13 @@ def main() -> int:
     print(f"OMR listo: {summary['measures']} compases, {summary['notes']} notas, {summary['parts']} partes")
     print(f"  MusicXML: {summary['musicxml']}")
     print(f"  MIDI:     {summary['midi']}")
+    repair: RepairReport = summary["repair"]
+    print(f"  Reparación: {repair.time_signatures_set} cambios de compás, {repair.tuplets_completed} tresillos completados, "
+          f"{repair.events_dropped} notas descartadas en {repair.measures_rebuilt} compases")
+    if "pdf_error" in summary:
+        print(f"  PDF: falló. {summary['pdf_error']}", file=sys.stderr)
+        return 2
+    print(f"  PDF:      {summary['pdf']}")
     return 0
 
 
