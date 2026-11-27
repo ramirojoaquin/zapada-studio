@@ -13,7 +13,8 @@ from piano_lab.app.gpu import QuadBatch, TextAtlas, new_layer, premultiplied
 from piano_lab.app.key_geometry import KeyGeometry
 from piano_lab.app.keyboard import HAND_UNKNOWN, VisualWidget, tr
 from piano_lab.app.note_index import HIGHEST_PITCH, LOWEST_PITCH, VisibleNotes
-from piano_lab.app.view_state import DEFAULT_LOOKAHEAD_SECONDS, clamp_lookahead
+from piano_lab.app.spectrogram import SpectrogramTiles, bin_columns, falling_tiles, key_centers
+from piano_lab.app.view_state import DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_SPECTROGRAM_OPACITY_PERCENT, clamp_lookahead
 
 LOOKAHEAD_WHEEL_FACTOR = 1.15
 SEEK_FRACTION_PER_NOTCH = 0.08
@@ -113,6 +114,12 @@ class FallingRollWidget(VisualWidget):
         self._colors: NoteColors | None = None
         self._columns: KeyColumns | None = None
         self._columns_version = -1
+        self.spectrogram: SpectrogramTiles | None = None
+        self.is_spectrogram_visible = False
+        self.spectrogram_opacity = DEFAULT_SPECTROGRAM_OPACITY_PERCENT / 100
+        self._spectrogram_keys: set[str] = set()
+        self._bin_columns: tuple[np.ndarray, np.ndarray] | None = None
+        self._bin_columns_key: tuple | None = None
         label_font = QFont()
         label_font.setPixelSize(10)
         self._labels = TextAtlas(label_font, "falling.labels")
@@ -142,6 +149,24 @@ class FallingRollWidget(VisualWidget):
         self._measure_numbers = (np.asarray(numbers, dtype=np.int32) if numbers is not None
                                  else np.arange(1, count + 1, dtype=np.int32))
         self.update()
+
+    def set_spectrogram(self, tiles: SpectrogramTiles | None) -> None:
+        """Las teselas son las mismas (y el mismo caché) que usa el piano roll; no se cancela nada aquí."""
+        if self.spectrogram is not None:
+            self.spectrogram.tile_loaded.disconnect(self._on_tile_loaded)
+        self.spectrogram = tiles
+        self._bin_columns_key = None
+        if tiles is not None:
+            tiles.tile_loaded.connect(self._on_tile_loaded)
+        self.update()
+
+    def set_spectrogram_visible(self, is_visible: bool) -> None:
+        self.is_spectrogram_visible = is_visible
+        self.update()
+
+    def _on_tile_loaded(self, _index: int) -> None:
+        if self.is_spectrogram_visible:
+            self.update()
 
     def _palette_changed(self) -> None:
         self._colors = None
@@ -217,6 +242,7 @@ class FallingRollWidget(VisualWidget):
         renderer.set_image("falling.background", background, self._background_key)
         batch.add_image("falling.background", 0.0, 0.0, width, height)
         now = self.current_time()
+        self._add_spectrogram(batch, renderer, now)
         self._add_measures(batch, renderer, now)
         if self._second_index is not None and len(self._second_index) > 0:
             self._add_notes(batch, self._index, now, 0, True)
@@ -228,6 +254,42 @@ class FallingRollWidget(VisualWidget):
         clear.setAlpha(0)
         batch.add_gradient(0.0, 0.0, width, fade_height, self._palette.background, clear)
         batch.add_rect(0.0, height - 1, width, 1.0, QColor(255, 255, 255, 34))
+
+    def _spectrogram_columns(self) -> tuple[np.ndarray, np.ndarray]:
+        """Izquierda y derecha de cada bin del espectrograma, recalculadas solo si las teclas cambian de lugar."""
+        key = (self.geometry_version(), self.width(), id(self.spectrogram))
+        if self._bin_columns_key != key:
+            geometry = self.key_geometry()
+            pitches = range(LOWEST_PITCH, HIGHEST_PITCH + 1)
+            centers = key_centers([geometry.edge_position(pitch, "left") for pitch in pitches],
+                                  [geometry.edge_position(pitch, "right") for pitch in pitches])
+            self._bin_columns = bin_columns(self.spectrogram.info, centers, float(self.width()))
+            self._bin_columns_key = key
+        return self._bin_columns
+
+    def _add_spectrogram(self, batch: QuadBatch, renderer, now: float) -> None:
+        """Bajo las notas y las líneas: cada tesela se sube a la GPU sin girar y el shader la lee transpuesta, con
+        un rectángulo por bin en la columna de su altura. Las teselas que ya no se ven se liberan."""
+        drawn: set[str] = set()
+        if self.is_spectrogram_visible and self.spectrogram is not None:
+            tiles = self.spectrogram
+            window_end = now + self._lookahead
+            images = {}
+            for index in tiles.visible_tile_indexes(now, window_end):
+                image = tiles.tile_image(index)
+                if image is not None:
+                    images[index] = image
+            tiles.request_tile(tiles.visible_tile_indexes(now, window_end).stop)
+            left, right = self._spectrogram_columns()
+            widths = {index: image.width() for index, image in images.items()}
+            for tile in falling_tiles(tiles.info, widths, left, right, now, float(self.height()), self._lookahead):
+                key = f"falling.cqt.{tile.index}"
+                drawn.add(key)
+                renderer.set_image(key, images[tile.index], images[tile.index].cacheKey())
+                batch.add_images(key, tile.rects, tile.uvs, self.spectrogram_opacity, is_transposed=True)
+        for key in self._spectrogram_keys - drawn:
+            renderer.discard_image(key)
+        self._spectrogram_keys = drawn
 
     def _add_measures(self, batch: QuadBatch, renderer, now: float) -> None:
         times = self._measure_times

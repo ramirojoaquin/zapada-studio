@@ -32,6 +32,7 @@ UNIFORM_BYTES = 16
 MODE_SHAPE = 0.0
 MODE_MASK = 1.0  # más el canal: 1 rojo, 2 verde, 3 azul
 MODE_IMAGE = 4.0
+MODE_IMAGE_TRANSPOSED = 5.0
 # Columnas de una instancia (ver quad.vert).
 RECT = slice(0, 4)
 UV = slice(4, 8)
@@ -169,8 +170,12 @@ class QuadBatch:
         rows[:, MODE] = MODE_MASK + np.asarray(channels, dtype=np.float32)
         self._append(rows, key)
 
-    def add_images(self, key: str, rects: np.ndarray, uvs: np.ndarray, opacity: float = 1.0) -> None:
-        """Partes de la imagen premultiplicada `key` (coordenadas de textura 0 a 1) con una opacidad."""
+    def add_images(self, key: str, rects: np.ndarray, uvs: np.ndarray, opacity: float = 1.0,
+                   is_transposed: bool = False) -> None:
+        """Partes de la imagen premultiplicada `key` (coordenadas de textura 0 a 1) con una opacidad.
+
+        Con `is_transposed` la textura se lee girada: la coordenada u sigue el eje y de la pantalla y la v el eje x,
+        así que `uvs` es (v izquierda, u arriba, v derecha, u abajo)."""
         rects = np.asarray(rects, dtype=np.float32).reshape(-1, 4)
         count = len(rects)
         if not count:
@@ -179,7 +184,7 @@ class QuadBatch:
         rows[:, RECT] = rects
         rows[:, UV] = np.asarray(uvs, dtype=np.float32).reshape(-1, 4)
         rows[:, 11] = opacity
-        rows[:, MODE] = MODE_IMAGE
+        rows[:, MODE] = MODE_IMAGE_TRANSPOSED if is_transposed else MODE_IMAGE
         self._append(rows, key)
 
     def add_image(self, key: str, x: float, y: float, width: float, height: float, opacity: float = 1.0) -> None:

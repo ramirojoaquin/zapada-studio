@@ -1,6 +1,7 @@
 #version 440
 // Modos: 0 forma sólida o en degradado, 1 a 3 máscara (canal rojo, verde o azul) teñida con el degradado,
-// 4 imagen premultiplicada con opacidad.
+// 4 imagen premultiplicada con opacidad, 5 la misma imagen leída transpuesta (x de pantalla recorre las filas de la
+// textura, y de pantalla sus columnas).
 layout(location = 0) in vec2 vPosition;
 layout(location = 1) in vec2 vUv;
 layout(location = 2) flat in vec4 vRect;
@@ -40,7 +41,9 @@ void main()
         vec4 mask = texture(source, vUv);
         float coverage = vMode < 1.5 ? mask.r : (vMode < 2.5 ? mask.g : mask.b);
         fragColor = gradientColor() * coverage;
-    } else {
+    } else if (vMode < 4.5) {
         fragColor = texture(source, vUv) * vColor0.a;
+    } else {
+        fragColor = texture(source, vUv.yx) * vColor0.a;
     }
 }

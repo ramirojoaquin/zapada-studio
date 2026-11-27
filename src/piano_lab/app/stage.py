@@ -329,9 +329,8 @@ class RollToolbar(QFrame):
         is_falling = mode == "falling"
         for widget in (self.lookahead_caption, self.lookahead_slider, self.lookahead_label):
             widget.setVisible(is_falling)
-        for widget in (self.zoom_in_button, self.zoom_out_button, self.spectrogram_check):
+        for widget in (self.zoom_in_button, self.zoom_out_button):
             widget.setVisible(not is_falling)
-        self.spectrogram_slider.setVisible(not is_falling and self.spectrogram_check.isChecked())
 
     def set_default_lookahead(self, seconds: float) -> None:
         """Valor al que vuelve el deslizador con clic derecho: el de los ajustes."""
