@@ -117,6 +117,7 @@ class WorkView(QWidget):
         self._build_layout()
         self._connect_signals()
         self.stage.set_floating_geometry(self.settings.floating_keyboard_geometry)
+        self.stage.set_floating_aligned(self.settings.floating_keyboard_aligned)
         self.transport.set_keyboard_placement(self.settings.fullscreen_keyboard)
 
         self.frame_timer = QTimer(self)
@@ -183,6 +184,7 @@ class WorkView(QWidget):
         self.stage.floating_keyboard.close_requested.connect(
             lambda: self.set_keyboard_placement("hidden", is_announced=True))
         self.stage.floating_geometry_changed.connect(self._on_floating_geometry_changed)
+        self.stage.floating_aligned_changed.connect(self._on_floating_aligned_changed)
         self.video.render_ready.connect(self._load_pending_video)
         self.stage.video_frame.mouse_moved.connect(self._on_overlay_activity)
         controller.pause_changed.connect(self._on_pause_changed)
@@ -632,6 +634,9 @@ class WorkView(QWidget):
 
     def _on_floating_geometry_changed(self, geometry) -> None:
         self.settings.floating_keyboard_geometry = geometry
+
+    def _on_floating_aligned_changed(self, is_aligned: bool) -> None:
+        self.settings.floating_keyboard_aligned = is_aligned
 
     def set_fullscreen(self, is_fullscreen: bool) -> None:
         """Pantalla completa: sin barra lateral, el transporte flota sobre el video y se oculta solo."""

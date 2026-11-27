@@ -16,7 +16,9 @@ from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.controls import ChipButton, ElidedLabel, IconButton, SegmentedControl
 from piano_lab.app.icons import icon
 from piano_lab.app.falling_roll import FallingRollWidget
-from piano_lab.app.floating_keyboard import FloatingKeyboard, PanelRect, default_rect, denormalize_rect
+from piano_lab.app.floating_keyboard import (
+    FloatingKeyboard, PanelRect, aligned_rect, default_rect, denormalize_rect, normalize_rect,
+)
 from piano_lab.app.key_geometry import KeyboardCalibration, VideoRect, fit_video_rect
 from piano_lab.app.keyboard import KeyboardWidget, VisualPalette
 from piano_lab.app.piano_roll import PianoRollWidget
@@ -78,6 +80,7 @@ class VideoFrame(QWidget):
         self.overlay_keyboard: KeyboardWidget | None = None
         self.floating_keyboard: FloatingKeyboard | None = None
         self.floating_geometry: tuple[float, float, float, float] | None = None
+        self.floating_aligned = False
         self.keyboard_band: tuple[float, float] | None = None
         self.corner_button = IconButton("ph.corners-out", "", size=CORNER_BUTTON_SIZE, parent=self)
         self.corner_button.setObjectName("VideoCornerButton")
@@ -176,12 +179,21 @@ class VideoFrame(QWidget):
         self.corner_button.move(self.width() - CORNER_BUTTON_SIZE - CORNER_BUTTON_MARGIN, CORNER_BUTTON_MARGIN)
         self.corner_button.raise_()
 
-    def floating_rect(self) -> PanelRect:
-        """Lugar guardado del teclado flotante o, si no hay, el de omisión arriba del teclado del video."""
+    def free_floating_rect(self) -> PanelRect:
+        """Lugar libre del teclado flotante: el guardado o, si no hay, el de omisión arriba del teclado del video."""
         if self.floating_geometry is not None:
             return denormalize_rect(self.floating_geometry, self.width(), self.height())
         keyboard_top = self.keyboard_band[0] if self.keyboard_band is not None else None
         return default_rect(self.width(), self.height(), keyboard_top)
+
+    def floating_rect(self) -> PanelRect:
+        """Lugar del panel: el libre o, alineado con el video, de borde a borde conservando su altura y su alto."""
+        if not self.floating_aligned:
+            return self.free_floating_rect()
+        if self.floating_geometry is not None:
+            return aligned_rect(self.free_floating_rect(), self.width(), self.height())
+        keyboard_top = self.keyboard_band[0] if self.keyboard_band is not None else None
+        return default_rect(self.width(), self.height(), keyboard_top, is_full_width=True)
 
 
 class KeyboardStrip(QWidget):
@@ -321,6 +333,7 @@ class Stage(QWidget):
 
     parts_changed = Signal()
     floating_geometry_changed = Signal(object)
+    floating_aligned_changed = Signal(bool)
 
     def __init__(self, video: MpvVideoWidget, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -351,6 +364,7 @@ class Stage(QWidget):
         self.floating_keyboard.hide()
         self.floating_keyboard.reset_requested.connect(self.reset_floating_geometry)
         self.floating_keyboard.geometry_committed.connect(self._on_floating_committed)
+        self.floating_keyboard.align_toggled.connect(self._on_floating_align_toggled)
         self.splitter = QSplitter(Qt.Orientation.Vertical)
         self.splitter.setChildrenCollapsible(False)
         self.splitter.setHandleWidth(6)
@@ -365,6 +379,7 @@ class Stage(QWidget):
         self.is_fullscreen = False
         self.fullscreen_keyboard = "overlay"
         self.calibration: KeyboardCalibration | None = None
+        self.is_floating_align_requested = False
         self.frame_size: tuple[int, int] = (1920, 1080)
         self.video_frame.resized.connect(self.update_video_rect)
         self.splitter.splitterMoved.connect(lambda _position, _index: self.update_video_rect())
@@ -374,7 +389,7 @@ class Stage(QWidget):
         return (self.keyboard, self.falling, self.overlay_keyboard)
 
     def note_keyboards(self) -> tuple[KeyboardWidget, ...]:
-        """Teclados que encienden notas y pedal (el flotante va siempre completo, sin alineación)."""
+        """Teclados que encienden notas y pedal (el flotante va completo o, si se pide, alineado con el video)."""
         return (self.keyboard, self.overlay_keyboard, self.floating_keyboard.keyboard)
 
     def set_floating_geometry(self, geometry: tuple[float, float, float, float] | None) -> None:
@@ -386,8 +401,30 @@ class Stage(QWidget):
         self.floating_geometry_changed.emit(None)
 
     def _on_floating_committed(self, geometry: tuple) -> None:
-        self.video_frame.floating_geometry = geometry
+        frame = self.video_frame
+        if frame.floating_aligned:
+            # Alineado solo cambian la altura y el alto; el lugar libre conserva su x y su ancho.
+            free_x, _y, free_width, _height = normalize_rect(frame.free_floating_rect(), frame.width(), frame.height())
+            geometry = (free_x, geometry[1], free_width, geometry[3])
+        frame.floating_geometry = geometry
         self.floating_geometry_changed.emit(geometry)
+
+    def _on_floating_align_toggled(self, is_aligned: bool) -> None:
+        self.set_floating_aligned(is_aligned)
+        self.floating_aligned_changed.emit(is_aligned)
+
+    def set_floating_aligned(self, is_aligned: bool) -> None:
+        """Alinear con las teclas del video; solo tiene efecto si la obra tiene calibración del teclado."""
+        self.is_floating_align_requested = is_aligned
+        self._apply_floating_alignment()
+
+    def _apply_floating_alignment(self) -> None:
+        has_calibration = self.calibration is not None
+        is_aligned = self.is_floating_align_requested and has_calibration
+        self.floating_keyboard.set_align_available(has_calibration)
+        self.floating_keyboard.set_aligned(is_aligned)
+        self.video_frame.floating_aligned = is_aligned
+        self.update_video_rect()
 
     def set_calibration(self, calibration: KeyboardCalibration | None, frame_size: tuple[int, int] | None) -> None:
         self.calibration = calibration
@@ -395,9 +432,9 @@ class Stage(QWidget):
             self.frame_size = (calibration.frame_width, calibration.frame_height)
         elif frame_size and frame_size[0] > 0 and frame_size[1] > 0:
             self.frame_size = frame_size
-        for widget in self.visual_widgets():
+        for widget in (*self.visual_widgets(), self.floating_keyboard.keyboard):
             widget.set_calibration(calibration)
-        self.update_video_rect()
+        self._apply_floating_alignment()
 
     def set_keyboard_mode(self, mode: str) -> None:
         for widget in (self.keyboard, self.falling):
@@ -477,4 +514,5 @@ class Stage(QWidget):
             self.video_frame.keyboard_band = (top, height)
             self.overlay_keyboard.set_video_rect(VideoRect(rect.x, 0.0, rect.width, height))
             self.overlay_keyboard.set_geometry_mode("aligned" if self.calibration is not None else "full")
+            self.floating_keyboard.keyboard.set_video_rect(VideoRect(rect.x, 0.0, rect.width, 0.0))
         self.video_frame.place_overlays()
