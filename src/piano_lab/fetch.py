@@ -20,6 +20,7 @@ VIDEO_FORMAT = "bestvideo[vcodec^=avc1][height<=1080]/bestvideo[height<=1080]/be
 AUDIO_FORMAT = "bestaudio[acodec=opus]/bestaudio"
 COPYABLE_AUDIO_CODECS = {"opus", "aac", "mp3", "ac3", "eac3", "flac", "alac"}
 HARMLESS_DECODE_MESSAGE = "Error parsing Opus packet header"
+NVM_VERSION_PATTERN = re.compile(r"v(\d+(?:\.\d+)*)")
 PROXY_VIDEO_ARGS = [
     "-vf", "scale=-2:720", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
     "-g", "1", "-tune", "fastdecode", "-pix_fmt", "yuv420p",
@@ -114,9 +115,40 @@ def summarize_probe(probe: dict) -> dict:
     }
 
 
+def find_nvm_node() -> str | None:
+    """Devuelve el node de nvm con la versión más alta, comparada número a número."""
+    versions_root = Path.home() / ".nvm" / "versions" / "node"
+    candidates = []
+    for version_directory in versions_root.glob("v*"):
+        match = NVM_VERSION_PATTERN.fullmatch(version_directory.name)
+        node_path = version_directory / "bin" / "node"
+        if match and node_path.is_file():
+            version = tuple(int(part) for part in match.group(1).split("."))
+            candidates.append((version, node_path))
+    if not candidates:
+        return None
+    return str(max(candidates, key=lambda candidate: candidate[0])[1])
+
+
+def find_js_runtime() -> str:
+    """Devuelve el valor de `--js-runtimes` de yt-dlp, con la ruta absoluta del runtime."""
+    deno_path = shutil.which("deno")
+    if deno_path:
+        return f"deno:{os.path.abspath(deno_path)}"
+    node_path = shutil.which("node")
+    if node_path:
+        return f"node:{os.path.abspath(node_path)}"
+    nvm_node_path = find_nvm_node()
+    if nvm_node_path:
+        return f"node:{nvm_node_path}"
+    raise FetchError(
+        "Hace falta Node.js o Deno para descargar de YouTube: instálelo o agréguelo al PATH"
+    )
+
+
 def build_download_command(url: str, format_selector: str, output_template: Path) -> list[str]:
     return [
-        sys.executable, "-m", "yt_dlp", "--no-update", "--js-runtimes", "node", "--no-playlist",
+        sys.executable, "-m", "yt_dlp", "--no-update", "--js-runtimes", find_js_runtime(), "--no-playlist",
         "-N", "16", "--no-progress", "--no-warnings", "-f", format_selector,
         "-o", str(output_template),
         "--print", "after_move:%(filepath)s\t%(filesize|0)s",
@@ -148,8 +180,8 @@ def download_stream(url: str, format_selector: str, stream_name: str, download_d
 
 def fetch_metadata(url: str) -> dict:
     command = [
-        sys.executable, "-m", "yt_dlp", "--no-update", "--js-runtimes", "node", "--no-playlist",
-        "--no-warnings", "--skip-download", "--dump-single-json", url,
+        sys.executable, "-m", "yt_dlp", "--no-update", "--js-runtimes", find_js_runtime(),
+        "--no-playlist", "--no-warnings", "--skip-download", "--dump-single-json", url,
     ]
     return json.loads(run_command(command, "la lectura de metadatos").stdout)
 

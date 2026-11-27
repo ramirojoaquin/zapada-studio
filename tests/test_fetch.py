@@ -32,11 +32,65 @@ def test_parse_download_report_reads_last_report_line():
         fetch.parse_download_report("nada")
 
 
-def test_download_command_uses_required_flags():
+def fake_which(found: dict):
+    return lambda name: found.get(name)
+
+
+def make_nvm_node(home: Path, version: str) -> Path:
+    node_path = home / ".nvm" / "versions" / "node" / version / "bin" / "node"
+    node_path.parent.mkdir(parents=True)
+    node_path.write_text("", encoding="utf-8")
+    return node_path
+
+
+def test_download_command_uses_required_flags(monkeypatch):
+    monkeypatch.setattr(fetch.shutil, "which", fake_which({"node": "/opt/node/bin/node"}))
     command = fetch.build_download_command("https://example.com/v", fetch.VIDEO_FORMAT, Path("/t/video.%(ext)s"))
-    for flag in ("--no-update", "--no-playlist", "-N", "16", "--js-runtimes", "node"):
+    for flag in ("--no-update", "--no-playlist", "-N", "16"):
         assert flag in command
     assert command[-1] == "https://example.com/v"
+
+
+def test_download_command_contains_resolved_js_runtime(monkeypatch):
+    monkeypatch.setattr(fetch.shutil, "which", fake_which({"node": "/opt/node/bin/node"}))
+    command = fetch.build_download_command("https://example.com/v", fetch.AUDIO_FORMAT, Path("/t/audio.%(ext)s"))
+    assert command[command.index("--js-runtimes") + 1] == "node:/opt/node/bin/node"
+
+
+def test_find_js_runtime_prefers_deno(monkeypatch):
+    monkeypatch.setattr(
+        fetch.shutil, "which", fake_which({"deno": "/opt/deno/bin/deno", "node": "/usr/bin/node"})
+    )
+    assert fetch.find_js_runtime() == "deno:/opt/deno/bin/deno"
+
+
+def test_find_js_runtime_takes_node_from_path(monkeypatch):
+    monkeypatch.setattr(fetch.shutil, "which", fake_which({"node": "/usr/bin/node"}))
+    assert fetch.find_js_runtime() == "node:/usr/bin/node"
+
+
+def test_find_js_runtime_falls_back_to_highest_nvm_version(monkeypatch, tmp_path):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr(fetch.shutil, "which", fake_which({}))
+    make_nvm_node(tmp_path, "v24.21.0")
+    expected = make_nvm_node(tmp_path, "v24.22.3")
+    make_nvm_node(tmp_path, "v9.11.0")
+    assert fetch.find_js_runtime() == f"node:{expected}"
+
+
+def test_find_js_runtime_compares_nvm_versions_numerically(monkeypatch, tmp_path):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr(fetch.shutil, "which", fake_which({}))
+    make_nvm_node(tmp_path, "v9.11.0")
+    expected = make_nvm_node(tmp_path, "v10.2.0")
+    assert fetch.find_js_runtime() == f"node:{expected}"
+
+
+def test_find_js_runtime_raises_when_nothing_is_installed(monkeypatch, tmp_path):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr(fetch.shutil, "which", fake_which({}))
+    with pytest.raises(FetchError, match="Node.js o Deno"):
+        fetch.find_js_runtime()
 
 
 def test_proxy_command_matches_contract():
