@@ -5,7 +5,7 @@ from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QStackedWidget, QVBoxLayout, QWidget
 
 from piano_lab.app import theme
-from piano_lab.app.controls import IconButton
+from piano_lab.app.controls import IconButton, PanelCloseButton
 from piano_lab.app.icons import icon
 
 
@@ -35,12 +35,12 @@ class Sidebar(QWidget):
         self.content.setMinimumWidth(0)
         self.title_label = QLabel()
         self.title_label.setObjectName("PanelTitle")
-        self.collapse_button = IconButton("ph.caret-double-right", size=28)
-        self.collapse_button.clicked.connect(lambda: self.set_collapsed(True))
+        self.close_button = PanelCloseButton(self.tr("Hide the sidebar"), "toggle_sidebar")
+        self.close_button.clicked.connect(lambda: self.set_collapsed(True))
         title_row = QHBoxLayout()
         title_row.setContentsMargins(theme.SPACE_4, theme.SPACE_3, theme.SPACE_2, 0)
         title_row.addWidget(self.title_label, 1)
-        title_row.addWidget(self.collapse_button)
+        title_row.addWidget(self.close_button)
         self.stack = QStackedWidget()
         content_layout = QVBoxLayout(self.content)
         content_layout.setContentsMargins(0, 0, 0, 0)

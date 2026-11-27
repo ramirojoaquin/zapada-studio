@@ -281,8 +281,7 @@ QProgressBar {{ background: {pressed}; border: none; border-radius: 3px; max-hei
 QProgressBar::chunk {{ background: {accent}; border-radius: 3px; }}
 QCheckBox, QRadioButton {{ spacing: 8px; }}
 QCheckBox:focus, QRadioButton:focus {{ color: {accent}; }}
-QDockWidget {{ color: {muted}; titlebar-close-icon: none; }}
-QDockWidget::title {{ background: {surface}; padding: 8px 12px; border-top: 1px solid {border}; }}
+#PanelTitleBar {{ background: {surface}; border-top: 1px solid {border}; }}
 QStatusBar {{ background: {bg}; color: {muted}; }}
 
 /* Panel de trabajos: pipeline de la obra y actividad */

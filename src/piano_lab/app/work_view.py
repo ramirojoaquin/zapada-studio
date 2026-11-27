@@ -200,6 +200,7 @@ class WorkView(QWidget):
         transport.keyboard_placement_requested.connect(lambda code: self.set_keyboard_placement(code, is_announced=True))
         self.stage.floating_keyboard.close_requested.connect(
             lambda: self.set_keyboard_placement("hidden", is_announced=True))
+        self.stage.close_requested.connect(self.close_part)
         self.stage.floating_geometry_changed.connect(self._on_floating_geometry_changed)
         self.stage.floating_aligned_changed.connect(self._on_floating_aligned_changed)
         self.video.render_ready.connect(self._load_pending_video)
@@ -563,6 +564,11 @@ class WorkView(QWidget):
         self.stage.set_part_visible(part, not self.stage.visible_parts[part])
         self._save_view_settings()
         self.state_changed.emit()
+
+    def close_part(self, part: str) -> None:
+        """El botón de cerrar de un panel: igual que su botón del encabezado, pero solo oculta."""
+        if self.stage.visible_parts[part]:
+            self.toggle_part(part)
 
     def set_roll_mode(self, mode: str, is_saved: bool = True) -> None:
         if mode != self.stage.roll_mode:

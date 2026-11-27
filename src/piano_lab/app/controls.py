@@ -13,6 +13,7 @@ from piano_lab.app.icons import icon
 from piano_lab.app.player import (
     DEFAULT_SPEED_PERCENT, DEFAULT_VOLUME_PERCENT, MAX_SPEED_PERCENT, MIN_SPEED_PERCENT, SPEED_STEP_PERCENT,
 )
+from piano_lab.app.shortcuts import SHORTCUTS_BY_ID, display_keys
 
 SPEED_SLIDER_WIDTH = 120
 SPEED_SLIDER_COMPACT_WIDTH = 72
@@ -32,6 +33,35 @@ class IconButton(QToolButton):
         self.setToolTip(tooltip)
         if icon_name:
             self.setIcon(icon(icon_name))
+
+
+class PanelCloseButton(IconButton):
+    """X para ocultar el panel donde está: va arriba a la derecha de cada panel y hace lo mismo que su botón del
+    encabezado. El tooltip lleva el atajo de esa acción."""
+
+    SIZE = 28
+
+    def __init__(self, label: str, action_id: str, size: int = SIZE, parent: QWidget | None = None) -> None:
+        spec = SHORTCUTS_BY_ID[action_id]
+        tooltip = f"{label}  ({display_keys(spec)})" if spec.keys else label
+        super().__init__("ph.x", tooltip, size=size, parent=parent)
+        self.setObjectName("PanelCloseButton")
+
+
+class PanelTitleBar(QFrame):
+    """Barra de título de un panel que no la trae hecha (el dock de trabajos): título a la izquierda y la X a la derecha."""
+
+    def __init__(self, title: str, close_button: PanelCloseButton, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("PanelTitleBar")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.close_button = close_button
+        label = QLabel(title)
+        label.setObjectName("Muted")
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_2, theme.SPACE_1)
+        layout.addWidget(label, 1)
+        layout.addWidget(close_button)
 
 
 class ChipButton(QToolButton):

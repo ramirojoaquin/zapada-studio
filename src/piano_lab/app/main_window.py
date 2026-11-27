@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 from piano_lab import library
 from piano_lab.app import theme
 from piano_lab.app.command_palette import CommandPalette
-from piano_lab.app.controls import BadgeButton, ElidedLabel, IconButton
+from piano_lab.app.controls import BadgeButton, ElidedLabel, IconButton, PanelCloseButton, PanelTitleBar
 from piano_lab.app.help_dialog import HelpDialog
 from piano_lab.app.i18n import install_language
 from piano_lab.app.icons import icon
@@ -120,6 +120,9 @@ class MainWindow(QMainWindow):
         self.jobs_dock = QDockWidget(self.tr("Jobs"), self)
         self.jobs_dock.setObjectName("JobsDock")
         self.jobs_dock.setWidget(self.jobs_panel)
+        close_jobs = PanelCloseButton(self.tr("Hide jobs"), "toggle_jobs")
+        close_jobs.clicked.connect(self.jobs_dock.hide)
+        self.jobs_dock.setTitleBarWidget(PanelTitleBar(self.tr("Jobs"), close_jobs))
         self.jobs_dock.setAllowedAreas(Qt.DockWidgetArea.BottomDockWidgetArea)
         self.jobs_dock.setFeatures(QDockWidget.DockWidgetFeature.DockWidgetClosable)
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, self.jobs_dock)

@@ -172,3 +172,46 @@ def test_la_linea_de_tiempo_repinta_solo_si_el_cabezal_cambia_de_pixel(qtbot, mo
     clock.jump(500.0)
     timeline.refresh_playhead()
     assert updates == [1]
+
+
+def test_cada_parte_del_escenario_se_cierra_con_su_boton(qtbot):
+    from piano_lab.app.stage import Stage
+    escenario = Stage(video_stand_in(), PlaybackClock())
+    qtbot.addWidget(escenario)
+    escenario.show()
+    botones = {"video": escenario.video_frame.close_button, "keyboard": escenario.keyboard_strip.close_button,
+               "roll": escenario.roll_toolbar.close_button}
+    for parte, boton in botones.items():
+        with qtbot.waitSignal(escenario.close_requested) as senal:
+            boton.click()
+        assert senal.args == [parte]
+    escenario.set_fullscreen(True, "below")
+    assert not escenario.video_frame.close_button.isVisible()
+    assert not escenario.keyboard_strip.close_button.isVisible()
+
+
+def test_los_botones_de_cerrar_ocultan_el_panel_y_sincronizan_el_atajo(qtbot):
+    from piano_lab.app.main_window import MainWindow
+    ventana = MainWindow()
+    qtbot.addWidget(ventana)
+    ventana.show()
+    vista = ventana.work_view
+    for parte in ("video", "keyboard", "roll"):
+        assert vista.checked_state(f"toggle_{parte}") is True
+        with qtbot.waitSignal(vista.state_changed):
+            vista.stage.close_requested.emit(parte)
+        assert not vista.stage.visible_parts[parte]
+        assert vista.checked_state(f"toggle_{parte}") is False
+        assert not ventana.actions_by_id[f"toggle_{parte}"].isChecked()
+
+    barra = vista.sidebar
+    assert not barra.is_collapsed()
+    barra.close_button.click()
+    assert barra.is_collapsed()
+    assert vista.checked_state("toggle_sidebar") is False
+
+    ventana.jobs_dock.show()
+    assert ventana.actions_by_id["toggle_jobs"].isChecked()
+    ventana.jobs_dock.titleBarWidget().findChild(type(barra.close_button)).click()
+    assert ventana.jobs_dock.isHidden()
+    assert not ventana.actions_by_id["toggle_jobs"].isChecked()

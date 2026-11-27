@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
 
 from piano_lab.app import theme
 from piano_lab.app.clock import PlaybackClock
-from piano_lab.app.controls import ChipButton, ElidedLabel, IconButton, SegmentedControl
+from piano_lab.app.controls import ChipButton, ElidedLabel, IconButton, PanelCloseButton, SegmentedControl
 from piano_lab.app.icons import icon
 from piano_lab.app.falling_roll import FallingRollWidget
 from piano_lab.app.floating_keyboard import (
@@ -69,6 +69,7 @@ class VideoFrame(QWidget):
     resized = Signal()
     mouse_moved = Signal()
     fullscreen_toggled = Signal()
+    close_requested = Signal()
 
     def __init__(self, video: MpvVideoWidget, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -86,12 +87,24 @@ class VideoFrame(QWidget):
         self.floating_geometry: tuple[float, float, float, float] | None = None
         self.floating_aligned = False
         self.keyboard_band: tuple[float, float] | None = None
-        self.corner_button = IconButton("ph.corners-out", "", size=CORNER_BUTTON_SIZE, parent=self)
+        # Los botones de la esquina forman un grupo que aparece y se va junto: cerrar el video y pantalla completa.
+        self.corner_group = QWidget(self)
+        self.corner_button = IconButton("ph.corners-out", "", size=CORNER_BUTTON_SIZE, parent=self.corner_group)
         self.corner_button.setObjectName("VideoCornerButton")
         self.corner_button.clicked.connect(self.fullscreen_toggled)
-        self.corner_effect = QGraphicsOpacityEffect(self.corner_button)
+        self.close_button = PanelCloseButton(self.tr("Hide the video"), "toggle_video", CORNER_BUTTON_SIZE,
+                                             self.corner_group)
+        self.close_button.setObjectName("VideoCornerButton")
+        self.close_button.setIcon(icon("ph.x", theme.TEXT))
+        self.close_button.clicked.connect(self.close_requested)
+        group_layout = QHBoxLayout(self.corner_group)
+        group_layout.setContentsMargins(0, 0, 0, 0)
+        group_layout.setSpacing(theme.SPACE_2)
+        group_layout.addWidget(self.close_button)
+        group_layout.addWidget(self.corner_button)
+        self.corner_effect = QGraphicsOpacityEffect(self.corner_group)
         self.corner_effect.setOpacity(0.0)
-        self.corner_button.setGraphicsEffect(self.corner_effect)
+        self.corner_group.setGraphicsEffect(self.corner_effect)
         self.corner_animation = QPropertyAnimation(self.corner_effect, b"opacity", self)
         self.corner_animation.setDuration(CORNER_FADE_MS)
         self.corner_animation.setEasingCurve(QEasingCurve.Type.OutCubic)
@@ -100,11 +113,12 @@ class VideoFrame(QWidget):
         self.corner_timer.setSingleShot(True)
         self.corner_timer.setInterval(theme.OVERLAY_HIDE_DELAY_MS)
         self.corner_timer.timeout.connect(self.hide_corner_button)
-        self.corner_button.hide()
+        self.corner_group.hide()
         self.set_fullscreen_state(False)
 
     def set_fullscreen_state(self, is_fullscreen: bool) -> None:
-        """El botón de la esquina entra o sale de pantalla completa según el estado."""
+        """El botón de la esquina entra o sale de pantalla completa según el estado; cerrar el video no va ahí."""
+        self.close_button.setVisible(not is_fullscreen)
         self.corner_button.setIcon(icon("ph.corners-in" if is_fullscreen else "ph.corners-out", theme.TEXT))
         self.corner_button.setToolTip(tip("exit_fullscreen" if is_fullscreen else "toggle_fullscreen"))
 
@@ -134,18 +148,18 @@ class VideoFrame(QWidget):
     def show_corner_button(self) -> None:
         """Aparece con el mouse encima y se va solo tras 2.5 s quieto."""
         self.corner_timer.start()
-        if self.corner_button.isVisible() and self.corner_animation.endValue() == 1.0:
+        if self.corner_group.isVisible() and self.corner_animation.endValue() == 1.0:
             return
-        self.corner_button.show()
-        self.corner_button.raise_()
+        self.corner_group.show()
+        self.corner_group.raise_()
         self._fade_corner(1.0)
 
     def hide_corner_button(self) -> None:
         self.corner_timer.stop()
-        if self.corner_button.underMouse():
+        if self.corner_group.underMouse():
             self.corner_timer.start()
             return
-        if self.corner_button.isVisible():
+        if self.corner_group.isVisible():
             self._fade_corner(0.0)
 
     def _fade_corner(self, target: float) -> None:
@@ -158,7 +172,7 @@ class VideoFrame(QWidget):
     def _on_corner_faded(self) -> None:
         # Opaco ya no hace falta el efecto, que sobre el video OpenGL puede dejar de componerse.
         if self.corner_animation.endValue() == 0.0:
-            self.corner_button.hide()
+            self.corner_group.hide()
         else:
             self.corner_effect.setEnabled(False)
 
@@ -180,8 +194,9 @@ class VideoFrame(QWidget):
             self.floating_keyboard.raise_()
         if self.overlay_transport is not None:
             self.overlay_transport.raise_()
-        self.corner_button.move(self.width() - CORNER_BUTTON_SIZE - CORNER_BUTTON_MARGIN, CORNER_BUTTON_MARGIN)
-        self.corner_button.raise_()
+        self.corner_group.adjustSize()
+        self.corner_group.move(self.width() - self.corner_group.width() - CORNER_BUTTON_MARGIN, CORNER_BUTTON_MARGIN)
+        self.corner_group.raise_()
 
     def free_floating_rect(self) -> PanelRect:
         """Lugar libre del teclado flotante: el guardado o, si no hay, el de omisión arriba del teclado del video."""
@@ -206,6 +221,7 @@ class KeyboardStrip(QWidget):
     mode_requested = Signal(str)
     align_toggled = Signal(bool)
     reset_requested = Signal()
+    close_requested = Signal()
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -236,11 +252,16 @@ class KeyboardStrip(QWidget):
         self.menu_button.clicked.connect(
             lambda: self.show_menu(self.menu_button.mapToGlobal(QPoint(0, self.menu_button.height())))
         )
+        self.close_button = PanelCloseButton(self.tr("Hide the keyboard"), "toggle_keyboard", 26, self)
+        self.close_button.clicked.connect(self.close_requested)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.keyboard)
         self.setMinimumHeight(48)
         self.set_mode("aligned")
+
+    def set_closable(self, is_closable: bool) -> None:
+        self.close_button.setVisible(is_closable)
 
     def show_menu(self, position: QPoint) -> None:
         self.menu.exec(position)
@@ -255,12 +276,15 @@ class KeyboardStrip(QWidget):
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
-        self.menu_button.move(self.width() - self.menu_button.width() - theme.SPACE_1, theme.SPACE_1)
+        self.close_button.move(self.width() - self.close_button.width() - theme.SPACE_1, theme.SPACE_1)
+        self.menu_button.move(self.close_button.x() - self.menu_button.width() - theme.SPACE_1, theme.SPACE_1)
+        self.close_button.raise_()
         self.menu_button.raise_()
 
 
 class RollToolbar(QFrame):
     lookahead_requested = Signal(float)
+    close_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -299,6 +323,8 @@ class RollToolbar(QFrame):
         self.status_label = ElidedLabel()
         self.status_label.setObjectName("Caption")
         self.status_label.setMinimumWidth(0)
+        self.close_button = PanelCloseButton(self.tr("Hide the notes"), "toggle_roll")
+        self.close_button.clicked.connect(self.close_requested)
         for widget in (self.source_combo, self.compare_combo, self.spectrogram_slider, self.lookahead_slider):
             widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         source_caption = QLabel(self.tr("Notes"))
@@ -313,6 +339,8 @@ class RollToolbar(QFrame):
         for widget in (self.lookahead_caption, self.lookahead_slider, self.lookahead_label, self.view_mode,
                        self.zoom_out_button, self.zoom_in_button):
             layout.addWidget(widget)
+        layout.addSpacing(theme.SPACE_1)
+        layout.addWidget(self.close_button)
         self.spectrogram_check.toggled.connect(self.spectrogram_slider.setVisible)
         self.lookahead_slider.valueChanged.connect(lambda value: self.lookahead_requested.emit(value / 2))
         enable_reset_on_right_click(
@@ -349,6 +377,7 @@ class Stage(QWidget):
     parts_changed = Signal()
     floating_geometry_changed = Signal(object)
     floating_aligned_changed = Signal(bool)
+    close_requested = Signal(str)
 
     def __init__(self, video: MpvVideoWidget, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -379,6 +408,9 @@ class Stage(QWidget):
         self.floating_keyboard.reset_requested.connect(self.reset_floating_geometry)
         self.floating_keyboard.geometry_committed.connect(self._on_floating_committed)
         self.floating_keyboard.align_toggled.connect(self._on_floating_align_toggled)
+        self.video_frame.close_requested.connect(lambda: self.close_requested.emit("video"))
+        self.keyboard_strip.close_requested.connect(lambda: self.close_requested.emit("keyboard"))
+        self.roll_toolbar.close_requested.connect(lambda: self.close_requested.emit("roll"))
         self.splitter = QSplitter(Qt.Orientation.Vertical)
         self.splitter.setChildrenCollapsible(False)
         self.splitter.setHandleWidth(6)
@@ -500,6 +532,7 @@ class Stage(QWidget):
         self.floating_keyboard.setVisible(floating)
         self.video_frame.floating_keyboard = self.floating_keyboard if floating else None
         self.video_frame.set_fullscreen_state(self.is_fullscreen)
+        self.keyboard_strip.set_closable(not self.is_fullscreen)
         if not any(self.is_part_shown(name) for name in PARTS):
             self.visible_parts["video"] = True
             self.video_frame.show()
