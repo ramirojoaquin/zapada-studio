@@ -12,6 +12,7 @@ porque las barras blancas (41 px) tapan el centro de las teclas negras vecinas.
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 import sys
 import time
@@ -23,7 +24,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from piano_lab.notes_io import write_midi_file, write_notes_file
+from piano_lab.notes_io import write_midi_file, write_notes_file, write_text_atomically
 from piano_lab.work import load_work
 
 MIN_PITCH = 21
@@ -431,6 +432,27 @@ def build_notes(observations: EdgeObservations, fps: float, duration: float,
     return notes, {"layout": layout, "fall_speed": fall_speed}
 
 
+def build_keyboard_calibration(layout: KeyboardLayout, frame_width: int, frame_height: int) -> dict:
+    """Objeto `keyboard` de video.notes.json: el teclado calibrado, todo en pixeles del video fuente."""
+    return {
+        "frame_width": frame_width,
+        "frame_height": frame_height,
+        "line_y": KEYBOARD_LINE_Y,
+        "first_white_pitch": MIN_PITCH,
+        "first_white_center_x": round(layout.first_white_center, 3),
+        "white_key_step": round(layout.white_pitch, 4),
+    }
+
+
+def attach_keyboard_calibration(notes_path: Path, keyboard: dict) -> None:
+    """Agrega `keyboard` al notes.json ya escrito, entre `source` y `notes`, sin tocar las notas."""
+    payload = json.loads(notes_path.read_text(encoding="utf-8"))
+    ordered = {key: value for key, value in payload.items() if key in ("version", "source")}
+    ordered["keyboard"] = keyboard
+    ordered.update({key: value for key, value in payload.items() if key not in ordered})
+    write_text_atomically(notes_path, json.dumps(ordered, ensure_ascii=False, indent=1))
+
+
 def main(arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(description="Video de notas que caen a midi/video.mid y video.notes.json")
     parser.add_argument("work_dir", type=Path, help="carpeta de la obra")
@@ -459,6 +481,9 @@ def main(arguments: list[str]) -> int:
     write_notes_file(output_dir / "video.notes.json", "video", notes, [])
     write_midi_file(output_dir / "video.mid", notes, [])
     layout = calibration["layout"]
+    attach_keyboard_calibration(
+        output_dir / "video.notes.json", build_keyboard_calibration(layout, width, int(work["height"]))
+    )
     print(
         f"Video: {frame_count} cuadros en {scan_seconds:.1f} s ({frame_count / scan_seconds:.0f} cuadros/s, "
         f"{options.workers} procesos), {len(observations)} bordes, calibracion y notas {build_seconds:.1f} s; "
