@@ -4,7 +4,7 @@ description: Sacar piezas de piano desde videos. App de escritorio (PySide6 + li
 run: ./run.sh <comando> [args]
 ---
 
-# piano-lab
+# PianoLab
 
 Contrato de archivos: `docs/formats.md`. Guía de la app y atajos: `docs/app.md`. Partituras y OMR: `docs/omr.md`.
 

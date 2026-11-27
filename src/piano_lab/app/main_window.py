@@ -44,7 +44,7 @@ class HeaderBar(QFrame):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.setFixedHeight(theme.HEADER_HEIGHT)
         self.back_button = self._action_button(actions["show_library"])
-        self.title_label = ElidedLabel("piano-lab")
+        self.title_label = ElidedLabel("PianoLab")
         self.title_label.setObjectName("HeaderTitle")
         self.part_buttons = [self._action_button(actions[action_id]) for action_id in HEADER_PART_ACTIONS]
         self.fullscreen_button = self._action_button(actions["toggle_fullscreen"])
@@ -77,7 +77,7 @@ class HeaderBar(QFrame):
         button.setDefaultAction(action)
         return button
 
-    def set_work_mode(self, is_work: bool, title: str = "piano-lab") -> None:
+    def set_work_mode(self, is_work: bool, title: str = "PianoLab") -> None:
         self.back_button.setVisible(is_work)
         self.work_controls.setVisible(is_work)
         self.title_label.setText(title)
@@ -90,7 +90,7 @@ class MainWindow(QMainWindow):
     def __init__(self, settings: AppSettings | None = None) -> None:
         super().__init__()
         self.settings = settings or AppSettings()
-        self.setWindowTitle("piano-lab")
+        self.setWindowTitle("PianoLab")
         self.resize(1500, 900)
         self.queue = JobQueue(self)
         self.library_view = LibraryView()
@@ -193,7 +193,7 @@ class MainWindow(QMainWindow):
 
     def _on_title_changed(self, title: str) -> None:
         self.header.set_work_mode(True, title)
-        self.setWindowTitle(f"{title} - piano-lab")
+        self.setWindowTitle(f"{title} - PianoLab")
 
     def toggle_jobs(self) -> None:
         self.jobs_dock.setVisible(not self.jobs_dock.isVisible())
@@ -214,7 +214,7 @@ class MainWindow(QMainWindow):
             self.toasts.show_message(self.tr("Settings saved."), "success")
             return
         box = QMessageBox(QMessageBox.Icon.Question, self.tr("Language"),
-                          self.tr("The new language applies after restarting piano-lab."), parent=self)
+                          self.tr("The new language applies after restarting PianoLab."), parent=self)
         restart = box.addButton(self.tr("Restart now"), QMessageBox.ButtonRole.AcceptRole)
         box.addButton(self.tr("Later"), QMessageBox.ButtonRole.RejectRole)
         box.exec()
@@ -231,7 +231,7 @@ class MainWindow(QMainWindow):
         self.work_view.shutdown()
         if not QProcess.startDetached(sys.executable, sys.argv):
             logger.error("No se pudo relanzar %s %s", sys.executable, sys.argv)
-            self.toasts.show_message(self.tr("Could not restart: open piano-lab again by hand."), "error")
+            self.toasts.show_message(self.tr("Could not restart: open PianoLab again by hand."), "error")
             return
         QApplication.instance().quit()
 
@@ -254,7 +254,7 @@ class MainWindow(QMainWindow):
         self.library_view.refresh()
         self.stack.setCurrentWidget(self.library_view)
         self.header.set_work_mode(False)
-        self.setWindowTitle("piano-lab")
+        self.setWindowTitle("PianoLab")
         self._update_action_state()
         self.library_view.setFocus()
 
@@ -371,6 +371,7 @@ def run() -> int:
     application = QApplication(sys.argv)
     application.setOrganizationName("piano-lab")
     application.setApplicationName("piano-lab")
+    application.setApplicationDisplayName("PianoLab")
     application.setDesktopFileName("piano-lab")
     settings = AppSettings()
     install_language(settings.language)

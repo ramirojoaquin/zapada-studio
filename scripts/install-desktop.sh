@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instala el lanzador de piano-lab en el menú de aplicaciones (solo archivos en ~/.local/share).
+# Instala el lanzador de PianoLab en el menú de aplicaciones (solo archivos en ~/.local/share).
 set -euo pipefail
 TOOL_DIR="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 APPLICATIONS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
