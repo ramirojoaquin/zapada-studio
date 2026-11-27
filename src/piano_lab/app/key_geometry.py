@@ -218,6 +218,10 @@ class KeyGeometry:
         self._rects = tuple(self._clip(origin + x * scale, w * scale, is_black_key(LOWEST_PITCH + offset))
                             for offset, (x, w) in enumerate(UNIT_LAYOUT))
 
+    def layout(self) -> tuple:
+        """Lo que define dónde queda cada tecla: dos geometrías con el mismo layout dibujan igual."""
+        return (self.width, self.origin, self.scale)
+
     def _clip(self, x: float, width: float, is_black: bool) -> KeyRect:
         left, right = max(x, 0.0), min(x + width, self.width)
         if right <= left:

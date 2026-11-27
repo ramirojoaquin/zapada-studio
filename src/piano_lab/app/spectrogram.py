@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 from PySide6.QtCore import QRectF
-from PySide6.QtGui import QImage, QPainter
+from PySide6.QtGui import QImage
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +36,13 @@ def build_color_table() -> np.ndarray:
 
 
 COLOR_TABLE = build_color_table()
+
+
+@dataclass(frozen=True)
+class TilePlacement:
+    index: int
+    target: tuple[float, float, float, float]
+    uv: tuple[float, float, float, float]
 
 
 @dataclass(frozen=True)
@@ -109,9 +116,11 @@ class SpectrogramTiles:
         last = min(len(self.info.tiles) - 1, int(end // self.info.tile_seconds))
         return range(first, last + 1)
 
-    def draw(self, painter: QPainter, plot: QRectF, window_start: float, window_end: float) -> None:
-        """Dibuja las teselas visibles; x en segundos de video, y cubre todo el alto del área (88 teclas)."""
+    def placements(self, plot: QRectF, window_start: float, window_end: float) -> list[TilePlacement]:
+        """Dónde va cada tesela visible ya cargada: x en segundos de video, y cubre todo el alto del área (88
+        teclas); coordenadas de textura de 0 a 1 de la parte que se ve."""
         seconds_to_x = plot.width() / (window_end - window_start)
+        placed: list[TilePlacement] = []
         for index in self.visible_tile_indexes(window_start, window_end):
             image = self.tile_image(index)
             if image is None:
@@ -122,12 +131,9 @@ class SpectrogramTiles:
             visible_end = min(window_end, tile_end)
             if visible_end <= visible_start:
                 continue
-            source = QRectF(
-                (visible_start - tile_start) * self.info.pixels_per_second, 0,
-                (visible_end - visible_start) * self.info.pixels_per_second, image.height(),
-            )
-            target = QRectF(
-                plot.left() + (visible_start - window_start) * seconds_to_x, plot.top(),
-                (visible_end - visible_start) * seconds_to_x, plot.height(),
-            )
-            painter.drawImage(target, image, source)
+            u0 = (visible_start - tile_start) * self.info.pixels_per_second / image.width()
+            u1 = (visible_end - tile_start) * self.info.pixels_per_second / image.width()
+            target = (plot.left() + (visible_start - window_start) * seconds_to_x, plot.top(),
+                      (visible_end - visible_start) * seconds_to_x, plot.height())
+            placed.append(TilePlacement(index, target, (u0, 0.0, u1, 1.0)))
+        return placed

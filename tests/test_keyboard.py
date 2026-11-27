@@ -1,16 +1,16 @@
 """KeyboardWidget: teclas encendidas por mano, desvanecimiento, pedal, clics y edición de la alineación."""
-import numpy as np
 import pytest
-from PySide6.QtCore import QPoint, QPointF, Qt
+from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QWidget
 
+from gpu_raster import render_scene
 from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.key_geometry import KeyboardCalibration, ManualAlignment, VideoRect
 from piano_lab.app.keyboard import (
-    HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN, RELEASE_SECONDS, HandNoteIndex, KeyboardWidget, VisualPalette, pitch_name,
-    velocity_strength,
+    HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN, RELEASE_SECONDS, HandNoteIndex, KeyboardWidget, OverlayKeyboard,
+    VisualPalette, mask_channel, pitch_name, velocity_strength,
 )
 from piano_lab.app.note_index import NoteIndex
 
@@ -39,10 +39,7 @@ def make_keyboard(width=1040, height=100):
 
 
 def render(widget) -> QImage:
-    image = QImage(widget.size(), QImage.Format.Format_ARGB32_Premultiplied)
-    image.fill(Qt.GlobalColor.transparent)
-    widget.render(image)
-    return image
+    return render_scene(widget)
 
 
 def test_hand_note_index_conserva_la_mano_y_filtra_como_note_index():
@@ -106,7 +103,7 @@ def test_estilo_overlay_es_translucido_y_el_normal_opaco():
     widget.set_time(0.0)
     assert render(widget).pixelColor(5, 50).alpha() == 255
     widget.set_style("overlay")
-    assert widget.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+    assert widget.clear_color().alpha() == 0
     idle = render(widget).pixelColor(int(widget.key_geometry().key(62).center), 90)
     assert idle.alpha() == 0
     widget.set_time(1.2)
@@ -215,3 +212,61 @@ def test_segunda_fuente_marca_las_teclas_en_el_color_de_comparacion():
     pixel = render(widget).pixelColor(int(key.center), 94)
     compare = VisualPalette().compare
     assert abs(pixel.hue() - compare.hue()) < 12
+
+
+def test_teclado_sobre_el_video_se_dibuja_en_su_lugar_y_pide_repintar_al_anfitrion():
+    host = QWidget()
+    host.resize(1040, 300)
+    repaints = []
+    host.update = lambda: repaints.append(True)
+    overlay = OverlayKeyboard(None, host)
+    overlay.set_geometry_mode("full")
+    overlay.set_notes(HandNoteIndex(make_notes()))
+    overlay.set_time(1.2)
+    overlay.update()
+    assert repaints == []
+    overlay.show()
+    overlay.setGeometry(0, 180, 1040, 100)
+    assert overlay.isVisible() and overlay.width() == 1040 and overlay.height() == 100
+    assert repaints
+    image = render(overlay)
+    assert image.pixelColor(int(overlay.key_geometry().key(62).center), 90).alpha() == 0
+    assert image.pixelColor(int(overlay.key_geometry().key(60).center), 90).alpha() > 0
+
+
+def test_canales_de_mascara_separan_blancas_vecinas_y_negras():
+    assert mask_channel(61) == 1
+    assert {mask_channel(60), mask_channel(62)} == {0, 2}
+    assert mask_channel(64) == mask_channel(60)
+
+
+def test_tecla_blanca_encendida_no_tine_a_su_vecina():
+    widget = make_keyboard()
+    widget.set_notes(HandNoteIndex([{"pitch": 64, "start": 0.0, "end": 5.0, "velocity": 127, "hand": "R"}]))
+    widget.set_time(1.0)
+    image = render(widget)
+    geometry = widget.key_geometry()
+    neighbor = geometry.key(65)
+    assert image.pixelColor(int(neighbor.x + 1), 90) == render_idle(widget).pixelColor(int(neighbor.x + 1), 90)
+
+
+def render_idle(widget) -> QImage:
+    widget.set_time(-10.0)
+    return render(widget)
+
+
+def test_la_version_de_geometria_cambia_solo_si_las_teclas_se_mueven():
+    widget = make_keyboard(width=1920)
+    version = widget.geometry_version()
+    widget.set_geometry_mode("full")
+    assert widget.geometry_version() == version
+    widget.set_calibration(CALIBRATION)
+    assert widget.geometry_version() == version
+    widget.set_geometry_mode("aligned")
+    moved = widget.geometry_version()
+    assert moved != version
+    widget.set_geometry_mode("full")
+    widget.set_geometry_mode("aligned")
+    assert widget.geometry_version() == moved
+    widget.set_geometry_mode("full")
+    assert widget.geometry_version() == moved + 1

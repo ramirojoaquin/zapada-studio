@@ -3,14 +3,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QMouseEvent, QPainter, QPen, QWheelEvent
+from PySide6.QtGui import QColor, QFont, QFontMetricsF, QImage, QMouseEvent, QPainter, QPen, QWheelEvent
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from piano_lab.app import theme
 from piano_lab.app.clock import PlaybackClock
-from piano_lab.app.keyboard import HAND_LEFT, HAND_RIGHT, visible_hands
-from piano_lab.app.note_index import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, NoteIndex, is_black_key
+from piano_lab.app.gpu import QuadBatch, RhiCanvas, TextAtlas, clip_rects, new_layer, premultiplied, snap_rects
+from piano_lab.app.keyboard import HAND_LEFT, HAND_RIGHT
+from piano_lab.app.note_index import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, NoteIndex, VisibleNotes, is_black_key
 from piano_lab.app.spectrogram import SpectrogramTiles
 
 KEYBOARD_WIDTH = 62
@@ -23,6 +25,8 @@ UNKNOWN_VELOCITY_ALPHA = 215
 MIN_ALPHA = 70
 MAX_ALPHA = 255
 ZOOM_FACTOR = 1.2
+DASH_LENGTH = 4.0
+DASH_GAP = 2.0
 
 
 @dataclass
@@ -33,22 +37,6 @@ class RollLayer:
     index: NoteIndex
     color: QColor
     is_hand_colored: bool = False
-
-
-def velocity_to_alpha(velocity: int) -> int:
-    """Velocidad MIDI (1 a 127) a opacidad; 0 es desconocida (fuente de video) y va con opacidad fija."""
-    if velocity <= 0:
-        return UNKNOWN_VELOCITY_ALPHA
-    return int(MIN_ALPHA + (MAX_ALPHA - MIN_ALPHA) * min(velocity, 127) / 127)
-
-
-def note_color(layer_color: QColor, hand: int | None) -> QColor:
-    """Color de una nota: el de su mano si se conoce (derecha ámbar, izquierda celeste), si no el de la capa."""
-    if hand == HAND_RIGHT:
-        return theme.RIGHT_HAND
-    if hand == HAND_LEFT:
-        return theme.LEFT_HAND
-    return layer_color
 
 
 def window_bounds(now: float, window_seconds: float) -> tuple[float, float]:
@@ -62,18 +50,62 @@ def format_time(seconds: float) -> str:
     return f"{total // 60}:{total % 60:02d}"
 
 
-class PianoRollWidget(QWidget):
+def vertical_line(x: float, plot: QRectF, width: float = 1.0) -> tuple[float, float, float, float]:
+    """Línea vertical de `width` px centrada en x, como el lápiz de QPainter (con su extremo cuadrado)."""
+    return (x - width / 2, plot.top() - width / 2, width, plot.height() + width)
+
+
+def dashed_line(x: float, plot: QRectF) -> list[tuple[float, float, float, float]]:
+    """Trazos de Qt.DashLine de 1 px: 4 px de trazo y 2 de hueco, cada trazo con su extremo cuadrado."""
+    dashes = []
+    y = plot.top()
+    while y < plot.bottom():
+        dashes.append((x - 0.5, y - 0.5, 1.0, min(DASH_LENGTH, plot.bottom() - y) + 1.0))
+        y += DASH_LENGTH + DASH_GAP
+    return dashes
+
+
+def build_roll_notes(visible: VisibleNotes, hands: np.ndarray | None, layer_color: QColor, plot: QRectF,
+                     window_start: float, seconds_to_x: float, row_height: float) -> tuple[np.ndarray, np.ndarray]:
+    """Rectángulos y colores premultiplicados de las notas visibles de una capa (sin bucles de Python).
+
+    El color es el de la mano si se conoce (derecha ámbar, izquierda celeste) y si no el de la capa; la opacidad
+    sale de la velocidad MIDI (1 a 127), y la desconocida (0, fuente de video) va con opacidad fija."""
+    x0 = plot.left() + (visible.starts - window_start) * seconds_to_x
+    width = np.maximum(2.0, (visible.ends - visible.starts) * seconds_to_x - 1.0)
+    top = plot.top() + (HIGHEST_PITCH - visible.pitches.astype(np.float64)) * plot.height() / KEY_COUNT + 0.5
+    height = np.full(len(x0), max(1.0, row_height - 1.0))
+    rects = np.stack([x0, top, width, height], axis=1)
+    velocity = visible.velocities.astype(np.float64)
+    alpha = np.where(velocity <= 0, UNKNOWN_VELOCITY_ALPHA,
+                     (MIN_ALPHA + (MAX_ALPHA - MIN_ALPHA) * np.minimum(velocity, 127) / 127).astype(np.int64)) / 255.0
+    bases = np.array([[color.redF(), color.greenF(), color.blueF()] for color in
+                      (layer_color, theme.RIGHT_HAND, theme.LEFT_HAND)])
+    choice = np.zeros(len(x0), dtype=np.int64)
+    if hands is not None:
+        choice = np.where(hands == HAND_RIGHT, 1, np.where(hands == HAND_LEFT, 2, 0))
+    colors = np.empty((len(x0), 4), dtype=np.float32)
+    colors[:, :3] = bases[choice] * alpha[:, None]
+    colors[:, 3] = alpha
+    return rects, colors
+
+
+class PianoRollWidget(RhiCanvas):
     seek_requested = Signal(float)
     window_changed = Signal(float)
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.clock = clock
+        self._layers_key: tuple | None = None
+        self._rows_image = self._keyboard_image_cache = QImage()
+        self._keyboard_key: tuple | None = None
         self.layers: list[RollLayer] = []
         self.window_seconds = DEFAULT_WINDOW_SECONDS
         self.spectrogram: SpectrogramTiles | None = None
         self.is_spectrogram_visible = False
         self.spectrogram_opacity = 0.75
+        self._spectrogram_keys: set[str] = set()
         self.marker_times: list[float] = []
         self.loop_range: tuple[float, float] | None = None
         self.setMinimumHeight(160)
@@ -81,6 +113,7 @@ class PianoRollWidget(QWidget):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self._label_font = QFont()
         self._label_font.setPixelSize(10)
+        self._labels = TextAtlas(self._label_font, "roll.labels")
 
     def set_layers(self, layers: list[RollLayer]) -> None:
         self.layers = layers
@@ -122,32 +155,22 @@ class PianoRollWidget(QWidget):
     def _row_top(self, pitch: int, plot: QRectF) -> float:
         return plot.top() + (HIGHEST_PITCH - pitch) * plot.height() / KEY_COUNT
 
-    def paintEvent(self, _event) -> None:
-        painter = QPainter(self)
-        now = self.clock.now()
-        plot = self.plot_rect()
-        start, end = window_bounds(now, self.window_seconds)
-        seconds_to_x = plot.width() / (end - start)
-        row_height = plot.height() / KEY_COUNT
-        painter.fillRect(self.rect(), theme.BACKGROUND)
-        self._paint_rows(painter, plot, row_height)
-        if self.is_spectrogram_visible and self.spectrogram is not None:
-            painter.setOpacity(self.spectrogram_opacity)
-            painter.setClipRect(plot)
-            self.spectrogram.draw(painter, plot, start, end)
-            painter.setClipping(False)
-            painter.setOpacity(1.0)
-        painter.setClipRect(plot)
-        self._paint_grid_and_ranges(painter, plot, start, end, seconds_to_x)
-        for layer in self.layers:
-            self._paint_notes(painter, layer, plot, start, end, seconds_to_x, row_height)
-        painter.setClipping(False)
-        self._paint_header(painter, plot, start, end, seconds_to_x)
-        self._paint_keyboard(painter, plot, row_height, now)
-        playhead_x = plot.left() + (now - start) * seconds_to_x
-        painter.setPen(QPen(theme.DANGER, 2))
-        painter.drawLine(QPointF(playhead_x, plot.top()), QPointF(playhead_x, plot.bottom()))
-        painter.end()
+    def clear_color(self) -> QColor:
+        return QColor(theme.BACKGROUND)
+
+    def _static_layers(self, renderer) -> None:
+        """Fondo con las filas: se pinta con QPainter solo cuando cambia el tamaño."""
+        key = (self.width(), self.height(), self.devicePixelRatioF())
+        if self._layers_key != key:
+            plot = self.plot_rect()
+            row_height = plot.height() / KEY_COUNT
+            self._rows_image = new_layer(self.width(), self.height(), self.devicePixelRatioF())
+            painter = QPainter(self._rows_image)
+            painter.fillRect(QRectF(0, 0, self.width(), self.height()), theme.BACKGROUND)
+            self._paint_rows(painter, plot, row_height)
+            painter.end()
+            self._layers_key = key
+        renderer.set_image("roll.rows", self._rows_image, key)
 
     def _paint_rows(self, painter: QPainter, plot: QRectF, row_height: float) -> None:
         for pitch in range(LOWEST_PITCH, HIGHEST_PITCH + 1):
@@ -158,85 +181,133 @@ class PianoRollWidget(QWidget):
                 y = self._row_top(pitch, plot) + row_height
                 painter.drawLine(QPointF(plot.left(), y), QPointF(plot.right(), y))
 
-    def _paint_grid_and_ranges(self, painter: QPainter, plot: QRectF, start: float, end: float,
-                               seconds_to_x: float) -> None:
+    def _keyboard_image(self, renderer, plot: QRectF, row_height: float, now: float) -> None:
+        """Teclado de la izquierda: chico, se repinta con QPainter (mismo orden que antes: cada fila tapa el
+        rótulo de la de abajo) solo cuando cambia qué suena."""
+        sounding = tuple(frozenset(layer.index.sounding_pitches(now)) for layer in self.layers)
+        colors = tuple(layer.color.rgba() for layer in self.layers)
+        key = (self.height(), self.devicePixelRatioF(), sounding, colors)
+        if self._keyboard_key != key:
+            self._keyboard_image_cache = new_layer(KEYBOARD_WIDTH + 1, self.height(), self.devicePixelRatioF())
+            painter = QPainter(self._keyboard_image_cache)
+            painter.setClipRect(QRectF(0, plot.top(), KEYBOARD_WIDTH + 1, plot.height()))
+            painter.setFont(self._label_font)
+            for pitch in range(LOWEST_PITCH, HIGHEST_PITCH + 1):
+                top = self._row_top(pitch, plot)
+                is_black = is_black_key(pitch)
+                key_width = KEYBOARD_WIDTH * (0.62 if is_black else 1.0)
+                painter.fillRect(QRectF(0, top, KEYBOARD_WIDTH, row_height), theme.KEY_WHITE_SHADE)
+                painter.fillRect(QRectF(0, top, key_width, row_height), theme.KEY_BLACK if is_black else theme.KEY_WHITE)
+                active = [layer.color for layer, pitches in zip(self.layers, sounding) if pitch in pitches]
+                for position, color in enumerate(active):
+                    share = row_height / len(active)
+                    painter.fillRect(QRectF(0, top + position * share, KEYBOARD_WIDTH, share), color)
+                if pitch % 12 == 0:
+                    painter.setPen(theme.KEY_LABEL)
+                    painter.drawText(QPointF(KEYBOARD_WIDTH - 22, top + row_height - 1), f"C{pitch // 12 - 1}")
+            painter.setPen(QPen(theme.KEY_LABEL, 1))
+            painter.drawLine(QPointF(KEYBOARD_WIDTH, plot.top()), QPointF(KEYBOARD_WIDTH, plot.bottom()))
+            painter.end()
+            self._keyboard_key = key
+        renderer.set_image("roll.keyboard", self._keyboard_image_cache, key)
+
+    def _add_snapped(self, batch: QuadBatch, rects, colors, clip: QRectF) -> None:
+        """Rectángulos con bordes nítidos (sin antialiasing, como pintaba QPainter) recortados a `clip`."""
+        rects = np.asarray(rects, dtype=np.float64).reshape(-1, 4)
+        if not len(rects):
+            return
+        snapped = snap_rects(rects, self.devicePixelRatioF())
+        clipped, _uvs, keep = clip_rects(snapped, None, clip)
+        if not len(clipped):
+            return
+        colors = np.asarray(colors, dtype=np.float32)
+        batch.add_shapes(clipped, colors if colors.ndim == 1 else colors[keep])
+
+    def paint_scene(self, batch: QuadBatch, renderer) -> None:
+        now = self.clock.now()
+        plot = self.plot_rect()
+        start, end = window_bounds(now, self.window_seconds)
+        seconds_to_x = plot.width() / (end - start)
+        row_height = plot.height() / KEY_COUNT
+        width, height = float(self.width()), float(self.height())
+        self._static_layers(renderer)
+        batch.add_image("roll.rows", 0.0, 0.0, width, height)
+        self._add_spectrogram(batch, renderer, plot, start, end)
+        self._add_grid_and_ranges(batch, plot, start, end, seconds_to_x)
+        for layer in self.layers:
+            self._add_notes(batch, layer, plot, start, end, seconds_to_x, row_height)
+        self._add_header(batch, renderer, plot, start, end, seconds_to_x)
+        self._keyboard_image(renderer, plot, row_height, now)
+        batch.add_image("roll.keyboard", 0.0, 0.0, KEYBOARD_WIDTH + 1, height)
+        playhead_x = plot.left() + (now - start) * seconds_to_x
+        self._add_snapped(batch, [(playhead_x - 1, plot.top() - 1, 2, plot.height() + 2)], premultiplied(theme.DANGER),
+                          QRectF(0, 0, width, height))
+
+    def _add_spectrogram(self, batch: QuadBatch, renderer, plot: QRectF, start: float, end: float) -> None:
+        """Solo quedan en la GPU las teselas que se dibujan en este cuadro; las demás se liberan."""
+        drawn: set[str] = set()
+        if self.is_spectrogram_visible and self.spectrogram is not None:
+            for placement in self.spectrogram.placements(plot, start, end):
+                image = self.spectrogram.tile_image(placement.index)
+                if image is None:
+                    continue
+                key = f"roll.cqt.{placement.index}"
+                drawn.add(key)
+                renderer.set_image(key, image, image.cacheKey())
+                rects, uvs, _keep = clip_rects(np.array([placement.target]), np.array([placement.uv]), plot)
+                batch.add_images(key, rects, uvs, self.spectrogram_opacity)
+        for key in self._spectrogram_keys - drawn:
+            renderer.discard_image(key)
+        self._spectrogram_keys = drawn
+
+    def _add_grid_and_ranges(self, batch: QuadBatch, plot: QRectF, start: float, end: float,
+                             seconds_to_x: float) -> None:
         if self.loop_range is not None:
             loop_start, loop_end = self.loop_range
             x0 = plot.left() + (loop_start - start) * seconds_to_x
             x1 = plot.left() + (loop_end - start) * seconds_to_x
-            painter.fillRect(QRectF(x0, plot.top(), x1 - x0, plot.height()), theme.LOOP_FILL)
-            painter.setPen(QPen(theme.ACCENT, 1))
-            painter.drawLine(QPointF(x0, plot.top()), QPointF(x0, plot.bottom()))
-            painter.drawLine(QPointF(x1, plot.top()), QPointF(x1, plot.bottom()))
+            self._add_snapped(batch, [(x0, plot.top(), x1 - x0, plot.height())], premultiplied(theme.LOOP_FILL), plot)
+            self._add_snapped(batch, [vertical_line(x0, plot), vertical_line(x1, plot)], premultiplied(theme.ACCENT),
+                              plot)
         step = 1.0 if self.window_seconds <= 15 else (5.0 if self.window_seconds <= 40 else 10.0)
-        second = int(start // step) * step
-        painter.setPen(QPen(theme.ROLL_GRID, 1))
-        while second <= end:
-            x = plot.left() + (second - start) * seconds_to_x
-            painter.drawLine(QPointF(x, plot.top()), QPointF(x, plot.bottom()))
-            second += step
-        painter.setPen(QPen(theme.ACCENT_WARM, 1, Qt.PenStyle.DashLine))
-        for marker_time in self.marker_times:
-            if start <= marker_time <= end:
-                x = plot.left() + (marker_time - start) * seconds_to_x
-                painter.drawLine(QPointF(x, plot.top()), QPointF(x, plot.bottom()))
+        first = int(start // step) * step
+        seconds = first + step * np.arange(int((end - first) // step) + 1)
+        xs = plot.left() + (seconds - start) * seconds_to_x
+        self._add_snapped(batch, [vertical_line(x, plot) for x in xs.tolist()], premultiplied(theme.ROLL_GRID), plot)
+        dashes = [rect for marker_time in self.marker_times if start <= marker_time <= end
+                  for rect in dashed_line(plot.left() + (marker_time - start) * seconds_to_x, plot)]
+        self._add_snapped(batch, dashes, premultiplied(theme.ACCENT_WARM), plot)
 
-    def _paint_notes(self, painter: QPainter, layer: RollLayer, plot: QRectF, start: float, end: float,
-                     seconds_to_x: float, row_height: float) -> None:
+    def _add_notes(self, batch: QuadBatch, layer: RollLayer, plot: QRectF, start: float, end: float,
+                   seconds_to_x: float, row_height: float) -> None:
         visible = layer.index.visible(start, end)
-        hands = visible_hands(visible) if layer.is_hand_colored else None
-        height = max(1.0, row_height - 1.0)
-        for position, (note_start, note_end, pitch, velocity) in enumerate(zip(
-            visible.starts.tolist(), visible.ends.tolist(), visible.pitches.tolist(), visible.velocities.tolist()
-        )):
-            base = note_color(layer.color, hands[position] if hands else None)
-            color = QColor(base.red(), base.green(), base.blue(), velocity_to_alpha(velocity))
-            x0 = plot.left() + (note_start - start) * seconds_to_x
-            width = max(2.0, (note_end - note_start) * seconds_to_x - 1.0)
-            painter.fillRect(QRectF(x0, self._row_top(pitch, plot) + 0.5, width, height), color)
+        if len(visible.starts) == 0:
+            return
+        hands = getattr(visible, "hands", None) if layer.is_hand_colored else None
+        rects, colors = build_roll_notes(visible, hands, layer.color, plot, start, seconds_to_x, row_height)
+        self._add_snapped(batch, rects, colors, plot)
 
-    def _paint_header(self, painter: QPainter, plot: QRectF, start: float, end: float, seconds_to_x: float) -> None:
-        painter.fillRect(QRectF(0, 0, self.width(), HEADER_HEIGHT), theme.SURFACE)
-        painter.setFont(self._label_font)
-        painter.setPen(theme.TEXT_MUTED)
+    def _add_header(self, batch: QuadBatch, renderer, plot: QRectF, start: float, end: float,
+                    seconds_to_x: float) -> None:
+        ratio = self.devicePixelRatioF()
+        batch.add_rect(0.0, 0.0, float(self.width()), HEADER_HEIGHT, theme.SURFACE)
         step = 1.0 if self.window_seconds <= 15 else (5.0 if self.window_seconds <= 40 else 10.0)
         label_step = 2.0 if step == 1.0 and self.window_seconds > 8 else step
         second = int(start // label_step) * label_step
         while second <= end:
             if second >= 0:
                 x = plot.left() + (second - start) * seconds_to_x
-                painter.drawText(QPointF(x + 3, HEADER_HEIGHT - 5), format_time(second))
+                self._labels.add_text(batch, format_time(second), x + 3, HEADER_HEIGHT - 5, theme.TEXT_MUTED, ratio)
             second += label_step
         # Las fuentes van sobre la columna del teclado, donde no hay etiquetas de tiempo.
         names = " + ".join(layer.name for layer in self.layers)
         if names:
-            painter.fillRect(QRectF(0, 0, KEYBOARD_WIDTH, HEADER_HEIGHT), theme.SURFACE)
-            painter.setPen(theme.TEXT)
-            label_rect = QRectF(4, 0, KEYBOARD_WIDTH - 6, HEADER_HEIGHT)
-            elided = painter.fontMetrics().elidedText(names, Qt.TextElideMode.ElideRight, int(label_rect.width()))
-            painter.drawText(label_rect, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, elided)
-
-    def _paint_keyboard(self, painter: QPainter, plot: QRectF, row_height: float, now: float) -> None:
-        sounding = [(layer, layer.index.sounding_pitches(now)) for layer in self.layers]
-        painter.save()
-        painter.setClipRect(QRectF(0, plot.top(), KEYBOARD_WIDTH + 1, plot.height()))
-        painter.setFont(self._label_font)
-        for pitch in range(LOWEST_PITCH, HIGHEST_PITCH + 1):
-            top = self._row_top(pitch, plot)
-            is_black = is_black_key(pitch)
-            key_width = KEYBOARD_WIDTH * (0.62 if is_black else 1.0)
-            painter.fillRect(QRectF(0, top, KEYBOARD_WIDTH, row_height), theme.KEY_WHITE_SHADE)
-            painter.fillRect(QRectF(0, top, key_width, row_height), theme.KEY_BLACK if is_black else theme.KEY_WHITE)
-            active = [layer.color for layer, pitches in sounding if pitch in pitches]
-            for position, color in enumerate(active):
-                share = row_height / len(active)
-                painter.fillRect(QRectF(0, top + position * share, KEYBOARD_WIDTH, share), color)
-            if pitch % 12 == 0:
-                painter.setPen(theme.KEY_LABEL)
-                painter.drawText(QPointF(KEYBOARD_WIDTH - 22, top + row_height - 1), f"C{pitch // 12 - 1}")
-        painter.setPen(QPen(theme.KEY_LABEL, 1))
-        painter.drawLine(QPointF(KEYBOARD_WIDTH, plot.top()), QPointF(KEYBOARD_WIDTH, plot.bottom()))
-        painter.restore()
+            batch.add_rect(0.0, 0.0, KEYBOARD_WIDTH, HEADER_HEIGHT, theme.SURFACE)
+            metrics = QFontMetricsF(self._label_font)
+            elided = metrics.elidedText(names, Qt.TextElideMode.ElideRight, int(KEYBOARD_WIDTH - 6))
+            baseline = (HEADER_HEIGHT - metrics.height()) / 2 + metrics.ascent()
+            self._labels.add_text(batch, elided, 4.0, baseline, theme.TEXT, ratio)
+        self._labels.register(renderer)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
         if event.button() == Qt.MouseButton.LeftButton and event.position().x() >= KEYBOARD_WIDTH:

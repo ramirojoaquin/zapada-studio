@@ -10,7 +10,9 @@ from PySide6.QtGui import QImage, QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
+from gpu_raster import CapturingRenderer, render_scene
 from piano_lab.app.clock import PlaybackClock
+from piano_lab.app.gpu import QuadBatch
 from piano_lab.app.falling_roll import FallingRollWidget, load_measure_times
 from piano_lab.app.key_geometry import KeyboardCalibration
 from piano_lab.app.keyboard import HandNoteIndex, KeyboardWidget, VisualPalette
@@ -33,9 +35,7 @@ def make_roll(notes, width=1040, height=400):
 
 
 def render(widget) -> QImage:
-    image = QImage(widget.size(), QImage.Format.Format_ARGB32_Premultiplied)
-    widget.render(image)
-    return image
+    return render_scene(widget)
 
 
 def wheel(widget, delta, modifiers=Qt.KeyboardModifier.NoModifier):
@@ -196,7 +196,7 @@ def build_ballade_like_notes(count=5000, duration=586.0):
             for s, l, p, v in zip(starts, lengths, pitches, rng.integers(30, 120, count))]
 
 
-def test_pintado_a_60_fps_en_1080p_de_ancho_con_5000_notas():
+def test_cuadro_de_gpu_a_60_fps_en_1080p_de_ancho_con_5000_notas():
     clock = PlaybackClock(duration=586)
     roll = FallingRollWidget(clock)
     roll.resize(1920, 700)
@@ -205,14 +205,16 @@ def test_pintado_a_60_fps_en_1080p_de_ancho_con_5000_notas():
     roll.set_notes(HandNoteIndex(build_ballade_like_notes()))
     roll.set_measures(np.arange(2.0, 580.0, 2.1))
     roll.set_lookahead(6)
-    image = QImage(1920, 700, QImage.Format.Format_ARGB32_Premultiplied)
+    renderer = CapturingRenderer()
     timings = []
     for frame in range(240):
         clock.jump(100.0 + frame / 60)
         started = time.perf_counter()
-        roll.render(image)
+        batch = QuadBatch()
+        roll.paint_scene(batch, renderer)
+        batch.instances()
         timings.append((time.perf_counter() - started) * 1000)
     median = statistics.median(timings[10:])
     p95 = sorted(timings[10:])[int(len(timings[10:]) * 0.95)]
-    print(f"\nfalling roll 1920x700, 6 s, 5000 notas: mediana {median:.2f} ms, p95 {p95:.2f} ms")
+    print(f"\nfalling roll 1920x700, 6 s, 5000 notas, armado del cuadro: mediana {median:.2f} ms, p95 {p95:.2f} ms")
     assert median < FRAME_BUDGET_MS / 2

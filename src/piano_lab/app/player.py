@@ -1,6 +1,7 @@
-"""Reproductor: libmpv embebido con la API de render en un QOpenGLWidget, y su controlador."""
+"""Reproductor: libmpv embebido con la API de render en un widget QRhi (OpenGL), y su controlador."""
 from __future__ import annotations
 
+import ctypes
 import locale
 import logging
 from enum import Enum
@@ -8,10 +9,10 @@ from pathlib import Path
 
 import mpv
 from PySide6.QtCore import QCoreApplication, QObject, QT_TRANSLATE_NOOP, Qt, QTimer, Signal
-from PySide6.QtGui import QGuiApplication, QOpenGLContext
-from PySide6.QtOpenGLWidgets import QOpenGLWidget
+from PySide6.QtGui import QColor, QGuiApplication, QOpenGLContext
 
 from piano_lab.app.clock import PlaybackClock
+from piano_lab.app.gpu import QuadBatch, QuadRenderer, RhiCanvas
 from piano_lab.app.practice import LoopBounds, PracticeSession, has_loop_wrapped
 
 logger = logging.getLogger(__name__)
@@ -21,6 +22,7 @@ MAX_SPEED_PERCENT = 150
 SPEED_STEP_PERCENT = 5
 MAX_TRANSPOSE_SEMITONES = 12
 BACK_CACHE_BYTES = "1GiB"
+GL_GET_INTEGER = ctypes.CFUNCTYPE(None, ctypes.c_uint, ctypes.POINTER(ctypes.c_int))
 FORWARD_CACHE_BYTES = "512MiB"
 
 
@@ -68,6 +70,8 @@ def build_mpv_options(headless: bool) -> dict:
         "demuxer_max_bytes": FORWARD_CACHE_BYTES,
         "demuxer_max_back_bytes": BACK_CACHE_BYTES,
         "audio_pitch_correction": True,
+        # Con la API de render sin bloquear, mpv no debe adelantar los cuadros esperando el vsync.
+        "video_timing_offset": 0,
         "vo": "null" if headless else "libmpv",
         "log_handler": log_mpv_message,
         "loglevel": "warn",
@@ -403,8 +407,15 @@ class PlayerController(QObject):
             logger.error("mpv: falló al cerrar: %s", error)
 
 
-class MpvVideoWidget(QOpenGLWidget):
-    """Superficie de video: mpv dibuja en el framebuffer del widget con la API de render (sirve en Wayland)."""
+GL_FRAMEBUFFER_BINDING = 0x8CA6
+
+
+class MpvVideoWidget(RhiCanvas):
+    """Superficie de video: un widget QRhi (OpenGL) donde mpv dibuja con su API de render, y encima, en la misma
+    pasada, las escenas superpuestas (el teclado sobre el video). Sirve en Wayland, X11 y Windows (WGL).
+
+    mpv dibuja sin bloquear (block_for_target_time desactivado): así la interfaz no queda atada a los cuadros por
+    segundo del video y el resto de las visualizaciones se mueve a la frecuencia de la pantalla."""
 
     frame_requested = Signal()
     clicked = Signal()
@@ -415,8 +426,10 @@ class MpvVideoWidget(QOpenGLWidget):
         super().__init__(parent)
         self.is_headless = is_headless()
         self.player = create_mpv(self.is_headless)
+        self.overlays: list = []
         self._render_context: mpv.MpvRenderContext | None = None
         self._proc_address_function = mpv.MpvGlGetProcAddressFn(self._resolve_symbol)
+        self._get_integer = None
         self.frame_requested.connect(self.update)
         self.setMinimumSize(160, 90)
         self.setMouseTracking(True)
@@ -436,27 +449,52 @@ class MpvVideoWidget(QOpenGLWidget):
         """mpv solo puede abrir el vo libmpv cuando ya existe el contexto de render."""
         return self.is_headless or self._render_context is not None
 
-    def initializeGL(self) -> None:
-        if self.is_headless:
+    def clear_color(self) -> QColor:
+        return QColor(0, 0, 0)
+
+    def initialize(self, command_buffer) -> None:
+        super().initialize(command_buffer)
+        if self.is_headless or self._render_context is not None:
             return
         self._render_context = mpv.MpvRenderContext(
             self.player, "opengl", opengl_init_params={"get_proc_address": self._proc_address_function}
         )
         self._render_context.update_cb = self.frame_requested.emit
+        address = self._resolve_symbol(None, b"glGetIntegerv")
+        self._get_integer = GL_GET_INTEGER(address) if address else None
+        if self._get_integer is None:
+            logger.error("OpenGL sin glGetIntegerv: el video no se puede dibujar")
         self.render_ready.emit()
 
-    def paintGL(self) -> None:
-        if self._render_context is None:
+    def paint_scene(self, batch: QuadBatch, renderer: QuadRenderer) -> None:
+        for overlay in self.overlays:
+            if not overlay.isVisible():
+                continue
+            scene = QuadBatch()
+            overlay.paint_scene(scene, renderer)
+            place = overlay.geometry()
+            scene.translate(place.x() - self.x(), place.y() - self.y())
+            batch.extend(scene)
+
+    def render(self, command_buffer) -> None:
+        batch = QuadBatch()
+        self.paint_scene(batch, self.renderer)
+        self.render_batch(command_buffer, batch, before_draw=self._render_video)
+
+    def _render_video(self, command_buffer) -> None:
+        """mpv dibuja en el framebuffer de la pasada abierta (el de este widget), fuera del control de QRhi."""
+        if self._render_context is None or self._get_integer is None:
             return
-        ratio = self.devicePixelRatioF()
+        size = self.renderTarget().pixelSize()
+        command_buffer.beginExternal()
+        framebuffer = ctypes.c_int(0)
+        self._get_integer(GL_FRAMEBUFFER_BINDING, ctypes.byref(framebuffer))
         self._render_context.render(
             flip_y=True,
-            opengl_fbo={
-                "fbo": self.defaultFramebufferObject(),
-                "w": int(self.width() * ratio),
-                "h": int(self.height() * ratio),
-            },
+            block_for_target_time=False,
+            opengl_fbo={"fbo": framebuffer.value, "w": size.width(), "h": size.height()},
         )
+        command_buffer.endExternal()
 
     def mousePressEvent(self, event) -> None:
         """Un clic pausa; se espera el intervalo de doble clic para no pausar al pasar a pantalla completa."""
@@ -468,12 +506,17 @@ class MpvVideoWidget(QOpenGLWidget):
             self._click_timer.stop()
             self.double_clicked.emit()
 
+    def releaseResources(self) -> None:
+        self.release_render_context()
+        super().releaseResources()
+
     def release_render_context(self) -> None:
         """Libera el contexto de render con el contexto GL activo; va antes de terminar mpv."""
         if self._render_context is None:
             return
-        self.makeCurrent()
+        rhi = self.rhi()
+        if rhi is not None:
+            rhi.makeThreadLocalNativeContextCurrent()
         self._render_context.update_cb = None
         self._render_context.free()
         self._render_context = None
-        self.doneCurrent()

@@ -160,7 +160,7 @@ class TransportBar(QFrame):
 
     def update_time(self) -> None:
         self.time_label.setText(f"{format_precise_time(self.clock.now())} / {format_precise_time(self.clock.duration)}")
-        self.timeline.update()
+        self.timeline.refresh_playhead()
 
     def set_playing(self, is_playing: bool) -> None:
         self.play_button.set_playing(is_playing)

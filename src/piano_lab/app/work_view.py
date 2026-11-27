@@ -135,6 +135,7 @@ class WorkView(QWidget):
         self.overlay_animation = QPropertyAnimation(self.overlay_effect, b"opacity", self)
         self.overlay_animation.setDuration(theme.DURATION_BASE)
         self.overlay_animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self.overlay_animation.finished.connect(self._on_overlay_faded)
         self.stage.set_roll_mode(self.view_settings.roll_mode)
         self.stage.apply_sizes(self.settings.splitter_sizes(self.stage.roll_mode))
 
@@ -444,7 +445,7 @@ class WorkView(QWidget):
         self.controller.shutdown()
 
     def _repaint_visuals(self) -> None:
-        self.timeline.update()
+        self.timeline.refresh_playhead()
         if self.stage.is_part_shown("roll"):
             (self.falling if self.stage.roll_mode == "falling" else self.roll).update()
         if self.stage.is_part_shown("keyboard"):
@@ -648,11 +649,13 @@ class WorkView(QWidget):
         frame = self.stage.video_frame
         self.sidebar.setVisible(not is_fullscreen)
         self.overlay_timer.stop()
+        self.overlay_animation.stop()
         if is_fullscreen:
             self.center_layout.removeWidget(self.transport)
             self.transport.setParent(frame)
             self.transport.set_overlay(True)
             self.transport.setGraphicsEffect(self.overlay_effect)
+            self.overlay_effect.setEnabled(False)
             frame.overlay_transport = self.transport
             self.transport.show()
         else:
@@ -684,6 +687,7 @@ class WorkView(QWidget):
         self.video.unsetCursor()
         if self.overlay_effect.opacity() < 1.0:
             self.transport.show()
+            self.overlay_effect.setEnabled(True)
             self.overlay_animation.stop()
             self.overlay_animation.setStartValue(self.overlay_effect.opacity())
             self.overlay_animation.setEndValue(1.0)
@@ -693,10 +697,20 @@ class WorkView(QWidget):
         if not self.is_fullscreen or not self.controller.clock.is_playing or self.transport.underMouse():
             return
         self.video.setCursor(Qt.CursorShape.BlankCursor)
+        self.overlay_effect.setEnabled(True)
         self.overlay_animation.stop()
         self.overlay_animation.setStartValue(self.overlay_effect.opacity())
         self.overlay_animation.setEndValue(0.0)
         self.overlay_animation.start()
+
+    def _on_overlay_faded(self) -> None:
+        """Invisible, la barra se oculta (deja de repintarse a cada cuadro); opaca, sobra el efecto de opacidad,
+        que la haría pintar dos veces."""
+        if self.overlay_animation.endValue() == 0.0:
+            if self.is_fullscreen:
+                self.transport.hide()
+        else:
+            self.overlay_effect.setEnabled(False)
 
     def _on_sidebar_collapsed(self, is_collapsed: bool) -> None:
         self.settings.sidebar_collapsed = is_collapsed

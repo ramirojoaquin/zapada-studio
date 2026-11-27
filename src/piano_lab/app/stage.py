@@ -20,7 +20,7 @@ from piano_lab.app.floating_keyboard import (
     FloatingKeyboard, PanelRect, aligned_rect, default_rect, denormalize_rect, normalize_rect,
 )
 from piano_lab.app.key_geometry import KeyboardCalibration, VideoRect, fit_video_rect
-from piano_lab.app.keyboard import KeyboardWidget, VisualPalette
+from piano_lab.app.keyboard import KeyboardWidget, OverlayKeyboard, VisualPalette
 from piano_lab.app.piano_roll import PianoRollWidget
 from piano_lab.app.player import MpvVideoWidget
 from piano_lab.app.transport import shortcut_tip as tip
@@ -77,7 +77,7 @@ class VideoFrame(QWidget):
         self.setMouseTracking(True)
         video.installEventFilter(self)
         self.overlay_transport: QWidget | None = None
-        self.overlay_keyboard: KeyboardWidget | None = None
+        self.overlay_keyboard: OverlayKeyboard | None = None
         self.floating_keyboard: FloatingKeyboard | None = None
         self.floating_geometry: tuple[float, float, float, float] | None = None
         self.floating_aligned = False
@@ -355,11 +355,10 @@ class Stage(QWidget):
         roll_layout.setSpacing(0)
         roll_layout.addWidget(self.roll_toolbar)
         roll_layout.addWidget(self.roll_stack, 1)
-        self.overlay_keyboard = KeyboardWidget(clock, self.video_frame)
+        # Lo dibuja el propio video en su pasada; coordenadas de video_frame, donde el video ocupa todo.
+        self.overlay_keyboard = OverlayKeyboard(clock, self.video)
         self.overlay_keyboard.set_palette(visual_palette())
-        self.overlay_keyboard.set_style("overlay")
-        self.overlay_keyboard.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        self.overlay_keyboard.hide()
+        self.video.overlays.append(self.overlay_keyboard)
         self.floating_keyboard = FloatingKeyboard(clock, visual_palette(), self.video_frame)
         self.floating_keyboard.hide()
         self.floating_keyboard.reset_requested.connect(self.reset_floating_geometry)

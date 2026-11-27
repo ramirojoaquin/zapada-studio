@@ -2,16 +2,19 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QBrush, QColor, QFont, QLinearGradient, QMouseEvent, QPainter, QPen, QPixmap, QWheelEvent
+from PySide6.QtGui import QColor, QFont, QImage, QMouseEvent, QPainter, QPen, QWheelEvent
 from PySide6.QtWidgets import QWidget
 
 from piano_lab.app.clock import PlaybackClock
-from piano_lab.app.keyboard import HAND_UNKNOWN, VisualWidget, tr, velocity_strength, visible_hands
-from piano_lab.app.note_index import HIGHEST_PITCH, LOWEST_PITCH
+from piano_lab.app.gpu import QuadBatch, TextAtlas, new_layer, premultiplied
+from piano_lab.app.key_geometry import KeyGeometry
+from piano_lab.app.keyboard import HAND_UNKNOWN, VisualWidget, tr
+from piano_lab.app.note_index import HIGHEST_PITCH, LOWEST_PITCH, VisibleNotes
 from piano_lab.app.view_state import DEFAULT_LOOKAHEAD_SECONDS, clamp_lookahead
 
 LOOKAHEAD_WHEEL_FACTOR = 1.15
@@ -22,6 +25,7 @@ NOTE_GAP = 1.5
 ALPHA_BUCKETS = 16
 TOP_FADE_HEIGHT = 56
 GLOW_HEIGHT = 20
+GLOW_ALPHA = 120
 MIN_MEASURE_LABEL_SPACING = 34
 
 
@@ -39,6 +43,76 @@ def load_measure_times(path: Path) -> tuple[np.ndarray, np.ndarray]:
     return times[order], numbers[order]
 
 
+@dataclass(frozen=True)
+class KeyColumns:
+    """Columna de cada tecla (índice = altura - 21) en arreglos, para ubicar todas las notas de una vez."""
+
+    x: np.ndarray
+    width: np.ndarray
+    is_black: np.ndarray
+
+    @classmethod
+    def from_geometry(cls, geometry: KeyGeometry) -> KeyColumns:
+        keys = geometry.keys()
+        return cls(np.array([key.x for key in keys], dtype=np.float64),
+                   np.array([key.width for key in keys], dtype=np.float64),
+                   np.array([key.is_black for key in keys], dtype=bool))
+
+
+@dataclass(frozen=True)
+class NoteColors:
+    """Colores premultiplicados: notas [fuente, mano, negra, tramo de fuerza, activa] y brillos [fuente, mano]."""
+
+    notes: np.ndarray
+    glows: np.ndarray
+
+
+@dataclass(frozen=True)
+class NoteQuads:
+    rects: np.ndarray
+    colors: np.ndarray
+    radii: np.ndarray
+    glow_rects: np.ndarray
+    glow_colors: np.ndarray
+
+
+def build_note_quads(visible: VisibleNotes, columns: KeyColumns, now: float, height: float, lookahead: float,
+                     source: int, is_split: bool, colors: NoteColors) -> NoteQuads | None:
+    """Rectángulos redondeados de las notas visibles y el brillo de las que suenan, sin bucles de Python.
+
+    Misma cuenta que el QPainter de antes: la nota apoya su comienzo en el borde de abajo menos NOTE_GAP, mide
+    al menos MIN_NOTE_HEIGHT, ocupa la columna de su tecla menos 1 px por lado (media columna por fuente si se
+    comparan dos) y toma el color de su mano, más claro mientras suena."""
+    if len(visible.starts) == 0:
+        return None
+    key = visible.pitches.astype(np.int64) - LOWEST_PITCH
+    left = columns.x[key] + 1.0
+    width = columns.width[key] - 2.0
+    keep = columns.width[key] > 0
+    if is_split:
+        width = np.maximum(1.0, width / 2)
+        left = left + width * source
+    keep &= width >= 1.0
+    pixels_per_second = height / lookahead
+    bottom = np.minimum(height, height - (visible.starts - now) * pixels_per_second - NOTE_GAP)
+    top = height - (visible.ends - now) * pixels_per_second
+    top = np.where(bottom - top < MIN_NOTE_HEIGHT, bottom - MIN_NOTE_HEIGHT, top)
+    is_active = visible.starts <= now
+    hands = getattr(visible, "hands", None)
+    hand = np.full(len(key), HAND_UNKNOWN, dtype=np.int64) if hands is None else hands.astype(np.int64)
+    velocity = visible.velocities.astype(np.float64)
+    strength = np.where(velocity <= 0, 0.92, 0.45 + 0.55 * np.minimum(velocity, 127) / 127)
+    bucket = np.minimum(ALPHA_BUCKETS - 1, (strength * ALPHA_BUCKETS).astype(np.int64))
+    note_colors = colors.notes[source, hand, columns.is_black[key].astype(np.int64), bucket, is_active.astype(np.int64)]
+    rects = np.stack([left, top, width, bottom - top], axis=1)[keep]
+    radii = np.minimum(NOTE_RADIUS, width / 3)[keep]
+    active = keep & is_active
+    glow_rects = np.stack([left - 2.0, np.full(len(key), height - GLOW_HEIGHT), width + 4.0,
+                           np.full(len(key), float(GLOW_HEIGHT))], axis=1)[active]
+    glow_colors = colors.glows[source, hand][active]
+    return NoteQuads(rects, note_colors[keep], radii, glow_rects, glow_colors)
+
+
 class FallingRollWidget(VisualWidget):
     """Notas que caen hacia el teclado; columnas idénticas a las de KeyboardWidget con la misma configuración."""
 
@@ -50,13 +124,14 @@ class FallingRollWidget(VisualWidget):
         self._lookahead = DEFAULT_LOOKAHEAD_SECONDS
         self._measure_times = np.zeros(0)
         self._measure_numbers = np.zeros(0, dtype=np.int32)
-        self._background: QPixmap | None = None
+        self._background = QImage()
         self._background_key: tuple | None = None
-        self._brushes: dict[tuple, QBrush] = {}
-        self._fade_brush: QBrush | None = None
-        self._fade_key: tuple | None = None
-        self._label_font = QFont()
-        self._label_font.setPixelSize(10)
+        self._colors: NoteColors | None = None
+        self._columns: KeyColumns | None = None
+        self._columns_version = -1
+        label_font = QFont()
+        label_font.setPixelSize(10)
+        self._labels = TextAtlas(label_font, "falling.labels")
         self._drag_start_y: float | None = None
         self._drag_start_time = 0.0
         self.setMinimumHeight(120)
@@ -76,6 +151,10 @@ class FallingRollWidget(VisualWidget):
     def lookahead(self) -> float:
         return self._lookahead
 
+    def set_measures_from_file(self, path: Path) -> None:
+        times, numbers = load_measure_times(path)
+        self.set_measures(times, numbers)
+
     def set_measures(self, times: np.ndarray | list[float], numbers: np.ndarray | list[int] | None = None) -> None:
         """Compases a marcar con una línea; sin argumentos útiles (lista vacía) se ocultan."""
         self._measure_times = np.asarray(times, dtype=np.float64)
@@ -84,43 +163,51 @@ class FallingRollWidget(VisualWidget):
                                  else np.arange(1, count + 1, dtype=np.int32))
         self.update()
 
-    def set_measures_from_file(self, path: Path) -> None:
-        times, numbers = load_measure_times(path)
-        self.set_measures(times, numbers)
-
     def _palette_changed(self) -> None:
-        self._brushes.clear()
-        self._background = None
-        self._fade_brush = None
+        self._colors = None
+        self._background_key = None
         super()._palette_changed()
 
-    def _note_brush(self, source: int, hand: int, is_black: bool, strength: float, is_active: bool) -> QBrush:
-        bucket = min(ALPHA_BUCKETS - 1, int(strength * ALPHA_BUCKETS))
-        key = (source, hand, is_black, bucket, is_active)
-        brush = self._brushes.get(key)
-        if brush is None:
-            base = self._palette.compare if source else self._palette.hand_color(hand)
-            color = QColor(base)
-            if is_active:
-                color = color.lighter(128)
-            elif is_black:
-                color = color.darker(112)
-            alpha = 255 if is_active else round(255 * (0.5 + 0.5 * (bucket + 1) / ALPHA_BUCKETS))
-            color.setAlpha(alpha)
-            brush = QBrush(color)
-            self._brushes[key] = brush
-        return brush
+    def _note_colors(self) -> NoteColors:
+        """Los mismos colores que los pinceles de antes: más claro si suena, más oscuro en las negras, opacidad
+        por velocidad en 16 tramos; el brillo es el color de la mano con alfa 120."""
+        if self._colors is not None:
+            return self._colors
+        table = np.zeros((2, 3, 2, ALPHA_BUCKETS, 2, 4), dtype=np.float32)
+        glows = np.zeros((2, 3, 4), dtype=np.float32)
+        for source in range(2):
+            for hand in range(3):
+                base = self._palette.compare if source else self._palette.hand_color(hand)
+                glow = QColor(base)
+                glow.setAlpha(GLOW_ALPHA)
+                glows[source, hand] = premultiplied(glow)
+                for is_black in range(2):
+                    for bucket in range(ALPHA_BUCKETS):
+                        for is_active in range(2):
+                            color = QColor(base)
+                            if is_active:
+                                color = color.lighter(128)
+                            elif is_black:
+                                color = color.darker(112)
+                            color.setAlpha(255 if is_active else round(255 * (0.5 + 0.5 * (bucket + 1) / ALPHA_BUCKETS)))
+                            table[source, hand, is_black, bucket, is_active] = premultiplied(color)
+        self._colors = NoteColors(table, glows)
+        return self._colors
 
-    def _background_pixmap(self) -> QPixmap:
-        key = (self.width(), self.height(), self.devicePixelRatioF(), self._geometry_version)
-        if self._background is not None and self._background_key == key:
+    def _key_columns(self) -> KeyColumns:
+        if self._columns is None or self._columns_version != self.geometry_version():
+            self._columns = KeyColumns.from_geometry(self.key_geometry())
+            self._columns_version = self.geometry_version()
+        return self._columns
+
+    def _background_image(self) -> QImage:
+        key = (self.width(), self.height(), self.devicePixelRatioF(), self.geometry_version())
+        if self._background_key == key:
             return self._background
         palette = self._palette
-        ratio = self.devicePixelRatioF()
-        pixmap = QPixmap(round(self.width() * ratio), round(self.height() * ratio))
-        pixmap.setDevicePixelRatio(ratio)
-        pixmap.fill(palette.background)
-        painter = QPainter(pixmap)
+        image = new_layer(self.width(), self.height(), self.devicePixelRatioF())
+        image.fill(palette.background)
+        painter = QPainter(image)
         geometry = self.key_geometry()
         height = float(self.height())
         for pitch in range(LOWEST_PITCH, HIGHEST_PITCH + 1):
@@ -133,118 +220,76 @@ class FallingRollWidget(VisualWidget):
                 x = round(geometry.edge_position(pitch, "left")) + 0.5
                 painter.drawLine(QPointF(x, 0), QPointF(x, height))
         painter.end()
-        self._background = pixmap
+        self._background = image
         self._background_key = key
-        return pixmap
-
-    def _top_fade(self) -> QBrush:
-        key = (self._palette.background.rgba(), min(TOP_FADE_HEIGHT, self.height() // 4))
-        if self._fade_brush is None or self._fade_key != key:
-            fade_height = float(key[1])
-            gradient = QLinearGradient(0, 0, 0, fade_height)
-            opaque = QColor(self._palette.background)
-            clear = QColor(opaque)
-            clear.setAlpha(0)
-            gradient.setColorAt(0, opaque)
-            gradient.setColorAt(1, clear)
-            self._fade_brush = QBrush(gradient)
-            self._fade_key = key
-        return self._fade_brush
+        return image
 
     def time_to_y(self, seconds: float, now: float) -> float:
         height = self.height()
         return height - (seconds - now) * height / self._lookahead
 
-    def paintEvent(self, _event) -> None:
-        painter = QPainter(self)
-        painter.drawPixmap(0, 0, self._background_pixmap())
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setClipRect(self.rect())
-        now = self.current_time()
-        self._paint_measures(painter, now)
-        if self._second_index is not None and len(self._second_index) > 0:
-            self._paint_notes(painter, self._index, now, 0, True)
-            self._paint_notes(painter, self._second_index, now, 1, True)
-        else:
-            self._paint_notes(painter, self._index, now, 0, False)
-        fade_height = min(TOP_FADE_HEIGHT, self.height() // 4)
-        painter.fillRect(QRectF(0, 0, self.width(), fade_height), self._top_fade())
-        painter.fillRect(QRectF(0, self.height() - 1, self.width(), 1), QColor(255, 255, 255, 34))
-        painter.end()
+    def clear_color(self) -> QColor:
+        return QColor(self._palette.background)
 
-    def _paint_measures(self, painter: QPainter, now: float) -> None:
+    def paint_scene(self, batch: QuadBatch, renderer) -> None:
+        width, height = float(self.width()), float(self.height())
+        background = self._background_image()
+        renderer.set_image("falling.background", background, self._background_key)
+        batch.add_image("falling.background", 0.0, 0.0, width, height)
+        now = self.current_time()
+        self._add_measures(batch, renderer, now)
+        if self._second_index is not None and len(self._second_index) > 0:
+            self._add_notes(batch, self._index, now, 0, True)
+            self._add_notes(batch, self._second_index, now, 1, True)
+        else:
+            self._add_notes(batch, self._index, now, 0, False)
+        fade_height = float(min(TOP_FADE_HEIGHT, self.height() // 4))
+        clear = QColor(self._palette.background)
+        clear.setAlpha(0)
+        batch.add_gradient(0.0, 0.0, width, fade_height, self._palette.background, clear)
+        batch.add_rect(0.0, height - 1, width, 1.0, QColor(255, 255, 255, 34))
+
+    def _add_measures(self, batch: QuadBatch, renderer, now: float) -> None:
         times = self._measure_times
         if len(times) == 0:
             return
         first = int(np.searchsorted(times, now, side="left"))
         last = int(np.searchsorted(times, now + self._lookahead, side="right"))
+        if last <= first:
+            return
         height = self.height()
         spacing = height / self._lookahead * self._typical_measure_seconds(first, last)
-        has_labels = spacing >= MIN_MEASURE_LABEL_SPACING
-        painter.setPen(QPen(self._palette.measure_line, 1))
-        painter.setFont(self._label_font)
-        for position in range(first, last):
-            y = round(self.time_to_y(float(times[position]), now)) + 0.5
-            painter.drawLine(QPointF(0, y), QPointF(self.width(), y))
-        if has_labels:
-            painter.setPen(self._palette.text_muted)
-            for position in range(first, last):
-                y = self.time_to_y(float(times[position]), now)
-                painter.drawText(QPointF(5, y - 3), str(int(self._measure_numbers[position])))
+        ys = height - (times[first:last] - now) * height / self._lookahead
+        lines = np.zeros((last - first, 4))
+        lines[:, 1] = np.round(ys)
+        lines[:, 2] = self.width()
+        lines[:, 3] = 1.0
+        batch.add_shapes(lines, premultiplied(self._palette.measure_line))
+        if spacing >= MIN_MEASURE_LABEL_SPACING:
+            ratio = self.devicePixelRatioF()
+            for position, y in zip(range(first, last), ys.tolist()):
+                self._labels.add_text(batch, str(int(self._measure_numbers[position])), 5.0, y - 3,
+                                      self._palette.text_muted, ratio)
+            self._labels.register(renderer)
 
     def _typical_measure_seconds(self, first: int, last: int) -> float:
         if last - first >= 2:
             return float(self._measure_times[last - 1] - self._measure_times[first]) / (last - first - 1)
         return 2.0
 
-    def _paint_notes(self, painter: QPainter, index, now: float, source: int, is_split: bool) -> None:
+    def _add_notes(self, batch: QuadBatch, index, now: float, source: int, is_split: bool) -> None:
         if index is None or len(index) == 0:
             return
         visible = index.visible(now, now + self._lookahead)
-        hands = visible_hands(visible)
-        geometry = self.key_geometry()
-        keys = geometry.keys()
-        height = float(self.height())
-        pixels_per_second = height / self._lookahead
-        painter.setPen(Qt.PenStyle.NoPen)
-        active: list[tuple[float, float, int]] = []
-        for position, (start, end, pitch, velocity) in enumerate(zip(
-            visible.starts.tolist(), visible.ends.tolist(), visible.pitches.tolist(), visible.velocities.tolist()
-        )):
-            key = keys[pitch - LOWEST_PITCH]
-            if key.width <= 0:
-                continue
-            bottom = min(height, height - (start - now) * pixels_per_second - NOTE_GAP)
-            top = height - (end - now) * pixels_per_second
-            if bottom - top < MIN_NOTE_HEIGHT:
-                top = bottom - MIN_NOTE_HEIGHT
-            left, width = key.x + 1.0, key.width - 2.0
-            if is_split:
-                width = max(1.0, width / 2)
-                left += width * source
-            if width < 1.0:
-                continue
-            is_active = start <= now
-            hand = hands[position] if hands else HAND_UNKNOWN
-            painter.setBrush(self._note_brush(source, hand, key.is_black, velocity_strength(velocity), is_active))
-            radius = min(NOTE_RADIUS, width / 3)
-            painter.drawRoundedRect(QRectF(left, top, width, bottom - top), radius, radius)
-            if is_active:
-                active.append((left, width, hand))
-        self._paint_active_glow(painter, active, height, source)
-
-    def _paint_active_glow(self, painter: QPainter, active: list[tuple[float, float, int]], height: float,
-                           source: int) -> None:
-        for left, width, hand in active:
-            color = QColor(self._palette.compare if source else self._palette.hand_color(hand))
-            glow = QLinearGradient(0, height - GLOW_HEIGHT, 0, height)
-            clear = QColor(color)
-            clear.setAlpha(0)
-            color.setAlpha(120)
-            glow.setColorAt(0, clear)
-            glow.setColorAt(1, color)
-            painter.setBrush(glow)
-            painter.drawRect(QRectF(left - 2.0, height - GLOW_HEIGHT, width + 4.0, GLOW_HEIGHT))
+        quads = build_note_quads(visible, self._key_columns(), now, float(self.height()), self._lookahead, source,
+                                 is_split, self._note_colors())
+        if quads is None:
+            return
+        batch.add_shapes(quads.rects, quads.colors, radius=quads.radii)
+        if len(quads.glow_rects):
+            height = float(self.height())
+            batch.add_shapes(quads.glow_rects, np.zeros_like(quads.glow_colors), colors1=quads.glow_colors,
+                             gradient=np.tile([height - GLOW_HEIGHT, height], (len(quads.glow_rects), 1)))
 
     def wheelEvent(self, event: QWheelEvent) -> None:
         delta = event.angleDelta().y()

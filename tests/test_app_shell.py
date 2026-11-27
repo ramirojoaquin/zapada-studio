@@ -2,6 +2,7 @@
 import pytest
 from PySide6.QtCore import QCoreApplication, QSettings
 
+from gpu_raster import video_stand_in
 from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.command_palette import matches, score
 from piano_lab.app.i18n import install_language
@@ -84,9 +85,8 @@ def test_barra_lateral_se_pliega_y_cambia_de_panel(qtbot):
 
 
 def test_escenario_ordena_las_partes_segun_la_vista(qtbot):
-    from PySide6.QtWidgets import QWidget
     from piano_lab.app.stage import Stage
-    escenario = Stage(QWidget(), PlaybackClock())
+    escenario = Stage(video_stand_in(), PlaybackClock())
     qtbot.addWidget(escenario)
     assert escenario.ordered_parts() == ("video", "keyboard", "roll")
     escenario.set_roll_mode("falling")
@@ -109,14 +109,26 @@ def test_transporte_muestra_transposicion_y_loop(qtbot):
 
 
 def test_piano_roll_colorea_por_mano_y_si_no_usa_el_color_de_la_capa():
+    import numpy as np
+    from PySide6.QtCore import QRectF
+    from PySide6.QtGui import QColor
     from piano_lab.app import theme
     from piano_lab.app.keyboard import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
-    from piano_lab.app.piano_roll import note_color
-    from PySide6.QtGui import QColor
+    from piano_lab.app.note_index import VisibleNotes
+    from piano_lab.app.piano_roll import UNKNOWN_VELOCITY_ALPHA, build_roll_notes
     capa = QColor("#a78bfa")
-    assert note_color(capa, HAND_RIGHT) == theme.RIGHT_HAND
-    assert note_color(capa, HAND_LEFT) == theme.LEFT_HAND
-    assert note_color(capa, HAND_UNKNOWN) == capa and note_color(capa, None) == capa
+    visibles = VisibleNotes(np.array([1.0, 1.0, 1.0, 2.0]), np.array([2.0, 2.0, 2.0, 2.5]), np.array([60, 62, 64, 65]),
+                            np.array([127, 127, 127, 0]))
+    manos = np.array([HAND_RIGHT, HAND_LEFT, HAND_UNKNOWN, HAND_UNKNOWN])
+    plot = QRectF(62, 18, 800, 440)
+    rects, colores = build_roll_notes(visibles, manos, capa, plot, 0.0, 100.0, 5.0)
+    rgb = lambda color: [color.redF(), color.greenF(), color.blueF()]
+    assert np.allclose(colores[0, :3], rgb(theme.RIGHT_HAND)) and np.allclose(colores[1, :3], rgb(theme.LEFT_HAND))
+    assert np.allclose(colores[2, :3], rgb(capa)) and colores[2, 3] == 1.0
+    assert np.isclose(colores[3, 3], UNKNOWN_VELOCITY_ALPHA / 255)
+    assert np.allclose(rects[0], [62 + 100, 18 + (108 - 60) * 5 + 0.5, 99, 4])
+    sin_manos, _ = build_roll_notes(visibles, None, capa, plot, 0.0, 100.0, 5.0)
+    assert np.allclose(sin_manos, rects)
 
 
 def test_panel_de_marcadores_vacio_muestra_estado_centrado_y_boton_principal(qtbot):
@@ -131,15 +143,32 @@ def test_panel_de_marcadores_vacio_muestra_estado_centrado_y_boton_principal(qtb
 
 def test_teclado_superpuesto_no_dibuja_teclas_en_reposo(qtbot):
     from PySide6.QtCore import QSize
-    from PySide6.QtGui import QImage
+    from gpu_raster import render_scene
     from piano_lab.app.keyboard import KeyboardWidget
     teclado = KeyboardWidget()
     qtbot.addWidget(teclado)
     teclado.resize(QSize(880, 100))
     teclado.set_style("overlay")
-    imagen = QImage(880, 100, QImage.Format.Format_ARGB32_Premultiplied)
-    imagen.fill(0)
-    teclado.render(imagen)
+    imagen = render_scene(teclado)
     negra = teclado.key_geometry().key(61)
     assert imagen.pixelColor(int(negra.center), 30).alpha() == 0
     assert imagen.pixelColor(int(teclado.key_geometry().key(60).center), 90).alpha() == 0
+
+
+def test_la_linea_de_tiempo_repinta_solo_si_el_cabezal_cambia_de_pixel(qtbot, monkeypatch):
+    from piano_lab.app.clock import PlaybackClock
+    from piano_lab.app.timeline import TimelineWidget
+
+    clock = PlaybackClock(duration=1000.0)
+    timeline = TimelineWidget(clock)
+    qtbot.addWidget(timeline)
+    timeline.resize(500, 40)
+    timeline.grab()
+    updates: list[int] = []
+    monkeypatch.setattr(timeline, "update", lambda: updates.append(1))
+    clock.jump(0.01)
+    timeline.refresh_playhead()
+    assert updates == []
+    clock.jump(500.0)
+    timeline.refresh_playhead()
+    assert updates == [1]

@@ -49,6 +49,7 @@ class TimelineWidget(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self._font = theme.ui_font(theme.FONT_SIZE_CAPTION)
         self._time_font = theme.tabular_font(theme.FONT_SIZE_CAPTION, QFont.Weight.DemiBold)
+        self._painted_playhead: int | None = None
 
     def set_markers(self, data: MarkersData) -> None:
         self.markers = data
@@ -59,7 +60,18 @@ class TimelineWidget(QWidget):
         self.loop_start = loop_start
         self.update()
 
+    def _playhead_pixel(self) -> int:
+        x = time_to_x(self.clock.now(), self.clock.duration, float(self.width()))
+        return round(x * self.devicePixelRatioF())
+
+    def refresh_playhead(self) -> None:
+        """Repinta solo si el cabezal se movió al menos un píxel físico: repintar un widget común obliga a subir
+        de nuevo toda la ventana a la GPU, y a 60 cuadros por segundo eso se nota."""
+        if self._playhead_pixel() != self._painted_playhead:
+            self.update()
+
     def paintEvent(self, _event) -> None:
+        self._painted_playhead = self._playhead_pixel()
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         duration = self.clock.duration

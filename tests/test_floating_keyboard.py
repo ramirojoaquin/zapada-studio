@@ -2,6 +2,7 @@
 import pytest
 from PySide6.QtCore import QPointF, QSettings
 
+from gpu_raster import video_stand_in
 from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.floating_keyboard import (MIN_HEIGHT, MIN_WIDTH, SNAP_DISTANCE, PanelRect, aligned_rect,
                                              clamp_rect, default_rect, denormalize_rect, normalize_rect,
@@ -136,9 +137,8 @@ def test_transporte_se_compacta_en_pantallas_angostas(qtbot):
 
 
 def test_teclado_flotante_solo_en_pantalla_completa_separada(qtbot):
-    from PySide6.QtWidgets import QWidget
     from piano_lab.app.stage import Stage
-    escenario = Stage(QWidget(), PlaybackClock())
+    escenario = Stage(video_stand_in(), PlaybackClock())
     qtbot.addWidget(escenario)
     assert escenario.floating_keyboard.isHidden()
     escenario.set_fullscreen(True, "floating")
@@ -151,9 +151,8 @@ def test_teclado_flotante_solo_en_pantalla_completa_separada(qtbot):
 
 
 def test_boton_de_pantalla_completa_aparece_al_pasar_el_mouse(qtbot):
-    from PySide6.QtWidgets import QWidget
     from piano_lab.app.stage import Stage
-    escenario = Stage(QWidget(), PlaybackClock())
+    escenario = Stage(video_stand_in(), PlaybackClock())
     qtbot.addWidget(escenario)
     escenario.show()
     qtbot.waitExposed(escenario)
@@ -164,9 +163,8 @@ def test_boton_de_pantalla_completa_aparece_al_pasar_el_mouse(qtbot):
 
 
 def test_cabecera_del_panel_flotante_siempre_a_la_vista(qtbot):
-    from PySide6.QtWidgets import QWidget
     from piano_lab.app.stage import Stage
-    escenario = Stage(QWidget(), PlaybackClock())
+    escenario = Stage(video_stand_in(), PlaybackClock())
     qtbot.addWidget(escenario)
     escenario.resize(1200, 700)
     escenario.show()
@@ -194,9 +192,8 @@ CALIBRACION = KeyboardCalibration(frame_width=1920, frame_height=1080, line_y=49
 
 
 def _escenario_pantalla_completa(qtbot, ancho=1920, alto=1080):
-    from PySide6.QtWidgets import QWidget
     from piano_lab.app.stage import Stage
-    escenario = Stage(QWidget(), PlaybackClock())
+    escenario = Stage(video_stand_in(), PlaybackClock())
     qtbot.addWidget(escenario)
     escenario.resize(ancho, alto)
     escenario.show()
