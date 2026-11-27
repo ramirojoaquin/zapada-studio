@@ -4,6 +4,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 MAX_SPEED_PERCENT = 100
+DEFAULT_START_PERCENT = 50
+DEFAULT_STEP_PERCENT = 10
+DEFAULT_REPETITIONS = 3
 WRAP_END_MARGIN_SECONDS = 0.6
 WRAP_START_MARGIN_SECONDS = 0.6
 

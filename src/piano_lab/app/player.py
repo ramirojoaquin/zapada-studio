@@ -20,6 +20,10 @@ logger = logging.getLogger(__name__)
 MIN_SPEED_PERCENT = 25
 MAX_SPEED_PERCENT = 150
 SPEED_STEP_PERCENT = 5
+DEFAULT_SPEED_PERCENT = 100
+DEFAULT_TRANSPOSE_SEMITONES = 0
+DEFAULT_VOLUME_PERCENT = 100
+DEFAULT_MIX_BALANCE = 0.5
 MAX_TRANSPOSE_SEMITONES = 12
 BACK_CACHE_BYTES = "1GiB"
 GL_GET_INTEGER = ctypes.CFUNCTYPE(None, ctypes.c_uint, ctypes.POINTER(ctypes.c_int))
@@ -31,6 +35,8 @@ class ListeningMode(Enum):
     TRANSCRIPTION = "midi"
     BOTH = "both"
 
+
+DEFAULT_LISTENING_MODE = ListeningMode.ORIGINAL
 
 LISTENING_LABELS = {
     ListeningMode.ORIGINAL: QT_TRANSLATE_NOOP("Listening", "Original"),
@@ -144,15 +150,15 @@ class PlayerController(QObject):
         super().__init__(parent)
         self.player = player
         self.clock = PlaybackClock()
-        self.speed_percent = 100
-        self.transpose_semitones = 0
+        self.speed_percent = DEFAULT_SPEED_PERCENT
+        self.transpose_semitones = DEFAULT_TRANSPOSE_SEMITONES
         self.loop_start: float | None = None
         self.loop_end: float | None = None
         self.practice: PracticeSession | None = None
-        self.listening_mode = ListeningMode.ORIGINAL
+        self.listening_mode = DEFAULT_LISTENING_MODE
         self.transcription_path: Path | None = None
-        self.mix_balance = 0.5
-        self.volume_percent = 100
+        self.mix_balance = DEFAULT_MIX_BALANCE
+        self.volume_percent = DEFAULT_VOLUME_PERCENT
         self.is_muted = False
         self._previous_time = 0.0
         self.is_terminated = False

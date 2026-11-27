@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 from piano_lab import library
 from piano_lab.app import theme
 from piano_lab.app.i18n import DEFAULT_LANGUAGE, LANGUAGES
+from piano_lab.app.reset_default import enable_reset_on_right_click
 from piano_lab.app.view_state import DEFAULT_LOOKAHEAD_SECONDS, MAX_LOOKAHEAD_SECONDS, MIN_LOOKAHEAD_SECONDS, clamp_lookahead
 
 ORGANIZATION = "piano-lab"
@@ -197,6 +198,9 @@ class SettingsDialog(QDialog):
         self.lookahead_spin.setDecimals(1)
         self.lookahead_spin.setSuffix(" s")
         self.lookahead_spin.setValue(settings.default_lookahead)
+        enable_reset_on_right_click(
+            self.lookahead_spin, lambda: self.lookahead_spin.setValue(DEFAULT_LOOKAHEAD_SECONDS),
+            f"{DEFAULT_LOOKAHEAD_SECONDS:.1f} s")
         self.fullscreen_combo = QComboBox()
         for code in FULLSCREEN_KEYBOARD_CHOICES:
             self.fullscreen_combo.addItem(settings_label(FULLSCREEN_KEYBOARD_LABELS[code]), code)

@@ -24,7 +24,11 @@ from piano_lab.app.keyboard import KeyboardWidget, OverlayKeyboard, VisualPalett
 from piano_lab.app.piano_roll import PianoRollWidget
 from piano_lab.app.player import MpvVideoWidget
 from piano_lab.app.transport import shortcut_tip as tip
-from piano_lab.app.view_state import MAX_LOOKAHEAD_SECONDS, MIN_LOOKAHEAD_SECONDS
+from piano_lab.app.reset_default import enable_reset_on_right_click
+from piano_lab.app.view_state import (
+    DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_ROLL_MODE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT, MAX_LOOKAHEAD_SECONDS,
+    MIN_LOOKAHEAD_SECONDS,
+)
 
 PARTS = ("video", "keyboard", "roll")
 PART_ORDER = {"scroll": ("video", "keyboard", "roll"), "falling": ("video", "roll", "keyboard")}
@@ -260,6 +264,7 @@ class RollToolbar(QFrame):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self.default_lookahead = DEFAULT_LOOKAHEAD_SECONDS
         self.setObjectName("RollToolbar")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.source_combo = QComboBox()
@@ -272,7 +277,7 @@ class RollToolbar(QFrame):
         self.spectrogram_check = ChipButton(self.tr("Spectrogram"), "ph.waves", tip("toggle_spectrogram"), True)
         self.spectrogram_slider = QSlider(Qt.Orientation.Horizontal)
         self.spectrogram_slider.setRange(10, 100)
-        self.spectrogram_slider.setValue(75)
+        self.spectrogram_slider.setValue(DEFAULT_SPECTROGRAM_OPACITY_PERCENT)
         self.spectrogram_slider.setFixedWidth(80)
         self.spectrogram_slider.setToolTip(self.tr("Spectrogram opacity"))
         self.spectrogram_slider.hide()
@@ -285,7 +290,7 @@ class RollToolbar(QFrame):
         self.lookahead_slider.setRange(int(MIN_LOOKAHEAD_SECONDS * 2), int(MAX_LOOKAHEAD_SECONDS * 2))
         self.lookahead_slider.setFixedWidth(110)
         self.lookahead_slider.setToolTip(self.tr("Seconds of upcoming notes  (Ctrl+wheel on the notes)"))
-        self.lookahead_label = QLabel("4.0 s")
+        self.lookahead_label = QLabel(f"{DEFAULT_LOOKAHEAD_SECONDS:.1f} s")
         self.lookahead_label.setFont(theme.tabular_font(theme.FONT_SIZE_SMALL))
         self.lookahead_label.setMinimumWidth(40)
         self.zoom_out_button = IconButton("ph.magnifying-glass-minus", tip("zoom_out"), size=30)
@@ -310,7 +315,14 @@ class RollToolbar(QFrame):
             layout.addWidget(widget)
         self.spectrogram_check.toggled.connect(self.spectrogram_slider.setVisible)
         self.lookahead_slider.valueChanged.connect(lambda value: self.lookahead_requested.emit(value / 2))
-        self.set_view_mode("scroll")
+        enable_reset_on_right_click(
+            self.spectrogram_slider, lambda: self.spectrogram_slider.setValue(DEFAULT_SPECTROGRAM_OPACITY_PERCENT),
+            f"{DEFAULT_SPECTROGRAM_OPACITY_PERCENT}%")
+        enable_reset_on_right_click(
+            self.lookahead_slider, lambda: self.lookahead_slider.setValue(round(self.default_lookahead * 2)))
+        enable_reset_on_right_click(
+            self.view_mode, lambda: self.view_mode.choose(DEFAULT_ROLL_MODE), self.view_mode.button(DEFAULT_ROLL_MODE).text())
+        self.set_view_mode(DEFAULT_ROLL_MODE)
 
     def set_view_mode(self, mode: str) -> None:
         self.view_mode.set_current(mode)
@@ -320,6 +332,10 @@ class RollToolbar(QFrame):
         for widget in (self.zoom_in_button, self.zoom_out_button, self.spectrogram_check):
             widget.setVisible(not is_falling)
         self.spectrogram_slider.setVisible(not is_falling and self.spectrogram_check.isChecked())
+
+    def set_default_lookahead(self, seconds: float) -> None:
+        """Valor al que vuelve el deslizador con clic derecho: el de los ajustes."""
+        self.default_lookahead = seconds
 
     def set_lookahead(self, seconds: float) -> None:
         self.lookahead_slider.blockSignals(True)
@@ -373,7 +389,7 @@ class Stage(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.splitter)
-        self.roll_mode = "scroll"
+        self.roll_mode = DEFAULT_ROLL_MODE
         self.visible_parts = {name: True for name in PARTS}
         self.is_fullscreen = False
         self.fullscreen_keyboard = "overlay"

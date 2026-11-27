@@ -10,7 +10,9 @@ from PySide6.QtWidgets import (
 
 from piano_lab.app import theme
 from piano_lab.app.icons import icon
-from piano_lab.app.player import MAX_SPEED_PERCENT, MIN_SPEED_PERCENT, SPEED_STEP_PERCENT
+from piano_lab.app.player import (
+    DEFAULT_SPEED_PERCENT, DEFAULT_VOLUME_PERCENT, MAX_SPEED_PERCENT, MIN_SPEED_PERCENT, SPEED_STEP_PERCENT,
+)
 
 SPEED_SLIDER_WIDTH = 120
 SPEED_SLIDER_COMPACT_WIDTH = 72
@@ -148,6 +150,11 @@ class SegmentedControl(QFrame):
         if key in self._buttons:
             self._buttons[key].setChecked(True)
 
+    def choose(self, key: str) -> None:
+        """Elige la opción como si el usuario la hubiera pulsado: marca el botón y emite selected."""
+        self.set_current(key)
+        self.selected.emit(key)
+
     def _on_clicked(self, button: QToolButton) -> None:
         self.selected.emit(button.property("key"))
 
@@ -205,7 +212,7 @@ class SpeedControl(QFrame):
         self.slider.setRange(MIN_SPEED_PERCENT, MAX_SPEED_PERCENT)
         self.slider.setSingleStep(SPEED_STEP_PERCENT)
         self.slider.setPageStep(SPEED_STEP_PERCENT)
-        self.slider.setValue(100)
+        self.slider.setValue(DEFAULT_SPEED_PERCENT)
         self.slider.setFixedWidth(SPEED_SLIDER_WIDTH)
         self.slider.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.slider.setToolTip(tooltip)
@@ -215,7 +222,7 @@ class SpeedControl(QFrame):
         self.value_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.value_button.setFont(theme.tabular_font(theme.FONT_SIZE))
         self.value_button.setFixedWidth(52)
-        self.value_button.setText("100%")
+        self.value_button.setText(f"{DEFAULT_SPEED_PERCENT}%")
         self.value_button.setToolTip(self.tr("Back to 100%  (\\)"))
         layout = QHBoxLayout(self)
         layout.setContentsMargins(6, 2, 4, 2)
@@ -227,7 +234,7 @@ class SpeedControl(QFrame):
         layout.addWidget(self.plus_button)
         self.minus_button.clicked.connect(lambda: self.speed_requested.emit(self.speed() - SPEED_STEP_PERCENT))
         self.plus_button.clicked.connect(lambda: self.speed_requested.emit(self.speed() + SPEED_STEP_PERCENT))
-        self.value_button.clicked.connect(lambda: self.speed_requested.emit(100))
+        self.value_button.clicked.connect(lambda: self.speed_requested.emit(DEFAULT_SPEED_PERCENT))
         self.slider.valueChanged.connect(self._on_slider)
 
     def speed(self) -> int:
@@ -246,7 +253,7 @@ class SpeedControl(QFrame):
         self.slider.setValue(percent)
         self.slider.blockSignals(False)
         self.value_button.setText(f"{percent}%")
-        color = theme.TEXT_MUTED if percent == 100 else theme.ACCENT
+        color = theme.TEXT_MUTED if percent == DEFAULT_SPEED_PERCENT else theme.ACCENT
         self.value_button.setStyleSheet(f"color: {color.name()};")
         self.minus_button.setEnabled(percent > MIN_SPEED_PERCENT)
         self.plus_button.setEnabled(percent < MAX_SPEED_PERCENT)
@@ -267,7 +274,7 @@ class VolumeControl(QWidget):
         self.mute_button = IconButton("ph.speaker-high", tooltip, is_checkable=True)
         self.slider = QSlider(Qt.Orientation.Horizontal)
         self.slider.setRange(0, 100)
-        self.slider.setValue(100)
+        self.slider.setValue(DEFAULT_VOLUME_PERCENT)
         self.slider.setFixedWidth(88)
         self.slider.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         layout = QHBoxLayout(self)

@@ -14,6 +14,7 @@ from piano_lab.app.gpu import QuadBatch, RhiCanvas, TextAtlas, clip_rects, new_l
 from piano_lab.app.keyboard import HAND_LEFT, HAND_RIGHT
 from piano_lab.app.note_index import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, NoteIndex, VisibleNotes, is_black_key
 from piano_lab.app.spectrogram import SpectrogramTiles
+from piano_lab.app.view_state import DEFAULT_SPECTROGRAM_OPACITY_PERCENT
 
 KEYBOARD_WIDTH = 62
 HEADER_HEIGHT = 18
@@ -104,7 +105,7 @@ class PianoRollWidget(RhiCanvas):
         self.window_seconds = DEFAULT_WINDOW_SECONDS
         self.spectrogram: SpectrogramTiles | None = None
         self.is_spectrogram_visible = False
-        self.spectrogram_opacity = 0.75
+        self.spectrogram_opacity = DEFAULT_SPECTROGRAM_OPACITY_PERCENT / 100
         self._spectrogram_keys: set[str] = set()
         self.marker_times: list[float] = []
         self.loop_range: tuple[float, float] | None = None

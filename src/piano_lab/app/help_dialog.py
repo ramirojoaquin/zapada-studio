@@ -30,7 +30,8 @@ def build_shortcuts_html() -> str:
     mouse = QCoreApplication.translate(
         "Help", "With the mouse: click the notes or the progress bar to jump there; click the video to pause or "
         "resume and double click it for fullscreen. Ctrl+K opens the command palette with every action, "
-        "including the ones without a key."
+        "including the ones without a key. Right click on a slider, a stepper, a spin box or the listening and "
+        "view buttons sets it back to its default value."
     )
     parts.append(f"<p style='color:{theme.TEXT_MUTED.name()}'>{escape(mouse)}</p>")
     return "".join(parts)

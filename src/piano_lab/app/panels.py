@@ -11,8 +11,9 @@ from piano_lab.app import theme
 from piano_lab.app.icons import icon
 from piano_lab.app.jobs import PIPELINE_LABELS, pipeline_label
 from piano_lab.app.markers_store import MarkersDocument
-from piano_lab.app.player import PlayerController
-from piano_lab.app.practice import PracticeSession
+from piano_lab.app.player import DEFAULT_MIX_BALANCE, PlayerController
+from piano_lab.app.practice import DEFAULT_REPETITIONS, DEFAULT_START_PERCENT, DEFAULT_STEP_PERCENT, PracticeSession
+from piano_lab.app.reset_default import enable_reset_on_right_click
 from piano_lab.app.transport import format_precise_time
 
 STEP_ICONS = {
@@ -283,16 +284,20 @@ class PracticePanel(QWidget):
         self.start_spin = QSpinBox()
         self.start_spin.setRange(25, 100)
         self.start_spin.setSingleStep(5)
-        self.start_spin.setValue(50)
+        self.start_spin.setValue(DEFAULT_START_PERCENT)
         self.start_spin.setSuffix(" %")
         self.step_spin = QSpinBox()
         self.step_spin.setRange(1, 50)
         self.step_spin.setSingleStep(5)
-        self.step_spin.setValue(10)
+        self.step_spin.setValue(DEFAULT_STEP_PERCENT)
         self.step_spin.setSuffix(" %")
         self.repetitions_spin = QSpinBox()
         self.repetitions_spin.setRange(1, 99)
-        self.repetitions_spin.setValue(3)
+        self.repetitions_spin.setValue(DEFAULT_REPETITIONS)
+        for spin, default in ((self.start_spin, DEFAULT_START_PERCENT), (self.step_spin, DEFAULT_STEP_PERCENT),
+                              (self.repetitions_spin, DEFAULT_REPETITIONS)):
+            enable_reset_on_right_click(spin, lambda spin=spin, default=default: spin.setValue(default),
+                                        spin.textFromValue(default) + spin.suffix())
         self.toggle_button = make_button("", "", "ph.barbell", "primary")
         self.status_label = make_caption("", "")
         form = QFormLayout()
@@ -346,7 +351,8 @@ class AudioPanel(QWidget):
         super().__init__(parent)
         self.balance_slider = QSlider(Qt.Orientation.Horizontal)
         self.balance_slider.setRange(0, 100)
-        self.balance_slider.setValue(50)
+        self.balance_slider.setValue(round(DEFAULT_MIX_BALANCE * 100))
+        enable_reset_on_right_click(self.balance_slider, lambda: self.balance_slider.setValue(round(DEFAULT_MIX_BALANCE * 100)))
         self.status_label = make_caption(self.tr("Choose MIDI or Both in the bar below to hear the selected source."))
         balance_labels = QHBoxLayout()
         balance_labels.addWidget(make_caption(self.tr("Original"), "Caption"))

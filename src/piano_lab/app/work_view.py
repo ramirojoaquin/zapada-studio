@@ -20,7 +20,9 @@ from piano_lab.app.markers_store import MarkersDocument
 from piano_lab.app.midi_render import MidiRenderer
 from piano_lab.app.panels import AudioPanel, LoopsPanel, MarkersPanel, PracticePanel, WorkActionsPanel
 from piano_lab.app.piano_roll import RollLayer
-from piano_lab.app.player import ListeningMode, MpvVideoWidget, PlayerController, listening_label
+from piano_lab.app.player import (
+    DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, ListeningMode, MpvVideoWidget, PlayerController, listening_label,
+)
 from piano_lab.app.settings import FULLSCREEN_KEYBOARD_CHOICES, FULLSCREEN_KEYBOARD_LABELS, AppSettings, settings_label
 from piano_lab.app.shortcuts import SHORTCUTS_BY_ID, translated
 from piano_lab.app.sidebar import Sidebar
@@ -181,6 +183,7 @@ class WorkView(QWidget):
         transport.transpose_step_requested.connect(
             lambda step: controller.set_transpose(controller.transpose_semitones + step)
         )
+        transport.transpose_reset_requested.connect(lambda: controller.set_transpose(DEFAULT_TRANSPOSE_SEMITONES))
         transport.loop_start_requested.connect(controller.mark_loop_start)
         transport.loop_end_requested.connect(controller.mark_loop_end)
         transport.loop_clear_requested.connect(controller.clear_loop)
@@ -258,10 +261,10 @@ class WorkView(QWidget):
             "frame_forward": lambda: controller.step_frame(1),
             "speed_down": lambda: controller.change_speed(-1),
             "speed_up": lambda: controller.change_speed(1),
-            "speed_reset": lambda: controller.set_speed_percent(100),
+            "speed_reset": lambda: controller.set_speed_percent(DEFAULT_SPEED_PERCENT),
             "transpose_up": lambda: controller.set_transpose(controller.transpose_semitones + 1),
             "transpose_down": lambda: controller.set_transpose(controller.transpose_semitones - 1),
-            "transpose_reset": lambda: controller.set_transpose(0),
+            "transpose_reset": lambda: controller.set_transpose(DEFAULT_TRANSPOSE_SEMITONES),
             "go_start": lambda: controller.seek(0.0),
             "go_end": lambda: controller.seek(max(0.0, controller.clock.duration - 0.1)),
             "toggle_mute": self.toggle_mute,
@@ -374,6 +377,7 @@ class WorkView(QWidget):
         self.view_settings = view
         self.stage.set_manual_alignment(view.manual_alignment)
         self.set_keyboard_mode(view.keyboard_mode, is_saved=False)
+        self.stage.roll_toolbar.set_default_lookahead(self.settings.default_lookahead)
         self.falling.set_lookahead(view.lookahead_seconds)
         self.stage.roll_toolbar.set_lookahead(self.falling.lookahead())
         for part in PARTS:

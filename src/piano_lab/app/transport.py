@@ -9,7 +9,11 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QSizePolicy, Q
 from piano_lab.app import theme
 from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.controls import ChipButton, IconButton, PlayButton, SegmentedControl, SpeedControl, Stepper, VolumeControl
-from piano_lab.app.player import ListeningMode, listening_label
+from piano_lab.app.player import (
+    DEFAULT_LISTENING_MODE, DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, DEFAULT_VOLUME_PERCENT, ListeningMode,
+    listening_label,
+)
+from piano_lab.app.reset_default import enable_reset_on_right_click
 from piano_lab.app.settings import FULLSCREEN_KEYBOARD_CHOICES, FULLSCREEN_KEYBOARD_LABELS, settings_label
 from piano_lab.app.shortcuts import SHORTCUTS_BY_ID, display_keys, tooltip_for
 from piano_lab.app.timeline import TimelineWidget
@@ -41,6 +45,7 @@ class TransportBar(QFrame):
     play_toggled = Signal()
     speed_requested = Signal(int)
     transpose_step_requested = Signal(int)
+    transpose_reset_requested = Signal()
     loop_start_requested = Signal()
     loop_end_requested = Signal()
     loop_clear_requested = Signal()
@@ -68,7 +73,7 @@ class TransportBar(QFrame):
         self.transpose_stepper.set_caption(self.tr("Transpose"))
         self.transpose_stepper.setToolTip(self.tr("Transpose in semitones; the tempo does not change. "
                                                   "Ctrl+0 removes it."))
-        self.transpose_stepper.set_value_text("0", True)
+        self.transpose_stepper.set_value_text(format_transpose(DEFAULT_TRANSPOSE_SEMITONES), True)
         self.loop_a_button = ChipButton("A", "", self.tr("Set loop start here  (L)"), True)
         self.loop_b_button = ChipButton("B", "", self.tr("Set loop end here  (L)"), True)
         self.loop_clear_button = IconButton("ph.x", shortcut_tip("clear_loop"))
@@ -77,7 +82,7 @@ class TransportBar(QFrame):
         self.listening = SegmentedControl()
         for mode in ListeningMode:
             self.listening.add_option(mode.value, listening_label(mode), shortcut_tip("cycle_listening"))
-        self.listening.set_current(ListeningMode.ORIGINAL.value)
+        self.listening.set_current(DEFAULT_LISTENING_MODE.value)
         self.volume = VolumeControl(shortcut_tip("toggle_mute"))
         self.keyboard_button = ChipButton("", "painted.keyboard", shortcut_tip("cycle_keyboard_placement"))
         self.keyboard_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
@@ -92,6 +97,7 @@ class TransportBar(QFrame):
             self.keyboard_menu.addAction(action)
         self.keyboard_button.setMenu(self.keyboard_menu)
         self.keyboard_button.hide()
+        self._enable_resets()
         self.loop_caption = QLabel(self.tr("Loop"))
         self.loop_caption.setObjectName("Caption")
         self.compact_level = 0
@@ -99,6 +105,18 @@ class TransportBar(QFrame):
         self._connect()
         self.set_loop(None, None)
         self._set_compact_minimum_width()
+
+    def _enable_resets(self) -> None:
+        """Clic derecho en velocidad, transposición, qué se escucha y volumen los devuelve a su valor por omisión."""
+        enable_reset_on_right_click(
+            self.speed_control, lambda: self.speed_requested.emit(DEFAULT_SPEED_PERCENT), f"{DEFAULT_SPEED_PERCENT}%")
+        enable_reset_on_right_click(
+            self.transpose_stepper, self.transpose_reset_requested.emit, format_transpose(DEFAULT_TRANSPOSE_SEMITONES))
+        enable_reset_on_right_click(
+            self.listening, lambda: self.listening.choose(DEFAULT_LISTENING_MODE.value),
+            listening_label(DEFAULT_LISTENING_MODE))
+        enable_reset_on_right_click(
+            self.volume, lambda: self.volume.slider.setValue(DEFAULT_VOLUME_PERCENT), f"{DEFAULT_VOLUME_PERCENT}%")
 
     def _build_layout(self) -> None:
         playback = QHBoxLayout()

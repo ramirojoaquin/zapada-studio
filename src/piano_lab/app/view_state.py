@@ -11,6 +11,8 @@ from piano_lab.app.key_geometry import KEYBOARD_MODES, GeometryError, ManualAlig
 FORMAT_VERSION = 1
 VIEW_FILE_NAME = "view.json"
 ROLL_MODES = ("scroll", "falling")
+DEFAULT_ROLL_MODE = "scroll"
+DEFAULT_SPECTROGRAM_OPACITY_PERCENT = 75
 MIN_LOOKAHEAD_SECONDS = 1.0
 MAX_LOOKAHEAD_SECONDS = 12.0
 DEFAULT_LOOKAHEAD_SECONDS = 4.0
@@ -29,7 +31,7 @@ class ViewSettings:
     keyboard_mode: str = "aligned"
     manual_alignment: ManualAlignment | None = None
     lookahead_seconds: float = DEFAULT_LOOKAHEAD_SECONDS
-    roll_mode: str = "scroll"
+    roll_mode: str = DEFAULT_ROLL_MODE
     panels: dict[str, bool] = field(default_factory=dict)
 
 
