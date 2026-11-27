@@ -22,7 +22,7 @@ FULLSCREEN_KEYBOARD_CHOICES = ("hidden", "overlay", "floating", "below")
 FULLSCREEN_KEYBOARD_LABELS = {
     "hidden": QT_TRANSLATE_NOOP("Settings", "Hidden"),
     "overlay": QT_TRANSLATE_NOOP("Settings", "Over the video keys"),
-    "floating": QT_TRANSLATE_NOOP("Settings", "Separate (floating)"),
+    "floating": QT_TRANSLATE_NOOP("Settings", "Floating panel"),
     "below": QT_TRANSLATE_NOOP("Settings", "Below the video"),
 }
 SOURCE_LABELS = {
@@ -85,7 +85,7 @@ class AppSettings:
 
     @property
     def fullscreen_keyboard(self) -> str:
-        return self._text("view/fullscreen_keyboard", "overlay", FULLSCREEN_KEYBOARD_CHOICES)
+        return self._text("view/fullscreen_keyboard", "floating", FULLSCREEN_KEYBOARD_CHOICES)
 
     @fullscreen_keyboard.setter
     def fullscreen_keyboard(self, value: str) -> None:

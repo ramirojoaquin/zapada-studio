@@ -57,6 +57,7 @@ def test_redimensionar_no_invierte_el_panel():
 def test_ajustes_guardan_la_geometria_del_teclado_flotante(tmp_path):
     ajustes = AppSettings(QSettings(str(tmp_path / "ajustes.ini"), QSettings.Format.IniFormat))
     assert ajustes.floating_keyboard_geometry is None
+    assert ajustes.fullscreen_keyboard == "floating"
     ajustes.floating_keyboard_geometry = (0.1, 0.2, 0.6, 0.1)
     assert ajustes.floating_keyboard_geometry == pytest.approx((0.1, 0.2, 0.6, 0.1))
     ajustes.floating_keyboard_geometry = None
@@ -123,3 +124,29 @@ def test_boton_de_pantalla_completa_aparece_al_pasar_el_mouse(qtbot):
     marco.show_corner_button()
     assert marco.corner_button.isVisible() and marco.corner_timer.isActive()
     assert marco.corner_timer.interval() == 2500
+
+
+def test_cabecera_del_panel_flotante_siempre_a_la_vista(qtbot):
+    from PySide6.QtWidgets import QWidget
+    from piano_lab.app.stage import Stage
+    escenario = Stage(QWidget(), PlaybackClock())
+    qtbot.addWidget(escenario)
+    escenario.resize(1200, 700)
+    escenario.show()
+    qtbot.waitExposed(escenario)
+    escenario.set_fullscreen(True, "floating")
+    panel = escenario.floating_keyboard
+    assert not panel.is_hovered
+    assert panel.reset_button.isVisible() and panel.close_button.isVisible()
+
+
+def test_control_del_teclado_en_la_barra_tiene_rotulo_y_no_se_compacta(qtbot):
+    from piano_lab.app.transport import COMPACT_LEVELS, TransportBar
+    barra = TransportBar(PlaybackClock())
+    qtbot.addWidget(barra)
+    barra.set_overlay(True)
+    barra.set_keyboard_placement("floating")
+    assert "Piano" in barra.keyboard_button.text()
+    for nivel in range(COMPACT_LEVELS):
+        barra._apply_compact_level(nivel)
+        assert not barra.keyboard_button.isHidden()

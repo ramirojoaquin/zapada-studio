@@ -119,7 +119,7 @@ EDGE_CURSORS = {
 
 
 class FloatingKeyboard(QWidget):
-    """Panel con un teclado propio sobre el video; los controles aparecen solo con el mouse encima."""
+    """Panel con un teclado propio sobre el video; su cabecera (asa de arrastre y botones) está siempre a la vista."""
 
     geometry_committed = Signal(tuple)
     close_requested = Signal()
@@ -139,7 +139,6 @@ class FloatingKeyboard(QWidget):
         self.reset_button.clicked.connect(self.reset_requested)
         self.close_button.clicked.connect(self.close_requested)
         self.is_hovered = False
-        self._set_controls_visible(False)
         self._drag_edges = ""
         self._drag_origin = QPointF()
         self._drag_rect: PanelRect | None = None
@@ -162,20 +161,14 @@ class FloatingKeyboard(QWidget):
         self.close_button.move(self.width() - PADDING - CONTROL_SIZE, top)
         self.reset_button.move(self.width() - PADDING - 2 * CONTROL_SIZE - 4, top)
 
-    def _set_controls_visible(self, is_visible: bool) -> None:
-        self.reset_button.setVisible(is_visible)
-        self.close_button.setVisible(is_visible)
-
     def enterEvent(self, event) -> None:
         self.is_hovered = True
-        self._set_controls_visible(True)
         self.update()
         super().enterEvent(event)
 
     def leaveEvent(self, event) -> None:
         if not self._drag_edges:
             self.is_hovered = False
-            self._set_controls_visible(False)
             self.unsetCursor()
             self.update()
         super().leaveEvent(event)
@@ -233,10 +226,9 @@ class FloatingKeyboard(QWidget):
         painter.setPen(QPen(border, 1))
         painter.setBrush(background)
         painter.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), CORNER_RADIUS, CORNER_RADIUS)
-        if self.is_hovered:
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QColor(255, 255, 255, 110))
-            center_x, center_y = self.width() / 2, HANDLE_HEIGHT / 2
-            for column in range(-2, 3):
-                for row in (-1, 1):
-                    painter.drawEllipse(QPointF(center_x + column * 6, center_y + row * 2.5), 1.3, 1.3)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(255, 255, 255, 190 if self.is_hovered else 140))
+        center_x, center_y = self.width() / 2, HANDLE_HEIGHT / 2
+        for column in range(-2, 3):
+            for row in (-1, 1):
+                painter.drawEllipse(QPointF(center_x + column * 6, center_y + row * 2.5), 1.5, 1.5)

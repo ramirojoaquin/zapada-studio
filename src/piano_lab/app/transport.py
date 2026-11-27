@@ -79,7 +79,7 @@ class TransportBar(QFrame):
             self.listening.add_option(mode.value, listening_label(mode), shortcut_tip("cycle_listening"))
         self.listening.set_current(ListeningMode.ORIGINAL.value)
         self.volume = VolumeControl(shortcut_tip("toggle_mute"))
-        self.keyboard_button = IconButton("painted.keyboard", shortcut_tip("cycle_keyboard_placement"))
+        self.keyboard_button = ChipButton("", "painted.keyboard", shortcut_tip("cycle_keyboard_placement"))
         self.keyboard_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         self.keyboard_menu = QMenu(self.keyboard_button)
         self.keyboard_actions = QActionGroup(self)
@@ -191,11 +191,13 @@ class TransportBar(QFrame):
         for action in self.keyboard_actions.actions():
             action.setChecked(action.data() == code)
         keys = display_keys(SHORTCUTS_BY_ID["cycle_keyboard_placement"])
+        self.keyboard_button.setText(self.tr("Piano: {placement} \u25be").format(
+            placement=fullscreen_keyboard_label(code)))
         self.keyboard_button.setToolTip(self.tr("Keyboard in fullscreen: {placement}  ({keys})").format(
             placement=fullscreen_keyboard_label(code), keys=keys))
 
     def set_overlay(self, is_overlay: bool) -> None:
-        """En pantalla completa aparece el control del teclado; la barra se reacomoda a su nuevo ancho."""
+        """En pantalla completa aparece el control del teclado (con rótulo, nunca se compacta); la barra se reacomoda a su nuevo ancho."""
         self.setProperty("overlay", is_overlay)
         self.keyboard_button.setVisible(is_overlay)
         self.style().unpolish(self)

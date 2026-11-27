@@ -22,7 +22,7 @@ def test_ajustes_por_defecto_en_ingles(tmp_path):
     ajustes = nuevos_ajustes(tmp_path)
     assert ajustes.language == "en"
     assert ajustes.default_source == "auto"
-    assert ajustes.fullscreen_keyboard in ("below", "overlay", "hidden")
+    assert ajustes.fullscreen_keyboard == "floating"
 
 
 def test_ajustes_rechazan_valores_invalidos_y_recuerdan_la_obra(tmp_path):

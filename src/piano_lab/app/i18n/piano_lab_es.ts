@@ -312,11 +312,6 @@
         <translation>Idioma</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="217"/>
-        <source>The new language applies after restarting piano-lab.</source>
-        <translation>El idioma nuevo se aplica al reiniciar piano-lab.</translation>
-    </message>
-    <message>
         <location filename="../main_window.py" line="218"/>
         <source>Restart now</source>
         <translation>Reiniciar ahora</translation>
@@ -337,9 +332,14 @@
         <translation>Hay trabajos en curso: reiniciá cuando terminen.</translation>
     </message>
     <message>
+        <location filename="../main_window.py" line="217"/>
+        <source>The new language applies after restarting PianoLab.</source>
+        <translation>El nuevo idioma se aplica al reiniciar PianoLab.</translation>
+    </message>
+    <message>
         <location filename="../main_window.py" line="234"/>
-        <source>Could not restart: open piano-lab again by hand.</source>
-        <translation>No se pudo reiniciar: abrí piano-lab de nuevo a mano.</translation>
+        <source>Could not restart: open PianoLab again by hand.</source>
+        <translation>No se pudo reiniciar: abrí PianoLab de nuevo a mano.</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="266"/>
@@ -820,8 +820,8 @@ Se transcribe el audio y se analiza el espectrograma.</translation>
     </message>
     <message>
         <location filename="../settings.py" line="25"/>
-        <source>Separate (floating)</source>
-        <translation>Separado (flotante)</translation>
+        <source>Floating panel</source>
+        <translation>Panel flotante</translation>
     </message>
     <message>
         <location filename="../settings.py" line="29"/>
@@ -1278,6 +1278,11 @@ Se transcribe el audio y se analiza el espectrograma.</translation>
     </message>
     <message>
         <location filename="../transport.py" line="194"/>
+        <source>Piano: {placement} ▾</source>
+        <translation>Piano: {placement} ▾</translation>
+    </message>
+    <message>
+        <location filename="../transport.py" line="196"/>
         <source>Keyboard in fullscreen: {placement}  ({keys})</source>
         <translation>Teclado en pantalla completa: {placement}  ({keys})</translation>
     </message>
