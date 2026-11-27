@@ -1,0 +1,364 @@
+"""Centro de la vista de obra: video, teclado y notas en un divisor vertical que se reordena según la vista
+de notas (scroll: video, teclado, notas; falling: video, notas que caen, teclado). En pantalla completa el
+transporte y, si se pide, un teclado translúcido flotan sobre el video."""
+from __future__ import annotations
+
+from PySide6.QtCore import QEvent, QPoint, Qt, Signal
+from PySide6.QtGui import QAction, QActionGroup
+from PySide6.QtWidgets import (
+    QComboBox, QFrame, QHBoxLayout, QLabel, QMenu, QSlider, QSplitter, QStackedWidget, QVBoxLayout, QWidget,
+)
+
+from piano_lab.app import theme
+from piano_lab.app.clock import PlaybackClock
+from piano_lab.app.controls import ChipButton, IconButton, SegmentedControl
+from piano_lab.app.falling_roll import FallingRollWidget
+from piano_lab.app.key_geometry import KeyboardCalibration, VideoRect, fit_video_rect
+from piano_lab.app.keyboard import KeyboardWidget, VisualPalette
+from piano_lab.app.piano_roll import PianoRollWidget
+from piano_lab.app.player import MpvVideoWidget
+from piano_lab.app.transport import shortcut_tip as tip
+from piano_lab.app.view_state import MAX_LOOKAHEAD_SECONDS, MIN_LOOKAHEAD_SECONDS
+
+PARTS = ("video", "keyboard", "roll")
+PART_ORDER = {"scroll": ("video", "keyboard", "roll"), "falling": ("video", "roll", "keyboard")}
+DEFAULT_SIZES = {"scroll": [520, 104, 300], "falling": [460, 340, 112]}
+KEYBOARD_MODES = ("full", "aligned", "manual")
+OVERLAY_KEYBOARD_FALLBACK = 0.18
+WHITE_KEY_LENGTH_RATIO = 6.0
+TRANSPORT_OVERLAY_MARGIN = 16
+
+
+def visual_palette() -> VisualPalette:
+    """Paleta de las visualizaciones a partir de los tokens del tema."""
+    return VisualPalette(
+        right_hand=theme.ACCENT, left_hand=theme.SKY, compare=theme.VIOLET, background=theme.BACKGROUND,
+        text_muted=theme.TEXT_MUTED, white_key=theme.KEY_WHITE, white_key_shade=theme.KEY_WHITE_SHADE,
+        black_key=theme.KEY_BLACK, key_label=theme.KEY_LABEL, pedal=theme.TEXT_FAINT,
+    )
+
+
+def overlay_keyboard_band(video: VideoRect, calibration: KeyboardCalibration | None) -> tuple[float, float]:
+    """(arriba, alto) del teclado del video en píxeles del widget; sin calibración, la franja inferior."""
+    if calibration is None:
+        height = video.height * OVERLAY_KEYBOARD_FALLBACK
+        return video.y + video.height - height, height
+    scale = video.height / calibration.frame_height
+    top = video.y + calibration.line_y * scale
+    length = calibration.white_key_step * WHITE_KEY_LENGTH_RATIO * scale
+    bottom = min(video.y + video.height, top + length)
+    return top, max(24.0, bottom - top)
+
+
+class VideoFrame(QWidget):
+    """Contenedor del video con hijos superpuestos (transporte y teclado en pantalla completa)."""
+
+    resized = Signal()
+    mouse_moved = Signal()
+
+    def __init__(self, video: MpvVideoWidget, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.video = video
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.setStyleSheet(f"background: {theme.BACKGROUND.name()};")
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(video)
+        self.setMouseTracking(True)
+        video.installEventFilter(self)
+        self.overlay_transport: QWidget | None = None
+        self.overlay_keyboard: KeyboardWidget | None = None
+        self.keyboard_band: tuple[float, float] | None = None
+
+    def eventFilter(self, watched, event) -> bool:
+        if watched is self.video and event.type() == QEvent.Type.MouseMove:
+            self.mouse_moved.emit()
+        return False
+
+    def mouseMoveEvent(self, event) -> None:
+        self.mouse_moved.emit()
+        super().mouseMoveEvent(event)
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self.place_overlays()
+        self.resized.emit()
+
+    def place_overlays(self) -> None:
+        if self.overlay_transport is not None:
+            hint = self.overlay_transport.sizeHint().height()
+            margin = TRANSPORT_OVERLAY_MARGIN
+            self.overlay_transport.setGeometry(margin, self.height() - hint - margin, self.width() - 2 * margin, hint)
+            self.overlay_transport.raise_()
+        if self.overlay_keyboard is not None and self.keyboard_band is not None:
+            top, height = self.keyboard_band
+            self.overlay_keyboard.setGeometry(0, int(top), self.width(), int(height))
+
+
+class KeyboardStrip(QWidget):
+    """Teclado horizontal con menú (clic derecho o botón) para el ancho y la alineación con el video."""
+
+    mode_requested = Signal(str)
+    align_toggled = Signal(bool)
+    reset_requested = Signal()
+
+    def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.keyboard = KeyboardWidget(clock)
+        self.keyboard.set_palette(visual_palette())
+        self.keyboard.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.keyboard.customContextMenuRequested.connect(lambda point: self.show_menu(self.keyboard.mapToGlobal(point)))
+        self.menu = QMenu(self)
+        group = QActionGroup(self)
+        labels = {"full": self.tr("Full width"), "aligned": self.tr("Aligned with the video"),
+                  "manual": self.tr("Manual alignment")}
+        self.mode_actions: dict[str, QAction] = {}
+        for mode in KEYBOARD_MODES:
+            action = self.menu.addAction(labels[mode])
+            action.setCheckable(True)
+            group.addAction(action)
+            action.triggered.connect(lambda _checked=False, name=mode: self.mode_requested.emit(name))
+            self.mode_actions[mode] = action
+        self.menu.addSeparator()
+        self.align_action = self.menu.addAction(self.tr("Align keyboard"))
+        self.align_action.setCheckable(True)
+        self.align_action.setToolTip(tip("align_keyboard"))
+        self.align_action.toggled.connect(self.align_toggled)
+        self.reset_action = self.menu.addAction(self.tr("Reset alignment"))
+        self.reset_action.triggered.connect(self.reset_requested)
+        self.menu_button = IconButton("ph.dots-three-vertical", self.tr("Keyboard options"), size=26)
+        self.menu_button.setParent(self)
+        self.menu_button.clicked.connect(
+            lambda: self.show_menu(self.menu_button.mapToGlobal(QPoint(0, self.menu_button.height())))
+        )
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self.keyboard)
+        self.setMinimumHeight(48)
+        self.set_mode("aligned")
+
+    def show_menu(self, position: QPoint) -> None:
+        self.menu.exec(position)
+
+    def set_mode(self, mode: str) -> None:
+        self.mode_actions[mode].setChecked(True)
+
+    def set_aligning(self, is_aligning: bool) -> None:
+        self.align_action.blockSignals(True)
+        self.align_action.setChecked(is_aligning)
+        self.align_action.blockSignals(False)
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self.menu_button.move(self.width() - self.menu_button.width() - theme.SPACE_1, theme.SPACE_1)
+        self.menu_button.raise_()
+
+
+class RollToolbar(QFrame):
+    lookahead_requested = Signal(float)
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("RollToolbar")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.source_combo = QComboBox()
+        self.source_combo.setToolTip(tip("cycle_source"))
+        self.source_combo.setMinimumWidth(104)
+        self.compare_check = ChipButton(self.tr("Compare"), "ph.git-diff", tip("toggle_compare"), True)
+        self.compare_combo = QComboBox()
+        self.compare_combo.setMinimumWidth(104)
+        self.compare_combo.setEnabled(False)
+        self.spectrogram_check = ChipButton(self.tr("Spectrogram"), "ph.waves", tip("toggle_spectrogram"), True)
+        self.spectrogram_slider = QSlider(Qt.Orientation.Horizontal)
+        self.spectrogram_slider.setRange(10, 100)
+        self.spectrogram_slider.setValue(75)
+        self.spectrogram_slider.setFixedWidth(80)
+        self.spectrogram_slider.setToolTip(self.tr("Spectrogram opacity"))
+        self.spectrogram_slider.hide()
+        self.view_mode = SegmentedControl()
+        self.view_mode.add_option("scroll", self.tr("Scroll"), tip("toggle_roll_view"), "painted.roll")
+        self.view_mode.add_option("falling", self.tr("Falling"), tip("toggle_roll_view"), "painted.falling")
+        self.lookahead_caption = QLabel(self.tr("Lookahead"))
+        self.lookahead_caption.setObjectName("Caption")
+        self.lookahead_slider = QSlider(Qt.Orientation.Horizontal)
+        self.lookahead_slider.setRange(int(MIN_LOOKAHEAD_SECONDS * 2), int(MAX_LOOKAHEAD_SECONDS * 2))
+        self.lookahead_slider.setFixedWidth(110)
+        self.lookahead_slider.setToolTip(self.tr("Seconds of upcoming notes  (Ctrl+wheel on the notes)"))
+        self.lookahead_label = QLabel("4.0 s")
+        self.lookahead_label.setFont(theme.tabular_font(theme.FONT_SIZE_SMALL))
+        self.lookahead_label.setMinimumWidth(40)
+        self.zoom_out_button = IconButton("ph.magnifying-glass-minus", tip("zoom_out"), size=30)
+        self.zoom_in_button = IconButton("ph.magnifying-glass-plus", tip("zoom_in"), size=30)
+        self.status_label = QLabel()
+        self.status_label.setObjectName("Caption")
+        for widget in (self.source_combo, self.compare_combo, self.spectrogram_slider, self.lookahead_slider):
+            widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        source_caption = QLabel(self.tr("Notes"))
+        source_caption.setObjectName("Caption")
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_3, theme.SPACE_1)
+        layout.setSpacing(theme.SPACE_2)
+        for widget in (source_caption, self.source_combo, self.compare_check, self.compare_combo,
+                       self.spectrogram_check, self.spectrogram_slider, self.status_label):
+            layout.addWidget(widget)
+        layout.addStretch(1)
+        for widget in (self.lookahead_caption, self.lookahead_slider, self.lookahead_label, self.view_mode,
+                       self.zoom_out_button, self.zoom_in_button):
+            layout.addWidget(widget)
+        self.spectrogram_check.toggled.connect(self.spectrogram_slider.setVisible)
+        self.lookahead_slider.valueChanged.connect(lambda value: self.lookahead_requested.emit(value / 2))
+        self.set_view_mode("scroll")
+
+    def set_view_mode(self, mode: str) -> None:
+        self.view_mode.set_current(mode)
+        is_falling = mode == "falling"
+        for widget in (self.lookahead_caption, self.lookahead_slider, self.lookahead_label):
+            widget.setVisible(is_falling)
+        for widget in (self.zoom_in_button, self.zoom_out_button, self.spectrogram_check):
+            widget.setVisible(not is_falling)
+        self.spectrogram_slider.setVisible(not is_falling and self.spectrogram_check.isChecked())
+
+    def set_lookahead(self, seconds: float) -> None:
+        self.lookahead_slider.blockSignals(True)
+        self.lookahead_slider.setValue(round(seconds * 2))
+        self.lookahead_slider.blockSignals(False)
+        self.lookahead_label.setText(f"{seconds:.1f} s")
+
+
+class Stage(QWidget):
+    """Video, teclado y notas; guarda el modo, qué partes se ven y la geometría que comparten."""
+
+    parts_changed = Signal()
+
+    def __init__(self, video: MpvVideoWidget, clock: PlaybackClock, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.clock = clock
+        self.video = video
+        self.video_frame = VideoFrame(self.video)
+        self.keyboard_strip = KeyboardStrip(clock)
+        self.keyboard = self.keyboard_strip.keyboard
+        self.roll_toolbar = RollToolbar()
+        self.roll = PianoRollWidget(clock)
+        self.falling = FallingRollWidget(clock)
+        self.falling.set_palette(visual_palette())
+        self.roll_stack = QStackedWidget()
+        self.roll_stack.addWidget(self.roll)
+        self.roll_stack.addWidget(self.falling)
+        self.roll_part = QWidget()
+        roll_layout = QVBoxLayout(self.roll_part)
+        roll_layout.setContentsMargins(0, 0, 0, 0)
+        roll_layout.setSpacing(0)
+        roll_layout.addWidget(self.roll_toolbar)
+        roll_layout.addWidget(self.roll_stack, 1)
+        self.overlay_keyboard = KeyboardWidget(clock, self.video_frame)
+        self.overlay_keyboard.set_palette(visual_palette())
+        self.overlay_keyboard.set_style("overlay")
+        self.overlay_keyboard.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.overlay_keyboard.hide()
+        self.splitter = QSplitter(Qt.Orientation.Vertical)
+        self.splitter.setChildrenCollapsible(False)
+        self.splitter.setHandleWidth(6)
+        self._widgets = {"video": self.video_frame, "keyboard": self.keyboard_strip, "roll": self.roll_part}
+        for name in PART_ORDER["scroll"]:
+            self.splitter.addWidget(self._widgets[name])
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self.splitter)
+        self.roll_mode = "scroll"
+        self.visible_parts = {name: True for name in PARTS}
+        self.is_fullscreen = False
+        self.fullscreen_keyboard = "overlay"
+        self.calibration: KeyboardCalibration | None = None
+        self.frame_size: tuple[int, int] = (1920, 1080)
+        self.video_frame.resized.connect(self.update_video_rect)
+        self.splitter.splitterMoved.connect(lambda _position, _index: self.update_video_rect())
+        self.splitter.setSizes(DEFAULT_SIZES["scroll"])
+
+    def visual_widgets(self) -> tuple:
+        return (self.keyboard, self.falling, self.overlay_keyboard)
+
+    def set_calibration(self, calibration: KeyboardCalibration | None, frame_size: tuple[int, int] | None) -> None:
+        self.calibration = calibration
+        if calibration is not None:
+            self.frame_size = (calibration.frame_width, calibration.frame_height)
+        elif frame_size and frame_size[0] > 0 and frame_size[1] > 0:
+            self.frame_size = frame_size
+        for widget in self.visual_widgets():
+            widget.set_calibration(calibration)
+        self.update_video_rect()
+
+    def set_keyboard_mode(self, mode: str) -> None:
+        for widget in (self.keyboard, self.falling):
+            widget.set_geometry_mode(mode)
+        self.keyboard_strip.set_mode(mode)
+
+    def set_manual_alignment(self, alignment) -> None:
+        for widget in self.visual_widgets():
+            widget.set_manual_alignment(alignment)
+
+    def set_roll_mode(self, mode: str) -> None:
+        """Reordena las partes y recupera los tamaños de ese modo."""
+        if mode == self.roll_mode and self.roll_stack.currentWidget() is (self.falling if mode == "falling" else self.roll):
+            return
+        self.roll_mode = mode
+        self.roll_stack.setCurrentWidget(self.falling if mode == "falling" else self.roll)
+        self.roll_toolbar.set_view_mode(mode)
+        for position, name in enumerate(PART_ORDER[mode]):
+            self.splitter.insertWidget(position, self._widgets[name])
+        self.update_video_rect()
+
+    def ordered_parts(self) -> tuple[str, ...]:
+        return PART_ORDER[self.roll_mode]
+
+    def sizes_by_part(self) -> list[int]:
+        """Tamaños en el orden de PART_ORDER del modo actual."""
+        return self.splitter.sizes()
+
+    def apply_sizes(self, sizes: list[int]) -> None:
+        self.splitter.setSizes(sizes or DEFAULT_SIZES[self.roll_mode])
+
+    def set_part_visible(self, part: str, is_visible: bool) -> None:
+        self.visible_parts[part] = is_visible
+        self._apply_visibility()
+        self.parts_changed.emit()
+
+    def set_fullscreen(self, is_fullscreen: bool, keyboard_placement: str) -> None:
+        self.is_fullscreen = is_fullscreen
+        self.fullscreen_keyboard = keyboard_placement
+        self._apply_visibility()
+
+    def _apply_visibility(self) -> None:
+        overlay = self.is_fullscreen and self.fullscreen_keyboard == "overlay"
+        for name, widget in self._widgets.items():
+            widget.setVisible(self.is_part_shown(name))
+        self.overlay_keyboard.setVisible(overlay)
+        self.video_frame.overlay_keyboard = self.overlay_keyboard if overlay else None
+        if not any(self.is_part_shown(name) for name in PARTS):
+            self.visible_parts["video"] = True
+            self.video_frame.show()
+        self.update_video_rect()
+
+    def is_part_shown(self, part: str) -> bool:
+        """En pantalla completa se ve el video y, si va abajo, el teclado; las notas se ocultan."""
+        if not self.is_fullscreen:
+            return self.visible_parts[part]
+        if part == "video":
+            return True
+        return part == "keyboard" and self.fullscreen_keyboard == "below"
+
+    def update_video_rect(self) -> None:
+        """Pasa a cada visualización dónde se ve el video, en sus propias coordenadas (misma x que el divisor)."""
+        frame_width, frame_height = self.frame_size
+        if self.is_part_shown("video"):
+            rect = fit_video_rect(self.video_frame.width(), self.video_frame.height(), frame_width, frame_height)
+            shared = VideoRect(rect.x, 0.0, rect.width, 0.0)
+        else:
+            rect, shared = None, None
+        for widget in (self.keyboard, self.falling):
+            widget.set_video_rect(shared)
+        if rect is not None:
+            top, height = overlay_keyboard_band(rect, self.calibration)
+            self.video_frame.keyboard_band = (top, height)
+            self.overlay_keyboard.set_video_rect(VideoRect(rect.x, 0.0, rect.width, height))
+            self.overlay_keyboard.set_geometry_mode("aligned" if self.calibration is not None else "full")
+        self.video_frame.place_overlays()

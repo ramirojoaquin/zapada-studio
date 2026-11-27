@@ -1,0 +1,93 @@
+"""Ajustes de vista por obra (Transcripcion/view.json): alineación del teclado, cascada y paneles (docs/formats.md)."""
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from piano_lab.app.key_geometry import KEYBOARD_MODES, GeometryError, ManualAlignment
+
+FORMAT_VERSION = 1
+VIEW_FILE_NAME = "view.json"
+ROLL_MODES = ("scroll", "falling")
+MIN_LOOKAHEAD_SECONDS = 1.0
+MAX_LOOKAHEAD_SECONDS = 12.0
+DEFAULT_LOOKAHEAD_SECONDS = 4.0
+
+
+class ViewStateError(RuntimeError):
+    """view.json no se pudo leer, no es válido o no se pudo guardar."""
+
+
+def clamp_lookahead(seconds: float) -> float:
+    return max(MIN_LOOKAHEAD_SECONDS, min(MAX_LOOKAHEAD_SECONDS, float(seconds)))
+
+
+@dataclass
+class ViewSettings:
+    keyboard_mode: str = "aligned"
+    manual_alignment: ManualAlignment | None = None
+    lookahead_seconds: float = DEFAULT_LOOKAHEAD_SECONDS
+    roll_mode: str = "scroll"
+    panels: dict[str, bool] = field(default_factory=dict)
+
+
+def parse_view_document(document: dict) -> ViewSettings:
+    if document.get("version") != FORMAT_VERSION:
+        raise ViewStateError(f"Versión de view.json no soportada: {document.get('version')}")
+    defaults = ViewSettings()
+    keyboard = document.get("keyboard", {})
+    mode = keyboard.get("mode", defaults.keyboard_mode)
+    if mode not in KEYBOARD_MODES:
+        raise ViewStateError(f"keyboard.mode desconocido: {mode}")
+    roll = document.get("roll", {})
+    roll_mode = roll.get("mode", defaults.roll_mode)
+    if roll_mode not in ROLL_MODES:
+        raise ViewStateError(f"roll.mode desconocido: {roll_mode}")
+    try:
+        manual_document = keyboard.get("manual")
+        manual = ManualAlignment.from_dict(manual_document) if manual_document else None
+        lookahead = clamp_lookahead(roll.get("lookahead_seconds", defaults.lookahead_seconds))
+        panels = {str(name): bool(is_visible) for name, is_visible in document.get("panels", {}).items()}
+    except (GeometryError, TypeError, ValueError, AttributeError) as error:
+        raise ViewStateError(f"view.json inválido: {error}") from error
+    return ViewSettings(keyboard_mode=mode, manual_alignment=manual, lookahead_seconds=lookahead,
+                        roll_mode=roll_mode, panels=panels)
+
+
+def build_view_document(settings: ViewSettings) -> dict:
+    keyboard: dict = {"mode": settings.keyboard_mode}
+    if settings.manual_alignment is not None:
+        keyboard["manual"] = settings.manual_alignment.to_dict()
+    return {
+        "version": FORMAT_VERSION,
+        "keyboard": keyboard,
+        "roll": {"mode": settings.roll_mode, "lookahead_seconds": round(clamp_lookahead(settings.lookahead_seconds), 2)},
+        "panels": dict(settings.panels),
+    }
+
+
+def read_view_file(path: Path) -> ViewSettings:
+    """Lee view.json; un archivo que no existe son los ajustes por omisión."""
+    if not path.is_file():
+        return ViewSettings()
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise ViewStateError(f"No se pudo leer {path}: {error}") from error
+    if not isinstance(document, dict):
+        raise ViewStateError(f"{path}: se esperaba un objeto JSON")
+    return parse_view_document(document)
+
+
+def write_view_file(path: Path, settings: ViewSettings) -> None:
+    """Escritura atómica: archivo temporal en la misma carpeta y rename (igual que markers.json)."""
+    document = build_view_document(settings)
+    temporary = path.with_name(path.name + ".tmp")
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary.write_text(json.dumps(document, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(temporary, path)
+    except OSError as error:
+        raise ViewStateError(f"No se pudo guardar {path}: {error}") from error

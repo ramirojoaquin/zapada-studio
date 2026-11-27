@@ -1,32 +1,34 @@
-"""Vista de obra: video con mpv, transporte, línea de tiempo, piano roll y paneles laterales."""
+"""Vista de obra: escenario (video, teclado y notas), transporte y barra lateral plegable con los paneles."""
 from __future__ import annotations
 
 import json
 import logging
 from pathlib import Path
 
-from PySide6.QtCore import QTimer, QUrl, Signal, Qt
+from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QCursor, QDesktopServices
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QInputDialog, QLabel, QMenu, QMessageBox, QPushButton,
-    QSlider, QSpinBox, QSplitter, QTabWidget, QVBoxLayout, QWidget,
+    QFileDialog, QGraphicsOpacityEffect, QHBoxLayout, QInputDialog, QMenu, QMessageBox, QVBoxLayout, QWidget,
 )
 
 from piano_lab import library
 from piano_lab.app import theme
-from piano_lab.app.jobs import PIPELINE_LABELS, JobQueue, JobStatus, pipeline_steps
+from piano_lab.app.jobs import JobQueue, JobStatus, pipeline_label, pipeline_steps
+from piano_lab.app.key_geometry import GeometryError, KeyboardCalibration
+from piano_lab.app.keyboard import HandNoteIndex
 from piano_lab.app.markers_store import MarkersDocument
 from piano_lab.app.midi_render import MidiRenderer
-from piano_lab.app.note_index import NoteIndex
-from piano_lab.app.panels import (
-    AudioPanel, LoopsPanel, MarkersPanel, PracticePanel, WorkActionsPanel, format_precise_time, make_button,
-)
-from piano_lab.app.piano_roll import PianoRollWidget, RollLayer
-from piano_lab.app.player import (
-    MAX_SPEED_PERCENT, MIN_SPEED_PERCENT, SPEED_STEP_PERCENT, ListeningMode, MpvVideoWidget, PlayerController,
-)
+from piano_lab.app.panels import AudioPanel, LoopsPanel, MarkersPanel, PracticePanel, WorkActionsPanel
+from piano_lab.app.piano_roll import RollLayer
+from piano_lab.app.player import ListeningMode, MpvVideoWidget, PlayerController, listening_label
+from piano_lab.app.settings import AppSettings
+from piano_lab.app.shortcuts import SHORTCUTS_BY_ID, translated
+from piano_lab.app.sidebar import Sidebar
 from piano_lab.app.spectrogram import SpectrogramTiles
-from piano_lab.app.timeline import TimelineWidget
+from piano_lab.app.stage import KEYBOARD_MODES, PARTS, Stage
+from piano_lab.app.transport import TransportBar, format_precise_time
+from piano_lab.app.view_state import VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead, read_view_file, write_view_file
+from piano_lab.hands import split_hands
 from piano_lab.notes_io import read_notes_file
 from piano_lab.work import WorkPaths, load_work
 
@@ -36,9 +38,19 @@ PREFERRED_SOURCES = ("fused", "audio", "video", "omr")
 REFRESH_INTERVAL_MS = 16
 POLL_INTERVAL_MS = 2000
 SCORE_PATTERNS = ("*.pdf", "*.musicxml", "*.mxl")
+FULLSCREEN_PLACEMENTS = ("below", "overlay", "hidden")
+SIDEBAR_PAGES = (
+    ("markers", "ph.bookmarks", "show_markers"),
+    ("loops", "ph.repeat", "show_loops"),
+    ("practice", "ph.barbell", "show_practice"),
+    ("audio", "ph.headphones", "show_audio"),
+    ("work", "ph.sliders-horizontal", "show_work"),
+)
 
 
-def pick_default_source(sources: tuple[str, ...]) -> str | None:
+def pick_default_source(sources: tuple[str, ...], preferred: str = "auto") -> str | None:
+    if preferred in sources:
+        return preferred
     return next((source for source in PREFERRED_SOURCES if source in sources), None)
 
 
@@ -46,36 +58,63 @@ def source_color(name: str, is_second: bool):
     return theme.COMPARE_SECOND_COLOR if is_second else theme.SOURCE_COLORS.get(name, theme.ACCENT)
 
 
+def build_hand_index(notes: list[dict]) -> HandNoteIndex:
+    """Índice con la mano de cada nota; si el archivo no la trae, se reparte por altura (piano_lab.hands)."""
+    if notes and not all(note.get("hand") in ("L", "R") for note in notes):
+        notes = [dict(note, hand=hand) for note, hand in zip(notes, split_hands(notes))]
+    return HandNoteIndex(notes)
+
+
 class WorkView(QWidget):
     library_requested = Signal()
     jobs_requested = Signal()
     message_posted = Signal(str)
     work_converted = Signal(object)
+    title_changed = Signal(str)
+    fullscreen_requested = Signal(bool)
+    state_changed = Signal()
 
-    def __init__(self, queue: JobQueue, parent: QWidget | None = None) -> None:
+    def __init__(self, queue: JobQueue, settings: AppSettings | None = None, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.queue = queue
+        self.settings = settings or AppSettings()
         self.paths: WorkPaths | None = None
         self.work_document: dict = {}
         self.is_quick = False
         self.markers: MarkersDocument | None = None
         self.available_sources: tuple[str, ...] = ()
-        self._note_cache: dict[str, tuple[float, NoteIndex]] = {}
+        self.view_settings = ViewSettings(lookahead_seconds=self.settings.default_lookahead)
+        self._note_cache: dict[str, tuple[float, HandNoteIndex, list[dict]]] = {}
         self._signature: tuple = ()
         self._pending_mode: ListeningMode | None = None
         self._rendered_source: str | None = None
         self._pending_video: Path | None = None
+        self._pending_seek: float | None = None
+        self.is_fullscreen = False
 
         self.video = MpvVideoWidget()
         self.controller = PlayerController(self.video.player, self)
         self.renderer = MidiRenderer(self)
-        self.roll = PianoRollWidget(self.controller.clock)
-        self.timeline = TimelineWidget(self.controller.clock)
+        clock = self.controller.clock
+        self.stage = Stage(self.video, clock)
+        self.roll = self.stage.roll
+        self.falling = self.stage.falling
+        self.keyboard = self.stage.keyboard
+        toolbar = self.stage.roll_toolbar
+        self.source_combo = toolbar.source_combo
+        self.compare_check = toolbar.compare_check
+        self.compare_combo = toolbar.compare_combo
+        self.spectrogram_check = toolbar.spectrogram_check
+        self.spectrogram_slider = toolbar.spectrogram_slider
+        self.roll_status_label = toolbar.status_label
+        self.transport = TransportBar(clock)
+        self.timeline = self.transport.timeline
         self.markers_panel = MarkersPanel()
         self.loops_panel = LoopsPanel()
         self.practice_panel = PracticePanel(self.controller)
         self.audio_panel = AudioPanel()
         self.actions_panel = WorkActionsPanel()
+        self.sidebar = Sidebar()
         self._build_layout()
         self._connect_signals()
 
@@ -85,156 +124,100 @@ class WorkView(QWidget):
         self.poll_timer = QTimer(self)
         self.poll_timer.setInterval(POLL_INTERVAL_MS)
         self.poll_timer.timeout.connect(self._poll_files)
+        self.overlay_timer = QTimer(self)
+        self.overlay_timer.setSingleShot(True)
+        self.overlay_timer.setInterval(theme.OVERLAY_HIDE_DELAY_MS)
+        self.overlay_timer.timeout.connect(self._hide_overlay)
+        self.overlay_effect = QGraphicsOpacityEffect(self.transport)
+        self.overlay_effect.setOpacity(1.0)
+        self.overlay_animation = QPropertyAnimation(self.overlay_effect, b"opacity", self)
+        self.overlay_animation.setDuration(theme.DURATION_BASE)
+        self.overlay_animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self.stage.set_roll_mode(self.view_settings.roll_mode)
+        self.stage.apply_sizes(self.settings.splitter_sizes(self.stage.roll_mode))
 
     def _build_layout(self) -> None:
-        self.back_button = make_button("◀ Biblioteca (Ctrl+B)")
-        self.title_label = QLabel("")
-        self.title_label.setObjectName("title")
-        header = QHBoxLayout()
-        header.addWidget(self.back_button)
-        header.addWidget(self.title_label, 1)
-
-        self.play_button = make_button("Reproducir", "Espacio")
-        self.play_button.setMinimumWidth(110)
-        self.back_5_button = make_button("◀ 5 s", "Flecha izquierda")
-        self.forward_5_button = make_button("5 s ▶", "Flecha derecha")
-        self.frame_back_button = make_button("◀ cuadro", "Coma")
-        self.frame_forward_button = make_button("cuadro ▶", "Punto")
-        self.time_label = QLabel("0:00.0 / 0:00.0")
-        self.time_label.setMinimumWidth(130)
-        transport = QHBoxLayout()
-        for widget in (self.back_5_button, self.frame_back_button, self.play_button, self.frame_forward_button,
-                       self.forward_5_button, self.time_label):
-            transport.addWidget(widget)
-        transport.addStretch(1)
-
-        self.speed_slider = QSlider(Qt.Orientation.Horizontal)
-        self.speed_slider.setRange(MIN_SPEED_PERCENT, MAX_SPEED_PERCENT)
-        self.speed_slider.setSingleStep(SPEED_STEP_PERCENT)
-        self.speed_slider.setPageStep(SPEED_STEP_PERCENT)
-        self.speed_slider.setTickInterval(SPEED_STEP_PERCENT)
-        self.speed_slider.setValue(100)
-        self.speed_slider.setMinimumWidth(180)
-        self.speed_slider.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.speed_label = QLabel("Velocidad 100 %")
-        self.speed_label.setMinimumWidth(110)
-        self.speed_reset_button = make_button("100 %", "Barra invertida")
-        self.transpose_spin = QSpinBox()
-        self.transpose_spin.setRange(-12, 12)
-        self.transpose_spin.setSuffix(" semitonos")
-        self.transpose_spin.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.transpose_spin.setToolTip("Transponer (flechas arriba y abajo); el tempo no cambia")
-        self.loop_a_button = make_button("Marcar A")
-        self.loop_b_button = make_button("Marcar B")
-        self.loop_clear_button = make_button("Sin loop", "Ctrl+L")
-        self.loop_label = QLabel("Loop: sin definir")
-        self.loop_label.setObjectName("muted")
-        controls = QHBoxLayout()
-        for widget in (self.speed_label, self.speed_slider, self.speed_reset_button, QLabel("Transponer"),
-                       self.transpose_spin, self.loop_a_button, self.loop_b_button, self.loop_clear_button,
-                       self.loop_label):
-            controls.addWidget(widget)
-        controls.addStretch(1)
-
-        self.source_combo = QComboBox()
-        self.source_combo.setMinimumWidth(110)
-        self.compare_check = QCheckBox("Comparar con")
-        self.compare_combo = QComboBox()
-        self.compare_combo.setMinimumWidth(110)
-        self.compare_combo.setEnabled(False)
-        self.spectrogram_check = QCheckBox("Espectrograma")
-        self.spectrogram_slider = QSlider(Qt.Orientation.Horizontal)
-        self.spectrogram_slider.setRange(10, 100)
-        self.spectrogram_slider.setValue(75)
-        self.spectrogram_slider.setMaximumWidth(100)
-        self.spectrogram_slider.setToolTip("Opacidad del espectrograma")
-        self.roll_status_label = QLabel("")
-        self.roll_status_label.setObjectName("muted")
-        for widget in (self.source_combo, self.compare_check, self.compare_combo, self.spectrogram_check,
-                       self.spectrogram_slider):
-            widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        roll_options = QHBoxLayout()
-        roll_options.addWidget(QLabel("Fuente"))
-        for widget in (self.source_combo, self.compare_check, self.compare_combo, self.spectrogram_check,
-                       self.spectrogram_slider, self.roll_status_label):
-            roll_options.addWidget(widget)
-        roll_options.addStretch(1)
-
-        lower = QWidget()
-        lower_layout = QVBoxLayout(lower)
-        lower_layout.setContentsMargins(0, 0, 0, 0)
-        lower_layout.addLayout(transport)
-        lower_layout.addLayout(controls)
-        lower_layout.addWidget(self.timeline)
-        lower_layout.addLayout(roll_options)
-        lower_layout.addWidget(self.roll, 1)
-
-        vertical = QSplitter(Qt.Orientation.Vertical)
-        vertical.addWidget(self.video)
-        vertical.addWidget(lower)
-        vertical.setStretchFactor(0, 2)
-        vertical.setStretchFactor(1, 3)
-        self.roll.setMinimumHeight(260)
-        left = QWidget()
-        left_layout = QVBoxLayout(left)
-        left_layout.setContentsMargins(0, 0, 0, 0)
-        left_layout.addLayout(header)
-        left_layout.addWidget(vertical, 1)
-
-        self.tabs = QTabWidget()
-        self.tabs.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.tabs.addTab(self.markers_panel, "Marcadores")
-        self.tabs.addTab(self.loops_panel, "Loops")
-        self.tabs.addTab(self.practice_panel, "Práctica")
-        self.tabs.addTab(self.audio_panel, "Audio")
-        self.tabs.addTab(self.actions_panel, "Obra")
-        self.tabs.setUsesScrollButtons(False)
-        self.tabs.setMinimumWidth(400)
-        self.tabs.setMaximumWidth(480)
-
+        panels = {"markers": (self.markers_panel, self.tr("Markers")), "loops": (self.loops_panel, self.tr("Loops")),
+                  "practice": (self.practice_panel, self.tr("Practice")), "audio": (self.audio_panel, self.tr("Audio")),
+                  "work": (self.actions_panel, self.tr("Work"))}
+        for key, icon_name, action_id in SIDEBAR_PAGES:
+            page, title = panels[key]
+            self.sidebar.add_page(key, icon_name, title, page, translated(SHORTCUTS_BY_ID[action_id].label))
+        self.sidebar.show_page(self.settings.sidebar_page if self.settings.sidebar_page in self.sidebar.pages()
+                               else "markers")
+        self.sidebar.set_collapsed(self.settings.sidebar_collapsed, is_animated=False)
+        self.center = QWidget()
+        self.center.setObjectName("Center")
+        self.center_layout = QVBoxLayout(self.center)
+        self.center_layout.setContentsMargins(0, 0, 0, 0)
+        self.center_layout.setSpacing(0)
+        self.center_layout.addWidget(self.stage, 1)
+        self.center_layout.addWidget(self.transport)
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(8, 8, 8, 8)
-        layout.addWidget(left, 1)
-        layout.addWidget(self.tabs)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        layout.addWidget(self.center, 1)
+        layout.addWidget(self.sidebar)
 
     def _connect_signals(self) -> None:
         controller = self.controller
-        self.back_button.clicked.connect(self.library_requested)
-        self.play_button.clicked.connect(controller.toggle_pause)
-        self.back_5_button.clicked.connect(lambda: controller.seek_relative(-5))
-        self.forward_5_button.clicked.connect(lambda: controller.seek_relative(5))
-        self.frame_back_button.clicked.connect(lambda: controller.step_frame(-1))
-        self.frame_forward_button.clicked.connect(lambda: controller.step_frame(1))
+        transport = self.transport
+        transport.play_toggled.connect(controller.toggle_pause)
+        transport.seek_relative_requested.connect(controller.seek_relative)
+        transport.frame_step_requested.connect(controller.step_frame)
+        transport.speed_requested.connect(controller.set_speed_percent)
+        transport.transpose_step_requested.connect(
+            lambda step: controller.set_transpose(controller.transpose_semitones + step)
+        )
+        transport.loop_start_requested.connect(controller.mark_loop_start)
+        transport.loop_end_requested.connect(controller.mark_loop_end)
+        transport.loop_clear_requested.connect(controller.clear_loop)
+        transport.listening_requested.connect(self.request_listening_mode)
+        transport.volume.volume_changed.connect(controller.set_volume)
+        transport.volume.mute_toggled.connect(controller.set_muted)
         self.video.clicked.connect(controller.toggle_pause)
+        self.video.double_clicked.connect(lambda: self.fullscreen_requested.emit(not self.is_fullscreen))
         self.video.render_ready.connect(self._load_pending_video)
-        self.speed_slider.valueChanged.connect(controller.set_speed_percent)
-        self.speed_reset_button.clicked.connect(lambda: controller.set_speed_percent(100))
-        self.transpose_spin.valueChanged.connect(controller.set_transpose)
-        self.loop_a_button.clicked.connect(controller.mark_loop_start)
-        self.loop_b_button.clicked.connect(controller.mark_loop_end)
-        self.loop_clear_button.clicked.connect(controller.clear_loop)
+        self.stage.video_frame.mouse_moved.connect(self._on_overlay_activity)
         controller.pause_changed.connect(self._on_pause_changed)
         controller.position_changed.connect(self._on_position_changed)
-        controller.speed_changed.connect(self._on_speed_changed)
-        controller.transpose_changed.connect(self._on_transpose_changed)
+        controller.speed_changed.connect(transport.set_speed)
+        controller.transpose_changed.connect(transport.set_transpose)
         controller.duration_changed.connect(lambda _duration: self.timeline.update())
         controller.loop_changed.connect(self._on_loop_changed)
         controller.error_occurred.connect(self.message_posted)
+        controller.file_loaded.connect(self._apply_pending_seek)
         self.roll.seek_requested.connect(controller.seek)
+        self.falling.seek_requested.connect(controller.seek)
         self.timeline.seek_requested.connect(controller.seek)
         self.markers_panel.jump_requested.connect(controller.seek)
         self.markers_panel.add_requested.connect(self.add_marker_here)
         self.loops_panel.play_requested.connect(controller.play_loop)
         self.loops_panel.save_requested.connect(self.save_current_loop)
-        self.audio_panel.listening_requested.connect(self.request_listening_mode)
         self.audio_panel.balance_changed.connect(controller.set_mix_balance)
         self.renderer.rendered.connect(self._on_rendered)
         self.renderer.failed.connect(self._on_render_failed)
         self.source_combo.activated.connect(lambda _index: self._on_source_choice_changed())
         self.compare_combo.activated.connect(lambda _index: self._on_source_choice_changed())
         self.compare_check.toggled.connect(self._on_compare_toggled)
-        self.spectrogram_check.toggled.connect(self.roll.set_spectrogram_visible)
+        self.spectrogram_check.toggled.connect(self._on_spectrogram_toggled)
         self.spectrogram_slider.valueChanged.connect(self._on_spectrogram_opacity_changed)
+        toolbar = self.stage.roll_toolbar
+        toolbar.view_mode.selected.connect(self.set_roll_mode)
+        toolbar.lookahead_requested.connect(self.falling.set_lookahead)
+        toolbar.zoom_in_button.clicked.connect(lambda: self.roll.zoom(1))
+        toolbar.zoom_out_button.clicked.connect(lambda: self.roll.zoom(-1))
+        self.falling.lookahead_changed.connect(self._on_lookahead_changed)
+        strip = self.stage.keyboard_strip
+        strip.mode_requested.connect(self.set_keyboard_mode)
+        strip.align_toggled.connect(self.set_alignment_editing)
+        strip.reset_requested.connect(self.reset_alignment)
+        self.keyboard.alignment_changed.connect(self.stage.set_manual_alignment)
+        self.keyboard.alignment_committed.connect(self._on_alignment_committed)
+        self.keyboard.alignment_reset.connect(self.reset_alignment)
+        self.stage.splitter.splitterMoved.connect(lambda _position, _index: self._save_splitter_sizes())
+        self.sidebar.collapsed_changed.connect(self._on_sidebar_collapsed)
+        self.sidebar.page_changed.connect(self._on_sidebar_page)
         self.actions_panel.run_step_requested.connect(self.run_step)
         self.actions_panel.run_pipeline_requested.connect(self.run_pipeline)
         self.actions_panel.open_score_requested.connect(self.open_score)
@@ -245,7 +228,7 @@ class WorkView(QWidget):
     def callbacks(self) -> dict:
         """Acciones de la vista de obra por identificador (ver shortcuts.SHORTCUTS)."""
         controller = self.controller
-        return {
+        actions = {
             "play_pause": controller.toggle_pause,
             "seek_back_5": lambda: controller.seek_relative(-5),
             "seek_forward_5": lambda: controller.seek_relative(5),
@@ -263,6 +246,7 @@ class WorkView(QWidget):
             "transpose_reset": lambda: controller.set_transpose(0),
             "go_start": lambda: controller.seek(0.0),
             "go_end": lambda: controller.seek(max(0.0, controller.clock.duration - 0.1)),
+            "toggle_mute": self.toggle_mute,
             "add_marker": self.add_marker_here,
             "add_marker_named": lambda: self.add_marker_here(ask_label=True),
             "add_downbeat": self.add_downbeat_here,
@@ -281,26 +265,55 @@ class WorkView(QWidget):
             "zoom_in": lambda: self.roll.zoom(1),
             "zoom_out": lambda: self.roll.zoom(-1),
             "reload_sources": lambda: self.reload_sources(force=True),
+            "toggle_sidebar": self.sidebar.toggle,
+            "toggle_roll_view": lambda: self.set_roll_mode("scroll" if self.stage.roll_mode == "falling" else "falling"),
+            "toggle_fullscreen": lambda: self.fullscreen_requested.emit(not self.is_fullscreen),
+            "exit_fullscreen": lambda: self.fullscreen_requested.emit(False),
+            "cycle_keyboard_placement": self.cycle_keyboard_placement,
+            "cycle_keyboard_mode": self.cycle_keyboard_mode,
+            "align_keyboard": lambda: self.set_alignment_editing(not self.keyboard.is_alignment_editing()),
+            "reset_alignment": self.reset_alignment,
         }
+        for part in PARTS:
+            actions[f"toggle_{part}"] = lambda name=part: self.toggle_part(name)
+        for key, _icon, action_id in SIDEBAR_PAGES:
+            actions[action_id] = lambda name=key: self.sidebar.show_page(name)
+        return actions
+
+    def checked_state(self, action_id: str) -> bool | None:
+        """Estado de las acciones que se marcan (encabezado y paleta); None si la acción no se marca."""
+        states = {
+            "toggle_video": self.stage.visible_parts["video"],
+            "toggle_keyboard": self.stage.visible_parts["keyboard"],
+            "toggle_roll": self.stage.visible_parts["roll"],
+            "toggle_sidebar": not self.sidebar.is_collapsed(),
+            "toggle_fullscreen": self.is_fullscreen,
+            "align_keyboard": self.keyboard.is_alignment_editing(),
+            "toggle_compare": self.compare_check.isChecked(),
+            "toggle_spectrogram": self.spectrogram_check.isChecked(),
+        }
+        return states.get(action_id)
 
     def open_work(self, root: Path) -> None:
-        """Carga una obra: video (proxy), marcadores y fuentes de notas; reinicia el estado del reproductor."""
+        """Carga una obra: video (proxy), marcadores, fuentes de notas y la vista guardada."""
+        if self.paths is not None:
+            self.close_work()
         paths, document = load_work(root)
         self.paths, self.work_document = paths, document
         self.is_quick = paths.root.parent == library.QUICK_ROOT
-        self.title_label.setText(str(document.get("title") or paths.root.name))
+        self.title_changed.emit(str(document.get("title") or paths.root.name))
         self.actions_panel.set_is_quick(self.is_quick)
         self.controller.stop_practice()
         self.controller.set_loop(None, None)
-        self.controller.set_speed_percent(100)
+        self.controller.set_speed_percent(self.settings.work_speed(paths.root))
         self.controller.set_transpose(0)
         self.controller.set_listening_mode(ListeningMode.ORIGINAL)
-        self.audio_panel.set_mode(ListeningMode.ORIGINAL)
+        self.transport.set_listening(ListeningMode.ORIGINAL)
         self.controller.clock.duration = float(document.get("duration") or 0.0)
         self._rendered_source = None
         self._pending_mode = None
-        self.speed_slider.setValue(100)
-        self.transpose_spin.setValue(0)
+        position = self.settings.work_position(paths.root)
+        self._pending_seek = position if position > 1.0 else None
         video = self._resolve_video(paths, document)
         self._pending_video = video
         self._load_pending_video()
@@ -308,15 +321,69 @@ class WorkView(QWidget):
             self.markers.deleteLater()
         self.markers = MarkersDocument(paths.markers_file, self)
         self.markers.changed.connect(self._on_markers_changed)
-        self.markers.error_occurred.connect(self.message_posted)
+        self.markers.error_occurred.connect(self._on_markers_error)
         self.markers_panel.set_document(self.markers)
         self.loops_panel.set_document(self.markers)
         self._note_cache.clear()
         self._signature = ()
+        self.source_combo.clear()
+        self._load_view_settings()
         self.reload_sources(force=True)
         self._on_markers_changed()
-        self.frame_timer.start()
+        self.transport.update_time()
         self.poll_timer.start()
+        self.settings.last_work = paths.root
+
+    def _load_view_settings(self) -> None:
+        """Lee view.json (modo del teclado, alineación, anticipación, vista de notas y partes visibles)."""
+        defaults = ViewSettings(lookahead_seconds=self.settings.default_lookahead)
+        path = self.paths.transcription_dir / VIEW_FILE_NAME
+        try:
+            view = read_view_file(path) if path.is_file() else defaults
+        except ViewStateError as error:
+            logger.error("No se pudo leer %s: %s", path, error)
+            self.message_posted.emit(self.tr("Could not read the saved view: {error}").format(error=error))
+            view = defaults
+        self.view_settings = view
+        self.stage.set_calibration(self._read_calibration(), self._frame_size())
+        self.stage.set_manual_alignment(view.manual_alignment)
+        self.set_keyboard_mode(view.keyboard_mode, is_saved=False)
+        self.falling.set_lookahead(view.lookahead_seconds)
+        self.stage.roll_toolbar.set_lookahead(self.falling.lookahead())
+        for part in PARTS:
+            self.stage.visible_parts[part] = bool(view.panels.get(part, True))
+        self.set_roll_mode(view.roll_mode, is_saved=False)
+        self.stage.set_fullscreen(self.is_fullscreen, self.settings.fullscreen_keyboard)
+        self.state_changed.emit()
+
+    def _save_view_settings(self) -> None:
+        if self.paths is None:
+            return
+        self.view_settings.panels = dict(self.stage.visible_parts)
+        self.view_settings.roll_mode = self.stage.roll_mode
+        self.view_settings.lookahead_seconds = self.falling.lookahead()
+        try:
+            write_view_file(self.paths.transcription_dir / VIEW_FILE_NAME, self.view_settings)
+        except ViewStateError as error:
+            logger.error("No se pudo guardar la vista de %s: %s", self.paths.root, error)
+            self.message_posted.emit(self.tr("Could not save the view: {error}").format(error=error))
+
+    def _frame_size(self) -> tuple[int, int] | None:
+        width, height = self.work_document.get("width"), self.work_document.get("height")
+        return (int(width), int(height)) if width and height else None
+
+    def _read_calibration(self) -> KeyboardCalibration | None:
+        """Calibración del teclado del video, guardada por la transcripción de video en video.notes.json."""
+        path = self.paths.notes_file("video")
+        if not path.is_file():
+            return None
+        try:
+            with path.open(encoding="utf-8") as notes_file:
+                keyboard = json.load(notes_file).get("keyboard")
+            return KeyboardCalibration.from_dict(keyboard) if keyboard else None
+        except (OSError, json.JSONDecodeError, GeometryError) as error:
+            logger.error("Calibración de teclado ilegible en %s: %s", path, error)
+            return None
 
     def _load_pending_video(self) -> None:
         """Carga el video apenas el widget tiene contexto de render; antes mpv no puede abrir el vo."""
@@ -325,22 +392,31 @@ class WorkView(QWidget):
         video, self._pending_video = self._pending_video, None
         self.controller.load(video)
 
+    def _apply_pending_seek(self) -> None:
+        if self._pending_seek is not None:
+            self.controller.seek(self._pending_seek)
+            self._pending_seek = None
+
     def _resolve_video(self, paths: WorkPaths, document: dict) -> Path | None:
         proxy = Path(document.get("proxy", ""))
         if proxy.is_file():
             return proxy
         original = paths.root / document.get("original", "Video/original.mkv")
         if original.is_file():
-            self.message_posted.emit("Falta el proxy de edición: se usa el original (los cuadros no serán instantáneos).")
+            self.message_posted.emit(self.tr("The editing proxy is missing: playing the original "
+                                             "(frame steps will not be instant)."))
             logger.warning("Sin proxy %s, se reproduce el original %s", proxy, original)
             return original
-        self.message_posted.emit(f"No se encontró el video de la obra (proxy {proxy}). Corré ./run.sh fetch otra vez.")
+        self.message_posted.emit(self.tr("The video of this work was not found (proxy {proxy}). "
+                                         "Run ./run.sh fetch again.").format(proxy=proxy))
         logger.error("No hay proxy ni original para %s", paths.root)
         return None
 
     def close_work(self) -> None:
         self.frame_timer.stop()
         self.poll_timer.stop()
+        if self.paths is not None and not self.controller.is_terminated:
+            self.settings.set_work_state(self.paths.root, self.controller.current_time(), self.controller.speed_percent)
         self.controller.pause()
 
     def shutdown(self) -> None:
@@ -351,53 +427,63 @@ class WorkView(QWidget):
         self.video.release_render_context()
         self.controller.shutdown()
 
-    def _tick(self) -> None:
-        if self.controller.clock.is_playing:
-            self.roll.update()
-            self.timeline.update()
-            self._update_time_label()
+    def _repaint_visuals(self) -> None:
+        self.timeline.update()
+        if self.stage.is_part_shown("roll"):
+            (self.falling if self.stage.roll_mode == "falling" else self.roll).update()
+        if self.stage.is_part_shown("keyboard"):
+            self.keyboard.update()
+        if self.stage.overlay_keyboard.isVisible():
+            self.stage.overlay_keyboard.update()
 
-    def _update_time_label(self) -> None:
-        clock = self.controller.clock
-        self.time_label.setText(f"{format_precise_time(clock.now())} / {format_precise_time(clock.duration)}")
+    def _tick(self) -> None:
+        self._repaint_visuals()
+        self.transport.update_time()
 
     def _on_position_changed(self, _position: float) -> None:
-        self._update_time_label()
         if not self.controller.clock.is_playing:
-            self.roll.update()
-            self.timeline.update()
+            self.transport.update_time()
+            self._repaint_visuals()
 
     def _on_pause_changed(self, is_paused: bool) -> None:
-        self.play_button.setText("Reproducir" if is_paused else "Pausar")
-        self.roll.update()
-
-    def _on_speed_changed(self, percent: int) -> None:
-        self.speed_label.setText(f"Velocidad {percent} %")
-        self.speed_slider.blockSignals(True)
-        self.speed_slider.setValue(percent)
-        self.speed_slider.blockSignals(False)
-
-    def _on_transpose_changed(self, semitones: int) -> None:
-        self.transpose_spin.blockSignals(True)
-        self.transpose_spin.setValue(semitones)
-        self.transpose_spin.blockSignals(False)
+        """A 60 cuadros por segundo solo mientras suena; en pausa se repinta cuando cambia la posición."""
+        self.transport.set_playing(not is_paused)
+        if is_paused:
+            self.frame_timer.stop()
+            self._show_overlay()
+        else:
+            self.frame_timer.start()
+            self._on_overlay_activity()
+        self._repaint_visuals()
 
     def _on_loop_changed(self, start: float | None, end: float | None) -> None:
         loop_range = (start, end) if start is not None and end is not None else None
         self.roll.set_loop_range(loop_range)
-        self.timeline.set_loop_range(loop_range)
-        if start is None:
-            self.loop_label.setText("Loop: sin definir")
-        elif end is None:
-            self.loop_label.setText(f"Loop: A {format_precise_time(start)}, falta B")
-        else:
-            self.loop_label.setText(f"Loop: {format_precise_time(start)} a {format_precise_time(end)}")
+        self.timeline.set_loop_range(loop_range, start)
+        self.transport.set_loop(start, end)
 
     def _on_markers_changed(self) -> None:
         if self.markers is None:
             return
         self.timeline.set_markers(self.markers.data)
         self.roll.set_markers([marker.time for marker in self.markers.data.markers])
+        self._update_measures()
+
+    def _update_measures(self) -> None:
+        """Líneas de compás en las notas que caen: los compases marcados a mano o, si no hay, el mapa de tempo."""
+        downbeats = [] if self.markers is None else [beat.time for beat in self.markers.data.downbeats]
+        if downbeats or self.paths is None:
+            self.falling.set_measures(downbeats)
+            return
+        tempo = self.paths.score_dir / f"{self.source_combo.currentText()}.tempo.json"
+        if not tempo.is_file():
+            self.falling.set_measures([])
+            return
+        try:
+            self.falling.set_measures_from_file(tempo)
+        except (OSError, ValueError) as error:
+            logger.error("Mapa de tempo ilegible %s: %s", tempo, error)
+            self.falling.set_measures([])
 
     def add_marker_here(self, ask_label: bool = False) -> None:
         if self.markers is None:
@@ -405,12 +491,12 @@ class WorkView(QWidget):
         label = ""
         position = self.controller.current_time()
         if ask_label:
-            label, accepted = QInputDialog.getText(self, "Nuevo marcador", "Nombre del marcador:")
+            label, accepted = QInputDialog.getText(self, self.tr("New marker"), self.tr("Marker name:"))
             if not accepted:
                 return
         marker = self.markers.add_marker(position, label.strip())
         self.markers_panel.select_marker(marker.id)
-        self.message_posted.emit(f"Marcador agregado en {format_precise_time(position)}")
+        self.message_posted.emit(self.tr("Marker added at {time}").format(time=format_precise_time(position)))
 
     def add_downbeat_here(self) -> None:
         if self.markers is None:
@@ -421,7 +507,7 @@ class WorkView(QWidget):
         if self.markers is None:
             return
         if self.markers.undo_downbeat() is None:
-            self.message_posted.emit("No hay compases marcados para deshacer.")
+            self.message_posted.emit(self.tr("There are no marked bars to undo."))
 
     def jump_previous_marker(self) -> None:
         target = None if self.markers is None else self.markers.previous_marker_time(self.controller.current_time())
@@ -436,12 +522,161 @@ class WorkView(QWidget):
         if self.markers is None:
             return
         if not self.controller.has_loop():
-            self.message_posted.emit("No hay un loop A-B para guardar: marcá A y B con la tecla L.")
+            self.message_posted.emit(self.tr("There is no A-B loop to save: set A and B with the L key."))
             return
-        label, accepted = QInputDialog.getText(self, "Guardar loop", "Nombre del loop:")
+        label, accepted = QInputDialog.getText(self, self.tr("Save loop"), self.tr("Loop name:"))
         if accepted:
             self.markers.add_loop(self.controller.loop_start, self.controller.loop_end, label.strip())
-            self.tabs.setCurrentWidget(self.loops_panel)
+            self.sidebar.show_page("loops")
+
+    def toggle_mute(self) -> None:
+        is_muted = not self.controller.is_muted
+        self.controller.set_muted(is_muted)
+        self.transport.volume.set_muted(is_muted)
+
+    # Vista: partes, modo de notas, teclado y pantalla completa.
+
+    def toggle_part(self, part: str) -> None:
+        self.stage.set_part_visible(part, not self.stage.visible_parts[part])
+        self._save_view_settings()
+        self.state_changed.emit()
+
+    def set_roll_mode(self, mode: str, is_saved: bool = True) -> None:
+        if mode != self.stage.roll_mode:
+            self._save_splitter_sizes()
+        self.stage.set_roll_mode(mode)
+        self.stage.apply_sizes(self.settings.splitter_sizes(mode))
+        self._repaint_visuals()
+        if is_saved:
+            self._save_view_settings()
+        self.state_changed.emit()
+
+    def _save_splitter_sizes(self) -> None:
+        if all(self.stage.visible_parts.values()) and not self.is_fullscreen:
+            self.settings.set_splitter_sizes(self.stage.roll_mode, self.stage.sizes_by_part())
+
+    def set_keyboard_mode(self, mode: str, is_saved: bool = True) -> None:
+        self.view_settings.keyboard_mode = mode
+        self.stage.set_keyboard_mode(mode)
+        if is_saved:
+            self._save_view_settings()
+
+    def cycle_keyboard_mode(self) -> None:
+        following = KEYBOARD_MODES[(KEYBOARD_MODES.index(self.view_settings.keyboard_mode) + 1) % len(KEYBOARD_MODES)]
+        self.set_keyboard_mode(following)
+        labels = {"full": self.tr("Keyboard: full width"), "aligned": self.tr("Keyboard: aligned with the video"),
+                  "manual": self.tr("Keyboard: manual alignment")}
+        self.message_posted.emit(labels[following])
+
+    def set_alignment_editing(self, is_editing: bool) -> None:
+        """Al alinear se pasa a modo manual, partiendo de lo que se ve; las manijas quedan en el teclado."""
+        if is_editing:
+            if not self.stage.is_part_shown("keyboard"):
+                self.stage.set_part_visible("keyboard", True)
+            if self.view_settings.keyboard_mode != "manual":
+                self.view_settings.manual_alignment = self.keyboard.current_alignment()
+                self.stage.set_manual_alignment(self.view_settings.manual_alignment)
+                self.set_keyboard_mode("manual")
+        self.keyboard.set_alignment_editing(is_editing)
+        self.stage.keyboard_strip.set_aligning(is_editing)
+        if is_editing:
+            self.message_posted.emit(self.tr("Drag the handles to align the keyboard with the video."))
+        self.state_changed.emit()
+
+    def _on_alignment_committed(self, alignment) -> None:
+        self.view_settings.manual_alignment = alignment
+        self.stage.set_manual_alignment(alignment)
+        self._save_view_settings()
+
+    def reset_alignment(self) -> None:
+        self.view_settings.manual_alignment = None
+        self.stage.set_manual_alignment(None)
+        self.set_keyboard_mode("aligned")
+        self.message_posted.emit(self.tr("Keyboard alignment reset to the video calibration."))
+
+    def _on_lookahead_changed(self, seconds: float) -> None:
+        self.stage.roll_toolbar.set_lookahead(seconds)
+        self.view_settings.lookahead_seconds = clamp_lookahead(seconds)
+        self._save_view_settings()
+
+    def cycle_keyboard_placement(self) -> None:
+        current = self.settings.fullscreen_keyboard
+        following = FULLSCREEN_PLACEMENTS[(FULLSCREEN_PLACEMENTS.index(current) + 1) % len(FULLSCREEN_PLACEMENTS)]
+        self.settings.fullscreen_keyboard = following
+        self.stage.set_fullscreen(self.is_fullscreen, following)
+        labels = {"below": self.tr("Fullscreen keyboard: below the video"),
+                  "overlay": self.tr("Fullscreen keyboard: over the video"),
+                  "hidden": self.tr("Fullscreen keyboard: hidden")}
+        self.message_posted.emit(labels[following])
+
+    def set_fullscreen(self, is_fullscreen: bool) -> None:
+        """Pantalla completa: sin barra lateral, el transporte flota sobre el video y se oculta solo."""
+        if is_fullscreen == self.is_fullscreen:
+            return
+        if not is_fullscreen:
+            self._save_splitter_sizes()
+        self.is_fullscreen = is_fullscreen
+        frame = self.stage.video_frame
+        self.sidebar.setVisible(not is_fullscreen)
+        self.overlay_timer.stop()
+        if is_fullscreen:
+            self.center_layout.removeWidget(self.transport)
+            self.transport.setParent(frame)
+            self.transport.set_overlay(True)
+            self.transport.setGraphicsEffect(self.overlay_effect)
+            frame.overlay_transport = self.transport
+            self.transport.show()
+        else:
+            frame.overlay_transport = None
+            self.transport.setGraphicsEffect(None)
+            self.overlay_effect = QGraphicsOpacityEffect(self.transport)
+            self.overlay_animation.setTargetObject(self.overlay_effect)
+            self.transport.set_overlay(False)
+            self.center_layout.addWidget(self.transport)
+            self.transport.show()
+            self.video.unsetCursor()
+        self.stage.set_fullscreen(is_fullscreen, self.settings.fullscreen_keyboard)
+        if not is_fullscreen:
+            self.stage.apply_sizes(self.settings.splitter_sizes(self.stage.roll_mode))
+        frame.place_overlays()
+        self._on_overlay_activity()
+        self.state_changed.emit()
+
+    def _on_overlay_activity(self) -> None:
+        if not self.is_fullscreen:
+            return
+        self._show_overlay()
+        if self.controller.clock.is_playing:
+            self.overlay_timer.start()
+
+    def _show_overlay(self) -> None:
+        if not self.is_fullscreen:
+            return
+        self.video.unsetCursor()
+        if self.overlay_effect.opacity() < 1.0:
+            self.transport.show()
+            self.overlay_animation.stop()
+            self.overlay_animation.setStartValue(self.overlay_effect.opacity())
+            self.overlay_animation.setEndValue(1.0)
+            self.overlay_animation.start()
+
+    def _hide_overlay(self) -> None:
+        if not self.is_fullscreen or not self.controller.clock.is_playing or self.transport.underMouse():
+            return
+        self.video.setCursor(Qt.CursorShape.BlankCursor)
+        self.overlay_animation.stop()
+        self.overlay_animation.setStartValue(self.overlay_effect.opacity())
+        self.overlay_animation.setEndValue(0.0)
+        self.overlay_animation.start()
+
+    def _on_sidebar_collapsed(self, is_collapsed: bool) -> None:
+        self.settings.sidebar_collapsed = is_collapsed
+        self.state_changed.emit()
+
+    def _on_sidebar_page(self, page: str) -> None:
+        self.settings.sidebar_page = page
+
+    # Fuentes de notas.
 
     def _source_path_state(self) -> tuple:
         if self.paths is None:
@@ -468,7 +703,8 @@ class WorkView(QWidget):
             return
         self._signature = state
         self.available_sources = library.list_available_sources(self.paths)
-        current = self.source_combo.currentText() or pick_default_source(self.available_sources)
+        default = pick_default_source(self.available_sources, self.settings.default_source)
+        current = self.source_combo.currentText() or default
         compare = self.compare_combo.currentText()
         for combo in (self.source_combo, self.compare_combo):
             combo.blockSignals(True)
@@ -478,7 +714,7 @@ class WorkView(QWidget):
         if current in self.available_sources:
             self.source_combo.setCurrentText(current)
         elif self.available_sources:
-            self.source_combo.setCurrentText(pick_default_source(self.available_sources))
+            self.source_combo.setCurrentText(default)
         others = [name for name in self.available_sources if name != self.source_combo.currentText()]
         if compare in self.available_sources and compare != self.source_combo.currentText():
             self.compare_combo.setCurrentText(compare)
@@ -489,9 +725,11 @@ class WorkView(QWidget):
             self.compare_check.setChecked(False)
         self.roll.set_spectrogram(SpectrogramTiles.load(self.paths.analysis_dir))
         self.spectrogram_check.setEnabled(self.roll.spectrogram is not None)
+        if self.roll.spectrogram is not None:
+            self.stage.set_calibration(self._read_calibration(), self._frame_size())
         self._rebuild_layers()
 
-    def _load_note_index(self, source: str) -> NoteIndex | None:
+    def _load_note_index(self, source: str) -> tuple[HandNoteIndex, list[dict]] | None:
         if self.paths is None:
             return None
         path = self.paths.notes_file(source)
@@ -499,33 +737,51 @@ class WorkView(QWidget):
             modified = path.stat().st_mtime
             cached = self._note_cache.get(source)
             if cached is not None and cached[0] == modified:
-                return cached[1]
-            notes, _pedal = read_notes_file(path)
-            index = NoteIndex(notes)
+                return cached[1], cached[2]
+            notes, pedal = read_notes_file(path)
+            index = build_hand_index(notes)
         except (OSError, ValueError, KeyError, json.JSONDecodeError) as error:
             logger.error("No se pudieron leer las notas de %s: %s", path, error)
-            self.message_posted.emit(f"No se pudieron leer las notas de {source}: {error}")
+            self.message_posted.emit(self.tr("Could not read the notes of {source}: {error}").format(
+                source=source, error=error))
             return None
-        self._note_cache[source] = (modified, index)
-        return index
+        self._note_cache[source] = (modified, index, pedal)
+        return index, pedal
 
     def _rebuild_layers(self) -> None:
         layers: list[RollLayer] = []
+        indexes: list[HandNoteIndex] = []
+        pedal: list[dict] = []
         names = [self.source_combo.currentText()]
         if self.compare_check.isChecked():
             names.append(self.compare_combo.currentText())
         for position, name in enumerate(names):
             if not name:
                 continue
-            index = self._load_note_index(name)
-            if index is not None:
-                layers.append(RollLayer(name, index, source_color(name, is_second=position == 1)))
+            loaded = self._load_note_index(name)
+            if loaded is None:
+                continue
+            index, spans = loaded
+            if position == 0:
+                pedal = spans
+            indexes.append(index)
+            layers.append(RollLayer(name, index, source_color(name, is_second=position == 1),
+                                    is_hand_colored=position == 0))
         self.roll.set_layers(layers)
+        first = indexes[0] if indexes else None
+        second = indexes[1] if len(indexes) > 1 else None
+        for widget in self.stage.visual_widgets():
+            widget.set_notes(first, second)
+        for widget in (self.keyboard, self.stage.overlay_keyboard):
+            widget.set_pedal(pedal)
         if layers:
-            counts = "  ".join(f"{layer.name}: {len(layer.index)} notas" for layer in layers)
-            self.roll_status_label.setText(counts)
+            self.roll_status_label.setText("  ".join(
+                self.tr("{source}: {count} notes").format(source=layer.name, count=len(layer.index))
+                for layer in layers
+            ))
         else:
-            self.roll_status_label.setText("Sin notas todavía: corré el pipeline en la pestaña Obra.")
+            self.roll_status_label.setText(self.tr("No notes yet: run the pipeline from the Work panel."))
+        self._update_measures()
 
     def _on_source_choice_changed(self) -> None:
         self._rebuild_layers()
@@ -537,6 +793,11 @@ class WorkView(QWidget):
     def _on_compare_toggled(self, is_checked: bool) -> None:
         self.compare_combo.setEnabled(is_checked)
         self._rebuild_layers()
+        self.state_changed.emit()
+
+    def _on_spectrogram_toggled(self, is_checked: bool) -> None:
+        self.roll.set_spectrogram_visible(is_checked)
+        self.state_changed.emit()
 
     def _on_spectrogram_opacity_changed(self, value: int) -> None:
         self.roll.spectrogram_opacity = value / 100
@@ -549,12 +810,16 @@ class WorkView(QWidget):
         position = sources.index(self.source_combo.currentText()) if self.source_combo.currentText() in sources else -1
         self.source_combo.setCurrentText(sources[(position + 1) % len(sources)])
         self._on_source_choice_changed()
+        self.message_posted.emit(self.tr("Notes: {source}").format(source=self.source_combo.currentText()))
+
+    # Qué se escucha.
 
     def request_listening_mode(self, mode: ListeningMode) -> None:
+        self.transport.set_listening(mode)
         if mode == ListeningMode.ORIGINAL:
             self._pending_mode = None
             self.controller.set_listening_mode(mode)
-            self.audio_panel.set_status("Se oye el audio original.")
+            self.audio_panel.set_status(self.tr("Playing the original audio."))
             return
         self._pending_mode = mode
         self._start_render()
@@ -562,28 +827,29 @@ class WorkView(QWidget):
     def cycle_listening_mode(self) -> None:
         modes = list(ListeningMode)
         following = modes[(modes.index(self.controller.listening_mode) + 1) % len(modes)]
-        self.audio_panel.set_mode(following)
         self.request_listening_mode(following)
+        self.message_posted.emit(self.tr("Listening: {mode}").format(mode=listening_label(following)))
 
     def _start_render(self) -> None:
         source = self.source_combo.currentText()
         if self.paths is None or not source:
-            self.audio_panel.set_status("No hay fuente de notas para escuchar: corré primero una transcripción.")
+            self.audio_panel.set_status(self.tr("There is no note source to listen to: run a transcription first."))
             self._pending_mode = None
-            self.audio_panel.set_mode(ListeningMode.ORIGINAL)
+            self.transport.set_listening(ListeningMode.ORIGINAL)
             return
         if self._rendered_source == source and self.controller.transcription_path is not None:
             self._apply_pending_mode()
             return
         if self.renderer.is_busy():
             return
-        self.audio_panel.set_status(f"Renderizando el MIDI de \"{source}\" con FluidSynth...")
+        self.audio_panel.set_status(self.tr("Rendering the MIDI of \"{source}\" with FluidSynth...").format(source=source))
         self.renderer.render(self.paths, source)
 
     def _on_rendered(self, source: str, wav: str) -> None:
         self.controller.attach_transcription(Path(wav))
         self._rendered_source = source
-        self.audio_panel.set_status(f"Transcripción \"{source}\" lista ({Path(wav).name}, en la caché de la obra).")
+        self.audio_panel.set_status(self.tr("MIDI of \"{source}\" ready ({file}, in the work cache).").format(
+            source=source, file=Path(wav).name))
         if self.source_combo.currentText() != source:
             self._start_render()
             return
@@ -592,14 +858,21 @@ class WorkView(QWidget):
     def _apply_pending_mode(self) -> None:
         if self._pending_mode is not None:
             self.controller.set_listening_mode(self._pending_mode)
-            self.audio_panel.set_mode(self._pending_mode)
+            self.transport.set_listening(self._pending_mode)
             self._pending_mode = None
+
+    def _on_markers_error(self, detail: str) -> None:
+        """El detalle viene de markers_store (en castellano); la frase principal va traducida."""
+        self.message_posted.emit(self.tr("Could not read or save the markers. Details: {detail}").format(detail=detail))
 
     def _on_render_failed(self, message: str) -> None:
         self._pending_mode = None
-        self.audio_panel.set_mode(ListeningMode.ORIGINAL)
+        self.controller.set_listening_mode(ListeningMode.ORIGINAL)
+        self.transport.set_listening(ListeningMode.ORIGINAL)
         self.audio_panel.set_status(message)
         self.message_posted.emit(message)
+
+    # Trabajos y partitura.
 
     def run_step(self, step: str) -> None:
         if self.paths is None:
@@ -608,11 +881,11 @@ class WorkView(QWidget):
         if step == "score":
             source = self.source_combo.currentText()
             if not source:
-                self.message_posted.emit("No hay fuente de notas para generar la partitura.")
+                self.message_posted.emit(self.tr("There is no note source to build the score from."))
                 return
             arguments.append(source)
-        self.queue.enqueue(PIPELINE_LABELS[step], arguments, self.paths.root)
-        self.message_posted.emit(f"En cola: {PIPELINE_LABELS[step]}")
+        self.queue.enqueue(pipeline_label(step), arguments, self.paths.root)
+        self.message_posted.emit(self.tr("Queued: {step}").format(step=pipeline_label(step)))
         self.jobs_requested.emit()
 
     def run_pipeline(self, include_video: bool) -> None:
@@ -627,14 +900,13 @@ class WorkView(QWidget):
         if self.paths is None:
             return []
         folders = [self.paths.score_dir, self.paths.root / "Partitura"]
-        found = [path for folder in folders if folder.is_dir() for pattern in SCORE_PATTERNS
-                 for path in sorted(folder.glob(pattern))]
-        return found
+        return [path for folder in folders if folder.is_dir() for pattern in SCORE_PATTERNS
+                for path in sorted(folder.glob(pattern))]
 
     def open_score(self) -> None:
         files = self.score_files()
         if not files:
-            self.message_posted.emit("Todavía no hay partitura: generá un borrador o importá un PDF.")
+            self.message_posted.emit(self.tr("There is no score yet: build a draft or import a PDF."))
             return
         if len(files) == 1:
             self._open_with_system(files[0])
@@ -647,34 +919,36 @@ class WorkView(QWidget):
     def _open_with_system(self, path: Path) -> None:
         if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
             logger.error("El sistema no pudo abrir %s", path)
-            self.message_posted.emit(f"El sistema no pudo abrir {path}")
+            self.message_posted.emit(self.tr("The system could not open {path}").format(path=path))
 
     def import_pdf(self) -> None:
         if self.paths is None:
             return
-        pdf, _filter = QFileDialog.getOpenFileName(self, "Importar partitura PDF", str(Path.home()), "PDF (*.pdf)")
+        pdf, _filter = QFileDialog.getOpenFileName(self, self.tr("Import PDF score"), str(Path.home()), "PDF (*.pdf)")
         if pdf:
-            self.queue.enqueue("Importar partitura PDF (OMR)", ["pdf2midi", pdf, str(self.paths.transcription_dir)],
-                               self.paths.root)
-            self.message_posted.emit("En cola: importar partitura PDF")
+            label = self.tr("Import PDF score (OMR)")
+            self.queue.enqueue(label, ["pdf2midi", pdf, str(self.paths.transcription_dir)], self.paths.root)
+            self.message_posted.emit(self.tr("Queued: {step}").format(step=label))
             self.jobs_requested.emit()
 
     def convert_to_project(self) -> None:
         if self.paths is None or not self.is_quick:
             return
+        title = self.tr("Convert to project")
         if any(job.work_root == self.paths.root and job.status in (JobStatus.QUEUED, JobStatus.RUNNING)
                for job in self.queue.jobs):
-            QMessageBox.warning(self, "Convertir en proyecto", "Hay trabajos en curso en esta obra: esperá a que terminen.")
+            QMessageBox.warning(self, title, self.tr("This work has jobs in progress: wait for them to finish."))
             return
         suggestion = str(self.work_document.get("title") or self.paths.root.name)
-        name, accepted = QInputDialog.getText(self, "Convertir en proyecto", "Nombre del proyecto:", text=suggestion)
+        name, accepted = QInputDialog.getText(self, title, self.tr("Project name:"), text=suggestion)
         if not accepted:
             return
         try:
             target = library.convert_quick_to_project(self.paths.root, name)
         except (library.LibraryError, OSError) as error:
             logger.error("No se pudo convertir en proyecto: %s", error)
-            QMessageBox.warning(self, "Convertir en proyecto", str(error))
+            QMessageBox.warning(self, title, self.tr("Could not convert the work into a project.\n\nDetails: {detail}")
+                                .format(detail=error))
             return
-        self.message_posted.emit(f"Obra convertida en proyecto: {target}")
+        self.message_posted.emit(self.tr("Work converted to a project: {path}").format(path=target))
         self.work_converted.emit(target)

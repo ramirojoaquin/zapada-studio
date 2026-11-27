@@ -1,35 +1,89 @@
-"""Paneles laterales de la vista de obra: marcadores, loops, práctica, audio y acciones de la obra."""
+"""Paneles de la barra lateral de la obra: marcadores, loops, práctica, audio y acciones de la obra."""
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QListWidgetItem,
-    QMessageBox, QPushButton, QSlider, QSpinBox, QVBoxLayout, QWidget,
+    QCheckBox, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QListWidgetItem, QMessageBox,
+    QPushButton, QSlider, QSpinBox, QStackedLayout, QVBoxLayout, QWidget,
 )
 
-from piano_lab.app.jobs import PIPELINE_LABELS
+from piano_lab.app import theme
+from piano_lab.app.icons import icon
+from piano_lab.app.jobs import PIPELINE_LABELS, pipeline_label
 from piano_lab.app.markers_store import MarkersDocument
-from piano_lab.app.player import ListeningMode, PlayerController
+from piano_lab.app.player import PlayerController
 from piano_lab.app.practice import PracticeSession
+from piano_lab.app.transport import format_precise_time
+
+STEP_ICONS = {
+    "transcribe-audio": "ph.music-notes", "analyze": "ph.waves", "transcribe-video": "ph.film-strip",
+    "fuse": "ph.intersect", "score": "ph.file-pdf",
+}
 
 
-def format_precise_time(seconds: float) -> str:
-    minutes, remainder = divmod(max(0.0, seconds), 60)
-    return f"{int(minutes)}:{remainder:04.1f}"
-
-
-def make_button(text: str, tooltip: str = "") -> QPushButton:
+def make_button(text: str, tooltip: str = "", icon_name: str = "", variant: str = "") -> QPushButton:
     button = QPushButton(text)
-    button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
     button.setToolTip(tooltip)
+    button.setCursor(Qt.CursorShape.PointingHandCursor)
+    if icon_name:
+        is_primary = variant == "primary"
+        color = theme.ON_ACCENT if is_primary else theme.TEXT_MUTED
+        button.setIcon(icon(icon_name, color, theme.ON_ACCENT if is_primary else theme.TEXT))
+        button.setIconSize(QSize(16, 16))
+    if variant:
+        button.setProperty("variant", variant)
     return button
 
 
 def make_list() -> QListWidget:
     list_widget = QListWidget()
-    list_widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-    list_widget.setAlternatingRowColors(True)
+    list_widget.setObjectName("PanelList")
+    list_widget.setUniformItemSizes(True)
     return list_widget
+
+
+def make_caption(text: str, object_name: str = "Muted") -> QLabel:
+    label = QLabel(text)
+    label.setObjectName(object_name)
+    label.setWordWrap(True)
+    return label
+
+
+class ListWithEmptyState(QWidget):
+    """Lista que, vacía, muestra en su lugar un ícono y un texto centrados."""
+
+    def __init__(self, list_widget: QListWidget, icon_name: str, text: str, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.list_widget = list_widget
+        empty = QWidget()
+        empty.setObjectName("EmptyState")
+        empty_layout = QVBoxLayout(empty)
+        empty_layout.setSpacing(theme.SPACE_2)
+        empty_layout.addStretch(1)
+        icon_label = QLabel()
+        icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        icon_label.setPixmap(icon(icon_name, theme.TEXT_FAINT).pixmap(QSize(32, 32)))
+        self.text_label = make_caption(text)
+        self.text_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        empty_layout.addWidget(icon_label)
+        empty_layout.addWidget(self.text_label)
+        empty_layout.addStretch(1)
+        self.stack = QStackedLayout(self)
+        self.stack.addWidget(list_widget)
+        self.stack.addWidget(empty)
+
+    def set_empty(self, is_empty: bool) -> None:
+        self.stack.setCurrentIndex(1 if is_empty else 0)
+
+    def is_empty_shown(self) -> bool:
+        return self.stack.currentIndex() == 1
+
+
+def panel_layout(widget: QWidget) -> QVBoxLayout:
+    layout = QVBoxLayout(widget)
+    layout.setContentsMargins(theme.SPACE_4, theme.SPACE_3, theme.SPACE_4, theme.SPACE_4)
+    layout.setSpacing(theme.SPACE_2)
+    return layout
 
 
 class MarkersPanel(QWidget):
@@ -40,20 +94,28 @@ class MarkersPanel(QWidget):
         super().__init__(parent)
         self.document: MarkersDocument | None = None
         self.marker_list = make_list()
-        add_button = make_button("Agregar aquí (M)", "Marcador en la posición actual")
-        rename_button = make_button("Renombrar")
-        delete_button = make_button("Borrar")
-        layout = QVBoxLayout(self)
-        layout.addWidget(self.marker_list)
+        add_button = make_button(self.tr("Add here"), self.tr("Marker at the current position  (M)"), "ph.plus",
+                                 "primary")
+        rename_button = make_button(self.tr("Rename"), "", "ph.pencil-simple")
+        delete_button = make_button(self.tr("Delete"), "", "ph.trash")
+        layout = panel_layout(self)
+        self.list_area = ListWithEmptyState(
+            self.marker_list, "ph.flag", self.tr("No markers yet. Press M while playing to drop one.")
+        )
+        layout.addWidget(self.list_area, 1)
+        layout.addWidget(add_button)
         row = QHBoxLayout()
-        for button in (add_button, rename_button, delete_button):
+        row.setSpacing(theme.SPACE_2)
+        for button in (rename_button, delete_button):
             row.addWidget(button)
         layout.addLayout(row)
-        hint = QLabel("Doble clic en un marcador para ir a él.")
-        hint.setObjectName("muted")
-        layout.addWidget(hint)
-        self.downbeat_label = QLabel("0 compases marcados")
-        clear_downbeats_button = make_button("Borrar compases", "Borra todos los compases marcados (B los marca, Shift+B deshace)")
+        layout.addWidget(make_caption(self.tr("Double click a marker to jump to it."), "Caption"))
+        layout.addSpacing(theme.SPACE_3)
+        layout.addWidget(make_caption(self.tr("BARS"), "SectionTitle"))
+        self.downbeat_label = QLabel()
+        clear_downbeats_button = make_button(
+            self.tr("Clear bars"), self.tr("Delete every marked bar (B marks one, Shift+B undoes)"), "ph.x"
+        )
         downbeat_row = QHBoxLayout()
         downbeat_row.addWidget(self.downbeat_label, 1)
         downbeat_row.addWidget(clear_downbeats_button)
@@ -63,6 +125,7 @@ class MarkersPanel(QWidget):
         rename_button.clicked.connect(self.rename_selected)
         delete_button.clicked.connect(self.delete_selected)
         self.marker_list.itemDoubleClicked.connect(self._jump_to_item)
+        self.refresh()
 
     def set_document(self, document: MarkersDocument | None) -> None:
         if self.document is not None:
@@ -72,15 +135,19 @@ class MarkersPanel(QWidget):
             document.changed.connect(self.refresh)
         self.refresh()
 
+    def downbeat_text(self, count: int) -> str:
+        return self.tr("1 bar marked") if count == 1 else self.tr("{count} bars marked").format(count=count)
+
     def refresh(self) -> None:
         selected = self._selected_id()
         self.marker_list.clear()
         count = 0 if self.document is None else len(self.document.data.downbeats)
-        self.downbeat_label.setText(f"{count} compás marcado" if count == 1 else f"{count} compases marcados")
-        if self.document is None:
-            return
-        for marker in self.document.data.markers:
-            item = QListWidgetItem(f"{format_precise_time(marker.time)}   {marker.label or '(sin nombre)'}")
+        self.downbeat_label.setText(self.downbeat_text(count))
+        markers = [] if self.document is None else self.document.data.markers
+        self.list_area.set_empty(not markers)
+        for marker in markers:
+            item = QListWidgetItem(f"{format_precise_time(marker.time)}   {marker.label or self.tr('(untitled)')}")
+            item.setIcon(icon("ph.flag", theme.ACCENT))
             item.setData(Qt.ItemDataRole.UserRole, marker.id)
             self.marker_list.addItem(item)
             if marker.id == selected:
@@ -107,7 +174,7 @@ class MarkersPanel(QWidget):
         if marker_id is None or self.document is None:
             return
         current = next(marker.label for marker in self.document.data.markers if marker.id == marker_id)
-        label, accepted = QInputDialog.getText(self, "Renombrar marcador", "Nombre:", text=current)
+        label, accepted = QInputDialog.getText(self, self.tr("Rename marker"), self.tr("Name:"), text=current)
         if accepted:
             self.document.rename_marker(marker_id, label.strip())
 
@@ -115,7 +182,8 @@ class MarkersPanel(QWidget):
         if self.document is None or not self.document.data.downbeats:
             return
         answer = QMessageBox.question(
-            self, "Borrar compases", f"¿Borrar los {len(self.document.data.downbeats)} compases marcados?"
+            self, self.tr("Clear bars"),
+            self.tr("Delete the {count} marked bars?").format(count=len(self.document.data.downbeats)),
         )
         if answer == QMessageBox.StandardButton.Yes:
             self.document.clear_downbeats()
@@ -134,14 +202,19 @@ class LoopsPanel(QWidget):
         super().__init__(parent)
         self.document: MarkersDocument | None = None
         self.loop_list = make_list()
-        save_button = make_button("Guardar loop actual (Shift+L)", "Guarda el loop A-B actual con un nombre")
-        play_button = make_button("Reproducir")
-        rename_button = make_button("Renombrar")
-        delete_button = make_button("Borrar")
-        layout = QVBoxLayout(self)
-        layout.addWidget(self.loop_list)
+        save_button = make_button(self.tr("Save current loop"), self.tr("Save the current A-B loop with a name  (Shift+L)"),
+                                  "ph.plus", "primary")
+        play_button = make_button(self.tr("Play"), "", "ph.play")
+        rename_button = make_button(self.tr("Rename"), "", "ph.pencil-simple")
+        delete_button = make_button(self.tr("Delete"), "", "ph.trash")
+        layout = panel_layout(self)
+        self.list_area = ListWithEmptyState(
+            self.loop_list, "ph.repeat", self.tr("No saved loops. Set A and B (L key) and save it here.")
+        )
+        layout.addWidget(self.list_area, 1)
         layout.addWidget(save_button)
         row = QHBoxLayout()
+        row.setSpacing(theme.SPACE_2)
         for button in (play_button, rename_button, delete_button):
             row.addWidget(button)
         layout.addLayout(row)
@@ -150,6 +223,7 @@ class LoopsPanel(QWidget):
         rename_button.clicked.connect(self.rename_selected)
         delete_button.clicked.connect(self.delete_selected)
         self.loop_list.itemDoubleClicked.connect(lambda _item: self._play_selected())
+        self.refresh()
 
     def set_document(self, document: MarkersDocument | None) -> None:
         if self.document is not None:
@@ -162,12 +236,14 @@ class LoopsPanel(QWidget):
     def refresh(self) -> None:
         selected = self._selected_id()
         self.loop_list.clear()
-        if self.document is None:
-            return
-        for loop in self.document.data.loops:
-            text = (f"{format_precise_time(loop.start)} a {format_precise_time(loop.end)}   "
-                    f"{loop.label or '(sin nombre)'}")
-            item = QListWidgetItem(text)
+        loops = [] if self.document is None else self.document.data.loops
+        self.list_area.set_empty(not loops)
+        for loop in loops:
+            item = QListWidgetItem(self.tr("{start} to {end}   {label}").format(
+                start=format_precise_time(loop.start), end=format_precise_time(loop.end),
+                label=loop.label or self.tr("(untitled)"),
+            ))
+            item.setIcon(icon("ph.repeat", theme.SUCCESS))
             item.setData(Qt.ItemDataRole.UserRole, loop.id)
             self.loop_list.addItem(item)
             if loop.id == selected:
@@ -190,7 +266,7 @@ class LoopsPanel(QWidget):
         if loop_id is None or self.document is None:
             return
         current = next(loop.label for loop in self.document.data.loops if loop.id == loop_id)
-        label, accepted = QInputDialog.getText(self, "Renombrar loop", "Nombre:", text=current)
+        label, accepted = QInputDialog.getText(self, self.tr("Rename loop"), self.tr("Name:"), text=current)
         if accepted:
             self.document.rename_loop(loop_id, label.strip())
 
@@ -217,19 +293,17 @@ class PracticePanel(QWidget):
         self.repetitions_spin = QSpinBox()
         self.repetitions_spin.setRange(1, 99)
         self.repetitions_spin.setValue(3)
-        self.toggle_button = make_button("Iniciar práctica (P)")
-        self.toggle_button.setObjectName("primary")
-        self.status_label = QLabel("Marcá un loop A-B (tecla L) y empezá.")
-        self.status_label.setWordWrap(True)
+        self.toggle_button = make_button("", "", "ph.barbell", "primary")
+        self.status_label = make_caption("", "")
         form = QFormLayout()
-        form.addRow("Velocidad inicial", self.start_spin)
-        form.addRow("Subir cada vez", self.step_spin)
-        form.addRow("Repeticiones por paso", self.repetitions_spin)
-        explanation = QLabel("La velocidad sube de a un paso cada N vueltas del loop hasta llegar a 100 %.")
-        explanation.setObjectName("muted")
-        explanation.setWordWrap(True)
-        layout = QVBoxLayout(self)
-        layout.addWidget(explanation)
+        form.setSpacing(theme.SPACE_2)
+        form.addRow(self.tr("Starting speed"), self.start_spin)
+        form.addRow(self.tr("Increase each time"), self.step_spin)
+        form.addRow(self.tr("Repetitions per step"), self.repetitions_spin)
+        layout = panel_layout(self)
+        layout.addWidget(make_caption(
+            self.tr("Speed goes up one step every N passes of the loop until it reaches 100 %.")
+        ))
         layout.addLayout(form)
         layout.addWidget(self.toggle_button)
         layout.addWidget(self.status_label)
@@ -237,6 +311,7 @@ class PracticePanel(QWidget):
         self.toggle_button.clicked.connect(self.toggle)
         controller.practice_changed.connect(self.refresh)
         controller.loop_changed.connect(lambda _a, _b: self.refresh())
+        self.refresh()
 
     def toggle(self) -> None:
         if self.controller.practice is not None:
@@ -244,56 +319,47 @@ class PracticePanel(QWidget):
             return
         session = PracticeSession(self.start_spin.value(), self.step_spin.value(), self.repetitions_spin.value())
         if not self.controller.start_practice(session):
-            self.status_label.setText("Primero marcá un loop A-B (tecla L, dos veces) o elegí uno guardado.")
+            self.status_label.setText(self.tr("First set an A-B loop (L key, twice) or pick a saved one."))
 
     def refresh(self) -> None:
         practice = self.controller.practice
-        self.toggle_button.setText("Detener práctica (P)" if practice else "Iniciar práctica (P)")
+        self.toggle_button.setText(self.tr("Stop practice  (P)") if practice else self.tr("Start practice  (P)"))
         if practice is None:
             has_loop = self.controller.has_loop()
-            self.status_label.setText("Listo para empezar." if has_loop else "Marcá un loop A-B (tecla L) y empezá.")
-        elif practice.is_finished:
-            self.status_label.setText("Práctica terminada: completaste todas las repeticiones a 100 %.")
-        else:
             self.status_label.setText(
-                f"Velocidad {practice.speed_percent} %  ·  repetición {practice.repetition + 1} de "
-                f"{practice.repetitions}"
+                self.tr("Ready to start.") if has_loop else self.tr("Set an A-B loop (L key) and start.")
             )
+        elif practice.is_finished:
+            self.status_label.setText(self.tr("Practice finished: you completed every repetition at 100 %."))
+        else:
+            self.status_label.setText(self.tr("Speed {speed} %  ·  repetition {current} of {total}").format(
+                speed=practice.speed_percent, current=practice.repetition + 1, total=practice.repetitions,
+            ))
 
 
 class AudioPanel(QWidget):
-    listening_requested = Signal(object)
+    """Balance entre el original y el MIDI en "Both"; qué se escucha se elige en el transporte."""
+
     balance_changed = Signal(float)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.mode_combo = QComboBox()
-        for mode in ListeningMode:
-            self.mode_combo.addItem(mode.value, mode)
         self.balance_slider = QSlider(Qt.Orientation.Horizontal)
         self.balance_slider.setRange(0, 100)
         self.balance_slider.setValue(50)
-        self.balance_slider.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.status_label = QLabel("Elegí \"Transcripción\" o \"Ambos\" para oír el MIDI de la fuente elegida.")
-        self.status_label.setWordWrap(True)
-        self.status_label.setObjectName("muted")
+        self.status_label = make_caption(self.tr("Choose MIDI or Both in the bar below to hear the selected source."))
         balance_labels = QHBoxLayout()
-        balance_labels.addWidget(QLabel("Original"))
+        balance_labels.addWidget(make_caption(self.tr("Original"), "Caption"))
         balance_labels.addStretch(1)
-        balance_labels.addWidget(QLabel("Transcripción"))
-        layout = QVBoxLayout(self)
-        layout.addWidget(QLabel("Escuchar"))
-        layout.addWidget(self.mode_combo)
-        layout.addWidget(QLabel("Balance en \"Ambos\""))
+        balance_labels.addWidget(make_caption(self.tr("MIDI"), "Caption"))
+        layout = panel_layout(self)
+        layout.addWidget(make_caption(self.tr("BALANCE IN BOTH"), "SectionTitle"))
         layout.addWidget(self.balance_slider)
         layout.addLayout(balance_labels)
+        layout.addSpacing(theme.SPACE_2)
         layout.addWidget(self.status_label)
         layout.addStretch(1)
-        self.mode_combo.activated.connect(lambda _index: self.listening_requested.emit(self.mode_combo.currentData()))
         self.balance_slider.valueChanged.connect(lambda value: self.balance_changed.emit(value / 100))
-
-    def set_mode(self, mode: ListeningMode) -> None:
-        self.mode_combo.setCurrentIndex(self.mode_combo.findData(mode))
 
     def set_status(self, text: str) -> None:
         self.status_label.setText(text)
@@ -308,26 +374,28 @@ class WorkActionsPanel(QWidget):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.video_notes_check = QCheckBox("Video con notas que caen")
-        self.video_notes_check.setToolTip("Suma transcribir video y unir (fuse) al pipeline completo")
-        self.pipeline_button = make_button("Correr pipeline completo")
-        self.pipeline_button.setObjectName("primary")
+        self.video_notes_check = QCheckBox(self.tr("Video with falling notes"))
+        self.video_notes_check.setToolTip(self.tr("Adds video transcription and fuse to the full pipeline"))
+        self.pipeline_button = make_button(self.tr("Run full pipeline"), "", "ph.play", "primary")
         self.step_buttons: dict[str, QPushButton] = {}
-        layout = QVBoxLayout(self)
+        layout = panel_layout(self)
+        layout.addWidget(make_caption(self.tr("PIPELINE"), "SectionTitle"))
         layout.addWidget(self.video_notes_check)
         layout.addWidget(self.pipeline_button)
-        layout.addWidget(QLabel("Pasos sueltos"))
-        for step, label in PIPELINE_LABELS.items():
-            button = make_button(label)
+        layout.addSpacing(theme.SPACE_2)
+        layout.addWidget(make_caption(self.tr("SINGLE STEPS"), "SectionTitle"))
+        for step in PIPELINE_LABELS:
+            button = make_button(pipeline_label(step), "", STEP_ICONS.get(step, "ph.play"))
             self.step_buttons[step] = button
             button.clicked.connect(lambda _checked=False, name=step: self.run_step_requested.emit(name))
             layout.addWidget(button)
-        layout.addWidget(QLabel("Partitura"))
-        self.score_button = make_button("Abrir partitura (PDF o MusicXML)",
-                                        "Se abre con la aplicación predeterminada del sistema")
-        self.import_button = make_button("Importar partitura PDF (OMR)...",
-                                         "Convierte un PDF de partitura impresa a MusicXML y MIDI")
-        self.convert_button = make_button("Convertir en proyecto...")
+        layout.addSpacing(theme.SPACE_2)
+        layout.addWidget(make_caption(self.tr("SCORE"), "SectionTitle"))
+        self.score_button = make_button(self.tr("Open score (PDF or MusicXML)"),
+                                        self.tr("Opens with the system's default application"), "ph.file-pdf")
+        self.import_button = make_button(self.tr("Import PDF score (OMR)..."),
+                                         self.tr("Converts a printed score PDF to MusicXML and MIDI"), "ph.sparkle")
+        self.convert_button = make_button(self.tr("Convert to project..."), "", "ph.folder-open")
         layout.addWidget(self.score_button)
         layout.addWidget(self.import_button)
         layout.addWidget(self.convert_button)

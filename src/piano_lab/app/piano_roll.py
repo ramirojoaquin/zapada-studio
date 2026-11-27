@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from piano_lab.app import theme
 from piano_lab.app.clock import PlaybackClock
+from piano_lab.app.keyboard import HAND_LEFT, HAND_RIGHT, visible_hands
 from piano_lab.app.note_index import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, NoteIndex, is_black_key
 from piano_lab.app.spectrogram import SpectrogramTiles
 
@@ -31,6 +32,7 @@ class RollLayer:
     name: str
     index: NoteIndex
     color: QColor
+    is_hand_colored: bool = False
 
 
 def velocity_to_alpha(velocity: int) -> int:
@@ -38,6 +40,15 @@ def velocity_to_alpha(velocity: int) -> int:
     if velocity <= 0:
         return UNKNOWN_VELOCITY_ALPHA
     return int(MIN_ALPHA + (MAX_ALPHA - MIN_ALPHA) * min(velocity, 127) / 127)
+
+
+def note_color(layer_color: QColor, hand: int | None) -> QColor:
+    """Color de una nota: el de su mano si se conoce (derecha ámbar, izquierda celeste), si no el de la capa."""
+    if hand == HAND_RIGHT:
+        return theme.RIGHT_HAND
+    if hand == HAND_LEFT:
+        return theme.LEFT_HAND
+    return layer_color
 
 
 def window_bounds(now: float, window_seconds: float) -> tuple[float, float]:
@@ -140,10 +151,10 @@ class PianoRollWidget(QWidget):
 
     def _paint_rows(self, painter: QPainter, plot: QRectF, row_height: float) -> None:
         for pitch in range(LOWEST_PITCH, HIGHEST_PITCH + 1):
-            color = QColor("#181b21") if is_black_key(pitch) else QColor("#1f232a")
+            color = theme.ROLL_BLACK_ROW if is_black_key(pitch) else theme.ROLL_WHITE_ROW
             painter.fillRect(QRectF(plot.left(), self._row_top(pitch, plot), plot.width(), row_height), color)
             if pitch % 12 == 0:
-                painter.setPen(QPen(QColor("#3a404b"), 1))
+                painter.setPen(QPen(theme.ROLL_OCTAVE_LINE, 1))
                 y = self._row_top(pitch, plot) + row_height
                 painter.drawLine(QPointF(plot.left(), y), QPointF(plot.right(), y))
 
@@ -153,13 +164,13 @@ class PianoRollWidget(QWidget):
             loop_start, loop_end = self.loop_range
             x0 = plot.left() + (loop_start - start) * seconds_to_x
             x1 = plot.left() + (loop_end - start) * seconds_to_x
-            painter.fillRect(QRectF(x0, plot.top(), x1 - x0, plot.height()), QColor(76, 194, 255, 38))
+            painter.fillRect(QRectF(x0, plot.top(), x1 - x0, plot.height()), theme.LOOP_FILL)
             painter.setPen(QPen(theme.ACCENT, 1))
             painter.drawLine(QPointF(x0, plot.top()), QPointF(x0, plot.bottom()))
             painter.drawLine(QPointF(x1, plot.top()), QPointF(x1, plot.bottom()))
         step = 1.0 if self.window_seconds <= 15 else (5.0 if self.window_seconds <= 40 else 10.0)
         second = int(start // step) * step
-        painter.setPen(QPen(QColor(255, 255, 255, 28), 1))
+        painter.setPen(QPen(theme.ROLL_GRID, 1))
         while second <= end:
             x = plot.left() + (second - start) * seconds_to_x
             painter.drawLine(QPointF(x, plot.top()), QPointF(x, plot.bottom()))
@@ -173,11 +184,12 @@ class PianoRollWidget(QWidget):
     def _paint_notes(self, painter: QPainter, layer: RollLayer, plot: QRectF, start: float, end: float,
                      seconds_to_x: float, row_height: float) -> None:
         visible = layer.index.visible(start, end)
-        base = layer.color
+        hands = visible_hands(visible) if layer.is_hand_colored else None
         height = max(1.0, row_height - 1.0)
-        for note_start, note_end, pitch, velocity in zip(
+        for position, (note_start, note_end, pitch, velocity) in enumerate(zip(
             visible.starts.tolist(), visible.ends.tolist(), visible.pitches.tolist(), visible.velocities.tolist()
-        ):
+        )):
+            base = note_color(layer.color, hands[position] if hands else None)
             color = QColor(base.red(), base.green(), base.blue(), velocity_to_alpha(velocity))
             x0 = plot.left() + (note_start - start) * seconds_to_x
             width = max(2.0, (note_end - note_start) * seconds_to_x - 1.0)
@@ -195,28 +207,36 @@ class PianoRollWidget(QWidget):
                 x = plot.left() + (second - start) * seconds_to_x
                 painter.drawText(QPointF(x + 3, HEADER_HEIGHT - 5), format_time(second))
             second += label_step
-        painter.setPen(theme.TEXT)
-        names = "  ".join(f"{layer.name}" for layer in self.layers)
-        painter.drawText(QPointF(4, HEADER_HEIGHT - 5), names[:12] if names else "")
+        # Las fuentes van sobre la columna del teclado, donde no hay etiquetas de tiempo.
+        names = " + ".join(layer.name for layer in self.layers)
+        if names:
+            painter.fillRect(QRectF(0, 0, KEYBOARD_WIDTH, HEADER_HEIGHT), theme.SURFACE)
+            painter.setPen(theme.TEXT)
+            label_rect = QRectF(4, 0, KEYBOARD_WIDTH - 6, HEADER_HEIGHT)
+            elided = painter.fontMetrics().elidedText(names, Qt.TextElideMode.ElideRight, int(label_rect.width()))
+            painter.drawText(label_rect, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, elided)
 
     def _paint_keyboard(self, painter: QPainter, plot: QRectF, row_height: float, now: float) -> None:
         sounding = [(layer, layer.index.sounding_pitches(now)) for layer in self.layers]
+        painter.save()
+        painter.setClipRect(QRectF(0, plot.top(), KEYBOARD_WIDTH + 1, plot.height()))
         painter.setFont(self._label_font)
         for pitch in range(LOWEST_PITCH, HIGHEST_PITCH + 1):
             top = self._row_top(pitch, plot)
             is_black = is_black_key(pitch)
             key_width = KEYBOARD_WIDTH * (0.62 if is_black else 1.0)
-            painter.fillRect(QRectF(0, top, KEYBOARD_WIDTH, row_height), QColor("#e9e6df"))
-            painter.fillRect(QRectF(0, top, key_width, row_height), QColor("#1b1b1f") if is_black else QColor("#f4f1ea"))
+            painter.fillRect(QRectF(0, top, KEYBOARD_WIDTH, row_height), theme.KEY_WHITE_SHADE)
+            painter.fillRect(QRectF(0, top, key_width, row_height), theme.KEY_BLACK if is_black else theme.KEY_WHITE)
             active = [layer.color for layer, pitches in sounding if pitch in pitches]
             for position, color in enumerate(active):
                 share = row_height / len(active)
                 painter.fillRect(QRectF(0, top + position * share, KEYBOARD_WIDTH, share), color)
             if pitch % 12 == 0:
-                painter.setPen(QColor("#555b66"))
+                painter.setPen(theme.KEY_LABEL)
                 painter.drawText(QPointF(KEYBOARD_WIDTH - 22, top + row_height - 1), f"C{pitch // 12 - 1}")
-        painter.setPen(QPen(QColor("#555b66"), 1))
+        painter.setPen(QPen(theme.KEY_LABEL, 1))
         painter.drawLine(QPointF(KEYBOARD_WIDTH, plot.top()), QPointF(KEYBOARD_WIDTH, plot.bottom()))
+        painter.restore()
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
         if event.button() == Qt.MouseButton.LeftButton and event.position().x() >= KEYBOARD_WIDTH:

@@ -1,7 +1,16 @@
-"""Tabla única de atajos de teclado: la usan los menús, el diálogo de ayuda y la prueba contra docs/app.md."""
+"""Tabla única de acciones y atajos: la usan las acciones de la ventana, la paleta de comandos, la ayuda y la
+prueba contra docs/app.md. Los textos están en inglés y se traducen con el contexto "Shortcuts"."""
 from __future__ import annotations
 
 from dataclasses import dataclass
+
+from PySide6.QtCore import QCoreApplication, QT_TRANSLATE_NOOP
+
+PLAYBACK = QT_TRANSLATE_NOOP("Shortcuts", "Playback")
+MARKERS = QT_TRANSLATE_NOOP("Shortcuts", "Markers and loops")
+VIEW = QT_TRANSLATE_NOOP("Shortcuts", "View")
+WORK = QT_TRANSLATE_NOOP("Shortcuts", "Work")
+APP = QT_TRANSLATE_NOOP("Shortcuts", "App")
 
 
 @dataclass(frozen=True)
@@ -10,50 +19,108 @@ class ShortcutSpec:
     menu: str
     label: str
     keys: tuple[str, ...]
+    icon: str = ""
+    is_checkable: bool = False
+
+
+def _spec(action_id: str, menu: str, label: str, keys: tuple[str, ...], icon: str = "",
+          is_checkable: bool = False) -> ShortcutSpec:
+    return ShortcutSpec(action_id, menu, label, keys, icon, is_checkable)
 
 
 SHORTCUTS: tuple[ShortcutSpec, ...] = (
-    ShortcutSpec("play_pause", "Reproducción", "Reproducir / pausar", ("Space",)),
-    ShortcutSpec("seek_back_5", "Reproducción", "Retroceder 5 s", ("Left",)),
-    ShortcutSpec("seek_forward_5", "Reproducción", "Adelantar 5 s", ("Right",)),
-    ShortcutSpec("seek_back_1", "Reproducción", "Retroceder 1 s", ("Shift+Left",)),
-    ShortcutSpec("seek_forward_1", "Reproducción", "Adelantar 1 s", ("Shift+Right",)),
-    ShortcutSpec("seek_back_30", "Reproducción", "Retroceder 30 s", ("Ctrl+Left",)),
-    ShortcutSpec("seek_forward_30", "Reproducción", "Adelantar 30 s", ("Ctrl+Right",)),
-    ShortcutSpec("frame_back", "Reproducción", "Cuadro anterior", (",",)),
-    ShortcutSpec("frame_forward", "Reproducción", "Cuadro siguiente", (".",)),
-    ShortcutSpec("speed_down", "Reproducción", "Velocidad menos 5 %", ("[",)),
-    ShortcutSpec("speed_up", "Reproducción", "Velocidad más 5 %", ("]",)),
-    ShortcutSpec("speed_reset", "Reproducción", "Velocidad 100 %", ("\\",)),
-    ShortcutSpec("transpose_up", "Reproducción", "Transponer un semitono arriba", ("Up",)),
-    ShortcutSpec("transpose_down", "Reproducción", "Transponer un semitono abajo", ("Down",)),
-    ShortcutSpec("transpose_reset", "Reproducción", "Quitar la transposición", ("Ctrl+0",)),
-    ShortcutSpec("go_start", "Reproducción", "Ir al inicio", ("Home",)),
-    ShortcutSpec("go_end", "Reproducción", "Ir al final", ("End",)),
-    ShortcutSpec("add_marker", "Marcadores y loops", "Agregar marcador aquí", ("M",)),
-    ShortcutSpec("add_marker_named", "Marcadores y loops", "Agregar marcador con nombre", ("Shift+M",)),
-    ShortcutSpec("previous_marker", "Marcadores y loops", "Marcador anterior", ("PgUp",)),
-    ShortcutSpec("next_marker", "Marcadores y loops", "Marcador siguiente", ("PgDown",)),
-    ShortcutSpec("cycle_loop", "Marcadores y loops", "Loop: marcar A, marcar B, borrar", ("L",)),
-    ShortcutSpec("save_loop", "Marcadores y loops", "Guardar el loop actual con nombre", ("Shift+L",)),
-    ShortcutSpec("clear_loop", "Marcadores y loops", "Borrar el loop actual", ("Ctrl+L",)),
-    ShortcutSpec("add_downbeat", "Marcadores y loops", "Marcar el primer tiempo de un compás", ("B",)),
-    ShortcutSpec("undo_downbeat", "Marcadores y loops", "Deshacer el último compás marcado", ("Shift+B",)),
-    ShortcutSpec("clear_downbeats", "Marcadores y loops", "Borrar todos los compases marcados", ("Ctrl+Shift+B",)),
-    ShortcutSpec("toggle_practice", "Marcadores y loops", "Iniciar o detener la práctica progresiva", ("P",)),
-    ShortcutSpec("cycle_listening", "Vista", "Escuchar: original, transcripción, ambos", ("A",)),
-    ShortcutSpec("cycle_source", "Vista", "Siguiente fuente de notas", ("F",)),
-    ShortcutSpec("toggle_compare", "Vista", "Modo comparar dos fuentes", ("C",)),
-    ShortcutSpec("toggle_spectrogram", "Vista", "Mostrar u ocultar el espectrograma", ("S",)),
-    ShortcutSpec("zoom_in", "Vista", "Acercar el piano roll", ("+", "=")),
-    ShortcutSpec("zoom_out", "Vista", "Alejar el piano roll", ("-",)),
-    ShortcutSpec("toggle_jobs", "Vista", "Mostrar u ocultar los trabajos", ("Ctrl+J",)),
-    ShortcutSpec("reload_sources", "Obra", "Recargar fuentes de notas", ("F5",)),
-    ShortcutSpec("show_library", "Obra", "Volver a la biblioteca", ("Ctrl+B",)),
-    ShortcutSpec("show_help", "Ayuda", "Atajos de teclado", ("F1",)),
-    ShortcutSpec("quit", "Ayuda", "Salir", ("Ctrl+Q",)),
+    _spec("play_pause", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Play / pause"), ("Space",), "ph.play-fill"),
+    _spec("seek_back_5", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Back 5 s"), ("Left",), "ph.arrow-counter-clockwise"),
+    _spec("seek_forward_5", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Forward 5 s"), ("Right",), "ph.arrow-clockwise"),
+    _spec("seek_back_1", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Back 1 s"), ("Shift+Left",), "ph.caret-double-left"),
+    _spec("seek_forward_1", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Forward 1 s"), ("Shift+Right",), "ph.caret-double-right"),
+    _spec("seek_back_30", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Back 30 s"), ("Ctrl+Left",), "ph.rewind"),
+    _spec("seek_forward_30", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Forward 30 s"), ("Ctrl+Right",), "ph.fast-forward"),
+    _spec("frame_back", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Previous frame"), (",",), "ph.caret-left"),
+    _spec("frame_forward", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Next frame"), (".",), "ph.caret-right"),
+    _spec("speed_down", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Speed down 5%"), ("[",), "ph.minus"),
+    _spec("speed_up", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Speed up 5%"), ("]",), "ph.plus"),
+    _spec("speed_reset", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Speed 100%"), ("\\",), "ph.gauge"),
+    _spec("transpose_up", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Transpose up a semitone"), ("Up",), "ph.plus"),
+    _spec("transpose_down", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Transpose down a semitone"), ("Down",),
+          "ph.minus"),
+    _spec("transpose_reset", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Remove transposition"), ("Ctrl+0",), "ph.music-note-simple"),
+    _spec("go_start", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Go to start"), ("Home",), "ph.skip-back"),
+    _spec("go_end", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Go to end"), ("End",), "ph.skip-forward"),
+    _spec("cycle_listening", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Listen: original, MIDI, both"), ("A",),
+          "ph.headphones"),
+    _spec("toggle_mute", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Mute or unmute"), ("Ctrl+M",), "ph.speaker-x"),
+    _spec("add_marker", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Add marker here"), ("M",), "ph.bookmark-simple"),
+    _spec("add_marker_named", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Add named marker"), ("Shift+M",),
+          "ph.pencil-simple"),
+    _spec("add_downbeat", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Mark the first beat of a bar"), ("B",), "ph.flag"),
+    _spec("undo_downbeat", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Undo the last marked bar"), ("Shift+B",), "ph.arrow-u-up-left"),
+    _spec("clear_downbeats", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Clear all marked bars"), ("Ctrl+Shift+B",),
+          "ph.trash"),
+    _spec("previous_marker", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Previous marker"), ("PgUp",), "ph.arrow-line-left"),
+    _spec("next_marker", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Next marker"), ("PgDown",), "ph.arrow-line-right"),
+    _spec("cycle_loop", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Loop: set A, set B, clear"), ("L",), "ph.repeat"),
+    _spec("save_loop", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Save the current loop with a name"), ("Shift+L",),
+          "ph.floppy-disk"),
+    _spec("clear_loop", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Clear the current loop"), ("Ctrl+L",), "ph.x"),
+    _spec("toggle_practice", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Start or stop progressive practice"), ("P",),
+          "ph.barbell"),
+    _spec("toggle_video", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the video"), ("Ctrl+1",),
+          "ph.monitor-play", True),
+    _spec("toggle_keyboard", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the keyboard"), ("Ctrl+2",),
+          "painted.keyboard", True),
+    _spec("toggle_roll", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the notes"), ("Ctrl+3",),
+          "painted.roll", True),
+    _spec("toggle_sidebar", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the sidebar"), ("Ctrl+4",),
+          "painted.sidebar", True),
+    _spec("toggle_roll_view", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Switch notes view: scroll or falling"), ("V",),
+          "painted.falling"),
+    _spec("toggle_fullscreen", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Fullscreen"), ("F11",), "ph.corners-out", True),
+    _spec("exit_fullscreen", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Exit fullscreen"), ("Esc",), "ph.corners-in"),
+    _spec("cycle_keyboard_placement", VIEW,
+          QT_TRANSLATE_NOOP("Shortcuts", "Fullscreen keyboard: below, overlay, hidden"), ("K",), "painted.keyboard"),
+    _spec("cycle_keyboard_mode", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Keyboard width: full, aligned, manual"), (),
+          "ph.arrows-out-line-horizontal"),
+    _spec("align_keyboard", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Align the keyboard with the video"), (),
+          "ph.crosshair", True),
+    _spec("reset_alignment", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Reset keyboard alignment"), (),
+          "ph.arrow-counter-clockwise"),
+    _spec("cycle_source", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Next note source"), ("F",), "ph.stack"),
+    _spec("toggle_compare", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Compare two sources"), ("C",), "ph.square-half",
+          True),
+    _spec("toggle_spectrogram", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the spectrogram"), ("S",),
+          "ph.waves", True),
+    _spec("zoom_in", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Zoom in the notes"), ("+", "="), "ph.magnifying-glass-plus"),
+    _spec("zoom_out", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Zoom out the notes"), ("-",),
+          "ph.magnifying-glass-minus"),
+    _spec("show_markers", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Open the Markers panel"), (), "ph.bookmarks"),
+    _spec("show_loops", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Open the Loops panel"), (), "ph.repeat"),
+    _spec("show_practice", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Open the Practice panel"), (), "ph.barbell"),
+    _spec("show_audio", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Open the Audio panel"), (), "ph.headphones"),
+    _spec("show_work", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Open the Work panel"), (), "ph.sliders-horizontal"),
+    _spec("toggle_jobs", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide jobs"), ("Ctrl+J",), "ph.queue"),
+    _spec("reload_sources", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Reload note sources"), ("F5",), "ph.arrows-clockwise"),
+    _spec("show_library", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Back to the library"), ("Ctrl+B",), "ph.arrow-left"),
+    _spec("new_from_url", WORK, QT_TRANSLATE_NOOP("Shortcuts", "New work from URL"), ("Ctrl+N",), "ph.link"),
+    _spec("open_local", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Open local video"), ("Ctrl+O",), "ph.folder-open"),
+    _spec("command_palette", APP, QT_TRANSLATE_NOOP("Shortcuts", "Command palette"), ("Ctrl+K",), "ph.command"),
+    _spec("show_settings", APP, QT_TRANSLATE_NOOP("Shortcuts", "Settings"), ("Ctrl+,",), "ph.gear-six"),
+    _spec("show_help", APP, QT_TRANSLATE_NOOP("Shortcuts", "Keyboard shortcuts"), ("F1",), "ph.keyboard"),
+    _spec("quit", APP, QT_TRANSLATE_NOOP("Shortcuts", "Quit"), ("Ctrl+Q",), "ph.sign-out"),
 )
+
+SHORTCUTS_BY_ID = {spec.action_id: spec for spec in SHORTCUTS}
+
+
+def translated(text: str) -> str:
+    return QCoreApplication.translate("Shortcuts", text)
 
 
 def display_keys(spec: ShortcutSpec) -> str:
-    return " o ".join(spec.keys)
+    return QCoreApplication.translate("Shortcuts", " or ").join(spec.keys)
+
+
+def tooltip_for(spec: ShortcutSpec) -> str:
+    """Tooltip de un botón: la acción y su atajo, si tiene."""
+    label = translated(spec.label)
+    return f"{label}  ({display_keys(spec)})" if spec.keys else label

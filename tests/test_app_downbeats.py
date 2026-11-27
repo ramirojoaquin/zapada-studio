@@ -10,6 +10,22 @@ from piano_lab.app.panels import MarkersPanel
 from piano_lab.app.shortcuts import SHORTCUTS
 from piano_lab.app.timeline import TimelineWidget
 from piano_lab.app.clock import PlaybackClock
+from piano_lab.app.i18n import install_language
+
+
+@pytest.fixture(autouse=True)
+def ajustes_aislados(tmp_path):
+    """Las preferencias (QSettings) van a una carpeta temporal, nunca a ~/.config."""
+    from PySide6.QtCore import QSettings
+    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(tmp_path / "config"))
+
+
+@pytest.fixture
+def espanol(qapp):
+    """La interfaz en español (la app arranca en inglés); se restaura al terminar."""
+    assert install_language("es")
+    yield
+    install_language("en")
 
 
 def test_agregar_ordena_y_guarda(qtbot, tmp_path):
@@ -69,7 +85,7 @@ def test_lee_downbeats_desordenados_y_ordena(qtbot, tmp_path):
     assert [d.time for d in read_markers_file(ruta).downbeats] == [1.0, 9.0]
 
 
-def test_panel_cuenta_y_pide_confirmacion(qtbot, tmp_path, monkeypatch):
+def test_panel_cuenta_y_pide_confirmacion(qtbot, tmp_path, monkeypatch, espanol):
     documento = MarkersDocument(tmp_path / "markers.json")
     panel = MarkersPanel()
     qtbot.addWidget(panel)

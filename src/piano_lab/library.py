@@ -18,6 +18,9 @@ PROJECTS_ROOT = Path.home() / "projects"
 QUICK_ROOT = Path.home() / "scratch" / "piano-lab"
 TRANSCRIPTION_DIR_NAME = "Transcripcion"
 NOTE_SOURCES = ("audio", "video", "fused", "omr")
+THUMBNAIL_FILE_NAME = "thumb.jpg"
+THUMBNAIL_WIDTH = 480
+THUMBNAIL_POSITION = 0.2
 INVALID_NAME_CHARACTERS = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
 
 
@@ -33,6 +36,7 @@ class WorkEntry:
     duration: float
     created: str
     sources: tuple[str, ...] = field(default_factory=tuple)
+    video: Path | None = None
 
     @property
     def paths(self) -> WorkPaths:
@@ -59,7 +63,38 @@ def read_work_entry(root: Path, is_quick: bool) -> WorkEntry | None:
         duration=float(document.get("duration") or 0.0),
         created=str(document.get("created") or ""),
         sources=list_available_sources(paths),
+        video=work_video(root, document),
     )
+
+
+def work_video(root: Path, document: dict) -> Path | None:
+    """Video para la miniatura: el proxy si existe, si no el original."""
+    proxy = Path(document.get("proxy", ""))
+    if document.get("proxy") and proxy.is_file():
+        return proxy
+    original = root / document.get("original", "Video/original.mkv")
+    return original if original.is_file() else None
+
+
+def thumbnail_file(paths: WorkPaths) -> Path:
+    """Miniatura de la biblioteca, cacheada en Transcripcion/analysis/thumb.jpg."""
+    return paths.analysis_dir / THUMBNAIL_FILE_NAME
+
+
+def build_thumbnail_command(ffmpeg: str, video: Path, target: Path, seconds: float) -> list[str]:
+    """ffmpeg que extrae un cuadro (a THUMBNAIL_WIDTH de ancho) a un archivo parcial; quien lo llama lo renombra
+    a target al terminar bien, para que nunca quede una miniatura a medio escribir."""
+    return [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{max(0.0, seconds):.2f}", "-i", str(video),
+            "-frames:v", "1", "-vf", f"scale={THUMBNAIL_WIDTH}:-2", "-q:v", "4", str(partial_thumbnail(target))]
+
+
+def partial_thumbnail(target: Path) -> Path:
+    return target.with_name(f"{target.stem}.partial{target.suffix}")
+
+
+def thumbnail_seconds(duration: float) -> float:
+    """Cuadro representativo: el 20% de la obra, donde ya suele haber manos sobre el teclado."""
+    return duration * THUMBNAIL_POSITION if duration > 0 else 1.0
 
 
 def find_works_in(base: Path, is_quick: bool) -> list[WorkEntry]:

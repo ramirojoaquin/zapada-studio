@@ -8,19 +8,20 @@ from PySide6.QtWidgets import (
 )
 
 from piano_lab.app import theme
-from piano_lab.app.jobs import Job, JobQueue, JobStatus
+from piano_lab.app.icons import solid_icon
+from piano_lab.app.jobs import Job, JobQueue, JobStatus, status_label
 
 STATUS_ICONS = {
-    JobStatus.QUEUED: "…",
-    JobStatus.RUNNING: "▶",
-    JobStatus.DONE: "✓",
-    JobStatus.FAILED: "✗",
-    JobStatus.CANCELLED: "x",
+    JobStatus.QUEUED: ("ph.clock", theme.TEXT_MUTED),
+    JobStatus.RUNNING: ("ph.spinner-gap", theme.ACCENT),
+    JobStatus.DONE: ("ph.check-circle", theme.SUCCESS),
+    JobStatus.FAILED: ("ph.x-circle", theme.DANGER),
+    JobStatus.CANCELLED: ("ph.minus-circle", theme.TEXT_MUTED),
 }
 
 
 def describe_job(job: Job) -> str:
-    text = f"{STATUS_ICONS[job.status]}  {job.label}  ·  {job.status.value}"
+    text = f"{job.label}  ·  {status_label(job.status)}"
     if job.status == JobStatus.RUNNING:
         percent = "" if job.fraction is None else f" {job.fraction:.0%}"
         text += f"  ·  {job.step[:60]}{percent}"
@@ -36,11 +37,12 @@ class JobsPanel(QWidget):
         self.log_view = QPlainTextEdit()
         self.log_view.setReadOnly(True)
         self.log_view.setMaximumBlockCount(5000)
-        self.log_view.setPlaceholderText("El registro del trabajo elegido aparece acá")
-        self.cancel_button = QPushButton("Cancelar trabajo")
+        self.log_view.setPlaceholderText(self.tr("The log of the selected job shows here"))
+        self.cancel_button = QPushButton(self.tr("Cancel job"))
         self.cancel_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.clear_button = QPushButton("Limpiar terminados")
+        self.clear_button = QPushButton(self.tr("Clear finished"))
         self.clear_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.clear_button.setProperty("variant", "ghost")
         buttons = QHBoxLayout()
         buttons.addWidget(self.cancel_button)
         buttons.addWidget(self.clear_button)
@@ -81,6 +83,8 @@ class JobsPanel(QWidget):
             if self.job_list.currentItem() is None:
                 self.job_list.setCurrentItem(item)
         item.setText(describe_job(job))
+        icon_name, color = STATUS_ICONS[job.status]
+        item.setIcon(solid_icon(icon_name, color))
         item.setForeground({
             JobStatus.FAILED: theme.DANGER, JobStatus.DONE: theme.SUCCESS,
             JobStatus.RUNNING: theme.ACCENT, JobStatus.CANCELLED: theme.TEXT_MUTED,

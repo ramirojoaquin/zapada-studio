@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, Signal
+from PySide6.QtCore import QCoreApplication, QObject, QProcess, QProcessEnvironment, QT_TRANSLATE_NOOP, Signal
 
 logger = logging.getLogger(__name__)
 
@@ -18,11 +18,11 @@ LOG_LIMIT_CHARACTERS = 200_000
 
 
 class JobStatus(Enum):
-    QUEUED = "En cola"
-    RUNNING = "Corriendo"
-    DONE = "Listo"
-    FAILED = "Falló"
-    CANCELLED = "Cancelado"
+    QUEUED = "queued"
+    RUNNING = "running"
+    DONE = "done"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
 
 
 @dataclass
@@ -40,12 +40,29 @@ class Job:
 
 
 PIPELINE_LABELS = {
-    "transcribe-audio": "Transcribir audio",
-    "analyze": "Analizar (espectrograma)",
-    "transcribe-video": "Transcribir video (notas que caen)",
-    "fuse": "Unir video y audio",
-    "score": "Generar partitura (borrador)",
+    "transcribe-audio": QT_TRANSLATE_NOOP("Pipeline", "Transcribe audio"),
+    "analyze": QT_TRANSLATE_NOOP("Pipeline", "Analyze (spectrogram)"),
+    "transcribe-video": QT_TRANSLATE_NOOP("Pipeline", "Transcribe video (falling notes)"),
+    "fuse": QT_TRANSLATE_NOOP("Pipeline", "Fuse video and audio"),
+    "score": QT_TRANSLATE_NOOP("Pipeline", "Generate score (draft)"),
 }
+
+
+STATUS_LABELS = {
+    JobStatus.QUEUED: QT_TRANSLATE_NOOP("Jobs", "Queued"),
+    JobStatus.RUNNING: QT_TRANSLATE_NOOP("Jobs", "Running"),
+    JobStatus.DONE: QT_TRANSLATE_NOOP("Jobs", "Done"),
+    JobStatus.FAILED: QT_TRANSLATE_NOOP("Jobs", "Failed"),
+    JobStatus.CANCELLED: QT_TRANSLATE_NOOP("Jobs", "Cancelled"),
+}
+
+
+def pipeline_label(step: str) -> str:
+    return QCoreApplication.translate("Pipeline", PIPELINE_LABELS[step])
+
+
+def status_label(status: JobStatus) -> str:
+    return QCoreApplication.translate("Jobs", STATUS_LABELS[status])
 
 
 def pipeline_steps(include_video: bool) -> list[str]:
@@ -139,7 +156,8 @@ class JobQueue(QObject):
     def _on_error(self, error: QProcess.ProcessError) -> None:
         if error == QProcess.ProcessError.FailedToStart and self._current is not None:
             job = self._current
-            job.log += f"\nNo se pudo iniciar {RUN_SCRIPT}\n"
+            failure = QCoreApplication.translate("Jobs", "Could not start {script}").format(script=RUN_SCRIPT)
+            job.log += f"\n{failure}\n"
             logger.error("No se pudo iniciar el trabajo %s (%s)", job.id, RUN_SCRIPT)
             self._finish(job, JobStatus.FAILED, exit_code=None)
 

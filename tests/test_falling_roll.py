@@ -1,0 +1,218 @@
+"""FallingRollWidget: lookahead, geometría compartida con el teclado, compases, interacción y tiempo de pintado."""
+import json
+import statistics
+import time
+
+import numpy as np
+import pytest
+from PySide6.QtCore import QPoint, QPointF, Qt
+from PySide6.QtGui import QImage, QWheelEvent
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication
+
+from piano_lab.app.clock import PlaybackClock
+from piano_lab.app.falling_roll import FallingRollWidget, load_measure_times
+from piano_lab.app.key_geometry import KeyboardCalibration
+from piano_lab.app.keyboard import HandNoteIndex, KeyboardWidget, VisualPalette
+
+CALIBRATION = KeyboardCalibration(1920, 1080, 490, 21, 3.4, 37.35)
+FRAME_BUDGET_MS = 1000 / 60
+
+
+@pytest.fixture(scope="module", autouse=True)
+def application():
+    return QApplication.instance() or QApplication([])
+
+
+def make_roll(notes, width=1040, height=400):
+    roll = FallingRollWidget()
+    roll.resize(width, height)
+    roll.set_geometry_mode("full")
+    roll.set_notes(HandNoteIndex(notes))
+    return roll
+
+
+def render(widget) -> QImage:
+    image = QImage(widget.size(), QImage.Format.Format_ARGB32_Premultiplied)
+    widget.render(image)
+    return image
+
+
+def wheel(widget, delta, modifiers=Qt.KeyboardModifier.NoModifier):
+    event = QWheelEvent(QPointF(10, 10), QPointF(10, 10), QPoint(0, 0), QPoint(0, delta),
+                        Qt.MouseButton.NoButton, modifiers, Qt.ScrollPhase.NoScrollPhase, False)
+    widget.wheelEvent(event)
+
+
+def test_lookahead_se_limita_de_1_a_12_y_emite_la_senal_solo_si_cambia():
+    roll = make_roll([])
+    values = []
+    roll.lookahead_changed.connect(values.append)
+    roll.set_lookahead(30)
+    roll.set_lookahead(0.2)
+    roll.set_lookahead(0.2)
+    assert values == [12.0, 1.0] and roll.lookahead() == 1.0
+
+
+def test_tiempo_a_y_pone_el_instante_actual_abajo_y_el_futuro_arriba():
+    roll = make_roll([], height=400)
+    roll.set_lookahead(4)
+    assert roll.time_to_y(10, 10) == 400
+    assert roll.time_to_y(12, 10) == pytest.approx(200)
+    assert roll.time_to_y(14, 10) == pytest.approx(0)
+
+
+def test_la_nota_cae_en_la_columna_exacta_de_su_tecla():
+    notes = [{"pitch": 60, "start": 2.0, "end": 3.0, "velocity": 100, "hand": "R"},
+             {"pitch": 61, "start": 2.0, "end": 3.0, "velocity": 100, "hand": "L"}]
+    roll = make_roll(notes)
+    roll.set_lookahead(4)
+    roll.set_time(0.0)
+    keyboard = KeyboardWidget()
+    keyboard.resize(1040, 100)
+    keyboard.set_geometry_mode("full")
+    geometry = keyboard.key_geometry()
+    assert roll.key_geometry().keys() == geometry.keys()
+    image = render(roll)
+    y = int(roll.time_to_y(2.5, 0.0))
+    white, black = geometry.key(60), geometry.key(61)
+    palette = VisualPalette()
+    assert image.pixelColor(int(white.x) + 2, y).red() > 200
+    assert image.pixelColor(int(white.x) + 4, y).red() > 200
+    assert image.pixelColor(int(white.x) - 3, y).red() < 40
+    assert image.pixelColor(int(black.center), y).blue() > image.pixelColor(int(black.center), y).red()
+    assert abs(image.pixelColor(int(white.center), y).hue() - palette.right_hand.hue()) < 10
+
+
+def test_alineado_las_columnas_siguen_la_calibracion_del_video():
+    notes = [{"pitch": 69, "start": 1.0, "end": 2.0, "velocity": 90, "hand": "R"}]
+    roll = make_roll(notes, width=1920)
+    roll.set_calibration(CALIBRATION)
+    roll.set_geometry_mode("aligned")
+    roll.set_time(0.0)
+    roll.set_lookahead(4)
+    y = int(roll.time_to_y(1.5, 0.0))
+    center = 3.4 + 28 * 37.35
+    image = render(roll)
+    assert image.pixelColor(int(center), y).red() > 200
+    assert image.pixelColor(int(center + 37.35), y).red() < 40
+
+
+def test_las_notas_futuras_fuera_de_la_ventana_no_se_dibujan():
+    notes = [{"pitch": 60, "start": 9.0, "end": 10.0, "velocity": 100, "hand": "R"}]
+    roll = make_roll(notes)
+    roll.set_lookahead(4)
+    roll.set_time(0.0)
+    x = int(roll.key_geometry().key(60).center)
+    image = render(roll)
+    assert all(image.pixelColor(x, y).red() < 60 for y in range(60, 400, 20))
+
+
+def test_nota_activa_se_resalta_en_el_borde_de_abajo():
+    notes = [{"pitch": 60, "start": 0.0, "end": 5.0, "velocity": 100, "hand": "R"}]
+    roll = make_roll(notes)
+    roll.set_lookahead(4)
+    roll.set_time(1.0)
+    image = render(roll)
+    x = int(roll.key_geometry().key(60).center)
+    assert image.pixelColor(x, 398).red() > 200
+
+
+def test_segunda_fuente_se_dibuja_en_su_color_y_mitad_de_columna():
+    notes = [{"pitch": 60, "start": 1.0, "end": 2.0, "velocity": 100, "hand": "R"}]
+    roll = make_roll(notes)
+    roll.set_notes(HandNoteIndex(notes), HandNoteIndex(notes))
+    roll.set_lookahead(4)
+    roll.set_time(0.0)
+    key = roll.key_geometry().key(60)
+    y = int(roll.time_to_y(1.5, 0.0))
+    image = render(roll)
+    left = image.pixelColor(int(key.x + key.width * 0.25), y)
+    right = image.pixelColor(int(key.x + key.width * 0.75), y)
+    assert left.red() > left.blue() and right.blue() > right.green()
+
+
+def test_compases_desde_tempo_json(tmp_path):
+    path = tmp_path / "fused.tempo.json"
+    path.write_text(json.dumps({"measures": [{"number": 2, "time": 4.0, "start_beat": 4, "beats": 4},
+                                             {"number": 1, "time": 2.0, "start_beat": 0, "beats": 4}]}), encoding="utf-8")
+    times, numbers = load_measure_times(path)
+    assert times.tolist() == [2.0, 4.0] and numbers.tolist() == [1, 2]
+    assert len(load_measure_times(tmp_path / "no-existe.json")[0]) == 0
+    path.write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_measure_times(path)
+
+
+def test_lineas_de_compas_se_dibujan_en_su_altura():
+    roll = make_roll([], height=400)
+    roll.set_lookahead(4)
+    roll.set_time(0.0)
+    before = render(roll).pixelColor(900, 200)
+    roll.set_measures([2.0, 4.0])
+    after = render(roll).pixelColor(900, 200)
+    assert after != before and after.red() > before.red()
+
+
+def test_rueda_cambia_el_lookahead_con_ctrl_y_busca_sin_ctrl():
+    roll = make_roll([])
+    seeks = []
+    roll.seek_requested.connect(seeks.append)
+    roll.set_lookahead(4)
+    roll.set_time(10.0)
+    wheel(roll, 120, Qt.KeyboardModifier.ControlModifier)
+    assert roll.lookahead() < 4
+    wheel(roll, -120, Qt.KeyboardModifier.ControlModifier)
+    assert roll.lookahead() == pytest.approx(4)
+    assert seeks == []
+    wheel(roll, 120)
+    assert seeks and seeks[-1] > 10.0
+    wheel(roll, -120)
+    assert seeks[-1] < 10.0
+
+
+def test_arrastrar_busca_y_no_baja_de_cero():
+    roll = make_roll([], height=400)
+    seeks = []
+    roll.seek_requested.connect(seeks.append)
+    roll.set_lookahead(4)
+    roll.set_time(5.0)
+    QTest.mousePress(roll, Qt.MouseButton.LeftButton, pos=QPoint(100, 100))
+    QTest.mouseMove(roll, QPoint(100, 200))
+    assert seeks[-1] == pytest.approx(6.0)
+    QTest.mouseMove(roll, QPoint(100, 0))
+    assert seeks[-1] == pytest.approx(4.0)
+    QTest.mouseMove(roll, QPoint(100, -4000))
+    assert seeks[-1] == 0.0
+    QTest.mouseRelease(roll, Qt.MouseButton.LeftButton, pos=QPoint(100, 0))
+
+
+def build_ballade_like_notes(count=5000, duration=586.0):
+    rng = np.random.default_rng(7)
+    starts = np.sort(rng.uniform(0, duration, count))
+    lengths = rng.choice([0.1, 0.25, 0.5, 1.0, 2.5], count, p=[0.3, 0.3, 0.2, 0.15, 0.05])
+    pitches = rng.integers(28, 98, count)
+    return [{"pitch": int(p), "start": float(s), "end": float(s + l), "velocity": int(v), "hand": "R" if p >= 58 else "L"}
+            for s, l, p, v in zip(starts, lengths, pitches, rng.integers(30, 120, count))]
+
+
+def test_pintado_a_60_fps_en_1080p_de_ancho_con_5000_notas():
+    clock = PlaybackClock(duration=586)
+    roll = FallingRollWidget(clock)
+    roll.resize(1920, 700)
+    roll.set_calibration(CALIBRATION)
+    roll.set_geometry_mode("aligned")
+    roll.set_notes(HandNoteIndex(build_ballade_like_notes()))
+    roll.set_measures(np.arange(2.0, 580.0, 2.1))
+    roll.set_lookahead(6)
+    image = QImage(1920, 700, QImage.Format.Format_ARGB32_Premultiplied)
+    timings = []
+    for frame in range(240):
+        clock.jump(100.0 + frame / 60)
+        started = time.perf_counter()
+        roll.render(image)
+        timings.append((time.perf_counter() - started) * 1000)
+    median = statistics.median(timings[10:])
+    p95 = sorted(timings[10:])[int(len(timings[10:]) * 0.95)]
+    print(f"\nfalling roll 1920x700, 6 s, 5000 notas: mediana {median:.2f} ms, p95 {p95:.2f} ms")
+    assert median < FRAME_BUDGET_MS / 2

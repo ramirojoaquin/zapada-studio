@@ -7,7 +7,7 @@ from enum import Enum
 from pathlib import Path
 
 import mpv
-from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtCore import QCoreApplication, QObject, QT_TRANSLATE_NOOP, Qt, QTimer, Signal
 from PySide6.QtGui import QGuiApplication, QOpenGLContext
 from PySide6.QtOpenGLWidgets import QOpenGLWidget
 
@@ -25,9 +25,20 @@ FORWARD_CACHE_BYTES = "512MiB"
 
 
 class ListeningMode(Enum):
-    ORIGINAL = "Original"
-    TRANSCRIPTION = "Transcripción"
-    BOTH = "Ambos"
+    ORIGINAL = "original"
+    TRANSCRIPTION = "midi"
+    BOTH = "both"
+
+
+LISTENING_LABELS = {
+    ListeningMode.ORIGINAL: QT_TRANSLATE_NOOP("Listening", "Original"),
+    ListeningMode.TRANSCRIPTION: QT_TRANSLATE_NOOP("Listening", "MIDI"),
+    ListeningMode.BOTH: QT_TRANSLATE_NOOP("Listening", "Both"),
+}
+
+
+def listening_label(mode: ListeningMode) -> str:
+    return QCoreApplication.translate("Listening", LISTENING_LABELS[mode])
 
 
 def is_headless() -> bool:
@@ -133,6 +144,8 @@ class PlayerController(QObject):
         self.listening_mode = ListeningMode.ORIGINAL
         self.transcription_path: Path | None = None
         self.mix_balance = 0.5
+        self.volume_percent = 100
+        self.is_muted = False
         self._previous_time = 0.0
         self.is_terminated = False
         self._time_observed.connect(self._on_time_observed)
@@ -201,10 +214,12 @@ class PlayerController(QObject):
             action()
         except (mpv.ShutdownError, SystemError, TypeError, ValueError) as error:
             logger.error("mpv: falló %s: %s", description, error)
-            self.error_occurred.emit(f"No se pudo {description}: {error}")
+            message = QCoreApplication.translate("Player", "Could not {action}: {error}")
+            self.error_occurred.emit(message.format(action=QCoreApplication.translate("Player", description),
+                                                    error=error))
 
     def load(self, video: Path) -> None:
-        self._run("cargar el video", lambda: self.player.loadfile(str(video)))
+        self._run(QT_TRANSLATE_NOOP("Player", "load the video"), lambda: self.player.loadfile(str(video)))
 
     def has_loop(self) -> bool:
         return self.loop_start is not None and self.loop_end is not None
@@ -216,17 +231,17 @@ class PlayerController(QObject):
         return self.clock.now()
 
     def toggle_pause(self) -> None:
-        self._run("pausar", lambda: setattr(self.player, "pause", self.clock.is_playing))
+        self._run(QT_TRANSLATE_NOOP("Player", "pause"), lambda: setattr(self.player, "pause", self.clock.is_playing))
 
     def pause(self) -> None:
-        self._run("pausar", lambda: setattr(self.player, "pause", True))
+        self._run(QT_TRANSLATE_NOOP("Player", "pause"), lambda: setattr(self.player, "pause", True))
 
     def seek(self, seconds: float) -> None:
         """Posición absoluta y exacta (hr-seek); el reloj salta enseguida para que la interfaz no espere a mpv."""
         target = max(0.0, min(seconds, self.clock.duration or seconds))
         self.clock.jump(target)
         self._previous_time = target
-        self._run("buscar la posición", lambda: self.player.command("seek", str(target), "absolute+exact"))
+        self._run(QT_TRANSLATE_NOOP("Player", "seek"), lambda: self.player.command("seek", str(target), "absolute+exact"))
         self.position_changed.emit(target)
 
     def seek_relative(self, delta_seconds: float) -> None:
@@ -234,12 +249,12 @@ class PlayerController(QObject):
 
     def step_frame(self, direction: int) -> None:
         command = "frame-step" if direction > 0 else "frame-back-step"
-        self._run("avanzar un cuadro", lambda: self.player.command(command))
+        self._run(QT_TRANSLATE_NOOP("Player", "step a frame"), lambda: self.player.command(command))
 
     def set_speed_percent(self, percent: int) -> None:
         self.speed_percent = clamp_speed_percent(percent)
         self.clock.set_speed(self.speed_percent / 100)
-        self._run("cambiar la velocidad", lambda: setattr(self.player, "speed", self.speed_percent / 100))
+        self._run(QT_TRANSLATE_NOOP("Player", "change the speed"), lambda: setattr(self.player, "speed", self.speed_percent / 100))
         self.speed_changed.emit(self.speed_percent)
 
     def change_speed(self, steps: int) -> None:
@@ -248,7 +263,7 @@ class PlayerController(QObject):
     def set_transpose(self, semitones: int) -> None:
         self.transpose_semitones = max(-MAX_TRANSPOSE_SEMITONES, min(MAX_TRANSPOSE_SEMITONES, semitones))
         ratio = transpose_to_pitch_ratio(self.transpose_semitones)
-        self._run("transponer", lambda: setattr(self.player, "pitch", ratio))
+        self._run(QT_TRANSLATE_NOOP("Player", "transpose"), lambda: setattr(self.player, "pitch", ratio))
         self.transpose_changed.emit(self.transpose_semitones)
 
     def set_loop(self, start: float | None, end: float | None) -> None:
@@ -256,7 +271,7 @@ class PlayerController(QObject):
             self.player.ab_loop_a = "no" if start is None else start
             self.player.ab_loop_b = "no" if end is None else end
 
-        self._run("fijar el loop", apply)
+        self._run(QT_TRANSLATE_NOOP("Player", "set the loop"), apply)
 
     def cycle_loop_point(self) -> None:
         """L: la primera vez marca A, la segunda marca B y la tercera borra el loop."""
@@ -288,7 +303,7 @@ class PlayerController(QObject):
     def play_loop(self, start: float, end: float) -> None:
         self.set_loop(start, end)
         self.seek(start)
-        self._run("reproducir", lambda: setattr(self.player, "pause", False))
+        self._run(QT_TRANSLATE_NOOP("Player", "play"), lambda: setattr(self.player, "pause", False))
 
     def start_practice(self, session: PracticeSession) -> bool:
         """Empieza la práctica progresiva sobre el loop actual; devuelve False si no hay loop."""
@@ -297,7 +312,7 @@ class PlayerController(QObject):
         self.practice = session
         self.set_speed_percent(session.speed_percent)
         self.seek(self.loop_start)
-        self._run("reproducir", lambda: setattr(self.player, "pause", False))
+        self._run(QT_TRANSLATE_NOOP("Player", "play"), lambda: setattr(self.player, "pause", False))
         self.practice_changed.emit()
         return True
 
@@ -340,7 +355,7 @@ class PlayerController(QObject):
             if previous is not None:
                 self.player.command("audio-remove", str(previous))
             self.player.command("audio-add", str(wav), "select", "Transcripción")
-        self._run("agregar la transcripción", apply)
+        self._run(QT_TRANSLATE_NOOP("Player", "add the transcription"), apply)
         self.transcription_path = wav
         self.apply_listening_mode()
 
@@ -366,8 +381,17 @@ class PlayerController(QObject):
             if transcription is not None and original is not None:
                 self.player.aid = transcription if mode == ListeningMode.TRANSCRIPTION else original
 
-        self._run("cambiar lo que se escucha", apply)
+        self._run(QT_TRANSLATE_NOOP("Player", "change what you hear"), apply)
         self.listening_changed.emit()
+
+    def set_volume(self, percent: int) -> None:
+        self.volume_percent = max(0, min(100, int(percent)))
+        self._run(QT_TRANSLATE_NOOP("Player", "change the volume"),
+                  lambda: setattr(self.player, "volume", self.volume_percent))
+
+    def set_muted(self, is_muted: bool) -> None:
+        self.is_muted = is_muted
+        self._run(QT_TRANSLATE_NOOP("Player", "mute"), lambda: setattr(self.player, "mute", is_muted))
 
     def shutdown(self) -> None:
         if self.is_terminated:
@@ -384,6 +408,7 @@ class MpvVideoWidget(QOpenGLWidget):
 
     frame_requested = Signal()
     clicked = Signal()
+    double_clicked = Signal()
     render_ready = Signal()
 
     def __init__(self, parent=None) -> None:
@@ -393,7 +418,12 @@ class MpvVideoWidget(QOpenGLWidget):
         self._render_context: mpv.MpvRenderContext | None = None
         self._proc_address_function = mpv.MpvGlGetProcAddressFn(self._resolve_symbol)
         self.frame_requested.connect(self.update)
-        self.setMinimumSize(320, 180)
+        self.setMinimumSize(160, 90)
+        self.setMouseTracking(True)
+        self._click_timer = QTimer(self)
+        self._click_timer.setSingleShot(True)
+        self._click_timer.setInterval(QGuiApplication.styleHints().mouseDoubleClickInterval())
+        self._click_timer.timeout.connect(self.clicked)
 
     def _resolve_symbol(self, _context: object, name: bytes) -> int:
         gl_context = QOpenGLContext.currentContext()
@@ -429,8 +459,14 @@ class MpvVideoWidget(QOpenGLWidget):
         )
 
     def mousePressEvent(self, event) -> None:
+        """Un clic pausa; se espera el intervalo de doble clic para no pausar al pasar a pantalla completa."""
         if event.button() == Qt.MouseButton.LeftButton:
-            self.clicked.emit()
+            self._click_timer.start()
+
+    def mouseDoubleClickEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._click_timer.stop()
+            self.double_clicked.emit()
 
     def release_render_context(self) -> None:
         """Libera el contexto de render con el contexto GL activo; va antes de terminar mpv."""

@@ -1,38 +1,51 @@
-"""Diálogo con todos los atajos de teclado, generado desde la tabla única de shortcuts.py."""
+"""Diálogo con todos los atajos de teclado, generado desde la tabla única de shortcuts.py y traducido."""
 from __future__ import annotations
 
 from html import escape
 
+from PySide6.QtCore import QCoreApplication
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QTextBrowser, QVBoxLayout, QWidget
 
-from piano_lab.app.shortcuts import SHORTCUTS, display_keys
+from piano_lab.app import theme
+from piano_lab.app.shortcuts import SHORTCUTS, display_keys, translated
 
 
 def build_shortcuts_html() -> str:
+    key_style = (f"background:{theme.SURFACE_RAISED.name()}; color:{theme.TEXT.name()}; "
+                 f"border:1px solid {theme.BORDER_STRONG.name()}; padding:1px 6px; font-family:monospace;")
     parts: list[str] = []
     current_menu = ""
     for spec in SHORTCUTS:
+        if not spec.keys:
+            continue
         if spec.menu != current_menu:
             if current_menu:
                 parts.append("</table>")
             current_menu = spec.menu
-            parts.append(f"<h3>{escape(spec.menu)}</h3><table cellpadding='3'>")
-        parts.append(f"<tr><td><b>{escape(display_keys(spec))}</b></td><td>{escape(spec.label)}</td></tr>")
+            parts.append(f"<h3 style='color:{theme.ACCENT.name()}'>{escape(translated(spec.menu))}</h3>"
+                         "<table cellpadding='4' cellspacing='0' width='100%'>")
+        parts.append(f"<tr><td width='38%'><span style='{key_style}'>{escape(display_keys(spec))}</span></td>"
+                     f"<td>{escape(translated(spec.label))}</td></tr>")
     parts.append("</table>")
-    parts.append("<p>Con el mouse: clic en el piano roll o en la línea de tiempo para saltar a ese momento; "
-                 "clic en el video para pausar o reanudar.</p>")
+    mouse = QCoreApplication.translate(
+        "Help", "With the mouse: click the notes or the progress bar to jump there; click the video to pause or "
+        "resume and double click it for fullscreen. Ctrl+K opens the command palette with every action, "
+        "including the ones without a key."
+    )
+    parts.append(f"<p style='color:{theme.TEXT_MUTED.name()}'>{escape(mouse)}</p>")
     return "".join(parts)
 
 
 class HelpDialog(QDialog):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Atajos de teclado")
-        self.resize(560, 640)
+        self.setWindowTitle(self.tr("Keyboard shortcuts"))
+        self.resize(600, 680)
         browser = QTextBrowser()
         browser.setHtml(build_shortcuts_html())
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.reject)
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_4, theme.SPACE_4, theme.SPACE_4, theme.SPACE_4)
         layout.addWidget(browser)
         layout.addWidget(buttons)

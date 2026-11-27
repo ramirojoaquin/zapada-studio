@@ -5,7 +5,7 @@ import logging
 import shutil
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QProcess, Signal
+from PySide6.QtCore import QCoreApplication, QObject, QProcess, Signal
 
 from piano_lab.work import WorkPaths
 
@@ -28,9 +28,9 @@ def find_soundfont() -> Path:
     for candidate in SOUNDFONT_CANDIDATES:
         if candidate.is_file():
             return candidate
-    raise RenderError(
-        "No hay soundfont General MIDI: instalá fluid-soundfont-gm (sudo apt-get install fluid-soundfont-gm)"
-    )
+    raise RenderError(QCoreApplication.translate(
+        "MidiRenderer", "No General MIDI soundfont found: install fluid-soundfont-gm (sudo apt-get install fluid-soundfont-gm)"
+    ))
 
 
 def cached_wav_path(paths: WorkPaths, source: str) -> Path:
@@ -82,9 +82,11 @@ class MidiRenderer(QObject):
         fluidsynth = shutil.which("fluidsynth")
         try:
             if fluidsynth is None:
-                raise RenderError("No está instalado fluidsynth (sudo apt-get install fluidsynth)")
+                raise RenderError(QCoreApplication.translate(
+                    "MidiRenderer", "fluidsynth is not installed (sudo apt-get install fluidsynth)"))
             if not midi.is_file():
-                raise RenderError(f"No existe {midi}: esa fuente no tiene archivo .mid")
+                raise RenderError(QCoreApplication.translate(
+                    "MidiRenderer", "{path} does not exist: this source has no .mid file").format(path=midi))
             soundfont = find_soundfont()
         except RenderError as error:
             logger.error("%s", error)
@@ -105,14 +107,15 @@ class MidiRenderer(QObject):
 
     def _on_error(self, error: QProcess.ProcessError) -> None:
         if error == QProcess.ProcessError.FailedToStart:
-            self._fail("No se pudo iniciar fluidsynth")
+            self._fail(QCoreApplication.translate("MidiRenderer", "Could not start fluidsynth"))
 
     def _on_finished(self, exit_code: int, _status: QProcess.ExitStatus) -> None:
         if self._process is None or self._temporary is None or self._final is None:
             return
         output = bytes(self._process.readAll().data()).decode("utf-8", errors="replace")
         if exit_code != 0 or not self._temporary.is_file():
-            self._fail(f"fluidsynth falló (código {exit_code}): {output[-400:]}")
+            self._fail(QCoreApplication.translate("MidiRenderer", "fluidsynth failed (code {code}): {output}").format(
+                code=exit_code, output=output[-400:]))
             return
         self._temporary.replace(self._final)
         source, final = self._source, self._final

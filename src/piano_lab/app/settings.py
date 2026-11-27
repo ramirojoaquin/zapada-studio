@@ -1,0 +1,209 @@
+"""Preferencias globales (QSettings, organización "piano-lab") y su diálogo; también recuerda posición y
+velocidad por obra y el tamaño de las partes de la vista."""
+from __future__ import annotations
+
+import hashlib
+from pathlib import Path
+
+from PySide6.QtCore import QCoreApplication, QSettings, QT_TRANSLATE_NOOP
+from PySide6.QtWidgets import (
+    QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QLabel, QVBoxLayout, QWidget,
+)
+
+from piano_lab import library
+from piano_lab.app import theme
+from piano_lab.app.i18n import DEFAULT_LANGUAGE, LANGUAGES
+from piano_lab.app.view_state import DEFAULT_LOOKAHEAD_SECONDS, MAX_LOOKAHEAD_SECONDS, MIN_LOOKAHEAD_SECONDS, clamp_lookahead
+
+ORGANIZATION = "piano-lab"
+APPLICATION = "piano-lab"
+SOURCE_CHOICES = ("auto",) + tuple(library.NOTE_SOURCES)
+FULLSCREEN_KEYBOARD_CHOICES = ("below", "overlay", "hidden")
+FULLSCREEN_KEYBOARD_LABELS = {
+    "below": QT_TRANSLATE_NOOP("Settings", "Below the video"),
+    "overlay": QT_TRANSLATE_NOOP("Settings", "Over the video"),
+    "hidden": QT_TRANSLATE_NOOP("Settings", "Hidden"),
+}
+SOURCE_LABELS = {
+    "auto": QT_TRANSLATE_NOOP("Settings", "Best available"),
+    "fused": QT_TRANSLATE_NOOP("Settings", "Fused (video and audio)"),
+    "audio": QT_TRANSLATE_NOOP("Settings", "Audio"),
+    "video": QT_TRANSLATE_NOOP("Settings", "Video"),
+    "omr": QT_TRANSLATE_NOOP("Settings", "Score (OMR)"),
+}
+
+
+def settings_label(text: str) -> str:
+    return QCoreApplication.translate("Settings", text)
+
+
+def work_key(root: Path) -> str:
+    return hashlib.sha1(str(Path(root).resolve()).encode("utf-8")).hexdigest()[:16]
+
+
+class AppSettings:
+    """Lectura y escritura tipadas sobre QSettings; los valores inválidos vuelven al de omisión."""
+
+    def __init__(self, store: QSettings | None = None) -> None:
+        self.store = store or QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, ORGANIZATION,
+                                        APPLICATION)
+
+    def _text(self, key: str, default: str, choices) -> str:
+        value = str(self.store.value(key, default))
+        return value if value in choices else default
+
+    def _float(self, key: str, default: float) -> float:
+        try:
+            return float(self.store.value(key, default))
+        except (TypeError, ValueError):
+            return default
+
+    @property
+    def language(self) -> str:
+        return self._text("general/language", DEFAULT_LANGUAGE, LANGUAGES)
+
+    @language.setter
+    def language(self, value: str) -> None:
+        self.store.setValue("general/language", value)
+
+    @property
+    def default_source(self) -> str:
+        return self._text("view/default_source", "auto", SOURCE_CHOICES)
+
+    @default_source.setter
+    def default_source(self, value: str) -> None:
+        self.store.setValue("view/default_source", value)
+
+    @property
+    def default_lookahead(self) -> float:
+        return clamp_lookahead(self._float("view/default_lookahead", DEFAULT_LOOKAHEAD_SECONDS))
+
+    @default_lookahead.setter
+    def default_lookahead(self, value: float) -> None:
+        self.store.setValue("view/default_lookahead", clamp_lookahead(value))
+
+    @property
+    def fullscreen_keyboard(self) -> str:
+        return self._text("view/fullscreen_keyboard", "overlay", FULLSCREEN_KEYBOARD_CHOICES)
+
+    @fullscreen_keyboard.setter
+    def fullscreen_keyboard(self, value: str) -> None:
+        self.store.setValue("view/fullscreen_keyboard", value)
+
+    def splitter_sizes(self, roll_mode: str) -> list[int]:
+        raw = self.store.value(f"layout/splitter_{roll_mode}", [])
+        try:
+            sizes = [int(value) for value in (raw if isinstance(raw, list) else [raw])]
+        except (TypeError, ValueError):
+            return []
+        return sizes if len(sizes) == 3 and all(size >= 0 for size in sizes) else []
+
+    def set_splitter_sizes(self, roll_mode: str, sizes: list[int]) -> None:
+        self.store.setValue(f"layout/splitter_{roll_mode}", [int(size) for size in sizes])
+
+    @property
+    def sidebar_collapsed(self) -> bool:
+        return str(self.store.value("layout/sidebar_collapsed", "false")).lower() == "true"
+
+    @sidebar_collapsed.setter
+    def sidebar_collapsed(self, value: bool) -> None:
+        self.store.setValue("layout/sidebar_collapsed", "true" if value else "false")
+
+    @property
+    def sidebar_page(self) -> str:
+        return str(self.store.value("layout/sidebar_page", "markers"))
+
+    @sidebar_page.setter
+    def sidebar_page(self, value: str) -> None:
+        self.store.setValue("layout/sidebar_page", value)
+
+    def work_position(self, root: Path) -> float:
+        return max(0.0, self._float(f"works/{work_key(root)}/position", 0.0))
+
+    def work_speed(self, root: Path) -> int:
+        return int(self._float(f"works/{work_key(root)}/speed", 100))
+
+    def set_work_state(self, root: Path, position: float, speed: int) -> None:
+        key = work_key(root)
+        self.store.setValue(f"works/{key}/position", round(float(position), 2))
+        self.store.setValue(f"works/{key}/speed", int(speed))
+
+    @property
+    def last_work(self) -> Path | None:
+        value = str(self.store.value("session/last_work", ""))
+        return Path(value) if value else None
+
+    @last_work.setter
+    def last_work(self, root: Path | None) -> None:
+        self.store.setValue("session/last_work", "" if root is None else str(root))
+
+    def take_reopen_request(self) -> bool:
+        """True una sola vez tras un reinicio pedido por el cambio de idioma."""
+        is_requested = str(self.store.value("session/reopen_last", "false")).lower() == "true"
+        self.store.setValue("session/reopen_last", "false")
+        return is_requested
+
+    def request_reopen(self) -> None:
+        self.store.setValue("session/reopen_last", "true")
+        self.store.sync()
+
+
+class SettingsDialog(QDialog):
+    def __init__(self, settings: AppSettings, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.settings = settings
+        self.setWindowTitle(self.tr("Settings"))
+        self.setMinimumWidth(460)
+        self.language_combo = QComboBox()
+        for code, name in LANGUAGES.items():
+            self.language_combo.addItem(name, code)
+        self.language_combo.setCurrentIndex(self.language_combo.findData(settings.language))
+        self.source_combo = QComboBox()
+        for code in SOURCE_CHOICES:
+            self.source_combo.addItem(settings_label(SOURCE_LABELS[code]), code)
+        self.source_combo.setCurrentIndex(self.source_combo.findData(settings.default_source))
+        self.lookahead_spin = QDoubleSpinBox()
+        self.lookahead_spin.setRange(MIN_LOOKAHEAD_SECONDS, MAX_LOOKAHEAD_SECONDS)
+        self.lookahead_spin.setSingleStep(0.5)
+        self.lookahead_spin.setDecimals(1)
+        self.lookahead_spin.setSuffix(" s")
+        self.lookahead_spin.setValue(settings.default_lookahead)
+        self.fullscreen_combo = QComboBox()
+        for code in FULLSCREEN_KEYBOARD_CHOICES:
+            self.fullscreen_combo.addItem(settings_label(FULLSCREEN_KEYBOARD_LABELS[code]), code)
+        self.fullscreen_combo.setCurrentIndex(self.fullscreen_combo.findData(settings.fullscreen_keyboard))
+        title = QLabel(self.tr("Settings"))
+        title.setObjectName("Title")
+        form = QFormLayout()
+        form.setSpacing(theme.SPACE_3)
+        form.addRow(self.tr("Language"), self.language_combo)
+        form.addRow(self.tr("Default notes source"), self.source_combo)
+        form.addRow(self.tr("Falling notes lookahead"), self.lookahead_spin)
+        form.addRow(self.tr("Keyboard in fullscreen"), self.fullscreen_combo)
+        hint = QLabel(self.tr("Lookahead is how many seconds of upcoming notes the falling view shows. "
+                              "Each work remembers its own once you change it."))
+        hint.setObjectName("Caption")
+        hint.setWordWrap(True)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
+        buttons.button(QDialogButtonBox.StandardButton.Save).setProperty("variant", "primary")
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_5, theme.SPACE_5, theme.SPACE_5, theme.SPACE_4)
+        layout.setSpacing(theme.SPACE_4)
+        layout.addWidget(title)
+        layout.addLayout(form)
+        layout.addWidget(hint)
+        layout.addStretch(1)
+        layout.addWidget(buttons)
+
+    def save(self) -> bool:
+        """Guarda lo elegido; devuelve True si cambió el idioma (hace falta reiniciar)."""
+        language = self.language_combo.currentData()
+        has_language_changed = language != self.settings.language
+        self.settings.language = language
+        self.settings.default_source = self.source_combo.currentData()
+        self.settings.default_lookahead = self.lookahead_spin.value()
+        self.settings.fullscreen_keyboard = self.fullscreen_combo.currentData()
+        self.settings.store.sync()
+        return has_language_changed

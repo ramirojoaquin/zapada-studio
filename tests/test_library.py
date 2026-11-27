@@ -74,3 +74,14 @@ def test_convert_quick_to_project_rechaza_carpeta_fuera_de_rapidas(tmp_path):
     ajena = crear_obra(tmp_path / "otra", "x", "x")
     with pytest.raises(library.LibraryError):
         library.convert_quick_to_project(ajena, "N", proyectos, rapidas)
+
+
+def test_miniatura_va_a_analysis_y_se_escribe_en_un_parcial(tmp_path):
+    from piano_lab.work import WorkPaths
+    destino = library.thumbnail_file(WorkPaths(tmp_path / "obra"))
+    assert destino.name == "thumb.jpg" and destino.parent.name == "analysis"
+    comando = library.build_thumbnail_command("ffmpeg", tmp_path / "v.mp4", destino, 12.345)
+    assert comando[0] == "ffmpeg"
+    assert comando[comando.index("-ss") + 1] == "12.35"
+    assert comando[-1] == str(destino.with_name("thumb.partial.jpg"))
+    assert library.thumbnail_seconds(100.0) == pytest.approx(20.0)
