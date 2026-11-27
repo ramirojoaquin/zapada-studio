@@ -45,3 +45,16 @@ def test_mpv_headless_carga_salta_y_avanza_cuadros():
         assert abs(reproductor.speed - 0.5) < 1e-6
     finally:
         reproductor.terminate()
+
+
+def test_un_salto_que_mpv_rechaza_llega_como_error_a_la_interfaz(qtbot):
+    from piano_lab.app.player import PlayerController
+    reproductor = create_mpv(headless=True)
+    controlador = PlayerController(reproductor)
+    try:
+        with qtbot.waitSignal(controlador.error_occurred, timeout=5000) as aviso:
+            controlador.seek(5.0)
+        assert "seek" in aviso.args[0]
+        assert controlador.clock.now() == pytest.approx(5.0)
+    finally:
+        controlador.shutdown()

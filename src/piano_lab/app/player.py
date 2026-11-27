@@ -72,6 +72,9 @@ def build_mpv_options(headless: bool) -> dict:
         "audio_pitch_correction": True,
         # Con la API de render sin bloquear, mpv no debe adelantar los cuadros esperando el vsync.
         "video_timing_offset": 0,
+        # Sin decodificación por hardware no hacen falta sus puentes con OpenGL; probarlos al crear el contexto
+        # de render costaba unos 180 ms de interfaz congelada al abrir.
+        "gpu_hwdec_interop": "no",
         "vo": "null" if headless else "libmpv",
         "log_handler": log_mpv_message,
         "loglevel": "warn",
@@ -135,6 +138,7 @@ class PlayerController(QObject):
     _duration_observed = Signal(float)
     _loop_observed = Signal()
     _file_loaded_event = Signal()
+    _command_failed = Signal(str, str)
 
     def __init__(self, player: mpv.MPV, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -157,6 +161,7 @@ class PlayerController(QObject):
         self._duration_observed.connect(self._on_duration_observed)
         self._loop_observed.connect(self._on_loop_observed)
         self._file_loaded_event.connect(self.file_loaded)
+        self._command_failed.connect(self._report_failure)
         player.observe_property("time-pos", self._observe_time)
         player.observe_property("pause", self._observe_pause)
         player.observe_property("duration", self._observe_duration)
@@ -217,10 +222,22 @@ class PlayerController(QObject):
         try:
             action()
         except (mpv.ShutdownError, SystemError, TypeError, ValueError) as error:
-            logger.error("mpv: falló %s: %s", description, error)
-            message = QCoreApplication.translate("Player", "Could not {action}: {error}")
-            self.error_occurred.emit(message.format(action=QCoreApplication.translate("Player", description),
-                                                    error=error))
+            self._report_failure(description, str(error))
+
+    def _run_async(self, description: str, *command: str) -> None:
+        """Orden de mpv sin esperar su respuesta: un salto mientras mpv carga o decodifica tardaba hasta 100 ms
+        en volver y congelaba la interfaz. La falla llega desde el hilo de eventos de mpv por una señal."""
+        def on_reply(error: Exception | None, _result: object) -> None:
+            if error is not None:
+                self._command_failed.emit(description, str(error))
+
+        self._run(description, lambda: self.player.command_async(*command, callback=on_reply))
+
+    def _report_failure(self, description: str, error: str) -> None:
+        logger.error("mpv: falló %s: %s", description, error)
+        message = QCoreApplication.translate("Player", "Could not {action}: {error}")
+        self.error_occurred.emit(message.format(action=QCoreApplication.translate("Player", description),
+                                                error=error))
 
     def load(self, video: Path) -> None:
         self._run(QT_TRANSLATE_NOOP("Player", "load the video"), lambda: self.player.loadfile(str(video)))
@@ -245,7 +262,7 @@ class PlayerController(QObject):
         target = max(0.0, min(seconds, self.clock.duration or seconds))
         self.clock.jump(target)
         self._previous_time = target
-        self._run(QT_TRANSLATE_NOOP("Player", "seek"), lambda: self.player.command("seek", str(target), "absolute+exact"))
+        self._run_async(QT_TRANSLATE_NOOP("Player", "seek"), "seek", str(target), "absolute+exact")
         self.position_changed.emit(target)
 
     def seek_relative(self, delta_seconds: float) -> None:
@@ -253,7 +270,7 @@ class PlayerController(QObject):
 
     def step_frame(self, direction: int) -> None:
         command = "frame-step" if direction > 0 else "frame-back-step"
-        self._run(QT_TRANSLATE_NOOP("Player", "step a frame"), lambda: self.player.command(command))
+        self._run_async(QT_TRANSLATE_NOOP("Player", "step a frame"), command)
 
     def set_speed_percent(self, percent: int) -> None:
         self.speed_percent = clamp_speed_percent(percent)

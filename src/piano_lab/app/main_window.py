@@ -26,7 +26,9 @@ from piano_lab.app.library_view import LibraryView, NewWorkDialog, NewWorkReques
 from piano_lab.app.settings import AppSettings, SettingsDialog
 from piano_lab.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, tooltip_for, translated
 from piano_lab.app.toasts import ToastHost
+from piano_lab.app.work_loader import shutdown_process_pool, start_process_pool
 from piano_lab.app.work_view import WorkView
+from piano_lab.app.workers import wait_for_background_work
 
 GLOBAL_ACTIONS = {"toggle_jobs", "show_help", "quit", "reload_sources", "show_library", "new_from_url",
                   "open_local", "command_palette", "show_settings"}
@@ -165,6 +167,7 @@ class MainWindow(QMainWindow):
         self.work_view.library_requested.connect(self.show_library)
         self.work_view.jobs_requested.connect(self.jobs_dock.show)
         self.work_view.message_posted.connect(self.toasts.show_message)
+        self.library_view.message_posted.connect(self.toasts.show_message)
         self.work_view.work_converted.connect(self.open_work)
         self.work_view.title_changed.connect(self._on_title_changed)
         self.work_view.fullscreen_requested.connect(self.set_fullscreen)
@@ -363,6 +366,8 @@ class MainWindow(QMainWindow):
             self.queue.cancel_all()
         self.library_view.thumbnails.stop()
         self.work_view.shutdown()
+        wait_for_background_work()
+        shutdown_process_pool()
         super().closeEvent(event)
 
 
@@ -376,6 +381,7 @@ def run() -> int:
     settings = AppSettings()
     install_language(settings.language)
     theme.apply_dark_theme(application)
+    start_process_pool()
     window = MainWindow(settings)
     window.show()
     window.reopen_last_work()

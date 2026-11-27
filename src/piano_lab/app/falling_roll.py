@@ -1,9 +1,7 @@
 """Cascada de notas: caen hacia el borde de abajo, donde se apoya el KeyboardWidget con la misma geometría de teclas."""
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
-from pathlib import Path
 
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
@@ -27,20 +25,6 @@ TOP_FADE_HEIGHT = 56
 GLOW_HEIGHT = 20
 GLOW_ALPHA = 120
 MIN_MEASURE_LABEL_SPACING = 34
-
-
-def load_measure_times(path: Path) -> tuple[np.ndarray, np.ndarray]:
-    """Tiempos y números de compás de score/<fuente>.tempo.json; vacíos si el archivo no existe o no se entiende."""
-    if not path.is_file():
-        return np.zeros(0), np.zeros(0, dtype=np.int32)
-    try:
-        measures = json.loads(path.read_text(encoding="utf-8"))["measures"]
-        times = np.array([float(measure["time"]) for measure in measures], dtype=np.float64)
-        numbers = np.array([int(measure["number"]) for measure in measures], dtype=np.int32)
-    except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
-        raise ValueError(f"No se pudo leer el mapa de tempo {path}: {error}") from error
-    order = np.argsort(times, kind="stable")
-    return times[order], numbers[order]
 
 
 @dataclass(frozen=True)
@@ -150,10 +134,6 @@ class FallingRollWidget(VisualWidget):
 
     def lookahead(self) -> float:
         return self._lookahead
-
-    def set_measures_from_file(self, path: Path) -> None:
-        times, numbers = load_measure_times(path)
-        self.set_measures(times, numbers)
 
     def set_measures(self, times: np.ndarray | list[float], numbers: np.ndarray | list[int] | None = None) -> None:
         """Compases a marcar con una línea; sin argumentos útiles (lista vacía) se ocultan."""

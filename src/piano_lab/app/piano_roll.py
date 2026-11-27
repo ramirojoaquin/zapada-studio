@@ -120,8 +120,17 @@ class PianoRollWidget(RhiCanvas):
         self.update()
 
     def set_spectrogram(self, tiles: SpectrogramTiles | None) -> None:
+        if self.spectrogram is not None:
+            self.spectrogram.cancel()
+            self.spectrogram.tile_loaded.disconnect(self._on_tile_loaded)
         self.spectrogram = tiles
+        if tiles is not None:
+            tiles.tile_loaded.connect(self._on_tile_loaded)
         self.update()
+
+    def _on_tile_loaded(self, _index: int) -> None:
+        if self.is_spectrogram_visible:
+            self.update()
 
     def set_spectrogram_visible(self, is_visible: bool) -> None:
         self.is_spectrogram_visible = is_visible

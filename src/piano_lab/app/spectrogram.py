@@ -1,4 +1,4 @@
-"""Teselas del espectrograma CQT (analysis/cqt.json): carga perezosa y color."""
+"""Teselas del espectrograma CQT (analysis/cqt.json): carga perezosa en segundo plano y color."""
 from __future__ import annotations
 
 import json
@@ -8,8 +8,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from PySide6.QtCore import QRectF
+from PySide6.QtCore import QObject, QRectF, Signal
 from PySide6.QtGui import QImage
+
+from piano_lab.app.workers import KeyedTasks
 
 logger = logging.getLogger(__name__)
 
@@ -75,13 +77,30 @@ def colorize_gray_image(gray: QImage) -> QImage:
     return QImage(colored.data, width, height, width * 4, QImage.Format.Format_RGBA8888).copy()
 
 
-class SpectrogramTiles:
-    """Teselas CQT alineadas en tiempo; el alto de cada una cubre las 88 teclas (21 a 108)."""
+def read_tile_image(path: Path) -> QImage:
+    """Lee y colorea una tesela; corre en un hilo de trabajo (QImage se puede usar fuera del hilo de la interfaz)."""
+    gray = QImage(str(path))
+    if gray.isNull():
+        raise ValueError(f"No se pudo cargar la tesela {path}")
+    return colorize_gray_image(gray)
+
+
+class SpectrogramTiles(QObject):
+    """Teselas CQT alineadas en tiempo; el alto de cada una cubre las 88 teclas (21 a 108).
+
+    Una tesela que no está en memoria se pide a un hilo de trabajo y `tile_loaded` avisa cuando llega; mientras
+    tanto no se dibuja. También se pide por adelantado la siguiente a las visibles, para que el avance no la espere."""
+
+    tile_loaded = Signal(int)
 
     def __init__(self, directory: Path, info: SpectrogramInfo) -> None:
+        super().__init__()
         self.directory = directory
         self.info = info
         self._cache: OrderedDict[int, QImage | None] = OrderedDict()
+        self.tasks = KeyedTasks("cargar una tesela del espectrograma", self)
+        self.tasks.finished.connect(self._on_tile_read)
+        self.tasks.failed.connect(self._on_tile_failed)
 
     @classmethod
     def load(cls, directory: Path) -> SpectrogramTiles | None:
@@ -96,20 +115,34 @@ class SpectrogramTiles:
             return None
 
     def tile_image(self, index: int) -> QImage | None:
+        """La tesela si ya está en memoria; si no, la pide en segundo plano y devuelve None."""
         if index in self._cache:
             self._cache.move_to_end(index)
             return self._cache[index]
-        path = self.directory / self.info.tiles[index]
-        gray = QImage(str(path))
-        if gray.isNull():
-            logger.error("No se pudo cargar la tesela %s", path)
-            image = None
-        else:
-            image = colorize_gray_image(gray)
+        self.request_tile(index)
+        return None
+
+    def request_tile(self, index: int) -> None:
+        if 0 <= index < len(self.info.tiles) and index not in self._cache:
+            self.tasks.submit(index, read_tile_image, self.directory / self.info.tiles[index])
+
+    def cancel(self) -> None:
+        """Descarta las lecturas pendientes (por ejemplo al reemplazar el análisis)."""
+        self.tasks.cancel_all()
+
+    def _store(self, index: int, image: QImage | None) -> None:
         self._cache[index] = image
         while len(self._cache) > MAX_CACHED_TILES:
             self._cache.popitem(last=False)
-        return image
+
+    def _on_tile_read(self, index: int, image: QImage) -> None:
+        self._store(index, image)
+        self.tile_loaded.emit(index)
+
+    def _on_tile_failed(self, index: int, message: str) -> None:
+        """La falla ya quedó en el log del hilo de trabajo; se recuerda para no reintentarla en cada cuadro."""
+        logger.error("Tesela %s del espectrograma sin dibujar: %s", index, message)
+        self._store(index, None)
 
     def visible_tile_indexes(self, start: float, end: float) -> range:
         first = max(0, int(start // self.info.tile_seconds))
@@ -121,7 +154,8 @@ class SpectrogramTiles:
         teclas); coordenadas de textura de 0 a 1 de la parte que se ve."""
         seconds_to_x = plot.width() / (window_end - window_start)
         placed: list[TilePlacement] = []
-        for index in self.visible_tile_indexes(window_start, window_end):
+        visible = self.visible_tile_indexes(window_start, window_end)
+        for index in visible:
             image = self.tile_image(index)
             if image is None:
                 continue
@@ -136,4 +170,5 @@ class SpectrogramTiles:
             target = (plot.left() + (visible_start - window_start) * seconds_to_x, plot.top(),
                       (visible_end - visible_start) * seconds_to_x, plot.height())
             placed.append(TilePlacement(index, target, (u0, 0.0, u1, 1.0)))
+        self.request_tile(visible.stop)
         return placed

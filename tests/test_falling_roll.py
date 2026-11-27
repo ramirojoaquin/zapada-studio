@@ -13,7 +13,8 @@ from PySide6.QtWidgets import QApplication
 from gpu_raster import CapturingRenderer, render_scene
 from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.gpu import QuadBatch
-from piano_lab.app.falling_roll import FallingRollWidget, load_measure_times
+from piano_lab.app.falling_roll import FallingRollWidget
+from piano_lab.app.work_loader import load_measure_times
 from piano_lab.app.key_geometry import KeyboardCalibration
 from piano_lab.app.keyboard import HandNoteIndex, KeyboardWidget, VisualPalette
 

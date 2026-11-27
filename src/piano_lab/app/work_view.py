@@ -1,10 +1,11 @@
 """Vista de obra: escenario (video, teclado y notas), transporte y barra lateral plegable con los paneles."""
 from __future__ import annotations
 
-import json
 import logging
+from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
 from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QCursor, QDesktopServices
 from PySide6.QtWidgets import (
@@ -14,7 +15,6 @@ from PySide6.QtWidgets import (
 from piano_lab import library
 from piano_lab.app import theme
 from piano_lab.app.jobs import JobQueue, JobStatus, pipeline_label, pipeline_steps
-from piano_lab.app.key_geometry import GeometryError, KeyboardCalibration
 from piano_lab.app.keyboard import HandNoteIndex
 from piano_lab.app.markers_store import MarkersDocument
 from piano_lab.app.midi_render import MidiRenderer
@@ -28,8 +28,8 @@ from piano_lab.app.spectrogram import SpectrogramTiles
 from piano_lab.app.stage import KEYBOARD_MODES, PARTS, Stage
 from piano_lab.app.transport import TransportBar, format_precise_time
 from piano_lab.app.view_state import VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead, read_view_file, write_view_file
-from piano_lab.hands import split_hands
-from piano_lab.notes_io import read_notes_file
+from piano_lab.app.work_loader import WorkSources, load_work_sources
+from piano_lab.app.workers import LatestTask
 from piano_lab.work import WorkPaths, load_work
 
 logger = logging.getLogger(__name__)
@@ -57,11 +57,15 @@ def source_color(name: str, is_second: bool):
     return theme.COMPARE_SECOND_COLOR if is_second else theme.SOURCE_COLORS.get(name, theme.ACCENT)
 
 
-def build_hand_index(notes: list[dict]) -> HandNoteIndex:
-    """Índice con la mano de cada nota; si el archivo no la trae, se reparte por altura (piano_lab.hands)."""
-    if notes and not all(note.get("hand") in ("L", "R") for note in notes):
-        notes = [dict(note, hand=hand) for note, hand in zip(notes, split_hands(notes))]
-    return HandNoteIndex(notes)
+@dataclass(frozen=True)
+class LoadedSource:
+    """Fuente de notas lista para dibujar, con la fecha del archivo del que salió."""
+
+    modified_ns: int
+    index: HandNoteIndex
+    pedal: list[dict]
+    measure_times: np.ndarray
+    measure_numbers: np.ndarray
 
 
 class WorkView(QWidget):
@@ -83,7 +87,12 @@ class WorkView(QWidget):
         self.markers: MarkersDocument | None = None
         self.available_sources: tuple[str, ...] = ()
         self.view_settings = ViewSettings(lookahead_seconds=self.settings.default_lookahead)
-        self._note_cache: dict[str, tuple[float, HandNoteIndex, list[dict]]] = {}
+        self._note_cache: dict[str, LoadedSource] = {}
+        self._failed_sources: dict[str, int] = {}
+        self._is_calibration_pending = False
+        self.sources_task = LatestTask("leer las fuentes de notas", self)
+        self.sources_task.finished.connect(self._on_sources_loaded)
+        self.sources_task.failed.connect(self._on_sources_failed)
         self._signature: tuple = ()
         self._pending_mode: ListeningMode | None = None
         self._rendered_source: str | None = None
@@ -342,6 +351,7 @@ class WorkView(QWidget):
         self.markers_panel.set_document(self.markers)
         self.loops_panel.set_document(self.markers)
         self._note_cache.clear()
+        self._failed_sources.clear()
         self._signature = ()
         self.source_combo.clear()
         self._load_view_settings()
@@ -362,7 +372,6 @@ class WorkView(QWidget):
             self.message_posted.emit(self.tr("Could not read the saved view: {error}").format(error=error))
             view = defaults
         self.view_settings = view
-        self.stage.set_calibration(self._read_calibration(), self._frame_size())
         self.stage.set_manual_alignment(view.manual_alignment)
         self.set_keyboard_mode(view.keyboard_mode, is_saved=False)
         self.falling.set_lookahead(view.lookahead_seconds)
@@ -388,19 +397,6 @@ class WorkView(QWidget):
     def _frame_size(self) -> tuple[int, int] | None:
         width, height = self.work_document.get("width"), self.work_document.get("height")
         return (int(width), int(height)) if width and height else None
-
-    def _read_calibration(self) -> KeyboardCalibration | None:
-        """Calibración del teclado del video, guardada por la transcripción de video en video.notes.json."""
-        path = self.paths.notes_file("video")
-        if not path.is_file():
-            return None
-        try:
-            with path.open(encoding="utf-8") as notes_file:
-                keyboard = json.load(notes_file).get("keyboard")
-            return KeyboardCalibration.from_dict(keyboard) if keyboard else None
-        except (OSError, json.JSONDecodeError, GeometryError) as error:
-            logger.error("Calibración de teclado ilegible en %s: %s", path, error)
-            return None
 
     def _load_pending_video(self) -> None:
         """Carga el video apenas el widget tiene contexto de render; antes mpv no puede abrir el vo."""
@@ -432,6 +428,7 @@ class WorkView(QWidget):
     def close_work(self) -> None:
         self.frame_timer.stop()
         self.poll_timer.stop()
+        self.sources_task.cancel()
         if self.paths is not None and not self.controller.is_terminated:
             self.settings.set_work_state(self.paths.root, self.controller.current_time(), self.controller.speed_percent)
         self.controller.pause()
@@ -494,15 +491,11 @@ class WorkView(QWidget):
         if downbeats or self.paths is None:
             self.falling.set_measures(downbeats)
             return
-        tempo = self.paths.score_dir / f"{self.source_combo.currentText()}.tempo.json"
-        if not tempo.is_file():
+        loaded = self._note_cache.get(self.source_combo.currentText())
+        if loaded is None:
             self.falling.set_measures([])
             return
-        try:
-            self.falling.set_measures_from_file(tempo)
-        except (OSError, ValueError) as error:
-            logger.error("Mapa de tempo ilegible %s: %s", tempo, error)
-            self.falling.set_measures([])
+        self.falling.set_measures(loaded.measure_times, loaded.measure_numbers)
 
     def add_marker_here(self, ask_label: bool = False) -> None:
         if self.markers is None:
@@ -768,47 +761,74 @@ class WorkView(QWidget):
             self.compare_check.setChecked(False)
         self.roll.set_spectrogram(SpectrogramTiles.load(self.paths.analysis_dir))
         self.spectrogram_check.setEnabled(self.roll.spectrogram is not None)
-        if self.roll.spectrogram is not None:
-            self.stage.set_calibration(self._read_calibration(), self._frame_size())
+        self._is_calibration_pending = True
         self._rebuild_layers()
 
-    def _load_note_index(self, source: str) -> tuple[HandNoteIndex, list[dict]] | None:
-        if self.paths is None:
-            return None
-        path = self.paths.notes_file(source)
-        try:
-            modified = path.stat().st_mtime
-            cached = self._note_cache.get(source)
-            if cached is not None and cached[0] == modified:
-                return cached[1], cached[2]
-            notes, pedal = read_notes_file(path)
-            index = build_hand_index(notes)
-        except (OSError, ValueError, KeyError, json.JSONDecodeError) as error:
-            logger.error("No se pudieron leer las notas de %s: %s", path, error)
-            self.message_posted.emit(self.tr("Could not read the notes of {source}: {error}").format(
-                source=source, error=error))
-            return None
-        self._note_cache[source] = (modified, index, pedal)
-        return index, pedal
-
-    def _rebuild_layers(self) -> None:
-        layers: list[RollLayer] = []
-        indexes: list[HandNoteIndex] = []
-        pedal: list[dict] = []
+    def _shown_sources(self) -> list[str]:
         names = [self.source_combo.currentText()]
         if self.compare_check.isChecked():
             names.append(self.compare_combo.currentText())
-        for position, name in enumerate(names):
-            if not name:
-                continue
-            loaded = self._load_note_index(name)
+        return [name for name in names if name]
+
+    def _is_source_current(self, name: str) -> bool:
+        """Ya leída (o ya fallida) y sin cambios en disco desde entonces."""
+        try:
+            modified_ns = self.paths.notes_file(name).stat().st_mtime_ns
+        except OSError:
+            return name in self._failed_sources
+        cached = self._note_cache.get(name)
+        return (cached is not None and cached.modified_ns == modified_ns) or self._failed_sources.get(name) == modified_ns
+
+    def _rebuild_layers(self) -> None:
+        """Las fuentes que faltan se leen en segundo plano; mientras, la barra del piano roll dice que se cargan."""
+        if self.paths is None:
+            return
+        missing = [name for name in self._shown_sources() if not self._is_source_current(name)]
+        if not missing and not self._is_calibration_pending:
+            self._apply_layers()
+            return
+        requests = [(name, self.paths.notes_file(name), self.paths.score_dir / f"{name}.tempo.json")
+                    for name in missing]
+        calibration = self.paths.notes_file("video") if self._is_calibration_pending else None
+        self.roll_status_label.setText(self.tr("Loading notes..."))
+        self.sources_task.start(load_work_sources, requests, calibration)
+
+    def _on_sources_loaded(self, loaded: WorkSources) -> None:
+        for data in loaded.sources:
+            self._note_cache[data.name] = LoadedSource(data.modified_ns, HandNoteIndex.from_arrays(data.arrays),
+                                                       data.pedal, data.measure_times, data.measure_numbers)
+            self._failed_sources.pop(data.name, None)
+            if data.measures_error:
+                logger.error("Obra %s: %s", self.paths.root, data.measures_error)
+        for failure in loaded.failures:
+            self._failed_sources[failure.name] = failure.modified_ns
+            self.message_posted.emit(self.tr("Could not read the notes of {source}: {error}").format(
+                source=failure.name, error=failure.error))
+        if loaded.has_calibration:
+            self._is_calibration_pending = False
+            self.stage.set_calibration(loaded.calibration, self._frame_size())
+            if loaded.calibration_error:
+                self.message_posted.emit(self.tr("Could not read the keyboard calibration: {error}").format(
+                    error=loaded.calibration_error))
+        self._rebuild_layers()
+
+    def _on_sources_failed(self, error: str) -> None:
+        self._is_calibration_pending = False
+        self.roll_status_label.setText(self.tr("Could not load the notes."))
+        self.message_posted.emit(self.tr("Could not load the notes: {error}").format(error=error))
+
+    def _apply_layers(self) -> None:
+        layers: list[RollLayer] = []
+        indexes: list[HandNoteIndex] = []
+        pedal: list[dict] = []
+        for position, name in enumerate(self._shown_sources()):
+            loaded = self._note_cache.get(name)
             if loaded is None:
                 continue
-            index, spans = loaded
             if position == 0:
-                pedal = spans
-            indexes.append(index)
-            layers.append(RollLayer(name, index, source_color(name, is_second=position == 1),
+                pedal = loaded.pedal
+            indexes.append(loaded.index)
+            layers.append(RollLayer(name, loaded.index, source_color(name, is_second=position == 1),
                                     is_hand_colored=position == 0))
         self.roll.set_layers(layers)
         first = indexes[0] if indexes else None

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from PySide6.QtCore import QAbstractListModel, QCoreApplication, QModelIndex, QProcess, QRect, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QKeySequence, QPainter, QPainterPath, QPixmap
+from PySide6.QtGui import QColor, QFont, QImage, QKeySequence, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (
     QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListView, QPushButton,
     QRadioButton, QStackedWidget, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QVBoxLayout, QWidget,
@@ -18,6 +18,7 @@ from piano_lab import library
 from piano_lab.app import theme
 from piano_lab.app.icons import icon
 from piano_lab.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
+from piano_lab.app.workers import KeyedTasks, LatestTask
 
 logger = logging.getLogger(__name__)
 
@@ -46,11 +47,20 @@ class NewWorkRequest:
     is_quick: bool
 
 
+def read_thumbnail(path: Path) -> QImage:
+    """Decodifica una miniatura en un hilo de trabajo; el QPixmap se arma después en el hilo de la interfaz."""
+    image = QImage(str(path))
+    if image.isNull():
+        raise ValueError(f"No se pudo leer la miniatura {path}")
+    return image
+
+
 class LibraryModel(QAbstractListModel):
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
         self.entries: list[library.WorkEntry] = []
         self.thumbnails: dict[Path, QPixmap] = {}
+        self._scaled: dict[tuple[Path, int, int], QPixmap] = {}
 
     def rowCount(self, parent=QModelIndex()) -> int:
         return 0 if parent.isValid() else len(self.entries)
@@ -74,9 +84,23 @@ class LibraryModel(QAbstractListModel):
 
     def set_thumbnail(self, root: Path, pixmap: QPixmap) -> None:
         self.thumbnails[root] = pixmap
+        self._scaled = {key: scaled for key, scaled in self._scaled.items() if key[0] != root}
         for row, entry in enumerate(self.entries):
             if entry.root == root:
                 self.dataChanged.emit(self.index(row), self.index(row))
+
+    def scaled_thumbnail(self, root: Path, size: QSize) -> QPixmap | None:
+        """La miniatura escalada para cubrir `size`; se escala una vez por tamaño y no en cada repintado."""
+        pixmap = self.thumbnails.get(root)
+        if pixmap is None or pixmap.isNull():
+            return None
+        key = (root, size.width(), size.height())
+        scaled = self._scaled.get(key)
+        if scaled is None:
+            scaled = pixmap.scaled(size, Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+                                   Qt.TransformationMode.SmoothTransformation)
+            self._scaled[key] = scaled
+        return scaled
 
 
 class WorkCardDelegate(QStyledItemDelegate):
@@ -104,10 +128,8 @@ class WorkCardDelegate(QStyledItemDelegate):
         clip.addRoundedRect(thumb, theme.RADIUS - 1, theme.RADIUS - 1)
         clip.addRect(QRectF(thumb.left(), thumb.bottom() - theme.RADIUS, thumb.width(), theme.RADIUS))
         painter.setClipPath(clip)
-        pixmap = self.model.thumbnails.get(entry.root)
-        if pixmap is not None and not pixmap.isNull():
-            scaled = pixmap.scaled(thumb.size().toSize(), Qt.AspectRatioMode.KeepAspectRatioByExpanding,
-                                   Qt.TransformationMode.SmoothTransformation)
+        scaled = self.model.scaled_thumbnail(entry.root, thumb.size().toSize())
+        if scaled is not None:
             source = QRect((scaled.width() - int(thumb.width())) // 2, (scaled.height() - int(thumb.height())) // 2,
                            int(thumb.width()), int(thumb.height()))
             painter.drawPixmap(thumb.toRect(), scaled, source)
@@ -144,7 +166,8 @@ class WorkCardDelegate(QStyledItemDelegate):
 
 
 class ThumbnailMaker:
-    """Genera miniaturas con ffmpeg de a una, en segundo plano, y las cachea en analysis/thumb.jpg."""
+    """Genera miniaturas con ffmpeg de a una, en segundo plano, y las cachea en analysis/thumb.jpg. Las que ya
+    existen se decodifican en hilos de trabajo."""
 
     def __init__(self, model: LibraryModel, parent) -> None:
         self.model = model
@@ -153,20 +176,30 @@ class ThumbnailMaker:
         self.pending: list[library.WorkEntry] = []
         self.process: QProcess | None = None
         self.current: library.WorkEntry | None = None
+        self.readers = KeyedTasks("leer una miniatura", parent)
+        self.readers.finished.connect(self._on_thumbnail_read)
+        self.readers.failed.connect(self._on_thumbnail_failed)
 
     def request(self, entries: list[library.WorkEntry]) -> None:
         self.pending = []
         for entry in entries:
             target = library.thumbnail_file(entry.paths)
             if target.is_file():
-                self.model.set_thumbnail(entry.root, QPixmap(str(target)))
+                self.readers.submit(entry.root, read_thumbnail, target)
             elif entry.video is not None and self.ffmpeg:
                 self.pending.append(entry)
         self._start_next()
 
+    def _on_thumbnail_read(self, root: Path, image: QImage) -> None:
+        self.model.set_thumbnail(root, QPixmap.fromImage(image))
+
+    def _on_thumbnail_failed(self, root: Path, message: str) -> None:
+        logger.error("Sin miniatura para %s: %s", root, message)
+
     def stop(self) -> None:
         """Corta el ffmpeg en curso sin tocar la caché (el parcial se descarta en la próxima corrida)."""
         self.pending = []
+        self.readers.cancel_all()
         if self.process is not None:
             self.process.finished.disconnect(self._on_finished)
             self.process.errorOccurred.disconnect(self._on_error)
@@ -197,7 +230,7 @@ class ThumbnailMaker:
         partial = library.partial_thumbnail(target)
         if exit_code == 0 and partial.is_file():
             partial.replace(target)
-            self.model.set_thumbnail(entry.root, QPixmap(str(target)))
+            self.readers.submit(entry.root, read_thumbnail, target)
         else:
             message = bytes(process.readAllStandardError()).decode(errors="replace").strip()
             logger.error("No se pudo generar la miniatura de %s: %s", entry.root, message)
@@ -213,6 +246,7 @@ class LibraryView(QWidget):
     url_dropped = Signal(str)
     file_dropped = Signal(str)
     jobs_requested = Signal()
+    message_posted = Signal(str, str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -221,6 +255,9 @@ class LibraryView(QWidget):
         self.model = LibraryModel(self)
         self.thumbnails = ThumbnailMaker(self.model, self)
         self.destroyed.connect(self.thumbnails.stop)
+        self.scan_task = LatestTask("buscar las obras", self)
+        self.scan_task.finished.connect(self._on_works_found)
+        self.scan_task.failed.connect(self._on_scan_failed)
         title = QLabel(self.tr("Library"))
         title.setObjectName("Title")
         self.count_label = QLabel()
@@ -287,9 +324,19 @@ class LibraryView(QWidget):
         self.grid.doubleClicked.connect(self._open_index)
 
     def refresh(self) -> None:
-        self.entries = library.find_works()
+        """Busca las obras en un hilo de trabajo; la grilla anterior queda visible hasta que llega el resultado."""
+        if not self.entries:
+            self.count_label.setText(self.tr("Loading works..."))
+        self.scan_task.start(library.find_works)
+
+    def _on_works_found(self, entries: list[library.WorkEntry]) -> None:
+        self.entries = entries
         self._apply_filter()
         self.thumbnails.request(self.entries)
+
+    def _on_scan_failed(self, message: str) -> None:
+        self.count_label.setText("")
+        self.message_posted.emit(self.tr("Could not read the library: {error}").format(error=message), "error")
 
     def _apply_filter(self) -> None:
         query = self.search_edit.text().strip()

@@ -20,12 +20,10 @@ from piano_lab.app.key_geometry import (
     KeyboardCalibration, KeyGeometry, KeyRect, ManualAlignment, VideoRect, build_geometry,
     KEYBOARD_MODES, GeometryError,
 )
-from piano_lab.app.note_index import HIGHEST_PITCH, LOWEST_PITCH, NoteIndex, VisibleNotes, is_black_key
+from piano_lab.app.note_index import (
+    HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN, HIGHEST_PITCH, LOWEST_PITCH, NoteArrays, NoteIndex, VisibleNotes, is_black_key,
+)
 
-HAND_UNKNOWN = 0
-HAND_RIGHT = 1
-HAND_LEFT = 2
-_HAND_CODES = {"R": HAND_RIGHT, "L": HAND_LEFT}
 
 NOTE_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 
@@ -81,10 +79,9 @@ class HandVisibleNotes(VisibleNotes):
 class HandNoteIndex(NoteIndex):
     """NoteIndex que además conserva la mano; los widgets la usan para elegir el color."""
 
-    def __init__(self, notes: list[dict]) -> None:
-        super().__init__(notes)
-        ordered = sorted(notes, key=lambda note: (note["start"], note["pitch"]))
-        self.hands = np.array([_HAND_CODES.get(note.get("hand"), HAND_UNKNOWN) for note in ordered], dtype=np.int8)
+    def _assign(self, arrays: NoteArrays) -> None:
+        super()._assign(arrays)
+        self.hands = arrays.hands
 
     def visible(self, window_start: float, window_end: float) -> HandVisibleNotes:
         if len(self) == 0:
