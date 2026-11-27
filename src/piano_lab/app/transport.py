@@ -195,6 +195,7 @@ class TransportBar(QFrame):
             placement=fullscreen_keyboard_label(code)))
         self.keyboard_button.setToolTip(self.tr("Keyboard in fullscreen: {placement}  ({keys})").format(
             placement=fullscreen_keyboard_label(code), keys=keys))
+        self._set_compact_minimum_width()
 
     def set_overlay(self, is_overlay: bool) -> None:
         """En pantalla completa aparece el control del teclado (con rótulo, nunca se compacta); la barra se reacomoda a su nuevo ancho."""
@@ -207,6 +208,10 @@ class TransportBar(QFrame):
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
         self._fit_controls(event.size().width())
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        self._fit_controls(self.width())
 
     def _set_compact_minimum_width(self) -> None:
         """El mínimo de la barra es el de su nivel más compacto, para no imponerle ancho a la ventana."""
@@ -242,7 +247,9 @@ class TransportBar(QFrame):
         self.transpose_stepper.caption_label.setVisible(level < 1)
         self.loop_label.setVisible(level < 1)
         self.volume.slider.setVisible(level < 2)
-        self.speed_control.set_density(0 if level < 2 else 1 if level < 4 else 2)
+        density = 0 if level < 2 else 1 if level < 4 else 2
+        # En pantalla completa la velocidad conserva el deslizador y los botones - y +: se compacta lo demás.
+        self.speed_control.set_density(min(density, 1) if self.property("overlay") else density)
         self.controls_row.setSpacing(theme.SPACE_4 if level < 4 else theme.SPACE_2)
         self.frame_back_button.setVisible(level < 3)
         self.frame_forward_button.setVisible(level < 3)
