@@ -4,7 +4,8 @@ import json
 import os
 
 import pytest
-from PySide6.QtCore import QSettings
+from PySide6.QtCore import QPoint, QRect, QSettings
+from PySide6.QtWidgets import QApplication
 
 from piano_lab.app.jobs import JobQueue, JobStatus
 from piano_lab.app.jobs_panel import JobsPanel
@@ -148,3 +149,19 @@ def test_la_biblioteca_repinta_solo_cuando_cambia_el_pixel(qtbot):
     modelo.set_activity({})
     assert cambios == [0, 0]
     assert modelo.activity_fraction(raiz) == (False, None)
+
+
+@pytest.mark.parametrize("ancho", [1000, 2000])
+def test_el_encabezado_de_cada_columna_no_superpone_sus_widgets(panel, obra, ancho):
+    panel.resize(ancho, 520)
+    panel.set_work(obra.root, "Nocturno")
+    panel.show()
+    QApplication.processEvents()
+    columnas = (panel.pipeline_view.header, panel.activity.header)
+    assert panel.pipeline_view.width() >= 360 and panel.activity.width() >= 360
+    for cabecera in columnas:
+        hijos = [w for w in (cabecera.lead, cabecera.actions) if w.isVisible()]
+        zonas = [QRect(w.mapTo(cabecera, QPoint(0, 0)), w.size()) for w in hijos]
+        assert not zonas[0].intersects(zonas[1])
+        for zona in zonas:
+            assert cabecera.rect().contains(zona)

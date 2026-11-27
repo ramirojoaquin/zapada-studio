@@ -11,7 +11,7 @@ from collections.abc import Callable
 from PySide6.QtCore import QCoreApplication, QSize, Qt, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
-    QFrame, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QSizePolicy, QVBoxLayout, QWidget,
+    QFrame, QGridLayout, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QSizePolicy, QVBoxLayout, QWidget,
 )
 
 from piano_lab.app import theme
@@ -69,6 +69,56 @@ def small_button(text: str, icon_name: str = "", variant: str = "") -> QPushButt
                             theme.ON_ACCENT if is_primary else theme.TEXT))
         button.setIconSize(QSize(14, 14))
     return button
+
+
+class ColumnHeader(QWidget):
+    """Encabezado de una columna del panel de trabajos: a la izquierda el título (rótulo y texto) y a la derecha sus
+    acciones, pegadas al borde de la columna. Si el título no entra entero junto a las acciones, estas pasan a una
+    segunda fila, también contra el borde derecho; así nada se pisa ni con la columna angosta."""
+
+    def __init__(self, eyebrow: str, detail: QLabel, actions: QWidget, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.caption = make_label("SectionTitle")
+        self.caption.setText(eyebrow)
+        self.detail = detail
+        self.actions = actions
+        self.lead = QWidget()
+        lead_layout = QHBoxLayout(self.lead)
+        lead_layout.setContentsMargins(0, 0, 0, 0)
+        lead_layout.setSpacing(theme.SPACE_2)
+        lead_layout.addWidget(self.caption)
+        lead_layout.addWidget(detail, 1)
+        self.is_wrapped = False
+        self._grid = QGridLayout(self)
+        self._grid.setContentsMargins(0, 0, 0, 0)
+        self._grid.setHorizontalSpacing(theme.SPACE_3)
+        self._grid.setVerticalSpacing(theme.SPACE_2)
+        self._grid.setColumnStretch(0, 1)
+        self._place(False)
+
+    def refresh_layout(self) -> None:
+        """Decide la disposición según el ancho; también tras cambiar el texto del título."""
+        lead_width = (self.caption.sizeHint().width() + theme.SPACE_2
+                      + self.detail.fontMetrics().horizontalAdvance(self.detail.text()))
+        needs_wrap = lead_width + self._grid.horizontalSpacing() + self.actions.sizeHint().width() > self.width()
+        if needs_wrap != self.is_wrapped:
+            self._place(needs_wrap)
+
+    def _place(self, is_wrapped: bool) -> None:
+        self.is_wrapped = is_wrapped
+        self._grid.removeWidget(self.lead)
+        self._grid.removeWidget(self.actions)
+        if is_wrapped:
+            self._grid.addWidget(self.lead, 0, 0, 1, 2)
+            self._grid.addWidget(self.actions, 1, 0, 1, 2)
+        else:
+            self._grid.addWidget(self.lead, 0, 0, Qt.AlignmentFlag.AlignVCenter)
+            self._grid.addWidget(self.actions, 0, 1, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight)
+        self.updateGeometry()
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self.refresh_layout()
 
 
 def step_detail(step: StepProgress, now: float) -> str:

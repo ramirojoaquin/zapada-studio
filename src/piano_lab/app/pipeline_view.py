@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 from piano_lab import pipeline
 from piano_lab.app import theme
 from piano_lab.app.controls import ElidedLabel
-from piano_lab.app.job_widgets import StepList, make_label, set_property, set_text, small_button
+from piano_lab.app.job_widgets import ColumnHeader, StepList, make_label, set_property, set_text, small_button
 from piano_lab.app.jobs import Job, JobQueue, JobStatus
 from piano_lab.app.pipeline_runner import PipelineRunner
 from piano_lab.app.progress_track import ProgressTrack, StatusGlyph
@@ -96,6 +96,7 @@ class StageRow(QFrame):
         self.status = ElidedLabel()
         self.status.setObjectName("StageStatus")
         self.action = small_button(translate("PipelineView", "Run"))
+        self.action.setMinimumWidth(self._widest_action_width())
         self.action.clicked.connect(self._on_action)
         self.log_button = small_button(translate("PipelineView", "Log"), "ph.terminal-window", "ghost")
         self.log_button.setToolTip(translate("PipelineView", "Show the log of the last run"))
@@ -149,6 +150,18 @@ class StageRow(QFrame):
         self.confirm_box.hide()
         self.mode = "run"
         self.paths: WorkPaths | None = None
+
+    def _widest_action_width(self) -> int:
+        """Ancho de la columna de acciones: el del texto más largo (Run..., Redo, Retry, Cancel), para que los
+        botones de todas las filas queden alineados contra el borde derecho aunque cambie su texto."""
+        self.action.ensurePolished()
+        widths = []
+        for text in (translate("PipelineView", "Run..."), translate("PipelineView", "Redo"),
+                     translate("PipelineView", "Retry"), translate("PipelineView", "Cancel")):
+            self.action.setText(text)
+            widths.append(self.action.sizeHint().width())
+        self.action.setText(translate("PipelineView", "Run"))
+        return max(widths)
 
     def show_state(self, paths: WorkPaths, state: StageState, job: Job | None, failed_job: Job | None,
                    blocked_reason: str, now: float) -> None:
@@ -238,8 +251,7 @@ class StageRow(QFrame):
             self.mode = "run"
             is_asking = self.stage == "pdf2midi"
             set_text(self.action, translate("PipelineView", "Run...") if is_asking else translate("PipelineView", "Run"))
-        set_property(self.action, "variant", "ghost" if self.mode == "redo" and state.status == StageStatus.DONE
-                     else "")
+        set_property(self.action, "variant", "")
         if state.status == StageStatus.NOT_APPLICABLE:
             self.action.setEnabled(False)
             self.action.setToolTip(translate("PipelineView", "Turn on \"Video with falling notes\" to use this step"))
@@ -291,25 +303,21 @@ class PipelineView(QWidget):
         self.clock = clock
         self.root: Path | None = None
         self.title_label = ElidedLabel()
-        self.title_label.setObjectName("PanelTitle")
-        caption = make_label("SectionTitle")
-        caption.setText(translate("PipelineView", "PIPELINE"))
+        self.title_label.setObjectName("JobTitle")
         self.video_check = QCheckBox(translate("PipelineView", "Video with falling notes"))
         self.video_check.setToolTip(translate("PipelineView",
                                               "Adds the video transcription and the fuse step for this work"))
         self.video_check.toggled.connect(self._on_video_toggled)
         self.remaining_button = small_button(translate("PipelineView", "Run remaining steps"), "ph.play", "primary")
         self.remaining_button.clicked.connect(self.run_remaining)
-        header = QHBoxLayout()
-        header.setContentsMargins(0, 0, 0, 0)
-        header.setSpacing(theme.SPACE_3)
-        titles = QVBoxLayout()
-        titles.setSpacing(2)
-        titles.addWidget(caption)
-        titles.addWidget(self.title_label)
-        header.addLayout(titles, 1)
-        header.addWidget(self.video_check)
-        header.addWidget(self.remaining_button)
+        actions = QWidget()
+        actions_layout = QHBoxLayout(actions)
+        actions_layout.setContentsMargins(0, 0, 0, 0)
+        actions_layout.setSpacing(theme.SPACE_3)
+        actions_layout.addWidget(self.video_check)
+        actions_layout.addStretch(1)
+        actions_layout.addWidget(self.remaining_button)
+        self.header = ColumnHeader(translate("PipelineView", "PIPELINE"), self.title_label, actions)
         self.rows = {stage.id: StageRow(stage.id) for stage in STAGES}
         rows_box = QWidget()
         rows_layout = QVBoxLayout(rows_box)
@@ -330,7 +338,7 @@ class PipelineView(QWidget):
         content_layout = QVBoxLayout(self.content)
         content_layout.setContentsMargins(0, 0, 0, 0)
         content_layout.setSpacing(theme.SPACE_3)
-        content_layout.addLayout(header)
+        content_layout.addWidget(self.header)
         content_layout.addWidget(scroll, 1)
         self.empty = make_label("Muted")
         self.empty.setText(translate("PipelineView", "Open a work, or choose \"Show pipeline status\" on a work in the "
@@ -356,6 +364,7 @@ class PipelineView(QWidget):
             return
         set_text(self.title_label, title or root.name)
         self.title_label.update()
+        self.header.refresh_layout()
         self.video_check.blockSignals(True)
         self.video_check.setChecked(self.runner.includes_video(root))
         self.video_check.blockSignals(False)

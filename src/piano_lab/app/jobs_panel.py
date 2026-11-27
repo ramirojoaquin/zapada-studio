@@ -9,16 +9,25 @@ from __future__ import annotations
 from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, Qt, QTimer, Signal
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QScrollArea, QSplitter, QVBoxLayout, QWidget
+from PySide6.QtGui import QPainter
+from PySide6.QtWidgets import (
+    QFrame, QScrollArea, QSplitter, QSplitterHandle, QVBoxLayout, QWidget,
+)
 
 from piano_lab.app import theme
-from piano_lab.app.job_widgets import Card, GroupCard, JobCard, JobSection, make_label, set_text, small_button
+from piano_lab.app.controls import ElidedLabel
+from piano_lab.app.job_widgets import (
+    Card, ColumnHeader, GroupCard, JobCard, JobSection, make_label, set_text, small_button,
+)
 from piano_lab.app.jobs import Job, JobGroup, JobQueue, JobStatus
 from piano_lab.app.pipeline_runner import PipelineRunner
 from piano_lab.app.pipeline_view import PipelineView
 
 TICK_MILLISECONDS = 1000
 STATUS_ORDER = {JobStatus.RUNNING: 0, JobStatus.QUEUED: 1}
+PIPELINE_SHARE = 45
+ACTIVITY_SHARE = 55
+COLUMN_MIN_WIDTH = 360
 
 
 def translate(context: str, text: str) -> str:
@@ -39,19 +48,12 @@ class ActivityView(QWidget):
         super().__init__(parent)
         self.queue = queue
         self.cards: dict[tuple[str, int], Card] = {}
-        caption = make_label("SectionTitle")
-        caption.setText(translate("JobsPanel", "ACTIVITY"))
-        self.count = make_label("Muted")
+        self.count = ElidedLabel()
+        self.count.setObjectName("Muted")
         self.clear_button = small_button(translate("JobsPanel", "Clear finished"), "ph.trash", "ghost")
         self.clear_button.setToolTip(translate("JobsPanel", "Removes the finished jobs and their logs from this list"))
         self.clear_button.clicked.connect(queue.clear_finished)
-        header = QHBoxLayout()
-        header.setContentsMargins(0, 0, 0, 0)
-        header.setSpacing(theme.SPACE_2)
-        header.addWidget(caption)
-        header.addWidget(self.count)
-        header.addStretch(1)
-        header.addWidget(self.clear_button)
+        self.header = ColumnHeader(translate("JobsPanel", "ACTIVITY"), self.count, self.clear_button)
         self.list_box = QWidget()
         self.list_layout = QVBoxLayout(self.list_box)
         self.list_layout.setContentsMargins(0, 0, theme.SPACE_2, 0)
@@ -70,7 +72,7 @@ class ActivityView(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(theme.SPACE_3)
-        layout.addLayout(header)
+        layout.addWidget(self.header)
         layout.addWidget(self.scroll, 1)
         layout.addWidget(self.empty, 1)
         for job in queue.jobs:
@@ -173,9 +175,28 @@ class ActivityView(QWidget):
         else:
             count = translate("JobsPanel", "{total} finished").format(total=len(ordered))
         set_text(self.count, count)
+        self.count.update()
+        self.header.refresh_layout()
         self.clear_button.setEnabled(len(ordered) > active)
         self.scroll.setVisible(bool(ordered))
         self.empty.setVisible(not ordered)
+
+
+class DividerHandle(QSplitterHandle):
+    """Manija entre las dos columnas: una línea fina al centro de una calle ancha; con el mouse encima, en acento."""
+
+    def paintEvent(self, _event) -> None:
+        painter = QPainter(self)
+        color = theme.ACCENT if self.underMouse() else theme.BORDER
+        painter.fillRect(self.width() // 2, 0, 1, self.height(), color)
+        painter.end()
+
+
+class DividerSplitter(QSplitter):
+    def createHandle(self) -> QSplitterHandle:
+        handle = DividerHandle(self.orientation(), self)
+        handle.setAttribute(Qt.WidgetAttribute.WA_Hover)
+        return handle
 
 
 class JobsPanel(QWidget):
@@ -192,12 +213,16 @@ class JobsPanel(QWidget):
         self.activity = ActivityView(queue)
         self.pipeline_view.log_requested.connect(lambda job: self.reveal_job(job, open_log=True))
         self.pipeline_view.job_queued.connect(self.job_queued)
-        self.splitter = QSplitter(Qt.Orientation.Horizontal)
+        self.splitter = DividerSplitter(Qt.Orientation.Horizontal)
         self.splitter.setChildrenCollapsible(False)
+        self.splitter.setHandleWidth(theme.SPACE_5)
         self.splitter.addWidget(self.pipeline_view)
         self.splitter.addWidget(self.activity)
-        self.splitter.setStretchFactor(0, 2)
-        self.splitter.setStretchFactor(1, 3)
+        self.pipeline_view.setMinimumWidth(COLUMN_MIN_WIDTH)
+        self.activity.setMinimumWidth(COLUMN_MIN_WIDTH)
+        self.splitter.setStretchFactor(0, PIPELINE_SHARE)
+        self.splitter.setStretchFactor(1, ACTIVITY_SHARE)
+        self.has_split_sizes = False
         layout = QVBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_4, theme.SPACE_3, theme.SPACE_3, theme.SPACE_3)
         layout.addWidget(self.splitter)
@@ -217,6 +242,15 @@ class JobsPanel(QWidget):
     def reveal_group(self, group: JobGroup) -> None:
         if group.jobs:
             self.activity.reveal_job(group.jobs[0])
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        if not self.has_split_sizes and self.splitter.width() > 0:
+            # La proporción inicial se fija con el ancho real; después manda la manija.
+            total = self.splitter.width() - self.splitter.handleWidth()
+            first = total * PIPELINE_SHARE // (PIPELINE_SHARE + ACTIVITY_SHARE)
+            self.splitter.setSizes([first, total - first])
+            self.has_split_sizes = True
 
     def showEvent(self, event) -> None:
         super().showEvent(event)
