@@ -18,11 +18,12 @@ from piano_lab.app.view_state import DEFAULT_LOOKAHEAD_SECONDS, MAX_LOOKAHEAD_SE
 ORGANIZATION = "piano-lab"
 APPLICATION = "piano-lab"
 SOURCE_CHOICES = ("auto",) + tuple(library.NOTE_SOURCES)
-FULLSCREEN_KEYBOARD_CHOICES = ("below", "overlay", "hidden")
+FULLSCREEN_KEYBOARD_CHOICES = ("hidden", "overlay", "floating", "below")
 FULLSCREEN_KEYBOARD_LABELS = {
-    "below": QT_TRANSLATE_NOOP("Settings", "Below the video"),
-    "overlay": QT_TRANSLATE_NOOP("Settings", "Over the video"),
     "hidden": QT_TRANSLATE_NOOP("Settings", "Hidden"),
+    "overlay": QT_TRANSLATE_NOOP("Settings", "Over the video keys"),
+    "floating": QT_TRANSLATE_NOOP("Settings", "Separate (floating)"),
+    "below": QT_TRANSLATE_NOOP("Settings", "Below the video"),
 }
 SOURCE_LABELS = {
     "auto": QT_TRANSLATE_NOOP("Settings", "Best available"),
@@ -89,6 +90,25 @@ class AppSettings:
     @fullscreen_keyboard.setter
     def fullscreen_keyboard(self, value: str) -> None:
         self.store.setValue("view/fullscreen_keyboard", value)
+
+    @property
+    def floating_keyboard_geometry(self) -> tuple[float, float, float, float] | None:
+        """Posición y tamaño del teclado flotante como fracciones de la pantalla (x, y, ancho, alto)."""
+        raw = self.store.value("view/floating_keyboard_geometry", [])
+        try:
+            values = tuple(float(value) for value in (raw if isinstance(raw, list) else [raw]))
+        except (TypeError, ValueError):
+            return None
+        if len(values) != 4 or not all(0.0 <= value <= 1.0 for value in values) or values[2] <= 0 or values[3] <= 0:
+            return None
+        return values
+
+    @floating_keyboard_geometry.setter
+    def floating_keyboard_geometry(self, value: tuple[float, float, float, float] | None) -> None:
+        if value is None:
+            self.store.remove("view/floating_keyboard_geometry")
+        else:
+            self.store.setValue("view/floating_keyboard_geometry", [round(float(part), 5) for part in value])
 
     def splitter_sizes(self, roll_mode: str) -> list[int]:
         raw = self.store.value(f"layout/splitter_{roll_mode}", [])

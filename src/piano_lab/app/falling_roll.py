@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QWidget
 
 from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.keyboard import HAND_UNKNOWN, VisualWidget, tr, velocity_strength, visible_hands
-from piano_lab.app.note_index import HIGHEST_PITCH, LOWEST_PITCH, is_black_key
+from piano_lab.app.note_index import HIGHEST_PITCH, LOWEST_PITCH
 from piano_lab.app.view_state import DEFAULT_LOOKAHEAD_SECONDS, clamp_lookahead
 
 LOOKAHEAD_WHEEL_FACTOR = 1.15

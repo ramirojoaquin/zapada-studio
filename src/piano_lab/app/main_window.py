@@ -209,7 +209,7 @@ class MainWindow(QMainWindow):
         if dialog.exec() != SettingsDialog.DialogCode.Accepted:
             return
         has_language_changed = dialog.save()
-        self.work_view.stage.set_fullscreen(self.work_view.is_fullscreen, self.settings.fullscreen_keyboard)
+        self.work_view.set_keyboard_placement(self.settings.fullscreen_keyboard)
         if not has_language_changed:
             self.toasts.show_message(self.tr("Settings saved."), "success")
             return

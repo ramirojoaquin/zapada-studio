@@ -3,14 +3,23 @@ loop A-B, qué se escucha y volumen. En pantalla completa flota sobre el video."
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
+from PySide6.QtGui import QAction, QActionGroup
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
 from piano_lab.app import theme
 from piano_lab.app.clock import PlaybackClock
-from piano_lab.app.controls import ChipButton, IconButton, PlayButton, SegmentedControl, SpeedButton, Stepper, VolumeControl
+from piano_lab.app.controls import ChipButton, IconButton, PlayButton, SegmentedControl, SpeedControl, Stepper, VolumeControl
 from piano_lab.app.player import ListeningMode, listening_label
-from piano_lab.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
+from piano_lab.app.settings import FULLSCREEN_KEYBOARD_CHOICES, FULLSCREEN_KEYBOARD_LABELS, settings_label
+from piano_lab.app.shortcuts import SHORTCUTS_BY_ID, display_keys, tooltip_for
 from piano_lab.app.timeline import TimelineWidget
+
+
+COMPACT_LEVELS = 6
+
+
+def fullscreen_keyboard_label(code: str) -> str:
+    return settings_label(FULLSCREEN_KEYBOARD_LABELS[code])
 
 
 def format_precise_time(seconds: float) -> str:
@@ -36,6 +45,7 @@ class TransportBar(QFrame):
     loop_end_requested = Signal()
     loop_clear_requested = Signal()
     listening_requested = Signal(object)
+    keyboard_placement_requested = Signal(str)
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -53,7 +63,7 @@ class TransportBar(QFrame):
         self.time_label.setObjectName("Time")
         self.time_label.setFont(theme.tabular_font(theme.FONT_SIZE))
         self.time_label.setMinimumWidth(124)
-        self.speed_button = SpeedButton(self.tr("Playback speed  ([ and ], \\ resets)"))
+        self.speed_control = SpeedControl(self.tr("Playback speed  ([ and ], \\ resets)"))
         self.transpose_stepper = Stepper(shortcut_tip("transpose_down"), shortcut_tip("transpose_up"))
         self.transpose_stepper.set_caption(self.tr("Transpose"))
         self.transpose_stepper.setToolTip(self.tr("Transpose in semitones; the tempo does not change. "
@@ -69,9 +79,26 @@ class TransportBar(QFrame):
             self.listening.add_option(mode.value, listening_label(mode), shortcut_tip("cycle_listening"))
         self.listening.set_current(ListeningMode.ORIGINAL.value)
         self.volume = VolumeControl(shortcut_tip("toggle_mute"))
+        self.keyboard_button = IconButton("painted.keyboard", shortcut_tip("cycle_keyboard_placement"))
+        self.keyboard_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.keyboard_menu = QMenu(self.keyboard_button)
+        self.keyboard_actions = QActionGroup(self)
+        self.keyboard_actions.setExclusive(True)
+        for code in FULLSCREEN_KEYBOARD_CHOICES:
+            action = QAction(fullscreen_keyboard_label(code), self.keyboard_menu)
+            action.setCheckable(True)
+            action.setData(code)
+            self.keyboard_actions.addAction(action)
+            self.keyboard_menu.addAction(action)
+        self.keyboard_button.setMenu(self.keyboard_menu)
+        self.keyboard_button.hide()
+        self.loop_caption = QLabel(self.tr("Loop"))
+        self.loop_caption.setObjectName("Caption")
+        self.compact_level = 0
         self._build_layout()
         self._connect()
         self.set_loop(None, None)
+        self._set_compact_minimum_width()
 
     def _build_layout(self) -> None:
         playback = QHBoxLayout()
@@ -85,26 +112,25 @@ class TransportBar(QFrame):
             playback.addWidget(widget)
         playback.addSpacing(theme.SPACE_3)
         playback.addWidget(self.time_label)
-        loop = QHBoxLayout()
+        loop = self.loop_row = QHBoxLayout()
         loop.setSpacing(theme.SPACE_1)
-        loop_caption = QLabel(self.tr("Loop"))
-        loop_caption.setObjectName("Caption")
-        loop.addWidget(loop_caption)
+        loop.addWidget(self.loop_caption)
         loop.addWidget(self.loop_a_button)
         loop.addWidget(self.loop_b_button)
         loop.addWidget(self.loop_clear_button)
         loop.addWidget(self.loop_label)
-        row = QHBoxLayout()
+        row = self.controls_row = QHBoxLayout()
         row.setContentsMargins(theme.SPACE_3, 0, theme.SPACE_3, 0)
         row.setSpacing(theme.SPACE_4)
         row.addLayout(playback)
         row.addStretch(1)
-        row.addWidget(self.speed_button)
+        row.addWidget(self.speed_control)
         row.addWidget(self.transpose_stepper)
         row.addLayout(loop)
         row.addStretch(1)
         row.addWidget(self.listening)
         row.addWidget(self.volume)
+        row.addWidget(self.keyboard_button)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_1, 0, theme.SPACE_1, theme.SPACE_2)
         layout.setSpacing(0)
@@ -118,7 +144,8 @@ class TransportBar(QFrame):
         self.frame_back_button.clicked.connect(lambda: self.frame_step_requested.emit(-1))
         self.frame_forward_button.clicked.connect(lambda: self.frame_step_requested.emit(1))
         self.play_button.clicked.connect(self.play_toggled)
-        self.speed_button.speed_requested.connect(self.speed_requested)
+        self.speed_control.speed_requested.connect(self.speed_requested)
+        self.keyboard_actions.triggered.connect(lambda action: self.keyboard_placement_requested.emit(action.data()))
         self.transpose_stepper.step_requested.connect(self.transpose_step_requested)
         self.loop_a_button.clicked.connect(self._on_loop_a)
         self.loop_b_button.clicked.connect(self._on_loop_b)
@@ -139,7 +166,7 @@ class TransportBar(QFrame):
         self.play_button.set_playing(is_playing)
 
     def set_speed(self, percent: int) -> None:
-        self.speed_button.set_speed(percent)
+        self.speed_control.set_speed(percent)
 
     def set_transpose(self, semitones: int) -> None:
         self.transpose_stepper.set_value_text(format_transpose(semitones), semitones == 0)
@@ -160,7 +187,62 @@ class TransportBar(QFrame):
         loop_range = (start, end) if start is not None and end is not None else None
         self.timeline.set_loop_range(loop_range, start)
 
+    def set_keyboard_placement(self, code: str) -> None:
+        for action in self.keyboard_actions.actions():
+            action.setChecked(action.data() == code)
+        keys = display_keys(SHORTCUTS_BY_ID["cycle_keyboard_placement"])
+        self.keyboard_button.setToolTip(self.tr("Keyboard in fullscreen: {placement}  ({keys})").format(
+            placement=fullscreen_keyboard_label(code), keys=keys))
+
     def set_overlay(self, is_overlay: bool) -> None:
+        """En pantalla completa aparece el control del teclado; la barra se reacomoda a su nuevo ancho."""
         self.setProperty("overlay", is_overlay)
+        self.keyboard_button.setVisible(is_overlay)
         self.style().unpolish(self)
         self.style().polish(self)
+        self._set_compact_minimum_width()
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._fit_controls(event.size().width())
+
+    def _set_compact_minimum_width(self) -> None:
+        """El mínimo de la barra es el de su nivel más compacto, para no imponerle ancho a la ventana."""
+        margins = self.layout().contentsMargins()
+        self._apply_compact_level(COMPACT_LEVELS - 1)
+        self.setMinimumWidth(self._row_minimum_width() + margins.left() + margins.right())
+        self.compact_level_for(self.width())
+
+    def _row_minimum_width(self) -> int:
+        """Mínimo actual de la fila; los layouts internos se recalculan ya, sin esperar al bucle de eventos."""
+        for widget in (self.speed_control, self.transpose_stepper, self.volume):
+            widget.layout().activate()
+        self.loop_row.invalidate()
+        self.controls_row.invalidate()
+        return self.controls_row.minimumSize().width()
+
+    def compact_level_for(self, width: int) -> int:
+        margins = self.layout().contentsMargins()
+        available = width - margins.left() - margins.right()
+        for level in range(COMPACT_LEVELS):
+            self._apply_compact_level(level)
+            if self._row_minimum_width() <= available:
+                return level
+        return COMPACT_LEVELS - 1
+
+    def _fit_controls(self, width: int) -> None:
+        """Compacta por niveles (rótulos, volumen, deslizador corto, saltos de cuadro, sin deslizador, sin saltos de 5 s) hasta que la fila entre."""
+        self.compact_level_for(width)
+
+    def _apply_compact_level(self, level: int) -> None:
+        self.compact_level = level
+        self.loop_caption.setVisible(level < 1)
+        self.transpose_stepper.caption_label.setVisible(level < 1)
+        self.loop_label.setVisible(level < 1)
+        self.volume.slider.setVisible(level < 2)
+        self.speed_control.set_density(0 if level < 2 else 1 if level < 4 else 2)
+        self.controls_row.setSpacing(theme.SPACE_4 if level < 4 else theme.SPACE_2)
+        self.frame_back_button.setVisible(level < 3)
+        self.frame_forward_button.setVisible(level < 3)
+        self.back_button.setVisible(level < 5)
+        self.forward_button.setVisible(level < 5)

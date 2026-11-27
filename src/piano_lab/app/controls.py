@@ -1,19 +1,19 @@
-"""Controles propios del diseño: botones de icono, play redondo, segmentado, stepper, velocidad con popover,
+"""Controles propios del diseño: botones de icono, play redondo, segmentado, stepper, velocidad en línea,
 volumen, indicador de trabajos con contador y etiqueta con elipsis."""
 from __future__ import annotations
 
-from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
+from PySide6.QtCore import QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath
 from PySide6.QtWidgets import (
-    QAbstractButton, QButtonGroup, QFrame, QHBoxLayout, QLabel, QSizePolicy, QSlider, QToolButton, QVBoxLayout,
-    QWidget,
+    QAbstractButton, QButtonGroup, QFrame, QHBoxLayout, QLabel, QSizePolicy, QSlider, QToolButton, QWidget,
 )
 
 from piano_lab.app import theme
 from piano_lab.app.icons import icon
 from piano_lab.app.player import MAX_SPEED_PERCENT, MIN_SPEED_PERCENT, SPEED_STEP_PERCENT
 
-SPEED_PRESETS = (50, 75, 90, 100)
+SPEED_SLIDER_WIDTH = 120
+SPEED_SLIDER_COMPACT_WIDTH = 72
 
 
 class IconButton(QToolButton):
@@ -188,94 +188,74 @@ class Stepper(QFrame):
         self.value_label.setStyleSheet(f"color: {color.name()};")
 
 
-class SpeedPopover(QFrame):
-    speed_requested = Signal(int)
-
-    def __init__(self, parent: QWidget | None = None) -> None:
-        super().__init__(parent, Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint)
-        self.setObjectName("Popover")
-        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
-        self.title_label = QLabel()
-        self.title_label.setObjectName("SectionTitle")
-        self.value_label = QLabel("100%")
-        self.value_label.setFont(theme.tabular_font(theme.FONT_SIZE_DISPLAY, QFont.Weight.DemiBold))
-        self.slider = QSlider(Qt.Orientation.Horizontal)
-        self.slider.setRange(MIN_SPEED_PERCENT, MAX_SPEED_PERCENT)
-        self.slider.setSingleStep(SPEED_STEP_PERCENT)
-        self.slider.setPageStep(SPEED_STEP_PERCENT)
-        self.slider.setMinimumWidth(240)
-        self.preset_buttons: list[ChipButton] = []
-        presets = QHBoxLayout()
-        presets.setSpacing(theme.SPACE_1)
-        for preset in SPEED_PRESETS:
-            button = ChipButton(f"{preset}%", is_checkable=True)
-            button.setProperty("percent", preset)
-            button.clicked.connect(lambda _checked=False, value=preset: self.speed_requested.emit(value))
-            presets.addWidget(button)
-            self.preset_buttons.append(button)
-        self.reset_button = ChipButton("", "ph.arrow-counter-clockwise")
-        self.reset_button.clicked.connect(lambda: self.speed_requested.emit(100))
-        self.hint_label = QLabel()
-        self.hint_label.setObjectName("Caption")
-        header = QHBoxLayout()
-        header.addWidget(self.title_label)
-        header.addStretch(1)
-        header.addWidget(self.reset_button)
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(theme.SPACE_4, theme.SPACE_3, theme.SPACE_4, theme.SPACE_3)
-        layout.setSpacing(theme.SPACE_2)
-        layout.addLayout(header)
-        layout.addWidget(self.value_label)
-        layout.addWidget(self.slider)
-        layout.addLayout(presets)
-        layout.addWidget(self.hint_label)
-        self.slider.valueChanged.connect(self._on_slider)
-        self.retranslate()
-
-    def retranslate(self) -> None:
-        self.title_label.setText(self.tr("Speed"))
-        self.reset_button.setText(self.tr("Reset"))
-        self.hint_label.setText(self.tr("[ and ] change it by 5%, \\ resets it. Pitch stays the same."))
-
-    def _on_slider(self, value: int) -> None:
-        snapped = round(value / SPEED_STEP_PERCENT) * SPEED_STEP_PERCENT
-        self.speed_requested.emit(snapped)
-
-    def set_speed(self, percent: int) -> None:
-        self.value_label.setText(f"{percent}%")
-        self.slider.blockSignals(True)
-        self.slider.setValue(percent)
-        self.slider.blockSignals(False)
-        for button in self.preset_buttons:
-            button.setChecked(button.property("percent") == percent)
-
-
-class SpeedButton(ChipButton):
-    """Chip con la velocidad actual; abre un popover con deslizador y valores rápidos."""
+class SpeedControl(QFrame):
+    """Velocidad siempre visible: [-] deslizador valor [+]; clic en el valor vuelve a 100 %."""
 
     speed_requested = Signal(int)
 
     def __init__(self, tooltip: str = "", parent: QWidget | None = None) -> None:
-        super().__init__("100%", "ph.gauge", tooltip, parent=parent)
-        self.setFont(theme.tabular_font(theme.FONT_SIZE))
-        self.setMinimumWidth(86)
-        self.popover = SpeedPopover(self)
-        self.popover.speed_requested.connect(self.speed_requested)
-        self.clicked.connect(self.show_popover)
+        super().__init__(parent)
+        self.setObjectName("Stepper")
+        self.setToolTip(tooltip)
+        self.icon_label = QLabel()
+        self.icon_label.setPixmap(icon("ph.gauge", theme.TEXT_MUTED).pixmap(16, 16))
+        self.minus_button = IconButton("ph.minus", tooltip, size=28)
+        self.plus_button = IconButton("ph.plus", tooltip, size=28)
+        self.slider = QSlider(Qt.Orientation.Horizontal)
+        self.slider.setRange(MIN_SPEED_PERCENT, MAX_SPEED_PERCENT)
+        self.slider.setSingleStep(SPEED_STEP_PERCENT)
+        self.slider.setPageStep(SPEED_STEP_PERCENT)
+        self.slider.setValue(100)
+        self.slider.setFixedWidth(SPEED_SLIDER_WIDTH)
+        self.slider.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.slider.setToolTip(tooltip)
+        self.value_button = QToolButton()
+        self.value_button.setObjectName("SpeedValue")
+        self.value_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.value_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.value_button.setFont(theme.tabular_font(theme.FONT_SIZE))
+        self.value_button.setFixedWidth(52)
+        self.value_button.setText("100%")
+        self.value_button.setToolTip(self.tr("Back to 100%  (\\)"))
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(6, 2, 4, 2)
+        layout.setSpacing(2)
+        layout.addWidget(self.icon_label)
+        layout.addWidget(self.minus_button)
+        layout.addWidget(self.slider)
+        layout.addWidget(self.value_button)
+        layout.addWidget(self.plus_button)
+        self.minus_button.clicked.connect(lambda: self.speed_requested.emit(self.speed() - SPEED_STEP_PERCENT))
+        self.plus_button.clicked.connect(lambda: self.speed_requested.emit(self.speed() + SPEED_STEP_PERCENT))
+        self.value_button.clicked.connect(lambda: self.speed_requested.emit(100))
+        self.slider.valueChanged.connect(self._on_slider)
+
+    def speed(self) -> int:
+        return self.slider.value()
+
+    def _on_slider(self, value: int) -> None:
+        snapped = round(value / SPEED_STEP_PERCENT) * SPEED_STEP_PERCENT
+        if snapped != value:
+            self.slider.blockSignals(True)
+            self.slider.setValue(snapped)
+            self.slider.blockSignals(False)
+        self.speed_requested.emit(snapped)
 
     def set_speed(self, percent: int) -> None:
-        self.setText(f"{percent}%")
-        self.setProperty("modified", percent != 100)
-        self.setChecked(False)
-        self.popover.set_speed(percent)
+        self.slider.blockSignals(True)
+        self.slider.setValue(percent)
+        self.slider.blockSignals(False)
+        self.value_button.setText(f"{percent}%")
+        color = theme.TEXT_MUTED if percent == 100 else theme.ACCENT
+        self.value_button.setStyleSheet(f"color: {color.name()};")
+        self.minus_button.setEnabled(percent > MIN_SPEED_PERCENT)
+        self.plus_button.setEnabled(percent < MAX_SPEED_PERCENT)
 
-    def show_popover(self) -> None:
-        self.popover.adjustSize()
-        anchor = self.mapToGlobal(QPointF(0, 0)).toPoint()
-        x = anchor.x() + self.width() // 2 - self.popover.width() // 2
-        y = anchor.y() - self.popover.height() - theme.SPACE_2
-        self.popover.move(x, y)
-        self.popover.show()
+    def set_density(self, density: int) -> None:
+        """0 completo; 1 deslizador corto y sin ícono; 2 solo [-] valor [+] para barras muy angostas."""
+        self.slider.setFixedWidth(SPEED_SLIDER_COMPACT_WIDTH if density >= 1 else SPEED_SLIDER_WIDTH)
+        self.slider.setVisible(density < 2)
+        self.icon_label.setVisible(density < 1)
 
 
 class VolumeControl(QWidget):

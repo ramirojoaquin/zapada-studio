@@ -21,7 +21,7 @@ from piano_lab.app.midi_render import MidiRenderer
 from piano_lab.app.panels import AudioPanel, LoopsPanel, MarkersPanel, PracticePanel, WorkActionsPanel
 from piano_lab.app.piano_roll import RollLayer
 from piano_lab.app.player import ListeningMode, MpvVideoWidget, PlayerController, listening_label
-from piano_lab.app.settings import AppSettings
+from piano_lab.app.settings import FULLSCREEN_KEYBOARD_CHOICES, FULLSCREEN_KEYBOARD_LABELS, AppSettings, settings_label
 from piano_lab.app.shortcuts import SHORTCUTS_BY_ID, translated
 from piano_lab.app.sidebar import Sidebar
 from piano_lab.app.spectrogram import SpectrogramTiles
@@ -38,7 +38,6 @@ PREFERRED_SOURCES = ("fused", "audio", "video", "omr")
 REFRESH_INTERVAL_MS = 16
 POLL_INTERVAL_MS = 2000
 SCORE_PATTERNS = ("*.pdf", "*.musicxml", "*.mxl")
-FULLSCREEN_PLACEMENTS = ("below", "overlay", "hidden")
 SIDEBAR_PAGES = (
     ("markers", "ph.bookmarks", "show_markers"),
     ("loops", "ph.repeat", "show_loops"),
@@ -117,6 +116,8 @@ class WorkView(QWidget):
         self.sidebar = Sidebar()
         self._build_layout()
         self._connect_signals()
+        self.stage.set_floating_geometry(self.settings.floating_keyboard_geometry)
+        self.transport.set_keyboard_placement(self.settings.fullscreen_keyboard)
 
         self.frame_timer = QTimer(self)
         self.frame_timer.setInterval(REFRESH_INTERVAL_MS)
@@ -177,6 +178,11 @@ class WorkView(QWidget):
         transport.volume.mute_toggled.connect(controller.set_muted)
         self.video.clicked.connect(controller.toggle_pause)
         self.video.double_clicked.connect(lambda: self.fullscreen_requested.emit(not self.is_fullscreen))
+        self.stage.video_frame.fullscreen_toggled.connect(lambda: self.fullscreen_requested.emit(not self.is_fullscreen))
+        transport.keyboard_placement_requested.connect(lambda code: self.set_keyboard_placement(code, is_announced=True))
+        self.stage.floating_keyboard.close_requested.connect(
+            lambda: self.set_keyboard_placement("hidden", is_announced=True))
+        self.stage.floating_geometry_changed.connect(self._on_floating_geometry_changed)
         self.video.render_ready.connect(self._load_pending_video)
         self.stage.video_frame.mouse_moved.connect(self._on_overlay_activity)
         controller.pause_changed.connect(self._on_pause_changed)
@@ -270,6 +276,10 @@ class WorkView(QWidget):
             "toggle_fullscreen": lambda: self.fullscreen_requested.emit(not self.is_fullscreen),
             "exit_fullscreen": lambda: self.fullscreen_requested.emit(False),
             "cycle_keyboard_placement": self.cycle_keyboard_placement,
+            "keyboard_placement_hidden": lambda: self.set_keyboard_placement("hidden", is_announced=True),
+            "keyboard_placement_overlay": lambda: self.set_keyboard_placement("overlay", is_announced=True),
+            "keyboard_placement_floating": lambda: self.set_keyboard_placement("floating", is_announced=True),
+            "keyboard_placement_below": lambda: self.set_keyboard_placement("below", is_announced=True),
             "cycle_keyboard_mode": self.cycle_keyboard_mode,
             "align_keyboard": lambda: self.set_alignment_editing(not self.keyboard.is_alignment_editing()),
             "reset_alignment": self.reset_alignment,
@@ -288,6 +298,10 @@ class WorkView(QWidget):
             "toggle_roll": self.stage.visible_parts["roll"],
             "toggle_sidebar": not self.sidebar.is_collapsed(),
             "toggle_fullscreen": self.is_fullscreen,
+            "keyboard_placement_hidden": self.settings.fullscreen_keyboard == "hidden",
+            "keyboard_placement_overlay": self.settings.fullscreen_keyboard == "overlay",
+            "keyboard_placement_floating": self.settings.fullscreen_keyboard == "floating",
+            "keyboard_placement_below": self.settings.fullscreen_keyboard == "below",
             "align_keyboard": self.keyboard.is_alignment_editing(),
             "toggle_compare": self.compare_check.isChecked(),
             "toggle_spectrogram": self.spectrogram_check.isChecked(),
@@ -435,6 +449,8 @@ class WorkView(QWidget):
             self.keyboard.update()
         if self.stage.overlay_keyboard.isVisible():
             self.stage.overlay_keyboard.update()
+        if self.stage.floating_keyboard.isVisible():
+            self.stage.floating_keyboard.keyboard.update()
 
     def _tick(self) -> None:
         self._repaint_visuals()
@@ -600,14 +616,22 @@ class WorkView(QWidget):
         self._save_view_settings()
 
     def cycle_keyboard_placement(self) -> None:
+        choices = FULLSCREEN_KEYBOARD_CHOICES
         current = self.settings.fullscreen_keyboard
-        following = FULLSCREEN_PLACEMENTS[(FULLSCREEN_PLACEMENTS.index(current) + 1) % len(FULLSCREEN_PLACEMENTS)]
-        self.settings.fullscreen_keyboard = following
-        self.stage.set_fullscreen(self.is_fullscreen, following)
-        labels = {"below": self.tr("Fullscreen keyboard: below the video"),
-                  "overlay": self.tr("Fullscreen keyboard: over the video"),
-                  "hidden": self.tr("Fullscreen keyboard: hidden")}
-        self.message_posted.emit(labels[following])
+        self.set_keyboard_placement(choices[(choices.index(current) + 1) % len(choices)], is_announced=True)
+
+    def set_keyboard_placement(self, code: str, is_announced: bool = False) -> None:
+        """Dónde va el teclado en pantalla completa: oculto, sobre las teclas del video, flotante o abajo."""
+        self.settings.fullscreen_keyboard = code
+        self.stage.set_fullscreen(self.is_fullscreen, code)
+        self.transport.set_keyboard_placement(code)
+        self.state_changed.emit()
+        if is_announced:
+            self.message_posted.emit(self.tr("Fullscreen keyboard: {placement}").format(
+                placement=settings_label(FULLSCREEN_KEYBOARD_LABELS[code])))
+
+    def _on_floating_geometry_changed(self, geometry) -> None:
+        self.settings.floating_keyboard_geometry = geometry
 
     def set_fullscreen(self, is_fullscreen: bool) -> None:
         """Pantalla completa: sin barra lateral, el transporte flota sobre el video y se oculta solo."""
@@ -772,7 +796,8 @@ class WorkView(QWidget):
         second = indexes[1] if len(indexes) > 1 else None
         for widget in self.stage.visual_widgets():
             widget.set_notes(first, second)
-        for widget in (self.keyboard, self.stage.overlay_keyboard):
+        self.stage.floating_keyboard.keyboard.set_notes(first, second)
+        for widget in self.stage.note_keyboards():
             widget.set_pedal(pedal)
         if layers:
             self.roll_status_label.setText("  ".join(

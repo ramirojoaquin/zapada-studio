@@ -143,6 +143,9 @@ QToolTip {{
 #HeaderBar {{ background: {bg}; border-bottom: 1px solid {border}; }}
 #TransportBar {{ background: {surface}; border-top: 1px solid {border}; }}
 #TransportBar[overlay="true"] {{ background: {overlay}; border: 1px solid {border_strong}; border-radius: 12px; }}
+#VideoCornerButton {{ background: {overlay}; border: 1px solid {border_strong}; border-radius: 10px; }}
+#VideoCornerButton:hover {{ background: {raised}; }}
+#SpeedValue {{ padding: 2px 4px; border-radius: {radius_small}px; }}
 #Sidebar {{ background: {surface}; border-left: 1px solid {border}; }}
 #ActivityRail {{ background: {bg}; border-left: 1px solid {border}; }}
 #SidebarContent {{ background: {surface}; }}
