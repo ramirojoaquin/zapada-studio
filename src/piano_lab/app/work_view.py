@@ -770,7 +770,9 @@ class WorkView(QWidget):
         self.compare_check.setEnabled(len(self.available_sources) > 1)
         if len(self.available_sources) < 2:
             self.compare_check.setChecked(False)
-        self.roll.set_spectrogram(SpectrogramTiles.load(self.paths.analysis_dir))
+        tiles = SpectrogramTiles.load(self.paths.analysis_dir)
+        self.roll.set_spectrogram(tiles)
+        self.falling.set_spectrogram(tiles)
         self.spectrogram_check.setEnabled(self.roll.spectrogram is not None)
         self._is_calibration_pending = True
         self._rebuild_layers()
@@ -872,11 +874,13 @@ class WorkView(QWidget):
 
     def _on_spectrogram_toggled(self, is_checked: bool) -> None:
         self.roll.set_spectrogram_visible(is_checked)
+        self.falling.set_spectrogram_visible(is_checked)
         self.state_changed.emit()
 
     def _on_spectrogram_opacity_changed(self, value: int) -> None:
-        self.roll.spectrogram_opacity = value / 100
+        self.roll.spectrogram_opacity = self.falling.spectrogram_opacity = value / 100
         self.roll.update()
+        self.falling.update()
 
     def cycle_source(self) -> None:
         sources = list(self.available_sources)

@@ -48,11 +48,24 @@ class TilePlacement:
 
 
 @dataclass(frozen=True)
+class FallingTile:
+    """Una tesela en la vista de notas que caen: un rectángulo por bin de frecuencia (columna de pantalla) que
+    muestra la fila del bin a lo largo de la tesela transpuesta (el tiempo corre en vertical)."""
+
+    index: int
+    rects: np.ndarray
+    uvs: np.ndarray
+
+
+@dataclass(frozen=True)
 class SpectrogramInfo:
     duration: float
     pixels_per_second: float
     tile_seconds: float
     tiles: tuple[str, ...]
+    min_pitch: int = 21
+    max_pitch: int = 108
+    bins_per_semitone: int = 3
 
 
 def read_spectrogram_info(path: Path) -> SpectrogramInfo:
@@ -64,6 +77,9 @@ def read_spectrogram_info(path: Path) -> SpectrogramInfo:
         pixels_per_second=float(document["pixelsPerSecond"]),
         tile_seconds=float(document["tileSeconds"]),
         tiles=tuple(document["tiles"]),
+        min_pitch=int(document.get("minPitch", 21)),
+        max_pitch=int(document.get("maxPitch", 108)),
+        bins_per_semitone=int(document.get("binsPerSemitone", 3)),
     )
 
 
@@ -172,3 +188,61 @@ class SpectrogramTiles(QObject):
             placed.append(TilePlacement(index, target, (u0, 0.0, u1, 1.0)))
         self.request_tile(visible.stop)
         return placed
+
+
+def key_centers(left_edges: np.ndarray, right_edges: np.ndarray) -> np.ndarray:
+    """Centro x de cada tecla (de la más grave a la más aguda), más uno virtual a cada lado con la separación de
+    la tecla vecina, para que los bins de media tecla en los extremos también tengan dónde ir."""
+    centers = (np.asarray(left_edges, dtype=np.float64) + np.asarray(right_edges, dtype=np.float64)) / 2
+    return np.concatenate([[2 * centers[0] - centers[1]], centers, [2 * centers[-1] - centers[-2]]])
+
+
+def bin_pitches(info: SpectrogramInfo) -> np.ndarray:
+    """Altura (MIDI, fraccionaria) del centro de cada bin, del más grave al más agudo: la misma cuenta que el
+    estiramiento lineal del piano roll, donde la fila de una nota queda centrada en su altura."""
+    count = (info.max_pitch - info.min_pitch + 1) * info.bins_per_semitone
+    return info.min_pitch + (np.arange(count) + 0.5) / info.bins_per_semitone - 0.5
+
+
+def bin_columns(info: SpectrogramInfo, centers: np.ndarray, width: float) -> tuple[np.ndarray, np.ndarray]:
+    """Izquierda y derecha en x de cada bin, recortadas a [0, width]: el borde de un bin está a media distancia de
+    sus vecinos en altura y se pasa a x interpolando entre los centros de las teclas, así que respeta el ancho
+    distinto de teclas blancas y negras y la geometría (completa, alineada con el video o manual) de las notas.
+    `centers` viene de `key_centers`, con una entrada virtual antes de min_pitch y otra después de max_pitch."""
+    pitches = np.arange(info.min_pitch - 1, info.max_pitch + 2, dtype=np.float64)
+    half_bin = 0.5 / info.bins_per_semitone
+    around = bin_pitches(info)
+    left = np.interp(around - half_bin, pitches, centers)
+    right = np.interp(around + half_bin, pitches, centers)
+    return np.clip(left, 0.0, width), np.clip(right, 0.0, width)
+
+
+def time_to_y(seconds: float, now: float, height: float, lookahead: float) -> float:
+    """Lo futuro arriba, el presente en el borde de abajo (donde se apoya el teclado)."""
+    return height - (seconds - now) * height / lookahead
+
+
+def falling_tiles(info: SpectrogramInfo, tile_widths: dict[int, int], left: np.ndarray, right: np.ndarray,
+                  now: float, height: float, lookahead: float) -> list[FallingTile]:
+    """Rectángulos y coordenadas de textura (para dibujarlos transpuestos) de las teselas cargadas que caen en
+    la ventana [now, now + lookahead]. `tile_widths` da el ancho en píxeles de cada tesela ya en memoria."""
+    keep = right > left
+    bin_count = len(left)
+    rows_from_bottom = np.arange(bin_count)
+    bin_top = (bin_count - 1 - rows_from_bottom) / bin_count
+    bin_bottom = (bin_count - rows_from_bottom) / bin_count
+    placed: list[FallingTile] = []
+    for index, tile_width in tile_widths.items():
+        tile_start = index * info.tile_seconds
+        start = max(tile_start, now)
+        end = min(tile_start + tile_width / info.pixels_per_second, now + lookahead)
+        if end <= start:
+            continue
+        y_top = time_to_y(end, now, height, lookahead)
+        y_bottom = time_to_y(start, now, height, lookahead)
+        u_top = (end - tile_start) * info.pixels_per_second / tile_width
+        u_bottom = (start - tile_start) * info.pixels_per_second / tile_width
+        rects = np.stack([left, np.full(bin_count, y_top), right - left, np.full(bin_count, y_bottom - y_top)], axis=1)
+        uvs = np.stack([bin_top, np.full(bin_count, u_top), bin_bottom, np.full(bin_count, u_bottom)], axis=1)
+        placed.append(FallingTile(index, rects[keep], uvs[keep]))
+    return placed
