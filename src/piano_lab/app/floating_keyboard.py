@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtGui import QColor, QPainter, QPainterPath
 from PySide6.QtWidgets import QMenu, QWidget
 
 from piano_lab.app import theme
@@ -26,7 +26,7 @@ MIN_HEIGHT = 56.0
 DEFAULT_GAP = 32.0
 SNAP_DISTANCE = 12.0
 HANDLE_HEIGHT = 20
-PADDING = 8
+CONTROLS_MARGIN = 8
 RESIZE_GRIP = 8
 CORNER_RADIUS = 12.0
 CONTROL_SIZE = 22
@@ -49,9 +49,8 @@ class PanelRect:
 
 
 def natural_height(width: float) -> float:
-    """Alto con teclas de proporción real (88 teclas) más el marco del panel."""
-    keys_width = max(0.0, width - 2 * PADDING)
-    return keys_width / WHITE_KEYS * WHITE_KEY_LENGTH_RATIO + HANDLE_HEIGHT + PADDING
+    """Alto con teclas de proporción real (88 teclas) más la cabecera del panel."""
+    return max(0.0, width) / WHITE_KEYS * WHITE_KEY_LENGTH_RATIO + HANDLE_HEIGHT
 
 
 def default_rect(area_width: float, area_height: float, keyboard_top: float | None,
@@ -200,13 +199,12 @@ class FloatingKeyboard(QWidget):
         self._layout_children()
 
     def _layout_children(self) -> None:
-        inset = 0 if self.is_aligned else PADDING
-        self.keyboard.setGeometry(inset, HANDLE_HEIGHT, max(1, self.width() - 2 * inset),
-                                  max(1, self.height() - HANDLE_HEIGHT - PADDING))
+        # Las teclas ocupan todo el ancho y el alto bajo la cabecera, sin márgenes.
+        self.keyboard.setGeometry(0, HANDLE_HEIGHT, max(1, self.width()), max(1, self.height() - HANDLE_HEIGHT))
         top = (HANDLE_HEIGHT - CONTROL_SIZE) // 2
-        self.close_button.move(self.width() - PADDING - CONTROL_SIZE, top)
-        self.reset_button.move(self.width() - PADDING - 2 * CONTROL_SIZE - 4, top)
-        self.align_button.move(self.width() - PADDING - 3 * CONTROL_SIZE - 8, top)
+        self.close_button.move(self.width() - CONTROLS_MARGIN - CONTROL_SIZE, top)
+        self.reset_button.move(self.width() - CONTROLS_MARGIN - 2 * CONTROL_SIZE - 4, top)
+        self.align_button.move(self.width() - CONTROLS_MARGIN - 3 * CONTROL_SIZE - 8, top)
 
     def enterEvent(self, event) -> None:
         self.is_hovered = True
@@ -273,11 +271,14 @@ class FloatingKeyboard(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         background = QColor(theme.BACKGROUND)
         background.setAlpha(205 if self.is_hovered else 165)
-        border = QColor(255, 255, 255, 70 if self.is_hovered else 28)
-        painter.setPen(QPen(border, 1))
-        painter.setBrush(background)
-        painter.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), CORNER_RADIUS, CORNER_RADIUS)
         painter.setPen(Qt.PenStyle.NoPen)
+        # Solo las esquinas superiores de la cabecera son redondas: las teclas llegan a los bordes sin recorte.
+        handle = QPainterPath()
+        handle.addRoundedRect(QRectF(0, 0, self.width(), HANDLE_HEIGHT * 2), CORNER_RADIUS, CORNER_RADIUS)
+        body = QPainterPath()
+        body.addRect(QRectF(0, HANDLE_HEIGHT, self.width(), self.height() - HANDLE_HEIGHT))
+        painter.setBrush(background)
+        painter.drawPath(handle.united(body))
         painter.setBrush(QColor(255, 255, 255, 190 if self.is_hovered else 140))
         center_x, center_y = self.width() / 2, HANDLE_HEIGHT / 2
         for column in range(-2, 3):

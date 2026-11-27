@@ -219,6 +219,19 @@ def test_alinear_calza_las_teclas_del_panel_con_las_del_video(qtbot):
         assert tecla.x == pytest.approx(referencia.x) and tecla.width == pytest.approx(referencia.width)
 
 
+@pytest.mark.parametrize("is_aligned", [False, True])
+def test_las_teclas_del_panel_llegan_de_borde_a_borde_y_hasta_abajo(qtbot, is_aligned):
+    escenario = _escenario_pantalla_completa(qtbot)
+    panel = escenario.floating_keyboard
+    escenario.set_calibration(CALIBRACION, None)
+    escenario.set_floating_aligned(is_aligned)
+    panel.set_panel_rect(PanelRect(0.0, 100.0, float(escenario.video_frame.width()), 140.0))
+    teclado = panel.keyboard.geometry()
+    assert panel.is_aligned is is_aligned
+    assert teclado.x() == 0 and teclado.width() == panel.width()
+    assert teclado.bottom() == panel.height() - 1
+
+
 def test_teclas_que_se_salen_del_cuadro_quedan_cortadas_en_el_panel_alineado():
     geometria = build_geometry("aligned", 1920, CALIBRACION, None, VideoRect(0.0, 0.0, 1920.0, 0.0))
     # El paso de 37.35 px hace que las 88 teclas midan más que el cuadro: Do8 termina pasada la pantalla.
