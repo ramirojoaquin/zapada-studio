@@ -15,6 +15,7 @@ import numpy as np
 
 from piano_lab.hands import split_hands
 from piano_lab.notes_io import read_notes_file, write_midi_file, write_notes_file
+from piano_lab.progress import PlannedStep, ProgressReporter
 from piano_lab.work import load_work
 
 OFFSET_SEARCH_SECONDS = 0.5
@@ -24,6 +25,8 @@ FUSION_TOLERANCE_SECONDS = 0.12
 STATS_TOLERANCE_SECONDS = 0.05
 END_TOLERANCE_SECONDS = 0.3
 MIN_NOTE_SECONDS = 0.02
+PLAN = (PlannedStep("read-notes", 1), PlannedStep("estimate-offset", 2), PlannedStep("fuse-notes", 2),
+        PlannedStep("write-notes", 1))
 
 
 def group_by_pitch(notes: list[dict]) -> dict[int, list[int]]:
@@ -175,18 +178,24 @@ def main(arguments: list[str]) -> int:
     options = parser.parse_args(arguments)
 
     paths, _ = load_work(options.work_dir)
-    for source in ("video", "audio"):
-        if not paths.notes_file(source).is_file():
-            raise FileNotFoundError(f"Falta {paths.notes_file(source)}: corre primero transcribe-{source}")
-    video_notes, _ = read_notes_file(paths.notes_file("video"))
-    audio_notes, audio_pedal = read_notes_file(paths.notes_file("audio"))
+    reporter = ProgressReporter()
+    reporter.plan(PLAN)
+    with reporter.step("read-notes"):
+        for source in ("video", "audio"):
+            if not paths.notes_file(source).is_file():
+                raise FileNotFoundError(f"Falta {paths.notes_file(source)}: corre primero transcribe-{source}")
+        video_notes, _ = read_notes_file(paths.notes_file("video"))
+        audio_notes, audio_pedal = read_notes_file(paths.notes_file("audio"))
 
-    offset = estimate_audio_offset(video_notes, audio_notes)
-    stats = compute_agreement(video_notes, audio_notes, offset)
-    fused, pedal, summary = fuse_notes(video_notes, audio_notes, audio_pedal, offset)
-    write_notes_file(paths.notes_file("fused"), "fused", fused, pedal)
-    write_midi_file(paths.midi_file("fused"), fused, pedal)
-    print(format_report(stats, summary))
+    with reporter.step("estimate-offset"):
+        offset = estimate_audio_offset(video_notes, audio_notes)
+        stats = compute_agreement(video_notes, audio_notes, offset)
+    with reporter.step("fuse-notes"):
+        fused, pedal, summary = fuse_notes(video_notes, audio_notes, audio_pedal, offset)
+    with reporter.step("write-notes"):
+        write_notes_file(paths.notes_file("fused"), "fused", fused, pedal)
+        write_midi_file(paths.midi_file("fused"), fused, pedal)
+    print(format_report(stats, summary), file=sys.stderr)
     print(f"Listo: {paths.midi_file('fused')} ({len(fused)} notas, {len(pedal)} tramos de pedal)", file=sys.stderr)
     return 0
 

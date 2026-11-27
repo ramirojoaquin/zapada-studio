@@ -39,3 +39,19 @@ def test_mono_samples_are_resampled(tmp_path):
     soundfile.write(path, np.stack([tone(440, 1.0)] * 2, axis=1), 22050)
     samples = analyze.load_mono_samples(path)
     assert abs(len(samples) - analyze.ANALYSIS_SAMPLE_RATE) <= 2
+
+
+def test_blocked_cqt_matches_a_single_pass_and_reports_each_block():
+    rate = analyze.ANALYSIS_SAMPLE_RATE
+    seconds = analyze.BLOCK_SECONDS * 2 + 7
+    rng = np.random.default_rng(3)
+    samples = (tone(330.0, seconds, rate) + 0.05 * rng.standard_normal(seconds * rate)).astype(np.float32)
+    reported: list[tuple[int, int]] = []
+    blocked = analyze.compute_blocked_magnitude(samples, on_block=lambda done, total: reported.append((done, total)))
+    single = analyze.compute_cqt_magnitude(samples)
+    assert blocked.shape == single.shape
+    loudest = single.max()
+    in_range = single > loudest * 10 ** (-analyze.DYNAMIC_RANGE_DB / 20)
+    difference_db = np.abs(20 * np.log10(blocked[in_range] / single[in_range]))
+    assert difference_db.max() < 0.05
+    assert reported == [(1, 3), (2, 3), (3, 3)]

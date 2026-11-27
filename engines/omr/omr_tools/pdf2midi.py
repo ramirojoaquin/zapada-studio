@@ -1,9 +1,14 @@
-"""PDF de partitura impresa a MusicXML y MIDI con Audiveris (OMR) y music21."""
+"""PDF de partitura impresa a MusicXML y MIDI con Audiveris (OMR) y music21.
+
+El avance sale por el protocolo de piano_lab.progress: el de Audiveris se lee de su log (cuántas hojas tiene el
+libro y cada paso de StepMonitoring que termina por hoja); MuseScore no informa avance y su paso es indeterminado.
+"""
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -16,6 +21,7 @@ import mido
 from omr_tools.engrave import engrave_pdf
 from omr_tools.musicxml_repair import RepairReport, repair_musicxml
 from omr_tools.paths import OmrOutputs, resolve_omr_outputs
+from piano_lab.progress import PlannedStep, ProgressReporter
 
 ENGINE_DIR = Path(__file__).resolve().parent.parent
 AUDIVERIS_BIN = ENGINE_DIR / "vendor" / "audiveris" / "bin" / "Audiveris"
@@ -31,18 +37,61 @@ AUDIVERIS_CONSTANTS = {
     "org.audiveris.omr.sheet.curve.WedgesBuilder.minLengthHigh": "500",
 }
 
+# Pasos que Audiveris 5.11 anuncia por hoja en su log (StepMonitoring), de LOAD a PAGE.
+AUDIVERIS_STEPS = (
+    "LOAD", "BINARY", "SCALE", "GRID", "HEADERS", "STEM_SEEDS", "BEAMS", "LEDGERS", "HEADS", "STEMS", "REDUCTION",
+    "CUE_BEAMS", "TEXTS", "MEASURES", "CHORDS", "CURVES", "SYMBOLS", "LINKS", "RHYTHMS", "PAGE",
+)
+SHEET_COUNT_PATTERN = re.compile(r"\| (\d+) sheets? in ")
+STEP_PATTERN = re.compile(r"StepMonitoring\s+\d+\s+\| (\w+)\s*$")
+LOG_TAIL_LINES = 15
+PLAN = (PlannedStep("audiveris", 30), PlannedStep("extract", 1), PlannedStep("repair", 2),
+        PlannedStep("write-midi", 2), PlannedStep("engrave", 6))
 
-def run_audiveris(pdf_path: Path, work_dir: Path) -> Path:
-    """Corre Audiveris en lote y devuelve el .mxl exportado."""
+
+class AudiverisProgress:
+    """Cuenta hojas y pasos del log de Audiveris; `sheets_done` es fraccionario (pasos hechos / pasos por hoja)."""
+
+    def __init__(self) -> None:
+        self.sheet_count: int | None = None
+        self.steps_seen = 0
+
+    def read_line(self, line: str) -> bool:
+        """True si la línea cambió el avance."""
+        count = SHEET_COUNT_PATTERN.search(line)
+        if count and self.sheet_count is None:
+            self.sheet_count = int(count.group(1))
+            return True
+        step = STEP_PATTERN.search(line)
+        if step and step.group(1) in AUDIVERIS_STEPS:
+            self.steps_seen += 1
+            return True
+        return False
+
+    @property
+    def sheets_done(self) -> float:
+        done = self.steps_seen / len(AUDIVERIS_STEPS)
+        return done if self.sheet_count is None else min(done, float(self.sheet_count))
+
+
+def run_audiveris(pdf_path: Path, work_dir: Path, reporter: ProgressReporter) -> Path:
+    """Corre Audiveris en lote, informando hojas procesadas, y devuelve el .mxl exportado."""
     if not AUDIVERIS_BIN.is_file():
         raise FileNotFoundError(f"Falta Audiveris en {AUDIVERIS_BIN}: ver docs/omr.md para reinstalarlo")
     constants = [argument for key, value in AUDIVERIS_CONSTANTS.items() for argument in ("-constant", f"{key}={value}")]
     command = [str(AUDIVERIS_BIN), "-batch", "-transcribe", "-export", "-output", str(work_dir), *constants, str(pdf_path)]
-    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    progress = AudiverisProgress()
+    tail: list[str] = []
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                          errors="replace") as process:
+        for line in process.stdout:
+            tail = (tail + [line.rstrip()])[-LOG_TAIL_LINES:]
+            if progress.read_line(line):
+                reporter.update("audiveris", progress.sheets_done, progress.sheet_count, "sheets")
     exported = sorted(work_dir.glob("*.mxl"))
-    if result.returncode != 0 or not exported:
-        tail = "\n".join((result.stdout + result.stderr).splitlines()[-15:])
-        raise RuntimeError(f"Audiveris no produjo MusicXML (código {result.returncode}):\n{tail}")
+    if process.returncode != 0 or not exported:
+        detail = "\n".join(tail)
+        raise RuntimeError(f"Audiveris no produjo MusicXML (código {process.returncode}):\n{detail}")
     return exported[0]
 
 
@@ -120,18 +169,27 @@ def engrave(musicxml_path: Path) -> str | None:
     return None
 
 
-def convert_pdf(pdf_path: Path, output_dir: Path) -> dict:
+def convert_pdf(pdf_path: Path, output_dir: Path, reporter: ProgressReporter) -> dict:
     """PDF a MusicXML reparado, MIDI, notes.json y PDF grabado. Si MuseScore falla, `pdf_error` lleva el motivo."""
     outputs = resolve_omr_outputs(output_dir)
     scratch_root = Path(os.environ.get("PIANO_LAB_SCRATCH", "<ruta local>"))
     scratch_root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=scratch_root, prefix="omr-") as work_name:
-        exported = run_audiveris(pdf_path, Path(work_name))
+        with reporter.step("audiveris"):
+            exported = run_audiveris(pdf_path, Path(work_name), reporter)
         raw_musicxml = Path(work_name) / "raw.musicxml"
-        extract_musicxml(exported, raw_musicxml)
-        repair = repair_musicxml(raw_musicxml, outputs.musicxml)
-        summary = write_midi_and_notes(outputs.musicxml, outputs) | {"midi": str(outputs.midi)}
+        with reporter.step("extract"):
+            extract_musicxml(exported, raw_musicxml)
+        with reporter.step("repair"):
+            repair = repair_musicxml(raw_musicxml, outputs.musicxml)
+        with reporter.step("write-midi"):
+            summary = write_midi_and_notes(outputs.musicxml, outputs) | {"midi": str(outputs.midi)}
+        reporter.start("engrave")
         pdf_error = engrave(outputs.musicxml)
+        if pdf_error is None:
+            reporter.done("engrave")
+        else:
+            reporter.fail("engrave", pdf_error)
         for log_file in Path(work_name).glob("*.log"):
             shutil.copy(log_file, outputs.musicxml.with_suffix(".log"))
     summary["musicxml"] = str(outputs.musicxml)
@@ -152,17 +210,20 @@ def main() -> int:
         print(f"No existe el PDF: {arguments.pdf}", file=sys.stderr)
         return 1
     arguments.output_dir.mkdir(parents=True, exist_ok=True)
-    summary = convert_pdf(arguments.pdf.resolve(), arguments.output_dir.resolve())
-    print(f"OMR listo: {summary['measures']} compases, {summary['notes']} notas, {summary['parts']} partes")
-    print(f"  MusicXML: {summary['musicxml']}")
-    print(f"  MIDI:     {summary['midi']}")
+    reporter = ProgressReporter()
+    reporter.plan(PLAN)
+    summary = convert_pdf(arguments.pdf.resolve(), arguments.output_dir.resolve(), reporter)
+    print(f"OMR listo: {summary['measures']} compases, {summary['notes']} notas, {summary['parts']} partes",
+          file=sys.stderr)
+    print(f"  MusicXML: {summary['musicxml']}", file=sys.stderr)
+    print(f"  MIDI:     {summary['midi']}", file=sys.stderr)
     repair: RepairReport = summary["repair"]
     print(f"  Reparación: {repair.time_signatures_set} cambios de compás, {repair.tuplets_completed} tresillos completados, "
-          f"{repair.events_dropped} notas descartadas en {repair.measures_rebuilt} compases")
+          f"{repair.events_dropped} notas descartadas en {repair.measures_rebuilt} compases", file=sys.stderr)
     if "pdf_error" in summary:
         print(f"  PDF: falló. {summary['pdf_error']}", file=sys.stderr)
         return 2
-    print(f"  PDF:      {summary['pdf']}")
+    print(f"  PDF:      {summary['pdf']}", file=sys.stderr)
     return 0
 
 

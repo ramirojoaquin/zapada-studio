@@ -3,11 +3,15 @@
 Corre dentro del entorno aislado de engines/transkun. Carga el modelo una sola vez
 y procesa la pieza completa en segmentos por GPU. El MIDI final lo escribe notes_io
 desde el entorno raiz, para que todos los MIDI sigan la misma convencion.
+
+El avance sale por el protocolo de piano_lab.progress (run.sh pone src/ en el PYTHONPATH):
+segmentos de Transkun procesados contra el total que resulta del largo del audio.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 import time
 from importlib import resources
@@ -19,8 +23,13 @@ import soundfile
 import soxr
 import torch
 
+from piano_lab.progress import PlannedStep, ProgressReporter
+
 PEDAL_CONTROLLER = 64
 PEDAL_MIN_SECONDS = 0.02
+# El MIDI lo escribe run.sh con notes_io desde el entorno raiz; el paso write-midi lo informa run.sh.
+PLAN = (PlannedStep("load-model", 2), PlannedStep("read-audio", 1), PlannedStep("transcribe", 30),
+        PlannedStep("write-notes", 1), PlannedStep("write-midi", 1))
 
 
 def read_stereo_audio(audio_path: Path) -> tuple[int, np.ndarray]:
@@ -37,6 +46,29 @@ def load_model(device: str):
     model.load_state_dict(state, strict=False)
     model.eval()
     return model
+
+
+def count_segments(model, sample_count: int) -> int:
+    """Segmentos que recorre model.transcribe: la misma cuenta que su bucle (relleno al principio y al final)."""
+    pad_seconds = model.segmentSizeInSecond - model.segmentHopSizeInSecond
+    padded = sample_count + 2 * math.ceil(pad_seconds * model.fs)
+    step_size = math.ceil(model.segmentHopSizeInSecond * model.fs / model.hopSize) * model.hopSize
+    return math.ceil(padded / step_size)
+
+
+def count_processed_segments(model, total: int, reporter: ProgressReporter) -> None:
+    """Envuelve transcribeFrames (una llamada por segmento) para informar cada segmento terminado."""
+    transcribe_frames = model.transcribeFrames
+    processed = 0
+
+    def counted(*arguments, **options):
+        nonlocal processed
+        result = transcribe_frames(*arguments, **options)
+        processed += 1
+        reporter.update("transcribe", min(processed, total), total, "segments")
+        return result
+
+    model.transcribeFrames = counted
 
 
 def split_notes_and_pedal(events) -> tuple[list[dict], list[dict]]:
@@ -65,21 +97,29 @@ def main() -> int:
     parser.add_argument("--seconds", type=float, default=0.0, help="duracion a procesar, 0 = todo")
     args = parser.parse_args()
 
+    reporter = ProgressReporter()
+    reporter.plan(PLAN)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     torch.set_grad_enabled(False)
     started = time.perf_counter()
-    model = load_model(device)
+    with reporter.step("load-model"):
+        model = load_model(device)
     load_seconds = time.perf_counter() - started
 
-    sample_rate, audio = read_stereo_audio(args.audio)
-    if args.seconds > 0:
-        first = int(args.start * sample_rate)
-        audio = audio[first:first + int(args.seconds * sample_rate)]
-    if sample_rate != model.fs:
-        audio = soxr.resample(audio, sample_rate, model.fs)
+    with reporter.step("read-audio"):
+        sample_rate, audio = read_stereo_audio(args.audio)
+        if args.seconds > 0:
+            first = int(args.start * sample_rate)
+            audio = audio[first:first + int(args.seconds * sample_rate)]
+        if sample_rate != model.fs:
+            audio = soxr.resample(audio, sample_rate, model.fs)
 
     started = time.perf_counter()
-    events = model.transcribe(torch.from_numpy(audio).to(device), discardSecondHalf=False)
+    with reporter.step("transcribe"):
+        total_segments = count_segments(model, len(audio))
+        count_processed_segments(model, total_segments, reporter)
+        reporter.update("transcribe", 0, total_segments, "segments")
+        events = model.transcribe(torch.from_numpy(audio).to(device), discardSecondHalf=False)
     infer_seconds = time.perf_counter() - started
 
     notes, pedal = split_notes_and_pedal(events)
@@ -92,7 +132,8 @@ def main() -> int:
         span["end"] = round(span["end"] + offset, 4)
 
     payload = {"version": 1, "source": "audio", "notes": notes, "pedal": pedal}
-    args.output.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    with reporter.step("write-notes"):
+        args.output.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
     peak_gpu_mb = torch.cuda.max_memory_allocated() / 2**20 if device == "cuda" else 0.0
     print(
         f"Transkun en {device}: modelo {load_seconds:.1f} s, inferencia {infer_seconds:.1f} s "

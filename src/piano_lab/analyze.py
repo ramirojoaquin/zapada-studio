@@ -1,4 +1,9 @@
-"""Espectrograma CQT en teselas PNG para el visor. Contrato en docs/formats.md."""
+"""Espectrograma CQT en teselas PNG para el visor. Contrato en docs/formats.md.
+
+El CQT se calcula en bloques de BLOCK_SECONDS con BLOCK_PADDING_SECONDS de contexto a cada lado, alineados al
+salto: el resultado coincide con el de una sola pasada (diferencias de centésimas de dB, menos que un nivel de la
+imagen) y el avance se informa por bloque con el protocolo de piano_lab.progress.
+"""
 from __future__ import annotations
 
 import argparse
@@ -14,6 +19,7 @@ import numpy as np
 import soundfile
 
 from piano_lab.notes_io import write_text_atomically
+from piano_lab.progress import PlannedStep, ProgressReporter
 from piano_lab.work import load_work
 
 PIXELS_PER_SECOND = 40
@@ -26,6 +32,9 @@ DYNAMIC_RANGE_DB = 80.0
 # multiplo de 2^(octavas - 1) como exige librosa para el CQT.
 ANALYSIS_SAMPLE_RATE = 20480
 HOP_LENGTH = ANALYSIS_SAMPLE_RATE // PIXELS_PER_SECOND
+BLOCK_SECONDS = 30
+BLOCK_PADDING_SECONDS = 4
+PLAN = (PlannedStep("read-audio", 2), PlannedStep("cqt", 10), PlannedStep("write-tiles", 2))
 
 
 def load_mono_samples(audio_path: Path) -> np.ndarray:
@@ -34,18 +43,47 @@ def load_mono_samples(audio_path: Path) -> np.ndarray:
     return librosa.resample(mono, orig_sr=sample_rate, target_sr=ANALYSIS_SAMPLE_RATE)
 
 
-def compute_cqt_image(samples: np.ndarray, duration: float) -> np.ndarray:
-    """Matriz uint8 (altura, columnas) en dB normalizados; la fila 0 es la nota mas aguda."""
+def compute_cqt_magnitude(samples: np.ndarray) -> np.ndarray:
     semitone_count = MAX_PITCH - MIN_PITCH + 1
-    lowest_frequency = librosa.midi_to_hz(MIN_PITCH - 1 / BINS_PER_SEMITONE)
-    magnitude = np.abs(librosa.cqt(
+    return np.abs(librosa.cqt(
         samples,
         sr=ANALYSIS_SAMPLE_RATE,
         hop_length=HOP_LENGTH,
-        fmin=lowest_frequency,
+        fmin=librosa.midi_to_hz(MIN_PITCH - 1 / BINS_PER_SEMITONE),
         n_bins=semitone_count * BINS_PER_SEMITONE,
         bins_per_octave=12 * BINS_PER_SEMITONE,
     ))
+
+
+def count_blocks(sample_count: int) -> int:
+    return max(1, math.ceil(sample_count / (BLOCK_SECONDS * ANALYSIS_SAMPLE_RATE)))
+
+
+def compute_blocked_magnitude(samples: np.ndarray, on_block=None) -> np.ndarray:
+    """Magnitud del CQT bloque a bloque; on_block(hechos, total) después de cada uno.
+
+    Los bordes de bloque y el contexto son múltiplos del salto, así cada columna cae en el mismo instante que en
+    el cálculo de una sola pasada (centrado, una columna cada HOP_LENGTH muestras más la del final).
+    """
+    block = BLOCK_SECONDS * PIXELS_PER_SECOND * HOP_LENGTH
+    padding = BLOCK_PADDING_SECONDS * PIXELS_PER_SECOND * HOP_LENGTH
+    total = count_blocks(len(samples))
+    columns: list[np.ndarray] = []
+    for index, start in enumerate(range(0, max(1, len(samples)), block)):
+        low, high = max(0, start - padding), min(len(samples), start + block + padding)
+        magnitude = compute_cqt_magnitude(samples[low:high])
+        first = (start - low) // HOP_LENGTH
+        is_last = start + block >= len(samples)
+        count = magnitude.shape[1] - first if is_last else block // HOP_LENGTH
+        columns.append(magnitude[:, first:first + count])
+        if on_block is not None:
+            on_block(index + 1, total)
+    return np.concatenate(columns, axis=1)
+
+
+def compute_cqt_image(samples: np.ndarray, duration: float, on_block=None) -> np.ndarray:
+    """Matriz uint8 (altura, columnas) en dB normalizados; la fila 0 es la nota mas aguda."""
+    magnitude = compute_blocked_magnitude(samples, on_block)
     decibels = librosa.amplitude_to_db(magnitude, ref=np.max, top_db=DYNAMIC_RANGE_DB)
     normalized = (decibels + DYNAMIC_RANGE_DB) / DYNAMIC_RANGE_DB
     image = np.round(np.clip(normalized, 0.0, 1.0) * 255).astype(np.uint8)
@@ -55,17 +93,20 @@ def compute_cqt_image(samples: np.ndarray, duration: float) -> np.ndarray:
     return np.flipud(image[:, :column_count])
 
 
-def write_tiles(image: np.ndarray, output_dir: Path, duration: float) -> list[str]:
+def write_tiles(image: np.ndarray, output_dir: Path, duration: float, on_tile=None) -> list[str]:
     output_dir.mkdir(parents=True, exist_ok=True)
     tile_width = TILE_SECONDS * PIXELS_PER_SECOND
+    first_columns = range(0, image.shape[1], tile_width)
     names: list[str] = []
-    for index, first_column in enumerate(range(0, image.shape[1], tile_width)):
+    for index, first_column in enumerate(first_columns):
         name = f"cqt-{index:03d}.png"
         written, encoded = cv2.imencode(".png", image[:, first_column:first_column + tile_width])
         if not written:
             raise RuntimeError(f"No se pudo codificar la tesela {name}")
         (output_dir / name).write_bytes(encoded.tobytes())
         names.append(name)
+        if on_tile is not None:
+            on_tile(index + 1, len(first_columns))
     index_payload = {
         "version": 1,
         "duration": duration,
@@ -86,16 +127,24 @@ def main(arguments: list[str]) -> int:
     options = parser.parse_args(arguments)
 
     paths, work = load_work(options.work_dir)
+    reporter = ProgressReporter()
+    reporter.plan(PLAN)
     started = time.perf_counter()
-    samples = load_mono_samples(paths.audio_file)
+    with reporter.step("read-audio"):
+        samples = load_mono_samples(paths.audio_file)
     load_seconds = time.perf_counter() - started
 
     started = time.perf_counter()
-    image = compute_cqt_image(samples, float(work["duration"]))
+    with reporter.step("cqt"):
+        reporter.update("cqt", 0, count_blocks(len(samples)), "blocks")
+        image = compute_cqt_image(samples, float(work["duration"]),
+                                  lambda done, total: reporter.update("cqt", done, total, "blocks"))
     cqt_seconds = time.perf_counter() - started
 
     started = time.perf_counter()
-    names = write_tiles(image, paths.analysis_dir, float(work["duration"]))
+    with reporter.step("write-tiles"):
+        names = write_tiles(image, paths.analysis_dir, float(work["duration"]),
+                            lambda done, total: reporter.update("write-tiles", done, total, "tiles"))
     write_seconds = time.perf_counter() - started
     print(
         f"CQT: {image.shape[1]} columnas x {image.shape[0]} filas en {len(names)} teselas; "

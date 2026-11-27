@@ -15,7 +15,14 @@ MIDI_DIR="$WORK_DIR/Transcripcion/midi"
 [ -f "$AUDIO" ] || { echo "No existe $AUDIO: corré primero ./run.sh fetch" >&2; exit 1; }
 mkdir -p "$MIDI_DIR"
 
+ROOT_PY="$TOOL_DIR/.venv/bin/python"
 "$ENGINE_DIR/.venv/bin/python" "$ENGINE_DIR/transcribe_audio.py" "$AUDIO" "$MIDI_DIR/audio.notes.json.tmp"
 mv "$MIDI_DIR/audio.notes.json.tmp" "$MIDI_DIR/audio.notes.json"
-"$TOOL_DIR/.venv/bin/python" -m piano_lab.notes_io notes-to-midi "$MIDI_DIR/audio.notes.json" "$MIDI_DIR/audio.mid"
+# El plan lo anunció transcribe_audio.py; este último paso lo informa bash con el emisor del protocolo.
+"$ROOT_PY" -m piano_lab.progress start write-midi
+if ! "$ROOT_PY" -m piano_lab.notes_io notes-to-midi "$MIDI_DIR/audio.notes.json" "$MIDI_DIR/audio.mid"; then
+  "$ROOT_PY" -m piano_lab.progress fail write-midi "notes_io no pudo escribir audio.mid"
+  exit 1
+fi
+"$ROOT_PY" -m piano_lab.progress done write-midi
 echo "Listo: $MIDI_DIR/audio.mid y audio.notes.json"

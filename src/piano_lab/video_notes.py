@@ -13,10 +13,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import multiprocessing
 import subprocess
 import sys
 import time
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -25,6 +26,7 @@ import cv2
 import numpy as np
 
 from piano_lab.notes_io import write_midi_file, write_notes_file, write_text_atomically
+from piano_lab.progress import PlannedStep, ProgressReporter
 from piano_lab.work import load_work
 
 MIN_PITCH = 21
@@ -71,6 +73,9 @@ MIN_NOTE_SECONDS = 0.02
 FALLBACK_NOTE_SECONDS = 0.1
 MAX_NOTE_SECONDS = 30.0
 CHUNK_FRAMES = 450
+FRAME_REPORT_INTERVAL = 25
+PROGRESS_POLL_SECONDS = 0.25
+PLAN = (PlannedStep("scan-frames", 20), PlannedStep("build-notes", 2), PlannedStep("write-notes", 1))
 
 
 @dataclass(frozen=True)
@@ -228,20 +233,58 @@ def read_strip_frames(video_path: Path, first_frame: int, frame_count: int, fps:
         raise RuntimeError(f"ffmpeg fallo (codigo {process.returncode}) leyendo {video_path}")
 
 
+_scanned_frames = None  # contador compartido con el proceso principal (multiprocessing.Value)
+
+
+def init_scan_worker(counter) -> None:
+    global _scanned_frames
+    _scanned_frames = counter
+
+
+def count_scanned_frames(frames):
+    """Pasa los cuadros tal cual y suma al contador compartido cada FRAME_REPORT_INTERVAL ya procesados."""
+    pending = 0
+    for frame in frames:
+        yield frame
+        pending += 1
+        if pending == FRAME_REPORT_INTERVAL:
+            with _scanned_frames.get_lock():
+                _scanned_frames.value += pending
+            pending = 0
+    with _scanned_frames.get_lock():
+        _scanned_frames.value += pending
+
+
 def scan_chunk(arguments: tuple[str, int, int, float, int]) -> EdgeObservations:
     video_path, first_frame, frame_count, fps, width = arguments
     cv2.setNumThreads(1)
-    return scan_frames(read_strip_frames(Path(video_path), first_frame, frame_count, fps, width), first_frame)
+    frames = read_strip_frames(Path(video_path), first_frame, frame_count, fps, width)
+    return scan_frames(count_scanned_frames(frames), first_frame)
 
 
 def scan_video(video_path: Path, first_frame: int, frame_count: int, fps: float, width: int,
-               worker_count: int) -> EdgeObservations:
+               worker_count: int, on_frames=None) -> EdgeObservations:
+    """Lee el video en tramos de CHUNK_FRAMES en paralelo; on_frames(cuadros hechos) unas cuatro veces por segundo.
+
+    Cada proceso suma a un contador compartido mientras escanea, así el avance es por cuadro y no por tramo (con
+    12 procesos y videos cortos todos los tramos terminan casi juntos al final)."""
     chunks = [
         (str(video_path), start, min(CHUNK_FRAMES, first_frame + frame_count - start), fps, width)
         for start in range(first_frame, first_frame + frame_count, CHUNK_FRAMES)
     ]
-    with ProcessPoolExecutor(max_workers=worker_count) as executor:
-        return EdgeObservations.concatenate(list(executor.map(scan_chunk, chunks)))
+    results: list[EdgeObservations | None] = [None] * len(chunks)
+    counter = multiprocessing.Value("q", 0)
+    with ProcessPoolExecutor(max_workers=worker_count, initializer=init_scan_worker,
+                             initargs=(counter,)) as executor:
+        futures = {executor.submit(scan_chunk, chunk): index for index, chunk in enumerate(chunks)}
+        pending = set(futures)
+        while pending:
+            finished, pending = wait(pending, timeout=PROGRESS_POLL_SECONDS, return_when=FIRST_COMPLETED)
+            for future in finished:
+                results[futures[future]] = future.result()
+            if on_frames is not None:
+                on_frames(min(counter.value, frame_count))
+    return EdgeObservations.concatenate(results)
 
 
 def calibrate_layout(observations: EdgeObservations) -> KeyboardLayout:
@@ -469,21 +512,28 @@ def main(arguments: list[str]) -> int:
     last_frame = int(duration * fps) if options.seconds <= 0 else first_frame + int(options.seconds * fps)
     frame_count = last_frame - first_frame
 
+    reporter = ProgressReporter()
+    reporter.plan(PLAN)
     started = time.perf_counter()
-    observations = scan_video(video_path, first_frame, frame_count, fps, width, options.workers)
+    with reporter.step("scan-frames"):
+        reporter.update("scan-frames", 0, frame_count, "frames")
+        observations = scan_video(video_path, first_frame, frame_count, fps, width, options.workers,
+                                  lambda scanned: reporter.update("scan-frames", scanned, frame_count, "frames"))
     scan_seconds = time.perf_counter() - started
 
     started = time.perf_counter()
-    notes, calibration = build_notes(observations, fps, duration)
+    with reporter.step("build-notes"):
+        notes, calibration = build_notes(observations, fps, duration)
     build_seconds = time.perf_counter() - started
 
     output_dir = options.output_dir or paths.midi_dir
-    write_notes_file(output_dir / "video.notes.json", "video", notes, [])
-    write_midi_file(output_dir / "video.mid", notes, [])
     layout = calibration["layout"]
-    attach_keyboard_calibration(
-        output_dir / "video.notes.json", build_keyboard_calibration(layout, width, int(work["height"]))
-    )
+    with reporter.step("write-notes"):
+        write_notes_file(output_dir / "video.notes.json", "video", notes, [])
+        write_midi_file(output_dir / "video.mid", notes, [])
+        attach_keyboard_calibration(
+            output_dir / "video.notes.json", build_keyboard_calibration(layout, width, int(work["height"]))
+        )
     print(
         f"Video: {frame_count} cuadros en {scan_seconds:.1f} s ({frame_count / scan_seconds:.0f} cuadros/s, "
         f"{options.workers} procesos), {len(observations)} bordes, calibracion y notas {build_seconds:.1f} s; "

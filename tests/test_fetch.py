@@ -1,11 +1,13 @@
+import io
 import json
 import subprocess
 from pathlib import Path
 
 import pytest
 
-from piano_lab import fetch
+from piano_lab import fetch, progress
 from piano_lab.fetch import FetchError
+from piano_lab.progress import ProgressReporter, parse_line
 
 
 def test_slugify_filename_removes_accents_and_symbols():
@@ -46,9 +48,35 @@ def make_nvm_node(home: Path, version: str) -> Path:
 def test_download_command_uses_required_flags(monkeypatch):
     monkeypatch.setattr(fetch.shutil, "which", fake_which({"node": "/opt/node/bin/node"}))
     command = fetch.build_download_command("https://example.com/v", fetch.VIDEO_FORMAT, Path("/t/video.%(ext)s"))
-    for flag in ("--no-update", "--no-playlist", "-N", "16"):
+    for flag in ("--no-update", "--no-playlist", "-N", "16", "--newline", "--progress"):
         assert flag in command
+    assert command[command.index("--progress-template") + 1] == fetch.YT_DLP_PROGRESS_TEMPLATE
     assert command[-1] == "https://example.com/v"
+
+
+def test_yt_dlp_progress_line_uses_exact_total_then_estimate():
+    assert fetch.parse_yt_dlp_progress_line("@@yt-dlp 1024 252182 NA") == (1024, 252182)
+    assert fetch.parse_yt_dlp_progress_line("@@yt-dlp 2048 NA 900000.5") == (2048, 900000)
+    assert fetch.parse_yt_dlp_progress_line("@@yt-dlp 4096 NA NA") == (4096, None)
+
+
+def test_yt_dlp_progress_line_ignores_other_output():
+    assert fetch.parse_yt_dlp_progress_line("[youtube] abc: Downloading webpage") is None
+    assert fetch.parse_yt_dlp_progress_line("@@yt-dlp NA NA NA") is None
+    assert fetch.parse_yt_dlp_progress_line("@@yt-dlp 12") is None
+
+
+def test_ffmpeg_progress_line_reads_out_time():
+    assert fetch.parse_ffmpeg_progress_line("out_time_us=12500000") == 12.5
+    assert fetch.parse_ffmpeg_progress_line("out_time_us=-9000") == 0.0
+    assert fetch.parse_ffmpeg_progress_line("out_time_us=N/A") is None
+    assert fetch.parse_ffmpeg_progress_line("frame=120") is None
+
+
+def test_ffmpeg_progress_flags_go_before_the_inputs():
+    command = fetch.with_ffmpeg_progress(["ffmpeg", "-y", "-i", "a.mkv", "b.wav"])
+    assert command[:4] == ["ffmpeg", "-nostats", "-progress", "pipe:1"]
+    assert command[4:] == ["-y", "-i", "a.mkv", "b.wav"]
 
 
 def test_download_command_contains_resolved_js_runtime(monkeypatch):
@@ -125,7 +153,7 @@ def test_write_json_atomically_leaves_no_temporary(tmp_path):
 def test_write_through_temporary_cleans_up_on_failure(tmp_path):
     final = tmp_path / "out.mp4"
     with pytest.raises(FetchError):
-        fetch.write_through_temporary(final, lambda destination: ["false"], "prueba")
+        fetch.write_through_temporary(final, lambda destination: fetch.run_command(["false"], "prueba"))
     assert list(tmp_path.iterdir()) == []
 
 
@@ -151,12 +179,18 @@ def sample_clip(tmp_path_factory):
     return clip
 
 
+def run_fetch(source: Path, work_dir: Path) -> tuple[fetch.WorkPaths, list[dict]]:
+    stream = io.StringIO()
+    paths = fetch.fetch_work(str(source), work_dir, reporter=ProgressReporter(stream))
+    return paths, [parse_line(line) for line in stream.getvalue().splitlines()]
+
+
 def test_fetch_local_file_end_to_end_and_idempotent(sample_clip, tmp_path, monkeypatch):
     monkeypatch.setattr(fetch, "PROXY_ROOT", tmp_path / "proxies")
-    steps: list[tuple[str, float | None]] = []
+    monkeypatch.setattr(progress, "MIN_INTERVAL_SECONDS", 0.0)
     work_dir = tmp_path / "obra"
 
-    paths = fetch.fetch_work(str(sample_clip), work_dir, on_progress=lambda step, fraction: steps.append((step, fraction)))
+    paths, events = run_fetch(sample_clip, work_dir)
 
     work = json.loads(paths.work_file.read_text(encoding="utf-8"))
     assert work["id"] == "Pieza-de-prueba"
@@ -166,10 +200,14 @@ def test_fetch_local_file_end_to_end_and_idempotent(sample_clip, tmp_path, monke
     assert Path(work["proxy"]).is_file()
     assert paths.audio_file.stat().st_size > 100_000
     assert (paths.video_dir / "original.mkv").is_file()
-    assert steps[0][1] == 0.0 and steps[-1][1] == 1.0
+    planned = [step["id"] for step in events[0]["steps"]]
+    assert events[0]["event"] == "plan" and planned == [step.id for step in fetch.FILE_PLAN]
+    assert [event["step"] for event in events if event["event"] == "done"] == planned
+    timed = {event["step"] for event in events if event["event"] == "progress" and event["unit"] == "seconds"}
+    assert {"remux", "verify", "proxy", "audio-wav"} <= timed
 
     checksums = {path: path.read_bytes() for path in (paths.work_file, paths.audio_file)}
-    skipped: list[str] = []
-    fetch.fetch_work(str(sample_clip), work_dir, on_progress=lambda step, fraction: skipped.append(step))
-    assert sum("se omite" in step for step in skipped) == 4
+    _, second = run_fetch(sample_clip, work_dir)
+    skipped = [event["step"] for event in second if event["event"] == "skip"]
+    assert skipped == planned
     assert all(path.read_bytes() == content for path, content in checksums.items())

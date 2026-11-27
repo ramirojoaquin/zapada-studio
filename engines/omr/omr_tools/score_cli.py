@@ -1,4 +1,8 @@
-"""score: notes.json (segundos, sin cuantizar) a un borrador MusicXML y PDF."""
+"""score: notes.json (segundos, sin cuantizar) a un borrador MusicXML y PDF.
+
+El avance sale por el protocolo de piano_lab.progress, un paso por etapa. El mapa de tempo (alineación o Beat
+This) y el grabado con MuseScore no informan avance interno: sus pasos son indeterminados.
+"""
 from __future__ import annotations
 
 import argparse
@@ -12,12 +16,15 @@ from omr_tools.build_score import build_score
 from omr_tools.engrave import engrave_pdf
 from omr_tools.grid import estimate_fixed_beats, quantize_notes
 from piano_lab.hands import split_hands
+from piano_lab.progress import PlannedStep, ProgressReporter
 from omr_tools.score_reference import load_reference
 from omr_tools.tempo_map import (SOURCE_ALIGNMENT, SOURCE_ALIGNMENT_DOWNBEATS, SOURCE_BEAT_TRACKER, SOURCE_DOWNBEATS,
                                  SOURCE_FIXED, TempoMap, filter_notes_to_span, read_downbeats, save_tempo_map,
                                  tempo_map_from_alignment, tempo_map_from_beat_tracker, tempo_map_from_downbeats)
 
 SOURCE_ORDER = ("fused", "audio", "video")
+PLAN = (PlannedStep("read-notes", 1), PlannedStep("tempo-map", 10), PlannedStep("quantize", 1),
+        PlannedStep("build-score", 3), PlannedStep("write-musicxml", 1), PlannedStep("engrave", 6))
 MIN_MATCHED_RATIO = 0.3  # con menos eventos de partitura anclados, la alineación no es confiable
 SOURCE_DESCRIPTIONS = {
     SOURCE_ALIGNMENT: "alineación con la partitura (score/omr.musicxml)",
@@ -87,30 +94,36 @@ def build_tempo_map(transcription_dir: Path, source: str, notes: list[dict]) -> 
     return tempo_map_from_beat_tracker(notes, beats, downbeats, SOURCE_BEAT_TRACKER if is_tracked else SOURCE_FIXED)
 
 
-def draft_score(transcription_dir: Path, source: str, title: str) -> tuple[Path, Path, dict]:
-    notes_document = json.loads((transcription_dir / "midi" / f"{source}.notes.json").read_text(encoding="utf-8"))
-    notes = sorted(notes_document["notes"], key=lambda item: (item["start"], item["pitch"]))
-    if not notes:
-        raise ValueError(f"{source}.notes.json no tiene notas")
-
-    for note, hand in zip(notes, split_hands(notes)):
-        note["hand"] = hand
-    tempo_map = build_tempo_map(transcription_dir, source, notes)
-    kept_notes, span_warnings = filter_notes_to_span(notes, tempo_map.span)
-    for warning in tempo_map.warnings + span_warnings:
-        print(f"Aviso: {warning}", file=sys.stderr)
-    if not kept_notes:
-        raise ValueError("Ninguna nota cae dentro del tramo del mapa de tempo")
-    quantized = quantize_notes(kept_notes, tempo_map.beats)
-    score = build_score(quantized, tempo_map.measures, tempo_map.beats, title)
+def draft_score(transcription_dir: Path, source: str, title: str,
+                reporter: ProgressReporter) -> tuple[Path, Path, dict]:
+    with reporter.step("read-notes"):
+        notes_document = json.loads((transcription_dir / "midi" / f"{source}.notes.json").read_text(encoding="utf-8"))
+        notes = sorted(notes_document["notes"], key=lambda item: (item["start"], item["pitch"]))
+        if not notes:
+            raise ValueError(f"{source}.notes.json no tiene notas")
+        for note, hand in zip(notes, split_hands(notes)):
+            note["hand"] = hand
+    with reporter.step("tempo-map"):
+        tempo_map = build_tempo_map(transcription_dir, source, notes)
+    with reporter.step("quantize"):
+        kept_notes, span_warnings = filter_notes_to_span(notes, tempo_map.span)
+        for warning in tempo_map.warnings + span_warnings:
+            print(f"Aviso: {warning}", file=sys.stderr)
+        if not kept_notes:
+            raise ValueError("Ninguna nota cae dentro del tramo del mapa de tempo")
+        quantized = quantize_notes(kept_notes, tempo_map.beats)
+    with reporter.step("build-score"):
+        score = build_score(quantized, tempo_map.measures, tempo_map.beats, title)
 
     score_dir = transcription_dir / "score"
-    score_dir.mkdir(parents=True, exist_ok=True)
-    save_tempo_map(tempo_map, score_dir / f"{source}.tempo.json")
     musicxml_path = score_dir / f"{source}.musicxml"
     pdf_path = score_dir / f"{source}.pdf"
-    score.write("musicxml", fp=str(musicxml_path))
-    engrave_pdf(musicxml_path, pdf_path)
+    with reporter.step("write-musicxml"):
+        score_dir.mkdir(parents=True, exist_ok=True)
+        save_tempo_map(tempo_map, score_dir / f"{source}.tempo.json")
+        score.write("musicxml", fp=str(musicxml_path))
+    with reporter.step("engrave"):
+        engrave_pdf(musicxml_path, pdf_path)
     summary = {"notes": len(kept_notes), "measures": len(tempo_map.measures), "key": str(score.analyze("key")),
                "tempo_source": tempo_map.source, "span": tempo_map.span, "details": tempo_map.details}
     return musicxml_path, pdf_path, summary
@@ -139,11 +152,14 @@ def main() -> int:
     source = find_source(transcription_dir, arguments.source)
     work_file = transcription_dir / "obra.json"
     title = json.loads(work_file.read_text(encoding="utf-8")).get("title", root.name) if work_file.is_file() else root.name
-    musicxml_path, pdf_path, summary = draft_score(transcription_dir, source, title)
-    print(f"Borrador listo desde {source}: {summary['measures']} compases, {summary['notes']} notas, tonalidad {summary['key']}")
-    print(f"  {describe_tempo_map(summary)}")
-    print(f"  MusicXML: {musicxml_path}")
-    print(f"  PDF:      {pdf_path}")
+    reporter = ProgressReporter()
+    reporter.plan(PLAN)
+    musicxml_path, pdf_path, summary = draft_score(transcription_dir, source, title, reporter)
+    print(f"Borrador listo desde {source}: {summary['measures']} compases, {summary['notes']} notas, "
+          f"tonalidad {summary['key']}", file=sys.stderr)
+    print(f"  {describe_tempo_map(summary)}", file=sys.stderr)
+    print(f"  MusicXML: {musicxml_path}", file=sys.stderr)
+    print(f"  PDF:      {pdf_path}", file=sys.stderr)
     return 0
 
 
