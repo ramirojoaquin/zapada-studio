@@ -9,17 +9,18 @@ from PySide6.QtWidgets import (
 
 from piano_lab.app import theme
 from piano_lab.app.icons import icon
-from piano_lab.app.jobs import PIPELINE_LABELS, pipeline_label
 from piano_lab.app.markers_store import MarkersDocument
 from piano_lab.app.player import DEFAULT_MIX_BALANCE, PlayerController
 from piano_lab.app.practice import DEFAULT_REPETITIONS, DEFAULT_START_PERCENT, DEFAULT_STEP_PERCENT, PracticeSession
 from piano_lab.app.reset_default import enable_reset_on_right_click
+from piano_lab.app.step_labels import stage_label
 from piano_lab.app.transport import format_precise_time
 
 STEP_ICONS = {
     "transcribe-audio": "ph.music-notes", "analyze": "ph.waves", "transcribe-video": "ph.film-strip",
     "fuse": "ph.intersect", "score": "ph.file-pdf",
 }
+SINGLE_STEPS = tuple(STEP_ICONS)
 
 
 def make_button(text: str, tooltip: str = "", icon_name: str = "", variant: str = "") -> QPushButton:
@@ -374,6 +375,7 @@ class AudioPanel(QWidget):
 class WorkActionsPanel(QWidget):
     run_step_requested = Signal(str)
     run_pipeline_requested = Signal(bool)
+    includes_video_changed = Signal(bool)
     open_score_requested = Signal()
     import_pdf_requested = Signal()
     convert_requested = Signal()
@@ -390,8 +392,8 @@ class WorkActionsPanel(QWidget):
         layout.addWidget(self.pipeline_button)
         layout.addSpacing(theme.SPACE_2)
         layout.addWidget(make_caption(self.tr("SINGLE STEPS"), "SectionTitle"))
-        for step in PIPELINE_LABELS:
-            button = make_button(pipeline_label(step), "", STEP_ICONS.get(step, "ph.play"))
+        for step in SINGLE_STEPS:
+            button = make_button(stage_label(step), "", STEP_ICONS[step])
             self.step_buttons[step] = button
             button.clicked.connect(lambda _checked=False, name=step: self.run_step_requested.emit(name))
             layout.addWidget(button)
@@ -409,9 +411,16 @@ class WorkActionsPanel(QWidget):
         self.pipeline_button.clicked.connect(
             lambda: self.run_pipeline_requested.emit(self.video_notes_check.isChecked())
         )
+        self.video_notes_check.toggled.connect(self.includes_video_changed)
         self.score_button.clicked.connect(self.open_score_requested)
         self.import_button.clicked.connect(self.import_pdf_requested)
         self.convert_button.clicked.connect(self.convert_requested)
+
+    def set_includes_video(self, value: bool) -> None:
+        """La opción guardada de la obra; no vuelve a emitir includes_video_changed."""
+        self.video_notes_check.blockSignals(True)
+        self.video_notes_check.setChecked(value)
+        self.video_notes_check.blockSignals(False)
 
     def set_is_quick(self, is_quick: bool) -> None:
         self.convert_button.setVisible(is_quick)

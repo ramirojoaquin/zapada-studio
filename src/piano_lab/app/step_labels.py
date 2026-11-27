@@ -1,0 +1,126 @@
+"""Textos de los pasos: los ids estables del protocolo de progreso y del pipeline se traducen acá con tr(), y el
+avance (bytes, segundos, cuadros, segmentos) se formatea en el idioma de la interfaz. El CLI nunca manda prosa."""
+from __future__ import annotations
+
+import math
+
+from PySide6.QtCore import QCoreApplication, QT_TRANSLATE_NOOP
+
+STAGE_LABELS = {
+    "fetch": QT_TRANSLATE_NOOP("Pipeline", "Import video"),
+    "transcribe-audio": QT_TRANSLATE_NOOP("Pipeline", "Transcribe audio"),
+    "analyze": QT_TRANSLATE_NOOP("Pipeline", "Analyze (spectrogram)"),
+    "transcribe-video": QT_TRANSLATE_NOOP("Pipeline", "Transcribe video (falling notes)"),
+    "fuse": QT_TRANSLATE_NOOP("Pipeline", "Fuse video and audio"),
+    "score": QT_TRANSLATE_NOOP("Pipeline", "Generate score (draft)"),
+    "pdf2midi": QT_TRANSLATE_NOOP("Pipeline", "Import PDF score (OMR)"),
+}
+
+STEP_LABELS = {
+    "metadata": QT_TRANSLATE_NOOP("Steps", "Read the video information"),
+    "download-video": QT_TRANSLATE_NOOP("Steps", "Download the video"),
+    "download-audio": QT_TRANSLATE_NOOP("Steps", "Download the audio"),
+    "merge": QT_TRANSLATE_NOOP("Steps", "Merge video and audio"),
+    "probe-source": QT_TRANSLATE_NOOP("Steps", "Read the file"),
+    "remux": QT_TRANSLATE_NOOP("Steps", "Copy the video into the work"),
+    "verify": QT_TRANSLATE_NOOP("Steps", "Check that the video decodes"),
+    "proxy": QT_TRANSLATE_NOOP("Steps", "Create the playback proxy"),
+    "audio-wav": QT_TRANSLATE_NOOP("Steps", "Extract the audio"),
+    "thumbnail": QT_TRANSLATE_NOOP("Steps", "Make the thumbnail"),
+    "work-file": QT_TRANSLATE_NOOP("Steps", "Save the work file"),
+    "load-model": QT_TRANSLATE_NOOP("Steps", "Load the model"),
+    "read-audio": QT_TRANSLATE_NOOP("Steps", "Read the audio"),
+    "transcribe": QT_TRANSLATE_NOOP("Steps", "Transcribe the notes"),
+    "write-notes": QT_TRANSLATE_NOOP("Steps", "Save the notes"),
+    "write-midi": QT_TRANSLATE_NOOP("Steps", "Save the MIDI"),
+    "cqt": QT_TRANSLATE_NOOP("Steps", "Compute the spectrogram"),
+    "write-tiles": QT_TRANSLATE_NOOP("Steps", "Save the spectrogram tiles"),
+    "scan-frames": QT_TRANSLATE_NOOP("Steps", "Scan the video frames"),
+    "build-notes": QT_TRANSLATE_NOOP("Steps", "Detect the notes"),
+    "read-notes": QT_TRANSLATE_NOOP("Steps", "Read the notes"),
+    "estimate-offset": QT_TRANSLATE_NOOP("Steps", "Line up video and audio"),
+    "fuse-notes": QT_TRANSLATE_NOOP("Steps", "Fuse the notes"),
+    "tempo-map": QT_TRANSLATE_NOOP("Steps", "Build the tempo map"),
+    "quantize": QT_TRANSLATE_NOOP("Steps", "Quantize the notes"),
+    "build-score": QT_TRANSLATE_NOOP("Steps", "Build the score"),
+    "write-musicxml": QT_TRANSLATE_NOOP("Steps", "Save the MusicXML"),
+    "engrave": QT_TRANSLATE_NOOP("Steps", "Engrave the PDF (MuseScore)"),
+    "audiveris": QT_TRANSLATE_NOOP("Steps", "Read the score (Audiveris)"),
+    "extract": QT_TRANSLATE_NOOP("Steps", "Extract the MusicXML"),
+    "repair": QT_TRANSLATE_NOOP("Steps", "Repair the MusicXML"),
+}
+
+BYTE_UNITS = ((1 << 30, "GB"), (1 << 20, "MB"), (1 << 10, "KB"))
+
+
+def stage_label(stage: str) -> str:
+    return QCoreApplication.translate("Pipeline", STAGE_LABELS[stage]) if stage in STAGE_LABELS else stage
+
+
+def step_label(step: str) -> str:
+    """Etiqueta traducida de un paso del protocolo; un id que la app no conoce se muestra tal cual."""
+    return QCoreApplication.translate("Steps", STEP_LABELS[step]) if step in STEP_LABELS else step
+
+
+def format_clock(seconds: float) -> str:
+    """1:05, 12:40 o 1:02:03 (cifras, sin unidades: va con fuente tabular)."""
+    whole = max(0, int(round(seconds)))
+    hours, rest = divmod(whole, 3600)
+    minutes, secs = divmod(rest, 60)
+    return f"{hours}:{minutes:02d}:{secs:02d}" if hours else f"{minutes}:{secs:02d}"
+
+
+def format_bytes(count: float, scale: tuple[int, str] | None = None) -> str:
+    divisor, name = scale or byte_scale(count)
+    return f"{count / divisor:.1f} {name}" if divisor > 1 else f"{count:.0f} B"
+
+
+def byte_scale(count: float) -> tuple[int, str]:
+    return next(((divisor, name) for divisor, name in BYTE_UNITS if count >= divisor), (1, "B"))
+
+
+def translate(context: str, text: str) -> str:
+    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto")."""
+    return QCoreApplication.translate(context, text)
+
+
+def format_progress_detail(done: float | None, total: float | None, unit: str, rate: float | None,
+                           is_running: bool) -> str:
+    """'123.4 / 456.0 MB · 8.2 MB/s', '1:23 / 4:56 · 12.0x', 'Frame 1200 of 17000 · 310 fps', 'Segment 3 of 40'."""
+    if done is None:
+        return ""
+    if unit == "bytes":
+        scale = byte_scale(total or done)
+        amount = format_bytes(done, scale) if total is None else (
+            f"{format_bytes(done, scale).split()[0]} / {format_bytes(total, scale)}")
+        speed = f"  ·  {format_bytes(rate)}/s" if rate and is_running else ""
+        return amount + speed
+    if unit == "seconds":
+        amount = format_clock(done) if total is None else f"{format_clock(done)} / {format_clock(total)}"
+        speed = f"  ·  {rate:.1f}×" if rate and is_running else ""
+        return amount + speed
+    counted = int(done)
+    if unit == "sheets" and is_running and total is not None:
+        counted = min(int(total), math.floor(done) + 1)
+    totals = "" if total is None else str(int(total))
+    templates = {
+        "frames": (QT_TRANSLATE_NOOP("Jobs", "Frame {done} of {total}"), QT_TRANSLATE_NOOP("Jobs", "Frame {done}")),
+        "segments": (QT_TRANSLATE_NOOP("Jobs", "Segment {done} of {total}"),
+                     QT_TRANSLATE_NOOP("Jobs", "Segment {done}")),
+        "blocks": (QT_TRANSLATE_NOOP("Jobs", "Block {done} of {total}"), QT_TRANSLATE_NOOP("Jobs", "Block {done}")),
+        "tiles": (QT_TRANSLATE_NOOP("Jobs", "Tile {done} of {total}"), QT_TRANSLATE_NOOP("Jobs", "Tile {done}")),
+        "sheets": (QT_TRANSLATE_NOOP("Jobs", "Sheet {done} of {total}"), QT_TRANSLATE_NOOP("Jobs", "Sheet {done}")),
+    }
+    with_total, without_total = templates.get(unit, ("{done} / {total}", "{done}"))
+    text = translate("Jobs", with_total if total is not None else without_total).format(done=counted, total=totals)
+    if unit == "frames" and rate and is_running:
+        text += "  ·  " + translate("Jobs", "{rate} fps").format(rate=f"{rate:.0f}")
+    return text
+
+
+def format_remaining(seconds: float | None) -> str:
+    if seconds is None:
+        return ""
+    if seconds < 1:
+        return translate("Jobs", "almost done")
+    return translate("Jobs", "{time} left").format(time=format_clock(seconds))

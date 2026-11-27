@@ -1,114 +1,241 @@
-"""Panel de trabajos: lista con estado y progreso, y registro (log) del trabajo elegido."""
+"""Panel de trabajos: a la izquierda el estado del pipeline de una obra (pipeline_view.py) y a la derecha la
+actividad, una tarjeta por trabajo o por grupo de pasos, con su barra, sus pasos, el error y el log.
+
+Las tarjetas se actualizan solo con las señales de la cola; un temporizador de 1 Hz, que corre únicamente con
+el panel a la vista y algo en marcha, avanza los tiempos transcurridos.
+"""
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QTextCursor
-from PySide6.QtWidgets import (
-    QHBoxLayout, QListWidget, QListWidgetItem, QPlainTextEdit, QPushButton, QSplitter, QVBoxLayout, QWidget,
-)
+from pathlib import Path
+
+from PySide6.QtCore import QCoreApplication, Qt, QTimer, Signal
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QScrollArea, QSplitter, QVBoxLayout, QWidget
 
 from piano_lab.app import theme
-from piano_lab.app.icons import solid_icon
-from piano_lab.app.jobs import Job, JobQueue, JobStatus, status_label
+from piano_lab.app.job_widgets import Card, GroupCard, JobCard, JobSection, make_label, set_text, small_button
+from piano_lab.app.jobs import Job, JobGroup, JobQueue, JobStatus
+from piano_lab.app.pipeline_runner import PipelineRunner
+from piano_lab.app.pipeline_view import PipelineView
 
-STATUS_ICONS = {
-    JobStatus.QUEUED: ("ph.clock", theme.TEXT_MUTED),
-    JobStatus.RUNNING: ("ph.spinner-gap", theme.ACCENT),
-    JobStatus.DONE: ("ph.check-circle", theme.SUCCESS),
-    JobStatus.FAILED: ("ph.x-circle", theme.DANGER),
-    JobStatus.CANCELLED: ("ph.minus-circle", theme.TEXT_MUTED),
-}
+TICK_MILLISECONDS = 1000
+STATUS_ORDER = {JobStatus.RUNNING: 0, JobStatus.QUEUED: 1}
 
 
-def describe_job(job: Job) -> str:
-    text = f"{job.label}  ·  {status_label(job.status)}"
-    if job.status == JobStatus.RUNNING:
-        percent = "" if job.fraction is None else f" {job.fraction:.0%}"
-        text += f"  ·  {job.step[:60]}{percent}"
-    return text
+def translate(context: str, text: str) -> str:
+    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto")."""
+    return QCoreApplication.translate(context, text)
 
 
-class JobsPanel(QWidget):
+def job_work_title(job: Job) -> str:
+    if job.work_title:
+        return job.work_title
+    return job.work_root.name if job.work_root is not None else ""
+
+
+class ActivityView(QWidget):
+    """Historial de trabajos: corriendo, en cola y terminados (lo más nuevo primero)."""
+
     def __init__(self, queue: JobQueue, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.queue = queue
-        self.job_list = QListWidget()
-        self.job_list.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.log_view = QPlainTextEdit()
-        self.log_view.setReadOnly(True)
-        self.log_view.setMaximumBlockCount(5000)
-        self.log_view.setPlaceholderText(self.tr("The log of the selected job shows here"))
-        self.cancel_button = QPushButton(self.tr("Cancel job"))
-        self.cancel_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.clear_button = QPushButton(self.tr("Clear finished"))
-        self.clear_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.clear_button.setProperty("variant", "ghost")
-        buttons = QHBoxLayout()
-        buttons.addWidget(self.cancel_button)
-        buttons.addWidget(self.clear_button)
-        buttons.addStretch(1)
-        left = QWidget()
-        left_layout = QVBoxLayout(left)
-        left_layout.setContentsMargins(0, 0, 0, 0)
-        left_layout.addWidget(self.job_list)
-        left_layout.addLayout(buttons)
-        splitter = QSplitter(Qt.Orientation.Horizontal)
-        splitter.addWidget(left)
-        splitter.addWidget(self.log_view)
-        splitter.setSizes([480, 520])
+        self.cards: dict[tuple[str, int], Card] = {}
+        caption = make_label("SectionTitle")
+        caption.setText(translate("JobsPanel", "ACTIVITY"))
+        self.count = make_label("Muted")
+        self.clear_button = small_button(translate("JobsPanel", "Clear finished"), "ph.trash", "ghost")
+        self.clear_button.setToolTip(translate("JobsPanel", "Removes the finished jobs and their logs from this list"))
+        self.clear_button.clicked.connect(queue.clear_finished)
+        header = QHBoxLayout()
+        header.setContentsMargins(0, 0, 0, 0)
+        header.setSpacing(theme.SPACE_2)
+        header.addWidget(caption)
+        header.addWidget(self.count)
+        header.addStretch(1)
+        header.addWidget(self.clear_button)
+        self.list_box = QWidget()
+        self.list_layout = QVBoxLayout(self.list_box)
+        self.list_layout.setContentsMargins(0, 0, theme.SPACE_2, 0)
+        self.list_layout.setSpacing(theme.SPACE_2)
+        self.list_layout.addStretch(1)
+        self.scroll = QScrollArea()
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.scroll.setWidget(self.list_box)
+        self.empty = make_label("Muted")
+        self.empty.setText(translate("JobsPanel", "Nothing has run yet. Imports, transcriptions and scores show here "
+                                     "with their progress."))
+        self.empty.setWordWrap(True)
+        self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(6, 6, 6, 6)
-        layout.addWidget(splitter)
-        self._items: dict[int, QListWidgetItem] = {}
-        queue.job_changed.connect(self._refresh_job)
-        queue.log_appended.connect(self._append_log)
-        self.job_list.currentItemChanged.connect(self._show_selected_log)
-        self.cancel_button.clicked.connect(self._cancel_selected)
-        self.clear_button.clicked.connect(self._clear_finished)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(theme.SPACE_3)
+        layout.addLayout(header)
+        layout.addWidget(self.scroll, 1)
+        layout.addWidget(self.empty, 1)
+        for job in queue.jobs:
+            self._add_job(job)
+        self._reorder()
+        queue.job_added.connect(self._on_job_added)
+        queue.job_changed.connect(self._on_job_changed)
+        queue.job_finished.connect(self._on_job_finished)
+        queue.jobs_removed.connect(self._on_jobs_removed)
+        queue.log_appended.connect(self._on_log_appended)
 
-    def _selected_job(self) -> Job | None:
-        item = self.job_list.currentItem()
-        if item is None:
+    def card_key(self, job: Job) -> tuple[str, int]:
+        return ("group", job.group_id) if job.group_id is not None else ("job", job.id)
+
+    def section_for(self, job: Job) -> JobSection | None:
+        card = self.cards.get(self.card_key(job))
+        if card is None:
             return None
-        job_id = item.data(Qt.ItemDataRole.UserRole)
-        return next((job for job in self.queue.jobs if job.id == job_id), None)
+        return next((section for section in card.sections() if section.job is job), None)
 
-    def _refresh_job(self, job: Job) -> None:
-        item = self._items.get(job.id)
-        if item is None:
-            item = QListWidgetItem()
-            item.setData(Qt.ItemDataRole.UserRole, job.id)
-            self.job_list.addItem(item)
-            self._items[job.id] = item
-            if self.job_list.currentItem() is None:
-                self.job_list.setCurrentItem(item)
-        item.setText(describe_job(job))
-        icon_name, color = STATUS_ICONS[job.status]
-        item.setIcon(solid_icon(icon_name, color))
-        item.setForeground({
-            JobStatus.FAILED: theme.DANGER, JobStatus.DONE: theme.SUCCESS,
-            JobStatus.RUNNING: theme.ACCENT, JobStatus.CANCELLED: theme.TEXT_MUTED,
-        }.get(job.status, theme.TEXT))
+    def reveal_job(self, job: Job, open_log: bool = False) -> None:
+        section = self.section_for(job)
+        if section is None:
+            return
+        section.reveal(open_log)
+        QTimer.singleShot(0, lambda: self.scroll.ensureWidgetVisible(section, 0, theme.SPACE_3))
 
-    def _append_log(self, job: Job, text: str) -> None:
-        if self._selected_job() is job:
-            self.log_view.moveCursor(QTextCursor.MoveOperation.End)
-            self.log_view.insertPlainText(text)
+    def tick(self) -> None:
+        now = self.queue.clock()
+        for card in self.cards.values():
+            if card.property("state") == JobStatus.RUNNING.value:
+                card.refresh(now)
 
-    def _show_selected_log(self) -> None:
-        job = self._selected_job()
-        self.log_view.setPlainText("" if job is None else job.log)
+    def _add_job(self, job: Job) -> None:
+        key = self.card_key(job)
+        if key in self.cards:
+            return
+        group = self.queue.group_of(job)
+        card: Card
+        if group is not None:
+            card = GroupCard(group, job_work_title)
+            card.cancel_requested.connect(self.queue.cancel_group)
+        else:
+            card = JobCard(job, job_work_title)
+        for section in card.sections():
+            section.cancel_requested.connect(self.queue.cancel)
+        self.cards[key] = card
+        card.refresh(self.queue.clock())
+        self.list_layout.insertWidget(self.list_layout.count() - 1, card)
 
-    def _cancel_selected(self) -> None:
-        job = self._selected_job()
+    def _on_job_added(self, job: Job) -> None:
+        self._add_job(job)
+        self._reorder()
+
+    def _on_job_changed(self, job: Job) -> None:
+        card = self.cards.get(self.card_key(job))
+        if card is None:
+            return
+        was_running = card.property("state") == JobStatus.RUNNING.value
+        card.refresh(self.queue.clock())
+        if was_running != (card.property("state") == JobStatus.RUNNING.value):
+            self._reorder()
+
+    def _on_job_finished(self, job: Job) -> None:
+        self._on_job_changed(job)
+        self._reorder()
+
+    def _on_jobs_removed(self, jobs: list[Job]) -> None:
+        for key in {self.card_key(job) for job in jobs}:
+            card = self.cards.pop(key, None)
+            if card is not None:
+                card.hide()
+                card.deleteLater()
+        self._reorder()
+
+    def _on_log_appended(self, job: Job, text: str) -> None:
+        section = self.section_for(job)
+        if section is not None:
+            section.append_log(text)
+
+    def _card_status(self, card: Card) -> JobStatus:
+        return card.group.status if isinstance(card, GroupCard) else card.job.status
+
+    def _card_sort_key(self, card: Card) -> tuple[int, float]:
+        jobs = card.group.jobs if isinstance(card, GroupCard) else [card.job]
+        newest = max(job.id for job in jobs)
+        return STATUS_ORDER.get(self._card_status(card), 2), -newest
+
+    def _reorder(self) -> None:
+        ordered = sorted(self.cards.values(), key=self._card_sort_key)
+        for index, card in enumerate(ordered):
+            if self.list_layout.indexOf(card) != index:
+                self.list_layout.insertWidget(index, card)
+        active = sum(1 for card in ordered if self._card_status(card) in (JobStatus.RUNNING, JobStatus.QUEUED))
+        if not ordered:
+            count = ""
+        elif active:
+            count = translate("JobsPanel", "{active} in progress, {total} in total").format(active=active,
+                                                                                          total=len(ordered))
+        else:
+            count = translate("JobsPanel", "{total} finished").format(total=len(ordered))
+        set_text(self.count, count)
+        self.clear_button.setEnabled(len(ordered) > active)
+        self.scroll.setVisible(bool(ordered))
+        self.empty.setVisible(not ordered)
+
+
+class JobsPanel(QWidget):
+    """Lo que va dentro del dock de trabajos."""
+
+    job_queued = Signal(str)
+
+    def __init__(self, queue: JobQueue, runner: PipelineRunner, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("JobsPanel")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.queue = queue
+        self.pipeline_view = PipelineView(queue, runner, queue.clock)
+        self.activity = ActivityView(queue)
+        self.pipeline_view.log_requested.connect(lambda job: self.reveal_job(job, open_log=True))
+        self.pipeline_view.job_queued.connect(self.job_queued)
+        self.splitter = QSplitter(Qt.Orientation.Horizontal)
+        self.splitter.setChildrenCollapsible(False)
+        self.splitter.addWidget(self.pipeline_view)
+        self.splitter.addWidget(self.activity)
+        self.splitter.setStretchFactor(0, 2)
+        self.splitter.setStretchFactor(1, 3)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_4, theme.SPACE_3, theme.SPACE_3, theme.SPACE_3)
+        layout.addWidget(self.splitter)
+        self.timer = QTimer(self)
+        self.timer.setInterval(TICK_MILLISECONDS)
+        self.timer.timeout.connect(self._tick)
+        queue.job_added.connect(self._sync_timer)
+        queue.job_finished.connect(self._sync_timer)
+
+    def set_work(self, root: Path | None, title: str = "") -> None:
+        self.pipeline_view.set_work(root, title)
+
+    def reveal_job(self, job: Job | None, open_log: bool = False) -> None:
         if job is not None:
-            self.queue.cancel(job)
+            self.activity.reveal_job(job, open_log)
 
-    def _clear_finished(self) -> None:
-        finished = [job for job in self.queue.jobs
-                    if job.status in (JobStatus.DONE, JobStatus.FAILED, JobStatus.CANCELLED)]
-        for job in finished:
-            item = self._items.pop(job.id, None)
-            if item is not None:
-                self.job_list.takeItem(self.job_list.row(item))
-            self.queue.jobs.remove(job)
+    def reveal_group(self, group: JobGroup) -> None:
+        if group.jobs:
+            self.activity.reveal_job(group.jobs[0])
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        self.pipeline_view.refresh()
+        self._sync_timer()
+
+    def hideEvent(self, event) -> None:
+        super().hideEvent(event)
+        self.timer.stop()
+
+    def _sync_timer(self, _job: Job | None = None) -> None:
+        if self.isVisible() and self.queue.has_active_jobs():
+            self.timer.start()
+        else:
+            self.timer.stop()
+
+    def _tick(self) -> None:
+        if not self.queue.has_active_jobs():
+            self.timer.stop()
+            return
+        self.activity.tick()
+        self.pipeline_view.tick()

@@ -9,17 +9,19 @@ import numpy as np
 from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QCursor, QDesktopServices
 from PySide6.QtWidgets import (
-    QFileDialog, QGraphicsOpacityEffect, QHBoxLayout, QInputDialog, QMenu, QMessageBox, QVBoxLayout, QWidget,
+    QGraphicsOpacityEffect, QHBoxLayout, QInputDialog, QMenu, QMessageBox, QVBoxLayout, QWidget,
 )
 
 from piano_lab import library
 from piano_lab.app import theme
-from piano_lab.app.jobs import JobQueue, JobStatus, pipeline_label, pipeline_steps
+from piano_lab.app.jobs import JobQueue, JobStatus
 from piano_lab.app.keyboard import HandNoteIndex
 from piano_lab.app.markers_store import MarkersDocument
 from piano_lab.app.midi_render import MidiRenderer
 from piano_lab.app.panels import AudioPanel, LoopsPanel, MarkersPanel, PracticePanel, WorkActionsPanel
 from piano_lab.app.piano_roll import RollLayer
+from piano_lab.app.pipeline_runner import PipelineRunner
+from piano_lab.app.pipeline_view import ask_score_pdf
 from piano_lab.app.player import (
     DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, ListeningMode, MpvVideoWidget, PlayerController, listening_label,
 )
@@ -72,17 +74,19 @@ class LoadedSource:
 
 class WorkView(QWidget):
     library_requested = Signal()
-    jobs_requested = Signal()
+    job_queued = Signal(str)
     message_posted = Signal(str)
     work_converted = Signal(object)
     title_changed = Signal(str)
     fullscreen_requested = Signal(bool)
     state_changed = Signal()
 
-    def __init__(self, queue: JobQueue, settings: AppSettings | None = None, parent: QWidget | None = None) -> None:
+    def __init__(self, queue: JobQueue, settings: AppSettings | None = None, runner: PipelineRunner | None = None,
+                 parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.queue = queue
         self.settings = settings or AppSettings()
+        self.runner = runner or PipelineRunner(queue, self.settings)
         self.paths: WorkPaths | None = None
         self.work_document: dict = {}
         self.is_quick = False
@@ -244,6 +248,8 @@ class WorkView(QWidget):
         self.actions_panel.open_score_requested.connect(self.open_score)
         self.actions_panel.import_pdf_requested.connect(self.import_pdf)
         self.actions_panel.convert_requested.connect(self.convert_to_project)
+        self.actions_panel.includes_video_changed.connect(self._on_includes_video_changed)
+        self.runner.includes_video_changed.connect(self._on_runner_includes_video)
         self.queue.job_finished.connect(self._on_job_finished)
 
     def callbacks(self) -> dict:
@@ -332,6 +338,7 @@ class WorkView(QWidget):
         self.is_quick = paths.root.parent == library.QUICK_ROOT
         self.title_changed.emit(str(document.get("title") or paths.root.name))
         self.actions_panel.set_is_quick(self.is_quick)
+        self.actions_panel.set_includes_video(self.runner.includes_video(paths.root))
         self.controller.stop_practice()
         self.controller.set_loop(None, None)
         self.controller.set_speed_percent(self.settings.work_speed(paths.root))
@@ -945,20 +952,29 @@ class WorkView(QWidget):
     def run_step(self, step: str) -> None:
         if self.paths is None:
             return
-        arguments = [step, str(self.paths.root)]
+        extra_arguments: tuple[str, ...] = ()
         if step == "score":
             source = self.source_combo.currentText()
             if not source:
                 self.message_posted.emit(self.tr("There is no note source to build the score from."))
                 return
-            arguments.append(source)
-        self.queue.enqueue(pipeline_label(step), arguments, self.paths.root)
-        self.message_posted.emit(self.tr("Queued: {step}").format(step=pipeline_label(step)))
-        self.jobs_requested.emit()
+            extra_arguments = (source,)
+        job = self.runner.run_stage(self.paths.root, step, extra_arguments=extra_arguments)
+        self.job_queued.emit(job.label)
 
     def run_pipeline(self, include_video: bool) -> None:
-        for step in pipeline_steps(include_video):
-            self.run_step(step)
+        if self.paths is None:
+            return
+        group = self.runner.run_full_pipeline(self.paths.root, include_video)
+        self.job_queued.emit(group.label)
+
+    def _on_includes_video_changed(self, value: bool) -> None:
+        if self.paths is not None:
+            self.runner.set_includes_video(self.paths.root, value)
+
+    def _on_runner_includes_video(self, root: Path, value: bool) -> None:
+        if self.paths is not None and root == self.paths.root:
+            self.actions_panel.set_includes_video(value)
 
     def _on_job_finished(self, job) -> None:
         if self.paths is not None and job.work_root == self.paths.root and job.status == JobStatus.DONE:
@@ -992,19 +1008,16 @@ class WorkView(QWidget):
     def import_pdf(self) -> None:
         if self.paths is None:
             return
-        pdf, _filter = QFileDialog.getOpenFileName(self, self.tr("Import PDF score"), str(Path.home()), "PDF (*.pdf)")
-        if pdf:
-            label = self.tr("Import PDF score (OMR)")
-            self.queue.enqueue(label, ["pdf2midi", pdf, str(self.paths.transcription_dir)], self.paths.root)
-            self.message_posted.emit(self.tr("Queued: {step}").format(step=label))
-            self.jobs_requested.emit()
+        pdf = ask_score_pdf(self)
+        if pdf is not None:
+            job = self.runner.run_stage(self.paths.root, "pdf2midi", pdf=pdf)
+            self.job_queued.emit(job.label)
 
     def convert_to_project(self) -> None:
         if self.paths is None or not self.is_quick:
             return
         title = self.tr("Convert to project")
-        if any(job.work_root == self.paths.root and job.status in (JobStatus.QUEUED, JobStatus.RUNNING)
-               for job in self.queue.jobs):
+        if self.queue.has_active_jobs(self.paths.root):
             QMessageBox.warning(self, title, self.tr("This work has jobs in progress: wait for them to finish."))
             return
         suggestion = str(self.work_document.get("title") or self.paths.root.name)

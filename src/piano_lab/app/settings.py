@@ -158,6 +158,32 @@ class AppSettings:
         self.store.setValue(f"works/{key}/position", round(float(position), 2))
         self.store.setValue(f"works/{key}/speed", int(speed))
 
+    def work_falling_notes(self, root: Path) -> bool | None:
+        """Si la obra es un video de notas que caen (agrega transcribir video y unir); None si nunca se eligió."""
+        value = self.store.value(f"works/{work_key(root)}/falling_notes", "")
+        text = str(value).lower()
+        return None if text not in ("true", "false") else text == "true"
+
+    def set_work_falling_notes(self, root: Path, value: bool) -> None:
+        self.store.setValue(f"works/{work_key(root)}/falling_notes", "true" if value else "false")
+
+    @property
+    def jobs_visible(self) -> bool:
+        return str(self.store.value("view/jobs_visible", "false")).lower() == "true"
+
+    @jobs_visible.setter
+    def jobs_visible(self, value: bool) -> None:
+        self.store.setValue("view/jobs_visible", "true" if value else "false")
+
+    @property
+    def jobs_height(self) -> int:
+        """Alto del panel de trabajos en píxeles lógicos; 0 si todavía no se ajustó."""
+        return max(0, int(self._float("view/jobs_height", 0)))
+
+    @jobs_height.setter
+    def jobs_height(self, value: int) -> None:
+        self.store.setValue("view/jobs_height", int(value))
+
     @property
     def last_work(self) -> Path | None:
         value = str(self.store.value("session/last_work", ""))

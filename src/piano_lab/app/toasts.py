@@ -1,8 +1,12 @@
 """Avisos no bloqueantes (toasts) apilados abajo a la derecha; se van solos con un fundido."""
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from PySide6.QtCore import QEasingCurve, QEvent, QPropertyAnimation, QSize, Qt, QTimer
-from PySide6.QtWidgets import QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget,
+)
 
 from piano_lab.app import theme
 from piano_lab.app.controls import IconButton
@@ -19,7 +23,10 @@ MAX_TOASTS = 4
 
 
 class Toast(QFrame):
-    def __init__(self, text: str, kind: str, parent: QWidget) -> None:
+    """Un aviso; con `action_text` suma un botón (por ejemplo, ver el detalle de un trabajo que falló)."""
+
+    def __init__(self, text: str, kind: str, parent: QWidget, action_text: str = "",
+                 on_action: Callable[[], None] | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("Toast")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
@@ -33,11 +40,24 @@ class Toast(QFrame):
         message.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         close = IconButton("ph.x", size=24)
         close.clicked.connect(self.dismiss)
+        body = QVBoxLayout()
+        body.setContentsMargins(0, 0, 0, 0)
+        body.setSpacing(theme.SPACE_2)
+        body.addWidget(message)
+        if action_text and on_action is not None:
+            action = QPushButton(action_text)
+            action.setProperty("size", "small")
+            action.setProperty("variant", "ghost")
+            action.setCursor(Qt.CursorShape.PointingHandCursor)
+            action.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            action.clicked.connect(on_action)
+            action.clicked.connect(self.dismiss)
+            body.addWidget(action, 0, Qt.AlignmentFlag.AlignLeft)
         layout = QHBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_3, theme.SPACE_3, theme.SPACE_2, theme.SPACE_3)
         layout.setSpacing(theme.SPACE_3)
         layout.addWidget(badge, 0, Qt.AlignmentFlag.AlignTop)
-        layout.addWidget(message, 1)
+        layout.addLayout(body, 1)
         layout.addWidget(close, 0, Qt.AlignmentFlag.AlignTop)
         self._effect = QGraphicsOpacityEffect(self)
         self._effect.setOpacity(0.0)
@@ -91,11 +111,12 @@ class ToastHost(QWidget):
         self.bottom_offset = 0
         self._reposition()
 
-    def show_message(self, text: str, kind: str = "info") -> Toast:
+    def show_message(self, text: str, kind: str = "info", action_text: str = "",
+                     on_action: Callable[[], None] | None = None) -> Toast:
         toasts = self.toasts()
         if len(toasts) >= MAX_TOASTS:
             toasts[0].dismiss()
-        toast = Toast(text, kind, self)
+        toast = Toast(text, kind, self, action_text, on_action)
         toast.destroyed.connect(lambda _object=None: QTimer.singleShot(0, self._reposition))
         self._column.addWidget(toast)
         self._reposition()

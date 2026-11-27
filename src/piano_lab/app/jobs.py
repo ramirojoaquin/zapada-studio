@@ -1,20 +1,33 @@
-"""Cola de trabajos en segundo plano: cada paso del pipeline corre como subproceso de run.sh (QProcess)."""
+"""Cola de trabajos en segundo plano: cada paso del pipeline corre como subproceso de run.sh (QProcess).
+
+El progreso llega por el protocolo de piano_lab.progress (docs/formats.md): el plan de pasos del trabajo y, por
+paso, inicio, avance medido, fin, salto o falla. Acá vive el modelo (Job, StepProgress, JobGroup), puro y
+probable sin procesos, y la cola que lo alimenta. Las líneas del protocolo no van al log: el log es la salida
+propia del programa.
+"""
 from __future__ import annotations
 
 import itertools
 import logging
-import re
+import time
+from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import datetime
 from enum import Enum
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QObject, QProcess, QProcessEnvironment, QT_TRANSLATE_NOOP, Signal
+from PySide6.QtCore import QCoreApplication, QObject, QProcess, QProcessEnvironment, Signal
+
+from piano_lab.pipeline import STAGES_BY_ID
+from piano_lab.progress import ProtocolError, parse_line
 
 logger = logging.getLogger(__name__)
 
 RUN_SCRIPT = Path(__file__).resolve().parents[3] / "run.sh"
-PROGRESS_LINE = re.compile(r"^(?P<step>.+?) \((?P<percent>\d+)%\)$")
 LOG_LIMIT_CHARACTERS = 200_000
+THROUGHPUT_WINDOW_SECONDS = 30.0
+MIN_THROUGHPUT_SPAN_SECONDS = 3.0
 
 
 class JobStatus(Enum):
@@ -25,97 +38,353 @@ class JobStatus(Enum):
     CANCELLED = "cancelled"
 
 
+class StepStatus(Enum):
+    PENDING = "pending"
+    RUNNING = "running"
+    DONE = "done"
+    FAILED = "failed"
+    SKIPPED = "skipped"
+    CANCELLED = "cancelled"
+
+
+ACTIVE_STATUSES = (JobStatus.QUEUED, JobStatus.RUNNING)
+FINISHED_STEP_STATUSES = (StepStatus.DONE, StepStatus.SKIPPED)
+
+
+@dataclass
+class StepProgress:
+    """Un paso del plan de un trabajo con su último avance informado (tiempos en segundos monótonos)."""
+
+    id: str
+    weight: float = 1.0
+    status: StepStatus = StepStatus.PENDING
+    done: float | None = None
+    total: float | None = None
+    unit: str = ""
+    rate: float | None = None
+    remaining: float | None = None
+    reported_at: float | None = None
+    error: str = ""
+    started_at: float | None = None
+    finished_at: float | None = None
+
+    @property
+    def fraction(self) -> float | None:
+        """0 a 1 si el paso sabe su total; None si es indeterminado (nunca se inventa una fracción)."""
+        if self.status in FINISHED_STEP_STATUSES:
+            return 1.0
+        if self.done is None or not self.total:
+            return None
+        return max(0.0, min(1.0, self.done / self.total))
+
+    def duration(self, now: float) -> float | None:
+        if self.started_at is None:
+            return None
+        return (self.finished_at if self.finished_at is not None else now) - self.started_at
+
+    def remaining_at(self, now: float) -> float | None:
+        """Lo que informó el CLI, descontado el tiempo que pasó desde ese informe."""
+        if self.remaining is None or self.reported_at is None:
+            return None
+        return max(0.0, self.remaining - (now - self.reported_at))
+
+
+class ThroughputWindow:
+    """Fracción general medida en los últimos THROUGHPUT_WINDOW_SECONDS: de su pendiente sale el tiempo restante."""
+
+    def __init__(self) -> None:
+        self.samples: deque[tuple[float, float]] = deque()
+
+    def add(self, now: float, fraction: float | None) -> None:
+        if fraction is None:
+            return
+        self.samples.append((now, fraction))
+        while self.samples and now - self.samples[0][0] > THROUGHPUT_WINDOW_SECONDS:
+            self.samples.popleft()
+
+    def remaining(self, now: float) -> float | None:
+        if len(self.samples) < 2:
+            return None
+        (first_time, first_fraction), (last_time, last_fraction) = self.samples[0], self.samples[-1]
+        span = last_time - first_time
+        if span < MIN_THROUGHPUT_SPAN_SECONDS or last_fraction <= first_fraction:
+            return None
+        slope = (last_fraction - first_fraction) / span
+        return max(0.0, (1.0 - last_fraction) / slope - (now - last_time))
+
+
 @dataclass
 class Job:
     id: int
     label: str
     arguments: list[str]
     work_root: Path | None = None
+    stage: str = ""
+    group_id: int | None = None
+    before_start: Callable[[Job], None] | None = field(default=None, repr=False)
+    work_title: str = ""
     status: JobStatus = JobStatus.QUEUED
-    step: str = ""
-    fraction: float | None = None
+    steps: list[StepProgress] = field(default_factory=list)
     log: str = ""
+    error: str = ""
     exit_code: int | None = None
-    on_finished_note: str = field(default="", repr=False)
+    started_at: float | None = None
+    finished_at: float | None = None
+    finished_wall: datetime | None = None
+    throughput: ThroughputWindow = field(default_factory=ThroughputWindow, repr=False)
+
+    @property
+    def is_active(self) -> bool:
+        return self.status in ACTIVE_STATUSES
+
+    def step(self, step_id: str) -> StepProgress | None:
+        return next((step for step in self.steps if step.id == step_id), None)
+
+    @property
+    def current_step(self) -> StepProgress | None:
+        """El paso en curso; con dos a la vez (fetch baja video y audio juntos), el último que empezó."""
+        running = [step for step in self.steps if step.status == StepStatus.RUNNING]
+        return max(running, key=lambda step: step.started_at or 0.0) if running else None
+
+    @property
+    def failed_step(self) -> StepProgress | None:
+        return next((step for step in self.steps if step.status == StepStatus.FAILED), None)
+
+    def overall_fraction(self) -> float | None:
+        """Promedio pesado por el plan: hechos y saltados cuentan entero, el que corre su fracción, y uno
+        indeterminado cero. Sin plan no hay fracción, salvo un trabajo terminado bien."""
+        if self.status == JobStatus.DONE:
+            return 1.0
+        total_weight = sum(step.weight for step in self.steps)
+        if total_weight <= 0:
+            return None
+        done_weight = sum(step.weight * (step.fraction or 0.0) for step in self.steps)
+        return done_weight / total_weight
+
+    def elapsed(self, now: float) -> float | None:
+        if self.started_at is None:
+            return None
+        return (self.finished_at if self.finished_at is not None else now) - self.started_at
+
+    def remaining(self, now: float) -> float | None:
+        """Medido, nunca estimado de antemano: con solo el último paso por delante vale el restante que informa el
+        CLI; si quedan más, la pendiente de la barra general en la ventana de THROUGHPUT_WINDOW_SECONDS."""
+        if self.status != JobStatus.RUNNING:
+            return None
+        has_pending = any(step.status == StepStatus.PENDING for step in self.steps)
+        current = self.current_step
+        if not has_pending and current is not None:
+            return current.remaining_at(now)
+        return self.throughput.remaining(now)
 
 
-PIPELINE_LABELS = {
-    "transcribe-audio": QT_TRANSLATE_NOOP("Pipeline", "Transcribe audio"),
-    "analyze": QT_TRANSLATE_NOOP("Pipeline", "Analyze (spectrogram)"),
-    "transcribe-video": QT_TRANSLATE_NOOP("Pipeline", "Transcribe video (falling notes)"),
-    "fuse": QT_TRANSLATE_NOOP("Pipeline", "Fuse video and audio"),
-    "score": QT_TRANSLATE_NOOP("Pipeline", "Generate score (draft)"),
-}
+@dataclass
+class JobGroup:
+    """Varios pasos de una misma obra encolados juntos ("correr lo que falta"): una barra general entre todos."""
+
+    id: int
+    label: str
+    work_root: Path
+    jobs: list[Job] = field(default_factory=list)
+    throughput: ThroughputWindow = field(default_factory=ThroughputWindow, repr=False)
+
+    @property
+    def status(self) -> JobStatus:
+        statuses = {job.status for job in self.jobs}
+        if JobStatus.RUNNING in statuses:
+            return JobStatus.RUNNING
+        if JobStatus.QUEUED in statuses:
+            return JobStatus.QUEUED
+        for status in (JobStatus.FAILED, JobStatus.CANCELLED):
+            if status in statuses:
+                return status
+        return JobStatus.DONE
+
+    @property
+    def is_active(self) -> bool:
+        return self.status in ACTIVE_STATUSES
+
+    def overall_fraction(self) -> float:
+        weights = [STAGES_BY_ID[job.stage].weight if job.stage in STAGES_BY_ID else 1.0 for job in self.jobs]
+        total = sum(weights) or 1.0
+        return sum(weight * (job.overall_fraction() or 0.0) for weight, job in zip(weights, self.jobs)) / total
+
+    def elapsed(self, now: float) -> float | None:
+        starts = [job.started_at for job in self.jobs if job.started_at is not None]
+        if not starts:
+            return None
+        ends = [job.finished_at for job in self.jobs if job.finished_at is not None]
+        end = now if self.is_active or not ends else max(ends)
+        return end - min(starts)
+
+    def remaining(self, now: float) -> float | None:
+        if self.status != JobStatus.RUNNING:
+            return None
+        unfinished = [job for job in self.jobs if job.is_active]
+        if len(unfinished) == 1:
+            return unfinished[0].remaining(now)
+        return self.throughput.remaining(now)
 
 
-STATUS_LABELS = {
-    JobStatus.QUEUED: QT_TRANSLATE_NOOP("Jobs", "Queued"),
-    JobStatus.RUNNING: QT_TRANSLATE_NOOP("Jobs", "Running"),
-    JobStatus.DONE: QT_TRANSLATE_NOOP("Jobs", "Done"),
-    JobStatus.FAILED: QT_TRANSLATE_NOOP("Jobs", "Failed"),
-    JobStatus.CANCELLED: QT_TRANSLATE_NOOP("Jobs", "Cancelled"),
-}
+def apply_event(job: Job, event: dict, now: float) -> None:
+    """Aplica un evento del protocolo al modelo del trabajo. Un paso que no estaba en el plan se agrega al final."""
+    kind = event["event"]
+    if kind == "plan":
+        job.steps = [StepProgress(str(step["id"]), float(step.get("weight", 1.0))) for step in event["steps"]]
+        return
+    step = job.step(event["step"])
+    if step is None:
+        step = StepProgress(event["step"])
+        job.steps.append(step)
+    if kind == "start":
+        step.status, step.started_at, step.finished_at = StepStatus.RUNNING, now, None
+        step.done = step.total = step.rate = step.remaining = None
+        step.error = ""
+    elif kind == "progress":
+        if step.status == StepStatus.PENDING:
+            step.status, step.started_at = StepStatus.RUNNING, now
+        step.done, step.total, step.unit = float(event["done"]), event.get("total"), str(event["unit"])
+        step.rate, step.remaining, step.reported_at = event.get("rate"), event.get("remaining"), now
+    elif kind in ("done", "skip"):
+        step.status = StepStatus.DONE if kind == "done" else StepStatus.SKIPPED
+        step.finished_at = now
+        if step.started_at is None:
+            step.started_at = now
+        if kind == "done" and step.total is not None:
+            step.done = step.total
+    elif kind == "fail":
+        step.status, step.finished_at = StepStatus.FAILED, now
+        step.error = str(event.get("error", ""))
+        if step.started_at is None:
+            step.started_at = now
+    job.throughput.add(now, job.overall_fraction())
 
 
-def pipeline_label(step: str) -> str:
-    return QCoreApplication.translate("Pipeline", PIPELINE_LABELS[step])
+def settle_steps(job: Job, now: float) -> None:
+    """Al terminar el proceso: lo que quedó corriendo falló (o se canceló) con el trabajo."""
+    leftover = StepStatus.CANCELLED if job.status == JobStatus.CANCELLED else StepStatus.FAILED
+    for step in job.steps:
+        if step.status == StepStatus.RUNNING:
+            step.status = StepStatus.DONE if job.status == JobStatus.DONE else leftover
+            step.finished_at = now
 
 
-def status_label(status: JobStatus) -> str:
-    return QCoreApplication.translate("Jobs", STATUS_LABELS[status])
+def dependent_stages(stage: str) -> set[str]:
+    """Pasos que necesitan (directa o indirectamente, por `requires`) a `stage`."""
+    found: set[str] = set()
+    frontier = {stage}
+    while frontier:
+        frontier = {other.id for other in STAGES_BY_ID.values()
+                    if set(other.requires) & frontier and other.id not in found}
+        found |= frontier
+    return found
 
 
-def pipeline_steps(include_video: bool) -> list[str]:
-    """Pasos del pipeline en orden: el audio primero para tener piano roll cuanto antes."""
-    steps = ["transcribe-audio", "analyze"]
-    if include_video:
-        steps += ["transcribe-video", "fuse"]
-    return steps
+def translate(context: str, text: str) -> str:
+    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto")."""
+    return QCoreApplication.translate(context, text)
 
 
-def parse_progress_line(line: str) -> tuple[str, float | None]:
-    """Interpreta 'Paso (45%)' de fetch; cualquier otra línea es solo el paso en curso."""
-    match = PROGRESS_LINE.match(line.strip())
-    if match:
-        return match["step"], int(match["percent"]) / 100
-    return line.strip(), None
+@dataclass(frozen=True)
+class JobRequest:
+    label: str
+    arguments: list[str]
+    stage: str = ""
+    before_start: Callable[[Job], None] | None = None
+    work_title: str = ""
 
 
 class JobQueue(QObject):
-    """Ejecuta un trabajo a la vez (la GPU se comparte), en el orden en que se encolan."""
+    """Ejecuta un trabajo a la vez (la GPU se comparte), en el orden en que se encolan.
 
+    `job_changed` se emite a lo sumo una vez por lectura del proceso aunque lleguen varios eventos juntos.
+    """
+
+    job_added = Signal(object)
     job_changed = Signal(object)
     job_finished = Signal(object)
+    jobs_removed = Signal(list)
     log_appended = Signal(object, str)
 
-    def __init__(self, parent: QObject | None = None) -> None:
+    def __init__(self, parent: QObject | None = None, clock: Callable[[], float] = time.monotonic) -> None:
         super().__init__(parent)
+        self.clock = clock
         self.jobs: list[Job] = []
-        self._counter = itertools.count(1)
+        self.groups: dict[int, JobGroup] = {}
+        self._job_ids = itertools.count(1)
+        self._group_ids = itertools.count(1)
         self._process: QProcess | None = None
         self._current: Job | None = None
+        self._pending_text = ""
 
-    def enqueue(self, label: str, arguments: list[str], work_root: Path | None = None) -> Job:
-        job = Job(id=next(self._counter), label=label, arguments=arguments, work_root=work_root)
-        self.jobs.append(job)
-        self.job_changed.emit(job)
+    def enqueue(self, label: str, arguments: list[str], work_root: Path | None = None, stage: str = "",
+                before_start: Callable[[Job], None] | None = None, work_title: str = "") -> Job:
+        job = self._add(JobRequest(label, arguments, stage, before_start, work_title), work_root, None)
+        self.job_added.emit(job)
         self._start_next()
         return job
 
-    def has_active_jobs(self) -> bool:
-        return any(job.status in (JobStatus.QUEUED, JobStatus.RUNNING) for job in self.jobs)
+    def enqueue_group(self, label: str, work_root: Path, requests: list[JobRequest]) -> JobGroup:
+        """job_added sale recién con el grupo completo, así quien lo escucha ya ve todos sus trabajos."""
+        group = JobGroup(next(self._group_ids), label, work_root)
+        self.groups[group.id] = group
+        group.jobs = [self._add(request, work_root, group.id) for request in requests]
+        for job in group.jobs:
+            self.job_added.emit(job)
+        self._start_next()
+        return group
+
+    def _add(self, request: JobRequest, work_root: Path | None, group_id: int | None) -> Job:
+        job = Job(next(self._job_ids), request.label, list(request.arguments), work_root, request.stage or
+                  (request.arguments[0] if request.arguments else ""), group_id, request.before_start,
+                  request.work_title)
+        self.jobs.append(job)
+        return job
+
+    def group_of(self, job: Job) -> JobGroup | None:
+        return None if job.group_id is None else self.groups.get(job.group_id)
+
+    def has_active_jobs(self, work_root: Path | None = None) -> bool:
+        return any(job.is_active and (work_root is None or job.work_root == work_root) for job in self.jobs)
+
+    def active_job(self, work_root: Path, stage: str) -> Job | None:
+        return next((job for job in self.jobs if job.is_active and job.work_root == work_root
+                     and job.stage == stage), None)
+
+    def last_job(self, work_root: Path, stage: str) -> Job | None:
+        return next((job for job in reversed(self.jobs) if job.work_root == work_root and job.stage == stage), None)
+
+    def active_stages(self, work_root: Path) -> set[str]:
+        return {job.stage for job in self.jobs if job.is_active and job.work_root == work_root}
 
     def cancel(self, job: Job) -> None:
         if job.status == JobStatus.QUEUED:
             job.status = JobStatus.CANCELLED
+            job.finished_at, job.finished_wall = self.clock(), datetime.now()
             self.job_changed.emit(job)
+            self.job_finished.emit(job)
         elif job.status == JobStatus.RUNNING and self._process is not None:
             job.status = JobStatus.CANCELLED
             self._process.terminate()
 
+    def cancel_group(self, group: JobGroup) -> None:
+        for job in reversed(group.jobs):
+            self.cancel(job)
+
     def cancel_all(self) -> None:
         for job in list(self.jobs):
             self.cancel(job)
+
+    def clear_finished(self) -> None:
+        """Saca del historial los trabajos terminados; un grupo se va cuando terminaron todos los suyos."""
+        removed = [job for job in self.jobs if not job.is_active and
+                   (job.group_id is None or not self.groups[job.group_id].is_active)]
+        if not removed:
+            return
+        self.jobs = [job for job in self.jobs if job not in removed]
+        for group_id in {job.group_id for job in removed if job.group_id is not None}:
+            self.groups.pop(group_id, None)
+        self.jobs_removed.emit(removed)
 
     def _start_next(self) -> None:
         if self._current is not None:
@@ -124,6 +393,17 @@ class JobQueue(QObject):
         if queued is None:
             return
         self._current = queued
+        queued.status = JobStatus.RUNNING
+        queued.started_at = self.clock()
+        if queued.before_start is not None:
+            try:
+                queued.before_start(queued)
+            except OSError as error:
+                logger.error("Trabajo %s: no se pudo preparar (%s): %s", queued.id, queued.label, error)
+                queued.error = translate("Jobs", "Could not back up the previous results: {error}").format(error=error)
+                queued.log += queued.error + "\n"
+                self._finish(queued, JobStatus.FAILED, exit_code=None)
+                return
         process = QProcess(self)
         process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         environment = QProcessEnvironment.systemEnvironment()
@@ -133,7 +413,7 @@ class JobQueue(QObject):
         process.finished.connect(self._on_finished)
         process.errorOccurred.connect(self._on_error)
         self._process = process
-        queued.status = JobStatus.RUNNING
+        self._pending_text = ""
         self.job_changed.emit(queued)
         logger.info("Trabajo %s: %s %s", queued.id, RUN_SCRIPT, queued.arguments)
         process.start(str(RUN_SCRIPT), queued.arguments)
@@ -141,23 +421,43 @@ class JobQueue(QObject):
     def _read_output(self) -> None:
         if self._process is None or self._current is None:
             return
-        job = self._current
         text = bytes(self._process.readAllStandardOutput().data()).decode("utf-8", errors="replace")
-        job.log = (job.log + text)[-LOG_LIMIT_CHARACTERS:]
-        for line in text.replace("\r", "\n").splitlines():
-            if line.strip():
-                step, fraction = parse_progress_line(line)
-                job.step = step
-                if fraction is not None:
-                    job.fraction = fraction
-        self.log_appended.emit(job, text)
-        self.job_changed.emit(job)
+        self._consume(self._current, text, is_final=False)
+
+    def _consume(self, job: Job, text: str, is_final: bool) -> None:
+        """Separa líneas completas (la última puede llegar partida), aplica los eventos y deja el resto en el log."""
+        buffered = (self._pending_text + text).replace("\r\n", "\n").replace("\r", "\n")
+        lines = buffered.split("\n")
+        self._pending_text = "" if is_final else lines.pop()
+        log_lines: list[str] = []
+        now = self.clock()
+        has_events = False
+        for line in lines:
+            try:
+                event = parse_line(line)
+            except ProtocolError as error:
+                logger.warning("Trabajo %s: línea de progreso inválida (%s): %s", job.id, error, line[:120])
+                event = None
+            if event is None:
+                log_lines.append(line)
+                continue
+            apply_event(job, event, now)
+            has_events = True
+        group = self.group_of(job)
+        if has_events and group is not None:
+            group.throughput.add(now, group.overall_fraction())
+        log_text = "".join(line + "\n" for line in log_lines)
+        if log_text.strip():
+            job.log = (job.log + log_text)[-LOG_LIMIT_CHARACTERS:]
+            self.log_appended.emit(job, log_text)
+        if has_events or log_text.strip():
+            self.job_changed.emit(job)
 
     def _on_error(self, error: QProcess.ProcessError) -> None:
         if error == QProcess.ProcessError.FailedToStart and self._current is not None:
             job = self._current
-            failure = QCoreApplication.translate("Jobs", "Could not start {script}").format(script=RUN_SCRIPT)
-            job.log += f"\n{failure}\n"
+            job.error = translate("Jobs", "Could not start {script}").format(script=RUN_SCRIPT)
+            job.log += f"\n{job.error}\n"
             logger.error("No se pudo iniciar el trabajo %s (%s)", job.id, RUN_SCRIPT)
             self._finish(job, JobStatus.FAILED, exit_code=None)
 
@@ -166,21 +466,43 @@ class JobQueue(QObject):
             return
         job = self._current
         self._read_output()
+        self._consume(job, "", is_final=True)
         if job.status == JobStatus.CANCELLED:
             self._finish(job, JobStatus.CANCELLED, exit_code)
         elif exit_code == 0:
-            job.fraction = 1.0
             self._finish(job, JobStatus.DONE, exit_code)
         else:
             logger.error("El trabajo %s (%s) terminó con código %s", job.id, job.label, exit_code)
+            failed = job.failed_step
+            job.error = failed.error if failed is not None and failed.error else last_log_line(job.log)
             self._finish(job, JobStatus.FAILED, exit_code)
 
     def _finish(self, job: Job, status: JobStatus, exit_code: int | None) -> None:
-        job.status = status
-        job.exit_code = exit_code
+        now = self.clock()
+        job.status, job.exit_code = status, exit_code
+        job.finished_at, job.finished_wall = now, datetime.now()
+        settle_steps(job, now)
         process, self._process, self._current = self._process, None, None
         if process is not None:
             process.deleteLater()
         self.job_changed.emit(job)
         self.job_finished.emit(job)
+        if status == JobStatus.FAILED:
+            self._cancel_dependents(job)
         self._start_next()
+
+    def _cancel_dependents(self, failed: Job) -> None:
+        """En un grupo, lo que necesitaba el paso que falló no corre: queda cancelado con el motivo."""
+        group = self.group_of(failed)
+        if group is None:
+            return
+        dependents = dependent_stages(failed.stage)
+        for job in group.jobs:
+            if job.status == JobStatus.QUEUED and job.stage in dependents:
+                job.error = translate("Jobs", "Not run: a step it needs failed")
+                self.cancel(job)
+
+
+def last_log_line(log: str) -> str:
+    """La última línea con texto del log: suele ser el error del programa."""
+    return next((line.strip() for line in reversed(log.splitlines()) if line.strip()), "")

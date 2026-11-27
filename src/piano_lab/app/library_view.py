@@ -7,10 +7,12 @@ import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
-from PySide6.QtCore import QAbstractListModel, QCoreApplication, QModelIndex, QProcess, QRect, QRectF, QSize, Qt, Signal
+from PySide6.QtCore import (
+    QAbstractListModel, QCoreApplication, QModelIndex, QPoint, QProcess, QRect, QRectF, QSize, Qt, Signal,
+)
 from PySide6.QtGui import QColor, QFont, QImage, QKeySequence, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (
-    QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListView, QPushButton,
+    QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListView, QMenu, QPushButton,
     QRadioButton, QStackedWidget, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QVBoxLayout, QWidget,
 )
 
@@ -27,6 +29,7 @@ CARD_HEIGHT = 228
 THUMB_HEIGHT = 158
 VIDEO_SUFFIXES = (".mp4", ".mkv", ".webm", ".mov", ".avi")
 ENTRY_ROLE = Qt.ItemDataRole.UserRole
+ACTIVITY_BAR_HEIGHT = 3
 
 
 def format_duration(seconds: float) -> str:
@@ -56,19 +59,29 @@ def read_thumbnail(path: Path) -> QImage:
 
 
 class LibraryModel(QAbstractListModel):
+    """Las obras visibles, antecedidas por las que se están importando (`pending`, todavía sin obra.json).
+
+    `activity` guarda, por obra con trabajos en marcha, el avance cuantizado al ancho de la tarjeta (None si no
+    se sabe), así una tarjeta se repinta solo cuando su barra cambia de píxel.
+    """
+
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
         self.entries: list[library.WorkEntry] = []
+        self.pending: list[library.WorkEntry] = []
+        self.visible: list[library.WorkEntry] = []
+        self._known_roots: set[Path] = set()
+        self.activity: dict[Path, int | None] = {}
         self.thumbnails: dict[Path, QPixmap] = {}
         self._scaled: dict[tuple[Path, int, int], QPixmap] = {}
 
     def rowCount(self, parent=QModelIndex()) -> int:
-        return 0 if parent.isValid() else len(self.entries)
+        return 0 if parent.isValid() else len(self.visible)
 
     def data(self, index: QModelIndex, role: int = Qt.ItemDataRole.DisplayRole):
         if not index.isValid():
             return None
-        entry = self.entries[index.row()]
+        entry = self.visible[index.row()]
         if role == ENTRY_ROLE:
             return entry
         if role == Qt.ItemDataRole.DisplayRole:
@@ -80,13 +93,50 @@ class LibraryModel(QAbstractListModel):
     def set_entries(self, entries: list[library.WorkEntry]) -> None:
         self.beginResetModel()
         self.entries = entries
+        self._update_visible()
         self.endResetModel()
+
+    def set_pending(self, pending: list[library.WorkEntry]) -> None:
+        roots = [entry.root for entry in pending]
+        if roots == [entry.root for entry in self.pending]:
+            return
+        self.beginResetModel()
+        self.pending = pending
+        self._update_visible()
+        self.endResetModel()
+
+    def _update_visible(self) -> None:
+        self._known_roots = {entry.root for entry in self.entries}
+        self.visible = [entry for entry in self.pending if entry.root not in self._known_roots] + self.entries
+
+    def is_pending(self, entry: library.WorkEntry) -> bool:
+        return entry.root not in self._known_roots
+
+    def set_activity(self, activity: dict[Path, float | None]) -> None:
+        quantized = {root: None if fraction is None else round(max(0.0, min(1.0, fraction)) * CARD_WIDTH)
+                     for root, fraction in activity.items()}
+        changed = {root for root in quantized.keys() | self.activity.keys()
+                   if quantized.get(root, -1) != self.activity.get(root, -1)}
+        self.activity = quantized
+        self._emit_changed(changed)
+
+    def activity_fraction(self, root: Path) -> tuple[bool, float | None]:
+        """(hay trabajos en marcha, avance o None si no se sabe)."""
+        if root not in self.activity:
+            return False, None
+        step = self.activity[root]
+        return True, None if step is None else step / CARD_WIDTH
 
     def set_thumbnail(self, root: Path, pixmap: QPixmap) -> None:
         self.thumbnails[root] = pixmap
         self._scaled = {key: scaled for key, scaled in self._scaled.items() if key[0] != root}
-        for row, entry in enumerate(self.entries):
-            if entry.root == root:
+        self._emit_changed({root})
+
+    def _emit_changed(self, roots: set[Path]) -> None:
+        if not roots:
+            return
+        for row, entry in enumerate(self.visible):
+            if entry.root in roots:
                 self.dataChanged.emit(self.index(row), self.index(row))
 
     def scaled_thumbnail(self, root: Path, size: QSize) -> QPixmap | None:
@@ -104,7 +154,8 @@ class LibraryModel(QAbstractListModel):
 
 
 class WorkCardDelegate(QStyledItemDelegate):
-    """Tarjeta: miniatura con la duración encima, título y una línea con el tipo y las fuentes."""
+    """Tarjeta: miniatura con la duración encima, título y una línea con el tipo y las fuentes. Con trabajos en
+    marcha, una barra fina al pie de la miniatura; una obra que se está importando muestra "Importing"."""
 
     def __init__(self, model: LibraryModel, parent=None) -> None:
         super().__init__(parent)
@@ -137,6 +188,9 @@ class WorkCardDelegate(QStyledItemDelegate):
             painter.fillRect(thumb, theme.BACKGROUND)
             icon("ph.film-strip", theme.TEXT_FAINT).paint(painter, thumb.toRect().adjusted(0, 44, 0, -44))
         painter.setClipping(False)
+        is_active, fraction = self.model.activity_fraction(entry.root)
+        if is_active:
+            self._paint_activity(painter, thumb, fraction)
         if entry.duration > 0:
             painter.setFont(theme.tabular_font(theme.FONT_SIZE_SMALL, QFont.Weight.DemiBold))
             text = format_duration(entry.duration)
@@ -157,12 +211,38 @@ class WorkCardDelegate(QStyledItemDelegate):
                          int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter), title)
         painter.setFont(theme.ui_font(theme.FONT_SIZE_SMALL))
         painter.setPen(theme.TEXT_MUTED)
-        kind = QCoreApplication.translate("LibraryView", "Quick") if entry.is_quick else QCoreApplication.translate("LibraryView", "Project")
-        sources = ", ".join(entry.sources) if entry.sources else QCoreApplication.translate("LibraryView", "not transcribed yet")
-        detail = painter.fontMetrics().elidedText(f"{kind}  ·  {sources}", Qt.TextElideMode.ElideRight, int(text_width))
+        detail = painter.fontMetrics().elidedText(self._detail(entry, is_active, fraction), Qt.TextElideMode.ElideRight,
+                                                  int(text_width))
         painter.drawText(QRectF(text_left, thumb.bottom() + theme.SPACE_2 + 24, text_width, 20),
                          int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter), detail)
         painter.restore()
+
+    def _detail(self, entry: library.WorkEntry, is_active: bool, fraction: float | None) -> str:
+        translate = QCoreApplication.translate
+        if self.model.is_pending(entry):
+            text = translate("LibraryView", "Importing")
+            return f"{text}  ·  {fraction:.0%}" if fraction is not None else f"{text}..."
+        kind = translate("LibraryView", "Quick") if entry.is_quick else translate("LibraryView", "Project")
+        if is_active:
+            status = translate("LibraryView", "working")
+            return f"{kind}  ·  {status} {fraction:.0%}" if fraction is not None else f"{kind}  ·  {status}..."
+        sources = ", ".join(entry.sources) if entry.sources else translate("LibraryView", "not transcribed yet")
+        return f"{kind}  ·  {sources}"
+
+    @staticmethod
+    def _paint_activity(painter: QPainter, thumb: QRectF, fraction: float | None) -> None:
+        """Pista al pie de la miniatura; sin total conocido queda entera y tenue (no se anima: la grilla
+        entera se repintaría en cada cuadro)."""
+        track = QRectF(thumb.left(), thumb.bottom() - ACTIVITY_BAR_HEIGHT, thumb.width(), ACTIVITY_BAR_HEIGHT)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(0, 0, 0, 150))
+        painter.drawRect(track)
+        if fraction is None:
+            painter.setBrush(theme.with_alpha(theme.ACCENT, 110))
+            painter.drawRect(track)
+        elif fraction > 0:
+            painter.setBrush(theme.ACCENT)
+            painter.drawRect(QRectF(track.left(), track.top(), track.width() * fraction, track.height()))
 
 
 class ThumbnailMaker:
@@ -245,13 +325,14 @@ class LibraryView(QWidget):
     open_local_requested = Signal()
     url_dropped = Signal(str)
     file_dropped = Signal(str)
-    jobs_requested = Signal()
+    pipeline_requested = Signal(object)
     message_posted = Signal(str, str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setAcceptDrops(True)
         self.entries: list[library.WorkEntry] = []
+        self.has_scanned = False
         self.model = LibraryModel(self)
         self.thumbnails = ThumbnailMaker(self.model, self)
         self.destroyed.connect(self.thumbnails.stop)
@@ -322,6 +403,20 @@ class LibraryView(QWidget):
         self.search_edit.textChanged.connect(lambda _text: self._apply_filter())
         self.grid.activated.connect(self._open_index)
         self.grid.doubleClicked.connect(self._open_index)
+        self.grid.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.grid.customContextMenuRequested.connect(self._show_card_menu)
+
+    def set_activity(self, activity: dict[Path, float | None], importing: dict[Path, str]) -> None:
+        """activity: avance por obra con trabajos en marcha; importing: obras que se están bajando, con su
+        título, que todavía no están en la biblioteca."""
+        pending = [library.WorkEntry(root, title, root.parent == library.QUICK_ROOT, 0.0, "")
+                   for root, title in importing.items()]
+        self.model.set_pending(pending)
+        self.model.set_activity(activity)
+        if self.model.rowCount():
+            self.body.setCurrentIndex(0)
+        elif self.has_scanned:
+            self._apply_filter()
 
     def refresh(self) -> None:
         """Busca las obras en un hilo de trabajo; la grilla anterior queda visible hasta que llega el resultado."""
@@ -331,6 +426,7 @@ class LibraryView(QWidget):
 
     def _on_works_found(self, entries: list[library.WorkEntry]) -> None:
         self.entries = entries
+        self.has_scanned = True
         self._apply_filter()
         self.thumbnails.request(self.entries)
 
@@ -354,13 +450,30 @@ class LibraryView(QWidget):
         elif not visible:
             self.empty_title.setText(self.tr("Nothing matches \"{query}\"").format(query=query))
             self.empty_hint.setText(self.tr("Try another word from the title or a source name."))
-        self.body.setCurrentIndex(0 if visible else 1)
+        self.body.setCurrentIndex(0 if self.model.rowCount() else 1)
         if visible:
             self.grid.setCurrentIndex(self.model.index(0))
 
     def _open_index(self, index: QModelIndex) -> None:
-        if index.isValid():
-            self.open_requested.emit(index.data(ENTRY_ROLE).root)
+        if not index.isValid():
+            return
+        entry = index.data(ENTRY_ROLE)
+        if self.model.is_pending(entry):
+            self.message_posted.emit(self.tr("\"{title}\" is still importing.").format(title=entry.title), "info")
+            return
+        self.open_requested.emit(entry.root)
+
+    def _show_card_menu(self, position: QPoint) -> None:
+        index = self.grid.indexAt(position)
+        if not index.isValid():
+            return
+        entry = index.data(ENTRY_ROLE)
+        menu = QMenu(self)
+        open_action = menu.addAction(icon("ph.play"), self.tr("Open"), lambda: self._open_index(index))
+        open_action.setEnabled(not self.model.is_pending(entry))
+        menu.addAction(icon("ph.queue"), self.tr("Show pipeline status"),
+                       lambda: self.pipeline_requested.emit(entry.root))
+        menu.exec(self.grid.viewport().mapToGlobal(position))
 
     def setFocus(self) -> None:
         self.grid.setFocus()
@@ -431,10 +544,11 @@ class NewWorkDialog(QDialog):
 class PipelineDialog(QDialog):
     """Ofrece correr el pipeline completo tras bajar el video."""
 
-    def __init__(self, title: str, parent: QWidget | None = None) -> None:
+    def __init__(self, title: str, includes_video: bool = False, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("Run the pipeline"))
         self.video_check = QCheckBox(self.tr("Video with falling notes"))
+        self.video_check.setChecked(includes_video)
         self.video_check.setToolTip(self.tr("Also transcribes the video and fuses it with the audio "
                                             "(for Synthesia style videos)"))
         buttons = QDialogButtonBox()

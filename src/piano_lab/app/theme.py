@@ -122,7 +122,9 @@ def build_style_sheet() -> str:
         "border_strong": BORDER_STRONG.name(), "text": TEXT.name(), "muted": TEXT_MUTED.name(),
         "faint": TEXT_FAINT.name(), "accent": ACCENT.name(), "accent_hover": ACCENT_HOVER.name(),
         "accent_pressed": ACCENT_PRESSED.name(), "accent_soft": rgba(ACCENT_SOFT), "on_accent": ON_ACCENT.name(),
-        "danger": DANGER.name(), "overlay": rgba(OVERLAY), "radius": RADIUS, "radius_small": RADIUS_SMALL,
+        "danger": DANGER.name(), "danger_line": rgba(with_alpha(DANGER, 110)), "danger_soft": rgba(with_alpha(DANGER, 22)),
+        "accent_line": rgba(with_alpha(ACCENT, 120)), "accent_faint": rgba(with_alpha(ACCENT, 16)),
+        "success": SUCCESS.name(), "overlay": rgba(OVERLAY), "radius": RADIUS, "radius_small": RADIUS_SMALL,
         "font": FONT_FAMILY, "size": FONT_SIZE, "small": FONT_SIZE_SMALL, "caption": FONT_SIZE_CAPTION,
         "title": FONT_SIZE_TITLE, "display": FONT_SIZE_DISPLAY,
     }
@@ -282,6 +284,42 @@ QCheckBox:focus, QRadioButton:focus {{ color: {accent}; }}
 QDockWidget {{ color: {muted}; titlebar-close-icon: none; }}
 QDockWidget::title {{ background: {surface}; padding: 8px 12px; border-top: 1px solid {border}; }}
 QStatusBar {{ background: {bg}; color: {muted}; }}
+
+/* Panel de trabajos: pipeline de la obra y actividad */
+#JobsPanel {{ background: {bg}; }}
+#JobCard {{ background: {surface}; border: 1px solid {border}; border-radius: {radius}px; }}
+#JobCard[state="running"] {{ border-color: {accent_line}; }}
+#JobCard[state="failed"] {{ border-color: {danger_line}; }}
+#GroupSteps {{ border-left: 1px solid {border_strong}; }}
+QLabel#JobTitle {{ font-weight: 600; }}
+QLabel#JobTitleNested {{ font-weight: 500; }}
+QLabel#JobSubtitle {{ color: {muted}; font-size: {small}px; }}
+QLabel#JobTimes {{ color: {muted}; }}
+QLabel#JobError, QLabel#StepError {{ color: {danger}; font-size: {small}px; }}
+#StepRow {{ border-radius: {radius_small}px; }}
+#StepRow[current="true"] {{ background: {accent_faint}; }}
+QLabel#StepLabel {{ color: {text}; }}
+QLabel#StepLabel[state="running"] {{ font-weight: 600; }}
+QLabel#StepLabel[state="pending"], QLabel#StepLabel[state="skipped"], QLabel#StepLabel[state="cancelled"] {{
+    color: {faint};
+}}
+QLabel#StepLabel[state="failed"] {{ color: {danger}; }}
+QLabel#StepDetail, QLabel#StepDuration {{ color: {muted}; }}
+QPlainTextEdit#JobLog {{
+    background: {bg}; border: 1px solid {border}; border-radius: {radius_small}px; padding: 6px 8px;
+    font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: {caption}px; color: {muted};
+}}
+QPushButton[size="small"] {{ padding: 4px 10px; font-size: {small}px; border-radius: {radius_small}px; }}
+#StageRow {{ border: 1px solid transparent; border-radius: {radius}px; }}
+#StageRow[tone="running"] {{ background: {surface}; border-color: {accent_line}; }}
+#StageRow[tone="queued"] {{ background: {surface}; }}
+#StageRow[tone="failed"] {{ background: {danger_soft}; }}
+QLabel#StageLabel {{ font-weight: 600; }}
+QLabel#StageLabel[tone="missing"] {{ color: {text}; }}
+QLabel#StageLabel[tone="not-applicable"] {{ color: {faint}; font-weight: 500; }}
+QLabel#StageStatus {{ color: {muted}; font-size: {small}px; }}
+#ConfirmStrip {{ background: {accent_soft}; border: 1px solid {accent_line}; border-radius: {radius_small}px; }}
+QLabel#ConfirmText {{ font-size: {small}px; }}
 QFormLayout QLabel {{ color: {muted}; }}
 """
 

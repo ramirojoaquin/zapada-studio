@@ -3,7 +3,7 @@ volumen, indicador de trabajos con contador y etiqueta con elipsis."""
 from __future__ import annotations
 
 from PySide6.QtCore import QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QAbstractButton, QButtonGroup, QFrame, QHBoxLayout, QLabel, QSizePolicy, QSlider, QToolButton, QWidget,
 )
@@ -305,24 +305,48 @@ class VolumeControl(QWidget):
 
 
 class BadgeButton(IconButton):
-    """Botón de icono con un contador (trabajos activos) y un punto de estado."""
+    """Botón de icono con un contador (trabajos activos), un punto de estado y, opcionalmente, un anillo de
+    progreso alrededor del icono. El anillo se repinta solo cuando su arco cambia de grado: nunca se anima solo,
+    para no forzar cuadros de la ventana entera (docs/app.md, Rendimiento)."""
+
+    RING_STEPS = 360
 
     def __init__(self, icon_name: str, tooltip: str = "", parent: QWidget | None = None) -> None:
         super().__init__(icon_name, tooltip, parent=parent)
         self.count = 0
         self.dot_color: QColor | None = None
+        self.ring_step: int | None = None
 
     def set_count(self, count: int, dot_color: QColor | None = None) -> None:
+        if (count, dot_color) == (self.count, self.dot_color):
+            return
         self.count = count
         self.dot_color = dot_color
         self.update()
 
+    def set_progress(self, fraction: float | None) -> None:
+        """fraction None saca el anillo; 0 deja solo la pista."""
+        step = None if fraction is None else round(max(0.0, min(1.0, fraction)) * self.RING_STEPS)
+        if step == self.ring_step:
+            return
+        self.ring_step = step
+        self.update()
+
     def paintEvent(self, event) -> None:
         super().paintEvent(event)
-        if self.count <= 0 and self.dot_color is None:
+        if self.count <= 0 and self.dot_color is None and self.ring_step is None:
             return
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        if self.ring_step is not None:
+            side = min(self.width(), self.height()) - 6
+            ring = QRectF((self.width() - side) / 2, (self.height() - side) / 2, side, side)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.setPen(QPen(theme.with_alpha(theme.ACCENT, 50), 2))
+            painter.drawEllipse(ring)
+            if self.ring_step > 0:
+                painter.setPen(QPen(theme.ACCENT, 2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+                painter.drawArc(ring, 90 * 16, int(-self.ring_step / self.RING_STEPS * 360 * 16))
         if self.count > 0:
             text = str(self.count) if self.count < 10 else "9+"
             font = theme.tabular_font(10, QFont.Weight.Bold)
@@ -334,7 +358,7 @@ class BadgeButton(IconButton):
             painter.drawRoundedRect(badge, 8, 8)
             painter.setPen(theme.ON_ACCENT)
             painter.drawText(badge, Qt.AlignmentFlag.AlignCenter, text)
-        else:
+        elif self.dot_color is not None:
             painter.setPen(Qt.PenStyle.NoPen)
             painter.setBrush(self.dot_color)
             painter.drawEllipse(QRectF(self.width() - 11, 5, 7, 7))

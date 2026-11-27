@@ -1,0 +1,159 @@
+"""Modelo de trabajos de la app: eventos del protocolo, fracción general, tiempo restante, lectura de la salida
+del proceso y cancelación de lo que dependía de un paso que falló."""
+import json
+
+import pytest
+
+from piano_lab.app.jobs import (
+    Job, JobQueue, JobRequest, JobStatus, StepStatus, apply_event, dependent_stages, settle_steps,
+)
+from piano_lab.progress import PREFIX
+
+
+def evento(**campos) -> dict:
+    return campos
+
+
+def plan(job: Job, *pasos: tuple[str, float]) -> None:
+    apply_event(job, evento(event="plan", steps=[{"id": paso, "weight": peso} for paso, peso in pasos]), 0.0)
+
+
+def test_transiciones_de_un_paso_y_fraccion_pesada():
+    job = Job(1, "Importar", ["fetch"], status=JobStatus.RUNNING)
+    plan(job, ("metadata", 1), ("download-video", 3))
+    assert job.overall_fraction() == 0.0
+    apply_event(job, evento(event="start", step="metadata"), 1.0)
+    assert job.step("metadata").status == StepStatus.RUNNING
+    assert job.step("metadata").fraction is None
+    apply_event(job, evento(event="done", step="metadata"), 2.0)
+    assert job.overall_fraction() == pytest.approx(0.25)
+    apply_event(job, evento(event="progress", step="download-video", done=50, total=100, unit="bytes",
+                            rate=10.0, remaining=5.0), 3.0)
+    assert job.step("download-video").status == StepStatus.RUNNING
+    assert job.current_step.id == "download-video"
+    assert job.overall_fraction() == pytest.approx(0.25 + 0.75 * 0.5)
+    apply_event(job, evento(event="done", step="download-video"), 4.0)
+    assert job.step("download-video").done == 100
+    assert job.step("download-video").duration(9.0) == pytest.approx(1.0)
+    assert job.overall_fraction() == pytest.approx(1.0)
+
+
+def test_paso_indeterminado_cuenta_cero_y_salteado_entero():
+    job = Job(1, "Partitura", ["score"], status=JobStatus.RUNNING)
+    plan(job, ("tempo-map", 1), ("engrave", 1))
+    apply_event(job, evento(event="skip", step="tempo-map"), 1.0)
+    apply_event(job, evento(event="start", step="engrave"), 1.0)
+    assert job.step("tempo-map").status == StepStatus.SKIPPED
+    assert job.overall_fraction() == pytest.approx(0.5)
+
+
+def test_falla_y_lo_que_quedaba_corriendo():
+    job = Job(1, "Video", ["transcribe-video"], status=JobStatus.RUNNING)
+    plan(job, ("scan", 1), ("write-midi", 1))
+    apply_event(job, evento(event="start", step="scan"), 1.0)
+    apply_event(job, evento(event="fail", step="write-midi", error="disco lleno"), 2.0)
+    assert job.failed_step.id == "write-midi"
+    assert job.failed_step.error == "disco lleno"
+    job.status = JobStatus.FAILED
+    settle_steps(job, 3.0)
+    assert job.step("scan").status == StepStatus.FAILED
+    cancelado = Job(2, "Video", ["transcribe-video"], status=JobStatus.CANCELLED)
+    plan(cancelado, ("scan", 1))
+    apply_event(cancelado, evento(event="start", step="scan"), 1.0)
+    settle_steps(cancelado, 2.0)
+    assert cancelado.step("scan").status == StepStatus.CANCELLED
+
+
+def test_un_paso_fuera_del_plan_se_agrega_al_final():
+    job = Job(1, "x", ["x"], status=JobStatus.RUNNING)
+    plan(job, ("a", 1))
+    apply_event(job, evento(event="start", step="b"), 1.0)
+    assert [step.id for step in job.steps] == ["a", "b"]
+
+
+def test_sin_plan_no_hay_fraccion_salvo_terminado():
+    job = Job(1, "x", ["x"], status=JobStatus.RUNNING)
+    assert job.overall_fraction() is None
+    job.status = JobStatus.DONE
+    assert job.overall_fraction() == 1.0
+
+
+def test_restante_del_cli_en_el_ultimo_paso_y_pendiente_si_quedan_mas():
+    job = Job(1, "x", ["x"], status=JobStatus.RUNNING)
+    plan(job, ("a", 1), ("b", 1))
+    for segundo in range(0, 11):
+        apply_event(job, evento(event="progress", step="a", done=segundo, total=10, unit="seconds",
+                                rate=1.0, remaining=10 - segundo), float(segundo))
+    # Falta b: el restante sale de la pendiente de la barra general (5 % por segundo, queda el 50 %).
+    assert job.remaining(10.0) == pytest.approx(10.0)
+    apply_event(job, evento(event="done", step="a"), 10.0)
+    apply_event(job, evento(event="progress", step="b", done=2, total=10, unit="seconds", rate=1.0,
+                            remaining=8.0), 12.0)
+    # Solo queda b: vale lo que informó el CLI menos lo que pasó desde el informe.
+    assert job.remaining(15.0) == pytest.approx(5.0)
+    job.status = JobStatus.DONE
+    assert job.remaining(15.0) is None
+
+
+def test_dependencias_transitivas():
+    # score se arma con cualquier fuente de notas (requires_any): no depende de un paso en particular.
+    assert dependent_stages("transcribe-audio") == {"fuse"}
+    assert dependent_stages("fetch") >= {"transcribe-audio", "analyze", "transcribe-video", "fuse", "pdf2midi"}
+
+
+def linea(**campos) -> str:
+    return PREFIX + json.dumps(campos)
+
+
+def test_lectura_de_la_salida_separa_progreso_del_log(qapp):
+    tiempo = [100.0]
+    cola = JobQueue(clock=lambda: tiempo[0])
+    job = Job(1, "x", ["x"], status=JobStatus.RUNNING)
+    cambios, logs = [], []
+    cola.job_changed.connect(cambios.append)
+    cola.log_appended.connect(lambda _job, texto: logs.append(texto))
+    plan_linea = linea(event="plan", steps=[{"id": "a", "weight": 1}])
+    cola._consume(job, plan_linea[:20], is_final=False)
+    assert job.steps == [] and cambios == []
+    cola._consume(job, plan_linea[20:] + "\nhola\r\n" + linea(event="start", step="a") + "\n50%\r60%", False)
+    assert [step.id for step in job.steps] == ["a"]
+    assert job.step("a").status == StepStatus.RUNNING
+    assert logs == ["hola\n50%\n"]
+    assert PREFIX not in job.log
+    cola._consume(job, "", is_final=True)
+    assert logs[-1] == "60%\n"
+    cola._consume(job, PREFIX + "{roto\n", is_final=False)
+    assert "{roto" in job.log
+
+
+def test_si_falla_un_paso_se_cancela_lo_que_lo_necesitaba(qapp, tmp_path, monkeypatch):
+    cola = JobQueue()
+    monkeypatch.setattr(cola, "_start_next", lambda: None)
+    pedidos = [JobRequest(paso, [paso, str(tmp_path)], paso) for paso in
+               ("transcribe-audio", "analyze", "transcribe-video", "fuse", "score")]
+    grupo = cola.enqueue_group("Lo que falta", tmp_path, pedidos)
+    audio = grupo.jobs[0]
+    audio.status = JobStatus.RUNNING
+    cola._current = audio
+    cola._finish(audio, JobStatus.FAILED, exit_code=1)
+    estados = {job.stage: job.status for job in grupo.jobs}
+    assert estados == {"transcribe-audio": JobStatus.FAILED, "analyze": JobStatus.QUEUED,
+                       "transcribe-video": JobStatus.QUEUED, "fuse": JobStatus.CANCELLED,
+                       "score": JobStatus.QUEUED}
+    assert grupo.jobs[3].error
+    assert grupo.status == JobStatus.QUEUED
+    assert 0.0 <= grupo.overall_fraction() < 1.0
+
+
+def test_respaldo_que_falla_hace_fallar_el_trabajo_sin_correrlo(qapp, tmp_path):
+    cola = JobQueue()
+    terminados = []
+    cola.job_finished.connect(terminados.append)
+
+    def falla(_job):
+        raise OSError("sin permiso")
+
+    job = cola.enqueue("Rehacer", ["analyze", str(tmp_path)], tmp_path, "analyze", falla)
+    assert job.status == JobStatus.FAILED
+    assert "sin permiso" in job.error
+    assert terminados == [job]

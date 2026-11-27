@@ -5,11 +5,11 @@ from pathlib import Path
 import numpy as np
 
 from piano_lab.app.clock import PlaybackClock
-from piano_lab.app.jobs import parse_progress_line, pipeline_steps
 from piano_lab.app.midi_render import build_fluidsynth_command, cached_wav_path, is_cache_current
 from piano_lab.app.note_index import NoteIndex, is_black_key
 from piano_lab.app.practice import LoopBounds, PracticeSession, has_loop_wrapped
 from piano_lab.app.shortcuts import SHORTCUTS
+from piano_lab.pipeline import pipeline_steps
 from piano_lab.work import WorkPaths
 
 DOCS = Path(__file__).resolve().parents[1] / "docs" / "app.md"
@@ -73,9 +73,7 @@ def test_deteccion_de_vuelta_del_loop():
     assert not has_loop_wrapped(19.9, 19.95, limites)
 
 
-def test_progreso_de_trabajos():
-    assert parse_progress_line("Bajando video (45%)") == ("Bajando video", 0.45)
-    assert parse_progress_line("Armando proxy") == ("Armando proxy", None)
+def test_pasos_del_pipeline_completo():
     assert pipeline_steps(False) == ["transcribe-audio", "analyze"]
     assert pipeline_steps(True) == ["transcribe-audio", "analyze", "transcribe-video", "fuse"]
 
