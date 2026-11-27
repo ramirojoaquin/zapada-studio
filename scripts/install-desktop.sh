@@ -10,7 +10,7 @@ install -m 644 "$TOOL_DIR/assets/piano-lab.svg" "$ICONS_DIR/piano-lab.svg"
 cat > "$APPLICATIONS_DIR/piano-lab.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
-Name=piano-lab
+Name=PianoLab
 Comment=Reproductor y transcripción de piano con piano roll
 Exec=$TOOL_DIR/run.sh app
 Icon=piano-lab
