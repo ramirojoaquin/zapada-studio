@@ -59,3 +59,10 @@ def test_overlaps_of_same_pitch_are_clipped():
     clipped = fuse.resolve_overlaps([note(60, 0.0, 2.0, 60), note(60, 1.0, 1.5, 60)])
     first = min(clipped, key=lambda n: n["start"])
     assert first["end"] <= 1.0
+
+
+def test_fused_notes_get_hands_low_left_high_right():
+    video = [note(40, 1.0, 1.3), note(76, 1.0, 1.3), note(43, 1.5, 1.8), note(79, 1.5, 1.8)]
+    fused, _, _ = fuse.fuse_notes(video, [], [], 0.0)
+    hands = {(n["pitch"], n["start"]): n["hand"] for n in fused}
+    assert hands == {(40, 1.0): "L", (76, 1.0): "R", (43, 1.5): "L", (79, 1.5): "R"}

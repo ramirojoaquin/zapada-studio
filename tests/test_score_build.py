@@ -11,7 +11,7 @@ music21 = pytest.importorskip("music21")
 from omr_tools.build_score import build_score, chords_for_hand, detect_key, spell_pitch  # noqa: E402
 from omr_tools.grid import (QuantizedNote, fit_beats_to_notes, measure_lengths, measure_starts,  # noqa: E402
                             quantize_notes)
-from omr_tools.hands import split_hands  # noqa: E402
+from piano_lab.hands import split_hands  # noqa: E402
 
 FIXTURE = Path(__file__).parent / "fixtures" / "score_work"
 

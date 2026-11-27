@@ -11,7 +11,7 @@ from omr_tools.beats import load_or_track_beats
 from omr_tools.build_score import build_score
 from omr_tools.engrave import engrave_pdf
 from omr_tools.grid import estimate_fixed_beats, quantize_notes
-from omr_tools.hands import split_hands
+from piano_lab.hands import split_hands
 from omr_tools.score_reference import load_reference
 from omr_tools.tempo_map import (SOURCE_ALIGNMENT, SOURCE_ALIGNMENT_DOWNBEATS, SOURCE_BEAT_TRACKER, SOURCE_DOWNBEATS,
                                  SOURCE_FIXED, TempoMap, filter_notes_to_span, read_downbeats, save_tempo_map,

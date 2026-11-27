@@ -1,10 +1,5 @@
 """Pruebas del reparto de manos (lógica pura)."""
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr"))
-
-from omr_tools.hands import group_by_onset, split_hands
+from piano_lab.hands import group_by_onset, split_hands
 
 
 def make_note(start, pitch, hand=None):

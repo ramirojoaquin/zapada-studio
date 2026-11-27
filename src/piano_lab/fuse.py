@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
+from piano_lab.hands import split_hands
 from piano_lab.notes_io import read_notes_file, write_midi_file, write_notes_file
 from piano_lab.work import load_work
 
@@ -147,7 +148,12 @@ def fuse_notes(video_notes: list[dict], audio_notes: list[dict], audio_pedal: li
         "audio_end_kept": audio_end_kept,
         "median_velocity": median_velocity,
     }
-    return resolve_overlaps(fused), audio_pedal, summary
+    fused = resolve_overlaps(fused)
+    # Las manos se reparten en orden de inicio y altura, como espera split_hands
+    ordered = sorted(fused, key=lambda note: (note["start"], note["pitch"]))
+    for note, hand in zip(ordered, split_hands(ordered)):
+        note["hand"] = hand
+    return fused, audio_pedal, summary
 
 
 def format_report(stats: AgreementStats, summary: dict) -> str:
