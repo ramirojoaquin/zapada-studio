@@ -122,7 +122,7 @@ def build_style_sheet() -> str:
         "border_strong": BORDER_STRONG.name(), "text": TEXT.name(), "muted": TEXT_MUTED.name(),
         "faint": TEXT_FAINT.name(), "accent": ACCENT.name(), "accent_hover": ACCENT_HOVER.name(),
         "accent_pressed": ACCENT_PRESSED.name(), "accent_soft": rgba(ACCENT_SOFT), "on_accent": ON_ACCENT.name(),
-        "danger": DANGER.name(), "danger_line": rgba(with_alpha(DANGER, 110)), "danger_soft": rgba(with_alpha(DANGER, 22)),
+        "danger": DANGER.name(), "danger_hover": DANGER.lighter(115).name(), "danger_line": rgba(with_alpha(DANGER, 110)), "danger_soft": rgba(with_alpha(DANGER, 22)),
         "accent_line": rgba(with_alpha(ACCENT, 120)), "accent_faint": rgba(with_alpha(ACCENT, 16)),
         "success": SUCCESS.name(), "overlay": rgba(OVERLAY), "radius": RADIUS, "radius_small": RADIUS_SMALL,
         "font": FONT_FAMILY, "size": FONT_SIZE, "small": FONT_SIZE_SMALL, "caption": FONT_SIZE_CAPTION,
@@ -190,6 +190,9 @@ QPushButton[variant="primary"]:focus {{ border: 2px solid {text}; }}
 QPushButton[variant="ghost"] {{ background: transparent; border: 1px solid transparent; color: {muted}; }}
 QPushButton[variant="ghost"]:hover {{ background: {hover}; color: {text}; }}
 QPushButton[variant="danger"]:hover {{ color: {danger}; border-color: {danger}; }}
+QPushButton[variant="danger-solid"] {{ background: {danger}; color: {on_accent}; border: 1px solid {danger}; font-weight: 600; }}
+QPushButton[variant="danger-solid"]:hover {{ background: {danger_hover}; border-color: {danger_hover}; }}
+QPushButton[variant="danger-solid"]:focus {{ border: 2px solid {text}; }}
 
 /* Botones de icono */
 QToolButton {{

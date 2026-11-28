@@ -6,7 +6,7 @@ import logging
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QProcess, Qt, QTimer, Signal
+from PySide6.QtCore import QFile, QProcess, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (
     QApplication, QDockWidget, QFileDialog, QFrame, QHBoxLayout, QMainWindow, QMessageBox, QStackedWidget,
@@ -22,7 +22,9 @@ from piano_lab.app.i18n import install_language
 from piano_lab.app.icons import icon
 from piano_lab.app.jobs import Job, JobQueue, JobStatus
 from piano_lab.app.jobs_panel import JobsPanel
-from piano_lab.app.library_view import LibraryView, NewWorkDialog, NewWorkRequest, PipelineDialog
+from piano_lab.app.library_view import (
+    LibraryView, NewWorkDialog, NewWorkRequest, PipelineDialog, confirm_work_deletion,
+)
 from piano_lab.app.pipeline_runner import PipelineRunner
 from piano_lab.app.settings import AppSettings, SettingsDialog
 from piano_lab.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, tooltip_for, translated
@@ -85,6 +87,10 @@ class HeaderBar(QFrame):
         self.work_controls.setVisible(is_work)
         self.title_label.setText(title)
         self.title_label.update()
+
+
+def move_path_to_trash(path: Path) -> bool:
+    return QFile.moveToTrash(str(path))
 
 
 class MainWindow(QMainWindow):
@@ -175,6 +181,7 @@ class MainWindow(QMainWindow):
         self.library_view.url_dropped.connect(lambda url: self._ask_new_work(is_url=True, source=url))
         self.library_view.file_dropped.connect(lambda path: self._ask_new_work(is_url=False, source=path))
         self.library_view.pipeline_requested.connect(self.show_pipeline_status)
+        self.library_view.delete_requested.connect(self.delete_work)
         self.work_view.library_requested.connect(self.show_library)
         self.work_view.job_queued.connect(self._on_job_queued)
         self.jobs_panel.job_queued.connect(self._on_job_queued)
@@ -341,6 +348,32 @@ class MainWindow(QMainWindow):
         self.jobs_panel.set_work(self.work_view.paths.root, str(self.work_view.work_document.get("title") or ""))
         self._update_action_state()
         self.sync_checked_actions()
+
+    def delete_work(self, root: Path) -> None:
+        """Manda una obra a la papelera del sistema: se niega si tiene trabajos en marcha, la cierra si está abierta
+        y limpia lo que se recordaba de ella."""
+        root = Path(root)
+        entry = next((entry for entry in self.library_view.entries if entry.root == root), None)
+        title = entry.title if entry else root.name
+        if self.queue.has_active_jobs(root):
+            QMessageBox.information(self, self.tr("Delete work"), self.tr(
+                "\"{title}\" has jobs in progress. Wait for them to finish or cancel them first.").format(title=title))
+            return
+        if not confirm_work_deletion(title, self):
+            return
+        is_open = self.work_view.paths is not None and self.work_view.paths.root == root.resolve()
+        if is_open:
+            self.show_library()
+        try:
+            library.trash_work(root, move_path_to_trash)
+        except (library.LibraryError, OSError) as error:
+            logger.error("No se pudo mandar la obra %s a la papelera: %s", root, error)
+            self.toasts.show_message(self.tr("Could not move \"{title}\" to the trash: {error}").format(
+                title=title, error=error), "error")
+            return
+        self.settings.forget_work(root)
+        self.library_view.refresh()
+        self.toasts.show_message(self.tr("\"{title}\" moved to the trash.").format(title=title), "info")
 
     def reopen_last_work(self) -> None:
         last = self.settings.last_work

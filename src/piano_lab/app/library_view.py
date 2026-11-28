@@ -12,7 +12,7 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import QColor, QFont, QImage, QKeySequence, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (
-    QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListView, QMenu, QPushButton,
+    QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListView, QMenu, QMessageBox, QPushButton,
     QRadioButton, QStackedWidget, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QVBoxLayout, QWidget,
 )
 
@@ -326,6 +326,7 @@ class LibraryView(QWidget):
     url_dropped = Signal(str)
     file_dropped = Signal(str)
     pipeline_requested = Signal(object)
+    delete_requested = Signal(object)
     message_posted = Signal(str, str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -473,7 +474,18 @@ class LibraryView(QWidget):
         open_action.setEnabled(not self.model.is_pending(entry))
         menu.addAction(icon("ph.queue"), self.tr("Show pipeline status"),
                        lambda: self.pipeline_requested.emit(entry.root))
+        menu.addSeparator()
+        menu.addAction(icon("ph.trash"), self.tr("Delete work..."), lambda: self._request_delete(index))
         menu.exec(self.grid.viewport().mapToGlobal(position))
+
+    def _request_delete(self, index: QModelIndex) -> None:
+        if not index.isValid():
+            return
+        entry = index.data(ENTRY_ROLE)
+        if self.model.is_pending(entry):
+            self.message_posted.emit(self.tr("\"{title}\" is still importing.").format(title=entry.title), "info")
+            return
+        self.delete_requested.emit(entry.root)
 
     def setFocus(self) -> None:
         self.grid.setFocus()
@@ -481,6 +493,9 @@ class LibraryView(QWidget):
     def keyPressEvent(self, event) -> None:
         if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and self.grid.currentIndex().isValid():
             self._open_index(self.grid.currentIndex())
+            return
+        if event.key() == Qt.Key.Key_Delete and self.grid.currentIndex().isValid():
+            self._request_delete(self.grid.currentIndex())
             return
         if event.matches(QKeySequence.StandardKey.Find):
             self.search_edit.setFocus()
@@ -505,6 +520,24 @@ class LibraryView(QWidget):
         if text.startswith(("http://", "https://")):
             self.url_dropped.emit(text)
             event.acceptProposedAction()
+
+
+def confirm_work_deletion(title: str, parent: QWidget | None = None) -> bool:
+    """Pide confirmación para mandar la obra a la papelera del sistema; devuelve True si se aprobó."""
+    box = QMessageBox(QMessageBox.Icon.Warning, QCoreApplication.translate("LibraryView", "Delete work"),
+                      QCoreApplication.translate("LibraryView", "Move \"{title}\" to the trash?").format(title=title),
+                      QMessageBox.StandardButton.NoButton, parent)
+    box.setInformativeText(QCoreApplication.translate(
+        "LibraryView", "Its video, notes, markers and analysis go to the system trash, so you can recover them "
+                       "from there."))
+    delete_button = box.addButton(QCoreApplication.translate("LibraryView", "Move to trash"),
+                                  QMessageBox.ButtonRole.DestructiveRole)
+    delete_button.setProperty("variant", "danger-solid")
+    cancel_button = box.addButton(QMessageBox.StandardButton.Cancel)
+    box.setDefaultButton(cancel_button)
+    box.setEscapeButton(cancel_button)
+    box.exec()
+    return box.clickedButton() is delete_button
 
 
 class NewWorkDialog(QDialog):
