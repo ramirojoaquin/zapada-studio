@@ -19,6 +19,7 @@ from piano_lab.app.controls import ElidedLabel, IconButton
 from piano_lab.app.error_messages import error_text
 from piano_lab.app.file_filters import score_file_filters
 from piano_lab.app.icons import icon
+from piano_lab.app.import_quality import read_quality
 from piano_lab.app.job_widgets import LogView, StepList, make_label, set_property, set_text, small_button
 from piano_lab.app.live_text import bind_text, on_language_change
 from piano_lab.app.jobs import Job, JobQueue, JobStatus
@@ -194,6 +195,9 @@ class StageRow(QFrame):
         self.detail_layout = QVBoxLayout(self.detail_box)
         self.detail_layout.setContentsMargins(18 + theme.SPACE_2, theme.SPACE_1, 0, 0)
         self.detail_layout.setSpacing(theme.SPACE_2)
+        self.quality_label = make_label("Caption")
+        self.quality_label.setWordWrap(True)
+        self.detail_layout.addWidget(self.quality_label)
         self.detail_layout.addWidget(self.no_run_label)
         self.detail_layout.addWidget(self.steps)
         self.confirm_box = QFrame()
@@ -259,6 +263,7 @@ class StageRow(QFrame):
     def _show_detail(self, now: float) -> None:
         """Los subpasos y el log del trabajo vigente del paso o, si no hay, de la última corrida."""
         job = self.detail_job
+        self._show_quality()
         self.no_run_label.setVisible(job is None)
         self.steps.setVisible(job is not None)
         if self.log is not None:
@@ -271,6 +276,13 @@ class StageRow(QFrame):
             self.detail_layout.addWidget(self.log)
             self.log.show()
         self.log.set_job(job)
+
+    def _show_quality(self) -> None:
+        """En el paso de importar partitura, el informe de la lectura óptica (compases reparados, tresillos, notas)."""
+        quality = read_quality(self.paths) if self.stage == "import-score" and self.paths is not None else None
+        self.quality_label.setVisible(quality is not None and quality.has_repairs)
+        if quality is not None and quality.has_repairs:
+            self.quality_label.setText(quality.detail() + ("\n" + quality.warning() if quality.warning() else ""))
 
     def _retranslate(self) -> None:
         """El título del paso, el ancho de la columna de acciones y el aviso de rehacer, en el idioma nuevo; el

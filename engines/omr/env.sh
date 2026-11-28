@@ -8,7 +8,13 @@ export XDG_CONFIG_HOME="$STATE_DIR/config"
 export XDG_DATA_HOME="$STATE_DIR/data"
 export XDG_CACHE_HOME="$STATE_DIR/cache"
 export JAVA_TOOL_OPTIONS="-Djava.util.prefs.userRoot=$STATE_DIR/prefs -Dorg.bytedeco.javacpp.cachedir=$STATE_DIR/javacpp"
-export TESSDATA_PREFIX="${TESSDATA_PREFIX:-/usr/share/tesseract-ocr/5/tessdata}"
+# Audiveris pide el motor legacy de Tesseract: el eng.traineddata completo va en vendor/tessdata (install-tessdata.sh);
+# si falta se usa el del sistema, que solo trae LSTM y deja a Audiveris sin leer texto
+if [ -f "$ENGINE_DIR/vendor/tessdata/eng.traineddata" ]; then
+  export TESSDATA_PREFIX="${TESSDATA_PREFIX:-$ENGINE_DIR/vendor/tessdata}"
+else
+  export TESSDATA_PREFIX="${TESSDATA_PREFIX:-/usr/share/tesseract-ocr/5/tessdata}"
+fi
 export QT_QPA_PLATFORM=offscreen
 export TORCH_HOME=<ruta local>
 # Qt (MuseScore) crea ~/Documents si no encuentra user-dirs.dirs: se lo damos apuntando adentro del motor

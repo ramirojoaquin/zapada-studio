@@ -11,11 +11,12 @@ from PySide6.QtWidgets import (
     QGraphicsOpacityEffect, QHBoxLayout, QInputDialog, QMenu, QMessageBox, QVBoxLayout, QWidget,
 )
 
-from piano_lab import library
+from piano_lab import library, pipeline
 from piano_lab.app import theme
 from piano_lab.app.error_messages import error_text, exception_text
 from piano_lab.errors import ErrorInfo
 from piano_lab.app.hand_editing import HandEditor
+from piano_lab.app.import_quality import read_quality
 from piano_lab.app.jobs import JobQueue, JobStatus
 from piano_lab.app.keyboard import HAND_LEFT, HAND_RIGHT, HandNoteIndex
 from piano_lab.app.markers_store import MarkersDocument
@@ -42,6 +43,7 @@ from piano_lab.app.view_state import DEFAULT_PARTS_VISIBLE, PARTS, ROLL_MODES, V
 from piano_lab.app.work_loader import WorkSources, load_work_sources
 from piano_lab.app.workers import LatestTask
 from piano_lab.media import MediaKind
+from piano_lab.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report, tempo_bpm
 from piano_lab.hand_overrides import HandOverrideSet
 from piano_lab.work import WorkPaths, load_work
 
@@ -266,6 +268,7 @@ class WorkView(QWidget):
         self.actions_panel.run_step_requested.connect(self.run_step)
         self.actions_panel.run_pipeline_requested.connect(self.run_pipeline)
         self.actions_panel.import_score_requested.connect(self.import_score)
+        self.actions_panel.tempo_requested.connect(self.change_tempo)
         self.score_actions = ScoreActions(self.runner, self.settings, self)
         self.score_actions.task_requested.connect(self.task_requested)
         self.score_actions.message_posted.connect(lambda text, _kind: self.message_posted.emit(text))
@@ -443,6 +446,7 @@ class WorkView(QWidget):
         self.stage.set_frame_size(self._frame_size())
         self.actions_panel.set_is_quick(self.is_quick)
         kind = self.runner.work_kind(paths.root)
+        self.actions_panel.set_is_score(kind == MediaKind.SCORE)
         self.stage.video_frame.set_has_video(kind == MediaKind.VIDEO)
         self.controller.stop_practice()
         self.controller.set_loop(None, None)
@@ -455,6 +459,7 @@ class WorkView(QWidget):
         self._pending_mode = None
         position = self.settings.work_position(paths.root)
         self._pending_seek = position if position > 1.0 else None
+        self._warn_about_optical_reading(paths, kind)
         video = self._resolve_video(paths, document)
         self._pending_video = video
         self._load_pending_video()
@@ -533,6 +538,12 @@ class WorkView(QWidget):
             return
         video, self._pending_video = self._pending_video, None
         self.controller.load(video)
+
+    def _warn_about_optical_reading(self, paths: WorkPaths, kind: MediaKind) -> None:
+        """Una partitura leída de una imagen a la que la reparación le cortó notas avisa al abrirla."""
+        quality = read_quality(paths) if kind == MediaKind.SCORE else None
+        if quality is not None and quality.warning():
+            self.message_posted.emit(quality.warning())
 
     def _apply_pending_seek(self) -> None:
         if self._pending_seek is not None:
@@ -1181,6 +1192,25 @@ class WorkView(QWidget):
         if score_file is not None:
             self.task_requested.emit(self.runner.stage_task(self.paths.root, "import-score", self.work_title(),
                                                             score_file=score_file))
+
+    def change_tempo(self) -> None:
+        """Pide el tempo de la partitura y lo aplica: reescribe el MIDI y las notas y renderiza de nuevo el audio con el
+        diálogo de progreso; al terminar se vuelve a abrir la obra para tocar el audio nuevo."""
+        if self.paths is None or self.runner.work_kind(self.paths.root) != MediaKind.SCORE:
+            return
+        title = self.tr("Tempo")
+        if self.queue.has_active_jobs(self.paths.root):
+            QMessageBox.warning(self, title, self.tr("This work has jobs in progress: wait for them to finish."))
+            return
+        source = pipeline.imported_score_source(self.paths)
+        current = tempo_bpm(read_report(self.paths.score_report_file(source))) or 120.0
+        bpm, accepted = QInputDialog.getDouble(
+            self, title, self.tr("Beats per minute (quarter notes):"), current, MIN_TEMPO_BPM, MAX_TEMPO_BPM, 1)
+        if not accepted or bpm == current:
+            return
+        root = self.paths.root
+        self.task_requested.emit(self.runner.tempo_task(root, self.work_title(), bpm,
+                                                        lambda: self.open_work(root)))
 
     def convert_to_project(self) -> None:
         if self.paths is None or not self.is_quick:

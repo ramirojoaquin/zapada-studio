@@ -691,6 +691,12 @@ class NewWorkDialog(QDialog):
         layout.setContentsMargins(theme.SPACE_5, theme.SPACE_5, theme.SPACE_5, theme.SPACE_4)
         layout.setSpacing(theme.SPACE_3)
         layout.addLayout(form)
+        if not is_url:
+            hint = QLabel(self.tr("MusicXML and MuseScore files are exact; PDFs and images are read optically and "
+                                  "may have mistakes."))
+            hint.setWordWrap(True)
+            hint.setObjectName("Caption")
+            layout.addWidget(hint)
         layout.addWidget(self.project_radio)
         layout.addWidget(self.quick_radio)
         layout.addWidget(buttons)

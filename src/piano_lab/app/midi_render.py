@@ -8,6 +8,7 @@ from PySide6.QtCore import QCoreApplication, QObject, QProcess, Signal
 
 from piano_lab.app.error_messages import error_message
 from piano_lab.errors import CodedError
+from piano_lab.pipeline import SCORE_NOTE_SOURCES
 from piano_lab.soundfont import build_render_command, failure_code, normalize_peak
 from piano_lab.work import WorkPaths
 
@@ -19,6 +20,10 @@ class RenderError(RuntimeError):
 
 
 def cached_wav_path(paths: WorkPaths, source: str) -> Path:
+    """Dónde queda el WAV renderizado de una fuente. Las notas de una partitura importada ya se renderizan a audio.wav
+    al importarla (y al cambiar el tempo), así que usan ese archivo en vez de un duplicado en midi/."""
+    if source in SCORE_NOTE_SOURCES and (paths.score_dir / f"{source}.musicxml").is_file():
+        return paths.audio_file
     return paths.midi_dir / f"{source}.wav"
 
 
