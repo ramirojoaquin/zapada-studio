@@ -11,6 +11,7 @@ largo redondeado a 1/128 que el contenido supera) y respiraciones al final de un
 """
 from __future__ import annotations
 
+import copy
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from fractions import Fraction
@@ -244,10 +245,30 @@ def _merge_into_chord(partner: VoiceEvent, event: VoiceEvent) -> None:
         if element.find("chord") is None:
             grace_count = len(element.findall("grace")) + len(element.findall("cue"))
             element.insert(grace_count, ET.Element("chord"))
-        for notations in element.findall("notations"):
+        partner.elements.append(element)
+
+
+def align_chord_members(event: VoiceEvent) -> None:
+    """Los miembros de un acorde repiten figura, puntillos y proporción de tresillo de la cabeza y no llevan barra ni
+    corchete propios: los marca la cabeza. Verovio descarta las notas de toda la voz del compás si un miembro trae
+    `<beam>` o `<tuplet>` ("Adding 'beam' to a 'chord'") y MuseScore reparte mal el acorde si la figura difiere."""
+    head = event.elements[0]
+    for member in event.elements[1:]:
+        for stale in member.findall("beam") + member.findall("dot") + member.findall("time-modification"):
+            member.remove(stale)
+        for notations in member.findall("notations"):
             for tuplet in notations.findall("tuplet"):
                 notations.remove(tuplet)
-        partner.elements.append(element)
+        duration_element, type_element = member.find("duration"), member.find("type")
+        if duration_element is not None:
+            duration_element.text = head.findtext("duration")
+        if type_element is None or head.find("type") is None:
+            continue
+        type_element.text = head.findtext("type")
+        position = list(member).index(type_element) + 1
+        for copied in head.findall("dot") + head.findall("time-modification"):
+            member.insert(position, copy.deepcopy(copied))
+            position += 1
 
 
 def lane_voice(staff: int, lane: int) -> str:
@@ -564,6 +585,7 @@ def rebuild_measure(measure: ET.Element, content: MeasureContent, length_divisio
         repair.tuplets_completed += completed
         repair.dropped += tuplet_notes_dropped
         for event in lanes[key]:
+            align_chord_members(event)
             _drop_breath_marks_past_barline(event, length_divisions)
     movable = [marker for marker in content.markers if _is_movable(marker)]
     for child in list(measure):

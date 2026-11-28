@@ -6,6 +6,7 @@ cada paso de StepMonitoring que termina por hoja). El comando completo (con la n
 """
 from __future__ import annotations
 
+import copy
 import os
 import re
 import subprocess
@@ -102,6 +103,25 @@ def extract_musicxml(compressed_path: Path, target: Path) -> None:
         target.write_bytes(archive.read(names[0]))
 
 
+def split_partially_tied_chords(score) -> int:
+    """Separa en notas sueltas los acordes en los que solo algunos miembros están ligados. music21 guarda la ligadura de
+    un acorde entero: al escribir el MIDI funde el acorde con el anterior y los miembros sin ligadura no se vuelven a
+    tocar, aunque la partitura los repite. Devuelve cuántos acordes separó."""
+    from music21 import chord
+
+    split = 0
+    for chord_element in list(score.recurse().getElementsByClass(chord.Chord)):
+        if len({member.tie.type if member.tie else None for member in chord_element.notes}) < 2:
+            continue
+        site, offset = chord_element.activeSite, chord_element.offset
+        site.remove(chord_element)
+        for member in chord_element.notes:
+            member.duration = copy.deepcopy(chord_element.duration)
+            site.insert(offset, member)
+        split += 1
+    return split
+
+
 def write_midi_and_notes(musicxml_path: Path, outputs: OmrOutputs, source: str = "omr",
                          tempo_override: float | None = None) -> dict:
     """MusicXML a MIDI (music21) y a notes.json con la mano según el pentagrama.
@@ -120,6 +140,7 @@ def write_midi_and_notes(musicxml_path: Path, outputs: OmrOutputs, source: str =
         raise CodedError("score-unreadable", str(error), name=musicxml_path.name) from error
     if choice.source in ("word", "manual"):
         impose_tempo(parsed, choice.bpm)
+    split_partially_tied_chords(parsed)
     outputs.midi.parent.mkdir(parents=True, exist_ok=True)
     parsed.write("midi", fp=str(outputs.midi))
     notes = [note for note in notes_from_midi(outputs.midi) if MIN_PITCH <= note["pitch"] <= MAX_PITCH]
@@ -157,14 +178,14 @@ def notes_from_midi(midi_path: Path) -> list[dict]:
 
     notes = []
     for track_number, track in enumerate(midi_file.tracks):
-        open_notes: dict[int, tuple[int, int]] = {}
+        open_notes: dict[int, list[tuple[int, int]]] = {}  # por altura, en orden de ataque: dos voces pueden repetirla a la vez
         ticks = 0
         for message in track:
             ticks += message.time
             if message.type == "note_on" and message.velocity > 0:
-                open_notes[message.note] = (ticks, message.velocity)
-            elif message.type in ("note_off", "note_on") and message.note in open_notes:
-                start_ticks, velocity = open_notes.pop(message.note)
+                open_notes.setdefault(message.note, []).append((ticks, message.velocity))
+            elif message.type in ("note_off", "note_on") and open_notes.get(message.note):
+                start_ticks, velocity = open_notes[message.note].pop(0)
                 notes.append({
                     "pitch": message.note,
                     "start": round(ticks_to_seconds(start_ticks), 4),
