@@ -12,10 +12,13 @@ from PySide6.QtWidgets import (
 
 from piano_lab import device, library
 from piano_lab.app import theme
+from piano_lab.app.error_messages import error_text
 from piano_lab.app.i18n import DEFAULT_LANGUAGE, LANGUAGES
 from piano_lab.app.live_text import bind_text, bind_tooltip, on_language_change
 from piano_lab.app.reset_default import enable_reset_on_right_click
 from piano_lab.app.view_state import DEFAULT_LOOKAHEAD_SECONDS, MAX_LOOKAHEAD_SECONDS, MIN_LOOKAHEAD_SECONDS, clamp_lookahead
+from piano_lab.errors import CodedError
+from piano_lab.midi_io import AUTO_PORT, NO_PORT, list_ports, port_identity
 
 ORGANIZATION = "piano-lab"
 APPLICATION = "piano-lab"
@@ -168,6 +171,24 @@ class AppSettings:
         self.store.remove(f"works/{work_key(root)}")
 
     @property
+    def midi_input(self) -> str:
+        """Teclado MIDI de entrada: `auto` (el único que haya), vacío (ninguno) o el nombre del puerto."""
+        return str(self.store.value("midi/input", AUTO_PORT))
+
+    @midi_input.setter
+    def midi_input(self, value: str) -> None:
+        self.store.setValue("midi/input", value)
+
+    @property
+    def midi_output(self) -> str:
+        """Salida MIDI a la que va la mano que no se practica; vacío (ninguna) por omisión, nunca se elige sola."""
+        return str(self.store.value("midi/output", NO_PORT))
+
+    @midi_output.setter
+    def midi_output(self, value: str) -> None:
+        self.store.setValue("midi/output", value)
+
+    @property
     def jobs_visible(self) -> bool:
         return str(self.store.value("view/jobs_visible", "false")).lower() == "true"
 
@@ -222,6 +243,12 @@ class SettingsDialog(QDialog):
         bind_text(device_label, lambda: self.tr("Transcription processor"))
         bind_tooltip(device_label, self._device_tooltip)
         bind_tooltip(self.device_combo, self._device_tooltip)
+        self.midi_input_combo = QComboBox()
+        self.midi_output_combo = QComboBox()
+        self.midi_status = QLabel()
+        self.midi_status.setObjectName("Caption")
+        self.midi_status.setWordWrap(True)
+        self._fill_midi_combos()
         title = QLabel(self.tr("Settings"))
         title.setObjectName("Title")
         form = QFormLayout()
@@ -231,6 +258,8 @@ class SettingsDialog(QDialog):
         form.addRow(self.tr("Falling notes lookahead"), self.lookahead_spin)
         form.addRow(self.tr("Keyboard in fullscreen"), self.fullscreen_combo)
         form.addRow(device_label, self.device_combo)
+        form.addRow(self.tr("MIDI keyboard (input)"), self.midi_input_combo)
+        form.addRow(self.tr("MIDI output (other hand)"), self.midi_output_combo)
         hint = QLabel(self.tr("Lookahead is how many seconds of upcoming notes the falling view shows. "
                               "Each work remembers its own once you change it."))
         hint.setObjectName("Caption")
@@ -244,9 +273,34 @@ class SettingsDialog(QDialog):
         layout.setSpacing(theme.SPACE_4)
         layout.addWidget(title)
         layout.addLayout(form)
+        layout.addWidget(self.midi_status)
         layout.addWidget(hint)
         layout.addStretch(1)
         layout.addWidget(buttons)
+
+    def _fill_midi_combos(self) -> None:
+        """Puertos conectados ahora; la elección guardada se conserva aunque el aparato no esté enchufado."""
+        try:
+            inputs, outputs = list_ports()
+        except CodedError as error:
+            inputs, outputs = [], []
+            self.midi_status.setText(error_text(error.info))
+        for combo, saved, ports, first in (
+            (self.midi_input_combo, self.settings.midi_input, inputs, (self.tr("Automatic (the only keyboard)"), AUTO_PORT)),
+            (self.midi_output_combo, self.settings.midi_output, outputs, None),
+        ):
+            combo.addItem(self.tr("None"), NO_PORT)
+            if first is not None:
+                combo.insertItem(0, *first)
+            names = list(dict.fromkeys(port_identity(name) for name in ports))
+            for name in names:
+                combo.addItem(name, name)
+            if saved not in (AUTO_PORT, NO_PORT) and saved not in names:
+                combo.addItem(self.tr("{port} (not connected)").format(port=saved), saved)
+            combo.setCurrentIndex(max(0, combo.findData(saved)))
+        self.midi_input_combo.setToolTip(self.tr("Your MIDI keyboard, used by the wait mode in the Practice panel."))
+        self.midi_output_combo.setToolTip(self.tr("Where the hand you are not practicing is played, for example your "
+                                                  "digital piano. None keeps it silent."))
 
     def _device_tooltip(self) -> str:
         return self.tr("Transcription and beat tracking use the NVIDIA GPU when there is one. "
@@ -265,5 +319,7 @@ class SettingsDialog(QDialog):
         self.settings.default_lookahead = self.lookahead_spin.value()
         self.settings.fullscreen_keyboard = self.fullscreen_combo.currentData()
         self.settings.transcription_device = self.device_combo.currentData()
+        self.settings.midi_input = self.midi_input_combo.currentData()
+        self.settings.midi_output = self.midi_output_combo.currentData()
         self.settings.store.sync()
         return has_language_changed

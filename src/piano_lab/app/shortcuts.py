@@ -66,6 +66,8 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
     _spec("clear_loop", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Clear the current loop"), ("Ctrl+L",), "ph.x"),
     _spec("toggle_practice", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Start or stop progressive practice"), ("P",),
           "ph.barbell"),
+    _spec("toggle_wait_mode", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Start or stop wait mode"), ("W",),
+          "ph.keyboard"),
     _spec("toggle_video", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the video"), ("Ctrl+1",),
           "ph.monitor-play", True),
     _spec("toggle_keyboard", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the keyboard"), ("Ctrl+2",),

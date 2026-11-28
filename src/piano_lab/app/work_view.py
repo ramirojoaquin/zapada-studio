@@ -20,6 +20,8 @@ from piano_lab.app.jobs import JobQueue, JobStatus
 from piano_lab.app.keyboard import HAND_LEFT, HAND_RIGHT, HandNoteIndex
 from piano_lab.app.markers_store import MarkersDocument
 from piano_lab.app.midi_render import MidiRenderer
+from piano_lab.app.wait_panel import WaitPanel
+from piano_lab.app.wait_session import MidiService, WaitSession
 from piano_lab.app.panels import AudioPanel, LoopsPanel, MarkersPanel, PracticePanel, WorkActionsPanel
 from piano_lab.app.piano_roll import RollLayer
 from piano_lab.app.pipeline_runner import PipelineRunner
@@ -126,7 +128,14 @@ class WorkView(QWidget):
         self.timeline = self.transport.timeline
         self.markers_panel = MarkersPanel()
         self.loops_panel = LoopsPanel()
+        self._first_index: HandNoteIndex | None = None
+        self.midi = MidiService(parent=self)
+        self.midi.configure(self.settings.midi_input, self.settings.midi_output)
+        self.wait_session = WaitSession(self.controller, self.midi, lambda: self._first_index, parent=self)
         self.practice_panel = PracticePanel(self.controller)
+        self.wait_panel = WaitPanel(self.wait_session)
+        self.wait_session.feedback_changed.connect(self._on_feedback_changed)
+        self.practice_panel.add_section(self.wait_panel)
         self.audio_panel = AudioPanel()
         self.actions_panel = WorkActionsPanel()
         self.sidebar = Sidebar()
@@ -295,6 +304,7 @@ class WorkView(QWidget):
             "save_loop": self.save_current_loop,
             "clear_loop": controller.clear_loop,
             "toggle_practice": self.practice_panel.toggle,
+            "toggle_wait_mode": self.wait_panel.toggle,
             "cycle_listening": self.cycle_listening_mode,
             "cycle_source": self.cycle_source,
             "toggle_compare": self.compare_check.toggle,
@@ -384,7 +394,13 @@ class WorkView(QWidget):
         if not self.statistics_bar.shows_message():
             self.refresh_statistics()
 
+    def _on_feedback_changed(self, pressed: dict, expected: dict) -> None:
+        """Teclas tocadas (acierto o error) y las que esperan, en todos los teclados que encienden notas."""
+        for widget in self.stage.note_keyboards():
+            widget.set_feedback(pressed, expected)
+
     def _on_hands_changed(self) -> None:
+        self.wait_session.rebuild()
         self._update_selection_bar()
         self.refresh_statistics()
         for widget in (*self.stage.visual_widgets(), self.stage.floating_keyboard.keyboard):
@@ -558,6 +574,7 @@ class WorkView(QWidget):
         """Idempotente: closeEvent puede llegar más de una vez y mpv ya no responde tras terminarlo."""
         if self.controller.is_terminated:
             return
+        self.wait_session.set_enabled(False)
         self.close_work()
         self.video.release_render_context()
         self.controller.shutdown()
@@ -574,6 +591,7 @@ class WorkView(QWidget):
             self.stage.floating_keyboard.keyboard.update()
 
     def _tick(self) -> None:
+        self.wait_session.on_tick()
         self._repaint_visuals()
         self.transport.update_time()
 
@@ -983,6 +1001,8 @@ class WorkView(QWidget):
         self.stage.floating_keyboard.keyboard.set_notes(first, second)
         for widget in self.stage.note_keyboards():
             widget.set_pedal(pedal)
+        self._first_index = first
+        self.wait_session.rebuild()
         self.refresh_statistics()
         self._update_measures()
 

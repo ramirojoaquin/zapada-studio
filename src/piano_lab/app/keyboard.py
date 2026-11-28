@@ -7,6 +7,8 @@ su propio widget QRhi (`VisualWidget`) o dentro de otro (`DetachedSurface`, el t
 """
 from __future__ import annotations
 
+import math
+import time
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -14,6 +16,7 @@ from PySide6.QtCore import QCoreApplication, QPointF, QRect, QRectF, QSize, Qt, 
 from PySide6.QtGui import QColor, QFont, QImage, QLinearGradient, QMouseEvent, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
+from piano_lab.app import theme
 from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.gpu import QuadBatch, RhiCanvas, new_layer, premultiplied
 from piano_lab.app.live_text import on_language_change
@@ -26,6 +29,10 @@ from piano_lab.app.note_index import (
 )
 
 
+# Códigos de "mano" que usa el modo de espera para colorear las teclas tocadas por el usuario.
+FEEDBACK_CORRECT = 3
+FEEDBACK_WRONG = 4
+PULSE_RADIANS_PER_SECOND = 7.0
 NOTE_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 
 
@@ -58,12 +65,18 @@ class VisualPalette:
     key_label: QColor = field(default_factory=lambda: QColor("#8f8b81"))
     pedal: QColor = field(default_factory=lambda: QColor("#b8c0d4"))
     handle: QColor = field(default_factory=lambda: QColor("#f8fafc"))
+    correct: QColor = field(default_factory=lambda: QColor(theme.SUCCESS))
+    wrong: QColor = field(default_factory=lambda: QColor(theme.DANGER))
 
     def hand_color(self, hand: int) -> QColor:
         if hand == HAND_RIGHT:
             return self.right_hand
         if hand == HAND_LEFT:
             return self.left_hand
+        if hand == FEEDBACK_CORRECT:
+            return self.correct
+        if hand == FEEDBACK_WRONG:
+            return self.wrong
         return self.neutral
 
 
@@ -302,6 +315,8 @@ class KeyboardScene(VisualScene):
         self._handles_key: tuple | None = None
         self._label_font = QFont()
         self._label_font.setPixelSize(9)
+        self._feedback_pressed: dict[int, int] = {}
+        self._feedback_expected: dict[int, int] = {}
 
     def set_style(self, style: str) -> None:
         """"normal" (teclado opaco) u "overlay" (translúcido, para dibujar sobre el teclado del video)."""
@@ -437,8 +452,29 @@ class KeyboardScene(VisualScene):
         renderer.set_image(self._texture_prefix + ".static", self._static_image, key)
         renderer.set_image(self._texture_prefix + ".mask", self._mask_image, key)
 
+    def set_feedback(self, pressed: dict[int, int], expected: dict[int, int]) -> None:
+        """Teclas del modo de espera: `pressed` (altura -> FEEDBACK_CORRECT o FEEDBACK_WRONG) son las que toca el
+        usuario y `expected` (altura -> mano) las que faltan del acorde, con un pulso. Alturas ya transpuestas."""
+        if pressed == self._feedback_pressed and not expected and not self._feedback_expected:
+            return
+        self._feedback_pressed = dict(pressed)
+        self._feedback_expected = dict(expected)
+        self.update()
+
     def _lit_keys(self, now: float) -> dict[int, tuple[int, float]]:
-        """Altura -> (mano, intensidad 0 a 1) de las teclas sonando o en su breve desvanecimiento."""
+        """Altura -> (mano, intensidad 0 a 1) de las teclas sonando, esperadas o tocadas por el usuario."""
+        lit = self._playing_keys(now)
+        if self._feedback_expected:
+            pulse = 0.6 + 0.35 * math.sin(time.monotonic() * PULSE_RADIANS_PER_SECOND)
+            for pitch, hand in self._feedback_expected.items():
+                if LOWEST_PITCH <= pitch <= HIGHEST_PITCH:
+                    lit[pitch] = (hand, pulse)
+        for pitch, code in self._feedback_pressed.items():
+            if LOWEST_PITCH <= pitch <= HIGHEST_PITCH:
+                lit[pitch] = (code, 1.0)
+        return lit
+
+    def _playing_keys(self, now: float) -> dict[int, tuple[int, float]]:
         lit: dict[int, tuple[int, float]] = {}
         if self._index is None or len(self._index) == 0:
             return lit

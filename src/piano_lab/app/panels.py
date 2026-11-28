@@ -326,11 +326,16 @@ class PracticePanel(QWidget):
         layout.addWidget(self.toggle_button)
         layout.addWidget(self.status_label)
         layout.addStretch(1)
+        self._layout = layout
         self.toggle_button.clicked.connect(self.toggle)
         controller.practice_changed.connect(self.refresh)
         controller.loop_changed.connect(lambda _a, _b: self.refresh())
         self.refresh()
         on_language_change(self, self.refresh)
+
+    def add_section(self, section: QWidget) -> None:
+        """Agrega un bloque debajo de la práctica progresiva (el modo de espera)."""
+        self._layout.insertWidget(self._layout.count() - 1, section)
 
     def toggle(self) -> None:
         if self.controller.practice is not None:
