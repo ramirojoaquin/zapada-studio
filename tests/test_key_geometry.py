@@ -1,13 +1,13 @@
-"""Geometría de teclas: modo completo, alineado con la calibración del video y alineación manual."""
+"""Geometría de teclas: modo completo y alineación manual."""
 import pytest
 
 from piano_lab.app.key_geometry import (
-    GeometryError, KeyboardCalibration, KeyGeometry, ManualAlignment, VideoRect, build_geometry, fit_video_rect,
-    white_key_index,
+    GeometryError, KeyGeometry, ManualAlignment, VideoRect, build_geometry, fit_video_rect,
 )
 from piano_lab.app.note_index import is_black_key
 
-CALIBRATION = KeyboardCalibration(1920, 1080, 490, 21, 3.4, 37.35)
+# Teclado de un video de 1920 px: centro de La0 en 3,4 px y paso de 37,35 px por tecla blanca.
+MANUAL = ManualAlignment(-15.275 / 1920, (-15.275 + 52 * 37.35) / 1920)
 FULL_VIDEO = VideoRect(0, 0, 1920, 1080)
 
 
@@ -36,8 +36,8 @@ def test_negras_tienen_offsets_distintos_dentro_de_su_grupo():
     assert centers[0] < 0 < centers[1]
 
 
-def test_alineado_usa_centro_y_paso_de_la_calibracion():
-    geometry = KeyGeometry.aligned(1920, CALIBRATION, FULL_VIDEO)
+def test_manual_usa_centro_y_paso_de_las_referencias():
+    geometry = KeyGeometry.manual(1920, MANUAL, FULL_VIDEO)
     la1 = geometry.key(33)
     assert la1.center == pytest.approx(3.4 + 7 * 37.35)
     assert la1.width == pytest.approx(37.35)
@@ -45,18 +45,18 @@ def test_alineado_usa_centro_y_paso_de_la_calibracion():
     assert geometry.key(21).width == pytest.approx(3.4 + 37.35 / 2)
 
 
-def test_alineado_escala_y_centra_el_video_con_bandas():
+def test_manual_escala_y_centra_el_video_con_bandas():
     rect = fit_video_rect(2000, 800, 1920, 1080)
     assert rect.height == 800 and rect.width == pytest.approx(1422.2, abs=0.1)
-    geometry = KeyGeometry.aligned(2000, CALIBRATION, rect)
+    geometry = KeyGeometry.manual(2000, MANUAL, rect)
     zoom = rect.width / 1920
     assert geometry.key(33).center == pytest.approx(rect.x + (3.4 + 7 * 37.35) * zoom)
     assert geometry.key(33).width == pytest.approx(37.35 * zoom)
 
 
-def test_alineado_recorta_teclas_fuera_del_area_visible():
+def test_manual_recorta_teclas_fuera_del_area_visible():
     rect = VideoRect(0, 0, 1000, 562)
-    geometry = KeyGeometry.aligned(900, CALIBRATION, rect)
+    geometry = KeyGeometry.manual(900, MANUAL, rect)
     assert not geometry.is_visible(108)
     assert geometry.key(108).width == 0
     assert geometry.key(100).right <= 900
@@ -64,32 +64,9 @@ def test_alineado_recorta_teclas_fuera_del_area_visible():
 
 
 def test_borde_sin_recortar_para_los_tiradores():
-    geometry = KeyGeometry.aligned(1920, CALIBRATION, FULL_VIDEO)
+    geometry = KeyGeometry.manual(1920, MANUAL, FULL_VIDEO)
     assert geometry.edge_position(21, "left") == pytest.approx(3.4 - 37.35 / 2)
     assert geometry.edge_position(108, "right") == pytest.approx(3.4 + 51.5 * 37.35)
-
-
-def test_primera_blanca_distinta_de_la0_desplaza_el_origen():
-    shifted = KeyboardCalibration(1920, 1080, 490, 23, 3.4 + 37.35, 37.35)
-    assert white_key_index(23) == 1
-    base = KeyGeometry.aligned(1920, CALIBRATION, FULL_VIDEO)
-    other = KeyGeometry.aligned(1920, shifted, FULL_VIDEO)
-    assert other.key(60).x == pytest.approx(base.key(60).x)
-
-
-def test_calibracion_invalida_falla_con_error_claro():
-    with pytest.raises(GeometryError):
-        KeyboardCalibration(1920, 1080, 490, 22, 3.4, 37.35)  # La sostenido es negra
-    with pytest.raises(GeometryError):
-        KeyboardCalibration.from_dict({"frame_width": 1920})
-    with pytest.raises(GeometryError):
-        KeyboardCalibration(1920, 1080, 490, 21, 3.4, 0)
-
-
-def test_calibracion_desde_el_json_de_video_notes():
-    document = {"frame_width": 1920, "frame_height": 1080, "line_y": 490, "first_white_pitch": 21,
-                "first_white_center_x": 3.4, "white_key_step": 37.35}
-    assert KeyboardCalibration.from_dict(document) == CALIBRATION
 
 
 def test_alineacion_manual_por_omision_cubre_a0_a_do8():
@@ -107,15 +84,6 @@ def test_alineacion_manual_con_teclas_elegidas():
     assert geometry.key(60).x == pytest.approx(400)
     assert geometry.key(72).right == pytest.approx(600)
     assert geometry.key(60).width == pytest.approx(25)
-
-
-def test_alineacion_manual_desde_la_calibracion_reproduce_el_modo_alineado():
-    alignment = ManualAlignment.from_calibration(CALIBRATION)
-    manual = KeyGeometry.manual(1920, alignment, FULL_VIDEO)
-    aligned = KeyGeometry.aligned(1920, CALIBRATION, FULL_VIDEO)
-    for pitch in range(21, 109):
-        assert manual.key(pitch).x == pytest.approx(aligned.key(pitch).x, abs=1e-6)
-        assert manual.key(pitch).width == pytest.approx(aligned.key(pitch).width, abs=1e-6)
 
 
 def test_alineacion_manual_ida_y_vuelta_y_validacion():
@@ -139,13 +107,12 @@ def test_pitch_at_prioriza_negras_solo_en_su_zona():
     assert geometry.pitch_at(2000) is None
 
 
-def test_build_geometry_cae_al_modo_anterior_si_faltan_datos():
-    assert build_geometry("aligned", 1920, None, None).mode == "full"
-    assert build_geometry("manual", 1920, None, None).mode == "full"
-    assert build_geometry("manual", 1920, CALIBRATION, None, FULL_VIDEO).mode == "manual"
-    assert build_geometry("aligned", 1920, CALIBRATION, None, FULL_VIDEO).mode == "aligned"
+def test_build_geometry_cae_al_teclado_completo_si_faltan_referencias():
+    assert build_geometry("manual", 1920, None).mode == "full"
+    assert build_geometry("manual", 1920, MANUAL, FULL_VIDEO).mode == "manual"
+    assert build_geometry("full", 1920, MANUAL, FULL_VIDEO).mode == "full"
     with pytest.raises(GeometryError):
-        build_geometry("otro", 1920, None, None)
+        build_geometry("aligned", 1920, None)
 
 
 def test_fit_video_rect_con_bandas_a_los_lados_y_arriba():
@@ -153,21 +120,3 @@ def test_fit_video_rect_con_bandas_a_los_lados_y_arriba():
     assert wide.height == 540 and wide.x == pytest.approx((2400 - 960) / 2) and wide.y == 0
     tall = fit_video_rect(960, 800, 1920, 1080)
     assert tall.width == 960 and tall.y == pytest.approx((800 - 540) / 2)
-
-
-def test_video_notes_escribe_la_calibracion_sin_tocar_las_notas(tmp_path):
-    import json
-
-    from piano_lab import video_notes as vn
-    from piano_lab.notes_io import write_notes_file
-
-    path = tmp_path / "video.notes.json"
-    write_notes_file(path, "video", [{"pitch": 60, "start": 1.0, "end": 1.5}], [])
-    before = json.loads(path.read_text(encoding="utf-8"))
-    keyboard = vn.build_keyboard_calibration(vn.KeyboardLayout(3.4, 37.35), 1920, 1080)
-    vn.attach_keyboard_calibration(path, keyboard)
-    after = json.loads(path.read_text(encoding="utf-8"))
-    assert after.pop("keyboard") == keyboard
-    assert after == before
-    assert list(json.loads(path.read_text(encoding="utf-8")))[:3] == ["version", "source", "keyboard"]
-    assert KeyboardCalibration.from_dict(keyboard) == CALIBRATION

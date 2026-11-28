@@ -1,21 +1,19 @@
 """Teclado flotante de pantalla completa: un panel translúcido con un piano propio que solo enciende teclas,
 separado del teclado del video (las manos quedan a la vista). Se arrastra desde cualquier parte, se
 redimensiona desde bordes y esquinas (hasta el borde mismo de la pantalla), se imanta a los bordes y al centro,
-y guarda su lugar como fracciones de la pantalla. Con "alinear con el video" ocupa todo el ancho y sus teclas
-quedan justo sobre las del video."""
+y guarda su lugar como fracciones de la pantalla."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 
 from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPainterPath
-from PySide6.QtWidgets import QMenu, QWidget
+from PySide6.QtWidgets import QWidget
 
 from piano_lab.app import theme
 from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.controls import IconButton
 from piano_lab.app.keyboard import KeyboardWidget, VisualPalette
-from piano_lab.app.live_text import bind_text, bind_tooltip
 
 DEFAULT_WIDTH_RATIO = 0.6
 WHITE_KEYS = 52
@@ -54,11 +52,10 @@ def natural_height(width: float) -> float:
     return max(0.0, width) / WHITE_KEYS * WHITE_KEY_LENGTH_RATIO + HANDLE_HEIGHT
 
 
-def default_rect(area_width: float, area_height: float, keyboard_top: float | None,
-                 is_full_width: bool = False) -> PanelRect:
+def default_rect(area_width: float, area_height: float, keyboard_top: float | None) -> PanelRect:
     """Centrado, al 60 % del ancho (todo el ancho si va alineado), apoyado justo arriba del teclado del video
     (lejos de las manos)."""
-    width = max(MIN_WIDTH, area_width * (1.0 if is_full_width else DEFAULT_WIDTH_RATIO))
+    width = max(MIN_WIDTH, area_width * DEFAULT_WIDTH_RATIO)
     height = natural_height(width)
     if keyboard_top is None:
         y = area_height * 0.08
@@ -75,11 +72,6 @@ def clamp_rect(rect: PanelRect, area_width: float, area_height: float) -> PanelR
     x = min(max(0.0, rect.x), max(0.0, area_width - width))
     y = min(max(0.0, rect.y), max(0.0, area_height - height))
     return PanelRect(x, y, width, height)
-
-
-def aligned_rect(free: PanelRect, area_width: float, area_height: float) -> PanelRect:
-    """Panel alineado con el video: todo el ancho; solo conserva el alto y la altura del lugar libre."""
-    return clamp_rect(PanelRect(0.0, free.y, area_width, free.height), area_width, area_height)
 
 
 def _snap_axis(start: float, size: float, area: float) -> float:
@@ -137,7 +129,6 @@ class FloatingKeyboard(QWidget):
     geometry_committed = Signal(tuple)
     close_requested = Signal()
     reset_requested = Signal()
-    align_toggled = Signal(bool)
 
     def __init__(self, clock: PlaybackClock, palette: VisualPalette, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -150,18 +141,8 @@ class FloatingKeyboard(QWidget):
         self.reset_button = IconButton("ph.arrow-counter-clockwise", lambda: self.tr("Reset position and size"),
                                        size=CONTROL_SIZE, parent=self)
         self.close_button = IconButton("ph.x", lambda: self.tr("Hide the floating keyboard"), size=CONTROL_SIZE, parent=self)
-        self.align_button = IconButton("ph.crosshair", "", is_checkable=True, size=CONTROL_SIZE, parent=self)
-        self.align_menu = QMenu(self)
-        self.align_action = self.align_menu.addAction("")
-        bind_text(self.align_action, lambda: self.tr("Align with video keys"))
-        self.align_action.setCheckable(True)
         self.reset_button.clicked.connect(self.reset_requested)
         self.close_button.clicked.connect(self.close_requested)
-        self.align_button.clicked.connect(self.align_toggled)
-        self.align_action.triggered.connect(self.align_toggled)
-        self.is_aligned = False
-        self.is_align_available = True
-        bind_tooltip(self.align_button, self._align_tooltip)
         self.is_hovered = False
         self._drag_edges = ""
         self._drag_origin = QPointF()
@@ -177,30 +158,6 @@ class FloatingKeyboard(QWidget):
         parent = self.parentWidget()
         return (float(parent.width()), float(parent.height())) if parent is not None else (1.0, 1.0)
 
-    def set_aligned(self, is_aligned: bool) -> None:
-        """Alineado: las teclas ocupan todo el ancho del panel y calzan con las del video (el panel va de borde a borde)."""
-        self.is_aligned = is_aligned
-        self.keyboard.set_geometry_mode("aligned" if is_aligned else "full")
-        for control in (self.align_button, self.align_action):
-            control.setChecked(is_aligned)
-        self._layout_children()
-        self.update()
-
-    def set_align_available(self, is_available: bool) -> None:
-        """Sin calibración del teclado en la obra no hay con qué calzar las teclas: el control queda apagado."""
-        self.is_align_available = is_available
-        self.align_button.setToolTip(self._align_tooltip())
-        for control in (self.align_button, self.align_action):
-            control.setEnabled(is_available)
-
-    def _align_tooltip(self) -> str:
-        if self.is_align_available:
-            return self.tr("Align with video keys")
-        return self.tr("Align with video keys (this work has no keyboard calibration)")
-
-    def contextMenuEvent(self, event) -> None:
-        self.align_menu.exec(event.globalPos())
-
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
         self._layout_children()
@@ -211,7 +168,6 @@ class FloatingKeyboard(QWidget):
         top = (HANDLE_HEIGHT - CONTROL_SIZE) // 2
         self.close_button.move(self.width() - CONTROLS_MARGIN - CONTROL_SIZE, top)
         self.reset_button.move(self.width() - CONTROLS_MARGIN - 2 * CONTROL_SIZE - 4, top)
-        self.align_button.move(self.width() - CONTROLS_MARGIN - 3 * CONTROL_SIZE - 8, top)
 
     def enterEvent(self, event) -> None:
         self.is_hovered = True
@@ -228,8 +184,6 @@ class FloatingKeyboard(QWidget):
     def edges_at(self, position: QPoint) -> str:
         """Bordes bajo el puntero ("l", "rb", ...) o "move" en el resto del panel."""
         horizontal = "l" if position.x() < RESIZE_GRIP else "r" if position.x() >= self.width() - RESIZE_GRIP else ""
-        if self.is_aligned:
-            horizontal = ""
         vertical = "t" if position.y() < RESIZE_GRIP else "b" if position.y() >= self.height() - RESIZE_GRIP else ""
         return horizontal + vertical or "move"
 
@@ -253,8 +207,7 @@ class FloatingKeyboard(QWidget):
         area_width, area_height = self.area_size()
         start = self._drag_rect
         if self._drag_edges == "move":
-            moved = PanelRect(start.x + (0.0 if self.is_aligned else delta.x()), start.y + delta.y(), start.width,
-                              start.height)
+            moved = PanelRect(start.x + delta.x(), start.y + delta.y(), start.width, start.height)
             rect = clamp_rect(snap_rect(moved, area_width, area_height), area_width, area_height)
         else:
             rect = clamp_rect(resize_rect(start, self._drag_edges, delta, area_width, area_height), area_width,

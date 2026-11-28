@@ -18,7 +18,7 @@ from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.gpu import QuadBatch, RhiCanvas, new_layer, premultiplied
 from piano_lab.app.live_text import on_language_change
 from piano_lab.app.key_geometry import (
-    KeyboardCalibration, KeyGeometry, KeyRect, ManualAlignment, VideoRect, build_geometry,
+    KeyGeometry, KeyRect, ManualAlignment, VideoRect, build_geometry,
     KEYBOARD_MODES, GeometryError,
 )
 from piano_lab.app.note_index import (
@@ -120,8 +120,7 @@ class VisualScene:
         self._second_index: NoteIndex | None = None
         self.transpose_semitones = 0
         self._palette = VisualPalette()
-        self._mode = "aligned"
-        self._calibration: KeyboardCalibration | None = None
+        self._mode = "full"
         self._manual: ManualAlignment | None = None
         self._video_rect: VideoRect | None = None
         self._geometry: KeyGeometry | None = None
@@ -162,7 +161,7 @@ class VisualScene:
         self.update()
 
     def set_geometry_mode(self, mode: str) -> None:
-        """"full", "aligned" (calibración del video) o "manual" (referencias elegidas)."""
+        """"full" o "manual" (referencias elegidas)."""
         if mode not in KEYBOARD_MODES:
             raise GeometryError(f"Modo de teclado desconocido: {mode}")
         self._mode = mode
@@ -170,10 +169,6 @@ class VisualScene:
 
     def geometry_mode(self) -> str:
         return self._mode
-
-    def set_calibration(self, calibration: KeyboardCalibration | None) -> None:
-        self._calibration = calibration
-        self._invalidate_geometry()
 
     def set_manual_alignment(self, alignment: ManualAlignment | None) -> None:
         self._manual = alignment
@@ -194,7 +189,7 @@ class VisualScene:
     def key_geometry(self) -> KeyGeometry:
         if self._geometry is None:
             geometry = build_geometry(
-                self._mode, max(1, self.width()), self._calibration, self._manual, self._video_rect
+                self._mode, max(1, self.width()), self._manual, self._video_rect
             )
             if self._painted_geometry is None or geometry.layout() != self._painted_geometry.layout():
                 self._geometry_version += 1
@@ -695,7 +690,7 @@ class KeyboardWidget(KeyboardScene, VisualWidget):
         if self._is_editing and event.button() == Qt.MouseButton.LeftButton and self._handle_at(event.position().x()):
             self._drag_side = None
             self._manual = None
-            self._mode = "aligned" if self._calibration is not None else "full"
+            self._mode = "full"
             self._invalidate_geometry()
             self.alignment_reset.emit()
 

@@ -103,7 +103,6 @@ class WorkView(QWidget):
         self.view_settings = ViewSettings(lookahead_seconds=self.settings.default_lookahead)
         self._note_cache: dict[str, LoadedSource] = {}
         self._failed_sources: dict[str, int] = {}
-        self._is_calibration_pending = False
         self.sources_task = LatestTask("leer las fuentes de notas", self)
         self.sources_task.finished.connect(self._on_sources_loaded)
         self.sources_task.failed.connect(self._on_sources_failed)
@@ -142,7 +141,6 @@ class WorkView(QWidget):
         self._build_hand_editing()
         self._connect_signals()
         self.stage.set_floating_geometry(self.settings.floating_keyboard_geometry)
-        self.stage.set_floating_aligned(self.settings.floating_keyboard_aligned)
         self.transport.set_keyboard_placement(self.settings.fullscreen_keyboard)
 
         self.frame_timer = QTimer(self)
@@ -215,7 +213,6 @@ class WorkView(QWidget):
             lambda: self.set_keyboard_placement("hidden", is_announced=True))
         self.stage.close_requested.connect(self.close_part)
         self.stage.floating_geometry_changed.connect(self._on_floating_geometry_changed)
-        self.stage.floating_aligned_changed.connect(self._on_floating_aligned_changed)
         self.video.render_ready.connect(self._load_pending_video)
         self.stage.video_frame.mouse_moved.connect(self._on_overlay_activity)
         controller.pause_changed.connect(self._on_pause_changed)
@@ -425,6 +422,7 @@ class WorkView(QWidget):
         self.paths, self.work_document = paths, document
         self.is_quick = paths.root.parent == library.QUICK_ROOT
         self.title_changed.emit(str(document.get("title") or paths.root.name))
+        self.stage.set_frame_size(self._frame_size())
         self.actions_panel.set_is_quick(self.is_quick)
         self.actions_panel.set_includes_video(self.runner.includes_video(paths.root))
         kind = self.runner.work_kind(paths.root)
@@ -709,7 +707,7 @@ class WorkView(QWidget):
     def cycle_keyboard_mode(self) -> None:
         following = KEYBOARD_MODES[(KEYBOARD_MODES.index(self.view_settings.keyboard_mode) + 1) % len(KEYBOARD_MODES)]
         self.set_keyboard_mode(following)
-        labels = {"full": self.tr("Keyboard: full width"), "aligned": self.tr("Keyboard: aligned with the video"),
+        labels = {"full": self.tr("Keyboard: full width"),
                   "manual": self.tr("Keyboard: manual alignment")}
         self.message_posted.emit(labels[following])
 
@@ -736,8 +734,8 @@ class WorkView(QWidget):
     def reset_alignment(self) -> None:
         self.view_settings.manual_alignment = None
         self.stage.set_manual_alignment(None)
-        self.set_keyboard_mode("aligned")
-        self.message_posted.emit(self.tr("Keyboard alignment reset to the video calibration."))
+        self.set_keyboard_mode("full")
+        self.message_posted.emit(self.tr("Keyboard alignment reset to full width."))
 
     def _on_lookahead_changed(self, seconds: float) -> None:
         self.stage.roll_toolbar.set_lookahead(seconds)
@@ -761,9 +759,6 @@ class WorkView(QWidget):
 
     def _on_floating_geometry_changed(self, geometry) -> None:
         self.settings.floating_keyboard_geometry = geometry
-
-    def _on_floating_aligned_changed(self, is_aligned: bool) -> None:
-        self.settings.floating_keyboard_aligned = is_aligned
 
     def set_fullscreen(self, is_fullscreen: bool) -> None:
         """Pantalla completa: sin barra lateral, el transporte flota sobre el video y se oculta solo."""
@@ -896,7 +891,6 @@ class WorkView(QWidget):
         self.roll.set_spectrogram(tiles)
         self.falling.set_spectrogram(tiles)
         self.spectrogram_check.setEnabled(self.roll.spectrogram is not None)
-        self._is_calibration_pending = True
         self._rebuild_layers()
 
     def _shown_sources(self) -> list[str]:
@@ -919,14 +913,13 @@ class WorkView(QWidget):
         if self.paths is None:
             return
         missing = [name for name in self._shown_sources() if not self._is_source_current(name)]
-        if not missing and not self._is_calibration_pending:
+        if not missing:
             self._apply_layers()
             return
         requests = [(name, self.paths.notes_file(name), self.paths.score_dir / f"{name}.tempo.json")
                     for name in missing]
-        calibration = self.paths.notes_file("video") if self._is_calibration_pending else None
         self._set_roll_status(lambda: self.tr("Loading notes..."))
-        self.sources_task.start(load_work_sources, requests, calibration)
+        self.sources_task.start(load_work_sources, requests)
 
     def _set_roll_status(self, text: Text, tone: str = "") -> None:
         """El estado de las notas, en la barra de estadísticas; una función lo rearma al cambiar el idioma."""
@@ -962,16 +955,9 @@ class WorkView(QWidget):
             self._failed_sources[failure.name] = failure.modified_ns
             self.message_posted.emit(self.tr("Could not read the notes of {source}: {error}").format(
                 source=failure.name, error=failure.error))
-        if loaded.has_calibration:
-            self._is_calibration_pending = False
-            self.stage.set_calibration(loaded.calibration, self._frame_size())
-            if loaded.calibration_error:
-                self.message_posted.emit(self.tr("Could not read the keyboard calibration: {error}").format(
-                    error=loaded.calibration_error))
         self._rebuild_layers()
 
     def _on_sources_failed(self, error: str) -> None:
-        self._is_calibration_pending = False
         self._set_roll_status(lambda: self.tr("Could not load the notes."), "danger")
         self.message_posted.emit(self.tr("Could not load the notes: {error}").format(error=error))
 

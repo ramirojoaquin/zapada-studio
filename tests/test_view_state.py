@@ -12,7 +12,7 @@ from piano_lab.app.view_state import (
 def test_sin_archivo_son_los_ajustes_por_omision(tmp_path):
     settings = read_view_file(tmp_path / "view.json")
     assert settings == ViewSettings()
-    assert settings.roll_mode == "scroll" and settings.keyboard_mode == "aligned"
+    assert settings.roll_mode == "scroll" and settings.keyboard_mode == "full"
 
 
 def test_ida_y_vuelta_con_alineacion_manual_y_paneles(tmp_path):

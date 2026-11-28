@@ -89,7 +89,7 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
           True),
     _spec("keyboard_placement_below", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Fullscreen keyboard: below the video"),
           (), "ph.rows", True),
-    _spec("cycle_keyboard_mode", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Keyboard width: full, aligned, manual"), (),
+    _spec("cycle_keyboard_mode", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Keyboard width: full, manual"), (),
           "ph.arrows-out-line-horizontal"),
     _spec("align_keyboard", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Align the keyboard with the video"), (),
           "ph.crosshair", True),

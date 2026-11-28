@@ -48,38 +48,26 @@ def test_los_arreglos_dan_el_mismo_indice_que_las_notas():
 
 def test_carga_fuentes_buenas_y_avisa_las_rotas(tmp_path):
     good = tmp_path / "midi" / "audio.notes.json"
-    broken = tmp_path / "midi" / "fused.notes.json"
+    broken = tmp_path / "midi" / "omr.notes.json"
     tempo = tmp_path / "score" / "audio.tempo.json"
     write_notes(good, NOTES)
     write_notes(broken, NOTES, version=7)
     tempo.parent.mkdir(parents=True)
     tempo.write_text("{roto", encoding="utf-8")
-    loaded = load_work_sources([("audio", good, tempo), ("fused", broken, tmp_path / "score" / "fused.tempo.json")],
-                               None)
+    loaded = load_work_sources([("audio", good, tempo), ("omr", broken, tmp_path / "score" / "omr.tempo.json")])
     assert [source.name for source in loaded.sources] == ["audio"]
     source = loaded.sources[0]
     assert set(source.arrays.hands.tolist()) == {HAND_LEFT, HAND_RIGHT}
     assert source.pedal == [{"start": 0.0, "end": 1.0}]
     assert source.measure_times.size == 0
     assert "tempo" in source.measures_error
-    assert [failure.name for failure in loaded.failures] == ["fused"]
+    assert [failure.name for failure in loaded.failures] == ["omr"]
     assert "version" in loaded.failures[0].error
     assert loaded.failures[0].modified_ns == broken.stat().st_mtime_ns
-    assert not loaded.has_calibration
 
 
 def test_una_fuente_que_desaparece_es_una_falla(tmp_path):
-    missing = tmp_path / "midi" / "video.notes.json"
-    loaded = load_work_sources([("video", missing, tmp_path / "video.tempo.json")], None)
+    missing = tmp_path / "midi" / "omr.notes.json"
+    loaded = load_work_sources([("omr", missing, tmp_path / "omr.tempo.json")])
     assert loaded.sources == []
     assert loaded.failures[0].modified_ns == -1
-
-
-def test_la_calibracion_ausente_o_ilegible(tmp_path):
-    absent = load_work_sources([], tmp_path / "video.notes.json")
-    assert absent.has_calibration and absent.calibration is None and absent.calibration_error == ""
-    unreadable = tmp_path / "broken.notes.json"
-    unreadable.write_text("{roto", encoding="utf-8")
-    broken = load_work_sources([], unreadable)
-    assert broken.has_calibration and broken.calibration is None
-    assert "ilegible" in broken.calibration_error

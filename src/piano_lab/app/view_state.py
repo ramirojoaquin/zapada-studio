@@ -27,10 +27,13 @@ class ViewStateError(RuntimeError):
 def clamp_lookahead(seconds: float) -> float:
     return max(MIN_LOOKAHEAD_SECONDS, min(MAX_LOOKAHEAD_SECONDS, float(seconds)))
 
+# Modo de teclado de las versiones que alineaban con la calibración del video, que ya no existe.
+LEGACY_ALIGNED_MODE = "aligned"
+
 
 @dataclass
 class ViewSettings:
-    keyboard_mode: str = "aligned"
+    keyboard_mode: str = "full"
     manual_alignment: ManualAlignment | None = None
     lookahead_seconds: float = DEFAULT_LOOKAHEAD_SECONDS
     roll_mode: str = DEFAULT_ROLL_MODE
@@ -45,6 +48,8 @@ def parse_view_document(document: dict) -> ViewSettings:
     defaults = ViewSettings()
     keyboard = document.get("keyboard", {})
     mode = keyboard.get("mode", defaults.keyboard_mode)
+    if mode == LEGACY_ALIGNED_MODE:
+        mode = defaults.keyboard_mode
     if mode not in KEYBOARD_MODES:
         raise ViewStateError(f"keyboard.mode desconocido: {mode}")
     roll = document.get("roll", {})

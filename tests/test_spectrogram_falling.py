@@ -2,13 +2,14 @@
 import numpy as np
 import pytest
 
-from piano_lab.app.key_geometry import KeyboardCalibration, KeyGeometry, VideoRect
+from piano_lab.app.key_geometry import KeyGeometry, ManualAlignment, VideoRect
 from piano_lab.app.spectrogram import (
     SpectrogramInfo, bin_columns, bin_pitches, falling_tiles, key_centers, time_to_y,
 )
 
 INFO = SpectrogramInfo(duration=120.0, pixels_per_second=40.0, tile_seconds=60.0, tiles=("a.png", "b.png"))
-CALIBRATION = KeyboardCalibration(1920, 1080, 490, 21, 3.4, 37.35)
+# Teclado de un video de 1920 px: centro de La0 en 3,4 px y paso de 37,35 px por tecla blanca.
+MANUAL = ManualAlignment(-15.275 / 1920, (-15.275 + 52 * 37.35) / 1920)
 
 
 def centers_of(geometry: KeyGeometry) -> np.ndarray:
@@ -27,9 +28,9 @@ def test_bin_pitches_centra_el_bin_del_medio_en_la_altura_de_la_nota():
 
 @pytest.mark.parametrize("make_geometry", [
     lambda: KeyGeometry.full(1760),
-    lambda: KeyGeometry.aligned(1920, CALIBRATION, VideoRect(0, 0, 1920, 1080)),
-    lambda: KeyGeometry.aligned(1200, CALIBRATION, VideoRect(40, 0, 1000, 562)),
-], ids=["completo", "alineado", "alineado con video reducido"])
+    lambda: KeyGeometry.manual(1920, MANUAL, VideoRect(0, 0, 1920, 1080)),
+    lambda: KeyGeometry.manual(1200, MANUAL, VideoRect(40, 0, 1000, 562)),
+], ids=["completo", "manual", "manual con video reducido"])
 def test_el_bin_central_de_cada_nota_cubre_el_centro_de_su_tecla(make_geometry):
     geometry = make_geometry()
     left, right = bin_columns(INFO, centers_of(geometry), geometry.width)
@@ -44,7 +45,7 @@ def test_el_bin_central_de_cada_nota_cubre_el_centro_de_su_tecla(make_geometry):
 
 
 def test_los_bins_no_se_solapan_y_van_de_izquierda_a_derecha():
-    geometry = KeyGeometry.aligned(1920, CALIBRATION, VideoRect(0, 0, 1920, 1080))
+    geometry = KeyGeometry.manual(1920, MANUAL, VideoRect(0, 0, 1920, 1080))
     left, right = bin_columns(INFO, centers_of(geometry), geometry.width)
     assert np.all(right >= left)
     assert np.all(left[1:] >= right[:-1] - 1e-9)

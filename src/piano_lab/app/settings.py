@@ -112,15 +112,6 @@ class AppSettings:
         else:
             self.store.setValue("view/floating_keyboard_geometry", [round(float(part), 5) for part in value])
 
-    @property
-    def floating_keyboard_aligned(self) -> bool:
-        """El teclado flotante calza sus teclas con las del video (ancho completo); apagado por defecto."""
-        return str(self.store.value("view/floating_keyboard_aligned", "false")).lower() == "true"
-
-    @floating_keyboard_aligned.setter
-    def floating_keyboard_aligned(self, value: bool) -> None:
-        self.store.setValue("view/floating_keyboard_aligned", "true" if value else "false")
-
     def splitter_sizes(self, roll_mode: str) -> list[int]:
         raw = self.store.value(f"layout/splitter_{roll_mode}", [])
         try:

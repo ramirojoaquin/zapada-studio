@@ -1,11 +1,9 @@
 """Geometría de las 88 teclas para el teclado dibujado y la cascada de notas (lógica pura, sin Qt).
 
 Todas las disposiciones son una transformación afín de una disposición unitaria (tecla blanca de ancho 1,
-borde izquierdo de La0 en 0): `x = origen + x_unitario * escala`. Los tres modos solo cambian origen y escala:
+borde izquierdo de La0 en 0): `x = origen + x_unitario * escala`. Los dos modos solo cambian origen y escala:
 
 - full: las 88 teclas llenan el ancho del widget.
-- aligned: sale de la calibración del video (`keyboard` en video.notes.json) y del rectángulo donde se muestra
-  el video dentro del widget (mpv deja bandas para conservar la proporción).
 - manual: dos referencias en coordenadas normalizadas del video (0 a 1 del ancho), por ejemplo el borde izquierdo
   de La0 y el derecho de Do8, o los de dos teclas elegidas.
 """
@@ -18,16 +16,15 @@ from piano_lab.app.note_index import HIGHEST_PITCH, LOWEST_PITCH, is_black_key
 
 BLACK_KEY_WIDTH_RATIO = 0.6
 WHITE_KEY_COUNT = 52
-# Posición del centro de la tecla negra respecto al límite entre sus dos blancas, en anchos de blanca
-# (las mismas proporciones que usa video_notes para ubicar las barras).
+# Posición del centro de la tecla negra respecto al límite entre sus dos blancas, en anchos de blanca.
 BLACK_OFFSET_FRACTIONS = {1: -0.083, 3: 0.096, 6: -0.141, 8: -0.006, 10: 0.134}
 
-KeyboardMode = Literal["full", "aligned", "manual"]
-KEYBOARD_MODES: tuple[str, ...] = ("full", "aligned", "manual")
+KeyboardMode = Literal["full", "manual"]
+KEYBOARD_MODES: tuple[str, ...] = ("full", "manual")
 
 
 class GeometryError(ValueError):
-    """Calibración o alineación inválida."""
+    """Alineación inválida."""
 
 
 @dataclass(frozen=True)
@@ -89,43 +86,6 @@ def unit_right_edge(pitch: int) -> float:
 
 
 @dataclass(frozen=True)
-class KeyboardCalibration:
-    """Teclado del video medido por video_notes, en píxeles del video fuente."""
-
-    frame_width: int
-    frame_height: int
-    line_y: float
-    first_white_pitch: int
-    first_white_center_x: float
-    white_key_step: float
-
-    def __post_init__(self) -> None:
-        if self.frame_width <= 0 or self.frame_height <= 0 or self.white_key_step <= 0:
-            raise GeometryError("La calibración necesita tamaño de cuadro y paso de tecla positivos")
-        white_key_index(self.first_white_pitch)
-
-    @classmethod
-    def from_dict(cls, document: dict) -> "KeyboardCalibration":
-        try:
-            return cls(
-                frame_width=int(document["frame_width"]), frame_height=int(document["frame_height"]),
-                line_y=float(document["line_y"]), first_white_pitch=int(document["first_white_pitch"]),
-                first_white_center_x=float(document["first_white_center_x"]),
-                white_key_step=float(document["white_key_step"]),
-            )
-        except (KeyError, TypeError, ValueError) as error:
-            if isinstance(error, GeometryError):
-                raise
-            raise GeometryError(f"Calibración de teclado inválida: {error}") from error
-
-    def unit_origin(self) -> tuple[float, float]:
-        """(origen x, escala) en píxeles del video: borde izquierdo de La0 y ancho de una blanca."""
-        index = white_key_index(self.first_white_pitch)
-        origin = self.first_white_center_x - (index + 0.5) * self.white_key_step
-        return origin, self.white_key_step
-
-
-@dataclass(frozen=True)
 class VideoRect:
     """Rectángulo del widget donde se ve el video."""
 
@@ -164,13 +124,6 @@ class ManualAlignment:
             raise GeometryError("La referencia derecha debe quedar a la derecha de la izquierda")
         if self.right_x <= self.left_x:
             raise GeometryError("right_x debe ser mayor que left_x")
-
-    @classmethod
-    def from_calibration(cls, calibration: KeyboardCalibration) -> "ManualAlignment":
-        origin, step = calibration.unit_origin()
-        left = origin
-        right = origin + WHITE_KEY_COUNT * step
-        return cls(left / calibration.frame_width, right / calibration.frame_width)
 
     @classmethod
     def from_dict(cls, document: dict) -> "ManualAlignment":
@@ -233,12 +186,6 @@ class KeyGeometry:
         return cls(width, 0.0, width / WHITE_KEY_COUNT, "full")
 
     @classmethod
-    def aligned(cls, width: float, calibration: KeyboardCalibration, video_rect: VideoRect) -> "KeyGeometry":
-        zoom = video_rect.width / calibration.frame_width
-        origin, step = calibration.unit_origin()
-        return cls(width, video_rect.x + origin * zoom, step * zoom, "aligned")
-
-    @classmethod
     def manual(cls, width: float, alignment: ManualAlignment, video_rect: VideoRect) -> "KeyGeometry":
         origin, scale = alignment.unit_origin()
         return cls(width, video_rect.x + origin * video_rect.width, scale * video_rect.width, "manual")
@@ -274,21 +221,15 @@ class KeyGeometry:
         return None
 
 
-def build_geometry(mode: str, width: float, calibration: KeyboardCalibration | None,
-                   manual: ManualAlignment | None, video_rect: VideoRect | None = None) -> KeyGeometry:
-    """Geometría según el modo pedido; si faltan datos (sin calibración, sin referencias) cae al modo anterior.
+def build_geometry(mode: str, width: float, manual: ManualAlignment | None,
+                   video_rect: VideoRect | None = None) -> KeyGeometry:
+    """Geometría según el modo pedido; sin referencias manuales cae al teclado completo.
 
     Solo importan el x y el ancho de `video_rect`; sin él se supone que el video ocupa todo el ancho.
     """
     if mode not in KEYBOARD_MODES:
         raise GeometryError(f"Modo de teclado desconocido: {mode}")
     rect = video_rect or VideoRect(0.0, 0.0, width, 0.0)
-    if mode == "manual":
-        if manual is None and calibration is not None:
-            manual = ManualAlignment.from_calibration(calibration)
-        if manual is not None:
-            return KeyGeometry.manual(width, manual, rect)
-        mode = "full"
-    if mode == "aligned" and calibration is not None:
-        return KeyGeometry.aligned(width, calibration, rect)
+    if mode == "manual" and manual is not None:
+        return KeyGeometry.manual(width, manual, rect)
     return KeyGeometry.full(width)

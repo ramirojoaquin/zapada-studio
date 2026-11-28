@@ -15,10 +15,11 @@ from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.gpu import QuadBatch
 from piano_lab.app.falling_roll import FallingRollWidget
 from piano_lab.app.work_loader import load_measure_times
-from piano_lab.app.key_geometry import KeyboardCalibration
+from piano_lab.app.key_geometry import ManualAlignment
 from piano_lab.app.keyboard import HandNoteIndex, KeyboardWidget, VisualPalette
 
-CALIBRATION = KeyboardCalibration(1920, 1080, 490, 21, 3.4, 37.35)
+# Teclado de un video de 1920 px: centro de La0 en 3,4 px y paso de 37,35 px por tecla blanca.
+MANUAL = ManualAlignment(-15.275 / 1920, (-15.275 + 52 * 37.35) / 1920)
 FRAME_BUDGET_MS = 1000 / 60
 
 
@@ -85,11 +86,11 @@ def test_la_nota_cae_en_la_columna_exacta_de_su_tecla():
     assert abs(image.pixelColor(int(white.center), y).hue() - palette.right_hand.hue()) < 10
 
 
-def test_alineado_las_columnas_siguen_la_calibracion_del_video():
+def test_manual_las_columnas_siguen_las_referencias_del_video():
     notes = [{"pitch": 69, "start": 1.0, "end": 2.0, "velocity": 90, "hand": "R"}]
     roll = make_roll(notes, width=1920)
-    roll.set_calibration(CALIBRATION)
-    roll.set_geometry_mode("aligned")
+    roll.set_manual_alignment(MANUAL)
+    roll.set_geometry_mode("manual")
     roll.set_time(0.0)
     roll.set_lookahead(4)
     y = int(roll.time_to_y(1.5, 0.0))
@@ -201,8 +202,8 @@ def test_cuadro_de_gpu_a_60_fps_en_1080p_de_ancho_con_5000_notas():
     clock = PlaybackClock(duration=586)
     roll = FallingRollWidget(clock)
     roll.resize(1920, 700)
-    roll.set_calibration(CALIBRATION)
-    roll.set_geometry_mode("aligned")
+    roll.set_manual_alignment(MANUAL)
+    roll.set_geometry_mode("manual")
     roll.set_notes(HandNoteIndex(build_ballade_like_notes()))
     roll.set_measures(np.arange(2.0, 580.0, 2.1))
     roll.set_lookahead(6)

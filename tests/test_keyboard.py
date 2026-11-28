@@ -7,14 +7,15 @@ from PySide6.QtWidgets import QApplication, QWidget
 
 from gpu_raster import render_scene
 from piano_lab.app.clock import PlaybackClock
-from piano_lab.app.key_geometry import KeyboardCalibration, ManualAlignment, VideoRect
+from piano_lab.app.key_geometry import KeyGeometry, ManualAlignment, VideoRect
 from piano_lab.app.keyboard import (
     HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN, RELEASE_SECONDS, HandNoteIndex, KeyboardWidget, OverlayKeyboard,
     VisualPalette, mask_channel, pitch_name, velocity_strength,
 )
 from piano_lab.app.note_index import NoteIndex
 
-CALIBRATION = KeyboardCalibration(1920, 1080, 490, 21, 3.4, 37.35)
+# Teclado de un video de 1920 px: centro de La0 en 3,4 px y paso de 37,35 px por tecla blanca.
+MANUAL = ManualAlignment(-15.275 / 1920, (-15.275 + 52 * 37.35) / 1920)
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -137,11 +138,11 @@ def test_clic_en_una_tecla_emite_la_altura_y_negras_solo_arriba():
     assert received[0] == 60 and received[1] == 61 and received[2] in (60, 62)
 
 
-def test_modo_alineado_cambia_las_columnas_y_valida_el_modo():
+def test_modo_manual_cambia_las_columnas_y_valida_el_modo():
     widget = make_keyboard(width=1920)
     full_x = widget.key_geometry().key(60).x
-    widget.set_calibration(CALIBRATION)
-    widget.set_geometry_mode("aligned")
+    widget.set_manual_alignment(MANUAL)
+    widget.set_geometry_mode("manual")
     assert widget.key_geometry().key(60).x != full_x
     assert widget.key_geometry().key(60).center == pytest.approx(3.4 + 23 * 37.35, abs=0.1)
     with pytest.raises(ValueError):
@@ -175,9 +176,8 @@ def test_sin_modo_edicion_arrastrar_no_cambia_la_alineacion():
     assert changes == []
 
 
-def test_doble_clic_en_un_tirador_vuelve_a_la_calibracion():
+def test_doble_clic_en_un_tirador_vuelve_al_teclado_completo():
     widget = make_keyboard(width=1920)
-    widget.set_calibration(CALIBRATION)
     widget.set_manual_alignment(ManualAlignment(0.1, 0.8))
     widget.set_geometry_mode("manual")
     widget.set_alignment_editing(True)
@@ -186,17 +186,16 @@ def test_doble_clic_en_un_tirador_vuelve_a_la_calibracion():
     left_edge = widget.key_geometry().edge_position(21, "left")
     QTest.mouseDClick(widget, Qt.MouseButton.LeftButton, pos=QPoint(int(left_edge), 50))
     assert resets == [True]
-    assert widget.geometry_mode() == "aligned" and widget.manual_alignment() is None
-    assert widget.key_geometry().key(33).center == pytest.approx(3.4 + 7 * 37.35, abs=0.1)
+    assert widget.geometry_mode() == "full" and widget.manual_alignment() is None
+    assert widget.key_geometry().key(33).center == pytest.approx(KeyGeometry.full(1920).key(33).center)
 
 
-def test_alineacion_actual_coincide_con_la_calibracion_en_modo_alineado():
+def test_alineacion_actual_coincide_con_las_referencias_en_modo_manual():
     widget = make_keyboard(width=1920)
-    widget.set_calibration(CALIBRATION)
-    widget.set_geometry_mode("aligned")
+    widget.set_manual_alignment(MANUAL)
+    widget.set_geometry_mode("manual")
     current = widget.current_alignment()
-    expected = ManualAlignment.from_calibration(CALIBRATION)
-    assert current.left_x == pytest.approx(expected.left_x) and current.right_x == pytest.approx(expected.right_x)
+    assert current.left_x == pytest.approx(MANUAL.left_x) and current.right_x == pytest.approx(MANUAL.right_x)
 
 
 def test_nombres_de_nota():
@@ -260,13 +259,13 @@ def test_la_version_de_geometria_cambia_solo_si_las_teclas_se_mueven():
     version = widget.geometry_version()
     widget.set_geometry_mode("full")
     assert widget.geometry_version() == version
-    widget.set_calibration(CALIBRATION)
+    widget.set_manual_alignment(MANUAL)
     assert widget.geometry_version() == version
-    widget.set_geometry_mode("aligned")
+    widget.set_geometry_mode("manual")
     moved = widget.geometry_version()
     assert moved != version
     widget.set_geometry_mode("full")
-    widget.set_geometry_mode("aligned")
+    widget.set_geometry_mode("manual")
     assert widget.geometry_version() == moved
     widget.set_geometry_mode("full")
     assert widget.geometry_version() == moved + 1
