@@ -1,8 +1,8 @@
-.venv/
+.venv
 __pycache__/
 *.pyc
 .env
-engines/*/.venv/
-engines/*/vendor/
+engines/*/.venv
+engines/*/vendor
 .pytest_cache/
-engines/*/state/
+engines/*/state
