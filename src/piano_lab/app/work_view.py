@@ -36,11 +36,12 @@ from piano_lab.app.transport import TransportBar, format_precise_time
 from piano_lab.app.view_state import VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead, read_view_file, write_view_file
 from piano_lab.app.work_loader import WorkSources, load_work_sources
 from piano_lab.app.workers import LatestTask
+from piano_lab.media import MediaKind
 from piano_lab.work import WorkPaths, load_work
 
 logger = logging.getLogger(__name__)
 
-PREFERRED_SOURCES = ("fused", "audio", "video", "omr")
+PREFERRED_SOURCES = ("fused", "audio", "video", "omr", "midi")
 REFRESH_INTERVAL_MS = 16
 POLL_INTERVAL_MS = 2000
 SCORE_PATTERNS = ("*.pdf", "*.musicxml", "*.mxl")
@@ -351,6 +352,9 @@ class WorkView(QWidget):
         self.title_changed.emit(str(document.get("title") or paths.root.name))
         self.actions_panel.set_is_quick(self.is_quick)
         self.actions_panel.set_includes_video(self.runner.includes_video(paths.root))
+        kind = self.runner.work_kind(paths.root)
+        self.actions_panel.set_can_include_video(kind == MediaKind.VIDEO)
+        self.stage.video_frame.set_has_video(kind == MediaKind.VIDEO)
         self.controller.stop_practice()
         self.controller.set_loop(None, None)
         self.controller.set_speed_percent(self.settings.work_speed(paths.root))
@@ -438,7 +442,22 @@ class WorkView(QWidget):
             self.controller.seek(self._pending_seek)
             self._pending_seek = None
 
+    def _resolve_audio_only(self, paths: WorkPaths, kind: MediaKind) -> Path | None:
+        """Una obra sin video suena desde su audio.wav; un MIDI sin audio muestra las notas y avisa por qué."""
+        if paths.audio_file.is_file():
+            return paths.audio_file
+        if kind == MediaKind.MIDI:
+            self.message_posted.emit(self.tr("This MIDI has no rendered audio: the notes are shown but there is no "
+                                             "sound. Install fluidsynth and a General MIDI soundfont, then import "
+                                             "the file again."))
+        else:
+            self.message_posted.emit(self.tr("The audio of this work was not found. Run ./run.sh fetch again."))
+        return None
+
     def _resolve_video(self, paths: WorkPaths, document: dict) -> Path | None:
+        kind = self.runner.work_kind(paths.root)
+        if kind != MediaKind.VIDEO:
+            return self._resolve_audio_only(paths, kind)
         proxy = Path(document.get("proxy", ""))
         if proxy.is_file():
             return proxy

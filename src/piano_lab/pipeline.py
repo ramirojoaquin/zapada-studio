@@ -14,9 +14,10 @@ from enum import Enum
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+from piano_lab.media import MediaKind
 from piano_lab.work import WorkPaths
 
-NOTE_SOURCE_ORDER = ("fused", "audio", "video")
+NOTE_SOURCE_ORDER = ("fused", "audio", "video", "midi")
 BACKUP_DIR_NAME = "backups"
 
 
@@ -51,10 +52,13 @@ STAGES: tuple[Stage, ...] = (
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
 
 
-def pipeline_steps(include_video: bool) -> list[str]:
-    """Pasos del pipeline completo en orden: el audio primero para tener piano roll cuanto antes."""
+def pipeline_steps(include_video: bool, kind: MediaKind = MediaKind.VIDEO) -> list[str]:
+    """Pasos del pipeline completo en orden: el audio primero para tener piano roll cuanto antes. Una obra MIDI ya
+    trae sus notas: solo se analiza su audio."""
+    if kind == MediaKind.MIDI:
+        return ["analyze"]
     steps = ["transcribe-audio", "analyze"]
-    if include_video:
+    if include_video and kind == MediaKind.VIDEO:
         steps += ["transcribe-video", "fuse"]
     return steps
 
@@ -67,6 +71,8 @@ class StageState:
     outputs: tuple[Path, ...] = ()
     newer_input: Path | None = None
     note_source: str = ""
+    is_provided: bool = False
+    reason: str = ""
 
 
 def score_source(paths: WorkPaths) -> str:
@@ -78,7 +84,7 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
     """(salidas, entradas) de un paso; la primera salida es la que dice si el paso está hecho."""
     midi = paths.midi_dir
     if stage == "fetch":
-        return [paths.work_file, paths.video_dir / "original.mkv", paths.audio_file], []
+        return [paths.work_file, paths.find_original() or paths.video_dir / "original.mkv", paths.audio_file], []
     if stage == "transcribe-audio":
         return [paths.notes_file("audio"), paths.midi_file("audio")], [paths.audio_file]
     if stage == "analyze":
@@ -98,14 +104,36 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
     raise KeyError(f"Paso desconocido: {stage}")
 
 
-def derive_stage_state(paths: WorkPaths, stage: str, includes_video: bool) -> StageState:
+REASON_NOT_VIDEO = "not-video"
+REASON_VIDEO_OPTION_OFF = "video-option-off"
+REASON_MIDI_NOTES = "midi-notes"
+REASON_MIDI_NO_AUDIO = "midi-no-audio"
+
+
+def not_applicable_reason(paths: WorkPaths, stage: str, includes_video: bool, kind: MediaKind) -> str:
+    """Por qué un paso no se puede correr en esta obra ("" si se puede): solo un video tiene notas que caen, un MIDI
+    ya trae sus notas y, sin soundfont, tampoco tiene audio que analizar."""
+    if STAGES_BY_ID[stage].is_video_only:
+        if kind != MediaKind.VIDEO:
+            return REASON_NOT_VIDEO
+        return "" if includes_video else REASON_VIDEO_OPTION_OFF
+    if kind == MediaKind.MIDI and stage == "transcribe-audio":
+        return REASON_MIDI_NOTES
+    if kind == MediaKind.MIDI and stage == "analyze" and not paths.audio_file.is_file():
+        return REASON_MIDI_NO_AUDIO
+    return ""
+
+
+def derive_stage_state(paths: WorkPaths, stage: str, includes_video: bool,
+                       kind: MediaKind = MediaKind.VIDEO) -> StageState:
     outputs, inputs = stage_files(paths, stage)
     existing = tuple(path for path in outputs if path.is_file())
     source = score_source(paths) if stage == "score" else ""
     if not outputs[0].is_file():
-        is_applicable = includes_video or not STAGES_BY_ID[stage].is_video_only
-        return StageState(stage, StageStatus.MISSING if is_applicable else StageStatus.NOT_APPLICABLE,
-                          outputs=existing, note_source=source)
+        reason = not_applicable_reason(paths, stage, includes_video, kind)
+        is_provided = reason == REASON_MIDI_NOTES and paths.notes_file("midi").is_file()
+        return StageState(stage, StageStatus.NOT_APPLICABLE if reason else StageStatus.MISSING,
+                          outputs=existing, note_source=source, is_provided=is_provided, reason=reason)
     produced = outputs[0].stat().st_mtime
     newer = next((path for path in inputs if path.is_file() and path.stat().st_mtime > produced), None)
     return StageState(stage, StageStatus.OUTDATED if newer else StageStatus.DONE,
@@ -113,9 +141,10 @@ def derive_stage_state(paths: WorkPaths, stage: str, includes_video: bool) -> St
                       note_source=source)
 
 
-def derive_stage_states(paths: WorkPaths, includes_video: bool) -> dict[str, StageState]:
+def derive_stage_states(paths: WorkPaths, includes_video: bool,
+                        kind: MediaKind = MediaKind.VIDEO) -> dict[str, StageState]:
     """Estado de cada paso leído del disco, en el orden de STAGES."""
-    return {stage.id: derive_stage_state(paths, stage.id, includes_video) for stage in STAGES}
+    return {stage.id: derive_stage_state(paths, stage.id, includes_video, kind) for stage in STAGES}
 
 
 def has_video_outputs(paths: WorkPaths) -> bool:
@@ -124,7 +153,8 @@ def has_video_outputs(paths: WorkPaths) -> bool:
 
 
 def is_satisfied(stage: str, states: dict[str, StageState], scheduled: set[str]) -> bool:
-    return stage in scheduled or states[stage].status in (StageStatus.DONE, StageStatus.OUTDATED)
+    return (stage in scheduled or states[stage].is_provided
+            or states[stage].status in (StageStatus.DONE, StageStatus.OUTDATED))
 
 
 def missing_requirements(stage: str, states: dict[str, StageState], scheduled: set[str]) -> list[str]:

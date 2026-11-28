@@ -24,6 +24,7 @@ from piano_lab.app.jobs import Job, JobQueue, JobStatus
 from piano_lab.app.jobs_panel import JobsPanel
 from piano_lab.app.import_progress import ImportProgressDialog
 from piano_lab.app.import_session import ImportSession, NewWorkRequest
+from piano_lab.media import AUDIO_SUFFIXES, MEDIA_SUFFIXES, MIDI_SUFFIXES, VIDEO_SUFFIXES, UrlKind, classify_url
 from piano_lab.app.live_text import bind_call
 from piano_lab.app.library_view import LibraryView, NewWorkDialog, confirm_work_deletion
 from piano_lab.app.pipeline_runner import PipelineRunner
@@ -365,12 +366,18 @@ class MainWindow(QMainWindow):
         self._ask_new_work(is_url=True)
 
     def start_open_local(self) -> None:
-        video, _filter = QFileDialog.getOpenFileName(
-            self, self.tr("Open local video"), str(Path.home()),
-            self.tr("Video (*.mp4 *.mkv *.webm *.mov *.avi);;All files (*)"),
-        )
-        if video:
-            self._ask_new_work(is_url=False, source=video)
+        media = " ".join(f"*{suffix}" for suffix in MEDIA_SUFFIXES)
+        video = " ".join(f"*{suffix}" for suffix in VIDEO_SUFFIXES)
+        audio = " ".join(f"*{suffix}" for suffix in AUDIO_SUFFIXES)
+        midi = " ".join(f"*{suffix}" for suffix in MIDI_SUFFIXES)
+        filters = ";;".join([self.tr("Video, audio and MIDI ({media})").format(media=media),
+                             self.tr("Video ({video})").format(video=video),
+                             self.tr("Audio ({audio})").format(audio=audio),
+                             self.tr("MIDI ({midi})").format(midi=midi),
+                             self.tr("All files (*)")])
+        path, _filter = QFileDialog.getOpenFileName(self, self.tr("Open local file"), str(Path.home()), filters)
+        if path:
+            self._ask_new_work(is_url=False, source=path)
 
     def _ask_new_work(self, is_url: bool, source: str = "") -> None:
         dialog = NewWorkDialog(source, is_url, self)
@@ -380,6 +387,11 @@ class MainWindow(QMainWindow):
         title = self.tr("New work")
         if not request.source:
             QMessageBox.warning(self, title, self.tr("The URL or the file is missing."))
+            return
+        if classify_url(request.source) == UrlKind.SPOTIFY_COLLECTION:
+            QMessageBox.warning(self, title, self.tr(
+                "Only single Spotify tracks can be imported, not albums, playlists or artists. "
+                "Paste the link of one track."))
             return
         self.start_import(request)
 
@@ -395,7 +407,7 @@ class MainWindow(QMainWindow):
         if request.name:
             arguments += ["--title", request.name]
         title = request.name or request.source
-        label = self.tr("Import video: {name}").format(name=title)
+        label = self.tr("Import: {name}").format(name=title)
         job = self.queue.enqueue(label, arguments, target, "fetch", work_title=title)
         session = ImportSession(self.queue, self.runner, request, title, target, job, self)
         dialog = ImportProgressDialog(session, self)

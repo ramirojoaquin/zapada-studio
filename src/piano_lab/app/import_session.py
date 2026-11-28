@@ -19,6 +19,7 @@ from piano_lab.app.jobs import (
 )
 from piano_lab.app.pipeline_runner import PipelineRunner
 from piano_lab.app.step_labels import stage_label, step_label
+from piano_lab.media import MediaKind
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +37,7 @@ class NewWorkRequest:
     name: str
     is_quick: bool
     includes_video: bool = False
+    kind: MediaKind = MediaKind.VIDEO
 
 
 @dataclass
@@ -86,7 +88,7 @@ class ImportSession(QObject):
         self.root = root
         self.fetch_job = fetch_job
         self.jobs: list[Job] = [fetch_job]
-        self.pending_stages: list[str] = pipeline.pipeline_steps(request.includes_video)
+        self.pending_stages: list[str] = pipeline.pipeline_steps(request.includes_video, request.kind)
         self.error = ""
         self.throughput = ThroughputWindow()
         queue.job_changed.connect(self._on_job_event)

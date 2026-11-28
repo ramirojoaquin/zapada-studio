@@ -23,6 +23,7 @@ from piano_lab.app.progress_track import ProgressTrack, StatusGlyph
 from piano_lab.app.step_labels import (
     format_clock, format_progress_detail, format_remaining, group_title, stage_label, step_label,
 )
+from piano_lab.media import MediaKind
 from piano_lab.pipeline import STAGES, StageState, StageStatus
 from piano_lab.work import WorkPaths
 
@@ -60,6 +61,21 @@ def describe_files(paths: list[Path], root: Path) -> str:
         extra = len(names) - MAX_LISTED_FILES
         names = names[:MAX_LISTED_FILES] + [translate("PipelineView", "{count} more").format(count=extra)]
     return ", ".join(names)
+
+
+def not_applicable_texts(reason: str) -> tuple[str, str]:
+    """(estado, ayuda) de un paso que esta obra no puede correr, según por qué."""
+    if reason == pipeline.REASON_NOT_VIDEO:
+        return (translate("PipelineView", "Only for videos"),
+                translate("PipelineView", "This work has no video, so there are no falling notes to read"))
+    if reason == pipeline.REASON_MIDI_NOTES:
+        return (translate("PipelineView", "The notes come from the MIDI file"),
+                translate("PipelineView", "A MIDI work already has its notes: there is nothing to transcribe"))
+    if reason == pipeline.REASON_MIDI_NO_AUDIO:
+        return (translate("PipelineView", "This MIDI has no rendered audio"),
+                translate("PipelineView", "Install fluidsynth and a General MIDI soundfont, then import the file again"))
+    return (translate("PipelineView", "Only for videos with falling notes"),
+            translate("PipelineView", "Turn on \"Video with falling notes\" to use this step"))
 
 
 def describe_requirements(missing: list[str]) -> str:
@@ -239,7 +255,7 @@ class StageRow(QFrame):
             name = state.newer_input.name if state.newer_input else ""
             text = translate("PipelineView", "Outdated: {file} changed after it").format(file=name)
         elif state.status == StageStatus.NOT_APPLICABLE:
-            text = translate("PipelineView", "Only for videos with falling notes")
+            text = not_applicable_texts(state.reason)[0]
         elif blocked_reason:
             text = blocked_reason
         else:
@@ -269,7 +285,7 @@ class StageRow(QFrame):
         set_property(self.action, "variant", "")
         if state.status == StageStatus.NOT_APPLICABLE:
             self.action.setEnabled(False)
-            self.action.setToolTip(translate("PipelineView", "Turn on \"Video with falling notes\" to use this step"))
+            self.action.setToolTip(not_applicable_texts(state.reason)[1])
         elif blocked_reason and (not has_outputs or self.stage == "fetch"):
             self.action.setEnabled(False)
             self.action.setToolTip(blocked_reason)
@@ -384,6 +400,7 @@ class PipelineView(QWidget):
         self.header.refresh_layout()
         self.video_check.blockSignals(True)
         self.video_check.setChecked(self.runner.includes_video(root))
+        self.video_check.setEnabled(self.runner.work_kind(root) == MediaKind.VIDEO)
         self.video_check.blockSignals(False)
         for row in self.rows.values():
             row.hide_confirmation()

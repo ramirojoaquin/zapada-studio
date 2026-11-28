@@ -25,6 +25,10 @@ class WorkPaths:
     def work_file(self) -> Path:
         return self.transcription_dir / WORK_FILE_NAME
 
+    def find_original(self) -> Path | None:
+        """El archivo original de la obra (Video/original.<ext>: mkv de un video, la extensión del audio o .mid)."""
+        return next((path for path in sorted(self.video_dir.glob("original.*")) if path.is_file()), None)
+
     @property
     def markers_file(self) -> Path:
         return self.transcription_dir / "markers.json"

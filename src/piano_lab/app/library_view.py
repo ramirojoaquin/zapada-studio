@@ -22,13 +22,14 @@ from piano_lab.app.import_session import NewWorkRequest
 from piano_lab.app.live_text import bind_call, bind_text, bind_tooltip, on_language_change
 from piano_lab.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from piano_lab.app.workers import KeyedTasks, LatestTask
+from piano_lab.media import MediaKind, guess_media_kind, has_media_suffix
 
 logger = logging.getLogger(__name__)
 
 CARD_WIDTH = 280
 CARD_HEIGHT = 228
 THUMB_HEIGHT = 158
-VIDEO_SUFFIXES = (".mp4", ".mkv", ".webm", ".mov", ".avi")
+KIND_ICONS = {MediaKind.VIDEO: "ph.film-strip", MediaKind.AUDIO: "ph.music-notes", MediaKind.MIDI: "ph.piano-keys"}
 ENTRY_ROLE = Qt.ItemDataRole.UserRole
 ACTIVITY_BAR_HEIGHT = 3
 
@@ -180,7 +181,7 @@ class WorkCardDelegate(QStyledItemDelegate):
             painter.drawPixmap(thumb.toRect(), scaled, source)
         else:
             painter.fillRect(thumb, theme.BACKGROUND)
-            icon("ph.film-strip", theme.TEXT_FAINT).paint(painter, thumb.toRect().adjusted(0, 44, 0, -44))
+            icon(KIND_ICONS[entry.kind], theme.TEXT_FAINT).paint(painter, thumb.toRect().adjusted(0, 44, 0, -44))
         painter.setClipping(False)
         is_active, fraction = self.model.activity_fraction(entry.root)
         if is_active:
@@ -519,17 +520,17 @@ class LibraryView(QWidget):
             event.acceptProposedAction()
 
     def dropEvent(self, event) -> None:
-        """Un video local abre el diálogo de archivo; un enlace web, el de URL."""
+        """Un archivo local de video, audio o MIDI abre el diálogo de archivo; un enlace, el de URL."""
         mime = event.mimeData()
         urls = mime.urls() if mime.hasUrls() else []
         if urls and urls[0].isLocalFile():
             path = urls[0].toLocalFile()
-            if Path(path).suffix.lower() in VIDEO_SUFFIXES:
+            if has_media_suffix(path):
                 self.file_dropped.emit(path)
                 event.acceptProposedAction()
             return
         text = urls[0].toString() if urls else mime.text().strip()
-        if text.startswith(("http://", "https://")):
+        if text.startswith(("http://", "https://", "spotify:")):
             self.url_dropped.emit(text)
             event.acceptProposedAction()
 
@@ -557,9 +558,10 @@ class NewWorkDialog(QDialog):
 
     def __init__(self, source: str = "", is_url: bool = True, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.setWindowTitle(self.tr("New work from URL") if is_url else self.tr("Open local video"))
+        self.is_url = is_url
+        self.setWindowTitle(self.tr("New work from URL") if is_url else self.tr("Open local file"))
         self.source_edit = QLineEdit(source)
-        self.source_edit.setPlaceholderText("https://www.youtube.com/watch?v=..." if is_url else "/path/to/video.mp4")
+        self.source_edit.setPlaceholderText("https://..." if is_url else "/path/to/file.mp4")
         self.name_edit = QLineEdit()
         self.name_edit.setPlaceholderText(self.tr("Empty: the video title is used"))
         self.project_radio = QRadioButton(self.tr("Create a project in ~/projects"))
@@ -586,7 +588,19 @@ class NewWorkDialog(QDialog):
         layout.addWidget(self.video_check)
         layout.addWidget(buttons)
         self.setMinimumWidth(520)
+        self.source_edit.textChanged.connect(self._update_video_option)
+        self._update_video_option()
+
+    def source_kind(self) -> MediaKind:
+        return guess_media_kind(self.source_edit.text(), self.is_url)
+
+    def _update_video_option(self) -> None:
+        """Las notas que caen solo existen en un video: con una canción, un audio o un MIDI el casillero se apaga."""
+        is_video = self.source_kind() == MediaKind.VIDEO
+        self.video_check.setEnabled(is_video)
+        if not is_video:
+            self.video_check.setChecked(False)
 
     def request(self) -> NewWorkRequest:
         return NewWorkRequest(self.source_edit.text().strip(), self.name_edit.text().strip(),
-                              self.quick_radio.isChecked(), self.video_check.isChecked())
+                              self.quick_radio.isChecked(), self.video_check.isChecked(), self.source_kind())
