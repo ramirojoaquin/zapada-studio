@@ -1,10 +1,15 @@
 """Piano en vivo dentro de la vista de la obra, con clics reales en los botones de qué se escucha y de velocidad. El
-sintetizador y la salida de audio son falsos: no suena nada y no se abre ningún dispositivo."""
+sintetizador y la salida de audio son falsos y el host del piano corre en un hilo (el mismo código que en su proceso,
+con el mismo Pipe): no suena nada y no se abre ningún dispositivo."""
 from __future__ import annotations
 
 import json
+import multiprocessing
+import os
 import shutil
 import subprocess
+import threading
+import time
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +20,7 @@ from PySide6.QtTest import QTest
 from piano_lab.app import work_loader
 from piano_lab.app.settings import AppSettings
 from piano_lab.errors import CodedError
+from piano_lab.live_piano_host import serve_piano
 
 needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
 
@@ -55,6 +61,7 @@ class NullOutput:
         self.render = render
         self.block_frames = block_frames
         self.latency = 0.01
+        self.scheduling = "normal"
         self.blocks = self.underflows = 0
         self.is_running = False
         NullOutput.instances.append(self)
@@ -82,6 +89,18 @@ def make_midi_work(root: Path, has_audio: bool) -> Path:
     return root
 
 
+def start_in_thread(loader):
+    """El host del piano en un hilo de la prueba, con el sintetizador falso y NullOutput."""
+
+    def start():
+        app_end, piano_end = multiprocessing.Pipe()
+        thread = threading.Thread(target=serve_piano, args=(piano_end, os.getppid(), loader, NullOutput), daemon=True)
+        thread.start()
+        return app_end, thread.join
+
+    return start
+
+
 def make_view(qtbot, tmp_path, loader):
     from piano_lab.app.jobs import JobQueue
     from piano_lab.app.live_piano import LivePiano
@@ -89,7 +108,7 @@ def make_view(qtbot, tmp_path, loader):
 
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     widget = WorkView(JobQueue(), settings,
-                      live_piano_factory=lambda clock, parent: LivePiano(clock, parent, loader, NullOutput))
+                      live_piano_factory=lambda clock, parent: LivePiano(clock, parent, start_in_thread(loader)))
     qtbot.addWidget(widget)
     widget.resize(1280, 800)
     widget.show()
@@ -115,6 +134,7 @@ def test_midi_y_velocidad_con_clics_tocan_el_piano_en_vivo(qtbot, tmp_path, synt
         # Una obra MIDI no tiene grabación: aun en "Original" suena el piano en vivo y mpv queda en silencio.
         assert piano.is_active and piano.gain > 0
         assert controller.player.volume == 0
+        qtbot.waitUntil(lambda: bool(NullOutput.instances) and NullOutput.instances[-1].is_running, timeout=5000)
 
         listening = view.transport.listening
         QTest.mouseClick(listening.button("midi"), Qt.MouseButton.LeftButton)
@@ -139,10 +159,14 @@ def test_midi_y_velocidad_con_clics_tocan_el_piano_en_vivo(qtbot, tmp_path, synt
         controller.clock.jump(0.0)
         controller.clock.set_playing(True)
         buffer = np.zeros((output.block_frames, 2), dtype=np.float32)
-        import time
-        for block in range(20):
-            output.render(buffer, time.monotonic() + block * output.block_frames / 48000)
-        assert synth.notes_on and synth.notes_on[0] == 60
+
+        def render_block() -> bool:
+            output.render(buffer, time.monotonic())
+            return bool(synth.notes_on)
+
+        # El estado del reloj llega por el Pipe: el hilo del host lo adopta enseguida.
+        qtbot.waitUntil(render_block, timeout=5000)
+        assert synth.notes_on[0] == 60
     finally:
         view.shutdown()
     assert synth.is_closed

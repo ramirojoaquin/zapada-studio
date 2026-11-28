@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 
 SNAP_THRESHOLD_SECONDS = 0.25
@@ -34,8 +35,23 @@ class PlaybackClock:
     """
 
     def __init__(self, duration: float = 0.0) -> None:
-        self.duration = duration
+        self._duration = duration
         self._state = ClockState()
+        # Recibe cada estado nuevo y la duración (el piano en vivo se los pasa a su proceso).
+        self.listener: Callable[[ClockState, float], None] | None = None
+
+    @property
+    def duration(self) -> float:
+        return self._duration
+
+    @duration.setter
+    def duration(self, duration: float) -> None:
+        self._duration = duration
+        self._notify()
+
+    def _notify(self) -> None:
+        if self.listener is not None:
+            self.listener(self._state, self._duration)
 
     def state(self) -> ClockState:
         return self._state
@@ -50,6 +66,7 @@ class PlaybackClock:
 
     def _replace(self, anchor_time: float, stamp: float, speed: float, is_playing: bool) -> None:
         self._state = ClockState(anchor_time, stamp, speed, is_playing)
+        self._notify()
 
     def observe(self, observed_time: float, monotonic: float | None = None) -> None:
         """Incorpora una lectura de time-pos de mpv."""
