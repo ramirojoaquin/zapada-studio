@@ -57,6 +57,8 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "target-exists": lambda: translate("Errors", "{path} already exists"),
     "trash-failed": lambda: translate("Errors", "Could not move {path} to the trash"),
     "score-file-required": lambda: translate("Errors", "Importing a score needs the score file"),
+    "tempo-out-of-range": lambda: translate("Errors", "The tempo must be between {minimum} and {maximum} beats per minute"),
+    "score-musicxml-missing": lambda: translate("Errors", "The score has no MusicXML file yet: {path}"),
     "score-unreadable": lambda: translate("Errors", "Could not read the score {name}"),
     "score-no-notes": lambda: translate("Errors", "The score {name} has no piano notes"),
     "score-format-unsupported": lambda: translate("Errors", "The score format {suffix} is not supported"),

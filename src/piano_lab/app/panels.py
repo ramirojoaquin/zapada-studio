@@ -401,6 +401,7 @@ class WorkActionsPanel(QWidget):
     run_step_requested = Signal(str)
     run_pipeline_requested = Signal()
     import_score_requested = Signal()
+    tempo_requested = Signal()
     convert_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -424,13 +425,23 @@ class WorkActionsPanel(QWidget):
                                                          "optical recognition, or a digital score (MusicXML, "
                                                          "MuseScore, MEI, ABC, Humdrum), into MusicXML and MIDI"),
                                          "ph.sparkle")
+        self.tempo_button = make_button(lambda: self.tr("Tempo..."),
+                                        lambda: self.tr("Changes the playback tempo of this score (beats per minute) "
+                                                        "and renders the notes and the audio again"),
+                                        "ph.gauge")
+        self.tempo_button.hide()
         self.convert_button = make_button(lambda: self.tr("Convert to project..."), "", "ph.folder-open")
         layout.addWidget(self.import_button)
+        layout.addWidget(self.tempo_button)
         layout.addWidget(self.convert_button)
         layout.addStretch(1)
         self.pipeline_button.clicked.connect(self.run_pipeline_requested)
         self.import_button.clicked.connect(self.import_score_requested)
+        self.tempo_button.clicked.connect(self.tempo_requested)
         self.convert_button.clicked.connect(self.convert_requested)
+
+    def set_is_score(self, is_score: bool) -> None:
+        self.tempo_button.setVisible(is_score)
 
     def set_is_quick(self, is_quick: bool) -> None:
         self.convert_button.setVisible(is_quick)

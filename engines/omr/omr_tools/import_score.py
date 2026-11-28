@@ -25,6 +25,7 @@ from omr_tools.pdf2midi import extract_musicxml, run_audiveris, write_midi_and_n
 from piano_lab.errors import CodedError, ErrorInfo, run_cli
 from piano_lab.media import SCORE_NOTATION_SUFFIXES, SCORE_OPTICAL_SUFFIXES
 from piano_lab.progress import PlannedStep, ProgressReporter
+from piano_lab.score_report import report_path, write_report
 
 OPTICAL_SOURCE = "omr"
 NOTATION_SOURCE = "notation"
@@ -136,6 +137,14 @@ def convert_notation(score_path: Path, output_dir: Path, reporter: ProgressRepor
     return summary | {"outputs": outputs, "repair": None}
 
 
+def repair_report(repair: RepairReport | None) -> dict | None:
+    """Lo que la lectura óptica corrigió, para el informe que ve la app; None en la notación digital."""
+    if repair is None:
+        return None
+    return {"measures_repaired": repair.measures_repaired, "tuplets_inferred": repair.tuplets_inferred,
+            "tuplets_completed": repair.tuplets_completed, "notes_cut": repair.events_dropped}
+
+
 def convert_score(score_path: Path, output_dir: Path, reporter: ProgressReporter, is_work_folder: bool = False) -> dict:
     """Convierte la partitura y graba su PDF. Si MuseScore falla al grabar, `pdf_error` lleva el motivo."""
     suffix = score_path.suffix.lower()
@@ -148,6 +157,8 @@ def convert_score(score_path: Path, output_dir: Path, reporter: ProgressReporter
     else:
         raise CodedError("score-format-unsupported", suffix=suffix or score_path.name)
     outputs = summary["outputs"]
+    write_report(report_path(outputs.musicxml), {"tempo": summary["tempo"].to_report(),
+                                                 "repair": repair_report(summary["repair"])})
     pdf_error = engrave_reporting(reporter, outputs.musicxml)
     summary["midi"], summary["musicxml"] = str(outputs.midi), str(outputs.musicxml)
     if pdf_error is None:
@@ -175,6 +186,9 @@ def main() -> int:
           file=sys.stderr)
     print(f"  MusicXML: {summary['musicxml']}", file=sys.stderr)
     print(f"  MIDI:     {summary['midi']}", file=sys.stderr)
+    tempo = summary["tempo"]
+    print(f"  Tempo:    {tempo.bpm:g} negras por minuto ({tempo.source}{': ' + tempo.word if tempo.word else ''})",
+          file=sys.stderr)
     repair: RepairReport | None = summary["repair"]
     if repair is not None:
         print(f"  Reparación: {repair.time_signatures_set} cambios de compás, {repair.tuplets_inferred} tresillos "

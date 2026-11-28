@@ -752,7 +752,11 @@ def fetch_midi_work(local_file: Path, paths: WorkPaths, title: str | None, force
 def run_score_engine(score: Path, paths: WorkPaths, reporter: ProgressReporter) -> None:
     """Corre engines/omr (import-score) y reenvía sus eventos. Si las notas quedaron pero el PDF grabado falló, el
     evento fail de "engrave" ya salió por `reporter` y fetch sigue; cualquier otra falla lanza el error del motor."""
-    command = [str(SCORE_ENGINE), str(score), str(paths.transcription_dir), "--work-folder"]
+    run_engine_command([str(SCORE_ENGINE), str(score), str(paths.transcription_dir), "--work-folder"], reporter)
+
+
+def run_engine_command(command: list[str], reporter: ProgressReporter) -> None:
+    """Corre un comando de engines/omr y reenvía sus eventos de progreso (menos el plan, que anuncia quien lo llama)."""
     try:
         process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     except OSError as error:

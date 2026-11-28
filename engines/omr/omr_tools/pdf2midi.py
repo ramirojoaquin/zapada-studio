@@ -15,6 +15,7 @@ from pathlib import Path
 import mido
 
 from omr_tools.paths import OmrOutputs
+from omr_tools.tempo_marking import TempoChoice, choose_tempo, impose_tempo
 from piano_lab.errors import CodedError
 from piano_lab.notes_io import MAX_PITCH, MIN_PITCH, write_midi_file, write_notes_file
 from piano_lab.progress import ProgressReporter
@@ -101,18 +102,24 @@ def extract_musicxml(compressed_path: Path, target: Path) -> None:
         target.write_bytes(archive.read(names[0]))
 
 
-def write_midi_and_notes(musicxml_path: Path, outputs: OmrOutputs, source: str = "omr") -> dict:
+def write_midi_and_notes(musicxml_path: Path, outputs: OmrOutputs, source: str = "omr",
+                         tempo_override: float | None = None) -> dict:
     """MusicXML a MIDI (music21) y a notes.json con la mano según el pentagrama.
 
-    El MIDI del reconocimiento óptico conserva el tempo y el compás de la partitura (excepción documentada en
-    docs/formats.md). El de la notación digital se reescribe con el contrato (120 BPM fijos, piano, pista 1 derecha y
-    pista 2 izquierda) a partir de las mismas notas en segundos, que suenan igual."""
+    El tempo sale de la marca de metrónomo de la partitura, de su palabra de tempo o es 120 (tempo_marking.py);
+    `tempo_override` (negras por minuto) lo reemplaza. El MIDI del reconocimiento óptico conserva el tempo y el compás
+    de la partitura (excepción documentada en docs/formats.md). El de la notación digital se reescribe con el
+    contrato (120 BPM fijos, piano, pista 1 derecha y pista 2 izquierda) a partir de las mismas notas en segundos,
+    que suenan igual."""
     from music21 import converter
 
+    choice = TempoChoice(tempo_override, "manual") if tempo_override else choose_tempo(musicxml_path)
     try:
         parsed = converter.parse(str(musicxml_path))
     except Exception as error:  # music21 lanza muchos tipos de excepción propios ante un archivo que no entiende
         raise CodedError("score-unreadable", str(error), name=musicxml_path.name) from error
+    if choice.source in ("word", "manual"):
+        impose_tempo(parsed, choice.bpm)
     outputs.midi.parent.mkdir(parents=True, exist_ok=True)
     parsed.write("midi", fp=str(outputs.midi))
     notes = [note for note in notes_from_midi(outputs.midi) if MIN_PITCH <= note["pitch"] <= MAX_PITCH]
@@ -122,7 +129,7 @@ def write_midi_and_notes(musicxml_path: Path, outputs: OmrOutputs, source: str =
     if source != "omr":
         write_midi_file(outputs.midi, notes, [])
     measure_count = len(parsed.parts[0].getElementsByClass("Measure")) if parsed.parts else 0
-    return {"notes": len(notes), "measures": measure_count, "parts": len(parsed.parts)}
+    return {"notes": len(notes), "measures": measure_count, "parts": len(parsed.parts), "tempo": choice}
 
 
 def notes_from_midi(midi_path: Path) -> list[dict]:

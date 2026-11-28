@@ -86,6 +86,18 @@ class PipelineRunner(QObject):
         return TaskRequest(root, title, lambda: task_heading(stage, is_redo),
                            lambda: [self.run_stage(root, stage, score_file=score_file, extra_arguments=extra_arguments)])
 
+    def tempo_task(self, root: Path, title: str, bpm: float, on_finish=None) -> TaskRequest:
+        """Cambiar el tempo de una obra de partitura: reescribe el MIDI y las notas y vuelve a renderizar el audio. El
+        trabajo cuenta como una importación de partitura para la cola (usa los mismos archivos)."""
+        label = stage_label("import-score")
+        return TaskRequest(
+            root, title, lambda: translate("TaskProgress", "Changing the tempo to {bpm} beats per minute").format(
+                bpm=f"{bpm:g}"),
+            lambda: [self.queue.enqueue(label, ["set-tempo", str(root), f"{bpm:g}"], root, "import-score", None,
+                                        title)],
+            final_label=lambda: translate("TaskProgress", "Reload the work"), on_finish=on_finish,
+            finishes_itself=True)
+
     def remaining_task(self, root: Path, title: str) -> TaskRequest:
         """La acción de completar lo que falta de la obra, lista para el diálogo de progreso."""
         def enqueue() -> list[Job]:
