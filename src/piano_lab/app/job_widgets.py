@@ -263,7 +263,7 @@ class GroupRow(QFrame):
         self.expand_button.setVisible(len(self.step_ids) > 1)
         self.steps = QWidget()
         steps_layout = QVBoxLayout(self.steps)
-        steps_layout.setContentsMargins(theme.SPACE_4, 0, 0, 0)
+        steps_layout.setContentsMargins(theme.SPACE_4, 0, 22, 0)
         steps_layout.setSpacing(1)
         self.step_rows = [StepRow(step_id, self.steps) for step_id in self.step_ids]
         for row in self.step_rows:
