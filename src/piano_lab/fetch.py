@@ -24,6 +24,7 @@ from pathlib import Path
 from piano_lab import library
 from piano_lab.media import MediaError, MediaKind, UrlKind, classify_url, detect_media_kind, parse_spotify_reference
 from piano_lab.midi_import import MIDI_SOURCE, MidiImportError, import_midi_notes
+from piano_lab.pipeline import AUDIO_MILESTONE
 from piano_lab.progress import PlannedStep, ProgressReporter
 from piano_lab.soundfont import missing_renderer_reason, render_midi_to_wav
 from piano_lab.spotify import SearchCandidate, SpotifyTrack, pick_best_candidate
@@ -52,27 +53,38 @@ YOUTUBE_HOSTS = ("youtube.com", "youtu.be", "youtube-nocookie.com")
 MUSIC_SEARCH_URL = "https://music.youtube.com/search?q={query}#songs"
 SEARCH_RESULT_LIMIT = 5
 
+# Grupos de pasos: la interfaz muestra cada grupo como una fila y deja los pasos para desplegar (docs/formats.md).
+GROUP_DOWNLOAD = "download"
+GROUP_READ_FILE = "read-file"
+GROUP_PREPARE_VIDEO = "prepare-video"
+# Hito que fetch avisa cuando audio.wav ya está listo: la app puede encolar la transcripción y el análisis.
+AUDIO_READY_MILESTONE = AUDIO_MILESTONE
+
 # Pesos relativos de cada paso en la barra general del trabajo (costo aproximado, no tiempo prometido).
 URL_PLAN = (
-    PlannedStep("metadata", 2), PlannedStep("download-video", 30), PlannedStep("download-audio", 10),
-    PlannedStep("merge", 3), PlannedStep("verify", 12), PlannedStep("proxy", 30), PlannedStep("audio-wav", 4),
-    PlannedStep("thumbnail", 1), PlannedStep("work-file", 1),
+    PlannedStep("metadata", 2, GROUP_DOWNLOAD), PlannedStep("download-video", 30, GROUP_DOWNLOAD),
+    PlannedStep("download-audio", 10, GROUP_DOWNLOAD), PlannedStep("audio-wav", 4, GROUP_DOWNLOAD),
+    PlannedStep("merge", 3, GROUP_DOWNLOAD), PlannedStep("proxy", 30, GROUP_PREPARE_VIDEO),
+    PlannedStep("thumbnail", 1, GROUP_PREPARE_VIDEO), PlannedStep("work-file", 1, GROUP_PREPARE_VIDEO),
 )
 FILE_PLAN = (
-    PlannedStep("probe-source", 1), PlannedStep("remux", 5), PlannedStep("verify", 12), PlannedStep("proxy", 30),
-    PlannedStep("audio-wav", 4), PlannedStep("thumbnail", 1), PlannedStep("work-file", 1),
+    PlannedStep("probe-source", 1, GROUP_READ_FILE), PlannedStep("remux", 5, GROUP_READ_FILE),
+    PlannedStep("audio-wav", 4, GROUP_READ_FILE), PlannedStep("proxy", 30, GROUP_PREPARE_VIDEO),
+    PlannedStep("thumbnail", 1, GROUP_PREPARE_VIDEO), PlannedStep("work-file", 1, GROUP_PREPARE_VIDEO),
 )
 AUDIO_FILE_PLAN = (
-    PlannedStep("probe-source", 1), PlannedStep("copy-source", 2), PlannedStep("verify", 8),
-    PlannedStep("audio-wav", 4), PlannedStep("work-file", 1),
+    PlannedStep("probe-source", 1, GROUP_READ_FILE), PlannedStep("copy-source", 2, GROUP_READ_FILE),
+    PlannedStep("audio-wav", 4, GROUP_READ_FILE), PlannedStep("work-file", 1, GROUP_READ_FILE),
 )
 MIDI_FILE_PLAN = (
-    PlannedStep("probe-source", 1), PlannedStep("copy-source", 1), PlannedStep("read-midi", 2),
-    PlannedStep("render-midi", 10), PlannedStep("work-file", 1),
+    PlannedStep("probe-source", 1, GROUP_READ_FILE), PlannedStep("copy-source", 1, GROUP_READ_FILE),
+    PlannedStep("read-midi", 2, GROUP_READ_FILE), PlannedStep("render-midi", 10, GROUP_READ_FILE),
+    PlannedStep("work-file", 1, GROUP_READ_FILE),
 )
 SPOTIFY_PLAN = (
-    PlannedStep("read-spotify", 2), PlannedStep("find-youtube", 10), PlannedStep("download-audio", 10),
-    PlannedStep("verify", 8), PlannedStep("audio-wav", 4), PlannedStep("work-file", 1),
+    PlannedStep("read-spotify", 2, GROUP_DOWNLOAD), PlannedStep("find-youtube", 10, GROUP_DOWNLOAD),
+    PlannedStep("download-audio", 10, GROUP_DOWNLOAD), PlannedStep("audio-wav", 4, GROUP_DOWNLOAD),
+    PlannedStep("work-file", 1, GROUP_DOWNLOAD),
 )
 
 
@@ -169,11 +181,14 @@ def run_ffmpeg(command: list[str], description: str, step: str, duration: float 
 
 
 def run_ffmpeg_checked(command: list[str], description: str, step: str, duration: float | None,
-                       reporter: ProgressReporter) -> None:
+                       reporter: ProgressReporter, decoded_what: str = "") -> None:
+    """ffmpeg que debe terminar bien; con `decoded_what`, además, sin errores de decodificación en su stderr."""
     returncode, stderr = run_ffmpeg(command, description, step, duration, reporter)
     if returncode != 0:
         tail = "\n".join(stderr.strip().splitlines()[-5:])
         raise FetchError(f"Falló {description} (código {returncode}):\n{tail}")
+    if decoded_what:
+        raise_on_decode_errors(stderr, decoded_what)
 
 
 def probe_media(path: Path) -> dict:
@@ -254,13 +269,18 @@ def js_runtime_arguments(url: str) -> list[str]:
         return []
 
 
-def build_download_command(url: str, format_selector: str, output_template: Path) -> list[str]:
+def build_download_command(url: str, format_selector: str, output_template: Path,
+                           info_file: Path | None = None) -> list[str]:
+    """Con `info_file` (el JSON que escribió la lectura de metadatos) yt-dlp no vuelve a extraer la página: en YouTube
+    cada extracción resuelve de nuevo el desafío de JavaScript. El selector de formato se aplica igual sobre la lista
+    de formatos guardada."""
+    source = ["--load-info-json", str(info_file)] if info_file is not None else [*js_runtime_arguments(url), url]
     return [
-        sys.executable, "-m", "yt_dlp", "--no-update", *js_runtime_arguments(url), "--no-playlist",
+        sys.executable, "-m", "yt_dlp", "--no-update", "--no-playlist",
         "-N", "16", "--no-warnings", "--newline", "--progress", "--progress-template", YT_DLP_PROGRESS_TEMPLATE,
         "-f", format_selector, "-o", str(output_template),
         "--print", "after_move:%(filepath)s\t%(filesize|0)s",
-        url,
+        *source,
     ]
 
 
@@ -297,9 +317,10 @@ def parse_download_report(stdout: str) -> tuple[Path, int]:
 
 
 def download_stream(url: str, format_selector: str, stream_name: str, download_dir: Path,
-                    reporter: ProgressReporter) -> Path:
+                    reporter: ProgressReporter, info_file: Path | None = None) -> Path:
     step = f"download-{stream_name}"
-    command = build_download_command(url, format_selector, download_dir / f"{stream_name}.%(ext)s")
+    command = build_download_command(url, format_selector, download_dir / f"{stream_name}.%(ext)s",
+                                     info_file if info_file is not None and info_file.is_file() else None)
     try:
         process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                                    errors="replace")
@@ -327,12 +348,17 @@ def download_stream(url: str, format_selector: str, stream_name: str, download_d
     return file_path
 
 
-def fetch_metadata(url: str) -> dict:
+def fetch_metadata(url: str, info_file: Path | None = None) -> dict:
+    """Metadatos de la URL; con `info_file` se guarda el mismo JSON para que las descargas lo reusen."""
     command = [
         sys.executable, "-m", "yt_dlp", "--no-update", *js_runtime_arguments(url),
         "--no-playlist", "--no-warnings", "--skip-download", "--dump-single-json", url,
     ]
-    return json.loads(run_command(command, "la lectura de metadatos").stdout)
+    output = run_command(command, "la lectura de metadatos").stdout
+    if info_file is not None:
+        info_file.parent.mkdir(parents=True, exist_ok=True)
+        info_file.write_text(output, encoding="utf-8")
+    return json.loads(output)
 
 
 def metadata_has_video(metadata: dict) -> bool:
@@ -348,21 +374,12 @@ def decode_error_lines(stderr: str) -> list[str]:
     ]
 
 
-def verify_decode(path: Path, duration: float | None, reporter: ProgressReporter) -> None:
-    """Decodifica todo el archivo; los avisos conocidos del Opus de YouTube no cuentan como falla.
-
-    Si la pasada estricta se corta, la tolerante vuelve a empezar y el avance del paso arranca de cero.
-    """
-    base = ["ffmpeg", "-v", "error", "-i", str(path), "-f", "null", "-"]
-    description = "la verificación del original"
-    returncode, stderr = run_ffmpeg(base[:3] + ["-xerror"] + base[3:], description, "verify", duration, reporter)
-    if returncode == 0 and not decode_error_lines(stderr):
-        return
-    returncode, stderr = run_ffmpeg(base, description, "verify", duration, reporter)
+def raise_on_decode_errors(stderr: str, what: str) -> None:
+    """Los avisos de decodificación (salvo los conocidos del Opus de YouTube) hacen fallar el paso que ya decodificó
+    el archivo entero: el proxy (todo el video) y audio.wav (todo el audio) reemplazan a la verificación aparte."""
     problems = decode_error_lines(stderr)
-    if returncode != 0 or problems:
-        detail = "\n".join(problems[-5:]) or f"código {returncode}"
-        raise FetchError(f"El original no decodifica completo:\n{detail}")
+    if problems:
+        raise FetchError(f"{what} no decodifica completo:\n" + "\n".join(problems[-5:]))
 
 
 def build_merge_command(video_file: Path, audio_file: Path, destination: Path) -> list[str]:
@@ -379,21 +396,35 @@ def build_remux_command(source: Path, destination: Path) -> list[str]:
     ]
 
 
-def create_original_from_url(url: str, paths: WorkPaths, duration: float | None,
+def info_file_for(paths: WorkPaths) -> Path:
+    """El JSON de la lectura de metadatos, que las descargas de la misma corrida reusan (se borra al terminar)."""
+    return paths.video_dir / ".info.json"
+
+
+def create_original_from_url(url: str, paths: WorkPaths, duration: float | None, force: bool,
                              reporter: ProgressReporter) -> None:
+    """Baja video y audio en paralelo. En cuanto baja el audio saca audio.wav y avisa el hito "audio" (la app ya puede
+    transcribir y analizar) mientras el video sigue bajando; al final une ambos en original.mkv."""
     download_dir = paths.video_dir / ".descarga"
     shutil.rmtree(download_dir, ignore_errors=True)
     download_dir.mkdir(parents=True)
-    formats = {"video": VIDEO_FORMAT, "audio": AUDIO_FORMAT}
+    info_file = info_file_for(paths)
 
-    def download(stream_name: str) -> Path:
-        with reporter.step(f"download-{stream_name}"):
-            return download_stream(url, formats[stream_name], stream_name, download_dir, reporter)
+    def download_video() -> Path:
+        with reporter.step("download-video"):
+            return download_stream(url, VIDEO_FORMAT, "video", download_dir, reporter, info_file)
+
+    def download_audio_and_extract() -> Path:
+        with reporter.step("download-audio"):
+            audio_file = download_stream(url, AUDIO_FORMAT, "audio", download_dir, reporter, info_file)
+        extract_audio_wav(paths, audio_file, duration, force, reporter)
+        return audio_file
 
     try:
-        with ThreadPoolExecutor(max_workers=len(STREAMS)) as executor:
-            futures = [executor.submit(download, stream_name) for stream_name in STREAMS]
-            video_file, audio_file = (future.result() for future in futures)
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            video_future = executor.submit(download_video)
+            audio_future = executor.submit(download_audio_and_extract)
+            video_file, audio_file = video_future.result(), audio_future.result()
         with reporter.step("merge"):
             write_through_temporary(
                 paths.video_dir / "original.mkv",
@@ -403,16 +434,26 @@ def create_original_from_url(url: str, paths: WorkPaths, duration: float | None,
             )
     finally:
         shutil.rmtree(download_dir, ignore_errors=True)
+        info_file.unlink(missing_ok=True)
 
 
-def create_original_from_file(source: Path, paths: WorkPaths, duration: float | None,
+def create_original_from_file(source: Path, paths: WorkPaths, duration: float | None, force: bool,
                               reporter: ProgressReporter) -> None:
-    with reporter.step("remux"):
-        write_through_temporary(
-            paths.video_dir / "original.mkv",
-            lambda destination: run_ffmpeg_checked(
-                build_remux_command(source, destination), "el remux del archivo local", "remux", duration, reporter),
-        )
+    """El remux y la extracción de audio.wav leen el archivo de origen a la vez: el audio queda listo sin esperar."""
+    def remux() -> None:
+        with reporter.step("remux"):
+            write_through_temporary(
+                paths.video_dir / "original.mkv",
+                lambda destination: run_ffmpeg_checked(
+                    build_remux_command(source, destination), "el remux del archivo local", "remux", duration,
+                    reporter),
+            )
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        remux_future = executor.submit(remux)
+        audio_future = executor.submit(extract_audio_wav, paths, source, duration, force, reporter)
+        remux_future.result()
+        audio_future.result()
 
 
 def build_proxy_command(original: Path, audio_codec: str, destination: Path) -> list[str]:
@@ -486,15 +527,18 @@ def make_thumbnail(video: Path, target: Path, duration: float) -> None:
         partial.unlink(missing_ok=True)
 
 
-def extract_audio_wav(paths: WorkPaths, original: Path, duration: float, force: bool,
+def extract_audio_wav(paths: WorkPaths, source: Path, duration: float | None, force: bool,
                       reporter: ProgressReporter) -> None:
+    """audio.wav desde `source` (el audio bajado, el archivo local o el original), leyéndolo entero: los errores de
+    decodificación hacen fallar el paso. Al terminar avisa el hito "audio" (también si ya existía)."""
     if should_run(paths.audio_file, force):
         with reporter.step("audio-wav"):
             write_through_temporary(paths.audio_file, lambda destination: run_ffmpeg_checked(
-                build_audio_command(original, destination), "la extracción de audio.wav", "audio-wav", duration,
-                reporter))
+                build_audio_command(source, destination), "la extracción de audio.wav", "audio-wav", duration,
+                reporter, decoded_what="El audio"))
     else:
         reporter.skip("audio-wav")
+    reporter.ready(AUDIO_READY_MILESTONE)
 
 
 def save_work_file(paths: WorkPaths, identity: dict, summary: dict, proxy: Path | None, kind: MediaKind,
@@ -506,11 +550,6 @@ def save_work_file(paths: WorkPaths, identity: dict, summary: dict, proxy: Path 
                 kind=kind, original=original.relative_to(paths.root).as_posix()))
     else:
         reporter.skip("work-file")
-
-
-def verify_original(original: Path, duration: float | None, reporter: ProgressReporter) -> None:
-    with reporter.step("verify"):
-        verify_decode(original, duration, reporter)
 
 
 def read_existing_work(paths: WorkPaths, force: bool) -> dict | None:
@@ -559,7 +598,7 @@ def fetch_video_work(source: str, local_file: Path | None, paths: WorkPaths, tit
             duration = summarize_probe(probe_media(local_file))["duration"]
     else:
         with reporter.step(first_step):
-            metadata = fetch_metadata(source)
+            metadata = fetch_metadata(source, info_file_for(paths))
             identity = identity_from_metadata(source, metadata, title)
             duration = float(metadata.get("duration") or 0) or None
             has_video = metadata_has_video(metadata)
@@ -569,16 +608,15 @@ def fetch_video_work(source: str, local_file: Path | None, paths: WorkPaths, tit
     original = paths.video_dir / "original.mkv"
     proxy = Path(existing_work["proxy"]) if existing_work else proxy_path_for(identity["id"])
 
-    if should_run(original, force):
+    original_ready = not should_run(original, force)
+    if not original_ready:
         if local_file is not None:
-            create_original_from_file(local_file, paths, duration, reporter)
+            create_original_from_file(local_file, paths, duration, force, reporter)
         else:
-            create_original_from_url(source, paths, duration, reporter)
-        verify_original(original, duration, reporter)
+            create_original_from_url(source, paths, duration, force, reporter)
     else:
         for step in ("remux",) if local_file is not None else ("download-video", "download-audio", "merge"):
             reporter.skip(step)
-        reporter.skip("verify")
 
     probe_summary = summarize_probe(probe_media(original))
     duration = probe_summary["duration"]
@@ -587,11 +625,12 @@ def fetch_video_work(source: str, local_file: Path | None, paths: WorkPaths, tit
         with reporter.step("proxy"):
             write_through_temporary(proxy, lambda destination: run_ffmpeg_checked(
                 build_proxy_command(original, probe_summary["audio_codec"], destination),
-                "la creación del proxy", "proxy", duration, reporter))
+                "la creación del proxy", "proxy", duration, reporter, decoded_what="El video"))
     else:
         reporter.skip("proxy")
 
-    extract_audio_wav(paths, original, duration, force, reporter)
+    if original_ready:
+        extract_audio_wav(paths, original, duration, force, reporter)
 
     thumbnail = library.thumbnail_file(paths)
     if should_run(thumbnail, force):
@@ -613,22 +652,22 @@ def fetch_audio_url_work(source: str, paths: WorkPaths, identity: dict, duration
     skip_steps(reporter, ("download-video", "merge", "proxy", "thumbnail"))
     original = paths.find_original()
     if original is None or force:
-        original = download_audio_original(source, paths, reporter)
-        verify_original(original, duration, reporter)
+        original = download_audio_original(source, paths, reporter, info_file_for(paths))
     else:
         reporter.skip("download-audio")
-        reporter.skip("verify")
+    info_file_for(paths).unlink(missing_ok=True)
     finish_audio_work(paths, original, identity, force, reporter)
 
 
-def download_audio_original(url: str, paths: WorkPaths, reporter: ProgressReporter) -> Path:
+def download_audio_original(url: str, paths: WorkPaths, reporter: ProgressReporter,
+                            info_file: Path | None = None) -> Path:
     """Baja solo el audio a Video/original.<extensión del audio> y borra el original anterior de otra extensión."""
     download_dir = paths.video_dir / ".descarga"
     shutil.rmtree(download_dir, ignore_errors=True)
     download_dir.mkdir(parents=True)
     try:
         with reporter.step("download-audio"):
-            downloaded = download_stream(url, AUDIO_FORMAT, "audio", download_dir, reporter)
+            downloaded = download_stream(url, AUDIO_FORMAT, "audio", download_dir, reporter, info_file)
         for previous in paths.video_dir.glob("original.*"):
             previous.unlink()
         original = paths.video_dir / f"original{downloaded.suffix}"
@@ -662,11 +701,9 @@ def fetch_audio_file_work(local_file: Path, paths: WorkPaths, title: str | None,
             previous.unlink()
         with reporter.step("copy-source"):
             write_through_temporary(original, lambda destination: shutil.copyfile(local_file, destination))
-        verify_original(original, None, reporter)
     else:
         original = kept
         reporter.skip("copy-source")
-        reporter.skip("verify")
     finish_audio_work(paths, original, identity, force, reporter)
 
 
@@ -705,18 +742,18 @@ def render_midi_audio(paths: WorkPaths, force: bool, reporter: ProgressReporter)
     stderr y la app lo muestra al abrirla."""
     if not should_run(paths.audio_file, force):
         reporter.skip("render-midi")
-        return
-    reason = missing_renderer_reason()
-    if reason is not None:
+    elif (reason := missing_renderer_reason()) is not None:
         print(f"Aviso: no se renderizó el audio del MIDI: {reason}", file=sys.stderr)
         reporter.skip("render-midi")
-        return
-    with reporter.step("render-midi"):
-        try:
-            write_through_temporary(paths.audio_file, lambda destination: render_midi_to_wav(
-                paths.midi_file(MIDI_SOURCE), destination))
-        except RuntimeError as error:
-            raise FetchError(str(error)) from error
+    else:
+        with reporter.step("render-midi"):
+            try:
+                write_through_temporary(paths.audio_file, lambda destination: render_midi_to_wav(
+                    paths.midi_file(MIDI_SOURCE), destination))
+            except RuntimeError as error:
+                raise FetchError(str(error)) from error
+    if paths.audio_file.is_file():
+        reporter.ready(AUDIO_READY_MILESTONE)
 
 
 def list_search_candidates(query: str, limit: int) -> list[SearchCandidate]:
@@ -793,9 +830,8 @@ def fetch_spotify_work(source: str, paths: WorkPaths, title: str | None, force: 
         with reporter.step("find-youtube"):
             match = find_youtube_match(track)
         original = download_audio_original(match.url, paths, reporter)
-        verify_original(original, track.duration, reporter)
     else:
-        for step in ("find-youtube", "download-audio", "verify"):
+        for step in ("find-youtube", "download-audio"):
             reporter.skip(step)
     if original is None:
         raise FetchError("No hay audio de la canción de Spotify")

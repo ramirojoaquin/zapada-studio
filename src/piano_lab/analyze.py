@@ -20,7 +20,7 @@ import soundfile
 
 from piano_lab.notes_io import write_text_atomically
 from piano_lab.progress import PlannedStep, ProgressReporter
-from piano_lab.work import load_work
+from piano_lab.work import WorkPaths
 
 PIXELS_PER_SECOND = 40
 TILE_SECONDS = 60
@@ -34,7 +34,8 @@ ANALYSIS_SAMPLE_RATE = 20480
 HOP_LENGTH = ANALYSIS_SAMPLE_RATE // PIXELS_PER_SECOND
 BLOCK_SECONDS = 30
 BLOCK_PADDING_SECONDS = 4
-PLAN = (PlannedStep("read-audio", 2), PlannedStep("cqt", 10), PlannedStep("write-tiles", 2))
+GROUP = "analyze"
+PLAN = (PlannedStep("read-audio", 2, GROUP), PlannedStep("cqt", 10, GROUP), PlannedStep("write-tiles", 2, GROUP))
 
 
 def load_mono_samples(audio_path: Path) -> np.ndarray:
@@ -126,24 +127,26 @@ def main(arguments: list[str]) -> int:
     parser.add_argument("work_dir", type=Path, help="carpeta de la obra")
     options = parser.parse_args(arguments)
 
-    paths, work = load_work(options.work_dir)
+    # Solo necesita audio.wav: corre mientras fetch sigue con el video, cuando obra.json todavía no existe.
+    paths = WorkPaths(options.work_dir.expanduser().resolve())
     reporter = ProgressReporter()
     reporter.plan(PLAN)
     started = time.perf_counter()
     with reporter.step("read-audio"):
         samples = load_mono_samples(paths.audio_file)
     load_seconds = time.perf_counter() - started
+    duration = len(samples) / ANALYSIS_SAMPLE_RATE
 
     started = time.perf_counter()
     with reporter.step("cqt"):
         reporter.update("cqt", 0, count_blocks(len(samples)), "blocks")
-        image = compute_cqt_image(samples, float(work["duration"]),
+        image = compute_cqt_image(samples, duration,
                                   lambda done, total: reporter.update("cqt", done, total, "blocks"))
     cqt_seconds = time.perf_counter() - started
 
     started = time.perf_counter()
     with reporter.step("write-tiles"):
-        names = write_tiles(image, paths.analysis_dir, float(work["duration"]),
+        names = write_tiles(image, paths.analysis_dir, duration,
                             lambda done, total: reporter.update("write-tiles", done, total, "tiles"))
     write_seconds = time.perf_counter() - started
     print(

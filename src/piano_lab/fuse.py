@@ -25,8 +25,9 @@ FUSION_TOLERANCE_SECONDS = 0.12
 STATS_TOLERANCE_SECONDS = 0.05
 END_TOLERANCE_SECONDS = 0.3
 MIN_NOTE_SECONDS = 0.02
-PLAN = (PlannedStep("read-notes", 1), PlannedStep("estimate-offset", 2), PlannedStep("fuse-notes", 2),
-        PlannedStep("write-notes", 1))
+GROUP = "fuse"
+PLAN = (PlannedStep("read-notes", 1, GROUP), PlannedStep("estimate-offset", 2, GROUP),
+        PlannedStep("fuse-notes", 2, GROUP), PlannedStep("write-notes", 1, GROUP))
 
 
 def group_by_pitch(notes: list[dict]) -> dict[int, list[int]]:
