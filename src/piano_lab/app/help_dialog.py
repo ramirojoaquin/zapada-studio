@@ -3,11 +3,12 @@ from __future__ import annotations
 
 from html import escape
 
-from PySide6.QtCore import QCoreApplication
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QTextBrowser, QVBoxLayout, QWidget
+from PySide6.QtCore import QCoreApplication, Signal
+from PySide6.QtWidgets import QDialog, QDialogButtonBox, QPushButton, QTextBrowser, QVBoxLayout, QWidget
 
 from piano_lab.app import theme
-from piano_lab.app.shortcuts import SHORTCUTS, display_keys, translated
+from piano_lab.app.live_text import bind_text
+from piano_lab.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, display_keys, translated
 
 
 def build_shortcuts_html() -> str:
@@ -40,6 +41,8 @@ def build_shortcuts_html() -> str:
 
 
 class HelpDialog(QDialog):
+    about_requested = Signal()
+
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("Keyboard shortcuts"))
@@ -48,6 +51,11 @@ class HelpDialog(QDialog):
         browser.setHtml(build_shortcuts_html())
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.reject)
+        self.about_button = QPushButton()
+        self.about_button.setProperty("variant", "ghost")
+        bind_text(self.about_button, lambda: translated(SHORTCUTS_BY_ID["show_about"].label))
+        self.about_button.clicked.connect(self.about_requested)
+        buttons.addButton(self.about_button, QDialogButtonBox.ButtonRole.HelpRole)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_4, theme.SPACE_4, theme.SPACE_4, theme.SPACE_4)
         layout.addWidget(browser)
