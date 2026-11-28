@@ -1,32 +1,26 @@
-"""PDF de partitura impresa a MusicXML y MIDI con Audiveris (OMR) y music21.
+"""Reconocimiento óptico de partituras (PDF o imagen) con Audiveris y paso de MusicXML a MIDI y notes.json con music21.
 
-El avance sale por el protocolo de piano_lab.progress: el de Audiveris se lee de su log (cuántas hojas tiene el
-libro y cada paso de StepMonitoring que termina por hoja); MuseScore no informa avance y su paso es indeterminado.
+El avance de Audiveris sale por el protocolo de piano_lab.progress y se lee de su log (cuántas hojas tiene el libro y
+cada paso de StepMonitoring que termina por hoja). El comando completo (con la notación digital y el PDF grabado) es
+`import_score`.
 """
 from __future__ import annotations
 
-import argparse
-import json
 import os
 import re
-import shutil
 import subprocess
-import sys
-import tempfile
 import zipfile
 from pathlib import Path
 
 import mido
 
-from omr_tools.engrave import engrave_pdf
-from omr_tools.musicxml_repair import RepairReport, repair_musicxml
-from omr_tools.paths import OmrOutputs, resolve_omr_outputs
-from piano_lab.progress import PlannedStep, ProgressReporter
-from piano_lab.errors import CodedError, ErrorInfo, run_cli
+from omr_tools.paths import OmrOutputs
+from piano_lab.errors import CodedError
+from piano_lab.notes_io import MAX_PITCH, MIN_PITCH, write_midi_file, write_notes_file
+from piano_lab.progress import ProgressReporter
 
 ENGINE_DIR = Path(__file__).resolve().parent.parent
 AUDIVERIS_BIN = ENGINE_DIR / "vendor" / "audiveris" / "bin" / "Audiveris"
-RIGHT_HAND_TRACK = 1  # music21 escribe el pentagrama superior primero
 # Resolución a la que Audiveris rasteriza el PDF vectorial (su valor por defecto es 300)
 PDF_RESOLUTION_DPI = int(os.environ.get("OMR_PDF_DPI", "300"))
 # Sin hairpins: cuando falla el ritmo de un compás, el exportador de Audiveris 5.11 lanza NullPointerException al ordenar
@@ -46,8 +40,6 @@ AUDIVERIS_STEPS = (
 SHEET_COUNT_PATTERN = re.compile(r"\| (\d+) sheets? in ")
 STEP_PATTERN = re.compile(r"StepMonitoring\s+\d+\s+\| (\w+)\s*$")
 LOG_TAIL_LINES = 15
-PLAN = (PlannedStep("audiveris", 30), PlannedStep("extract", 1), PlannedStep("repair", 2),
-        PlannedStep("write-midi", 2), PlannedStep("engrave", 6))
 
 
 class AudiverisProgress:
@@ -75,12 +67,12 @@ class AudiverisProgress:
         return done if self.sheet_count is None else min(done, float(self.sheet_count))
 
 
-def run_audiveris(pdf_path: Path, work_dir: Path, reporter: ProgressReporter) -> Path:
-    """Corre Audiveris en lote, informando hojas procesadas, y devuelve el .mxl exportado."""
+def run_audiveris(score_path: Path, work_dir: Path, reporter: ProgressReporter) -> Path:
+    """Corre Audiveris en lote sobre un PDF o una imagen, informando hojas procesadas, y devuelve el .mxl exportado."""
     if not AUDIVERIS_BIN.is_file():
         raise CodedError("audiveris-missing", path=str(AUDIVERIS_BIN))
     constants = [argument for key, value in AUDIVERIS_CONSTANTS.items() for argument in ("-constant", f"{key}={value}")]
-    command = [str(AUDIVERIS_BIN), "-batch", "-transcribe", "-export", "-output", str(work_dir), *constants, str(pdf_path)]
+    command = [str(AUDIVERIS_BIN), "-batch", "-transcribe", "-export", "-output", str(work_dir), *constants, str(score_path)]
     progress = AudiverisProgress()
     tail: list[str] = []
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
@@ -106,22 +98,34 @@ def extract_musicxml(compressed_path: Path, target: Path) -> None:
         target.write_bytes(archive.read(names[0]))
 
 
-def write_midi_and_notes(musicxml_path: Path, outputs: OmrOutputs) -> dict:
-    """MusicXML a MIDI (music21) y a notes.json con la mano según el pentagrama."""
+def write_midi_and_notes(musicxml_path: Path, outputs: OmrOutputs, source: str = "omr") -> dict:
+    """MusicXML a MIDI (music21) y a notes.json con la mano según el pentagrama.
+
+    El MIDI del reconocimiento óptico conserva el tempo y el compás de la partitura (excepción documentada en
+    docs/formats.md). El de la notación digital se reescribe con el contrato (120 BPM fijos, piano, pista 1 derecha y
+    pista 2 izquierda) a partir de las mismas notas en segundos, que suenan igual."""
     from music21 import converter
 
-    parsed = converter.parse(str(musicxml_path))
+    try:
+        parsed = converter.parse(str(musicxml_path))
+    except Exception as error:  # music21 lanza muchos tipos de excepción propios ante un archivo que no entiende
+        raise CodedError("score-unreadable", str(error), name=musicxml_path.name) from error
     outputs.midi.parent.mkdir(parents=True, exist_ok=True)
     parsed.write("midi", fp=str(outputs.midi))
-    notes = notes_from_midi(outputs.midi)
-    document = {"version": 1, "source": "omr", "notes": notes, "pedal": []}
-    outputs.notes.write_text(json.dumps(document, ensure_ascii=False), encoding="utf-8")
+    notes = [note for note in notes_from_midi(outputs.midi) if MIN_PITCH <= note["pitch"] <= MAX_PITCH]
+    if not notes:
+        raise CodedError("score-no-notes", name=musicxml_path.name)
+    write_notes_file(outputs.notes, source, notes, [])
+    if source != "omr":
+        write_midi_file(outputs.midi, notes, [])
     measure_count = len(parsed.parts[0].getElementsByClass("Measure")) if parsed.parts else 0
     return {"notes": len(notes), "measures": measure_count, "parts": len(parsed.parts)}
 
 
 def notes_from_midi(midi_path: Path) -> list[dict]:
-    """Notas en segundos respetando el mapa de tempo del MIDI; pista 1 = mano derecha, las demás = izquierda."""
+    """Notas en segundos respetando el mapa de tempo del MIDI; la primera pista con notas es la mano derecha y las
+    demás la izquierda. Si todas las notas están en una sola pista (una partitura de un pentagrama) la mano queda sin
+    asignar (None)."""
     midi_file = mido.MidiFile(str(midi_path))
     tempo_changes = [(0, 500000)]
     for track in midi_file.tracks:
@@ -156,77 +160,11 @@ def notes_from_midi(midi_path: Path) -> list[dict]:
                     "start": round(ticks_to_seconds(start_ticks), 4),
                     "end": round(ticks_to_seconds(ticks), 4),
                     "velocity": velocity,
-                    "hand": "R" if track_number == RIGHT_HAND_TRACK else "L",
+                    "track": track_number,
                 })
+    note_tracks = sorted({note["track"] for note in notes})
+    for note in notes:
+        is_right = note["track"] == note_tracks[0]
+        note["hand"] = None if len(note_tracks) < 2 else "R" if is_right else "L"
+        del note["track"]
     return sorted(notes, key=lambda note: (note["start"], note["pitch"]))
-
-
-def engrave(musicxml_path: Path) -> ErrorInfo | None:
-    """Graba el PDF junto al MusicXML. Devuelve el error si MuseScore falla."""
-    try:
-        engrave_pdf(musicxml_path, musicxml_path.with_suffix(".pdf"))
-    except CodedError as error:
-        return error.info
-    return None
-
-
-def convert_pdf(pdf_path: Path, output_dir: Path, reporter: ProgressReporter) -> dict:
-    """PDF a MusicXML reparado, MIDI, notes.json y PDF grabado. Si MuseScore falla, `pdf_error` lleva el motivo."""
-    outputs = resolve_omr_outputs(output_dir)
-    scratch_root = Path(os.environ.get("PIANO_LAB_SCRATCH", "<ruta local>"))
-    scratch_root.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=scratch_root, prefix="omr-") as work_name:
-        with reporter.step("audiveris"):
-            exported = run_audiveris(pdf_path, Path(work_name), reporter)
-        raw_musicxml = Path(work_name) / "raw.musicxml"
-        with reporter.step("extract"):
-            extract_musicxml(exported, raw_musicxml)
-        with reporter.step("repair"):
-            repair = repair_musicxml(raw_musicxml, outputs.musicxml)
-        with reporter.step("write-midi"):
-            summary = write_midi_and_notes(outputs.musicxml, outputs) | {"midi": str(outputs.midi)}
-        reporter.start("engrave")
-        pdf_error = engrave(outputs.musicxml)
-        if pdf_error is None:
-            reporter.done("engrave")
-        else:
-            reporter.fail("engrave", pdf_error)
-        for log_file in Path(work_name).glob("*.log"):
-            shutil.copy(log_file, outputs.musicxml.with_suffix(".log"))
-    summary["musicxml"] = str(outputs.musicxml)
-    summary["repair"] = repair
-    if pdf_error is None:
-        summary["pdf"] = str(outputs.musicxml.with_suffix(".pdf"))
-    else:
-        summary["pdf_error"] = str(pdf_error)
-    return summary
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(prog="pdf2midi", description="Partitura PDF a MusicXML y MIDI (OMR con Audiveris)")
-    parser.add_argument("pdf", type=Path, help="PDF de la partitura impresa")
-    parser.add_argument("output_dir", type=Path, help="Carpeta de salida (o la carpeta Transcripcion de una obra)")
-    arguments = parser.parse_args()
-    if not arguments.pdf.is_file():
-        print(f"No existe el PDF: {arguments.pdf}", file=sys.stderr)
-        return 1
-    arguments.output_dir.mkdir(parents=True, exist_ok=True)
-    reporter = ProgressReporter()
-    reporter.plan(PLAN)
-    summary = convert_pdf(arguments.pdf.resolve(), arguments.output_dir.resolve(), reporter)
-    print(f"OMR listo: {summary['measures']} compases, {summary['notes']} notas, {summary['parts']} partes",
-          file=sys.stderr)
-    print(f"  MusicXML: {summary['musicxml']}", file=sys.stderr)
-    print(f"  MIDI:     {summary['midi']}", file=sys.stderr)
-    repair: RepairReport = summary["repair"]
-    print(f"  Reparación: {repair.time_signatures_set} cambios de compás, {repair.tuplets_completed} tresillos completados, "
-          f"{repair.events_dropped} notas descartadas en {repair.measures_rebuilt} compases", file=sys.stderr)
-    if "pdf_error" in summary:
-        print(f"  PDF: falló. {summary['pdf_error']}", file=sys.stderr)
-        return 2
-    print(f"  PDF:      {summary['pdf']}", file=sys.stderr)
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(run_cli(main))

@@ -14,16 +14,18 @@ class OmrOutputs:
     notes: Path
 
 
-def resolve_omr_outputs(output_dir: Path) -> OmrOutputs:
-    """Si `output_dir` tiene obra.json es una carpeta Transcripcion: score/ y midi/; si no, todo en la misma carpeta."""
-    if (output_dir / WORK_FILE_NAME).is_file():
+def resolve_omr_outputs(output_dir: Path, source: str = "omr", is_work_folder: bool = False) -> OmrOutputs:
+    """Si `output_dir` tiene obra.json es una carpeta Transcripcion: score/ y midi/; si no, todo en la misma carpeta.
+    `source` es la fuente de notas: "omr" (reconocimiento óptico) o "notation" (notación digital).
+    `is_work_folder` fuerza ese contrato cuando obra.json todavía no existe (fetch lo escribe al final)."""
+    if is_work_folder or (output_dir / WORK_FILE_NAME).is_file():
         return OmrOutputs(
-            musicxml=output_dir / "score" / "omr.musicxml",
-            midi=output_dir / "midi" / "omr.mid",
-            notes=output_dir / "midi" / "omr.notes.json",
+            musicxml=output_dir / "score" / f"{source}.musicxml",
+            midi=output_dir / "midi" / f"{source}.mid",
+            notes=output_dir / "midi" / f"{source}.notes.json",
         )
     return OmrOutputs(
-        musicxml=output_dir / "omr.musicxml",
-        midi=output_dir / "omr.mid",
-        notes=output_dir / "omr.notes.json",
+        musicxml=output_dir / f"{source}.musicxml",
+        midi=output_dir / f"{source}.mid",
+        notes=output_dir / f"{source}.notes.json",
     )
