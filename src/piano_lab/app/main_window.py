@@ -3,6 +3,7 @@ shortcuts.py (atajos, botones del encabezado, paleta de comandos y ayuda)."""
 from __future__ import annotations
 
 import logging
+import shutil
 import sys
 from pathlib import Path
 
@@ -13,7 +14,7 @@ from PySide6.QtWidgets import (
     QToolButton, QVBoxLayout, QWidget,
 )
 
-from piano_lab import library
+from piano_lab import library, pipeline
 from piano_lab.app import theme
 from piano_lab.app.command_palette import CommandPalette
 from piano_lab.app.controls import BadgeButton, ElidedLabel, IconButton, PanelCloseButton, PanelTitleBar
@@ -24,15 +25,20 @@ from piano_lab.app.jobs import Job, JobQueue, JobStatus
 from piano_lab.app.jobs_panel import JobsPanel
 from piano_lab.app.import_progress import ImportProgressDialog
 from piano_lab.app.import_session import ImportSession, NewWorkRequest
-from piano_lab.media import AUDIO_SUFFIXES, MEDIA_SUFFIXES, MIDI_SUFFIXES, VIDEO_SUFFIXES, UrlKind, classify_url
+from piano_lab.media import (
+    AUDIO_SUFFIXES, MEDIA_SUFFIXES, MIDI_SUFFIXES, VIDEO_SUFFIXES, MediaKind, UrlKind, classify_url, work_kind,
+)
+from piano_lab.work import WorkPaths
 from piano_lab.app.live_text import bind_call
-from piano_lab.app.library_view import LibraryView, NewWorkDialog, confirm_work_deletion
+from piano_lab.app.library_view import (
+    EditWorkDialog, LibraryView, NewWorkDialog, confirm_work_deletion, confirm_work_recreation,
+)
 from piano_lab.app.pipeline_runner import PipelineRunner
 from piano_lab.app.settings import AppSettings, SettingsDialog
 from piano_lab.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, tooltip_for, translated
 from piano_lab.app.toasts import ToastHost
 from piano_lab.app.work_loader import shutdown_process_pool, start_process_pool
-from piano_lab.app.work_view import WorkView
+from piano_lab.app.work_view import WorkView, pick_default_source
 from piano_lab.app.workers import wait_for_background_work
 
 GLOBAL_ACTIONS = {"toggle_jobs", "show_help", "quit", "reload_sources", "show_library", "new_from_url",
@@ -189,6 +195,9 @@ class MainWindow(QMainWindow):
         self.library_view.pipeline_requested.connect(self.show_pipeline_status)
         self.library_view.import_requested.connect(self.show_import_progress)
         self.library_view.delete_requested.connect(self.delete_work)
+        self.library_view.edit_requested.connect(self.edit_work)
+        self.library_view.recreate_requested.connect(self.recreate_work)
+        self.library_view.export_midi_requested.connect(self.export_midi)
         self.work_view.library_requested.connect(self.show_library)
         self.work_view.job_queued.connect(self._on_job_queued)
         self.jobs_panel.job_queued.connect(self._on_job_queued)
@@ -362,6 +371,83 @@ class MainWindow(QMainWindow):
         self.library_view.refresh()
         self.toasts.show_message(self.tr("\"{title}\" moved to the trash.").format(title=title), "info")
 
+    def _entry_for(self, root: Path) -> library.WorkEntry | None:
+        return next((entry for entry in self.library_view.entries if entry.root == root), None)
+
+    def edit_work(self, root: Path) -> None:
+        """Cambia el título (en obra.json) y la casilla de notas que caen (en los ajustes de la obra)."""
+        root = Path(root)
+        entry = self._entry_for(root)
+        if entry is None or self.queue.has_active_jobs(root):
+            return
+        dialog = EditWorkDialog(entry.title, entry.kind, self.runner.includes_video(root), self)
+        if dialog.exec() != EditWorkDialog.DialogCode.Accepted:
+            return
+        try:
+            if dialog.title() != entry.title:
+                library.rename_work(root, dialog.title())
+        except library.LibraryError as error:
+            logger.error("No se pudo cambiar el título de %s: %s", root, error)
+            self.toasts.show_message(self.tr("Could not save the changes: {error}").format(error=error), "error")
+            return
+        if entry.kind == MediaKind.VIDEO:
+            self.runner.set_includes_video(root, dialog.includes_video())
+        self.library_view.refresh()
+
+    def recreate_work(self, root: Path) -> None:
+        """Vuelve a importar la obra desde su fuente original (enlace o archivo local) y corre todo el pipeline; lo
+        que existía se copia antes a Transcripcion/backups. Sin la fuente no hace nada y explica por qué."""
+        root = Path(root)
+        entry = self._entry_for(root)
+        title = entry.title if entry else root.name
+        title_box = self.tr("Recreate work")
+        if self.queue.has_active_jobs(root):
+            QMessageBox.information(self, title_box, self.tr(
+                "\"{title}\" has jobs in progress. Wait for them to finish or cancel them first.").format(title=title))
+            return
+        paths = WorkPaths(root)
+        document = pipeline.read_work_document(paths)
+        local_file = pipeline.local_source(document)
+        source = str(local_file) if local_file is not None else str(document.get("source_url") or "")
+        if not source or (local_file is not None and not local_file.is_file()):
+            QMessageBox.warning(self, title_box, self.tr(
+                "The original source of \"{title}\" is not available ({source}), so it cannot be recreated. "
+                "Nothing was changed.").format(title=title, source=source or self.tr("no source recorded")))
+            return
+        if not confirm_work_recreation(title, self):
+            return
+        if self.work_view.paths is not None and self.work_view.paths.root == root.resolve():
+            self.show_library()
+        fetch = self.runner.request(root, "fetch", document)
+        job = self.queue.enqueue(self.tr("Recreate: {name}").format(name=title), fetch.arguments, root, "fetch",
+                                 fetch.before_start, title)
+        request = NewWorkRequest(source, title, root.parent == library.QUICK_ROOT, self.runner.includes_video(root),
+                                 work_kind(document))
+        self._begin_import_session(request, title, root, job)
+
+    def export_midi(self, root: Path) -> None:
+        """Copia el MIDI de la fuente de notas por omisión (la de Settings o la mejor disponible) donde se elija."""
+        root = Path(root)
+        paths = WorkPaths(root)
+        sources = library.list_midi_sources(paths)
+        source = pick_default_source(sources, self.settings.default_source)
+        if source is None:
+            self.toasts.show_message(self.tr("There are no transcribed notes to export yet."), "info")
+            return
+        entry = self._entry_for(root)
+        suggested = f"{library.sanitize_work_name(entry.title if entry else root.name)}-{source}.mid"
+        target, _filter = QFileDialog.getSaveFileName(self, self.tr("Export MIDI"), str(Path.home() / suggested),
+                                                      self.tr("MIDI (*.mid)"))
+        if not target:
+            return
+        try:
+            shutil.copyfile(paths.midi_file(source), target)
+        except OSError as error:
+            logger.error("No se pudo exportar el MIDI de %s a %s: %s", root, target, error)
+            self.toasts.show_message(self.tr("Could not export the MIDI: {error}").format(error=error), "error")
+            return
+        self.toasts.show_message(self.tr("MIDI exported to {path}.").format(path=target), "success")
+
     def start_new_from_url(self) -> None:
         self._ask_new_work(is_url=True)
 
@@ -409,6 +495,10 @@ class MainWindow(QMainWindow):
         title = request.name or request.source
         label = self.tr("Import: {name}").format(name=title)
         job = self.queue.enqueue(label, arguments, target, "fetch", work_title=title)
+        return self._begin_import_session(request, title, target, job)
+
+    def _begin_import_session(self, request: NewWorkRequest, title: str, target: Path, job: Job) -> ImportSession:
+        """Arma la sesión de una importación (nueva o una obra recreada) y abre su diálogo de progreso."""
         session = ImportSession(self.queue, self.runner, request, title, target, job, self)
         dialog = ImportProgressDialog(session, self)
         dialog.open_requested.connect(self.open_work)

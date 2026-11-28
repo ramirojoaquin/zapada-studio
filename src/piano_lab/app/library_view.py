@@ -7,11 +7,13 @@ import shutil
 from pathlib import Path
 
 from PySide6.QtCore import (
-    QAbstractListModel, QCoreApplication, QModelIndex, QPoint, QProcess, QRect, QRectF, QSize, Qt, Signal,
+    QAbstractListModel, QCoreApplication, QModelIndex, QPoint, QProcess, QRect, QRectF, QSize, Qt, QUrl, Signal,
 )
-from PySide6.QtGui import QColor, QFont, QImage, QKeySequence, QPainter, QPainterPath, QPixmap
+from PySide6.QtGui import (
+    QAction, QColor, QDesktopServices, QFont, QImage, QKeySequence, QMouseEvent, QPainter, QPainterPath, QPixmap,
+)
 from PySide6.QtWidgets import (
-    QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListView, QMenu, QMessageBox, QPushButton,
+    QApplication, QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListView, QMenu, QMessageBox, QPushButton,
     QRadioButton, QStackedWidget, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QVBoxLayout, QWidget,
 )
 
@@ -32,6 +34,8 @@ THUMB_HEIGHT = 158
 KIND_ICONS = {MediaKind.VIDEO: "ph.film-strip", MediaKind.AUDIO: "ph.music-notes", MediaKind.MIDI: "ph.keyboard"}
 ENTRY_ROLE = Qt.ItemDataRole.UserRole
 ACTIVITY_BAR_HEIGHT = 3
+MENU_BUTTON_SIZE = 28
+MENU_BUTTON_MARGIN = 6
 
 
 def format_duration(seconds: float) -> str:
@@ -51,6 +55,14 @@ def read_thumbnail(path: Path) -> QImage:
     if image.isNull():
         raise ValueError(f"No se pudo leer la miniatura {path}")
     return image
+
+
+def menu_button_rect(item_rect: QRect) -> QRect:
+    """El botón de tres puntos de una tarjeta: esquina superior derecha de la miniatura. Lo usan el delegado para
+    pintarlo y la grilla para saber si un clic cae sobre él."""
+    card = item_rect.adjusted(theme.SPACE_2, theme.SPACE_2, -theme.SPACE_2, -theme.SPACE_2)
+    return QRect(card.right() - MENU_BUTTON_MARGIN - MENU_BUTTON_SIZE + 1, card.top() + MENU_BUTTON_MARGIN,
+                 MENU_BUTTON_SIZE, MENU_BUTTON_SIZE)
 
 
 class LibraryModel(QAbstractListModel):
@@ -196,6 +208,8 @@ class WorkCardDelegate(QStyledItemDelegate):
             painter.drawRoundedRect(badge, 4, 4)
             painter.setPen(theme.TEXT)
             painter.drawText(badge, Qt.AlignmentFlag.AlignCenter, text)
+        if is_selected or is_hover:
+            self._paint_menu_button(painter, menu_button_rect(option.rect))
         text_left = card.left() + theme.SPACE_3
         text_width = card.width() - 2 * theme.SPACE_3
         title_font = theme.ui_font(theme.FONT_SIZE, QFont.Weight.DemiBold)
@@ -225,6 +239,14 @@ class WorkCardDelegate(QStyledItemDelegate):
         return f"{kind}  ·  {sources}"
 
     @staticmethod
+    def _paint_menu_button(painter: QPainter, rect: QRect) -> None:
+        """Círculo oscuro translúcido con los tres puntos, legible sobre cualquier miniatura."""
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(0, 0, 0, 170))
+        painter.drawEllipse(QRectF(rect))
+        icon("ph.dots-three-vertical", theme.TEXT, theme.TEXT).paint(painter, rect.adjusted(4, 4, -4, -4))
+
+    @staticmethod
     def _paint_activity(painter: QPainter, thumb: QRectF, fraction: float | None) -> None:
         """Pista al pie de la miniatura; sin total conocido queda entera y tenue (no se anima: la grilla
         entera se repintaría en cada cuadro)."""
@@ -238,6 +260,38 @@ class WorkCardDelegate(QStyledItemDelegate):
         elif fraction > 0:
             painter.setBrush(theme.ACCENT)
             painter.drawRect(QRectF(track.left(), track.top(), track.width() * fraction, track.height()))
+
+
+class WorkGrid(QListView):
+    """La grilla de tarjetas: un clic sobre el botón de tres puntos de una tarjeta pide su menú."""
+
+    menu_button_clicked = Signal(QModelIndex)
+
+    def _button_index(self, position: QPoint) -> QModelIndex:
+        index = self.indexAt(position)
+        if index.isValid() and menu_button_rect(self.visualRect(index)).contains(position):
+            return index
+        return QModelIndex()
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        index = self._button_index(event.position().toPoint())
+        if event.button() == Qt.MouseButton.LeftButton and index.isValid():
+            self.setCurrentIndex(index)
+            self.menu_button_clicked.emit(index)
+            return
+        super().mousePressEvent(event)
+
+    def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
+        """Un doble clic sobre el botón no abre la obra: cuenta como un clic más sobre el botón."""
+        if self._button_index(event.position().toPoint()).isValid():
+            self.mousePressEvent(event)
+            return
+        super().mouseDoubleClickEvent(event)
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        is_over_button = self._button_index(event.position().toPoint()).isValid()
+        self.viewport().setCursor(Qt.CursorShape.PointingHandCursor if is_over_button else Qt.CursorShape.ArrowCursor)
+        super().mouseMoveEvent(event)
 
 
 class ThumbnailMaker:
@@ -323,6 +377,9 @@ class LibraryView(QWidget):
     pipeline_requested = Signal(object)
     import_requested = Signal(object)
     delete_requested = Signal(object)
+    edit_requested = Signal(object)
+    recreate_requested = Signal(object)
+    export_midi_requested = Signal(object)
     message_posted = Signal(str, str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -362,7 +419,7 @@ class LibraryView(QWidget):
         top.addWidget(self.search_edit)
         top.addWidget(local_button)
         top.addWidget(new_button)
-        self.grid = QListView()
+        self.grid = WorkGrid()
         self.grid.setObjectName("LibraryGrid")
         self.grid.setModel(self.model)
         self.grid.setItemDelegate(WorkCardDelegate(self.model, self))
@@ -405,6 +462,7 @@ class LibraryView(QWidget):
         self.grid.doubleClicked.connect(self._open_index)
         self.grid.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.grid.customContextMenuRequested.connect(self._show_card_menu)
+        self.grid.menu_button_clicked.connect(self._show_card_menu_below_button)
         on_language_change(self, self._retranslate)
 
     def _retranslate(self) -> None:
@@ -475,21 +533,58 @@ class LibraryView(QWidget):
 
     def _show_card_menu(self, position: QPoint) -> None:
         index = self.grid.indexAt(position)
-        if not index.isValid():
-            return
-        entry = index.data(ENTRY_ROLE)
-        menu = QMenu(self)
-        open_action = menu.addAction(icon("ph.play"), self.tr("Open"), lambda: self._open_index(index))
+        if index.isValid():
+            self.exec_card_menu(self.build_card_menu(index), self.grid.viewport().mapToGlobal(position))
+
+    def _show_card_menu_below_button(self, index: QModelIndex) -> None:
+        corner = menu_button_rect(self.grid.visualRect(index)).bottomLeft()
+        self.exec_card_menu(self.build_card_menu(index), self.grid.viewport().mapToGlobal(corner))
+
+    @staticmethod
+    def exec_card_menu(menu: QMenu, position: QPoint) -> None:
+        menu.exec(position)
+
+    def build_card_menu(self, index: QModelIndex) -> QMenu:
+        """El menú de una tarjeta (clic derecho o botón de tres puntos). Lo que no aplica queda deshabilitado con
+        un tooltip que dice por qué."""
+        entry: library.WorkEntry = index.data(ENTRY_ROLE)
         is_pending = self.model.is_pending(entry)
-        open_action.setEnabled(not is_pending)
+        is_busy = self.model.activity_fraction(entry.root)[0]
+        importing_reason = self.tr("This work is still importing.")
+        busy_reason = self.tr("A job is running on this work. Wait for it to finish or cancel it first.")
+        menu = QMenu(self)
+        menu.setToolTipsVisible(True)
+
+        def add(icon_name: str, text: str, callback, reason: str = "", color=None) -> QAction:
+            action = menu.addAction(icon(icon_name, color, color), text, callback)
+            if reason:
+                action.setEnabled(False)
+                action.setToolTip(reason)
+            return action
+
+        add("ph.play", self.tr("Open"), lambda: self._open_index(index), importing_reason if is_pending else "")
         if is_pending:
-            menu.addAction(icon("ph.arrow-line-down"), self.tr("Show import progress"),
-                           lambda: self.import_requested.emit(entry.root))
-        menu.addAction(icon("ph.queue"), self.tr("Show pipeline status"),
-                       lambda: self.pipeline_requested.emit(entry.root))
+            add("ph.arrow-line-down", self.tr("Show import progress"), lambda: self.import_requested.emit(entry.root))
+        add("ph.queue", self.tr("Show pipeline status"), lambda: self.pipeline_requested.emit(entry.root))
+        locked_reason = importing_reason if is_pending else (busy_reason if is_busy else "")
+        add("ph.pencil-simple", self.tr("Edit..."), lambda: self.edit_requested.emit(entry.root), locked_reason)
+        add("ph.arrows-clockwise", self.tr("Recreate..."), lambda: self.recreate_requested.emit(entry.root),
+            locked_reason)
         menu.addSeparator()
-        menu.addAction(icon("ph.trash"), self.tr("Delete work..."), lambda: self._request_delete(index))
-        menu.exec(self.grid.viewport().mapToGlobal(position))
+        add("ph.folder-open", self.tr("Show in folder"), lambda: self.show_in_folder(entry.root),
+            importing_reason if is_pending else "")
+        has_midi = not is_pending and bool(library.list_midi_sources(entry.paths))
+        add("ph.export", self.tr("Export MIDI..."), lambda: self.export_midi_requested.emit(entry.root),
+            "" if has_midi else self.tr("There are no transcribed notes to export yet."))
+        if entry.has_web_source:
+            add("ph.link", self.tr("Copy source link"), lambda: QApplication.clipboard().setText(entry.source_url))
+        menu.addSeparator()
+        add("ph.trash", self.tr("Delete..."), lambda: self._request_delete(index), color=theme.DANGER)
+        return menu
+
+    @staticmethod
+    def show_in_folder(root: Path) -> None:
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(root)))
 
     def _request_delete(self, index: QModelIndex) -> None:
         if not index.isValid():
@@ -604,3 +699,63 @@ class NewWorkDialog(QDialog):
     def request(self) -> NewWorkRequest:
         return NewWorkRequest(self.source_edit.text().strip(), self.name_edit.text().strip(),
                               self.quick_radio.isChecked(), self.video_check.isChecked(), self.source_kind())
+
+
+class EditWorkDialog(QDialog):
+    """Cambia el título de una obra y si es un video con notas que caen (solo un video las tiene)."""
+
+    def __init__(self, title: str, kind: MediaKind, includes_video: bool, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(self.tr("Edit work"))
+        self.title_edit = QLineEdit(title)
+        self.video_check = QCheckBox()
+        bind_text(self.video_check, lambda: self.tr("Video with falling notes"))
+        bind_tooltip(self.video_check, lambda: self.tr(
+            "Also transcribes the video and fuses it with the audio (for Synthesia style videos)")
+            if kind == MediaKind.VIDEO else self.tr("Only a video can have falling notes."))
+        self.video_check.setChecked(includes_video and kind == MediaKind.VIDEO)
+        self.video_check.setEnabled(kind == MediaKind.VIDEO)
+        form = QFormLayout()
+        form.setSpacing(theme.SPACE_3)
+        form.addRow(self.tr("Title"), self.title_edit)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.ok_button = buttons.button(QDialogButtonBox.StandardButton.Ok)
+        self.ok_button.setProperty("variant", "primary")
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_5, theme.SPACE_5, theme.SPACE_5, theme.SPACE_4)
+        layout.setSpacing(theme.SPACE_3)
+        layout.addLayout(form)
+        layout.addWidget(self.video_check)
+        layout.addWidget(buttons)
+        self.setMinimumWidth(480)
+        self.title_edit.textChanged.connect(self._update_ok)
+        self._update_ok()
+
+    def _update_ok(self) -> None:
+        self.ok_button.setEnabled(bool(self.title_edit.text().strip()))
+
+    def title(self) -> str:
+        return self.title_edit.text().strip()
+
+    def includes_video(self) -> bool:
+        return self.video_check.isChecked()
+
+
+def confirm_work_recreation(title: str, parent: QWidget | None = None) -> bool:
+    """Pide confirmación para volver a importar la obra desde su fuente y correr todo el pipeline."""
+    box = QMessageBox(QMessageBox.Icon.Question, QCoreApplication.translate("LibraryView", "Recreate work"),
+                      QCoreApplication.translate("LibraryView", "Recreate \"{title}\" from its source?").format(
+                          title=title), QMessageBox.StandardButton.NoButton, parent)
+    box.setInformativeText(QCoreApplication.translate(
+        "LibraryView", "The source is imported again and every step runs again. A copy of the previous results "
+                       "goes to Transcripcion/backups first."))
+    recreate_button = box.addButton(QCoreApplication.translate("LibraryView", "Recreate"),
+                                    QMessageBox.ButtonRole.AcceptRole)
+    recreate_button.setProperty("variant", "primary")
+    cancel_button = box.addButton(QMessageBox.StandardButton.Cancel)
+    box.setDefaultButton(cancel_button)
+    box.setEscapeButton(cancel_button)
+    box.exec()
+    return box.clickedButton() is recreate_button
