@@ -36,7 +36,7 @@ from piano_lab.app.view_state import (
 
 PART_ORDER = {"scroll": ("video", "score", "keyboard", "roll"), "falling": ("video", "score", "roll", "keyboard")}
 # Alturas relativas en el orden de PART_ORDER: el video y la partitura ocupan la mitad de arriba.
-DEFAULT_SIZES = {"scroll": [400, 300, 104, 280], "falling": [380, 300, 300, 104]}
+DEFAULT_SIZES = {"scroll": [270, 360, 104, 300], "falling": [260, 360, 300, 104]}
 KEYBOARD_MODES = ("full", "manual")
 OVERLAY_KEYBOARD_FALLBACK = 0.18
 DEFAULT_FRAME_SIZE = (1920, 1080)
