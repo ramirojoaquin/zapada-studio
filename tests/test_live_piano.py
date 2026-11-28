@@ -204,7 +204,7 @@ def test_sin_eventos_no_toca_nada():
 # Sintetizador real: libsfizz y el piano abierto instalados por scripts/install-piano-sound.sh.
 
 def real_synth():
-    from piano_lab.app.live_piano import load_sfizz_synth
+    from piano_lab.live_piano_host import load_sfizz_synth
     from piano_lab.sfizz_library import find_libsfizz
     from piano_lab.soundfont import find_piano_sfz
 
@@ -257,7 +257,7 @@ def test_sfizz_toca_las_notas_a_tiempo_y_sin_cambiar_la_altura(sfizz_synth, spee
 
 
 def test_sfizz_informa_las_voces_activas_y_el_tamano_de_precarga(sfizz_synth):
-    from piano_lab.app.live_piano import PRELOAD_FRAMES
+    from piano_lab.live_piano_host import PRELOAD_FRAMES
 
     assert sfizz_synth.preload_size() == PRELOAD_FRAMES
     assert sfizz_synth.active_voices() >= 0

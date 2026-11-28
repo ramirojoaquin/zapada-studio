@@ -59,6 +59,8 @@ MESSAGES: dict[str, Callable[[], str]] = {
         "Errors", "The live piano could not load {path}: playing the rendered audio instead"),
     "live-piano-device-failed": lambda: translate(
         "Errors", "Could not open the audio output for the live piano: playing the rendered audio instead"),
+    "live-piano-process-ended": lambda: translate(
+        "Errors", "The live piano stopped unexpectedly: playing the rendered audio instead"),
     "title-empty": lambda: translate("Errors", "The title cannot be empty"),
     "title-save-failed": lambda: translate("Errors", "Could not save the title in {path}"),
     "name-empty": lambda: translate("Errors", "The name cannot be empty"),
