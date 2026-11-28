@@ -1,30 +1,30 @@
-"""Estado del pipeline de una obra en el panel de trabajos: cada paso con su estado leído del disco (hecho y
-cuándo, falta, desactualizado, no corresponde), lo que la cola agrega (en cola, corriendo, falló la última vez)
-y sus acciones: correr, rehacer (con confirmación en el lugar que dice qué se reemplaza), reintentar o cancelar.
+"""Los pasos de una obra en el panel de trabajos, en una sola columna: cada paso con su estado leído del disco
+(hecho y cuándo, falta, desactualizado, no corresponde), lo que la cola agrega (en cola, corriendo, falló la última
+vez) y su acción: correr, rehacer (con confirmación en el lugar que dice qué se reemplaza), reintentar o cancelar.
+Al hacer clic en un paso se despliega lo que hizo la última vez: sus subpasos y el log, que se puede descargar.
 """
 from __future__ import annotations
 
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, Qt, Signal
+from PySide6.QtCore import QCoreApplication, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QFileDialog, QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget,
 )
 
 from piano_lab import pipeline
 from piano_lab.app import theme
-from piano_lab.app.controls import ElidedLabel
+from piano_lab.app.controls import ElidedLabel, IconButton
 from piano_lab.app.error_messages import error_text
 from piano_lab.app.file_filters import score_file_filters
-from piano_lab.app.job_widgets import ColumnHeader, StepList, make_label, set_property, set_text, small_button
-from piano_lab.app.live_text import bind_text, bind_tooltip, on_language_change
+from piano_lab.app.icons import icon
+from piano_lab.app.job_widgets import LogView, StepList, make_label, set_property, set_text, small_button
+from piano_lab.app.live_text import bind_text, on_language_change
 from piano_lab.app.jobs import Job, JobQueue, JobStatus
 from piano_lab.app.pipeline_runner import PipelineRunner
 from piano_lab.app.progress_track import ProgressTrack, StatusGlyph
-from piano_lab.app.step_labels import (
-    format_clock, format_progress_detail, format_remaining, group_title, stage_label, step_label,
-)
+from piano_lab.app.step_labels import REMAINING_STEPS_LABEL, format_clock, format_device, format_remaining, stage_label
 from piano_lab.pipeline import STAGES, StageState, StageStatus
 from piano_lab.work import WorkPaths
 
@@ -94,12 +94,57 @@ def redo_message(paths: WorkPaths, stage: str) -> str:
     return " ".join(parts) or translate("PipelineView", "There is nothing to replace.")
 
 
+class ClickArea(QWidget):
+    """Zona que avisa un clic izquierdo suelto sobre ella o sobre sus etiquetas; los botones de adentro lo consumen."""
+
+    clicked = Signal()
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def mouseReleaseEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
+            self.clicked.emit()
+        super().mouseReleaseEvent(event)
+
+
+def describe_done(state: StageState, last_job: Job | None, now: float) -> str:
+    """"Done today at 13:50 in 0:22": cuándo terminó y cuánto tardó la última corrida, si la cola la conoce."""
+    text = translate("PipelineView", "Done {when}").format(when=format_when(state.produced_at))
+    elapsed = last_job.elapsed(now) if last_job is not None and last_job.status == JobStatus.DONE else None
+    if elapsed is not None:
+        text += " " + translate("PipelineView", "in {duration}").format(duration=format_clock(elapsed))
+    if state.note_source:
+        text += "  ·  " + translate("PipelineView", "from the {source} notes").format(source=state.note_source)
+    return text
+
+
+def describe_running(job: Job, now: float) -> str:
+    """"Running 45% · 0:12 left"; sin avance medido, solo "Running"."""
+    fraction = job.overall_fraction() if job.steps else None
+    if fraction is None:
+        text = translate("PipelineView", "Running")
+    else:
+        text = translate("PipelineView", "Running {percent}%").format(percent=int(fraction * 100))
+    device = format_device(next((step.device for step in job.steps if step.device), ""))
+    remaining = format_remaining(job.remaining(now))
+    return "  ·  ".join(part for part in (text, device, remaining) if part)
+
+
+def describe_failure(job: Job) -> str:
+    if job.error:
+        return translate("PipelineView", "Failed: {error}").format(error=error_text(job.error))
+    return translate("PipelineView", "Failed")
+
+
 class StageRow(QFrame):
-    """Un paso del pipeline de la obra; mientras corre muestra los pasos de su trabajo con sus barras."""
+    """Un paso de la obra: ícono de estado, nombre, una línea de estado, la barra mientras corre y su acción.
+    Un clic en la fila despliega los subpasos y el log de la última corrida."""
 
     run_requested = Signal(str)
     cancel_requested = Signal(object)
-    log_requested = Signal(object)
+    expanded_changed = Signal(bool)
 
     def __init__(self, stage: str, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -108,6 +153,8 @@ class StageRow(QFrame):
         self.stage = stage
         self.job: Job | None = None
         self.failed_job: Job | None = None
+        self.detail_job: Job | None = None
+        self.last_now = 0.0
         self.glyph = StatusGlyph(18)
         self.label = ElidedLabel()
         self.label.setText(stage_label(stage))
@@ -117,29 +164,38 @@ class StageRow(QFrame):
         self.action = small_button(translate("PipelineView", "Run"))
         self.action.setMinimumWidth(self._widest_action_width())
         self.action.clicked.connect(self._on_action)
-        self.log_button = small_button(lambda: translate("PipelineView", "Log"), "ph.terminal-window", "ghost")
-        bind_tooltip(self.log_button, lambda: translate("PipelineView", "Show the log of the last run"))
-        self.log_button.clicked.connect(lambda: self.log_requested.emit(self.job or self.failed_job))
+        self.chevron = IconButton("ph.caret-right", lambda: translate("PipelineView", "Show what the last run did"),
+                                  size=22)
+        self.chevron.clicked.connect(self.toggle_expanded)
         titles = QVBoxLayout()
         titles.setContentsMargins(0, 0, 0, 0)
         titles.setSpacing(1)
         titles.addWidget(self.label)
         titles.addWidget(self.status)
-        header = QHBoxLayout()
+        self.header_area = ClickArea()
+        self.header_area.clicked.connect(self.toggle_expanded)
+        header = QHBoxLayout(self.header_area)
         header.setContentsMargins(0, 0, 0, 0)
         header.setSpacing(theme.SPACE_2)
         header.addWidget(self.glyph, 0, Qt.AlignmentFlag.AlignVCenter)
         header.addLayout(titles, 1)
-        header.addWidget(self.log_button)
         header.addWidget(self.action)
+        header.addWidget(self.chevron)
         self.track = ProgressTrack(3)
+        self.track_box = QWidget()
+        track_layout = QVBoxLayout(self.track_box)
+        track_layout.setContentsMargins(18 + theme.SPACE_2, 0, 22 + theme.SPACE_2, 0)
+        track_layout.addWidget(self.track)
         self.steps = StepList()
-        self.running_box = QWidget()
-        running_layout = QVBoxLayout(self.running_box)
-        running_layout.setContentsMargins(18 + theme.SPACE_2, theme.SPACE_1, 0, 0)
-        running_layout.setSpacing(theme.SPACE_2)
-        running_layout.addWidget(self.track)
-        running_layout.addWidget(self.steps)
+        self.log: LogView | None = None
+        self.no_run_label = make_label("Caption")
+        bind_text(self.no_run_label, lambda: translate("PipelineView", "This step has not run since the app opened."))
+        self.detail_box = QWidget()
+        self.detail_layout = QVBoxLayout(self.detail_box)
+        self.detail_layout.setContentsMargins(18 + theme.SPACE_2, theme.SPACE_1, 0, 0)
+        self.detail_layout.setSpacing(theme.SPACE_2)
+        self.detail_layout.addWidget(self.no_run_label)
+        self.detail_layout.addWidget(self.steps)
         self.confirm_box = QFrame()
         self.confirm_box.setObjectName("ConfirmStrip")
         self.confirm_box.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
@@ -163,14 +219,58 @@ class StageRow(QFrame):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_2, theme.SPACE_2, theme.SPACE_2, theme.SPACE_2)
         layout.setSpacing(theme.SPACE_2)
-        layout.addLayout(header)
-        layout.addWidget(self.running_box)
+        layout.addWidget(self.header_area)
+        layout.addWidget(self.track_box)
         layout.addWidget(self.confirm_box)
-        self.running_box.hide()
+        layout.addWidget(self.detail_box)
+        self.track_box.hide()
         self.confirm_box.hide()
+        self.detail_box.hide()
         self.mode = "run"
         self.paths: WorkPaths | None = None
         on_language_change(self, self._retranslate)
+
+    @property
+    def is_expanded(self) -> bool:
+        return not self.detail_box.isHidden()
+
+    def toggle_expanded(self) -> None:
+        self.set_expanded(not self.is_expanded)
+
+    def set_expanded(self, is_expanded: bool) -> None:
+        if is_expanded == self.is_expanded:
+            return
+        self.detail_box.setVisible(is_expanded)
+        self.chevron.setIcon(icon("ph.caret-down" if is_expanded else "ph.caret-right"))
+        if is_expanded:
+            self._show_detail(self.last_now)
+        self.expanded_changed.emit(is_expanded)
+
+    def open_log(self) -> None:
+        """Despliega la fila y abre el log de la última corrida."""
+        self.set_expanded(True)
+        if self.log is not None:
+            self.log.set_open(True)
+
+    def append_log(self, job: Job, text: str) -> None:
+        if self.log is not None and self.log.job is job:
+            self.log.append(text)
+
+    def _show_detail(self, now: float) -> None:
+        """Los subpasos y el log del trabajo vigente del paso o, si no hay, de la última corrida."""
+        job = self.detail_job
+        self.no_run_label.setVisible(job is None)
+        self.steps.setVisible(job is not None)
+        if self.log is not None:
+            self.log.setVisible(job is not None)
+        if job is None:
+            return
+        self.steps.refresh(job, now)
+        if self.log is None:
+            self.log = LogView(job)
+            self.detail_layout.addWidget(self.log)
+            self.log.show()
+        self.log.set_job(job)
 
     def _retranslate(self) -> None:
         """El título del paso, el ancho de la columna de acciones y el aviso de rehacer, en el idioma nuevo; el
@@ -194,29 +294,27 @@ class StageRow(QFrame):
         return max(widths)
 
     def show_state(self, paths: WorkPaths, state: StageState, job: Job | None, failed_job: Job | None,
-                   blocked_reason: str, now: float) -> None:
+                   blocked_reason: str, now: float, last_job: Job | None = None) -> None:
         """job es el trabajo en cola o corriendo de este paso; failed_job, la última corrida si falló después
-        de la última salida en disco; blocked_reason, por qué no se puede correr todavía ("" si se puede)."""
+        de la última salida en disco; last_job, la última corrida sea cual sea; blocked_reason, por qué no se
+        puede correr todavía ("" si se puede)."""
         self.paths, self.job, self.failed_job = paths, job, failed_job
-        is_running = job is not None and job.status == JobStatus.RUNNING
+        self.detail_job = job or last_job
+        self.last_now = now
         if job is not None:
             self.hide_confirmation()
-        if job is not None:
             self._show_job(job, now)
         elif failed_job is not None:
             self.glyph.set_icon(*STAGE_ICONS["failed"])
-            failed_step = failed_job.failed_step
-            where = f"{step_label(failed_step.id)}: " if failed_step is not None else ""
-            text = translate("PipelineView", "Failed {when}").format(when=format_when(failed_job.finished_wall))
-            if failed_job.error:
-                text += f"  ·  {where}{error_text(failed_job.error)}"
-            set_text(self.status, text)
+            set_text(self.status, describe_failure(failed_job))
+            self.status.setToolTip(self.status.text())
             self._set_tone("failed")
         else:
-            self._show_disk_state(state, blocked_reason)
-        self.running_box.setVisible(is_running)
-        self.log_button.setVisible(failed_job is not None and job is None)
+            self._show_disk_state(state, blocked_reason, last_job, now)
+        self.track_box.setVisible(job is not None and job.status == JobStatus.RUNNING)
         self._set_action(state, job, failed_job, blocked_reason)
+        if self.is_expanded:
+            self._show_detail(now)
         self.status.update()
         self.label.update()
 
@@ -229,36 +327,28 @@ class StageRow(QFrame):
         fraction = job.overall_fraction()
         self.glyph.set_state(JobStatus.RUNNING, fraction)
         self.track.set_state(fraction if job.steps else None)
-        current = job.current_step
-        parts = [step_label(current.id) if current is not None else translate("PipelineView", "Starting...")]
-        if current is not None:
-            detail = format_progress_detail(current.done, current.total, current.unit, current.rate, True)
-            parts.append(detail)
-        elapsed = job.elapsed(now)
-        parts.append(format_clock(elapsed) if elapsed is not None else "")
-        parts.append(format_remaining(job.remaining(now)))
-        set_text(self.status, "  ·  ".join(part for part in parts if part))
+        set_text(self.status, describe_running(job, now))
         self._set_tone("running")
-        self.steps.refresh(job, now)
+        if self.is_expanded:
+            self.steps.refresh(job, now)
 
-    def _show_disk_state(self, state: StageState, blocked_reason: str) -> None:
+    def _show_disk_state(self, state: StageState, blocked_reason: str, last_job: Job | None, now: float) -> None:
         if state.status in STAGE_ICONS:
             self.glyph.set_icon(*STAGE_ICONS[state.status])
         else:
             self.glyph.set_state(None)
+        self.status.setToolTip("")
         if state.status == StageStatus.DONE:
-            text = translate("PipelineView", "Done {when}").format(when=format_when(state.produced_at))
-            if state.note_source:
-                text += "  ·  " + translate("PipelineView", "from the {source} notes").format(source=state.note_source)
+            text = describe_done(state, last_job, now)
         elif state.status == StageStatus.OUTDATED:
             name = state.newer_input.name if state.newer_input else ""
             text = translate("PipelineView", "Outdated: {file} changed after it").format(file=name)
         elif state.status == StageStatus.NOT_APPLICABLE:
             text = not_applicable_texts(state.reason)[0]
-        elif blocked_reason:
-            text = blocked_reason
         else:
-            text = translate("PipelineView", "Not done yet")
+            text = translate("PipelineView", "Not run")
+            if blocked_reason:
+                text += f"  ·  {blocked_reason}"
         set_text(self.status, text)
         self._set_tone(state.status.value)
 
@@ -321,10 +411,10 @@ class StageRow(QFrame):
 
 
 class PipelineView(QWidget):
-    """Los pasos del pipeline de una obra: la abierta o la elegida en la biblioteca."""
+    """Los pasos de una obra, en una columna: la abierta o la elegida en la biblioteca."""
 
-    log_requested = Signal(object)
-    job_queued = Signal(str)
+    task_requested = Signal(object)
+    import_requested = Signal(object)
 
     def __init__(self, queue: JobQueue, runner: PipelineRunner, clock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -332,17 +422,29 @@ class PipelineView(QWidget):
         self.runner = runner
         self.clock = clock
         self.root: Path | None = None
+        self.title = ""
         self.title_label = ElidedLabel()
         self.title_label.setObjectName("JobTitle")
-        self.remaining_button = small_button(lambda: translate("PipelineView", "Run remaining steps"), "ph.play", "primary")
+        self.caption = make_label("Muted")
+        bind_text(self.caption, lambda: translate("PipelineView", "Steps of this work"))
+        self.remaining_button = small_button(lambda: translate("PipelineRunner", REMAINING_STEPS_LABEL), "ph.play",
+                                             "primary")
         self.remaining_button.clicked.connect(self.run_remaining)
-        actions = QWidget()
-        actions_layout = QHBoxLayout(actions)
-        actions_layout.setContentsMargins(0, 0, 0, 0)
-        actions_layout.setSpacing(theme.SPACE_3)
-        actions_layout.addStretch(1)
-        actions_layout.addWidget(self.remaining_button)
-        self.header = ColumnHeader(lambda: translate("PipelineView", "PIPELINE"), self.title_label, actions)
+        self.progress_button = small_button(lambda: translate("PipelineView", "Show progress"), "ph.arrow-line-down",
+                                            "ghost")
+        self.progress_button.clicked.connect(self._show_import_progress)
+        titles = QVBoxLayout()
+        titles.setContentsMargins(0, 0, 0, 0)
+        titles.setSpacing(1)
+        titles.addWidget(self.title_label)
+        titles.addWidget(self.caption)
+        self.header = QWidget()
+        header_layout = QHBoxLayout(self.header)
+        header_layout.setContentsMargins(0, 0, 0, 0)
+        header_layout.setSpacing(theme.SPACE_3)
+        header_layout.addLayout(titles, 1)
+        header_layout.addWidget(self.progress_button, 0, Qt.AlignmentFlag.AlignVCenter)
+        header_layout.addWidget(self.remaining_button, 0, Qt.AlignmentFlag.AlignVCenter)
         self.rows = {stage.id: StageRow(stage.id) for stage in STAGES}
         rows_box = QWidget()
         rows_layout = QVBoxLayout(rows_box)
@@ -352,22 +454,21 @@ class PipelineView(QWidget):
             rows_layout.addWidget(row)
             row.run_requested.connect(self.run_stage)
             row.cancel_requested.connect(self._cancel)
-            row.log_requested.connect(self.log_requested)
         rows_layout.addStretch(1)
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        scroll.setWidget(rows_box)
+        self.scroll = QScrollArea()
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.scroll.setWidget(rows_box)
         self.content = QWidget()
         content_layout = QVBoxLayout(self.content)
         content_layout.setContentsMargins(0, 0, 0, 0)
         content_layout.setSpacing(theme.SPACE_3)
         content_layout.addWidget(self.header)
-        content_layout.addWidget(scroll, 1)
+        content_layout.addWidget(self.scroll, 1)
         self.empty = make_label("Muted")
-        bind_text(self.empty, lambda: translate("PipelineView", "Open a work, or choose \"Show pipeline status\" on a "
-                                                "work in the library, to see its steps here."))
+        bind_text(self.empty, lambda: translate("PipelineView", "Open a work, or choose \"Show steps\" on a work in "
+                                                "the library, to see its steps here."))
         self.empty.setWordWrap(True)
         self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout = QVBoxLayout(self)
@@ -379,19 +480,23 @@ class PipelineView(QWidget):
         queue.job_finished.connect(self._on_job_event)
         queue.jobs_removed.connect(lambda _jobs: self.refresh())
         queue.job_changed.connect(self._on_job_changed)
+        queue.log_appended.connect(self._on_log_appended)
         on_language_change(self, self.refresh)
 
     def set_work(self, root: Path | None, title: str = "") -> None:
+        is_same_work = root == self.root
         self.root = root
+        self.title = title or (root.name if root is not None else "")
         self.content.setVisible(root is not None)
         self.empty.setVisible(root is None)
         if root is None:
             return
-        set_text(self.title_label, title or root.name)
+        set_text(self.title_label, self.title)
         self.title_label.update()
-        self.header.refresh_layout()
         for row in self.rows.values():
             row.hide_confirmation()
+            if not is_same_work:
+                row.set_expanded(False)
         self.refresh()
 
     def refresh(self) -> None:
@@ -414,18 +519,13 @@ class PipelineView(QWidget):
             reason = describe_requirements(missing) if missing else ""
             if stage_id == "fetch" and not has_source:
                 reason = translate("PipelineView", "The work does not say where its video came from")
-            row.show_state(paths, state, job, last if is_failure else None, reason, now)
+            row.show_state(paths, state, job, last if is_failure else None, reason, now, last)
         plan = pipeline.plan_remaining(states, scheduled)
-        self.remaining_button.setEnabled(bool(plan.steps))
+        self.remaining_button.setVisible(bool(plan.steps))
         if plan.steps:
             steps = ", ".join(stage_label(step) for step in plan.steps)
-            tip = translate("PipelineView", "Runs in order: {steps}").format(steps=steps)
-        elif plan.blocked:
-            tip = translate("PipelineView", "Nothing can run yet: {reason}").format(reason=describe_requirements(
-                next(iter(plan.blocked.values()))))
-        else:
-            tip = translate("PipelineView", "Every step is done or already queued")
-        self.remaining_button.setToolTip(tip)
+            self.remaining_button.setToolTip(translate("PipelineView", "Runs in order: {steps}").format(steps=steps))
+        self.progress_button.setVisible(self.queue.active_job(self.root, "fetch") is not None)
 
     def tick(self) -> None:
         """Una vez por segundo con el panel a la vista: tiempos de lo que corre."""
@@ -435,6 +535,17 @@ class PipelineView(QWidget):
         for row in self.rows.values():
             if row.job is not None and row.job.status == JobStatus.RUNNING:
                 row._show_job(row.job, now)
+
+    def reveal_job(self, job: Job, open_log: bool = False) -> None:
+        """Despliega el paso de este trabajo (con su log abierto si se pide) y lo trae a la vista."""
+        row = self.rows.get(job.stage)
+        if self.root is None or job.work_root != self.root or row is None:
+            return
+        if open_log:
+            row.open_log()
+        else:
+            row.set_expanded(True)
+        QTimer.singleShot(0, lambda: self.scroll.ensureWidgetVisible(row, 0, theme.SPACE_3))
 
     def _on_job_event(self, job: Job) -> None:
         if self.root is not None and job.work_root == self.root:
@@ -450,7 +561,17 @@ class PipelineView(QWidget):
             self.refresh()
             return
         row._show_job(job, self.clock())
-        row.running_box.setVisible(True)
+        row.track_box.setVisible(True)
+
+    def _on_log_appended(self, job: Job, text: str) -> None:
+        row = self.rows.get(job.stage)
+        if row is not None and job.work_root == self.root:
+            row.append_log(job, text)
+
+    def _show_import_progress(self) -> None:
+        job = self.queue.active_job(self.root, "fetch") if self.root is not None else None
+        if job is not None:
+            self.import_requested.emit(job)
 
     def run_stage(self, stage: str) -> None:
         if self.root is None:
@@ -460,16 +581,13 @@ class PipelineView(QWidget):
             score_file = ask_score_file(self)
             if score_file is None:
                 return
-        job = self.runner.run_stage(self.root, stage, score_file=score_file)
-        self.job_queued.emit(job.label)
+        self.task_requested.emit(self.runner.stage_task(self.root, stage, self.title, score_file=score_file))
         self.refresh()
 
     def run_remaining(self) -> None:
         if self.root is None:
             return
-        group = self.runner.run_remaining(self.root)
-        if group is not None:
-            self.job_queued.emit(group_title(group.label))
+        self.task_requested.emit(self.runner.remaining_task(self.root, self.title))
         self.refresh()
 
     def _cancel(self, job: Job | None) -> None:

@@ -3,7 +3,6 @@ shortcuts.py (atajos, botones del encabezado, paleta de comandos y ayuda)."""
 from __future__ import annotations
 
 import logging
-import shutil
 import sys
 from pathlib import Path
 
@@ -27,7 +26,6 @@ from piano_lab.app.i18n import install_language
 from piano_lab.app.icons import icon
 from piano_lab.app.jobs import Job, JobQueue, JobStatus
 from piano_lab.app.jobs_panel import JobsPanel
-from piano_lab.app.import_progress import ImportProgressDialog
 from piano_lab.app.import_session import ImportSession, NewWorkRequest
 from piano_lab.media import UrlKind, classify_url, work_kind
 from piano_lab.work import WorkPaths
@@ -36,11 +34,14 @@ from piano_lab.app.library_view import (
     EditWorkDialog, LibraryView, NewWorkDialog, confirm_work_deletion, confirm_work_recreation,
 )
 from piano_lab.app.pipeline_runner import PipelineRunner
+from piano_lab.app.task_progress import TaskProgressDialog
+from piano_lab.app.task_session import TaskRequest, TaskSession
 from piano_lab.app.settings import AppSettings, SettingsDialog
 from piano_lab.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, tooltip_for, translated
 from piano_lab.app.toasts import ToastHost
 from piano_lab.app.work_loader import shutdown_process_pool, start_process_pool
-from piano_lab.app.work_view import WorkView, pick_default_source
+from piano_lab.app.score_actions import ScoreActions, ScoreFormat
+from piano_lab.app.work_view import WorkView
 from piano_lab.app.workers import wait_for_background_work
 
 GLOBAL_ACTIONS = {"toggle_jobs", "show_help", "quit", "reload_sources", "show_library", "new_from_url",
@@ -117,8 +118,8 @@ class MainWindow(QMainWindow):
         self.stack = QStackedWidget()
         self.stack.addWidget(self.library_view)
         self.stack.addWidget(self.work_view)
-        self.import_sessions: list[ImportSession] = []
-        self.import_dialogs: dict[ImportSession, ImportProgressDialog] = {}
+        self.task_sessions: list[TaskSession] = []
+        self.task_dialogs: dict[TaskSession, TaskProgressDialog] = {}
         self.has_unseen_failure = False
         self._is_closing = False
         self._is_switching_fullscreen = False
@@ -198,15 +199,18 @@ class MainWindow(QMainWindow):
         self.library_view.url_dropped.connect(lambda url: self._ask_new_work(is_url=True, source=url))
         self.library_view.file_dropped.connect(lambda path: self._ask_new_work(is_url=False, source=path))
         self.library_view.pipeline_requested.connect(self.show_pipeline_status)
-        self.library_view.import_requested.connect(self.show_import_progress)
+        self.library_view.import_requested.connect(self.show_task_progress)
         self.library_view.delete_requested.connect(self.delete_work)
         self.library_view.edit_requested.connect(self.edit_work)
         self.library_view.recreate_requested.connect(self.recreate_work)
-        self.library_view.export_midi_requested.connect(self.export_midi)
+        self.library_view.export_score_requested.connect(self.export_score)
         self.work_view.library_requested.connect(self.show_library)
-        self.work_view.job_queued.connect(self._on_job_queued)
-        self.jobs_panel.job_queued.connect(self._on_job_queued)
-        self.jobs_panel.import_requested.connect(lambda job: self.show_import_progress(job.work_root))
+        self.work_view.task_requested.connect(self.start_task)
+        self.score_actions = ScoreActions(self.runner, self.settings, self)
+        self.score_actions.task_requested.connect(self.start_task)
+        self.score_actions.message_posted.connect(self.toasts.show_message)
+        self.jobs_panel.task_requested.connect(self.start_task)
+        self.jobs_panel.import_requested.connect(lambda job: self.show_task_progress(job.work_root))
         self.jobs_dock.visibilityChanged.connect(self._on_jobs_visibility)
         self.work_view.message_posted.connect(self.toasts.show_message)
         self.library_view.message_posted.connect(self.toasts.show_message)
@@ -290,12 +294,6 @@ class MainWindow(QMainWindow):
 
     def _restore_jobs_height(self) -> None:
         self.resizeDocks([self.jobs_dock], [self.settings.jobs_height], Qt.Orientation.Vertical)
-
-    def _on_job_queued(self, label: str) -> None:
-        if self.jobs_dock.isVisible():
-            return
-        self.toasts.show_message(self.tr("Queued: {step}").format(step=label), "info", self.tr("Show jobs"),
-                                 self.show_jobs)
 
     def show_palette(self) -> None:
         palette = CommandPalette(self.actions_by_id, self)
@@ -438,29 +436,10 @@ class MainWindow(QMainWindow):
         request = NewWorkRequest(source, title, root.parent == library.QUICK_ROOT, kind=work_kind(document))
         self._begin_import_session(request, title, root, job)
 
-    def export_midi(self, root: Path) -> None:
-        """Copia el MIDI de la fuente de notas por omisión (la de Settings o la mejor disponible) donde se elija."""
-        root = Path(root)
-        paths = WorkPaths(root)
-        sources = library.list_midi_sources(paths)
-        source = pick_default_source(sources, self.settings.default_source)
-        if source is None:
-            self.toasts.show_message(self.tr("There are no transcribed notes to export yet."), "info")
-            return
-        entry = self._entry_for(root)
-        suggested = f"{library.sanitize_work_name(entry.title if entry else root.name)}-{source}.mid"
-        target, _filter = QFileDialog.getSaveFileName(self, self.tr("Export MIDI"), str(Path.home() / suggested),
-                                                      self.tr("MIDI (*.mid)"))
-        if not target:
-            return
-        try:
-            shutil.copyfile(paths.midi_file(source), target)
-        except OSError as error:
-            logger.error("No se pudo exportar el MIDI de %s a %s: %s", root, target, error)
-            self.toasts.show_message(lambda failure=error: self.tr("Could not export the MIDI: {error}").format(
-                error=exception_text(failure)), "error")
-            return
-        self.toasts.show_message(self.tr("MIDI exported to {path}.").format(path=target), "success")
+    def export_score(self, root: Path, extension: str) -> None:
+        """Exporta la partitura desde la tarjeta de la biblioteca con el mismo recorrido que la barra de la obra."""
+        entry = self._entry_for(Path(root))
+        self.score_actions.export(Path(root), entry.title if entry else Path(root).name, ScoreFormat(extension))
 
     def start_new_from_url(self) -> None:
         self._ask_new_work(is_url=True)
@@ -507,21 +486,50 @@ class MainWindow(QMainWindow):
         """Arma la sesión de una importación (nueva o una obra recreada) y abre su diálogo de progreso."""
         session = ImportSession(self.queue, self.runner, request, title, target, job, self)
         session.is_promotion_pending = not request.is_quick and not request.name
-        dialog = ImportProgressDialog(session, self)
-        dialog.open_requested.connect(self.open_work)
-        self.import_sessions.append(session)
-        self.import_dialogs[session] = dialog
-        dialog.show()
+        session.on_finish = lambda: self.open_work(session.root)
+        self._show_task_dialog(session)
         return session
 
-    def show_import_progress(self, root: Path) -> None:
-        """Reabre el diálogo de la importación de esa obra (desde su tarjeta o desde el panel de trabajos)."""
-        session = next((session for session in self.import_sessions
-                        if root in (session.root, session.fetch_job.work_root)), None)
+    def start_task(self, request: TaskRequest) -> TaskSession | None:
+        """Encola lo que pide una acción (generar la partitura, rehacer un paso...) y abre su diálogo de progreso,
+        el mismo que el de una importación. Si no hay nada que encolar no abre nada; si falla, lo dice."""
+        self._forget_finished_tasks(request.root)
+        try:
+            jobs = request.enqueue()
+        except (OSError, ValueError, CodedError) as error:
+            logger.error("No se pudo encolar \"%s\": %s", request.title, error)
+            self.toasts.show_message(lambda failure=error: exception_text(failure), "error")
+            return None
+        if not jobs:
+            return None
+        session = TaskSession.from_request(self.queue, self.runner, request, jobs, self)
+        self._show_task_dialog(session)
+        return session
+
+    def _show_task_dialog(self, session: TaskSession) -> None:
+        dialog = TaskProgressDialog(session, self)
+        self.task_sessions.append(session)
+        self.task_dialogs[session] = dialog
+        dialog.show()
+
+    def _forget_finished_tasks(self, root: Path) -> None:
+        """Las acciones ya terminadas de la obra y cuyo diálogo está cerrado no se guardan: solo la importación
+        se reabre desde la tarjeta."""
+        for session in [session for session in self.task_sessions if not isinstance(session, ImportSession)
+                        and session.root == root and not session.is_active
+                        and not self.task_dialogs[session].isVisible()]:
+            self.task_sessions.remove(session)
+            self.task_dialogs.pop(session).deleteLater()
+            session.deleteLater()
+
+    def show_task_progress(self, root: Path) -> None:
+        """Reabre el diálogo de la acción de esa obra (desde su tarjeta o desde el panel de trabajos)."""
+        session = next((session for session in reversed(self.task_sessions) if session.root == root
+                        or any(job.work_root == root for job in session.jobs)), None)
         if session is None:
-            self.toasts.show_message(self.tr("There is no import in progress for this work."), "info")
+            self.toasts.show_message(self.tr("There is nothing in progress for this work."), "info")
             return
-        dialog = self.import_dialogs[session]
+        dialog = self.task_dialogs[session]
         dialog.show()
         dialog.raise_()
         dialog.activateWindow()
@@ -541,16 +549,21 @@ class MainWindow(QMainWindow):
                                      self.tr("Show details"), lambda: self.show_jobs(job))
         elif job.status == JobStatus.DONE and not is_panel_visible:
             self.toasts.show_message(self.tr("Job finished: {label}").format(label=job.label), "success")
-        session = next((session for session in self.import_sessions if session.owns(job)), None)
+        session = next((session for session in self.task_sessions if session.owns(job)), None)
         if session is None:
             return
-        if job is session.fetch_job and job.status == JobStatus.DONE:
-            session.start_pipeline()
-        self._promote_when_idle(session)
+        if isinstance(session, ImportSession):
+            if job is session.fetch_job and job.status == JobStatus.DONE:
+                session.start_pipeline()
+            self._promote_when_idle(session)
+        elif session.finishes_itself and session.is_succeeded and not session.has_finished:
+            session.finish()
+            self.task_dialogs[session].close()
 
     def _on_job_milestone(self, job: Job, milestone: str) -> None:
         """El fetch dejó el audio listo: los pasos que solo lo necesitan arrancan mientras el video sigue bajando."""
-        session = next((session for session in self.import_sessions if session.fetch_job is job), None)
+        session = next((session for session in self.task_sessions
+                        if isinstance(session, ImportSession) and session.fetch_job is job), None)
         if session is not None and milestone == pipeline.AUDIO_MILESTONE:
             session.start_early_pipeline()
 

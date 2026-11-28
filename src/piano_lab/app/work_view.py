@@ -6,8 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, QTimer, QUrl, Signal
-from PySide6.QtGui import QCursor, QDesktopServices
+from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QGraphicsOpacityEffect, QHBoxLayout, QInputDialog, QMenu, QMessageBox, QVBoxLayout, QWidget,
 )
@@ -35,7 +34,7 @@ from piano_lab.app.notes_statistics import compute_statistics
 from piano_lab.app.sidebar import Sidebar
 from piano_lab.app.spectrogram import SpectrogramTiles
 from piano_lab.app.stage import KEYBOARD_MODES, PARTS, Stage
-from piano_lab.app.step_labels import group_title
+from piano_lab.app.score_actions import ScoreActions, ScoreFormat
 from piano_lab.app.transport import TransportBar, format_precise_time
 from piano_lab.app.view_state import VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead, read_view_file, write_view_file
 from piano_lab.app.work_loader import WorkSources, load_work_sources
@@ -46,10 +45,8 @@ from piano_lab.work import WorkPaths, load_work
 
 logger = logging.getLogger(__name__)
 
-PREFERRED_SOURCES = ("audio", "notation", "omr", "midi")
 REFRESH_INTERVAL_MS = 16
 POLL_INTERVAL_MS = 2000
-SCORE_PATTERNS = ("*.pdf", "*.musicxml", "*.mxl")
 SIDEBAR_PAGES = (
     ("markers", "ph.bookmarks", "show_markers"),
     ("loops", "ph.repeat", "show_loops"),
@@ -57,12 +54,6 @@ SIDEBAR_PAGES = (
     ("audio", "ph.headphones", "show_audio"),
     ("work", "ph.sliders-horizontal", "show_work"),
 )
-
-
-def pick_default_source(sources: tuple[str, ...], preferred: str = "auto") -> str | None:
-    if preferred in sources:
-        return preferred
-    return next((source for source in PREFERRED_SOURCES if source in sources), None)
 
 
 def source_color(name: str, is_second: bool):
@@ -83,7 +74,7 @@ class LoadedSource:
 
 class WorkView(QWidget):
     library_requested = Signal()
-    job_queued = Signal(str)
+    task_requested = Signal(object)
     message_posted = Signal(str)
     work_converted = Signal(object)
     title_changed = Signal(str)
@@ -261,8 +252,13 @@ class WorkView(QWidget):
         self.sidebar.page_changed.connect(self._on_sidebar_page)
         self.actions_panel.run_step_requested.connect(self.run_step)
         self.actions_panel.run_pipeline_requested.connect(self.run_pipeline)
-        self.actions_panel.open_score_requested.connect(self.open_score)
         self.actions_panel.import_score_requested.connect(self.import_score)
+        self.score_actions = ScoreActions(self.runner, self.settings, self)
+        self.score_actions.task_requested.connect(self.task_requested)
+        self.score_actions.message_posted.connect(lambda text, _kind: self.message_posted.emit(text))
+        toolbar_score = self.stage.roll_toolbar
+        toolbar_score.score_view_requested.connect(self.view_score)
+        toolbar_score.score_export_requested.connect(self.export_score)
         self.actions_panel.convert_requested.connect(self.convert_to_project)
         self.queue.job_finished.connect(self._on_job_finished)
 
@@ -866,7 +862,7 @@ class WorkView(QWidget):
             return
         self._signature = state
         self.available_sources = library.list_available_sources(self.paths)
-        default = pick_default_source(self.available_sources, self.settings.default_source)
+        default = library.pick_default_source(self.available_sources, self.settings.default_source)
         current = self.source_combo.currentText() or default
         compare = self.compare_combo.currentText()
         for combo in (self.source_combo, self.compare_combo):
@@ -940,7 +936,7 @@ class WorkView(QWidget):
         if statistics:
             self.statistics_bar.set_statistics(statistics)
         else:
-            self._set_roll_status(lambda: self.tr("No notes yet: run the pipeline from the Work panel."))
+            self._set_roll_status(lambda: self.tr("No notes yet: run the steps from the Jobs panel."))
 
     def _on_sources_loaded(self, loaded: WorkSources) -> None:
         for data in loaded.sources:
@@ -1095,61 +1091,38 @@ class WorkView(QWidget):
 
     # Trabajos y partitura.
 
+    def work_title(self) -> str:
+        return str(self.work_document.get("title") or self.paths.root.name) if self.paths is not None else ""
+
     def run_step(self, step: str) -> None:
         if self.paths is None:
             return
-        extra_arguments: tuple[str, ...] = ()
-        if step == "score":
-            source = self.source_combo.currentText()
-            if not source:
-                self.message_posted.emit(self.tr("There is no note source to build the score from."))
-                return
-            extra_arguments = (source,)
-        job = self.runner.run_stage(self.paths.root, step, extra_arguments=extra_arguments)
-        self.job_queued.emit(job.label)
+        self.task_requested.emit(self.runner.stage_task(self.paths.root, step, self.work_title()))
 
     def run_pipeline(self) -> None:
         if self.paths is None:
             return
-        group = self.runner.run_full_pipeline(self.paths.root)
-        self.job_queued.emit(group_title(group.label))
+        self.task_requested.emit(self.runner.remaining_task(self.paths.root, self.work_title()))
 
     def _on_job_finished(self, job) -> None:
         if self.paths is not None and job.work_root == self.paths.root and job.status == JobStatus.DONE:
             self.reload_sources(force=True)
 
-    def score_files(self) -> list[Path]:
-        if self.paths is None:
-            return []
-        folders = [self.paths.score_dir, self.paths.root / "Partitura"]
-        return [path for folder in folders if folder.is_dir() for pattern in SCORE_PATTERNS
-                for path in sorted(folder.glob(pattern))]
+    def view_score(self) -> None:
+        if self.paths is not None:
+            self.score_actions.view(self.paths.root, self.work_title())
 
-    def open_score(self) -> None:
-        files = self.score_files()
-        if not files:
-            self.message_posted.emit(self.tr("There is no score yet: build a draft or import a score."))
-            return
-        if len(files) == 1:
-            self._open_with_system(files[0])
-            return
-        menu = QMenu(self)
-        for path in files:
-            menu.addAction(f"{path.parent.name}/{path.name}", lambda target=path: self._open_with_system(target))
-        menu.exec(QCursor.pos())
-
-    def _open_with_system(self, path: Path) -> None:
-        if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
-            logger.error("El sistema no pudo abrir %s", path)
-            self.message_posted.emit(self.tr("The system could not open {path}").format(path=path))
+    def export_score(self, extension: str) -> None:
+        if self.paths is not None:
+            self.score_actions.export(self.paths.root, self.work_title(), ScoreFormat(extension))
 
     def import_score(self) -> None:
         if self.paths is None:
             return
         score_file = ask_score_file(self)
         if score_file is not None:
-            job = self.runner.run_stage(self.paths.root, "import-score", score_file=score_file)
-            self.job_queued.emit(job.label)
+            self.task_requested.emit(self.runner.stage_task(self.paths.root, "import-score", self.work_title(),
+                                                            score_file=score_file))
 
     def convert_to_project(self) -> None:
         if self.paths is None or not self.is_quick:

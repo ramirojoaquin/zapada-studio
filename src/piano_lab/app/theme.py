@@ -316,17 +316,10 @@ QCheckBox:focus, QRadioButton:focus {{ color: {accent}; }}
 #PanelTitleBar {{ background: {surface}; border-top: 1px solid {border}; }}
 QStatusBar {{ background: {bg}; color: {muted}; }}
 
-/* Panel de trabajos: pipeline de la obra y actividad */
+/* Panel de trabajos: los pasos de la obra */
 #JobsPanel {{ background: {bg}; }}
-#JobCard {{ background: {surface}; border: 1px solid {border}; border-radius: {radius}px; }}
-#JobCard[state="running"] {{ border-color: {accent_line}; }}
-#JobCard[state="failed"] {{ border-color: {danger_line}; }}
-#GroupSteps {{ border-left: 1px solid {border_strong}; }}
 QLabel#JobTitle {{ font-weight: 600; }}
-QLabel#JobTitleNested {{ font-weight: 500; }}
-QLabel#JobSubtitle {{ color: {muted}; font-size: {small}px; }}
-QLabel#JobTimes {{ color: {muted}; }}
-QLabel#JobError, QLabel#StepError {{ color: {danger}; font-size: {small}px; }}
+QLabel#StepError {{ color: {danger}; font-size: {small}px; }}
 #StepRow {{ border-radius: {radius_small}px; }}
 #StepRow[current="true"] {{ background: {accent_faint}; }}
 QLabel#StepLabel {{ color: {text}; }}
@@ -341,6 +334,11 @@ QPlainTextEdit#JobLog {{
     font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: {caption}px; color: {muted};
 }}
 QPushButton[size="small"] {{ padding: 4px 10px; font-size: {small}px; border-radius: {radius_small}px; }}
+QPushButton#OtherWork {{
+    background: {accent_soft}; border: 1px solid {accent_line}; border-radius: {radius_small}px;
+    color: {text}; font-size: {small}px; padding: 4px 10px; text-align: left;
+}}
+QPushButton#OtherWork:hover {{ background: {accent_faint}; }}
 #StageRow {{ border: 1px solid transparent; border-radius: {radius}px; }}
 #StageRow[tone="running"] {{ background: {surface}; border-color: {accent_line}; }}
 #StageRow[tone="queued"] {{ background: {surface}; }}
@@ -352,30 +350,30 @@ QLabel#StageStatus {{ color: {muted}; font-size: {small}px; }}
 #ConfirmStrip {{ background: {accent_soft}; border: 1px solid {accent_line}; border-radius: {radius_small}px; }}
 QLabel#ConfirmText {{ font-size: {small}px; }}
 /* Diálogo de progreso de una importación */
-QScrollArea#ImportScroll, QWidget#ImportRows {{ background: transparent; border: none; }}
-QLabel#ImportTitle {{ font-size: {title}px; font-weight: 600; }}
-#ImportRow {{ border-radius: {radius_small}px; }}
-#ImportRow[state="running"] {{ background: {accent_faint}; }}
-#ImportRow[state="failed"] {{ background: {danger_soft}; }}
-QLabel#ImportLabel {{ color: {text}; }}
-QLabel#ImportLabel[state="running"] {{ font-weight: 600; }}
-QLabel#ImportLabel[state="pending"], QLabel#ImportLabel[state="skipped"], QLabel#ImportLabel[state="cancelled"] {{
+QScrollArea#TaskScroll, QWidget#TaskRows {{ background: transparent; border: none; }}
+QLabel#TaskTitle {{ font-size: {title}px; font-weight: 600; }}
+#TaskRow {{ border-radius: {radius_small}px; }}
+#TaskRow[state="running"] {{ background: {accent_faint}; }}
+#TaskRow[state="failed"] {{ background: {danger_soft}; }}
+QLabel#TaskLabel {{ color: {text}; }}
+QLabel#TaskLabel[state="running"] {{ font-weight: 600; }}
+QLabel#TaskLabel[state="pending"], QLabel#TaskLabel[state="skipped"], QLabel#TaskLabel[state="cancelled"] {{
     color: {faint};
 }}
-QLabel#ImportLabel[state="failed"] {{ color: {danger}; }}
-QLabel#ImportDetail {{ color: {muted}; font-size: {caption}px; }}
-QLabel#ImportBadge {{
+QLabel#TaskLabel[state="failed"] {{ color: {danger}; }}
+QLabel#TaskDetail {{ color: {muted}; font-size: {caption}px; }}
+QLabel#TaskBadge {{
     color: {muted}; background: {raised}; font-size: {caption}px; font-weight: 600; padding: 2px 8px;
     border-radius: 9px;
 }}
-QLabel#ImportBadge[state="running"] {{ color: {accent}; background: {accent_soft}; }}
-QLabel#ImportBadge[state="done"] {{ color: {success}; background: {success_soft}; }}
-QLabel#ImportBadge[state="failed"] {{ color: {danger}; background: {danger_soft}; }}
-QLabel#ImportBadge[state="pending"], QLabel#ImportBadge[state="skipped"], QLabel#ImportBadge[state="cancelled"] {{
+QLabel#TaskBadge[state="running"] {{ color: {accent}; background: {accent_soft}; }}
+QLabel#TaskBadge[state="done"] {{ color: {success}; background: {success_soft}; }}
+QLabel#TaskBadge[state="failed"] {{ color: {danger}; background: {danger_soft}; }}
+QLabel#TaskBadge[state="pending"], QLabel#TaskBadge[state="skipped"], QLabel#TaskBadge[state="cancelled"] {{
     color: {faint};
 }}
-QLabel#ImportStatus[tone="danger"] {{ color: {danger}; }}
-QLabel#ImportStatus[tone="success"] {{ color: {success}; }}
+QLabel#TaskStatus[tone="danger"] {{ color: {danger}; }}
+QLabel#TaskStatus[tone="success"] {{ color: {success}; }}
 QFormLayout QLabel {{ color: {muted}; }}
 """
 

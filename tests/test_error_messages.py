@@ -14,7 +14,7 @@ from piano_lab.app import error_messages
 from piano_lab.app.error_messages import (
     DECODE_ERRORS, MESSAGES, OPERATIONS, error_html, error_message, error_text, exception_text)
 from piano_lab.app.i18n import install_language
-from piano_lab.app.import_progress import ImportProgressDialog
+from piano_lab.app.task_progress import TaskProgressDialog
 from piano_lab.app.import_session import ImportSession, NewWorkRequest
 from piano_lab.app.jobs import JobQueue, JobStatus
 from piano_lab.app.jobs_panel import JobsPanel
@@ -146,7 +146,7 @@ def test_el_popup_de_importacion_muestra_el_error_traducido_y_cambia_de_idioma(q
                            work_title="Nocturno")
     sesion = ImportSession(cola, PipelineRunner(cola, ajustes), NewWorkRequest("https://example.com/v", "Nocturno",
                            False), "Nocturno", obra.root, trabajo)
-    dialogo = ImportProgressDialog(sesion)
+    dialogo = TaskProgressDialog(sesion)
     qtbot.addWidget(dialogo)
     dialogo.show()
     fail_download(cola, trabajo)
@@ -171,10 +171,12 @@ def test_el_panel_de_trabajos_muestra_el_error_traducido_y_cambia_de_idioma(qtbo
     panel.show()
     trabajo = cola.enqueue("Import: Nocturno", ["fetch", "x", str(obra.root)], obra.root, "fetch")
     fail_download(cola, trabajo)
-    tarjeta = panel.activity.cards[("job", trabajo.id)]
+    fila = panel.pipeline_view.rows["fetch"]
+    fila.set_expanded(True)
+
     def textos():
-        return [etiqueta.text() for etiqueta in tarjeta.findChildren(QLabel)
-                if etiqueta.objectName() in ("StepError", "JobError")]
+        return [fila.status.text()] + [etiqueta.text() for etiqueta in fila.findChildren(QLabel)
+                                       if etiqueta.objectName() == "StepError"]
 
     assert any("The video download failed (exit code 1)" in texto for texto in textos())
     assert install_language("es")

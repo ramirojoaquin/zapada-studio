@@ -16,6 +16,7 @@ from omr_tools.build_score import build_score
 from omr_tools.engrave import engrave_pdf
 from omr_tools.grid import estimate_fixed_beats, quantize_notes
 from piano_lab.hands import split_hands
+from piano_lab.notes_io import apply_saved_hands
 from piano_lab.errors import CodedError, run_cli
 from piano_lab.progress import PlannedStep, ProgressReporter
 from omr_tools.score_reference import load_reference
@@ -92,15 +93,21 @@ def build_tempo_map(transcription_dir: Path, source: str, notes: list[dict]) -> 
     return tempo_map_from_beat_tracker(notes, beats, downbeats, SOURCE_BEAT_TRACKER if is_tracked else SOURCE_FIXED)
 
 
+def assign_hands(notes_path: Path, notes: list[dict]) -> list[dict]:
+    """Notas con su mano: las correcciones guardadas en la app (`<fuente>.hands.json`) mandan y el resto se reparte."""
+    corrected = apply_saved_hands(notes_path, notes)
+    return [dict(note, hand=hand) for note, hand in zip(corrected, split_hands(corrected))]
+
+
 def draft_score(transcription_dir: Path, source: str, title: str,
                 reporter: ProgressReporter) -> tuple[Path, Path, dict]:
     with reporter.step("read-notes"):
-        notes_document = json.loads((transcription_dir / "midi" / f"{source}.notes.json").read_text(encoding="utf-8"))
+        notes_path = transcription_dir / "midi" / f"{source}.notes.json"
+        notes_document = json.loads(notes_path.read_text(encoding="utf-8"))
         notes = sorted(notes_document["notes"], key=lambda item: (item["start"], item["pitch"]))
         if not notes:
             raise CodedError("notes-empty", source=source)
-        for note, hand in zip(notes, split_hands(notes)):
-            note["hand"] = hand
+        notes = assign_hands(notes_path, notes)
     with reporter.step("tempo-map"):
         tempo_map = build_tempo_map(transcription_dir, source, notes)
     with reporter.step("quantize"):

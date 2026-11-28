@@ -1,4 +1,4 @@
-"""Encola pasos del pipeline de una obra: uno solo (correr o rehacer), lo que falta o el pipeline completo.
+"""Encola pasos del pipeline de una obra: uno solo (correr o rehacer), lo que falta o los pasos de la obra.
 
 Lo usan el panel de trabajos, el panel Work de la obra y el diálogo que sigue a una importación, así los
 argumentos, las copias de respaldo y la opción "video de notas que caen" salen de un solo lugar.
@@ -13,7 +13,10 @@ from PySide6.QtCore import QCoreApplication, QObject
 from piano_lab import pipeline
 from piano_lab.app.jobs import Job, JobGroup, JobQueue, JobRequest
 from piano_lab.app.settings import AppSettings
-from piano_lab.app.step_labels import FULL_PIPELINE_LABEL, REMAINING_STEPS_LABEL, stage_label
+from piano_lab.app.task_session import TaskRequest
+from piano_lab.app.step_labels import (
+    GENERATE_SCORE_LABEL, IMPORT_WORK_LABEL, REMAINING_STEPS_LABEL, stage_label, task_heading,
+)
 from piano_lab.errors import CodedError
 from piano_lab.media import MediaKind, work_kind
 from piano_lab.pipeline import RemainingPlan, StageState, StageStatus
@@ -75,6 +78,22 @@ class PipelineRunner(QObject):
         return self.queue.enqueue(request.label, request.arguments, root, request.stage, request.before_start,
                                   request.work_title)
 
+    def stage_task(self, root: Path, stage: str, title: str, score_file: Path | None = None,
+                   extra_arguments: tuple[str, ...] = ()) -> TaskRequest:
+        """La acción de correr o rehacer un paso, lista para el diálogo de progreso."""
+        is_redo = pipeline.derive_stage_state(WorkPaths(root), stage, self.work_kind(root)).status in (
+            StageStatus.DONE, StageStatus.OUTDATED)
+        return TaskRequest(root, title, lambda: task_heading(stage, is_redo),
+                           lambda: [self.run_stage(root, stage, score_file=score_file, extra_arguments=extra_arguments)])
+
+    def remaining_task(self, root: Path, title: str) -> TaskRequest:
+        """La acción de completar lo que falta de la obra, lista para el diálogo de progreso."""
+        def enqueue() -> list[Job]:
+            group = self.run_remaining(root)
+            return group.jobs if group is not None else []
+
+        return TaskRequest(root, title, lambda: translate("PipelineRunner", REMAINING_STEPS_LABEL), enqueue)
+
     def run_remaining(self, root: Path) -> JobGroup | None:
         plan = self.remaining_plan(root)
         if not plan.steps:
@@ -83,7 +102,8 @@ class PipelineRunner(QObject):
         requests = [self.request(root, stage, document) for stage in plan.steps]
         return self.queue.enqueue_group(REMAINING_STEPS_LABEL, root, requests)
 
-    def run_full_pipeline(self, root: Path, stages: list[str] | None = None, title: str = "") -> JobGroup:
+    def run_full_pipeline(self, root: Path, stages: list[str] | None = None, title: str = "",
+                          label: str = IMPORT_WORK_LABEL) -> JobGroup:
         """El pipeline en orden aunque haya pasos hechos (los rehechos se copian antes a backups/). `stages` encola solo
         esos pasos (la importación encola primero los que solo necesitan el audio); `title` es el de la obra mientras
         obra.json todavía no existe."""
@@ -92,4 +112,4 @@ class PipelineRunner(QObject):
             document = {"title": title}
         steps = pipeline.pipeline_steps(work_kind(document)) if stages is None else stages
         requests = [self.request(root, stage, document) for stage in steps]
-        return self.queue.enqueue_group(FULL_PIPELINE_LABEL, root, requests)
+        return self.queue.enqueue_group(label, root, requests)

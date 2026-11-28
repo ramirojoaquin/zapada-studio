@@ -1,8 +1,7 @@
 """Una importación de principio a fin: bajar o leer el video (fetch) y el pipeline que corre solo a continuación.
 
-La sesión junta los trabajos de la cola que forman la importación y arma de ellos la lista de filas que muestra
-el diálogo de progreso. Las filas salen de los eventos de plan que manda cada trabajo (no hay lista fija): una
-fuente nueva con otros pasos aparece sola. Mientras el pipeline no está encolado, sus pasos figuran pendientes.
+Es una TaskSession (task_session.py) con el fetch y los pasos que se encolan cuando este avisa que el audio está
+listo o termina. Mientras los pasos no están encolados figuran pendientes en el diálogo.
 """
 from __future__ import annotations
 
@@ -10,15 +9,12 @@ import logging
 from dataclasses import dataclass
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QObject, Signal
+from PySide6.QtCore import QCoreApplication, QObject
 
 from piano_lab import pipeline
-from piano_lab.app.jobs import (
-    FINISHED_STEP_STATUSES, Job, JobQueue, JobRequest, JobStatus, StepStatus, ThroughputWindow, dependent_stages,
-)
+from piano_lab.app.jobs import Job, JobQueue, JobStatus
 from piano_lab.app.pipeline_runner import PipelineRunner
-from piano_lab.app.step_groups import StepGroup, job_groups
-from piano_lab.app.step_labels import group_label, stage_row_label
+from piano_lab.app.task_session import TaskSession
 from piano_lab.errors import NO_ERROR, CodedError, ErrorInfo
 from piano_lab.media import MediaKind
 
@@ -40,57 +36,16 @@ class NewWorkRequest:
     kind: MediaKind = MediaKind.VIDEO
 
 
-@dataclass
-class ImportRow:
-    """Una fila del diálogo: un grupo de pasos de un trabajo (docs/app.md), o un trabajo sin plan todavía."""
-
-    key: str
-    label: str
-    status: StepStatus = StepStatus.PENDING
-    job: Job | None = None
-    group: StepGroup | None = None
-    error: ErrorInfo = NO_ERROR
-
-
-JOB_STATUS_TO_STEP = {
-    JobStatus.QUEUED: StepStatus.PENDING,
-    JobStatus.RUNNING: StepStatus.RUNNING,
-    JobStatus.DONE: StepStatus.DONE,
-    JobStatus.FAILED: StepStatus.FAILED,
-    JobStatus.CANCELLED: StepStatus.CANCELLED,
-}
-
-
-class ImportSession(QObject):
-    """`changed` se emite cuando cambia algo que el diálogo muestra (un evento de un trabajo, el pipeline encolado)."""
-
-    changed = Signal()
-
+class ImportSession(TaskSession):
     def __init__(self, queue: JobQueue, runner: PipelineRunner, request: NewWorkRequest, title: str, root: Path,
                  fetch_job: Job, parent: QObject | None = None) -> None:
-        super().__init__(parent)
-        self.queue = queue
-        self.runner = runner
+        super().__init__(queue, runner, lambda: translate("TaskProgress", "Importing work"), title, root,
+                         [fetch_job], parent)
         self.request = request
-        self.title = title
-        self.root = root
         self.fetch_job = fetch_job
-        self.jobs: list[Job] = [fetch_job]
-        self.pending_stages: list[str] = pipeline.pipeline_steps(request.kind)
-        self.error = NO_ERROR
+        self.pending_stages = pipeline.pipeline_steps(request.kind)
         self.is_promotion_pending = False
-        self.throughput = ThroughputWindow()
-        queue.job_changed.connect(self._on_job_event)
-        queue.job_finished.connect(self._on_job_event)
-
-    def owns(self, job: Job) -> bool:
-        return job in self.jobs
-
-    def _on_job_event(self, job: Job) -> None:
-        if not self.owns(job):
-            return
-        self.throughput.add(self.queue.clock(), self.overall_fraction())
-        self.changed.emit()
+        self.final_label = lambda: translate("TaskProgress", "Open work")
 
     def update_work(self, root: Path, title: str) -> None:
         """Una importación sin nombre pasa a proyecto al terminar el fetch: la carpeta y el título cambian."""
@@ -136,25 +91,7 @@ class ImportSession(QObject):
             self.fetch_job = fresh
             self._replace([job], [fresh])
             return
-        dependents = dependent_stages(job.stage)
-        stale = [job] + [other for other in self.jobs
-                         if other.status == JobStatus.CANCELLED and other.stage in dependents]
-        try:
-            requests: list[JobRequest] = [self.runner.request(self.root, other.stage) for other in stale]
-        except (OSError, ValueError, CodedError) as error:
-            logger.error("No se pudo reintentar %s: %s", job.stage, error)
-            self.error = ErrorInfo.from_exception(error)
-            self.changed.emit()
-            return
-        group = self.queue.enqueue_group(translate("PipelineRunner", "Remaining steps"), self.root, requests)
-        self._replace(stale, group.jobs)
-
-    def _replace(self, stale: list[Job], fresh: list[Job]) -> None:
-        first = min(self.jobs.index(job) for job in stale)
-        self.jobs = [job for job in self.jobs if job not in stale]
-        self.jobs[first:first] = fresh
-        self.error = NO_ERROR
-        self.changed.emit()
+        super().retry(job)
 
     @property
     def is_fetch_done(self) -> bool:
@@ -166,73 +103,6 @@ class ImportSession(QObject):
         return self.fetch_job.status in (JobStatus.FAILED, JobStatus.CANCELLED)
 
     @property
-    def is_active(self) -> bool:
-        if any(job.is_active for job in self.jobs):
-            return True
-        return bool(self.pending_stages) and not self.is_blocked and not self.error
-
-    @property
-    def has_unfinished_jobs(self) -> bool:
-        return any(job.is_active for job in self.jobs)
-
-    @property
-    def can_open(self) -> bool:
+    def can_finish(self) -> bool:
         """Mientras la obra espera pasar a proyecto (su carpeta todavía se va a mover) no se puede abrir."""
         return self.is_fetch_done and not self.is_promotion_pending
-
-    def rows(self) -> list[ImportRow]:
-        rows: list[ImportRow] = []
-        for position, job in enumerate(self.jobs):
-            rows.extend(self._job_rows(position, job))
-        for stage in self.pending_stages:
-            rows.append(self._pending_row(stage))
-        return rows
-
-    def _pending_row(self, stage: str) -> ImportRow:
-        row = ImportRow(f"pending:{stage}", stage_row_label(stage))
-        if self.is_blocked:
-            row.status = StepStatus.CANCELLED
-        elif self.error:
-            row.status, row.error = StepStatus.FAILED, self.error
-        return row
-
-    def _job_rows(self, position: int, job: Job) -> list[ImportRow]:
-        key = f"{position}:{job.stage}"
-        if not job.steps:
-            return [ImportRow(key, stage_row_label(job.stage), JOB_STATUS_TO_STEP[job.status], job=job,
-                              error=job.error if job.status in (JobStatus.FAILED, JobStatus.CANCELLED) else NO_ERROR)]
-        return [ImportRow(f"{key}:{group.id}", group_label(group.id), group.status, job=job, group=group,
-                          error=group.error)
-                for group in job_groups(job) if group.visible_steps]
-
-    def counts(self) -> tuple[int, int]:
-        """(pasos terminados, pasos del plan): lo que todavía no mandó su plan cuenta como un paso."""
-        rows = self.rows()
-        return sum(row.status in FINISHED_STEP_STATUSES for row in rows), len(rows)
-
-    @property
-    def has_failure(self) -> bool:
-        return any(row.status == StepStatus.FAILED for row in self.rows())
-
-    def failed_row(self) -> ImportRow | None:
-        return next((row for row in self.rows() if row.status == StepStatus.FAILED), None)
-
-    def overall_fraction(self) -> float:
-        """Promedio pesado por el plan de etapas (STAGES_BY_ID): lo que falta encolar cuenta cero."""
-        weights = [pipeline.STAGES_BY_ID[job.stage].weight if job.stage in pipeline.STAGES_BY_ID else 1.0
-                   for job in self.jobs]
-        weights += [pipeline.STAGES_BY_ID[stage].weight for stage in self.pending_stages]
-        total = sum(weights) or 1.0
-        done = sum(weight * (job.overall_fraction() or 0.0) for weight, job in zip(weights, self.jobs))
-        return done / total
-
-    def elapsed(self, now: float) -> float | None:
-        starts = [job.started_at for job in self.jobs if job.started_at is not None]
-        if not starts:
-            return None
-        ends = [job.finished_at for job in self.jobs if job.finished_at is not None]
-        end = now if self.is_active or not ends else max(ends)
-        return end - min(starts)
-
-    def remaining(self, now: float) -> float | None:
-        return self.throughput.remaining(now) if self.is_active else None
