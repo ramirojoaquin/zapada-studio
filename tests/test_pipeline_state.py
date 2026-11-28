@@ -101,7 +101,7 @@ def test_durante_la_fase_de_video_el_audio_ya_habilita_los_pasos_que_solo_lo_usa
     assert pipeline.fetch_audio_is_ready(estados)
     assert pipeline.missing_requirements("transcribe-audio", estados, set()) == []
     assert pipeline.missing_requirements("analyze", estados, set()) == []
-    assert pipeline.missing_requirements("pdf2midi", estados, set()) == ["fetch"]
+    assert pipeline.missing_requirements("import-score", estados, set()) == ["fetch"]
     plan = pipeline.plan_remaining(estados, set())
     assert plan.steps[:2] == ["transcribe-audio", "analyze"]
 

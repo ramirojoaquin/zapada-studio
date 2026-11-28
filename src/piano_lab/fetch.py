@@ -22,11 +22,12 @@ from datetime import datetime
 from pathlib import Path
 
 from piano_lab import library
-from piano_lab.errors import CodedError, tail_lines
-from piano_lab.media import MediaKind, UrlKind, classify_url, detect_media_kind, parse_spotify_reference
+from piano_lab.errors import CodedError, ErrorInfo, tail_lines
+from piano_lab.media import MediaKind, UrlKind, classify_url, detect_media_kind, is_optical_score, parse_spotify_reference
 from piano_lab.midi_import import MIDI_SOURCE, import_midi_notes
+from piano_lab.notes_io import read_notes_file
 from piano_lab.pipeline import AUDIO_MILESTONE
-from piano_lab.progress import PlannedStep, ProgressReporter
+from piano_lab.progress import PlannedStep, ProgressReporter, parse_line
 from piano_lab.soundfont import missing_renderer_reason, render_midi_to_wav
 from piano_lab.spotify import SearchCandidate, SpotifyTrack, pick_best_candidate
 from piano_lab.spotify import fetch_track as fetch_spotify_track
@@ -58,6 +59,7 @@ SEARCH_RESULT_LIMIT = 5
 GROUP_DOWNLOAD = "download"
 GROUP_READ_FILE = "read-file"
 GROUP_PREPARE_VIDEO = "prepare-video"
+GROUP_READ_SCORE = "read-score"
 # Hito que fetch avisa cuando audio.wav ya está listo: la app puede encolar la transcripción y el análisis.
 AUDIO_READY_MILESTONE = AUDIO_MILESTONE
 
@@ -82,6 +84,25 @@ MIDI_FILE_PLAN = (
     PlannedStep("read-midi", 2, GROUP_READ_FILE), PlannedStep("render-midi", 10, GROUP_READ_FILE),
     PlannedStep("work-file", 1, GROUP_READ_FILE),
 )
+# Partitura: los pasos del motor OMR (engines/omr) se anuncian acá y fetch reenvía sus eventos tal cual.
+SCORE_OPTICAL_PLAN = (
+    PlannedStep("probe-source", 1, GROUP_READ_FILE), PlannedStep("copy-source", 1, GROUP_READ_FILE),
+    PlannedStep("audiveris", 30, GROUP_READ_SCORE), PlannedStep("extract", 1, GROUP_READ_SCORE),
+    PlannedStep("repair", 2, GROUP_READ_SCORE), PlannedStep("write-midi", 2, GROUP_READ_SCORE),
+    PlannedStep("engrave", 6), PlannedStep("render-midi", 10), PlannedStep("work-file", 1, GROUP_READ_FILE),
+)
+SCORE_NOTATION_PLAN = (
+    PlannedStep("probe-source", 1, GROUP_READ_FILE), PlannedStep("copy-source", 1, GROUP_READ_FILE),
+    PlannedStep("convert-score", 2, GROUP_READ_SCORE), PlannedStep("write-midi", 2, GROUP_READ_SCORE),
+    PlannedStep("engrave", 6), PlannedStep("render-midi", 10), PlannedStep("work-file", 1, GROUP_READ_FILE),
+)
+SCORE_ENGINE_STEPS = {
+    True: ("audiveris", "extract", "repair", "write-midi", "engrave"),
+    False: ("convert-score", "write-midi", "engrave"),
+}
+SCORE_ENGINE = Path(__file__).resolve().parents[2] / "engines" / "omr" / "run.sh"
+# El motor sale con 2 cuando las notas quedaron pero MuseScore no pudo grabar el PDF (el borrador no es obligatorio).
+ENGINE_EXIT_PDF_FAILED = 2
 SPOTIFY_PLAN = (
     PlannedStep("read-spotify", 2, GROUP_DOWNLOAD), PlannedStep("find-youtube", 10, GROUP_DOWNLOAD),
     PlannedStep("download-audio", 10, GROUP_DOWNLOAD), PlannedStep("audio-wav", 4, GROUP_DOWNLOAD),
@@ -570,6 +591,8 @@ def resolve_source(source: str) -> tuple[Path | None, UrlKind | None, MediaKind 
 def plan_for(local_file: Path | None, url_kind: UrlKind | None, media_kind: MediaKind | None) -> tuple:
     if local_file is None:
         return SPOTIFY_PLAN if url_kind == UrlKind.SPOTIFY_TRACK else URL_PLAN
+    if media_kind == MediaKind.SCORE:
+        return SCORE_OPTICAL_PLAN if is_optical_score(local_file) else SCORE_NOTATION_PLAN
     return {MediaKind.VIDEO: FILE_PLAN, MediaKind.AUDIO: AUDIO_FILE_PLAN, MediaKind.MIDI: MIDI_FILE_PLAN}[media_kind]
 
 
@@ -726,8 +749,67 @@ def fetch_midi_work(local_file: Path, paths: WorkPaths, title: str | None, force
     save_work_file(paths, identity, summary, None, MediaKind.MIDI, original, force, reporter)
 
 
-def render_midi_audio(paths: WorkPaths, force: bool, reporter: ProgressReporter) -> None:
-    """audio.wav de una obra MIDI. Sin FluidSynth o soundfont la obra igual se abre con sus notas: el aviso va por
+def run_score_engine(score: Path, paths: WorkPaths, reporter: ProgressReporter) -> None:
+    """Corre engines/omr (import-score) y reenvía sus eventos. Si las notas quedaron pero el PDF grabado falló, el
+    evento fail de "engrave" ya salió por `reporter` y fetch sigue; cualquier otra falla lanza el error del motor."""
+    command = [str(SCORE_ENGINE), str(score), str(paths.transcription_dir), "--work-folder"]
+    try:
+        process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    except OSError as error:
+        raise FetchError("command-not-run", str(error), tool=command[0]) from error
+    last_failure: ErrorInfo | None = None
+    output_lines: list[str] = []
+    for line in process.stdout:
+        event = parse_line(line.rstrip("\n"))
+        if event is None:
+            output_lines.append(line)
+        elif event["event"] == "fail":
+            last_failure = ErrorInfo.from_payload(event.get("error"))
+            reporter.forward(event)
+        elif event["event"] != "plan":
+            reporter.forward(event)
+    exit_code = process.wait()
+    if exit_code == 0 or (exit_code == ENGINE_EXIT_PDF_FAILED and last_failure is not None):
+        return
+    if last_failure:
+        raise CodedError(last_failure.code, last_failure.detail, **last_failure.params)
+    raise FetchError("score-import-failed", tail_lines("".join(output_lines), 5), exit_code=exit_code)
+
+
+def fetch_score_work(local_file: Path, paths: WorkPaths, title: str | None, force: bool,
+                     existing_work: dict | None, reporter: ProgressReporter) -> None:
+    """Una partitura: el motor OMR la convierte a MusicXML, MIDI, notes.json y PDF; el audio se renderiza con FluidSynth."""
+    is_optical = is_optical_score(local_file)
+    source = "omr" if is_optical else "notation"
+    if existing_work is not None:
+        identity = existing_work
+        reporter.skip("probe-source")
+    else:
+        with reporter.step("probe-source"):
+            identity = identity_from_file(local_file, title)
+    original = paths.video_dir / f"original{local_file.suffix.lower()}"
+    if should_run(original, force):
+        for previous in paths.video_dir.glob("original.*"):
+            previous.unlink()
+        with reporter.step("copy-source"):
+            write_through_temporary(original, lambda destination: shutil.copyfile(local_file, destination))
+    else:
+        reporter.skip("copy-source")
+    notes_file = paths.notes_file(source)
+    if should_run(notes_file, force):
+        run_score_engine(original, paths, reporter)
+    else:
+        for step in SCORE_ENGINE_STEPS[is_optical]:
+            reporter.skip(step)
+    render_midi_audio(paths, force, reporter, source)
+    notes, _ = read_notes_file(notes_file)
+    duration = max((note["end"] for note in notes), default=0.0)
+    summary = {"duration": round(duration, 3), "fps": 0, "width": 0, "height": 0}
+    save_work_file(paths, identity, summary, None, MediaKind.SCORE, original, force, reporter)
+
+
+def render_midi_audio(paths: WorkPaths, force: bool, reporter: ProgressReporter, source: str = MIDI_SOURCE) -> None:
+    """audio.wav de una obra con notas de `source` (MIDI o partitura). Sin FluidSynth o soundfont la obra igual se abre con sus notas: el aviso va por
     stderr y la app lo muestra al abrirla."""
     if not should_run(paths.audio_file, force):
         reporter.skip("render-midi")
@@ -737,7 +819,7 @@ def render_midi_audio(paths: WorkPaths, force: bool, reporter: ProgressReporter)
     else:
         with reporter.step("render-midi"):
             write_through_temporary(paths.audio_file, lambda destination: render_midi_to_wav(
-                paths.midi_file(MIDI_SOURCE), destination))
+                paths.midi_file(source), destination))
     if paths.audio_file.is_file():
         reporter.ready(AUDIO_READY_MILESTONE)
 
@@ -828,7 +910,7 @@ def fetch_work(
     reporter: ProgressReporter | None = None,
 ) -> WorkPaths:
     """Arma la carpeta de obra desde una URL (cualquier sitio de yt-dlp o una canción de Spotify) o un archivo local
-    (video, audio o MIDI) y devuelve sus rutas.
+    (video, audio, MIDI o partitura) y devuelve sus rutas.
 
     Anuncia el plan de pasos y su avance por `reporter` (por omisión, stdout). Lanza FetchError si algún paso falla.
     """
@@ -839,7 +921,9 @@ def fetch_work(
     paths.video_dir.mkdir(parents=True, exist_ok=True)
     paths.transcription_dir.mkdir(parents=True, exist_ok=True)
     existing_work = read_existing_work(paths, force)
-    if media_kind == MediaKind.MIDI and local_file is not None:
+    if media_kind == MediaKind.SCORE and local_file is not None:
+        fetch_score_work(local_file, paths, title, force, existing_work, reporter)
+    elif media_kind == MediaKind.MIDI and local_file is not None:
         fetch_midi_work(local_file, paths, title, force, existing_work, reporter)
     elif media_kind == MediaKind.AUDIO and local_file is not None:
         fetch_audio_file_work(local_file, paths, title, force, existing_work, reporter)

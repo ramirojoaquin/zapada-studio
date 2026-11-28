@@ -16,6 +16,7 @@ from piano_lab import pipeline
 from piano_lab.app import theme
 from piano_lab.app.controls import ElidedLabel
 from piano_lab.app.error_messages import error_text
+from piano_lab.app.file_filters import score_file_filters
 from piano_lab.app.job_widgets import ColumnHeader, StepList, make_label, set_property, set_text, small_button
 from piano_lab.app.live_text import bind_text, bind_tooltip, on_language_change
 from piano_lab.app.jobs import Job, JobQueue, JobStatus
@@ -41,11 +42,11 @@ def translate(context: str, text: str) -> str:
     return QCoreApplication.translate(context, text)
 
 
-def ask_score_pdf(parent: QWidget) -> Path | None:
-    """Pide el PDF de una partitura impresa para pdf2midi."""
-    pdf, _filter = QFileDialog.getOpenFileName(parent, translate("PipelineView", "Import PDF score"), str(Path.home()),
-                                               "PDF (*.pdf)")
-    return Path(pdf) if pdf else None
+def ask_score_file(parent: QWidget) -> Path | None:
+    """Pide el archivo de una partitura (impresa o en notación digital) para import-score."""
+    path, _filter = QFileDialog.getOpenFileName(parent, translate("PipelineView", "Import score"), str(Path.home()),
+                                                score_file_filters())
+    return Path(path) if path else None
 
 
 def format_when(moment: datetime, today: datetime | None = None) -> str:
@@ -65,9 +66,13 @@ def describe_files(paths: list[Path], root: Path) -> str:
 
 def not_applicable_texts(reason: str) -> tuple[str, str]:
     """(estado, ayuda) de un paso que esta obra no puede correr, según por qué."""
-    if reason == pipeline.REASON_MIDI_NO_AUDIO:
-        return (translate("PipelineView", "This MIDI has no rendered audio"),
+    if reason in (pipeline.REASON_MIDI_NO_AUDIO, pipeline.REASON_SCORE_NO_AUDIO):
+        return (translate("PipelineView", "This work has no rendered audio"),
                 translate("PipelineView", "Install fluidsynth and a General MIDI soundfont, then import the file again"))
+    if reason == pipeline.REASON_SCORE_NOTES:
+        return (translate("PipelineView", "The notes come from the score"),
+                translate("PipelineView", "A score work already has its notes and its score: there is nothing to "
+                                          "transcribe or draw"))
     return (translate("PipelineView", "The notes come from the MIDI file"),
             translate("PipelineView", "A MIDI work already has its notes: there is nothing to transcribe"))
 
@@ -274,7 +279,7 @@ class StageRow(QFrame):
             set_text(self.action, translate("PipelineView", "Redo"))
         else:
             self.mode = "run"
-            is_asking = self.stage == "pdf2midi"
+            is_asking = self.stage == "import-score"
             set_text(self.action, translate("PipelineView", "Run...") if is_asking else translate("PipelineView", "Run"))
         set_property(self.action, "variant", "")
         if state.status == StageStatus.NOT_APPLICABLE:
@@ -450,12 +455,12 @@ class PipelineView(QWidget):
     def run_stage(self, stage: str) -> None:
         if self.root is None:
             return
-        pdf = None
-        if stage == "pdf2midi":
-            pdf = ask_score_pdf(self)
-            if pdf is None:
+        score_file = None
+        if stage == "import-score":
+            score_file = ask_score_file(self)
+            if score_file is None:
                 return
-        job = self.runner.run_stage(self.root, stage, pdf=pdf)
+        job = self.runner.run_stage(self.root, stage, score_file=score_file)
         self.job_queued.emit(job.label)
         self.refresh()
 

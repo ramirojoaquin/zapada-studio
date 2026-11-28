@@ -101,7 +101,7 @@ def test_restante_del_cli_en_el_ultimo_paso_y_pendiente_si_quedan_mas():
 def test_dependencias_transitivas():
     # score se arma con cualquier fuente de notas (requires_any): no depende de un paso en particular.
     assert dependent_stages("transcribe-audio") == set()
-    assert dependent_stages("fetch") >= {"transcribe-audio", "analyze", "pdf2midi"}
+    assert dependent_stages("fetch") >= {"transcribe-audio", "analyze", "import-score"}
 
 
 def linea(**campos) -> str:
@@ -199,9 +199,9 @@ def test_la_cpu_tiene_un_tope_de_trabajos_a_la_vez(cola_sin_procesos, tmp_path):
 def test_un_paso_espera_a_su_prerrequisito_y_al_mismo_paso_de_su_obra(cola_sin_procesos, tmp_path):
     cola = cola_sin_procesos
     fetch = encolar(cola, tmp_path, "fetch")
-    video = encolar(cola, tmp_path, "pdf2midi")
-    otra_obra = encolar(cola, tmp_path / "otra", "pdf2midi")
-    repetido = encolar(cola, tmp_path / "otra", "pdf2midi")
+    video = encolar(cola, tmp_path, "import-score")
+    otra_obra = encolar(cola, tmp_path / "otra", "import-score")
+    repetido = encolar(cola, tmp_path / "otra", "import-score")
     assert estados(fetch, video, otra_obra, repetido) == [
         JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.RUNNING, JobStatus.QUEUED]
     cola._finish(fetch, JobStatus.DONE, 0)
@@ -213,7 +213,7 @@ def test_con_el_audio_listo_el_audio_arranca_sin_esperar_al_resto_del_fetch(cola
     fetch = encolar(cola, tmp_path, "fetch")
     transcripcion = encolar(cola, tmp_path, "transcribe-audio")
     analisis = encolar(cola, tmp_path, "analyze")
-    video = encolar(cola, tmp_path, "pdf2midi")
+    video = encolar(cola, tmp_path, "import-score")
     assert estados(transcripcion, analisis) == [JobStatus.QUEUED, JobStatus.QUEUED]
     hitos = []
     cola.job_milestone.connect(lambda job, hito: hitos.append((job.stage, hito)))
@@ -226,7 +226,7 @@ def test_con_el_audio_listo_el_audio_arranca_sin_esperar_al_resto_del_fetch(cola
 
 def test_si_el_fetch_falla_despues_del_audio_el_analisis_encolado_sigue(cola_sin_procesos, tmp_path):
     cola = cola_sin_procesos
-    pedidos = [JobRequest(etapa, [etapa, str(tmp_path)], etapa) for etapa in ("fetch", "analyze", "pdf2midi")]
+    pedidos = [JobRequest(etapa, [etapa, str(tmp_path)], etapa) for etapa in ("fetch", "analyze", "import-score")]
     fetch, analisis, video = cola.enqueue_group("Importar", tmp_path, pedidos).jobs
     fetch.milestones.append("audio")
     cola._finish(fetch, JobStatus.FAILED, 1)

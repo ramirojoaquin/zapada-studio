@@ -54,14 +54,14 @@ class PipelineRunner(QObject):
     def remaining_plan(self, root: Path) -> RemainingPlan:
         return pipeline.plan_remaining(self.states(root), self.queue.active_stages(root))
 
-    def request(self, root: Path, stage: str, document: dict | None = None, pdf: Path | None = None,
+    def request(self, root: Path, stage: str, document: dict | None = None, score_file: Path | None = None,
                 extra_arguments: tuple[str, ...] = ()) -> JobRequest:
         paths = WorkPaths(root)
         document = pipeline.read_work_document(paths) if document is None else document
-        if stage == "pdf2midi":
-            if pdf is None:
-                raise CodedError("pdf-required")
-            arguments = ["pdf2midi", str(pdf), str(paths.transcription_dir)]
+        if stage == "import-score":
+            if score_file is None:
+                raise CodedError("score-file-required")
+            arguments = ["import-score", str(score_file), str(paths.transcription_dir)]
         else:
             is_redo = pipeline.derive_stage_state(paths, stage, True).status in (StageStatus.DONE,
                                                                                  StageStatus.OUTDATED)
@@ -69,9 +69,9 @@ class PipelineRunner(QObject):
         return JobRequest(stage_label(stage), arguments, stage, make_backup_hook(paths, stage),
                           str(document.get("title") or root.name))
 
-    def run_stage(self, root: Path, stage: str, pdf: Path | None = None,
+    def run_stage(self, root: Path, stage: str, score_file: Path | None = None,
                   extra_arguments: tuple[str, ...] = ()) -> Job:
-        request = self.request(root, stage, pdf=pdf, extra_arguments=extra_arguments)
+        request = self.request(root, stage, score_file=score_file, extra_arguments=extra_arguments)
         return self.queue.enqueue(request.label, request.arguments, root, request.stage, request.before_start,
                                   request.work_title)
 

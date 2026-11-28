@@ -1,4 +1,5 @@
-"""Qué es una fuente de obra: clasifica el texto de una URL y decide si un archivo local es video, audio o MIDI.
+"""Qué es una fuente de obra: clasifica el texto de una URL y decide si un archivo local es video, audio, MIDI
+o partitura.
 
 Sin Qt: lo usan el CLI de fetch y la interfaz (diálogo de obra nueva, arrastrar y soltar).
 """
@@ -16,7 +17,12 @@ VIDEO_SUFFIXES = (".mp4", ".mkv", ".webm", ".mov", ".avi", ".m4v", ".mpg", ".mpe
 AUDIO_SUFFIXES = (".mp3", ".wav", ".flac", ".m4a", ".aac", ".ogg", ".oga", ".opus", ".wma", ".aiff", ".aif",
                   ".alac", ".ape", ".wv", ".mka", ".ac3", ".amr")
 MIDI_SUFFIXES = (".mid", ".midi")
-MEDIA_SUFFIXES = VIDEO_SUFFIXES + AUDIO_SUFFIXES + MIDI_SUFFIXES
+# Partituras escaneadas o impresas: se reconocen con Audiveris (reconocimiento óptico).
+SCORE_OPTICAL_SUFFIXES = (".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff")
+# Notación digital: ya trae las notas, se convierte sin reconocimiento (MuseScore o music21).
+SCORE_NOTATION_SUFFIXES = (".musicxml", ".xml", ".mxl", ".mscz", ".mscx", ".mei", ".abc", ".krn")
+SCORE_SUFFIXES = SCORE_OPTICAL_SUFFIXES + SCORE_NOTATION_SUFFIXES
+MEDIA_SUFFIXES = VIDEO_SUFFIXES + AUDIO_SUFFIXES + MIDI_SUFFIXES + SCORE_SUFFIXES
 
 SPOTIFY_HOSTS = ("open.spotify.com", "play.spotify.com", "spotify.link")
 SPOTIFY_ID_PATTERN = r"[A-Za-z0-9]{22}"
@@ -28,11 +34,12 @@ WEB_URL_PATTERN = re.compile(r"^https?://[^\s/]+", re.IGNORECASE)
 
 
 class MediaKind(Enum):
-    """Qué contiene una obra: un video (con o sin notas que caen), solo audio o un MIDI."""
+    """Qué contiene una obra: un video (con o sin notas que caen), solo audio, un MIDI o una partitura."""
 
     VIDEO = "video"
     AUDIO = "audio"
     MIDI = "midi"
+    SCORE = "score"
 
 
 class UrlKind(Enum):
@@ -83,6 +90,11 @@ def is_url(text: str) -> bool:
     return classify_url(text) != UrlKind.INVALID
 
 
+def is_optical_score(path: str | Path) -> bool:
+    """True si la partitura es una imagen o un PDF (reconocimiento óptico); False si es notación digital."""
+    return Path(path).suffix.lower() in SCORE_OPTICAL_SUFFIXES
+
+
 def has_media_suffix(path: str | Path) -> bool:
     return Path(path).suffix.lower() in MEDIA_SUFFIXES
 
@@ -108,13 +120,17 @@ def guess_media_kind(source: str, is_url: bool) -> MediaKind:
     suffix = Path(source.strip()).suffix.lower()
     if suffix in MIDI_SUFFIXES:
         return MediaKind.MIDI
+    if suffix in SCORE_SUFFIXES:
+        return MediaKind.SCORE
     return MediaKind.AUDIO if suffix in AUDIO_SUFFIXES else MediaKind.VIDEO
 
 
 def detect_media_kind(path: Path) -> MediaKind:
-    """MIDI por la extensión; el resto por ffprobe (con pista de video es video, sin ella es audio)."""
+    """MIDI y partitura por la extensión; el resto por ffprobe (con pista de video es video, sin ella es audio)."""
     if path.suffix.lower() in MIDI_SUFFIXES:
         return MediaKind.MIDI
+    if path.suffix.lower() in SCORE_SUFFIXES:
+        return MediaKind.SCORE
     try:
         completed = subprocess.run(
             ["ffprobe", "-v", "error", "-print_format", "json", "-show_streams", str(path)],

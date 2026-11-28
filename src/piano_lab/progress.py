@@ -133,6 +133,10 @@ class ProgressReporter:
             raise ProtocolError(f"Procesador desconocido: {device}")
         self._write({"event": "device", "step": step, "device": device})
 
+    def forward(self, event: dict) -> None:
+        """Reenvía tal cual un evento que emitió otro proceso (por ejemplo el motor OMR): fetch lo anuncia en su plan."""
+        self._write(event)
+
     @contextmanager
     def step(self, step: str) -> Iterator[None]:
         """start al entrar, done al salir bien; ante una excepción emite fail con su error estructurado y la deja pasar."""

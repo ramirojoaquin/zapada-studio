@@ -24,7 +24,7 @@ from piano_lab.app.midi_render import MidiRenderer
 from piano_lab.app.panels import AudioPanel, LoopsPanel, MarkersPanel, PracticePanel, WorkActionsPanel
 from piano_lab.app.piano_roll import RollLayer
 from piano_lab.app.pipeline_runner import PipelineRunner
-from piano_lab.app.pipeline_view import ask_score_pdf
+from piano_lab.app.pipeline_view import ask_score_file
 from piano_lab.app.player import (
     DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, ListeningMode, MpvVideoWidget, PlayerController, listening_label,
 )
@@ -46,7 +46,7 @@ from piano_lab.work import WorkPaths, load_work
 
 logger = logging.getLogger(__name__)
 
-PREFERRED_SOURCES = ("audio", "omr", "midi")
+PREFERRED_SOURCES = ("audio", "notation", "omr", "midi")
 REFRESH_INTERVAL_MS = 16
 POLL_INTERVAL_MS = 2000
 SCORE_PATTERNS = ("*.pdf", "*.musicxml", "*.mxl")
@@ -262,7 +262,7 @@ class WorkView(QWidget):
         self.actions_panel.run_step_requested.connect(self.run_step)
         self.actions_panel.run_pipeline_requested.connect(self.run_pipeline)
         self.actions_panel.open_score_requested.connect(self.open_score)
-        self.actions_panel.import_pdf_requested.connect(self.import_pdf)
+        self.actions_panel.import_score_requested.connect(self.import_score)
         self.actions_panel.convert_requested.connect(self.convert_to_project)
         self.queue.job_finished.connect(self._on_job_finished)
 
@@ -520,11 +520,12 @@ class WorkView(QWidget):
             self._pending_seek = None
 
     def _resolve_audio_only(self, paths: WorkPaths, kind: MediaKind) -> Path | None:
-        """Una obra sin video suena desde su audio.wav; un MIDI sin audio muestra las notas y avisa por qué."""
+        """Una obra sin video suena desde su audio.wav; un MIDI o una partitura sin audio muestran las notas y avisan
+        por qué."""
         if paths.audio_file.is_file():
             return paths.audio_file
-        if kind == MediaKind.MIDI:
-            self.message_posted.emit(self.tr("This MIDI has no rendered audio: the notes are shown but there is no "
+        if kind in (MediaKind.MIDI, MediaKind.SCORE):
+            self.message_posted.emit(self.tr("This work has no rendered audio: the notes are shown but there is no "
                                              "sound. Install fluidsynth and a General MIDI soundfont, then import "
                                              "the file again."))
         else:
@@ -1127,7 +1128,7 @@ class WorkView(QWidget):
     def open_score(self) -> None:
         files = self.score_files()
         if not files:
-            self.message_posted.emit(self.tr("There is no score yet: build a draft or import a PDF."))
+            self.message_posted.emit(self.tr("There is no score yet: build a draft or import a score."))
             return
         if len(files) == 1:
             self._open_with_system(files[0])
@@ -1142,12 +1143,12 @@ class WorkView(QWidget):
             logger.error("El sistema no pudo abrir %s", path)
             self.message_posted.emit(self.tr("The system could not open {path}").format(path=path))
 
-    def import_pdf(self) -> None:
+    def import_score(self) -> None:
         if self.paths is None:
             return
-        pdf = ask_score_pdf(self)
-        if pdf is not None:
-            job = self.runner.run_stage(self.paths.root, "pdf2midi", pdf=pdf)
+        score_file = ask_score_file(self)
+        if score_file is not None:
+            job = self.runner.run_stage(self.paths.root, "import-score", score_file=score_file)
             self.job_queued.emit(job.label)
 
     def convert_to_project(self) -> None:

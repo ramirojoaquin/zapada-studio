@@ -13,7 +13,7 @@ piano-lab: sacar piezas de piano desde videos
   app                                              Abre la app de escritorio (biblioteca, reproductor, piano roll)
   transcribe-audio <carpeta-obra>                  Audio a MIDI (Transkun, GPU)
   analyze <carpeta-obra>                           Espectrograma CQT para la app
-  pdf2midi <archivo.pdf> <carpeta-salida>          Partitura PDF a MusicXML y MIDI (OMR)
+  import-score <archivo> <carpeta-salida>           Partitura (PDF, imagen o notación digital) a MusicXML y MIDI
   score <carpeta-obra> [fuente]                    MIDI a MusicXML y PDF (borrador)
 USAGE
 }
@@ -24,7 +24,7 @@ case "$cmd" in
   app)              exec "$PY" -m piano_lab.app "$@" ;;
   transcribe-audio) exec "$TOOL_DIR/engines/transkun/run.sh" "$@" ;;
   analyze)          exec "$PY" -m piano_lab.analyze "$@" ;;
-  pdf2midi)         exec "$TOOL_DIR/engines/omr/run.sh" "$@" ;;
+  import-score)     exec "$TOOL_DIR/engines/omr/run.sh" "$@" ;;
   score)            exec "$TOOL_DIR/engines/omr/score.sh" "$@" ;;
   -h|--help|help)   usage ;;
   *) echo "Comando desconocido: $cmd" >&2; usage; exit 1 ;;
