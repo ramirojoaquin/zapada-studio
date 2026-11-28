@@ -27,7 +27,8 @@ from piano_lab.app.player import (
 )
 from piano_lab.app.settings import FULLSCREEN_KEYBOARD_CHOICES, FULLSCREEN_KEYBOARD_LABELS, AppSettings, settings_label
 from piano_lab.app.shortcuts import SHORTCUTS_BY_ID, translated
-from piano_lab.app.live_text import Text, on_language_change
+from piano_lab.app.live_text import Text
+from piano_lab.app.notes_statistics import compute_statistics
 from piano_lab.app.sidebar import Sidebar
 from piano_lab.app.spectrogram import SpectrogramTiles
 from piano_lab.app.stage import KEYBOARD_MODES, PARTS, Stage
@@ -124,9 +125,7 @@ class WorkView(QWidget):
         self.notes_check = toolbar.notes_check
         self.spectrogram_check = toolbar.spectrogram_check
         self.spectrogram_slider = toolbar.spectrogram_slider
-        self.roll_status_label = toolbar.status_label
-        self._roll_status: Text = ""
-        on_language_change(self, self._apply_roll_status)
+        self.statistics_bar = self.stage.statistics_bar
         self.transport = TransportBar(clock)
         self.timeline = self.transport.timeline
         self.markers_panel = MarkersPanel()
@@ -236,6 +235,7 @@ class WorkView(QWidget):
         self.compare_combo.activated.connect(lambda _index: self._on_source_choice_changed())
         self.compare_check.toggled.connect(self._on_compare_toggled)
         self.notes_check.toggled.connect(self._on_notes_toggled)
+        self.stage.roll_toolbar.statistics_toggled.connect(self._on_statistics_toggled)
         self.spectrogram_check.toggled.connect(self._on_spectrogram_toggled)
         self.spectrogram_slider.valueChanged.connect(self._on_spectrogram_opacity_changed)
         toolbar = self.stage.roll_toolbar
@@ -409,6 +409,11 @@ class WorkView(QWidget):
         self.notes_check.blockSignals(False)
         self.roll.set_notes_visible(view.is_notes_visible)
         self.falling.set_notes_visible(view.is_notes_visible)
+        statistics_action = self.stage.roll_toolbar.statistics_action
+        statistics_action.blockSignals(True)
+        statistics_action.setChecked(view.is_statistics_visible)
+        statistics_action.blockSignals(False)
+        self.statistics_bar.setVisible(view.is_statistics_visible)
         self.set_roll_mode(view.roll_mode, is_saved=False)
         self.stage.set_fullscreen(self.is_fullscreen, self.settings.fullscreen_keyboard)
         self.state_changed.emit()
@@ -419,6 +424,7 @@ class WorkView(QWidget):
         self.view_settings.panels = dict(self.stage.visible_parts)
         self.view_settings.roll_mode = self.stage.roll_mode
         self.view_settings.is_notes_visible = self.notes_check.isChecked()
+        self.view_settings.is_statistics_visible = self.stage.roll_toolbar.statistics_action.isChecked()
         self.view_settings.lookahead_seconds = self.falling.lookahead()
         try:
             write_view_file(self.paths.transcription_dir / VIEW_FILE_NAME, self.view_settings)
@@ -847,13 +853,27 @@ class WorkView(QWidget):
         self._set_roll_status(lambda: self.tr("Loading notes..."))
         self.sources_task.start(load_work_sources, requests, calibration)
 
-    def _set_roll_status(self, text: Text) -> None:
-        """El estado de las notas; una función lo rearma en el idioma vigente cuando este cambia."""
-        self._roll_status = text
-        self._apply_roll_status()
+    def _set_roll_status(self, text: Text, tone: str = "") -> None:
+        """El estado de las notas, en la barra de estadísticas; una función lo rearma al cambiar el idioma."""
+        self.statistics_bar.set_message(text, tone)
 
-    def _apply_roll_status(self) -> None:
-        self.roll_status_label.setText(self._roll_status() if callable(self._roll_status) else self._roll_status)
+    def refresh_statistics(self) -> None:
+        """Recalcula la barra de estadísticas con las notas que hoy hay en memoria de las fuentes que se ven. Es el
+        único lugar que la actualiza: lo llaman el cambio de fuente o de capas y, más adelante, la corrección de
+        manos."""
+        statistics = []
+        for position, name in enumerate(self._shown_sources()):
+            loaded = self._note_cache.get(name)
+            if loaded is None:
+                continue
+            index = loaded.index
+            statistics.append(compute_statistics(
+                name, source_color(name, is_second=position == 1), index.starts, index.ends, index.pitches,
+                index.hands))
+        if statistics:
+            self.statistics_bar.set_statistics(statistics)
+        else:
+            self._set_roll_status(lambda: self.tr("No notes yet: run the pipeline from the Work panel."))
 
     def _on_sources_loaded(self, loaded: WorkSources) -> None:
         for data in loaded.sources:
@@ -876,7 +896,7 @@ class WorkView(QWidget):
 
     def _on_sources_failed(self, error: str) -> None:
         self._is_calibration_pending = False
-        self._set_roll_status(lambda: self.tr("Could not load the notes."))
+        self._set_roll_status(lambda: self.tr("Could not load the notes."), "danger")
         self.message_posted.emit(self.tr("Could not load the notes: {error}").format(error=error))
 
     def _apply_layers(self) -> None:
@@ -900,13 +920,7 @@ class WorkView(QWidget):
         self.stage.floating_keyboard.keyboard.set_notes(first, second)
         for widget in self.stage.note_keyboards():
             widget.set_pedal(pedal)
-        if layers:
-            counts = [(layer.name, len(layer.index)) for layer in layers]
-            self._set_roll_status(lambda: "  ".join(
-                self.tr("{source}: {count} notes").format(source=name, count=count) for name, count in counts
-            ))
-        else:
-            self._set_roll_status(lambda: self.tr("No notes yet: run the pipeline from the Work panel."))
+        self.refresh_statistics()
         self._update_measures()
 
     def _on_source_choice_changed(self) -> None:
@@ -919,6 +933,11 @@ class WorkView(QWidget):
     def _on_compare_toggled(self, is_checked: bool) -> None:
         self.compare_combo.setEnabled(is_checked)
         self._rebuild_layers()
+        self.state_changed.emit()
+
+    def _on_statistics_toggled(self, is_checked: bool) -> None:
+        self.statistics_bar.setVisible(is_checked)
+        self._save_view_settings()
         self.state_changed.emit()
 
     def _on_notes_toggled(self, is_checked: bool) -> None:

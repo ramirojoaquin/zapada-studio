@@ -8,6 +8,8 @@ from __future__ import annotations
 from PySide6.QtGui import QColor, QFont, QPalette
 from PySide6.QtWidgets import QApplication
 
+from piano_lab.app.spin_arrows import write_spin_arrows
+
 # Superficies, de la más profunda a la más elevada.
 BACKGROUND = QColor("#0e1014")
 SURFACE = QColor("#14171c")
@@ -117,6 +119,7 @@ def tabular_font(pixel_size: int = FONT_SIZE, weight: QFont.Weight = QFont.Weigh
 
 
 def build_style_sheet() -> str:
+    arrows = write_spin_arrows(TEXT_MUTED)
     tokens = {
         "bg": BACKGROUND.name(), "surface": SURFACE.name(), "raised": SURFACE_RAISED.name(),
         "hover": SURFACE_HOVER.name(), "pressed": SURFACE_PRESSED.name(), "border": BORDER.name(),
@@ -129,6 +132,7 @@ def build_style_sheet() -> str:
         "radius": RADIUS, "radius_small": RADIUS_SMALL,
         "font": FONT_FAMILY, "size": FONT_SIZE, "small": FONT_SIZE_SMALL, "caption": FONT_SIZE_CAPTION,
         "title": FONT_SIZE_TITLE, "display": FONT_SIZE_DISPLAY,
+        "spin_up": arrows["up"], "spin_down": arrows["down"],
     }
     return STYLE_TEMPLATE.format(**tokens)
 
@@ -154,6 +158,10 @@ QToolTip {{
 #ActivityRail {{ background: {bg}; border-left: 1px solid {border}; }}
 #SidebarContent {{ background: {surface}; }}
 #RollToolbar {{ background: {surface}; border-top: 1px solid {border}; border-bottom: 1px solid {border}; }}
+#NotesStatistics {{ background: {surface}; border-top: 1px solid {border}; }}
+#StatisticsSeparator {{ background: {border_strong}; border: none; }}
+QLabel#StatisticsMessage {{ color: {muted}; font-size: {caption}px; }}
+QLabel#StatisticsMessage[tone="danger"] {{ color: {danger}; }}
 #Card, QFrame#Card {{ background: {surface}; border: 1px solid {border}; border-radius: {radius}px; }}
 #Popover {{ background: {raised}; border: 1px solid {border_strong}; border-radius: 10px; }}
 #Palette {{ background: {raised}; border: 1px solid {border_strong}; border-radius: 12px; }}
@@ -232,8 +240,10 @@ QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QPlainTextEdit, QTextEdit {{
     background: {bg}; border: 1px solid {border_strong}; border-radius: {radius}px; padding: 6px 10px;
     selection-background-color: {accent}; selection-color: {on_accent};
 }}
-QLineEdit:hover, QSpinBox:hover, QComboBox:hover {{ border-color: {faint}; }}
-QLineEdit:focus, QSpinBox:focus, QComboBox:focus, QPlainTextEdit:focus {{ border: 1px solid {accent}; }}
+QLineEdit:hover, QSpinBox:hover, QDoubleSpinBox:hover, QComboBox:hover {{ border-color: {faint}; }}
+QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus, QPlainTextEdit:focus {{
+    border: 1px solid {accent};
+}}
 QLineEdit#Search {{ padding-left: 32px; background: {surface}; }}
 QLineEdit#PaletteInput {{
     background: transparent; border: none; border-bottom: 1px solid {border}; border-radius: 0;
@@ -244,7 +254,24 @@ QComboBox QAbstractItemView {{
     background: {raised}; border: 1px solid {border_strong}; border-radius: {radius_small}px; padding: 4px;
     selection-background-color: {hover}; selection-color: {text}; outline: none;
 }}
-QSpinBox::up-button, QSpinBox::down-button {{ width: 16px; border: none; background: transparent; }}
+QSpinBox, QDoubleSpinBox {{ padding-right: 28px; }}
+QSpinBox:disabled, QDoubleSpinBox:disabled {{ color: {faint}; }}
+QSpinBox::up-button, QDoubleSpinBox::up-button, QSpinBox::down-button, QDoubleSpinBox::down-button {{
+    subcontrol-origin: border; width: 22px; border: none; border-left: 1px solid {border_strong};
+    background: transparent;
+}}
+QSpinBox::up-button, QDoubleSpinBox::up-button {{
+    subcontrol-position: top right; border-top-right-radius: {radius_small}px; margin: 1px 1px 0 0;
+}}
+QSpinBox::down-button, QDoubleSpinBox::down-button {{
+    subcontrol-position: bottom right; border-bottom-right-radius: {radius_small}px; margin: 0 1px 1px 0;
+}}
+QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover, QSpinBox::down-button:hover,
+QDoubleSpinBox::down-button:hover {{ background: {hover}; }}
+QSpinBox::up-button:pressed, QDoubleSpinBox::up-button:pressed, QSpinBox::down-button:pressed,
+QDoubleSpinBox::down-button:pressed {{ background: {pressed}; }}
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {{ image: url({spin_up}); width: 10px; height: 10px; }}
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {{ image: url({spin_down}); width: 10px; height: 10px; }}
 
 /* Listas */
 QListWidget, QListView, QTreeView {{ background: transparent; border: none; outline: none; }}

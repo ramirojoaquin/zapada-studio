@@ -54,7 +54,7 @@ def test_abrir_otra_obra_rapido_aplica_solo_la_ultima(qtbot, view, tmp_path):
     first = make_work(tmp_path / "primera", note_count=12)
     second = make_work(tmp_path / "segunda", note_count=5)
     view.open_work(first)
-    assert view.roll_status_label.text() == "Loading notes..."
+    assert view.statistics_bar.message_label.text() == "Loading notes..."
     view.open_work(second)
     wait_for_notes(qtbot, view)
     qtbot.wait(100)
