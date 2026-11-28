@@ -14,12 +14,13 @@ from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
+from functools import partial
 from enum import Enum
 from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QObject, QProcess, QProcessEnvironment, Signal
 
-from piano_lab.pipeline import STAGES_BY_ID
+from piano_lab.pipeline import AUDIO_MILESTONE, STAGES_BY_ID, Resource, prerequisite_stages
 from piano_lab.progress import ProtocolError, parse_line
 
 logger = logging.getLogger(__name__)
@@ -28,6 +29,10 @@ RUN_SCRIPT = Path(__file__).resolve().parents[3] / "run.sh"
 LOG_LIMIT_CHARACTERS = 200_000
 THROUGHPUT_WINDOW_SECONDS = 30.0
 MIN_THROUGHPUT_SPAN_SECONDS = 3.0
+# Recursos: la GPU (Transkun, ~1,3 GiB medidos) corre de a un trabajo; la CPU admite varios a la vez. El tope de CPU
+# deja aire a los pasos que ya usan muchos hilos (proxy de ffmpeg, 12 procesos de video_notes) en 24 núcleos.
+MAX_GPU_JOBS = 1
+MAX_CPU_JOBS = 3
 
 
 class JobStatus(Enum):
@@ -57,6 +62,7 @@ class StepProgress:
 
     id: str
     weight: float = 1.0
+    group: str = ""
     status: StepStatus = StepStatus.PENDING
     done: float | None = None
     total: float | None = None
@@ -132,6 +138,7 @@ class Job:
     finished_at: float | None = None
     finished_wall: datetime | None = None
     throughput: ThroughputWindow = field(default_factory=ThroughputWindow, repr=False)
+    milestones: list[str] = field(default_factory=list)
 
     @property
     def is_active(self) -> bool:
@@ -230,7 +237,12 @@ def apply_event(job: Job, event: dict, now: float) -> None:
     """Aplica un evento del protocolo al modelo del trabajo. Un paso que no estaba en el plan se agrega al final."""
     kind = event["event"]
     if kind == "plan":
-        job.steps = [StepProgress(str(step["id"]), float(step.get("weight", 1.0))) for step in event["steps"]]
+        job.steps = [StepProgress(str(step["id"]), float(step.get("weight", 1.0)), str(step.get("group", "")))
+                     for step in event["steps"]]
+        return
+    if kind == "ready":
+        if event["milestone"] not in job.milestones:
+            job.milestones.append(event["milestone"])
         return
     step = job.step(event["step"])
     if step is None:
@@ -294,15 +306,32 @@ class JobRequest:
     work_title: str = ""
 
 
-class JobQueue(QObject):
-    """Ejecuta un trabajo a la vez (la GPU se comparte), en el orden en que se encolan.
+def jobs_conflict(earlier: Job, later: Job) -> bool:
+    """Si `later` debe esperar a `earlier` (misma obra, `earlier` activo y antes en la cola): mismo paso, o uno
+    necesita al otro. Excepción: lo que solo necesita el audio no espera al fetch una vez que este avisó que el
+    audio está listo (hito "audio"), porque corre sobre audio.wav y no necesita nada del resto de la importación."""
+    if earlier.stage == later.stage:
+        return True
+    later_stage = STAGES_BY_ID.get(later.stage)
+    if later_stage is not None and earlier.stage in prerequisite_stages(later.stage):
+        is_audio_only = later_stage.needs_only_audio and earlier.stage == "fetch"
+        return not (is_audio_only and AUDIO_MILESTONE in earlier.milestones)
+    return later.stage in prerequisite_stages(earlier.stage)
 
-    `job_changed` se emite a lo sumo una vez por lectura del proceso aunque lleguen varios eventos juntos.
+
+class JobQueue(QObject):
+    """Ejecuta los trabajos en orden de llegada, varios a la vez según el recurso que usa cada paso.
+
+    Reglas (docs/app.md): a lo sumo MAX_GPU_JOBS trabajos de GPU (Transkun) y MAX_CPU_JOBS de CPU a la vez; un paso
+    espera a los activos de su misma obra que son el mismo paso o sus prerrequisitos (ver `jobs_conflict`). Los
+    trabajos sin obra corren de a uno. `job_changed` se emite a lo sumo una vez por lectura del proceso aunque
+    lleguen varios eventos juntos; `job_milestone` avisa un hito del protocolo (el audio listo de un fetch).
     """
 
     job_added = Signal(object)
     job_changed = Signal(object)
     job_finished = Signal(object)
+    job_milestone = Signal(object, str)
     jobs_removed = Signal(list)
     log_appended = Signal(object, str)
 
@@ -313,15 +342,15 @@ class JobQueue(QObject):
         self.groups: dict[int, JobGroup] = {}
         self._job_ids = itertools.count(1)
         self._group_ids = itertools.count(1)
-        self._process: QProcess | None = None
-        self._current: Job | None = None
-        self._pending_text = ""
+        self._processes: dict[int, QProcess] = {}
+        self._pending_text: dict[int, str] = {}
+        self._is_scheduling = False
 
     def enqueue(self, label: str, arguments: list[str], work_root: Path | None = None, stage: str = "",
                 before_start: Callable[[Job], None] | None = None, work_title: str = "") -> Job:
         job = self._add(JobRequest(label, arguments, stage, before_start, work_title), work_root, None)
         self.job_added.emit(job)
-        self._start_next()
+        self._schedule()
         return job
 
     def enqueue_group(self, label: str, work_root: Path, requests: list[JobRequest]) -> JobGroup:
@@ -331,7 +360,7 @@ class JobQueue(QObject):
         group.jobs = [self._add(request, work_root, group.id) for request in requests]
         for job in group.jobs:
             self.job_added.emit(job)
-        self._start_next()
+        self._schedule()
         return group
 
     def _add(self, request: JobRequest, work_root: Path | None, group_id: int | None) -> Job:
@@ -357,15 +386,18 @@ class JobQueue(QObject):
     def active_stages(self, work_root: Path) -> set[str]:
         return {job.stage for job in self.jobs if job.is_active and job.work_root == work_root}
 
+    def running_jobs(self) -> list[Job]:
+        return [job for job in self.jobs if job.status == JobStatus.RUNNING]
+
     def cancel(self, job: Job) -> None:
         if job.status == JobStatus.QUEUED:
             job.status = JobStatus.CANCELLED
             job.finished_at, job.finished_wall = self.clock(), datetime.now()
             self.job_changed.emit(job)
             self.job_finished.emit(job)
-        elif job.status == JobStatus.RUNNING and self._process is not None:
+        elif job.status == JobStatus.RUNNING and job.id in self._processes:
             job.status = JobStatus.CANCELLED
-            self._process.terminate()
+            self._processes[job.id].terminate()
 
     def cancel_group(self, group: JobGroup) -> None:
         for job in reversed(group.jobs):
@@ -386,52 +418,85 @@ class JobQueue(QObject):
             self.groups.pop(group_id, None)
         self.jobs_removed.emit(removed)
 
-    def _start_next(self) -> None:
-        if self._current is not None:
+    def _resource_of(self, job: Job) -> Resource:
+        stage = STAGES_BY_ID.get(job.stage)
+        return stage.resource if stage is not None else Resource.CPU
+
+    def _has_free_slot(self, job: Job, running: list[Job]) -> bool:
+        resource = self._resource_of(job)
+        in_use = sum(1 for other in running if self._resource_of(other) == resource)
+        return in_use < (MAX_GPU_JOBS if resource == Resource.GPU else MAX_CPU_JOBS)
+
+    def _is_blocked(self, job: Job) -> bool:
+        """Espera a un trabajo activo anterior: los de una misma obra según `jobs_conflict`; los sin obra, siempre."""
+        for earlier in self.jobs[:self.jobs.index(job)]:
+            if not earlier.is_active:
+                continue
+            if job.work_root is None or earlier.work_root is None:
+                return True
+            if earlier.work_root == job.work_root and jobs_conflict(earlier, job):
+                return True
+        return False
+
+    def _schedule(self) -> None:
+        """Arranca, en orden de cola, todo lo que tenga lugar en su recurso y no espere a otro. Reentrante: un
+        trabajo que falla al arrancar vuelve a llamar acá y el ciclo de afuera sigue."""
+        if self._is_scheduling:
             return
-        queued = next((job for job in self.jobs if job.status == JobStatus.QUEUED), None)
-        if queued is None:
-            return
-        self._current = queued
-        queued.status = JobStatus.RUNNING
-        queued.started_at = self.clock()
-        if queued.before_start is not None:
+        self._is_scheduling = True
+        try:
+            while True:
+                running = self.running_jobs()
+                job = next((queued for queued in self.jobs if queued.status == JobStatus.QUEUED
+                            and self._has_free_slot(queued, running) and not self._is_blocked(queued)), None)
+                if job is None:
+                    return
+                self._start(job)
+        finally:
+            self._is_scheduling = False
+
+    def _start(self, job: Job) -> None:
+        job.status = JobStatus.RUNNING
+        job.started_at = self.clock()
+        if job.before_start is not None:
             try:
-                queued.before_start(queued)
+                job.before_start(job)
             except OSError as error:
-                logger.error("Trabajo %s: no se pudo preparar (%s): %s", queued.id, queued.label, error)
-                queued.error = translate("Jobs", "Could not back up the previous results: {error}").format(error=error)
-                queued.log += queued.error + "\n"
-                self._finish(queued, JobStatus.FAILED, exit_code=None)
+                logger.error("Trabajo %s: no se pudo preparar (%s): %s", job.id, job.label, error)
+                job.error = translate("Jobs", "Could not back up the previous results: {error}").format(error=error)
+                job.log += job.error + "\n"
+                self._finish(job, JobStatus.FAILED, exit_code=None)
                 return
         process = QProcess(self)
         process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         environment = QProcessEnvironment.systemEnvironment()
         environment.insert("PYTHONUNBUFFERED", "1")
         process.setProcessEnvironment(environment)
-        process.readyReadStandardOutput.connect(self._read_output)
-        process.finished.connect(self._on_finished)
-        process.errorOccurred.connect(self._on_error)
-        self._process = process
-        self._pending_text = ""
-        self.job_changed.emit(queued)
-        logger.info("Trabajo %s: %s %s", queued.id, RUN_SCRIPT, queued.arguments)
-        process.start(str(RUN_SCRIPT), queued.arguments)
+        process.readyReadStandardOutput.connect(partial(self._read_output, job))
+        process.finished.connect(lambda exit_code, _status, job=job: self._on_finished(job, exit_code))
+        process.errorOccurred.connect(lambda error, job=job: self._on_error(job, error))
+        self._processes[job.id] = process
+        self._pending_text[job.id] = ""
+        self.job_changed.emit(job)
+        logger.info("Trabajo %s: %s %s", job.id, RUN_SCRIPT, job.arguments)
+        process.start(str(RUN_SCRIPT), job.arguments)
 
-    def _read_output(self) -> None:
-        if self._process is None or self._current is None:
+    def _read_output(self, job: Job) -> None:
+        process = self._processes.get(job.id)
+        if process is None:
             return
-        text = bytes(self._process.readAllStandardOutput().data()).decode("utf-8", errors="replace")
-        self._consume(self._current, text, is_final=False)
+        text = bytes(process.readAllStandardOutput().data()).decode("utf-8", errors="replace")
+        self._consume(job, text, is_final=False)
 
     def _consume(self, job: Job, text: str, is_final: bool) -> None:
         """Separa líneas completas (la última puede llegar partida), aplica los eventos y deja el resto en el log."""
-        buffered = (self._pending_text + text).replace("\r\n", "\n").replace("\r", "\n")
+        buffered = (self._pending_text.get(job.id, "") + text).replace("\r\n", "\n").replace("\r", "\n")
         lines = buffered.split("\n")
-        self._pending_text = "" if is_final else lines.pop()
+        self._pending_text[job.id] = "" if is_final else lines.pop()
         log_lines: list[str] = []
         now = self.clock()
         has_events = False
+        milestones_before = len(job.milestones)
         for line in lines:
             try:
                 event = parse_line(line)
@@ -452,20 +517,22 @@ class JobQueue(QObject):
             self.log_appended.emit(job, log_text)
         if has_events or log_text.strip():
             self.job_changed.emit(job)
+        for milestone in job.milestones[milestones_before:]:
+            self.job_milestone.emit(job, milestone)
+        if len(job.milestones) > milestones_before:
+            self._schedule()
 
-    def _on_error(self, error: QProcess.ProcessError) -> None:
-        if error == QProcess.ProcessError.FailedToStart and self._current is not None:
-            job = self._current
+    def _on_error(self, job: Job, error: QProcess.ProcessError) -> None:
+        if error == QProcess.ProcessError.FailedToStart and job.id in self._processes:
             job.error = translate("Jobs", "Could not start {script}").format(script=RUN_SCRIPT)
             job.log += f"\n{job.error}\n"
             logger.error("No se pudo iniciar el trabajo %s (%s)", job.id, RUN_SCRIPT)
             self._finish(job, JobStatus.FAILED, exit_code=None)
 
-    def _on_finished(self, exit_code: int, _status: QProcess.ExitStatus) -> None:
-        if self._current is None:
+    def _on_finished(self, job: Job, exit_code: int) -> None:
+        if job.id not in self._processes:
             return
-        job = self._current
-        self._read_output()
+        self._read_output(job)
         self._consume(job, "", is_final=True)
         if job.status == JobStatus.CANCELLED:
             self._finish(job, JobStatus.CANCELLED, exit_code)
@@ -482,25 +549,31 @@ class JobQueue(QObject):
         job.status, job.exit_code = status, exit_code
         job.finished_at, job.finished_wall = now, datetime.now()
         settle_steps(job, now)
-        process, self._process, self._current = self._process, None, None
+        process = self._processes.pop(job.id, None)
+        self._pending_text.pop(job.id, None)
         if process is not None:
             process.deleteLater()
         self.job_changed.emit(job)
         self.job_finished.emit(job)
         if status == JobStatus.FAILED:
             self._cancel_dependents(job)
-        self._start_next()
+        self._schedule()
 
     def _cancel_dependents(self, failed: Job) -> None:
-        """En un grupo, lo que necesitaba el paso que falló no corre: queda cancelado con el motivo."""
+        """En un grupo, lo que necesitaba el paso que falló no corre: queda cancelado con el motivo. Lo que solo
+        necesitaba el audio sigue si el fetch ya había avisado que estaba listo."""
         group = self.group_of(failed)
         if group is None:
             return
         dependents = dependent_stages(failed.stage)
         for job in group.jobs:
-            if job.status == JobStatus.QUEUED and job.stage in dependents:
-                job.error = translate("Jobs", "Not run: a step it needs failed")
-                self.cancel(job)
+            if job.status != JobStatus.QUEUED or job.stage not in dependents:
+                continue
+            stage = STAGES_BY_ID.get(job.stage)
+            if stage is not None and stage.needs_only_audio and AUDIO_MILESTONE in failed.milestones:
+                continue
+            job.error = translate("Jobs", "Not run: a step it needs failed")
+            self.cancel(job)
 
 
 def last_log_line(log: str) -> str:

@@ -75,7 +75,9 @@ MAX_NOTE_SECONDS = 30.0
 CHUNK_FRAMES = 450
 FRAME_REPORT_INTERVAL = 25
 PROGRESS_POLL_SECONDS = 0.25
-PLAN = (PlannedStep("scan-frames", 20), PlannedStep("build-notes", 2), PlannedStep("write-notes", 1))
+GROUP = "transcribe-video"
+PLAN = (PlannedStep("scan-frames", 20, GROUP), PlannedStep("build-notes", 2, GROUP),
+        PlannedStep("write-notes", 1, GROUP))
 
 
 @dataclass(frozen=True)

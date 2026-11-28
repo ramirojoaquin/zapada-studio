@@ -28,7 +28,6 @@ STEP_LABELS = {
     "read-spotify": QT_TRANSLATE_NOOP("Steps", "Read the Spotify track"),
     "find-youtube": QT_TRANSLATE_NOOP("Steps", "Find the song on YouTube"),
     "remux": QT_TRANSLATE_NOOP("Steps", "Copy the video into the work"),
-    "verify": QT_TRANSLATE_NOOP("Steps", "Check that the file decodes"),
     "proxy": QT_TRANSLATE_NOOP("Steps", "Create the playback proxy"),
     "audio-wav": QT_TRANSLATE_NOOP("Steps", "Extract the audio"),
     "thumbnail": QT_TRANSLATE_NOOP("Steps", "Make the thumbnail"),
@@ -55,6 +54,17 @@ STEP_LABELS = {
     "repair": QT_TRANSLATE_NOOP("Steps", "Repair the MusicXML"),
 }
 
+# Filas que ve el usuario: los grupos de pasos que declara cada CLI en su plan (docs/formats.md, campo `group`).
+GROUP_LABELS = {
+    "download": QT_TRANSLATE_NOOP("Groups", "Download"),
+    "read-file": QT_TRANSLATE_NOOP("Groups", "Read the file"),
+    "prepare-video": QT_TRANSLATE_NOOP("Groups", "Prepare video"),
+    "transcribe-audio": QT_TRANSLATE_NOOP("Groups", "Transcribe audio"),
+    "analyze": QT_TRANSLATE_NOOP("Groups", "Analyze spectrogram"),
+    "transcribe-video": QT_TRANSLATE_NOOP("Groups", "Read notes from the video"),
+    "fuse": QT_TRANSLATE_NOOP("Groups", "Fuse"),
+}
+
 # Títulos de los grupos de pasos: se guardan en inglés y se traducen al mostrarlos, así siguen el idioma vigente.
 REMAINING_STEPS_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Remaining steps")
 FULL_PIPELINE_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Full pipeline")
@@ -64,6 +74,16 @@ BYTE_UNITS = ((1 << 30, "GB"), (1 << 20, "MB"), (1 << 10, "KB"))
 
 def stage_label(stage: str) -> str:
     return QCoreApplication.translate("Pipeline", STAGE_LABELS[stage]) if stage in STAGE_LABELS else stage
+
+
+def group_label(group: str) -> str:
+    """Fila de un grupo de pasos; un paso sin grupo (es su propio grupo) lleva su etiqueta de paso."""
+    return QCoreApplication.translate("Groups", GROUP_LABELS[group]) if group in GROUP_LABELS else step_label(group)
+
+
+def stage_row_label(stage: str) -> str:
+    """Fila de un paso del pipeline que todavía no mandó su plan: el grupo que lleva su nombre, o el del paso."""
+    return group_label(stage) if stage in GROUP_LABELS else stage_label(stage)
 
 
 def group_title(label: str) -> str:

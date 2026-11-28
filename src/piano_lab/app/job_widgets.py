@@ -19,10 +19,11 @@ from piano_lab.app.controls import ElidedLabel, IconButton
 from piano_lab.app.icons import icon
 from piano_lab.app.live_text import Text, bind_call, bind_text, on_language_change
 from piano_lab.app.jobs import Job, JobGroup, JobStatus, StepProgress, StepStatus
+from piano_lab.app.step_groups import StepGroup, job_groups
 from piano_lab.app.progress_track import ProgressTrack, StatusGlyph
 from piano_lab.app.step_labels import (
-    byte_scale, format_bytes, format_clock, format_progress_detail, format_remaining, group_title, job_title,
-    step_label,
+    byte_scale, format_bytes, format_clock, format_progress_detail, format_remaining, group_label, group_title,
+    job_title, step_label,
 )
 
 LOG_MAX_BLOCKS = 5000
@@ -139,6 +140,27 @@ def step_detail(step: StepProgress, now: float) -> str:
     return ""
 
 
+def group_detail(group: StepGroup, now: float) -> str:
+    """Detalle de una fila de grupo: los bytes de las descargas juntas, o el avance del paso que corre."""
+    status = group.status
+    if status == StepStatus.RUNNING:
+        pooled = group.pooled_bytes()
+        current = group.current_step
+        if pooled is not None:
+            detail = format_progress_detail(pooled.done, pooled.total, "bytes", pooled.rate, True)
+        elif current is not None:
+            detail = format_progress_detail(current.done, current.total, current.unit, current.rate, True)
+        else:
+            detail = ""
+        remaining = format_remaining(group.remaining_at(now))
+        return "  ·  ".join(part for part in (detail, remaining) if part)
+    if status == StepStatus.SKIPPED:
+        return translate("Jobs", "Already done")
+    if status == StepStatus.CANCELLED:
+        return translate("Jobs", "Not run")
+    return ""
+
+
 def job_times(elapsed: float | None, remaining: float | None, is_running: bool) -> str:
     if elapsed is None:
         return ""
@@ -157,14 +179,14 @@ class StepRow(QFrame):
     """Un paso: glifo de estado, etiqueta, detalle del avance y su duración; el que corre lleva su barra fina y
     el que falló, su error debajo."""
 
-    def __init__(self, step_id: str, parent: QWidget | None = None) -> None:
+    def __init__(self, step_id: str, parent: QWidget | None = None, label: str = "") -> None:
         super().__init__(parent)
         self.setObjectName("StepRow")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.step_id = step_id
         self.glyph = StatusGlyph(14)
         self.label = ElidedLabel()
-        self.label.setText(step_label(step_id))
+        self.label.setText(label or step_label(step_id))
         self.label.setObjectName("StepLabel")
         self.detail = make_label("StepDetail", theme.tabular_font(theme.FONT_SIZE_CAPTION, QFont.Weight.Normal))
         self.detail.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
@@ -198,52 +220,109 @@ class StepRow(QFrame):
         self._status: StepStatus | None = None
 
     def refresh(self, step: StepProgress, now: float) -> None:
-        self.glyph.set_state(step.status, step.fraction if step.status == StepStatus.RUNNING else None)
-        if step.status != self._status:
-            self._status = step.status
-            set_property(self, "state", step.status.value)
-            set_property(self.label, "state", step.status.value)
-            self.track.setVisible(step.status == StepStatus.RUNNING)
-            self.error.setVisible(step.status == StepStatus.FAILED and bool(step.error))
-        if step.status == StepStatus.RUNNING:
-            self.track.set_state(step.fraction)
-        set_text(self.label, step_label(self.step_id))
+        self._apply(step.status, step.fraction, step_label(self.step_id), step_detail(step, now),
+                    step.duration(now), step.error)
+
+    def refresh_group(self, group: StepGroup, now: float) -> None:
+        self._apply(group.status, group.fraction, group_label(group.id), group_detail(group, now),
+                    group.duration(now), group.error)
+
+    def _apply(self, status: StepStatus, fraction: float | None, label: str, detail: str, duration: float | None,
+               error: str) -> None:
+        self.glyph.set_state(status, fraction if status == StepStatus.RUNNING else None)
+        if status != self._status:
+            self._status = status
+            set_property(self, "state", status.value)
+            set_property(self.label, "state", status.value)
+            self.track.setVisible(status == StepStatus.RUNNING)
+        self.error.setVisible(status == StepStatus.FAILED and bool(error))
+        if status == StepStatus.RUNNING:
+            self.track.set_state(fraction)
+        set_text(self.label, label)
         self.label.update()
-        set_text(self.detail, step_detail(step, now))
-        duration = step.duration(now)
-        is_finished = step.status in (StepStatus.DONE, StepStatus.FAILED)
+        set_text(self.detail, detail)
+        is_finished = status in (StepStatus.DONE, StepStatus.FAILED)
         set_text(self.duration, format_clock(duration) if duration is not None and
-                 (is_finished or step.status == StepStatus.RUNNING) else "")
-        set_text(self.error, step.error)
+                 (is_finished or status == StepStatus.RUNNING) else "")
+        set_text(self.error, error)
+
+
+class GroupRow(QFrame):
+    """Una fila de grupo de pasos: glifo, nombre, detalle, duración, barra y error; si el grupo tiene más de un paso
+    visible se despliega en ellos (StepRow). Un paso que falla muestra su error también en la fila del grupo."""
+
+    def __init__(self, group: StepGroup, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("GroupRow")
+        self.group_id = group.id
+        self.step_ids = [step.id for step in group.visible_steps]
+        self.header = StepRow(group.id, self, label=group_label(group.id))
+        self.header.setObjectName("StepRow")
+        self.expand_button = IconButton("ph.caret-down", size=22)
+        self.expand_button.clicked.connect(self.toggle_expanded)
+        self.expand_button.setVisible(len(self.step_ids) > 1)
+        self.steps = QWidget()
+        steps_layout = QVBoxLayout(self.steps)
+        steps_layout.setContentsMargins(theme.SPACE_4, 0, 22, 0)
+        steps_layout.setSpacing(1)
+        self.step_rows = [StepRow(step_id, self.steps) for step_id in self.step_ids]
+        for row in self.step_rows:
+            steps_layout.addWidget(row)
+        self.steps.hide()
+        top = QHBoxLayout()
+        top.setContentsMargins(0, 0, 0, 0)
+        top.setSpacing(0)
+        top.addWidget(self.header, 1)
+        top.addWidget(self.expand_button)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        layout.addLayout(top)
+        layout.addWidget(self.steps)
+
+    @property
+    def is_expanded(self) -> bool:
+        return self.steps.isVisible() or not self.steps.isHidden()
+
+    def toggle_expanded(self) -> None:
+        is_open = self.steps.isHidden()
+        self.steps.setVisible(is_open)
+        self.expand_button.setIcon(icon("ph.caret-up" if is_open else "ph.caret-down"))
+
+    def refresh(self, group: StepGroup, now: float) -> None:
+        self.header.refresh_group(group, now)
+        for row, step in zip(self.step_rows, group.visible_steps):
+            row.refresh(step, now)
 
 
 class StepList(QWidget):
-    """Los pasos del plan de un trabajo, en orden; se rearma solo si el plan cambia."""
+    """Las filas de grupo del plan de un trabajo, en orden; se rearma solo si el plan cambia."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._layout = QVBoxLayout(self)
         self._layout.setContentsMargins(0, 0, 0, 0)
         self._layout.setSpacing(1)
-        self.rows: list[StepRow] = []
+        self.rows: list[GroupRow] = []
         self.placeholder = make_label("Caption")
         self._layout.addWidget(self.placeholder)
 
     def refresh(self, job: Job, now: float) -> None:
-        ids = [step.id for step in job.steps]
-        if ids != [row.step_id for row in self.rows]:
+        groups = [group for group in job_groups(job) if group.visible_steps]
+        layout = [(group.id, [step.id for step in group.visible_steps]) for group in groups]
+        if layout != [(row.group_id, row.step_ids) for row in self.rows]:
             for row in self.rows:
                 row.deleteLater()
-            self.rows = [StepRow(step_id, self) for step_id in ids]
+            self.rows = [GroupRow(group, self) for group in groups]
             for row in self.rows:
                 self._layout.addWidget(row)
         self.placeholder.setVisible(not self.rows)
         set_text(self.placeholder, translate("Jobs", "Waiting to start") if job.status == JobStatus.QUEUED else
                  translate("Jobs", "Waiting for the step plan..."))
-        current = job.current_step
-        for row, step in zip(self.rows, job.steps):
-            row.refresh(step, now)
-            set_property(row, "current", step is current)
+        current = next((group for group in reversed(groups) if group.status == StepStatus.RUNNING), None)
+        for row, group in zip(self.rows, groups):
+            row.refresh(group, now)
+            set_property(row, "current", group is current)
 
 
 class LogView(QWidget):

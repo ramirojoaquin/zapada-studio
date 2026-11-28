@@ -3,9 +3,11 @@
 Solo usa la biblioteca estándar para que lo importen todos los entornos (la raíz, engines/transkun y engines/omr
 ponen src/ en el PYTHONPATH). Desde bash se emite con `python -m piano_lab.progress <evento> <paso> [error]`.
 
-Cada trabajo anuncia primero su plan (ids de paso estables y un peso relativo para la barra general) y después,
-por paso: start, progress (hecho y total en una unidad, con ritmo y tiempo restante medidos), done, skip o fail.
-La interfaz traduce los ids a textos: el CLI nunca manda la etiqueta visible.
+Cada trabajo anuncia primero su plan (ids de paso estables, un peso relativo para la barra general y, si
+corresponde, el grupo de pasos que la interfaz muestra como una sola fila) y después, por paso: start, progress
+(hecho y total en una unidad, con ritmo y tiempo restante medidos), done, skip o fail. Un trabajo puede además
+avisar un hito (`ready`): algo que otros trabajos esperaban de él ya está disponible aunque él siga corriendo
+(fetch avisa que el audio ya está). La interfaz traduce los ids a textos: el CLI nunca manda la etiqueta visible.
 """
 from __future__ import annotations
 
@@ -19,7 +21,7 @@ from dataclasses import dataclass
 from typing import TextIO
 
 PREFIX = "@@piano-lab-progress "
-EVENTS = ("plan", "start", "progress", "done", "skip", "fail")
+EVENTS = ("plan", "start", "progress", "done", "skip", "fail", "ready")
 UNITS = ("bytes", "seconds", "frames", "segments", "blocks", "tiles", "sheets")
 MIN_INTERVAL_SECONDS = 0.2
 RATE_SMOOTHING = 0.3
@@ -31,8 +33,11 @@ class ProtocolError(ValueError):
 
 @dataclass(frozen=True)
 class PlannedStep:
+    """`group` es el id del grupo de pasos que la interfaz junta en una fila; vacío, el paso es su propio grupo."""
+
     id: str
     weight: float = 1.0
+    group: str = ""
 
 
 @dataclass
@@ -61,7 +66,9 @@ class ProgressReporter:
         self._throughput: dict[str, _Throughput] = {}
 
     def plan(self, steps: Sequence[PlannedStep]) -> None:
-        self._write({"event": "plan", "steps": [{"id": step.id, "weight": step.weight} for step in steps]})
+        self._write({"event": "plan", "steps": [
+            {"id": step.id, "weight": step.weight, **({"group": step.group} if step.group else {})}
+            for step in steps]})
 
     def start(self, step: str) -> None:
         now = self.clock()
@@ -111,6 +118,10 @@ class ProgressReporter:
         self._forget(step)
         self._write({"event": "fail", "step": step, "error": error})
 
+    def ready(self, milestone: str) -> None:
+        """Hito del trabajo: lo que otros pasos esperaban (por ejemplo, "audio") ya está en disco."""
+        self._write({"event": "ready", "milestone": milestone})
+
     @contextmanager
     def step(self, step: str) -> Iterator[None]:
         """start al entrar, done al salir bien; ante una excepción emite fail con su mensaje y la deja pasar."""
@@ -138,6 +149,8 @@ def describe_event(event: dict) -> str:
     kind = event["event"]
     if kind == "plan":
         return "plan: " + ", ".join(step["id"] for step in event["steps"])
+    if kind == "ready":
+        return f"ready: {event['milestone']}"
     if kind != "progress":
         suffix = f": {event['error']}" if kind == "fail" else ""
         return f"[{event['step']}] {kind}{suffix}"
@@ -166,6 +179,10 @@ def parse_line(line: str) -> dict | None:
         if not isinstance(steps, list) or not all(isinstance(step, dict) and isinstance(step.get("id"), str)
                                                   for step in steps):
             raise ProtocolError("El plan necesita una lista de pasos con id")
+        return event
+    if event["event"] == "ready":
+        if not isinstance(event.get("milestone"), str):
+            raise ProtocolError("El evento ready necesita el hito")
         return event
     if not isinstance(event.get("step"), str):
         raise ProtocolError(f"El evento {event['event']} necesita el id del paso")

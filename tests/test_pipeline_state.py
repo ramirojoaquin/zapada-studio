@@ -99,3 +99,23 @@ def test_argumentos_de_cada_paso(tmp_path):
     assert rehacer == ["fetch", "https://example.com/v", str(paths.root), "--title", "Obra", "--force"]
     local = {"title": "L", "source_url": (tmp_path / "mi video.mp4").as_uri()}
     assert pipeline.stage_arguments("fetch", paths, local, False)[1] == str(tmp_path / "mi video.mp4")
+
+
+def test_durante_la_fase_de_video_el_audio_ya_habilita_los_pasos_que_solo_lo_usan(tmp_path):
+    paths = WorkPaths(tmp_path)
+    escribir(paths.audio_file, "wav", 1000)
+    estados = pipeline.derive_stage_states(paths, includes_video=True)
+    assert estados["fetch"].status != StageStatus.DONE
+    assert pipeline.fetch_audio_is_ready(estados)
+    assert pipeline.missing_requirements("transcribe-audio", estados, set()) == []
+    assert pipeline.missing_requirements("analyze", estados, set()) == []
+    assert pipeline.missing_requirements("transcribe-video", estados, set()) == ["fetch"]
+    plan = pipeline.plan_remaining(estados, set())
+    assert plan.steps[:2] == ["transcribe-audio", "analyze"] and "transcribe-video" not in plan.steps
+    assert plan.blocked["transcribe-video"] == ["fetch"]
+
+
+def test_sin_audio_no_hay_hito_y_todo_espera_al_fetch(tmp_path):
+    estados = pipeline.derive_stage_states(WorkPaths(tmp_path), includes_video=False)
+    assert not pipeline.fetch_audio_is_ready(estados)
+    assert pipeline.missing_requirements("analyze", estados, set()) == ["fetch"]

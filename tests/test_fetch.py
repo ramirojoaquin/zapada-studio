@@ -202,12 +202,88 @@ def test_fetch_local_file_end_to_end_and_idempotent(sample_clip, tmp_path, monke
     assert (paths.video_dir / "original.mkv").is_file()
     planned = [step["id"] for step in events[0]["steps"]]
     assert events[0]["event"] == "plan" and planned == [step.id for step in fetch.FILE_PLAN]
-    assert [event["step"] for event in events if event["event"] == "done"] == planned
+    assert sorted(event["step"] for event in events if event["event"] == "done") == sorted(planned)
+    assert [event["milestone"] for event in events if event["event"] == "ready"] == ["audio"]
     timed = {event["step"] for event in events if event["event"] == "progress" and event["unit"] == "seconds"}
-    assert {"remux", "verify", "proxy", "audio-wav"} <= timed
+    assert {"remux", "proxy", "audio-wav"} <= timed
 
     checksums = {path: path.read_bytes() for path in (paths.work_file, paths.audio_file)}
     _, second = run_fetch(sample_clip, work_dir)
     skipped = [event["step"] for event in second if event["event"] == "skip"]
-    assert skipped == planned
+    assert sorted(skipped) == sorted(planned)
+    assert [event["milestone"] for event in second if event["event"] == "ready"] == ["audio"]
     assert all(path.read_bytes() == content for path, content in checksums.items())
+
+
+def test_download_command_reuses_the_info_json_instead_of_extracting_again(tmp_path):
+    info = tmp_path / "info.json"
+    with_info = fetch.build_download_command("https://youtu.be/x", fetch.AUDIO_FORMAT, tmp_path / "a.%(ext)s", info)
+    assert with_info[with_info.index("--load-info-json") + 1] == str(info)
+    assert "https://youtu.be/x" not in with_info and "--js-runtimes" not in with_info
+    assert with_info[with_info.index("-f") + 1] == fetch.AUDIO_FORMAT
+    without = fetch.build_download_command("https://youtu.be/x", fetch.AUDIO_FORMAT, tmp_path / "a.%(ext)s")
+    assert "--load-info-json" not in without and without[-1] == "https://youtu.be/x"
+
+
+def test_metadata_is_saved_for_the_downloads(tmp_path, monkeypatch):
+    monkeypatch.setattr(fetch, "run_command", lambda command, description: subprocess.CompletedProcess(
+        command, 0, stdout='{"id": "x"}', stderr=""))
+    info = tmp_path / "Video" / ".info.json"
+    assert fetch.fetch_metadata("https://youtu.be/x", info) == {"id": "x"}
+    assert json.loads(info.read_text(encoding="utf-8")) == {"id": "x"}
+
+
+def test_decode_errors_fail_the_step_that_decoded_the_file():
+    fetch.raise_on_decode_errors("[opus] Error parsing Opus packet header.\n", "El audio")
+    with pytest.raises(FetchError, match="El video no decodifica completo"):
+        fetch.raise_on_decode_errors("[h264] error while decoding MB 3 4\n", "El video")
+
+
+def test_audio_wav_fails_on_a_corrupt_audio_stream(tmp_path, monkeypatch):
+    monkeypatch.setattr(fetch, "run_ffmpeg", lambda *args: (0, "[aac] channel element 0.0 is not allocated\n"))
+    paths = fetch.WorkPaths(tmp_path)
+    paths.transcription_dir.mkdir(parents=True)
+    with pytest.raises(FetchError, match="El audio no decodifica completo"):
+        fetch.extract_audio_wav(paths, tmp_path / "a.webm", 2.0, True, ProgressReporter(io.StringIO()))
+
+
+def test_url_import_extracts_the_audio_and_announces_it_before_the_video_finishes(tmp_path, monkeypatch):
+    import threading
+    video_released = threading.Event()
+    paths = fetch.WorkPaths(tmp_path)
+    paths.video_dir.mkdir(parents=True)
+    paths.transcription_dir.mkdir(parents=True)
+    reporter = ProgressReporter(io.StringIO())
+    order = []
+
+    def fake_download(url, selector, name, directory, reporter, info_file=None):
+        if name == "video":
+            assert video_released.wait(5), "el audio nunca avisó que estaba listo"
+            order.append("video-downloaded")
+        else:
+            order.append("audio-downloaded")
+        target = directory / f"{name}.bin"
+        target.write_bytes(b"x")
+        return target
+
+    def fake_extract(paths, source, duration, force, reporter):
+        order.append("audio-wav")
+        reporter.ready(fetch.AUDIO_READY_MILESTONE)
+        video_released.set()
+
+    monkeypatch.setattr(fetch, "download_stream", fake_download)
+    monkeypatch.setattr(fetch, "extract_audio_wav", fake_extract)
+    monkeypatch.setattr(fetch, "run_ffmpeg_checked", lambda *args, **kwargs: None)
+    monkeypatch.setattr(fetch, "write_through_temporary", lambda final, write: order.append("merge"))
+    fetch.create_original_from_url("https://youtu.be/x", paths, 2.0, False, reporter)
+    assert order == ["audio-downloaded", "audio-wav", "video-downloaded", "merge"]
+    assert not (paths.video_dir / ".descarga").exists()
+
+
+def test_plans_group_their_steps_and_have_no_verify_step():
+    for plan in (fetch.URL_PLAN, fetch.FILE_PLAN, fetch.AUDIO_FILE_PLAN, fetch.MIDI_FILE_PLAN, fetch.SPOTIFY_PLAN):
+        assert all(step.group for step in plan)
+        assert "verify" not in [step.id for step in plan]
+    assert {step.group for step in fetch.URL_PLAN} == {"download", "prepare-video"}
+    assert [step.id for step in fetch.URL_PLAN if step.group == "download"] == [
+        "metadata", "download-video", "download-audio", "audio-wav", "merge"]

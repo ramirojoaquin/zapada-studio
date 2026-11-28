@@ -5,7 +5,7 @@ import json
 import pytest
 
 from piano_lab.app.jobs import (
-    Job, JobQueue, JobRequest, JobStatus, StepStatus, apply_event, dependent_stages, settle_steps,
+    MAX_CPU_JOBS, Job, JobQueue, JobRequest, JobStatus, StepStatus, apply_event, dependent_stages, settle_steps,
 )
 from piano_lab.progress import PREFIX
 
@@ -128,13 +128,12 @@ def test_lectura_de_la_salida_separa_progreso_del_log(qapp):
 
 def test_si_falla_un_paso_se_cancela_lo_que_lo_necesitaba(qapp, tmp_path, monkeypatch):
     cola = JobQueue()
-    monkeypatch.setattr(cola, "_start_next", lambda: None)
+    monkeypatch.setattr(cola, "_schedule", lambda: None)
     pedidos = [JobRequest(paso, [paso, str(tmp_path)], paso) for paso in
                ("transcribe-audio", "analyze", "transcribe-video", "fuse", "score")]
     grupo = cola.enqueue_group("Lo que falta", tmp_path, pedidos)
     audio = grupo.jobs[0]
     audio.status = JobStatus.RUNNING
-    cola._current = audio
     cola._finish(audio, JobStatus.FAILED, exit_code=1)
     estados = {job.stage: job.status for job in grupo.jobs}
     assert estados == {"transcribe-audio": JobStatus.FAILED, "analyze": JobStatus.QUEUED,
@@ -157,3 +156,85 @@ def test_respaldo_que_falla_hace_fallar_el_trabajo_sin_correrlo(qapp, tmp_path):
     assert job.status == JobStatus.FAILED
     assert "sin permiso" in job.error
     assert terminados == [job]
+
+
+# --- Planificador: recursos, dependencias e hito del audio ---------------------------------------------------------
+
+@pytest.fixture
+def cola_sin_procesos(qapp, monkeypatch):
+    """Una cola cuyo arranque solo marca el trabajo como corriendo: se prueba qué decide arrancar, no los procesos."""
+    cola = JobQueue()
+    monkeypatch.setattr(cola, "_start", lambda job: setattr(job, "status", JobStatus.RUNNING))
+    return cola
+
+
+def encolar(cola, raiz, etapa):
+    return cola.enqueue(etapa, [etapa, str(raiz)], raiz, etapa)
+
+
+def estados(*jobs):
+    return [job.status for job in jobs]
+
+
+def test_la_gpu_corre_de_a_un_trabajo_y_la_cpu_en_paralelo(cola_sin_procesos, tmp_path):
+    cola = cola_sin_procesos
+    primero = encolar(cola, tmp_path / "a", "transcribe-audio")
+    segundo = encolar(cola, tmp_path / "b", "transcribe-audio")
+    analisis = encolar(cola, tmp_path / "b", "analyze")
+    assert estados(primero, segundo, analisis) == [JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.RUNNING]
+    cola._finish(primero, JobStatus.DONE, 0)
+    assert segundo.status == JobStatus.RUNNING
+
+
+def test_la_cpu_tiene_un_tope_de_trabajos_a_la_vez(cola_sin_procesos, tmp_path):
+    cola = cola_sin_procesos
+    jobs = [encolar(cola, tmp_path / str(numero), "analyze") for numero in range(MAX_CPU_JOBS + 2)]
+    assert [job.status for job in jobs].count(JobStatus.RUNNING) == MAX_CPU_JOBS
+    cola._finish(jobs[0], JobStatus.DONE, 0)
+    assert [job.status for job in jobs].count(JobStatus.RUNNING) == MAX_CPU_JOBS
+
+
+def test_un_paso_espera_a_su_prerrequisito_y_al_mismo_paso_de_su_obra(cola_sin_procesos, tmp_path):
+    cola = cola_sin_procesos
+    fetch = encolar(cola, tmp_path, "fetch")
+    video = encolar(cola, tmp_path, "transcribe-video")
+    otra_obra = encolar(cola, tmp_path / "otra", "transcribe-video")
+    repetido = encolar(cola, tmp_path / "otra", "transcribe-video")
+    assert estados(fetch, video, otra_obra, repetido) == [
+        JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.RUNNING, JobStatus.QUEUED]
+    cola._finish(fetch, JobStatus.DONE, 0)
+    assert video.status == JobStatus.RUNNING
+
+
+def test_con_el_audio_listo_el_audio_arranca_sin_esperar_al_resto_del_fetch(cola_sin_procesos, tmp_path):
+    cola = cola_sin_procesos
+    fetch = encolar(cola, tmp_path, "fetch")
+    transcripcion = encolar(cola, tmp_path, "transcribe-audio")
+    analisis = encolar(cola, tmp_path, "analyze")
+    video = encolar(cola, tmp_path, "transcribe-video")
+    assert estados(transcripcion, analisis) == [JobStatus.QUEUED, JobStatus.QUEUED]
+    hitos = []
+    cola.job_milestone.connect(lambda job, hito: hitos.append((job.stage, hito)))
+    cola._consume(fetch, PREFIX + json.dumps({"event": "ready", "milestone": "audio"}) + "\n", is_final=False)
+    assert hitos == [("fetch", "audio")] and fetch.milestones == ["audio"]
+    assert estados(transcripcion, analisis, video) == [JobStatus.RUNNING, JobStatus.RUNNING, JobStatus.QUEUED]
+    cola._finish(fetch, JobStatus.DONE, 0)
+    assert video.status == JobStatus.RUNNING
+
+
+def test_si_el_fetch_falla_despues_del_audio_el_analisis_encolado_sigue(cola_sin_procesos, tmp_path):
+    cola = cola_sin_procesos
+    pedidos = [JobRequest(etapa, [etapa, str(tmp_path)], etapa) for etapa in ("fetch", "analyze", "transcribe-video")]
+    fetch, analisis, video = cola.enqueue_group("Importar", tmp_path, pedidos).jobs
+    fetch.milestones.append("audio")
+    cola._finish(fetch, JobStatus.FAILED, 1)
+    assert analisis.status == JobStatus.RUNNING
+    assert video.status == JobStatus.CANCELLED
+
+
+def test_cancelar_un_trabajo_en_marcha_no_toca_a_los_que_corren_a_la_vez(cola_sin_procesos, tmp_path):
+    cola = cola_sin_procesos
+    analisis = encolar(cola, tmp_path / "a", "analyze")
+    otro = encolar(cola, tmp_path / "b", "analyze")
+    cola._finish(analisis, JobStatus.CANCELLED, 0)
+    assert estados(analisis, otro) == [JobStatus.CANCELLED, JobStatus.RUNNING]

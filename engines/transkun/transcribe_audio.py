@@ -28,8 +28,9 @@ from piano_lab.progress import PlannedStep, ProgressReporter
 PEDAL_CONTROLLER = 64
 PEDAL_MIN_SECONDS = 0.02
 # El MIDI lo escribe run.sh con notes_io desde el entorno raiz; el paso write-midi lo informa run.sh.
-PLAN = (PlannedStep("load-model", 2), PlannedStep("read-audio", 1), PlannedStep("transcribe", 30),
-        PlannedStep("write-notes", 1), PlannedStep("write-midi", 1))
+GROUP = "transcribe-audio"
+PLAN = (PlannedStep("load-model", 2, GROUP), PlannedStep("read-audio", 1, GROUP), PlannedStep("transcribe", 30, GROUP),
+        PlannedStep("write-notes", 1, GROUP), PlannedStep("write-midi", 1, GROUP))
 
 
 def read_stereo_audio(audio_path: Path) -> tuple[int, np.ndarray]:

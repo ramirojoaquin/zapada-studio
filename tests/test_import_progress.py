@@ -34,7 +34,7 @@ def ajustes(tmp_path):
 @pytest.fixture
 def cola(monkeypatch):
     cola = JobQueue()
-    monkeypatch.setattr(cola, "_start_next", lambda: None)
+    monkeypatch.setattr(cola, "_schedule", lambda: None)
     return cola
 
 
@@ -49,11 +49,9 @@ def obra(tmp_path):
 def empezar(cola, trabajo):
     trabajo.status = JobStatus.RUNNING
     trabajo.started_at = cola.clock()
-    cola._current = trabajo
 
 
 def terminar(cola, trabajo, estado=JobStatus.DONE):
-    cola._current = trabajo
     cola._finish(trabajo, estado, exit_code=0 if estado == JobStatus.DONE else 1)
 
 
@@ -84,7 +82,7 @@ def test_las_filas_siguen_los_eventos_de_plan_y_no_una_lista_fija(importacion, c
     empezar(cola, sesion.fetch_job)
     cola._consume(sesion.fetch_job, plan("metadata", "otro-paso-nuevo", "merge"), is_final=False)
     assert textos(importacion)[:3] == ["Read the video information", "otro-paso-nuevo", "Merge video and audio"]
-    assert textos(importacion)[3:] == ["Transcribe audio", "Analyze (spectrogram)"]
+    assert textos(importacion)[3:] == ["Transcribe audio", "Analyze spectrogram"]
     assert insignias(importacion) == ["Pending"] * 5
 
 
@@ -193,7 +191,7 @@ def ventana(qtbot, tmp_path, monkeypatch, obra):
     ajustes = AppSettings(QSettings(str(tmp_path / "ventana.ini"), QSettings.Format.IniFormat))
     ventana = MainWindow(ajustes)
     qtbot.addWidget(ventana)
-    monkeypatch.setattr(ventana.queue, "_start_next", lambda: None)
+    monkeypatch.setattr(ventana.queue, "_schedule", lambda: None)
     monkeypatch.setattr(MainWindow, "_target_folder", staticmethod(lambda request: obra.root))
     monkeypatch.setattr(QMessageBox, "question", lambda *argumentos, **opciones: QMessageBox.StandardButton.Yes)
     return ventana
@@ -258,3 +256,53 @@ def test_el_boton_del_panel_de_trabajos_reabre_el_dialogo(ventana):
     assert not boton.isHidden()
     boton.click()
     assert dialogo.isVisible()
+
+
+def anunciar_audio(ventana, trabajo):
+    ventana.queue.job_milestone.emit(trabajo, "audio")
+
+
+def test_con_el_audio_listo_arrancan_solo_los_pasos_que_lo_necesitan(ventana):
+    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, True))
+    empezar(ventana.queue, sesion.fetch_job)
+    anunciar_audio(ventana, sesion.fetch_job)
+    assert [trabajo.stage for trabajo in sesion.jobs] == ["fetch", "transcribe-audio", "analyze"]
+    assert sesion.pending_stages == ["transcribe-video", "fuse"]
+    terminar(ventana.queue, sesion.fetch_job)
+    assert [trabajo.stage for trabajo in sesion.jobs] == ["fetch", "transcribe-audio", "analyze",
+                                                          "transcribe-video", "fuse"]
+    assert sesion.pending_stages == []
+
+
+def test_otro_hito_o_un_aviso_repetido_no_encola_de_mas(ventana):
+    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, False))
+    ventana.queue.job_milestone.emit(sesion.fetch_job, "otro")
+    assert len(sesion.jobs) == 1
+    anunciar_audio(ventana, sesion.fetch_job)
+    anunciar_audio(ventana, sesion.fetch_job)
+    assert [trabajo.stage for trabajo in sesion.jobs] == ["fetch", "transcribe-audio", "analyze"]
+
+
+def test_el_proyecto_sin_nombre_se_crea_cuando_no_queda_ningun_trabajo_de_la_importacion(ventana, monkeypatch, obra):
+    destino = obra.root.parent / "proyecto"
+    movidas = []
+    monkeypatch.setattr(MainWindow, "_promote_to_project", lambda self, origen: movidas.append(origen) or destino)
+    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "", False, False))
+    assert sesion.is_promotion_pending
+    empezar(ventana.queue, sesion.fetch_job)
+    anunciar_audio(ventana, sesion.fetch_job)
+    terminar(ventana.queue, sesion.fetch_job)
+    assert movidas == [] and not sesion.can_open
+    for trabajo in sesion.jobs[1:-1]:
+        terminar(ventana.queue, trabajo)
+    assert movidas == []
+    terminar(ventana.queue, sesion.jobs[-1])
+    assert movidas == [obra.root] and sesion.root == destino
+    assert not sesion.is_promotion_pending and sesion.can_open
+
+
+def test_con_nombre_no_hay_promocion_pendiente(ventana):
+    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", False, False))
+    assert not sesion.is_promotion_pending
+    terminar(ventana.queue, sesion.fetch_job)
+    assert sesion.can_open
