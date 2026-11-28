@@ -27,8 +27,9 @@ from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.controls import IconButton, PanelCloseButton, SegmentedControl
 from piano_lab.app.error_messages import error_text
 from piano_lab.app.live_text import bind_call, bind_text, bind_tooltip
+from piano_lab.app.piano_roll import PLAYHEAD_FRACTION
 from piano_lab.app.score_engraving import LAYOUT_PAGES, LAYOUT_STRIP, EngravedScore, PageLayout, engrave, tint_notes
-from piano_lab.app.score_timing import QuarterClock, ScoreTiming, grid_clock, midi_clock
+from piano_lab.app.score_timing import QuarterClock, ScoreTiming, grid_clock, interpolate_anchor, midi_clock
 from piano_lab.app.workers import LatestTask
 from piano_lab.errors import CodedError, ErrorInfo
 
@@ -42,8 +43,6 @@ MIN_ZOOM = 0.5
 MAX_ZOOM = 3.0
 PAGE_MARGIN = 14
 CLICK_TOLERANCE_PIXELS = 4
-FOLLOW_LEAD = 0.18  # al seguir la tira, el cursor queda a esta fracción del ancho cuando se la desplaza
-FOLLOW_LIMIT = 0.78  # y se la desplaza cuando el cursor pasa de esta fracción
 CURSOR_WIDTH = 3.0
 DEFAULT_TEMPO_QUARTERS_PER_SECOND = 2.0  # 120 negras por minuto cuando no hay tempo.json ni MIDI
 
@@ -231,6 +230,7 @@ class ScoreView(QWidget):
         self._loop: tuple[float, float] | None = None
         self._cursor_item: QGraphicsRectItem | None = None
         self._tile_item: SvgTileItem | None = None
+        self._followed_seconds = -1.0
         self.task = LatestTask("score", self)
         self.task.finished.connect(self._on_loaded)
         self.task.failed.connect(self._on_failed)
@@ -442,6 +442,7 @@ class ScoreView(QWidget):
         self._cursor_item = None
         self._tile_item = None
         self._shown_page = -1
+        self._followed_seconds = -1.0
 
     def show_page(self, index: int) -> None:
         if not self._current:
@@ -577,16 +578,7 @@ class ScoreView(QWidget):
             return None
         if self.layout_name == LAYOUT_PAGES and self._page_for_time(seconds) != self._shown_page:
             return None
-        times = geometry.anchor_times
-        index = bisect_right(times, seconds) - 1
-        if index < 0:
-            index = 0
-            x, system = geometry.anchors[0]
-        else:
-            x, system = geometry.anchors[index]
-            if index + 1 < len(times) and geometry.anchors[index + 1][1] == system and times[index + 1] > times[index]:
-                progress = (seconds - times[index]) / (times[index + 1] - times[index])
-                x += (geometry.anchors[index + 1][0] - x) * progress
+        x, system = interpolate_anchor(geometry.anchor_times, geometry.anchors, seconds)
         page = self._current.engraved.pages[self._shown_page]
         offset = 0.45 * page.staff_space
         return x - offset, geometry.system_rects[min(system, len(geometry.system_rects) - 1)]
@@ -643,14 +635,19 @@ class ScoreView(QWidget):
         return None if self._cursor_item is None else self._cursor_item.rect()
 
     def _follow(self, x: float, band: QRectF) -> None:
-        """Desplaza la vista por saltos (no continuo) cuando el cursor sale de lo visible."""
-        visible = self.view.mapToScene(self.view.viewport().rect()).boundingRect()
+        """En "Strip" deja el cursor fijo a la misma fracción del ancho que el cabezal del rollo y mueve la tira bajo
+        él, solo con la barra de desplazamiento (sin volver a grabar). Con la reproducción en pausa solo sigue si el
+        tiempo cambió (un salto o un arrastre de la línea de tiempo), así que el usuario puede desplazarla a mano.
+        En "Pages" centra el sistema en vertical cuando se sale de lo visible."""
         if self.layout_name == LAYOUT_STRIP:
-            if not visible.left() <= x <= visible.left() + visible.width() * FOLLOW_LIMIT:
-                self.view.horizontalScrollBar().setValue(
-                    int(self.view.horizontalScrollBar().value()
-                        + (x - visible.left() - visible.width() * FOLLOW_LEAD) * self.view.transform().m11()))
+            seconds = self.clock.now()
+            if self.clock.is_playing or seconds != self._followed_seconds:
+                bar = self.view.horizontalScrollBar()
+                offset = self.view.mapFromScene(QPointF(x, band.center().y())).x() - PLAYHEAD_FRACTION * self.view.viewport().width()
+                bar.setValue(bar.value() + round(offset))
+            self._followed_seconds = seconds
             return
+        visible = self.view.mapToScene(self.view.viewport().rect()).boundingRect()
         if not (visible.top() <= band.top() and band.bottom() <= visible.bottom()):
             self.view.centerOn(QPointF(visible.center().x(), band.center().y()))
 
