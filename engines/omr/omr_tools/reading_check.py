@@ -17,6 +17,8 @@ import verovio
 TICKS_PER_QUARTER = 120  # resolución de comparación: cubre tresillos, seisillos y fusas
 TOLERANCE_TICKS = 2  # Verovio entrega el tiempo en coma flotante
 
+REPEAT_SUFFIX = re.compile(r"-rend\d+$")  # Verovio repite los id de las notas de una sección repetida con este sufijo
+
 NoteKey = tuple[int, int]  # (altura MIDI, inicio en ticks dentro del compás)
 
 
@@ -61,7 +63,7 @@ def read_with_verovio(path: Path) -> tuple[dict[int, list[NoteKey]], int]:
         if "measureOn" in entry:
             measure += 1
         for note_id in entry.get("on", []):
-            if note_id in tie_continuations:
+            if REPEAT_SUFFIX.sub("", note_id) in tie_continuations:
                 continue
             pitch = int(toolkit.getMIDIValuesForElement(note_id)["pitch"])
             notes[measure].append((pitch, _ticks(float(entry["qstamp"]) - measure_starts[measure - 1])))
@@ -69,8 +71,9 @@ def read_with_verovio(path: Path) -> tuple[dict[int, list[NoteKey]], int]:
 
 
 def read_with_music21(path: Path) -> tuple[dict[int, list[NoteKey]], int]:
-    """Inicios de nota por compás según music21; las notas ligadas a la anterior no cuentan."""
-    score = music21.converter.parse(str(path))
+    """Inicios de nota por compás según music21, con las repeticiones desplegadas como en el MIDI y el timemap de
+    Verovio; las notas ligadas a la anterior no cuentan."""
+    score = music21.converter.parse(str(path)).expandRepeats()
     notes: dict[int, list[NoteKey]] = defaultdict(list)
     measure_count = 0
     for part in score.parts:

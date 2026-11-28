@@ -92,3 +92,38 @@ def test_tied_continuations_are_not_onsets_in_either_reading(tmp_path):
     second = note("B", 1, 48, "whole", tie="stop") + note("B", 2, 48, "whole", chord=True)
     _, differences = repair_and_compare(tmp_path, [first, second])
     assert differences == ""
+
+
+def test_midi_replays_chord_members_that_are_not_tied(tmp_path):
+    """Un acorde de dos notas con solo la grave ligada: la aguda se vuelve a tocar en el MIDI, como en la partitura."""
+    from music21 import converter
+
+    from omr_tools.pdf2midi import notes_from_midi, split_partially_tied_chords
+
+    first = (note("C", 2, 48, "whole") + note("C", 3, 48, "whole", chord=True, tie="start"))
+    second = (note("C", 2, 48, "whole") + note("C", 3, 48, "whole", chord=True, tie="stop"))
+    path = write_score(tmp_path, [first, second])
+    assert not compare_readings(path).differences
+
+    def count_midi_notes(split: bool) -> int:
+        parsed = converter.parse(str(path))
+        if split:
+            split_partially_tied_chords(parsed)
+        midi_path = tmp_path / f"{split}.mid"
+        parsed.write("midi", fp=str(midi_path))
+        return len(notes_from_midi(midi_path))
+
+    assert count_midi_notes(split=False) == 2
+    assert count_midi_notes(split=True) == 3
+
+
+def test_notes_from_midi_keeps_the_same_pitch_played_by_two_voices(tmp_path):
+    from music21 import converter
+
+    from omr_tools.pdf2midi import notes_from_midi
+
+    path = write_score(tmp_path, [note("G", 4, 24, "half") + "<backup><duration>24</duration></backup>"
+                                  + note("G", 4, 36, "half", voice="2", staff="1")])
+    midi_path = tmp_path / "voices.mid"
+    converter.parse(str(path)).write("midi", fp=str(midi_path))
+    assert len(notes_from_midi(midi_path)) == 2
