@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 CARD_WIDTH = 280
 CARD_HEIGHT = 228
 THUMB_HEIGHT = 158
-KIND_ICONS = {MediaKind.VIDEO: "ph.film-strip", MediaKind.AUDIO: "ph.music-notes", MediaKind.MIDI: "ph.piano-keys"}
+KIND_ICONS = {MediaKind.VIDEO: "ph.film-strip", MediaKind.AUDIO: "ph.music-notes", MediaKind.MIDI: "ph.keyboard"}
 ENTRY_ROLE = Qt.ItemDataRole.UserRole
 ACTIVITY_BAR_HEIGHT = 3
 
