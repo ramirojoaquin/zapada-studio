@@ -475,11 +475,6 @@
         <translation>Nueva desde URL</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="355"/>
-        <source>Open local video</source>
-        <translation>Abrir video local</translation>
-    </message>
-    <message>
         <location filename="../library_view.py" line="417"/>
         <location filename="../library_view.py" line="434"/>
         <source>Loading works...</source>
@@ -534,6 +529,11 @@
         <location filename="../library_view.py" line="482"/>
         <source>Open</source>
         <translation>Abrir</translation>
+    </message>
+    <message>
+        <location filename="../library_view.py" line="355"/>
+        <source>Open local file</source>
+        <translation>Abrir archivo local</translation>
     </message>
     <message>
         <location filename="../library_view.py" line="488"/>
@@ -1835,8 +1835,8 @@ Detalle: {error}</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="117"/>
-        <source>Open local video</source>
-        <translation>Abrir video local</translation>
+        <source>Open local file</source>
+        <translation>Abrir archivo local</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="118"/>
@@ -1939,8 +1939,8 @@ Detalle: {error}</translation>
     </message>
     <message>
         <location filename="../step_labels.py" line="31"/>
-        <source>Check that the video decodes</source>
-        <translation>Comprobar que el video se decodifica</translation>
+        <source>Check that the file decodes</source>
+        <translation>Comprobar que el archivo se decodifica</translation>
     </message>
     <message>
         <location filename="../step_labels.py" line="32"/>

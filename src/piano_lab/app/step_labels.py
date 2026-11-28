@@ -28,7 +28,7 @@ STEP_LABELS = {
     "read-spotify": QT_TRANSLATE_NOOP("Steps", "Read the Spotify track"),
     "find-youtube": QT_TRANSLATE_NOOP("Steps", "Find the song on YouTube"),
     "remux": QT_TRANSLATE_NOOP("Steps", "Copy the video into the work"),
-    "verify": QT_TRANSLATE_NOOP("Steps", "Check that the video decodes"),
+    "verify": QT_TRANSLATE_NOOP("Steps", "Check that the file decodes"),
     "proxy": QT_TRANSLATE_NOOP("Steps", "Create the playback proxy"),
     "audio-wav": QT_TRANSLATE_NOOP("Steps", "Extract the audio"),
     "thumbnail": QT_TRANSLATE_NOOP("Steps", "Make the thumbnail"),

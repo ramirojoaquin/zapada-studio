@@ -352,7 +352,7 @@ class LibraryView(QWidget):
         new_button.setProperty("variant", "primary")
         bind_tooltip(new_button, lambda: tooltip_for(SHORTCUTS_BY_ID["new_from_url"]))
         local_button = QPushButton(icon("ph.folder-open"), "")
-        bind_text(local_button, lambda: self.tr("Open local video"))
+        bind_text(local_button, lambda: self.tr("Open local file"))
         bind_tooltip(local_button, lambda: tooltip_for(SHORTCUTS_BY_ID["open_local"]))
         top = QHBoxLayout()
         top.setSpacing(theme.SPACE_3)

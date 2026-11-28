@@ -114,7 +114,7 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
     _spec("reload_sources", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Reload note sources"), ("F5",), "ph.arrows-clockwise"),
     _spec("show_library", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Back to the library"), ("Ctrl+B",), "ph.arrow-left"),
     _spec("new_from_url", WORK, QT_TRANSLATE_NOOP("Shortcuts", "New work from URL"), ("Ctrl+N",), "ph.link"),
-    _spec("open_local", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Open local video"), ("Ctrl+O",), "ph.folder-open"),
+    _spec("open_local", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Open local file"), ("Ctrl+O",), "ph.folder-open"),
     _spec("command_palette", APP, QT_TRANSLATE_NOOP("Shortcuts", "Command palette"), ("Ctrl+K",), "ph.command"),
     _spec("show_settings", APP, QT_TRANSLATE_NOOP("Shortcuts", "Settings"), ("Ctrl+,",), "ph.gear-six"),
     _spec("show_help", APP, QT_TRANSLATE_NOOP("Shortcuts", "Keyboard shortcuts"), ("F1",), "ph.keyboard"),
