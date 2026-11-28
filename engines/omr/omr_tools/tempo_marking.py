@@ -104,3 +104,55 @@ def choose_tempo(musicxml: Path) -> TempoChoice:
                 return choice
     return TempoChoice(DEFAULT_BPM, "default")
 
+
+
+@dataclass(frozen=True)
+class TempoMark:
+    """Un cambio de tempo dentro de la partitura: compás (posición en el documento, desde 0), negras desde su inicio."""
+
+    measure: int
+    offset: float
+    bpm: float
+
+
+def _direction_bpm(direction: ET.Element) -> float | None:
+    """El tempo que fija una `<direction>`: su marca de metrónomo o `<sound tempo>`; si no, su palabra de tempo."""
+    for element in direction.iter():
+        if element.tag == "metronome":
+            bpm = beats_per_minute(element)
+        elif element.tag == "sound" and element.get("tempo"):
+            bpm = float(element.get("tempo"))
+        else:
+            continue
+        if bpm and bpm > 0:
+            return bpm
+    for words in direction.iter("words"):
+        if words.text and (choice := tempo_from_word(words.text)) is not None:
+            return choice.bpm
+    return None
+
+
+def read_tempo_marks(musicxml: Path) -> list[TempoMark]:
+    """Los cambios de tempo del primer instrumento, en orden: marcas de metrónomo y palabras de tempo con su posición
+    exacta en el compás (se sigue la cuenta de divisiones con notas, acordes, `<backup>` y `<forward>`)."""
+    part = ET.parse(musicxml).getroot().find("part")
+    marks: list[TempoMark] = []
+    if part is None:
+        return marks
+    divisions = 1.0
+    for index, measure in enumerate(part.findall("measure")):
+        position = 0.0
+        for element in measure:
+            if element.tag == "attributes" and element.findtext("divisions"):
+                divisions = float(element.findtext("divisions"))
+            elif element.tag == "note":
+                duration = float(element.findtext("duration") or 0)
+                if element.find("chord") is None:
+                    position += duration
+            elif element.tag == "backup":
+                position -= float(element.findtext("duration") or 0)
+            elif element.tag == "forward":
+                position += float(element.findtext("duration") or 0)
+            elif element.tag == "direction" and (bpm := _direction_bpm(element)) is not None:
+                marks.append(TempoMark(index, max(position, 0.0) / divisions, bpm))
+    return marks
