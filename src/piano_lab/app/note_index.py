@@ -77,18 +77,21 @@ class NoteIndex:
     def __len__(self) -> int:
         return len(self.starts)
 
-    def visible(self, window_start: float, window_end: float) -> VisibleNotes:
-        """Notas que se solapan con [window_start, window_end]: búsqueda binaria más filtro por fin."""
+    def visible_positions(self, window_start: float, window_end: float) -> np.ndarray:
+        """Posiciones (en el orden del índice) de las notas que se solapan con [window_start, window_end]:
+        búsqueda binaria más filtro por fin."""
         if len(self) == 0:
-            return VisibleNotes(self.starts, self.ends, self.pitches, self.velocities)
+            return np.zeros(0, dtype=np.int64)
         first = int(np.searchsorted(self.starts, window_start - self.longest_duration, side="left"))
         last = int(np.searchsorted(self.starts, window_end, side="right"))
-        ends = self.ends[first:last]
-        keep = ends > window_start
-        return VisibleNotes(
-            self.starts[first:last][keep], ends[keep], self.pitches[first:last][keep],
-            self.velocities[first:last][keep],
-        )
+        return np.flatnonzero(self.ends[first:last] > window_start) + first
+
+    def visible(self, window_start: float, window_end: float) -> VisibleNotes:
+        return self._select(self.visible_positions(window_start, window_end))
+
+    def _select(self, positions: np.ndarray) -> VisibleNotes:
+        return VisibleNotes(self.starts[positions], self.ends[positions], self.pitches[positions],
+                            self.velocities[positions])
 
     def sounding_pitches(self, at_seconds: float) -> set[int]:
         found = self.visible(at_seconds, at_seconds)

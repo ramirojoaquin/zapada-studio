@@ -84,17 +84,16 @@ class HandNoteIndex(NoteIndex):
         super()._assign(arrays)
         self.hands = arrays.hands
 
-    def visible(self, window_start: float, window_end: float) -> HandVisibleNotes:
-        if len(self) == 0:
-            return HandVisibleNotes(super().visible(window_start, window_end), self.hands)
-        first = int(np.searchsorted(self.starts, window_start - self.longest_duration, side="left"))
-        last = int(np.searchsorted(self.starts, window_end, side="right"))
-        keep = self.ends[first:last] > window_start
-        base = VisibleNotes(
-            self.starts[first:last][keep], self.ends[first:last][keep], self.pitches[first:last][keep],
-            self.velocities[first:last][keep],
-        )
-        return HandVisibleNotes(base, self.hands[first:last][keep])
+    def _select(self, positions: np.ndarray) -> HandVisibleNotes:
+        return HandVisibleNotes(super()._select(positions), self.hands[positions])
+
+    def set_hands(self, positions: np.ndarray, codes: np.ndarray | int) -> None:
+        """Cambia la mano de las notas en esas posiciones, en el mismo arreglo (los dibujos la leen en cada cuadro)."""
+        self.hands[positions] = codes
+
+    def hand_counts(self) -> tuple[int, int]:
+        """Notas de la mano izquierda y de la derecha."""
+        return int(np.count_nonzero(self.hands == HAND_LEFT)), int(np.count_nonzero(self.hands == HAND_RIGHT))
 
 
 def visible_hands(visible: VisibleNotes) -> list[int] | None:
