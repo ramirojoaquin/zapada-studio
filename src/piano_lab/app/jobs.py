@@ -273,12 +273,22 @@ def apply_event(job: Job, event: dict, now: float) -> None:
 
 
 def settle_steps(job: Job, now: float) -> None:
-    """Al terminar el proceso: lo que quedó corriendo falló (o se canceló) con el trabajo."""
-    leftover = StepStatus.CANCELLED if job.status == JobStatus.CANCELLED else StepStatus.FAILED
+    """Al terminar el proceso, los pasos que quedaron corriendo. Si el trabajo salió bien, terminaron; si se canceló,
+    se cancelan. Si falló, un paso que ya avisó su propia falla es la causa y los que corrían a su lado quedan
+    cancelados (sin error propio, no se pueden mostrar en rojo); si ninguno avisó (el proceso murió), el primero que
+    corría falla con el error del trabajo y el resto se cancela."""
+    has_reported_failure = job.failed_step is not None
     for step in job.steps:
-        if step.status == StepStatus.RUNNING:
-            step.status = StepStatus.DONE if job.status == JobStatus.DONE else leftover
-            step.finished_at = now
+        if step.status != StepStatus.RUNNING:
+            continue
+        if job.status == JobStatus.DONE:
+            step.status = StepStatus.DONE
+        elif job.status == JobStatus.FAILED and not has_reported_failure:
+            step.status, step.error = StepStatus.FAILED, job.error
+            has_reported_failure = True
+        else:
+            step.status = StepStatus.CANCELLED
+        step.finished_at = now
 
 
 def dependent_stages(stage: str) -> set[str]:

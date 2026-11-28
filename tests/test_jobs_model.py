@@ -56,7 +56,8 @@ def test_falla_y_lo_que_quedaba_corriendo():
     assert job.failed_step.error == "disco lleno"
     job.status = JobStatus.FAILED
     settle_steps(job, 3.0)
-    assert job.step("scan").status == StepStatus.FAILED
+    assert job.step("scan").status == StepStatus.CANCELLED
+    assert job.step("scan").error == ""
     cancelado = Job(2, "Video", ["transcribe-video"], status=JobStatus.CANCELLED)
     plan(cancelado, ("scan", 1))
     apply_event(cancelado, evento(event="start", step="scan"), 1.0)
@@ -238,3 +239,27 @@ def test_cancelar_un_trabajo_en_marcha_no_toca_a_los_que_corren_a_la_vez(cola_si
     otro = encolar(cola, tmp_path / "b", "analyze")
     cola._finish(analisis, JobStatus.CANCELLED, 0)
     assert estados(analisis, otro) == [JobStatus.CANCELLED, JobStatus.RUNNING]
+
+
+def test_si_el_proceso_muere_sin_marcar_un_paso_ese_paso_falla_con_el_error_del_trabajo():
+    job = Job(1, "Video", ["fetch"], status=JobStatus.RUNNING)
+    plan(job, ("download-video", 1), ("download-audio", 1))
+    apply_event(job, evento(event="start", step="download-video"), 1.0)
+    apply_event(job, evento(event="start", step="download-audio"), 1.0)
+    job.status, job.error = JobStatus.FAILED, "Killed"
+    settle_steps(job, 2.0)
+    failed = [step for step in job.steps if step.status == StepStatus.FAILED]
+    assert [(step.id, step.error) for step in failed] == [("download-video", "Killed")]
+    assert job.step("download-audio").status == StepStatus.CANCELLED
+
+
+def test_un_paso_que_corria_junto_a_uno_que_fallo_queda_cancelado_y_el_que_fallo_conserva_su_error():
+    job = Job(1, "Video", ["fetch"], status=JobStatus.RUNNING)
+    plan(job, ("download-video", 1), ("download-audio", 1))
+    apply_event(job, evento(event="start", step="download-video"), 1.0)
+    apply_event(job, evento(event="start", step="download-audio"), 1.0)
+    apply_event(job, evento(event="fail", step="download-audio", error="HTTP 404"), 2.0)
+    job.status = JobStatus.FAILED
+    settle_steps(job, 3.0)
+    assert job.failed_step.id == "download-audio" and job.failed_step.error == "HTTP 404"
+    assert job.step("download-video").status == StepStatus.CANCELLED

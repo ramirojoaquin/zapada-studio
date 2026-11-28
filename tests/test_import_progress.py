@@ -132,6 +132,25 @@ def test_falla_muestra_el_error_y_reintentar_encola_de_nuevo(importacion, cola):
     assert insignias(importacion) == ["Pending"] * len(importacion.step_rows)
 
 
+def test_falla_del_fetch_con_pasos_en_paralelo_cada_fila_roja_trae_su_error(importacion, cola):
+    trabajo = importacion.session.fetch_job
+    empezar(cola, trabajo)
+    cola._consume(trabajo, evento(event="plan", steps=[
+        {"id": "download-video", "weight": 1, "group": "download"},
+        {"id": "download-audio", "weight": 1, "group": "download"},
+        {"id": "merge", "weight": 1, "group": "prepare"}]), is_final=False)
+    cola._consume(trabajo, evento(event="start", step="download-video") + evento(event="start", step="download-audio")
+                  + evento(event="fail", step="download-audio", error="HTTP 404"), is_final=False)
+    trabajo.error = "HTTP 404"
+    terminar(cola, trabajo, JobStatus.FAILED)
+    filas = importacion.session.rows()
+    rojas = [fila for fila in filas if fila.status == StepStatus.FAILED]
+    assert rojas and all(fila.error for fila in rojas)
+    assert [fila.error for fila in rojas] == ["HTTP 404"]
+    assert [fila.status for fila in filas[1:]] == [StepStatus.CANCELLED] * (len(filas) - 1)
+    assert not importacion.step_rows[0].error.isHidden()
+
+
 def test_reintentar_un_paso_del_pipeline_solo_reencola_ese_y_lo_que_dependia(importacion, cola, obra):
     sesion = importacion.session
     terminar(cola, sesion.fetch_job)
