@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (
 
 from piano_lab.app import theme
 from piano_lab.app.clock import PlaybackClock
-from piano_lab.app.controls import IconButton, SegmentedControl
+from piano_lab.app.controls import IconButton, PanelCloseButton, SegmentedControl
 from piano_lab.app.error_messages import error_text
 from piano_lab.app.live_text import bind_call, bind_text, bind_tooltip
 from piano_lab.app.score_engraving import LAYOUT_PAGES, LAYOUT_STRIP, EngravedScore, PageLayout, engrave, tint_notes
@@ -203,6 +203,7 @@ class ScoreView(QWidget):
 
     seek_requested = Signal(float)
     generate_requested = Signal()
+    close_requested = Signal()
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -262,6 +263,9 @@ class ScoreView(QWidget):
         bar_layout.addStretch(1)
         bar_layout.addWidget(self.zoom_out_button)
         bar_layout.addWidget(self.zoom_in_button)
+        self.close_button = PanelCloseButton(lambda: self.tr("Hide the staff"), "toggle_score")
+        self.close_button.clicked.connect(self.close_requested)
+        bar_layout.addWidget(self.close_button)
         self.scene = QGraphicsScene(self)
         self.view = ScoreGraphicsView(self.scene)
         self.view.clicked.connect(self._on_clicked)
@@ -344,18 +348,26 @@ class ScoreView(QWidget):
         if semitones == self.transpose:
             return
         self.transpose = semitones
-        if self.sources is not None and (self.isVisible() or self._requested_key is not None):
-            self._request()
+        self._request_if_visible()
 
     def set_layout(self, layout: str) -> None:
         if layout == self.layout_name:
             return
         self.layout_name = layout
         self.layout_control.set_current(layout)
-        if self.sources is not None:
+        if self.sources is None:
+            self._show_state(self._state)
+        else:
+            self._request_if_visible()
+
+    def _request_if_visible(self) -> None:
+        """Con el panel oculto no se graba nada: queda pendiente y `activate` lo pide al mostrarse."""
+        if self.sources is None:
+            return
+        if self.isVisible():
             self._request()
         else:
-            self._show_state(self._state)
+            self._requested_key = None
 
     def _request(self) -> None:
         if self.sources is None:

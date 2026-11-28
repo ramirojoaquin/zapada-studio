@@ -48,6 +48,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "fluidsynth-missing": lambda: translate("Errors", "FluidSynth is not installed"),
     "soundfont-missing": lambda: translate("Errors", "No General MIDI soundfont is installed"),
     "fluidsynth-failed": lambda: translate("Errors", "FluidSynth failed (exit code {exit_code})"),
+    "sfizz-failed": lambda: translate("Errors", "sfizz failed to render the piano (exit code {exit_code})"),
     "title-empty": lambda: translate("Errors", "The title cannot be empty"),
     "title-save-failed": lambda: translate("Errors", "Could not save the title in {path}"),
     "name-empty": lambda: translate("Errors", "The name cannot be empty"),
@@ -64,6 +65,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "score-format-unsupported": lambda: translate("Errors", "The score format {suffix} is not supported"),
     "score-import-failed": lambda: translate("Errors", "The score import failed (exit code {exit_code})"),
     "score-render-failed": lambda: translate("Errors", "Could not draw the score {name}"),
+    "score-thumbnail-failed": lambda: translate("Errors", "Could not make the thumbnail of the score {name}"),
     "tile-encode-failed": lambda: translate("Errors", "Could not encode the image tile {tile}"),
     "notes-version-unsupported": lambda: translate(
         "Errors", "The notes file {path} has an unsupported version ({version})"),

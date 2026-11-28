@@ -46,7 +46,7 @@ from piano_lab.app.workers import wait_for_background_work
 
 GLOBAL_ACTIONS = {"toggle_jobs", "show_help", "quit", "reload_sources", "show_library", "new_from_url",
                   "open_local", "command_palette", "show_settings", "show_about"}
-HEADER_PART_ACTIONS = ("toggle_video", "toggle_keyboard", "toggle_roll", "toggle_sidebar")
+HEADER_PART_ACTIONS = ("toggle_video", "toggle_keyboard", "toggle_roll", "toggle_score", "toggle_sidebar")
 
 logger = logging.getLogger(__name__)
 
@@ -621,6 +621,7 @@ def run() -> int:
     application.setApplicationName("piano-lab")
     application.setApplicationDisplayName("PianoLab")
     application.setDesktopFileName("piano-lab")
+    application.aboutToQuit.connect(shutdown_process_pool)
     settings = AppSettings()
     install_language(settings.language)
     theme.apply_dark_theme(application)

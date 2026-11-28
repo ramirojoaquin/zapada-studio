@@ -11,8 +11,13 @@ from piano_lab.errors import CodedError
 
 FORMAT_VERSION = 1
 VIEW_FILE_NAME = "view.json"
-ROLL_MODES = ("scroll", "falling", "score")
+ROLL_MODES = ("scroll", "falling")
+# Versiones anteriores tenían la partitura como tercer modo del rollo; hoy es un panel aparte.
+LEGACY_SCORE_ROLL_MODE = "score"
 DEFAULT_ROLL_MODE = "scroll"
+# Paneles del escenario que se muestran u ocultan; la partitura empieza oculta.
+PARTS = ("video", "keyboard", "roll", "score")
+DEFAULT_PARTS_VISIBLE = {"video": True, "keyboard": True, "roll": True, "score": False}
 DEFAULT_SPECTROGRAM_OPACITY_PERCENT = 75
 DEFAULT_NOTES_VISIBLE = True
 DEFAULT_STATISTICS_VISIBLE = True
@@ -55,6 +60,9 @@ def parse_view_document(document: dict) -> ViewSettings:
         raise ViewStateError("view-field-invalid", field="keyboard.mode", value=str(mode))
     roll = document.get("roll", {})
     roll_mode = roll.get("mode", defaults.roll_mode)
+    is_legacy_score = roll_mode == LEGACY_SCORE_ROLL_MODE
+    if is_legacy_score:
+        roll_mode = defaults.roll_mode
     if roll_mode not in ROLL_MODES:
         raise ViewStateError("view-field-invalid", field="roll.mode", value=str(roll_mode))
     is_notes_visible = roll.get("notes_visible", defaults.is_notes_visible)
@@ -70,6 +78,8 @@ def parse_view_document(document: dict) -> ViewSettings:
         panels = {str(name): bool(is_visible) for name, is_visible in document.get("panels", {}).items()}
     except (GeometryError, TypeError, ValueError, AttributeError) as error:
         raise ViewStateError("view-invalid", str(error)) from error
+    if is_legacy_score:
+        panels.setdefault("score", True)
     return ViewSettings(keyboard_mode=mode, manual_alignment=manual, lookahead_seconds=lookahead,
                         roll_mode=roll_mode, is_notes_visible=is_notes_visible,
                         is_statistics_visible=is_statistics_visible, panels=panels)

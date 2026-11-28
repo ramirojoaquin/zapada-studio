@@ -1,14 +1,15 @@
-"""Renderiza el .mid de una fuente a WAV con FluidSynth y un soundfont General MIDI de piano."""
+"""Renderiza el .mid de una fuente a WAV con el piano abierto (sfizz) o, sin él, FluidSynth y un soundfont General MIDI."""
 from __future__ import annotations
 
 import logging
-import shutil
 from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QObject, QProcess, Signal
 
+from piano_lab.app.error_messages import error_message
+from piano_lab.errors import CodedError
 from piano_lab.pipeline import SCORE_NOTE_SOURCES
-from piano_lab.soundfont import build_fluidsynth_command, find_soundfont_file
+from piano_lab.soundfont import build_render_command, failure_code, normalize_peak
 from piano_lab.work import WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -16,15 +17,6 @@ logger = logging.getLogger(__name__)
 
 class RenderError(RuntimeError):
     """No se pudo renderizar el MIDI; el mensaje se muestra al usuario."""
-
-
-def find_soundfont() -> Path:
-    soundfont = find_soundfont_file()
-    if soundfont is not None:
-        return soundfont
-    raise RenderError(QCoreApplication.translate(
-        "MidiRenderer", "No General MIDI soundfont found: install fluid-soundfont-gm (sudo apt-get install fluid-soundfont-gm)"
-    ))
 
 
 def cached_wav_path(paths: WorkPaths, source: str) -> Path:
@@ -46,7 +38,7 @@ def is_cache_current(paths: WorkPaths, source: str) -> bool:
 
 
 class MidiRenderer(QObject):
-    """Corre fluidsynth como subproceso y avisa cuando el WAV quedó en la caché."""
+    """Corre el renderizador (sfizz o fluidsynth) como subproceso y avisa cuando el WAV quedó en la caché."""
 
     rendered = Signal(str, str)
     failed = Signal(str)
@@ -56,6 +48,7 @@ class MidiRenderer(QObject):
         self._process: QProcess | None = None
         self._source = ""
         self._temporary: Path | None = None
+        self._command: list[str] = []
         self._final: Path | None = None
 
     def is_busy(self) -> bool:
@@ -70,21 +63,24 @@ class MidiRenderer(QObject):
             self.rendered.emit(source, str(final))
             return
         midi = paths.midi_file(source)
-        fluidsynth = shutil.which("fluidsynth")
+        temporary = final.with_name(final.stem + ".partial.wav")
         try:
-            if fluidsynth is None:
-                raise RenderError(QCoreApplication.translate(
-                    "MidiRenderer", "fluidsynth is not installed (sudo apt-get install fluidsynth)"))
             if not midi.is_file():
                 raise RenderError(QCoreApplication.translate(
                     "MidiRenderer", "{path} does not exist: this source has no .mid file").format(path=midi))
-            soundfont = find_soundfont()
+            command = build_render_command(midi, temporary)
         except RenderError as error:
             logger.error("%s", error)
             self.failed.emit(str(error))
             return
+        except CodedError as error:
+            message = error_message(error.info)
+            logger.error("%s", message)
+            self.failed.emit(message)
+            return
         final.parent.mkdir(parents=True, exist_ok=True)
-        self._temporary = final.with_name(final.stem + ".partial.wav")
+        self._temporary = temporary
+        self._command = command
         self._final = final
         self._source = source
         process = QProcess(self)
@@ -92,21 +88,26 @@ class MidiRenderer(QObject):
         process.finished.connect(self._on_finished)
         process.errorOccurred.connect(self._on_error)
         self._process = process
-        command = build_fluidsynth_command(fluidsynth, soundfont, midi, self._temporary)
         logger.info("Renderizando %s con %s", midi, command[0])
         process.start(command[0], command[1:])
 
     def _on_error(self, error: QProcess.ProcessError) -> None:
         if error == QProcess.ProcessError.FailedToStart:
-            self._fail(QCoreApplication.translate("MidiRenderer", "Could not start fluidsynth"))
+            self._fail(QCoreApplication.translate("MidiRenderer", "Could not start the audio renderer"))
 
     def _on_finished(self, exit_code: int, _status: QProcess.ExitStatus) -> None:
         if self._process is None or self._temporary is None or self._final is None:
             return
         output = bytes(self._process.readAll().data()).decode("utf-8", errors="replace")
         if exit_code != 0 or not self._temporary.is_file():
-            self._fail(QCoreApplication.translate("MidiRenderer", "fluidsynth failed (code {code}): {output}").format(
-                code=exit_code, output=output[-400:]))
+            self._fail(error_message(CodedError(failure_code(self._command), exit_code=exit_code).info)
+                       + f": {output[-400:]}")
+            return
+        try:
+            normalize_peak(self._temporary)
+        except (OSError, RuntimeError) as error:
+            self._fail(QCoreApplication.translate("MidiRenderer", "Could not normalize the rendered audio: {error}").format(
+                error=error))
             return
         self._temporary.replace(self._final)
         source, final = self._source, self._final
