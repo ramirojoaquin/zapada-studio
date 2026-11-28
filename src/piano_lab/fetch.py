@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 import re
 import shutil
@@ -14,14 +15,22 @@ import subprocess
 import sys
 import threading
 import unicodedata
+import urllib.parse
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
 from piano_lab import library
+from piano_lab.media import MediaError, MediaKind, UrlKind, classify_url, detect_media_kind, parse_spotify_reference
+from piano_lab.midi_import import MIDI_SOURCE, MidiImportError, import_midi_notes
 from piano_lab.progress import PlannedStep, ProgressReporter
+from piano_lab.soundfont import missing_renderer_reason, render_midi_to_wav
+from piano_lab.spotify import SearchCandidate, SpotifyTrack, pick_best_candidate
+from piano_lab.spotify import fetch_track as fetch_spotify_track
 from piano_lab.work import PROXY_ROOT, WorkPaths
+
+logger = logging.getLogger(__name__)
 
 VIDEO_FORMAT = "bestvideo[vcodec^=avc1][height<=1080]/bestvideo[height<=1080]/bestvideo"
 AUDIO_FORMAT = "bestaudio[acodec=opus]/bestaudio"
@@ -39,6 +48,9 @@ YT_DLP_PROGRESS_TEMPLATE = (
 )
 FFMPEG_TIME_KEY = "out_time_us="
 STREAMS = ("video", "audio")
+YOUTUBE_HOSTS = ("youtube.com", "youtu.be", "youtube-nocookie.com")
+MUSIC_SEARCH_URL = "https://music.youtube.com/search?q={query}#songs"
+SEARCH_RESULT_LIMIT = 5
 
 # Pesos relativos de cada paso en la barra general del trabajo (costo aproximado, no tiempo prometido).
 URL_PLAN = (
@@ -49,6 +61,18 @@ URL_PLAN = (
 FILE_PLAN = (
     PlannedStep("probe-source", 1), PlannedStep("remux", 5), PlannedStep("verify", 12), PlannedStep("proxy", 30),
     PlannedStep("audio-wav", 4), PlannedStep("thumbnail", 1), PlannedStep("work-file", 1),
+)
+AUDIO_FILE_PLAN = (
+    PlannedStep("probe-source", 1), PlannedStep("copy-source", 2), PlannedStep("verify", 8),
+    PlannedStep("audio-wav", 4), PlannedStep("work-file", 1),
+)
+MIDI_FILE_PLAN = (
+    PlannedStep("probe-source", 1), PlannedStep("copy-source", 1), PlannedStep("read-midi", 2),
+    PlannedStep("render-midi", 10), PlannedStep("work-file", 1),
+)
+SPOTIFY_PLAN = (
+    PlannedStep("read-spotify", 2), PlannedStep("find-youtube", 10), PlannedStep("download-audio", 10),
+    PlannedStep("verify", 8), PlannedStep("audio-wav", 4), PlannedStep("work-file", 1),
 )
 
 
@@ -160,13 +184,18 @@ def probe_media(path: Path) -> dict:
     return json.loads(completed.stdout)
 
 
-def summarize_probe(probe: dict) -> dict:
-    video = next((stream for stream in probe["streams"] if stream["codec_type"] == "video"), None)
-    if video is None:
-        raise FetchError("El archivo no tiene pista de video")
+def summarize_probe(probe: dict, requires_video: bool = True) -> dict:
+    """Duración y formato de un archivo; sin video (`requires_video` falso) ancho, alto y cuadros quedan en 0."""
+    video = next((stream for stream in probe["streams"] if stream["codec_type"] == "video"
+                  and stream.get("disposition", {}).get("attached_pic") != 1), None)
     audio = next((stream for stream in probe["streams"] if stream["codec_type"] == "audio"), None)
     if audio is None:
         raise FetchError("El archivo no tiene pista de audio")
+    if not requires_video:
+        return {"duration": round(float(probe["format"]["duration"]), 3), "fps": 0, "width": 0, "height": 0,
+                "audio_codec": audio["codec_name"]}
+    if video is None:
+        raise FetchError("El archivo no tiene pista de video")
     frame_rate = video.get("avg_frame_rate", "0/0")
     if frame_rate in ("0/0", "0"):
         frame_rate = video["r_frame_rate"]
@@ -206,13 +235,28 @@ def find_js_runtime() -> str:
     if nvm_node_path:
         return f"node:{nvm_node_path}"
     raise FetchError(
-        "Hace falta Node.js o Deno para descargar de YouTube: instálelo o agréguelo al PATH"
+        "Hace falta Node.js o Deno para descargar de YouTube y de otros sitios: instálelo o agréguelo al PATH"
     )
+
+
+def is_youtube_url(url: str) -> bool:
+    host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    return any(host == name or host.endswith("." + name) for name in YOUTUBE_HOSTS)
+
+
+def js_runtime_arguments(url: str) -> list[str]:
+    """`--js-runtimes` de yt-dlp: YouTube lo exige; el resto de los sitios se baja igual sin Node.js ni Deno."""
+    try:
+        return ["--js-runtimes", find_js_runtime()]
+    except FetchError:
+        if is_youtube_url(url) or url.startswith("ytsearch"):
+            raise
+        return []
 
 
 def build_download_command(url: str, format_selector: str, output_template: Path) -> list[str]:
     return [
-        sys.executable, "-m", "yt_dlp", "--no-update", "--js-runtimes", find_js_runtime(), "--no-playlist",
+        sys.executable, "-m", "yt_dlp", "--no-update", *js_runtime_arguments(url), "--no-playlist",
         "-N", "16", "--no-warnings", "--newline", "--progress", "--progress-template", YT_DLP_PROGRESS_TEMPLATE,
         "-f", format_selector, "-o", str(output_template),
         "--print", "after_move:%(filepath)s\t%(filesize|0)s",
@@ -285,10 +329,16 @@ def download_stream(url: str, format_selector: str, stream_name: str, download_d
 
 def fetch_metadata(url: str) -> dict:
     command = [
-        sys.executable, "-m", "yt_dlp", "--no-update", "--js-runtimes", find_js_runtime(),
+        sys.executable, "-m", "yt_dlp", "--no-update", *js_runtime_arguments(url),
         "--no-playlist", "--no-warnings", "--skip-download", "--dump-single-json", url,
     ]
     return json.loads(run_command(command, "la lectura de metadatos").stdout)
+
+
+def metadata_has_video(metadata: dict) -> bool:
+    """Si el sitio ofrece video: alguna variante con códec de video o con alto; SoundCloud y similares no."""
+    formats = metadata.get("formats") or [metadata]
+    return any(variant.get("vcodec") not in (None, "none") or variant.get("height") for variant in formats)
 
 
 def decode_error_lines(stderr: str) -> list[str]:
@@ -381,7 +431,8 @@ def build_audio_command(original: Path, destination: Path) -> list[str]:
 
 
 def build_work_document(
-    work_id: str, title: str, source_url: str, uploader: str, probe_summary: dict, proxy: Path
+    work_id: str, title: str, source_url: str, uploader: str, probe_summary: dict, proxy: Path | None,
+    kind: MediaKind = MediaKind.VIDEO, original: str = "Video/original.mkv",
 ) -> dict:
     return {
         "version": 1,
@@ -393,8 +444,9 @@ def build_work_document(
         "fps": probe_summary["fps"],
         "width": probe_summary["width"],
         "height": probe_summary["height"],
-        "original": "Video/original.mkv",
-        "proxy": str(proxy),
+        "kind": kind.value,
+        "original": original,
+        "proxy": str(proxy) if proxy is not None else "",
         "audio": "Transcripcion/audio.wav",
         "created": datetime.now().astimezone().isoformat(timespec="seconds"),
     }
@@ -434,33 +486,72 @@ def make_thumbnail(video: Path, target: Path, duration: float) -> None:
         partial.unlink(missing_ok=True)
 
 
-def fetch_work(
-    source: str,
-    work_dir: str | Path,
-    title: str | None = None,
-    force: bool = False,
-    reporter: ProgressReporter | None = None,
-) -> WorkPaths:
-    """Arma la carpeta de obra desde una URL o un archivo local y devuelve sus rutas.
+def extract_audio_wav(paths: WorkPaths, original: Path, duration: float, force: bool,
+                      reporter: ProgressReporter) -> None:
+    if should_run(paths.audio_file, force):
+        with reporter.step("audio-wav"):
+            write_through_temporary(paths.audio_file, lambda destination: run_ffmpeg_checked(
+                build_audio_command(original, destination), "la extracción de audio.wav", "audio-wav", duration,
+                reporter))
+    else:
+        reporter.skip("audio-wav")
 
-    Anuncia el plan de pasos y su avance por `reporter` (por omisión, stdout). Lanza FetchError si algún paso falla.
-    """
-    reporter = reporter or ProgressReporter()
-    local_file = Path(source).expanduser() if Path(source).expanduser().is_file() else None
-    reporter.plan(FILE_PLAN if local_file is not None else URL_PLAN)
-    paths = WorkPaths(Path(work_dir).expanduser().resolve())
-    paths.video_dir.mkdir(parents=True, exist_ok=True)
-    paths.transcription_dir.mkdir(parents=True, exist_ok=True)
-    original = paths.video_dir / "original.mkv"
 
-    existing_work = None
+def save_work_file(paths: WorkPaths, identity: dict, summary: dict, proxy: Path | None, kind: MediaKind,
+                   original: Path, force: bool, reporter: ProgressReporter) -> None:
+    if should_run(paths.work_file, force):
+        with reporter.step("work-file"):
+            write_json_atomically(paths.work_file, build_work_document(
+                identity["id"], identity["title"], identity["source_url"], identity["uploader"], summary, proxy,
+                kind=kind, original=original.relative_to(paths.root).as_posix()))
+    else:
+        reporter.skip("work-file")
+
+
+def verify_original(original: Path, duration: float | None, reporter: ProgressReporter) -> None:
+    with reporter.step("verify"):
+        verify_decode(original, duration, reporter)
+
+
+def read_existing_work(paths: WorkPaths, force: bool) -> dict | None:
     if paths.work_file.is_file() and not force:
-        existing_work = json.loads(paths.work_file.read_text(encoding="utf-8"))
+        return json.loads(paths.work_file.read_text(encoding="utf-8"))
+    return None
+
+
+def resolve_source(source: str) -> tuple[Path | None, UrlKind | None, MediaKind | None]:
+    """(archivo local, tipo de URL, tipo de medio) de lo que el usuario dio: un archivo que existe o una URL."""
+    candidate = Path(source).expanduser()
+    if candidate.is_file():
+        try:
+            return candidate, None, detect_media_kind(candidate)
+        except MediaError as error:
+            raise FetchError(str(error)) from error
+    url_kind = classify_url(source)
+    if url_kind == UrlKind.INVALID:
+        raise FetchError(f"{source} no es un archivo que exista ni una URL")
+    if url_kind == UrlKind.SPOTIFY_COLLECTION:
+        raise FetchError("De Spotify solo se pueden importar canciones sueltas (open.spotify.com/track/...): "
+                         "los álbumes, las listas y los artistas no están soportados")
+    return None, url_kind, None
+
+
+def plan_for(local_file: Path | None, url_kind: UrlKind | None, media_kind: MediaKind | None) -> tuple:
+    if local_file is None:
+        return SPOTIFY_PLAN if url_kind == UrlKind.SPOTIFY_TRACK else URL_PLAN
+    return {MediaKind.VIDEO: FILE_PLAN, MediaKind.AUDIO: AUDIO_FILE_PLAN, MediaKind.MIDI: MIDI_FILE_PLAN}[media_kind]
+
+
+def fetch_video_work(source: str, local_file: Path | None, paths: WorkPaths, title: str | None, force: bool,
+                     existing_work: dict | None, reporter: ProgressReporter) -> None:
+    """Un video local o una URL de cualquier sitio de yt-dlp (si la URL es solo audio, sigue el camino del audio)."""
     first_step = "probe-source" if local_file is not None else "metadata"
     duration: float | None = None
+    has_video = True
     if existing_work is not None:
         identity = existing_work
         duration = float(existing_work.get("duration") or 0) or None
+        has_video = existing_work.get("kind", MediaKind.VIDEO.value) == MediaKind.VIDEO.value
         reporter.skip(first_step)
     elif local_file is not None:
         with reporter.step(first_step):
@@ -471,6 +562,11 @@ def fetch_work(
             metadata = fetch_metadata(source)
             identity = identity_from_metadata(source, metadata, title)
             duration = float(metadata.get("duration") or 0) or None
+            has_video = metadata_has_video(metadata)
+    if not has_video:
+        fetch_audio_url_work(source, paths, identity, duration, force, reporter)
+        return
+    original = paths.video_dir / "original.mkv"
     proxy = Path(existing_work["proxy"]) if existing_work else proxy_path_for(identity["id"])
 
     if should_run(original, force):
@@ -478,8 +574,7 @@ def fetch_work(
             create_original_from_file(local_file, paths, duration, reporter)
         else:
             create_original_from_url(source, paths, duration, reporter)
-        with reporter.step("verify"):
-            verify_decode(original, duration, reporter)
+        verify_original(original, duration, reporter)
     else:
         for step in ("remux",) if local_file is not None else ("download-video", "download-audio", "merge"):
             reporter.skip(step)
@@ -496,13 +591,7 @@ def fetch_work(
     else:
         reporter.skip("proxy")
 
-    if should_run(paths.audio_file, force):
-        with reporter.step("audio-wav"):
-            write_through_temporary(paths.audio_file, lambda destination: run_ffmpeg_checked(
-                build_audio_command(original, destination), "la extracción de audio.wav", "audio-wav", duration,
-                reporter))
-    else:
-        reporter.skip("audio-wav")
+    extract_audio_wav(paths, original, duration, force, reporter)
 
     thumbnail = library.thumbnail_file(paths)
     if should_run(thumbnail, force):
@@ -510,18 +599,236 @@ def fetch_work(
             make_thumbnail(proxy, thumbnail, duration)
     else:
         reporter.skip("thumbnail")
+    save_work_file(paths, identity, probe_summary, proxy, MediaKind.VIDEO, original, force, reporter)
 
-    if should_run(paths.work_file, force):
-        with reporter.step("work-file"):
-            write_json_atomically(
-                paths.work_file,
-                build_work_document(
-                    identity["id"], identity["title"], identity["source_url"], identity["uploader"],
-                    probe_summary, proxy,
-                ),
-            )
+
+def skip_steps(reporter: ProgressReporter, skipped: tuple[str, ...]) -> None:
+    for step in skipped:
+        reporter.skip(step)
+
+
+def fetch_audio_url_work(source: str, paths: WorkPaths, identity: dict, duration: float | None, force: bool,
+                         reporter: ProgressReporter) -> None:
+    """Una URL que solo tiene audio (SoundCloud, Bandcamp...): se baja el audio, sin proxy ni miniatura."""
+    skip_steps(reporter, ("download-video", "merge", "proxy", "thumbnail"))
+    original = paths.find_original()
+    if original is None or force:
+        original = download_audio_original(source, paths, reporter)
+        verify_original(original, duration, reporter)
     else:
-        reporter.skip("work-file")
+        reporter.skip("download-audio")
+        reporter.skip("verify")
+    finish_audio_work(paths, original, identity, force, reporter)
+
+
+def download_audio_original(url: str, paths: WorkPaths, reporter: ProgressReporter) -> Path:
+    """Baja solo el audio a Video/original.<extensión del audio> y borra el original anterior de otra extensión."""
+    download_dir = paths.video_dir / ".descarga"
+    shutil.rmtree(download_dir, ignore_errors=True)
+    download_dir.mkdir(parents=True)
+    try:
+        with reporter.step("download-audio"):
+            downloaded = download_stream(url, AUDIO_FORMAT, "audio", download_dir, reporter)
+        for previous in paths.video_dir.glob("original.*"):
+            previous.unlink()
+        original = paths.video_dir / f"original{downloaded.suffix}"
+        os.replace(downloaded, original)
+    finally:
+        shutil.rmtree(download_dir, ignore_errors=True)
+    return original
+
+
+def finish_audio_work(paths: WorkPaths, original: Path, identity: dict, force: bool,
+                      reporter: ProgressReporter) -> None:
+    summary = summarize_probe(probe_media(original), requires_video=False)
+    extract_audio_wav(paths, original, summary["duration"], force, reporter)
+    save_work_file(paths, identity, summary, None, MediaKind.AUDIO, original, force, reporter)
+
+
+def fetch_audio_file_work(local_file: Path, paths: WorkPaths, title: str | None, force: bool,
+                          existing_work: dict | None, reporter: ProgressReporter) -> None:
+    """Un archivo de audio local: se copia tal cual a Video/original.<ext>, sin proxy ni miniatura."""
+    if existing_work is not None:
+        identity = existing_work
+        reporter.skip("probe-source")
+    else:
+        with reporter.step("probe-source"):
+            identity = identity_from_file(local_file, title)
+            summarize_probe(probe_media(local_file), requires_video=False)
+    original = paths.video_dir / f"original{local_file.suffix.lower()}"
+    kept = paths.find_original()
+    if force or kept is None:
+        for previous in paths.video_dir.glob("original.*"):
+            previous.unlink()
+        with reporter.step("copy-source"):
+            write_through_temporary(original, lambda destination: shutil.copyfile(local_file, destination))
+        verify_original(original, None, reporter)
+    else:
+        original = kept
+        reporter.skip("copy-source")
+        reporter.skip("verify")
+    finish_audio_work(paths, original, identity, force, reporter)
+
+
+def fetch_midi_work(local_file: Path, paths: WorkPaths, title: str | None, force: bool,
+                    existing_work: dict | None, reporter: ProgressReporter) -> None:
+    """Un .mid: sus notas son la fuente "midi" y su audio se renderiza con FluidSynth (si se puede)."""
+    if existing_work is not None:
+        identity = existing_work
+        reporter.skip("probe-source")
+    else:
+        with reporter.step("probe-source"):
+            identity = identity_from_file(local_file, title)
+    original = paths.video_dir / "original.mid"
+    if should_run(original, force):
+        with reporter.step("copy-source"):
+            write_through_temporary(original, lambda destination: shutil.copyfile(local_file, destination))
+    else:
+        reporter.skip("copy-source")
+    notes_file = paths.notes_file(MIDI_SOURCE)
+    duration = float((existing_work or {}).get("duration") or 0)
+    if should_run(notes_file, force):
+        with reporter.step("read-midi"):
+            try:
+                duration = import_midi_notes(original, paths.midi_dir)
+            except MidiImportError as error:
+                raise FetchError(str(error)) from error
+    else:
+        reporter.skip("read-midi")
+    render_midi_audio(paths, force, reporter)
+    summary = {"duration": round(duration, 3), "fps": 0, "width": 0, "height": 0}
+    save_work_file(paths, identity, summary, None, MediaKind.MIDI, original, force, reporter)
+
+
+def render_midi_audio(paths: WorkPaths, force: bool, reporter: ProgressReporter) -> None:
+    """audio.wav de una obra MIDI. Sin FluidSynth o soundfont la obra igual se abre con sus notas: el aviso va por
+    stderr y la app lo muestra al abrirla."""
+    if not should_run(paths.audio_file, force):
+        reporter.skip("render-midi")
+        return
+    reason = missing_renderer_reason()
+    if reason is not None:
+        print(f"Aviso: no se renderizó el audio del MIDI: {reason}", file=sys.stderr)
+        reporter.skip("render-midi")
+        return
+    with reporter.step("render-midi"):
+        try:
+            write_through_temporary(paths.audio_file, lambda destination: render_midi_to_wav(
+                paths.midi_file(MIDI_SOURCE), destination))
+        except RuntimeError as error:
+            raise FetchError(str(error)) from error
+
+
+def list_search_candidates(query: str, limit: int) -> list[SearchCandidate]:
+    """Resultados de una búsqueda de yt-dlp sin bajar nada (el título y, si el buscador lo da, la duración)."""
+    command = [
+        sys.executable, "-m", "yt_dlp", "--no-update", "--no-warnings", "--flat-playlist", "--dump-json",
+        "--playlist-end", str(limit), query,
+    ]
+    completed = run_command(command, "la búsqueda en YouTube")
+    candidates = []
+    for line in completed.stdout.splitlines():
+        entry = json.loads(line)
+        url = entry.get("url") or entry.get("webpage_url")
+        if url:
+            duration = float(entry["duration"]) if entry.get("duration") else None
+            candidates.append(SearchCandidate(url, str(entry.get("title", "")), duration))
+    return candidates
+
+
+def measure_candidate(candidate: SearchCandidate) -> SearchCandidate:
+    """YouTube Music no da la duración en la búsqueda: se lee de la ficha de cada resultado."""
+    if candidate.duration is not None:
+        return candidate
+    try:
+        duration = float(fetch_metadata(candidate.url).get("duration") or 0) or None
+    except FetchError as error:
+        logger.warning("Sin duración para %s: %s", candidate.url, error)
+        duration = None
+    return SearchCandidate(candidate.url, candidate.title, duration)
+
+
+def find_youtube_match(track: SpotifyTrack) -> SearchCandidate:
+    """La versión de estudio de la canción: primero las canciones de YouTube Music (audio oficial), después la
+    búsqueda normal de YouTube; gana la que dura lo mismo que en Spotify."""
+    music_url = MUSIC_SEARCH_URL.format(query=urllib.parse.quote(track.search_text))
+    music = list_search_candidates(music_url, SEARCH_RESULT_LIMIT)
+    with ThreadPoolExecutor(max_workers=max(1, len(music))) as executor:
+        match = pick_best_candidate(track, list(executor.map(measure_candidate, music)))
+    if match is None:
+        web = list_search_candidates(f"ytsearch{SEARCH_RESULT_LIMIT}:{track.search_text} official audio",
+                                     SEARCH_RESULT_LIMIT)
+        match = pick_best_candidate(track, web)
+    if match is None:
+        raise FetchError(f"No se encontró en YouTube una versión de «{track.display_name}» "
+                         "que dure lo mismo que en Spotify")
+    return match
+
+
+def fetch_spotify_work(source: str, paths: WorkPaths, title: str | None, force: bool,
+                       existing_work: dict | None, reporter: ProgressReporter) -> None:
+    """Una canción de Spotify: Spotify no se puede descargar, así que se lee su ficha pública y se baja el audio de la
+    mejor coincidencia de YouTube Music o YouTube."""
+    reference = parse_spotify_reference(source)
+    if reference is None:
+        raise FetchError(f"{source} no es una canción de Spotify")
+    track_id = reference[1]
+    original = paths.find_original()
+    needs_download = force or original is None
+    track: SpotifyTrack | None = None
+    if existing_work is not None and not needs_download:
+        identity = existing_work
+        reporter.skip("read-spotify")
+    else:
+        with reporter.step("read-spotify"):
+            try:
+                track = fetch_spotify_track(track_id)
+            except MediaError as error:
+                raise FetchError(str(error)) from error
+            identity = existing_work or {
+                "id": f"spotify-{track_id}", "title": title or track.display_name,
+                "source_url": f"https://open.spotify.com/track/{track_id}", "uploader": ", ".join(track.artists),
+            }
+    if needs_download and track is not None:
+        with reporter.step("find-youtube"):
+            match = find_youtube_match(track)
+        original = download_audio_original(match.url, paths, reporter)
+        verify_original(original, track.duration, reporter)
+    else:
+        for step in ("find-youtube", "download-audio", "verify"):
+            reporter.skip(step)
+    if original is None:
+        raise FetchError("No hay audio de la canción de Spotify")
+    finish_audio_work(paths, original, identity, force, reporter)
+
+
+def fetch_work(
+    source: str,
+    work_dir: str | Path,
+    title: str | None = None,
+    force: bool = False,
+    reporter: ProgressReporter | None = None,
+) -> WorkPaths:
+    """Arma la carpeta de obra desde una URL (cualquier sitio de yt-dlp o una canción de Spotify) o un archivo local
+    (video, audio o MIDI) y devuelve sus rutas.
+
+    Anuncia el plan de pasos y su avance por `reporter` (por omisión, stdout). Lanza FetchError si algún paso falla.
+    """
+    reporter = reporter or ProgressReporter()
+    local_file, url_kind, media_kind = resolve_source(source)
+    reporter.plan(plan_for(local_file, url_kind, media_kind))
+    paths = WorkPaths(Path(work_dir).expanduser().resolve())
+    paths.video_dir.mkdir(parents=True, exist_ok=True)
+    paths.transcription_dir.mkdir(parents=True, exist_ok=True)
+    existing_work = read_existing_work(paths, force)
+    if media_kind == MediaKind.MIDI and local_file is not None:
+        fetch_midi_work(local_file, paths, title, force, existing_work, reporter)
+    elif media_kind == MediaKind.AUDIO and local_file is not None:
+        fetch_audio_file_work(local_file, paths, title, force, existing_work, reporter)
+    elif url_kind == UrlKind.SPOTIFY_TRACK:
+        fetch_spotify_work(source, paths, title, force, existing_work, reporter)
+    else:
+        fetch_video_work(source, local_file, paths, title, force, existing_work, reporter)
     print(f"Listo: {paths.root}", file=sys.stderr)
     return paths
 

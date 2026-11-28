@@ -7,17 +7,10 @@ from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QObject, QProcess, Signal
 
+from piano_lab.soundfont import build_fluidsynth_command, find_soundfont_file
 from piano_lab.work import WorkPaths
 
 logger = logging.getLogger(__name__)
-
-SOUNDFONT_CANDIDATES = (
-    Path("/usr/share/sounds/sf2/FluidR3_GM.sf2"),
-    Path("/usr/share/sounds/sf2/default-GM.sf2"),
-    Path("/usr/share/sounds/sf2/TimGM6mb.sf2"),
-)
-SAMPLE_RATE = 44100
-OUTPUT_GAIN = 0.7
 
 
 class RenderError(RuntimeError):
@@ -25,9 +18,9 @@ class RenderError(RuntimeError):
 
 
 def find_soundfont() -> Path:
-    for candidate in SOUNDFONT_CANDIDATES:
-        if candidate.is_file():
-            return candidate
+    soundfont = find_soundfont_file()
+    if soundfont is not None:
+        return soundfont
     raise RenderError(QCoreApplication.translate(
         "MidiRenderer", "No General MIDI soundfont found: install fluid-soundfont-gm (sudo apt-get install fluid-soundfont-gm)"
     ))
@@ -45,13 +38,6 @@ def is_cache_current(paths: WorkPaths, source: str) -> bool:
     sources = [paths.midi_file(source), paths.notes_file(source)]
     newest = max((path.stat().st_mtime for path in sources if path.is_file()), default=0.0)
     return wav.stat().st_mtime >= newest
-
-
-def build_fluidsynth_command(fluidsynth: str, soundfont: Path, midi: Path, output: Path) -> list[str]:
-    return [
-        fluidsynth, "-ni", "-g", str(OUTPUT_GAIN), "-r", str(SAMPLE_RATE), "-T", "wav",
-        "-F", str(output), str(soundfont), str(midi),
-    ]
 
 
 class MidiRenderer(QObject):
