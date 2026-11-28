@@ -99,9 +99,10 @@ def test_restante_del_cli_en_el_ultimo_paso_y_pendiente_si_quedan_mas():
 
 
 def test_dependencias_transitivas():
-    # score se arma con cualquier fuente de notas (requires_any): no depende de un paso en particular.
-    assert dependent_stages("transcribe-audio") == set()
-    assert dependent_stages("fetch") >= {"transcribe-audio", "analyze", "pdf2midi"}
+    # score se arma con las notas de la transcripción (requires_any): si esta falla, score no corre.
+    assert dependent_stages("transcribe-audio") == {"score"}
+    assert dependent_stages("analyze") == set()
+    assert dependent_stages("fetch") >= {"transcribe-audio", "analyze", "pdf2midi", "score"}
 
 
 def linea(**campos) -> str:
@@ -140,10 +141,19 @@ def test_si_falla_un_paso_se_cancela_lo_que_lo_necesitaba(qapp, tmp_path, monkey
     cola._finish(fetch, JobStatus.FAILED, exit_code=1)
     estados = {job.stage: job.status for job in grupo.jobs}
     assert estados == {"fetch": JobStatus.FAILED, "transcribe-audio": JobStatus.CANCELLED,
-                       "analyze": JobStatus.CANCELLED, "score": JobStatus.QUEUED}
+                       "analyze": JobStatus.CANCELLED, "score": JobStatus.CANCELLED}
     assert grupo.jobs[1].error
-    assert grupo.status == JobStatus.QUEUED
+    assert grupo.status == JobStatus.FAILED
     assert 0.0 <= grupo.overall_fraction() < 1.0
+
+
+def test_si_falla_la_transcripcion_la_partitura_encolada_no_corre(cola_sin_procesos, tmp_path):
+    pedidos = [JobRequest(paso, [paso, str(tmp_path)], paso) for paso in ("transcribe-audio", "analyze", "score")]
+    transcripcion, analisis, partitura = cola_sin_procesos.enqueue_group("Importar", tmp_path, pedidos).jobs
+    cola_sin_procesos._finish(transcripcion, JobStatus.FAILED, 1)
+    assert partitura.status == JobStatus.CANCELLED
+    assert partitura.error == ErrorInfo("step-not-run")
+    assert analisis.status == JobStatus.RUNNING
 
 
 def test_respaldo_que_falla_hace_fallar_el_trabajo_sin_correrlo(qapp, tmp_path):

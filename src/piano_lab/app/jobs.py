@@ -293,12 +293,13 @@ def settle_steps(job: Job, now: float) -> None:
 
 
 def dependent_stages(stage: str) -> set[str]:
-    """Pasos que necesitan (directa o indirectamente, por `requires`) a `stage`."""
+    """Pasos que necesitan (directa o indirectamente, por `requires` o `requires_any`) a `stage`: si `stage` falla,
+    la partitura no tiene de dónde sacar las notas y no debe correr."""
     found: set[str] = set()
     frontier = {stage}
     while frontier:
         frontier = {other.id for other in STAGES_BY_ID.values()
-                    if set(other.requires) & frontier and other.id not in found}
+                    if {*other.requires, *other.requires_any} & frontier and other.id not in found}
         found |= frontier
     return found
 
