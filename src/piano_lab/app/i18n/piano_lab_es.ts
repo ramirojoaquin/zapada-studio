@@ -710,116 +710,126 @@
         <translation>{rate} cuadros/s</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="156"/>
+        <location filename="../step_labels.py" line="155"/>
+        <source>on GPU</source>
+        <translation>en GPU</translation>
+    </message>
+    <message>
+        <location filename="../step_labels.py" line="157"/>
+        <source>on CPU (slower)</source>
+        <translation>en CPU (más lento)</translation>
+    </message>
+    <message>
+        <location filename="../step_labels.py" line="165"/>
         <source>almost done</source>
         <translation>casi listo</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="157"/>
+        <location filename="../step_labels.py" line="166"/>
         <source>{time} left</source>
         <translation>faltan {time}</translation>
     </message>
     <message>
         <location filename="../job_widgets.py" line="139"/>
-        <location filename="../job_widgets.py" line="160"/>
+        <location filename="../job_widgets.py" line="161"/>
         <source>Already done</source>
         <translation>Ya estaba hecho</translation>
     </message>
     <message>
         <location filename="../job_widgets.py" line="141"/>
-        <location filename="../job_widgets.py" line="162"/>
+        <location filename="../job_widgets.py" line="163"/>
         <source>Not run</source>
         <translation>No corrió</translation>
     </message>
     <message>
-        <location filename="../job_widgets.py" line="324"/>
+        <location filename="../job_widgets.py" line="325"/>
         <source>Waiting for the step plan...</source>
         <translation>Esperando el plan de pasos...</translation>
     </message>
     <message>
-        <location filename="../job_widgets.py" line="323"/>
+        <location filename="../job_widgets.py" line="324"/>
         <source>Waiting to start</source>
         <translation>Esperando para arrancar</translation>
     </message>
     <message>
-        <location filename="../job_widgets.py" line="375"/>
+        <location filename="../job_widgets.py" line="376"/>
         <source>Show log</source>
         <translation>Ver log</translation>
     </message>
     <message>
-        <location filename="../job_widgets.py" line="375"/>
+        <location filename="../job_widgets.py" line="376"/>
         <source>Hide log</source>
         <translation>Ocultar log</translation>
     </message>
     <message>
-        <location filename="../job_widgets.py" line="379"/>
+        <location filename="../job_widgets.py" line="380"/>
         <source>The program has not written anything yet</source>
         <translation>El programa todavía no escribió nada</translation>
     </message>
     <message>
-        <location filename="../job_widgets.py" line="414"/>
+        <location filename="../job_widgets.py" line="415"/>
         <source>Cancel this job</source>
         <translation>Cancelar este trabajo</translation>
     </message>
     <message>
-        <location filename="../job_widgets.py" line="416"/>
+        <location filename="../job_widgets.py" line="417"/>
         <source>Show import progress</source>
         <translation>Ver el progreso de la importación</translation>
     </message>
     <message>
-        <location filename="../job_widgets.py" line="487"/>
+        <location filename="../job_widgets.py" line="488"/>
         <source>Show steps</source>
         <translation>Ver pasos</translation>
     </message>
     <message>
-        <location filename="../job_widgets.py" line="487"/>
+        <location filename="../job_widgets.py" line="488"/>
         <source>Hide steps</source>
         <translation>Ocultar pasos</translation>
     </message>
     <message>
-        <location filename="../job_widgets.py" line="524"/>
+        <location filename="../job_widgets.py" line="525"/>
         <source>Queued</source>
         <translation>En cola</translation>
     </message>
     <message>
-        <location filename="../job_widgets.py" line="528"/>
+        <location filename="../job_widgets.py" line="529"/>
         <source>Starting...</source>
         <translation>Arrancando...</translation>
     </message>
     <message>
-        <location filename="../job_widgets.py" line="533"/>
-        <location filename="../job_widgets.py" line="658"/>
+        <location filename="../job_widgets.py" line="536"/>
+        <location filename="../job_widgets.py" line="661"/>
         <source>Finished at {time}</source>
         <translation>Terminó a las {time}</translation>
     </message>
     <message>
-        <location filename="../job_widgets.py" line="537"/>
+        <location filename="../job_widgets.py" line="540"/>
         <source>Failed at {step} ({time})</source>
         <translation>Falló en {step} ({time})</translation>
     </message>
     <message>
-        <location filename="../job_widgets.py" line="538"/>
+        <location filename="../job_widgets.py" line="541"/>
         <source>Failed ({time})</source>
         <translation>Falló ({time})</translation>
     </message>
     <message>
-        <location filename="../job_widgets.py" line="539"/>
-        <location filename="../job_widgets.py" line="662"/>
+        <location filename="../job_widgets.py" line="542"/>
+        <location filename="../job_widgets.py" line="665"/>
         <source>Cancelled ({time})</source>
         <translation>Cancelado ({time})</translation>
     </message>
     <message>
-        <location filename="../job_widgets.py" line="591"/>
+        <location filename="../job_widgets.py" line="594"/>
         <source>Cancel the remaining steps</source>
         <translation>Cancelar los pasos que faltan</translation>
     </message>
     <message>
-        <location filename="../job_widgets.py" line="653"/>
+        <location filename="../job_widgets.py" line="656"/>
         <source>Step {number} of {total}</source>
         <translation>Paso {number} de {total}</translation>
     </message>
     <message>
-        <location filename="../job_widgets.py" line="661"/>
+        <location filename="../job_widgets.py" line="664"/>
         <source>{step} failed ({time})</source>
         <translation>Falló {step} ({time})</translation>
     </message>
@@ -1984,42 +1994,52 @@ Detalle: {error}</translation>
 <context>
     <name>Settings</name>
     <message>
-        <location filename="../settings.py" line="27"/>
+        <location filename="../settings.py" line="28"/>
         <source>Below the video</source>
         <translation>Debajo del video</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="24"/>
+        <location filename="../settings.py" line="25"/>
         <source>Hidden</source>
         <translation>Oculto</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="25"/>
+        <location filename="../settings.py" line="26"/>
         <source>Over the video keys</source>
         <translation>Sobre las teclas del video</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="26"/>
+        <location filename="../settings.py" line="27"/>
         <source>Floating panel</source>
         <translation>Panel flotante</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="30"/>
+        <location filename="../settings.py" line="31"/>
+        <source>Automatic (GPU if available)</source>
+        <translation>Automático (GPU si hay)</translation>
+    </message>
+    <message>
+        <location filename="../settings.py" line="32"/>
+        <source>CPU only</source>
+        <translation>Solo CPU</translation>
+    </message>
+    <message>
+        <location filename="../settings.py" line="35"/>
         <source>Best available</source>
         <translation>La mejor disponible</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="31"/>
+        <location filename="../settings.py" line="36"/>
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="32"/>
+        <location filename="../settings.py" line="37"/>
         <source>Score (OMR)</source>
         <translation>Partitura (OMR)</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="33"/>
+        <location filename="../settings.py" line="38"/>
         <source>MIDI file</source>
         <translation>Archivo MIDI</translation>
     </message>
@@ -2027,35 +2047,45 @@ Detalle: {error}</translation>
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../settings.py" line="177"/>
-        <location filename="../settings.py" line="200"/>
+        <location filename="../settings.py" line="191"/>
+        <location filename="../settings.py" line="224"/>
         <source>Settings</source>
         <translation>Ajustes</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="204"/>
+        <location filename="../settings.py" line="221"/>
+        <source>Transcription processor</source>
+        <translation>Procesador de la transcripción</translation>
+    </message>
+    <message>
+        <location filename="../settings.py" line="228"/>
         <source>Language</source>
         <translation>Idioma</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="205"/>
+        <location filename="../settings.py" line="229"/>
         <source>Default notes source</source>
         <translation>Fuente de notas por defecto</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="206"/>
+        <location filename="../settings.py" line="230"/>
         <source>Falling notes lookahead</source>
         <translation>Anticipación de las notas que caen</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="207"/>
+        <location filename="../settings.py" line="231"/>
         <source>Keyboard in fullscreen</source>
         <translation>Teclado en pantalla completa</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="208"/>
+        <location filename="../settings.py" line="233"/>
         <source>Lookahead is how many seconds of upcoming notes the falling view shows. Each work remembers its own once you change it.</source>
         <translation>La anticipación es cuántos segundos de notas por venir muestra la vista de notas que caen. Cada obra recuerda la suya cuando la cambiás.</translation>
+    </message>
+    <message>
+        <location filename="../settings.py" line="251"/>
+        <source>Transcription and beat tracking use the NVIDIA GPU when there is one. CPU only is slower but works on any computer.</source>
+        <translation>La transcripción y el seguimiento de pulsos usan la GPU NVIDIA cuando hay una. Solo CPU es más lento pero funciona en cualquier computadora.</translation>
     </message>
 </context>
 <context>

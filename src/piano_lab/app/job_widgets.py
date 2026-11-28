@@ -24,8 +24,8 @@ from piano_lab.app.step_groups import StepGroup, job_groups
 from piano_lab.errors import NO_ERROR, ErrorInfo
 from piano_lab.app.progress_track import ProgressTrack, StatusGlyph
 from piano_lab.app.step_labels import (
-    byte_scale, format_bytes, format_clock, format_progress_detail, format_remaining, group_label, group_title,
-    job_title, step_label,
+    byte_scale, format_bytes, format_clock, format_device, format_progress_detail, format_remaining, group_label,
+    group_title, job_title, step_label,
 )
 
 LOG_MAX_BLOCKS = 5000
@@ -132,7 +132,7 @@ def step_detail(step: StepProgress, now: float) -> str:
     if step.status == StepStatus.RUNNING:
         detail = format_progress_detail(step.done, step.total, step.unit, step.rate, True)
         remaining = format_remaining(step.remaining_at(now))
-        return "  ·  ".join(part for part in (detail, remaining) if part)
+        return "  ·  ".join(part for part in (detail, format_device(step.device), remaining) if part)
     if step.status == StepStatus.DONE and step.unit == "bytes" and step.total:
         return format_bytes(step.total, byte_scale(step.total))
     if step.status == StepStatus.SKIPPED:
@@ -154,8 +154,9 @@ def group_detail(group: StepGroup, now: float) -> str:
             detail = format_progress_detail(current.done, current.total, current.unit, current.rate, True)
         else:
             detail = ""
+        device = format_device(next((step.device for step in group.steps if step.device), ""))
         remaining = format_remaining(group.remaining_at(now))
-        return "  ·  ".join(part for part in (detail, remaining) if part)
+        return "  ·  ".join(part for part in (detail, device, remaining) if part)
     if status == StepStatus.SKIPPED:
         return translate("Jobs", "Already done")
     if status == StepStatus.CANCELLED:
@@ -526,7 +527,9 @@ def describe_job_state(job: Job, now: float) -> str:
         current = job.current_step
         if current is None:
             return translate("Jobs", "Starting...")
-        detail = format_progress_detail(current.done, current.total, current.unit, current.rate, True)
+        detail = "  ·  ".join(part for part in (
+            format_progress_detail(current.done, current.total, current.unit, current.rate, True),
+            format_device(next((step.device for step in job.steps if step.device), ""))) if part)
         return f"{step_label(current.id)}  ·  {detail}" if detail else step_label(current.id)
     finished = job.finished_wall.strftime("%H:%M") if job.finished_wall else ""
     if job.status == JobStatus.DONE:

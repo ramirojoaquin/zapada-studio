@@ -4,18 +4,21 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from piano_lab.device import select_device
 from piano_lab.errors import CodedError
 
 CHECKPOINT = Path("<ruta local>")
 
 
 def track_beats(audio_path: Path) -> tuple[list[float], list[float]]:
-    """Pulsos y tiempos fuertes en segundos. Corre en CPU: la GPU la usa la transcripción."""
+    """Pulsos y tiempos fuertes en segundos. Corre en la GPU si hay una y la app no pidió solo CPU
+    (PIANO_LAB_DEVICE, ver piano_lab.device); en CPU usa los hilos medidos y baja la prioridad del proceso."""
+    import torch
     from beat_this.inference import File2Beats
 
     if not CHECKPOINT.is_file():
         raise CodedError("beat-model-missing", path=str(CHECKPOINT))
-    tracker = File2Beats(checkpoint_path=str(CHECKPOINT), device="cpu", dbn=False)
+    tracker = File2Beats(checkpoint_path=str(CHECKPOINT), device=select_device(torch), dbn=False)
     beats, downbeats = tracker(str(audio_path))
     return [float(value) for value in beats], [float(value) for value in downbeats]
 
