@@ -22,7 +22,9 @@ from piano_lab.app.i18n import install_language
 from piano_lab.app.icons import icon
 from piano_lab.app.jobs import Job, JobQueue, JobStatus
 from piano_lab.app.jobs_panel import JobsPanel
-from piano_lab.app.library_view import LibraryView, NewWorkDialog, NewWorkRequest, PipelineDialog
+from piano_lab.app.import_progress import ImportProgressDialog
+from piano_lab.app.import_session import ImportSession, NewWorkRequest
+from piano_lab.app.library_view import LibraryView, NewWorkDialog
 from piano_lab.app.pipeline_runner import PipelineRunner
 from piano_lab.app.settings import AppSettings, SettingsDialog
 from piano_lab.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, tooltip_for, translated
@@ -102,8 +104,8 @@ class MainWindow(QMainWindow):
         self.stack = QStackedWidget()
         self.stack.addWidget(self.library_view)
         self.stack.addWidget(self.work_view)
-        self.fetch_requests: dict[int, NewWorkRequest] = {}
-        self.fetch_targets: dict[int, Path] = {}
+        self.import_sessions: list[ImportSession] = []
+        self.import_dialogs: dict[ImportSession, ImportProgressDialog] = {}
         self.has_unseen_failure = False
         self._is_closing = False
         self._is_switching_fullscreen = False
@@ -175,9 +177,11 @@ class MainWindow(QMainWindow):
         self.library_view.url_dropped.connect(lambda url: self._ask_new_work(is_url=True, source=url))
         self.library_view.file_dropped.connect(lambda path: self._ask_new_work(is_url=False, source=path))
         self.library_view.pipeline_requested.connect(self.show_pipeline_status)
+        self.library_view.import_requested.connect(self.show_import_progress)
         self.work_view.library_requested.connect(self.show_library)
         self.work_view.job_queued.connect(self._on_job_queued)
         self.jobs_panel.job_queued.connect(self._on_job_queued)
+        self.jobs_panel.import_requested.connect(lambda job: self.show_import_progress(job.work_root))
         self.jobs_dock.visibilityChanged.connect(self._on_jobs_visibility)
         self.work_view.message_posted.connect(self.toasts.show_message)
         self.library_view.message_posted.connect(self.toasts.show_message)
@@ -367,20 +371,41 @@ class MainWindow(QMainWindow):
         if not request.source:
             QMessageBox.warning(self, title, self.tr("The URL or the file is missing."))
             return
+        self.start_import(request)
+
+    def start_import(self, request: NewWorkRequest) -> ImportSession | None:
+        """Encola el fetch de una obra nueva y abre el diálogo de progreso; el pipeline sigue solo al terminar."""
         try:
             target = self._target_folder(request)
         except library.LibraryError as error:
-            QMessageBox.warning(self, title, self.tr("Could not prepare the folder for the new work.\n\nDetails: {detail}")
-                                .format(detail=error))
-            return
+            QMessageBox.warning(self, self.tr("New work"), self.tr(
+                "Could not prepare the folder for the new work.\n\nDetails: {detail}").format(detail=error))
+            return None
         arguments = ["fetch", request.source, str(target)]
         if request.name:
             arguments += ["--title", request.name]
-        label = self.tr("Import video: {name}").format(name=request.name or request.source)
-        job = self.queue.enqueue(label, arguments, target, "fetch", work_title=request.name or request.source)
-        self.fetch_requests[job.id] = request
-        self.fetch_targets[job.id] = target
-        self._on_job_queued(label)
+        title = request.name or request.source
+        label = self.tr("Import video: {name}").format(name=title)
+        job = self.queue.enqueue(label, arguments, target, "fetch", work_title=title)
+        session = ImportSession(self.queue, self.runner, request, title, target, job, self)
+        dialog = ImportProgressDialog(session, self)
+        dialog.open_requested.connect(self.open_work)
+        self.import_sessions.append(session)
+        self.import_dialogs[session] = dialog
+        dialog.show()
+        return session
+
+    def show_import_progress(self, root: Path) -> None:
+        """Reabre el diálogo de la importación de esa obra (desde su tarjeta o desde el panel de trabajos)."""
+        session = next((session for session in self.import_sessions
+                        if root in (session.root, session.fetch_job.work_root)), None)
+        if session is None:
+            self.toasts.show_message(self.tr("There is no import in progress for this work."), "info")
+            return
+        dialog = self.import_dialogs[session]
+        dialog.show()
+        dialog.raise_()
+        dialog.activateWindow()
 
     @staticmethod
     def _target_folder(request: NewWorkRequest) -> Path:
@@ -397,14 +422,16 @@ class MainWindow(QMainWindow):
                                      self.tr("Show details"), lambda: self.show_jobs(job))
         elif job.status == JobStatus.DONE and not is_panel_visible:
             self.toasts.show_message(self.tr("Job finished: {label}").format(label=job.label), "success")
-        request = self.fetch_requests.pop(job.id, None)
-        target = self.fetch_targets.pop(job.id, None)
-        if request is None or target is None or job.status != JobStatus.DONE:
+        session = next((session for session in self.import_sessions if session.fetch_job is job), None)
+        if session is None or job.status != JobStatus.DONE or not session.pending_stages:
             return
-        if not request.is_quick and not request.name:
+        target = job.work_root
+        if not session.request.is_quick and not session.request.name:
             target = self._promote_to_project(target)
         self.library_view.refresh()
-        self._offer_pipeline(target)
+        entry = library.read_work_entry(target, is_quick=target.parent == library.QUICK_ROOT)
+        session.update_work(target, entry.title if entry else session.title)
+        session.start_pipeline(target)
 
     def _promote_to_project(self, quick_target: Path) -> Path:
         """Sin nombre explícito, el proyecto lleva el título del video."""
@@ -419,15 +446,6 @@ class MainWindow(QMainWindow):
                 "Could not create the project: the work stays as a quick work in {path}.\n\nDetails: {error}").format(
                 error=error, path=quick_target))
             return quick_target
-
-    def _offer_pipeline(self, target: Path) -> None:
-        entry = library.read_work_entry(target, is_quick=target.parent == library.QUICK_ROOT)
-        title = entry.title if entry else target.name
-        dialog = PipelineDialog(title, self.runner.includes_video(target), self)
-        if dialog.exec() == PipelineDialog.DialogCode.Accepted:
-            group = self.runner.run_full_pipeline(target, dialog.includes_video())
-            self._on_job_queued(group.label)
-        self.open_work(target)
 
     def closeEvent(self, event) -> None:
         if self.queue.has_active_jobs():

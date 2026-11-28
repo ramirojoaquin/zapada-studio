@@ -124,7 +124,8 @@ def build_style_sheet() -> str:
         "accent_pressed": ACCENT_PRESSED.name(), "accent_soft": rgba(ACCENT_SOFT), "on_accent": ON_ACCENT.name(),
         "danger": DANGER.name(), "danger_line": rgba(with_alpha(DANGER, 110)), "danger_soft": rgba(with_alpha(DANGER, 22)),
         "accent_line": rgba(with_alpha(ACCENT, 120)), "accent_faint": rgba(with_alpha(ACCENT, 16)),
-        "success": SUCCESS.name(), "overlay": rgba(OVERLAY), "radius": RADIUS, "radius_small": RADIUS_SMALL,
+        "success": SUCCESS.name(), "success_soft": rgba(with_alpha(SUCCESS, 28)), "overlay": rgba(OVERLAY),
+        "radius": RADIUS, "radius_small": RADIUS_SMALL,
         "font": FONT_FAMILY, "size": FONT_SIZE, "small": FONT_SIZE_SMALL, "caption": FONT_SIZE_CAPTION,
         "title": FONT_SIZE_TITLE, "display": FONT_SIZE_DISPLAY,
     }
@@ -319,6 +320,31 @@ QLabel#StageLabel[tone="not-applicable"] {{ color: {faint}; font-weight: 500; }}
 QLabel#StageStatus {{ color: {muted}; font-size: {small}px; }}
 #ConfirmStrip {{ background: {accent_soft}; border: 1px solid {accent_line}; border-radius: {radius_small}px; }}
 QLabel#ConfirmText {{ font-size: {small}px; }}
+/* Diálogo de progreso de una importación */
+QScrollArea#ImportScroll, QWidget#ImportRows {{ background: transparent; border: none; }}
+QLabel#ImportTitle {{ font-size: {title}px; font-weight: 600; }}
+#ImportRow {{ border-radius: {radius_small}px; }}
+#ImportRow[state="running"] {{ background: {accent_faint}; }}
+#ImportRow[state="failed"] {{ background: {danger_soft}; }}
+QLabel#ImportLabel {{ color: {text}; }}
+QLabel#ImportLabel[state="running"] {{ font-weight: 600; }}
+QLabel#ImportLabel[state="pending"], QLabel#ImportLabel[state="skipped"], QLabel#ImportLabel[state="cancelled"] {{
+    color: {faint};
+}}
+QLabel#ImportLabel[state="failed"] {{ color: {danger}; }}
+QLabel#ImportDetail {{ color: {muted}; font-size: {caption}px; }}
+QLabel#ImportBadge {{
+    color: {muted}; background: {raised}; font-size: {caption}px; font-weight: 600; padding: 2px 8px;
+    border-radius: 9px;
+}}
+QLabel#ImportBadge[state="running"] {{ color: {accent}; background: {accent_soft}; }}
+QLabel#ImportBadge[state="done"] {{ color: {success}; background: {success_soft}; }}
+QLabel#ImportBadge[state="failed"] {{ color: {danger}; background: {danger_soft}; }}
+QLabel#ImportBadge[state="pending"], QLabel#ImportBadge[state="skipped"], QLabel#ImportBadge[state="cancelled"] {{
+    color: {faint};
+}}
+QLabel#ImportStatus[tone="danger"] {{ color: {danger}; }}
+QLabel#ImportStatus[tone="success"] {{ color: {success}; }}
 QFormLayout QLabel {{ color: {muted}; }}
 """
 

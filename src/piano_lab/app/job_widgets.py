@@ -299,6 +299,7 @@ class JobSection(QWidget):
     desplegarlo, sus pasos, el error y el log. `is_nested` es la variante compacta dentro de un grupo."""
 
     cancel_requested = Signal(object)
+    import_requested = Signal(object)
     expanded_changed = Signal()
 
     def __init__(self, job: Job, is_nested: bool = False, parent: QWidget | None = None) -> None:
@@ -315,6 +316,9 @@ class JobSection(QWidget):
         self.times.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self.cancel_button = IconButton("ph.x", translate("Jobs", "Cancel this job"), size=26)
         self.cancel_button.clicked.connect(lambda: self.cancel_requested.emit(self.job))
+        self.import_button = IconButton("ph.arrow-line-down", translate("Jobs", "Show import progress"), size=26)
+        self.import_button.clicked.connect(lambda: self.import_requested.emit(self.job))
+        self.import_button.setVisible(job.stage == "fetch" and not is_nested)
         self.expand_button = IconButton("ph.caret-down", translate("Jobs", "Show steps"), size=26)
         self.expand_button.clicked.connect(self.toggle_expanded)
         titles = QVBoxLayout()
@@ -328,6 +332,7 @@ class JobSection(QWidget):
         header.addWidget(self.glyph, 0, Qt.AlignmentFlag.AlignTop if not is_nested else Qt.AlignmentFlag.AlignVCenter)
         header.addLayout(titles, 1)
         header.addWidget(self.times)
+        header.addWidget(self.import_button)
         header.addWidget(self.cancel_button)
         header.addWidget(self.expand_button)
         self.track = ProgressTrack(3 if is_nested else 4)
