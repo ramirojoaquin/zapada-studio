@@ -77,11 +77,11 @@ def prerequisite_stages(stage: str) -> set[str]:
 
 
 def pipeline_steps(kind: MediaKind = MediaKind.VIDEO) -> list[str]:
-    """Pasos del pipeline completo en orden: el audio primero para tener piano roll cuanto antes. Una obra MIDI ya
-    trae sus notas: solo se analiza su audio."""
+    """Pasos del pipeline completo en orden: el audio primero para tener piano roll cuanto antes, y la partitura al
+    final para que ya exista al terminar la importación. Una obra MIDI ya trae sus notas: no se transcribe."""
     if kind == MediaKind.MIDI:
-        return ["analyze"]
-    return ["transcribe-audio", "analyze"]
+        return ["analyze", "score"]
+    return ["transcribe-audio", "analyze", "score"]
 
 
 @dataclass(frozen=True)
@@ -113,7 +113,7 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
     if stage == "score":
         source = score_source(paths) or NOTE_SOURCE_ORDER[0]
         outputs = [paths.score_dir / f"{source}.{suffix}" for suffix in ("musicxml", "pdf", "tempo.json")]
-        return outputs, [paths.notes_file(source)]
+        return outputs, [paths.notes_file(source), paths.hands_file(source)]
     if stage == "pdf2midi":
         return [paths.score_dir / "omr.musicxml", paths.score_dir / "omr.pdf", paths.notes_file("omr"),
                 midi / "omr.mid"], []
