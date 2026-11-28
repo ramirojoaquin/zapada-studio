@@ -63,12 +63,12 @@
 <context>
     <name>EditWorkDialog</name>
     <message>
-        <location filename="../library_view.py" line="701"/>
+        <location filename="../library_view.py" line="707"/>
         <source>Edit work</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="705"/>
+        <location filename="../library_view.py" line="711"/>
         <source>Title</source>
         <translation>Título</translation>
     </message>
@@ -1010,22 +1010,22 @@
         <translation>Sus medios, notas, marcadores y análisis van a la papelera del sistema, así que podés recuperarlos desde ahí.</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="729"/>
+        <location filename="../library_view.py" line="735"/>
         <source>Recreate work</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="730"/>
+        <location filename="../library_view.py" line="736"/>
         <source>Recreate &quot;{title}&quot; from its source?</source>
         <translation>¿Recrear &quot;{title}&quot; desde su fuente?</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="732"/>
+        <location filename="../library_view.py" line="738"/>
         <source>The source is imported again and every step runs again. A copy of the previous results goes to Transcripcion/backups first.</source>
         <translation>La fuente se importa de nuevo y corren todos los pasos otra vez. Antes se guarda una copia de los resultados anteriores en Transcripcion/backups.</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="735"/>
+        <location filename="../library_view.py" line="741"/>
         <source>Recreate</source>
         <translation>Recrear</translation>
     </message>
@@ -1431,6 +1431,11 @@ Detalle: {error}</translation>
         <source>Name</source>
         <translation>Nombre</translation>
     </message>
+    <message>
+        <location filename="../library_view.py" line="684"/>
+        <source>MusicXML and MuseScore files are exact; PDFs and images are read optically and may have mistakes.</source>
+        <translation>Los archivos MusicXML y MuseScore son exactos; los PDF y las imágenes se leen ópticamente y pueden tener errores.</translation>
+    </message>
 </context>
 <context>
     <name>Pipeline</name>
@@ -1486,194 +1491,194 @@ Detalle: {error}</translation>
 <context>
     <name>PipelineView</name>
     <message>
-        <location filename="../pipeline_view.py" line="55"/>
+        <location filename="../pipeline_view.py" line="56"/>
         <source>today at {time}</source>
         <translation>hoy a las {time}</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="63"/>
+        <location filename="../pipeline_view.py" line="64"/>
         <source>{count} more</source>
         <translation>{count} más</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="76"/>
+        <location filename="../pipeline_view.py" line="77"/>
         <source>The notes come from the MIDI file</source>
         <translation>Las notas vienen del archivo MIDI</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="77"/>
+        <location filename="../pipeline_view.py" line="78"/>
         <source>A MIDI work already has its notes: there is nothing to transcribe</source>
         <translation>Una obra MIDI ya tiene sus notas: no hay nada que transcribir</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="71"/>
+        <location filename="../pipeline_view.py" line="72"/>
         <source>Install fluidsynth and a General MIDI soundfont, then import the file again</source>
         <translation>Instalá fluidsynth y un soundfont General MIDI, y volvé a importar el archivo</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="73"/>
+        <location filename="../pipeline_view.py" line="74"/>
         <source>The notes come from the score</source>
         <translation>Las notas vienen de la partitura</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="74"/>
+        <location filename="../pipeline_view.py" line="75"/>
         <source>A score work already has its notes and its score: there is nothing to transcribe or draw</source>
         <translation>Una obra de partitura ya tiene sus notas y su partitura: no hay nada que transcribir ni dibujar</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="82"/>
+        <location filename="../pipeline_view.py" line="83"/>
         <source>Needs {steps} first</source>
         <translation>Necesita antes: {steps}</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="89"/>
+        <location filename="../pipeline_view.py" line="90"/>
         <source>Replaces {files}. A copy goes to Transcripcion/backups first.</source>
         <translation>Reemplaza {files}. Antes se copia a Transcripcion/backups.</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="92"/>
+        <location filename="../pipeline_view.py" line="93"/>
         <source>{files} are made again from the source, without a copy.</source>
         <translation>{files} se vuelven a sacar de la fuente, sin copia.</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="94"/>
+        <location filename="../pipeline_view.py" line="95"/>
         <source>There is nothing to replace.</source>
         <translation>No hay nada que reemplazar.</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="117"/>
+        <location filename="../pipeline_view.py" line="118"/>
         <source>in {duration}</source>
         <translation>en {duration}</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="127"/>
+        <location filename="../pipeline_view.py" line="128"/>
         <source>Running</source>
         <translation>En curso</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="129"/>
+        <location filename="../pipeline_view.py" line="130"/>
         <source>Running {percent}%</source>
         <translation>En curso {percent}%</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="137"/>
+        <location filename="../pipeline_view.py" line="138"/>
         <source>Failed: {error}</source>
         <translation>Falló: {error}</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="138"/>
+        <location filename="../pipeline_view.py" line="139"/>
         <source>Failed</source>
         <translation>Falló</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="164"/>
-        <location filename="../pipeline_view.py" line="293"/>
-        <location filename="../pipeline_view.py" line="373"/>
+        <location filename="../pipeline_view.py" line="165"/>
+        <location filename="../pipeline_view.py" line="305"/>
+        <location filename="../pipeline_view.py" line="385"/>
         <source>Run</source>
         <translation>Correr</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="429"/>
+        <location filename="../pipeline_view.py" line="441"/>
         <source>Steps of this work</source>
         <translation>Pasos de esta obra</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="433"/>
+        <location filename="../pipeline_view.py" line="445"/>
         <source>Show progress</source>
         <translation>Ver el progreso</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="470"/>
+        <location filename="../pipeline_view.py" line="482"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
         <translation>Abrí una obra, o elegí &quot;Ver pasos&quot; en una obra de la biblioteca, para ver acá sus pasos.</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="205"/>
+        <location filename="../pipeline_view.py" line="209"/>
         <source>Keep</source>
         <translation>Conservar</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="206"/>
-        <location filename="../pipeline_view.py" line="289"/>
-        <location filename="../pipeline_view.py" line="369"/>
+        <location filename="../pipeline_view.py" line="210"/>
+        <location filename="../pipeline_view.py" line="301"/>
+        <location filename="../pipeline_view.py" line="381"/>
         <source>Redo</source>
         <translation>Rehacer</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="324"/>
+        <location filename="../pipeline_view.py" line="336"/>
         <source>Queued</source>
         <translation>En cola</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="114"/>
+        <location filename="../pipeline_view.py" line="115"/>
         <source>Done {when}</source>
         <translation>Hecho {when}</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="119"/>
+        <location filename="../pipeline_view.py" line="120"/>
         <source>from the {source} notes</source>
         <translation>con las notas de {source}</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="167"/>
+        <location filename="../pipeline_view.py" line="168"/>
         <source>Show what the last run did</source>
         <translation>Ver qué hizo la última corrida</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="192"/>
+        <location filename="../pipeline_view.py" line="193"/>
         <source>This step has not run since the app opened.</source>
         <translation>Este paso no corrió desde que se abrió la aplicación.</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="345"/>
+        <location filename="../pipeline_view.py" line="357"/>
         <source>Outdated: {file} changed after it</source>
         <translation>Desactualizado: {file} cambió después</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="290"/>
-        <location filename="../pipeline_view.py" line="360"/>
+        <location filename="../pipeline_view.py" line="302"/>
+        <location filename="../pipeline_view.py" line="372"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="290"/>
-        <location filename="../pipeline_view.py" line="366"/>
+        <location filename="../pipeline_view.py" line="302"/>
+        <location filename="../pipeline_view.py" line="378"/>
         <source>Retry</source>
         <translation>Reintentar</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="289"/>
-        <location filename="../pipeline_view.py" line="373"/>
+        <location filename="../pipeline_view.py" line="301"/>
+        <location filename="../pipeline_view.py" line="385"/>
         <source>Run...</source>
         <translation>Correr...</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="349"/>
+        <location filename="../pipeline_view.py" line="361"/>
         <source>Not run</source>
         <translation>Sin correr</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="382"/>
+        <location filename="../pipeline_view.py" line="394"/>
         <source>Runs it again; you confirm first what gets replaced</source>
         <translation>Lo vuelve a correr; antes confirmás qué se reemplaza</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="47"/>
+        <location filename="../pipeline_view.py" line="48"/>
         <source>Import score</source>
         <translation>Importar partitura</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="70"/>
+        <location filename="../pipeline_view.py" line="71"/>
         <source>This work has no rendered audio</source>
         <translation>Esta obra no tiene audio renderizado</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="521"/>
+        <location filename="../pipeline_view.py" line="533"/>
         <source>The work does not say where its video came from</source>
         <translation>La obra no dice de dónde salió su video</translation>
     </message>
     <message>
-        <location filename="../pipeline_view.py" line="527"/>
+        <location filename="../pipeline_view.py" line="539"/>
         <source>Runs in order: {steps}</source>
         <translation>Corre en orden: {steps}</translation>
     </message>
