@@ -174,3 +174,18 @@ class ScoreTiming:
     def onsets(self) -> list[float]:
         """Los instantes en que empieza alguna nota, en orden."""
         return sorted({self._starts[note_id] for note_id in self._starts})
+
+
+def interpolate_anchor(times: Sequence[float], anchors: Sequence[tuple[float, int]], seconds: float) -> tuple[float, int]:
+    """Posición (x, sistema) de un instante entre los puntos (x, sistema) de cada inicio de nota.
+
+    Entre dos puntos del mismo sistema avanza linealmente con el tiempo, así que el cursor no salta de nota en nota;
+    antes del primero se queda en él y entre sistemas distintos se queda en el último punto alcanzado."""
+    index = bisect_right(times, seconds) - 1
+    if index < 0:
+        return anchors[0]
+    x, system = anchors[index]
+    if index + 1 < len(times) and anchors[index + 1][1] == system and times[index + 1] > times[index]:
+        progress = (seconds - times[index]) / (times[index + 1] - times[index])
+        x += (anchors[index + 1][0] - x) * progress
+    return x, system

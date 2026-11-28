@@ -13,6 +13,7 @@ from PySide6.QtTest import QTest
 from piano_lab.app import work_loader
 from piano_lab.app.i18n import install_language
 from piano_lab.app.main_window import MainWindow
+from piano_lab.app.piano_roll import PLAYHEAD_FRACTION
 from piano_lab.app.settings import AppSettings
 from piano_lab.app.view_state import VIEW_FILE_NAME, read_view_file
 from piano_lab.notes_io import write_notes_file
@@ -179,3 +180,68 @@ def test_splitter_sizes_persist_per_roll_mode_and_survive_hiding(qtbot, window, 
     click_header(window, "score")
     click_header(window, "score")
     assert stage.splitter.sizes()[1] >= saved[3]
+
+
+def make_long_score_work(root: Path, measures: int = 60) -> Path:
+    """Una obra con una partitura de muchos compases de negras: la tira es mucho más ancha que el panel."""
+    root = make_work(root)
+    notes = "".join("<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>"
+                    for _ in range(4))
+    header = "<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>"
+    body = "".join(f'<measure number="{number}">{header if number == 1 else ""}{notes}</measure>'
+                   for number in range(1, measures + 1))
+    (root / "Transcripcion" / "score" / "audio.musicxml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><part-list><score-part id="P1">'
+        f'<part-name>Piano</part-name></score-part></part-list><part id="P1">{body}</part></score-partwise>',
+        encoding="utf-8")
+    (root / "Transcripcion" / "obra.json").write_text(json.dumps({"title": "larga", "duration": 200.0}), encoding="utf-8")
+    return root
+
+
+def playhead_x(score_view) -> float:
+    return score_view.view.mapFromScene(score_view.cursor_rect.center()).x()
+
+
+def test_the_strip_scrolls_by_itself_keeping_the_playhead_at_the_fixed_position(qtbot, window, tmp_path, monkeypatch):
+    open_work(qtbot, window, make_long_score_work(tmp_path / "obra"))
+    click_header(window, "score")
+    work_view = window.work_view
+    score_view = work_view.score_view
+    qtbot.waitUntil(lambda: score_view.state == "ready", timeout=60000)
+    QTest.mouseClick(score_view.layout_control._buttons["strip"], LEFT_BUTTON)
+    qtbot.waitUntil(lambda: score_view.state == "ready" and score_view.layout_name == "strip"
+                    and score_view._current.engraved.layout == "strip", timeout=60000)
+    clock = work_view.controller.clock
+    fake = {"now": 0.0}
+    monkeypatch.setattr(clock, "now", lambda monotonic=None: fake["now"])
+    bar = score_view.view.horizontalScrollBar()
+    assert bar.maximum() > 1000
+    fixed_x = PLAYHEAD_FRACTION * score_view.view.viewport().width()
+
+    clock.set_playing(True)
+    values = []
+    for step in range(1, 61):
+        fake["now"] = 5.0 + step * 0.5
+        work_view._repaint_visuals()
+        values.append(bar.value())
+        assert abs(playhead_x(score_view) - fixed_x) <= 1.5
+    assert values == sorted(values) and values[-1] > values[0] + 100
+    assert len(set(values)) > 40  # avanza de a poco, no por saltos de página
+
+    clock.set_playing(False)
+    fake["now"] = 20.0
+    work_view._repaint_visuals()
+    assert abs(playhead_x(score_view) - fixed_x) <= 1.5
+    jumped = bar.value()
+    fake["now"] = 10.0
+    work_view._repaint_visuals()
+    assert bar.value() < jumped
+
+    bar.setValue(0)
+    work_view._repaint_visuals()
+    assert bar.value() == 0  # en pausa y sin cambio de tiempo, la tira queda donde la dejó el usuario
+
+    clock.set_playing(True)
+    fake["now"] = 10.5
+    work_view._repaint_visuals()
+    assert bar.value() > 0 and abs(playhead_x(score_view) - fixed_x) <= 1.5

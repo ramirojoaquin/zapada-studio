@@ -102,3 +102,14 @@ def test_leer_el_mapa_de_tempo_y_sus_errores(tmp_path):
     assert error.value.info.code == "tempo-map-unreadable"
     with pytest.raises(ScoreTimingError):
         read_tempo_grid(tmp_path / "falta.json")
+
+
+def test_interpolate_anchor_advances_linearly_between_notes_of_the_same_system():
+    from piano_lab.app.score_timing import interpolate_anchor
+    times = [0.0, 2.0, 4.0]
+    anchors = [(100.0, 0), (200.0, 0), (400.0, 1)]
+    assert interpolate_anchor(times, anchors, -1.0) == (100.0, 0)
+    assert interpolate_anchor(times, anchors, 1.0) == (150.0, 0)
+    assert interpolate_anchor(times, anchors, 2.0) == (200.0, 0)
+    assert interpolate_anchor(times, anchors, 3.0) == (200.0, 0)  # el siguiente punto es de otro sistema
+    assert interpolate_anchor(times, anchors, 9.0) == (400.0, 1)
