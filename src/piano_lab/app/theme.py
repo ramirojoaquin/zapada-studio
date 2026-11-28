@@ -157,6 +157,7 @@ QToolTip {{
 #Sidebar {{ background: {surface}; border-left: 1px solid {border}; }}
 #ActivityRail {{ background: {bg}; border-left: 1px solid {border}; }}
 #SidebarContent {{ background: {surface}; }}
+#SelectionBar {{ background: {raised}; border: 1px solid {border}; border-radius: {radius}px; }}
 #RollToolbar {{ background: {surface}; border-top: 1px solid {border}; border-bottom: 1px solid {border}; }}
 #NotesStatistics {{ background: {surface}; border-top: 1px solid {border}; }}
 #StatisticsSeparator {{ background: {border_strong}; border: none; }}

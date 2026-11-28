@@ -305,16 +305,23 @@ class KeyboardStrip(QWidget):
         self.menu_button.raise_()
 
 
-class SelectionBar(QWidget):
-    """Resumen de las notas elegidas y los botones para cambiarles la mano; solo se ve mientras hay selección."""
+class SelectionBar(QFrame):
+    """Resumen de las notas elegidas y los botones para cambiarles la mano; solo se ve mientras hay selección.
+    Flota arriba y al centro del rollo (no en la barra de herramientas, donde obligaba a una ventana más ancha
+    que una pantalla de 1280 px) y se recoloca sola cuando cambia el tamaño del rollo."""
 
     left_requested = Signal()
     right_requested = Signal()
     swap_requested = Signal()
     clear_requested = Signal()
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    TOP_MARGIN = 26
+
+    def __init__(self, parent: QWidget) -> None:
         super().__init__(parent)
+        self.setObjectName("SelectionBar")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        parent.installEventFilter(self)
         self._count = 0
         self._left = 0
         self._right = 0
@@ -326,7 +333,7 @@ class SelectionBar(QWidget):
         self.swap_button = ChipButton(lambda: self.tr("Swap"), "ph.arrows-left-right", lambda: tip("hand_swap"))
         self.clear_button = IconButton("ph.x", lambda: tip("clear_selection"), size=26)
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_1, theme.SPACE_1)
         layout.setSpacing(theme.SPACE_2)
         for widget in (self.summary_label, self.left_button, self.right_button, self.swap_button, self.clear_button):
             layout.addWidget(widget)
@@ -336,6 +343,22 @@ class SelectionBar(QWidget):
         self.clear_button.clicked.connect(self.clear_requested)
         self.hide()
 
+    def eventFilter(self, watched, event) -> bool:
+        if watched is self.parentWidget() and event.type() == QEvent.Type.Resize:
+            self._place()
+        return super().eventFilter(watched, event)
+
+    def _place(self) -> None:
+        parent = self.parentWidget()
+        size = self.sizeHint()
+        width = min(size.width(), max(0, parent.width() - 2 * theme.SPACE_2))
+        self.setGeometry((parent.width() - width) // 2, self.TOP_MARGIN, width, size.height())
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        self._place()
+        self.raise_()
+
     def _apply_summary(self) -> None:
         self.summary_label.setText(self.tr("{count} selected ({left} left, {right} right)").format(
             count=self._count, left=self._left, right=self._right))
@@ -344,6 +367,8 @@ class SelectionBar(QWidget):
         self._count, self._left, self._right = count, left, right
         self._apply_summary()
         self.setVisible(count > 0)
+        if count > 0:
+            self._place()
 
 
 class RollToolbar(QFrame):
@@ -388,7 +413,6 @@ class RollToolbar(QFrame):
         self.lookahead_label.setMinimumWidth(40)
         self.zoom_out_button = IconButton("ph.magnifying-glass-minus", lambda: tip("zoom_out"), size=30)
         self.zoom_in_button = IconButton("ph.magnifying-glass-plus", lambda: tip("zoom_in"), size=30)
-        self.selection_bar = SelectionBar()
         self.menu = QMenu(self)
         self.statistics_action = self.menu.addAction("")
         bind_text(self.statistics_action, lambda: self.tr("Statistics bar"))
@@ -412,7 +436,6 @@ class RollToolbar(QFrame):
         for widget in (source_caption, self.source_combo, self.compare_check, self.compare_combo,
                        self.notes_check, self.spectrogram_check, self.spectrogram_slider):
             layout.addWidget(widget)
-        layout.addWidget(self.selection_bar)
         layout.addStretch(1)
         for widget in (self.lookahead_caption, self.lookahead_slider, self.lookahead_label, self.view_mode,
                        self.zoom_out_button, self.zoom_in_button):
@@ -479,6 +502,7 @@ class Stage(QWidget):
         self.roll_stack = QStackedWidget()
         self.roll_stack.addWidget(self.roll)
         self.roll_stack.addWidget(self.falling)
+        self.selection_bar = SelectionBar(self.roll_stack)
         self.roll_part = QWidget()
         roll_layout = QVBoxLayout(self.roll_part)
         roll_layout.setContentsMargins(0, 0, 0, 0)

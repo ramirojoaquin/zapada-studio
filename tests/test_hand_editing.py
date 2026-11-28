@@ -165,9 +165,9 @@ def test_atajos_barra_estadisticas_y_persistencia(qtbot, view, tmp_path):
     root = make_work(tmp_path / "obra")
     open_work(qtbot, view, root)
     editor = view.hand_editor
-    assert not view.stage.roll_toolbar.selection_bar.isVisible()
+    assert not view.stage.selection_bar.isVisible()
     QTest.mouseClick(view.roll, BUTTON, LEFT, roll_point(view, 1))
-    assert view.stage.roll_toolbar.selection_bar.isVisible()
+    assert view.stage.selection_bar.isVisible()
     assert view.statistics_bar.primary.left.label.text() == "Left 1"
     callbacks = view.callbacks()
     hand_ids = {"hand_left", "hand_right", "hand_swap", "undo_hands", "redo_hands", "clear_selection"}
@@ -184,7 +184,7 @@ def test_atajos_barra_estadisticas_y_persistencia(qtbot, view, tmp_path):
     callbacks["redo_hands"]()
     assert hands(view) == [HAND_LEFT, HAND_RIGHT, HAND_RIGHT]
     callbacks["clear_selection"]()
-    assert not editor.has_selection() and not view.stage.roll_toolbar.selection_bar.isVisible()
+    assert not editor.has_selection() and not view.stage.selection_bar.isVisible()
     saved = root / "Transcripcion" / "midi" / "audio.hands.json"
     assert [(entry.pitch, entry.hand) for entry in read_hand_overrides(saved).entries()] == [(60, "R")]
     view.open_work(root)
@@ -227,3 +227,26 @@ def test_esc_con_la_ventana_limpia_la_seleccion_sin_pantalla_completa(qtbot, tmp
     editor.select([0, 1], "replace")
     window.actions_by_id["exit_fullscreen"].trigger()
     assert not editor.has_selection()
+
+
+def test_la_barra_de_seleccion_flota_sobre_el_rollo_sin_ensanchar_la_barra_de_herramientas(qtbot, view, tmp_path):
+    open_work(qtbot, view, make_work(tmp_path / "obra"))
+    toolbar, bar, stack = view.stage.roll_toolbar, view.stage.selection_bar, view.stage.roll_stack
+    width_without_selection = toolbar.minimumSizeHint().width()
+    view.hand_editor.select([0, 1], "replace")
+    qtbot.waitUntil(bar.isVisible)
+    assert bar.parentWidget() is stack
+    assert toolbar.minimumSizeHint().width() == width_without_selection
+    assert stack.rect().contains(bar.geometry())
+    assert abs(bar.geometry().center().x() - stack.rect().center().x()) <= 1
+
+
+def test_la_barra_de_seleccion_muestra_el_resumen_completo(qtbot, view, tmp_path):
+    open_work(qtbot, view, make_work(tmp_path / "obra"))
+    bar = view.stage.selection_bar
+    view.hand_editor.select([0, 1, 2], "replace")
+    qtbot.waitUntil(bar.isVisible)
+    assert bar.width() >= bar.sizeHint().width()
+    assert bar.summary_label.width() >= bar.summary_label.sizeHint().width()
+    view.hand_editor.select([1], "replace")
+    assert bar.width() >= bar.sizeHint().width()

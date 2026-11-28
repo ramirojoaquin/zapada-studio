@@ -340,7 +340,7 @@ class WorkView(QWidget):
         self.hand_editor = HandEditor(self)
         self.roll.set_editor(self.hand_editor)
         self.falling.set_editor(self.hand_editor)
-        bar = self.stage.roll_toolbar.selection_bar
+        bar = self.stage.selection_bar
         bar.left_requested.connect(lambda: self.move_selection_to_hand(HAND_LEFT))
         bar.right_requested.connect(lambda: self.move_selection_to_hand(HAND_RIGHT))
         bar.swap_requested.connect(self.swap_selection_hands)
@@ -380,7 +380,7 @@ class WorkView(QWidget):
     def _update_selection_bar(self) -> None:
         editor = self.hand_editor
         left, right = editor.selected_hand_counts()
-        self.stage.roll_toolbar.selection_bar.set_selection(editor.count(), left, right)
+        self.stage.selection_bar.set_selection(editor.count(), left, right)
 
     def _on_hands_changed(self) -> None:
         self._update_selection_bar()
