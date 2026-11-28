@@ -5,10 +5,11 @@ from pathlib import Path
 import pytest
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QMessageBox
+from PySide6.QtWidgets import QLabel, QMessageBox
 
 from piano_lab import library
 from piano_lab.app import library_view, main_window
+from piano_lab.app.i18n import install_language
 from piano_lab.app.jobs import JobQueue
 from piano_lab.app.library_view import LibraryView
 from piano_lab.app.settings import AppSettings, work_key
@@ -200,3 +201,18 @@ def test_la_confirmacion_nombra_la_obra_y_usa_el_boton_de_peligro(qtbot, monkeyp
     assert "Nocturno 9" in capturado["texto"] and "trash" in capturado["texto"]
     assert len(capturado["peligro"]) == 1
     assert capturado["cancelar"].replace("&", "") == "Cancel"
+
+
+def test_el_toast_de_un_error_de_biblioteca_sigue_el_idioma(qtbot, ventana, tmp_path, monkeypatch):
+    root = crear_obra(tmp_path / "quick", "q1")
+    refrescar(qtbot, ventana, 1)
+    monkeypatch.setattr(main_window, "move_path_to_trash", lambda path: False)
+    monkeypatch.setattr(main_window, "confirm_work_deletion", lambda title, parent: True)
+    ventana.delete_work(root)
+    etiqueta = ventana.toasts.toasts()[0].findChildren(QLabel)[1]
+    assert etiqueta.text().startswith("Could not move \"q1\" to the trash: Could not move ")
+    assert install_language("es")
+    try:
+        assert etiqueta.text().startswith("No se pudo mover \"q1\" a la papelera: No se pudo mandar ")
+    finally:
+        install_language("en")

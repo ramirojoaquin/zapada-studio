@@ -24,14 +24,14 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "no-audio-track": lambda: translate("Errors", "The file has no audio track"),
     "no-video-track": lambda: translate("Errors", "The file has no video track"),
     "js-runtime-missing": lambda: translate(
-        CONTEXT, "YouTube needs a JavaScript runtime (Deno or Node) and none is installed"),
+        "Errors", "YouTube needs a JavaScript runtime (Deno or Node) and none is installed"),
     "download-report-missing": lambda: translate("Errors", "The download finished without reporting its file"),
     "download-file-missing": lambda: translate("Errors", "The downloaded {stream} file is missing: {path}"),
     "download-incomplete": lambda: translate(
-        CONTEXT, "The downloaded {stream} is incomplete ({actual_bytes} of {expected_bytes} bytes)"),
+        "Errors", "The downloaded {stream} is incomplete ({actual_bytes} of {expected_bytes} bytes)"),
     "source-invalid": lambda: translate("Errors", "\"{source}\" is not a link or a file that can be imported"),
     "spotify-collection-unsupported": lambda: translate(
-        CONTEXT, "Spotify albums and playlists are not supported, use the link of a single track"),
+        "Errors", "Spotify albums and playlists are not supported, use the link of a single track"),
     "youtube-match-missing": lambda: translate("Errors", "No YouTube video was found for \"{track}\""),
     "spotify-track-invalid": lambda: translate("Errors", "\"{source}\" is not a Spotify track"),
     "spotify-audio-missing": lambda: translate("Errors", "The Spotify track has no audio to download"),
@@ -59,11 +59,11 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "pdf-required": lambda: translate("Errors", "Transcribing from a score needs the score PDF"),
     "tile-encode-failed": lambda: translate("Errors", "Could not encode the image tile {tile}"),
     "notes-version-unsupported": lambda: translate(
-        CONTEXT, "The notes file {path} has an unsupported version ({version})"),
+        "Errors", "The notes file {path} has an unsupported version ({version})"),
     "midi-ppq-unexpected": lambda: translate(
-        CONTEXT, "The MIDI file {path} has {found} ticks per beat, {expected} were expected"),
+        "Errors", "The MIDI file {path} has {found} ticks per beat, {expected} were expected"),
     "hands-version-unsupported": lambda: translate(
-        CONTEXT, "The hands file {path} has an unsupported version ({version})"),
+        "Errors", "The hands file {path} has an unsupported version ({version})"),
     "hands-unreadable": lambda: translate("Errors", "Could not read the hands file {path}"),
     "downbeats-not-list": lambda: translate("Errors", "The downbeats in {path} are not a list"),
     "tempo-map-not-increasing": lambda: translate("Errors", "The tempo map times do not increase"),
