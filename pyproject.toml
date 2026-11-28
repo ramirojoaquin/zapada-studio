@@ -1,6 +1,7 @@
 [project]
 name = "piano-lab"
 version = "0.1.0"
+authors = [{ name = "Ramiro Gómez Massetti" }]
 requires-python = ">=3.12"
 dependencies = [
     "librosa==1.0.1",

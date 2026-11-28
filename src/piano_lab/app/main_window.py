@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 
 from piano_lab import library, pipeline
 from piano_lab.app import theme
+from piano_lab.app.about_dialog import AboutDialog
 from piano_lab.app.command_palette import CommandPalette
 from piano_lab.app.controls import BadgeButton, ElidedLabel, IconButton, PanelCloseButton, PanelTitleBar
 from piano_lab.app.help_dialog import HelpDialog
@@ -42,14 +43,14 @@ from piano_lab.app.work_view import WorkView, pick_default_source
 from piano_lab.app.workers import wait_for_background_work
 
 GLOBAL_ACTIONS = {"toggle_jobs", "show_help", "quit", "reload_sources", "show_library", "new_from_url",
-                  "open_local", "command_palette", "show_settings"}
+                  "open_local", "command_palette", "show_settings", "show_about"}
 HEADER_PART_ACTIONS = ("toggle_video", "toggle_keyboard", "toggle_roll", "toggle_sidebar")
 
 logger = logging.getLogger(__name__)
 
 
 class HeaderBar(QFrame):
-    """Barra superior: volver, título de la obra, partes visibles, pantalla completa, trabajos, paleta y ajustes."""
+    """Barra superior: volver, título de la obra, partes visibles, pantalla completa, trabajos, paleta, ajustes y Acerca de."""
 
     def __init__(self, actions: dict[str, QAction], parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -65,6 +66,7 @@ class HeaderBar(QFrame):
         self.jobs_button.setDefaultAction(actions["toggle_jobs"])
         self.palette_button = self._action_button(actions["command_palette"])
         self.settings_button = self._action_button(actions["show_settings"])
+        self.about_button = self._action_button(actions["show_about"])
         layout = QHBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_2, 0, theme.SPACE_2, 0)
         layout.setSpacing(theme.SPACE_1)
@@ -81,7 +83,7 @@ class HeaderBar(QFrame):
         work_layout.addWidget(self.fullscreen_button)
         layout.addWidget(self.work_controls)
         layout.addSpacing(theme.SPACE_3)
-        for button in (self.jobs_button, self.palette_button, self.settings_button):
+        for button in (self.jobs_button, self.palette_button, self.settings_button, self.about_button):
             layout.addWidget(button)
 
     @staticmethod
@@ -155,7 +157,8 @@ class MainWindow(QMainWindow):
             "open_local": self.start_open_local,
             "command_palette": self.show_palette,
             "show_settings": self.show_settings,
-            "show_help": lambda: HelpDialog(self).exec(),
+            "show_help": self.show_help,
+            "show_about": self.show_about,
             "quit": self.close,
         }
         self.actions_by_id: dict[str, QAction] = {}
@@ -298,6 +301,14 @@ class MainWindow(QMainWindow):
         palette.place_over(self)
         if palette.exec() == CommandPalette.DialogCode.Accepted and palette.chosen is not None:
             palette.chosen.trigger()
+
+    def show_help(self) -> None:
+        dialog = HelpDialog(self)
+        dialog.about_requested.connect(self.show_about)
+        dialog.exec()
+
+    def show_about(self) -> None:
+        AboutDialog(self).exec()
 
     def show_settings(self) -> None:
         dialog = SettingsDialog(self.settings, self)
