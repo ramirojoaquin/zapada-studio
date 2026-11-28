@@ -55,6 +55,9 @@ class WorkPaths:
     def midi_file(self, source: str) -> Path:
         return self.midi_dir / f"{source}.mid"
 
+    def hands_file(self, source: str) -> Path:
+        return self.midi_dir / f"{source}.hands.json"
+
 
 def load_work(root: str | Path) -> tuple[WorkPaths, dict]:
     """Devuelve las rutas y el contenido de obra.json; falla si la obra no existe."""

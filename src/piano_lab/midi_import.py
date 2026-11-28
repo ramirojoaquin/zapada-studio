@@ -6,7 +6,7 @@ from pathlib import Path
 
 import mido
 
-from piano_lab.notes_io import MAX_PITCH, MIN_PITCH, SUSTAIN_CONTROLLER, sort_notes, write_midi_file, write_notes_file
+from piano_lab.notes_io import MAX_PITCH, apply_saved_hands, MIN_PITCH, SUSTAIN_CONTROLLER, sort_notes, write_midi_file, write_notes_file
 
 MIDI_SOURCE = "midi"
 DRUM_CHANNEL = 9
@@ -62,5 +62,5 @@ def import_midi_notes(source: Path, midi_dir: Path) -> float:
     """Escribe midi.notes.json y midi.mid en `midi_dir`; devuelve la duración del archivo en segundos."""
     notes, pedal, duration = read_general_midi(source)
     write_notes_file(midi_dir / f"{MIDI_SOURCE}.notes.json", MIDI_SOURCE, notes, pedal)
-    write_midi_file(midi_dir / f"{MIDI_SOURCE}.mid", notes, pedal)
+    write_midi_file(midi_dir / f"{MIDI_SOURCE}.mid", apply_saved_hands(midi_dir / f"{MIDI_SOURCE}.notes.json", notes), pedal)
     return duration

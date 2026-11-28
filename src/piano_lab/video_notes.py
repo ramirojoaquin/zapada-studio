@@ -25,7 +25,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from piano_lab.notes_io import write_midi_file, write_notes_file, write_text_atomically
+from piano_lab.notes_io import apply_saved_hands, write_midi_file, write_notes_file, write_text_atomically
 from piano_lab.progress import PlannedStep, ProgressReporter
 from piano_lab.work import load_work
 
@@ -530,7 +530,7 @@ def main(arguments: list[str]) -> int:
     layout = calibration["layout"]
     with reporter.step("write-notes"):
         write_notes_file(output_dir / "video.notes.json", "video", notes, [])
-        write_midi_file(output_dir / "video.mid", notes, [])
+        write_midi_file(output_dir / "video.mid", apply_saved_hands(output_dir / "video.notes.json", notes), [])
         attach_keyboard_calibration(
             output_dir / "video.notes.json", build_keyboard_calibration(layout, width, int(work["height"]))
         )
