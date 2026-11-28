@@ -503,6 +503,7 @@ class Stage(QWidget):
         self.roll_stack.addWidget(self.roll)
         self.roll_stack.addWidget(self.falling)
         self.selection_bar = SelectionBar(self.roll_stack)
+        self.roll_stack.currentChanged.connect(lambda _index: self.selection_bar.raise_())
         self.roll_part = QWidget()
         roll_layout = QVBoxLayout(self.roll_part)
         roll_layout.setContentsMargins(0, 0, 0, 0)

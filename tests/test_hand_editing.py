@@ -250,3 +250,12 @@ def test_la_barra_de_seleccion_muestra_el_resumen_completo(qtbot, view, tmp_path
     assert bar.summary_label.width() >= bar.summary_label.sizeHint().width()
     view.hand_editor.select([1], "replace")
     assert bar.width() >= bar.sizeHint().width()
+
+
+def test_la_barra_de_seleccion_sigue_encima_al_cambiar_de_vista(qtbot, view, tmp_path):
+    open_work(qtbot, view, make_work(tmp_path / "obra"))
+    bar, stack = view.stage.selection_bar, view.stage.roll_stack
+    view.hand_editor.select([0, 1], "replace")
+    for mode in ("falling", "scroll", "falling"):
+        view.stage.set_roll_mode(mode)
+        assert stack.children()[-1] is bar
