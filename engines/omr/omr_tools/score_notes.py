@@ -51,6 +51,7 @@ class ScoreReading:
     pedal: list[QuarterPedal] = field(default_factory=list)
     measures: int = 0
     staves: int = 0
+    measure_starts: list[tuple[int, float]] = field(default_factory=list)  # (compás del documento, negra de inicio)
 
 
 def strip_repeat_suffix(element_id: str) -> str:
@@ -86,6 +87,7 @@ class _Layout:
     """Lo que el MEI sabe y el mapa de tiempos no: pentagrama de cada nota, ligaduras y pedal por compás."""
 
     staff_of_note: dict[str, int] = field(default_factory=dict)
+    measure_order: dict[str, int] = field(default_factory=dict)
     ties: list[tuple[str, str]] = field(default_factory=list)
     pedals: dict[str, list[tuple[float, str]]] = field(default_factory=dict)  # compás: (negras desde su inicio, marca)
 
@@ -99,6 +101,7 @@ def _read_layout(mei: str) -> _Layout:
             unit = _beat_unit(element, unit)
         elif tag == "measure":
             measure_id = element.get(XML_ID, "")
+            layout.measure_order[measure_id] = len(layout.measure_order)
             for staff in element.findall(f"{MEI_NAMESPACE}staff"):
                 for note in staff.iter(f"{MEI_NAMESPACE}note"):
                     number = _first_number(note.get("staff")) or _first_number(staff.get("n"))
@@ -193,5 +196,7 @@ def read_score(musicxml: Path) -> ScoreReading:
         pitch = int(toolkit.getMIDIValuesForElement(note_id)["pitch"])
         reading.notes.append(QuarterNote(note_id, pitch, start, end, hand))
     reading.notes.sort(key=lambda note: (note.start, note.pitch))
+    reading.measure_starts = [(layout.measure_order[strip_repeat_suffix(measure_id)], start)
+                              for measure_id, start in measures if strip_repeat_suffix(measure_id) in layout.measure_order]
     reading.pedal = _pedal_spans(layout, measures, end_of_score)
     return reading

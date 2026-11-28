@@ -14,9 +14,9 @@ from pathlib import Path
 
 from omr_tools.paths import OmrOutputs
 from omr_tools.score_notes import DEFAULT_VELOCITY, read_score
-from omr_tools.tempo_marking import TempoChoice, choose_tempo
+from omr_tools.tempo_marking import TempoChoice, choose_tempo, read_tempo_marks
 from piano_lab.errors import CodedError
-from piano_lab.notes_io import MAX_PITCH, MIN_PITCH, write_midi_file, write_notes_file
+from piano_lab.notes_io import MAX_PITCH, MIN_PITCH, TempoMap, write_midi_file, write_notes_file
 from piano_lab.progress import ProgressReporter
 
 ENGINE_DIR = Path(__file__).resolve().parent.parent
@@ -105,19 +105,28 @@ def write_midi_and_notes(musicxml_path: Path, outputs: OmrOutputs, source: str =
                          tempo_override: float | None = None) -> dict:
     """MusicXML a notes.json y MIDI con las notas que lee Verovio, el mismo lector que dibuja la pauta (score_notes.py).
 
-    El tiempo en negras sale de Verovio; los segundos, de un tempo fijo: la marca de metrónomo de la partitura, su
-    palabra de tempo o 120 (tempo_marking.py); `tempo_override` (negras por minuto) lo reemplaza. La mano es el
-    pentagrama (arriba derecha, abajo izquierda) y cada nota lleva el id del elemento de Verovio (`score_id`). El MIDI
-    se escribe de esas mismas notas y con ese tempo (excepción documentada en docs/formats.md)."""
-    choice = TempoChoice(tempo_override, "manual") if tempo_override else choose_tempo(musicxml_path)
+    El tiempo en negras sale de Verovio; los segundos, del mapa de tempo de la partitura: el tempo inicial (marca de
+    metrónomo, palabra de tempo o 120, tempo_marking.py) y cada cambio de metrónomo o de palabra, en su posición con las
+    repeticiones desplegadas. `tempo_override` (negras por minuto) reemplaza el inicial y escala todo el mapa por
+    nuevo / inicial. La mano es el pentagrama (arriba derecha, abajo izquierda) y cada nota lleva el id del elemento de
+    Verovio (`score_id`). El MIDI se escribe de esas mismas notas y con ese mapa (excepción en docs/formats.md)."""
+    initial = choose_tempo(musicxml_path)
     reading = read_score(musicxml_path)
-    seconds_per_quarter = 60.0 / choice.bpm
-    notes = [{"pitch": note.pitch, "start": note.start * seconds_per_quarter, "end": note.end * seconds_per_quarter,
+    points = [(0.0, initial.bpm)]
+    marks = read_tempo_marks(musicxml_path)
+    for measure, start in reading.measure_starts:
+        points.extend((start + mark.offset, mark.bpm) for mark in marks if mark.measure == measure and start + mark.offset > 0)
+    tempo_map = TempoMap(points)
+    choice = initial
+    if tempo_override:
+        tempo_map = tempo_map.scaled(tempo_override / initial.bpm)
+        choice = TempoChoice(tempo_override, "manual")
+    notes = [{"pitch": note.pitch, "start": tempo_map.seconds_at(note.start), "end": tempo_map.seconds_at(note.end),
               "velocity": DEFAULT_VELOCITY, "hand": note.hand, "score_id": note.score_id}
              for note in reading.notes if MIN_PITCH <= note.pitch <= MAX_PITCH]
     if not notes:
         raise CodedError("score-no-notes", name=musicxml_path.name)
-    pedal = [{"start": span.start * seconds_per_quarter, "end": span.end * seconds_per_quarter} for span in reading.pedal]
+    pedal = [{"start": tempo_map.seconds_at(span.start), "end": tempo_map.seconds_at(span.end)} for span in reading.pedal]
     write_notes_file(outputs.notes, source, notes, pedal)
-    write_midi_file(outputs.midi, notes, pedal, choice.bpm)
+    write_midi_file(outputs.midi, notes, pedal, tempo_map)
     return {"notes": len(notes), "measures": reading.measures, "staves": reading.staves, "tempo": choice}

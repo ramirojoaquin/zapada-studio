@@ -1,9 +1,11 @@
 """Lectura y escritura de notes.json y .mid segun docs/formats.md."""
 from __future__ import annotations
 
+import bisect
 import json
 import os
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 import mido
@@ -66,26 +68,58 @@ def read_notes_file(path: Path) -> tuple[list[dict], list[dict]]:
     return payload["notes"], payload.get("pedal", [])
 
 
-def seconds_to_ticks(seconds: float, beats_per_minute: float = DEFAULT_BEATS_PER_MINUTE) -> int:
-    return round(seconds * TICKS_PER_BEAT * beats_per_minute / 60)
+class TempoMap:
+    """Tempo por tramos en negras: cada punto (negra, negras por minuto) rige hasta el siguiente. Pasa de negras a
+    segundos y de segundos a ticks del MIDI (480 por negra)."""
+
+    def __init__(self, points: Sequence[tuple[float, float]]) -> None:
+        ordered = sorted(points)
+        self.points: list[tuple[float, float]] = [(0.0, ordered[0][1])]
+        for quarter, bpm in ordered:
+            if quarter > 0 and bpm != self.points[-1][1]:
+                self.points.append((quarter, bpm))
+        self._quarters = [quarter for quarter, _ in self.points]
+        self._seconds = [0.0]
+        for index in range(1, len(self.points)):
+            span = self._quarters[index] - self._quarters[index - 1]
+            self._seconds.append(self._seconds[-1] + span * 60.0 / self.points[index - 1][1])
+
+    @property
+    def first_bpm(self) -> float:
+        return self.points[0][1]
+
+    def scaled(self, factor: float) -> "TempoMap":
+        return TempoMap([(quarter, bpm * factor) for quarter, bpm in self.points])
+
+    def seconds_at(self, quarter: float) -> float:
+        index = bisect.bisect_right(self._quarters, quarter) - 1
+        return self._seconds[index] + (quarter - self._quarters[index]) * 60.0 / self.points[index][1]
+
+    def quarter_at(self, seconds: float) -> float:
+        index = bisect.bisect_right(self._seconds, seconds) - 1
+        return self._quarters[index] + (seconds - self._seconds[index]) * self.points[index][1] / 60.0
+
+
+def seconds_to_ticks(seconds: float, tempo_map: TempoMap | None = None) -> int:
+    quarters = tempo_map.quarter_at(seconds) if tempo_map else seconds * DEFAULT_BEATS_PER_MINUTE / 60
+    return round(quarters * TICKS_PER_BEAT)
 
 
 def ticks_to_seconds(ticks: int) -> float:
     return ticks / TICKS_PER_SECOND
 
 
-def build_note_track(notes: list[dict], pedal: list[dict],
-                     beats_per_minute: float = DEFAULT_BEATS_PER_MINUTE) -> mido.MidiTrack:
+def build_note_track(notes: list[dict], pedal: list[dict], tempo_map: TempoMap | None = None) -> mido.MidiTrack:
     events: list[tuple[int, int, mido.Message]] = []
     for note in notes:
-        start_tick = seconds_to_ticks(note["start"], beats_per_minute)
-        end_tick = max(seconds_to_ticks(note["end"], beats_per_minute), start_tick + 1)
+        start_tick = seconds_to_ticks(note["start"], tempo_map)
+        end_tick = max(seconds_to_ticks(note["end"], tempo_map), start_tick + 1)
         velocity = note.get("velocity") or DEFAULT_VELOCITY
         events.append((start_tick, 1, mido.Message("note_on", note=note["pitch"], velocity=velocity)))
         events.append((end_tick, 0, mido.Message("note_off", note=note["pitch"], velocity=0)))
     for span in pedal:
-        start_tick = seconds_to_ticks(span["start"], beats_per_minute)
-        end_tick = max(seconds_to_ticks(span["end"], beats_per_minute), start_tick + 1)
+        start_tick = seconds_to_ticks(span["start"], tempo_map)
+        end_tick = max(seconds_to_ticks(span["end"], tempo_map), start_tick + 1)
         events.append((start_tick, 1, mido.Message("control_change", control=SUSTAIN_CONTROLLER, value=127)))
         events.append((end_tick, 0, mido.Message("control_change", control=SUSTAIN_CONTROLLER, value=0)))
     events.sort(key=lambda event: (event[0], event[1]))
@@ -98,21 +132,29 @@ def build_note_track(notes: list[dict], pedal: list[dict],
     return track
 
 
-def write_midi_file(path: Path, notes: list[dict], pedal: list[dict],
-                    beats_per_minute: float = DEFAULT_BEATS_PER_MINUTE) -> None:
-    """MIDI tipo 1, PPQ 480, 120 BPM salvo que se pida otro (las partituras llevan su tempo). Pista 1: derecha o todo;
-    pista 2: izquierda si existe."""
+def build_tempo_track(tempo_map: TempoMap | None) -> mido.MidiTrack:
+    points = tempo_map.points if tempo_map else [(0.0, DEFAULT_BEATS_PER_MINUTE)]
+    track = mido.MidiTrack()
+    previous_tick = 0
+    for quarter, bpm in points:
+        tick = round(quarter * TICKS_PER_BEAT)
+        track.append(mido.MetaMessage("set_tempo", tempo=round(60_000_000 / bpm), time=tick - previous_tick))
+        previous_tick = tick
+    track.append(mido.MetaMessage("end_of_track", time=0))
+    return track
+
+
+def write_midi_file(path: Path, notes: list[dict], pedal: list[dict], tempo_map: TempoMap | None = None) -> None:
+    """MIDI tipo 1, PPQ 480, 120 BPM salvo que se pida un mapa de tempo (las partituras llevan el suyo). Pista 1:
+    derecha o todo; pista 2: izquierda si existe."""
     midi = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_BEAT)
-    tempo_track = mido.MidiTrack([
-        mido.MetaMessage("set_tempo", tempo=round(60_000_000 / beats_per_minute), time=0),
-        mido.MetaMessage("end_of_track", time=0),
-    ])
+    tempo_track = build_tempo_track(tempo_map)
     left_notes = [note for note in notes if note.get("hand") == "L"]
     main_notes = [note for note in notes if note.get("hand") != "L"]
     midi.tracks.append(tempo_track)
-    midi.tracks.append(build_note_track(main_notes, pedal, beats_per_minute))
+    midi.tracks.append(build_note_track(main_notes, pedal, tempo_map))
     if left_notes:
-        midi.tracks.append(build_note_track(left_notes, [], beats_per_minute))
+        midi.tracks.append(build_note_track(left_notes, [], tempo_map))
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
     midi.save(str(temporary))

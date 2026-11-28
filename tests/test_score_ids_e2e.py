@@ -16,8 +16,8 @@ pytest.importorskip("verovio")
 from omr_tools.paths import resolve_omr_outputs  # noqa: E402
 from omr_tools.pdf2midi import write_midi_and_notes  # noqa: E402
 from piano_lab.app.clock import PlaybackClock  # noqa: E402
-from piano_lab.app.score_timing import strip_repeat_suffix  # noqa: E402
-from piano_lab.app.score_view import ScoreSources, ScoreView  # noqa: E402
+from piano_lab.app.score_timing import ScoreTiming, strip_repeat_suffix  # noqa: E402
+from piano_lab.app.score_view import ScoreSources, ScoreView, build_clock  # noqa: E402
 
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"
 
@@ -78,3 +78,24 @@ def test_the_notes_lit_during_playback_are_the_active_notes_of_the_roll(work):
         view.update_playhead(force=True)
         active = {strip_repeat_suffix(note["score_id"]) for note in roll if note["start"] <= seconds < note["end"]}
         assert {strip_repeat_suffix(note_id) for note_id in view.highlighted_ids} == active, seconds
+
+
+def test_with_tempo_changes_the_staff_clock_and_the_roll_agree(application, tmp_path):
+    changes = Path(__file__).parent / "fixtures" / "tempo-changes.musicxml"
+    outputs = resolve_omr_outputs(tmp_path)
+    write_midi_and_notes(changes, outputs, "notation")
+    roll = json.loads(outputs.notes.read_text(encoding="utf-8"))["notes"]
+    view = ScoreView(PlaybackClock())
+    view.resize(1000, 700)
+    view.show()
+    view.set_sources(ScoreSources(changes, None, outputs.midi, outputs.notes))
+    wait_for(application, lambda: view.state == "ready" and view._current.engraved.layout == "pages")
+    timing = view._current.timing
+    from_timemap = ScoreTiming(view._current.engraved.timemap, build_clock(view._current.engraved.timemap,
+                                                                           ScoreSources(changes, None, outputs.midi)))
+    for note in roll:
+        assert from_timemap.start_seconds(note["score_id"]) == pytest.approx(note["start"], abs=1e-3)
+        assert timing.start_seconds(note["score_id"]) == pytest.approx(note["start"], abs=1e-3)
+    assert [seconds for _id, seconds in from_timemap.measures] == pytest.approx([0.0, 4.0, 6.0, 6.0 + 240 / 184], abs=1e-3)
+    view.task.cancel()
+    view.close()

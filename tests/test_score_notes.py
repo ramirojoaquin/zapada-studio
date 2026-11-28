@@ -142,3 +142,36 @@ def test_a_score_without_notes_is_an_error(tmp_path):
     with pytest.raises(CodedError) as error:
         write_midi_and_notes(path, resolve_omr_outputs(tmp_path / "out"), "omr")
     assert error.value.info.code == "score-no-notes"
+
+
+TEMPO_CHANGES = Path(__file__).parent / "fixtures" / "tempo-changes.musicxml"  # negra=60, negra=120, "Presto" (184), sin marca
+
+
+def seconds_by_pitch(payload: dict) -> dict[int, tuple[float, float]]:
+    return {note["pitch"]: (note["start"], note["end"]) for note in payload["notes"]}
+
+
+def test_the_tempo_changes_of_the_score_move_the_seconds_and_the_midi(tmp_path):
+    outputs = resolve_omr_outputs(tmp_path)
+    summary = write_midi_and_notes(TEMPO_CHANGES, outputs, "notation")
+    spans = seconds_by_pitch(json.loads(outputs.notes.read_text(encoding="utf-8")))
+    fourth = 6.0 + 4 * 60 / 184
+    assert [spans[pitch][0] for pitch in (60, 62, 64, 65)] == pytest.approx([0.0, 4.0, 6.0, fourth], abs=1e-3)
+    assert spans[65][1] == pytest.approx(fourth + 4 * 60 / 184, abs=1e-3)
+    assert summary["tempo"].bpm == 60 and summary["tempo"].source == "metronome"
+    midi = mido.MidiFile(str(outputs.midi))
+    changes = [(message.time, message.tempo) for message in midi.tracks[0] if message.type == "set_tempo"]
+    assert changes == [(0, 1_000_000), (4 * 480, 500_000), (4 * 480, round(60_000_000 / 184))]
+    assert sum(message.time for message in midi.tracks[1] if message.type != "end_of_track") == 16 * 480
+
+
+def test_a_manual_tempo_scales_the_whole_map_by_new_over_first(tmp_path):
+    outputs = resolve_omr_outputs(tmp_path)
+    summary = write_midi_and_notes(TEMPO_CHANGES, outputs, "notation", tempo_override=120)
+    spans = seconds_by_pitch(json.loads(outputs.notes.read_text(encoding="utf-8")))
+    assert [spans[pitch][0] for pitch in (60, 62, 64)] == pytest.approx([0.0, 2.0, 3.0])
+    assert spans[65][0] == pytest.approx((6.0 + 4 * 60 / 184) / 2, abs=1e-3)
+    assert summary["tempo"].bpm == 120 and summary["tempo"].source == "manual"
+    midi = mido.MidiFile(str(outputs.midi))
+    assert [message.tempo for message in midi.tracks[0] if message.type == "set_tempo"] == [
+        500_000, 250_000, round(60_000_000 / 368)]
