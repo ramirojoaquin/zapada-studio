@@ -99,11 +99,15 @@ class PipelineRunner(QObject):
         requests = [self.request(root, stage, document) for stage in plan.steps]
         return self.queue.enqueue_group(REMAINING_STEPS_LABEL, root, requests)
 
-    def run_full_pipeline(self, root: Path, include_video: bool) -> JobGroup:
-        """El pipeline entero en orden aunque haya pasos hechos (los rehechos se copian antes a backups/)."""
+    def run_full_pipeline(self, root: Path, include_video: bool, stages: list[str] | None = None,
+                          title: str = "") -> JobGroup:
+        """El pipeline en orden aunque haya pasos hechos (los rehechos se copian antes a backups/). `stages` encola solo
+        esos pasos (la importación encola primero los que solo necesitan el audio); `title` es el de la obra mientras
+        obra.json todavía no existe."""
         self.set_includes_video(root, include_video)
         document = pipeline.read_work_document(WorkPaths(root))
-        kind = work_kind(document)
-        steps = pipeline.pipeline_steps(include_video, kind)
+        if not document and title:
+            document = {"title": title}
+        steps = pipeline.pipeline_steps(include_video, work_kind(document)) if stages is None else stages
         requests = [self.request(root, stage, document) for stage in steps]
         return self.queue.enqueue_group(FULL_PIPELINE_LABEL, root, requests)

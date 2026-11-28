@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 from piano_lab.app import theme
 from piano_lab.app.controls import ElidedLabel
 from piano_lab.app.import_session import ImportRow, ImportSession
-from piano_lab.app.job_widgets import make_label, set_property, set_text, small_button, step_detail
+from piano_lab.app.job_widgets import make_label, set_property, set_text, small_button, group_detail
 from piano_lab.app.jobs import StepStatus
 from piano_lab.app.live_text import bind_text, on_language_change
 from piano_lab.app.progress_track import ProgressTrack, StatusGlyph
@@ -46,7 +46,7 @@ def translate(context: str, text: str) -> str:
 def badge_text(row: ImportRow) -> str:
     """OK al terminar, el porcentaje si el paso sabe su total, y un texto corto en los otros estados."""
     if row.status == StepStatus.RUNNING:
-        fraction = row.step.fraction if row.step is not None else None
+        fraction = row.group.fraction if row.group is not None else None
         return translate("ImportProgress", "Running") if fraction is None else f"{round(fraction * 100)}%"
     return {
         StepStatus.PENDING: translate("ImportProgress", "Pending"),
@@ -108,7 +108,7 @@ class ImportStepRow(QFrame):
         self.row = row
         status = row.status
         is_running = status == StepStatus.RUNNING
-        fraction = row.step.fraction if row.step is not None else None
+        fraction = row.group.fraction if row.group is not None else None
         self.glyph.set_state(status, fraction if is_running else None)
         for widget in (self, self.label, self.badge):
             set_property(widget, "state", status.value)
@@ -117,7 +117,7 @@ class ImportStepRow(QFrame):
             self.track.set_state(fraction)
         else:
             self.track.set_state(*TRACK_TONES[status])
-        detail = step_detail(row.step, now) if row.step is not None and is_running else ""
+        detail = group_detail(row.group, now) if row.group is not None and is_running else ""
         set_text(self.detail, detail)
         self.detail.setVisible(bool(detail))
         set_text(self.error, row.error if status == StepStatus.FAILED else "")
@@ -228,10 +228,8 @@ class ImportProgressDialog(QDialog):
         if keys != self.row_keys:
             self._rebuild(rows)
             self.row_keys = keys
-        step_rows = iter(self.step_rows)
-        for row in rows:
-            if not row.is_heading:
-                next(step_rows).refresh(row, now)
+        for widget, row in zip(self.step_rows, rows):
+            widget.refresh(row, now)
         self._refresh_header(now)
         self._refresh_footer()
         should_tick = self.isVisible() and session.is_active
@@ -248,14 +246,9 @@ class ImportProgressDialog(QDialog):
             widget.deleteLater()
         self._widgets, self.step_rows = [], []
         for position, row in enumerate(rows):
-            if row.is_heading:
-                widget: QWidget = make_label("SectionTitle")
-                widget.setText(row.label.upper())
-                widget.setContentsMargins(theme.SPACE_3, theme.SPACE_2 if position else 0, 0, 0)
-            else:
-                widget = ImportStepRow(row)
-                widget.retry_requested.connect(self.session.retry)
-                self.step_rows.append(widget)
+            widget = ImportStepRow(row)
+            widget.retry_requested.connect(self.session.retry)
+            self.step_rows.append(widget)
             self._widgets.append(widget)
             self.rows_layout.insertWidget(position, widget)
 

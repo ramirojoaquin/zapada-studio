@@ -211,6 +211,7 @@ class MainWindow(QMainWindow):
         self.work_view.fullscreen_requested.connect(self.set_fullscreen)
         self.work_view.state_changed.connect(self.sync_checked_actions)
         self.queue.job_finished.connect(self._on_job_finished)
+        self.queue.job_milestone.connect(self._on_job_milestone)
         self.queue.job_added.connect(lambda _job: self._update_activity())
         self.queue.job_changed.connect(lambda _job: self._update_activity())
         self.queue.jobs_removed.connect(lambda _jobs: self._update_activity())
@@ -501,6 +502,7 @@ class MainWindow(QMainWindow):
     def _begin_import_session(self, request: NewWorkRequest, title: str, target: Path, job: Job) -> ImportSession:
         """Arma la sesión de una importación (nueva o una obra recreada) y abre su diálogo de progreso."""
         session = ImportSession(self.queue, self.runner, request, title, target, job, self)
+        session.is_promotion_pending = not request.is_quick and not request.name
         dialog = ImportProgressDialog(session, self)
         dialog.open_requested.connect(self.open_work)
         self.import_sessions.append(session)
@@ -535,16 +537,31 @@ class MainWindow(QMainWindow):
                                      self.tr("Show details"), lambda: self.show_jobs(job))
         elif job.status == JobStatus.DONE and not is_panel_visible:
             self.toasts.show_message(self.tr("Job finished: {label}").format(label=job.label), "success")
-        session = next((session for session in self.import_sessions if session.fetch_job is job), None)
-        if session is None or job.status != JobStatus.DONE or not session.pending_stages:
+        session = next((session for session in self.import_sessions if session.owns(job)), None)
+        if session is None:
             return
-        target = job.work_root
-        if not session.request.is_quick and not session.request.name:
-            target = self._promote_to_project(target)
+        if job is session.fetch_job and job.status == JobStatus.DONE:
+            session.start_pipeline()
+        self._promote_when_idle(session)
+
+    def _on_job_milestone(self, job: Job, milestone: str) -> None:
+        """El fetch dejó el audio listo: los pasos que solo lo necesitan arrancan mientras el video sigue bajando."""
+        session = next((session for session in self.import_sessions if session.fetch_job is job), None)
+        if session is not None and milestone == pipeline.AUDIO_MILESTONE:
+            session.start_early_pipeline()
+
+    def _promote_when_idle(self, session: ImportSession) -> None:
+        """Una importación sin nombre pasa a proyecto (con el título del video) cuando ya no hay trabajos suyos
+        corriendo ni en cola: mover la carpeta antes dejaría a los pasos en marcha sin su obra."""
+        if not session.is_fetch_done or session.has_unfinished_jobs or session.pending_stages:
+            return
+        if not session.is_promotion_pending:
+            return
+        session.is_promotion_pending = False
+        target = self._promote_to_project(session.root)
         self.library_view.refresh()
         entry = library.read_work_entry(target, is_quick=target.parent == library.QUICK_ROOT)
         session.update_work(target, entry.title if entry else session.title)
-        session.start_pipeline(target)
 
     def _promote_to_project(self, quick_target: Path) -> Path:
         """Sin nombre explícito, el proyecto lleva el título del video."""

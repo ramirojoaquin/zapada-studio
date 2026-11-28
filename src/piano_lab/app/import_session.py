@@ -14,11 +14,11 @@ from PySide6.QtCore import QCoreApplication, QObject, Signal
 
 from piano_lab import pipeline
 from piano_lab.app.jobs import (
-    FINISHED_STEP_STATUSES, Job, JobQueue, JobRequest, JobStatus, StepProgress, StepStatus, ThroughputWindow,
-    dependent_stages,
+    FINISHED_STEP_STATUSES, Job, JobQueue, JobRequest, JobStatus, StepStatus, ThroughputWindow, dependent_stages,
 )
 from piano_lab.app.pipeline_runner import PipelineRunner
-from piano_lab.app.step_labels import stage_label, step_label
+from piano_lab.app.step_groups import StepGroup, job_groups
+from piano_lab.app.step_labels import group_label, stage_label, stage_row_label
 from piano_lab.media import MediaKind
 
 logger = logging.getLogger(__name__)
@@ -42,26 +42,14 @@ class NewWorkRequest:
 
 @dataclass
 class ImportRow:
-    """Una fila del diálogo: el título de un trabajo (is_heading) o uno de sus pasos con su estado."""
+    """Una fila del diálogo: un grupo de pasos de un trabajo (docs/app.md), o un trabajo sin plan todavía."""
 
     key: str
     label: str
     status: StepStatus = StepStatus.PENDING
-    is_heading: bool = False
     job: Job | None = None
-    step: StepProgress | None = None
+    group: StepGroup | None = None
     error: str = ""
-
-
-def settled_status(job: Job, step: StepProgress) -> StepStatus:
-    """El estado de un paso mirando también cómo terminó su trabajo: lo que nunca corrió no queda "pendiente"."""
-    if step.status != StepStatus.PENDING:
-        return step.status
-    if job.status == JobStatus.DONE:
-        return StepStatus.SKIPPED
-    if job.status in (JobStatus.FAILED, JobStatus.CANCELLED):
-        return StepStatus.CANCELLED
-    return StepStatus.PENDING
 
 
 JOB_STATUS_TO_STEP = {
@@ -90,6 +78,7 @@ class ImportSession(QObject):
         self.jobs: list[Job] = [fetch_job]
         self.pending_stages: list[str] = pipeline.pipeline_steps(request.includes_video, request.kind)
         self.error = ""
+        self.is_promotion_pending = False
         self.throughput = ThroughputWindow()
         queue.job_changed.connect(self._on_job_event)
         queue.job_finished.connect(self._on_job_event)
@@ -108,19 +97,31 @@ class ImportSession(QObject):
         self.root, self.title = root, title
         self.changed.emit()
 
-    def start_pipeline(self, root: Path) -> None:
-        """Encola el pipeline completo como un grupo, igual que "Correr lo que falta"."""
-        self.root = root
+    def start_early_pipeline(self) -> None:
+        """El fetch avisó que el audio está listo: los pasos que solo necesitan audio.wav se encolan ya, mientras
+        el video sigue bajando. El resto se encola al terminar el fetch (`start_pipeline`)."""
+        self._enqueue_stages([stage for stage in self.pending_stages
+                              if pipeline.STAGES_BY_ID[stage].needs_only_audio])
+
+    def start_pipeline(self, root: Path | None = None) -> None:
+        """Encola lo que falta del pipeline como un grupo, igual que "Correr lo que falta"."""
+        if root is not None:
+            self.root = root
+        self._enqueue_stages(list(self.pending_stages))
+
+    def _enqueue_stages(self, stages: list[str]) -> None:
+        if not stages:
+            return
         try:
-            group = self.runner.run_full_pipeline(root, self.request.includes_video)
+            group = self.runner.run_full_pipeline(self.root, self.request.includes_video, stages, self.title)
         except (OSError, ValueError) as error:
-            logger.error("No se pudo encolar el pipeline de %s: %s", root, error)
+            logger.error("No se pudo encolar el pipeline de %s: %s", self.root, error)
             self.error = str(error)
             self.changed.emit()
             return
         self.error = ""
         self.jobs.extend(group.jobs)
-        self.pending_stages = []
+        self.pending_stages = [stage for stage in self.pending_stages if stage not in stages]
         self.changed.emit()
 
     def retry(self, job: Job | None) -> None:
@@ -171,8 +172,13 @@ class ImportSession(QObject):
         return bool(self.pending_stages) and not self.is_blocked and not self.error
 
     @property
+    def has_unfinished_jobs(self) -> bool:
+        return any(job.is_active for job in self.jobs)
+
+    @property
     def can_open(self) -> bool:
-        return self.is_fetch_done
+        """Mientras la obra espera pasar a proyecto (su carpeta todavía se va a mover) no se puede abrir."""
+        return self.is_fetch_done and not self.is_promotion_pending
 
     def rows(self) -> list[ImportRow]:
         rows: list[ImportRow] = []
@@ -183,7 +189,7 @@ class ImportSession(QObject):
         return rows
 
     def _pending_row(self, stage: str) -> ImportRow:
-        row = ImportRow(f"pending:{stage}", stage_label(stage))
+        row = ImportRow(f"pending:{stage}", stage_row_label(stage))
         if self.is_blocked:
             row.status = StepStatus.CANCELLED
         elif self.error:
@@ -193,38 +199,23 @@ class ImportSession(QObject):
     def _job_rows(self, position: int, job: Job) -> list[ImportRow]:
         key = f"{position}:{job.stage}"
         if not job.steps:
-            return [ImportRow(key, stage_label(job.stage), JOB_STATUS_TO_STEP[job.status], job=job,
+            return [ImportRow(key, stage_row_label(job.stage), JOB_STATUS_TO_STEP[job.status], job=job,
                               error=job.error if job.status in (JobStatus.FAILED, JobStatus.CANCELLED) else "")]
-        rows = [ImportRow(f"{key}:heading", stage_label(job.stage), is_heading=True, job=job)]
-        for step in job.steps:
-            rows.append(ImportRow(f"{key}:{step.id}", step_label(step.id), settled_status(job, step), job=job,
-                                  step=step, error=step.error))
-        self._assign_job_error(job, rows[1:])
-        return rows
-
-    @staticmethod
-    def _assign_job_error(job: Job, rows: list[ImportRow]) -> None:
-        """Un proceso que falló sin marcar ningún paso (murió entre dos pasos): el error va al primero sin hacer."""
-        if job.status != JobStatus.FAILED or job.failed_step is not None:
-            return
-        target = next((row for row in rows if row.status not in FINISHED_STEP_STATUSES), None)
-        if target is not None:
-            target.status, target.error = StepStatus.FAILED, job.error
-
-    def step_rows(self) -> list[ImportRow]:
-        return [row for row in self.rows() if not row.is_heading]
+        return [ImportRow(f"{key}:{group.id}", group_label(group.id), group.status, job=job, group=group,
+                          error=group.error)
+                for group in job_groups(job) if group.visible_steps]
 
     def counts(self) -> tuple[int, int]:
         """(pasos terminados, pasos del plan): lo que todavía no mandó su plan cuenta como un paso."""
-        rows = self.step_rows()
+        rows = self.rows()
         return sum(row.status in FINISHED_STEP_STATUSES for row in rows), len(rows)
 
     @property
     def has_failure(self) -> bool:
-        return any(row.status == StepStatus.FAILED for row in self.step_rows())
+        return any(row.status == StepStatus.FAILED for row in self.rows())
 
     def failed_row(self) -> ImportRow | None:
-        return next((row for row in self.step_rows() if row.status == StepStatus.FAILED), None)
+        return next((row for row in self.rows() if row.status == StepStatus.FAILED), None)
 
     def overall_fraction(self) -> float:
         """Promedio pesado por el plan de etapas (STAGES_BY_ID): lo que falta encolar cuenta cero."""

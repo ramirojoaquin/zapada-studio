@@ -105,14 +105,16 @@ class StepGroup:
         pooled = self.pooled_bytes()
         pool_ids = {step.id for step in self.steps if step.id in POOLED_BYTE_STEPS} if pooled is not None else set()
         done_weight = 0.0
+        has_progress = pooled is not None
         for step in self.steps:
             if step.id in pool_ids:
                 continue
+            has_progress = has_progress or step.status in FINISHED_STEP_STATUSES or step.fraction is not None
             done_weight += step.weight * (1.0 if step.status in FINISHED_STEP_STATUSES else (step.fraction or 0.0))
         if pooled is not None and pooled.total > 0:
             pool_weight = sum(step.weight for step in self.steps if step.id in pool_ids)
             done_weight += pool_weight * min(1.0, pooled.done / pooled.total)
-        return done_weight / total_weight
+        return done_weight / total_weight if has_progress else None
 
     @property
     def started_at(self) -> float | None:
