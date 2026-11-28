@@ -20,7 +20,7 @@ from piano_lab.work import WorkPaths
 # Hito que fetch avisa (evento "ready") cuando audio.wav está completo: los pasos que solo leen el audio ya pueden correr.
 AUDIO_MILESTONE = "audio"
 AUDIO_FILE_NAME = "audio.wav"
-NOTE_SOURCE_ORDER = ("fused", "audio", "video", "midi")
+NOTE_SOURCE_ORDER = ("audio", "midi")
 BACKUP_DIR_NAME = "backups"
 
 
@@ -46,7 +46,6 @@ class Stage:
     id: str
     requires: tuple[str, ...] = ()
     requires_any: tuple[str, ...] = ()
-    is_video_only: bool = False
     is_in_remaining: bool = True
     weight: float = 1.0
     resource: Resource = Resource.CPU
@@ -57,9 +56,7 @@ STAGES: tuple[Stage, ...] = (
     Stage("fetch", is_in_remaining=False, weight=4),
     Stage("transcribe-audio", requires=("fetch",), weight=4, resource=Resource.GPU, needs_only_audio=True),
     Stage("analyze", requires=("fetch",), weight=1, needs_only_audio=True),
-    Stage("transcribe-video", requires=("fetch",), is_video_only=True, weight=3),
-    Stage("fuse", requires=("transcribe-audio", "transcribe-video"), is_video_only=True, weight=1),
-    Stage("score", requires_any=("fuse", "transcribe-audio", "transcribe-video"), weight=3),
+    Stage("score", requires_any=("transcribe-audio",), weight=3),
     Stage("pdf2midi", requires=("fetch",), is_in_remaining=False, weight=3),
 )
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
@@ -77,15 +74,12 @@ def prerequisite_stages(stage: str) -> set[str]:
     return found
 
 
-def pipeline_steps(include_video: bool, kind: MediaKind = MediaKind.VIDEO) -> list[str]:
+def pipeline_steps(kind: MediaKind = MediaKind.VIDEO) -> list[str]:
     """Pasos del pipeline completo en orden: el audio primero para tener piano roll cuanto antes. Una obra MIDI ya
     trae sus notas: solo se analiza su audio."""
     if kind == MediaKind.MIDI:
         return ["analyze"]
-    steps = ["transcribe-audio", "analyze"]
-    if include_video and kind == MediaKind.VIDEO:
-        steps += ["transcribe-video", "fuse"]
-    return steps
+    return ["transcribe-audio", "analyze"]
 
 
 @dataclass(frozen=True)
@@ -114,11 +108,6 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
         return [paths.notes_file("audio"), paths.midi_file("audio")], [paths.audio_file]
     if stage == "analyze":
         return [paths.analysis_dir / "cqt.json", *sorted(paths.analysis_dir.glob("cqt-*.png"))], [paths.audio_file]
-    if stage == "transcribe-video":
-        return [paths.notes_file("video"), paths.midi_file("video")], [paths.video_dir / "original.mkv"]
-    if stage == "fuse":
-        return [paths.notes_file("fused"), paths.midi_file("fused")], [paths.notes_file("audio"),
-                                                                        paths.notes_file("video")]
     if stage == "score":
         source = score_source(paths) or NOTE_SOURCE_ORDER[0]
         outputs = [paths.score_dir / f"{source}.{suffix}" for suffix in ("musicxml", "pdf", "tempo.json")]
@@ -129,19 +118,13 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
     raise KeyError(f"Paso desconocido: {stage}")
 
 
-REASON_NOT_VIDEO = "not-video"
-REASON_VIDEO_OPTION_OFF = "video-option-off"
 REASON_MIDI_NOTES = "midi-notes"
 REASON_MIDI_NO_AUDIO = "midi-no-audio"
 
 
-def not_applicable_reason(paths: WorkPaths, stage: str, includes_video: bool, kind: MediaKind) -> str:
-    """Por qué un paso no se puede correr en esta obra ("" si se puede): solo un video tiene notas que caen, un MIDI
-    ya trae sus notas y, sin soundfont, tampoco tiene audio que analizar."""
-    if STAGES_BY_ID[stage].is_video_only:
-        if kind != MediaKind.VIDEO:
-            return REASON_NOT_VIDEO
-        return "" if includes_video else REASON_VIDEO_OPTION_OFF
+def not_applicable_reason(paths: WorkPaths, stage: str, kind: MediaKind) -> str:
+    """Por qué un paso no se puede correr en esta obra ("" si se puede): un MIDI ya trae sus notas y, sin soundfont,
+    tampoco tiene audio que analizar."""
     if kind == MediaKind.MIDI and stage == "transcribe-audio":
         return REASON_MIDI_NOTES
     if kind == MediaKind.MIDI and stage == "analyze" and not paths.audio_file.is_file():
@@ -149,13 +132,12 @@ def not_applicable_reason(paths: WorkPaths, stage: str, includes_video: bool, ki
     return ""
 
 
-def derive_stage_state(paths: WorkPaths, stage: str, includes_video: bool,
-                       kind: MediaKind = MediaKind.VIDEO) -> StageState:
+def derive_stage_state(paths: WorkPaths, stage: str, kind: MediaKind = MediaKind.VIDEO) -> StageState:
     outputs, inputs = stage_files(paths, stage)
     existing = tuple(path for path in outputs if path.is_file())
     source = score_source(paths) if stage == "score" else ""
     if not outputs[0].is_file():
-        reason = not_applicable_reason(paths, stage, includes_video, kind)
+        reason = not_applicable_reason(paths, stage, kind)
         is_provided = reason == REASON_MIDI_NOTES and paths.notes_file("midi").is_file()
         return StageState(stage, StageStatus.NOT_APPLICABLE if reason else StageStatus.MISSING,
                           outputs=existing, note_source=source, is_provided=is_provided, reason=reason)
@@ -166,15 +148,9 @@ def derive_stage_state(paths: WorkPaths, stage: str, includes_video: bool,
                       note_source=source)
 
 
-def derive_stage_states(paths: WorkPaths, includes_video: bool,
-                        kind: MediaKind = MediaKind.VIDEO) -> dict[str, StageState]:
+def derive_stage_states(paths: WorkPaths, kind: MediaKind = MediaKind.VIDEO) -> dict[str, StageState]:
     """Estado de cada paso leído del disco, en el orden de STAGES."""
-    return {stage.id: derive_stage_state(paths, stage.id, includes_video, kind) for stage in STAGES}
-
-
-def has_video_outputs(paths: WorkPaths) -> bool:
-    """Si la obra ya tiene la transcripción de video, se la trata como un video de notas que caen."""
-    return paths.notes_file("video").is_file() or paths.notes_file("fused").is_file()
+    return {stage.id: derive_stage_state(paths, stage.id, kind) for stage in STAGES}
 
 
 def is_satisfied(stage: str, states: dict[str, StageState], scheduled: set[str]) -> bool:

@@ -31,7 +31,7 @@ def unwarp(seconds: float) -> float:
 
 
 def main() -> None:
-    fixture = Path(__file__).parent / "score_work" / "Transcripcion" / "midi" / "fused.notes.json"
+    fixture = Path(__file__).parent / "score_work" / "Transcripcion" / "midi" / "audio.notes.json"
     notes = json.loads(fixture.read_text(encoding="utf-8"))["notes"]
     parts = {"R": stream.Part(), "L": stream.Part()}
     measures = {hand: [stream.Measure(number=bar + 1) for bar in range(BARS)] for hand in parts}

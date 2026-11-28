@@ -8,7 +8,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QObject, Signal
+from PySide6.QtCore import QCoreApplication, QObject
 
 from piano_lab import pipeline
 from piano_lab.app.jobs import Job, JobGroup, JobQueue, JobRequest
@@ -39,10 +39,6 @@ def make_backup_hook(paths: WorkPaths, stage: str):
 
 
 class PipelineRunner(QObject):
-    """includes_video_changed(root, value) avisa a las otras vistas que muestran la misma opción."""
-
-    includes_video_changed = Signal(object, bool)
-
     def __init__(self, queue: JobQueue, settings: AppSettings, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.queue = queue
@@ -51,21 +47,8 @@ class PipelineRunner(QObject):
     def work_kind(self, root: Path) -> MediaKind:
         return work_kind(pipeline.read_work_document(WorkPaths(root)))
 
-    def includes_video(self, root: Path) -> bool:
-        """Solo un video tiene notas que caen: un audio o un MIDI nunca las incluye."""
-        if self.work_kind(root) != MediaKind.VIDEO:
-            return False
-        stored = self.settings.work_falling_notes(root)
-        return pipeline.has_video_outputs(WorkPaths(root)) if stored is None else stored
-
-    def set_includes_video(self, root: Path, value: bool) -> None:
-        if self.settings.work_falling_notes(root) == value:
-            return
-        self.settings.set_work_falling_notes(root, value)
-        self.includes_video_changed.emit(root, value)
-
     def states(self, root: Path) -> dict[str, StageState]:
-        return pipeline.derive_stage_states(WorkPaths(root), self.includes_video(root), self.work_kind(root))
+        return pipeline.derive_stage_states(WorkPaths(root), self.work_kind(root))
 
     def remaining_plan(self, root: Path) -> RemainingPlan:
         return pipeline.plan_remaining(self.states(root), self.queue.active_stages(root))
@@ -99,15 +82,13 @@ class PipelineRunner(QObject):
         requests = [self.request(root, stage, document) for stage in plan.steps]
         return self.queue.enqueue_group(REMAINING_STEPS_LABEL, root, requests)
 
-    def run_full_pipeline(self, root: Path, include_video: bool, stages: list[str] | None = None,
-                          title: str = "") -> JobGroup:
+    def run_full_pipeline(self, root: Path, stages: list[str] | None = None, title: str = "") -> JobGroup:
         """El pipeline en orden aunque haya pasos hechos (los rehechos se copian antes a backups/). `stages` encola solo
         esos pasos (la importación encola primero los que solo necesitan el audio); `title` es el de la obra mientras
         obra.json todavía no existe."""
-        self.set_includes_video(root, include_video)
         document = pipeline.read_work_document(WorkPaths(root))
         if not document and title:
             document = {"title": title}
-        steps = pipeline.pipeline_steps(include_video, work_kind(document)) if stages is None else stages
+        steps = pipeline.pipeline_steps(work_kind(document)) if stages is None else stages
         requests = [self.request(root, stage, document) for stage in steps]
         return self.queue.enqueue_group(FULL_PIPELINE_LABEL, root, requests)

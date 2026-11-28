@@ -216,8 +216,8 @@ def ventana(qtbot, tmp_path, monkeypatch, obra):
     return ventana
 
 
-def importar_y_terminar_el_fetch(ventana, includes_video):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, includes_video))
+def importar_y_terminar_el_fetch(ventana):
+    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True))
     assert sesion.pending_stages
     assert ventana.import_dialogs[sesion].isVisible()
     terminar(ventana.queue, sesion.fetch_job)
@@ -225,19 +225,11 @@ def importar_y_terminar_el_fetch(ventana, includes_video):
 
 
 def test_el_pipeline_se_encola_solo_al_terminar_el_fetch(ventana):
-    sesion = importar_y_terminar_el_fetch(ventana, includes_video=False)
+    sesion = importar_y_terminar_el_fetch(ventana)
     assert [trabajo.stage for trabajo in sesion.jobs] == ["fetch", "transcribe-audio", "analyze"]
     grupo = ventana.queue.group_of(sesion.jobs[1])
     assert grupo is not None and grupo.label == "Full pipeline"
     assert sesion.pending_stages == []
-    assert ventana.runner.includes_video(sesion.root) is False
-
-
-def test_el_pipeline_con_video_de_notas_que_caen_suma_sus_pasos(ventana):
-    sesion = importar_y_terminar_el_fetch(ventana, includes_video=True)
-    assert [trabajo.stage for trabajo in sesion.jobs] == ["fetch", "transcribe-audio", "analyze",
-                                                          "transcribe-video", "fuse"]
-    assert ventana.runner.includes_video(sesion.root) is True
 
 
 def test_si_el_fetch_falla_el_pipeline_no_se_encola(ventana):
@@ -256,16 +248,6 @@ def test_reabrir_el_dialogo_desde_la_tarjeta_de_la_biblioteca(ventana, obra):
     assert dialogo.isVisible()
 
 
-def test_el_dialogo_de_obra_nueva_trae_la_casilla_de_video_apagada(qtbot):
-    dialogo = NewWorkDialog("https://example.com/v", True)
-    qtbot.addWidget(dialogo)
-    assert not dialogo.video_check.isChecked()
-    assert "Synthesia" in dialogo.video_check.toolTip()
-    assert dialogo.request().includes_video is False
-    dialogo.video_check.setChecked(True)
-    assert dialogo.request().includes_video is True
-
-
 def test_el_boton_del_panel_de_trabajos_reabre_el_dialogo(ventana):
     sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True))
     dialogo = ventana.import_dialogs[sesion]
@@ -282,15 +264,13 @@ def anunciar_audio(ventana, trabajo):
 
 
 def test_con_el_audio_listo_arrancan_solo_los_pasos_que_lo_necesitan(ventana):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, True))
+    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True))
     empezar(ventana.queue, sesion.fetch_job)
     anunciar_audio(ventana, sesion.fetch_job)
     assert [trabajo.stage for trabajo in sesion.jobs] == ["fetch", "transcribe-audio", "analyze"]
-    assert sesion.pending_stages == ["transcribe-video", "fuse"]
-    terminar(ventana.queue, sesion.fetch_job)
-    assert [trabajo.stage for trabajo in sesion.jobs] == ["fetch", "transcribe-audio", "analyze",
-                                                          "transcribe-video", "fuse"]
     assert sesion.pending_stages == []
+    terminar(ventana.queue, sesion.fetch_job)
+    assert [trabajo.stage for trabajo in sesion.jobs] == ["fetch", "transcribe-audio", "analyze"]
 
 
 def test_otro_hito_o_un_aviso_repetido_no_encola_de_mas(ventana):

@@ -10,8 +10,6 @@ STAGE_LABELS = {
     "fetch": QT_TRANSLATE_NOOP("Pipeline", "Import"),
     "transcribe-audio": QT_TRANSLATE_NOOP("Pipeline", "Transcribe audio"),
     "analyze": QT_TRANSLATE_NOOP("Pipeline", "Analyze (spectrogram)"),
-    "transcribe-video": QT_TRANSLATE_NOOP("Pipeline", "Transcribe video (falling notes)"),
-    "fuse": QT_TRANSLATE_NOOP("Pipeline", "Fuse video and audio"),
     "score": QT_TRANSLATE_NOOP("Pipeline", "Generate score (draft)"),
     "pdf2midi": QT_TRANSLATE_NOOP("Pipeline", "Import PDF score (OMR)"),
 }
@@ -39,11 +37,7 @@ STEP_LABELS = {
     "write-midi": QT_TRANSLATE_NOOP("Steps", "Save the MIDI"),
     "cqt": QT_TRANSLATE_NOOP("Steps", "Compute the spectrogram"),
     "write-tiles": QT_TRANSLATE_NOOP("Steps", "Save the spectrogram tiles"),
-    "scan-frames": QT_TRANSLATE_NOOP("Steps", "Scan the video frames"),
-    "build-notes": QT_TRANSLATE_NOOP("Steps", "Detect the notes"),
     "read-notes": QT_TRANSLATE_NOOP("Steps", "Read the notes"),
-    "estimate-offset": QT_TRANSLATE_NOOP("Steps", "Line up video and audio"),
-    "fuse-notes": QT_TRANSLATE_NOOP("Steps", "Fuse the notes"),
     "tempo-map": QT_TRANSLATE_NOOP("Steps", "Build the tempo map"),
     "quantize": QT_TRANSLATE_NOOP("Steps", "Quantize the notes"),
     "build-score": QT_TRANSLATE_NOOP("Steps", "Build the score"),
@@ -61,8 +55,6 @@ GROUP_LABELS = {
     "prepare-video": QT_TRANSLATE_NOOP("Groups", "Prepare video"),
     "transcribe-audio": QT_TRANSLATE_NOOP("Groups", "Transcribe audio"),
     "analyze": QT_TRANSLATE_NOOP("Groups", "Analyze spectrogram"),
-    "transcribe-video": QT_TRANSLATE_NOOP("Groups", "Read notes from the video"),
-    "fuse": QT_TRANSLATE_NOOP("Groups", "Fuse"),
 }
 
 # Títulos de los grupos de pasos: se guardan en inglés y se traducen al mostrarlos, así siguen el idioma vigente.

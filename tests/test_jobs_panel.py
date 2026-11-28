@@ -50,9 +50,6 @@ def test_muestra_el_estado_de_cada_paso(panel, obra):
     assert filas["fetch"].status.text().startswith("Done")
     assert filas["transcribe-audio"].action.text() == "Redo"
     assert filas["analyze"].action.text() == "Run"
-    assert filas["transcribe-video"].action.isEnabled() is False
-    assert "falling notes" in filas["transcribe-video"].action.toolTip()
-    assert filas["fuse"].action.isEnabled() is False
     assert filas["score"].action.isEnabled()
     assert panel.pipeline_view.remaining_button.isEnabled()
     assert "Analyze" in panel.pipeline_view.remaining_button.toolTip() or \
@@ -95,24 +92,23 @@ def test_rehacer_fetch_avisa_que_el_video_no_se_copia(panel, obra):
 
 def test_correr_lo_que_falta_encola_un_grupo_y_muestra_su_tarjeta(panel, obra):
     panel.set_work(obra.root, "Nocturno")
-    panel.pipeline_view.video_check.setChecked(True)
     panel.pipeline_view.remaining_button.click()
     etapas = [job.stage for job in panel.queue.jobs]
-    assert etapas == ["analyze", "transcribe-video", "fuse", "score"]
+    assert etapas == ["analyze", "score"]
     assert len(panel.activity.cards) == 1
     assert not panel.pipeline_view.remaining_button.isEnabled()
-    assert panel.pipeline_view.rows["fuse"].status.text() == "Queued"
-    video = panel.queue.jobs[1]
-    video.status, video.started_at = JobStatus.RUNNING, panel.queue.clock()
-    panel.queue._consume(video, '@@piano-lab-progress {"event": "plan", "steps": [{"id": "scan", "weight": 1}]}\n'
-                         '@@piano-lab-progress {"event": "progress", "step": "scan", "done": 40, "total": 100, '
-                         '"unit": "frames", "rate": 20.0, "remaining": 3.0}\n', is_final=False)
-    fila = panel.pipeline_view.rows["transcribe-video"]
+    assert panel.pipeline_view.rows["score"].status.text() == "Queued"
+    analisis = panel.queue.jobs[0]
+    analisis.status, analisis.started_at = JobStatus.RUNNING, panel.queue.clock()
+    panel.queue._consume(analisis, '@@piano-lab-progress {"event": "plan", "steps": [{"id": "cqt", "weight": 1}]}\n'
+                         '@@piano-lab-progress {"event": "progress", "step": "cqt", "done": 40, "total": 100, '
+                         '"unit": "blocks", "rate": 20.0, "remaining": 3.0}\n', is_final=False)
+    fila = panel.pipeline_view.rows["analyze"]
     assert fila.action.text() == "Cancel"
     assert fila.running_box.isVisible()
     assert "40" in fila.status.text()
-    panel.reveal_job(video, open_log=True)
-    seccion = panel.activity.section_for(video)
+    panel.reveal_job(analisis, open_log=True)
+    seccion = panel.activity.section_for(analisis)
     assert seccion.is_expanded and seccion.log.is_open
 
 

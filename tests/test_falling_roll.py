@@ -135,7 +135,7 @@ def test_segunda_fuente_se_dibuja_en_su_color_y_mitad_de_columna():
 
 
 def test_compases_desde_tempo_json(tmp_path):
-    path = tmp_path / "fused.tempo.json"
+    path = tmp_path / "audio.tempo.json"
     path.write_text(json.dumps({"measures": [{"number": 2, "time": 4.0, "start_beat": 4, "beats": 4},
                                              {"number": 1, "time": 2.0, "start_beat": 0, "beats": 4}]}), encoding="utf-8")
     times, numbers = load_measure_times(path)

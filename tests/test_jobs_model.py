@@ -48,7 +48,7 @@ def test_paso_indeterminado_cuenta_cero_y_salteado_entero():
 
 
 def test_falla_y_lo_que_quedaba_corriendo():
-    job = Job(1, "Video", ["transcribe-video"], status=JobStatus.RUNNING)
+    job = Job(1, "Video", ["analyze"], status=JobStatus.RUNNING)
     plan(job, ("scan", 1), ("write-midi", 1))
     apply_event(job, evento(event="start", step="scan"), 1.0)
     apply_event(job, evento(event="fail", step="write-midi", error="disco lleno"), 2.0)
@@ -58,7 +58,7 @@ def test_falla_y_lo_que_quedaba_corriendo():
     settle_steps(job, 3.0)
     assert job.step("scan").status == StepStatus.CANCELLED
     assert job.step("scan").error == ""
-    cancelado = Job(2, "Video", ["transcribe-video"], status=JobStatus.CANCELLED)
+    cancelado = Job(2, "Video", ["analyze"], status=JobStatus.CANCELLED)
     plan(cancelado, ("scan", 1))
     apply_event(cancelado, evento(event="start", step="scan"), 1.0)
     settle_steps(cancelado, 2.0)
@@ -98,8 +98,8 @@ def test_restante_del_cli_en_el_ultimo_paso_y_pendiente_si_quedan_mas():
 
 def test_dependencias_transitivas():
     # score se arma con cualquier fuente de notas (requires_any): no depende de un paso en particular.
-    assert dependent_stages("transcribe-audio") == {"fuse"}
-    assert dependent_stages("fetch") >= {"transcribe-audio", "analyze", "transcribe-video", "fuse", "pdf2midi"}
+    assert dependent_stages("transcribe-audio") == set()
+    assert dependent_stages("fetch") >= {"transcribe-audio", "analyze", "pdf2midi"}
 
 
 def linea(**campos) -> str:
@@ -131,16 +131,15 @@ def test_si_falla_un_paso_se_cancela_lo_que_lo_necesitaba(qapp, tmp_path, monkey
     cola = JobQueue()
     monkeypatch.setattr(cola, "_schedule", lambda: None)
     pedidos = [JobRequest(paso, [paso, str(tmp_path)], paso) for paso in
-               ("transcribe-audio", "analyze", "transcribe-video", "fuse", "score")]
+               ("fetch", "transcribe-audio", "analyze", "score")]
     grupo = cola.enqueue_group("Lo que falta", tmp_path, pedidos)
-    audio = grupo.jobs[0]
-    audio.status = JobStatus.RUNNING
-    cola._finish(audio, JobStatus.FAILED, exit_code=1)
+    fetch = grupo.jobs[0]
+    fetch.status = JobStatus.RUNNING
+    cola._finish(fetch, JobStatus.FAILED, exit_code=1)
     estados = {job.stage: job.status for job in grupo.jobs}
-    assert estados == {"transcribe-audio": JobStatus.FAILED, "analyze": JobStatus.QUEUED,
-                       "transcribe-video": JobStatus.QUEUED, "fuse": JobStatus.CANCELLED,
-                       "score": JobStatus.QUEUED}
-    assert grupo.jobs[3].error
+    assert estados == {"fetch": JobStatus.FAILED, "transcribe-audio": JobStatus.CANCELLED,
+                       "analyze": JobStatus.CANCELLED, "score": JobStatus.QUEUED}
+    assert grupo.jobs[1].error
     assert grupo.status == JobStatus.QUEUED
     assert 0.0 <= grupo.overall_fraction() < 1.0
 
@@ -198,9 +197,9 @@ def test_la_cpu_tiene_un_tope_de_trabajos_a_la_vez(cola_sin_procesos, tmp_path):
 def test_un_paso_espera_a_su_prerrequisito_y_al_mismo_paso_de_su_obra(cola_sin_procesos, tmp_path):
     cola = cola_sin_procesos
     fetch = encolar(cola, tmp_path, "fetch")
-    video = encolar(cola, tmp_path, "transcribe-video")
-    otra_obra = encolar(cola, tmp_path / "otra", "transcribe-video")
-    repetido = encolar(cola, tmp_path / "otra", "transcribe-video")
+    video = encolar(cola, tmp_path, "pdf2midi")
+    otra_obra = encolar(cola, tmp_path / "otra", "pdf2midi")
+    repetido = encolar(cola, tmp_path / "otra", "pdf2midi")
     assert estados(fetch, video, otra_obra, repetido) == [
         JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.RUNNING, JobStatus.QUEUED]
     cola._finish(fetch, JobStatus.DONE, 0)
@@ -212,7 +211,7 @@ def test_con_el_audio_listo_el_audio_arranca_sin_esperar_al_resto_del_fetch(cola
     fetch = encolar(cola, tmp_path, "fetch")
     transcripcion = encolar(cola, tmp_path, "transcribe-audio")
     analisis = encolar(cola, tmp_path, "analyze")
-    video = encolar(cola, tmp_path, "transcribe-video")
+    video = encolar(cola, tmp_path, "pdf2midi")
     assert estados(transcripcion, analisis) == [JobStatus.QUEUED, JobStatus.QUEUED]
     hitos = []
     cola.job_milestone.connect(lambda job, hito: hitos.append((job.stage, hito)))
@@ -225,7 +224,7 @@ def test_con_el_audio_listo_el_audio_arranca_sin_esperar_al_resto_del_fetch(cola
 
 def test_si_el_fetch_falla_despues_del_audio_el_analisis_encolado_sigue(cola_sin_procesos, tmp_path):
     cola = cola_sin_procesos
-    pedidos = [JobRequest(etapa, [etapa, str(tmp_path)], etapa) for etapa in ("fetch", "analyze", "transcribe-video")]
+    pedidos = [JobRequest(etapa, [etapa, str(tmp_path)], etapa) for etapa in ("fetch", "analyze", "pdf2midi")]
     fetch, analisis, video = cola.enqueue_group("Importar", tmp_path, pedidos).jobs
     fetch.milestones.append("audio")
     cola._finish(fetch, JobStatus.FAILED, 1)

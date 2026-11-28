@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, Qt, Signal
 from PySide6.QtWidgets import (
-    QCheckBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget,
+    QFileDialog, QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget,
 )
 
 from piano_lab import pipeline
@@ -23,7 +23,6 @@ from piano_lab.app.progress_track import ProgressTrack, StatusGlyph
 from piano_lab.app.step_labels import (
     format_clock, format_progress_detail, format_remaining, group_title, stage_label, step_label,
 )
-from piano_lab.media import MediaKind
 from piano_lab.pipeline import STAGES, StageState, StageStatus
 from piano_lab.work import WorkPaths
 
@@ -65,17 +64,11 @@ def describe_files(paths: list[Path], root: Path) -> str:
 
 def not_applicable_texts(reason: str) -> tuple[str, str]:
     """(estado, ayuda) de un paso que esta obra no puede correr, según por qué."""
-    if reason == pipeline.REASON_NOT_VIDEO:
-        return (translate("PipelineView", "Only for videos"),
-                translate("PipelineView", "This work has no video, so there are no falling notes to read"))
-    if reason == pipeline.REASON_MIDI_NOTES:
-        return (translate("PipelineView", "The notes come from the MIDI file"),
-                translate("PipelineView", "A MIDI work already has its notes: there is nothing to transcribe"))
     if reason == pipeline.REASON_MIDI_NO_AUDIO:
         return (translate("PipelineView", "This MIDI has no rendered audio"),
                 translate("PipelineView", "Install fluidsynth and a General MIDI soundfont, then import the file again"))
-    return (translate("PipelineView", "Only for videos with falling notes"),
-            translate("PipelineView", "Turn on \"Video with falling notes\" to use this step"))
+    return (translate("PipelineView", "The notes come from the MIDI file"),
+            translate("PipelineView", "A MIDI work already has its notes: there is nothing to transcribe"))
 
 
 def describe_requirements(missing: list[str]) -> str:
@@ -335,18 +328,12 @@ class PipelineView(QWidget):
         self.root: Path | None = None
         self.title_label = ElidedLabel()
         self.title_label.setObjectName("JobTitle")
-        self.video_check = QCheckBox()
-        bind_text(self.video_check, lambda: translate("PipelineView", "Video with falling notes"))
-        bind_tooltip(self.video_check,
-                     lambda: translate("PipelineView", "Adds the video transcription and the fuse step for this work"))
-        self.video_check.toggled.connect(self._on_video_toggled)
         self.remaining_button = small_button(lambda: translate("PipelineView", "Run remaining steps"), "ph.play", "primary")
         self.remaining_button.clicked.connect(self.run_remaining)
         actions = QWidget()
         actions_layout = QHBoxLayout(actions)
         actions_layout.setContentsMargins(0, 0, 0, 0)
         actions_layout.setSpacing(theme.SPACE_3)
-        actions_layout.addWidget(self.video_check)
         actions_layout.addStretch(1)
         actions_layout.addWidget(self.remaining_button)
         self.header = ColumnHeader(lambda: translate("PipelineView", "PIPELINE"), self.title_label, actions)
@@ -386,7 +373,6 @@ class PipelineView(QWidget):
         queue.job_finished.connect(self._on_job_event)
         queue.jobs_removed.connect(lambda _jobs: self.refresh())
         queue.job_changed.connect(self._on_job_changed)
-        runner.includes_video_changed.connect(self._on_runner_includes_video)
         on_language_change(self, self.refresh)
 
     def set_work(self, root: Path | None, title: str = "") -> None:
@@ -398,10 +384,6 @@ class PipelineView(QWidget):
         set_text(self.title_label, title or root.name)
         self.title_label.update()
         self.header.refresh_layout()
-        self.video_check.blockSignals(True)
-        self.video_check.setChecked(self.runner.includes_video(root))
-        self.video_check.setEnabled(self.runner.work_kind(root) == MediaKind.VIDEO)
-        self.video_check.blockSignals(False)
         for row in self.rows.values():
             row.hide_confirmation()
         self.refresh()
@@ -463,18 +445,6 @@ class PipelineView(QWidget):
             return
         row._show_job(job, self.clock())
         row.running_box.setVisible(True)
-
-    def _on_runner_includes_video(self, root: Path, value: bool) -> None:
-        if root == self.root and self.video_check.isChecked() != value:
-            self.video_check.blockSignals(True)
-            self.video_check.setChecked(value)
-            self.video_check.blockSignals(False)
-            self.refresh()
-
-    def _on_video_toggled(self, is_checked: bool) -> None:
-        if self.root is not None:
-            self.runner.set_includes_video(self.root, is_checked)
-            self.refresh()
 
     def run_stage(self, stage: str) -> None:
         if self.root is None:

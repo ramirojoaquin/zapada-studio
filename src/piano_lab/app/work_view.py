@@ -28,7 +28,7 @@ from piano_lab.app.player import (
 )
 from piano_lab.app.settings import FULLSCREEN_KEYBOARD_CHOICES, FULLSCREEN_KEYBOARD_LABELS, AppSettings, settings_label
 from piano_lab.app.shortcuts import SHORTCUTS_BY_ID, translated
-from piano_lab.app.live_text import Text, bind_text, on_language_change
+from piano_lab.app.live_text import Text, bind_text
 from piano_lab.app.notes_statistics import compute_statistics
 from piano_lab.app.sidebar import Sidebar
 from piano_lab.app.spectrogram import SpectrogramTiles
@@ -44,7 +44,7 @@ from piano_lab.work import WorkPaths, load_work
 
 logger = logging.getLogger(__name__)
 
-PREFERRED_SOURCES = ("fused", "audio", "video", "omr", "midi")
+PREFERRED_SOURCES = ("audio", "omr", "midi")
 REFRESH_INTERVAL_MS = 16
 POLL_INTERVAL_MS = 2000
 SCORE_PATTERNS = ("*.pdf", "*.musicxml", "*.mxl")
@@ -262,8 +262,6 @@ class WorkView(QWidget):
         self.actions_panel.open_score_requested.connect(self.open_score)
         self.actions_panel.import_pdf_requested.connect(self.import_pdf)
         self.actions_panel.convert_requested.connect(self.convert_to_project)
-        self.actions_panel.includes_video_changed.connect(self._on_includes_video_changed)
-        self.runner.includes_video_changed.connect(self._on_runner_includes_video)
         self.queue.job_finished.connect(self._on_job_finished)
 
     def callbacks(self) -> dict:
@@ -424,9 +422,7 @@ class WorkView(QWidget):
         self.title_changed.emit(str(document.get("title") or paths.root.name))
         self.stage.set_frame_size(self._frame_size())
         self.actions_panel.set_is_quick(self.is_quick)
-        self.actions_panel.set_includes_video(self.runner.includes_video(paths.root))
         kind = self.runner.work_kind(paths.root)
-        self.actions_panel.set_can_include_video(kind == MediaKind.VIDEO)
         self.stage.video_frame.set_has_video(kind == MediaKind.VIDEO)
         self.controller.stop_practice()
         self.controller.set_loop(None, None)
@@ -1110,19 +1106,11 @@ class WorkView(QWidget):
         job = self.runner.run_stage(self.paths.root, step, extra_arguments=extra_arguments)
         self.job_queued.emit(job.label)
 
-    def run_pipeline(self, include_video: bool) -> None:
+    def run_pipeline(self) -> None:
         if self.paths is None:
             return
-        group = self.runner.run_full_pipeline(self.paths.root, include_video)
+        group = self.runner.run_full_pipeline(self.paths.root)
         self.job_queued.emit(group_title(group.label))
-
-    def _on_includes_video_changed(self, value: bool) -> None:
-        if self.paths is not None:
-            self.runner.set_includes_video(self.paths.root, value)
-
-    def _on_runner_includes_video(self, root: Path, value: bool) -> None:
-        if self.paths is not None and root == self.paths.root:
-            self.actions_panel.set_includes_video(value)
 
     def _on_job_finished(self, job) -> None:
         if self.paths is not None and job.work_root == self.paths.root and job.status == JobStatus.DONE:

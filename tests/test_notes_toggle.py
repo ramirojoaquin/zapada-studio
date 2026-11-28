@@ -116,7 +116,7 @@ def make_work(root: Path) -> Path:
     transcription = root / "Transcripcion"
     (transcription / "midi").mkdir(parents=True)
     (transcription / "obra.json").write_text(json.dumps({"title": root.name, "duration": 30.0}), encoding="utf-8")
-    (transcription / "midi" / "fused.notes.json").write_text(
+    (transcription / "midi" / "audio.notes.json").write_text(
         json.dumps({"version": 1, "notes": NOTES, "pedal": []}), encoding="utf-8")
     return root
 

@@ -27,7 +27,7 @@ TOLERANCE_SECONDS = 0.05
 
 
 def fixture_notes(shift: float = 0.0) -> list[dict]:
-    notes = json.loads((WORK / "midi" / "fused.notes.json").read_text())["notes"]
+    notes = json.loads((WORK / "midi" / "audio.notes.json").read_text())["notes"]
     return [{**note, "start": note["start"] + shift, "end": note["end"] + shift} for note in notes]
 
 
@@ -85,7 +85,7 @@ def make_work(tmp_path: Path, with_reference: bool, taps: list[float]) -> Path:
 def test_cli_prefers_alignment_and_corrects_it_with_taps(tmp_path):
     taps = [warp(12) + 0.04, warp(16) + 0.04]
     work = make_work(tmp_path, with_reference=True, taps=taps)
-    tempo_map = build_tempo_map(work, "fused", fixture_notes())
+    tempo_map = build_tempo_map(work, "audio", fixture_notes())
     assert tempo_map.source == SOURCE_ALIGNMENT_DOWNBEATS
     assert measure_times(tempo_map)[3:5] == pytest.approx(taps, abs=1e-6)
     assert tempo_map.details["downbeats_used"] == 2
@@ -97,7 +97,7 @@ def test_cli_uses_taps_without_a_reference_and_builds_a_score(tmp_path):
     notes = fixture_notes()
     for note, hand in zip(notes, split_hands(notes)):
         note["hand"] = hand
-    tempo_map = build_tempo_map(work, "fused", notes)
+    tempo_map = build_tempo_map(work, "audio", notes)
     assert tempo_map.source == SOURCE_DOWNBEATS
     assert measure_times(tempo_map)[:BARS] == pytest.approx(taps)
     assert [length for _, length in tempo_map.measures[:BARS]] == [4] * BARS

@@ -9,6 +9,7 @@ from piano_lab.app.midi_render import build_fluidsynth_command, cached_wav_path,
 from piano_lab.app.note_index import NoteIndex, is_black_key
 from piano_lab.app.practice import LoopBounds, PracticeSession, has_loop_wrapped
 from piano_lab.app.shortcuts import SHORTCUTS
+from piano_lab.media import MediaKind
 from piano_lab.pipeline import pipeline_steps
 from piano_lab.work import WorkPaths
 
@@ -74,8 +75,9 @@ def test_deteccion_de_vuelta_del_loop():
 
 
 def test_pasos_del_pipeline_completo():
-    assert pipeline_steps(False) == ["transcribe-audio", "analyze"]
-    assert pipeline_steps(True) == ["transcribe-audio", "analyze", "transcribe-video", "fuse"]
+    assert pipeline_steps() == ["transcribe-audio", "analyze"]
+    assert pipeline_steps(MediaKind.VIDEO) == ["transcribe-audio", "analyze"]
+    assert pipeline_steps(MediaKind.MIDI) == ["analyze"]
 
 
 def test_cache_del_wav_depende_de_la_fecha_del_midi(tmp_path):

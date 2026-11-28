@@ -28,22 +28,18 @@ def test_estados_hecho_falta_desactualizado_y_no_corresponde(tmp_path):
     escribir(paths.notes_file("audio"), "{}", 2000)
     escribir(paths.midi_file("audio"), "MThd", 2000)
     escribir(paths.analysis_dir / "cqt.json", "{}", 500)
-    estados = pipeline.derive_stage_states(paths, includes_video=False)
+    estados = pipeline.derive_stage_states(paths)
     assert estados["fetch"].status == StageStatus.DONE
     assert estados["transcribe-audio"].status == StageStatus.DONE
     assert estados["transcribe-audio"].produced_at == datetime.fromtimestamp(2000)
     assert estados["analyze"].status == StageStatus.OUTDATED
     assert estados["analyze"].newer_input == paths.audio_file
-    assert estados["transcribe-video"].status == StageStatus.NOT_APPLICABLE
-    assert estados["fuse"].status == StageStatus.NOT_APPLICABLE
     assert estados["score"].status == StageStatus.MISSING
     assert estados["score"].note_source == "audio"
-    con_video = pipeline.derive_stage_states(paths, includes_video=True)
-    assert con_video["transcribe-video"].status == StageStatus.MISSING
 
 
 def test_obra_sin_nada_solo_tiene_fetch_por_hacer(tmp_path):
-    estados = pipeline.derive_stage_states(WorkPaths(tmp_path), includes_video=True)
+    estados = pipeline.derive_stage_states(WorkPaths(tmp_path))
     assert all(state.status == StageStatus.MISSING for state in estados.values())
     plan = pipeline.plan_remaining(estados, set())
     assert plan.steps == []
@@ -52,22 +48,18 @@ def test_obra_sin_nada_solo_tiene_fetch_por_hacer(tmp_path):
 
 def test_lo_que_falta_respeta_las_dependencias(tmp_path):
     paths = obra_importada(tmp_path)
-    estados = pipeline.derive_stage_states(paths, includes_video=True)
+    estados = pipeline.derive_stage_states(paths)
     plan = pipeline.plan_remaining(estados, set())
-    assert plan.steps == ["transcribe-audio", "analyze", "transcribe-video", "fuse", "score"]
-    sin_video = pipeline.plan_remaining(pipeline.derive_stage_states(paths, includes_video=False), set())
-    assert sin_video.steps == ["transcribe-audio", "analyze", "score"]
+    assert plan.steps == ["transcribe-audio", "analyze", "score"]
     en_cola = pipeline.plan_remaining(estados, {"transcribe-audio"})
-    assert en_cola.steps == ["analyze", "transcribe-video", "fuse", "score"]
+    assert en_cola.steps == ["analyze", "score"]
 
 
 def test_falta_lo_que_necesita_un_paso(tmp_path):
     paths = obra_importada(tmp_path)
-    estados = pipeline.derive_stage_states(paths, includes_video=True)
-    assert pipeline.missing_requirements("fuse", estados, set()) == ["transcribe-audio", "transcribe-video"]
-    assert pipeline.missing_requirements("fuse", estados, {"transcribe-audio", "transcribe-video"}) == []
-    assert pipeline.missing_requirements("score", estados, set()) != []
-    assert pipeline.missing_requirements("score", estados, {"transcribe-video"}) == []
+    estados = pipeline.derive_stage_states(paths)
+    assert pipeline.missing_requirements("score", estados, set()) == ["transcribe-audio"]
+    assert pipeline.missing_requirements("score", estados, {"transcribe-audio"}) == []
 
 
 def test_rehacer_dice_que_se_copia_y_que_no(tmp_path):
@@ -104,18 +96,17 @@ def test_argumentos_de_cada_paso(tmp_path):
 def test_durante_la_fase_de_video_el_audio_ya_habilita_los_pasos_que_solo_lo_usan(tmp_path):
     paths = WorkPaths(tmp_path)
     escribir(paths.audio_file, "wav", 1000)
-    estados = pipeline.derive_stage_states(paths, includes_video=True)
+    estados = pipeline.derive_stage_states(paths)
     assert estados["fetch"].status != StageStatus.DONE
     assert pipeline.fetch_audio_is_ready(estados)
     assert pipeline.missing_requirements("transcribe-audio", estados, set()) == []
     assert pipeline.missing_requirements("analyze", estados, set()) == []
-    assert pipeline.missing_requirements("transcribe-video", estados, set()) == ["fetch"]
+    assert pipeline.missing_requirements("pdf2midi", estados, set()) == ["fetch"]
     plan = pipeline.plan_remaining(estados, set())
-    assert plan.steps[:2] == ["transcribe-audio", "analyze"] and "transcribe-video" not in plan.steps
-    assert plan.blocked["transcribe-video"] == ["fetch"]
+    assert plan.steps[:2] == ["transcribe-audio", "analyze"]
 
 
 def test_sin_audio_no_hay_hito_y_todo_espera_al_fetch(tmp_path):
-    estados = pipeline.derive_stage_states(WorkPaths(tmp_path), includes_video=False)
+    estados = pipeline.derive_stage_states(WorkPaths(tmp_path))
     assert not pipeline.fetch_audio_is_ready(estados)
     assert pipeline.missing_requirements("analyze", estados, set()) == ["fetch"]

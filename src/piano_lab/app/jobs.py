@@ -30,7 +30,7 @@ LOG_LIMIT_CHARACTERS = 200_000
 THROUGHPUT_WINDOW_SECONDS = 30.0
 MIN_THROUGHPUT_SPAN_SECONDS = 3.0
 # Recursos: la GPU (Transkun, ~1,3 GiB medidos) corre de a un trabajo; la CPU admite varios a la vez. El tope de CPU
-# deja aire a los pasos que ya usan muchos hilos (proxy de ffmpeg, 12 procesos de video_notes) en 24 núcleos.
+# deja aire a los pasos que ya usan muchos hilos (proxy de ffmpeg) en 24 núcleos.
 MAX_GPU_JOBS = 1
 MAX_CPU_JOBS = 3
 

@@ -22,7 +22,7 @@ from omr_tools.tempo_map import (SOURCE_ALIGNMENT, SOURCE_ALIGNMENT_DOWNBEATS, S
                                  SOURCE_FIXED, TempoMap, filter_notes_to_span, read_downbeats, save_tempo_map,
                                  tempo_map_from_alignment, tempo_map_from_beat_tracker, tempo_map_from_downbeats)
 
-SOURCE_ORDER = ("fused", "audio", "video", "midi")
+SOURCE_ORDER = ("audio", "midi")
 PLAN = (PlannedStep("read-notes", 1), PlannedStep("tempo-map", 10), PlannedStep("quantize", 1),
         PlannedStep("build-score", 3), PlannedStep("write-musicxml", 1), PlannedStep("engrave", 6))
 MIN_MATCHED_RATIO = 0.3  # con menos eventos de partitura anclados, la alineación no es confiable
@@ -42,7 +42,7 @@ def find_source(transcription_dir: Path, requested: str | None) -> str:
             return source
     raise FileNotFoundError(
         f"No hay notas en {transcription_dir / 'midi'} (se buscó: {', '.join(candidates)}): "
-        "corré antes transcribe-audio, transcribe-video o fuse"
+        "corré antes transcribe-audio"
     )
 
 
@@ -145,7 +145,7 @@ def describe_tempo_map(summary: dict) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(prog="score", description="notes.json a borrador de partitura (MusicXML y PDF)")
     parser.add_argument("work_dir", type=Path, help="Carpeta de la obra (con Transcripcion/) o la carpeta Transcripcion")
-    parser.add_argument("source", nargs="?", help="Fuente: fused, audio o video (por defecto la primera que exista)")
+    parser.add_argument("source", nargs="?", help="Fuente: audio o midi (por defecto la primera que exista)")
     arguments = parser.parse_args()
     root = arguments.work_dir.expanduser().resolve()
     transcription_dir = root / "Transcripcion" if (root / "Transcripcion").is_dir() else root

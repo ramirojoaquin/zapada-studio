@@ -29,8 +29,8 @@ def crear_obra(base: Path, nombre: str, source_url: str = "https://example.com/v
     if con_midi:
         (transcripcion / "midi" / "audio.notes.json").write_text("{}")
         (transcripcion / "midi" / "audio.mid").write_bytes(b"MThd-audio")
-        (transcripcion / "midi" / "fused.notes.json").write_text("{}")
-        (transcripcion / "midi" / "fused.mid").write_bytes(b"MThd-fused")
+        (transcripcion / "midi" / "omr.notes.json").write_text("{}")
+        (transcripcion / "midi" / "omr.mid").write_bytes(b"MThd-omr")
     return root
 
 
@@ -112,28 +112,18 @@ def test_clic_derecho_abre_el_mismo_menu(qtbot, ventana, tmp_path, monkeypatch):
     assert len(abiertos) == 1
 
 
-def test_editar_escribe_el_titulo_y_la_casilla(qtbot, ventana, tmp_path, monkeypatch):
+def test_editar_escribe_el_titulo(qtbot, ventana, tmp_path, monkeypatch):
     root = crear_obra(tmp_path / "quick", "q1")
     refrescar(qtbot, ventana, 1)
-    ventana.settings.set_work_falling_notes(root, False)
 
     def ejecutar(dialogo):
-        assert dialogo.video_check.isEnabled() and not dialogo.video_check.isChecked()
         dialogo.title_edit.setText("Nuevo título")
-        dialogo.video_check.setChecked(True)
         return EditWorkDialog.DialogCode.Accepted
 
     monkeypatch.setattr(EditWorkDialog, "exec", ejecutar)
     accion(menu_de(ventana), "Edit...").trigger()
     qtbot.waitUntil(lambda: ventana.library_view.model.visible[0].title == "Nuevo título", timeout=5000)
     assert json.loads(WorkPaths(root).work_file.read_text())["title"] == "Nuevo título"
-    assert ventana.settings.work_falling_notes(root) is True
-
-
-def test_editar_una_obra_de_audio_deja_la_casilla_apagada_y_deshabilitada(qtbot):
-    dialogo = EditWorkDialog("a", MediaKind.AUDIO, True)
-    qtbot.addWidget(dialogo)
-    assert not dialogo.video_check.isEnabled() and not dialogo.includes_video()
 
 
 def test_editar_con_trabajos_en_marcha_queda_deshabilitado_con_motivo(qtbot, ventana, tmp_path):
@@ -151,7 +141,6 @@ def test_recrear_encola_fetch_con_copia_y_el_pipeline_sigue(qtbot, ventana, tmp_
     origen.write_text("video")
     root = crear_obra(tmp_path / "quick", "q1", source_url=origen.resolve().as_uri())
     refrescar(qtbot, ventana, 1)
-    ventana.settings.set_work_falling_notes(root, False)
     monkeypatch.setattr(main_window, "confirm_work_recreation", lambda title, parent: True)
     ventana.recreate_work(root)
     trabajo = ventana.queue.jobs[0]
@@ -189,10 +178,10 @@ def test_exportar_midi_copia_la_mejor_fuente(qtbot, ventana, tmp_path, monkeypat
     destino = tmp_path / "salida.mid"
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(destino), ""))
     accion(menu_de(ventana), "Export MIDI...").trigger()
-    assert destino.read_bytes() == b"MThd-fused"
-    ventana.settings.default_source = "audio"
-    accion(menu_de(ventana), "Export MIDI...").trigger()
     assert destino.read_bytes() == b"MThd-audio"
+    ventana.settings.default_source = "omr"
+    accion(menu_de(ventana), "Export MIDI...").trigger()
+    assert destino.read_bytes() == b"MThd-omr"
 
 
 def test_exportar_midi_cancelado_no_escribe(qtbot, ventana, tmp_path, monkeypatch):

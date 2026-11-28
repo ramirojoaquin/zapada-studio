@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import (
-    QCheckBox, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QListWidgetItem, QMessageBox,
+    QFormLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QListWidgetItem, QMessageBox,
     QPushButton, QSlider, QSpinBox, QStackedLayout, QVBoxLayout, QWidget,
 )
 
@@ -18,8 +18,7 @@ from piano_lab.app.step_labels import stage_label
 from piano_lab.app.transport import format_precise_time
 
 STEP_ICONS = {
-    "transcribe-audio": "ph.music-notes", "analyze": "ph.waves", "transcribe-video": "ph.film-strip",
-    "fuse": "ph.intersect", "score": "ph.file-pdf",
+    "transcribe-audio": "ph.music-notes", "analyze": "ph.waves", "score": "ph.file-pdf",
 }
 SINGLE_STEPS = tuple(STEP_ICONS)
 
@@ -395,22 +394,17 @@ class AudioPanel(QWidget):
 
 class WorkActionsPanel(QWidget):
     run_step_requested = Signal(str)
-    run_pipeline_requested = Signal(bool)
-    includes_video_changed = Signal(bool)
+    run_pipeline_requested = Signal()
     open_score_requested = Signal()
     import_pdf_requested = Signal()
     convert_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.video_notes_check = QCheckBox()
-        bind_text(self.video_notes_check, lambda: self.tr("Video with falling notes"))
-        bind_tooltip(self.video_notes_check, lambda: self.tr("Adds video transcription and fuse to the full pipeline"))
         self.pipeline_button = make_button(lambda: self.tr("Run full pipeline"), "", "ph.play", "primary")
         self.step_buttons: dict[str, QPushButton] = {}
         layout = panel_layout(self)
         layout.addWidget(make_caption(lambda: self.tr("PIPELINE"), "SectionTitle"))
-        layout.addWidget(self.video_notes_check)
         layout.addWidget(self.pipeline_button)
         layout.addSpacing(theme.SPACE_2)
         layout.addWidget(make_caption(lambda: self.tr("SINGLE STEPS"), "SectionTitle"))
@@ -431,25 +425,10 @@ class WorkActionsPanel(QWidget):
         layout.addWidget(self.import_button)
         layout.addWidget(self.convert_button)
         layout.addStretch(1)
-        self.pipeline_button.clicked.connect(
-            lambda: self.run_pipeline_requested.emit(self.video_notes_check.isChecked())
-        )
-        self.video_notes_check.toggled.connect(self.includes_video_changed)
+        self.pipeline_button.clicked.connect(self.run_pipeline_requested)
         self.score_button.clicked.connect(self.open_score_requested)
         self.import_button.clicked.connect(self.import_pdf_requested)
         self.convert_button.clicked.connect(self.convert_requested)
-
-    def set_includes_video(self, value: bool) -> None:
-        """La opción guardada de la obra; no vuelve a emitir includes_video_changed."""
-        self.video_notes_check.blockSignals(True)
-        self.video_notes_check.setChecked(value)
-        self.video_notes_check.blockSignals(False)
-
-    def set_can_include_video(self, can_include: bool) -> None:
-        """Solo un video tiene notas que caen: con un audio o un MIDI la opción queda apagada y deshabilitada."""
-        self.video_notes_check.setEnabled(can_include)
-        if not can_include:
-            self.set_includes_video(False)
 
     def set_is_quick(self, is_quick: bool) -> None:
         self.convert_button.setVisible(is_quick)

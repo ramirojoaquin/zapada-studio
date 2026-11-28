@@ -13,7 +13,7 @@ from PySide6.QtGui import (
     QAction, QColor, QDesktopServices, QFont, QImage, QKeySequence, QMouseEvent, QPainter, QPainterPath, QPixmap,
 )
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListView, QMenu, QMessageBox, QPushButton,
+    QApplication, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListView, QMenu, QMessageBox, QPushButton,
     QRadioButton, QStackedWidget, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QVBoxLayout, QWidget,
 )
 
@@ -662,10 +662,6 @@ class NewWorkDialog(QDialog):
         self.project_radio = QRadioButton(self.tr("Create a project in ~/projects"))
         self.quick_radio = QRadioButton(self.tr("Quick, without a project (<ruta local>)"))
         self.project_radio.setChecked(True)
-        self.video_check = QCheckBox()
-        bind_text(self.video_check, lambda: self.tr("Video with falling notes"))
-        bind_tooltip(self.video_check, lambda: self.tr("Also transcribes the video and fuses it with the audio "
-                                                       "(for Synthesia style videos)"))
         form = QFormLayout()
         form.setSpacing(theme.SPACE_3)
         form.addRow(self.tr("URL") if is_url else self.tr("File"), self.source_edit)
@@ -680,41 +676,24 @@ class NewWorkDialog(QDialog):
         layout.addLayout(form)
         layout.addWidget(self.project_radio)
         layout.addWidget(self.quick_radio)
-        layout.addWidget(self.video_check)
         layout.addWidget(buttons)
         self.setMinimumWidth(520)
-        self.source_edit.textChanged.connect(self._update_video_option)
-        self._update_video_option()
 
     def source_kind(self) -> MediaKind:
         return guess_media_kind(self.source_edit.text(), self.is_url)
 
-    def _update_video_option(self) -> None:
-        """Las notas que caen solo existen en un video: con una canción, un audio o un MIDI el casillero se apaga."""
-        is_video = self.source_kind() == MediaKind.VIDEO
-        self.video_check.setEnabled(is_video)
-        if not is_video:
-            self.video_check.setChecked(False)
-
     def request(self) -> NewWorkRequest:
         return NewWorkRequest(self.source_edit.text().strip(), self.name_edit.text().strip(),
-                              self.quick_radio.isChecked(), self.video_check.isChecked(), self.source_kind())
+                              self.quick_radio.isChecked(), kind=self.source_kind())
 
 
 class EditWorkDialog(QDialog):
-    """Cambia el título de una obra y si es un video con notas que caen (solo un video las tiene)."""
+    """Cambia el título de una obra."""
 
-    def __init__(self, title: str, kind: MediaKind, includes_video: bool, parent: QWidget | None = None) -> None:
+    def __init__(self, title: str, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("Edit work"))
         self.title_edit = QLineEdit(title)
-        self.video_check = QCheckBox()
-        bind_text(self.video_check, lambda: self.tr("Video with falling notes"))
-        bind_tooltip(self.video_check, lambda: self.tr(
-            "Also transcribes the video and fuses it with the audio (for Synthesia style videos)")
-            if kind == MediaKind.VIDEO else self.tr("Only a video can have falling notes."))
-        self.video_check.setChecked(includes_video and kind == MediaKind.VIDEO)
-        self.video_check.setEnabled(kind == MediaKind.VIDEO)
         form = QFormLayout()
         form.setSpacing(theme.SPACE_3)
         form.addRow(self.tr("Title"), self.title_edit)
@@ -727,7 +706,6 @@ class EditWorkDialog(QDialog):
         layout.setContentsMargins(theme.SPACE_5, theme.SPACE_5, theme.SPACE_5, theme.SPACE_4)
         layout.setSpacing(theme.SPACE_3)
         layout.addLayout(form)
-        layout.addWidget(self.video_check)
         layout.addWidget(buttons)
         self.setMinimumWidth(480)
         self.title_edit.textChanged.connect(self._update_ok)
@@ -738,9 +716,6 @@ class EditWorkDialog(QDialog):
 
     def title(self) -> str:
         return self.title_edit.text().strip()
-
-    def includes_video(self) -> bool:
-        return self.video_check.isChecked()
 
 
 def confirm_work_recreation(title: str, parent: QWidget | None = None) -> bool:

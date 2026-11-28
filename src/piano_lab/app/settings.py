@@ -28,9 +28,7 @@ FULLSCREEN_KEYBOARD_LABELS = {
 }
 SOURCE_LABELS = {
     "auto": QT_TRANSLATE_NOOP("Settings", "Best available"),
-    "fused": QT_TRANSLATE_NOOP("Settings", "Fused (video and audio)"),
     "audio": QT_TRANSLATE_NOOP("Settings", "Audio"),
-    "video": QT_TRANSLATE_NOOP("Settings", "Video"),
     "omr": QT_TRANSLATE_NOOP("Settings", "Score (OMR)"),
     "midi": QT_TRANSLATE_NOOP("Settings", "MIDI file"),
 }
@@ -150,17 +148,8 @@ class AppSettings:
         self.store.setValue(f"works/{key}/position", round(float(position), 2))
         self.store.setValue(f"works/{key}/speed", int(speed))
 
-    def work_falling_notes(self, root: Path) -> bool | None:
-        """Si la obra es un video de notas que caen (agrega transcribir video y unir); None si nunca se eligió."""
-        value = self.store.value(f"works/{work_key(root)}/falling_notes", "")
-        text = str(value).lower()
-        return None if text not in ("true", "false") else text == "true"
-
-    def set_work_falling_notes(self, root: Path, value: bool) -> None:
-        self.store.setValue(f"works/{work_key(root)}/falling_notes", "true" if value else "false")
-
     def forget_work(self, root: Path) -> None:
-        """Borra lo que se recordaba de la obra (posición, velocidad, tipo)."""
+        """Borra lo que se recordaba de la obra (posición y velocidad)."""
         self.store.remove(f"works/{work_key(root)}")
 
     @property

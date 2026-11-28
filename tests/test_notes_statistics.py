@@ -27,7 +27,7 @@ AUDIO_NOTES = [
     {"pitch": 96, "start": 6.0, "end": 7.0, "velocity": 80, "hand": "R"},
     {"pitch": 60, "start": 8.0, "end": 9.0, "velocity": 80, "hand": "R"},
 ]
-FUSED_NOTES = AUDIO_NOTES[:2]
+OMR_NOTES = AUDIO_NOTES[:2]
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -47,7 +47,7 @@ def make_work(root: Path) -> Path:
     transcription = root / "Transcripcion"
     (transcription / "midi").mkdir(parents=True)
     (transcription / "obra.json").write_text(json.dumps({"title": root.name, "duration": 70.0}), encoding="utf-8")
-    for name, notes in (("audio", AUDIO_NOTES), ("fused", FUSED_NOTES)):
+    for name, notes in (("audio", AUDIO_NOTES), ("omr", OMR_NOTES)):
         (transcription / "midi" / f"{name}.notes.json").write_text(
             json.dumps({"version": 1, "notes": notes, "pedal": []}), encoding="utf-8")
     return root
@@ -122,8 +122,8 @@ def test_una_sola_nota_usa_el_singular(qtbot):
 
 def test_la_barra_se_actualiza_al_cambiar_de_fuente_y_al_comparar(qtbot, view, tmp_path):
     open_audio(qtbot, view, tmp_path)
-    choose(view.source_combo, "fused")
-    qtbot.waitUntil(lambda: texts(view.statistics_bar)["source"] == "fused", timeout=15000)
+    choose(view.source_combo, "omr")
+    qtbot.waitUntil(lambda: texts(view.statistics_bar)["source"] == "omr", timeout=15000)
     assert texts(view.statistics_bar)["total"] == "2 notes"
     assert texts(view.statistics_bar)["range"] == "A1 to A2"
     view.compare_check.setChecked(True)

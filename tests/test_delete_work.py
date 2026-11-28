@@ -106,7 +106,6 @@ def test_olvidar_la_obra_borra_solo_sus_claves(tmp_path):
     otro.mkdir()
     for root in (uno, otro):
         ajustes.set_work_state(root, 12.0, 80)
-        ajustes.set_work_falling_notes(root, True)
     ajustes.forget_work(uno)
     assert not [clave for clave in ajustes.store.allKeys() if work_key(uno) in clave]
     assert ajustes.work_speed(otro) == 80

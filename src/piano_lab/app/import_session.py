@@ -18,7 +18,7 @@ from piano_lab.app.jobs import (
 )
 from piano_lab.app.pipeline_runner import PipelineRunner
 from piano_lab.app.step_groups import StepGroup, job_groups
-from piano_lab.app.step_labels import group_label, stage_label, stage_row_label
+from piano_lab.app.step_labels import group_label, stage_row_label
 from piano_lab.media import MediaKind
 
 logger = logging.getLogger(__name__)
@@ -36,7 +36,6 @@ class NewWorkRequest:
     source: str
     name: str
     is_quick: bool
-    includes_video: bool = False
     kind: MediaKind = MediaKind.VIDEO
 
 
@@ -76,7 +75,7 @@ class ImportSession(QObject):
         self.root = root
         self.fetch_job = fetch_job
         self.jobs: list[Job] = [fetch_job]
-        self.pending_stages: list[str] = pipeline.pipeline_steps(request.includes_video, request.kind)
+        self.pending_stages: list[str] = pipeline.pipeline_steps(request.kind)
         self.error = ""
         self.is_promotion_pending = False
         self.throughput = ThroughputWindow()
@@ -113,7 +112,7 @@ class ImportSession(QObject):
         if not stages:
             return
         try:
-            group = self.runner.run_full_pipeline(self.root, self.request.includes_video, stages, self.title)
+            group = self.runner.run_full_pipeline(self.root, stages, self.title)
         except (OSError, ValueError) as error:
             logger.error("No se pudo encolar el pipeline de %s: %s", self.root, error)
             self.error = str(error)

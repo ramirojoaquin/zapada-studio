@@ -27,7 +27,7 @@ from piano_lab.app.jobs_panel import JobsPanel
 from piano_lab.app.import_progress import ImportProgressDialog
 from piano_lab.app.import_session import ImportSession, NewWorkRequest
 from piano_lab.media import (
-    AUDIO_SUFFIXES, MEDIA_SUFFIXES, MIDI_SUFFIXES, VIDEO_SUFFIXES, MediaKind, UrlKind, classify_url, work_kind,
+    AUDIO_SUFFIXES, MEDIA_SUFFIXES, MIDI_SUFFIXES, VIDEO_SUFFIXES, UrlKind, classify_url, work_kind,
 )
 from piano_lab.work import WorkPaths
 from piano_lab.app.live_text import bind_call
@@ -388,12 +388,12 @@ class MainWindow(QMainWindow):
         return next((entry for entry in self.library_view.entries if entry.root == root), None)
 
     def edit_work(self, root: Path) -> None:
-        """Cambia el título (en obra.json) y la casilla de notas que caen (en los ajustes de la obra)."""
+        """Cambia el título de la obra (en obra.json)."""
         root = Path(root)
         entry = self._entry_for(root)
         if entry is None or self.queue.has_active_jobs(root):
             return
-        dialog = EditWorkDialog(entry.title, entry.kind, self.runner.includes_video(root), self)
+        dialog = EditWorkDialog(entry.title, self)
         if dialog.exec() != EditWorkDialog.DialogCode.Accepted:
             return
         try:
@@ -403,8 +403,6 @@ class MainWindow(QMainWindow):
             logger.error("No se pudo cambiar el título de %s: %s", root, error)
             self.toasts.show_message(self.tr("Could not save the changes: {error}").format(error=error), "error")
             return
-        if entry.kind == MediaKind.VIDEO:
-            self.runner.set_includes_video(root, dialog.includes_video())
         self.library_view.refresh()
 
     def recreate_work(self, root: Path) -> None:
@@ -434,8 +432,7 @@ class MainWindow(QMainWindow):
         fetch = self.runner.request(root, "fetch", document)
         job = self.queue.enqueue(self.tr("Recreate: {name}").format(name=title), fetch.arguments, root, "fetch",
                                  fetch.before_start, title)
-        request = NewWorkRequest(source, title, root.parent == library.QUICK_ROOT, self.runner.includes_video(root),
-                                 work_kind(document))
+        request = NewWorkRequest(source, title, root.parent == library.QUICK_ROOT, kind=work_kind(document))
         self._begin_import_session(request, title, root, job)
 
     def export_midi(self, root: Path) -> None:

@@ -46,10 +46,10 @@ def main() -> None:
     (root / "midi").mkdir(parents=True, exist_ok=True)
     (root / "score").mkdir(parents=True, exist_ok=True)
     notes = build_notes()
-    (root / "midi" / "fused.notes.json").write_text(
-        json.dumps({"version": 1, "source": "fused", "notes": notes, "pedal": []}, indent=1), encoding="utf-8")
+    (root / "midi" / "audio.notes.json").write_text(
+        json.dumps({"version": 1, "source": "audio", "notes": notes, "pedal": []}, indent=1), encoding="utf-8")
     beats = [warp(beat) for beat in range(BARS * 4 + 1)]
-    (root / "score" / "fused.beats.json").write_text(
+    (root / "score" / "audio.beats.json").write_text(
         json.dumps({"version": 1, "beats": beats, "downbeats": beats[::4][:BARS]}), encoding="utf-8")
 
 

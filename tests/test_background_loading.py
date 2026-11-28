@@ -27,7 +27,7 @@ def make_work(root: Path, note_count: int, broken_source: str = "") -> Path:
     (transcription / "obra.json").write_text(json.dumps({"title": root.name, "duration": 30.0}), encoding="utf-8")
     notes = [{"start": index * 0.25, "end": index * 0.25 + 0.2, "pitch": 40 + index % 40, "velocity": 64,
               "hand": "L" if index % 2 else "R"} for index in range(note_count)]
-    (transcription / "midi" / "fused.notes.json").write_text(
+    (transcription / "midi" / "audio.notes.json").write_text(
         json.dumps({"version": 1, "notes": notes, "pedal": []}), encoding="utf-8")
     if broken_source:
         (transcription / "midi" / f"{broken_source}.notes.json").write_text("{roto", encoding="utf-8")
@@ -63,21 +63,21 @@ def test_abrir_otra_obra_rapido_aplica_solo_la_ultima(qtbot, view, tmp_path):
 
 
 def test_una_fuente_rota_se_avisa_al_usuario(qtbot, view, tmp_path):
-    work = make_work(tmp_path / "rota", note_count=3, broken_source="audio")
+    work = make_work(tmp_path / "rota", note_count=3, broken_source="omr")
     view.open_work(work)
     wait_for_notes(qtbot, view)
     messages: list[str] = []
     view.message_posted.connect(messages.append)
     with qtbot.waitSignal(view.message_posted, timeout=15000,
-                          check_params_cb=lambda text: "Could not read the notes of audio" in text):
+                          check_params_cb=lambda text: "Could not read the notes of omr" in text):
         view.compare_check.setChecked(True)
-        view.compare_combo.setCurrentText("audio")
+        view.compare_combo.setCurrentText("omr")
     qtbot.waitUntil(lambda: not view.sources_task.is_running, timeout=15000)
-    assert [layer.name for layer in view.roll.layers] == ["fused"]
+    assert [layer.name for layer in view.roll.layers] == ["audio"]
     view.compare_check.setChecked(False)
     view.compare_check.setChecked(True)
     qtbot.wait(100)
-    assert sum("Could not read the notes of audio" in text for text in messages) == 1
+    assert sum("Could not read the notes of omr" in text for text in messages) == 1
 
 
 def write_tiles(directory: Path, tile_names: list[str]) -> None:
@@ -145,3 +145,21 @@ def test_una_biblioteca_ilegible_se_avisa(qtbot, monkeypatch):
         view.refresh()
     assert "sin permiso" in blocker.args[0]
     assert blocker.args[1] == "error"
+
+
+def test_las_notas_de_video_y_fusionadas_de_obras_viejas_se_ignoran(qtbot, view, tmp_path):
+    work = make_work(tmp_path / "vieja", note_count=4)
+    midi = work / "Transcripcion" / "midi"
+    for old_source in ("video", "fused"):
+        (midi / f"{old_source}.notes.json").write_text(
+            json.dumps({"version": 1, "notes": [{"start": 0.0, "end": 1.0, "pitch": 60, "velocity": 64}],
+                        "pedal": []}), encoding="utf-8")
+        (midi / f"{old_source}.mid").write_bytes(b"MThd")
+    view.settings.store.setValue("view/default_source", "fused")
+    view.open_work(work)
+    wait_for_notes(qtbot, view)
+    assert library.list_available_sources(WorkPaths(work)) == ("audio",)
+    assert [view.source_combo.itemText(index) for index in range(view.source_combo.count())] == ["audio"]
+    assert [layer.name for layer in view.roll.layers] == ["audio"]
+    assert [len(layer.index) for layer in view.roll.layers] == [4]
+    assert (midi / "video.notes.json").is_file() and (midi / "fused.notes.json").is_file()
