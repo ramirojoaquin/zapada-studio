@@ -15,6 +15,7 @@ from piano_lab.app import theme
 from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.controls import ChipButton, ElidedLabel, IconButton, PanelCloseButton, SegmentedControl
 from piano_lab.app.icons import icon
+from piano_lab.app.live_text import bind_text, bind_tooltip
 from piano_lab.app.falling_roll import FallingRollWidget
 from piano_lab.app.floating_keyboard import (
     FloatingKeyboard, PanelRect, aligned_rect, default_rect, denormalize_rect, normalize_rect,
@@ -26,8 +27,8 @@ from piano_lab.app.player import MpvVideoWidget
 from piano_lab.app.transport import shortcut_tip as tip
 from piano_lab.app.reset_default import enable_reset_on_right_click
 from piano_lab.app.view_state import (
-    DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_ROLL_MODE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT, MAX_LOOKAHEAD_SECONDS,
-    MIN_LOOKAHEAD_SECONDS,
+    DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_NOTES_VISIBLE, DEFAULT_ROLL_MODE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT,
+    MAX_LOOKAHEAD_SECONDS, MIN_LOOKAHEAD_SECONDS,
 )
 
 PARTS = ("video", "keyboard", "roll")
@@ -89,10 +90,13 @@ class VideoFrame(QWidget):
         self.keyboard_band: tuple[float, float] | None = None
         # Los botones de la esquina forman un grupo que aparece y se va junto: cerrar el video y pantalla completa.
         self.corner_group = QWidget(self)
-        self.corner_button = IconButton("ph.corners-out", "", size=CORNER_BUTTON_SIZE, parent=self.corner_group)
+        self._is_fullscreen = False
+        self.corner_button = IconButton(
+            "ph.corners-out", lambda: tip("exit_fullscreen" if self._is_fullscreen else "toggle_fullscreen"),
+            size=CORNER_BUTTON_SIZE, parent=self.corner_group)
         self.corner_button.setObjectName("VideoCornerButton")
         self.corner_button.clicked.connect(self.fullscreen_toggled)
-        self.close_button = PanelCloseButton(self.tr("Hide the video"), "toggle_video", CORNER_BUTTON_SIZE,
+        self.close_button = PanelCloseButton(lambda: self.tr("Hide the video"), "toggle_video", CORNER_BUTTON_SIZE,
                                              self.corner_group)
         self.close_button.setObjectName("VideoCornerButton")
         self.close_button.setIcon(icon("ph.x", theme.TEXT))
@@ -118,6 +122,7 @@ class VideoFrame(QWidget):
 
     def set_fullscreen_state(self, is_fullscreen: bool) -> None:
         """El botón de la esquina entra o sale de pantalla completa según el estado; cerrar el video no va ahí."""
+        self._is_fullscreen = is_fullscreen
         self.close_button.setVisible(not is_fullscreen)
         self.corner_button.setIcon(icon("ph.corners-in" if is_fullscreen else "ph.corners-out", theme.TEXT))
         self.corner_button.setToolTip(tip("exit_fullscreen" if is_fullscreen else "toggle_fullscreen"))
@@ -231,28 +236,31 @@ class KeyboardStrip(QWidget):
         self.keyboard.customContextMenuRequested.connect(lambda point: self.show_menu(self.keyboard.mapToGlobal(point)))
         self.menu = QMenu(self)
         group = QActionGroup(self)
-        labels = {"full": self.tr("Full width"), "aligned": self.tr("Aligned with the video"),
-                  "manual": self.tr("Manual alignment")}
+        labels = {"full": lambda: self.tr("Full width"), "aligned": lambda: self.tr("Aligned with the video"),
+                  "manual": lambda: self.tr("Manual alignment")}
         self.mode_actions: dict[str, QAction] = {}
         for mode in KEYBOARD_MODES:
-            action = self.menu.addAction(labels[mode])
+            action = self.menu.addAction("")
+            bind_text(action, labels[mode])
             action.setCheckable(True)
             group.addAction(action)
             action.triggered.connect(lambda _checked=False, name=mode: self.mode_requested.emit(name))
             self.mode_actions[mode] = action
         self.menu.addSeparator()
-        self.align_action = self.menu.addAction(self.tr("Align keyboard"))
+        self.align_action = self.menu.addAction("")
+        bind_text(self.align_action, lambda: self.tr("Align keyboard"))
         self.align_action.setCheckable(True)
-        self.align_action.setToolTip(tip("align_keyboard"))
+        bind_tooltip(self.align_action, lambda: tip("align_keyboard"))
         self.align_action.toggled.connect(self.align_toggled)
-        self.reset_action = self.menu.addAction(self.tr("Reset alignment"))
+        self.reset_action = self.menu.addAction("")
+        bind_text(self.reset_action, lambda: self.tr("Reset alignment"))
         self.reset_action.triggered.connect(self.reset_requested)
-        self.menu_button = IconButton("ph.dots-three-vertical", self.tr("Keyboard options"), size=26)
+        self.menu_button = IconButton("ph.dots-three-vertical", lambda: self.tr("Keyboard options"), size=26)
         self.menu_button.setParent(self)
         self.menu_button.clicked.connect(
             lambda: self.show_menu(self.menu_button.mapToGlobal(QPoint(0, self.menu_button.height())))
         )
-        self.close_button = PanelCloseButton(self.tr("Hide the keyboard"), "toggle_keyboard", 26, self)
+        self.close_button = PanelCloseButton(lambda: self.tr("Hide the keyboard"), "toggle_keyboard", 26, self)
         self.close_button.clicked.connect(self.close_requested)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -292,48 +300,53 @@ class RollToolbar(QFrame):
         self.setObjectName("RollToolbar")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.source_combo = QComboBox()
-        self.source_combo.setToolTip(tip("cycle_source"))
+        bind_tooltip(self.source_combo, lambda: tip("cycle_source"))
         self.source_combo.setMinimumWidth(104)
-        self.compare_check = ChipButton(self.tr("Compare"), "ph.git-diff", tip("toggle_compare"), True)
+        self.compare_check = ChipButton(lambda: self.tr("Compare"), "ph.git-diff", lambda: tip("toggle_compare"), True)
         self.compare_combo = QComboBox()
         self.compare_combo.setMinimumWidth(104)
         self.compare_combo.setEnabled(False)
-        self.spectrogram_check = ChipButton(self.tr("Spectrogram"), "ph.waves", tip("toggle_spectrogram"), True)
+        self.notes_check = ChipButton(lambda: self.tr("Notes"), "ph.music-notes", lambda: tip("toggle_notes"), True)
+        self.notes_check.setChecked(DEFAULT_NOTES_VISIBLE)
+        self.spectrogram_check = ChipButton(lambda: self.tr("Spectrogram"), "ph.waves", lambda: tip("toggle_spectrogram"), True)
         self.spectrogram_slider = QSlider(Qt.Orientation.Horizontal)
         self.spectrogram_slider.setRange(10, 100)
         self.spectrogram_slider.setValue(DEFAULT_SPECTROGRAM_OPACITY_PERCENT)
         self.spectrogram_slider.setFixedWidth(80)
-        self.spectrogram_slider.setToolTip(self.tr("Spectrogram opacity"))
+        bind_tooltip(self.spectrogram_slider, lambda: self.tr("Spectrogram opacity"))
         self.spectrogram_slider.hide()
         self.view_mode = SegmentedControl()
-        self.view_mode.add_option("scroll", self.tr("Scroll"), tip("toggle_roll_view"), "painted.roll")
-        self.view_mode.add_option("falling", self.tr("Falling"), tip("toggle_roll_view"), "painted.falling")
-        self.lookahead_caption = QLabel(self.tr("Lookahead"))
+        self.view_mode.add_option("scroll", lambda: self.tr("Scroll"), lambda: tip("toggle_roll_view"), "painted.roll")
+        self.view_mode.add_option("falling", lambda: self.tr("Falling"), lambda: tip("toggle_roll_view"),
+                                  "painted.falling")
+        self.lookahead_caption = QLabel()
+        bind_text(self.lookahead_caption, lambda: self.tr("Lookahead"))
         self.lookahead_caption.setObjectName("Caption")
         self.lookahead_slider = QSlider(Qt.Orientation.Horizontal)
         self.lookahead_slider.setRange(int(MIN_LOOKAHEAD_SECONDS * 2), int(MAX_LOOKAHEAD_SECONDS * 2))
         self.lookahead_slider.setFixedWidth(110)
-        self.lookahead_slider.setToolTip(self.tr("Seconds of upcoming notes  (Ctrl+wheel on the notes)"))
+        bind_tooltip(self.lookahead_slider, lambda: self.tr("Seconds of upcoming notes  (Ctrl+wheel on the notes)"))
         self.lookahead_label = QLabel(f"{DEFAULT_LOOKAHEAD_SECONDS:.1f} s")
         self.lookahead_label.setFont(theme.tabular_font(theme.FONT_SIZE_SMALL))
         self.lookahead_label.setMinimumWidth(40)
-        self.zoom_out_button = IconButton("ph.magnifying-glass-minus", tip("zoom_out"), size=30)
-        self.zoom_in_button = IconButton("ph.magnifying-glass-plus", tip("zoom_in"), size=30)
+        self.zoom_out_button = IconButton("ph.magnifying-glass-minus", lambda: tip("zoom_out"), size=30)
+        self.zoom_in_button = IconButton("ph.magnifying-glass-plus", lambda: tip("zoom_in"), size=30)
         # Informativo: ocupa el espacio libre y se recorta con elipsis antes que empujar los controles.
         self.status_label = ElidedLabel()
         self.status_label.setObjectName("Caption")
         self.status_label.setMinimumWidth(0)
-        self.close_button = PanelCloseButton(self.tr("Hide the notes"), "toggle_roll")
+        self.close_button = PanelCloseButton(lambda: self.tr("Hide the notes"), "toggle_roll")
         self.close_button.clicked.connect(self.close_requested)
         for widget in (self.source_combo, self.compare_combo, self.spectrogram_slider, self.lookahead_slider):
             widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        source_caption = QLabel(self.tr("Notes"))
+        source_caption = QLabel()
+        bind_text(source_caption, lambda: self.tr("Notes"))
         source_caption.setObjectName("Caption")
         layout = QHBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_3, theme.SPACE_1)
         layout.setSpacing(theme.SPACE_2)
         for widget in (source_caption, self.source_combo, self.compare_check, self.compare_combo,
-                       self.spectrogram_check, self.spectrogram_slider):
+                       self.notes_check, self.spectrogram_check, self.spectrogram_slider):
             layout.addWidget(widget)
         layout.addWidget(self.status_label, 1)
         for widget in (self.lookahead_caption, self.lookahead_slider, self.lookahead_label, self.view_mode,
@@ -344,12 +357,15 @@ class RollToolbar(QFrame):
         self.spectrogram_check.toggled.connect(self.spectrogram_slider.setVisible)
         self.lookahead_slider.valueChanged.connect(lambda value: self.lookahead_requested.emit(value / 2))
         enable_reset_on_right_click(
+            self.notes_check, lambda: self.notes_check.setChecked(DEFAULT_NOTES_VISIBLE), self.tr("shown"))
+        enable_reset_on_right_click(
             self.spectrogram_slider, lambda: self.spectrogram_slider.setValue(DEFAULT_SPECTROGRAM_OPACITY_PERCENT),
             f"{DEFAULT_SPECTROGRAM_OPACITY_PERCENT}%")
         enable_reset_on_right_click(
             self.lookahead_slider, lambda: self.lookahead_slider.setValue(round(self.default_lookahead * 2)))
         enable_reset_on_right_click(
-            self.view_mode, lambda: self.view_mode.choose(DEFAULT_ROLL_MODE), self.view_mode.button(DEFAULT_ROLL_MODE).text())
+            self.view_mode, lambda: self.view_mode.choose(DEFAULT_ROLL_MODE),
+            lambda: self.view_mode.button(DEFAULT_ROLL_MODE).text())
         self.set_view_mode(DEFAULT_ROLL_MODE)
 
     def set_view_mode(self, mode: str) -> None:

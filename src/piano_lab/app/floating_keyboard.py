@@ -15,6 +15,7 @@ from piano_lab.app import theme
 from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.controls import IconButton
 from piano_lab.app.keyboard import KeyboardWidget, VisualPalette
+from piano_lab.app.live_text import bind_text, bind_tooltip
 
 DEFAULT_WIDTH_RATIO = 0.6
 WHITE_KEYS = 52
@@ -146,19 +147,21 @@ class FloatingKeyboard(QWidget):
         self.keyboard.set_palette(palette)
         self.keyboard.set_geometry_mode("full")
         self.keyboard.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        self.reset_button = IconButton("ph.arrow-counter-clockwise", self.tr("Reset position and size"),
+        self.reset_button = IconButton("ph.arrow-counter-clockwise", lambda: self.tr("Reset position and size"),
                                        size=CONTROL_SIZE, parent=self)
-        self.close_button = IconButton("ph.x", self.tr("Hide the floating keyboard"), size=CONTROL_SIZE, parent=self)
+        self.close_button = IconButton("ph.x", lambda: self.tr("Hide the floating keyboard"), size=CONTROL_SIZE, parent=self)
         self.align_button = IconButton("ph.crosshair", "", is_checkable=True, size=CONTROL_SIZE, parent=self)
         self.align_menu = QMenu(self)
-        self.align_action = self.align_menu.addAction(self.tr("Align with video keys"))
+        self.align_action = self.align_menu.addAction("")
+        bind_text(self.align_action, lambda: self.tr("Align with video keys"))
         self.align_action.setCheckable(True)
         self.reset_button.clicked.connect(self.reset_requested)
         self.close_button.clicked.connect(self.close_requested)
         self.align_button.clicked.connect(self.align_toggled)
         self.align_action.triggered.connect(self.align_toggled)
         self.is_aligned = False
-        self.set_align_available(True)
+        self.is_align_available = True
+        bind_tooltip(self.align_button, self._align_tooltip)
         self.is_hovered = False
         self._drag_edges = ""
         self._drag_origin = QPointF()
@@ -185,11 +188,15 @@ class FloatingKeyboard(QWidget):
 
     def set_align_available(self, is_available: bool) -> None:
         """Sin calibración del teclado en la obra no hay con qué calzar las teclas: el control queda apagado."""
-        label = self.tr("Align with video keys")
-        tip = label if is_available else self.tr("Align with video keys (this work has no keyboard calibration)")
-        self.align_button.setToolTip(tip)
+        self.is_align_available = is_available
+        self.align_button.setToolTip(self._align_tooltip())
         for control in (self.align_button, self.align_action):
             control.setEnabled(is_available)
+
+    def _align_tooltip(self) -> str:
+        if self.is_align_available:
+            return self.tr("Align with video keys")
+        return self.tr("Align with video keys (this work has no keyboard calibration)")
 
     def contextMenuEvent(self, event) -> None:
         self.align_menu.exec(event.globalPos())

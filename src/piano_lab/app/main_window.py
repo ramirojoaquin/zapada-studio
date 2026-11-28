@@ -6,7 +6,7 @@ import logging
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QProcess, Qt, QTimer, Signal
+from PySide6.QtCore import QFile, Qt, QTimer
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (
     QApplication, QDockWidget, QFileDialog, QFrame, QHBoxLayout, QMainWindow, QMessageBox, QStackedWidget,
@@ -24,7 +24,8 @@ from piano_lab.app.jobs import Job, JobQueue, JobStatus
 from piano_lab.app.jobs_panel import JobsPanel
 from piano_lab.app.import_progress import ImportProgressDialog
 from piano_lab.app.import_session import ImportSession, NewWorkRequest
-from piano_lab.app.library_view import LibraryView, NewWorkDialog
+from piano_lab.app.live_text import bind_call
+from piano_lab.app.library_view import LibraryView, NewWorkDialog, confirm_work_deletion
 from piano_lab.app.pipeline_runner import PipelineRunner
 from piano_lab.app.settings import AppSettings, SettingsDialog
 from piano_lab.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, tooltip_for, translated
@@ -89,9 +90,11 @@ class HeaderBar(QFrame):
         self.title_label.update()
 
 
-class MainWindow(QMainWindow):
-    restart_requested = Signal()
+def move_path_to_trash(path: Path) -> bool:
+    return QFile.moveToTrash(str(path))
 
+
+class MainWindow(QMainWindow):
     def __init__(self, settings: AppSettings | None = None) -> None:
         super().__init__()
         self.settings = settings or AppSettings()
@@ -119,12 +122,13 @@ class MainWindow(QMainWindow):
         central_layout.addWidget(self.stack, 1)
         self.setCentralWidget(central)
         self.jobs_panel = JobsPanel(self.queue, self.runner)
-        self.jobs_dock = QDockWidget(self.tr("Jobs"), self)
+        self.jobs_dock = QDockWidget(self)
+        bind_call(self.jobs_dock, lambda: self.jobs_dock.setWindowTitle(self.tr("Jobs")))
         self.jobs_dock.setObjectName("JobsDock")
         self.jobs_dock.setWidget(self.jobs_panel)
-        close_jobs = PanelCloseButton(self.tr("Hide jobs"), "toggle_jobs")
+        close_jobs = PanelCloseButton(lambda: self.tr("Hide jobs"), "toggle_jobs")
         close_jobs.clicked.connect(self.jobs_dock.hide)
-        self.jobs_dock.setTitleBarWidget(PanelTitleBar(self.tr("Jobs"), close_jobs))
+        self.jobs_dock.setTitleBarWidget(PanelTitleBar(lambda: self.tr("Jobs"), close_jobs))
         self.jobs_dock.setAllowedAreas(Qt.DockWidgetArea.BottomDockWidgetArea)
         self.jobs_dock.setFeatures(QDockWidget.DockWidgetFeature.DockWidgetClosable)
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, self.jobs_dock)
@@ -149,14 +153,19 @@ class MainWindow(QMainWindow):
         }
         self.actions_by_id: dict[str, QAction] = {}
         for spec in SHORTCUTS:
-            action = QAction(icon(spec.icon), translated(spec.label), self)
-            action.setToolTip(tooltip_for(spec))
+            action = QAction(icon(spec.icon), "", self)
+            bind_call(action, lambda action=action, spec=spec: self._retranslate_action(action, spec))
             action.setShortcuts([QKeySequence(keys) for keys in spec.keys])
             action.setShortcutContext(Qt.ShortcutContext.WindowShortcut)
             action.setCheckable(spec.is_checkable)
             action.triggered.connect(self._guard(spec.action_id, callbacks[spec.action_id]))
             self.addAction(action)
             self.actions_by_id[spec.action_id] = action
+
+    @staticmethod
+    def _retranslate_action(action: QAction, spec) -> None:
+        action.setText(translated(spec.label))
+        action.setToolTip(tooltip_for(spec))
 
     def _guard(self, action_id: str, callback):
         def run_action() -> None:
@@ -178,6 +187,7 @@ class MainWindow(QMainWindow):
         self.library_view.file_dropped.connect(lambda path: self._ask_new_work(is_url=False, source=path))
         self.library_view.pipeline_requested.connect(self.show_pipeline_status)
         self.library_view.import_requested.connect(self.show_import_progress)
+        self.library_view.delete_requested.connect(self.delete_work)
         self.work_view.library_requested.connect(self.show_library)
         self.work_view.job_queued.connect(self._on_job_queued)
         self.jobs_panel.job_queued.connect(self._on_job_queued)
@@ -282,31 +292,10 @@ class MainWindow(QMainWindow):
         if dialog.exec() != SettingsDialog.DialogCode.Accepted:
             return
         has_language_changed = dialog.save()
+        if has_language_changed:
+            install_language(self.settings.language)
         self.work_view.set_keyboard_placement(self.settings.fullscreen_keyboard)
-        if not has_language_changed:
-            self.toasts.show_message(self.tr("Settings saved."), "success")
-            return
-        box = QMessageBox(QMessageBox.Icon.Question, self.tr("Language"),
-                          self.tr("The new language applies after restarting PianoLab."), parent=self)
-        restart = box.addButton(self.tr("Restart now"), QMessageBox.ButtonRole.AcceptRole)
-        box.addButton(self.tr("Later"), QMessageBox.ButtonRole.RejectRole)
-        box.exec()
-        if box.clickedButton() is restart:
-            self.restart()
-
-    def restart(self) -> None:
-        """Reabre la app con los mismos argumentos y, si había una obra abierta, vuelve a ella."""
-        if self.queue.has_active_jobs():
-            QMessageBox.warning(self, self.tr("Restart"), self.tr("There are jobs in progress: restart when they finish."))
-            return
-        if self.work_view.paths is not None:
-            self.settings.request_reopen()
-        self.work_view.shutdown()
-        if not QProcess.startDetached(sys.executable, sys.argv):
-            logger.error("No se pudo relanzar %s %s", sys.executable, sys.argv)
-            self.toasts.show_message(self.tr("Could not restart: open PianoLab again by hand."), "error")
-            return
-        QApplication.instance().quit()
+        self.toasts.show_message(self.tr("Settings saved."), "success")
 
     def set_fullscreen(self, is_fullscreen: bool) -> None:
         if self.stack.currentWidget() is not self.work_view:
@@ -346,10 +335,31 @@ class MainWindow(QMainWindow):
         self._update_action_state()
         self.sync_checked_actions()
 
-    def reopen_last_work(self) -> None:
-        last = self.settings.last_work
-        if self.settings.take_reopen_request() and last is not None and last.is_dir():
-            self.open_work(last)
+    def delete_work(self, root: Path) -> None:
+        """Manda una obra a la papelera del sistema: se niega si tiene trabajos en marcha, la cierra si está abierta
+        y limpia lo que se recordaba de ella."""
+        root = Path(root)
+        entry = next((entry for entry in self.library_view.entries if entry.root == root), None)
+        title = entry.title if entry else root.name
+        if self.queue.has_active_jobs(root):
+            QMessageBox.information(self, self.tr("Delete work"), self.tr(
+                "\"{title}\" has jobs in progress. Wait for them to finish or cancel them first.").format(title=title))
+            return
+        if not confirm_work_deletion(title, self):
+            return
+        is_open = self.work_view.paths is not None and self.work_view.paths.root == root.resolve()
+        if is_open:
+            self.show_library()
+        try:
+            library.trash_work(root, move_path_to_trash)
+        except (library.LibraryError, OSError) as error:
+            logger.error("No se pudo mandar la obra %s a la papelera: %s", root, error)
+            self.toasts.show_message(self.tr("Could not move \"{title}\" to the trash: {error}").format(
+                title=title, error=error), "error")
+            return
+        self.settings.forget_work(root)
+        self.library_view.refresh()
+        self.toasts.show_message(self.tr("\"{title}\" moved to the trash.").format(title=title), "info")
 
     def start_new_from_url(self) -> None:
         self._ask_new_work(is_url=True)
@@ -479,5 +489,4 @@ def run() -> int:
     start_process_pool()
     window = MainWindow(settings)
     window.show()
-    window.reopen_last_work()
     return application.exec()

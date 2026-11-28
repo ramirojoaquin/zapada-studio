@@ -97,6 +97,8 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
     _spec("cycle_source", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Next note source"), ("F",), "ph.stack"),
     _spec("toggle_compare", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Compare two sources"), ("C",), "ph.square-half",
           True),
+    _spec("toggle_notes", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the notes in the roll"), ("N",),
+          "ph.music-notes", True),
     _spec("toggle_spectrogram", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the spectrogram"), ("S",),
           "ph.waves", True),
     _spec("zoom_in", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Zoom in the notes"), ("+", "="), "ph.magnifying-glass-plus"),

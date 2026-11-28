@@ -13,6 +13,7 @@ VIEW_FILE_NAME = "view.json"
 ROLL_MODES = ("scroll", "falling")
 DEFAULT_ROLL_MODE = "scroll"
 DEFAULT_SPECTROGRAM_OPACITY_PERCENT = 75
+DEFAULT_NOTES_VISIBLE = True
 MIN_LOOKAHEAD_SECONDS = 1.0
 MAX_LOOKAHEAD_SECONDS = 12.0
 DEFAULT_LOOKAHEAD_SECONDS = 4.0
@@ -32,6 +33,7 @@ class ViewSettings:
     manual_alignment: ManualAlignment | None = None
     lookahead_seconds: float = DEFAULT_LOOKAHEAD_SECONDS
     roll_mode: str = DEFAULT_ROLL_MODE
+    is_notes_visible: bool = DEFAULT_NOTES_VISIBLE
     panels: dict[str, bool] = field(default_factory=dict)
 
 
@@ -47,6 +49,9 @@ def parse_view_document(document: dict) -> ViewSettings:
     roll_mode = roll.get("mode", defaults.roll_mode)
     if roll_mode not in ROLL_MODES:
         raise ViewStateError(f"roll.mode desconocido: {roll_mode}")
+    is_notes_visible = roll.get("notes_visible", defaults.is_notes_visible)
+    if not isinstance(is_notes_visible, bool):
+        raise ViewStateError(f"roll.notes_visible debe ser true o false: {is_notes_visible!r}")
     try:
         manual_document = keyboard.get("manual")
         manual = ManualAlignment.from_dict(manual_document) if manual_document else None
@@ -55,7 +60,7 @@ def parse_view_document(document: dict) -> ViewSettings:
     except (GeometryError, TypeError, ValueError, AttributeError) as error:
         raise ViewStateError(f"view.json inválido: {error}") from error
     return ViewSettings(keyboard_mode=mode, manual_alignment=manual, lookahead_seconds=lookahead,
-                        roll_mode=roll_mode, panels=panels)
+                        roll_mode=roll_mode, is_notes_visible=is_notes_visible, panels=panels)
 
 
 def build_view_document(settings: ViewSettings) -> dict:
@@ -65,7 +70,8 @@ def build_view_document(settings: ViewSettings) -> dict:
     return {
         "version": FORMAT_VERSION,
         "keyboard": keyboard,
-        "roll": {"mode": settings.roll_mode, "lookahead_seconds": round(clamp_lookahead(settings.lookahead_seconds), 2)},
+        "roll": {"mode": settings.roll_mode, "lookahead_seconds": round(clamp_lookahead(settings.lookahead_seconds), 2),
+                 "notes_visible": settings.is_notes_visible},
         "panels": dict(settings.panels),
     }
 

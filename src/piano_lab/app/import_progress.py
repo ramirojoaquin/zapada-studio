@@ -19,6 +19,7 @@ from piano_lab.app.controls import ElidedLabel
 from piano_lab.app.import_session import ImportRow, ImportSession
 from piano_lab.app.job_widgets import make_label, set_property, set_text, small_button, step_detail
 from piano_lab.app.jobs import StepStatus
+from piano_lab.app.live_text import bind_text, on_language_change
 from piano_lab.app.progress_track import ProgressTrack, StatusGlyph
 from piano_lab.app.step_labels import format_clock, format_remaining
 
@@ -72,7 +73,7 @@ class ImportStepRow(QFrame):
         self.badge = QLabel()
         self.badge.setObjectName("ImportBadge")
         self.badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.retry_button = small_button(self.tr("Retry"), "ph.arrow-clockwise")
+        self.retry_button = small_button(lambda: self.tr("Retry"), "ph.arrow-clockwise")
         self.retry_button.clicked.connect(lambda: self.retry_requested.emit(self.row.job))
         self.track = ProgressTrack(4)
         self.detail = ElidedLabel()
@@ -155,10 +156,14 @@ class ImportProgressDialog(QDialog):
         self.scroll.setWidget(self.rows_host)
         self.status_label = make_label("ImportStatus")
         self.status_label.setWordWrap(True)
-        self.background_button = QPushButton(self.tr("Run in background"))
-        self.close_button = QPushButton(self.tr("Close"))
-        self.retry_button = QPushButton(self.tr("Retry"))
-        self.open_button = QPushButton(self.tr("Open work"))
+        self.background_button = QPushButton()
+        bind_text(self.background_button, lambda: self.tr("Run in background"))
+        self.close_button = QPushButton()
+        bind_text(self.close_button, lambda: self.tr("Close"))
+        self.retry_button = QPushButton()
+        bind_text(self.retry_button, lambda: self.tr("Retry"))
+        self.open_button = QPushButton()
+        bind_text(self.open_button, lambda: self.tr("Open work"))
         self.background_button.clicked.connect(self.close)
         self.close_button.clicked.connect(self.close)
         self.retry_button.clicked.connect(self.retry_failed)
@@ -189,6 +194,12 @@ class ImportProgressDialog(QDialog):
         self._timer.setInterval(REFRESH_MILLISECONDS)
         self._timer.timeout.connect(self.refresh)
         session.changed.connect(self.refresh)
+        on_language_change(self, self._retranslate)
+        self.refresh()
+
+    def _retranslate(self) -> None:
+        """Al cambiar el idioma se rearman las filas (nombres de pasos y botones de reintento) con los textos nuevos."""
+        self.row_keys = []
         self.refresh()
 
     def retry_failed(self) -> None:

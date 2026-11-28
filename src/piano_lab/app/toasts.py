@@ -117,7 +117,7 @@ class ToastHost(QWidget):
         if len(toasts) >= MAX_TOASTS:
             toasts[0].dismiss()
         toast = Toast(text, kind, self, action_text, on_action)
-        toast.destroyed.connect(lambda _object=None: QTimer.singleShot(0, self._reposition))
+        toast.destroyed.connect(self._reposition_later)
         self._column.addWidget(toast)
         self._reposition()
         self.show()
@@ -131,6 +131,9 @@ class ToastHost(QWidget):
     def set_bottom_offset(self, offset: int) -> None:
         self.bottom_offset = offset
         self._reposition()
+
+    def _reposition_later(self, _object=None) -> None:
+        QTimer.singleShot(0, self, self._reposition)
 
     def _reposition(self) -> None:
         window = self.parentWidget()

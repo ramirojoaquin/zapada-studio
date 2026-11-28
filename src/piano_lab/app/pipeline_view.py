@@ -16,10 +16,13 @@ from piano_lab import pipeline
 from piano_lab.app import theme
 from piano_lab.app.controls import ElidedLabel
 from piano_lab.app.job_widgets import ColumnHeader, StepList, make_label, set_property, set_text, small_button
+from piano_lab.app.live_text import bind_text, bind_tooltip, on_language_change
 from piano_lab.app.jobs import Job, JobQueue, JobStatus
 from piano_lab.app.pipeline_runner import PipelineRunner
 from piano_lab.app.progress_track import ProgressTrack, StatusGlyph
-from piano_lab.app.step_labels import format_clock, format_progress_detail, format_remaining, stage_label, step_label
+from piano_lab.app.step_labels import (
+    format_clock, format_progress_detail, format_remaining, group_title, stage_label, step_label,
+)
 from piano_lab.pipeline import STAGES, StageState, StageStatus
 from piano_lab.work import WorkPaths
 
@@ -91,15 +94,16 @@ class StageRow(QFrame):
         self.job: Job | None = None
         self.failed_job: Job | None = None
         self.glyph = StatusGlyph(18)
-        self.label = ElidedLabel(stage_label(stage))
+        self.label = ElidedLabel()
+        self.label.setText(stage_label(stage))
         self.label.setObjectName("StageLabel")
         self.status = ElidedLabel()
         self.status.setObjectName("StageStatus")
         self.action = small_button(translate("PipelineView", "Run"))
         self.action.setMinimumWidth(self._widest_action_width())
         self.action.clicked.connect(self._on_action)
-        self.log_button = small_button(translate("PipelineView", "Log"), "ph.terminal-window", "ghost")
-        self.log_button.setToolTip(translate("PipelineView", "Show the log of the last run"))
+        self.log_button = small_button(lambda: translate("PipelineView", "Log"), "ph.terminal-window", "ghost")
+        bind_tooltip(self.log_button, lambda: translate("PipelineView", "Show the log of the last run"))
         self.log_button.clicked.connect(lambda: self.log_requested.emit(self.job or self.failed_job))
         titles = QVBoxLayout()
         titles.setContentsMargins(0, 0, 0, 0)
@@ -127,8 +131,9 @@ class StageRow(QFrame):
         self.confirm_text = QLabel()
         self.confirm_text.setObjectName("ConfirmText")
         self.confirm_text.setWordWrap(True)
-        self.keep_button = small_button(translate("PipelineView", "Keep"), variant="ghost")
-        self.confirm_button = small_button(translate("PipelineView", "Redo"), "ph.arrow-counter-clockwise", "primary")
+        self.keep_button = small_button(lambda: translate("PipelineView", "Keep"), variant="ghost")
+        self.confirm_button = small_button(lambda: translate("PipelineView", "Redo"), "ph.arrow-counter-clockwise",
+                                           "primary")
         self.keep_button.clicked.connect(self.hide_confirmation)
         self.confirm_button.clicked.connect(self._confirm_redo)
         confirm_buttons = QHBoxLayout()
@@ -150,6 +155,16 @@ class StageRow(QFrame):
         self.confirm_box.hide()
         self.mode = "run"
         self.paths: WorkPaths | None = None
+        on_language_change(self, self._retranslate)
+
+    def _retranslate(self) -> None:
+        """El título del paso, el ancho de la columna de acciones y el aviso de rehacer, en el idioma nuevo; el
+        estado y la acción los reescribe `show_state` cuando la vista se refresca."""
+        self.label.setText(stage_label(self.stage))
+        self.label.update()
+        self.action.setMinimumWidth(self._widest_action_width())
+        if self.confirm_box.isVisible() and self.paths is not None:
+            self.confirm_text.setText(redo_message(self.paths, self.stage))
 
     def _widest_action_width(self) -> int:
         """Ancho de la columna de acciones: el del texto más largo (Run..., Redo, Retry, Cancel), para que los
@@ -304,11 +319,12 @@ class PipelineView(QWidget):
         self.root: Path | None = None
         self.title_label = ElidedLabel()
         self.title_label.setObjectName("JobTitle")
-        self.video_check = QCheckBox(translate("PipelineView", "Video with falling notes"))
-        self.video_check.setToolTip(translate("PipelineView",
-                                              "Adds the video transcription and the fuse step for this work"))
+        self.video_check = QCheckBox()
+        bind_text(self.video_check, lambda: translate("PipelineView", "Video with falling notes"))
+        bind_tooltip(self.video_check,
+                     lambda: translate("PipelineView", "Adds the video transcription and the fuse step for this work"))
         self.video_check.toggled.connect(self._on_video_toggled)
-        self.remaining_button = small_button(translate("PipelineView", "Run remaining steps"), "ph.play", "primary")
+        self.remaining_button = small_button(lambda: translate("PipelineView", "Run remaining steps"), "ph.play", "primary")
         self.remaining_button.clicked.connect(self.run_remaining)
         actions = QWidget()
         actions_layout = QHBoxLayout(actions)
@@ -317,7 +333,7 @@ class PipelineView(QWidget):
         actions_layout.addWidget(self.video_check)
         actions_layout.addStretch(1)
         actions_layout.addWidget(self.remaining_button)
-        self.header = ColumnHeader(translate("PipelineView", "PIPELINE"), self.title_label, actions)
+        self.header = ColumnHeader(lambda: translate("PipelineView", "PIPELINE"), self.title_label, actions)
         self.rows = {stage.id: StageRow(stage.id) for stage in STAGES}
         rows_box = QWidget()
         rows_layout = QVBoxLayout(rows_box)
@@ -341,8 +357,8 @@ class PipelineView(QWidget):
         content_layout.addWidget(self.header)
         content_layout.addWidget(scroll, 1)
         self.empty = make_label("Muted")
-        self.empty.setText(translate("PipelineView", "Open a work, or choose \"Show pipeline status\" on a work in the "
-                                     "library, to see its steps here."))
+        bind_text(self.empty, lambda: translate("PipelineView", "Open a work, or choose \"Show pipeline status\" on a "
+                                                "work in the library, to see its steps here."))
         self.empty.setWordWrap(True)
         self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout = QVBoxLayout(self)
@@ -355,6 +371,7 @@ class PipelineView(QWidget):
         queue.jobs_removed.connect(lambda _jobs: self.refresh())
         queue.job_changed.connect(self._on_job_changed)
         runner.includes_video_changed.connect(self._on_runner_includes_video)
+        on_language_change(self, self.refresh)
 
     def set_work(self, root: Path | None, title: str = "") -> None:
         self.root = root
@@ -459,7 +476,7 @@ class PipelineView(QWidget):
             return
         group = self.runner.run_remaining(self.root)
         if group is not None:
-            self.job_queued.emit(group.label)
+            self.job_queued.emit(group_title(group.label))
         self.refresh()
 
     def _cancel(self, job: Job | None) -> None:

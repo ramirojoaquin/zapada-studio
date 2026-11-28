@@ -20,6 +20,7 @@ from piano_lab.app.job_widgets import (
     Card, ColumnHeader, GroupCard, JobCard, JobSection, make_label, set_text, small_button,
 )
 from piano_lab.app.jobs import Job, JobGroup, JobQueue, JobStatus
+from piano_lab.app.live_text import bind_text, bind_tooltip, on_language_change
 from piano_lab.app.pipeline_runner import PipelineRunner
 from piano_lab.app.pipeline_view import PipelineView
 
@@ -52,10 +53,11 @@ class ActivityView(QWidget):
         self.cards: dict[tuple[str, int], Card] = {}
         self.count = ElidedLabel()
         self.count.setObjectName("Muted")
-        self.clear_button = small_button(translate("JobsPanel", "Clear finished"), "ph.trash", "ghost")
-        self.clear_button.setToolTip(translate("JobsPanel", "Removes the finished jobs and their logs from this list"))
+        self.clear_button = small_button(lambda: translate("JobsPanel", "Clear finished"), "ph.trash", "ghost")
+        bind_tooltip(self.clear_button,
+                     lambda: translate("JobsPanel", "Removes the finished jobs and their logs from this list"))
         self.clear_button.clicked.connect(queue.clear_finished)
-        self.header = ColumnHeader(translate("JobsPanel", "ACTIVITY"), self.count, self.clear_button)
+        self.header = ColumnHeader(lambda: translate("JobsPanel", "ACTIVITY"), self.count, self.clear_button)
         self.list_box = QWidget()
         self.list_layout = QVBoxLayout(self.list_box)
         self.list_layout.setContentsMargins(0, 0, theme.SPACE_2, 0)
@@ -67,8 +69,8 @@ class ActivityView(QWidget):
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.scroll.setWidget(self.list_box)
         self.empty = make_label("Muted")
-        self.empty.setText(translate("JobsPanel", "Nothing has run yet. Imports, transcriptions and scores show here "
-                                     "with their progress."))
+        bind_text(self.empty, lambda: translate("JobsPanel", "Nothing has run yet. Imports, transcriptions and "
+                                                "scores show here with their progress."))
         self.empty.setWordWrap(True)
         self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout = QVBoxLayout(self)
@@ -85,6 +87,14 @@ class ActivityView(QWidget):
         queue.job_finished.connect(self._on_job_finished)
         queue.jobs_removed.connect(self._on_jobs_removed)
         queue.log_appended.connect(self._on_log_appended)
+        on_language_change(self, self._retranslate)
+
+    def _retranslate(self) -> None:
+        """Los textos de cada tarjeta y el contador se rearman en el idioma nuevo; la cola no se toca."""
+        now = self.queue.clock()
+        for card in self.cards.values():
+            card.refresh(now)
+        self._reorder()
 
     def card_key(self, job: Job) -> tuple[str, int]:
         return ("group", job.group_id) if job.group_id is not None else ("job", job.id)

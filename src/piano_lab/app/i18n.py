@@ -4,7 +4,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QLibraryInfo, QLocale, QTranslator
+from PySide6.QtCore import QCoreApplication, QLibraryInfo, QLocale, QObject, QTranslator, Signal
 
 logger = logging.getLogger(__name__)
 
@@ -13,6 +13,16 @@ LANGUAGES = {"en": "English", "es": "Español"}
 DEFAULT_LANGUAGE = "en"
 
 _installed: list[QTranslator] = []
+
+
+class LanguageNotifier(QObject):
+    """Avisa una sola vez por cambio de idioma, con los traductores ya instalados: cada pieza de la interfaz
+    vuelve a pedir sus textos (ver live_text.py)."""
+
+    changed = Signal()
+
+
+notifier = LanguageNotifier()
 
 
 def translation_file(language: str) -> Path:
@@ -24,6 +34,12 @@ def install_language(language: str) -> bool:
 
     Devuelve False si el idioma pedido no tiene archivo compilado; la interfaz queda en inglés.
     """
+    is_installed = _swap_translators(language)
+    notifier.changed.emit()
+    return is_installed
+
+
+def _swap_translators(language: str) -> bool:
     application = QCoreApplication.instance()
     for translator in _installed:
         application.removeTranslator(translator)

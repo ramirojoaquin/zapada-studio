@@ -11,7 +11,7 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import QColor, QFont, QImage, QKeySequence, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (
-    QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListView, QMenu, QPushButton,
+    QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListView, QMenu, QMessageBox, QPushButton,
     QRadioButton, QStackedWidget, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QVBoxLayout, QWidget,
 )
 
@@ -19,6 +19,7 @@ from piano_lab import library
 from piano_lab.app import theme
 from piano_lab.app.icons import icon
 from piano_lab.app.import_session import NewWorkRequest
+from piano_lab.app.live_text import bind_call, bind_text, bind_tooltip, on_language_change
 from piano_lab.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from piano_lab.app.workers import KeyedTasks, LatestTask
 
@@ -320,6 +321,7 @@ class LibraryView(QWidget):
     file_dropped = Signal(str)
     pipeline_requested = Signal(object)
     import_requested = Signal(object)
+    delete_requested = Signal(object)
     message_posted = Signal(str, str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -333,21 +335,24 @@ class LibraryView(QWidget):
         self.scan_task = LatestTask("buscar las obras", self)
         self.scan_task.finished.connect(self._on_works_found)
         self.scan_task.failed.connect(self._on_scan_failed)
-        title = QLabel(self.tr("Library"))
+        title = QLabel()
+        bind_text(title, lambda: self.tr("Library"))
         title.setObjectName("Title")
         self.count_label = QLabel()
         self.count_label.setObjectName("Muted")
         self.search_edit = QLineEdit()
         self.search_edit.setObjectName("Search")
-        self.search_edit.setPlaceholderText(self.tr("Search works"))
+        bind_call(self.search_edit, lambda: self.search_edit.setPlaceholderText(self.tr("Search works")))
         self.search_edit.addAction(icon("ph.magnifying-glass"), QLineEdit.ActionPosition.LeadingPosition)
         self.search_edit.setClearButtonEnabled(True)
         self.search_edit.setMaximumWidth(320)
-        new_button = QPushButton(icon("ph.link", theme.ON_ACCENT, theme.ON_ACCENT), self.tr("New from URL"))
+        new_button = QPushButton(icon("ph.link", theme.ON_ACCENT, theme.ON_ACCENT), "")
+        bind_text(new_button, lambda: self.tr("New from URL"))
         new_button.setProperty("variant", "primary")
-        new_button.setToolTip(tooltip_for(SHORTCUTS_BY_ID["new_from_url"]))
-        local_button = QPushButton(icon("ph.folder-open"), self.tr("Open local video"))
-        local_button.setToolTip(tooltip_for(SHORTCUTS_BY_ID["open_local"]))
+        bind_tooltip(new_button, lambda: tooltip_for(SHORTCUTS_BY_ID["new_from_url"]))
+        local_button = QPushButton(icon("ph.folder-open"), "")
+        bind_text(local_button, lambda: self.tr("Open local video"))
+        bind_tooltip(local_button, lambda: tooltip_for(SHORTCUTS_BY_ID["open_local"]))
         top = QHBoxLayout()
         top.setSpacing(theme.SPACE_3)
         top.addWidget(title)
@@ -399,6 +404,16 @@ class LibraryView(QWidget):
         self.grid.doubleClicked.connect(self._open_index)
         self.grid.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.grid.customContextMenuRequested.connect(self._show_card_menu)
+        on_language_change(self, self._retranslate)
+
+    def _retranslate(self) -> None:
+        """Los textos de las tarjetas se pintan con el delegado: basta con repintar; el contador y el aviso de
+        biblioteca vacía se rearman con el filtro."""
+        self.grid.viewport().update()
+        if self.has_scanned:
+            self._apply_filter()
+        elif not self.entries and self.count_label.text():
+            self.count_label.setText(self.tr("Loading works..."))
 
     def set_activity(self, activity: dict[Path, float | None], importing: dict[Path, str]) -> None:
         """activity: avance por obra con trabajos en marcha; importing: obras que se están bajando, con su
@@ -471,7 +486,18 @@ class LibraryView(QWidget):
                            lambda: self.import_requested.emit(entry.root))
         menu.addAction(icon("ph.queue"), self.tr("Show pipeline status"),
                        lambda: self.pipeline_requested.emit(entry.root))
+        menu.addSeparator()
+        menu.addAction(icon("ph.trash"), self.tr("Delete work..."), lambda: self._request_delete(index))
         menu.exec(self.grid.viewport().mapToGlobal(position))
+
+    def _request_delete(self, index: QModelIndex) -> None:
+        if not index.isValid():
+            return
+        entry = index.data(ENTRY_ROLE)
+        if self.model.is_pending(entry):
+            self.message_posted.emit(self.tr("\"{title}\" is still importing.").format(title=entry.title), "info")
+            return
+        self.delete_requested.emit(entry.root)
 
     def setFocus(self) -> None:
         self.grid.setFocus()
@@ -479,6 +505,9 @@ class LibraryView(QWidget):
     def keyPressEvent(self, event) -> None:
         if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and self.grid.currentIndex().isValid():
             self._open_index(self.grid.currentIndex())
+            return
+        if event.key() == Qt.Key.Key_Delete and self.grid.currentIndex().isValid():
+            self._request_delete(self.grid.currentIndex())
             return
         if event.matches(QKeySequence.StandardKey.Find):
             self.search_edit.setFocus()
@@ -505,6 +534,24 @@ class LibraryView(QWidget):
             event.acceptProposedAction()
 
 
+def confirm_work_deletion(title: str, parent: QWidget | None = None) -> bool:
+    """Pide confirmación para mandar la obra a la papelera del sistema; devuelve True si se aprobó."""
+    box = QMessageBox(QMessageBox.Icon.Warning, QCoreApplication.translate("LibraryView", "Delete work"),
+                      QCoreApplication.translate("LibraryView", "Move \"{title}\" to the trash?").format(title=title),
+                      QMessageBox.StandardButton.NoButton, parent)
+    box.setInformativeText(QCoreApplication.translate(
+        "LibraryView", "Its video, notes, markers and analysis go to the system trash, so you can recover them "
+                       "from there."))
+    delete_button = box.addButton(QCoreApplication.translate("LibraryView", "Move to trash"),
+                                  QMessageBox.ButtonRole.DestructiveRole)
+    delete_button.setProperty("variant", "danger-solid")
+    cancel_button = box.addButton(QMessageBox.StandardButton.Cancel)
+    box.setDefaultButton(cancel_button)
+    box.setEscapeButton(cancel_button)
+    box.exec()
+    return box.clickedButton() is delete_button
+
+
 class NewWorkDialog(QDialog):
     """Pide la fuente (URL o archivo), un nombre opcional, si es proyecto o rápida y si lleva video de notas que caen."""
 
@@ -518,9 +565,10 @@ class NewWorkDialog(QDialog):
         self.project_radio = QRadioButton(self.tr("Create a project in ~/projects"))
         self.quick_radio = QRadioButton(self.tr("Quick, without a project (<ruta local>)"))
         self.project_radio.setChecked(True)
-        self.video_check = QCheckBox(self.tr("Video with falling notes"))
-        self.video_check.setToolTip(self.tr("Also transcribes the video and fuses it with the audio "
-                                            "(for Synthesia style videos)"))
+        self.video_check = QCheckBox()
+        bind_text(self.video_check, lambda: self.tr("Video with falling notes"))
+        bind_tooltip(self.video_check, lambda: self.tr("Also transcribes the video and fuses it with the audio "
+                                                       "(for Synthesia style videos)"))
         form = QFormLayout()
         form.setSpacing(theme.SPACE_3)
         form.addRow(self.tr("URL") if is_url else self.tr("File"), self.source_edit)

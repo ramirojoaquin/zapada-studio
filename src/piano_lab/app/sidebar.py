@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QStackedWidget, QVBox
 from piano_lab.app import theme
 from piano_lab.app.controls import IconButton, PanelCloseButton
 from piano_lab.app.icons import icon
+from piano_lab.app.live_text import Text, on_language_change
 
 
 class Sidebar(QWidget):
@@ -19,7 +20,7 @@ class Sidebar(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self._buttons: dict[str, IconButton] = {}
         self._pages: dict[str, QWidget] = {}
-        self._titles: dict[str, str] = {}
+        self._titles: dict[str, Text] = {}
         self._current = ""
         self._is_collapsed = False
         self.rail = QFrame()
@@ -35,7 +36,7 @@ class Sidebar(QWidget):
         self.content.setMinimumWidth(0)
         self.title_label = QLabel()
         self.title_label.setObjectName("PanelTitle")
-        self.close_button = PanelCloseButton(self.tr("Hide the sidebar"), "toggle_sidebar")
+        self.close_button = PanelCloseButton(lambda: self.tr("Hide the sidebar"), "toggle_sidebar")
         self.close_button.clicked.connect(lambda: self.set_collapsed(True))
         title_row = QHBoxLayout()
         title_row.setContentsMargins(theme.SPACE_4, theme.SPACE_3, theme.SPACE_2, 0)
@@ -56,8 +57,9 @@ class Sidebar(QWidget):
         self._animation.setDuration(theme.DURATION_SLOW)
         self._animation.setEasingCurve(QEasingCurve.Type.OutCubic)
         self._animation.finished.connect(self._on_animation_finished)
+        on_language_change(self, self._refresh_title)
 
-    def add_page(self, key: str, icon_name: str, title: str, page: QWidget, tooltip: str = "") -> None:
+    def add_page(self, key: str, icon_name: str, title: Text, page: QWidget, tooltip: Text = "") -> None:
         button = IconButton(icon_name, tooltip or title, is_checkable=True)
         button.setIcon(icon(icon_name, theme.TEXT_MUTED, theme.TEXT, theme.ACCENT))
         button.setProperty("rail", True)
@@ -118,9 +120,13 @@ class Sidebar(QWidget):
     def _select(self, key: str) -> None:
         self._current = key
         self.stack.setCurrentWidget(self._pages[key])
-        self.title_label.setText(self._titles[key])
+        self._refresh_title()
         self._sync_buttons()
         self.page_changed.emit(key)
+
+    def _refresh_title(self) -> None:
+        title = self._titles.get(self._current, "")
+        self.title_label.setText(title() if callable(title) else title)
 
     def _sync_buttons(self) -> None:
         for name, button in self._buttons.items():
