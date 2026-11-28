@@ -118,6 +118,7 @@ class WorkView(QWidget):
         self.source_combo = toolbar.source_combo
         self.compare_check = toolbar.compare_check
         self.compare_combo = toolbar.compare_combo
+        self.notes_check = toolbar.notes_check
         self.spectrogram_check = toolbar.spectrogram_check
         self.spectrogram_slider = toolbar.spectrogram_slider
         self.roll_status_label = toolbar.status_label
@@ -226,6 +227,7 @@ class WorkView(QWidget):
         self.source_combo.activated.connect(lambda _index: self._on_source_choice_changed())
         self.compare_combo.activated.connect(lambda _index: self._on_source_choice_changed())
         self.compare_check.toggled.connect(self._on_compare_toggled)
+        self.notes_check.toggled.connect(self._on_notes_toggled)
         self.spectrogram_check.toggled.connect(self._on_spectrogram_toggled)
         self.spectrogram_slider.valueChanged.connect(self._on_spectrogram_opacity_changed)
         toolbar = self.stage.roll_toolbar
@@ -289,6 +291,7 @@ class WorkView(QWidget):
             "cycle_listening": self.cycle_listening_mode,
             "cycle_source": self.cycle_source,
             "toggle_compare": self.compare_check.toggle,
+            "toggle_notes": self.notes_check.toggle,
             "toggle_spectrogram": self.spectrogram_check.toggle,
             "zoom_in": lambda: self.roll.zoom(1),
             "zoom_out": lambda: self.roll.zoom(-1),
@@ -326,6 +329,7 @@ class WorkView(QWidget):
             "keyboard_placement_below": self.settings.fullscreen_keyboard == "below",
             "align_keyboard": self.keyboard.is_alignment_editing(),
             "toggle_compare": self.compare_check.isChecked(),
+            "toggle_notes": self.notes_check.isChecked(),
             "toggle_spectrogram": self.spectrogram_check.isChecked(),
         }
         return states.get(action_id)
@@ -390,6 +394,11 @@ class WorkView(QWidget):
         self.stage.roll_toolbar.set_lookahead(self.falling.lookahead())
         for part in PARTS:
             self.stage.visible_parts[part] = bool(view.panels.get(part, True))
+        self.notes_check.blockSignals(True)
+        self.notes_check.setChecked(view.is_notes_visible)
+        self.notes_check.blockSignals(False)
+        self.roll.set_notes_visible(view.is_notes_visible)
+        self.falling.set_notes_visible(view.is_notes_visible)
         self.set_roll_mode(view.roll_mode, is_saved=False)
         self.stage.set_fullscreen(self.is_fullscreen, self.settings.fullscreen_keyboard)
         self.state_changed.emit()
@@ -399,6 +408,7 @@ class WorkView(QWidget):
             return
         self.view_settings.panels = dict(self.stage.visible_parts)
         self.view_settings.roll_mode = self.stage.roll_mode
+        self.view_settings.is_notes_visible = self.notes_check.isChecked()
         self.view_settings.lookahead_seconds = self.falling.lookahead()
         try:
             write_view_file(self.paths.transcription_dir / VIEW_FILE_NAME, self.view_settings)
@@ -876,6 +886,12 @@ class WorkView(QWidget):
     def _on_compare_toggled(self, is_checked: bool) -> None:
         self.compare_combo.setEnabled(is_checked)
         self._rebuild_layers()
+        self.state_changed.emit()
+
+    def _on_notes_toggled(self, is_checked: bool) -> None:
+        self.roll.set_notes_visible(is_checked)
+        self.falling.set_notes_visible(is_checked)
+        self._save_view_settings()
         self.state_changed.emit()
 
     def _on_spectrogram_toggled(self, is_checked: bool) -> None:

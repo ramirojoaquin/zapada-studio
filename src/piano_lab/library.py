@@ -9,8 +9,9 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
+from typing import Callable
 
-from piano_lab.work import WORK_FILE_NAME, WorkPaths
+from piano_lab.work import PROXY_ROOT, WORK_FILE_NAME, WorkPaths
 
 logger = logging.getLogger(__name__)
 
@@ -18,6 +19,7 @@ PROJECTS_ROOT = Path.home() / "projects"
 QUICK_ROOT = Path.home() / "scratch" / "piano-lab"
 TRANSCRIPTION_DIR_NAME = "Transcripcion"
 NOTE_SOURCES = ("audio", "video", "fused", "omr")
+OWNED_FOLDER_NAMES = ("Video", TRANSCRIPTION_DIR_NAME, "Partitura")
 THUMBNAIL_FILE_NAME = "thumb.jpg"
 THUMBNAIL_WIDTH = 480
 THUMBNAIL_POSITION = 0.2
@@ -156,3 +158,43 @@ def convert_quick_to_project(
     shutil.move(str(source), str(target))
     logger.info("Obra rápida %s convertida en proyecto %s", source, target)
     return target
+
+
+def proxy_of(root: Path) -> Path | None:
+    """Proxy de la obra si obra.json lo declara dentro de PROXY_ROOT; cualquier otra ruta no es de la obra."""
+    try:
+        document = json.loads(WorkPaths(root).work_file.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        logger.warning("No se pudo leer el proxy de %s: %s", root, error)
+        return None
+    declared = document.get("proxy")
+    if not declared:
+        return None
+    proxy = Path(declared)
+    return proxy if proxy.parent == PROXY_ROOT and proxy.is_file() else None
+
+
+def owned_paths(root: Path) -> list[Path]:
+    """Lo que la obra posee en disco: su carpeta entera si solo tiene lo que crea PianoLab; si la carpeta guarda
+    algo más (un proyecto con archivos propios), solo sus subcarpetas Video, Transcripcion y Partitura."""
+    root = root.resolve()
+    content = {child.name for child in root.iterdir()}
+    if content <= set(OWNED_FOLDER_NAMES):
+        return [root]
+    return [root / name for name in OWNED_FOLDER_NAMES if (root / name).exists()]
+
+
+def trash_work(root: Path, move_to_trash: Callable[[Path], bool]) -> None:
+    """Manda a la papelera lo que posee la obra (nunca borra de forma permanente).
+
+    Lo primero que falla corta todo con LibraryError y deja el resto en su lugar. El proxy va al final: si ya no
+    quedó la obra y el proxy no se puede mover, solo se registra."""
+    root = Path(root)
+    if not WorkPaths(root).work_file.is_file():
+        raise LibraryError(f"{root} no es una obra: no tiene obra.json")
+    proxy = proxy_of(root)
+    for path in owned_paths(root):
+        if not move_to_trash(path):
+            raise LibraryError(f"No se pudo mover {path} a la papelera")
+    if proxy is not None and not move_to_trash(proxy):
+        logger.warning("La obra %s se movió a la papelera pero su proxy %s quedó en su lugar", root, proxy)

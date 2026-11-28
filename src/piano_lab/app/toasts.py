@@ -117,13 +117,16 @@ class ToastHost(QWidget):
         if len(toasts) >= MAX_TOASTS:
             toasts[0].dismiss()
         toast = Toast(text, kind, self, action_text, on_action)
-        toast.destroyed.connect(lambda _object=None: QTimer.singleShot(0, self._reposition))
+        toast.destroyed.connect(self._schedule_reposition)
         self._column.addWidget(toast)
         self._reposition()
         self.show()
         self.raise_()
         toast.appear()
         return toast
+
+    def _schedule_reposition(self) -> None:
+        QTimer.singleShot(0, self, self._reposition)
 
     def toasts(self) -> list[Toast]:
         return [widget for widget in self.findChildren(Toast) if not widget._is_closing]

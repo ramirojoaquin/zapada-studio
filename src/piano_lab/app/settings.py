@@ -167,6 +167,12 @@ class AppSettings:
     def set_work_falling_notes(self, root: Path, value: bool) -> None:
         self.store.setValue(f"works/{work_key(root)}/falling_notes", "true" if value else "false")
 
+    def forget_work(self, root: Path) -> None:
+        """Borra lo que se recordaba de la obra (posición, velocidad, tipo) y la sesión si apuntaba a ella."""
+        self.store.remove(f"works/{work_key(root)}")
+        if self.last_work is not None and work_key(self.last_work) == work_key(root):
+            self.last_work = None
+
     @property
     def jobs_visible(self) -> bool:
         return str(self.store.value("view/jobs_visible", "false")).lower() == "true"

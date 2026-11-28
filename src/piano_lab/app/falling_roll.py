@@ -14,7 +14,9 @@ from piano_lab.app.key_geometry import KeyGeometry
 from piano_lab.app.keyboard import HAND_UNKNOWN, VisualWidget, tr
 from piano_lab.app.note_index import HIGHEST_PITCH, LOWEST_PITCH, VisibleNotes
 from piano_lab.app.spectrogram import SpectrogramTiles, bin_columns, falling_tiles, key_centers
-from piano_lab.app.view_state import DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_SPECTROGRAM_OPACITY_PERCENT, clamp_lookahead
+from piano_lab.app.view_state import (
+    DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_NOTES_VISIBLE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT, clamp_lookahead,
+)
 
 LOOKAHEAD_WHEEL_FACTOR = 1.15
 SEEK_FRACTION_PER_NOTCH = 0.08
@@ -116,6 +118,7 @@ class FallingRollWidget(VisualWidget):
         self._columns_version = -1
         self.spectrogram: SpectrogramTiles | None = None
         self.is_spectrogram_visible = False
+        self.is_notes_visible = DEFAULT_NOTES_VISIBLE
         self.spectrogram_opacity = DEFAULT_SPECTROGRAM_OPACITY_PERCENT / 100
         self._spectrogram_keys: set[str] = set()
         self._bin_columns: tuple[np.ndarray, np.ndarray] | None = None
@@ -158,6 +161,11 @@ class FallingRollWidget(VisualWidget):
         self._bin_columns_key = None
         if tiles is not None:
             tiles.tile_loaded.connect(self._on_tile_loaded)
+        self.update()
+
+    def set_notes_visible(self, is_visible: bool) -> None:
+        """Oculta o muestra las notas que caen sin perder las fuentes elegidas."""
+        self.is_notes_visible = is_visible
         self.update()
 
     def set_spectrogram_visible(self, is_visible: bool) -> None:
@@ -244,7 +252,9 @@ class FallingRollWidget(VisualWidget):
         now = self.current_time()
         self._add_spectrogram(batch, renderer, now)
         self._add_measures(batch, renderer, now)
-        if self._second_index is not None and len(self._second_index) > 0:
+        if not self.is_notes_visible:
+            pass
+        elif self._second_index is not None and len(self._second_index) > 0:
             self._add_notes(batch, self._index, now, 0, True)
             self._add_notes(batch, self._second_index, now, 1, True)
         else:
