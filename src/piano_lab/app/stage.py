@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
 
 from piano_lab.app import theme
 from piano_lab.app.clock import PlaybackClock
-from piano_lab.app.controls import ChipButton, ElidedLabel, IconButton, PanelCloseButton, SegmentedControl
+from piano_lab.app.controls import ChipButton, IconButton, PanelCloseButton, SegmentedControl
 from piano_lab.app.icons import icon
 from piano_lab.app.live_text import bind_call, bind_text, bind_tooltip
 from piano_lab.app.falling_roll import FallingRollWidget
@@ -22,13 +22,14 @@ from piano_lab.app.floating_keyboard import (
 )
 from piano_lab.app.key_geometry import KeyboardCalibration, VideoRect, fit_video_rect
 from piano_lab.app.keyboard import KeyboardWidget, OverlayKeyboard, VisualPalette
+from piano_lab.app.notes_statistics import NotesStatisticsBar
 from piano_lab.app.piano_roll import PianoRollWidget
 from piano_lab.app.player import MpvVideoWidget
 from piano_lab.app.transport import shortcut_tip as tip
 from piano_lab.app.reset_default import enable_reset_on_right_click
 from piano_lab.app.view_state import (
     DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_NOTES_VISIBLE, DEFAULT_ROLL_MODE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT,
-    MAX_LOOKAHEAD_SECONDS, MIN_LOOKAHEAD_SECONDS,
+    DEFAULT_STATISTICS_VISIBLE, MAX_LOOKAHEAD_SECONDS, MIN_LOOKAHEAD_SECONDS,
 )
 
 PARTS = ("video", "keyboard", "roll")
@@ -347,6 +348,7 @@ class SelectionBar(QWidget):
 
 class RollToolbar(QFrame):
     lookahead_requested = Signal(float)
+    statistics_toggled = Signal(bool)
     close_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -386,11 +388,17 @@ class RollToolbar(QFrame):
         self.lookahead_label.setMinimumWidth(40)
         self.zoom_out_button = IconButton("ph.magnifying-glass-minus", lambda: tip("zoom_out"), size=30)
         self.zoom_in_button = IconButton("ph.magnifying-glass-plus", lambda: tip("zoom_in"), size=30)
-        # Informativo: ocupa el espacio libre y se recorta con elipsis antes que empujar los controles.
-        self.status_label = ElidedLabel()
-        self.status_label.setObjectName("Caption")
-        self.status_label.setMinimumWidth(0)
         self.selection_bar = SelectionBar()
+        self.menu = QMenu(self)
+        self.statistics_action = self.menu.addAction("")
+        bind_text(self.statistics_action, lambda: self.tr("Statistics bar"))
+        bind_tooltip(self.statistics_action, lambda: self.tr("Notes, hands, range and duration under the notes"))
+        self.statistics_action.setCheckable(True)
+        self.statistics_action.setChecked(DEFAULT_STATISTICS_VISIBLE)
+        self.statistics_action.toggled.connect(self.statistics_toggled)
+        self.menu_button = IconButton("ph.dots-three-vertical", lambda: self.tr("Notes options"), size=30)
+        self.menu_button.clicked.connect(
+            lambda: self.menu.exec(self.menu_button.mapToGlobal(QPoint(0, self.menu_button.height()))))
         self.close_button = PanelCloseButton(lambda: self.tr("Hide the notes"), "toggle_roll")
         self.close_button.clicked.connect(self.close_requested)
         for widget in (self.source_combo, self.compare_combo, self.spectrogram_slider, self.lookahead_slider):
@@ -405,16 +413,20 @@ class RollToolbar(QFrame):
                        self.notes_check, self.spectrogram_check, self.spectrogram_slider):
             layout.addWidget(widget)
         layout.addWidget(self.selection_bar)
-        layout.addWidget(self.status_label, 1)
+        layout.addStretch(1)
         for widget in (self.lookahead_caption, self.lookahead_slider, self.lookahead_label, self.view_mode,
                        self.zoom_out_button, self.zoom_in_button):
             layout.addWidget(widget)
         layout.addSpacing(theme.SPACE_1)
+        layout.addWidget(self.menu_button)
         layout.addWidget(self.close_button)
         self.spectrogram_check.toggled.connect(self.spectrogram_slider.setVisible)
         self.lookahead_slider.valueChanged.connect(lambda value: self.lookahead_requested.emit(value / 2))
         enable_reset_on_right_click(
             self.notes_check, lambda: self.notes_check.setChecked(DEFAULT_NOTES_VISIBLE), self.tr("shown"))
+        enable_reset_on_right_click(
+            self.menu_button, lambda: self.statistics_action.setChecked(DEFAULT_STATISTICS_VISIBLE),
+            lambda: self.tr("Statistics bar shown"))
         enable_reset_on_right_click(
             self.spectrogram_slider, lambda: self.spectrogram_slider.setValue(DEFAULT_SPECTROGRAM_OPACITY_PERCENT),
             f"{DEFAULT_SPECTROGRAM_OPACITY_PERCENT}%")
@@ -463,6 +475,7 @@ class Stage(QWidget):
         self.roll = PianoRollWidget(clock)
         self.falling = FallingRollWidget(clock)
         self.falling.set_palette(visual_palette())
+        self.statistics_bar = NotesStatisticsBar()
         self.roll_stack = QStackedWidget()
         self.roll_stack.addWidget(self.roll)
         self.roll_stack.addWidget(self.falling)
@@ -472,6 +485,7 @@ class Stage(QWidget):
         roll_layout.setSpacing(0)
         roll_layout.addWidget(self.roll_toolbar)
         roll_layout.addWidget(self.roll_stack, 1)
+        roll_layout.addWidget(self.statistics_bar)
         # Lo dibuja el propio video en su pasada; coordenadas de video_frame, donde el video ocupa todo.
         self.overlay_keyboard = OverlayKeyboard(clock, self.video)
         self.overlay_keyboard.set_palette(visual_palette())
