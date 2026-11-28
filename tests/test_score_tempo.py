@@ -101,7 +101,6 @@ def last_end(work: Path) -> float:
 
 
 def test_write_midi_uses_the_tempo_word_and_set_tempo_overrides_it(tmp_path):
-    pytest.importorskip("music21")
     from omr_tools.paths import resolve_omr_outputs
     from omr_tools.pdf2midi import write_midi_and_notes
     from omr_tools.set_tempo import set_tempo
@@ -121,7 +120,6 @@ def test_write_midi_uses_the_tempo_word_and_set_tempo_overrides_it(tmp_path):
 
 
 def test_set_tempo_rejects_a_tempo_out_of_range(tmp_path):
-    pytest.importorskip("music21")
     from omr_tools.set_tempo import set_tempo
     from piano_lab.progress import ProgressReporter
 

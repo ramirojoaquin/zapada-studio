@@ -182,7 +182,7 @@ def main() -> int:
     arguments.output_dir.mkdir(parents=True, exist_ok=True)
     summary = convert_score(arguments.score.resolve(), arguments.output_dir.resolve(), ProgressReporter(),
                             arguments.work_folder)
-    print(f"Partitura lista: {summary['measures']} compases, {summary['notes']} notas, {summary['parts']} partes",
+    print(f"Partitura lista: {summary['measures']} compases, {summary['notes']} notas, {summary['staves']} pentagramas",
           file=sys.stderr)
     print(f"  MusicXML: {summary['musicxml']}", file=sys.stderr)
     print(f"  MIDI:     {summary['midi']}", file=sys.stderr)

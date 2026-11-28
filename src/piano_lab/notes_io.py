@@ -12,7 +12,7 @@ from piano_lab.errors import CodedError, run_cli
 from piano_lab.hand_overrides import HandOverride, HandOverrideSet
 
 TICKS_PER_BEAT = 480
-TEMPO_MICROSECONDS_PER_BEAT = 500_000
+DEFAULT_BEATS_PER_MINUTE = 120.0
 TICKS_PER_SECOND = TICKS_PER_BEAT * 2
 SUSTAIN_CONTROLLER = 64
 DEFAULT_VELOCITY = 80
@@ -31,20 +31,25 @@ def write_text_atomically(path: Path, text: str) -> None:
     os.replace(temporary, path)
 
 
+def note_entry(note: dict) -> dict:
+    """Una nota como va en notes.json; `score_id` (id del elemento de Verovio) solo está en las de una partitura."""
+    entry = {
+        "pitch": int(note["pitch"]),
+        "start": round(float(note["start"]), 4),
+        "end": round(float(note["end"]), 4),
+        "velocity": None if note.get("velocity") is None else int(note["velocity"]),
+        "hand": note.get("hand"),
+    }
+    if note.get("score_id"):
+        entry["score_id"] = note["score_id"]
+    return entry
+
+
 def write_notes_file(path: Path, source: str, notes: list[dict], pedal: list[dict]) -> None:
     payload = {
         "version": 1,
         "source": source,
-        "notes": [
-            {
-                "pitch": int(note["pitch"]),
-                "start": round(float(note["start"]), 4),
-                "end": round(float(note["end"]), 4),
-                "velocity": None if note.get("velocity") is None else int(note["velocity"]),
-                "hand": note.get("hand"),
-            }
-            for note in sort_notes(notes)
-        ],
+        "notes": [note_entry(note) for note in sort_notes(notes)],
         "pedal": [
             {"start": round(float(span["start"]), 4), "end": round(float(span["end"]), 4)}
             for span in sorted(pedal, key=lambda span: span["start"])
@@ -61,25 +66,26 @@ def read_notes_file(path: Path) -> tuple[list[dict], list[dict]]:
     return payload["notes"], payload.get("pedal", [])
 
 
-def seconds_to_ticks(seconds: float) -> int:
-    return round(seconds * TICKS_PER_SECOND)
+def seconds_to_ticks(seconds: float, beats_per_minute: float = DEFAULT_BEATS_PER_MINUTE) -> int:
+    return round(seconds * TICKS_PER_BEAT * beats_per_minute / 60)
 
 
 def ticks_to_seconds(ticks: int) -> float:
     return ticks / TICKS_PER_SECOND
 
 
-def build_note_track(notes: list[dict], pedal: list[dict]) -> mido.MidiTrack:
+def build_note_track(notes: list[dict], pedal: list[dict],
+                     beats_per_minute: float = DEFAULT_BEATS_PER_MINUTE) -> mido.MidiTrack:
     events: list[tuple[int, int, mido.Message]] = []
     for note in notes:
-        start_tick = seconds_to_ticks(note["start"])
-        end_tick = max(seconds_to_ticks(note["end"]), start_tick + 1)
+        start_tick = seconds_to_ticks(note["start"], beats_per_minute)
+        end_tick = max(seconds_to_ticks(note["end"], beats_per_minute), start_tick + 1)
         velocity = note.get("velocity") or DEFAULT_VELOCITY
         events.append((start_tick, 1, mido.Message("note_on", note=note["pitch"], velocity=velocity)))
         events.append((end_tick, 0, mido.Message("note_off", note=note["pitch"], velocity=0)))
     for span in pedal:
-        start_tick = seconds_to_ticks(span["start"])
-        end_tick = max(seconds_to_ticks(span["end"]), start_tick + 1)
+        start_tick = seconds_to_ticks(span["start"], beats_per_minute)
+        end_tick = max(seconds_to_ticks(span["end"], beats_per_minute), start_tick + 1)
         events.append((start_tick, 1, mido.Message("control_change", control=SUSTAIN_CONTROLLER, value=127)))
         events.append((end_tick, 0, mido.Message("control_change", control=SUSTAIN_CONTROLLER, value=0)))
     events.sort(key=lambda event: (event[0], event[1]))
@@ -92,19 +98,21 @@ def build_note_track(notes: list[dict], pedal: list[dict]) -> mido.MidiTrack:
     return track
 
 
-def write_midi_file(path: Path, notes: list[dict], pedal: list[dict]) -> None:
-    """MIDI tipo 1, PPQ 480, 120 BPM. Pista 1: derecha o todo; pista 2: izquierda si existe."""
+def write_midi_file(path: Path, notes: list[dict], pedal: list[dict],
+                    beats_per_minute: float = DEFAULT_BEATS_PER_MINUTE) -> None:
+    """MIDI tipo 1, PPQ 480, 120 BPM salvo que se pida otro (las partituras llevan su tempo). Pista 1: derecha o todo;
+    pista 2: izquierda si existe."""
     midi = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_BEAT)
     tempo_track = mido.MidiTrack([
-        mido.MetaMessage("set_tempo", tempo=TEMPO_MICROSECONDS_PER_BEAT, time=0),
+        mido.MetaMessage("set_tempo", tempo=round(60_000_000 / beats_per_minute), time=0),
         mido.MetaMessage("end_of_track", time=0),
     ])
     left_notes = [note for note in notes if note.get("hand") == "L"]
     main_notes = [note for note in notes if note.get("hand") != "L"]
     midi.tracks.append(tempo_track)
-    midi.tracks.append(build_note_track(main_notes, pedal))
+    midi.tracks.append(build_note_track(main_notes, pedal, beats_per_minute))
     if left_notes:
-        midi.tracks.append(build_note_track(left_notes, []))
+        midi.tracks.append(build_note_track(left_notes, [], beats_per_minute))
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
     midi.save(str(temporary))

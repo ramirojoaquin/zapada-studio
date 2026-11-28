@@ -29,9 +29,12 @@ from piano_lab.app.error_messages import error_text
 from piano_lab.app.live_text import bind_call, bind_text, bind_tooltip
 from piano_lab.app.piano_roll import PLAYHEAD_FRACTION
 from piano_lab.app.score_engraving import LAYOUT_PAGES, LAYOUT_STRIP, EngravedScore, PageLayout, engrave, tint_notes
-from piano_lab.app.score_timing import QuarterClock, ScoreTiming, grid_clock, interpolate_anchor, midi_clock
+from piano_lab.app.score_timing import (
+    QuarterClock, ScoreTiming, grid_clock, interpolate_anchor, midi_clock, strip_repeat_suffix,
+)
 from piano_lab.app.workers import LatestTask
 from piano_lab.errors import CodedError, ErrorInfo
+from piano_lab.notes_io import read_notes_file
 
 logger = logging.getLogger(__name__)
 
@@ -54,6 +57,7 @@ class ScoreSources:
     musicxml: Path
     tempo: Path | None = None
     midi: Path | None = None
+    notes: Path | None = None  # notes.json de una partitura importada: sus notas traen el id de Verovio (`score_id`)
 
 
 @dataclass(frozen=True)
@@ -73,11 +77,25 @@ def build_clock(timemap, sources: ScoreSources) -> QuarterClock:
     return QuarterClock([0.0, end_quarter], [0.0, end_quarter / DEFAULT_TEMPO_QUARTERS_PER_SECOND])
 
 
+def read_score_notes(path: Path | None, timemap) -> list[dict] | None:
+    """Las notas de notes.json con `score_id`; None si no hay archivo, es de antes de ese campo o sus id no son los
+    que Verovio da a esta partitura (otra versión de Verovio): la pauta usa entonces el mapa de tiempos."""
+    if path is None or not path.is_file():
+        return None
+    notes = [note for note in read_notes_file(path)[0] if note.get("score_id")]
+    known = {note_id for entry in timemap for note_id in entry.get("on", ())}
+    if not notes or any(note["score_id"] not in known for note in notes):
+        logger.warning("Las notas de %s no coinciden con la partitura grabada: la pauta sigue el mapa de tiempos", path)
+        return None
+    return notes
+
+
 def load_score(sources: ScoreSources, layout: str, transpose: int, ink: str) -> LoadedScore | ErrorInfo:
     """Corre en un hilo de fondo: un error con código vuelve como valor para mostrarlo traducido."""
     try:
         engraved = engrave(sources.musicxml, layout, transpose, ink)
-        return LoadedScore(engraved, ScoreTiming(engraved.timemap, build_clock(engraved.timemap, sources)))
+        notes = read_score_notes(sources.notes, engraved.timemap)
+        return LoadedScore(engraved, ScoreTiming(engraved.timemap, build_clock(engraved.timemap, sources), notes))
     except CodedError as error:
         logger.error("No se pudo preparar la partitura %s: %s", sources.musicxml, error)
         return error.info
@@ -612,8 +630,9 @@ class ScoreView(QWidget):
             self.scene.removeItem(self._highlight_item)
             self._highlight_item = None
         page = self._current.engraved.pages[self._shown_page]
+        glyph_ids = {strip_repeat_suffix(note_id) for note_id in active}
         colors = {note_id: (theme.RIGHT_HAND if page.notes[note_id].staff == 0 else theme.LEFT_HAND).name()
-                  for note_id in active if note_id in page.notes}
+                  for note_id in glyph_ids if note_id in page.notes}
         self._highlighted = frozenset(colors)
         if not colors:
             return
@@ -670,8 +689,8 @@ class ScoreView(QWidget):
                 distance = math.hypot(position.x() - center_x, position.y() - center_y)
                 if best is None or distance < best[0]:
                     best = (distance, note_id)
-        if best is not None:
-            return timing.start_seconds(best[1])
+        if best is not None and (start := timing.start_seconds(best[1])) is not None:
+            return start
         rects = self._geometry[self._shown_page].measure_rects
         containing = [(rect.width() * rect.height(), measure_id) for measure_id, rect in rects.items()
                       if rect.contains(position)]

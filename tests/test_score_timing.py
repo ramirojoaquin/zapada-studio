@@ -113,3 +113,23 @@ def test_interpolate_anchor_advances_linearly_between_notes_of_the_same_system()
     assert interpolate_anchor(times, anchors, 2.0) == (200.0, 0)
     assert interpolate_anchor(times, anchors, 3.0) == (200.0, 0)  # el siguiente punto es de otro sistema
     assert interpolate_anchor(times, anchors, 9.0) == (400.0, 1)
+
+
+NOTE_EVENTS = [
+    {"score_id": "a", "start": 10.0, "end": 14.0},
+    {"score_id": "b-rend1", "start": 10.0, "end": 18.0},
+    {"score_id": "d", "start": 18.0, "end": 26.0},
+]
+
+
+def test_con_las_notas_de_notes_json_la_pauta_enciende_y_salta_a_esas_notas():
+    timing = ScoreTiming(TIMEMAP, QuarterClock([0, 8], [10.0, 26.0]), NOTE_EVENTS)
+    assert timing.active_ids(9.0) == frozenset()
+    assert timing.active_ids(12.0) == {"a", "b-rend1"}
+    assert timing.active_ids(15.0) == {"b-rend1"}
+    assert timing.active_ids(20.0) == {"d"}
+    assert timing.start_seconds("a") == pytest.approx(10.0)
+    assert timing.start_seconds("b") == pytest.approx(10.0)
+    assert timing.start_seconds("c") is None
+    assert timing.onsets() == pytest.approx([10.0, 18.0])
+    assert timing.measure_at(19.0) == "m2"
