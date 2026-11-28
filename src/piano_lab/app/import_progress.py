@@ -243,6 +243,8 @@ class ImportProgressDialog(QDialog):
     def _rebuild(self, rows: list[ImportRow]) -> None:
         for widget in self._widgets:
             self.rows_layout.removeWidget(widget)
+            widget.hide()
+            widget.setParent(None)
             widget.deleteLater()
         self._widgets, self.step_rows = [], []
         for position, row in enumerate(rows):
