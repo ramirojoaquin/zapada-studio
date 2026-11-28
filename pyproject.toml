@@ -13,7 +13,7 @@ dependencies = [
     "python-rtmidi>=1.5.8",
     "qtawesome==1.4.2",
     "sounddevice==0.5.6",
-    "verovio>=6.4.1",
+    "verovio==6.4.1",
     "yt-dlp[default]>=2026.11.23",
 ]
 

@@ -735,7 +735,7 @@ requires-dist = [
     { name = "python-rtmidi", specifier = ">=1.5.8" },
     { name = "qtawesome", specifier = "==1.4.2" },
     { name = "sounddevice", specifier = "==0.5.6" },
-    { name = "verovio", specifier = ">=6.4.1" },
+    { name = "verovio", specifier = "==6.4.1" },
     { name = "yt-dlp", extras = ["default"], specifier = ">=2026.11.23" },
 ]
 
