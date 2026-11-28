@@ -32,6 +32,7 @@ SOURCE_LABELS = {
     "audio": QT_TRANSLATE_NOOP("Settings", "Audio"),
     "video": QT_TRANSLATE_NOOP("Settings", "Video"),
     "omr": QT_TRANSLATE_NOOP("Settings", "Score (OMR)"),
+    "midi": QT_TRANSLATE_NOOP("Settings", "MIDI file"),
 }
 
 

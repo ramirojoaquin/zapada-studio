@@ -7,7 +7,7 @@ import math
 from PySide6.QtCore import QCoreApplication, QT_TRANSLATE_NOOP
 
 STAGE_LABELS = {
-    "fetch": QT_TRANSLATE_NOOP("Pipeline", "Import video"),
+    "fetch": QT_TRANSLATE_NOOP("Pipeline", "Import"),
     "transcribe-audio": QT_TRANSLATE_NOOP("Pipeline", "Transcribe audio"),
     "analyze": QT_TRANSLATE_NOOP("Pipeline", "Analyze (spectrogram)"),
     "transcribe-video": QT_TRANSLATE_NOOP("Pipeline", "Transcribe video (falling notes)"),
@@ -22,6 +22,11 @@ STEP_LABELS = {
     "download-audio": QT_TRANSLATE_NOOP("Steps", "Download the audio"),
     "merge": QT_TRANSLATE_NOOP("Steps", "Merge video and audio"),
     "probe-source": QT_TRANSLATE_NOOP("Steps", "Read the file"),
+    "copy-source": QT_TRANSLATE_NOOP("Steps", "Copy the file into the work"),
+    "read-midi": QT_TRANSLATE_NOOP("Steps", "Read the MIDI notes"),
+    "render-midi": QT_TRANSLATE_NOOP("Steps", "Render the MIDI to audio"),
+    "read-spotify": QT_TRANSLATE_NOOP("Steps", "Read the Spotify track"),
+    "find-youtube": QT_TRANSLATE_NOOP("Steps", "Find the song on YouTube"),
     "remux": QT_TRANSLATE_NOOP("Steps", "Copy the video into the work"),
     "verify": QT_TRANSLATE_NOOP("Steps", "Check that the video decodes"),
     "proxy": QT_TRANSLATE_NOOP("Steps", "Create the playback proxy"),

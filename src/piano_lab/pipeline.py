@@ -52,14 +52,6 @@ STAGES: tuple[Stage, ...] = (
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
 
 
-def work_kind(document: dict) -> MediaKind:
-    """Qué es la obra (obra.json "kind"); las obras viejas no lo traen y son videos."""
-    try:
-        return MediaKind(document.get("kind", MediaKind.VIDEO.value))
-    except ValueError:
-        return MediaKind.VIDEO
-
-
 def pipeline_steps(include_video: bool, kind: MediaKind = MediaKind.VIDEO) -> list[str]:
     """Pasos del pipeline completo en orden: el audio primero para tener piano roll cuanto antes. Una obra MIDI ya
     trae sus notas: solo se analiza su audio."""

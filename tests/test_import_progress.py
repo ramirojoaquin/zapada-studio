@@ -60,7 +60,7 @@ def terminar(cola, trabajo, estado=JobStatus.DONE):
 @pytest.fixture
 def importacion(qtbot, cola, ajustes, obra):
     runner = PipelineRunner(cola, ajustes)
-    trabajo = cola.enqueue("Import video: Nocturno", ["fetch", "https://example.com/v", str(obra.root)],
+    trabajo = cola.enqueue("Import: Nocturno", ["fetch", "https://example.com/v", str(obra.root)],
                            obra.root, "fetch", work_title="Nocturno")
     sesion = ImportSession(cola, runner, NewWorkRequest("https://example.com/v", "Nocturno", False), "Nocturno",
                            obra.root, trabajo)
@@ -80,7 +80,7 @@ def insignias(dialogo):
 
 def test_las_filas_siguen_los_eventos_de_plan_y_no_una_lista_fija(importacion, cola):
     sesion = importacion.session
-    assert textos(importacion)[0] == "Import video"
+    assert textos(importacion)[0] == "Import"
     empezar(cola, sesion.fetch_job)
     cola._consume(sesion.fetch_job, plan("metadata", "otro-paso-nuevo", "merge"), is_final=False)
     assert textos(importacion)[:3] == ["Read the video information", "otro-paso-nuevo", "Merge video and audio"]

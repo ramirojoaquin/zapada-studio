@@ -11,6 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
+from piano_lab.media import MediaKind, work_kind
 from piano_lab.work import PROXY_ROOT, WORK_FILE_NAME, WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -18,7 +19,7 @@ logger = logging.getLogger(__name__)
 PROJECTS_ROOT = Path.home() / "projects"
 QUICK_ROOT = Path.home() / "scratch" / "piano-lab"
 TRANSCRIPTION_DIR_NAME = "Transcripcion"
-NOTE_SOURCES = ("audio", "video", "fused", "omr")
+NOTE_SOURCES = ("audio", "video", "fused", "omr", "midi")
 OWNED_FOLDER_NAMES = ("Video", TRANSCRIPTION_DIR_NAME, "Partitura")
 THUMBNAIL_FILE_NAME = "thumb.jpg"
 THUMBNAIL_WIDTH = 480
@@ -39,6 +40,7 @@ class WorkEntry:
     created: str
     sources: tuple[str, ...] = field(default_factory=tuple)
     video: Path | None = None
+    kind: MediaKind = MediaKind.VIDEO
 
     @property
     def paths(self) -> WorkPaths:
@@ -66,11 +68,14 @@ def read_work_entry(root: Path, is_quick: bool) -> WorkEntry | None:
         created=str(document.get("created") or ""),
         sources=list_available_sources(paths),
         video=work_video(root, document),
+        kind=work_kind(document),
     )
 
 
 def work_video(root: Path, document: dict) -> Path | None:
-    """Video para la miniatura: el proxy si existe, si no el original."""
+    """Video para la miniatura: el proxy si existe, si no el original; una obra de audio o MIDI no tiene."""
+    if work_kind(document) != MediaKind.VIDEO:
+        return None
     proxy = Path(document.get("proxy", ""))
     if document.get("proxy") and proxy.is_file():
         return proxy

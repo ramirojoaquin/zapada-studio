@@ -119,6 +119,17 @@ class VideoFrame(QWidget):
         self.corner_timer.timeout.connect(self.hide_corner_button)
         self.corner_group.hide()
         self.set_fullscreen_state(False)
+        # Una obra sin video (audio o MIDI) tapa el video, que sigue visible para que mpv pueda cargar el audio.
+        self.placeholder = QLabel(self)
+        self.placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.placeholder.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.placeholder.setStyleSheet(f"background: {theme.BACKGROUND.name()}; color: {theme.TEXT_FAINT.name()};")
+        bind_text(self.placeholder, lambda: self.tr("Audio only: this work has no video"))
+        self.placeholder.hide()
+
+    def set_has_video(self, has_video: bool) -> None:
+        self.placeholder.setVisible(not has_video)
+        self.place_overlays()
 
     def set_fullscreen_state(self, is_fullscreen: bool) -> None:
         """El botón de la esquina entra o sale de pantalla completa según el estado; cerrar el video no va ahí."""
@@ -187,6 +198,9 @@ class VideoFrame(QWidget):
         self.resized.emit()
 
     def place_overlays(self) -> None:
+        self.placeholder.setGeometry(self.rect())
+        if self.placeholder.isVisible():
+            self.placeholder.raise_()
         if self.overlay_transport is not None:
             hint = self.overlay_transport.sizeHint().height()
             margin = TRANSPORT_OVERLAY_MARGIN

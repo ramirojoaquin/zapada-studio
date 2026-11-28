@@ -45,6 +45,7 @@ SOURCE_COLORS = {
     "audio": ACCENT,
     "video": ACCENT,
     "omr": ACCENT,
+    "midi": ACCENT,
 }
 COMPARE_SECOND_COLOR = SKY
 DOWNBEAT_COLOR = QColor(167, 139, 250, 190)

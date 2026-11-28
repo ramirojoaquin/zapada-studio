@@ -44,6 +44,14 @@ class MediaError(RuntimeError):
     """Falla explícita al reconocer una fuente, con el mensaje listo para el usuario."""
 
 
+def work_kind(document: dict) -> MediaKind:
+    """Qué es la obra (obra.json "kind"); las obras viejas no lo traen y son videos."""
+    try:
+        return MediaKind(document.get("kind", MediaKind.VIDEO.value))
+    except ValueError:
+        return MediaKind.VIDEO
+
+
 def parse_spotify_reference(text: str) -> tuple[str, str] | None:
     """(tipo, id) de un enlace o URI de Spotify (`track`, `album`, `playlist`...); None si el texto no lo es."""
     stripped = text.strip()
@@ -87,6 +95,18 @@ def kind_from_streams(probe: dict) -> MediaKind:
     if any(stream.get("codec_type") == "audio" for stream in streams):
         return MediaKind.AUDIO
     raise MediaError("El archivo no tiene pistas de video ni de audio")
+
+
+def guess_media_kind(source: str, is_url: bool) -> MediaKind:
+    """Qué tipo de obra saldrá de lo que se escribió, sin tocar el disco ni la red (para el diálogo de obra nueva):
+    una canción de Spotify es audio, un archivo local se reconoce por su extensión y el resto se supone video.
+    El tipo definitivo lo decide el fetch."""
+    if is_url:
+        return MediaKind.AUDIO if classify_url(source) == UrlKind.SPOTIFY_TRACK else MediaKind.VIDEO
+    suffix = Path(source.strip()).suffix.lower()
+    if suffix in MIDI_SUFFIXES:
+        return MediaKind.MIDI
+    return MediaKind.AUDIO if suffix in AUDIO_SUFFIXES else MediaKind.VIDEO
 
 
 def detect_media_kind(path: Path) -> MediaKind:

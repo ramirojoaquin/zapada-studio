@@ -14,7 +14,7 @@ from piano_lab import pipeline
 from piano_lab.app.jobs import Job, JobGroup, JobQueue, JobRequest
 from piano_lab.app.settings import AppSettings
 from piano_lab.app.step_labels import FULL_PIPELINE_LABEL, REMAINING_STEPS_LABEL, stage_label
-from piano_lab.media import MediaKind
+from piano_lab.media import MediaKind, work_kind
 from piano_lab.pipeline import RemainingPlan, StageState, StageStatus
 from piano_lab.work import WorkPaths
 
@@ -49,7 +49,7 @@ class PipelineRunner(QObject):
         self.settings = settings
 
     def work_kind(self, root: Path) -> MediaKind:
-        return pipeline.work_kind(pipeline.read_work_document(WorkPaths(root)))
+        return work_kind(pipeline.read_work_document(WorkPaths(root)))
 
     def includes_video(self, root: Path) -> bool:
         """Solo un video tiene notas que caen: un audio o un MIDI nunca las incluye."""
@@ -103,7 +103,7 @@ class PipelineRunner(QObject):
         """El pipeline entero en orden aunque haya pasos hechos (los rehechos se copian antes a backups/)."""
         self.set_includes_video(root, include_video)
         document = pipeline.read_work_document(WorkPaths(root))
-        kind = pipeline.work_kind(document)
+        kind = work_kind(document)
         steps = pipeline.pipeline_steps(include_video, kind)
         requests = [self.request(root, stage, document) for stage in steps]
         return self.queue.enqueue_group(FULL_PIPELINE_LABEL, root, requests)
