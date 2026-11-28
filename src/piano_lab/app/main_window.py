@@ -628,4 +628,5 @@ def run() -> int:
     start_process_pool()
     window = MainWindow(settings)
     window.show()
+    window.work_view.live_piano.start_loading()
     return application.exec()

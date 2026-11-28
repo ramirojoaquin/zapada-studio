@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Instala el piano abierto de PianoLab: Salamander Grand Piano V3 (SFZ, CC-BY 3.0) en <ruta local> y el
-# renderizador sfizz_render (BSD-2-Clause, compilado de las fuentes oficiales) en ~/.local/bin. Es idempotente.
+# renderizador sfizz_render (BSD-2-Clause, compilado de las fuentes oficiales) en ~/.local/bin y libsfizz para el
+# piano en vivo en ~/.local/lib. Es idempotente.
 # Uso: scripts/install-piano-sound.sh   (necesita aria2c, cmake, ninja y g++)
 set -euo pipefail
 
@@ -62,4 +63,23 @@ else
   rm -rf "$work"
 fi
 
-echo "Listo: $piano_dir/SalamanderGrandPianoV3.sfz y $bin_dir/sfizz_render"
+# libsfizz compartida para el piano en vivo de la app (la carga por ctypes; PIANO_LAB_LIBSFIZZ apunta a otra).
+lib_dir="$HOME/.local/lib"
+if [ -f "$lib_dir/libsfizz.so.$sfizz_version" ]; then
+  echo "libsfizz ya instalada en $lib_dir"
+else
+  mkdir -p "$lib_dir"
+  work=$(mktemp -d "$piano_root/.build-libsfizz.XXXXXX")
+  download "$sfizz_url" "$sfizz_file" "$work"
+  verify "$work/$sfizz_file" sha256 "$sfizz_sha256"
+  tar -xzf "$work/$sfizz_file" -C "$work"
+  cmake -S "$work/sfizz-$sfizz_version" -B "$work/build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    -DSFIZZ_JACK=OFF -DSFIZZ_RENDER=OFF -DSFIZZ_LV2=OFF -DSFIZZ_VST=OFF -DSFIZZ_PUREDATA=OFF \
+    -DSFIZZ_TESTS=OFF -DSFIZZ_SHARED=ON
+  cmake --build "$work/build" --target sfizz_shared -j"$(nproc)"
+  install -m644 "$work/build/library/lib/libsfizz.so.$sfizz_version" "$lib_dir/libsfizz.so.$sfizz_version"
+  ln -sf "libsfizz.so.$sfizz_version" "$lib_dir/libsfizz.so.1"
+  rm -rf "$work"
+fi
+
+echo "Listo: $piano_dir/SalamanderGrandPianoV3.sfz, $bin_dir/sfizz_render y $lib_dir/libsfizz.so.1"

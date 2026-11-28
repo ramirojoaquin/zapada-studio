@@ -49,6 +49,16 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "soundfont-missing": lambda: translate("Errors", "No General MIDI soundfont is installed"),
     "fluidsynth-failed": lambda: translate("Errors", "FluidSynth failed (exit code {exit_code})"),
     "sfizz-failed": lambda: translate("Errors", "sfizz failed to render the piano (exit code {exit_code})"),
+    "live-piano-library-missing": lambda: translate(
+        "Errors", "The live piano is not installed (libsfizz is missing): playing the rendered audio instead"),
+    "live-piano-library-unloadable": lambda: translate(
+        "Errors", "Could not load the live piano library {path}: playing the rendered audio instead"),
+    "live-piano-sfz-missing": lambda: translate(
+        "Errors", "The open piano is not installed: playing the rendered audio instead"),
+    "live-piano-load-failed": lambda: translate(
+        "Errors", "The live piano could not load {path}: playing the rendered audio instead"),
+    "live-piano-device-failed": lambda: translate(
+        "Errors", "Could not open the audio output for the live piano: playing the rendered audio instead"),
     "title-empty": lambda: translate("Errors", "The title cannot be empty"),
     "title-save-failed": lambda: translate("Errors", "Could not save the title in {path}"),
     "name-empty": lambda: translate("Errors", "The name cannot be empty"),
