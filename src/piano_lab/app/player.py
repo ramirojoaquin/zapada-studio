@@ -160,6 +160,7 @@ class PlayerController(QObject):
         self.mix_balance = DEFAULT_MIX_BALANCE
         self.volume_percent = DEFAULT_VOLUME_PERCENT
         self.is_muted = False
+        self.is_silenced = False
         self._previous_time = 0.0
         self.is_terminated = False
         self._time_observed.connect(self._on_time_observed)
@@ -262,6 +263,9 @@ class PlayerController(QObject):
 
     def pause(self) -> None:
         self._run(QT_TRANSLATE_NOOP("Player", "pause"), lambda: setattr(self.player, "pause", True))
+
+    def resume(self) -> None:
+        self._run(QT_TRANSLATE_NOOP("Player", "play"), lambda: setattr(self.player, "pause", False))
 
     def seek(self, seconds: float) -> None:
         """Posición absoluta y exacta (hr-seek); el reloj salta enseguida para que la interfaz no espere a mpv."""
@@ -418,7 +422,16 @@ class PlayerController(QObject):
 
     def set_muted(self, is_muted: bool) -> None:
         self.is_muted = is_muted
-        self._run(QT_TRANSLATE_NOOP("Player", "mute"), lambda: setattr(self.player, "mute", is_muted))
+        self._apply_mute()
+
+    def set_silenced(self, is_silenced: bool) -> None:
+        """El modo de espera calla la grabación sin tocar el silencio que eligió el usuario."""
+        self.is_silenced = is_silenced
+        self._apply_mute()
+
+    def _apply_mute(self) -> None:
+        is_mute = self.is_muted or self.is_silenced
+        self._run(QT_TRANSLATE_NOOP("Player", "mute"), lambda: setattr(self.player, "mute", is_mute))
 
     def shutdown(self) -> None:
         if self.is_terminated:

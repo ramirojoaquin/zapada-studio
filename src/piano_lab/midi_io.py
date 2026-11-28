@@ -169,6 +169,13 @@ class RtMidiBackend:
         raise CodedError(code, "", port=port_identity(name))
 
 
+def list_ports(backend: MidiBackend | None = None) -> tuple[list[str], list[str]]:
+    """Puertos de entrada y de salida visibles, solo para listarlos (no abre ninguno). Sin MIDI, CodedError."""
+    backend = backend or RtMidiBackend()
+    return ([name for name in backend.input_ports() if is_visible_port(name)],
+            [name for name in backend.output_ports() if is_visible_port(name)])
+
+
 class MidiIO:
     """Los dos puertos que usa la app. `input_choice` y `output_choice` son AUTO_PORT, NO_PORT o el nombre de un
     puerto (sin dirección); `refresh()` reconcilia lo elegido con lo que hay conectado y se llama por reloj.

@@ -100,6 +100,13 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "write-midi-failed": lambda: translate("Errors", "Transkun could not write the MIDI file"),
     "step-not-run": lambda: translate("Errors", "Not run: a step it needs failed"),
     "start-failed": lambda: translate("Errors", "Could not start {script}"),
+    "midi-unavailable": lambda: translate("Errors", "MIDI is not available on this computer"),
+    "midi-input-lost": lambda: translate("Errors", "The MIDI keyboard \"{port}\" was disconnected"),
+    "midi-input-missing": lambda: translate("Errors", "The MIDI keyboard \"{port}\" is not connected"),
+    "midi-input-open-failed": lambda: translate("Errors", "Could not open the MIDI keyboard \"{port}\""),
+    "midi-output-lost": lambda: translate("Errors", "The MIDI output \"{port}\" was disconnected"),
+    "midi-output-missing": lambda: translate("Errors", "The MIDI output \"{port}\" is not connected"),
+    "midi-output-open-failed": lambda: translate("Errors", "Could not open the MIDI output \"{port}\""),
     "backup-failed": lambda: translate("Errors", "Could not back up the previous results"),
 }
 
