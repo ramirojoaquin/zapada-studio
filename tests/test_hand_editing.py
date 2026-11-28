@@ -206,3 +206,24 @@ def test_menu_contextual_y_el_mid_usa_las_manos_corregidas(qtbot, view, tmp_path
     assert hands(view) == [HAND_LEFT, HAND_RIGHT, HAND_LEFT]
     exported, _ = read_midi_file(midi)
     assert {note["pitch"]: note["hand"] for note in exported}[72] == "L"
+
+
+def test_esc_con_la_ventana_limpia_la_seleccion_sin_pantalla_completa(qtbot, tmp_path, monkeypatch):
+    from piano_lab import library
+    from piano_lab.app import main_window
+
+    monkeypatch.setattr(library, "find_works", lambda: [])
+    settings = AppSettings(QSettings(str(tmp_path / "ventana.ini"), QSettings.Format.IniFormat))
+    window = main_window.MainWindow(settings)
+    qtbot.addWidget(window)
+    monkeypatch.setattr(window.queue, "_start_next", lambda: None)
+    window.resize(1400, 900)
+    window.show()
+    qtbot.waitExposed(window)
+    open_work(qtbot, window.work_view, make_work(tmp_path / "obra"))
+    window.stack.setCurrentWidget(window.work_view)
+    window._update_action_state()
+    editor = window.work_view.hand_editor
+    editor.select([0, 1], "replace")
+    window.actions_by_id["exit_fullscreen"].trigger()
+    assert not editor.has_selection()

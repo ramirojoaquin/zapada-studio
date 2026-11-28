@@ -179,7 +179,8 @@ class MainWindow(QMainWindow):
             if action_id == "reload_sources" and self.stack.currentWidget() is self.library_view:
                 self.library_view.refresh()
                 return
-            if action_id == "exit_fullscreen" and not self.work_view.is_fullscreen:
+            if action_id == "exit_fullscreen" and not self.work_view.is_fullscreen \
+                    and not self.work_view.hand_editor.has_selection():
                 return
             callback()
             self.sync_checked_actions()
