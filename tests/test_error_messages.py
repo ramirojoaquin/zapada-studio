@@ -171,10 +171,12 @@ def test_el_panel_de_trabajos_muestra_el_error_traducido_y_cambia_de_idioma(qtbo
     panel.show()
     trabajo = cola.enqueue("Import: Nocturno", ["fetch", "x", str(obra.root)], obra.root, "fetch")
     fail_download(cola, trabajo)
-    tarjeta = panel.activity.cards[("job", trabajo.id)]
+    fila = panel.pipeline_view.rows["fetch"]
+    fila.set_expanded(True)
+
     def textos():
-        return [etiqueta.text() for etiqueta in tarjeta.findChildren(QLabel)
-                if etiqueta.objectName() in ("StepError", "JobError")]
+        return [fila.status.text()] + [etiqueta.text() for etiqueta in fila.findChildren(QLabel)
+                                       if etiqueta.objectName() == "StepError"]
 
     assert any("The video download failed (exit code 1)" in texto for texto in textos())
     assert install_language("es")

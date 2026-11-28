@@ -315,17 +315,10 @@ QCheckBox:focus, QRadioButton:focus {{ color: {accent}; }}
 #PanelTitleBar {{ background: {surface}; border-top: 1px solid {border}; }}
 QStatusBar {{ background: {bg}; color: {muted}; }}
 
-/* Panel de trabajos: pipeline de la obra y actividad */
+/* Panel de trabajos: los pasos de la obra */
 #JobsPanel {{ background: {bg}; }}
-#JobCard {{ background: {surface}; border: 1px solid {border}; border-radius: {radius}px; }}
-#JobCard[state="running"] {{ border-color: {accent_line}; }}
-#JobCard[state="failed"] {{ border-color: {danger_line}; }}
-#GroupSteps {{ border-left: 1px solid {border_strong}; }}
 QLabel#JobTitle {{ font-weight: 600; }}
-QLabel#JobTitleNested {{ font-weight: 500; }}
-QLabel#JobSubtitle {{ color: {muted}; font-size: {small}px; }}
-QLabel#JobTimes {{ color: {muted}; }}
-QLabel#JobError, QLabel#StepError {{ color: {danger}; font-size: {small}px; }}
+QLabel#StepError {{ color: {danger}; font-size: {small}px; }}
 #StepRow {{ border-radius: {radius_small}px; }}
 #StepRow[current="true"] {{ background: {accent_faint}; }}
 QLabel#StepLabel {{ color: {text}; }}
@@ -340,6 +333,11 @@ QPlainTextEdit#JobLog {{
     font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: {caption}px; color: {muted};
 }}
 QPushButton[size="small"] {{ padding: 4px 10px; font-size: {small}px; border-radius: {radius_small}px; }}
+QPushButton#OtherWork {{
+    background: {accent_soft}; border: 1px solid {accent_line}; border-radius: {radius_small}px;
+    color: {text}; font-size: {small}px; padding: 4px 10px; text-align: left;
+}}
+QPushButton#OtherWork:hover {{ background: {accent_faint}; }}
 #StageRow {{ border: 1px solid transparent; border-radius: {radius}px; }}
 #StageRow[tone="running"] {{ background: {surface}; border-color: {accent_line}; }}
 #StageRow[tone="queued"] {{ background: {surface}; }}

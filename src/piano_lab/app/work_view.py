@@ -935,7 +935,7 @@ class WorkView(QWidget):
         if statistics:
             self.statistics_bar.set_statistics(statistics)
         else:
-            self._set_roll_status(lambda: self.tr("No notes yet: run the pipeline from the Work panel."))
+            self._set_roll_status(lambda: self.tr("No notes yet: run the steps from the Jobs panel."))
 
     def _on_sources_loaded(self, loaded: WorkSources) -> None:
         for data in loaded.sources:

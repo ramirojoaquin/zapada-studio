@@ -255,8 +255,8 @@ def test_el_boton_del_panel_de_trabajos_reabre_el_dialogo(ventana):
     sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True))
     dialogo = ventana.task_dialogs[sesion]
     dialogo.close()
-    tarjeta = next(iter(ventana.jobs_panel.activity.cards.values()))
-    boton = tarjeta.sections()[0].import_button
+    ventana.jobs_panel.set_work(sesion.root, "Nocturno")
+    boton = ventana.jobs_panel.pipeline_view.progress_button
     assert not boton.isHidden()
     boton.click()
     assert dialogo.isVisible()
