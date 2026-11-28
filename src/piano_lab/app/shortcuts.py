@@ -74,6 +74,8 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
           "painted.keyboard", True),
     _spec("toggle_roll", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the notes"), ("Ctrl+3",),
           "painted.roll", True),
+    _spec("toggle_score", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the staff"), ("Ctrl+5",),
+          "ph.music-notes-simple", True),
     _spec("toggle_sidebar", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the sidebar"), ("Ctrl+4",),
           "painted.sidebar", True),
     _spec("toggle_roll_view", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Switch notes view: scroll or falling"), ("V",),

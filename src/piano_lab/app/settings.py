@@ -16,7 +16,9 @@ from piano_lab.app.error_messages import error_text
 from piano_lab.app.i18n import DEFAULT_LANGUAGE, LANGUAGES
 from piano_lab.app.live_text import bind_text, bind_tooltip, on_language_change
 from piano_lab.app.reset_default import enable_reset_on_right_click
-from piano_lab.app.view_state import DEFAULT_LOOKAHEAD_SECONDS, MAX_LOOKAHEAD_SECONDS, MIN_LOOKAHEAD_SECONDS, clamp_lookahead
+from piano_lab.app.view_state import (
+    DEFAULT_LOOKAHEAD_SECONDS, MAX_LOOKAHEAD_SECONDS, MIN_LOOKAHEAD_SECONDS, PARTS, clamp_lookahead,
+)
 from piano_lab.errors import CodedError
 from piano_lab.midi_io import AUTO_PORT, NO_PORT, list_ports, port_identity
 
@@ -134,7 +136,7 @@ class AppSettings:
             sizes = [int(value) for value in (raw if isinstance(raw, list) else [raw])]
         except (TypeError, ValueError):
             return []
-        return sizes if len(sizes) == 3 and all(size >= 0 for size in sizes) else []
+        return sizes if len(sizes) == len(PARTS) and all(size >= 0 for size in sizes) else []
 
     def set_splitter_sizes(self, roll_mode: str, sizes: list[int]) -> None:
         self.store.setValue(f"layout/splitter_{roll_mode}", [int(size) for size in sizes])
