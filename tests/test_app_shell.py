@@ -83,6 +83,10 @@ def test_escenario_ordena_las_partes_segun_la_vista(qtbot):
     assert escenario.ordered_parts() == ("video", "keyboard", "roll")
     escenario.set_roll_mode("falling")
     assert escenario.ordered_parts() == ("video", "roll", "keyboard")
+    escenario.set_roll_mode("score")
+    assert escenario.ordered_parts() == ("video", "roll", "keyboard")
+    assert escenario.roll_stack.currentWidget() is escenario.score_view
+    assert not escenario.roll_toolbar.notes_check.isVisibleTo(escenario.roll_toolbar)
     escenario.set_fullscreen(True, "hidden")
     assert not escenario.is_part_shown("roll") and not escenario.is_part_shown("keyboard")
     escenario.set_fullscreen(True, "below")

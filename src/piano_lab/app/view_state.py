@@ -11,7 +11,7 @@ from piano_lab.errors import CodedError
 
 FORMAT_VERSION = 1
 VIEW_FILE_NAME = "view.json"
-ROLL_MODES = ("scroll", "falling")
+ROLL_MODES = ("scroll", "falling", "score")
 DEFAULT_ROLL_MODE = "scroll"
 DEFAULT_SPECTROGRAM_OPACITY_PERCENT = 75
 DEFAULT_NOTES_VISIBLE = True

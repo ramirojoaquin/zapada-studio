@@ -36,7 +36,7 @@ from piano_lab.app.spectrogram import SpectrogramTiles
 from piano_lab.app.stage import KEYBOARD_MODES, PARTS, Stage
 from piano_lab.app.score_actions import ScoreActions, ScoreFormat
 from piano_lab.app.transport import TransportBar, format_precise_time
-from piano_lab.app.view_state import VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead, read_view_file, write_view_file
+from piano_lab.app.view_state import ROLL_MODES, VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead, read_view_file, write_view_file
 from piano_lab.app.work_loader import WorkSources, load_work_sources
 from piano_lab.app.workers import LatestTask
 from piano_lab.media import MediaKind
@@ -113,6 +113,8 @@ class WorkView(QWidget):
         self.stage = Stage(self.video, clock)
         self.roll = self.stage.roll
         self.falling = self.stage.falling
+        self.score_view = self.stage.score_view
+        self._loop_range: tuple[float, float] | None = None
         self.keyboard = self.stage.keyboard
         toolbar = self.stage.roll_toolbar
         self.source_combo = toolbar.source_combo
@@ -219,6 +221,8 @@ class WorkView(QWidget):
         controller.file_loaded.connect(self._apply_pending_seek)
         self.roll.seek_requested.connect(controller.seek)
         self.falling.seek_requested.connect(controller.seek)
+        self.score_view.seek_requested.connect(controller.seek)
+        self.score_view.generate_requested.connect(self._generate_score_for_view)
         self.timeline.seek_requested.connect(controller.seek)
         self.markers_panel.jump_requested.connect(controller.seek)
         self.markers_panel.add_requested.connect(self.add_marker_here)
@@ -304,7 +308,7 @@ class WorkView(QWidget):
             "zoom_out": lambda: self.roll.zoom(-1),
             "reload_sources": lambda: self.reload_sources(force=True),
             "toggle_sidebar": self.sidebar.toggle,
-            "toggle_roll_view": lambda: self.set_roll_mode("scroll" if self.stage.roll_mode == "falling" else "falling"),
+            "toggle_roll_view": self.cycle_roll_mode,
             "toggle_fullscreen": lambda: self.fullscreen_requested.emit(not self.is_fullscreen),
             "exit_fullscreen": self.escape,
             "hand_left": lambda: self.move_selection_to_hand(HAND_LEFT),
@@ -379,6 +383,7 @@ class WorkView(QWidget):
     def _on_transpose_changed(self, semitones: int) -> None:
         """Todo lo que se ve sigue al audio: rollo, cascada, teclados y rango de la barra de estadísticas."""
         self.roll.set_transpose(semitones)
+        self.score_view.set_transpose(semitones)
         for widget in (*self.stage.visual_widgets(), self.stage.floating_keyboard.keyboard):
             widget.set_transpose(semitones)
         if not self.statistics_bar.shows_message():
@@ -450,6 +455,7 @@ class WorkView(QWidget):
         self._load_view_settings()
         self.reload_sources(force=True)
         self._on_markers_changed()
+        self._refresh_score_sources()
         self.transport.update_time()
         self.poll_timer.start()
 
@@ -565,7 +571,10 @@ class WorkView(QWidget):
     def _repaint_visuals(self) -> None:
         self.timeline.refresh_playhead()
         if self.stage.is_part_shown("roll"):
-            (self.falling if self.stage.roll_mode == "falling" else self.roll).update()
+            if self.stage.roll_mode == "score":
+                self.score_view.update_playhead()
+            else:
+                (self.falling if self.stage.roll_mode == "falling" else self.roll).update()
         if self.stage.is_part_shown("keyboard"):
             self.keyboard.update()
         if self.stage.overlay_keyboard.isVisible():
@@ -596,6 +605,8 @@ class WorkView(QWidget):
     def _on_loop_changed(self, start: float | None, end: float | None) -> None:
         loop_range = (start, end) if start is not None and end is not None else None
         self.roll.set_loop_range(loop_range)
+        self._loop_range = loop_range
+        self._update_score_marks()
         self.timeline.set_loop_range(loop_range, start)
         self.transport.set_loop(start, end)
 
@@ -604,7 +615,29 @@ class WorkView(QWidget):
             return
         self.timeline.set_markers(self.markers.data)
         self.roll.set_markers([marker.time for marker in self.markers.data.markers])
+        self._update_score_marks()
         self._update_measures()
+
+    def _update_score_marks(self) -> None:
+        marker_times = [] if self.markers is None else [marker.time for marker in self.markers.data.markers]
+        self.score_view.set_marks(marker_times, self._loop_range)
+
+    def _refresh_score_sources(self, is_forced: bool = True) -> None:
+        """El visor de partitura lee los archivos de la obra abierta; sin MusicXML muestra el botón para crearla.
+        Sin forzar, no regrabar si los archivos siguen siendo los mismos."""
+        sources = None if self.paths is None else self.score_actions.score_sources(self.paths)
+        if not is_forced and sources == self.score_view.sources:
+            return
+        self.score_view.set_sources(sources)
+
+    def _generate_score_for_view(self) -> None:
+        if self.paths is None:
+            return
+        self.score_actions.show_in_view(self.paths.root, self.work_title(), lambda _paths: self._refresh_score_sources())
+
+    def cycle_roll_mode(self) -> None:
+        modes = ROLL_MODES
+        self.set_roll_mode(modes[(modes.index(self.stage.roll_mode) + 1) % len(modes)])
 
     def _update_measures(self) -> None:
         """Líneas de compás en las notas que caen: los compases marcados a mano o, si no hay, el mapa de tempo."""
@@ -684,6 +717,8 @@ class WorkView(QWidget):
             self._save_splitter_sizes()
         self.stage.set_roll_mode(mode)
         self.stage.apply_sizes(self.settings.splitter_sizes(mode))
+        if mode == "score":
+            self._refresh_score_sources(is_forced=False)
         self._repaint_visuals()
         if is_saved:
             self._save_view_settings()

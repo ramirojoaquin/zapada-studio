@@ -27,14 +27,16 @@ from piano_lab.app.piano_roll import PianoRollWidget
 from piano_lab.app.player import MpvVideoWidget
 from piano_lab.app.transport import shortcut_tip as tip
 from piano_lab.app.reset_default import enable_reset_on_right_click
+from piano_lab.app.score_view import ScoreView
 from piano_lab.app.view_state import (
     DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_NOTES_VISIBLE, DEFAULT_ROLL_MODE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT,
     DEFAULT_STATISTICS_VISIBLE, MAX_LOOKAHEAD_SECONDS, MIN_LOOKAHEAD_SECONDS,
 )
 
 PARTS = ("video", "keyboard", "roll")
-PART_ORDER = {"scroll": ("video", "keyboard", "roll"), "falling": ("video", "roll", "keyboard")}
-DEFAULT_SIZES = {"scroll": [520, 104, 300], "falling": [460, 340, 112]}
+PART_ORDER = {"scroll": ("video", "keyboard", "roll"), "falling": ("video", "roll", "keyboard"),
+              "score": ("video", "roll", "keyboard")}
+DEFAULT_SIZES = {"scroll": [520, 104, 300], "falling": [460, 340, 112], "score": [260, 520, 104]}
 KEYBOARD_MODES = ("full", "manual")
 OVERLAY_KEYBOARD_FALLBACK = 0.18
 DEFAULT_FRAME_SIZE = (1920, 1080)
@@ -390,6 +392,8 @@ class RollToolbar(QFrame):
         self.view_mode.add_option("scroll", lambda: self.tr("Scroll"), lambda: tip("toggle_roll_view"), "painted.roll")
         self.view_mode.add_option("falling", lambda: self.tr("Falling"), lambda: tip("toggle_roll_view"),
                                   "painted.falling")
+        self.view_mode.add_option("score", lambda: self.tr("Staff"), lambda: tip("toggle_roll_view"),
+                                  "ph.music-notes-simple")
         self.lookahead_caption = QLabel()
         bind_text(self.lookahead_caption, lambda: self.tr("Lookahead"))
         self.lookahead_caption.setObjectName("Caption")
@@ -431,13 +435,13 @@ class RollToolbar(QFrame):
         self.close_button.clicked.connect(self.close_requested)
         for widget in (self.source_combo, self.compare_combo, self.spectrogram_slider, self.lookahead_slider):
             widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        source_caption = QLabel()
-        bind_text(source_caption, lambda: self.tr("Notes"))
-        source_caption.setObjectName("Caption")
+        self.source_caption = QLabel()
+        bind_text(self.source_caption, lambda: self.tr("Notes"))
+        self.source_caption.setObjectName("Caption")
         layout = QHBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_3, theme.SPACE_1)
         layout.setSpacing(theme.SPACE_2)
-        for widget in (source_caption, self.source_combo, self.compare_check, self.compare_combo,
+        for widget in (self.source_caption, self.source_combo, self.compare_check, self.compare_combo,
                        self.notes_check, self.spectrogram_check, self.spectrogram_slider):
             layout.addWidget(widget)
         layout.addStretch(1)
@@ -469,10 +473,14 @@ class RollToolbar(QFrame):
     def set_view_mode(self, mode: str) -> None:
         self.view_mode.set_current(mode)
         is_falling = mode == "falling"
+        is_score = mode == "score"
         for widget in (self.lookahead_caption, self.lookahead_slider, self.lookahead_label):
             widget.setVisible(is_falling)
         for widget in (self.zoom_in_button, self.zoom_out_button):
-            widget.setVisible(not is_falling)
+            widget.setVisible(mode == "scroll")
+        for widget in (self.compare_check, self.compare_combo, self.notes_check, self.spectrogram_check):
+            widget.setVisible(not is_score)
+        self.spectrogram_slider.setVisible(not is_score and self.spectrogram_check.isChecked())
 
     def set_default_lookahead(self, seconds: float) -> None:
         """Valor al que vuelve el deslizador con clic derecho: el de los ajustes."""
@@ -503,10 +511,13 @@ class Stage(QWidget):
         self.roll = PianoRollWidget(clock)
         self.falling = FallingRollWidget(clock)
         self.falling.set_palette(visual_palette())
+        self.score_view = ScoreView(clock)
+        self.roll_widgets = {"scroll": self.roll, "falling": self.falling, "score": self.score_view}
         self.statistics_bar = NotesStatisticsBar()
         self.roll_stack = QStackedWidget()
         self.roll_stack.addWidget(self.roll)
         self.roll_stack.addWidget(self.falling)
+        self.roll_stack.addWidget(self.score_view)
         self.selection_bar = SelectionBar(self.roll_stack)
         self.roll_stack.currentChanged.connect(lambda _index: self.selection_bar.raise_())
         self.roll_part = QWidget()
@@ -583,10 +594,10 @@ class Stage(QWidget):
 
     def set_roll_mode(self, mode: str) -> None:
         """Reordena las partes y recupera los tamaños de ese modo."""
-        if mode == self.roll_mode and self.roll_stack.currentWidget() is (self.falling if mode == "falling" else self.roll):
+        if mode == self.roll_mode and self.roll_stack.currentWidget() is self.roll_widgets[mode]:
             return
         self.roll_mode = mode
-        self.roll_stack.setCurrentWidget(self.falling if mode == "falling" else self.roll)
+        self.roll_stack.setCurrentWidget(self.roll_widgets[mode])
         self.roll_toolbar.set_view_mode(mode)
         for position, name in enumerate(PART_ORDER[mode]):
             self.splitter.insertWidget(position, self._widgets[name])
