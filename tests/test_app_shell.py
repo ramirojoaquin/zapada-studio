@@ -80,13 +80,11 @@ def test_escenario_ordena_las_partes_segun_la_vista(qtbot):
     from piano_lab.app.stage import Stage
     escenario = Stage(video_stand_in(), PlaybackClock())
     qtbot.addWidget(escenario)
-    assert escenario.ordered_parts() == ("video", "keyboard", "roll")
+    assert escenario.ordered_parts() == ("video", "score", "keyboard", "roll")
     escenario.set_roll_mode("falling")
-    assert escenario.ordered_parts() == ("video", "roll", "keyboard")
-    escenario.set_roll_mode("score")
-    assert escenario.ordered_parts() == ("video", "roll", "keyboard")
-    assert escenario.roll_stack.currentWidget() is escenario.score_view
-    assert not escenario.roll_toolbar.notes_check.isVisibleTo(escenario.roll_toolbar)
+    assert escenario.ordered_parts() == ("video", "score", "roll", "keyboard")
+    assert not escenario.is_part_shown("score")
+    assert escenario.roll_toolbar.view_mode.button("scroll") is not None
     escenario.set_fullscreen(True, "hidden")
     assert not escenario.is_part_shown("roll") and not escenario.is_part_shown("keyboard")
     escenario.set_fullscreen(True, "below")

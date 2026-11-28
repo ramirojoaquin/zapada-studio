@@ -35,10 +35,10 @@ from piano_lab.app.live_text import Text, bind_text
 from piano_lab.app.notes_statistics import compute_statistics
 from piano_lab.app.sidebar import Sidebar
 from piano_lab.app.spectrogram import SpectrogramTiles
-from piano_lab.app.stage import KEYBOARD_MODES, PARTS, Stage
+from piano_lab.app.stage import KEYBOARD_MODES, Stage
 from piano_lab.app.score_actions import ScoreActions, ScoreFormat
 from piano_lab.app.transport import TransportBar, format_precise_time
-from piano_lab.app.view_state import ROLL_MODES, VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead, read_view_file, write_view_file
+from piano_lab.app.view_state import DEFAULT_PARTS_VISIBLE, PARTS, ROLL_MODES, VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead, read_view_file, write_view_file
 from piano_lab.app.work_loader import WorkSources, load_work_sources
 from piano_lab.app.workers import LatestTask
 from piano_lab.media import MediaKind
@@ -418,6 +418,7 @@ class WorkView(QWidget):
             "toggle_video": self.stage.visible_parts["video"],
             "toggle_keyboard": self.stage.visible_parts["keyboard"],
             "toggle_roll": self.stage.visible_parts["roll"],
+            "toggle_score": self.stage.visible_parts["score"],
             "toggle_sidebar": not self.sidebar.is_collapsed(),
             "toggle_fullscreen": self.is_fullscreen,
             "keyboard_placement_hidden": self.settings.fullscreen_keyboard == "hidden",
@@ -492,7 +493,7 @@ class WorkView(QWidget):
         self.falling.set_lookahead(view.lookahead_seconds)
         self.stage.roll_toolbar.set_lookahead(self.falling.lookahead())
         for part in PARTS:
-            self.stage.visible_parts[part] = bool(view.panels.get(part, True))
+            self.stage.visible_parts[part] = bool(view.panels.get(part, DEFAULT_PARTS_VISIBLE[part]))
         self.notes_check.blockSignals(True)
         self.notes_check.setChecked(view.is_notes_visible)
         self.notes_check.blockSignals(False)
@@ -505,6 +506,7 @@ class WorkView(QWidget):
         self.statistics_bar.setVisible(view.is_statistics_visible)
         self.set_roll_mode(view.roll_mode, is_saved=False)
         self.stage.set_fullscreen(self.is_fullscreen, self.settings.fullscreen_keyboard)
+        self.stage.apply_sizes(self.settings.splitter_sizes(self.stage.roll_mode))
         self.state_changed.emit()
 
     def _save_view_settings(self) -> None:
@@ -588,10 +590,9 @@ class WorkView(QWidget):
     def _repaint_visuals(self) -> None:
         self.timeline.refresh_playhead()
         if self.stage.is_part_shown("roll"):
-            if self.stage.roll_mode == "score":
-                self.score_view.update_playhead()
-            else:
-                (self.falling if self.stage.roll_mode == "falling" else self.roll).update()
+            (self.falling if self.stage.roll_mode == "falling" else self.roll).update()
+        if self.stage.is_part_shown("score"):
+            self.score_view.update_playhead()
         if self.stage.is_part_shown("keyboard"):
             self.keyboard.update()
         if self.stage.overlay_keyboard.isVisible():
@@ -721,7 +722,10 @@ class WorkView(QWidget):
     # Vista: partes, modo de notas, teclado y pantalla completa.
 
     def toggle_part(self, part: str) -> None:
+        self._save_splitter_sizes()
         self.stage.set_part_visible(part, not self.stage.visible_parts[part])
+        self.stage.apply_sizes(self.settings.splitter_sizes(self.stage.roll_mode))
+        self._repaint_visuals()
         self._save_view_settings()
         self.state_changed.emit()
 
@@ -735,16 +739,15 @@ class WorkView(QWidget):
             self._save_splitter_sizes()
         self.stage.set_roll_mode(mode)
         self.stage.apply_sizes(self.settings.splitter_sizes(mode))
-        if mode == "score":
-            self._refresh_score_sources(is_forced=False)
         self._repaint_visuals()
         if is_saved:
             self._save_view_settings()
         self.state_changed.emit()
 
     def _save_splitter_sizes(self) -> None:
-        if all(self.stage.visible_parts.values()) and not self.is_fullscreen:
-            self.settings.set_splitter_sizes(self.stage.roll_mode, self.stage.sizes_by_part())
+        if not self.is_fullscreen:
+            saved = self.settings.splitter_sizes(self.stage.roll_mode)
+            self.settings.set_splitter_sizes(self.stage.roll_mode, self.stage.sizes_to_save(saved))
 
     def set_keyboard_mode(self, mode: str, is_saved: bool = True) -> None:
         self.view_settings.keyboard_mode = mode

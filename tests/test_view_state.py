@@ -64,7 +64,21 @@ def test_error_de_escritura_se_informa(tmp_path):
         write_view_file(blocker / "view.json", ViewSettings())
 
 
-def test_score_mode_is_saved_and_read(tmp_path):
+def test_old_score_roll_mode_becomes_scroll_with_staff_visible(tmp_path):
     path = tmp_path / "view.json"
-    write_view_file(path, ViewSettings(roll_mode="score"))
-    assert read_view_file(path).roll_mode == "score"
+    path.write_text(json.dumps({"version": 1, "roll": {"mode": "score"}, "panels": {"video": False}}), encoding="utf-8")
+    settings = read_view_file(path)
+    assert settings.roll_mode == "scroll"
+    assert settings.panels == {"video": False, "score": True}
+
+
+def test_old_score_mode_keeps_an_explicit_staff_panel(tmp_path):
+    path = tmp_path / "view.json"
+    path.write_text(json.dumps({"version": 1, "roll": {"mode": "score"}, "panels": {"score": False}}), encoding="utf-8")
+    assert read_view_file(path).panels == {"score": False}
+
+
+def test_staff_panel_round_trip(tmp_path):
+    path = tmp_path / "view.json"
+    write_view_file(path, ViewSettings(panels={"score": True, "roll": False}))
+    assert read_view_file(path).panels == {"score": True, "roll": False}

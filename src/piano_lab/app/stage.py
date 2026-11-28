@@ -1,5 +1,6 @@
-"""Centro de la vista de obra: video, teclado y notas en un divisor vertical que se reordena según la vista
-de notas (scroll: video, teclado, notas; falling: video, notas que caen, teclado). En pantalla completa el
+"""Centro de la vista de obra: video, partitura, teclado y notas en un divisor vertical que se reordena según la
+vista de notas (scroll: video, partitura, teclado, notas; falling: video, partitura, notas que caen, teclado);
+cada parte se muestra u oculta por separado y la partitura empieza oculta. En pantalla completa el
 transporte y, según lo elegido, un teclado sobre las teclas del video o un teclado flotante aparte van encima del
 video. Con el mouse sobre el video aparece un botón de pantalla completa en la esquina."""
 from __future__ import annotations
@@ -29,14 +30,13 @@ from piano_lab.app.transport import shortcut_tip as tip
 from piano_lab.app.reset_default import enable_reset_on_right_click
 from piano_lab.app.score_view import ScoreView
 from piano_lab.app.view_state import (
-    DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_NOTES_VISIBLE, DEFAULT_ROLL_MODE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT,
-    DEFAULT_STATISTICS_VISIBLE, MAX_LOOKAHEAD_SECONDS, MIN_LOOKAHEAD_SECONDS,
+    DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_NOTES_VISIBLE, DEFAULT_PARTS_VISIBLE, DEFAULT_ROLL_MODE,
+    DEFAULT_SPECTROGRAM_OPACITY_PERCENT, DEFAULT_STATISTICS_VISIBLE, MAX_LOOKAHEAD_SECONDS, MIN_LOOKAHEAD_SECONDS, PARTS,
 )
 
-PARTS = ("video", "keyboard", "roll")
-PART_ORDER = {"scroll": ("video", "keyboard", "roll"), "falling": ("video", "roll", "keyboard"),
-              "score": ("video", "roll", "keyboard")}
-DEFAULT_SIZES = {"scroll": [520, 104, 300], "falling": [460, 340, 112], "score": [260, 520, 104]}
+PART_ORDER = {"scroll": ("video", "score", "keyboard", "roll"), "falling": ("video", "score", "roll", "keyboard")}
+# Alturas relativas en el orden de PART_ORDER: el video y la partitura ocupan la mitad de arriba.
+DEFAULT_SIZES = {"scroll": [270, 360, 104, 300], "falling": [260, 360, 300, 104]}
 KEYBOARD_MODES = ("full", "manual")
 OVERLAY_KEYBOARD_FALLBACK = 0.18
 DEFAULT_FRAME_SIZE = (1920, 1080)
@@ -392,8 +392,6 @@ class RollToolbar(QFrame):
         self.view_mode.add_option("scroll", lambda: self.tr("Scroll"), lambda: tip("toggle_roll_view"), "painted.roll")
         self.view_mode.add_option("falling", lambda: self.tr("Falling"), lambda: tip("toggle_roll_view"),
                                   "painted.falling")
-        self.view_mode.add_option("score", lambda: self.tr("Staff"), lambda: tip("toggle_roll_view"),
-                                  "ph.music-notes-simple")
         self.lookahead_caption = QLabel()
         bind_text(self.lookahead_caption, lambda: self.tr("Lookahead"))
         self.lookahead_caption.setObjectName("Caption")
@@ -473,14 +471,11 @@ class RollToolbar(QFrame):
     def set_view_mode(self, mode: str) -> None:
         self.view_mode.set_current(mode)
         is_falling = mode == "falling"
-        is_score = mode == "score"
         for widget in (self.lookahead_caption, self.lookahead_slider, self.lookahead_label):
             widget.setVisible(is_falling)
         for widget in (self.zoom_in_button, self.zoom_out_button):
             widget.setVisible(mode == "scroll")
-        for widget in (self.compare_check, self.compare_combo, self.notes_check, self.spectrogram_check):
-            widget.setVisible(not is_score)
-        self.spectrogram_slider.setVisible(not is_score and self.spectrogram_check.isChecked())
+        self.spectrogram_slider.setVisible(self.spectrogram_check.isChecked())
 
     def set_default_lookahead(self, seconds: float) -> None:
         """Valor al que vuelve el deslizador con clic derecho: el de los ajustes."""
@@ -512,12 +507,11 @@ class Stage(QWidget):
         self.falling = FallingRollWidget(clock)
         self.falling.set_palette(visual_palette())
         self.score_view = ScoreView(clock)
-        self.roll_widgets = {"scroll": self.roll, "falling": self.falling, "score": self.score_view}
+        self.roll_widgets = {"scroll": self.roll, "falling": self.falling}
         self.statistics_bar = NotesStatisticsBar()
         self.roll_stack = QStackedWidget()
         self.roll_stack.addWidget(self.roll)
         self.roll_stack.addWidget(self.falling)
-        self.roll_stack.addWidget(self.score_view)
         self.selection_bar = SelectionBar(self.roll_stack)
         self.roll_stack.currentChanged.connect(lambda _index: self.selection_bar.raise_())
         self.roll_part = QWidget()
@@ -538,23 +532,26 @@ class Stage(QWidget):
         self.video_frame.close_requested.connect(lambda: self.close_requested.emit("video"))
         self.keyboard_strip.close_requested.connect(lambda: self.close_requested.emit("keyboard"))
         self.roll_toolbar.close_requested.connect(lambda: self.close_requested.emit("roll"))
+        self.score_view.close_requested.connect(lambda: self.close_requested.emit("score"))
         self.splitter = QSplitter(Qt.Orientation.Vertical)
         self.splitter.setChildrenCollapsible(False)
         self.splitter.setHandleWidth(6)
-        self._widgets = {"video": self.video_frame, "keyboard": self.keyboard_strip, "roll": self.roll_part}
+        self._widgets = {"video": self.video_frame, "keyboard": self.keyboard_strip, "roll": self.roll_part,
+                         "score": self.score_view}
         for name in PART_ORDER["scroll"]:
             self.splitter.addWidget(self._widgets[name])
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.splitter)
         self.roll_mode = DEFAULT_ROLL_MODE
-        self.visible_parts = {name: True for name in PARTS}
+        self.visible_parts = dict(DEFAULT_PARTS_VISIBLE)
         self.is_fullscreen = False
         self.fullscreen_keyboard = "overlay"
         self.frame_size = DEFAULT_FRAME_SIZE
         self.video_frame.resized.connect(self.update_video_rect)
         self.splitter.splitterMoved.connect(lambda _position, _index: self.update_video_rect())
         self.splitter.setSizes(DEFAULT_SIZES["scroll"])
+        self._apply_visibility()
 
     def visual_widgets(self) -> tuple:
         return (self.keyboard, self.falling, self.overlay_keyboard)
@@ -606,12 +603,17 @@ class Stage(QWidget):
     def ordered_parts(self) -> tuple[str, ...]:
         return PART_ORDER[self.roll_mode]
 
-    def sizes_by_part(self) -> list[int]:
-        """Tamaños en el orden de PART_ORDER del modo actual."""
-        return self.splitter.sizes()
+    def sizes_to_save(self, saved: list[int]) -> list[int]:
+        """Tamaños en el orden de PART_ORDER del modo actual: los de las partes que se ven ahora y, para las ocultas,
+        los guardados (o los de omisión), así al volver a mostrarlas recuperan su altura."""
+        sizes = list(saved) if len(saved) == len(PARTS) else list(DEFAULT_SIZES[self.roll_mode])
+        for position, (name, size) in enumerate(zip(self.ordered_parts(), self.splitter.sizes())):
+            if self.is_part_shown(name) and size > 0:
+                sizes[position] = size
+        return sizes
 
     def apply_sizes(self, sizes: list[int]) -> None:
-        self.splitter.setSizes(sizes or DEFAULT_SIZES[self.roll_mode])
+        self.splitter.setSizes(sizes if len(sizes) == len(PARTS) else DEFAULT_SIZES[self.roll_mode])
 
     def set_part_visible(self, part: str, is_visible: bool) -> None:
         self.visible_parts[part] = is_visible
