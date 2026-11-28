@@ -7,7 +7,7 @@ Cada trabajo anuncia primero su plan (ids de paso estables, un peso relativo par
 corresponde, el grupo de pasos que la interfaz muestra como una sola fila) y después, por paso: start, progress
 (hecho y total en una unidad, con ritmo y tiempo restante medidos), done, skip o fail. Un trabajo puede además
 avisar un hito (`ready`): algo que otros trabajos esperaban de él ya está disponible aunque él siga corriendo
-(fetch avisa que el audio ya está). La interfaz traduce los ids a textos: el CLI nunca manda la etiqueta visible.
+(fetch avisa que el audio ya está), y qué procesador usa un paso (`device`: gpu o cpu). La interfaz traduce los ids a textos: el CLI nunca manda la etiqueta visible.
 """
 from __future__ import annotations
 
@@ -23,7 +23,8 @@ from typing import TextIO
 from piano_lab.errors import ErrorInfo
 
 PREFIX = "@@piano-lab-progress "
-EVENTS = ("plan", "start", "progress", "done", "skip", "fail", "ready")
+EVENTS = ("plan", "start", "progress", "done", "skip", "fail", "ready", "device")
+DEVICES = ("gpu", "cpu")
 UNITS = ("bytes", "seconds", "frames", "segments", "blocks", "tiles", "sheets")
 MIN_INTERVAL_SECONDS = 0.2
 RATE_SMOOTHING = 0.3
@@ -126,6 +127,12 @@ class ProgressReporter:
         """Hito del trabajo: lo que otros pasos esperaban (por ejemplo, "audio") ya está en disco."""
         self._write({"event": "ready", "milestone": milestone})
 
+    def device(self, step: str, device: str) -> None:
+        """Procesador con el que corre el paso (`gpu` o `cpu`): la interfaz lo muestra junto al avance."""
+        if device not in DEVICES:
+            raise ProtocolError(f"Procesador desconocido: {device}")
+        self._write({"event": "device", "step": step, "device": device})
+
     @contextmanager
     def step(self, step: str) -> Iterator[None]:
         """start al entrar, done al salir bien; ante una excepción emite fail con su error estructurado y la deja pasar."""
@@ -155,6 +162,8 @@ def describe_event(event: dict) -> str:
         return "plan: " + ", ".join(step["id"] for step in event["steps"])
     if kind == "ready":
         return f"ready: {event['milestone']}"
+    if kind == "device":
+        return f"[{event['step']}] device: {event['device']}"
     if kind != "progress":
         suffix = f": {ErrorInfo.from_payload(event.get('error'))}" if kind == "fail" else ""
         return f"[{event['step']}] {kind}{suffix}"
@@ -190,6 +199,8 @@ def parse_line(line: str) -> dict | None:
         return event
     if not isinstance(event.get("step"), str):
         raise ProtocolError(f"El evento {event['event']} necesita el id del paso")
+    if event["event"] == "device" and event.get("device") not in DEVICES:
+        raise ProtocolError(f"Procesador inválido: {line[len(PREFIX):][:80]}")
     if event["event"] == "progress":
         if event.get("unit") not in UNITS or not isinstance(event.get("done"), (int, float)):
             raise ProtocolError(f"Progreso inválido: {line[len(PREFIX):][:80]}")
