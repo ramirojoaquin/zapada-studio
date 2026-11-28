@@ -14,6 +14,7 @@ from piano_lab import pipeline
 from piano_lab.app.jobs import Job, JobGroup, JobQueue, JobRequest
 from piano_lab.app.settings import AppSettings
 from piano_lab.app.step_labels import FULL_PIPELINE_LABEL, REMAINING_STEPS_LABEL, stage_label
+from piano_lab.media import MediaKind
 from piano_lab.pipeline import RemainingPlan, StageState, StageStatus
 from piano_lab.work import WorkPaths
 
@@ -47,7 +48,13 @@ class PipelineRunner(QObject):
         self.queue = queue
         self.settings = settings
 
+    def work_kind(self, root: Path) -> MediaKind:
+        return pipeline.work_kind(pipeline.read_work_document(WorkPaths(root)))
+
     def includes_video(self, root: Path) -> bool:
+        """Solo un video tiene notas que caen: un audio o un MIDI nunca las incluye."""
+        if self.work_kind(root) != MediaKind.VIDEO:
+            return False
         stored = self.settings.work_falling_notes(root)
         return pipeline.has_video_outputs(WorkPaths(root)) if stored is None else stored
 
@@ -58,7 +65,7 @@ class PipelineRunner(QObject):
         self.includes_video_changed.emit(root, value)
 
     def states(self, root: Path) -> dict[str, StageState]:
-        return pipeline.derive_stage_states(WorkPaths(root), self.includes_video(root))
+        return pipeline.derive_stage_states(WorkPaths(root), self.includes_video(root), self.work_kind(root))
 
     def remaining_plan(self, root: Path) -> RemainingPlan:
         return pipeline.plan_remaining(self.states(root), self.queue.active_stages(root))
@@ -96,5 +103,7 @@ class PipelineRunner(QObject):
         """El pipeline entero en orden aunque haya pasos hechos (los rehechos se copian antes a backups/)."""
         self.set_includes_video(root, include_video)
         document = pipeline.read_work_document(WorkPaths(root))
-        requests = [self.request(root, stage, document) for stage in pipeline.pipeline_steps(include_video)]
+        kind = pipeline.work_kind(document)
+        steps = pipeline.pipeline_steps(include_video, kind)
+        requests = [self.request(root, stage, document) for stage in steps]
         return self.queue.enqueue_group(FULL_PIPELINE_LABEL, root, requests)

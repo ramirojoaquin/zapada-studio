@@ -22,7 +22,7 @@ from omr_tools.tempo_map import (SOURCE_ALIGNMENT, SOURCE_ALIGNMENT_DOWNBEATS, S
                                  SOURCE_FIXED, TempoMap, filter_notes_to_span, read_downbeats, save_tempo_map,
                                  tempo_map_from_alignment, tempo_map_from_beat_tracker, tempo_map_from_downbeats)
 
-SOURCE_ORDER = ("fused", "audio", "video")
+SOURCE_ORDER = ("fused", "audio", "video", "midi")
 PLAN = (PlannedStep("read-notes", 1), PlannedStep("tempo-map", 10), PlannedStep("quantize", 1),
         PlannedStep("build-score", 3), PlannedStep("write-musicxml", 1), PlannedStep("engrave", 6))
 MIN_MATCHED_RATIO = 0.3  # con menos eventos de partitura anclados, la alineación no es confiable

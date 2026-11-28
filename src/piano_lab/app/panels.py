@@ -445,5 +445,11 @@ class WorkActionsPanel(QWidget):
         self.video_notes_check.setChecked(value)
         self.video_notes_check.blockSignals(False)
 
+    def set_can_include_video(self, can_include: bool) -> None:
+        """Solo un video tiene notas que caen: con un audio o un MIDI la opción queda apagada y deshabilitada."""
+        self.video_notes_check.setEnabled(can_include)
+        if not can_include:
+            self.set_includes_video(False)
+
     def set_is_quick(self, is_quick: bool) -> None:
         self.convert_button.setVisible(is_quick)

@@ -36,6 +36,7 @@ from piano_lab.app.transport import TransportBar, format_precise_time
 from piano_lab.app.view_state import VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead, read_view_file, write_view_file
 from piano_lab.app.work_loader import WorkSources, load_work_sources
 from piano_lab.app.workers import LatestTask
+from piano_lab.media import MediaKind
 from piano_lab.work import WorkPaths, load_work
 
 logger = logging.getLogger(__name__)
@@ -351,6 +352,7 @@ class WorkView(QWidget):
         self.title_changed.emit(str(document.get("title") or paths.root.name))
         self.actions_panel.set_is_quick(self.is_quick)
         self.actions_panel.set_includes_video(self.runner.includes_video(paths.root))
+        self.actions_panel.set_can_include_video(self.runner.work_kind(paths.root) == MediaKind.VIDEO)
         self.controller.stop_practice()
         self.controller.set_loop(None, None)
         self.controller.set_speed_percent(self.settings.work_speed(paths.root))
