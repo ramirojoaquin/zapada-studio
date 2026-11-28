@@ -13,6 +13,8 @@ from PySide6.QtGui import QColor, QGuiApplication, QOpenGLContext
 
 from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.gpu import QuadBatch, QuadRenderer, RhiCanvas
+from piano_lab.app.live_piano import LivePiano
+from piano_lab.live_piano import LIVE_OUTPUT_GAIN
 from piano_lab.app.practice import LoopBounds, PracticeSession, has_loop_wrapped
 
 logger = logging.getLogger(__name__)
@@ -25,6 +27,7 @@ DEFAULT_TRANSPOSE_SEMITONES = 0
 DEFAULT_VOLUME_PERCENT = 100
 DEFAULT_MIX_BALANCE = 0.5
 MAX_TRANSPOSE_SEMITONES = 12
+SILENT_SAMPLE_RATE = 8000
 BACK_CACHE_BYTES = "1GiB"
 GL_GET_INTEGER = ctypes.CFUNCTYPE(None, ctypes.c_uint, ctypes.POINTER(ctypes.c_int))
 FORWARD_CACHE_BYTES = "512MiB"
@@ -111,13 +114,43 @@ def transpose_to_pitch_ratio(semitones: int) -> float:
     return 2.0 ** (semitones / 12.0)
 
 
-def build_mix_filter(original_id: int, transcription_id: int, balance: float) -> str:
-    """Filtro lavfi-complex que mezcla el audio original y la transcripción.
-
-    balance va de 0 (solo original) a 1 (solo transcripción); el centro deja ambos a volumen pleno.
-    """
+def mix_gains(balance: float) -> tuple[float, float]:
+    """Ganancias del original y de la transcripción en "Both": balance va de 0 (solo original) a 1 (solo
+    transcripción); el centro deja ambos a volumen pleno."""
     original_gain = 1.0 if balance <= 0.5 else 2.0 * (1.0 - balance)
     transcription_gain = 1.0 if balance >= 0.5 else 2.0 * balance
+    return original_gain, transcription_gain
+
+
+def listening_gains(mode: ListeningMode, balance: float, has_recording: bool) -> tuple[float, float]:
+    """Ganancia del audio de mpv y del piano en vivo según qué se escucha. Una obra sin grabación (partitura o
+    MIDI) no tiene otro sonido que sus notas: con el piano en vivo suena solo él, en cualquier modo."""
+    if not has_recording or mode == ListeningMode.TRANSCRIPTION:
+        return 0.0, 1.0
+    if mode == ListeningMode.BOTH:
+        return mix_gains(balance)
+    return 1.0, 0.0
+
+
+def mpv_volume(volume_percent: int, gain: float) -> float:
+    """El volumen de mpv es cúbico (la amplitud es (volumen/100)^3): la ganancia se aplica con su raíz cúbica."""
+    return volume_percent * gain ** (1.0 / 3.0)
+
+
+def live_piano_amplitude(volume_percent: int, gain: float) -> float:
+    """La misma curva cúbica que mpv, para que el control de volumen mueva igual a los dos."""
+    return (volume_percent / 100.0) ** 3 * gain * LIVE_OUTPUT_GAIN
+
+
+def silent_source_url(duration: float) -> str:
+    """Fuente de silencio de mpv para una obra sin audio: mpv sigue llevando el reloj (velocidad, saltos, loops)."""
+    return f"av://lavfi:anullsrc=r={SILENT_SAMPLE_RATE}:cl=mono:d={duration:.3f}"
+
+
+def build_mix_filter(original_id: int, transcription_id: int, balance: float) -> str:
+    """Filtro lavfi-complex que mezcla el audio original y la transcripción (el WAV renderizado, cuando el piano en
+    vivo no está disponible)."""
+    original_gain, transcription_gain = mix_gains(balance)
     return (
         f"[aid{original_id}]volume={original_gain:.3f}[original];"
         f"[aid{transcription_id}]volume={transcription_gain:.3f}[transcription];"
@@ -161,6 +194,9 @@ class PlayerController(QObject):
         self.volume_percent = DEFAULT_VOLUME_PERCENT
         self.is_muted = False
         self.is_silenced = False
+        self.live_piano: LivePiano | None = None
+        self.has_recording = True
+        self._fixed_duration: float | None = None
         self._previous_time = 0.0
         self.is_terminated = False
         self._time_observed.connect(self._on_time_observed)
@@ -205,6 +241,8 @@ class PlayerController(QObject):
         self.pause_changed.emit(is_paused)
 
     def _on_duration_observed(self, duration: float) -> None:
+        if self._fixed_duration is not None:
+            return
         self.clock.duration = duration
         self.duration_changed.emit(duration)
 
@@ -213,6 +251,8 @@ class PlayerController(QObject):
         self.loop_end = self._read_loop_point("ab-loop-b")
         if self.practice is not None and not self.has_loop():
             self.stop_practice()
+        if self.live_piano is not None:
+            self.live_piano.set_loop((self.loop_start, self.loop_end) if self.has_loop() else None)
         self.loop_changed.emit(self.loop_start, self.loop_end)
 
     def _read_loop_point(self, name: str) -> float | None:
@@ -247,7 +287,30 @@ class PlayerController(QObject):
                                                 error=error))
 
     def load(self, video: Path) -> None:
+        self._fixed_duration = None
         self._run(QT_TRANSLATE_NOOP("Player", "load the video"), lambda: self.player.loadfile(str(video)))
+
+    def load_silence(self, duration: float) -> None:
+        """Una obra sin audio con el piano en vivo: mpv reproduce silencio de esa duración para llevar el reloj.
+        La duración que informa mpv de esa fuente es una estimación, así que vale la de la obra."""
+        self._fixed_duration = duration
+        self.clock.duration = duration
+        self._run(QT_TRANSLATE_NOOP("Player", "load the video"),
+                  lambda: self.player.loadfile(silent_source_url(duration)))
+        self.duration_changed.emit(duration)
+
+    def attach_live_piano(self, live_piano: LivePiano) -> None:
+        """El piano en vivo reemplaza al WAV renderizado apenas está listo; si falla, sigue el WAV."""
+        self.live_piano = live_piano
+        live_piano.ready.connect(self.apply_listening_mode)
+        live_piano.failed.connect(lambda _info: self.apply_listening_mode())
+        live_piano.set_transpose(self.transpose_semitones)
+
+    def is_silent_source(self) -> bool:
+        return self._fixed_duration is not None
+
+    def is_live_piano_ready(self) -> bool:
+        return self.live_piano is not None and self.live_piano.is_ready()
 
     def has_loop(self) -> bool:
         return self.loop_start is not None and self.loop_end is not None
@@ -295,6 +358,8 @@ class PlayerController(QObject):
         self.transpose_semitones = max(-MAX_TRANSPOSE_SEMITONES, min(MAX_TRANSPOSE_SEMITONES, semitones))
         ratio = transpose_to_pitch_ratio(self.transpose_semitones)
         self._run(QT_TRANSLATE_NOOP("Player", "transpose"), lambda: setattr(self.player, "pitch", ratio))
+        if self.live_piano is not None:
+            self.live_piano.set_transpose(self.transpose_semitones)
         self.transpose_changed.emit(self.transpose_semitones)
 
     def set_loop(self, start: float | None, end: float | None) -> None:
@@ -396,10 +461,18 @@ class PlayerController(QObject):
 
     def set_mix_balance(self, balance: float) -> None:
         self.mix_balance = max(0.0, min(1.0, balance))
-        if self.listening_mode == ListeningMode.BOTH:
+        if self.is_live_piano_ready():
+            self._apply_levels()
+        elif self.listening_mode == ListeningMode.BOTH:
             self.apply_listening_mode()
 
     def apply_listening_mode(self) -> None:
+        if self.is_live_piano_ready():
+            self._apply_live_listening()
+            return
+        if self.live_piano is not None:
+            self.live_piano.set_active(False)
+
         def apply() -> None:
             original, transcription = self._audio_track_ids()
             mode = self.listening_mode
@@ -413,12 +486,41 @@ class PlayerController(QObject):
                 self.player.aid = transcription if mode == ListeningMode.TRANSCRIPTION else original
 
         self._run(QT_TRANSLATE_NOOP("Player", "change what you hear"), apply)
+        self._apply_levels()
         self.listening_changed.emit()
+
+    def _apply_live_listening(self) -> None:
+        """Con el piano en vivo mpv solo da el audio original (o el silencio que lleva el reloj): el MIDI lo toca
+        el piano a la velocidad elegida, sin estirar nada."""
+        def apply() -> None:
+            self.player.lavfi_complex = ""
+            original, _ = self._audio_track_ids()
+            if original is not None:
+                self.player.aid = original
+
+        self._run(QT_TRANSLATE_NOOP("Player", "change what you hear"), apply)
+        self._apply_levels()
+        self.listening_changed.emit()
+
+    def listening_gains(self) -> tuple[float, float]:
+        """Ganancia vigente del audio de mpv y del piano en vivo (0 si no está listo)."""
+        if not self.is_live_piano_ready():
+            return 1.0, 0.0
+        return listening_gains(self.listening_mode, self.mix_balance, self.has_recording)
+
+    def _apply_levels(self) -> None:
+        original_gain, live_gain = self.listening_gains()
+        volume = mpv_volume(self.volume_percent, original_gain)
+        self._run(QT_TRANSLATE_NOOP("Player", "change the volume"), lambda: setattr(self.player, "volume", volume))
+        if self.live_piano is None or not self.live_piano.is_ready():
+            return
+        is_mute = self.is_muted or self.is_silenced
+        self.live_piano.set_gain(0.0 if is_mute else live_piano_amplitude(self.volume_percent, live_gain))
+        self.live_piano.set_active(live_gain > 0.0)
 
     def set_volume(self, percent: int) -> None:
         self.volume_percent = max(0, min(100, int(percent)))
-        self._run(QT_TRANSLATE_NOOP("Player", "change the volume"),
-                  lambda: setattr(self.player, "volume", self.volume_percent))
+        self._apply_levels()
 
     def set_muted(self, is_muted: bool) -> None:
         self.is_muted = is_muted
@@ -432,11 +534,14 @@ class PlayerController(QObject):
     def _apply_mute(self) -> None:
         is_mute = self.is_muted or self.is_silenced
         self._run(QT_TRANSLATE_NOOP("Player", "mute"), lambda: setattr(self.player, "mute", is_mute))
+        self._apply_levels()
 
     def shutdown(self) -> None:
         if self.is_terminated:
             return
         self.is_terminated = True
+        if self.live_piano is not None:
+            self.live_piano.shutdown()
         try:
             self.player.terminate()
         except (mpv.ShutdownError, SystemError) as error:

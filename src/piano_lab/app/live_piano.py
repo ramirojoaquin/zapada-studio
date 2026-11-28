@@ -80,6 +80,9 @@ class LivePiano(QObject):
     def is_ready(self) -> bool:
         return self.state == LivePianoState.READY
 
+    def is_loading(self) -> bool:
+        return self.state == LivePianoState.LOADING
+
     def start_loading(self) -> None:
         """Una sola vez por ejecución: sfizz lee el SFZ y precarga el comienzo de cada muestra en otro hilo."""
         if self.state != LivePianoState.IDLE:

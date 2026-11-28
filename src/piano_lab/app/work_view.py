@@ -19,6 +19,7 @@ from piano_lab.app.hand_editing import HandEditor
 from piano_lab.app.import_quality import read_quality
 from piano_lab.app.jobs import JobQueue, JobStatus
 from piano_lab.app.keyboard import HAND_LEFT, HAND_RIGHT, HandNoteIndex
+from piano_lab.app.live_piano import LivePiano
 from piano_lab.app.markers_store import MarkersDocument
 from piano_lab.app.midi_render import MidiRenderer
 from piano_lab.app.wait_panel import WaitPanel
@@ -45,6 +46,7 @@ from piano_lab.app.workers import LatestTask
 from piano_lab.media import MediaKind
 from piano_lab.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report, tempo_bpm
 from piano_lab.hand_overrides import HandOverrideSet
+from piano_lab.live_piano import PianoEvents, build_piano_events
 from piano_lab.work import WorkPaths, load_work
 
 logger = logging.getLogger(__name__)
@@ -87,7 +89,7 @@ class WorkView(QWidget):
     hands_changed = Signal()
 
     def __init__(self, queue: JobQueue, settings: AppSettings | None = None, runner: PipelineRunner | None = None,
-                 parent: QWidget | None = None) -> None:
+                 parent: QWidget | None = None, live_piano: LivePiano | None = None) -> None:
         super().__init__(parent)
         self.queue = queue
         self.settings = settings or AppSettings()
@@ -108,10 +110,15 @@ class WorkView(QWidget):
         self._rendered_source: str | None = None
         self._pending_video: Path | None = None
         self._pending_seek: float | None = None
+        self._pending_silence: float | None = None
+        self._live_events: tuple[LoadedSource, PianoEvents] | None = None
         self.is_fullscreen = False
 
         self.video = MpvVideoWidget()
         self.controller = PlayerController(self.video.player, self)
+        # El piano en vivo empieza a cargar al mostrarse la ventana (main_window.run); mientras, suena el WAV.
+        self.live_piano = live_piano or LivePiano(self.controller.clock, self)
+        self.controller.attach_live_piano(self.live_piano)
         self.renderer = MidiRenderer(self)
         clock = self.controller.clock
         self.stage = Stage(self.video, clock)
@@ -241,6 +248,8 @@ class WorkView(QWidget):
         self.loops_panel.save_requested.connect(self.save_current_loop)
         self.audio_panel.balance_changed.connect(controller.set_mix_balance)
         self.renderer.rendered.connect(self._on_rendered)
+        self.live_piano.ready.connect(self._on_live_piano_ready)
+        self.live_piano.failed.connect(self._on_live_piano_failed)
         self.renderer.failed.connect(self._on_render_failed)
         self.source_combo.activated.connect(lambda _index: self._on_source_choice_changed())
         self.compare_combo.activated.connect(lambda _index: self._on_source_choice_changed())
@@ -447,6 +456,7 @@ class WorkView(QWidget):
         self.actions_panel.set_is_quick(self.is_quick)
         kind = self.runner.work_kind(paths.root)
         self.actions_panel.set_is_score(kind == MediaKind.SCORE)
+        self.controller.has_recording = kind not in (MediaKind.MIDI, MediaKind.SCORE)
         self.stage.video_frame.set_has_video(kind == MediaKind.VIDEO)
         self.controller.stop_practice()
         self.controller.set_loop(None, None)
@@ -457,6 +467,9 @@ class WorkView(QWidget):
         self.controller.clock.duration = float(document.get("duration") or 0.0)
         self._rendered_source = None
         self._pending_mode = None
+        self._pending_silence = None
+        self._live_events = None
+        self.live_piano.set_events(None)
         position = self.settings.work_position(paths.root)
         self._pending_seek = position if position > 1.0 else None
         self._warn_about_optical_reading(paths, kind)
@@ -534,7 +547,13 @@ class WorkView(QWidget):
 
     def _load_pending_video(self) -> None:
         """Carga el video apenas el widget tiene contexto de render; antes mpv no puede abrir el vo."""
-        if self._pending_video is None or not self.video.is_ready_for_playback():
+        if not self.video.is_ready_for_playback():
+            return
+        if self._pending_silence is not None:
+            duration, self._pending_silence = self._pending_silence, None
+            self.controller.load_silence(duration)
+            return
+        if self._pending_video is None:
             return
         video, self._pending_video = self._pending_video, None
         self.controller.load(video)
@@ -555,10 +574,13 @@ class WorkView(QWidget):
         por qué."""
         if paths.audio_file.is_file():
             return paths.audio_file
+        duration = float(self.work_document.get("duration") or 0.0)
+        if kind in (MediaKind.MIDI, MediaKind.SCORE) and duration > 0 and self._is_live_piano_expected():
+            # Sin WAV, el piano en vivo toca las notas; mpv reproduce silencio para llevar el reloj.
+            self._pending_silence = duration
+            return None
         if kind in (MediaKind.MIDI, MediaKind.SCORE):
-            self.message_posted.emit(self.tr("This work has no rendered audio: the notes are shown but there is no "
-                                             "sound. Install fluidsynth and a General MIDI soundfont, then import "
-                                             "the file again."))
+            self._explain_missing_audio()
         else:
             self.message_posted.emit(self.tr("The audio of this work was not found. Run ./run.sh fetch again."))
         return None
@@ -588,6 +610,14 @@ class WorkView(QWidget):
         if self.paths is not None and not self.controller.is_terminated:
             self.settings.set_work_state(self.paths.root, self.controller.current_time(), self.controller.speed_percent)
         self.controller.pause()
+
+    def _explain_missing_audio(self) -> None:
+        self.message_posted.emit(self.tr("This work has no rendered audio: the notes are shown but there is no "
+                                         "sound. Install fluidsynth and a General MIDI soundfont, then import "
+                                         "the file again."))
+
+    def _is_live_piano_expected(self) -> bool:
+        return self.live_piano.is_ready() or self.live_piano.is_loading()
 
     def shutdown(self) -> None:
         """Idempotente: closeEvent puede llegar más de una vez y mpv ya no responde tras terminarlo."""
@@ -1051,9 +1081,23 @@ class WorkView(QWidget):
         for widget in self.stage.note_keyboards():
             widget.set_pedal(pedal)
         self._first_index = first
+        self._update_live_notes()
         self.wait_session.rebuild()
         self.refresh_statistics()
         self._update_measures()
+
+    def _update_live_notes(self) -> None:
+        """El piano en vivo toca la fuente principal; sus eventos se arman una vez por lectura de la fuente."""
+        loaded = self._note_cache.get(self.source_combo.currentText())
+        if loaded is None:
+            self._live_events = None
+            self.live_piano.set_events(None)
+            return
+        if self._live_events is None or self._live_events[0] is not loaded:
+            index = loaded.index
+            events = build_piano_events(index.starts, index.ends, index.pitches, index.velocities, loaded.pedal)
+            self._live_events = (loaded, events)
+        self.live_piano.set_events(self._live_events[1])
 
     def _on_source_choice_changed(self) -> None:
         self._rebuild_layers()
@@ -1123,6 +1167,11 @@ class WorkView(QWidget):
             self._pending_mode = None
             self.transport.set_listening(ListeningMode.ORIGINAL)
             return
+        if self.live_piano.is_ready():
+            self.audio_panel.set_status(
+                lambda: self.tr("Playing the notes of \"{source}\" with the live piano.").format(source=source))
+            self._apply_pending_mode()
+            return
         if self._rendered_source == source and self.controller.transcription_path is not None:
             self._apply_pending_mode()
             return
@@ -1147,6 +1196,20 @@ class WorkView(QWidget):
             self.controller.set_listening_mode(self._pending_mode)
             self.transport.set_listening(self._pending_mode)
             self._pending_mode = None
+
+    def _on_live_piano_ready(self) -> None:
+        """Lo que esperaba un render (o lo que ya sonaba con el WAV) pasa al piano en vivo."""
+        if self._pending_mode is not None:
+            self._start_render()
+
+    def _on_live_piano_failed(self, error: ErrorInfo) -> None:
+        """Se avisa una vez y se sigue con el WAV; si la obra no tiene WAV, se explica como antes."""
+        self.message_posted.emit(error_text(error))
+        if self.controller.is_silent_source():
+            self._explain_missing_audio()
+        if self.controller.listening_mode != ListeningMode.ORIGINAL and self._pending_mode is None:
+            self._pending_mode = self.controller.listening_mode
+            self._start_render()
 
     def _on_markers_error(self, error: ErrorInfo) -> None:
         self.message_posted.emit(error_text(error))
