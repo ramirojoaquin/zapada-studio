@@ -59,6 +59,7 @@ class PageLayout:
     unit_factor: float  # de las unidades internas de Verovio a las del SVG (para los límites de QtSvg)
     origin_x: float  # margen de la página en unidades del SVG: los límites de QtSvg no lo incluyen
     origin_y: float
+    ink: str
 
 
 @dataclass(frozen=True)
@@ -121,7 +122,42 @@ def _parse_page(svg: str, ink: str, name: str) -> PageLayout:
                 notes[element_id] = NoteGlyph(float(head.group(1)) * factor + origin_x, float(head.group(2)) * factor + origin_y,
                                               max(staff, 0), max(system, 0))
     return PageLayout(data, width, height, notes, tuple(measure_ids), tuple(system_ids), STAFF_SPACE * factor, factor,
-                      origin_x, origin_y)
+                      origin_x, origin_y, ink)
+
+
+_GROUP_TAG = re.compile(r"<g\b[^>]*>|</g>")
+
+
+def _group_end(markup: str, start: int) -> int:
+    """Posición justo después del `</g>` que cierra el `<g` que empieza en `start`."""
+    depth = 0
+    for tag in _GROUP_TAG.finditer(markup, start):
+        text = tag.group()
+        if text.endswith("/>"):
+            continue
+        depth += 1 if text.startswith("<g") else -1
+        if depth == 0:
+            return tag.end()
+    raise EngravingError("score-render-failed", name="note group")
+
+
+def tint_notes(page: PageLayout, colors_by_note: dict[str, str]) -> bytes:
+    """Un SVG con el mismo encuadre que la página pero solo con esas notas (cabeza, plica, alteración, puntillo,
+    corchete), pintadas del color que les toca. Se superpone a la página sin volver a grabarla."""
+    markup = page.svg.decode("utf-8")
+    first_system = _ELEMENT.search(markup)
+    head = markup[:first_system.start()]
+    open_groups = sum(1 for tag in _GROUP_TAG.findall(head) if tag.startswith("<g") and not tag.endswith("/>")
+                      ) - head.count("</g>")
+    parts = [head]
+    for note_id, color in colors_by_note.items():
+        start = markup.find(f'<g id="{note_id}"')
+        if start < 0:
+            continue
+        note = markup[start:_group_end(markup, start)]
+        parts.append(f'<g fill="{color}">{note.replace(page.ink, color)}</g>')
+    parts.append("</g>" * open_groups + "</svg>")
+    return "".join(parts).encode("utf-8")
 
 
 def engrave(musicxml: Path, layout: str, transpose: int, ink: str) -> EngravedScore:
