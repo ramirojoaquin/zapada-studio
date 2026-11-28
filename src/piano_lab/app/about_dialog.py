@@ -23,7 +23,7 @@ ICON_SIZE = 72
 
 # (nombre, página oficial, licencia). Licencias verificadas en los metadatos del paquete instalado (PySide6, mpv,
 # yt-dlp, NumPy, OpenCV, Transkun) o en el copyright del paquete del sistema o del motor incluido (libmpv, FFmpeg,
-# FluidSynth, Audiveris).
+# FluidSynth, sfizz, Audiveris) o en la licencia que publica el autor del piano (Salamander Grand Piano).
 COMPONENTS: tuple[tuple[str, str, str], ...] = (
     ("Qt / PySide6", "https://www.qt.io/qt-for-python", "LGPL-3.0 / GPL"),
     ("mpv (libmpv)", "https://mpv.io", "GPL-2.0+ / LGPL-2.1+"),
@@ -32,6 +32,8 @@ COMPONENTS: tuple[tuple[str, str, str], ...] = (
     ("Transkun", "https://github.com/Yujia-Yan/Skipping-The-Frame-Level", "MIT"),
     ("Audiveris", "https://github.com/Audiveris/audiveris", "AGPL-3.0"),
     ("FluidSynth", "https://www.fluidsynth.org", "LGPL-2.1+"),
+    ("sfizz", "https://sfz.tools/sfizz", "BSD-2-Clause"),
+    ("Salamander Grand Piano V3 (Alexander Holm)", "https://archive.org/details/SalamanderGrandPianoV3", "CC-BY-3.0"),
     ("OpenCV", "https://opencv.org", "Apache-2.0"),
     ("NumPy", "https://numpy.org", "BSD-3-Clause"),
 )

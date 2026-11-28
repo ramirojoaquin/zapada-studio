@@ -5,7 +5,8 @@ from pathlib import Path
 import numpy as np
 
 from piano_lab.app.clock import PlaybackClock
-from piano_lab.app.midi_render import build_fluidsynth_command, cached_wav_path, is_cache_current
+from piano_lab.app.midi_render import cached_wav_path, is_cache_current
+from piano_lab.soundfont import build_fluidsynth_command
 from piano_lab.app.note_index import NoteIndex, is_black_key
 from piano_lab.app.practice import LoopBounds, PracticeSession, has_loop_wrapped
 from piano_lab.app.shortcuts import SHORTCUTS
