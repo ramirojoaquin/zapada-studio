@@ -4,12 +4,18 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from PySide6.QtCore import QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QFontMetricsF, QImage, QMouseEvent, QPainter, QPen, QWheelEvent
+from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, Signal
+from PySide6.QtGui import (
+    QColor, QContextMenuEvent, QFont, QFontMetricsF, QImage, QMouseEvent, QPainter, QPen, QWheelEvent,
+)
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from piano_lab.app import theme
 from piano_lab.app.clock import PlaybackClock
+from piano_lab.app.hand_editing import (
+    BAND_BORDER_ALPHA, BAND_FILL_ALPHA, HALO_ALPHA, HandEditor, PointerGesture, halo_rects, lighten, rect_at_point,
+    rects_in_box,
+)
 from piano_lab.app.gpu import QuadBatch, RhiCanvas, TextAtlas, clip_rects, new_layer, premultiplied, snap_rects
 from piano_lab.app.keyboard import HAND_LEFT, HAND_RIGHT
 from piano_lab.app.note_index import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, NoteIndex, VisibleNotes, is_black_key
@@ -94,6 +100,7 @@ def build_roll_notes(visible: VisibleNotes, hands: np.ndarray | None, layer_colo
 class PianoRollWidget(RhiCanvas):
     seek_requested = Signal(float)
     window_changed = Signal(float)
+    context_menu_requested = Signal(QPoint)
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -110,12 +117,52 @@ class PianoRollWidget(RhiCanvas):
         self._spectrogram_keys: set[str] = set()
         self.marker_times: list[float] = []
         self.loop_range: tuple[float, float] | None = None
+        self._editor: HandEditor | None = None
+        self._gesture = PointerGesture()
+        self._band: QRectF | None = None
         self.setMinimumHeight(160)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self._label_font = QFont()
         self._label_font.setPixelSize(10)
         self._labels = TextAtlas(self._label_font, "roll.labels")
+
+    def set_editor(self, editor: HandEditor) -> None:
+        """Con editor, las notas de la primera fuente se pueden elegir con el mouse."""
+        self._editor = editor
+        editor.selection_changed.connect(self.update)
+        editor.hands_changed.connect(self.update)
+
+    def _editable_layer(self) -> RollLayer | None:
+        editor = self._editor
+        if editor is None or editor.index is None:
+            return None
+        return next((layer for layer in self.layers if layer.is_hand_colored and layer.index is editor.index), None)
+
+    def _note_rects(self, layer: RollLayer) -> tuple[np.ndarray, np.ndarray]:
+        """Posiciones y rectángulos (en píxeles del widget) de las notas visibles de la capa."""
+        plot = self.plot_rect()
+        start, end = window_bounds(self.clock.now(), self.window_seconds)
+        positions = layer.index.visible_positions(start, end)
+        rects, _colors = build_roll_notes(layer.index.take(positions), None, layer.color, plot, start,
+                                          plot.width() / (end - start), plot.height() / KEY_COUNT)
+        return positions, rects
+
+    def note_at(self, point: QPointF) -> int | None:
+        """Posición en el índice de la nota bajo el punto, o None."""
+        layer = self._editable_layer()
+        if layer is None or not self.is_notes_visible:
+            return None
+        positions, rects = self._note_rects(layer)
+        found = rect_at_point(rects, point.x(), point.y())
+        return None if found is None else int(positions[found])
+
+    def notes_in(self, box: QRectF) -> np.ndarray:
+        layer = self._editable_layer()
+        if layer is None or not self.is_notes_visible:
+            return np.zeros(0, dtype=np.int64)
+        positions, rects = self._note_rects(layer)
+        return positions[rects_in_box(rects, box)]
 
     def set_layers(self, layers: list[RollLayer]) -> None:
         self.layers = layers
@@ -253,6 +300,7 @@ class PianoRollWidget(RhiCanvas):
         if self.is_notes_visible:
             for layer in self.layers:
                 self._add_notes(batch, layer, plot, start, end, seconds_to_x, row_height)
+        self._add_band(batch, plot)
         self._add_header(batch, renderer, plot, start, end, seconds_to_x)
         self._keyboard_image(renderer, plot, row_height, now)
         batch.add_image("roll.keyboard", 0.0, 0.0, KEYBOARD_WIDTH + 1, height)
@@ -297,12 +345,31 @@ class PianoRollWidget(RhiCanvas):
 
     def _add_notes(self, batch: QuadBatch, layer: RollLayer, plot: QRectF, start: float, end: float,
                    seconds_to_x: float, row_height: float) -> None:
-        visible = layer.index.visible(start, end)
-        if len(visible.starts) == 0:
+        positions = layer.index.visible_positions(start, end)
+        if len(positions) == 0:
             return
+        visible = layer.index.take(positions)
         hands = getattr(visible, "hands", None) if layer.is_hand_colored else None
         rects, colors = build_roll_notes(visible, hands, layer.color, plot, start, seconds_to_x, row_height)
+        editor = self._editor
+        if editor is not None and layer.is_hand_colored and layer.index is editor.index and editor.has_selection():
+            selected = editor.mask[positions]
+            if selected.any():
+                self._add_snapped(batch, halo_rects(rects[selected]), np.full(4, HALO_ALPHA, dtype=np.float32), plot)
+                colors[selected] = lighten(colors[selected])
         self._add_snapped(batch, rects, colors, plot)
+
+    def _add_band(self, batch: QuadBatch, plot: QRectF) -> None:
+        """El rectángulo de selección mientras se arrastra."""
+        band = self._band
+        if band is None:
+            return
+        self._add_snapped(batch, [(band.x(), band.y(), band.width(), band.height())],
+                          np.full(4, BAND_FILL_ALPHA, dtype=np.float32), plot)
+        border = np.full(4, BAND_BORDER_ALPHA, dtype=np.float32)
+        edges = [(band.x(), band.y(), band.width(), 1.0), (band.x(), band.bottom() - 1, band.width(), 1.0),
+                 (band.x(), band.y(), 1.0, band.height()), (band.right() - 1, band.y(), 1.0, band.height())]
+        self._add_snapped(batch, edges, border, plot)
 
     def _add_header(self, batch: QuadBatch, renderer, plot: QRectF, start: float, end: float,
                     seconds_to_x: float) -> None:
@@ -327,12 +394,52 @@ class PianoRollWidget(RhiCanvas):
         self._labels.register(renderer)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
-        if event.button() == Qt.MouseButton.LeftButton and event.position().x() >= KEYBOARD_WIDTH:
-            self.seek_requested.emit(max(0.0, self.time_at_x(event.position().x())))
+        if event.button() != Qt.MouseButton.LeftButton or event.position().x() < KEYBOARD_WIDTH:
+            return
+        position = event.position()
+        if self._editable_layer() is None:
+            self.seek_requested.emit(max(0.0, self.time_at_x(position.x())))
+            return
+        self._gesture.begin(position, event.modifiers(), self.note_at(position))
+        if self._gesture.hit is None and not self._gesture.has_modifier():
+            self.seek_requested.emit(max(0.0, self.time_at_x(position.x())))
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
-        if event.buttons() & Qt.MouseButton.LeftButton and event.position().x() >= KEYBOARD_WIDTH:
-            self.seek_requested.emit(max(0.0, self.time_at_x(event.position().x())))
+        if not event.buttons() & Qt.MouseButton.LeftButton:
+            return
+        position = event.position()
+        kind = self._gesture.move(position)
+        if kind == "box":
+            self._band = self._gesture.box(position)
+            self.update()
+        elif (kind in ("scrub", "idle")) and position.x() >= KEYBOARD_WIDTH:
+            self.seek_requested.emit(max(0.0, self.time_at_x(position.x())))
+
+    def mouseReleaseEvent(self, event: QMouseEvent) -> None:
+        gesture, editor = self._gesture, self._editor
+        if event.button() != Qt.MouseButton.LeftButton or editor is None:
+            return
+        if gesture.kind == "box":
+            editor.select(self.notes_in(gesture.box(event.position())), gesture.selection_mode())
+        elif gesture.kind == "click":
+            if gesture.hit is not None:
+                editor.select([gesture.hit], gesture.selection_mode())
+            elif not gesture.has_modifier():
+                editor.clear()
+        self._band = None
+        gesture.reset()
+        self.update()
+
+    def contextMenuEvent(self, event: QContextMenuEvent) -> None:
+        """Clic derecho sobre una nota: si no estaba elegida pasa a ser la selección, y se ofrece el menú de manos."""
+        editor = self._editor
+        if editor is None:
+            return
+        hit = self.note_at(QPointF(event.pos()))
+        if hit is not None and not editor.mask[hit]:
+            editor.select([hit], "replace")
+        if editor.has_selection():
+            self.context_menu_requested.emit(event.globalPos())
 
     def wheelEvent(self, event: QWheelEvent) -> None:
         delta = event.angleDelta().y()

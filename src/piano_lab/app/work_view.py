@@ -14,8 +14,9 @@ from PySide6.QtWidgets import (
 
 from piano_lab import library
 from piano_lab.app import theme
+from piano_lab.app.hand_editing import HandEditor
 from piano_lab.app.jobs import JobQueue, JobStatus
-from piano_lab.app.keyboard import HandNoteIndex
+from piano_lab.app.keyboard import HAND_LEFT, HAND_RIGHT, HandNoteIndex
 from piano_lab.app.markers_store import MarkersDocument
 from piano_lab.app.midi_render import MidiRenderer
 from piano_lab.app.panels import AudioPanel, LoopsPanel, MarkersPanel, PracticePanel, WorkActionsPanel
@@ -27,7 +28,7 @@ from piano_lab.app.player import (
 )
 from piano_lab.app.settings import FULLSCREEN_KEYBOARD_CHOICES, FULLSCREEN_KEYBOARD_LABELS, AppSettings, settings_label
 from piano_lab.app.shortcuts import SHORTCUTS_BY_ID, translated
-from piano_lab.app.live_text import Text
+from piano_lab.app.live_text import Text, bind_text, on_language_change
 from piano_lab.app.notes_statistics import compute_statistics
 from piano_lab.app.sidebar import Sidebar
 from piano_lab.app.spectrogram import SpectrogramTiles
@@ -38,6 +39,7 @@ from piano_lab.app.view_state import VIEW_FILE_NAME, ViewSettings, ViewStateErro
 from piano_lab.app.work_loader import WorkSources, load_work_sources
 from piano_lab.app.workers import LatestTask
 from piano_lab.media import MediaKind
+from piano_lab.hand_overrides import HandOverrideSet
 from piano_lab.work import WorkPaths, load_work
 
 logger = logging.getLogger(__name__)
@@ -74,6 +76,7 @@ class LoadedSource:
     pedal: list[dict]
     measure_times: np.ndarray
     measure_numbers: np.ndarray
+    overrides: HandOverrideSet | None = None
 
 
 class WorkView(QWidget):
@@ -84,6 +87,7 @@ class WorkView(QWidget):
     title_changed = Signal(str)
     fullscreen_requested = Signal(bool)
     state_changed = Signal()
+    hands_changed = Signal()
 
     def __init__(self, queue: JobQueue, settings: AppSettings | None = None, runner: PipelineRunner | None = None,
                  parent: QWidget | None = None) -> None:
@@ -135,6 +139,7 @@ class WorkView(QWidget):
         self.actions_panel = WorkActionsPanel()
         self.sidebar = Sidebar()
         self._build_layout()
+        self._build_hand_editing()
         self._connect_signals()
         self.stage.set_floating_geometry(self.settings.floating_keyboard_geometry)
         self.stage.set_floating_aligned(self.settings.floating_keyboard_aligned)
@@ -307,7 +312,13 @@ class WorkView(QWidget):
             "toggle_sidebar": self.sidebar.toggle,
             "toggle_roll_view": lambda: self.set_roll_mode("scroll" if self.stage.roll_mode == "falling" else "falling"),
             "toggle_fullscreen": lambda: self.fullscreen_requested.emit(not self.is_fullscreen),
-            "exit_fullscreen": lambda: self.fullscreen_requested.emit(False),
+            "exit_fullscreen": self.escape,
+            "hand_left": lambda: self.move_selection_to_hand(HAND_LEFT),
+            "hand_right": lambda: self.move_selection_to_hand(HAND_RIGHT),
+            "hand_swap": self.swap_selection_hands,
+            "undo_hands": self.hand_editor.undo,
+            "redo_hands": self.hand_editor.redo,
+            "clear_selection": self.hand_editor.clear,
             "cycle_keyboard_placement": self.cycle_keyboard_placement,
             "keyboard_placement_hidden": lambda: self.set_keyboard_placement("hidden", is_announced=True),
             "keyboard_placement_overlay": lambda: self.set_keyboard_placement("overlay", is_announced=True),
@@ -322,6 +333,61 @@ class WorkView(QWidget):
         for key, _icon, action_id in SIDEBAR_PAGES:
             actions[action_id] = lambda name=key: self.sidebar.show_page(name)
         return actions
+
+    def _build_hand_editing(self) -> None:
+        """Selección de notas y corrección de manos: el editor es de esta vista y lo comparten el rollo, la cascada
+        y la barra de selección."""
+        self.hand_editor = HandEditor(self)
+        self.roll.set_editor(self.hand_editor)
+        self.falling.set_editor(self.hand_editor)
+        bar = self.stage.roll_toolbar.selection_bar
+        bar.left_requested.connect(lambda: self.move_selection_to_hand(HAND_LEFT))
+        bar.right_requested.connect(lambda: self.move_selection_to_hand(HAND_RIGHT))
+        bar.swap_requested.connect(self.swap_selection_hands)
+        bar.clear_requested.connect(self.hand_editor.clear)
+        self.hand_editor.selection_changed.connect(self._update_selection_bar)
+        self.hand_editor.hands_changed.connect(self._on_hands_changed)
+        self.hand_editor.save_failed.connect(lambda error: self.message_posted.emit(
+            self.tr("Could not save the hand changes: {error}").format(error=error)))
+        self.hand_menu = QMenu(self)
+        for text, handler in ((lambda: self.tr("Move to left hand"), lambda: self.move_selection_to_hand(HAND_LEFT)),
+                              (lambda: self.tr("Move to right hand"), lambda: self.move_selection_to_hand(HAND_RIGHT)),
+                              (lambda: self.tr("Swap hands"), self.swap_selection_hands)):
+            action = self.hand_menu.addAction("")
+            bind_text(action, text)
+            action.triggered.connect(handler)
+        for widget in (self.roll, self.falling):
+            widget.context_menu_requested.connect(self.hand_menu.popup)
+
+    def escape(self) -> None:
+        """Esc limpia la selección de notas; sin selección, sale de pantalla completa."""
+        if self.hand_editor.has_selection():
+            self.hand_editor.clear()
+        else:
+            self.fullscreen_requested.emit(False)
+
+    def move_selection_to_hand(self, code: int) -> None:
+        self.hand_editor.move_selection(code)
+
+    def swap_selection_hands(self) -> None:
+        self.hand_editor.swap_selection()
+
+    def hand_counts(self) -> tuple[int, int]:
+        """Notas de la izquierda y de la derecha en la fuente que se puede corregir (0, 0 si no hay)."""
+        index = self.hand_editor.index
+        return index.hand_counts() if index is not None else (0, 0)
+
+    def _update_selection_bar(self) -> None:
+        editor = self.hand_editor
+        left, right = editor.selected_hand_counts()
+        self.stage.roll_toolbar.selection_bar.set_selection(editor.count(), left, right)
+
+    def _on_hands_changed(self) -> None:
+        self._update_selection_bar()
+        self.refresh_statistics()
+        for widget in (*self.stage.visual_widgets(), self.stage.floating_keyboard.keyboard):
+            widget.update()
+        self.hands_changed.emit()
 
     def checked_state(self, action_id: str) -> bool | None:
         """Estado de las acciones que se marcan (encabezado y paleta); None si la acción no se marca."""
@@ -878,7 +944,8 @@ class WorkView(QWidget):
     def _on_sources_loaded(self, loaded: WorkSources) -> None:
         for data in loaded.sources:
             self._note_cache[data.name] = LoadedSource(data.modified_ns, HandNoteIndex.from_arrays(data.arrays),
-                                                       data.pedal, data.measure_times, data.measure_numbers)
+                                                       data.pedal, data.measure_times, data.measure_numbers,
+                                                       data.overrides)
             self._failed_sources.pop(data.name, None)
             if data.measures_error:
                 logger.error("Obra %s: %s", self.paths.root, data.measures_error)
@@ -903,15 +970,21 @@ class WorkView(QWidget):
         layers: list[RollLayer] = []
         indexes: list[HandNoteIndex] = []
         pedal: list[dict] = []
+        editable: tuple[HandNoteIndex, HandOverrideSet | None, Path] | None = None
         for position, name in enumerate(self._shown_sources()):
             loaded = self._note_cache.get(name)
             if loaded is None:
                 continue
             if position == 0:
                 pedal = loaded.pedal
+                editable = (loaded.index, loaded.overrides, self.paths.notes_file(name))
             indexes.append(loaded.index)
             layers.append(RollLayer(name, loaded.index, source_color(name, is_second=position == 1),
                                     is_hand_colored=position == 0))
+        if editable:
+            self.hand_editor.bind(*editable)
+        else:
+            self.hand_editor.bind(None, None, None)
         self.roll.set_layers(layers)
         first = indexes[0] if indexes else None
         second = indexes[1] if len(indexes) > 1 else None

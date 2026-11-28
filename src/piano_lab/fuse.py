@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from piano_lab.hands import split_hands
-from piano_lab.notes_io import read_notes_file, write_midi_file, write_notes_file
+from piano_lab.notes_io import apply_saved_hands, read_notes_file, write_midi_file, write_notes_file
 from piano_lab.progress import PlannedStep, ProgressReporter
 from piano_lab.work import load_work
 
@@ -194,7 +194,7 @@ def main(arguments: list[str]) -> int:
         fused, pedal, summary = fuse_notes(video_notes, audio_notes, audio_pedal, offset)
     with reporter.step("write-notes"):
         write_notes_file(paths.notes_file("fused"), "fused", fused, pedal)
-        write_midi_file(paths.midi_file("fused"), fused, pedal)
+        write_midi_file(paths.midi_file("fused"), apply_saved_hands(paths.notes_file("fused"), fused), pedal)
     print(format_report(stats, summary), file=sys.stderr)
     print(f"Listo: {paths.midi_file('fused')} ({len(fused)} notas, {len(pedal)} tramos de pedal)", file=sys.stderr)
     return 0

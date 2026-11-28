@@ -4,13 +4,17 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QImage, QMouseEvent, QPainter, QPen, QWheelEvent
+from PySide6.QtCore import QPoint, QPointF, QRectF, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QContextMenuEvent, QFont, QImage, QMouseEvent, QPainter, QPen, QWheelEvent
 from PySide6.QtWidgets import QWidget
 
 from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.gpu import QuadBatch, TextAtlas, new_layer, premultiplied
 from piano_lab.app.key_geometry import KeyGeometry
+from piano_lab.app.hand_editing import (
+    BAND_BORDER_ALPHA, BAND_FILL_ALPHA, HALO_ALPHA, HALO_MARGIN, HandEditor, PointerGesture, halo_rects, lighten,
+    rect_at_point, rects_in_box,
+)
 from piano_lab.app.keyboard import HAND_UNKNOWN, VisualWidget, tr
 from piano_lab.app.live_text import bind_tooltip
 from piano_lab.app.note_index import HIGHEST_PITCH, LOWEST_PITCH, VisibleNotes
@@ -62,6 +66,7 @@ class NoteQuads:
     radii: np.ndarray
     glow_rects: np.ndarray
     glow_colors: np.ndarray
+    kept: np.ndarray | None = None  # posición, entre las notas visibles, de cada rectángulo
 
 
 def build_note_quads(visible: VisibleNotes, columns: KeyColumns, now: float, height: float, lookahead: float,
@@ -98,7 +103,7 @@ def build_note_quads(visible: VisibleNotes, columns: KeyColumns, now: float, hei
     glow_rects = np.stack([left - 2.0, np.full(len(key), height - GLOW_HEIGHT), width + 4.0,
                            np.full(len(key), float(GLOW_HEIGHT))], axis=1)[active]
     glow_colors = colors.glows[source, hand][active]
-    return NoteQuads(rects, note_colors[keep], radii, glow_rects, glow_colors)
+    return NoteQuads(rects, note_colors[keep], radii, glow_rects, glow_colors, np.flatnonzero(keep))
 
 
 class FallingRollWidget(VisualWidget):
@@ -106,6 +111,7 @@ class FallingRollWidget(VisualWidget):
 
     lookahead_changed = Signal(float)
     seek_requested = Signal(float)
+    context_menu_requested = Signal(QPoint)
 
     def __init__(self, clock: PlaybackClock | None = None, parent: QWidget | None = None) -> None:
         super().__init__(clock, parent)
@@ -129,8 +135,13 @@ class FallingRollWidget(VisualWidget):
         self._labels = TextAtlas(label_font, "falling.labels")
         self._drag_start_y: float | None = None
         self._drag_start_time = 0.0
+        self._editor: HandEditor | None = None
+        self._gesture = PointerGesture()
+        self._band: QRectF | None = None
         self.setMinimumHeight(120)
-        bind_tooltip(self, lambda: tr("Wheel: seek. Ctrl+wheel: change how much of the future is visible. Drag: scrub."))
+        bind_tooltip(self, lambda: tr(
+            "Wheel: seek. Ctrl+wheel: change how much of the future is visible. Drag: scrub. "
+            "Click: select a note. Shift+click: add or remove. Ctrl+drag: select a box. Right click: change hand."))
 
     def sizeHint(self) -> QSize:
         return QSize(880, 420)
@@ -142,6 +153,41 @@ class FallingRollWidget(VisualWidget):
         self._lookahead = clamped
         self.lookahead_changed.emit(clamped)
         self.update()
+
+    def set_editor(self, editor: HandEditor) -> None:
+        """Con editor, las notas de la primera fuente se pueden elegir con el mouse."""
+        self._editor = editor
+        editor.selection_changed.connect(self.update)
+        editor.hands_changed.connect(self.update)
+
+    def _editable_quads(self, now: float) -> tuple[np.ndarray, NoteQuads | None]:
+        """Posiciones de las notas visibles de la primera fuente y sus rectángulos."""
+        index = self._index
+        if self._editor is None or index is None or index is not self._editor.index or len(index) == 0:
+            return np.zeros(0, dtype=np.int64), None
+        positions = index.visible_positions(now, now + self._lookahead)
+        is_split = self._second_index is not None and len(self._second_index) > 0
+        quads = build_note_quads(index.take(positions), self._key_columns(), now, float(self.height()),
+                                 self._lookahead, 0, is_split, self._note_colors())
+        return positions, quads
+
+    def note_at(self, point: QPointF) -> int | None:
+        """Posición en el índice de la nota bajo el punto, o None."""
+        if not self.is_notes_visible:
+            return None
+        positions, quads = self._editable_quads(self.current_time())
+        if quads is None:
+            return None
+        found = rect_at_point(quads.rects, point.x(), point.y())
+        return None if found is None else int(positions[quads.kept[found]])
+
+    def notes_in(self, box: QRectF) -> np.ndarray:
+        if not self.is_notes_visible:
+            return np.zeros(0, dtype=np.int64)
+        positions, quads = self._editable_quads(self.current_time())
+        if quads is None:
+            return np.zeros(0, dtype=np.int64)
+        return positions[quads.kept[rects_in_box(quads.rects, box)]]
 
     def lookahead(self) -> float:
         return self._lookahead
@@ -260,6 +306,7 @@ class FallingRollWidget(VisualWidget):
             self._add_notes(batch, self._second_index, now, 1, True)
         else:
             self._add_notes(batch, self._index, now, 0, False)
+        self._add_band(batch)
         fade_height = float(min(TOP_FADE_HEIGHT, self.height() // 4))
         clear = QColor(self._palette.background)
         clear.setAlpha(0)
@@ -333,16 +380,36 @@ class FallingRollWidget(VisualWidget):
     def _add_notes(self, batch: QuadBatch, index, now: float, source: int, is_split: bool) -> None:
         if index is None or len(index) == 0:
             return
-        visible = index.visible(now, now + self._lookahead)
-        quads = build_note_quads(visible, self._key_columns(), now, float(self.height()), self._lookahead, source,
-                                 is_split, self._note_colors())
+        positions = index.visible_positions(now, now + self._lookahead)
+        quads = build_note_quads(index.take(positions), self._key_columns(), now, float(self.height()),
+                                 self._lookahead, source, is_split, self._note_colors())
         if quads is None:
             return
-        batch.add_shapes(quads.rects, quads.colors, radius=quads.radii)
+        colors = quads.colors
+        editor = self._editor
+        if editor is not None and source == 0 and index is editor.index and editor.has_selection():
+            selected = editor.mask[positions[quads.kept]]
+            if selected.any():
+                batch.add_shapes(halo_rects(quads.rects[selected]), np.full(4, HALO_ALPHA, dtype=np.float32),
+                                 radius=quads.radii[selected] + HALO_MARGIN)
+                colors = colors.copy()
+                colors[selected] = lighten(colors[selected])
+        batch.add_shapes(quads.rects, colors, radius=quads.radii)
         if len(quads.glow_rects):
             height = float(self.height())
             batch.add_shapes(quads.glow_rects, np.zeros_like(quads.glow_colors), colors1=quads.glow_colors,
                              gradient=np.tile([height - GLOW_HEIGHT, height], (len(quads.glow_rects), 1)))
+
+    def _add_band(self, batch: QuadBatch) -> None:
+        """El rectángulo de selección mientras se arrastra."""
+        band = self._band
+        if band is None:
+            return
+        batch.add_shapes(np.array([[band.x(), band.y(), band.width(), band.height()]]),
+                         np.full(4, BAND_FILL_ALPHA, dtype=np.float32))
+        edges = np.array([(band.x(), band.y(), band.width(), 1.0), (band.x(), band.bottom() - 1, band.width(), 1.0),
+                          (band.x(), band.y(), 1.0, band.height()), (band.right() - 1, band.y(), 1.0, band.height())])
+        batch.add_shapes(edges, np.full(4, BAND_BORDER_ALPHA, dtype=np.float32))
 
     def wheelEvent(self, event: QWheelEvent) -> None:
         delta = event.angleDelta().y()
@@ -356,18 +423,58 @@ class FallingRollWidget(VisualWidget):
             self.seek_requested.emit(max(0.0, target))
         event.accept()
 
+    def _start_scrub(self, y: float) -> None:
+        self._drag_start_y = y
+        self._drag_start_time = self.current_time()
+
     def mousePressEvent(self, event: QMouseEvent) -> None:
-        if event.button() == Qt.MouseButton.LeftButton:
-            self._drag_start_y = event.position().y()
-            self._drag_start_time = self.current_time()
+        if event.button() != Qt.MouseButton.LeftButton:
+            return
+        position = event.position()
+        self._start_scrub(position.y())
+        if self._editor is None:
             self.setCursor(Qt.CursorShape.ClosedHandCursor)
+            return
+        self._gesture.begin(position, event.modifiers(), self.note_at(position))
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
-        if self._drag_start_y is not None:
-            moved = event.position().y() - self._drag_start_y
+        if self._drag_start_y is None:
+            return
+        position = event.position()
+        kind = self._gesture.move(position) if self._editor is not None else "scrub"
+        if kind == "box":
+            self._band = self._gesture.box(position)
+            self.update()
+        elif kind == "scrub":
+            self.setCursor(Qt.CursorShape.ClosedHandCursor)
+            moved = position.y() - self._drag_start_y
             self.seek_requested.emit(max(0.0, self._drag_start_time + moved * self._lookahead / self.height()))
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
-        if event.button() == Qt.MouseButton.LeftButton:
-            self._drag_start_y = None
-            self.setCursor(Qt.CursorShape.ArrowCursor)
+        if event.button() != Qt.MouseButton.LeftButton:
+            return
+        gesture, editor = self._gesture, self._editor
+        if editor is not None:
+            if gesture.kind == "box":
+                editor.select(self.notes_in(gesture.box(event.position())), gesture.selection_mode())
+            elif gesture.kind == "click":
+                if gesture.hit is not None:
+                    editor.select([gesture.hit], gesture.selection_mode())
+                elif not gesture.has_modifier():
+                    editor.clear()
+            self._band = None
+            gesture.reset()
+            self.update()
+        self._drag_start_y = None
+        self.setCursor(Qt.CursorShape.ArrowCursor)
+
+    def contextMenuEvent(self, event: QContextMenuEvent) -> None:
+        """Clic derecho sobre una nota: si no estaba elegida pasa a ser la selección, y se ofrece el menú de manos."""
+        editor = self._editor
+        if editor is None:
+            return
+        hit = self.note_at(QPointF(event.pos()))
+        if hit is not None and not editor.mask[hit]:
+            editor.select([hit], "replace")
+        if editor.has_selection():
+            self.context_menu_requested.emit(event.globalPos())

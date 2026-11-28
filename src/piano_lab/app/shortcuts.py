@@ -9,6 +9,7 @@ from PySide6.QtCore import QCoreApplication, QT_TRANSLATE_NOOP
 PLAYBACK = QT_TRANSLATE_NOOP("Shortcuts", "Playback")
 MARKERS = QT_TRANSLATE_NOOP("Shortcuts", "Markers and loops")
 VIEW = QT_TRANSLATE_NOOP("Shortcuts", "View")
+HANDS = QT_TRANSLATE_NOOP("Shortcuts", "Hands")
 WORK = QT_TRANSLATE_NOOP("Shortcuts", "Work")
 APP = QT_TRANSLATE_NOOP("Shortcuts", "App")
 
@@ -111,6 +112,17 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
     _spec("show_work", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Open the Work panel"), (), "ph.sliders-horizontal"),
     _spec("toggle_jobs", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide jobs"), ("Ctrl+J",), "ph.queue",
           is_checkable=True),
+    _spec("hand_left", HANDS, QT_TRANSLATE_NOOP("Shortcuts", "Move selected notes to the left hand"), ("1",),
+          "ph.arrow-fat-left"),
+    _spec("hand_right", HANDS, QT_TRANSLATE_NOOP("Shortcuts", "Move selected notes to the right hand"), ("2",),
+          "ph.arrow-fat-right"),
+    _spec("hand_swap", HANDS, QT_TRANSLATE_NOOP("Shortcuts", "Swap the hands of the selected notes"), ("X",),
+          "ph.arrows-left-right"),
+    _spec("undo_hands", HANDS, QT_TRANSLATE_NOOP("Shortcuts", "Undo the last hand change"), ("Ctrl+Z",),
+          "ph.arrow-u-up-left"),
+    _spec("redo_hands", HANDS, QT_TRANSLATE_NOOP("Shortcuts", "Redo the hand change"), ("Ctrl+Shift+Z", "Ctrl+Y"),
+          "ph.arrow-u-up-right"),
+    _spec("clear_selection", HANDS, QT_TRANSLATE_NOOP("Shortcuts", "Clear the note selection"), (), "ph.x"),
     _spec("reload_sources", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Reload note sources"), ("F5",), "ph.arrows-clockwise"),
     _spec("show_library", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Back to the library"), ("Ctrl+B",), "ph.arrow-left"),
     _spec("new_from_url", WORK, QT_TRANSLATE_NOOP("Shortcuts", "New work from URL"), ("Ctrl+N",), "ph.link"),
