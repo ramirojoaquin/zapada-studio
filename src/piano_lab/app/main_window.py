@@ -621,6 +621,7 @@ def run() -> int:
     application.setApplicationName("piano-lab")
     application.setApplicationDisplayName("PianoLab")
     application.setDesktopFileName("piano-lab")
+    application.aboutToQuit.connect(shutdown_process_pool)
     settings = AppSettings()
     install_language(settings.language)
     theme.apply_dark_theme(application)

@@ -8,6 +8,8 @@ from __future__ import annotations
 import json
 import multiprocessing
 import os
+import threading
+import time
 from concurrent.futures import Future, ProcessPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -79,14 +81,29 @@ def background_process_count(cpu_count: int | None) -> int:
 
 
 PROCESS_COUNT = background_process_count(os.cpu_count())
+PARENT_WATCH_SECONDS = 1.0
 _executor: ProcessPoolExecutor | None = None
+
+
+def _exit_with_parent(parent_pid: int) -> None:
+    """Initializer de cada proceso del pool: un hilo vigila que os.getppid() siga siendo la app y, si la app murió
+    (aunque sea abruptamente), el trabajador termina. Recibe el pid de la app para cubrir también una muerte previa
+    al arranque del trabajador."""
+
+    def exit_when_parent_gone() -> None:
+        while os.getppid() == parent_pid:
+            time.sleep(PARENT_WATCH_SECONDS)
+        os._exit(0)
+
+    threading.Thread(target=exit_when_parent_gone, name="vigilante-del-padre", daemon=True).start()
 
 
 def process_pool() -> ProcessPoolExecutor:
     """Procesos creados con spawn, igual en Linux y en Windows: un fork de un proceso con hilos de Qt no es seguro."""
     global _executor
     if _executor is None:
-        _executor = ProcessPoolExecutor(max_workers=PROCESS_COUNT, mp_context=multiprocessing.get_context("spawn"))
+        _executor = ProcessPoolExecutor(max_workers=PROCESS_COUNT, mp_context=multiprocessing.get_context("spawn"),
+                                        initializer=_exit_with_parent, initargs=(os.getpid(),))
     return _executor
 
 
