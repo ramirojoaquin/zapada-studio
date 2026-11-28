@@ -36,6 +36,9 @@ NOTE_TYPE_WHOLES = {
     "breve": Fraction(2), "whole": Fraction(1), "half": Fraction(1, 2), "quarter": Fraction(1, 4), "eighth": Fraction(1, 8),
     "16th": Fraction(1, 16), "32nd": Fraction(1, 32), "64th": Fraction(1, 64), "128th": Fraction(1, 128),
 }
+# Un grupo de n notas iguales que ocupan el tiempo de m del mismo valor: 3:2 (tresillo) y 6:4 (seisillo de semicorcheas o menores)
+IMPLICIT_TUPLETS = ((6, 4), (3, 2))
+SEXTUPLET_MAX_TYPES = ("16th", "32nd", "64th", "128th")
 # Elementos de un compás que van al final, después de las voces
 TRAILING_TAGS = {"barline"}
 # Orden de los hijos de <attributes> según el esquema, para insertar <time> donde corresponde
@@ -83,6 +86,8 @@ class RepairReport:
     events_dropped: int = 0
     events_merged: int = 0
     tuplets_completed: int = 0
+    tuplets_inferred: int = 0
+    measures_repaired: int = 0
     meters: list[tuple[int, str]] = field(default_factory=list)
 
 
@@ -437,6 +442,106 @@ def figure_for_duration(length: Fraction) -> tuple[str, int] | None:
     return None
 
 
+def has_explicit_tuplets(content: MeasureContent) -> bool:
+    return any(tuplet_ratio(event, content.divisions) is not None for event in content.events)
+
+
+def infer_implicit_tuplets(content: MeasureContent, reference: Fraction, explicit_seen: bool) -> int:
+    """Convierte en tresillos (o seisillos) las voces que se pasan del compás porque la partitura no imprime el "3".
+
+    Un tresillo implícito ("simile") deja grupos de notas iguales que Audiveris lee como figuras comunes: la voz se pasa
+    del compás y, sin esto, el reparador descartaría las notas que sobran. Por cada voz que se pasa se agrupan las notas
+    contiguas e iguales de a 3 (3:2) o de a 6 (6:4 en semicorcheas o menores) y se acepta la lectura solo si la voz
+    cabe en el compás y, además, lo llena justo o la parte ya trae tresillos explícitos. Las notas de otra voz no se
+    tocan. Devuelve los grupos creados.
+    """
+    limit = reference * content.divisions * 4
+    created = 0
+    for key in sorted({(event.staff, event.voice) for event in content.events}):
+        voice_events = sorted((event for event in content.events if (event.staff, event.voice) == key), key=lambda item: item.start)
+        if not voice_events or max(event.start + event.duration for event in voice_events) <= limit:
+            continue
+        plan = _plan_implicit_groups(voice_events)
+        if not plan:
+            continue
+        shrink = sum(event.duration - event.duration * normal // actual for group, actual, normal in plan for event in group)
+        new_end = max(event.start + event.duration for event in voice_events) - shrink
+        if new_end > limit or (new_end != limit and not explicit_seen):
+            continue
+        _apply_implicit_groups(voice_events, plan)
+        created += len(plan)
+    return created
+
+
+def _plan_implicit_groups(voice_events: list[VoiceEvent]) -> list[tuple[list[VoiceEvent], int, int]]:
+    """Grupos (eventos, actual, normal) candidatos: tramos de notas contiguas con la misma figura y duración, sin puntillo."""
+    plan: list[tuple[list[VoiceEvent], int, int]] = []
+    run: list[VoiceEvent] = []
+
+    def close_run() -> None:
+        position = 0
+        note_type = run[0].elements[0].findtext("type") if run else None
+        for actual, normal in IMPLICIT_TUPLETS:
+            if actual == 6 and note_type not in SEXTUPLET_MAX_TYPES:
+                continue
+            while len(run) - position >= actual and (actual == 3 or (len(run) - position) % 6 == 0):
+                group = run[position:position + actual]
+                if all(event.duration * normal % actual == 0 for event in group):
+                    plan.append((group, actual, normal))
+                position += actual
+        run.clear()
+
+    for event in voice_events:
+        note = event.elements[0]
+        plain = (event.duration > 0 and note.find("grace") is None and note.find("time-modification") is None
+                 and note.find("dot") is None and note.findtext("type") in NOTE_TYPE_WHOLES)
+        same = run and event.duration == run[0].duration and note.findtext("type") == run[0].elements[0].findtext("type") \
+            and event.start == run[-1].start + run[-1].duration
+        if plain and (not run or same):
+            run.append(event)
+            continue
+        close_run()
+        if plain:
+            run.append(event)
+    close_run()
+    return plan
+
+
+def _apply_implicit_groups(voice_events: list[VoiceEvent], plan: list[tuple[list[VoiceEvent], int, int]]) -> None:
+    group_of = {id(event): (index, actual, normal) for index, (group, actual, normal) in enumerate(plan) for event in group}
+    shift = 0
+    for event in voice_events:
+        event.start -= shift
+        found = group_of.get(id(event))
+        if found is None:
+            continue
+        _, actual, normal = found
+        scaled = event.duration * normal // actual
+        shift += event.duration - scaled
+        event.duration = scaled
+        for element in event.elements:
+            element.find("duration").text = str(scaled)
+            _set_time_modification(element, actual, normal)
+    for group, _, _ in plan:
+        _notations(group[0].elements[0]).append(ET.Element("tuplet", {"type": "start", "number": "1"}))
+        _notations(group[-1].elements[0]).append(ET.Element("tuplet", {"type": "stop", "number": "1"}))
+
+
+def _set_time_modification(note: ET.Element, actual: int, normal: int) -> None:
+    modification = ET.Element("time-modification")
+    ET.SubElement(modification, "actual-notes").text = str(actual)
+    ET.SubElement(modification, "normal-notes").text = str(normal)
+    after = max((index for index, child in enumerate(note) if child.tag in ("type", "dot", "accidental")), default=len(note) - 1)
+    note.insert(after + 1, modification)
+
+
+def scale_divisions(part: ET.Element, factor: int) -> None:
+    """Multiplica las divisiones de la parte (y toda duración) para que un tercio de figura caiga en un entero."""
+    for element in part.iter():
+        if element.tag in ("divisions", "duration") and element.text:
+            element.text = str(int(element.text) * factor)
+
+
 @dataclass
 class MeasureRepair:
     dropped: int = 0
@@ -534,15 +639,27 @@ def _forward_element(duration: int, voice: str, staff: str) -> ET.Element:
     return element
 
 
-def repair_part(part: ET.Element) -> RepairReport:
-    measures = part.findall("measure")
-    report = RepairReport(measures=len(measures))
+def infer_part_tuplets(contents: list[MeasureContent], declared_meters: list[tuple[int, int] | None]) -> list[int]:
+    """Tresillos implícitos por compás, tomando como largo de referencia el compás declarado (el último que se leyó)."""
+    explicit_seen = False
+    created: list[int] = []
+    for content, meter in zip(contents, declared_meters):
+        count = 0
+        if meter is not None:
+            count = infer_implicit_tuplets(content, Fraction(*meter), explicit_seen)
+        explicit_seen = explicit_seen or count > 0 or has_explicit_tuplets(content)
+        created.append(count)
+    return created
+
+
+def read_part(part: ET.Element) -> tuple[list[MeasureContent], list[Fraction | None], list[tuple[int, int] | None]]:
+    """Contenido de cada compás, el largo que declara su símbolo de compás (si lo trae) y el compás vigente."""
     divisions = 1
     contents: list[MeasureContent] = []
     declared: list[Fraction | None] = []
-    previous_meter: tuple[int, int] | None = None
     declared_meters: list[tuple[int, int] | None] = []
-    for measure in measures:
+    previous_meter: tuple[int, int] | None = None
+    for measure in part.findall("measure"):
         for found in measure.findall("attributes/divisions"):
             divisions = int(found.text)
         contents.append(read_measure(measure, divisions))
@@ -551,7 +668,26 @@ def repair_part(part: ET.Element) -> RepairReport:
             previous_meter = (int(time_element.findtext("beats")), int(time_element.findtext("beat-type")))
         declared_meters.append(previous_meter)
         declared.append(declared_length(measure))
+    return contents, declared, declared_meters
 
+
+def has_overflowing_voice(contents: list[MeasureContent], declared_meters: list[tuple[int, int] | None]) -> bool:
+    return any(
+        meter is not None and end > Fraction(*meter) * content.divisions * 4
+        for content, meter in zip(contents, declared_meters) for end in content.voice_ends().values()
+    )
+
+
+def repair_part(part: ET.Element) -> RepairReport:
+    measures = part.findall("measure")
+    report = RepairReport(measures=len(measures))
+    contents, declared, declared_meters = read_part(part)
+    if has_overflowing_voice(contents, declared_meters) and any(content.divisions % 3 for content in contents):
+        scale_divisions(part, 3)
+        contents, declared, declared_meters = read_part(part)
+
+    tuplets_by_measure = infer_part_tuplets(contents, declared_meters)
+    report.tuplets_inferred += sum(tuplets_by_measure)
     voice_ends = [[Fraction(end, content.divisions * 4) for end in content.voice_ends().values()] for content in contents]
     lengths = infer_measure_lengths(voice_ends, declared)
 
@@ -576,6 +712,8 @@ def repair_part(part: ET.Element) -> RepairReport:
         report.tuplets_completed += repair.tuplets_completed
         if repair.dropped or repair.merged:
             report.measures_rebuilt += 1
+        if repair.dropped or repair.merged or repair.tuplets_completed or tuplets_by_measure[index]:
+            report.measures_repaired += 1
     return report
 
 
@@ -590,6 +728,8 @@ def repair_musicxml(source: Path, target: Path) -> RepairReport:
         report.measures_rebuilt += part_report.measures_rebuilt
         report.events_merged += part_report.events_merged
         report.tuplets_completed += part_report.tuplets_completed
+        report.tuplets_inferred += part_report.tuplets_inferred
+        report.measures_repaired += part_report.measures_repaired
         report.events_dropped += part_report.events_dropped
         report.meters.extend(part_report.meters)
     target.parent.mkdir(parents=True, exist_ok=True)

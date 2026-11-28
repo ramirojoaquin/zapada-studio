@@ -177,9 +177,9 @@ def main() -> int:
     print(f"  MIDI:     {summary['midi']}", file=sys.stderr)
     repair: RepairReport | None = summary["repair"]
     if repair is not None:
-        print(f"  Reparación: {repair.time_signatures_set} cambios de compás, {repair.tuplets_completed} tresillos "
-              f"completados, {repair.events_dropped} notas descartadas en {repair.measures_rebuilt} compases",
-              file=sys.stderr)
+        print(f"  Reparación: {repair.time_signatures_set} cambios de compás, {repair.tuplets_inferred} tresillos "
+              f"inferidos, {repair.tuplets_completed} completados, {repair.events_dropped} notas descartadas, "
+              f"{repair.measures_repaired} compases reparados", file=sys.stderr)
     if "pdf_error" in summary:
         print(f"  PDF: falló. {summary['pdf_error']}", file=sys.stderr)
         return 2

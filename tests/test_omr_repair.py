@@ -182,3 +182,82 @@ def test_figure_for_duration_knows_dots():
 
     assert figure_for_duration(Fraction(3, 8)) == ("quarter", 1)
     assert figure_for_duration(Fraction(1, 12)) is None
+
+
+def eighth(duration: int, pitch: str = "C", voice: str = "1", staff: str = "1", modified: bool = False) -> str:
+    modification = "<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>" if modified else ""
+    return (f"<note><pitch><step>{pitch}</step><octave>4</octave></pitch><duration>{duration}</duration>"
+            f"<voice>{voice}</voice><type>eighth</type>{modification}<staff>{staff}</staff></note>")
+
+
+def sixteenth(duration: int, voice: str = "1") -> str:
+    return (f"<note><pitch><step>D</step><octave>4</octave></pitch><duration>{duration}</duration>"
+            f"<voice>{voice}</voice><type>16th</type><staff>1</staff></note>")
+
+
+def repair_to_notes(tmp_path, measures, time="<time><beats>2</beats><beat-type>2</beat-type></time>", divisions=12):
+    source = tmp_path / "in.musicxml"
+    text = make_score(measures, first_time=time).replace("<divisions>12</divisions>", f"<divisions>{divisions}</divisions>")
+    source.write_text(text, encoding="utf-8")
+    target = tmp_path / "out.musicxml"
+    report = repair_musicxml(source, target)
+    return report, ET.parse(target).getroot()
+
+
+def voice_notes(root, measure_index=0, voice="1"):
+    measure = root.findall("part/measure")[measure_index]
+    return [note for note in measure.findall("note") if note.findtext("voice") == voice]
+
+
+def test_implicit_triplets_in_cut_time_keep_all_twelve_notes(tmp_path):
+    # 12 corcheas de 6 divisiones en 2/2 (8 corcheas de compás): cuatro tresillos que la partitura no rotula
+    report, root = repair_to_notes(tmp_path, [eighth(6) * 12])
+    notes = voice_notes(root)
+    assert len(notes) == 12
+    assert {note.findtext("duration") for note in notes} == {"4"}
+    assert all(note.findtext("time-modification/actual-notes") == "3" for note in notes)
+    assert [t.get("type") for t in root.iter("tuplet")] == ["start", "stop"] * 4
+    assert report.tuplets_inferred == 4 and report.events_dropped == 0 and report.measures_repaired == 1
+
+
+def test_implicit_triplets_in_common_time_fill_the_measure(tmp_path):
+    report, root = repair_to_notes(tmp_path, [eighth(6) * 12], time="<time><beats>4</beats><beat-type>4</beat-type></time>")
+    assert len(voice_notes(root)) == 12 and report.tuplets_inferred == 4 and report.events_dropped == 0
+
+
+def test_implicit_triplets_scale_divisions_when_a_third_of_a_note_is_not_whole(tmp_path):
+    # divisions=4: la corchea dura 2 y un tercio no cae en un entero; el reparador multiplica las divisiones por 3
+    report, root = repair_to_notes(tmp_path, [eighth(2) * 12], divisions=4)
+    notes = voice_notes(root)
+    assert len(notes) == 12 and report.tuplets_inferred == 4
+    assert root.findtext("part/measure/attributes/divisions") == "12"
+    assert {note.findtext("duration") for note in notes} == {"4"}
+
+
+def test_sixteenths_in_groups_of_six_become_a_sextuplet_reading(tmp_path):
+    # 4/4 (48 divisiones): 12 semicorcheas de 3 ocupan 36, el resto son 2 negras; como seisillos ocupan 24 y con las 2 negras llenan 48
+    quarter = ("<note><pitch><step>E</step><octave>4</octave></pitch><duration>12</duration>"
+               "<voice>1</voice><type>quarter</type><staff>1</staff></note>")
+    measure = sixteenth(3) * 12 + quarter * 2
+    report, root = repair_to_notes(tmp_path, [measure], time="<time><beats>4</beats><beat-type>4</beat-type></time>")
+    # el grupo 6:4 completo se normaliza a dos 3:2 de semicorcheas (la proporción mínima con la que cierra)
+    modified = [note for note in voice_notes(root) if note.find("time-modification") is not None]
+    assert len(modified) == 12 and {note.findtext("duration") for note in modified} == {"2"}
+    assert report.tuplets_inferred == 2 and report.events_dropped == 0
+
+
+def test_overflow_that_is_not_a_triplet_reading_is_cut_and_counted(tmp_path):
+    # 9 corcheas en 4/4 (caben 8): como tresillos ocuparían 6, no llenan el compás y no hay tresillos explícitos antes
+    report, root = repair_to_notes(tmp_path, [eighth(6) * 9], time="<time><beats>4</beats><beat-type>4</beat-type></time>")
+    assert report.tuplets_inferred == 0
+    assert len(voice_notes(root)) == 8 and report.events_dropped == 1 and report.measures_repaired == 1
+    assert root.find("part/measure/note/time-modification") is None
+
+
+def test_explicit_tuplets_earlier_in_the_part_justify_a_reading_that_does_not_fill_the_measure(tmp_path):
+    # 4/4 de 48 divisiones: el compás 1 trae tresillos marcados; el 2 tiene 9 corcheas y como tresillos sobran 12 divisiones
+    first = eighth(4, modified=True) * 12
+    second = eighth(6) * 9
+    report, root = repair_to_notes(tmp_path, [first, second], time="<time><beats>4</beats><beat-type>4</beat-type></time>")
+    assert report.tuplets_inferred == 3 and report.events_dropped == 0
+    assert len(voice_notes(root, 1)) == 9

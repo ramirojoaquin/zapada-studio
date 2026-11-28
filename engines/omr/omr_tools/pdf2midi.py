@@ -26,10 +26,13 @@ PDF_RESOLUTION_DPI = int(os.environ.get("OMR_PDF_DPI", "300"))
 # Sin hairpins: cuando falla el ritmo de un compás, el exportador de Audiveris 5.11 lanza NullPointerException al ordenar
 # los reguladores por su tiempo (PartwiseBuilder.WedgeIterators) y descarta el compás entero. Un largo mínimo imposible
 # (en interlíneas) los deja sin detectar. Se pierde el regulador, no las notas.
+# implicitTuplets: cuando el ritmo de un compás no cierra, Audiveris prueba tresillos virtuales. Sin esto los tresillos que la
+# partitura no rotula (el "simile" de la Claro de luna) se exportan sin las notas que no caben en el compás.
 AUDIVERIS_CONSTANTS = {
     "org.audiveris.omr.image.ImageLoading.pdfResolution": str(PDF_RESOLUTION_DPI),
     "org.audiveris.omr.sheet.curve.WedgesBuilder.minLengthLow": "500",
     "org.audiveris.omr.sheet.curve.WedgesBuilder.minLengthHigh": "500",
+    "org.audiveris.omr.sheet.ProcessingSwitches.implicitTuplets": "true",
 }
 
 # Pasos que Audiveris 5.11 anuncia por hoja en su log (StepMonitoring), de LOAD a PAGE.
