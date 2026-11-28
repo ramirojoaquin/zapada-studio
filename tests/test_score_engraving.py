@@ -41,3 +41,12 @@ def test_un_archivo_ilegible_da_un_error_con_codigo(tmp_path):
         engrave(broken, LAYOUT_PAGES, 0, INK)
     assert error.value.info.code == "score-render-failed"
     assert error.value.info.params["name"] == "roto.musicxml"
+
+
+def test_se_puede_grabar_desde_un_hilo_de_fondo():
+    import threading
+    result = []
+    thread = threading.Thread(target=lambda: result.append(engrave(FIXTURE, LAYOUT_PAGES, 0, INK)))
+    thread.start()
+    thread.join()
+    assert result and result[0].pages[0].notes
