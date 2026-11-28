@@ -15,7 +15,7 @@ from piano_lab.app import theme
 from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.controls import ChipButton, ElidedLabel, IconButton, PanelCloseButton, SegmentedControl
 from piano_lab.app.icons import icon
-from piano_lab.app.live_text import bind_text, bind_tooltip
+from piano_lab.app.live_text import bind_call, bind_text, bind_tooltip
 from piano_lab.app.falling_roll import FallingRollWidget
 from piano_lab.app.floating_keyboard import (
     FloatingKeyboard, PanelRect, aligned_rect, default_rect, denormalize_rect, normalize_rect,
@@ -304,6 +304,47 @@ class KeyboardStrip(QWidget):
         self.menu_button.raise_()
 
 
+class SelectionBar(QWidget):
+    """Resumen de las notas elegidas y los botones para cambiarles la mano; solo se ve mientras hay selección."""
+
+    left_requested = Signal()
+    right_requested = Signal()
+    swap_requested = Signal()
+    clear_requested = Signal()
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._count = 0
+        self._left = 0
+        self._right = 0
+        self.summary_label = QLabel()
+        self.summary_label.setObjectName("Caption")
+        bind_call(self, self._apply_summary)
+        self.left_button = ChipButton(lambda: self.tr("Left"), "ph.arrow-fat-left", lambda: tip("hand_left"))
+        self.right_button = ChipButton(lambda: self.tr("Right"), "ph.arrow-fat-right", lambda: tip("hand_right"))
+        self.swap_button = ChipButton(lambda: self.tr("Swap"), "ph.arrows-left-right", lambda: tip("hand_swap"))
+        self.clear_button = IconButton("ph.x", lambda: tip("clear_selection"), size=26)
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(theme.SPACE_2)
+        for widget in (self.summary_label, self.left_button, self.right_button, self.swap_button, self.clear_button):
+            layout.addWidget(widget)
+        self.left_button.clicked.connect(self.left_requested)
+        self.right_button.clicked.connect(self.right_requested)
+        self.swap_button.clicked.connect(self.swap_requested)
+        self.clear_button.clicked.connect(self.clear_requested)
+        self.hide()
+
+    def _apply_summary(self) -> None:
+        self.summary_label.setText(self.tr("{count} selected ({left} left, {right} right)").format(
+            count=self._count, left=self._left, right=self._right))
+
+    def set_selection(self, count: int, left: int, right: int) -> None:
+        self._count, self._left, self._right = count, left, right
+        self._apply_summary()
+        self.setVisible(count > 0)
+
+
 class RollToolbar(QFrame):
     lookahead_requested = Signal(float)
     close_requested = Signal()
@@ -349,6 +390,7 @@ class RollToolbar(QFrame):
         self.status_label = ElidedLabel()
         self.status_label.setObjectName("Caption")
         self.status_label.setMinimumWidth(0)
+        self.selection_bar = SelectionBar()
         self.close_button = PanelCloseButton(lambda: self.tr("Hide the notes"), "toggle_roll")
         self.close_button.clicked.connect(self.close_requested)
         for widget in (self.source_combo, self.compare_combo, self.spectrogram_slider, self.lookahead_slider):
@@ -362,6 +404,7 @@ class RollToolbar(QFrame):
         for widget in (source_caption, self.source_combo, self.compare_check, self.compare_combo,
                        self.notes_check, self.spectrogram_check, self.spectrogram_slider):
             layout.addWidget(widget)
+        layout.addWidget(self.selection_bar)
         layout.addWidget(self.status_label, 1)
         for widget in (self.lookahead_caption, self.lookahead_slider, self.lookahead_label, self.view_mode,
                        self.zoom_out_button, self.zoom_in_button):

@@ -87,9 +87,9 @@ class NoteIndex:
         return np.flatnonzero(self.ends[first:last] > window_start) + first
 
     def visible(self, window_start: float, window_end: float) -> VisibleNotes:
-        return self._select(self.visible_positions(window_start, window_end))
+        return self.take(self.visible_positions(window_start, window_end))
 
-    def _select(self, positions: np.ndarray) -> VisibleNotes:
+    def take(self, positions: np.ndarray) -> VisibleNotes:
         return VisibleNotes(self.starts[positions], self.ends[positions], self.pitches[positions],
                             self.velocities[positions])
 

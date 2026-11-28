@@ -84,8 +84,8 @@ class HandNoteIndex(NoteIndex):
         super()._assign(arrays)
         self.hands = arrays.hands
 
-    def _select(self, positions: np.ndarray) -> HandVisibleNotes:
-        return HandVisibleNotes(super()._select(positions), self.hands[positions])
+    def take(self, positions: np.ndarray) -> HandVisibleNotes:
+        return HandVisibleNotes(super().take(positions), self.hands[positions])
 
     def set_hands(self, positions: np.ndarray, codes: np.ndarray | int) -> None:
         """Cambia la mano de las notas en esas posiciones, en el mismo arreglo (los dibujos la leen en cada cuadro)."""
