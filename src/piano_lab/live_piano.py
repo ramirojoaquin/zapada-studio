@@ -192,8 +192,8 @@ class LivePianoEngine:
         cursor = self._cursor
         if cursor is None or start < cursor - BACKWARD_TOLERANCE_SECONDS or start > cursor + FORWARD_JUMP_SECONDS:
             if not (self._loop is not None and cursor is not None and self._is_loop_wrap(cursor, start)):
-                self._restart_at(start)
-                cursor = start
+                cursor = self._restart_point(state, start)
+                self._restart_at(cursor)
         samples_per_second = self.sample_rate / state.speed
         if end >= cursor and not (self._loop is not None and end < start):
             self._dispatch(cursor, end, start, samples_per_second, frames)
@@ -209,6 +209,14 @@ class LivePianoEngine:
         self._set_pedal(wrap_offset, self._events.is_pedal_down(loop_start))
         self._dispatch(loop_start, end, loop_start - wrap_offset / samples_per_second, samples_per_second, frames)
         self._cursor = end
+
+    def _restart_point(self, state, start: float) -> float:
+        """Al arrancar (play o salto) el primer bloque se oye una latencia después del ancla del reloj: las notas
+        entre el ancla y ese instante suenan al principio del bloque en lugar de perderse."""
+        anchor = state.anchor_time
+        if anchor <= start <= anchor + FORWARD_JUMP_SECONDS and wrap_into_loop(anchor, self._loop) == anchor:
+            return anchor
+        return start
 
     def _is_loop_wrap(self, cursor: float, start: float) -> bool:
         """El reloj ya volvió a A mientras lo tocado iba por el final del loop: sigue de corrido."""

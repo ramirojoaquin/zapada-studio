@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, QTimer, Signal
+from PySide6.QtCore import QEasingCurve, QObject, QPropertyAnimation, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QGraphicsOpacityEffect, QHBoxLayout, QInputDialog, QMenu, QMessageBox, QVBoxLayout, QWidget,
 )
@@ -19,6 +20,7 @@ from piano_lab.app.hand_editing import HandEditor
 from piano_lab.app.import_quality import read_quality
 from piano_lab.app.jobs import JobQueue, JobStatus
 from piano_lab.app.keyboard import HAND_LEFT, HAND_RIGHT, HandNoteIndex
+from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.live_piano import LivePiano
 from piano_lab.app.markers_store import MarkersDocument
 from piano_lab.app.midi_render import MidiRenderer
@@ -89,7 +91,8 @@ class WorkView(QWidget):
     hands_changed = Signal()
 
     def __init__(self, queue: JobQueue, settings: AppSettings | None = None, runner: PipelineRunner | None = None,
-                 parent: QWidget | None = None, live_piano: LivePiano | None = None) -> None:
+                 parent: QWidget | None = None,
+                 live_piano_factory: Callable[[PlaybackClock, QObject], LivePiano] = LivePiano) -> None:
         super().__init__(parent)
         self.queue = queue
         self.settings = settings or AppSettings()
@@ -117,7 +120,7 @@ class WorkView(QWidget):
         self.video = MpvVideoWidget()
         self.controller = PlayerController(self.video.player, self)
         # El piano en vivo empieza a cargar al mostrarse la ventana (main_window.run); mientras, suena el WAV.
-        self.live_piano = live_piano or LivePiano(self.controller.clock, self)
+        self.live_piano = live_piano_factory(self.controller.clock, self)
         self.controller.attach_live_piano(self.live_piano)
         self.renderer = MidiRenderer(self)
         clock = self.controller.clock
