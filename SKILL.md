@@ -16,7 +16,7 @@ Contrato de archivos: `docs/formats.md`. Guía de la app y atajos: `docs/app.md`
 | `./run.sh fetch <url\|archivo> <carpeta-obra> [--title T] [--force]` | Baja el video (yt-dlp en paralelo), arma `Video/original.mkv`, el proxy all-intra en `<carpeta de proxies>` y `audio.wav`. Idempotente. |
 | `./run.sh transcribe-audio <obra>` | Audio a MIDI con Transkun 2.0.1 en GPU (velocidad y pedal). ~22x tiempo real. |
 | `./run.sh analyze <obra>` | Espectrograma CQT en teselas para el piano roll. |
-| `./run.sh pdf2midi <pdf> <carpeta>` | Partitura PDF a MusicXML y MIDI con Audiveris 5.11 (JRE propio en `engines/omr/vendor`). |
+| `./run.sh import-score <archivo> <carpeta>` | Partitura a MusicXML, MIDI, notes.json y PDF: PDF e imágenes con Audiveris 5.11 (JRE propio en `engines/omr/vendor`); MusicXML, mxl, MuseScore, MEI, ABC y Humdrum sin reconocimiento. |
 | `./run.sh score <obra> [fuente]` | Notas transcriptas a MusicXML y PDF borrador (pulso, cuantización, manos). |
 
 ## Dónde vive cada cosa
