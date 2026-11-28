@@ -34,7 +34,7 @@ def ajustes(tmp_path):
 @pytest.fixture
 def cola(monkeypatch):
     cola = JobQueue()
-    monkeypatch.setattr(cola, "_start_next", lambda: None)
+    monkeypatch.setattr(cola, "_schedule", lambda: None)
     return cola
 
 
@@ -49,11 +49,9 @@ def obra(tmp_path):
 def empezar(cola, trabajo):
     trabajo.status = JobStatus.RUNNING
     trabajo.started_at = cola.clock()
-    cola._current = trabajo
 
 
 def terminar(cola, trabajo, estado=JobStatus.DONE):
-    cola._current = trabajo
     cola._finish(trabajo, estado, exit_code=0 if estado == JobStatus.DONE else 1)
 
 
@@ -193,7 +191,7 @@ def ventana(qtbot, tmp_path, monkeypatch, obra):
     ajustes = AppSettings(QSettings(str(tmp_path / "ventana.ini"), QSettings.Format.IniFormat))
     ventana = MainWindow(ajustes)
     qtbot.addWidget(ventana)
-    monkeypatch.setattr(ventana.queue, "_start_next", lambda: None)
+    monkeypatch.setattr(ventana.queue, "_schedule", lambda: None)
     monkeypatch.setattr(MainWindow, "_target_folder", staticmethod(lambda request: obra.root))
     monkeypatch.setattr(QMessageBox, "question", lambda *argumentos, **opciones: QMessageBox.StandardButton.Yes)
     return ventana

@@ -35,7 +35,7 @@ def obra(tmp_path):
 @pytest.fixture
 def panel(qtbot, tmp_path, monkeypatch):
     cola = JobQueue()
-    monkeypatch.setattr(cola, "_start_next", lambda: None)
+    monkeypatch.setattr(cola, "_schedule", lambda: None)
     ajustes = AppSettings(QSettings(str(tmp_path / "ajustes.ini"), QSettings.Format.IniFormat))
     vista = JobsPanel(cola, PipelineRunner(cola, ajustes))
     qtbot.addWidget(vista)
@@ -120,7 +120,6 @@ def test_paso_que_fallo_muestra_el_error_y_reintentar(panel, obra):
     panel.set_work(obra.root, "Nocturno")
     job = panel.pipeline_view.runner.run_stage(obra.root, "analyze")
     job.status, job.started_at = JobStatus.RUNNING, panel.queue.clock()
-    panel.queue._current = job
     panel.queue._consume(job, '@@piano-lab-progress {"event": "fail", "step": "cqt", "error": "sin memoria"}\n',
                          is_final=True)
     job.error = "sin memoria"

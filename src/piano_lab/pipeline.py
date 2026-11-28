@@ -17,6 +17,9 @@ from urllib.parse import unquote, urlparse
 from piano_lab.media import MediaKind
 from piano_lab.work import WorkPaths
 
+# Hito que fetch avisa (evento "ready") cuando audio.wav está completo: los pasos que solo leen el audio ya pueden correr.
+AUDIO_MILESTONE = "audio"
+AUDIO_FILE_NAME = "audio.wav"
 NOTE_SOURCE_ORDER = ("fused", "audio", "video", "midi")
 BACKUP_DIR_NAME = "backups"
 
@@ -28,9 +31,17 @@ class StageStatus(Enum):
     NOT_APPLICABLE = "not-applicable"
 
 
+class Resource(Enum):
+    """Con qué compite un paso: la cola corre a lo sumo 1 paso de GPU a la vez y unos pocos de CPU/disco."""
+
+    GPU = "gpu"
+    CPU = "cpu"
+
+
 @dataclass(frozen=True)
 class Stage:
-    """Un paso del pipeline; su id es el comando de run.sh."""
+    """Un paso del pipeline; su id es el comando de run.sh. `needs_only_audio`: de `fetch` solo necesita audio.wav
+    (el hito AUDIO_MILESTONE), no la obra completa, así que puede arrancar mientras fetch sigue con el video."""
 
     id: str
     requires: tuple[str, ...] = ()
@@ -38,18 +49,32 @@ class Stage:
     is_video_only: bool = False
     is_in_remaining: bool = True
     weight: float = 1.0
+    resource: Resource = Resource.CPU
+    needs_only_audio: bool = False
 
 
 STAGES: tuple[Stage, ...] = (
     Stage("fetch", is_in_remaining=False, weight=4),
-    Stage("transcribe-audio", requires=("fetch",), weight=4),
-    Stage("analyze", requires=("fetch",), weight=1),
+    Stage("transcribe-audio", requires=("fetch",), weight=4, resource=Resource.GPU, needs_only_audio=True),
+    Stage("analyze", requires=("fetch",), weight=1, needs_only_audio=True),
     Stage("transcribe-video", requires=("fetch",), is_video_only=True, weight=3),
     Stage("fuse", requires=("transcribe-audio", "transcribe-video"), is_video_only=True, weight=1),
     Stage("score", requires_any=("fuse", "transcribe-audio", "transcribe-video"), weight=3),
     Stage("pdf2midi", requires=("fetch",), is_in_remaining=False, weight=3),
 )
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
+
+
+def prerequisite_stages(stage: str) -> set[str]:
+    """Pasos que `stage` necesita directa o indirectamente (`requires` y `requires_any`)."""
+    found: set[str] = set()
+    frontier = {stage}
+    while frontier:
+        frontier = {required for current in frontier if current in STAGES_BY_ID
+                    for required in (*STAGES_BY_ID[current].requires, *STAGES_BY_ID[current].requires_any)
+                    if required not in found}
+        found |= frontier
+    return found
 
 
 def pipeline_steps(include_video: bool, kind: MediaKind = MediaKind.VIDEO) -> list[str]:
@@ -157,10 +182,17 @@ def is_satisfied(stage: str, states: dict[str, StageState], scheduled: set[str])
             or states[stage].status in (StageStatus.DONE, StageStatus.OUTDATED))
 
 
+def fetch_audio_is_ready(states: dict[str, StageState]) -> bool:
+    """audio.wav ya existe aunque fetch siga con el video: fetch lo escribe completo (a un temporal que renombra), así
+    que su sola presencia dice que está listo."""
+    return any(path.name == AUDIO_FILE_NAME for path in states["fetch"].outputs)
+
+
 def missing_requirements(stage: str, states: dict[str, StageState], scheduled: set[str]) -> list[str]:
     """Pasos que faltan para poder correr `stage`; con requires_any, todos sus candidatos si no hay ninguno."""
     definition = STAGES_BY_ID[stage]
-    missing = [required for required in definition.requires if not is_satisfied(required, states, scheduled)]
+    missing = [required for required in definition.requires if not is_satisfied(required, states, scheduled)
+               and not (required == "fetch" and definition.needs_only_audio and fetch_audio_is_ready(states))]
     if definition.requires_any and not any(is_satisfied(option, states, scheduled)
                                            for option in definition.requires_any):
         missing += [option for option in definition.requires_any

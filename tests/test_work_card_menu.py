@@ -40,7 +40,7 @@ def ventana(qtbot, tmp_path, monkeypatch):
     monkeypatch.setattr(library, "find_works", lambda: library.find_works_in(tmp_path / "quick", is_quick=True))
     ventana = main_window.MainWindow(ajustes)
     qtbot.addWidget(ventana)
-    monkeypatch.setattr(ventana.queue, "_start_next", lambda: None)
+    monkeypatch.setattr(ventana.queue, "_schedule", lambda: None)
     abiertos = []
     monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: abiertos.append(url) or True)
     ventana.abiertos = abiertos

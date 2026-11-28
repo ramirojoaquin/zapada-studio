@@ -216,7 +216,7 @@ def test_esc_con_la_ventana_limpia_la_seleccion_sin_pantalla_completa(qtbot, tmp
     settings = AppSettings(QSettings(str(tmp_path / "ventana.ini"), QSettings.Format.IniFormat))
     window = main_window.MainWindow(settings)
     qtbot.addWidget(window)
-    monkeypatch.setattr(window.queue, "_start_next", lambda: None)
+    monkeypatch.setattr(window.queue, "_schedule", lambda: None)
     window.resize(1400, 900)
     window.show()
     qtbot.waitExposed(window)
