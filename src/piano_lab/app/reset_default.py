@@ -8,6 +8,8 @@ from PySide6.QtCore import QCoreApplication, QEvent, QObject
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtWidgets import QWidget
 
+from piano_lab.app.live_text import Text, on_language_change
+
 
 def reset_hint(default_text: str = "") -> str:
     """Línea que se agrega al tooltip; con el valor por omisión si se conoce."""
@@ -17,13 +19,32 @@ def reset_hint(default_text: str = "") -> str:
 
 
 class ResetOnRightClick(QObject):
-    """Filtro de eventos que cambia el menú contextual del control y de todos sus hijos por el reinicio."""
+    """Filtro de eventos que cambia el menú contextual del control y de todos sus hijos por el reinicio.
 
-    def __init__(self, target: QWidget, reset: Callable[[], None]) -> None:
+    También mantiene la pista del tooltip: al cambiar el idioma quita la anterior y agrega la nueva, siempre
+    después de que cada control rearmó su propio tooltip."""
+
+    def __init__(self, target: QWidget, reset: Callable[[], None], default_text: Text = "") -> None:
         super().__init__(target)
         self._reset = reset
-        for widget in (target, *target.findChildren(QWidget)):
+        self._default_text = default_text
+        self._hint = ""
+        self._widgets = (target, *target.findChildren(QWidget))
+        for widget in self._widgets:
             widget.installEventFilter(self)
+        self._refresh_hint()
+        on_language_change(self, self._refresh_hint)
+
+    def _refresh_hint(self) -> None:
+        default_text = self._default_text() if callable(self._default_text) else self._default_text
+        hint = reset_hint(default_text)
+        for index, widget in enumerate(self._widgets):
+            tooltip = widget.toolTip()
+            if self._hint and tooltip.endswith(self._hint):
+                tooltip = tooltip[:-len(self._hint)].rstrip("\n")
+            if index == 0 or tooltip:
+                widget.setToolTip(f"{tooltip}\n{hint}" if tooltip else hint)
+        self._hint = hint
 
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:
         if event.type() == QEvent.Type.ContextMenu and event.reason() == QContextMenuEvent.Reason.Mouse:
@@ -32,13 +53,8 @@ class ResetOnRightClick(QObject):
         return super().eventFilter(watched, event)
 
 
-def enable_reset_on_right_click(target: QWidget, reset: Callable[[], None], default_text: str = "") -> ResetOnRightClick:
+def enable_reset_on_right_click(target: QWidget, reset: Callable[[], None], default_text: Text = "") -> ResetOnRightClick:
     """Activa el reinicio con clic derecho y agrega la pista al tooltip del control y de los hijos que ya tienen uno.
 
     Hay que llamarla cuando el control ya tiene sus hijos y sus tooltips."""
-    hint = reset_hint(default_text)
-    for widget in (target, *target.findChildren(QWidget)):
-        tooltip = widget.toolTip()
-        if widget is target or tooltip:
-            widget.setToolTip(f"{tooltip}\n{hint}" if tooltip else hint)
-    return ResetOnRightClick(target, reset)
+    return ResetOnRightClick(target, reset, default_text)

@@ -38,14 +38,6 @@ def test_ajustes_rechazan_valores_invalidos_y_recuerdan_la_obra(tmp_path):
     assert ajustes.work_speed(obra) == 80
 
 
-def test_reinicio_pedido_vale_una_sola_vez(tmp_path):
-    ajustes = nuevos_ajustes(tmp_path)
-    assert not ajustes.take_reopen_request()
-    ajustes.request_reopen()
-    assert ajustes.take_reopen_request()
-    assert not ajustes.take_reopen_request()
-
-
 def test_paleta_busca_por_subsecuencia_y_prioriza_el_comienzo():
     assert matches("tsp", "Toggle spectrogram")
     assert not matches("xyz", "Play / pause")

@@ -62,11 +62,11 @@ class AppSettings:
 
     @property
     def language(self) -> str:
-        return self._text("general/language", DEFAULT_LANGUAGE, LANGUAGES)
+        return self._text("interface/language", DEFAULT_LANGUAGE, LANGUAGES)
 
     @language.setter
     def language(self, value: str) -> None:
-        self.store.setValue("general/language", value)
+        self.store.setValue("interface/language", value)
 
     @property
     def default_source(self) -> str:
@@ -168,10 +168,8 @@ class AppSettings:
         self.store.setValue(f"works/{work_key(root)}/falling_notes", "true" if value else "false")
 
     def forget_work(self, root: Path) -> None:
-        """Borra lo que se recordaba de la obra (posición, velocidad, tipo) y la sesión si apuntaba a ella."""
+        """Borra lo que se recordaba de la obra (posición, velocidad, tipo)."""
         self.store.remove(f"works/{work_key(root)}")
-        if self.last_work is not None and work_key(self.last_work) == work_key(root):
-            self.last_work = None
 
     @property
     def jobs_visible(self) -> bool:
@@ -189,25 +187,6 @@ class AppSettings:
     @jobs_height.setter
     def jobs_height(self, value: int) -> None:
         self.store.setValue("view/jobs_height", int(value))
-
-    @property
-    def last_work(self) -> Path | None:
-        value = str(self.store.value("session/last_work", ""))
-        return Path(value) if value else None
-
-    @last_work.setter
-    def last_work(self, root: Path | None) -> None:
-        self.store.setValue("session/last_work", "" if root is None else str(root))
-
-    def take_reopen_request(self) -> bool:
-        """True una sola vez tras un reinicio pedido por el cambio de idioma."""
-        is_requested = str(self.store.value("session/reopen_last", "false")).lower() == "true"
-        self.store.setValue("session/reopen_last", "false")
-        return is_requested
-
-    def request_reopen(self) -> None:
-        self.store.setValue("session/reopen_last", "true")
-        self.store.sync()
 
 
 class SettingsDialog(QDialog):
@@ -263,7 +242,7 @@ class SettingsDialog(QDialog):
         layout.addWidget(buttons)
 
     def save(self) -> bool:
-        """Guarda lo elegido; devuelve True si cambió el idioma (hace falta reiniciar)."""
+        """Guarda lo elegido; devuelve True si cambió el idioma (la ventana lo aplica al instante)."""
         language = self.language_combo.currentData()
         has_language_changed = language != self.settings.language
         self.settings.language = language

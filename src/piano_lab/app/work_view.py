@@ -27,9 +27,11 @@ from piano_lab.app.player import (
 )
 from piano_lab.app.settings import FULLSCREEN_KEYBOARD_CHOICES, FULLSCREEN_KEYBOARD_LABELS, AppSettings, settings_label
 from piano_lab.app.shortcuts import SHORTCUTS_BY_ID, translated
+from piano_lab.app.live_text import Text, on_language_change
 from piano_lab.app.sidebar import Sidebar
 from piano_lab.app.spectrogram import SpectrogramTiles
 from piano_lab.app.stage import KEYBOARD_MODES, PARTS, Stage
+from piano_lab.app.step_labels import group_title
 from piano_lab.app.transport import TransportBar, format_precise_time
 from piano_lab.app.view_state import VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead, read_view_file, write_view_file
 from piano_lab.app.work_loader import WorkSources, load_work_sources
@@ -122,6 +124,8 @@ class WorkView(QWidget):
         self.spectrogram_check = toolbar.spectrogram_check
         self.spectrogram_slider = toolbar.spectrogram_slider
         self.roll_status_label = toolbar.status_label
+        self._roll_status: Text = ""
+        on_language_change(self, self._apply_roll_status)
         self.transport = TransportBar(clock)
         self.timeline = self.transport.timeline
         self.markers_panel = MarkersPanel()
@@ -156,12 +160,15 @@ class WorkView(QWidget):
         self.stage.apply_sizes(self.settings.splitter_sizes(self.stage.roll_mode))
 
     def _build_layout(self) -> None:
-        panels = {"markers": (self.markers_panel, self.tr("Markers")), "loops": (self.loops_panel, self.tr("Loops")),
-                  "practice": (self.practice_panel, self.tr("Practice")), "audio": (self.audio_panel, self.tr("Audio")),
-                  "work": (self.actions_panel, self.tr("Work"))}
+        panels = {"markers": (self.markers_panel, lambda: self.tr("Markers")),
+                  "loops": (self.loops_panel, lambda: self.tr("Loops")),
+                  "practice": (self.practice_panel, lambda: self.tr("Practice")),
+                  "audio": (self.audio_panel, lambda: self.tr("Audio")),
+                  "work": (self.actions_panel, lambda: self.tr("Work"))}
         for key, icon_name, action_id in SIDEBAR_PAGES:
             page, title = panels[key]
-            self.sidebar.add_page(key, icon_name, title, page, translated(SHORTCUTS_BY_ID[action_id].label))
+            self.sidebar.add_page(key, icon_name, title, page,
+                                  lambda action_id=action_id: translated(SHORTCUTS_BY_ID[action_id].label))
         self.sidebar.show_page(self.settings.sidebar_page if self.settings.sidebar_page in self.sidebar.pages()
                                else "markers")
         self.sidebar.set_collapsed(self.settings.sidebar_collapsed, is_animated=False)
@@ -374,7 +381,6 @@ class WorkView(QWidget):
         self._on_markers_changed()
         self.transport.update_time()
         self.poll_timer.start()
-        self.settings.last_work = paths.root
 
     def _load_view_settings(self) -> None:
         """Lee view.json (modo del teclado, alineación, anticipación, vista de notas y partes visibles)."""
@@ -819,8 +825,16 @@ class WorkView(QWidget):
         requests = [(name, self.paths.notes_file(name), self.paths.score_dir / f"{name}.tempo.json")
                     for name in missing]
         calibration = self.paths.notes_file("video") if self._is_calibration_pending else None
-        self.roll_status_label.setText(self.tr("Loading notes..."))
+        self._set_roll_status(lambda: self.tr("Loading notes..."))
         self.sources_task.start(load_work_sources, requests, calibration)
+
+    def _set_roll_status(self, text: Text) -> None:
+        """El estado de las notas; una función lo rearma en el idioma vigente cuando este cambia."""
+        self._roll_status = text
+        self._apply_roll_status()
+
+    def _apply_roll_status(self) -> None:
+        self.roll_status_label.setText(self._roll_status() if callable(self._roll_status) else self._roll_status)
 
     def _on_sources_loaded(self, loaded: WorkSources) -> None:
         for data in loaded.sources:
@@ -843,7 +857,7 @@ class WorkView(QWidget):
 
     def _on_sources_failed(self, error: str) -> None:
         self._is_calibration_pending = False
-        self.roll_status_label.setText(self.tr("Could not load the notes."))
+        self._set_roll_status(lambda: self.tr("Could not load the notes."))
         self.message_posted.emit(self.tr("Could not load the notes: {error}").format(error=error))
 
     def _apply_layers(self) -> None:
@@ -868,12 +882,12 @@ class WorkView(QWidget):
         for widget in self.stage.note_keyboards():
             widget.set_pedal(pedal)
         if layers:
-            self.roll_status_label.setText("  ".join(
-                self.tr("{source}: {count} notes").format(source=layer.name, count=len(layer.index))
-                for layer in layers
+            counts = [(layer.name, len(layer.index)) for layer in layers]
+            self._set_roll_status(lambda: "  ".join(
+                self.tr("{source}: {count} notes").format(source=name, count=count) for name, count in counts
             ))
         else:
-            self.roll_status_label.setText(self.tr("No notes yet: run the pipeline from the Work panel."))
+            self._set_roll_status(lambda: self.tr("No notes yet: run the pipeline from the Work panel."))
         self._update_measures()
 
     def _on_source_choice_changed(self) -> None:
@@ -920,7 +934,7 @@ class WorkView(QWidget):
         if mode == ListeningMode.ORIGINAL:
             self._pending_mode = None
             self.controller.set_listening_mode(mode)
-            self.audio_panel.set_status(self.tr("Playing the original audio."))
+            self.audio_panel.set_status(lambda: self.tr("Playing the original audio."))
             return
         self._pending_mode = mode
         self._start_render()
@@ -934,7 +948,8 @@ class WorkView(QWidget):
     def _start_render(self) -> None:
         source = self.source_combo.currentText()
         if self.paths is None or not source:
-            self.audio_panel.set_status(self.tr("There is no note source to listen to: run a transcription first."))
+            self.audio_panel.set_status(
+                lambda: self.tr("There is no note source to listen to: run a transcription first."))
             self._pending_mode = None
             self.transport.set_listening(ListeningMode.ORIGINAL)
             return
@@ -943,13 +958,14 @@ class WorkView(QWidget):
             return
         if self.renderer.is_busy():
             return
-        self.audio_panel.set_status(self.tr("Rendering the MIDI of \"{source}\" with FluidSynth...").format(source=source))
+        self.audio_panel.set_status(
+            lambda: self.tr("Rendering the MIDI of \"{source}\" with FluidSynth...").format(source=source))
         self.renderer.render(self.paths, source)
 
     def _on_rendered(self, source: str, wav: str) -> None:
         self.controller.attach_transcription(Path(wav))
         self._rendered_source = source
-        self.audio_panel.set_status(self.tr("MIDI of \"{source}\" ready ({file}, in the work cache).").format(
+        self.audio_panel.set_status(lambda: self.tr("MIDI of \"{source}\" ready ({file}, in the work cache).").format(
             source=source, file=Path(wav).name))
         if self.source_combo.currentText() != source:
             self._start_render()
@@ -992,7 +1008,7 @@ class WorkView(QWidget):
         if self.paths is None:
             return
         group = self.runner.run_full_pipeline(self.paths.root, include_video)
-        self.job_queued.emit(group.label)
+        self.job_queued.emit(group_title(group.label))
 
     def _on_includes_video_changed(self, value: bool) -> None:
         if self.paths is not None:

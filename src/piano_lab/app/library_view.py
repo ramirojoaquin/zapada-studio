@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 from piano_lab import library
 from piano_lab.app import theme
 from piano_lab.app.icons import icon
+from piano_lab.app.live_text import bind_call, bind_text, bind_tooltip, on_language_change
 from piano_lab.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from piano_lab.app.workers import KeyedTasks, LatestTask
 
@@ -340,21 +341,24 @@ class LibraryView(QWidget):
         self.scan_task = LatestTask("buscar las obras", self)
         self.scan_task.finished.connect(self._on_works_found)
         self.scan_task.failed.connect(self._on_scan_failed)
-        title = QLabel(self.tr("Library"))
+        title = QLabel()
+        bind_text(title, lambda: self.tr("Library"))
         title.setObjectName("Title")
         self.count_label = QLabel()
         self.count_label.setObjectName("Muted")
         self.search_edit = QLineEdit()
         self.search_edit.setObjectName("Search")
-        self.search_edit.setPlaceholderText(self.tr("Search works"))
+        bind_call(self.search_edit, lambda: self.search_edit.setPlaceholderText(self.tr("Search works")))
         self.search_edit.addAction(icon("ph.magnifying-glass"), QLineEdit.ActionPosition.LeadingPosition)
         self.search_edit.setClearButtonEnabled(True)
         self.search_edit.setMaximumWidth(320)
-        new_button = QPushButton(icon("ph.link", theme.ON_ACCENT, theme.ON_ACCENT), self.tr("New from URL"))
+        new_button = QPushButton(icon("ph.link", theme.ON_ACCENT, theme.ON_ACCENT), "")
+        bind_text(new_button, lambda: self.tr("New from URL"))
         new_button.setProperty("variant", "primary")
-        new_button.setToolTip(tooltip_for(SHORTCUTS_BY_ID["new_from_url"]))
-        local_button = QPushButton(icon("ph.folder-open"), self.tr("Open local video"))
-        local_button.setToolTip(tooltip_for(SHORTCUTS_BY_ID["open_local"]))
+        bind_tooltip(new_button, lambda: tooltip_for(SHORTCUTS_BY_ID["new_from_url"]))
+        local_button = QPushButton(icon("ph.folder-open"), "")
+        bind_text(local_button, lambda: self.tr("Open local video"))
+        bind_tooltip(local_button, lambda: tooltip_for(SHORTCUTS_BY_ID["open_local"]))
         top = QHBoxLayout()
         top.setSpacing(theme.SPACE_3)
         top.addWidget(title)
@@ -406,6 +410,16 @@ class LibraryView(QWidget):
         self.grid.doubleClicked.connect(self._open_index)
         self.grid.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.grid.customContextMenuRequested.connect(self._show_card_menu)
+        on_language_change(self, self._retranslate)
+
+    def _retranslate(self) -> None:
+        """Los textos de las tarjetas se pintan con el delegado: basta con repintar; el contador y el aviso de
+        biblioteca vacía se rearman con el filtro."""
+        self.grid.viewport().update()
+        if self.has_scanned:
+            self._apply_filter()
+        elif not self.entries and self.count_label.text():
+            self.count_label.setText(self.tr("Loading works..."))
 
     def set_activity(self, activity: dict[Path, float | None], importing: dict[Path, str]) -> None:
         """activity: avance por obra con trabajos en marcha; importing: obras que se están bajando, con su

@@ -6,7 +6,7 @@ import logging
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QFile, QProcess, Qt, QTimer, Signal
+from PySide6.QtCore import QFile, Qt, QTimer
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (
     QApplication, QDockWidget, QFileDialog, QFrame, QHBoxLayout, QMainWindow, QMessageBox, QStackedWidget,
@@ -22,11 +22,13 @@ from piano_lab.app.i18n import install_language
 from piano_lab.app.icons import icon
 from piano_lab.app.jobs import Job, JobQueue, JobStatus
 from piano_lab.app.jobs_panel import JobsPanel
+from piano_lab.app.live_text import bind_call
 from piano_lab.app.library_view import (
     LibraryView, NewWorkDialog, NewWorkRequest, PipelineDialog, confirm_work_deletion,
 )
 from piano_lab.app.pipeline_runner import PipelineRunner
 from piano_lab.app.settings import AppSettings, SettingsDialog
+from piano_lab.app.step_labels import group_title
 from piano_lab.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, tooltip_for, translated
 from piano_lab.app.toasts import ToastHost
 from piano_lab.app.work_loader import shutdown_process_pool, start_process_pool
@@ -94,8 +96,6 @@ def move_path_to_trash(path: Path) -> bool:
 
 
 class MainWindow(QMainWindow):
-    restart_requested = Signal()
-
     def __init__(self, settings: AppSettings | None = None) -> None:
         super().__init__()
         self.settings = settings or AppSettings()
@@ -123,12 +123,13 @@ class MainWindow(QMainWindow):
         central_layout.addWidget(self.stack, 1)
         self.setCentralWidget(central)
         self.jobs_panel = JobsPanel(self.queue, self.runner)
-        self.jobs_dock = QDockWidget(self.tr("Jobs"), self)
+        self.jobs_dock = QDockWidget(self)
+        bind_call(self.jobs_dock, lambda: self.jobs_dock.setWindowTitle(self.tr("Jobs")))
         self.jobs_dock.setObjectName("JobsDock")
         self.jobs_dock.setWidget(self.jobs_panel)
-        close_jobs = PanelCloseButton(self.tr("Hide jobs"), "toggle_jobs")
+        close_jobs = PanelCloseButton(lambda: self.tr("Hide jobs"), "toggle_jobs")
         close_jobs.clicked.connect(self.jobs_dock.hide)
-        self.jobs_dock.setTitleBarWidget(PanelTitleBar(self.tr("Jobs"), close_jobs))
+        self.jobs_dock.setTitleBarWidget(PanelTitleBar(lambda: self.tr("Jobs"), close_jobs))
         self.jobs_dock.setAllowedAreas(Qt.DockWidgetArea.BottomDockWidgetArea)
         self.jobs_dock.setFeatures(QDockWidget.DockWidgetFeature.DockWidgetClosable)
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, self.jobs_dock)
@@ -153,14 +154,19 @@ class MainWindow(QMainWindow):
         }
         self.actions_by_id: dict[str, QAction] = {}
         for spec in SHORTCUTS:
-            action = QAction(icon(spec.icon), translated(spec.label), self)
-            action.setToolTip(tooltip_for(spec))
+            action = QAction(icon(spec.icon), "", self)
+            bind_call(action, lambda action=action, spec=spec: self._retranslate_action(action, spec))
             action.setShortcuts([QKeySequence(keys) for keys in spec.keys])
             action.setShortcutContext(Qt.ShortcutContext.WindowShortcut)
             action.setCheckable(spec.is_checkable)
             action.triggered.connect(self._guard(spec.action_id, callbacks[spec.action_id]))
             self.addAction(action)
             self.actions_by_id[spec.action_id] = action
+
+    @staticmethod
+    def _retranslate_action(action: QAction, spec) -> None:
+        action.setText(translated(spec.label))
+        action.setToolTip(tooltip_for(spec))
 
     def _guard(self, action_id: str, callback):
         def run_action() -> None:
@@ -285,31 +291,10 @@ class MainWindow(QMainWindow):
         if dialog.exec() != SettingsDialog.DialogCode.Accepted:
             return
         has_language_changed = dialog.save()
+        if has_language_changed:
+            install_language(self.settings.language)
         self.work_view.set_keyboard_placement(self.settings.fullscreen_keyboard)
-        if not has_language_changed:
-            self.toasts.show_message(self.tr("Settings saved."), "success")
-            return
-        box = QMessageBox(QMessageBox.Icon.Question, self.tr("Language"),
-                          self.tr("The new language applies after restarting PianoLab."), parent=self)
-        restart = box.addButton(self.tr("Restart now"), QMessageBox.ButtonRole.AcceptRole)
-        box.addButton(self.tr("Later"), QMessageBox.ButtonRole.RejectRole)
-        box.exec()
-        if box.clickedButton() is restart:
-            self.restart()
-
-    def restart(self) -> None:
-        """Reabre la app con los mismos argumentos y, si había una obra abierta, vuelve a ella."""
-        if self.queue.has_active_jobs():
-            QMessageBox.warning(self, self.tr("Restart"), self.tr("There are jobs in progress: restart when they finish."))
-            return
-        if self.work_view.paths is not None:
-            self.settings.request_reopen()
-        self.work_view.shutdown()
-        if not QProcess.startDetached(sys.executable, sys.argv):
-            logger.error("No se pudo relanzar %s %s", sys.executable, sys.argv)
-            self.toasts.show_message(self.tr("Could not restart: open PianoLab again by hand."), "error")
-            return
-        QApplication.instance().quit()
+        self.toasts.show_message(self.tr("Settings saved."), "success")
 
     def set_fullscreen(self, is_fullscreen: bool) -> None:
         if self.stack.currentWidget() is not self.work_view:
@@ -374,11 +359,6 @@ class MainWindow(QMainWindow):
         self.settings.forget_work(root)
         self.library_view.refresh()
         self.toasts.show_message(self.tr("\"{title}\" moved to the trash.").format(title=title), "info")
-
-    def reopen_last_work(self) -> None:
-        last = self.settings.last_work
-        if self.settings.take_reopen_request() and last is not None and last.is_dir():
-            self.open_work(last)
 
     def start_new_from_url(self) -> None:
         self._ask_new_work(is_url=True)
@@ -459,7 +439,7 @@ class MainWindow(QMainWindow):
         dialog = PipelineDialog(title, self.runner.includes_video(target), self)
         if dialog.exec() == PipelineDialog.DialogCode.Accepted:
             group = self.runner.run_full_pipeline(target, dialog.includes_video())
-            self._on_job_queued(group.label)
+            self._on_job_queued(group_title(group.label))
         self.open_work(target)
 
     def closeEvent(self, event) -> None:
@@ -494,5 +474,4 @@ def run() -> int:
     start_process_pool()
     window = MainWindow(settings)
     window.show()
-    window.reopen_last_work()
     return application.exec()

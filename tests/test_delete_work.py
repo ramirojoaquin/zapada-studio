@@ -99,7 +99,7 @@ def test_no_toca_una_carpeta_que_no_es_una_obra(tmp_path):
     assert carpeta.is_dir()
 
 
-def test_olvidar_la_obra_borra_sus_claves_y_la_ultima_sesion(tmp_path):
+def test_olvidar_la_obra_borra_solo_sus_claves(tmp_path):
     ajustes = AppSettings(QSettings(str(tmp_path / "a.ini"), QSettings.Format.IniFormat))
     uno, otro = tmp_path / "uno", tmp_path / "otro"
     uno.mkdir()
@@ -107,14 +107,9 @@ def test_olvidar_la_obra_borra_sus_claves_y_la_ultima_sesion(tmp_path):
     for root in (uno, otro):
         ajustes.set_work_state(root, 12.0, 80)
         ajustes.set_work_falling_notes(root, True)
-    ajustes.last_work = uno
     ajustes.forget_work(uno)
     assert not [clave for clave in ajustes.store.allKeys() if work_key(uno) in clave]
-    assert ajustes.last_work is None
     assert ajustes.work_speed(otro) == 80
-    ajustes.last_work = otro
-    ajustes.forget_work(uno)
-    assert ajustes.last_work == otro
 
 
 @pytest.fixture
@@ -137,12 +132,10 @@ def test_borrar_desde_la_galeria_quita_la_tarjeta_y_los_ajustes(qtbot, ventana, 
     root = crear_obra(tmp_path / "quick", "q1")
     refrescar(qtbot, ventana, 1)
     ventana.settings.set_work_state(root, 5.0, 90)
-    ventana.settings.last_work = root
     monkeypatch.setattr(main_window, "confirm_work_deletion", lambda title, parent: True)
     ventana.library_view.delete_requested.emit(root)
     qtbot.waitUntil(lambda: not ventana.library_view.entries, timeout=5000)
     assert not root.exists()
-    assert ventana.settings.last_work is None
     assert not [clave for clave in ventana.settings.store.allKeys() if work_key(root) in clave]
 
 

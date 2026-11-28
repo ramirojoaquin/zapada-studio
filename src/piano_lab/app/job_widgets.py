@@ -17,10 +17,12 @@ from PySide6.QtWidgets import (
 from piano_lab.app import theme
 from piano_lab.app.controls import ElidedLabel, IconButton
 from piano_lab.app.icons import icon
+from piano_lab.app.live_text import Text, bind_call, bind_text, on_language_change
 from piano_lab.app.jobs import Job, JobGroup, JobStatus, StepProgress, StepStatus
 from piano_lab.app.progress_track import ProgressTrack, StatusGlyph
 from piano_lab.app.step_labels import (
-    byte_scale, format_bytes, format_clock, format_progress_detail, format_remaining, step_label,
+    byte_scale, format_bytes, format_clock, format_progress_detail, format_remaining, group_title, job_title,
+    step_label,
 )
 
 LOG_MAX_BLOCKS = 5000
@@ -56,8 +58,9 @@ def make_label(object_name: str = "", font: QFont | None = None) -> QLabel:
     return label
 
 
-def small_button(text: str, icon_name: str = "", variant: str = "") -> QPushButton:
-    button = QPushButton(text)
+def small_button(text: Text, icon_name: str = "", variant: str = "") -> QPushButton:
+    button = QPushButton()
+    bind_text(button, text)
     button.setProperty("size", "small")
     button.setCursor(Qt.CursorShape.PointingHandCursor)
     button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -76,10 +79,10 @@ class ColumnHeader(QWidget):
     acciones, pegadas al borde de la columna. Si el título no entra entero junto a las acciones, estas pasan a una
     segunda fila, también contra el borde derecho; así nada se pisa ni con la columna angosta."""
 
-    def __init__(self, eyebrow: str, detail: QLabel, actions: QWidget, parent: QWidget | None = None) -> None:
+    def __init__(self, eyebrow: Text, detail: QLabel, actions: QWidget, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.caption = make_label("SectionTitle")
-        self.caption.setText(eyebrow)
+        bind_text(self.caption, eyebrow)
         self.detail = detail
         self.actions = actions
         self.lead = QWidget()
@@ -95,6 +98,7 @@ class ColumnHeader(QWidget):
         self._grid.setVerticalSpacing(theme.SPACE_2)
         self._grid.setColumnStretch(0, 1)
         self._place(False)
+        on_language_change(self, self.refresh_layout)
 
     def refresh_layout(self) -> None:
         """Decide la disposición según el ancho; también tras cambiar el texto del título."""
@@ -159,7 +163,8 @@ class StepRow(QFrame):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.step_id = step_id
         self.glyph = StatusGlyph(14)
-        self.label = ElidedLabel(step_label(step_id))
+        self.label = ElidedLabel()
+        self.label.setText(step_label(step_id))
         self.label.setObjectName("StepLabel")
         self.detail = make_label("StepDetail", theme.tabular_font(theme.FONT_SIZE_CAPTION, QFont.Weight.Normal))
         self.detail.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
@@ -202,6 +207,8 @@ class StepRow(QFrame):
             self.error.setVisible(step.status == StepStatus.FAILED and bool(step.error))
         if step.status == StepStatus.RUNNING:
             self.track.set_state(step.fraction)
+        set_text(self.label, step_label(self.step_id))
+        self.label.update()
         set_text(self.detail, step_detail(step, now))
         duration = step.duration(now)
         is_finished = step.status in (StepStatus.DONE, StepStatus.FAILED)
@@ -220,7 +227,6 @@ class StepList(QWidget):
         self._layout.setSpacing(1)
         self.rows: list[StepRow] = []
         self.placeholder = make_label("Caption")
-        self.placeholder.setText(translate("Jobs", "Waiting for the step plan..."))
         self._layout.addWidget(self.placeholder)
 
     def refresh(self, job: Job, now: float) -> None:
@@ -246,8 +252,9 @@ class LogView(QWidget):
     def __init__(self, job: Job, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.job = job
-        self.toggle = small_button(translate("Jobs", "Show log"), "ph.terminal-window", "ghost")
+        self.toggle = small_button("", "ph.terminal-window", "ghost")
         self.toggle.setCheckable(True)
+        bind_call(self, self._apply_toggle_text)
         self.toggle.toggled.connect(self.set_open)
         self.editor: QPlainTextEdit | None = None
         self._layout = QVBoxLayout(self)
@@ -267,7 +274,7 @@ class LogView(QWidget):
         if self.toggle.isChecked() != is_open:
             self.toggle.setChecked(is_open)
             return
-        self.toggle.setText(translate("Jobs", "Hide log") if is_open else translate("Jobs", "Show log"))
+        self._apply_toggle_text()
         if is_open and self.editor is None:
             self.editor = QPlainTextEdit()
             self.editor.setObjectName("JobLog")
@@ -275,12 +282,19 @@ class LogView(QWidget):
             self.editor.setMaximumBlockCount(LOG_MAX_BLOCKS)
             self.editor.setFixedHeight(LOG_HEIGHT)
             self.editor.setFont(theme.tabular_font(theme.FONT_SIZE_CAPTION, QFont.Weight.Normal))
-            self.editor.setPlaceholderText(translate("Jobs", "The program has not written anything yet"))
+            bind_call(self.editor, self._apply_placeholder)
             self.editor.setPlainText(self.job.log)
             self._layout.addWidget(self.editor)
             self._scroll_to_end()
         if self.editor is not None:
             self.editor.setVisible(is_open)
+
+    def _apply_toggle_text(self) -> None:
+        self.toggle.setText(translate("Jobs", "Hide log") if self.toggle.isChecked() else translate("Jobs", "Show log"))
+
+    def _apply_placeholder(self) -> None:
+        if self.editor is not None:
+            self.editor.setPlaceholderText(translate("Jobs", "The program has not written anything yet"))
 
     def append(self, text: str) -> None:
         if self.editor is None:
@@ -307,15 +321,18 @@ class JobSection(QWidget):
         self.is_nested = is_nested
         self.user_expanded: bool | None = None
         self.glyph = StatusGlyph(16 if is_nested else 20)
-        self.title = ElidedLabel(job.label)
+        self.title = ElidedLabel()
+        self.title.setText(job_title(job.stage, job.label))
         self.title.setObjectName("JobTitleNested" if is_nested else "JobTitle")
         self.subtitle = ElidedLabel()
         self.subtitle.setObjectName("JobSubtitle")
         self.times = make_label("JobTimes", theme.tabular_font(theme.FONT_SIZE_SMALL, QFont.Weight.Normal))
         self.times.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        self.cancel_button = IconButton("ph.x", translate("Jobs", "Cancel this job"), size=26)
+        self.cancel_button = IconButton("ph.x", lambda: translate("Jobs", "Cancel this job"), size=26)
         self.cancel_button.clicked.connect(lambda: self.cancel_requested.emit(self.job))
-        self.expand_button = IconButton("ph.caret-down", translate("Jobs", "Show steps"), size=26)
+        self._expanded = False
+        self.expand_button = IconButton("ph.caret-down", size=26)
+        bind_call(self, self._apply_expand_tooltip)
         self.expand_button.clicked.connect(self.toggle_expanded)
         titles = QVBoxLayout()
         titles.setContentsMargins(0, 0, 0, 0)
@@ -351,7 +368,6 @@ class JobSection(QWidget):
         layout.addWidget(self.body)
         self.error.hide()
         self.body.hide()
-        self._expanded = False
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
 
     @property
@@ -374,9 +390,12 @@ class JobSection(QWidget):
         self._expanded = is_expanded
         self.body.setVisible(is_expanded)
         self.expand_button.setIcon(icon("ph.caret-up" if is_expanded else "ph.caret-down"))
-        tooltip = translate("Jobs", "Hide steps") if is_expanded else translate("Jobs", "Show steps")
-        self.expand_button.setToolTip(tooltip)
+        self._apply_expand_tooltip()
         self.expanded_changed.emit()
+
+    def _apply_expand_tooltip(self) -> None:
+        self.expand_button.setToolTip(
+            translate("Jobs", "Hide steps") if self._expanded else translate("Jobs", "Show steps"))
 
     def refresh(self, now: float, work_prefix: str = "") -> None:
         job = self.job
@@ -389,7 +408,7 @@ class JobSection(QWidget):
             self.track.set_state(fraction if job.steps else None)
         else:
             self.track.set_state(fraction if fraction is not None else 1.0, job_tone(job.status))
-        set_text(self.title, job.label)
+        set_text(self.title, job_title(job.stage, job.label))
         self.title.update()
         subtitle = describe_job_state(job, now)
         set_text(self.subtitle, f"{work_prefix}  ·  {subtitle}" if work_prefix and subtitle else
@@ -473,13 +492,14 @@ class GroupCard(Card):
         self.group = group
         self.title_for = title_for
         self.glyph = StatusGlyph(20)
-        self.title = ElidedLabel(group.label)
+        self.title = ElidedLabel()
+        self.title.setText(group_title(group.label))
         self.title.setObjectName("JobTitle")
         self.subtitle = ElidedLabel()
         self.subtitle.setObjectName("JobSubtitle")
         self.times = make_label("JobTimes", theme.tabular_font(theme.FONT_SIZE_SMALL, QFont.Weight.Normal))
         self.times.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        self.cancel_button = IconButton("ph.x", translate("Jobs", "Cancel the remaining steps"), size=26)
+        self.cancel_button = IconButton("ph.x", lambda: translate("Jobs", "Cancel the remaining steps"), size=26)
         self.cancel_button.clicked.connect(lambda: self.cancel_requested.emit(self.group))
         titles = QVBoxLayout()
         titles.setContentsMargins(0, 0, 0, 0)
@@ -523,6 +543,8 @@ class GroupCard(Card):
             self.track.set_state(0.0, "muted")
         else:
             self.track.set_state(fraction, job_tone(status) if not is_running else "active")
+        set_text(self.title, group_title(group.label))
+        self.title.update()
         work = self.title_for(group.jobs[0]) if group.jobs else ""
         set_text(self.subtitle, "  ·  ".join(part for part in (work, describe_group_state(group)) if part))
         self.subtitle.update()
@@ -540,12 +562,12 @@ def describe_group_state(group: JobGroup) -> str:
             (job for job in group.jobs if job.status == JobStatus.QUEUED), None)
         position = group.jobs.index(current) + 1 if current is not None else total
         text = translate("Jobs", "Step {number} of {total}").format(number=position, total=total)
-        return f"{text}: {current.label}" if current is not None else text
+        return f"{text}: {job_title(current.stage, current.label)}" if current is not None else text
     finished = [job.finished_wall for job in group.jobs if job.finished_wall is not None]
     when = max(finished).strftime("%H:%M") if finished else ""
     if status == JobStatus.DONE:
         return translate("Jobs", "Finished at {time}").format(time=when)
     failed = next((job for job in group.jobs if job.status == JobStatus.FAILED), None)
     if failed is not None:
-        return translate("Jobs", "{step} failed ({time})").format(step=failed.label, time=when)
+        return translate("Jobs", "{step} failed ({time})").format(step=job_title(failed.stage, failed.label), time=when)
     return translate("Jobs", "Cancelled ({time})").format(time=when)
