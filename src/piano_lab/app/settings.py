@@ -10,9 +10,10 @@ from PySide6.QtWidgets import (
     QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QLabel, QVBoxLayout, QWidget,
 )
 
-from piano_lab import library
+from piano_lab import device, library
 from piano_lab.app import theme
 from piano_lab.app.i18n import DEFAULT_LANGUAGE, LANGUAGES
+from piano_lab.app.live_text import bind_text, bind_tooltip, on_language_change
 from piano_lab.app.reset_default import enable_reset_on_right_click
 from piano_lab.app.view_state import DEFAULT_LOOKAHEAD_SECONDS, MAX_LOOKAHEAD_SECONDS, MIN_LOOKAHEAD_SECONDS, clamp_lookahead
 
@@ -26,9 +27,14 @@ FULLSCREEN_KEYBOARD_LABELS = {
     "floating": QT_TRANSLATE_NOOP("Settings", "Floating panel"),
     "below": QT_TRANSLATE_NOOP("Settings", "Below the video"),
 }
+DEVICE_LABELS = {
+    device.AUTO: QT_TRANSLATE_NOOP("Settings", "Automatic (GPU if available)"),
+    device.CPU: QT_TRANSLATE_NOOP("Settings", "CPU only"),
+}
 SOURCE_LABELS = {
     "auto": QT_TRANSLATE_NOOP("Settings", "Best available"),
     "audio": QT_TRANSLATE_NOOP("Settings", "Audio"),
+    "notation": QT_TRANSLATE_NOOP("Settings", "Score (notation)"),
     "omr": QT_TRANSLATE_NOOP("Settings", "Score (OMR)"),
     "midi": QT_TRANSLATE_NOOP("Settings", "MIDI file"),
 }
@@ -74,6 +80,15 @@ class AppSettings:
     @default_source.setter
     def default_source(self, value: str) -> None:
         self.store.setValue("view/default_source", value)
+
+    @property
+    def transcription_device(self) -> str:
+        """Procesador de la transcripción y del seguimiento de pulsos: `auto` (GPU si hay) o `cpu`."""
+        return self._text("processing/device", device.AUTO, device.DEVICE_CHOICES)
+
+    @transcription_device.setter
+    def transcription_device(self, value: str) -> None:
+        self.store.setValue("processing/device", value)
 
     @property
     def default_lookahead(self) -> float:
@@ -197,6 +212,16 @@ class SettingsDialog(QDialog):
         for code in FULLSCREEN_KEYBOARD_CHOICES:
             self.fullscreen_combo.addItem(settings_label(FULLSCREEN_KEYBOARD_LABELS[code]), code)
         self.fullscreen_combo.setCurrentIndex(self.fullscreen_combo.findData(settings.fullscreen_keyboard))
+        self.device_combo = QComboBox()
+        for code in device.DEVICE_CHOICES:
+            self.device_combo.addItem("", code)
+        self.device_combo.setCurrentIndex(self.device_combo.findData(settings.transcription_device))
+        on_language_change(self.device_combo, self._apply_device_labels)
+        self._apply_device_labels()
+        device_label = QLabel()
+        bind_text(device_label, lambda: self.tr("Transcription processor"))
+        bind_tooltip(device_label, self._device_tooltip)
+        bind_tooltip(self.device_combo, self._device_tooltip)
         title = QLabel(self.tr("Settings"))
         title.setObjectName("Title")
         form = QFormLayout()
@@ -205,6 +230,7 @@ class SettingsDialog(QDialog):
         form.addRow(self.tr("Default notes source"), self.source_combo)
         form.addRow(self.tr("Falling notes lookahead"), self.lookahead_spin)
         form.addRow(self.tr("Keyboard in fullscreen"), self.fullscreen_combo)
+        form.addRow(device_label, self.device_combo)
         hint = QLabel(self.tr("Lookahead is how many seconds of upcoming notes the falling view shows. "
                               "Each work remembers its own once you change it."))
         hint.setObjectName("Caption")
@@ -222,6 +248,14 @@ class SettingsDialog(QDialog):
         layout.addStretch(1)
         layout.addWidget(buttons)
 
+    def _device_tooltip(self) -> str:
+        return self.tr("Transcription and beat tracking use the NVIDIA GPU when there is one. "
+                       "CPU only is slower but works on any computer.")
+
+    def _apply_device_labels(self) -> None:
+        for index in range(self.device_combo.count()):
+            self.device_combo.setItemText(index, settings_label(DEVICE_LABELS[self.device_combo.itemData(index)]))
+
     def save(self) -> bool:
         """Guarda lo elegido; devuelve True si cambió el idioma (la ventana lo aplica al instante)."""
         language = self.language_combo.currentData()
@@ -230,5 +264,6 @@ class SettingsDialog(QDialog):
         self.settings.default_source = self.source_combo.currentData()
         self.settings.default_lookahead = self.lookahead_spin.value()
         self.settings.fullscreen_keyboard = self.fullscreen_combo.currentData()
+        self.settings.transcription_device = self.device_combo.currentData()
         self.settings.store.sync()
         return has_language_changed

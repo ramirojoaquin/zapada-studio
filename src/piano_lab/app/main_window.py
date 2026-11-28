@@ -19,6 +19,7 @@ from piano_lab.app import theme
 from piano_lab.app.about_dialog import AboutDialog
 from piano_lab.app.command_palette import CommandPalette
 from piano_lab.app.error_messages import exception_text
+from piano_lab.app.file_filters import media_file_filters
 from piano_lab.app.controls import BadgeButton, ElidedLabel, IconButton, PanelCloseButton, PanelTitleBar
 from piano_lab.app.help_dialog import HelpDialog
 from piano_lab.app.i18n import install_language
@@ -26,9 +27,7 @@ from piano_lab.app.icons import icon
 from piano_lab.app.jobs import Job, JobQueue, JobStatus
 from piano_lab.app.jobs_panel import JobsPanel
 from piano_lab.app.import_session import ImportSession, NewWorkRequest
-from piano_lab.media import (
-    AUDIO_SUFFIXES, MEDIA_SUFFIXES, MIDI_SUFFIXES, VIDEO_SUFFIXES, UrlKind, classify_url, work_kind,
-)
+from piano_lab.media import UrlKind, classify_url, work_kind
 from piano_lab.work import WorkPaths
 from piano_lab.app.live_text import bind_call
 from piano_lab.app.library_view import (
@@ -112,7 +111,7 @@ class MainWindow(QMainWindow):
         self.settings = settings or AppSettings()
         self.setWindowTitle("PianoLab")
         self.resize(1500, 900)
-        self.queue = JobQueue(self)
+        self.queue = JobQueue(self, device_preference=lambda: self.settings.transcription_device)
         self.runner = PipelineRunner(self.queue, self.settings, self)
         self.library_view = LibraryView()
         self.work_view = WorkView(self.queue, self.settings, self.runner)
@@ -446,16 +445,7 @@ class MainWindow(QMainWindow):
         self._ask_new_work(is_url=True)
 
     def start_open_local(self) -> None:
-        media = " ".join(f"*{suffix}" for suffix in MEDIA_SUFFIXES)
-        video = " ".join(f"*{suffix}" for suffix in VIDEO_SUFFIXES)
-        audio = " ".join(f"*{suffix}" for suffix in AUDIO_SUFFIXES)
-        midi = " ".join(f"*{suffix}" for suffix in MIDI_SUFFIXES)
-        filters = ";;".join([self.tr("Video, audio and MIDI ({media})").format(media=media),
-                             self.tr("Video ({video})").format(video=video),
-                             self.tr("Audio ({audio})").format(audio=audio),
-                             self.tr("MIDI ({midi})").format(midi=midi),
-                             self.tr("All files (*)")])
-        path, _filter = QFileDialog.getOpenFileName(self, self.tr("Open local file"), str(Path.home()), filters)
+        path, _filter = QFileDialog.getOpenFileName(self, self.tr("Open local file"), str(Path.home()), media_file_filters())
         if path:
             self._ask_new_work(is_url=False, source=path)
 

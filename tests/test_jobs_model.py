@@ -102,7 +102,7 @@ def test_dependencias_transitivas():
     # score se arma con las notas de la transcripción (requires_any): si esta falla, score no corre.
     assert dependent_stages("transcribe-audio") == {"score"}
     assert dependent_stages("analyze") == set()
-    assert dependent_stages("fetch") >= {"transcribe-audio", "analyze", "pdf2midi", "score"}
+    assert dependent_stages("fetch") >= {"transcribe-audio", "analyze", "import-score", "score"}
 
 
 def linea(**campos) -> str:
@@ -209,9 +209,9 @@ def test_la_cpu_tiene_un_tope_de_trabajos_a_la_vez(cola_sin_procesos, tmp_path):
 def test_un_paso_espera_a_su_prerrequisito_y_al_mismo_paso_de_su_obra(cola_sin_procesos, tmp_path):
     cola = cola_sin_procesos
     fetch = encolar(cola, tmp_path, "fetch")
-    video = encolar(cola, tmp_path, "pdf2midi")
-    otra_obra = encolar(cola, tmp_path / "otra", "pdf2midi")
-    repetido = encolar(cola, tmp_path / "otra", "pdf2midi")
+    video = encolar(cola, tmp_path, "import-score")
+    otra_obra = encolar(cola, tmp_path / "otra", "import-score")
+    repetido = encolar(cola, tmp_path / "otra", "import-score")
     assert estados(fetch, video, otra_obra, repetido) == [
         JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.RUNNING, JobStatus.QUEUED]
     cola._finish(fetch, JobStatus.DONE, 0)
@@ -223,7 +223,7 @@ def test_con_el_audio_listo_el_audio_arranca_sin_esperar_al_resto_del_fetch(cola
     fetch = encolar(cola, tmp_path, "fetch")
     transcripcion = encolar(cola, tmp_path, "transcribe-audio")
     analisis = encolar(cola, tmp_path, "analyze")
-    video = encolar(cola, tmp_path, "pdf2midi")
+    video = encolar(cola, tmp_path, "import-score")
     assert estados(transcripcion, analisis) == [JobStatus.QUEUED, JobStatus.QUEUED]
     hitos = []
     cola.job_milestone.connect(lambda job, hito: hitos.append((job.stage, hito)))
@@ -236,7 +236,7 @@ def test_con_el_audio_listo_el_audio_arranca_sin_esperar_al_resto_del_fetch(cola
 
 def test_si_el_fetch_falla_despues_del_audio_el_analisis_encolado_sigue(cola_sin_procesos, tmp_path):
     cola = cola_sin_procesos
-    pedidos = [JobRequest(etapa, [etapa, str(tmp_path)], etapa) for etapa in ("fetch", "analyze", "pdf2midi")]
+    pedidos = [JobRequest(etapa, [etapa, str(tmp_path)], etapa) for etapa in ("fetch", "analyze", "import-score")]
     fetch, analisis, video = cola.enqueue_group("Importar", tmp_path, pedidos).jobs
     fetch.milestones.append("audio")
     cola._finish(fetch, JobStatus.FAILED, 1)
@@ -274,3 +274,69 @@ def test_un_paso_que_corria_junto_a_uno_que_fallo_queda_cancelado_y_el_que_fallo
     settle_steps(job, 3.0)
     assert job.failed_step.id == "download-audio" and job.failed_step.error == ErrorInfo(detail="HTTP 404")
     assert job.step("download-video").status == StepStatus.CANCELLED
+
+
+# --- Transcripción en CPU ------------------------------------------------------------------------------------------
+
+def cola_con_arranque_simulado(monkeypatch, has_gpu: bool) -> JobQueue:
+    """Una cola cuyo arranque marca el trabajo como corriendo y decide, como el real, si es una transcripción en CPU."""
+    cola = JobQueue(has_gpu=lambda: has_gpu)
+
+    def arrancar(job):
+        job.status = JobStatus.RUNNING
+        job.is_cpu_transcription = cola._is_cpu_transcription(job, cola.device_preference())
+
+    monkeypatch.setattr(cola, "_start", arrancar)
+    return cola
+
+
+def test_dos_transcripciones_en_cpu_nunca_corren_juntas(qapp, monkeypatch, tmp_path):
+    cola = cola_con_arranque_simulado(monkeypatch, has_gpu=False)
+    primera = encolar(cola, tmp_path / "a", "transcribe-audio")
+    segunda = encolar(cola, tmp_path / "b", "transcribe-audio")
+    assert primera.is_cpu_transcription
+    assert estados(primera, segunda) == [JobStatus.RUNNING, JobStatus.QUEUED]
+    cola._finish(primera, JobStatus.DONE, 0)
+    assert segunda.status == JobStatus.RUNNING
+
+
+def test_con_una_transcripcion_en_cpu_el_resto_de_la_cpu_baja_a_un_solo_paso(qapp, monkeypatch, tmp_path):
+    cola = cola_con_arranque_simulado(monkeypatch, has_gpu=False)
+    transcripcion = encolar(cola, tmp_path / "a", "transcribe-audio")
+    pasos = [encolar(cola, tmp_path / str(numero), "analyze") for numero in range(3)]
+    assert estados(transcripcion, *pasos) == [JobStatus.RUNNING, JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.QUEUED]
+    cola._finish(transcripcion, JobStatus.DONE, 0)
+    assert [job.status for job in pasos].count(JobStatus.RUNNING) == MAX_CPU_JOBS
+
+
+def test_en_gpu_la_transcripcion_no_limita_a_la_cpu(qapp, monkeypatch, tmp_path):
+    cola = cola_con_arranque_simulado(monkeypatch, has_gpu=True)
+    transcripcion = encolar(cola, tmp_path / "a", "transcribe-audio")
+    pasos = [encolar(cola, tmp_path / str(numero), "analyze") for numero in range(MAX_CPU_JOBS)]
+    assert not transcripcion.is_cpu_transcription
+    assert [job.status for job in pasos].count(JobStatus.RUNNING) == MAX_CPU_JOBS
+
+
+def test_solo_cpu_vale_aunque_haya_gpu(qapp):
+    cola = JobQueue(has_gpu=lambda: True)
+    transcripcion = Job(1, "Transcribir", ["transcribe-audio"], stage="transcribe-audio")
+    assert cola._is_cpu_transcription(transcripcion, "cpu")
+    assert not cola._is_cpu_transcription(transcripcion, "auto")
+    assert not cola._is_cpu_transcription(Job(2, "Analizar", ["analyze"], stage="analyze"), "cpu")
+
+
+def test_el_evento_device_queda_en_el_paso_y_se_muestra(qapp):
+    from piano_lab.app.job_widgets import group_detail, step_detail
+    from piano_lab.app.step_groups import job_groups
+
+    job = Job(1, "Transcribir", ["transcribe-audio"], status=JobStatus.RUNNING)
+    apply_event(job, evento(event="plan", steps=[{"id": "load-model", "group": "transcribe-audio"},
+                                                  {"id": "transcribe", "group": "transcribe-audio"}]), 0.0)
+    apply_event(job, evento(event="device", step="transcribe", device="cpu"), 1.0)
+    apply_event(job, evento(event="start", step="transcribe"), 2.0)
+    apply_event(job, evento(event="progress", step="transcribe", done=3, total=10, unit="segments", rate=None,
+                            remaining=None), 3.0)
+    assert job.step("transcribe").device == "cpu"
+    assert job.step("transcribe").status == StepStatus.RUNNING
+    assert "on CPU (slower)" in step_detail(job.step("transcribe"), 3.0)
+    assert "on CPU (slower)" in group_detail(job_groups(job)[0], 3.0)

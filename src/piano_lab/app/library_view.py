@@ -31,7 +31,8 @@ logger = logging.getLogger(__name__)
 CARD_WIDTH = 280
 CARD_HEIGHT = 228
 THUMB_HEIGHT = 158
-KIND_ICONS = {MediaKind.VIDEO: "ph.film-strip", MediaKind.AUDIO: "ph.music-notes", MediaKind.MIDI: "ph.keyboard"}
+KIND_ICONS = {MediaKind.VIDEO: "ph.film-strip", MediaKind.AUDIO: "ph.music-notes", MediaKind.MIDI: "ph.keyboard",
+              MediaKind.SCORE: "ph.music-notes-simple"}
 ENTRY_ROLE = Qt.ItemDataRole.UserRole
 ACTIVITY_BAR_HEIGHT = 3
 MENU_BUTTON_SIZE = 28
@@ -513,8 +514,8 @@ class LibraryView(QWidget):
             self.count_label.setText(self.tr("{count} works").format(count=count) if count else "")
         if not self.entries:
             self.empty_title.setText(self.tr("No works yet"))
-            self.empty_hint.setText(self.tr("Create one from a URL or open a local video. "
-                                            "You can also drop a link or a video file here."))
+            self.empty_hint.setText(self.tr("Create one from a URL or open a local file. "
+                                            "You can also drop a link, a video, an audio, a MIDI or a score here."))
         elif not visible:
             self.empty_title.setText(self.tr("Nothing matches \"{query}\"").format(query=query))
             self.empty_hint.setText(self.tr("Try another word from the title or a source name."))
@@ -620,7 +621,7 @@ class LibraryView(QWidget):
             event.acceptProposedAction()
 
     def dropEvent(self, event) -> None:
-        """Un archivo local de video, audio o MIDI abre el diálogo de archivo; un enlace, el de URL."""
+        """Un archivo local de video, audio, MIDI o partitura abre el diálogo de archivo; un enlace, el de URL."""
         mime = event.mimeData()
         urls = mime.urls() if mime.hasUrls() else []
         if urls and urls[0].isLocalFile():
@@ -641,7 +642,7 @@ def confirm_work_deletion(title: str, parent: QWidget | None = None) -> bool:
                       QCoreApplication.translate("LibraryView", "Move \"{title}\" to the trash?").format(title=title),
                       QMessageBox.StandardButton.NoButton, parent)
     box.setInformativeText(QCoreApplication.translate(
-        "LibraryView", "Its video, notes, markers and analysis go to the system trash, so you can recover them "
+        "LibraryView", "Its media, notes, markers and analysis go to the system trash, so you can recover them "
                        "from there."))
     delete_button = box.addButton(QCoreApplication.translate("LibraryView", "Move to trash"),
                                   QMessageBox.ButtonRole.DestructiveRole)
@@ -663,7 +664,7 @@ class NewWorkDialog(QDialog):
         self.source_edit = QLineEdit(source)
         self.source_edit.setPlaceholderText("https://..." if is_url else "/path/to/file.mp4")
         self.name_edit = QLineEdit()
-        self.name_edit.setPlaceholderText(self.tr("Empty: the video title is used"))
+        self.name_edit.setPlaceholderText(self.tr("Empty: the title of the source is used"))
         self.project_radio = QRadioButton(self.tr("Create a project in ~/projects"))
         self.quick_radio = QRadioButton(self.tr("Quick, without a project (<ruta local>)"))
         self.project_radio.setChecked(True)

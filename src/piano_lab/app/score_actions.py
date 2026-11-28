@@ -22,7 +22,7 @@ from piano_lab.app.pipeline_runner import PipelineRunner
 from piano_lab.app.settings import AppSettings
 from piano_lab.app.step_labels import GENERATE_SCORE_LABEL, task_heading
 from piano_lab.app.task_session import TaskRequest
-from piano_lab.media import work_kind
+from piano_lab.media import MediaKind, work_kind
 from piano_lab.pipeline import StageStatus
 from piano_lab.work import WorkPaths
 
@@ -85,13 +85,19 @@ class ScoreActions(QObject):
                          lambda: translate("ScoreActions", "Export {format}...").format(format=FORMAT_NAMES[score_format]))
 
     def score_file(self, paths: WorkPaths, score_format: ScoreFormat) -> Path:
+        """El archivo de la partitura: la que se importó (obra de partitura) o la que se arma de las notas."""
+        if self.is_score_work(paths):
+            return paths.score_dir / f"{pipeline.imported_score_source(paths)}.{score_format.value}"
         return paths.score_dir / f"{pipeline.score_source(paths) or pipeline.NOTE_SOURCE_ORDER[0]}.{score_format.value}"
+
+    def is_score_work(self, paths: WorkPaths) -> bool:
+        return work_kind(pipeline.read_work_document(paths)) == MediaKind.SCORE
 
     def _with_score(self, root: Path, title: str, action, final_label) -> None:
         paths = WorkPaths(root)
         document = pipeline.read_work_document(paths)
         state = pipeline.derive_stage_state(paths, "score", work_kind(document))
-        if state.status == StageStatus.DONE:
+        if state.status == StageStatus.DONE or self.is_score_work(paths):
             action(paths)
             return
         if state.status == StageStatus.NOT_APPLICABLE:

@@ -1,4 +1,4 @@
-"""PDF desde MusicXML con MuseScore 4 sin ventana (Qt offscreen)."""
+"""MuseScore 4 sin ventana (Qt offscreen): PDF desde MusicXML y conversión de partituras de MuseScore a MusicXML."""
 from __future__ import annotations
 
 import os
@@ -13,19 +13,24 @@ LOG_ERROR_MARKERS = ("failed load notation", "failed convert")
 
 
 def engrave_pdf(musicxml_path: Path, pdf_path: Path) -> None:
+    run_musescore(musicxml_path, pdf_path)
+
+
+def run_musescore(source_path: Path, target_path: Path) -> None:
+    """MuseScore elige el formato de salida por la extensión de `target_path` (pdf, musicxml, mxl...)."""
     musescore = Path(os.environ.get("MUSESCORE_BIN", DEFAULT_MUSESCORE))
     if not musescore.is_file():
         raise CodedError("musescore-missing", path=str(musescore))
-    pdf_path.parent.mkdir(parents=True, exist_ok=True)
+    target_path.parent.mkdir(parents=True, exist_ok=True)
     environment = os.environ | {"QT_QPA_PLATFORM": "offscreen"}
     try:
         result = subprocess.run(
-            [str(musescore), "-o", str(pdf_path), str(musicxml_path)],
+            [str(musescore), "-o", str(target_path), str(source_path)],
             capture_output=True, text=True, env=environment, timeout=ENGRAVE_TIMEOUT_SECONDS, check=False,
         )
     except subprocess.TimeoutExpired as error:
         raise CodedError("musescore-timeout", seconds=ENGRAVE_TIMEOUT_SECONDS) from error
-    if result.returncode != 0 or not pdf_path.is_file():
+    if result.returncode != 0 or not target_path.is_file():
         detail = "\n".join(read_musescore_errors(environment) or (result.stdout + result.stderr).splitlines()[-10:])
         raise CodedError("musescore-failed", detail, exit_code=result.returncode)
 

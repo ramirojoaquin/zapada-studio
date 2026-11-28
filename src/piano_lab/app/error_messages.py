@@ -56,7 +56,11 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "work-file-missing": lambda: translate("Errors", "The work file is missing: {path}"),
     "target-exists": lambda: translate("Errors", "{path} already exists"),
     "trash-failed": lambda: translate("Errors", "Could not move {path} to the trash"),
-    "pdf-required": lambda: translate("Errors", "Transcribing from a score needs the score PDF"),
+    "score-file-required": lambda: translate("Errors", "Importing a score needs the score file"),
+    "score-unreadable": lambda: translate("Errors", "Could not read the score {name}"),
+    "score-no-notes": lambda: translate("Errors", "The score {name} has no piano notes"),
+    "score-format-unsupported": lambda: translate("Errors", "The score format {suffix} is not supported"),
+    "score-import-failed": lambda: translate("Errors", "The score import failed (exit code {exit_code})"),
     "tile-encode-failed": lambda: translate("Errors", "Could not encode the image tile {tile}"),
     "notes-version-unsupported": lambda: translate(
         "Errors", "The notes file {path} has an unsupported version ({version})"),

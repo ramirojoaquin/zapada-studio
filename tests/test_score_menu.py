@@ -159,3 +159,37 @@ def test_la_sesion_reintenta_el_paso_que_fallo(ventana, tmp_path):
     assert [job.stage for job in sesion.jobs] == ["score"]
     assert sesion.jobs[0].status == JobStatus.QUEUED and sesion.is_active
     ventana.queue._finish(sesion.jobs[0], JobStatus.DONE, exit_code=0)
+
+
+def crear_obra_de_partitura(base: Path, fuente: str) -> Path:
+    root = crear_obra(base, "partitura", con_midi=False)
+    documento = root / "Transcripcion" / "obra.json"
+    datos = json.loads(documento.read_text())
+    datos["kind"] = "score"
+    documento.write_text(json.dumps(datos))
+    paths = WorkPaths(root)
+    paths.score_dir.mkdir(parents=True, exist_ok=True)
+    (paths.score_dir / f"{fuente}.musicxml").write_text("<score/>")
+    (paths.score_dir / f"{fuente}.pdf").write_bytes(b"%PDF-score")
+    return root
+
+
+@pytest.mark.parametrize("fuente", ["notation", "omr"])
+def test_una_obra_de_partitura_exporta_la_que_ya_tiene_sin_encolar_nada(ventana, tmp_path, monkeypatch, fuente):
+    root = crear_obra_de_partitura(tmp_path, fuente)
+    destino = tmp_path / "salida.pdf"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(destino), ""))
+    pedidos = []
+    ventana.score_actions.task_requested.connect(pedidos.append)
+    ventana.score_actions.export(root, "partitura", ScoreFormat.PDF)
+    assert destino.read_bytes() == b"%PDF-score"
+    assert pedidos == []
+
+
+def test_el_paso_en_curso_muestra_con_que_procesador_corre(ventana):
+    from piano_lab.app.jobs import Job, StepProgress, StepStatus
+    from piano_lab.app.pipeline_view import describe_running
+
+    job = Job(id=1, label="x", arguments=[], status=JobStatus.RUNNING)
+    job.steps = [StepProgress(id="transcribe-audio", status=StepStatus.RUNNING, device="cpu")]
+    assert "CPU" in describe_running(job, 0.0)

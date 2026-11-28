@@ -44,6 +44,7 @@ LEFT_HAND = SKY
 PLAYHEAD = QColor("#f8fafc")
 SOURCE_COLORS = {
     "audio": ACCENT,
+    "notation": ACCENT,
     "omr": ACCENT,
     "midi": ACCENT,
 }

@@ -20,6 +20,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QObject, QProcess, QProcessEnvironment, Signal
 
+from piano_lab import device
 from piano_lab.errors import NO_ERROR, ErrorInfo
 from piano_lab.pipeline import AUDIO_MILESTONE, STAGES_BY_ID, Resource, prerequisite_stages
 from piano_lab.progress import ProtocolError, parse_line
@@ -31,9 +32,12 @@ LOG_LIMIT_CHARACTERS = 200_000
 THROUGHPUT_WINDOW_SECONDS = 30.0
 MIN_THROUGHPUT_SPAN_SECONDS = 3.0
 # Recursos: la GPU (Transkun, ~1,3 GiB medidos) corre de a un trabajo; la CPU admite varios a la vez. El tope de CPU
-# deja aire a los pasos que ya usan muchos hilos (proxy de ffmpeg) en 24 núcleos.
+# deja aire a los pasos que ya usan muchos hilos (proxy de ffmpeg) en 24 núcleos. Si Transkun corre en CPU (sin GPU
+# NVIDIA o con "solo CPU"), ocupa el cupo de IA igual (de a uno) y además usa varios hilos de la máquina: mientras
+# corre, el resto de los pasos de CPU baja a este tope para no dejar sin aire a la interfaz.
 MAX_GPU_JOBS = 1
 MAX_CPU_JOBS = 3
+MAX_CPU_JOBS_BESIDE_CPU_TRANSCRIPTION = 1
 
 
 class JobStatus(Enum):
@@ -74,6 +78,7 @@ class StepProgress:
     error: ErrorInfo = NO_ERROR
     started_at: float | None = None
     finished_at: float | None = None
+    device: str = ""
 
     @property
     def fraction(self) -> float | None:
@@ -140,6 +145,7 @@ class Job:
     finished_wall: datetime | None = None
     throughput: ThroughputWindow = field(default_factory=ThroughputWindow, repr=False)
     milestones: list[str] = field(default_factory=list)
+    is_cpu_transcription: bool = False
 
     @property
     def is_active(self) -> bool:
@@ -249,6 +255,9 @@ def apply_event(job: Job, event: dict, now: float) -> None:
     if step is None:
         step = StepProgress(event["step"])
         job.steps.append(step)
+    if kind == "device":
+        step.device = str(event["device"])
+        return
     if kind == "start":
         step.status, step.started_at, step.finished_at = StepStatus.RUNNING, now, None
         step.done = step.total = step.rate = step.remaining = None
@@ -290,6 +299,11 @@ def settle_steps(job: Job, now: float) -> None:
         else:
             step.status = StepStatus.CANCELLED
         step.finished_at = now
+
+
+def max_cpu_jobs(is_cpu_transcription_running: bool) -> int:
+    """Pasos de CPU a la vez: menos mientras una transcripción corre en CPU y ocupa varios hilos."""
+    return MAX_CPU_JOBS_BESIDE_CPU_TRANSCRIPTION if is_cpu_transcription_running else MAX_CPU_JOBS
 
 
 def dependent_stages(stage: str) -> set[str]:
@@ -347,9 +361,13 @@ class JobQueue(QObject):
     jobs_removed = Signal(list)
     log_appended = Signal(object, str)
 
-    def __init__(self, parent: QObject | None = None, clock: Callable[[], float] = time.monotonic) -> None:
+    def __init__(self, parent: QObject | None = None, clock: Callable[[], float] = time.monotonic,
+                 device_preference: Callable[[], str] = lambda: device.AUTO,
+                 has_gpu: Callable[[], bool] = device.has_nvidia_driver) -> None:
         super().__init__(parent)
         self.clock = clock
+        self.device_preference = device_preference
+        self.has_gpu = has_gpu
         self.jobs: list[Job] = []
         self.groups: dict[int, JobGroup] = {}
         self._job_ids = itertools.count(1)
@@ -434,10 +452,16 @@ class JobQueue(QObject):
         stage = STAGES_BY_ID.get(job.stage)
         return stage.resource if stage is not None else Resource.CPU
 
+    def _is_cpu_transcription(self, job: Job, preference: str) -> bool:
+        """Un paso de IA (el del recurso GPU) que va a correr en CPU: sin GPU NVIDIA o con "solo CPU"."""
+        return self._resource_of(job) == Resource.GPU and device.resolves_to_cpu(preference, self.has_gpu())
+
     def _has_free_slot(self, job: Job, running: list[Job]) -> bool:
         resource = self._resource_of(job)
         in_use = sum(1 for other in running if self._resource_of(other) == resource)
-        return in_use < (MAX_GPU_JOBS if resource == Resource.GPU else MAX_CPU_JOBS)
+        if resource == Resource.GPU:
+            return in_use < MAX_GPU_JOBS
+        return in_use < max_cpu_jobs(any(other.is_cpu_transcription for other in running))
 
     def _is_blocked(self, job: Job) -> bool:
         """Espera a un trabajo activo anterior: los de una misma obra según `jobs_conflict`; los sin obra, siempre."""
@@ -483,6 +507,9 @@ class JobQueue(QObject):
         process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         environment = QProcessEnvironment.systemEnvironment()
         environment.insert("PYTHONUNBUFFERED", "1")
+        preference = self.device_preference()
+        environment.insert(device.DEVICE_ENV, preference)
+        job.is_cpu_transcription = self._is_cpu_transcription(job, preference)
         process.setProcessEnvironment(environment)
         process.readyReadStandardOutput.connect(partial(self._read_output, job))
         process.finished.connect(lambda exit_code, _status, job=job: self._on_finished(job, exit_code))

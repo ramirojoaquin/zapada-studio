@@ -23,7 +23,7 @@ from piano_lab.app.midi_render import MidiRenderer
 from piano_lab.app.panels import AudioPanel, LoopsPanel, MarkersPanel, PracticePanel, WorkActionsPanel
 from piano_lab.app.piano_roll import RollLayer
 from piano_lab.app.pipeline_runner import PipelineRunner
-from piano_lab.app.pipeline_view import ask_score_pdf
+from piano_lab.app.pipeline_view import ask_score_file
 from piano_lab.app.player import (
     DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, ListeningMode, MpvVideoWidget, PlayerController, listening_label,
 )
@@ -252,7 +252,7 @@ class WorkView(QWidget):
         self.sidebar.page_changed.connect(self._on_sidebar_page)
         self.actions_panel.run_step_requested.connect(self.run_step)
         self.actions_panel.run_pipeline_requested.connect(self.run_pipeline)
-        self.actions_panel.import_pdf_requested.connect(self.import_pdf)
+        self.actions_panel.import_score_requested.connect(self.import_score)
         self.score_actions = ScoreActions(self.runner, self.settings, self)
         self.score_actions.task_requested.connect(self.task_requested)
         self.score_actions.message_posted.connect(lambda text, _kind: self.message_posted.emit(text))
@@ -516,11 +516,12 @@ class WorkView(QWidget):
             self._pending_seek = None
 
     def _resolve_audio_only(self, paths: WorkPaths, kind: MediaKind) -> Path | None:
-        """Una obra sin video suena desde su audio.wav; un MIDI sin audio muestra las notas y avisa por qué."""
+        """Una obra sin video suena desde su audio.wav; un MIDI o una partitura sin audio muestran las notas y avisan
+        por qué."""
         if paths.audio_file.is_file():
             return paths.audio_file
-        if kind == MediaKind.MIDI:
-            self.message_posted.emit(self.tr("This MIDI has no rendered audio: the notes are shown but there is no "
+        if kind in (MediaKind.MIDI, MediaKind.SCORE):
+            self.message_posted.emit(self.tr("This work has no rendered audio: the notes are shown but there is no "
                                              "sound. Install fluidsynth and a General MIDI soundfont, then import "
                                              "the file again."))
         else:
@@ -1115,12 +1116,13 @@ class WorkView(QWidget):
         if self.paths is not None:
             self.score_actions.export(self.paths.root, self.work_title(), ScoreFormat(extension))
 
-    def import_pdf(self) -> None:
+    def import_score(self) -> None:
         if self.paths is None:
             return
-        pdf = ask_score_pdf(self)
-        if pdf is not None:
-            self.task_requested.emit(self.runner.stage_task(self.paths.root, "pdf2midi", self.work_title(), pdf=pdf))
+        score_file = ask_score_file(self)
+        if score_file is not None:
+            self.task_requested.emit(self.runner.stage_task(self.paths.root, "import-score", self.work_title(),
+                                                            score_file=score_file))
 
     def convert_to_project(self) -> None:
         if self.paths is None or not self.is_quick:

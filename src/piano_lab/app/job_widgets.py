@@ -24,7 +24,7 @@ from piano_lab.app.step_groups import StepGroup, job_groups
 from piano_lab.errors import ErrorInfo
 from piano_lab.app.progress_track import ProgressTrack, StatusGlyph
 from piano_lab.app.step_labels import (
-    byte_scale, format_bytes, format_clock, format_progress_detail, format_remaining, group_label, step_label,
+    byte_scale, format_bytes, format_clock, format_device, format_progress_detail, format_remaining, group_label, step_label,
 )
 
 logger = logging.getLogger(__name__)
@@ -81,7 +81,7 @@ def step_detail(step: StepProgress, now: float) -> str:
     if step.status == StepStatus.RUNNING:
         detail = format_progress_detail(step.done, step.total, step.unit, step.rate, True)
         remaining = format_remaining(step.remaining_at(now))
-        return "  ·  ".join(part for part in (detail, remaining) if part)
+        return "  ·  ".join(part for part in (detail, format_device(step.device), remaining) if part)
     if step.status == StepStatus.DONE and step.unit == "bytes" and step.total:
         return format_bytes(step.total, byte_scale(step.total))
     if step.status == StepStatus.SKIPPED:
@@ -103,8 +103,9 @@ def group_detail(group: StepGroup, now: float) -> str:
             detail = format_progress_detail(current.done, current.total, current.unit, current.rate, True)
         else:
             detail = ""
+        device = format_device(next((step.device for step in group.steps if step.device), ""))
         remaining = format_remaining(group.remaining_at(now))
-        return "  ·  ".join(part for part in (detail, remaining) if part)
+        return "  ·  ".join(part for part in (detail, device, remaining) if part)
     if status == StepStatus.SKIPPED:
         return translate("Jobs", "Already done")
     if status == StepStatus.CANCELLED:

@@ -23,6 +23,7 @@ from piano_lab.work import WorkPaths
 AUDIO_MILESTONE = "audio"
 AUDIO_FILE_NAME = "audio.wav"
 NOTE_SOURCE_ORDER = ("audio", "midi")
+SCORE_NOTE_SOURCES = ("notation", "omr")
 BACKUP_DIR_NAME = "backups"
 
 
@@ -59,7 +60,7 @@ STAGES: tuple[Stage, ...] = (
     Stage("transcribe-audio", requires=("fetch",), weight=4, resource=Resource.GPU, needs_only_audio=True),
     Stage("analyze", requires=("fetch",), weight=1, needs_only_audio=True),
     Stage("score", requires_any=("transcribe-audio",), weight=3),
-    Stage("pdf2midi", requires=("fetch",), is_in_remaining=False, weight=3),
+    Stage("import-score", requires=("fetch",), is_in_remaining=False, weight=3),
 )
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
 
@@ -78,7 +79,10 @@ def prerequisite_stages(stage: str) -> set[str]:
 
 def pipeline_steps(kind: MediaKind = MediaKind.VIDEO) -> list[str]:
     """Pasos del pipeline completo en orden: el audio primero para tener piano roll cuanto antes, y la partitura al
-    final para que ya exista al terminar la importación. Una obra MIDI ya trae sus notas: no se transcribe."""
+    final para que ya exista al terminar la importación. Una obra MIDI o de partitura ya trae sus notas: no se
+    transcribe, y una de partitura ya trae la partitura: solo se analiza."""
+    if kind == MediaKind.SCORE:
+        return ["analyze"]
     if kind == MediaKind.MIDI:
         return ["analyze", "score"]
     return ["transcribe-audio", "analyze", "score"]
@@ -101,6 +105,13 @@ def score_source(paths: WorkPaths) -> str:
     return next((source for source in NOTE_SOURCE_ORDER if paths.notes_file(source).is_file()), "")
 
 
+def imported_score_source(paths: WorkPaths) -> str:
+    """La fuente de notas de la partitura importada: "notation" si venía en notación digital, "omr" si se reconoció
+    (también el valor por defecto cuando todavía no hay ninguna)."""
+    return next((source for source in SCORE_NOTE_SOURCES if (paths.score_dir / f"{source}.musicxml").is_file()),
+                SCORE_NOTE_SOURCES[-1])
+
+
 def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
     """(salidas, entradas) de un paso; la primera salida es la que dice si el paso está hecho."""
     midi = paths.midi_dir
@@ -114,23 +125,31 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
         source = score_source(paths) or NOTE_SOURCE_ORDER[0]
         outputs = [paths.score_dir / f"{source}.{suffix}" for suffix in ("musicxml", "pdf", "tempo.json")]
         return outputs, [paths.notes_file(source), paths.hands_file(source)]
-    if stage == "pdf2midi":
-        return [paths.score_dir / "omr.musicxml", paths.score_dir / "omr.pdf", paths.notes_file("omr"),
-                midi / "omr.mid"], []
+    if stage == "import-score":
+        source = imported_score_source(paths)
+        return [paths.score_dir / f"{source}.musicxml", paths.score_dir / f"{source}.pdf", paths.notes_file(source),
+                midi / f"{source}.mid"], []
     raise KeyError(f"Paso desconocido: {stage}")
 
 
 REASON_MIDI_NOTES = "midi-notes"
 REASON_MIDI_NO_AUDIO = "midi-no-audio"
+REASON_SCORE_NOTES = "score-notes"
+REASON_SCORE_NO_AUDIO = "score-no-audio"
 
 
 def not_applicable_reason(paths: WorkPaths, stage: str, kind: MediaKind) -> str:
     """Por qué un paso no se puede correr en esta obra ("" si se puede): un MIDI ya trae sus notas y, sin soundfont,
-    tampoco tiene audio que analizar."""
+    tampoco tiene audio que analizar. Una partitura trae sus notas y su propia partitura (no hay nada que transcribir
+    ni que dibujar) y su audio sale del MIDI con el soundfont."""
     if kind == MediaKind.MIDI and stage == "transcribe-audio":
         return REASON_MIDI_NOTES
+    if kind == MediaKind.SCORE and stage in ("transcribe-audio", "score"):
+        return REASON_SCORE_NOTES
     if kind == MediaKind.MIDI and stage == "analyze" and not paths.audio_file.is_file():
         return REASON_MIDI_NO_AUDIO
+    if kind == MediaKind.SCORE and stage == "analyze" and not paths.audio_file.is_file():
+        return REASON_SCORE_NO_AUDIO
     return ""
 
 
@@ -140,7 +159,9 @@ def derive_stage_state(paths: WorkPaths, stage: str, kind: MediaKind = MediaKind
     source = score_source(paths) if stage == "score" else ""
     if not outputs[0].is_file():
         reason = not_applicable_reason(paths, stage, kind)
-        is_provided = reason == REASON_MIDI_NOTES and paths.notes_file("midi").is_file()
+        has_score_notes = any(paths.notes_file(name).is_file() for name in SCORE_NOTE_SOURCES)
+        is_provided = ((reason == REASON_MIDI_NOTES and paths.notes_file("midi").is_file())
+                       or (reason == REASON_SCORE_NOTES and has_score_notes))
         return StageState(stage, StageStatus.NOT_APPLICABLE if reason else StageStatus.MISSING,
                           outputs=existing, note_source=source, is_provided=is_provided, reason=reason)
     produced = outputs[0].stat().st_mtime
@@ -243,14 +264,14 @@ def local_source(document: dict) -> Path | None:
 
 
 def stage_arguments(stage: str, paths: WorkPaths, document: dict, is_redo: bool) -> list[str]:
-    """Argumentos de run.sh para correr un paso de la obra. pdf2midi necesita el PDF y lo arma la app."""
+    """Argumentos de run.sh para correr un paso de la obra. import-score necesita el archivo de la partitura y lo arma la app."""
     if stage == "fetch":
         source = local_source(document)
         arguments = ["fetch", str(source) if source else str(document["source_url"]), str(paths.root),
                      "--title", str(document.get("title") or paths.root.name)]
         return arguments + (["--force"] if is_redo else [])
-    if stage == "pdf2midi":
-        raise CodedError("pdf-required")
+    if stage == "import-score":
+        raise CodedError("score-file-required")
     return [stage, str(paths.root)]
 
 

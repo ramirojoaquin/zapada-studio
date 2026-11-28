@@ -11,7 +11,7 @@ STAGE_LABELS = {
     "transcribe-audio": QT_TRANSLATE_NOOP("Pipeline", "Transcribe audio"),
     "analyze": QT_TRANSLATE_NOOP("Pipeline", "Analyze spectrogram"),
     "score": QT_TRANSLATE_NOOP("Pipeline", "Generate score"),
-    "pdf2midi": QT_TRANSLATE_NOOP("Pipeline", "Import PDF score"),
+    "import-score": QT_TRANSLATE_NOOP("Pipeline", "Import score"),
 }
 
 STEP_LABELS = {
@@ -46,12 +46,14 @@ STEP_LABELS = {
     "audiveris": QT_TRANSLATE_NOOP("Steps", "Read the score (Audiveris)"),
     "extract": QT_TRANSLATE_NOOP("Steps", "Extract the MusicXML"),
     "repair": QT_TRANSLATE_NOOP("Steps", "Repair the MusicXML"),
+    "convert-score": QT_TRANSLATE_NOOP("Steps", "Convert the score to MusicXML"),
 }
 
 # Filas que ve el usuario: los grupos de pasos que declara cada CLI en su plan (docs/formats.md, campo `group`).
 GROUP_LABELS = {
     "download": QT_TRANSLATE_NOOP("Groups", "Download"),
     "read-file": QT_TRANSLATE_NOOP("Groups", "Read the file"),
+    "read-score": QT_TRANSLATE_NOOP("Groups", "Read the score"),
     "prepare-video": QT_TRANSLATE_NOOP("Groups", "Prepare video"),
     "transcribe-audio": QT_TRANSLATE_NOOP("Groups", "Transcribe audio"),
     "analyze": QT_TRANSLATE_NOOP("Groups", "Analyze spectrogram"),
@@ -89,8 +91,8 @@ def task_heading(stage: str, is_redo: bool) -> str:
         return translate("TaskProgress", "Redoing: {step}").format(step=stage_label(stage))
     if stage == "score":
         return translate("TaskProgress", "Generating score")
-    if stage == "pdf2midi":
-        return translate("TaskProgress", "Importing PDF score")
+    if stage == "import-score":
+        return translate("TaskProgress", "Importing score")
     return translate("TaskProgress", "Running: {step}").format(step=stage_label(stage))
 
 
@@ -159,6 +161,15 @@ def format_progress_detail(done: float | None, total: float | None, unit: str, r
     if unit == "frames" and rate and is_running:
         text += "  ·  " + translate("Jobs", "{rate} fps").format(rate=f"{rate:.0f}")
     return text
+
+
+def format_device(device: str) -> str:
+    """Con qué procesador corre un paso, para el detalle junto al avance; vacío si el paso no lo informó."""
+    if device == "gpu":
+        return translate("Jobs", "on GPU")
+    if device == "cpu":
+        return translate("Jobs", "on CPU (slower)")
+    return ""
 
 
 def format_remaining(seconds: float | None) -> str:

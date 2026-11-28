@@ -395,7 +395,7 @@ class AudioPanel(QWidget):
 class WorkActionsPanel(QWidget):
     run_step_requested = Signal(str)
     run_pipeline_requested = Signal()
-    import_pdf_requested = Signal()
+    import_score_requested = Signal()
     convert_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -414,15 +414,17 @@ class WorkActionsPanel(QWidget):
             layout.addWidget(button)
         layout.addSpacing(theme.SPACE_2)
         layout.addWidget(make_caption(lambda: self.tr("SCORE"), "SectionTitle"))
-        self.import_button = make_button(lambda: self.tr("Import PDF score (OMR)..."),
-                                         lambda: self.tr("Converts a printed score PDF to MusicXML and MIDI"),
+        self.import_button = make_button(lambda: self.tr("Import score..."),
+                                         lambda: self.tr("Reads a printed or scanned score (PDF or image) with "
+                                                         "optical recognition, or a digital score (MusicXML, "
+                                                         "MuseScore, MEI, ABC, Humdrum), into MusicXML and MIDI"),
                                          "ph.sparkle")
         self.convert_button = make_button(lambda: self.tr("Convert to project..."), "", "ph.folder-open")
         layout.addWidget(self.import_button)
         layout.addWidget(self.convert_button)
         layout.addStretch(1)
         self.pipeline_button.clicked.connect(self.run_pipeline_requested)
-        self.import_button.clicked.connect(self.import_pdf_requested)
+        self.import_button.clicked.connect(self.import_score_requested)
         self.convert_button.clicked.connect(self.convert_requested)
 
     def set_is_quick(self, is_quick: bool) -> None:

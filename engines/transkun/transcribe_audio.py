@@ -1,7 +1,8 @@
 """Transcribe audio.wav a notes.json crudo con Transkun (modelo 2.0 incluido en el paquete).
 
 Corre dentro del entorno aislado de engines/transkun. Carga el modelo una sola vez
-y procesa la pieza completa en segmentos por GPU. El MIDI final lo escribe notes_io
+y procesa la pieza completa en segmentos por GPU, o por CPU si no hay GPU NVIDIA o la app pide solo CPU
+(PIANO_LAB_DEVICE=cpu; ver piano_lab.device). El MIDI final lo escribe notes_io
 desde el entorno raiz, para que todos los MIDI sigan la misma convencion.
 
 El avance sale por el protocolo de piano_lab.progress (run.sh pone src/ en el PYTHONPATH):
@@ -23,6 +24,7 @@ import soundfile
 import soxr
 import torch
 
+from piano_lab.device import select_device
 from piano_lab.progress import PlannedStep, ProgressReporter
 
 PEDAL_CONTROLLER = 64
@@ -100,7 +102,8 @@ def main() -> int:
 
     reporter = ProgressReporter()
     reporter.plan(PLAN)
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+    device = select_device(torch)
+    reporter.device("transcribe", "gpu" if device == "cuda" else "cpu")
     torch.set_grad_enabled(False)
     started = time.perf_counter()
     with reporter.step("load-model"):
@@ -136,8 +139,9 @@ def main() -> int:
     with reporter.step("write-notes"):
         args.output.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
     peak_gpu_mb = torch.cuda.max_memory_allocated() / 2**20 if device == "cuda" else 0.0
+    threads = f" ({torch.get_num_threads()} hilos)" if device == "cpu" else ""
     print(
-        f"Transkun en {device}: modelo {load_seconds:.1f} s, inferencia {infer_seconds:.1f} s "
+        f"Transkun en {device}{threads}: modelo {load_seconds:.1f} s, inferencia {infer_seconds:.1f} s "
         f"para {len(audio) / model.fs:.1f} s de audio, {len(notes)} notas, {len(pedal)} tramos de pedal, "
         f"pico GPU {peak_gpu_mb:.0f} MB",
         file=sys.stderr,
