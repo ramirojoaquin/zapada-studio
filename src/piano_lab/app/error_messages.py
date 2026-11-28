@@ -1,0 +1,166 @@
+"""Catálogo de los errores de los procesos de fondo: el texto que ve el usuario sale de acá, a partir del código y los
+parámetros de `ErrorInfo` (piano_lab.errors). Los módulos sin Qt no traducen nada; la app arma el mensaje en el idioma
+vigente cada vez que lo muestra, así un error que ya está en pantalla sigue un cambio de idioma.
+
+Cada código tiene su frase en inglés con marcadores `{param}`; la traducción vive en i18n/piano_lab_es.ts. El texto
+crudo de la herramienta (`detail`) se muestra tal cual, debajo del mensaje y en un tono secundario. Un código
+desconocido o ausente cae en el mensaje genérico. Contrato de los códigos en docs/formats.md.
+"""
+from __future__ import annotations
+
+import html
+from collections.abc import Callable
+
+from piano_lab.app.jobs import translate
+from piano_lab.app.theme import TEXT_MUTED
+from piano_lab.errors import CodedError, ErrorInfo
+
+# Cada frase se arma al pedirla (no al importar) para que salga en el idioma vigente; translate() recibe el texto
+# literal para que lupdate lo extraiga.
+MESSAGES: dict[str, Callable[[], str]] = {
+    "invalid-work-id": lambda: translate("Errors", "The work folder name \"{name}\" is not valid"),
+    "invalid-frame-rate": lambda: translate("Errors", "The video frame rate \"{value}\" is not valid"),
+    "command-not-run": lambda: translate("Errors", "Could not run {tool}"),
+    "no-audio-track": lambda: translate("Errors", "The file has no audio track"),
+    "no-video-track": lambda: translate("Errors", "The file has no video track"),
+    "js-runtime-missing": lambda: translate(
+        CONTEXT, "YouTube needs a JavaScript runtime (Deno or Node) and none is installed"),
+    "download-report-missing": lambda: translate("Errors", "The download finished without reporting its file"),
+    "download-file-missing": lambda: translate("Errors", "The downloaded {stream} file is missing: {path}"),
+    "download-incomplete": lambda: translate(
+        CONTEXT, "The downloaded {stream} is incomplete ({actual_bytes} of {expected_bytes} bytes)"),
+    "source-invalid": lambda: translate("Errors", "\"{source}\" is not a link or a file that can be imported"),
+    "spotify-collection-unsupported": lambda: translate(
+        CONTEXT, "Spotify albums and playlists are not supported, use the link of a single track"),
+    "youtube-match-missing": lambda: translate("Errors", "No YouTube video was found for \"{track}\""),
+    "spotify-track-invalid": lambda: translate("Errors", "\"{source}\" is not a Spotify track"),
+    "spotify-audio-missing": lambda: translate("Errors", "The Spotify track has no audio to download"),
+    "no-streams": lambda: translate("Errors", "The file has no audio or video streams"),
+    "unreadable-media": lambda: translate("Errors", "Could not read {name}"),
+    "spotify-page-empty": lambda: translate("Errors", "Spotify returned an empty page"),
+    "spotify-page-unreadable": lambda: translate("Errors", "Could not read the Spotify page"),
+    "spotify-title-missing": lambda: translate("Errors", "The Spotify page has no title"),
+    "spotify-response-unreadable": lambda: translate("Errors", "Could not read the Spotify response"),
+    "host-unreachable": lambda: translate("Errors", "Could not reach {host}"),
+    "spotify-track-unreadable": lambda: translate("Errors", "Could not read the Spotify track information"),
+    "midi-invalid": lambda: translate("Errors", "{name} is not a valid MIDI file"),
+    "midi-no-piano-notes": lambda: translate("Errors", "{name} has no piano notes"),
+    "fluidsynth-missing": lambda: translate("Errors", "FluidSynth is not installed"),
+    "soundfont-missing": lambda: translate("Errors", "No General MIDI soundfont is installed"),
+    "fluidsynth-failed": lambda: translate("Errors", "FluidSynth failed (exit code {exit_code})"),
+    "title-empty": lambda: translate("Errors", "The title cannot be empty"),
+    "title-save-failed": lambda: translate("Errors", "Could not save the title in {path}"),
+    "name-empty": lambda: translate("Errors", "The name cannot be empty"),
+    "project-exists": lambda: translate("Errors", "A project already exists at {path}"),
+    "not-quick-work": lambda: translate("Errors", "{path} is not a quick work inside {quick_root}"),
+    "work-file-missing": lambda: translate("Errors", "The work file is missing: {path}"),
+    "target-exists": lambda: translate("Errors", "{path} already exists"),
+    "trash-failed": lambda: translate("Errors", "Could not move {path} to the trash"),
+    "pdf-required": lambda: translate("Errors", "Transcribing from a score needs the score PDF"),
+    "tile-encode-failed": lambda: translate("Errors", "Could not encode the image tile {tile}"),
+    "notes-version-unsupported": lambda: translate(
+        CONTEXT, "The notes file {path} has an unsupported version ({version})"),
+    "midi-ppq-unexpected": lambda: translate(
+        CONTEXT, "The MIDI file {path} has {found} ticks per beat, {expected} were expected"),
+    "hands-version-unsupported": lambda: translate(
+        CONTEXT, "The hands file {path} has an unsupported version ({version})"),
+    "hands-unreadable": lambda: translate("Errors", "Could not read the hands file {path}"),
+    "downbeats-not-list": lambda: translate("Errors", "The downbeats in {path} are not a list"),
+    "tempo-map-not-increasing": lambda: translate("Errors", "The tempo map times do not increase"),
+    "downbeats-too-few": lambda: translate("Errors", "There are too few downbeats to build a tempo map"),
+    "beats-missing": lambda: translate("Errors", "The beats file is missing"),
+    "beats-too-few": lambda: translate("Errors", "There are too few beats to build the grid"),
+    "downbeats-missing": lambda: translate("Errors", "The downbeats are missing"),
+    "no-notes-for-tempo": lambda: translate("Errors", "There are no notes to measure the tempo"),
+    "beat-model-missing": lambda: translate("Errors", "The beat detection model is missing: {path}"),
+    "notes-missing": lambda: translate("Errors", "No notes file was found in {directory}"),
+    "notes-empty": lambda: translate("Errors", "The notes of {source} are empty"),
+    "notes-outside-tempo-span": lambda: translate("Errors", "The notes fall outside the span of the tempo map"),
+    "musescore-missing": lambda: translate("Errors", "MuseScore is not installed ({path})"),
+    "musescore-timeout": lambda: translate("Errors", "MuseScore did not finish in {seconds} seconds"),
+    "musescore-failed": lambda: translate("Errors", "MuseScore failed (exit code {exit_code})"),
+    "audiveris-missing": lambda: translate("Errors", "Audiveris is not installed ({path})"),
+    "audiveris-failed": lambda: translate("Errors", "Audiveris failed (exit code {exit_code})"),
+    "mxl-unexpected-files": lambda: translate("Errors", "Audiveris produced {count} files instead of one"),
+    "view-version-unsupported": lambda: translate("Errors", "The view file has an unsupported version ({version})"),
+    "view-field-invalid": lambda: translate("Errors", "The view file has an invalid value in {field}: {value}"),
+    "view-invalid": lambda: translate("Errors", "The view file is not valid"),
+    "view-unreadable": lambda: translate("Errors", "Could not read {path}"),
+    "view-not-object": lambda: translate("Errors", "{path} does not contain a JSON object"),
+    "view-unsaveable": lambda: translate("Errors", "Could not save {path}"),
+    "markers-version-unsupported": lambda: translate(
+        "Errors", "The markers file has an unsupported version ({version})"),
+    "markers-unreadable": lambda: translate("Errors", "Could not read the markers in {path}"),
+    "markers-unsaveable": lambda: translate("Errors", "Could not save the markers in {path}"),
+    "tempo-map-unreadable": lambda: translate("Errors", "Could not read the tempo map {path}"),
+    "write-midi-failed": lambda: translate("Errors", "Transkun could not write the MIDI file"),
+    "step-not-run": lambda: translate("Errors", "Not run: a step it needs failed"),
+    "start-failed": lambda: translate("Errors", "Could not start {script}"),
+    "backup-failed": lambda: translate("Errors", "Could not back up the previous results"),
+}
+
+# Una orden externa que falló dice qué hacía; los ids son los pasos de fetch y las consultas previas.
+OPERATIONS: dict[str, Callable[[], str]] = {
+    "metadata": lambda: translate("Errors", "Could not read the video information (exit code {exit_code})"),
+    "thumbnail": lambda: translate("Errors", "Could not get the thumbnail (exit code {exit_code})"),
+    "youtube-search": lambda: translate("Errors", "The YouTube search failed (exit code {exit_code})"),
+    "probe": lambda: translate("Errors", "Could not inspect the file (exit code {exit_code})"),
+    "proxy": lambda: translate("Errors", "Could not build the editing video (exit code {exit_code})"),
+    "audio-wav": lambda: translate("Errors", "Could not extract the audio (exit code {exit_code})"),
+    "merge": lambda: translate("Errors", "Could not merge video and audio (exit code {exit_code})"),
+    "remux": lambda: translate("Errors", "Could not repackage the video (exit code {exit_code})"),
+    "download-video": lambda: translate("Errors", "The video download failed (exit code {exit_code})"),
+    "download-audio": lambda: translate("Errors", "The audio download failed (exit code {exit_code})"),
+}
+
+DECODE_ERRORS: dict[str, Callable[[], str]] = {
+    "audio": lambda: translate("Errors", "The audio has decoding errors"),
+    "video": lambda: translate("Errors", "The video has decoding errors"),
+}
+
+GENERIC_MESSAGE: Callable[[], str] = lambda: translate("Errors", "The step failed")
+
+
+def _template(info: ErrorInfo) -> Callable[[], str] | None:
+    if info.code == "command-failed":
+        return OPERATIONS.get(str(info.params.get("operation", "")))
+    if info.code == "decode-errors":
+        return DECODE_ERRORS.get(str(info.params.get("media", "")))
+    return MESSAGES.get(info.code)
+
+
+def error_message(info: ErrorInfo) -> str:
+    """El mensaje traducido de un error, sin el detalle crudo; sin código conocido (o con parámetros que no
+    alcanzan), el mensaje genérico."""
+    template = _template(info)
+    if template is None:
+        return GENERIC_MESSAGE()
+    try:
+        return template().format(**info.params)
+    except (KeyError, IndexError, ValueError):
+        return GENERIC_MESSAGE()
+
+
+def error_text(info: ErrorInfo) -> str:
+    """Texto plano: el mensaje y, en otra línea, el detalle crudo. Sin código solo queda el detalle."""
+    if not info.code:
+        return info.detail
+    return f"{error_message(info)}\n{info.detail}" if info.detail else error_message(info)
+
+
+def error_html(info: ErrorInfo) -> str:
+    """Igual que `error_text` pero para una etiqueta de texto enriquecido: el detalle va en un tono secundario."""
+    if not info.code:
+        return html.escape(info.detail).replace("\n", "<br>")
+    message = html.escape(error_message(info))
+    if not info.detail:
+        return message
+    detail = html.escape(info.detail).replace("\n", "<br>")
+    return f"{message}<br><span style=\"color: {TEXT_MUTED.name()};\">{detail}</span>"
+
+
+def exception_text(error: BaseException) -> str:
+    """El texto de una excepción para un aviso: un error con código se traduce, cualquier otra muestra su texto."""
+    if isinstance(error, CodedError):
+        return error_text(error.info)
+    return str(error)

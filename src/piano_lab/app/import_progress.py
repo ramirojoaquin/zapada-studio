@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 
 from piano_lab.app import theme
 from piano_lab.app.controls import ElidedLabel
+from piano_lab.app.error_messages import error_html
 from piano_lab.app.import_session import ImportRow, ImportSession
 from piano_lab.app.job_widgets import make_label, set_property, set_text, small_button, group_detail
 from piano_lab.app.jobs import StepStatus
@@ -120,7 +121,7 @@ class ImportStepRow(QFrame):
         detail = group_detail(row.group, now) if row.group is not None and is_running else ""
         set_text(self.detail, detail)
         self.detail.setVisible(bool(detail))
-        set_text(self.error, row.error if status == StepStatus.FAILED else "")
+        set_text(self.error, error_html(row.error) if status == StepStatus.FAILED else "")
         self.error.setVisible(status == StepStatus.FAILED and bool(row.error))
         self.retry_button.setVisible(status == StepStatus.FAILED)
 

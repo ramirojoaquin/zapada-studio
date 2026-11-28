@@ -5,6 +5,8 @@ import time
 
 import numpy as np
 import pytest
+
+from piano_lab.errors import CodedError
 from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtGui import QImage, QWheelEvent
 from PySide6.QtTest import QTest
@@ -142,8 +144,9 @@ def test_compases_desde_tempo_json(tmp_path):
     assert times.tolist() == [2.0, 4.0] and numbers.tolist() == [1, 2]
     assert len(load_measure_times(tmp_path / "no-existe.json")[0]) == 0
     path.write_text("{}", encoding="utf-8")
-    with pytest.raises(ValueError):
+    with pytest.raises(CodedError) as caught:
         load_measure_times(path)
+    assert caught.value.info.code == "tempo-map-unreadable"
 
 
 def test_lineas_de_compas_se_dibujan_en_su_altura():

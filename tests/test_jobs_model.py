@@ -4,6 +4,8 @@ import json
 
 import pytest
 
+from piano_lab.errors import NO_ERROR, ErrorInfo
+
 from piano_lab.app.jobs import (
     MAX_CPU_JOBS, Job, JobQueue, JobRequest, JobStatus, StepStatus, apply_event, dependent_stages, settle_steps,
 )
@@ -53,11 +55,11 @@ def test_falla_y_lo_que_quedaba_corriendo():
     apply_event(job, evento(event="start", step="scan"), 1.0)
     apply_event(job, evento(event="fail", step="write-midi", error="disco lleno"), 2.0)
     assert job.failed_step.id == "write-midi"
-    assert job.failed_step.error == "disco lleno"
+    assert job.failed_step.error == ErrorInfo(detail="disco lleno")
     job.status = JobStatus.FAILED
     settle_steps(job, 3.0)
     assert job.step("scan").status == StepStatus.CANCELLED
-    assert job.step("scan").error == ""
+    assert job.step("scan").error == NO_ERROR
     cancelado = Job(2, "Video", ["analyze"], status=JobStatus.CANCELLED)
     plan(cancelado, ("scan", 1))
     apply_event(cancelado, evento(event="start", step="scan"), 1.0)
@@ -154,7 +156,7 @@ def test_respaldo_que_falla_hace_fallar_el_trabajo_sin_correrlo(qapp, tmp_path):
 
     job = cola.enqueue("Rehacer", ["analyze", str(tmp_path)], tmp_path, "analyze", falla)
     assert job.status == JobStatus.FAILED
-    assert "sin permiso" in job.error
+    assert job.error == ErrorInfo("backup-failed", detail="sin permiso")
     assert terminados == [job]
 
 
@@ -260,5 +262,5 @@ def test_un_paso_que_corria_junto_a_uno_que_fallo_queda_cancelado_y_el_que_fallo
     apply_event(job, evento(event="fail", step="download-audio", error="HTTP 404"), 2.0)
     job.status = JobStatus.FAILED
     settle_steps(job, 3.0)
-    assert job.failed_step.id == "download-audio" and job.failed_step.error == "HTTP 404"
+    assert job.failed_step.id == "download-audio" and job.failed_step.error == ErrorInfo(detail="HTTP 404")
     assert job.step("download-video").status == StepStatus.CANCELLED

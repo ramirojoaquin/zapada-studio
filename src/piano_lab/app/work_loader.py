@@ -17,6 +17,7 @@ import numpy as np
 from piano_lab.app.note_index import NoteArrays, build_note_arrays
 from piano_lab.hand_overrides import HandOverrideSet
 from piano_lab.hands import split_hands
+from piano_lab.errors import CodedError, ErrorInfo
 from piano_lab.notes_io import hands_file_for, read_hand_overrides, read_notes_file
 
 MAX_PROCESSES = 2
@@ -31,7 +32,7 @@ def load_measure_times(path: Path) -> tuple[np.ndarray, np.ndarray]:
         times = np.array([float(measure["time"]) for measure in measures], dtype=np.float64)
         numbers = np.array([int(measure["number"]) for measure in measures], dtype=np.int32)
     except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
-        raise ValueError(f"No se pudo leer el mapa de tempo {path}: {error}") from error
+        raise CodedError("tempo-map-unreadable", str(error), path=str(path)) from error
     order = np.argsort(times, kind="stable")
     return times[order], numbers[order]
 
@@ -66,7 +67,7 @@ def read_note_source(name: str, notes_path: Path, tempo_path: Path) -> NoteSourc
     measures_error = ""
     try:
         times, numbers = load_measure_times(tempo_path)
-    except ValueError as error:
+    except CodedError as error:
         times, numbers = np.zeros(0), np.zeros(0, dtype=np.int32)
         measures_error = str(error)
     return NoteSourceData(name, modified_ns, arrays, pedal, times, numbers, measures_error, overrides)
@@ -111,7 +112,7 @@ def shutdown_process_pool() -> None:
 class SourceFailure:
     name: str
     modified_ns: int
-    error: str
+    error: ErrorInfo
 
 
 @dataclass(frozen=True)
@@ -140,6 +141,6 @@ def load_work_sources(requests: list[tuple[str, Path, Path]]) -> WorkSources:
     for name, notes_path, future in pending:
         try:
             sources.append(future.result())
-        except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as error:
-            failures.append(SourceFailure(name, _modified_ns(notes_path), str(error)))
+        except (CodedError, OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as error:
+            failures.append(SourceFailure(name, _modified_ns(notes_path), ErrorInfo.from_exception(error)))
     return WorkSources(sources, failures)

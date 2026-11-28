@@ -4,6 +4,7 @@ import json
 import pytest
 
 from piano_lab.app.jobs import JobQueue, JobStatus, StepStatus
+from piano_lab.errors import ErrorInfo
 from piano_lab.app.step_groups import job_groups
 
 
@@ -82,7 +83,7 @@ def test_un_paso_que_falla_deja_el_error_en_la_fila_del_grupo(cola, trabajo):
     cola._finish(trabajo, JobStatus.FAILED, exit_code=1)
     grupo = job_groups(trabajo)[0]
     assert grupo.status == StepStatus.FAILED
-    assert (grupo.failed_step_id, grupo.error) == ("download-audio", "sin red")
+    assert (grupo.failed_step_id, grupo.error) == ("download-audio", ErrorInfo(detail="sin red"))
     assert job_groups(trabajo)[1].status == StepStatus.CANCELLED
 
 

@@ -11,13 +11,15 @@ from pathlib import Path
 
 from PySide6.QtCore import QFileSystemWatcher, QObject, QTimer, Signal
 
+from piano_lab.errors import CodedError
+
 logger = logging.getLogger(__name__)
 
 FORMAT_VERSION = 1
 RELOAD_DELAY_MS = 120
 
 
-class MarkersError(RuntimeError):
+class MarkersError(CodedError):
     """El archivo de marcadores no se pudo leer o escribir."""
 
 
@@ -64,7 +66,7 @@ def _identifier_stamp(identifier: str) -> int:
 
 def parse_markers_document(document: dict) -> MarkersData:
     if document.get("version") != FORMAT_VERSION:
-        raise MarkersError(f"Versión de markers.json no soportada: {document.get('version')}")
+        raise MarkersError("markers-version-unsupported", version=str(document.get("version")))
     markers = [
         Marker(id=str(entry["id"]), time=float(entry["time"]), label=str(entry.get("label", "")))
         for entry in document.get("markers", [])
@@ -106,7 +108,7 @@ def read_markers_file(path: Path) -> MarkersData:
     try:
         return parse_markers_document(json.loads(path.read_text(encoding="utf-8")))
     except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
-        raise MarkersError(f"No se pudo leer {path}: {error}") from error
+        raise MarkersError("markers-unreadable", str(error), path=str(path)) from error
 
 
 def write_markers_file(path: Path, data: MarkersData) -> None:
@@ -118,14 +120,14 @@ def write_markers_file(path: Path, data: MarkersData) -> None:
         temporary.write_text(json.dumps(document, ensure_ascii=False, indent=2), encoding="utf-8")
         os.replace(temporary, path)
     except OSError as error:
-        raise MarkersError(f"No se pudo guardar {path}: {error}") from error
+        raise MarkersError("markers-unsaveable", str(error), path=str(path)) from error
 
 
 class MarkersDocument(QObject):
     """Estado de marcadores y loops con persistencia y vigilancia del archivo."""
 
     changed = Signal()
-    error_occurred = Signal(str)
+    error_occurred = Signal(object)
 
     def __init__(self, path: Path, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -170,7 +172,7 @@ class MarkersDocument(QObject):
             self.data = read_markers_file(self.path)
         except MarkersError as error:
             logger.error("Recarga de marcadores fallida: %s", error)
-            self.error_occurred.emit(str(error))
+            self.error_occurred.emit(error.info)
             self._last_signature = signature
             return False
         self._last_signature = signature
@@ -182,7 +184,7 @@ class MarkersDocument(QObject):
             write_markers_file(self.path, self.data)
         except MarkersError as error:
             logger.error("%s", error)
-            self.error_occurred.emit(str(error))
+            self.error_occurred.emit(error.info)
             return
         self._last_signature = self._signature()
         self._refresh_watches()

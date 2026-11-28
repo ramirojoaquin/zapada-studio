@@ -60,9 +60,9 @@ def test_carga_fuentes_buenas_y_avisa_las_rotas(tmp_path):
     assert set(source.arrays.hands.tolist()) == {HAND_LEFT, HAND_RIGHT}
     assert source.pedal == [{"start": 0.0, "end": 1.0}]
     assert source.measure_times.size == 0
-    assert "tempo" in source.measures_error
+    assert "tempo-map-unreadable" in source.measures_error
     assert [failure.name for failure in loaded.failures] == ["omr"]
-    assert "version" in loaded.failures[0].error
+    assert loaded.failures[0].error.code == "notes-version-unsupported"
     assert loaded.failures[0].modified_ns == broken.stat().st_mtime_ns
 
 

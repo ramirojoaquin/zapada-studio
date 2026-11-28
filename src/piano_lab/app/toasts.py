@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
 from piano_lab.app import theme
 from piano_lab.app.controls import IconButton
 from piano_lab.app.icons import solid_icon
+from piano_lab.app.live_text import Text, bind_text
 
 TOAST_KINDS = {
     "info": ("ph.info", theme.TEXT_MUTED),
@@ -23,9 +24,9 @@ MAX_TOASTS = 4
 
 
 class Toast(QFrame):
-    """Un aviso; con `action_text` suma un botón (por ejemplo, ver el detalle de un trabajo que falló)."""
+    """Un aviso (un texto fijo, o una función que lo arma en el idioma vigente y lo rehace al cambiarlo); con `action_text` suma un botón (por ejemplo, ver el detalle de un trabajo que falló)."""
 
-    def __init__(self, text: str, kind: str, parent: QWidget, action_text: str = "",
+    def __init__(self, text: Text, kind: str, parent: QWidget, action_text: str = "",
                  on_action: Callable[[], None] | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("Toast")
@@ -35,7 +36,8 @@ class Toast(QFrame):
         badge = QLabel()
         badge.setPixmap(solid_icon(icon_name, color).pixmap(QSize(20, 20)))
         badge.setAlignment(Qt.AlignmentFlag.AlignTop)
-        message = QLabel(text)
+        message = QLabel()
+        bind_text(message, text)
         message.setWordWrap(True)
         message.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         close = IconButton("ph.x", size=24)
@@ -111,7 +113,7 @@ class ToastHost(QWidget):
         self.bottom_offset = 0
         self._reposition()
 
-    def show_message(self, text: str, kind: str = "info", action_text: str = "",
+    def show_message(self, text: Text, kind: str = "info", action_text: str = "",
                      on_action: Callable[[], None] | None = None) -> Toast:
         toasts = self.toasts()
         if len(toasts) >= MAX_TOASTS:

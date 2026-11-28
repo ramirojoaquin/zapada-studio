@@ -15,9 +15,11 @@ from PySide6.QtWidgets import (
 )
 
 from piano_lab import library, pipeline
+from piano_lab.errors import CodedError
 from piano_lab.app import theme
 from piano_lab.app.about_dialog import AboutDialog
 from piano_lab.app.command_palette import CommandPalette
+from piano_lab.app.error_messages import exception_text
 from piano_lab.app.controls import BadgeButton, ElidedLabel, IconButton, PanelCloseButton, PanelTitleBar
 from piano_lab.app.help_dialog import HelpDialog
 from piano_lab.app.i18n import install_language
@@ -349,9 +351,10 @@ class MainWindow(QMainWindow):
     def open_work(self, root: Path) -> None:
         try:
             self.work_view.open_work(Path(root))
-        except (OSError, ValueError) as error:
+        except (OSError, ValueError, CodedError) as error:
             logger.error("No se pudo abrir la obra %s: %s", root, error)
-            QMessageBox.warning(self, self.tr("Open work"), self.tr("Could not open the work:\n{error}").format(error=error))
+            QMessageBox.warning(self, self.tr("Open work"), self.tr("Could not open the work:\n{error}").format(
+                error=exception_text(error)))
             return
         self.stack.setCurrentWidget(self.work_view)
         self.jobs_panel.set_work(self.work_view.paths.root, str(self.work_view.work_document.get("title") or ""))
@@ -377,8 +380,8 @@ class MainWindow(QMainWindow):
             library.trash_work(root, move_path_to_trash)
         except (library.LibraryError, OSError) as error:
             logger.error("No se pudo mandar la obra %s a la papelera: %s", root, error)
-            self.toasts.show_message(self.tr("Could not move \"{title}\" to the trash: {error}").format(
-                title=title, error=error), "error")
+            self.toasts.show_message(lambda failure=error: self.tr("Could not move \"{title}\" to the trash: {error}").format(
+                title=title, error=exception_text(failure)), "error")
             return
         self.settings.forget_work(root)
         self.library_view.refresh()
@@ -401,7 +404,8 @@ class MainWindow(QMainWindow):
                 library.rename_work(root, dialog.title())
         except library.LibraryError as error:
             logger.error("No se pudo cambiar el título de %s: %s", root, error)
-            self.toasts.show_message(self.tr("Could not save the changes: {error}").format(error=error), "error")
+            self.toasts.show_message(lambda failure=error: self.tr("Could not save the changes: {error}").format(
+                error=exception_text(failure)), "error")
             return
         self.library_view.refresh()
 
@@ -454,7 +458,8 @@ class MainWindow(QMainWindow):
             shutil.copyfile(paths.midi_file(source), target)
         except OSError as error:
             logger.error("No se pudo exportar el MIDI de %s a %s: %s", root, target, error)
-            self.toasts.show_message(self.tr("Could not export the MIDI: {error}").format(error=error), "error")
+            self.toasts.show_message(lambda failure=error: self.tr("Could not export the MIDI: {error}").format(
+                error=exception_text(failure)), "error")
             return
         self.toasts.show_message(self.tr("MIDI exported to {path}.").format(path=target), "success")
 
@@ -497,7 +502,8 @@ class MainWindow(QMainWindow):
             target = self._target_folder(request)
         except library.LibraryError as error:
             QMessageBox.warning(self, self.tr("New work"), self.tr(
-                "Could not prepare the folder for the new work.\n\nDetails: {detail}").format(detail=error))
+                "Could not prepare the folder for the new work.\n\nDetails: {detail}").format(
+                detail=exception_text(error)))
             return None
         arguments = ["fetch", request.source, str(target)]
         if request.name:
@@ -582,7 +588,7 @@ class MainWindow(QMainWindow):
             logger.error("No se pudo crear el proyecto desde %s: %s", quick_target, error)
             QMessageBox.warning(self, self.tr("Create project"), self.tr(
                 "Could not create the project: the work stays as a quick work in {path}.\n\nDetails: {error}").format(
-                error=error, path=quick_target))
+                error=exception_text(error), path=quick_target))
             return quick_target
 
     def closeEvent(self, event) -> None:

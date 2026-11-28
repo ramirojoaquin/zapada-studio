@@ -19,6 +19,7 @@ from piano_lab.app.jobs import (
 from piano_lab.app.pipeline_runner import PipelineRunner
 from piano_lab.app.step_groups import StepGroup, job_groups
 from piano_lab.app.step_labels import group_label, stage_row_label
+from piano_lab.errors import NO_ERROR, CodedError, ErrorInfo
 from piano_lab.media import MediaKind
 
 logger = logging.getLogger(__name__)
@@ -48,7 +49,7 @@ class ImportRow:
     status: StepStatus = StepStatus.PENDING
     job: Job | None = None
     group: StepGroup | None = None
-    error: str = ""
+    error: ErrorInfo = NO_ERROR
 
 
 JOB_STATUS_TO_STEP = {
@@ -76,7 +77,7 @@ class ImportSession(QObject):
         self.fetch_job = fetch_job
         self.jobs: list[Job] = [fetch_job]
         self.pending_stages: list[str] = pipeline.pipeline_steps(request.kind)
-        self.error = ""
+        self.error = NO_ERROR
         self.is_promotion_pending = False
         self.throughput = ThroughputWindow()
         queue.job_changed.connect(self._on_job_event)
@@ -113,12 +114,12 @@ class ImportSession(QObject):
             return
         try:
             group = self.runner.run_full_pipeline(self.root, stages, self.title)
-        except (OSError, ValueError) as error:
+        except (OSError, ValueError, CodedError) as error:
             logger.error("No se pudo encolar el pipeline de %s: %s", self.root, error)
-            self.error = str(error)
+            self.error = ErrorInfo.from_exception(error)
             self.changed.emit()
             return
-        self.error = ""
+        self.error = NO_ERROR
         self.jobs.extend(group.jobs)
         self.pending_stages = [stage for stage in self.pending_stages if stage not in stages]
         self.changed.emit()
@@ -140,9 +141,9 @@ class ImportSession(QObject):
                          if other.status == JobStatus.CANCELLED and other.stage in dependents]
         try:
             requests: list[JobRequest] = [self.runner.request(self.root, other.stage) for other in stale]
-        except (OSError, ValueError) as error:
+        except (OSError, ValueError, CodedError) as error:
             logger.error("No se pudo reintentar %s: %s", job.stage, error)
-            self.error = str(error)
+            self.error = ErrorInfo.from_exception(error)
             self.changed.emit()
             return
         group = self.queue.enqueue_group(translate("PipelineRunner", "Remaining steps"), self.root, requests)
@@ -152,7 +153,7 @@ class ImportSession(QObject):
         first = min(self.jobs.index(job) for job in stale)
         self.jobs = [job for job in self.jobs if job not in stale]
         self.jobs[first:first] = fresh
-        self.error = ""
+        self.error = NO_ERROR
         self.changed.emit()
 
     @property
@@ -199,7 +200,7 @@ class ImportSession(QObject):
         key = f"{position}:{job.stage}"
         if not job.steps:
             return [ImportRow(key, stage_row_label(job.stage), JOB_STATUS_TO_STEP[job.status], job=job,
-                              error=job.error if job.status in (JobStatus.FAILED, JobStatus.CANCELLED) else "")]
+                              error=job.error if job.status in (JobStatus.FAILED, JobStatus.CANCELLED) else NO_ERROR)]
         return [ImportRow(f"{key}:{group.id}", group_label(group.id), group.status, job=job, group=group,
                           error=group.error)
                 for group in job_groups(job) if group.visible_steps]

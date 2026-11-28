@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from piano_lab.app.key_geometry import KEYBOARD_MODES, GeometryError, ManualAlignment
+from piano_lab.errors import CodedError
 
 FORMAT_VERSION = 1
 VIEW_FILE_NAME = "view.json"
@@ -20,7 +21,7 @@ MAX_LOOKAHEAD_SECONDS = 12.0
 DEFAULT_LOOKAHEAD_SECONDS = 4.0
 
 
-class ViewStateError(RuntimeError):
+class ViewStateError(CodedError):
     """view.json no se pudo leer, no es válido o no se pudo guardar."""
 
 
@@ -44,31 +45,31 @@ class ViewSettings:
 
 def parse_view_document(document: dict) -> ViewSettings:
     if document.get("version") != FORMAT_VERSION:
-        raise ViewStateError(f"Versión de view.json no soportada: {document.get('version')}")
+        raise ViewStateError("view-version-unsupported", version=str(document.get("version")))
     defaults = ViewSettings()
     keyboard = document.get("keyboard", {})
     mode = keyboard.get("mode", defaults.keyboard_mode)
     if mode == LEGACY_ALIGNED_MODE:
         mode = defaults.keyboard_mode
     if mode not in KEYBOARD_MODES:
-        raise ViewStateError(f"keyboard.mode desconocido: {mode}")
+        raise ViewStateError("view-field-invalid", field="keyboard.mode", value=str(mode))
     roll = document.get("roll", {})
     roll_mode = roll.get("mode", defaults.roll_mode)
     if roll_mode not in ROLL_MODES:
-        raise ViewStateError(f"roll.mode desconocido: {roll_mode}")
+        raise ViewStateError("view-field-invalid", field="roll.mode", value=str(roll_mode))
     is_notes_visible = roll.get("notes_visible", defaults.is_notes_visible)
     if not isinstance(is_notes_visible, bool):
-        raise ViewStateError(f"roll.notes_visible debe ser true o false: {is_notes_visible!r}")
+        raise ViewStateError("view-field-invalid", field="roll.notes_visible", value=repr(is_notes_visible))
     is_statistics_visible = roll.get("statistics_visible", defaults.is_statistics_visible)
     if not isinstance(is_statistics_visible, bool):
-        raise ViewStateError(f"roll.statistics_visible debe ser true o false: {is_statistics_visible!r}")
+        raise ViewStateError("view-field-invalid", field="roll.statistics_visible", value=repr(is_statistics_visible))
     try:
         manual_document = keyboard.get("manual")
         manual = ManualAlignment.from_dict(manual_document) if manual_document else None
         lookahead = clamp_lookahead(roll.get("lookahead_seconds", defaults.lookahead_seconds))
         panels = {str(name): bool(is_visible) for name, is_visible in document.get("panels", {}).items()}
     except (GeometryError, TypeError, ValueError, AttributeError) as error:
-        raise ViewStateError(f"view.json inválido: {error}") from error
+        raise ViewStateError("view-invalid", str(error)) from error
     return ViewSettings(keyboard_mode=mode, manual_alignment=manual, lookahead_seconds=lookahead,
                         roll_mode=roll_mode, is_notes_visible=is_notes_visible,
                         is_statistics_visible=is_statistics_visible, panels=panels)
@@ -95,9 +96,9 @@ def read_view_file(path: Path) -> ViewSettings:
     try:
         document = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
-        raise ViewStateError(f"No se pudo leer {path}: {error}") from error
+        raise ViewStateError("view-unreadable", str(error), path=str(path)) from error
     if not isinstance(document, dict):
-        raise ViewStateError(f"{path}: se esperaba un objeto JSON")
+        raise ViewStateError("view-not-object", path=str(path))
     return parse_view_document(document)
 
 
@@ -110,4 +111,4 @@ def write_view_file(path: Path, settings: ViewSettings) -> None:
         temporary.write_text(json.dumps(document, ensure_ascii=False, indent=2), encoding="utf-8")
         os.replace(temporary, path)
     except OSError as error:
-        raise ViewStateError(f"No se pudo guardar {path}: {error}") from error
+        raise ViewStateError("view-unsaveable", str(error), path=str(path)) from error

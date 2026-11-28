@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QMessageBox
 from piano_lab.app.import_progress import ImportProgressDialog
 from piano_lab.app.import_session import ImportSession, NewWorkRequest
 from piano_lab.app.jobs import JobQueue, JobStatus, StepStatus
+from piano_lab.errors import ErrorInfo
 from piano_lab.app.library_view import NewWorkDialog
 from piano_lab.app.main_window import MainWindow
 from piano_lab.app.pipeline_runner import PipelineRunner
@@ -141,12 +142,12 @@ def test_falla_del_fetch_con_pasos_en_paralelo_cada_fila_roja_trae_su_error(impo
         {"id": "merge", "weight": 1, "group": "prepare"}]), is_final=False)
     cola._consume(trabajo, evento(event="start", step="download-video") + evento(event="start", step="download-audio")
                   + evento(event="fail", step="download-audio", error="HTTP 404"), is_final=False)
-    trabajo.error = "HTTP 404"
+    trabajo.error = ErrorInfo(detail="HTTP 404")
     terminar(cola, trabajo, JobStatus.FAILED)
     filas = importacion.session.rows()
     rojas = [fila for fila in filas if fila.status == StepStatus.FAILED]
     assert rojas and all(fila.error for fila in rojas)
-    assert [fila.error for fila in rojas] == ["HTTP 404"]
+    assert [fila.error for fila in rojas] == [ErrorInfo(detail="HTTP 404")]
     assert [fila.status for fila in filas[1:]] == [StepStatus.CANCELLED] * (len(filas) - 1)
     assert not importacion.step_rows[0].error.isHidden()
 

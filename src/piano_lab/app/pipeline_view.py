@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 from piano_lab import pipeline
 from piano_lab.app import theme
 from piano_lab.app.controls import ElidedLabel
+from piano_lab.app.error_messages import error_text
 from piano_lab.app.job_widgets import ColumnHeader, StepList, make_label, set_property, set_text, small_button
 from piano_lab.app.live_text import bind_text, bind_tooltip, on_language_change
 from piano_lab.app.jobs import Job, JobQueue, JobStatus
@@ -203,7 +204,7 @@ class StageRow(QFrame):
             where = f"{step_label(failed_step.id)}: " if failed_step is not None else ""
             text = translate("PipelineView", "Failed {when}").format(when=format_when(failed_job.finished_wall))
             if failed_job.error:
-                text += f"  ·  {where}{failed_job.error}"
+                text += f"  ·  {where}{error_text(failed_job.error)}"
             set_text(self.status, text)
             self._set_tone("failed")
         else:

@@ -20,6 +20,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QObject, QProcess, QProcessEnvironment, Signal
 
+from piano_lab.errors import NO_ERROR, ErrorInfo
 from piano_lab.pipeline import AUDIO_MILESTONE, STAGES_BY_ID, Resource, prerequisite_stages
 from piano_lab.progress import ProtocolError, parse_line
 
@@ -70,7 +71,7 @@ class StepProgress:
     rate: float | None = None
     remaining: float | None = None
     reported_at: float | None = None
-    error: str = ""
+    error: ErrorInfo = NO_ERROR
     started_at: float | None = None
     finished_at: float | None = None
 
@@ -132,7 +133,7 @@ class Job:
     status: JobStatus = JobStatus.QUEUED
     steps: list[StepProgress] = field(default_factory=list)
     log: str = ""
-    error: str = ""
+    error: ErrorInfo = NO_ERROR
     exit_code: int | None = None
     started_at: float | None = None
     finished_at: float | None = None
@@ -251,7 +252,7 @@ def apply_event(job: Job, event: dict, now: float) -> None:
     if kind == "start":
         step.status, step.started_at, step.finished_at = StepStatus.RUNNING, now, None
         step.done = step.total = step.rate = step.remaining = None
-        step.error = ""
+        step.error = NO_ERROR
     elif kind == "progress":
         if step.status == StepStatus.PENDING:
             step.status, step.started_at = StepStatus.RUNNING, now
@@ -266,7 +267,7 @@ def apply_event(job: Job, event: dict, now: float) -> None:
             step.done = step.total
     elif kind == "fail":
         step.status, step.finished_at = StepStatus.FAILED, now
-        step.error = str(event.get("error", ""))
+        step.error = ErrorInfo.from_payload(event.get("error"))
         if step.started_at is None:
             step.started_at = now
     job.throughput.add(now, job.overall_fraction())
@@ -473,8 +474,8 @@ class JobQueue(QObject):
                 job.before_start(job)
             except OSError as error:
                 logger.error("Trabajo %s: no se pudo preparar (%s): %s", job.id, job.label, error)
-                job.error = translate("Jobs", "Could not back up the previous results: {error}").format(error=error)
-                job.log += job.error + "\n"
+                job.error = ErrorInfo("backup-failed", detail=str(error))
+                job.log += f"{job.error}\n"
                 self._finish(job, JobStatus.FAILED, exit_code=None)
                 return
         process = QProcess(self)
@@ -534,7 +535,7 @@ class JobQueue(QObject):
 
     def _on_error(self, job: Job, error: QProcess.ProcessError) -> None:
         if error == QProcess.ProcessError.FailedToStart and job.id in self._processes:
-            job.error = translate("Jobs", "Could not start {script}").format(script=RUN_SCRIPT)
+            job.error = ErrorInfo("start-failed", {"script": str(RUN_SCRIPT)})
             job.log += f"\n{job.error}\n"
             logger.error("No se pudo iniciar el trabajo %s (%s)", job.id, RUN_SCRIPT)
             self._finish(job, JobStatus.FAILED, exit_code=None)
@@ -551,7 +552,7 @@ class JobQueue(QObject):
         else:
             logger.error("El trabajo %s (%s) terminó con código %s", job.id, job.label, exit_code)
             failed = job.failed_step
-            job.error = failed.error if failed is not None and failed.error else last_log_line(job.log)
+            job.error = failed.error if failed is not None and failed.error else ErrorInfo(detail=last_log_line(job.log))
             self._finish(job, JobStatus.FAILED, exit_code)
 
     def _finish(self, job: Job, status: JobStatus, exit_code: int | None) -> None:
@@ -582,7 +583,7 @@ class JobQueue(QObject):
             stage = STAGES_BY_ID.get(job.stage)
             if stage is not None and stage.needs_only_audio and AUDIO_MILESTONE in failed.milestones:
                 continue
-            job.error = translate("Jobs", "Not run: a step it needs failed")
+            job.error = ErrorInfo("step-not-run")
             self.cancel(job)
 
 

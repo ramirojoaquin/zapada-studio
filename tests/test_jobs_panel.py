@@ -8,6 +8,7 @@ from PySide6.QtCore import QPoint, QRect, QSettings
 from PySide6.QtWidgets import QApplication
 
 from piano_lab.app.jobs import JobQueue, JobStatus
+from piano_lab.errors import ErrorInfo
 from piano_lab.app.jobs_panel import JobsPanel
 from piano_lab.app.pipeline_runner import PipelineRunner
 from piano_lab.app.settings import AppSettings
@@ -118,7 +119,7 @@ def test_paso_que_fallo_muestra_el_error_y_reintentar(panel, obra):
     job.status, job.started_at = JobStatus.RUNNING, panel.queue.clock()
     panel.queue._consume(job, '@@piano-lab-progress {"event": "fail", "step": "cqt", "error": "sin memoria"}\n',
                          is_final=True)
-    job.error = "sin memoria"
+    job.error = ErrorInfo(detail="sin memoria")
     panel.queue._finish(job, JobStatus.FAILED, exit_code=1)
     fila = panel.pipeline_view.rows["analyze"]
     assert "Failed" in fila.status.text() and "sin memoria" in fila.status.text()

@@ -14,6 +14,7 @@ from piano_lab import pipeline
 from piano_lab.app.jobs import Job, JobGroup, JobQueue, JobRequest
 from piano_lab.app.settings import AppSettings
 from piano_lab.app.step_labels import FULL_PIPELINE_LABEL, REMAINING_STEPS_LABEL, stage_label
+from piano_lab.errors import CodedError
 from piano_lab.media import MediaKind, work_kind
 from piano_lab.pipeline import RemainingPlan, StageState, StageStatus
 from piano_lab.work import WorkPaths
@@ -59,7 +60,7 @@ class PipelineRunner(QObject):
         document = pipeline.read_work_document(paths) if document is None else document
         if stage == "pdf2midi":
             if pdf is None:
-                raise ValueError("pdf2midi necesita el PDF de la partitura")
+                raise CodedError("pdf-required")
             arguments = ["pdf2midi", str(pdf), str(paths.transcription_dir)]
         else:
             is_redo = pipeline.derive_stage_state(paths, stage, True).status in (StageStatus.DONE,

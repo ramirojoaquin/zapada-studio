@@ -16,10 +16,12 @@ from PySide6.QtWidgets import (
 
 from piano_lab.app import theme
 from piano_lab.app.controls import ElidedLabel, IconButton
+from piano_lab.app.error_messages import error_html
 from piano_lab.app.icons import icon
 from piano_lab.app.live_text import Text, bind_call, bind_text, on_language_change
 from piano_lab.app.jobs import Job, JobGroup, JobStatus, StepProgress, StepStatus
 from piano_lab.app.step_groups import StepGroup, job_groups
+from piano_lab.errors import NO_ERROR, ErrorInfo
 from piano_lab.app.progress_track import ProgressTrack, StatusGlyph
 from piano_lab.app.step_labels import (
     byte_scale, format_bytes, format_clock, format_progress_detail, format_remaining, group_label, group_title,
@@ -195,6 +197,7 @@ class StepRow(QFrame):
         self.duration.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self.track = ProgressTrack(3)
         self.error = make_label("StepError")
+        self.error.setTextFormat(Qt.TextFormat.RichText)
         self.error.setWordWrap(True)
         self.error.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         top = QHBoxLayout()
@@ -228,7 +231,7 @@ class StepRow(QFrame):
                     group.duration(now), group.error)
 
     def _apply(self, status: StepStatus, fraction: float | None, label: str, detail: str, duration: float | None,
-               error: str) -> None:
+               error: ErrorInfo) -> None:
         self.glyph.set_state(status, fraction if status == StepStatus.RUNNING else None)
         if status != self._status:
             self._status = status
@@ -244,7 +247,7 @@ class StepRow(QFrame):
         is_finished = status in (StepStatus.DONE, StepStatus.FAILED)
         set_text(self.duration, format_clock(duration) if duration is not None and
                  (is_finished or status == StepStatus.RUNNING) else "")
-        set_text(self.error, error)
+        set_text(self.error, error_html(error))
 
 
 class GroupRow(QFrame):
@@ -435,6 +438,7 @@ class JobSection(QWidget):
         self.track = ProgressTrack(3 if is_nested else 4)
         self.steps = StepList()
         self.error = make_label("JobError")
+        self.error.setTextFormat(Qt.TextFormat.RichText)
         self.error.setWordWrap(True)
         self.error.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.log = LogView(job)
@@ -502,8 +506,8 @@ class JobSection(QWidget):
         set_text(self.times, job_times(job.elapsed(now), job.remaining(now), is_running))
         self.cancel_button.setVisible(job.is_active)
         error = job.error if job.status in (JobStatus.FAILED, JobStatus.CANCELLED) and (
-            job.failed_step is None or job.failed_step.error != job.error) else ""
-        set_text(self.error, error)
+            job.failed_step is None or job.failed_step.error != job.error) else NO_ERROR
+        set_text(self.error, error_html(error))
         self.error.setVisible(bool(error))
         if self.user_expanded is None:
             self._apply_expanded(job.status in (JobStatus.RUNNING, JobStatus.FAILED))

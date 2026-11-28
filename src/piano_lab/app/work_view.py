@@ -14,6 +14,8 @@ from PySide6.QtWidgets import (
 
 from piano_lab import library
 from piano_lab.app import theme
+from piano_lab.app.error_messages import error_text, exception_text
+from piano_lab.errors import ErrorInfo
 from piano_lab.app.hand_editing import HandEditor
 from piano_lab.app.jobs import JobQueue, JobStatus
 from piano_lab.app.keyboard import HAND_LEFT, HAND_RIGHT, HandNoteIndex
@@ -463,7 +465,7 @@ class WorkView(QWidget):
             view = read_view_file(path) if path.is_file() else defaults
         except ViewStateError as error:
             logger.error("No se pudo leer %s: %s", path, error)
-            self.message_posted.emit(self.tr("Could not read the saved view: {error}").format(error=error))
+            self.message_posted.emit(self.tr("Could not read the saved view: {error}").format(error=exception_text(error)))
             view = defaults
         self.view_settings = view
         self.stage.set_manual_alignment(view.manual_alignment)
@@ -499,7 +501,7 @@ class WorkView(QWidget):
             write_view_file(self.paths.transcription_dir / VIEW_FILE_NAME, self.view_settings)
         except ViewStateError as error:
             logger.error("No se pudo guardar la vista de %s: %s", self.paths.root, error)
-            self.message_posted.emit(self.tr("Could not save the view: {error}").format(error=error))
+            self.message_posted.emit(self.tr("Could not save the view: {error}").format(error=exception_text(error)))
 
     def _frame_size(self) -> tuple[int, int] | None:
         width, height = self.work_document.get("width"), self.work_document.get("height")
@@ -950,7 +952,7 @@ class WorkView(QWidget):
         for failure in loaded.failures:
             self._failed_sources[failure.name] = failure.modified_ns
             self.message_posted.emit(self.tr("Could not read the notes of {source}: {error}").format(
-                source=failure.name, error=failure.error))
+                source=failure.name, error=error_text(failure.error)))
         self._rebuild_layers()
 
     def _on_sources_failed(self, error: str) -> None:
@@ -1080,9 +1082,8 @@ class WorkView(QWidget):
             self.transport.set_listening(self._pending_mode)
             self._pending_mode = None
 
-    def _on_markers_error(self, detail: str) -> None:
-        """El detalle viene de markers_store (en castellano); la frase principal va traducida."""
-        self.message_posted.emit(self.tr("Could not read or save the markers. Details: {detail}").format(detail=detail))
+    def _on_markers_error(self, error: ErrorInfo) -> None:
+        self.message_posted.emit(error_text(error))
 
     def _on_render_failed(self, message: str) -> None:
         self._pending_mode = None
@@ -1165,7 +1166,7 @@ class WorkView(QWidget):
         except (library.LibraryError, OSError) as error:
             logger.error("No se pudo convertir en proyecto: %s", error)
             QMessageBox.warning(self, title, self.tr("Could not convert the work into a project.\n\nDetails: {detail}")
-                                .format(detail=error))
+                                .format(detail=exception_text(error)))
             return
         self.message_posted.emit(self.tr("Work converted to a project: {path}").format(path=target))
         self.work_converted.emit(target)

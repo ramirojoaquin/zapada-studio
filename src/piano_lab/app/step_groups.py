@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from piano_lab.app.jobs import FINISHED_STEP_STATUSES, Job, JobStatus, StepProgress, StepStatus
+from piano_lab.errors import NO_ERROR, ErrorInfo
 
 # Pasos internos: no se muestran (ni se despliegan), pero cuentan para el estado y la falla de su grupo.
 INTERNAL_STEPS = frozenset({"work-file"})
@@ -41,7 +42,7 @@ class StepGroup:
     steps: list[StepProgress]
     statuses: list[StepStatus]
     failed_step_id: str = ""
-    error: str = ""
+    error: ErrorInfo = NO_ERROR
 
     @property
     def visible_steps(self) -> list[StepProgress]:
