@@ -49,8 +49,9 @@ class SourceStatistics:
 
 
 def compute_statistics(name: str, color: QColor, starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray,
-                       hands: np.ndarray) -> SourceStatistics:
-    """Cuenta, reparte por mano y mide el rango y la duración (del primer inicio al último final)."""
+                       hands: np.ndarray, transpose: int = 0) -> SourceStatistics:
+    """Cuenta, reparte por mano y mide el rango (ya transpuesto `transpose` semitonos, como suena) y la duración
+    (del primer inicio al último final)."""
     total = len(starts)
     if total == 0:
         return SourceStatistics(name, color, 0, 0, 0, 0, None, None, 0.0)
@@ -58,7 +59,7 @@ def compute_statistics(name: str, color: QColor, starts: np.ndarray, ends: np.nd
         name=name, color=color, total=total,
         left=int(np.count_nonzero(hands == HAND_LEFT)), right=int(np.count_nonzero(hands == HAND_RIGHT)),
         unassigned=int(np.count_nonzero(hands == HAND_UNKNOWN)),
-        lowest_pitch=int(pitches.min()), highest_pitch=int(pitches.max()),
+        lowest_pitch=int(pitches.min()) + transpose, highest_pitch=int(pitches.max()) + transpose,
         duration=float(ends.max() - starts.min()),
     )
 

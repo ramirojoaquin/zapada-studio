@@ -222,6 +222,7 @@ class WorkView(QWidget):
         controller.position_changed.connect(self._on_position_changed)
         controller.speed_changed.connect(transport.set_speed)
         controller.transpose_changed.connect(transport.set_transpose)
+        controller.transpose_changed.connect(self._on_transpose_changed)
         controller.duration_changed.connect(lambda _duration: self.timeline.update())
         controller.loop_changed.connect(self._on_loop_changed)
         controller.error_occurred.connect(self.message_posted)
@@ -381,6 +382,14 @@ class WorkView(QWidget):
         editor = self.hand_editor
         left, right = editor.selected_hand_counts()
         self.stage.selection_bar.set_selection(editor.count(), left, right)
+
+    def _on_transpose_changed(self, semitones: int) -> None:
+        """Todo lo que se ve sigue al audio: rollo, cascada, teclados y rango de la barra de estadísticas."""
+        self.roll.set_transpose(semitones)
+        for widget in (*self.stage.visual_widgets(), self.stage.floating_keyboard.keyboard):
+            widget.set_transpose(semitones)
+        if not self.statistics_bar.shows_message():
+            self.refresh_statistics()
 
     def _on_hands_changed(self) -> None:
         self._update_selection_bar()
@@ -935,7 +944,7 @@ class WorkView(QWidget):
             index = loaded.index
             statistics.append(compute_statistics(
                 name, source_color(name, is_second=position == 1), index.starts, index.ends, index.pitches,
-                index.hands))
+                index.hands, self.controller.transpose_semitones))
         if statistics:
             self.statistics_bar.set_statistics(statistics)
         else:

@@ -17,7 +17,7 @@ from piano_lab.app.hand_editing import (
 )
 from piano_lab.app.keyboard import HAND_UNKNOWN, VisualWidget, tr
 from piano_lab.app.live_text import bind_tooltip
-from piano_lab.app.note_index import HIGHEST_PITCH, LOWEST_PITCH, VisibleNotes
+from piano_lab.app.note_index import HIGHEST_PITCH, LOWEST_PITCH, VisibleNotes, transposed_key_index
 from piano_lab.app.spectrogram import SpectrogramTiles, bin_columns, falling_tiles, key_centers
 from piano_lab.app.view_state import (
     DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_NOTES_VISIBLE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT, clamp_lookahead,
@@ -70,18 +70,19 @@ class NoteQuads:
 
 
 def build_note_quads(visible: VisibleNotes, columns: KeyColumns, now: float, height: float, lookahead: float,
-                     source: int, is_split: bool, colors: NoteColors) -> NoteQuads | None:
+                     source: int, is_split: bool, colors: NoteColors, transpose: int = 0) -> NoteQuads | None:
     """Rectángulos redondeados de las notas visibles y el brillo de las que suenan, sin bucles de Python.
 
     Misma cuenta que el QPainter de antes: la nota apoya su comienzo en el borde de abajo menos NOTE_GAP, mide
     al menos MIN_NOTE_HEIGHT, ocupa la columna de su tecla menos 1 px por lado (media columna por fuente si se
-    comparan dos) y toma el color de su mano, más claro mientras suena."""
+    comparan dos) y toma el color de su mano, más claro mientras suena. `transpose` corre las notas esa cantidad de
+    semitonos y descarta las que salen de las 88 teclas."""
     if len(visible.starts) == 0:
         return None
-    key = visible.pitches.astype(np.int64) - LOWEST_PITCH
+    key, keep = transposed_key_index(visible.pitches, transpose)
     left = columns.x[key] + 1.0
     width = columns.width[key] - 2.0
-    keep = columns.width[key] > 0
+    keep &= columns.width[key] > 0
     if is_split:
         width = np.maximum(1.0, width / 2)
         left = left + width * source
@@ -168,7 +169,7 @@ class FallingRollWidget(VisualWidget):
         positions = index.visible_positions(now, now + self._lookahead)
         is_split = self._second_index is not None and len(self._second_index) > 0
         quads = build_note_quads(index.take(positions), self._key_columns(), now, float(self.height()),
-                                 self._lookahead, 0, is_split, self._note_colors())
+                                 self._lookahead, 0, is_split, self._note_colors(), self.transpose_semitones)
         return positions, quads
 
     def note_at(self, point: QPointF) -> int | None:
@@ -315,13 +316,13 @@ class FallingRollWidget(VisualWidget):
 
     def _spectrogram_columns(self) -> tuple[np.ndarray, np.ndarray]:
         """Izquierda y derecha de cada bin del espectrograma, recalculadas solo si las teclas cambian de lugar."""
-        key = (self.geometry_version(), self.width(), id(self.spectrogram))
+        key = (self.geometry_version(), self.width(), id(self.spectrogram), self.transpose_semitones)
         if self._bin_columns_key != key:
             geometry = self.key_geometry()
             pitches = range(LOWEST_PITCH, HIGHEST_PITCH + 1)
             centers = key_centers([geometry.edge_position(pitch, "left") for pitch in pitches],
                                   [geometry.edge_position(pitch, "right") for pitch in pitches])
-            self._bin_columns = bin_columns(self.spectrogram.info, centers, float(self.width()))
+            self._bin_columns = bin_columns(self.spectrogram.info, centers, float(self.width()), self.transpose_semitones)
             self._bin_columns_key = key
         return self._bin_columns
 
@@ -382,7 +383,7 @@ class FallingRollWidget(VisualWidget):
             return
         positions = index.visible_positions(now, now + self._lookahead)
         quads = build_note_quads(index.take(positions), self._key_columns(), now, float(self.height()),
-                                 self._lookahead, source, is_split, self._note_colors())
+                                 self._lookahead, source, is_split, self._note_colors(), self.transpose_semitones)
         if quads is None:
             return
         colors = quads.colors

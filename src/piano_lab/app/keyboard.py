@@ -118,6 +118,7 @@ class VisualScene:
         self._time = 0.0
         self._index: NoteIndex | None = None
         self._second_index: NoteIndex | None = None
+        self.transpose_semitones = 0
         self._palette = VisualPalette()
         self._mode = "aligned"
         self._calibration: KeyboardCalibration | None = None
@@ -142,6 +143,11 @@ class VisualScene:
     def set_notes(self, index: NoteIndex | None, second_index: NoteIndex | None = None) -> None:
         self._index = index
         self._second_index = second_index
+        self.update()
+
+    def set_transpose(self, semitones: int) -> None:
+        """Muestra todo `semitones` semitonos más arriba (o abajo), como suena; los datos no se tocan."""
+        self.transpose_semitones = semitones
         self.update()
 
     def set_palette(self, palette: VisualPalette) -> None:
@@ -446,7 +452,8 @@ class KeyboardScene(VisualScene):
         for position, (start, end, pitch, velocity) in enumerate(zip(
             visible.starts.tolist(), visible.ends.tolist(), visible.pitches.tolist(), visible.velocities.tolist()
         )):
-            if start > now:
+            pitch += self.transpose_semitones
+            if start > now or not LOWEST_PITCH <= pitch <= HIGHEST_PITCH:
                 continue
             fade = 1.0 if end > now else 1.0 - (now - end) / RELEASE_SECONDS
             intensity = velocity_strength(velocity) * fade
@@ -457,7 +464,8 @@ class KeyboardScene(VisualScene):
     def _compare_pitches(self, now: float) -> set[int]:
         if self._second_index is None or len(self._second_index) == 0:
             return set()
-        return self._second_index.sounding_pitches(now)
+        shifted = {pitch + self.transpose_semitones for pitch in self._second_index.sounding_pitches(now)}
+        return {pitch for pitch in shifted if LOWEST_PITCH <= pitch <= HIGHEST_PITCH}
 
     def lit_key_gradient(self, pitch: int, hand: int, intensity: float) -> tuple[QColor, QColor, QColor, float]:
         """Degradado vertical de una tecla encendida: colores de arriba, del medio y de abajo, y la posición del

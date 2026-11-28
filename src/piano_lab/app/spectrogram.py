@@ -165,9 +165,12 @@ class SpectrogramTiles(QObject):
         last = min(len(self.info.tiles) - 1, int(end // self.info.tile_seconds))
         return range(first, last + 1)
 
-    def placements(self, plot: QRectF, window_start: float, window_end: float) -> list[TilePlacement]:
+    def placements(self, plot: QRectF, window_start: float, window_end: float,
+                   semitone_offset: int = 0) -> list[TilePlacement]:
         """Dónde va cada tesela visible ya cargada: x en segundos de video, y cubre todo el alto del área (88
-        teclas); coordenadas de textura de 0 a 1 de la parte que se ve."""
+        teclas) corrido `semitone_offset` semitonos hacia arriba (transposición; quien dibuja recorta al área);
+        coordenadas de textura de 0 a 1 de la parte que se ve."""
+        semitone_height = plot.height() / (self.info.max_pitch - self.info.min_pitch + 1)
         seconds_to_x = plot.width() / (window_end - window_start)
         placed: list[TilePlacement] = []
         visible = self.visible_tile_indexes(window_start, window_end)
@@ -183,7 +186,7 @@ class SpectrogramTiles(QObject):
                 continue
             u0 = (visible_start - tile_start) * self.info.pixels_per_second / image.width()
             u1 = (visible_end - tile_start) * self.info.pixels_per_second / image.width()
-            target = (plot.left() + (visible_start - window_start) * seconds_to_x, plot.top(),
+            target = (plot.left() + (visible_start - window_start) * seconds_to_x, plot.top() - semitone_offset * semitone_height,
                       (visible_end - visible_start) * seconds_to_x, plot.height())
             placed.append(TilePlacement(index, target, (u0, 0.0, u1, 1.0)))
         self.request_tile(visible.stop)
@@ -204,14 +207,17 @@ def bin_pitches(info: SpectrogramInfo) -> np.ndarray:
     return info.min_pitch + (np.arange(count) + 0.5) / info.bins_per_semitone - 0.5
 
 
-def bin_columns(info: SpectrogramInfo, centers: np.ndarray, width: float) -> tuple[np.ndarray, np.ndarray]:
+def bin_columns(info: SpectrogramInfo, centers: np.ndarray, width: float,
+                semitone_offset: int = 0) -> tuple[np.ndarray, np.ndarray]:
     """Izquierda y derecha en x de cada bin, recortadas a [0, width]: el borde de un bin está a media distancia de
     sus vecinos en altura y se pasa a x interpolando entre los centros de las teclas, así que respeta el ancho
     distinto de teclas blancas y negras y la geometría (completa, alineada con el video o manual) de las notas.
-    `centers` viene de `key_centers`, con una entrada virtual antes de min_pitch y otra después de max_pitch."""
+    `centers` viene de `key_centers`, con una entrada virtual antes de min_pitch y otra después de max_pitch.
+    `semitone_offset` transpone: cada bin se ubica donde está la tecla `semitone_offset` semitonos más arriba, y los
+    que salen del teclado quedan sin ancho (np.interp los clava en el extremo)."""
     pitches = np.arange(info.min_pitch - 1, info.max_pitch + 2, dtype=np.float64)
     half_bin = 0.5 / info.bins_per_semitone
-    around = bin_pitches(info)
+    around = bin_pitches(info) + semitone_offset
     left = np.interp(around - half_bin, pitches, centers)
     right = np.interp(around + half_bin, pitches, centers)
     return np.clip(left, 0.0, width), np.clip(right, 0.0, width)

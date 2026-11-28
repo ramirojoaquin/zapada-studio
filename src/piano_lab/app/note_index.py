@@ -15,6 +15,14 @@ HAND_LEFT = 2
 HAND_CODES = {"R": HAND_RIGHT, "L": HAND_LEFT}
 
 
+def transposed_key_index(pitches: np.ndarray, semitones: int) -> tuple[np.ndarray, np.ndarray]:
+    """Índice de tecla (0 es La0) de cada altura transpuesta y la máscara de las que siguen dentro de las 88
+    teclas; el índice se recorta para poder usarlo directo en arreglos de teclas."""
+    key = pitches.astype(np.int64) + semitones - LOWEST_PITCH
+    is_inside = (key >= 0) & (key < KEY_COUNT)
+    return np.clip(key, 0, KEY_COUNT - 1), is_inside
+
+
 def is_black_key(pitch: int) -> bool:
     return pitch % 12 in BLACK_KEY_REMAINDERS
 

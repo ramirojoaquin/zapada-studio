@@ -73,14 +73,16 @@ def dashed_line(x: float, plot: QRectF) -> list[tuple[float, float, float, float
 
 
 def build_roll_notes(visible: VisibleNotes, hands: np.ndarray | None, layer_color: QColor, plot: QRectF,
-                     window_start: float, seconds_to_x: float, row_height: float) -> tuple[np.ndarray, np.ndarray]:
+                     window_start: float, seconds_to_x: float, row_height: float,
+                     transpose: int = 0) -> tuple[np.ndarray, np.ndarray]:
     """Rectángulos y colores premultiplicados de las notas visibles de una capa (sin bucles de Python).
 
     El color es el de la mano si se conoce (derecha ámbar, izquierda celeste) y si no el de la capa; la opacidad
-    sale de la velocidad MIDI (1 a 127), y la desconocida (0, fuente de video) va con opacidad fija."""
+    sale de la velocidad MIDI (1 a 127), y la desconocida (0, fuente de video) va con opacidad fija. `transpose`
+    sube las filas esa cantidad de semitonos; las que salen de las 88 teclas quedan fuera del área y se recortan."""
     x0 = plot.left() + (visible.starts - window_start) * seconds_to_x
     width = np.maximum(2.0, (visible.ends - visible.starts) * seconds_to_x - 1.0)
-    top = plot.top() + (HIGHEST_PITCH - visible.pitches.astype(np.float64)) * plot.height() / KEY_COUNT + 0.5
+    top = plot.top() + (HIGHEST_PITCH - visible.pitches.astype(np.float64) - transpose) * plot.height() / KEY_COUNT + 0.5
     height = np.full(len(x0), max(1.0, row_height - 1.0))
     rects = np.stack([x0, top, width, height], axis=1)
     velocity = visible.velocities.astype(np.float64)
@@ -109,6 +111,7 @@ class PianoRollWidget(RhiCanvas):
         self._rows_image = self._keyboard_image_cache = QImage()
         self._keyboard_key: tuple | None = None
         self.layers: list[RollLayer] = []
+        self.transpose_semitones = 0
         self.window_seconds = DEFAULT_WINDOW_SECONDS
         self.spectrogram: SpectrogramTiles | None = None
         self.is_spectrogram_visible = False
@@ -145,7 +148,7 @@ class PianoRollWidget(RhiCanvas):
         start, end = window_bounds(self.clock.now(), self.window_seconds)
         positions = layer.index.visible_positions(start, end)
         rects, _colors = build_roll_notes(layer.index.take(positions), None, layer.color, plot, start,
-                                          plot.width() / (end - start), plot.height() / KEY_COUNT)
+                                          plot.width() / (end - start), plot.height() / KEY_COUNT, self.transpose_semitones)
         return positions, rects
 
     def note_at(self, point: QPointF) -> int | None:
@@ -163,6 +166,12 @@ class PianoRollWidget(RhiCanvas):
             return np.zeros(0, dtype=np.int64)
         positions, rects = self._note_rects(layer)
         return positions[rects_in_box(rects, box)]
+
+    def set_transpose(self, semitones: int) -> None:
+        """Muestra notas, teclas encendidas y espectrograma `semitones` semitonos más arriba (o abajo), como suena;
+        los índices de notas no se tocan."""
+        self.transpose_semitones = semitones
+        self.update()
 
     def set_layers(self, layers: list[RollLayer]) -> None:
         self.layers = layers
@@ -247,7 +256,8 @@ class PianoRollWidget(RhiCanvas):
     def _keyboard_image(self, renderer, plot: QRectF, row_height: float, now: float) -> None:
         """Teclado de la izquierda: chico, se repinta con QPainter (mismo orden que antes: cada fila tapa el
         rótulo de la de abajo) solo cuando cambia qué suena."""
-        sounding = tuple(frozenset(layer.index.sounding_pitches(now)) for layer in self.layers)
+        sounding = tuple(frozenset(pitch + self.transpose_semitones for pitch in layer.index.sounding_pitches(now))
+                         for layer in self.layers)
         colors = tuple(layer.color.rgba() for layer in self.layers)
         key = (self.height(), self.devicePixelRatioF(), sounding, colors)
         if self._keyboard_key != key:
@@ -312,7 +322,7 @@ class PianoRollWidget(RhiCanvas):
         """Solo quedan en la GPU las teselas que se dibujan en este cuadro; las demás se liberan."""
         drawn: set[str] = set()
         if self.is_spectrogram_visible and self.spectrogram is not None:
-            for placement in self.spectrogram.placements(plot, start, end):
+            for placement in self.spectrogram.placements(plot, start, end, self.transpose_semitones):
                 image = self.spectrogram.tile_image(placement.index)
                 if image is None:
                     continue
@@ -350,7 +360,8 @@ class PianoRollWidget(RhiCanvas):
             return
         visible = layer.index.take(positions)
         hands = getattr(visible, "hands", None) if layer.is_hand_colored else None
-        rects, colors = build_roll_notes(visible, hands, layer.color, plot, start, seconds_to_x, row_height)
+        rects, colors = build_roll_notes(visible, hands, layer.color, plot, start, seconds_to_x, row_height,
+                                         self.transpose_semitones)
         editor = self._editor
         if editor is not None and layer.is_hand_colored and layer.index is editor.index and editor.has_selection():
             selected = editor.mask[positions]
