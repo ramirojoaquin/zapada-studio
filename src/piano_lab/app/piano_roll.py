@@ -14,7 +14,7 @@ from piano_lab.app.gpu import QuadBatch, RhiCanvas, TextAtlas, clip_rects, new_l
 from piano_lab.app.keyboard import HAND_LEFT, HAND_RIGHT
 from piano_lab.app.note_index import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, NoteIndex, VisibleNotes, is_black_key
 from piano_lab.app.spectrogram import SpectrogramTiles
-from piano_lab.app.view_state import DEFAULT_SPECTROGRAM_OPACITY_PERCENT
+from piano_lab.app.view_state import DEFAULT_NOTES_VISIBLE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT
 
 KEYBOARD_WIDTH = 62
 HEADER_HEIGHT = 18
@@ -105,6 +105,7 @@ class PianoRollWidget(RhiCanvas):
         self.window_seconds = DEFAULT_WINDOW_SECONDS
         self.spectrogram: SpectrogramTiles | None = None
         self.is_spectrogram_visible = False
+        self.is_notes_visible = DEFAULT_NOTES_VISIBLE
         self.spectrogram_opacity = DEFAULT_SPECTROGRAM_OPACITY_PERCENT / 100
         self._spectrogram_keys: set[str] = set()
         self.marker_times: list[float] = []
@@ -135,6 +136,11 @@ class PianoRollWidget(RhiCanvas):
 
     def set_spectrogram_visible(self, is_visible: bool) -> None:
         self.is_spectrogram_visible = is_visible
+        self.update()
+
+    def set_notes_visible(self, is_visible: bool) -> None:
+        """Oculta o muestra las notas del rollo sin tocar las capas elegidas ni el teclado de la izquierda."""
+        self.is_notes_visible = is_visible
         self.update()
 
     def set_markers(self, times: list[float]) -> None:
@@ -244,8 +250,9 @@ class PianoRollWidget(RhiCanvas):
         batch.add_image("roll.rows", 0.0, 0.0, width, height)
         self._add_spectrogram(batch, renderer, plot, start, end)
         self._add_grid_and_ranges(batch, plot, start, end, seconds_to_x)
-        for layer in self.layers:
-            self._add_notes(batch, layer, plot, start, end, seconds_to_x, row_height)
+        if self.is_notes_visible:
+            for layer in self.layers:
+                self._add_notes(batch, layer, plot, start, end, seconds_to_x, row_height)
         self._add_header(batch, renderer, plot, start, end, seconds_to_x)
         self._keyboard_image(renderer, plot, row_height, now)
         batch.add_image("roll.keyboard", 0.0, 0.0, KEYBOARD_WIDTH + 1, height)

@@ -26,8 +26,8 @@ from piano_lab.app.player import MpvVideoWidget
 from piano_lab.app.transport import shortcut_tip as tip
 from piano_lab.app.reset_default import enable_reset_on_right_click
 from piano_lab.app.view_state import (
-    DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_ROLL_MODE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT, MAX_LOOKAHEAD_SECONDS,
-    MIN_LOOKAHEAD_SECONDS,
+    DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_NOTES_VISIBLE, DEFAULT_ROLL_MODE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT,
+    MAX_LOOKAHEAD_SECONDS, MIN_LOOKAHEAD_SECONDS,
 )
 
 PARTS = ("video", "keyboard", "roll")
@@ -298,6 +298,8 @@ class RollToolbar(QFrame):
         self.compare_combo = QComboBox()
         self.compare_combo.setMinimumWidth(104)
         self.compare_combo.setEnabled(False)
+        self.notes_check = ChipButton(self.tr("Notes"), "ph.music-notes", tip("toggle_notes"), True)
+        self.notes_check.setChecked(DEFAULT_NOTES_VISIBLE)
         self.spectrogram_check = ChipButton(self.tr("Spectrogram"), "ph.waves", tip("toggle_spectrogram"), True)
         self.spectrogram_slider = QSlider(Qt.Orientation.Horizontal)
         self.spectrogram_slider.setRange(10, 100)
@@ -333,7 +335,7 @@ class RollToolbar(QFrame):
         layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_3, theme.SPACE_1)
         layout.setSpacing(theme.SPACE_2)
         for widget in (source_caption, self.source_combo, self.compare_check, self.compare_combo,
-                       self.spectrogram_check, self.spectrogram_slider):
+                       self.notes_check, self.spectrogram_check, self.spectrogram_slider):
             layout.addWidget(widget)
         layout.addWidget(self.status_label, 1)
         for widget in (self.lookahead_caption, self.lookahead_slider, self.lookahead_label, self.view_mode,
@@ -343,6 +345,8 @@ class RollToolbar(QFrame):
         layout.addWidget(self.close_button)
         self.spectrogram_check.toggled.connect(self.spectrogram_slider.setVisible)
         self.lookahead_slider.valueChanged.connect(lambda value: self.lookahead_requested.emit(value / 2))
+        enable_reset_on_right_click(
+            self.notes_check, lambda: self.notes_check.setChecked(DEFAULT_NOTES_VISIBLE), self.tr("shown"))
         enable_reset_on_right_click(
             self.spectrogram_slider, lambda: self.spectrogram_slider.setValue(DEFAULT_SPECTROGRAM_OPACITY_PERCENT),
             f"{DEFAULT_SPECTROGRAM_OPACITY_PERCENT}%")
