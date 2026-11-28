@@ -12,6 +12,7 @@ dependencies = [
     "pyside6==6.12.0",
     "python-rtmidi>=1.5.8",
     "qtawesome==1.4.2",
+    "verovio>=6.4.1",
     "yt-dlp[default]>=2026.11.23",
 ]
 

@@ -1,0 +1,651 @@
+"""Visor de partitura estilo Sibelius dentro de la vista de la obra: solo lectura, sincronizado con la reproducción.
+
+La partitura se graba una vez con Verovio (hilo de fondo) por cada carga, transposición o disposición; mientras
+suena solo se mueven el cursor y los resaltados de las notas que suenan, sin volver a dibujar el SVG. El SVG se
+pinta por teselas guardadas en caché: QtSvg recorre todo el documento en cada pintada y la tira continua de una obra
+larga pesa varios MB.
+"""
+from __future__ import annotations
+
+import logging
+import math
+from bisect import bisect_right
+from collections import OrderedDict
+from dataclasses import dataclass
+from pathlib import Path
+
+from PySide6.QtCore import QByteArray, QPoint, QPointF, QRectF, Qt, Signal
+from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QPixmap, QWheelEvent
+from PySide6.QtSvg import QSvgRenderer
+from PySide6.QtWidgets import (
+    QFrame, QGraphicsItem, QGraphicsRectItem, QGraphicsScene, QGraphicsView, QHBoxLayout, QLabel, QPushButton,
+    QStackedWidget, QVBoxLayout, QWidget,
+)
+
+from piano_lab.app import theme
+from piano_lab.app.clock import PlaybackClock
+from piano_lab.app.controls import IconButton, SegmentedControl
+from piano_lab.app.error_messages import error_text
+from piano_lab.app.live_text import bind_call, bind_text, bind_tooltip
+from piano_lab.app.score_engraving import LAYOUT_PAGES, LAYOUT_STRIP, EngravedScore, PageLayout, engrave
+from piano_lab.app.score_timing import QuarterClock, ScoreTiming, grid_clock, midi_clock
+from piano_lab.app.workers import LatestTask
+from piano_lab.errors import CodedError, ErrorInfo
+
+logger = logging.getLogger(__name__)
+
+TILE_PIXELS = 768
+MAX_CACHED_TILES = 48
+READABLE_STAFF_SPACE_PIXELS = 12.0  # tamaño de la partitura con el zoom en 1
+ZOOM_STEP = 1.2
+MIN_ZOOM = 0.5
+MAX_ZOOM = 3.0
+PAGE_MARGIN = 14
+CLICK_TOLERANCE_PIXELS = 4
+FOLLOW_LEAD = 0.18  # al seguir la tira, el cursor queda a esta fracción del ancho cuando se la desplaza
+FOLLOW_LIMIT = 0.78  # y se la desplaza cuando el cursor pasa de esta fracción
+HIGHLIGHT_ALPHA = 215
+CURSOR_WIDTH = 3.0
+DEFAULT_TEMPO_QUARTERS_PER_SECOND = 2.0  # 120 negras por minuto cuando no hay tempo.json ni MIDI
+
+
+@dataclass(frozen=True)
+class ScoreSources:
+    """Los archivos de una obra de los que sale la partitura y su tiempo."""
+
+    musicxml: Path
+    tempo: Path | None = None
+    midi: Path | None = None
+
+
+@dataclass(frozen=True)
+class LoadedScore:
+    engraved: EngravedScore
+    timing: ScoreTiming
+
+
+def build_clock(timemap, sources: ScoreSources) -> QuarterClock:
+    measure_quarters = [float(entry["qstamp"]) for entry in timemap if "measureOn" in entry]
+    end_quarter = max(float(timemap[-1]["qstamp"]), 1.0) if timemap else 1.0
+    if sources.tempo is not None and sources.tempo.is_file():
+        from piano_lab.app.score_timing import read_tempo_grid
+        return grid_clock(measure_quarters, end_quarter, read_tempo_grid(sources.tempo))
+    if sources.midi is not None and sources.midi.is_file():
+        return midi_clock(sources.midi, end_quarter)
+    return QuarterClock([0.0, end_quarter], [0.0, end_quarter / DEFAULT_TEMPO_QUARTERS_PER_SECOND])
+
+
+def load_score(sources: ScoreSources, layout: str, transpose: int, ink: str) -> LoadedScore | ErrorInfo:
+    """Corre en un hilo de fondo: un error con código vuelve como valor para mostrarlo traducido."""
+    try:
+        engraved = engrave(sources.musicxml, layout, transpose, ink)
+        return LoadedScore(engraved, ScoreTiming(engraved.timemap, build_clock(engraved.timemap, sources)))
+    except CodedError as error:
+        logger.error("No se pudo preparar la partitura %s: %s", sources.musicxml, error)
+        return error.info
+
+
+class SvgTileItem(QGraphicsItem):
+    """Una página SVG pintada por teselas de TILE_PIXELS en pantalla, que se guardan mientras no cambie la escala."""
+
+    def __init__(self, renderer: QSvgRenderer, width: float, height: float) -> None:
+        super().__init__()
+        self.renderer = renderer
+        self.size = (width, height)
+        self._scale = 0.0
+        self._tiles: OrderedDict[tuple[int, int], QPixmap] = OrderedDict()
+        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemUsesExtendedStyleOption)
+
+    def boundingRect(self) -> QRectF:
+        return QRectF(0.0, 0.0, *self.size)
+
+    def paint(self, painter: QPainter, option, _widget=None) -> None:
+        scale = painter.deviceTransform().m11()
+        if not math.isclose(scale, self._scale, rel_tol=1e-6):
+            self._scale = scale
+            self._tiles.clear()
+        exposed = option.exposedRect.intersected(self.boundingRect())
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, False)
+        tile_units = TILE_PIXELS / scale
+        for column in range(int(exposed.left() // tile_units), int(exposed.right() // tile_units) + 1):
+            for row in range(int(exposed.top() // tile_units), int(exposed.bottom() // tile_units) + 1):
+                pixmap = self._tile(column, row)
+                painter.drawPixmap(QRectF(column * tile_units, row * tile_units, tile_units, tile_units), pixmap,
+                                   QRectF(pixmap.rect()))
+
+    def _tile(self, column: int, row: int) -> QPixmap:
+        key = (column, row)
+        pixmap = self._tiles.get(key)
+        if pixmap is not None:
+            self._tiles.move_to_end(key)
+            return pixmap
+        pixmap = QPixmap(TILE_PIXELS, TILE_PIXELS)
+        pixmap.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(pixmap)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.translate(-column * TILE_PIXELS, -row * TILE_PIXELS)
+        painter.scale(self._scale, self._scale)
+        self.renderer.render(painter, self.boundingRect())
+        painter.end()
+        self._tiles[key] = pixmap
+        if len(self._tiles) > MAX_CACHED_TILES:
+            self._tiles.popitem(last=False)
+        return pixmap
+
+
+class ScoreGraphicsView(QGraphicsView):
+    """Vista que se arrastra con el mouse; un clic sin arrastre se informa en coordenadas de la escena."""
+
+    clicked = Signal(QPointF)
+    zoom_requested = Signal(int)
+
+    def __init__(self, scene: QGraphicsScene, parent: QWidget | None = None) -> None:
+        super().__init__(scene, parent)
+        self.setFrameShape(QFrame.Shape.NoFrame)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
+        self.setBackgroundBrush(QBrush(theme.BACKGROUND))
+        self.setRenderHint(QPainter.RenderHint.Antialiasing, False)
+        self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorViewCenter)
+        self.setResizeAnchor(QGraphicsView.ViewportAnchor.AnchorViewCenter)
+        self.setViewportUpdateMode(QGraphicsView.ViewportUpdateMode.MinimalViewportUpdate)
+        self._press: QPoint | None = None
+
+    def mousePressEvent(self, event) -> None:
+        self._press = event.position().toPoint() if event.button() == Qt.MouseButton.LeftButton else None
+        super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event) -> None:
+        super().mouseReleaseEvent(event)
+        if self._press is not None and event.button() == Qt.MouseButton.LeftButton:
+            moved = (event.position().toPoint() - self._press).manhattanLength()
+            if moved <= CLICK_TOLERANCE_PIXELS:
+                self.clicked.emit(self.mapToScene(event.position().toPoint()))
+        self._press = None
+
+    def wheelEvent(self, event: QWheelEvent) -> None:
+        if event.modifiers() & Qt.KeyboardModifier.ControlModifier:
+            self.zoom_requested.emit(1 if event.angleDelta().y() > 0 else -1)
+            event.accept()
+            return
+        super().wheelEvent(event)
+
+
+@dataclass
+class _PageGeometry:
+    """Lo que hace falta de QtSvg para una página: compases y sistemas con sus rectángulos, y los puntos del cursor."""
+
+    renderer: QSvgRenderer
+    measure_rects: dict[str, QRectF]
+    system_rects: list[QRectF]
+    anchor_times: list[float]
+    anchors: list[tuple[float, int]]  # (x, sistema) de cada instante en que empieza una nota
+
+
+class ScoreView(QWidget):
+    """El visor: barra de controles, mensaje (sin partitura, cargando, error) y la partitura con cursor."""
+
+    seek_requested = Signal(float)
+    generate_requested = Signal()
+
+    def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.clock = clock
+        self.layout_name = LAYOUT_PAGES
+        self.zoom = 1.0
+        self.transpose = 0
+        self.sources: ScoreSources | None = None
+        self.is_generating_possible = True
+        self._state = "empty"
+        self._error = ErrorInfo()
+        self._loaded: dict[tuple[str, int], LoadedScore] = {}
+        self._requested_key: tuple[str, int] | None = None
+        self._current: LoadedScore | None = None
+        self._geometry: dict[int, _PageGeometry] = {}
+        self._note_pages: dict[str, int] = {}
+        self._page_starts: list[float] = []
+        self._page_index = 0
+        self._shown_page = -1
+        self._highlights: dict[str, QGraphicsRectItem] = {}
+        self._active: frozenset[str] = frozenset()
+        self._marks: list[QGraphicsRectItem] = []
+        self._marker_times: list[float] = []
+        self._loop: tuple[float, float] | None = None
+        self._cursor_item: QGraphicsRectItem | None = None
+        self._tile_item: SvgTileItem | None = None
+        self.task = LatestTask("score", self)
+        self.task.finished.connect(self._on_loaded)
+        self.task.failed.connect(self._on_failed)
+        self._build_interface()
+        bind_call(self, self._refresh_texts)
+
+    def _build_interface(self) -> None:
+        self.layout_control = SegmentedControl()
+        self.layout_control.add_option(LAYOUT_PAGES, lambda: self.tr("Pages"),
+                                       lambda: self.tr("Show the score as pages"), "ph.file-text")
+        self.layout_control.add_option(LAYOUT_STRIP, lambda: self.tr("Strip"),
+                                       lambda: self.tr("Show the score as one continuous strip"), "ph.rows")
+        self.layout_control.selected.connect(self.set_layout)
+        self.previous_button = IconButton("ph.caret-left", lambda: self.tr("Previous page"), size=28)
+        self.next_button = IconButton("ph.caret-right", lambda: self.tr("Next page"), size=28)
+        self.previous_button.clicked.connect(lambda: self.show_page(self._page_index - 1))
+        self.next_button.clicked.connect(lambda: self.show_page(self._page_index + 1))
+        self.page_label = QLabel()
+        self.page_label.setObjectName("Caption")
+        self.zoom_out_button = IconButton("ph.magnifying-glass-minus", lambda: self.tr("Zoom out the score"), size=28)
+        self.zoom_in_button = IconButton("ph.magnifying-glass-plus", lambda: self.tr("Zoom in the score"), size=28)
+        self.zoom_out_button.clicked.connect(lambda: self.change_zoom(-1))
+        self.zoom_in_button.clicked.connect(lambda: self.change_zoom(1))
+        bar = QWidget()
+        bar_layout = QHBoxLayout(bar)
+        bar_layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_3, theme.SPACE_1)
+        bar_layout.setSpacing(theme.SPACE_2)
+        for widget in (self.layout_control, self.previous_button, self.page_label, self.next_button):
+            bar_layout.addWidget(widget)
+        bar_layout.addStretch(1)
+        bar_layout.addWidget(self.zoom_out_button)
+        bar_layout.addWidget(self.zoom_in_button)
+        self.scene = QGraphicsScene(self)
+        self.view = ScoreGraphicsView(self.scene)
+        self.view.clicked.connect(self._on_clicked)
+        self.view.zoom_requested.connect(self.change_zoom)
+        self.message = QLabel()
+        self.message.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.message.setWordWrap(True)
+        self.message.setObjectName("Caption")
+        self.generate_button = QPushButton()
+        self.generate_button.setProperty("primary", True)
+        self.generate_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.generate_button.clicked.connect(self.generate_requested)
+        message_page = QWidget()
+        message_layout = QVBoxLayout(message_page)
+        message_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        message_layout.setSpacing(theme.SPACE_3)
+        message_layout.addWidget(self.message)
+        message_layout.addWidget(self.generate_button, 0, Qt.AlignmentFlag.AlignCenter)
+        self.stack = QStackedWidget()
+        self.stack.addWidget(message_page)
+        self.stack.addWidget(self.view)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        self.bar = bar
+        layout.addWidget(bar)
+        layout.addWidget(self.stack, 1)
+        bind_text(self.generate_button, lambda: self.tr("Create score"))
+        self._show_state("empty")
+
+    def _refresh_texts(self) -> None:
+        total = len(self._current.engraved.pages) if self._current else 0
+        self.page_label.setText(self.tr("Page {page} of {total}").format(page=self._page_index + 1, total=total)
+                                if total > 1 else "")
+        self._apply_message()
+
+    def _apply_message(self) -> None:
+        texts = {
+            "empty": self.tr("This work has no score yet. Create it from the notes to read along while it plays."),
+            "loading": self.tr("Drawing the score..."),
+            "error": error_text(self._error) if self._error else "",
+        }
+        self.message.setText(texts.get(self._state, ""))
+        self.generate_button.setVisible(self._state == "empty" and self.is_generating_possible)
+
+    def _show_state(self, state: str) -> None:
+        self._state = state
+        self._apply_message()
+        self.stack.setCurrentIndex(1 if state == "ready" else 0)
+        is_ready = state == "ready"
+        pages_shown = is_ready and self.layout_name == LAYOUT_PAGES and len(self._current.engraved.pages) > 1
+        for widget in (self.previous_button, self.next_button, self.page_label):
+            widget.setVisible(pages_shown)
+        for widget in (self.zoom_in_button, self.zoom_out_button):
+            widget.setEnabled(is_ready)
+
+    @property
+    def state(self) -> str:
+        return self._state
+
+    def set_sources(self, sources: ScoreSources | None, can_generate: bool = True) -> None:
+        """Una obra nueva (o su partitura recién creada); si el visor se ve, la carga en el momento."""
+        self.sources = sources
+        self.is_generating_possible = can_generate
+        self._loaded.clear()
+        self._requested_key = None
+        self._current = None
+        self.task.cancel()
+        self._clear_scene()
+        self._show_state("empty" if sources is None else "loading")
+        if self.isVisible() and sources is not None:
+            self._request()
+
+    def activate(self) -> None:
+        """El visor pasó a verse: carga la partitura si todavía no está pedida."""
+        if self.sources is not None and self._requested_key is None:
+            self._request()
+
+    def set_transpose(self, semitones: int) -> None:
+        if semitones == self.transpose:
+            return
+        self.transpose = semitones
+        if self.sources is not None and (self.isVisible() or self._requested_key is not None):
+            self._request()
+
+    def set_layout(self, layout: str) -> None:
+        if layout == self.layout_name:
+            return
+        self.layout_name = layout
+        self.layout_control.set_current(layout)
+        if self.sources is not None:
+            self._request()
+        else:
+            self._show_state(self._state)
+
+    def _request(self) -> None:
+        if self.sources is None:
+            return
+        key = (self.layout_name, self.transpose)
+        self._requested_key = key
+        cached = self._loaded.get(key)
+        if cached is not None:
+            self._adopt(cached)
+            return
+        if self._current is None:
+            self._show_state("loading")
+        self.task.start(load_score, self.sources, self.layout_name, self.transpose, theme.TEXT.name())
+
+    def _on_loaded(self, result) -> None:
+        if isinstance(result, ErrorInfo):
+            self._error = result
+            self._clear_scene()
+            self._show_state("error")
+            return
+        self._loaded[(result.engraved.layout, result.engraved.transpose)] = result
+        if self._requested_key == (result.engraved.layout, result.engraved.transpose):
+            self._adopt(result)
+
+    def _on_failed(self, message: str) -> None:
+        self._error = ErrorInfo(detail=message)
+        self._clear_scene()
+        self._show_state("error")
+
+    def _adopt(self, loaded: LoadedScore) -> None:
+        previous_time = self.clock.now()
+        self._current = loaded
+        self._geometry.clear()
+        self._note_pages = {note_id: index for index, page in enumerate(loaded.engraved.pages)
+                            for note_id in page.notes}
+        self._build_anchors()
+        self._shown_page = -1
+        self._active = frozenset()
+        self._show_state("ready")
+        self._page_index = self._page_for_time(previous_time)
+        self._show_page_items(self._page_index)
+        self.update_playhead(force=True)
+        self._refresh_texts()
+
+    def _build_anchors(self) -> None:
+        timing = self._current.timing
+        self._page_starts = []
+        for index, page in enumerate(self._current.engraved.pages):
+            by_time: dict[float, tuple[float, int]] = {}
+            for note_id, glyph in page.notes.items():
+                start = timing.start_seconds(note_id)
+                if start is None:
+                    continue
+                known = by_time.get(start)
+                by_time[start] = (glyph.x, glyph.system) if known is None or glyph.x < known[0] else known
+            ordered = sorted(by_time)
+            self._geometry[index] = _PageGeometry(
+                QSvgRenderer(QByteArray(page.svg)), {}, [], ordered, [by_time[start] for start in ordered])
+            self._page_starts.append(ordered[0] if ordered else math.inf)
+
+    def _page_for_time(self, seconds: float) -> int:
+        if not self._current or self.layout_name == LAYOUT_STRIP:
+            return 0
+        index = bisect_right(self._page_starts, seconds) - 1
+        return min(max(index, 0), len(self._current.engraved.pages) - 1)
+
+    def _clear_scene(self) -> None:
+        self.scene.clear()
+        self._highlights.clear()
+        self._marks.clear()
+        self._cursor_item = None
+        self._tile_item = None
+        self._shown_page = -1
+
+    def show_page(self, index: int) -> None:
+        if not self._current:
+            return
+        index = min(max(index, 0), len(self._current.engraved.pages) - 1)
+        if index != self._shown_page:
+            self._page_index = index
+            self._show_page_items(index)
+            self.update_playhead(force=True)
+            self._refresh_texts()
+
+    def _show_page_items(self, index: int) -> None:
+        self._clear_scene()
+        page = self._current.engraved.pages[index]
+        geometry = self._geometry[index]
+        self._ensure_rects(page, geometry)
+        paper = QGraphicsRectItem(0, 0, page.width, page.height)
+        paper.setBrush(QBrush(theme.SURFACE))
+        paper.setPen(QPen(theme.BORDER_STRONG, 0))
+        paper.setZValue(-2)
+        self.scene.addItem(paper)
+        self._tile_item = SvgTileItem(geometry.renderer, page.width, page.height)
+        self._tile_item.setZValue(0)
+        self.scene.addItem(self._tile_item)
+        self.scene.setSceneRect(QRectF(-PAGE_MARGIN, -PAGE_MARGIN, page.width + 2 * PAGE_MARGIN,
+                                       page.height + 2 * PAGE_MARGIN))
+        cursor = QGraphicsRectItem(0, 0, CURSOR_WIDTH, 10)
+        cursor.setBrush(QBrush(theme.with_alpha(theme.TEXT, 210)))
+        cursor.setPen(QPen(Qt.PenStyle.NoPen))
+        cursor.setZValue(3)
+        cursor.hide()
+        self.scene.addItem(cursor)
+        self._cursor_item = cursor
+        self._shown_page = index
+        self._apply_zoom()
+        self.view.horizontalScrollBar().setValue(self.view.horizontalScrollBar().minimum())
+        self.view.verticalScrollBar().setValue(self.view.verticalScrollBar().minimum())
+        self._refresh_marks()
+
+    @staticmethod
+    def _ensure_rects(page: PageLayout, geometry: _PageGeometry) -> None:
+        if geometry.measure_rects:
+            return
+        def page_rect(element_id: str) -> QRectF:
+            bounds = geometry.renderer.boundsOnElement(element_id)
+            factor = page.unit_factor
+            return QRectF(bounds.x() * factor + page.origin_x, bounds.y() * factor + page.origin_y,
+                          bounds.width() * factor, bounds.height() * factor)
+
+        for measure_id in page.measure_ids:
+            geometry.measure_rects[measure_id] = page_rect(measure_id)
+        for system_id in page.system_ids:
+            geometry.system_rects.append(page_rect(system_id))
+
+    def change_zoom(self, direction: int) -> None:
+        self.zoom = min(max(self.zoom * (ZOOM_STEP if direction > 0 else 1 / ZOOM_STEP), MIN_ZOOM), MAX_ZOOM)
+        self._apply_zoom()
+
+    def _apply_zoom(self) -> None:
+        if not self._current:
+            return
+        page = self._current.engraved.pages[max(self._shown_page, 0)]
+        readable = READABLE_STAFF_SPACE_PIXELS / page.staff_space
+        if self.layout_name == LAYOUT_PAGES:
+            available = max(self.view.viewport().width() - 2 * PAGE_MARGIN, 1)
+            base = min(available / page.width, readable * 1.5)
+        else:
+            base = readable
+        scale = base * self.zoom
+        self.view.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff if self.layout_name == LAYOUT_PAGES
+                                               else Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        self.view.resetTransform()
+        self.view.scale(scale, scale)
+        if self.layout_name == LAYOUT_STRIP:
+            self.view.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        else:
+            self.view.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._apply_zoom()
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        self.activate()
+
+    def set_marks(self, marker_times: list[float], loop: tuple[float, float] | None) -> None:
+        """Los marcadores y el loop A-B de la obra, en segundos de audio."""
+        self._marker_times = list(marker_times)
+        self._loop = loop
+        self._refresh_marks()
+
+    def _refresh_marks(self) -> None:
+        for item in self._marks:
+            self.scene.removeItem(item)
+        self._marks.clear()
+        if not self._current or self._shown_page < 0:
+            return
+        if self._loop is not None:
+            self._add_loop_band(*self._loop)
+        for seconds in self._marker_times:
+            located = self._locate(seconds)
+            if located is not None:
+                self._add_mark(located, theme.VIOLET, 2.0)
+
+    def _add_mark(self, located: tuple[float, QRectF], color: QColor, width: float) -> QGraphicsRectItem:
+        x, band = located
+        item = QGraphicsRectItem(x - width / 2, band.top(), width, band.height())
+        item.setBrush(QBrush(color))
+        item.setPen(QPen(Qt.PenStyle.NoPen))
+        item.setZValue(2)
+        self.scene.addItem(item)
+        self._marks.append(item)
+        return item
+
+    def _add_loop_band(self, start: float, end: float) -> None:
+        first, last = self._locate(start), self._locate(end)
+        if first is not None and last is not None and first[1] == last[1]:
+            band = QGraphicsRectItem(QRectF(first[0], first[1].top(), last[0] - first[0], first[1].height()))
+            band.setBrush(QBrush(theme.with_alpha(theme.ACCENT, 38)))
+            band.setPen(QPen(Qt.PenStyle.NoPen))
+            band.setZValue(1)
+            self.scene.addItem(band)
+            self._marks.append(band)
+        for located in (first, last):
+            if located is not None:
+                self._add_mark(located, theme.ACCENT, 2.5)
+
+    def _locate(self, seconds: float) -> tuple[float, QRectF] | None:
+        """Posición x y banda del sistema de un instante, si cae en la página que se ve."""
+        geometry = self._geometry.get(self._shown_page)
+        if geometry is None or not geometry.anchors:
+            return None
+        if self.layout_name == LAYOUT_PAGES and self._page_for_time(seconds) != self._shown_page:
+            return None
+        times = geometry.anchor_times
+        index = bisect_right(times, seconds) - 1
+        if index < 0:
+            index = 0
+            x, system = geometry.anchors[0]
+        else:
+            x, system = geometry.anchors[index]
+            if index + 1 < len(times) and geometry.anchors[index + 1][1] == system and times[index + 1] > times[index]:
+                progress = (seconds - times[index]) / (times[index + 1] - times[index])
+                x += (geometry.anchors[index + 1][0] - x) * progress
+        page = self._current.engraved.pages[self._shown_page]
+        offset = 0.45 * page.staff_space
+        return x - offset, geometry.system_rects[min(system, len(geometry.system_rects) - 1)]
+
+    def update_playhead(self, force: bool = False) -> None:
+        """Una vez por cuadro mientras suena: cursor, notas que suenan y página que se ve (sin redibujar el SVG)."""
+        if not self._current or self._state != "ready":
+            return
+        seconds = self.clock.now()
+        if self.layout_name == LAYOUT_PAGES:
+            target = self._page_for_time(seconds)
+            if target != self._shown_page:
+                self.show_page(target)
+                return
+        timing = self._current.timing
+        active = timing.active_ids(seconds)
+        if active is not self._active or force:
+            self._set_highlights(active)
+            self._active = active
+        located = self._locate(seconds)
+        if located is not None and self._cursor_item is not None:
+            x, band = located
+            self._cursor_item.setRect(x - CURSOR_WIDTH / 2, band.top(), CURSOR_WIDTH, band.height())
+            self._cursor_item.show()
+            self._follow(x, band)
+
+    def _set_highlights(self, active: frozenset[str]) -> None:
+        page = self._current.engraved.pages[self._shown_page]
+        for note_id in [known for known in self._highlights if known not in active]:
+            self.scene.removeItem(self._highlights.pop(note_id))
+        space = page.staff_space
+        for note_id in active:
+            glyph = page.notes.get(note_id)
+            if glyph is None or note_id in self._highlights:
+                continue
+            color = theme.RIGHT_HAND if glyph.staff == 0 else theme.LEFT_HAND
+            item = QGraphicsRectItem(glyph.x - 0.1 * space, glyph.y - 0.55 * space, 1.4 * space, 1.1 * space)
+            item.setBrush(QBrush(theme.with_alpha(color, HIGHLIGHT_ALPHA)))
+            item.setPen(QPen(Qt.PenStyle.NoPen))
+            item.setZValue(1.5)
+            self.scene.addItem(item)
+            self._highlights[note_id] = item
+
+    @property
+    def highlighted_ids(self) -> frozenset[str]:
+        return frozenset(self._highlights)
+
+    @property
+    def page_index(self) -> int:
+        return self._page_index
+
+    @property
+    def cursor_rect(self) -> QRectF | None:
+        return None if self._cursor_item is None else self._cursor_item.rect()
+
+    def _follow(self, x: float, band: QRectF) -> None:
+        """Desplaza la vista por saltos (no continuo) cuando el cursor sale de lo visible."""
+        visible = self.view.mapToScene(self.view.viewport().rect()).boundingRect()
+        if self.layout_name == LAYOUT_STRIP:
+            if not visible.left() <= x <= visible.left() + visible.width() * FOLLOW_LIMIT:
+                self.view.horizontalScrollBar().setValue(
+                    int(self.view.horizontalScrollBar().value()
+                        + (x - visible.left() - visible.width() * FOLLOW_LEAD) * self.view.transform().m11()))
+            return
+        if not (visible.top() <= band.top() and band.bottom() <= visible.bottom()):
+            self.view.centerOn(QPointF(visible.center().x(), band.center().y()))
+
+    def _on_clicked(self, position: QPointF) -> None:
+        if not self._current or self._shown_page < 0:
+            return
+        seconds = self.seconds_at_point(position)
+        if seconds is not None:
+            self.seek_requested.emit(seconds)
+
+    def seconds_at_point(self, position: QPointF) -> float | None:
+        """Audio al que lleva un clic: la nota bajo el puntero o, si no hay, el inicio del compás."""
+        page = self._current.engraved.pages[self._shown_page]
+        timing = self._current.timing
+        space = page.staff_space
+        best: tuple[float, str] | None = None
+        for note_id, glyph in page.notes.items():
+            center_x, center_y = glyph.x + 0.6 * space, glyph.y
+            if abs(position.x() - center_x) <= 1.1 * space and abs(position.y() - center_y) <= 0.9 * space:
+                distance = math.hypot(position.x() - center_x, position.y() - center_y)
+                if best is None or distance < best[0]:
+                    best = (distance, note_id)
+        if best is not None:
+            return timing.start_seconds(best[1])
+        rects = self._geometry[self._shown_page].measure_rects
+        containing = [(rect.width() * rect.height(), measure_id) for measure_id, rect in rects.items()
+                      if rect.contains(position)]
+        return timing.start_seconds(min(containing)[1]) if containing else None

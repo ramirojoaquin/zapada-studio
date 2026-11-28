@@ -62,3 +62,9 @@ def test_error_de_escritura_se_informa(tmp_path):
     blocker.write_text("x", encoding="utf-8")
     with pytest.raises(ViewStateError):
         write_view_file(blocker / "view.json", ViewSettings())
+
+
+def test_score_mode_is_saved_and_read(tmp_path):
+    path = tmp_path / "view.json"
+    write_view_file(path, ViewSettings(roll_mode="score"))
+    assert read_view_file(path).roll_mode == "score"

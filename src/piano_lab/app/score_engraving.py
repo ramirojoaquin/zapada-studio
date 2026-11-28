@@ -1,0 +1,140 @@
+"""Grabado de la partitura con Verovio: MusicXML a páginas SVG que Qt sabe dibujar, con la posición de cada nota.
+
+Corre en un hilo de fondo (`engrave` es puro: no toca la interfaz). Verovio escribe un `<svg>` anidado que QtSvg no
+admite, así que se lo reemplaza por un grupo escalado; el color de la tinta se fija en el propio SVG.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+import verovio
+
+from piano_lab.errors import CodedError
+
+LAYOUT_PAGES = "pages"
+LAYOUT_STRIP = "strip"
+LAYOUTS = (LAYOUT_PAGES, LAYOUT_STRIP)
+PAGE_WIDTH = 1500
+PAGE_HEIGHT = 2100
+SCORE_SCALE = 34  # porcentaje de Verovio: cuántos compases entran por sistema
+STAFF_SPACE = 180.0  # separación entre líneas del pentagrama en las unidades internas de Verovio
+
+# Verovio fija su ruta de fuentes solo al importarse y en ese hilo: en uno de fondo hay que fijarla de nuevo.
+RESOURCE_PATH = str(Path(verovio.__file__).parent / "data")
+
+_ROOT_VIEW_BOX = re.compile(r'<svg[^>]*viewBox="0 0 ([\d.]+) ([\d.]+)"[^>]*>')
+_NESTED_SVG = re.compile(r'<svg class="definition-scale"[^>]*viewBox="0 0 ([\d.]+) ([\d.]+)"[^>]*>')
+_ELEMENT = re.compile(r'<g id="([^"]+)" class="(system|measure|staff|note)(?: [^"]*)?"')
+_TRANSLATE = re.compile(r"translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)\s*\)")
+_PAGE_MARGIN = re.compile(r'class="page-margin" transform="translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)\s*\)"')
+_TRANSLATE_REACH = 700
+_BROKEN_SCALE = re.compile(r"scale\((\d+),(\d+),\s*(\d+),(\d+)\)")
+
+
+class EngravingError(CodedError):
+    """Verovio no pudo leer o dibujar la partitura."""
+
+
+@dataclass(frozen=True)
+class NoteGlyph:
+    """Dónde está la cabeza de una nota, en unidades del SVG de su página; `staff` cuenta desde el pentagrama de arriba."""
+
+    x: float
+    y: float
+    staff: int
+    system: int
+
+
+@dataclass(frozen=True)
+class PageLayout:
+    svg: bytes
+    width: float
+    height: float
+    notes: dict[str, NoteGlyph]
+    measure_ids: tuple[str, ...]
+    system_ids: tuple[str, ...]
+    staff_space: float
+    unit_factor: float  # de las unidades internas de Verovio a las del SVG (para los límites de QtSvg)
+    origin_x: float  # margen de la página en unidades del SVG: los límites de QtSvg no lo incluyen
+    origin_y: float
+
+
+@dataclass(frozen=True)
+class EngravedScore:
+    pages: tuple[PageLayout, ...]
+    timemap: tuple[dict, ...]
+    layout: str
+    transpose: int
+
+
+def build_options(layout: str, transpose: int) -> dict:
+    options = {
+        "pageWidth": PAGE_WIDTH, "pageHeight": PAGE_HEIGHT, "scale": SCORE_SCALE, "svgViewBox": True,
+        "svgRemoveXlink": True, "footer": "none", "header": "none", "breaks": "auto",
+        "adjustPageHeight": False, "adjustPageWidth": False,
+    }
+    if layout == LAYOUT_STRIP:
+        options.update({"breaks": "none", "adjustPageHeight": True, "adjustPageWidth": True})
+    if transpose:
+        options["transpose"] = f"{transpose:+d}"
+    return options
+
+
+def _convert_svg(svg: str, ink: str, name: str) -> tuple[bytes, float, float, float]:
+    """(SVG para QtSvg, ancho, alto, factor de las unidades internas a las del SVG)."""
+    root = _ROOT_VIEW_BOX.search(svg)
+    nested = _NESTED_SVG.search(svg)
+    if root is None or nested is None:
+        raise EngravingError("score-render-failed", "unexpected SVG structure", name=name)
+    factor = float(root.group(1)) / float(nested.group(1))
+    last_close = svg.rfind("</svg>")
+    inner_close = svg.rfind("</svg>", 0, last_close)
+    converted = (svg[:nested.start()] + f'<g transform="scale({factor})" fill="{ink}">' + svg[nested.end():inner_close]
+                 + "</g>" + svg[last_close:]).replace("currentColor", ink)
+    converted = _BROKEN_SCALE.sub(r"scale(\1.\2, \3.\4)", converted)
+    return converted.encode("utf-8"), float(root.group(1)), float(root.group(2)), factor
+
+
+def _parse_page(svg: str, ink: str, name: str) -> PageLayout:
+    data, width, height, factor = _convert_svg(svg, ink, name)
+    margin = _PAGE_MARGIN.search(svg)
+    origin_x, origin_y = (float(margin.group(1)) * factor, float(margin.group(2)) * factor) if margin else (0.0, 0.0)
+    notes: dict[str, NoteGlyph] = {}
+    measure_ids: list[str] = []
+    system_ids: list[str] = []
+    staff = system = -1
+    for match in _ELEMENT.finditer(svg):
+        element_id, kind = match.groups()
+        if kind == "system":
+            system_ids.append(element_id)
+            system += 1
+        elif kind == "measure":
+            measure_ids.append(element_id)
+            staff = -1
+        elif kind == "staff":
+            staff += 1
+        else:
+            head = _TRANSLATE.search(svg, match.end(), match.end() + _TRANSLATE_REACH)
+            if head is not None:
+                notes[element_id] = NoteGlyph(float(head.group(1)) * factor + origin_x, float(head.group(2)) * factor + origin_y,
+                                              max(staff, 0), max(system, 0))
+    return PageLayout(data, width, height, notes, tuple(measure_ids), tuple(system_ids), STAFF_SPACE * factor, factor,
+                      origin_x, origin_y)
+
+
+def engrave(musicxml: Path, layout: str, transpose: int, ink: str) -> EngravedScore:
+    """Carga la partitura y la dibuja entera: todas las páginas (o la tira) y el mapa de tiempos."""
+    verovio.enableLog(verovio.LOG_OFF)
+    verovio.setDefaultResourcePath(RESOURCE_PATH)
+    toolkit = verovio.toolkit()
+    toolkit.setOptions(build_options(layout, transpose))
+    if not toolkit.loadFile(str(musicxml)):
+        raise EngravingError("score-render-failed", name=Path(musicxml).name)
+    page_count = toolkit.getPageCount()
+    if page_count < 1:
+        raise EngravingError("score-render-failed", name=Path(musicxml).name)
+    pages = tuple(_parse_page(toolkit.renderToSVG(number), ink, Path(musicxml).name) for number in range(1, page_count + 1))
+    timemap = toolkit.renderToTimemap({"includeMeasures": True, "includeRests": False})
+    return EngravedScore(pages, tuple(timemap), layout, transpose)

@@ -19,6 +19,7 @@ from piano_lab import library, pipeline
 from piano_lab.app.error_messages import exception_text
 from piano_lab.app.jobs import Job
 from piano_lab.app.pipeline_runner import PipelineRunner
+from piano_lab.app.score_view import ScoreSources
 from piano_lab.app.settings import AppSettings
 from piano_lab.app.step_labels import GENERATE_SCORE_LABEL, task_heading
 from piano_lab.app.task_session import TaskRequest
@@ -83,6 +84,18 @@ class ScoreActions(QObject):
             return
         self._with_score(root, title, lambda paths: self._save_copy(paths, title, score_format),
                          lambda: translate("ScoreActions", "Export {format}...").format(format=FORMAT_NAMES[score_format]))
+
+    def show_in_view(self, root: Path, title: str, show) -> None:
+        """Para el visor de la obra: si falta la partitura la genera con el diálogo de progreso y, al terminar bien,
+        llama a `show(paths)`."""
+        self._with_score(Path(root), title, show, lambda: translate("ScoreActions", "Show the score"))
+
+    def score_sources(self, paths: WorkPaths) -> ScoreSources | None:
+        """Los archivos de los que el visor arma la partitura y su tiempo; None si todavía no hay MusicXML."""
+        musicxml = self.score_file(paths, ScoreFormat.MUSICXML)
+        if not musicxml.is_file():
+            return None
+        return ScoreSources(musicxml, paths.score_dir / f"{musicxml.stem}.tempo.json", paths.midi_file(musicxml.stem))
 
     def score_file(self, paths: WorkPaths, score_format: ScoreFormat) -> Path:
         """El archivo de la partitura: la que se importó (obra de partitura) o la que se arma de las notas."""
