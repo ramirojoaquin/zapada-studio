@@ -27,7 +27,7 @@ from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.controls import IconButton, SegmentedControl
 from piano_lab.app.error_messages import error_text
 from piano_lab.app.live_text import bind_call, bind_text, bind_tooltip
-from piano_lab.app.score_engraving import LAYOUT_PAGES, LAYOUT_STRIP, EngravedScore, PageLayout, engrave
+from piano_lab.app.score_engraving import LAYOUT_PAGES, LAYOUT_STRIP, EngravedScore, PageLayout, engrave, tint_notes
 from piano_lab.app.score_timing import QuarterClock, ScoreTiming, grid_clock, midi_clock
 from piano_lab.app.workers import LatestTask
 from piano_lab.errors import CodedError, ErrorInfo
@@ -44,7 +44,6 @@ PAGE_MARGIN = 14
 CLICK_TOLERANCE_PIXELS = 4
 FOLLOW_LEAD = 0.18  # al seguir la tira, el cursor queda a esta fracción del ancho cuando se la desplaza
 FOLLOW_LIMIT = 0.78  # y se la desplaza cuando el cursor pasa de esta fracción
-HIGHLIGHT_ALPHA = 215
 CURSOR_WIDTH = 3.0
 DEFAULT_TEMPO_QUARTERS_PER_SECOND = 2.0  # 120 negras por minuto cuando no hay tempo.json ni MIDI
 
@@ -133,6 +132,23 @@ class SvgTileItem(QGraphicsItem):
         return pixmap
 
 
+class OverlaySvgItem(QGraphicsItem):
+    """Un SVG con pocos elementos dibujado como vector sobre la página; solo pinta lo que se ve."""
+
+    def __init__(self, renderer: QSvgRenderer, width: float, height: float) -> None:
+        super().__init__()
+        self.renderer = renderer
+        self.size = (width, height)
+        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemUsesExtendedStyleOption)
+
+    def boundingRect(self) -> QRectF:
+        return QRectF(0.0, 0.0, *self.size)
+
+    def paint(self, painter: QPainter, option, _widget=None) -> None:
+        painter.setClipRect(option.exposedRect)
+        self.renderer.render(painter, self.boundingRect())
+
+
 class ScoreGraphicsView(QGraphicsView):
     """Vista que se arrastra con el mouse; un clic sin arrastre se informa en coordenadas de la escena."""
 
@@ -206,7 +222,8 @@ class ScoreView(QWidget):
         self._page_starts: list[float] = []
         self._page_index = 0
         self._shown_page = -1
-        self._highlights: dict[str, QGraphicsRectItem] = {}
+        self._highlight_item: OverlaySvgItem | None = None
+        self._highlighted: frozenset[str] = frozenset()
         self._active: frozenset[str] = frozenset()
         self._marks: list[QGraphicsRectItem] = []
         self._marker_times: list[float] = []
@@ -407,7 +424,8 @@ class ScoreView(QWidget):
 
     def _clear_scene(self) -> None:
         self.scene.clear()
-        self._highlights.clear()
+        self._highlight_item = None
+        self._highlighted = frozenset()
         self._marks.clear()
         self._cursor_item = None
         self._tile_item = None
@@ -439,9 +457,9 @@ class ScoreView(QWidget):
         self.scene.setSceneRect(QRectF(-PAGE_MARGIN, -PAGE_MARGIN, page.width + 2 * PAGE_MARGIN,
                                        page.height + 2 * PAGE_MARGIN))
         cursor = QGraphicsRectItem(0, 0, CURSOR_WIDTH, 10)
-        cursor.setBrush(QBrush(theme.with_alpha(theme.TEXT, 210)))
+        cursor.setBrush(QBrush(theme.with_alpha(theme.TEXT, 120)))
         cursor.setPen(QPen(Qt.PenStyle.NoPen))
-        cursor.setZValue(3)
+        cursor.setZValue(1.2)
         cursor.hide()
         self.scene.addItem(cursor)
         self._cursor_item = cursor
@@ -584,25 +602,25 @@ class ScoreView(QWidget):
             self._follow(x, band)
 
     def _set_highlights(self, active: frozenset[str]) -> None:
+        """Las notas que suenan se pintan de nuevo con el color de su mano: un SVG chico con solo esas notas, encima
+        de la página, que reemplaza al anterior."""
+        if self._highlight_item is not None:
+            self.scene.removeItem(self._highlight_item)
+            self._highlight_item = None
         page = self._current.engraved.pages[self._shown_page]
-        for note_id in [known for known in self._highlights if known not in active]:
-            self.scene.removeItem(self._highlights.pop(note_id))
-        space = page.staff_space
-        for note_id in active:
-            glyph = page.notes.get(note_id)
-            if glyph is None or note_id in self._highlights:
-                continue
-            color = theme.RIGHT_HAND if glyph.staff == 0 else theme.LEFT_HAND
-            item = QGraphicsRectItem(glyph.x - 0.1 * space, glyph.y - 0.55 * space, 1.4 * space, 1.1 * space)
-            item.setBrush(QBrush(theme.with_alpha(color, HIGHLIGHT_ALPHA)))
-            item.setPen(QPen(Qt.PenStyle.NoPen))
-            item.setZValue(1.5)
-            self.scene.addItem(item)
-            self._highlights[note_id] = item
+        colors = {note_id: (theme.RIGHT_HAND if page.notes[note_id].staff == 0 else theme.LEFT_HAND).name()
+                  for note_id in active if note_id in page.notes}
+        self._highlighted = frozenset(colors)
+        if not colors:
+            return
+        renderer = QSvgRenderer(QByteArray(tint_notes(page, colors)))
+        self._highlight_item = OverlaySvgItem(renderer, page.width, page.height)
+        self._highlight_item.setZValue(1.5)
+        self.scene.addItem(self._highlight_item)
 
     @property
     def highlighted_ids(self) -> frozenset[str]:
-        return frozenset(self._highlights)
+        return self._highlighted
 
     @property
     def page_index(self) -> int:

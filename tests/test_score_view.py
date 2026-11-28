@@ -8,7 +8,10 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from piano_lab.app.clock import PlaybackClock
-from piano_lab.app.score_view import ScoreSources, ScoreView
+from PySide6.QtGui import QImage, QPainter
+
+from piano_lab.app import theme
+from piano_lab.app.score_view import OverlaySvgItem, ScoreSources, ScoreView
 
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"
 
@@ -100,3 +103,18 @@ def test_transpose_engraves_again(view, application):
 def test_marks_and_loop_are_drawn(view):
     view.set_marks([0.5], (0.2, 1.0))
     assert view._marks
+
+
+def test_sounding_notes_are_drawn_in_the_hand_colors(view):
+    view.clock.observe(0.1)
+    view.update_playhead(force=True)
+    item = view._highlight_item
+    assert isinstance(item, OverlaySvgItem)
+    image = QImage(1500, 700, QImage.Format.Format_ARGB32)
+    image.fill(0)
+    painter = QPainter(image)
+    item.renderer.render(painter, item.boundingRect().adjusted(0, 0, 0, 0))
+    painter.end()
+    colors = {image.pixelColor(x, y).rgb() for x in range(0, 1500, 2) for y in range(0, 700, 2)
+              if image.pixelColor(x, y).alpha() > 200}
+    assert theme.RIGHT_HAND.rgb() in colors and theme.LEFT_HAND.rgb() in colors
