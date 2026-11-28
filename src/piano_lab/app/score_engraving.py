@@ -12,6 +12,7 @@ from pathlib import Path
 import verovio
 
 from piano_lab.errors import CodedError
+from piano_lab.verovio_ids import XML_ID_SEED
 
 LAYOUT_PAGES = "pages"
 LAYOUT_STRIP = "strip"
@@ -74,7 +75,7 @@ def build_options(layout: str, transpose: int, header: str = "none") -> dict:
     options = {
         "pageWidth": PAGE_WIDTH, "pageHeight": PAGE_HEIGHT, "scale": SCORE_SCALE, "svgViewBox": True,
         "svgRemoveXlink": True, "footer": "none", "header": header, "breaks": "auto",
-        "adjustPageHeight": False, "adjustPageWidth": False,
+        "adjustPageHeight": False, "adjustPageWidth": False, "xmlIdSeed": XML_ID_SEED,
     }
     if layout == LAYOUT_STRIP:
         options.update({"breaks": "none", "adjustPageHeight": True, "adjustPageWidth": True})

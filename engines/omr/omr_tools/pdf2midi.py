@@ -1,4 +1,4 @@
-"""Reconocimiento óptico de partituras (PDF o imagen) con Audiveris y paso de MusicXML a MIDI y notes.json con music21.
+"""Reconocimiento óptico de partituras (PDF o imagen) con Audiveris y paso de MusicXML a MIDI y notes.json con Verovio.
 
 El avance de Audiveris sale por el protocolo de piano_lab.progress y se lee de su log (cuántas hojas tiene el libro y
 cada paso de StepMonitoring que termina por hoja). El comando completo (con la notación digital y el PDF grabado) es
@@ -6,17 +6,15 @@ cada paso de StepMonitoring que termina por hoja). El comando completo (con la n
 """
 from __future__ import annotations
 
-import copy
 import os
 import re
 import subprocess
 import zipfile
 from pathlib import Path
 
-import mido
-
 from omr_tools.paths import OmrOutputs
-from omr_tools.tempo_marking import TempoChoice, choose_tempo, impose_tempo
+from omr_tools.score_notes import DEFAULT_VELOCITY, read_score
+from omr_tools.tempo_marking import TempoChoice, choose_tempo
 from piano_lab.errors import CodedError
 from piano_lab.notes_io import MAX_PITCH, MIN_PITCH, write_midi_file, write_notes_file
 from piano_lab.progress import ProgressReporter
@@ -103,99 +101,23 @@ def extract_musicxml(compressed_path: Path, target: Path) -> None:
         target.write_bytes(archive.read(names[0]))
 
 
-def split_partially_tied_chords(score) -> int:
-    """Separa en notas sueltas los acordes en los que solo algunos miembros están ligados. music21 guarda la ligadura de
-    un acorde entero: al escribir el MIDI funde el acorde con el anterior y los miembros sin ligadura no se vuelven a
-    tocar, aunque la partitura los repite. Devuelve cuántos acordes separó."""
-    from music21 import chord
-
-    split = 0
-    for chord_element in list(score.recurse().getElementsByClass(chord.Chord)):
-        if len({member.tie.type if member.tie else None for member in chord_element.notes}) < 2:
-            continue
-        site, offset = chord_element.activeSite, chord_element.offset
-        site.remove(chord_element)
-        for member in chord_element.notes:
-            member.duration = copy.deepcopy(chord_element.duration)
-            site.insert(offset, member)
-        split += 1
-    return split
-
-
 def write_midi_and_notes(musicxml_path: Path, outputs: OmrOutputs, source: str = "omr",
                          tempo_override: float | None = None) -> dict:
-    """MusicXML a MIDI (music21) y a notes.json con la mano según el pentagrama.
+    """MusicXML a notes.json y MIDI con las notas que lee Verovio, el mismo lector que dibuja la pauta (score_notes.py).
 
-    El tempo sale de la marca de metrónomo de la partitura, de su palabra de tempo o es 120 (tempo_marking.py);
-    `tempo_override` (negras por minuto) lo reemplaza. El MIDI del reconocimiento óptico conserva el tempo y el compás
-    de la partitura (excepción documentada en docs/formats.md). El de la notación digital se reescribe con el
-    contrato (120 BPM fijos, piano, pista 1 derecha y pista 2 izquierda) a partir de las mismas notas en segundos,
-    que suenan igual."""
-    from music21 import converter
-
+    El tiempo en negras sale de Verovio; los segundos, de un tempo fijo: la marca de metrónomo de la partitura, su
+    palabra de tempo o 120 (tempo_marking.py); `tempo_override` (negras por minuto) lo reemplaza. La mano es el
+    pentagrama (arriba derecha, abajo izquierda) y cada nota lleva el id del elemento de Verovio (`score_id`). El MIDI
+    se escribe de esas mismas notas y con ese tempo (excepción documentada en docs/formats.md)."""
     choice = TempoChoice(tempo_override, "manual") if tempo_override else choose_tempo(musicxml_path)
-    try:
-        parsed = converter.parse(str(musicxml_path))
-    except Exception as error:  # music21 lanza muchos tipos de excepción propios ante un archivo que no entiende
-        raise CodedError("score-unreadable", str(error), name=musicxml_path.name) from error
-    if choice.source in ("word", "manual"):
-        impose_tempo(parsed, choice.bpm)
-    split_partially_tied_chords(parsed)
-    outputs.midi.parent.mkdir(parents=True, exist_ok=True)
-    parsed.write("midi", fp=str(outputs.midi))
-    notes = [note for note in notes_from_midi(outputs.midi) if MIN_PITCH <= note["pitch"] <= MAX_PITCH]
+    reading = read_score(musicxml_path)
+    seconds_per_quarter = 60.0 / choice.bpm
+    notes = [{"pitch": note.pitch, "start": note.start * seconds_per_quarter, "end": note.end * seconds_per_quarter,
+              "velocity": DEFAULT_VELOCITY, "hand": note.hand, "score_id": note.score_id}
+             for note in reading.notes if MIN_PITCH <= note.pitch <= MAX_PITCH]
     if not notes:
         raise CodedError("score-no-notes", name=musicxml_path.name)
-    write_notes_file(outputs.notes, source, notes, [])
-    if source != "omr":
-        write_midi_file(outputs.midi, notes, [])
-    measure_count = len(parsed.parts[0].getElementsByClass("Measure")) if parsed.parts else 0
-    return {"notes": len(notes), "measures": measure_count, "parts": len(parsed.parts), "tempo": choice}
-
-
-def notes_from_midi(midi_path: Path) -> list[dict]:
-    """Notas en segundos respetando el mapa de tempo del MIDI; la primera pista con notas es la mano derecha y las
-    demás la izquierda. Si todas las notas están en una sola pista (una partitura de un pentagrama) la mano queda sin
-    asignar (None)."""
-    midi_file = mido.MidiFile(str(midi_path))
-    tempo_changes = [(0, 500000)]
-    for track in midi_file.tracks:
-        ticks = 0
-        for message in track:
-            ticks += message.time
-            if message.type == "set_tempo":
-                tempo_changes.append((ticks, message.tempo))
-    tempo_changes = sorted(set(tempo_changes))
-
-    def ticks_to_seconds(ticks: int) -> float:
-        seconds, previous_ticks, tempo = 0.0, 0, tempo_changes[0][1]
-        for change_ticks, change_tempo in tempo_changes:
-            if change_ticks >= ticks:
-                break
-            seconds += mido.tick2second(change_ticks - previous_ticks, midi_file.ticks_per_beat, tempo)
-            previous_ticks, tempo = change_ticks, change_tempo
-        return seconds + mido.tick2second(ticks - previous_ticks, midi_file.ticks_per_beat, tempo)
-
-    notes = []
-    for track_number, track in enumerate(midi_file.tracks):
-        open_notes: dict[int, list[tuple[int, int]]] = {}  # por altura, en orden de ataque: dos voces pueden repetirla a la vez
-        ticks = 0
-        for message in track:
-            ticks += message.time
-            if message.type == "note_on" and message.velocity > 0:
-                open_notes.setdefault(message.note, []).append((ticks, message.velocity))
-            elif message.type in ("note_off", "note_on") and open_notes.get(message.note):
-                start_ticks, velocity = open_notes[message.note].pop(0)
-                notes.append({
-                    "pitch": message.note,
-                    "start": round(ticks_to_seconds(start_ticks), 4),
-                    "end": round(ticks_to_seconds(ticks), 4),
-                    "velocity": velocity,
-                    "track": track_number,
-                })
-    note_tracks = sorted({note["track"] for note in notes})
-    for note in notes:
-        is_right = note["track"] == note_tracks[0]
-        note["hand"] = None if len(note_tracks) < 2 else "R" if is_right else "L"
-        del note["track"]
-    return sorted(notes, key=lambda note: (note["start"], note["pitch"]))
+    pedal = [{"start": span.start * seconds_per_quarter, "end": span.end * seconds_per_quarter} for span in reading.pedal]
+    write_notes_file(outputs.notes, source, notes, pedal)
+    write_midi_file(outputs.midi, notes, pedal, choice.bpm)
+    return {"notes": len(notes), "measures": reading.measures, "staves": reading.staves, "tempo": choice}

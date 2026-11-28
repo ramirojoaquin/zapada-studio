@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 from bisect import bisect_right
 from collections.abc import Sequence
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -18,6 +19,7 @@ import numpy as np
 
 from piano_lab.errors import CodedError
 
+REPEAT_SUFFIX = re.compile(r"-rend\d+$")
 DEFAULT_MIDI_TEMPO = 500000  # microsegundos por negra (120 negras por minuto), el valor de MIDI sin evento de tempo
 
 
@@ -118,10 +120,19 @@ def midi_clock(path: Path, end_quarter: float) -> QuarterClock:
     return QuarterClock(quarters, seconds)
 
 
-class ScoreTiming:
-    """Qué suena en cada segundo del audio: notas activas, inicio de cada nota y de cada compás."""
+def strip_repeat_suffix(element_id: str) -> str:
+    """El id que tiene el elemento en el SVG: Verovio agrega `-rendN` al de las notas de una repetición desplegada."""
+    return REPEAT_SUFFIX.sub("", element_id)
 
-    def __init__(self, timemap: Sequence[dict], clock: QuarterClock) -> None:
+
+class ScoreTiming:
+    """Qué suena en cada segundo del audio: notas activas, inicio de cada nota y de cada compás.
+
+    Con `notes` (las de notes.json que traen `score_id`, el id del elemento de Verovio) las notas salen de ahí, o sea
+    que la pauta enciende y salta a las mismas notas que dibuja el piano roll. Sin ellas (una partitura armada desde la
+    transcripción) salen del mapa de tiempos de Verovio. Los compases salen siempre del mapa, con el reloj."""
+
+    def __init__(self, timemap: Sequence[dict], clock: QuarterClock, notes: Sequence[dict] | None = None) -> None:
         self.clock = clock
         self._starts: dict[str, float] = {}
         self._times: list[float] = []
@@ -129,18 +140,34 @@ class ScoreTiming:
         self.measures: list[tuple[str, float]] = []
         for entry in timemap:
             seconds = clock.seconds_at(float(entry["qstamp"]))
-            starting = tuple(entry.get("on", ()))
             if "measureOn" in entry:
                 self.measures.append((entry["measureOn"], seconds))
-            for note_id in starting:
-                self._starts[note_id] = seconds
-            self._times.append(seconds)
-            self._changes.append((tuple(entry.get("off", ())), starting))
+            if notes is None:
+                starting = tuple(entry.get("on", ()))
+                self._starts.update({note_id: seconds for note_id in starting})
+                self._times.append(seconds)
+                self._changes.append((tuple(entry.get("off", ())), starting))
+        if notes is not None:
+            self._read_notes(notes)
         self._measure_times = [seconds for _id, seconds in self.measures]
         self._measure_starts = dict(self.measures)
         self._replayed = 0
         self._active: set[str] = set()
         self._snapshot: frozenset[str] = frozenset()
+
+    def _read_notes(self, notes: Sequence[dict]) -> None:
+        """Una entrada del cambio por cada instante en que alguna nota empieza o termina."""
+        events: dict[float, tuple[list[str], list[str]]] = {}
+        for note in notes:
+            note_id = note["score_id"]
+            self._starts[note_id] = note["start"]
+            self._starts.setdefault(strip_repeat_suffix(note_id), note["start"])
+            events.setdefault(note["end"], ([], []))[0].append(note_id)
+            events.setdefault(note["start"], ([], []))[1].append(note_id)
+        for seconds in sorted(events):
+            ending, starting = events[seconds]
+            self._times.append(seconds)
+            self._changes.append((tuple(ending), tuple(starting)))
 
     @property
     def end_seconds(self) -> float:

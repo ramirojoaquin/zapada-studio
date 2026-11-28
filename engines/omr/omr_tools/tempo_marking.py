@@ -104,11 +104,3 @@ def choose_tempo(musicxml: Path) -> TempoChoice:
                 return choice
     return TempoChoice(DEFAULT_BPM, "default")
 
-
-def impose_tempo(parsed, bpm: float) -> None:
-    """Deja en la partitura de music21 una sola marca de tempo (negra = bpm) desde el compás 1."""
-    from music21 import tempo
-
-    for mark in list(parsed.recurse().getElementsByClass(tempo.MetronomeMark)):
-        mark.activeSite.remove(mark)
-    parsed.parts[0].insert(0, tempo.MetronomeMark(number=bpm))
