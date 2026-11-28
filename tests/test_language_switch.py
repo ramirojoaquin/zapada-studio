@@ -35,18 +35,18 @@ def test_cambiar_idioma_retraduce_todo_y_conserva_la_obra(qtbot, tmp_path):
     layers_before = len(window.work_view.roll.layers)
     play_button = window.work_view.transport.play_button
     english_tip = play_button.toolTip()
-    english_status = window.work_view.roll_status_label.text()
+    english_status = window.work_view.statistics_bar.primary.total.label.text()
     assert "notes" in english_status
 
     assert install_language("es")
     assert play_button.toolTip() != english_tip
-    assert "notas" in window.work_view.roll_status_label.text()
+    assert "notas" in window.work_view.statistics_bar.primary.total.label.text()
     assert len(window.work_view.roll.layers) == layers_before
     assert window.work_view.paths is not None
 
     assert install_language("en")
     assert play_button.toolTip() == english_tip
-    assert window.work_view.roll_status_label.text() == english_status
+    assert window.work_view.statistics_bar.primary.total.label.text() == english_status
     assert len(window.work_view.roll.layers) == layers_before
     window.work_view.shutdown()
 

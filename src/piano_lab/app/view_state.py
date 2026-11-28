@@ -14,6 +14,7 @@ ROLL_MODES = ("scroll", "falling")
 DEFAULT_ROLL_MODE = "scroll"
 DEFAULT_SPECTROGRAM_OPACITY_PERCENT = 75
 DEFAULT_NOTES_VISIBLE = True
+DEFAULT_STATISTICS_VISIBLE = True
 MIN_LOOKAHEAD_SECONDS = 1.0
 MAX_LOOKAHEAD_SECONDS = 12.0
 DEFAULT_LOOKAHEAD_SECONDS = 4.0
@@ -34,6 +35,7 @@ class ViewSettings:
     lookahead_seconds: float = DEFAULT_LOOKAHEAD_SECONDS
     roll_mode: str = DEFAULT_ROLL_MODE
     is_notes_visible: bool = DEFAULT_NOTES_VISIBLE
+    is_statistics_visible: bool = DEFAULT_STATISTICS_VISIBLE
     panels: dict[str, bool] = field(default_factory=dict)
 
 
@@ -52,6 +54,9 @@ def parse_view_document(document: dict) -> ViewSettings:
     is_notes_visible = roll.get("notes_visible", defaults.is_notes_visible)
     if not isinstance(is_notes_visible, bool):
         raise ViewStateError(f"roll.notes_visible debe ser true o false: {is_notes_visible!r}")
+    is_statistics_visible = roll.get("statistics_visible", defaults.is_statistics_visible)
+    if not isinstance(is_statistics_visible, bool):
+        raise ViewStateError(f"roll.statistics_visible debe ser true o false: {is_statistics_visible!r}")
     try:
         manual_document = keyboard.get("manual")
         manual = ManualAlignment.from_dict(manual_document) if manual_document else None
@@ -60,7 +65,8 @@ def parse_view_document(document: dict) -> ViewSettings:
     except (GeometryError, TypeError, ValueError, AttributeError) as error:
         raise ViewStateError(f"view.json inválido: {error}") from error
     return ViewSettings(keyboard_mode=mode, manual_alignment=manual, lookahead_seconds=lookahead,
-                        roll_mode=roll_mode, is_notes_visible=is_notes_visible, panels=panels)
+                        roll_mode=roll_mode, is_notes_visible=is_notes_visible,
+                        is_statistics_visible=is_statistics_visible, panels=panels)
 
 
 def build_view_document(settings: ViewSettings) -> dict:
@@ -71,7 +77,8 @@ def build_view_document(settings: ViewSettings) -> dict:
         "version": FORMAT_VERSION,
         "keyboard": keyboard,
         "roll": {"mode": settings.roll_mode, "lookahead_seconds": round(clamp_lookahead(settings.lookahead_seconds), 2),
-                 "notes_visible": settings.is_notes_visible},
+                 "notes_visible": settings.is_notes_visible,
+                 "statistics_visible": settings.is_statistics_visible},
         "panels": dict(settings.panels),
     }
 
