@@ -25,6 +25,8 @@ from piano_lab.app.live_text import bind_call, bind_text, bind_tooltip, on_langu
 from piano_lab.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from piano_lab.app.workers import KeyedTasks, LatestTask
 from piano_lab.media import MediaKind, guess_media_kind, has_media_suffix
+from piano_lab.score_thumbnail import make_score_thumbnail
+from piano_lab.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
@@ -296,8 +298,8 @@ class WorkGrid(QListView):
 
 
 class ThumbnailMaker:
-    """Genera miniaturas con ffmpeg de a una, en segundo plano, y las cachea en analysis/thumb.jpg. Las que ya
-    existen se decodifican en hilos de trabajo."""
+    """Genera miniaturas en segundo plano y las cachea en analysis/thumb.jpg: con ffmpeg de a una para las de video, y
+    en hilos de trabajo la primera página de las partituras. Las que ya existen se decodifican en hilos de trabajo."""
 
     def __init__(self, model: LibraryModel, parent) -> None:
         self.model = model
@@ -309,6 +311,9 @@ class ThumbnailMaker:
         self.readers = KeyedTasks("leer una miniatura", parent)
         self.readers.finished.connect(self._on_thumbnail_read)
         self.readers.failed.connect(self._on_thumbnail_failed)
+        self.score_makers = KeyedTasks("dibujar la miniatura de una partitura", parent)
+        self.score_makers.finished.connect(self._on_score_thumbnail_made)
+        self.score_makers.failed.connect(self._on_thumbnail_failed)
 
     def request(self, entries: list[library.WorkEntry]) -> None:
         self.pending = []
@@ -316,9 +321,14 @@ class ThumbnailMaker:
             target = library.thumbnail_file(entry.paths)
             if target.is_file():
                 self.readers.submit(entry.root, read_thumbnail, target)
+            elif entry.kind == MediaKind.SCORE:
+                self.score_makers.submit(entry.root, make_score_thumbnail, entry.paths, entry.original, target)
             elif entry.video is not None and self.ffmpeg:
                 self.pending.append(entry)
         self._start_next()
+
+    def _on_score_thumbnail_made(self, root: Path, _result: object) -> None:
+        self.readers.submit(root, read_thumbnail, library.thumbnail_file(WorkPaths(root)))
 
     def _on_thumbnail_read(self, root: Path, image: QImage) -> None:
         self.model.set_thumbnail(root, QPixmap.fromImage(image))
@@ -330,6 +340,7 @@ class ThumbnailMaker:
         """Corta el ffmpeg en curso sin tocar la caché (el parcial se descarta en la próxima corrida)."""
         self.pending = []
         self.readers.cancel_all()
+        self.score_makers.cancel_all()
         if self.process is not None:
             self.process.finished.disconnect(self._on_finished)
             self.process.errorOccurred.disconnect(self._on_error)

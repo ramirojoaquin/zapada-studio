@@ -70,10 +70,10 @@ class EngravedScore:
     transpose: int
 
 
-def build_options(layout: str, transpose: int) -> dict:
+def build_options(layout: str, transpose: int, header: str = "none") -> dict:
     options = {
         "pageWidth": PAGE_WIDTH, "pageHeight": PAGE_HEIGHT, "scale": SCORE_SCALE, "svgViewBox": True,
-        "svgRemoveXlink": True, "footer": "none", "header": "none", "breaks": "auto",
+        "svgRemoveXlink": True, "footer": "none", "header": header, "breaks": "auto",
         "adjustPageHeight": False, "adjustPageWidth": False,
     }
     if layout == LAYOUT_STRIP:
@@ -160,17 +160,30 @@ def tint_notes(page: PageLayout, colors_by_note: dict[str, str]) -> bytes:
     return "".join(parts).encode("utf-8")
 
 
-def engrave(musicxml: Path, layout: str, transpose: int, ink: str) -> EngravedScore:
-    """Carga la partitura y la dibuja entera: todas las páginas (o la tira) y el mapa de tiempos."""
+def _load_toolkit(musicxml: Path, options: dict) -> tuple[verovio.toolkit, int]:
+    """Toolkit de Verovio con la partitura cargada y su cantidad de páginas."""
     verovio.enableLog(verovio.LOG_OFF)
     verovio.setDefaultResourcePath(RESOURCE_PATH)
     toolkit = verovio.toolkit()
-    toolkit.setOptions(build_options(layout, transpose))
+    toolkit.setOptions(options)
     if not toolkit.loadFile(str(musicxml)):
         raise EngravingError("score-render-failed", name=Path(musicxml).name)
     page_count = toolkit.getPageCount()
     if page_count < 1:
         raise EngravingError("score-render-failed", name=Path(musicxml).name)
+    return toolkit, page_count
+
+
+def engrave_cover(musicxml: Path, ink: str) -> PageLayout:
+    """Solo la primera página, con el encabezado (título y compositor) que traiga el MusicXML: la miniatura de la
+    biblioteca. No calcula el mapa de tiempos ni las demás páginas."""
+    toolkit, _ = _load_toolkit(musicxml, build_options(LAYOUT_PAGES, 0, header="auto"))
+    return _parse_page(toolkit.renderToSVG(1), ink, Path(musicxml).name)
+
+
+def engrave(musicxml: Path, layout: str, transpose: int, ink: str) -> EngravedScore:
+    """Carga la partitura y la dibuja entera: todas las páginas (o la tira) y el mapa de tiempos."""
+    toolkit, page_count = _load_toolkit(musicxml, build_options(layout, transpose))
     pages = tuple(_parse_page(toolkit.renderToSVG(number), ink, Path(musicxml).name) for number in range(1, page_count + 1))
     timemap = toolkit.renderToTimemap({"includeMeasures": True, "includeRests": False})
     return EngravedScore(pages, tuple(timemap), layout, transpose)

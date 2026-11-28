@@ -25,6 +25,8 @@ NOTE_SOURCES = ("audio", "notation", "omr", "midi")
 OWNED_FOLDER_NAMES = ("Video", TRANSCRIPTION_DIR_NAME, "Partitura")
 THUMBNAIL_FILE_NAME = "thumb.jpg"
 THUMBNAIL_WIDTH = 480
+# Misma proporción que el recuadro de la tarjeta (278 x 158 px, ver library_view.THUMB_HEIGHT).
+THUMBNAIL_HEIGHT = round(THUMBNAIL_WIDTH * 158 / 278)
 THUMBNAIL_POSITION = 0.2
 INVALID_NAME_CHARACTERS = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
 
@@ -44,6 +46,7 @@ class WorkEntry:
     video: Path | None = None
     kind: MediaKind = MediaKind.VIDEO
     source_url: str = ""
+    original: Path | None = None
 
     @property
     def paths(self) -> WorkPaths:
@@ -78,6 +81,7 @@ def read_work_entry(root: Path, is_quick: bool) -> WorkEntry | None:
         video=work_video(root, document),
         kind=work_kind(document),
         source_url=str(document.get("source_url") or ""),
+        original=root / document["original"] if document.get("original") else None,
     )
 
 
