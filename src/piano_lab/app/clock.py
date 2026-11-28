@@ -2,9 +2,27 @@
 from __future__ import annotations
 
 import time
+from dataclasses import dataclass
 
 SNAP_THRESHOLD_SECONDS = 0.25
 CORRECTION_GAIN = 0.35
+
+
+@dataclass(frozen=True, slots=True)
+class ClockState:
+    """Ancla del reloj: la posición `anchor_time` valía en el instante monotónico `anchor_stamp`. Es inmutable y se
+    reemplaza entera, así el hilo de audio del piano en vivo la lee sin candados y nunca ve una mezcla de dos."""
+
+    anchor_time: float = 0.0
+    anchor_stamp: float = 0.0
+    speed: float = 1.0
+    is_playing: bool = False
+
+    def position(self, monotonic: float) -> float:
+        """Posición sin recortar a la duración en el instante `monotonic`."""
+        if not self.is_playing:
+            return self.anchor_time
+        return self.anchor_time + (monotonic - self.anchor_stamp) * self.speed
 
 
 class PlaybackClock:
@@ -17,53 +35,51 @@ class PlaybackClock:
 
     def __init__(self, duration: float = 0.0) -> None:
         self.duration = duration
-        self._anchor_time = 0.0
-        self._anchor_stamp = 0.0
-        self._speed = 1.0
-        self._is_playing = False
+        self._state = ClockState()
+
+    def state(self) -> ClockState:
+        return self._state
 
     def now(self, monotonic: float | None = None) -> float:
         stamp = time.monotonic() if monotonic is None else monotonic
-        position = self._anchor_time
-        if self._is_playing:
-            position += (stamp - self._anchor_stamp) * self._speed
-        return self._clamp(position)
+        return self.clamp(self._state.position(stamp))
 
-    def _clamp(self, position: float) -> float:
+    def clamp(self, position: float) -> float:
         upper = self.duration if self.duration > 0 else position
         return min(max(position, 0.0), upper)
+
+    def _replace(self, anchor_time: float, stamp: float, speed: float, is_playing: bool) -> None:
+        self._state = ClockState(anchor_time, stamp, speed, is_playing)
 
     def observe(self, observed_time: float, monotonic: float | None = None) -> None:
         """Incorpora una lectura de time-pos de mpv."""
         stamp = time.monotonic() if monotonic is None else monotonic
-        difference = observed_time - self.now(stamp)
-        if not self._is_playing or abs(difference) > SNAP_THRESHOLD_SECONDS:
-            self._anchor_time = observed_time
+        state = self._state
+        current = self.now(stamp)
+        difference = observed_time - current
+        if not state.is_playing or abs(difference) > SNAP_THRESHOLD_SECONDS:
+            anchor = observed_time
         else:
-            self._anchor_time = self.now(stamp) + difference * CORRECTION_GAIN
-        self._anchor_stamp = stamp
+            anchor = current + difference * CORRECTION_GAIN
+        self._replace(anchor, stamp, state.speed, state.is_playing)
 
     def jump(self, position: float, monotonic: float | None = None) -> None:
         """Salto explícito (seek del usuario): sin suavizado."""
-        self._anchor_time = position
-        self._anchor_stamp = time.monotonic() if monotonic is None else monotonic
+        state = self._state
+        self._replace(position, time.monotonic() if monotonic is None else monotonic, state.speed, state.is_playing)
 
     def set_playing(self, is_playing: bool, monotonic: float | None = None) -> None:
         stamp = time.monotonic() if monotonic is None else monotonic
-        self._anchor_time = self.now(stamp)
-        self._anchor_stamp = stamp
-        self._is_playing = is_playing
+        self._replace(self.now(stamp), stamp, self._state.speed, is_playing)
 
     def set_speed(self, speed: float, monotonic: float | None = None) -> None:
         stamp = time.monotonic() if monotonic is None else monotonic
-        self._anchor_time = self.now(stamp)
-        self._anchor_stamp = stamp
-        self._speed = speed
+        self._replace(self.now(stamp), stamp, speed, self._state.is_playing)
 
     @property
     def is_playing(self) -> bool:
-        return self._is_playing
+        return self._state.is_playing
 
     @property
     def speed(self) -> float:
-        return self._speed
+        return self._state.speed
