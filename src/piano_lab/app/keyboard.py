@@ -16,6 +16,7 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.gpu import QuadBatch, RhiCanvas, new_layer, premultiplied
+from piano_lab.app.live_text import on_language_change
 from piano_lab.app.key_geometry import (
     KeyboardCalibration, KeyGeometry, KeyRect, ManualAlignment, VideoRect, build_geometry,
     KEYBOARD_MODES, GeometryError,
@@ -613,6 +614,7 @@ class KeyboardWidget(KeyboardScene, VisualWidget):
         self._drag_start_edge = 0.0
         self.setMinimumHeight(48)
         self.setMouseTracking(True)
+        on_language_change(self, self._apply_alignment_tooltip)
 
     def sizeHint(self) -> QSize:
         return QSize(880, 96)
@@ -623,12 +625,15 @@ class KeyboardWidget(KeyboardScene, VisualWidget):
     def set_alignment_editing(self, is_editing: bool) -> None:
         self._is_editing = is_editing
         self._drag_side = None
-        self.setToolTip(
-            tr("Drag the handles to align the keyboard with the video. Double click a handle to reset.")
-            if is_editing else ""
-        )
+        self._apply_alignment_tooltip()
         self.setCursor(Qt.CursorShape.ArrowCursor)
         self.update()
+
+    def _apply_alignment_tooltip(self) -> None:
+        self.setToolTip(
+            tr("Drag the handles to align the keyboard with the video. Double click a handle to reset.")
+            if self._is_editing else ""
+        )
 
     def _handle_at(self, x: float) -> str | None:
         closest: tuple[float, str] | None = None

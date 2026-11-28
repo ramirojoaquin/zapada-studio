@@ -12,6 +12,7 @@ from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.gpu import QuadBatch, TextAtlas, new_layer, premultiplied
 from piano_lab.app.key_geometry import KeyGeometry
 from piano_lab.app.keyboard import HAND_UNKNOWN, VisualWidget, tr
+from piano_lab.app.live_text import bind_tooltip
 from piano_lab.app.note_index import HIGHEST_PITCH, LOWEST_PITCH, VisibleNotes
 from piano_lab.app.spectrogram import SpectrogramTiles, bin_columns, falling_tiles, key_centers
 from piano_lab.app.view_state import DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_SPECTROGRAM_OPACITY_PERCENT, clamp_lookahead
@@ -126,7 +127,7 @@ class FallingRollWidget(VisualWidget):
         self._drag_start_y: float | None = None
         self._drag_start_time = 0.0
         self.setMinimumHeight(120)
-        self.setToolTip(tr("Wheel: seek. Ctrl+wheel: change how much of the future is visible. Drag: scrub."))
+        bind_tooltip(self, lambda: tr("Wheel: seek. Ctrl+wheel: change how much of the future is visible. Drag: scrub."))
 
     def sizeHint(self) -> QSize:
         return QSize(880, 420)

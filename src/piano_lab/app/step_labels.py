@@ -50,11 +50,25 @@ STEP_LABELS = {
     "repair": QT_TRANSLATE_NOOP("Steps", "Repair the MusicXML"),
 }
 
+# Títulos de los grupos de pasos: se guardan en inglés y se traducen al mostrarlos, así siguen el idioma vigente.
+REMAINING_STEPS_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Remaining steps")
+FULL_PIPELINE_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Full pipeline")
+
 BYTE_UNITS = ((1 << 30, "GB"), (1 << 20, "MB"), (1 << 10, "KB"))
 
 
 def stage_label(stage: str) -> str:
     return QCoreApplication.translate("Pipeline", STAGE_LABELS[stage]) if stage in STAGE_LABELS else stage
+
+
+def group_title(label: str) -> str:
+    return QCoreApplication.translate("PipelineRunner", label)
+
+
+def job_title(stage: str, label: str) -> str:
+    """Título de un trabajo: el de su paso en el idioma vigente; la importación, que lleva el nombre del video,
+    conserva el que se le puso al encolarla."""
+    return stage_label(stage) if stage in STAGE_LABELS and stage != "fetch" else label
 
 
 def step_label(step: str) -> str:

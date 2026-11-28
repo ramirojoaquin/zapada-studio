@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QSizePolicy, Q
 from piano_lab.app import theme
 from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.controls import ChipButton, IconButton, PlayButton, SegmentedControl, SpeedControl, Stepper, VolumeControl
+from piano_lab.app.live_text import bind_text, bind_tooltip, on_language_change
 from piano_lab.app.player import (
     DEFAULT_LISTENING_MODE, DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, DEFAULT_VOLUME_PERCENT, ListeningMode,
     listening_label,
@@ -58,39 +59,41 @@ class TransportBar(QFrame):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.clock = clock
         self.timeline = TimelineWidget(clock)
-        self.back_button = IconButton("ph.arrow-counter-clockwise", shortcut_tip("seek_back_5"))
-        self.frame_back_button = IconButton("ph.caret-left", shortcut_tip("frame_back"))
+        self.back_button = IconButton("ph.arrow-counter-clockwise", lambda: shortcut_tip("seek_back_5"))
+        self.frame_back_button = IconButton("ph.caret-left", lambda: shortcut_tip("frame_back"))
         self.play_button = PlayButton()
-        self.play_button.setToolTip(shortcut_tip("play_pause"))
-        self.frame_forward_button = IconButton("ph.caret-right", shortcut_tip("frame_forward"))
-        self.forward_button = IconButton("ph.arrow-clockwise", shortcut_tip("seek_forward_5"))
+        bind_tooltip(self.play_button, lambda: shortcut_tip("play_pause"))
+        self.frame_forward_button = IconButton("ph.caret-right", lambda: shortcut_tip("frame_forward"))
+        self.forward_button = IconButton("ph.arrow-clockwise", lambda: shortcut_tip("seek_forward_5"))
         self.time_label = QLabel("0:00.0 / 0:00.0")
         self.time_label.setObjectName("Time")
         self.time_label.setFont(theme.tabular_font(theme.FONT_SIZE))
         self.time_label.setMinimumWidth(124)
-        self.speed_control = SpeedControl(self.tr("Playback speed  ([ and ], \\ resets)"))
-        self.transpose_stepper = Stepper(shortcut_tip("transpose_down"), shortcut_tip("transpose_up"))
-        self.transpose_stepper.set_caption(self.tr("Transpose"))
-        self.transpose_stepper.setToolTip(self.tr("Transpose in semitones; the tempo does not change. "
-                                                  "Ctrl+0 removes it."))
+        self.speed_control = SpeedControl(lambda: self.tr("Playback speed  ([ and ], \\ resets)"))
+        self.transpose_stepper = Stepper(lambda: shortcut_tip("transpose_down"), lambda: shortcut_tip("transpose_up"))
+        self.transpose_stepper.set_caption(lambda: self.tr("Transpose"))
+        bind_tooltip(self.transpose_stepper, lambda: self.tr("Transpose in semitones; the tempo does not change. "
+                                                             "Ctrl+0 removes it."))
         self.transpose_stepper.set_value_text(format_transpose(DEFAULT_TRANSPOSE_SEMITONES), True)
-        self.loop_a_button = ChipButton("A", "", self.tr("Set loop start here  (L)"), True)
-        self.loop_b_button = ChipButton("B", "", self.tr("Set loop end here  (L)"), True)
-        self.loop_clear_button = IconButton("ph.x", shortcut_tip("clear_loop"))
+        self.loop_a_button = ChipButton("A", "", lambda: self.tr("Set loop start here  (L)"), True)
+        self.loop_b_button = ChipButton("B", "", lambda: self.tr("Set loop end here  (L)"), True)
+        self.loop_clear_button = IconButton("ph.x", lambda: shortcut_tip("clear_loop"))
         self.loop_label = QLabel()
         self.loop_label.setObjectName("Caption")
         self.listening = SegmentedControl()
         for mode in ListeningMode:
-            self.listening.add_option(mode.value, listening_label(mode), shortcut_tip("cycle_listening"))
+            self.listening.add_option(mode.value, lambda mode=mode: listening_label(mode),
+                                      lambda: shortcut_tip("cycle_listening"))
         self.listening.set_current(DEFAULT_LISTENING_MODE.value)
-        self.volume = VolumeControl(shortcut_tip("toggle_mute"))
-        self.keyboard_button = ChipButton("", "painted.keyboard", shortcut_tip("cycle_keyboard_placement"))
+        self.volume = VolumeControl(lambda: shortcut_tip("toggle_mute"))
+        self.keyboard_button = ChipButton("", "painted.keyboard")
         self.keyboard_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         self.keyboard_menu = QMenu(self.keyboard_button)
         self.keyboard_actions = QActionGroup(self)
         self.keyboard_actions.setExclusive(True)
         for code in FULLSCREEN_KEYBOARD_CHOICES:
-            action = QAction(fullscreen_keyboard_label(code), self.keyboard_menu)
+            action = QAction(self.keyboard_menu)
+            bind_text(action, lambda code=code: fullscreen_keyboard_label(code))
             action.setCheckable(True)
             action.setData(code)
             self.keyboard_actions.addAction(action)
@@ -98,13 +101,23 @@ class TransportBar(QFrame):
         self.keyboard_button.setMenu(self.keyboard_menu)
         self.keyboard_button.hide()
         self._enable_resets()
-        self.loop_caption = QLabel(self.tr("Loop"))
+        self.loop_caption = QLabel()
+        bind_text(self.loop_caption, lambda: self.tr("Loop"))
         self.loop_caption.setObjectName("Caption")
+        self.keyboard_placement = ""
         self.compact_level = 0
         self._build_layout()
         self._connect()
         self.set_loop(None, None)
         self._set_compact_minimum_width()
+        on_language_change(self, self._retranslate)
+
+    def _retranslate(self) -> None:
+        """Los textos cambian de largo con el idioma: el mínimo de la barra se calcula de nuevo."""
+        if self.keyboard_placement:
+            self.set_keyboard_placement(self.keyboard_placement)
+        else:
+            self._set_compact_minimum_width()
 
     def _enable_resets(self) -> None:
         """Clic derecho en velocidad, transposición, qué se escucha y volumen los devuelve a su valor por omisión."""
@@ -114,7 +127,7 @@ class TransportBar(QFrame):
             self.transpose_stepper, self.transpose_reset_requested.emit, format_transpose(DEFAULT_TRANSPOSE_SEMITONES))
         enable_reset_on_right_click(
             self.listening, lambda: self.listening.choose(DEFAULT_LISTENING_MODE.value),
-            listening_label(DEFAULT_LISTENING_MODE))
+            lambda: listening_label(DEFAULT_LISTENING_MODE))
         enable_reset_on_right_click(
             self.volume, lambda: self.volume.slider.setValue(DEFAULT_VOLUME_PERCENT), f"{DEFAULT_VOLUME_PERCENT}%")
 
@@ -206,6 +219,7 @@ class TransportBar(QFrame):
         self.timeline.set_loop_range(loop_range, start)
 
     def set_keyboard_placement(self, code: str) -> None:
+        self.keyboard_placement = code
         for action in self.keyboard_actions.actions():
             action.setChecked(action.data() == code)
         keys = display_keys(SHORTCUTS_BY_ID["cycle_keyboard_placement"])

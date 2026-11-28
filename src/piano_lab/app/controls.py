@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
 
 from piano_lab.app import theme
 from piano_lab.app.icons import icon
+from piano_lab.app.live_text import Text, bind_text, bind_tooltip
 from piano_lab.app.player import (
     DEFAULT_SPEED_PERCENT, DEFAULT_VOLUME_PERCENT, MAX_SPEED_PERCENT, MIN_SPEED_PERCENT, SPEED_STEP_PERCENT,
 )
@@ -22,7 +23,7 @@ SPEED_SLIDER_COMPACT_WIDTH = 72
 class IconButton(QToolButton):
     """Botón de icono cuadrado sin foco de teclado (Espacio y las flechas quedan para el reproductor)."""
 
-    def __init__(self, icon_name: str = "", tooltip: str = "", is_checkable: bool = False,
+    def __init__(self, icon_name: str = "", tooltip: Text = "", is_checkable: bool = False,
                  size: int = theme.ICON_BUTTON_SIZE, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -30,7 +31,7 @@ class IconButton(QToolButton):
         self.setIconSize(QSize(theme.ICON_SIZE, theme.ICON_SIZE))
         self.setFixedSize(size, size)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setToolTip(tooltip)
+        bind_tooltip(self, tooltip)
         if icon_name:
             self.setIcon(icon(icon_name))
 
@@ -41,22 +42,27 @@ class PanelCloseButton(IconButton):
 
     SIZE = 28
 
-    def __init__(self, label: str, action_id: str, size: int = SIZE, parent: QWidget | None = None) -> None:
+    def __init__(self, label: Text, action_id: str, size: int = SIZE, parent: QWidget | None = None) -> None:
         spec = SHORTCUTS_BY_ID[action_id]
-        tooltip = f"{label}  ({display_keys(spec)})" if spec.keys else label
-        super().__init__("ph.x", tooltip, size=size, parent=parent)
+
+        def build_tooltip() -> str:
+            text = label() if callable(label) else label
+            return f"{text}  ({display_keys(spec)})" if spec.keys else text
+
+        super().__init__("ph.x", build_tooltip, size=size, parent=parent)
         self.setObjectName("PanelCloseButton")
 
 
 class PanelTitleBar(QFrame):
     """Barra de título de un panel que no la trae hecha (el dock de trabajos): título a la izquierda y la X a la derecha."""
 
-    def __init__(self, title: str, close_button: PanelCloseButton, parent: QWidget | None = None) -> None:
+    def __init__(self, title: Text, close_button: PanelCloseButton, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("PanelTitleBar")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.close_button = close_button
-        label = QLabel(title)
+        label = QLabel()
+        bind_text(label, title)
         label.setObjectName("Muted")
         layout = QHBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_2, theme.SPACE_1)
@@ -67,14 +73,14 @@ class PanelTitleBar(QFrame):
 class ChipButton(QToolButton):
     """Botón con texto (y opcionalmente icono) con aspecto de chip; checked se pinta en acento."""
 
-    def __init__(self, text: str = "", icon_name: str = "", tooltip: str = "", is_checkable: bool = False,
+    def __init__(self, text: Text = "", icon_name: str = "", tooltip: Text = "", is_checkable: bool = False,
                  parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setProperty("chip", True)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setCheckable(is_checkable)
-        self.setText(text)
-        self.setToolTip(tooltip)
+        bind_text(self, text)
+        bind_tooltip(self, tooltip)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setFixedHeight(theme.ICON_BUTTON_SIZE - 2)
         if icon_name:
@@ -149,13 +155,13 @@ class SegmentedControl(QFrame):
         self._layout.setSpacing(2)
         self._group.buttonClicked.connect(self._on_clicked)
 
-    def add_option(self, key: str, text: str, tooltip: str = "", icon_name: str = "") -> QToolButton:
+    def add_option(self, key: str, text: Text, tooltip: Text = "", icon_name: str = "") -> QToolButton:
         button = QToolButton()
         button.setCheckable(True)
         button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         button.setCursor(Qt.CursorShape.PointingHandCursor)
-        button.setText(text)
-        button.setToolTip(tooltip)
+        bind_text(button, text)
+        bind_tooltip(button, tooltip)
         button.setProperty("key", key)
         if icon_name:
             button.setIcon(icon(icon_name, theme.TEXT_MUTED, theme.TEXT, theme.TEXT))
@@ -194,7 +200,7 @@ class Stepper(QFrame):
 
     step_requested = Signal(int)
 
-    def __init__(self, tooltip_minus: str = "", tooltip_plus: str = "", parent: QWidget | None = None) -> None:
+    def __init__(self, tooltip_minus: Text = "", tooltip_plus: Text = "", parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("Stepper")
         self.minus_button = IconButton("ph.minus", tooltip_minus, size=28)
@@ -215,9 +221,8 @@ class Stepper(QFrame):
         self.minus_button.clicked.connect(lambda: self.step_requested.emit(-1))
         self.plus_button.clicked.connect(lambda: self.step_requested.emit(1))
 
-    def set_caption(self, text: str) -> None:
-        self.caption_label.setText(text)
-        self.caption_label.setVisible(bool(text))
+    def set_caption(self, text: Text) -> None:
+        bind_text(self.caption_label, text)
 
     def set_value_text(self, text: str, is_default: bool) -> None:
         self.value_label.setText(text)
@@ -230,10 +235,10 @@ class SpeedControl(QFrame):
 
     speed_requested = Signal(int)
 
-    def __init__(self, tooltip: str = "", parent: QWidget | None = None) -> None:
+    def __init__(self, tooltip: Text = "", parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("Stepper")
-        self.setToolTip(tooltip)
+        bind_tooltip(self, tooltip)
         self.icon_label = QLabel()
         self.icon_label.setPixmap(icon("ph.gauge", theme.TEXT_MUTED).pixmap(16, 16))
         self.minus_button = IconButton("ph.minus", tooltip, size=28)
@@ -245,7 +250,7 @@ class SpeedControl(QFrame):
         self.slider.setValue(DEFAULT_SPEED_PERCENT)
         self.slider.setFixedWidth(SPEED_SLIDER_WIDTH)
         self.slider.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.slider.setToolTip(tooltip)
+        bind_tooltip(self.slider, tooltip)
         self.value_button = QToolButton()
         self.value_button.setObjectName("SpeedValue")
         self.value_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -253,7 +258,7 @@ class SpeedControl(QFrame):
         self.value_button.setFont(theme.tabular_font(theme.FONT_SIZE))
         self.value_button.setFixedWidth(52)
         self.value_button.setText(f"{DEFAULT_SPEED_PERCENT}%")
-        self.value_button.setToolTip(self.tr("Back to 100%  (\\)"))
+        bind_tooltip(self.value_button, lambda: self.tr("Back to 100%  (\\)"))
         layout = QHBoxLayout(self)
         layout.setContentsMargins(6, 2, 4, 2)
         layout.setSpacing(2)
@@ -299,7 +304,7 @@ class VolumeControl(QWidget):
     volume_changed = Signal(int)
     mute_toggled = Signal(bool)
 
-    def __init__(self, tooltip: str = "", parent: QWidget | None = None) -> None:
+    def __init__(self, tooltip: Text = "", parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.mute_button = IconButton("ph.speaker-high", tooltip, is_checkable=True)
         self.slider = QSlider(Qt.Orientation.Horizontal)
@@ -341,7 +346,7 @@ class BadgeButton(IconButton):
 
     RING_STEPS = 360
 
-    def __init__(self, icon_name: str, tooltip: str = "", parent: QWidget | None = None) -> None:
+    def __init__(self, icon_name: str, tooltip: Text = "", parent: QWidget | None = None) -> None:
         super().__init__(icon_name, tooltip, parent=parent)
         self.count = 0
         self.dot_color: QColor | None = None

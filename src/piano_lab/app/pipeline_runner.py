@@ -13,7 +13,7 @@ from PySide6.QtCore import QCoreApplication, QObject, Signal
 from piano_lab import pipeline
 from piano_lab.app.jobs import Job, JobGroup, JobQueue, JobRequest
 from piano_lab.app.settings import AppSettings
-from piano_lab.app.step_labels import stage_label
+from piano_lab.app.step_labels import FULL_PIPELINE_LABEL, REMAINING_STEPS_LABEL, stage_label
 from piano_lab.pipeline import RemainingPlan, StageState, StageStatus
 from piano_lab.work import WorkPaths
 
@@ -90,11 +90,11 @@ class PipelineRunner(QObject):
             return None
         document = pipeline.read_work_document(WorkPaths(root))
         requests = [self.request(root, stage, document) for stage in plan.steps]
-        return self.queue.enqueue_group(translate("PipelineRunner", "Remaining steps"), root, requests)
+        return self.queue.enqueue_group(REMAINING_STEPS_LABEL, root, requests)
 
     def run_full_pipeline(self, root: Path, include_video: bool) -> JobGroup:
         """El pipeline entero en orden aunque haya pasos hechos (los rehechos se copian antes a backups/)."""
         self.set_includes_video(root, include_video)
         document = pipeline.read_work_document(WorkPaths(root))
         requests = [self.request(root, stage, document) for stage in pipeline.pipeline_steps(include_video)]
-        return self.queue.enqueue_group(translate("PipelineRunner", "Full pipeline"), root, requests)
+        return self.queue.enqueue_group(FULL_PIPELINE_LABEL, root, requests)
