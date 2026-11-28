@@ -29,6 +29,7 @@ FULLSCREEN_KEYBOARD_LABELS = {
 SOURCE_LABELS = {
     "auto": QT_TRANSLATE_NOOP("Settings", "Best available"),
     "audio": QT_TRANSLATE_NOOP("Settings", "Audio"),
+    "notation": QT_TRANSLATE_NOOP("Settings", "Score (notation)"),
     "omr": QT_TRANSLATE_NOOP("Settings", "Score (OMR)"),
     "midi": QT_TRANSLATE_NOOP("Settings", "MIDI file"),
 }
