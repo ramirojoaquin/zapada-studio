@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Callable
+from urllib.parse import urlparse
 
 from piano_lab.media import MediaKind, work_kind
 from piano_lab.work import PROXY_ROOT, WORK_FILE_NAME, WorkPaths
@@ -41,10 +42,16 @@ class WorkEntry:
     sources: tuple[str, ...] = field(default_factory=tuple)
     video: Path | None = None
     kind: MediaKind = MediaKind.VIDEO
+    source_url: str = ""
 
     @property
     def paths(self) -> WorkPaths:
         return WorkPaths(self.root)
+
+    @property
+    def has_web_source(self) -> bool:
+        """Vino de un enlace web (no de un archivo local): es el único caso con un enlace que copiar."""
+        return urlparse(self.source_url).scheme in ("http", "https")
 
 
 def list_available_sources(paths: WorkPaths) -> tuple[str, ...]:
@@ -69,7 +76,29 @@ def read_work_entry(root: Path, is_quick: bool) -> WorkEntry | None:
         sources=list_available_sources(paths),
         video=work_video(root, document),
         kind=work_kind(document),
+        source_url=str(document.get("source_url") or ""),
     )
+
+
+def rename_work(root: Path, title: str) -> None:
+    """Cambia el título de la obra en obra.json (escritura atómica); un título vacío es un error."""
+    title = title.strip()
+    if not title:
+        raise LibraryError("El título de la obra no puede quedar vacío")
+    work_file = WorkPaths(root).work_file
+    try:
+        document = json.loads(work_file.read_text(encoding="utf-8"))
+        document["title"] = title
+        temporary = work_file.with_name(f".{work_file.name}.part")
+        temporary.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        temporary.replace(work_file)
+    except (OSError, json.JSONDecodeError) as error:
+        raise LibraryError(f"No se pudo guardar el título en {work_file}: {error}") from error
+
+
+def list_midi_sources(paths: WorkPaths) -> tuple[str, ...]:
+    """Fuentes de notas que además tienen su .mid exportable, en el orden canónico."""
+    return tuple(source for source in list_available_sources(paths) if paths.midi_file(source).is_file())
 
 
 def work_video(root: Path, document: dict) -> Path | None:
