@@ -9,6 +9,8 @@ from statistics import median
 
 import numpy as np
 
+from piano_lab.errors import CodedError
+
 from omr_tools.align import Alignment, map_score_to_time
 from omr_tools.grid import beat_position, fit_beats_to_notes, measure_lengths, measure_starts
 from omr_tools.score_reference import ScoreReference
@@ -63,7 +65,7 @@ def read_downbeats(markers_path: Path) -> list[float]:
     document = json.loads(markers_path.read_text(encoding="utf-8"))
     entries = document.get("downbeats") or []
     if not isinstance(entries, list):
-        raise ValueError(f"{markers_path}: 'downbeats' tiene que ser una lista")
+        raise CodedError("downbeats-not-list", path=str(markers_path))
     times = sorted({float(entry["time"]) for entry in entries})
     return times
 
@@ -160,7 +162,7 @@ def tempo_map_from_alignment(reference: ScoreReference, alignment: Alignment, ta
             source = SOURCE_ALIGNMENT_DOWNBEATS
             used_taps = len(assigned)
     if np.any(np.diff(times) <= 0):
-        raise ValueError("El mapa de tempo quedó no creciente: revisar los tiempos fuertes marcados")
+        raise CodedError("tempo-map-not-increasing")
     beats = [float(value) for value in times]
     details = {
         "alignment": {
@@ -182,9 +184,9 @@ def tempo_map_from_downbeats(taps: list[float], tracked_beats: list[float], trac
     """Los tiempos fuertes marcados son inicios de compás exactos (el primero es el compás 1). Los pulsos
     internos salen del seguimiento; después del último marcado sigue con los tiempos fuertes detectados."""
     if len(taps) < 2:
-        raise ValueError("Se necesitan al menos 2 tiempos fuertes marcados")
+        raise CodedError("downbeats-too-few")
     if len(tracked_beats) < 2:
-        raise ValueError("Se necesitan pulsos detectados para repartir los pulsos de cada compás")
+        raise CodedError("beats-missing")
     tracked = np.asarray(tracked_beats)
     global_period = float(np.median(np.diff(tracked)))
     last_tap_period = taps[-1] - taps[-2]

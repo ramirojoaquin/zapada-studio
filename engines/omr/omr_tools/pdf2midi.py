@@ -22,6 +22,7 @@ from omr_tools.engrave import engrave_pdf
 from omr_tools.musicxml_repair import RepairReport, repair_musicxml
 from omr_tools.paths import OmrOutputs, resolve_omr_outputs
 from piano_lab.progress import PlannedStep, ProgressReporter
+from piano_lab.errors import CodedError, ErrorInfo, run_cli
 
 ENGINE_DIR = Path(__file__).resolve().parent.parent
 AUDIVERIS_BIN = ENGINE_DIR / "vendor" / "audiveris" / "bin" / "Audiveris"
@@ -77,7 +78,7 @@ class AudiverisProgress:
 def run_audiveris(pdf_path: Path, work_dir: Path, reporter: ProgressReporter) -> Path:
     """Corre Audiveris en lote, informando hojas procesadas, y devuelve el .mxl exportado."""
     if not AUDIVERIS_BIN.is_file():
-        raise FileNotFoundError(f"Falta Audiveris en {AUDIVERIS_BIN}: ver docs/omr.md para reinstalarlo")
+        raise CodedError("audiveris-missing", path=str(AUDIVERIS_BIN))
     constants = [argument for key, value in AUDIVERIS_CONSTANTS.items() for argument in ("-constant", f"{key}={value}")]
     command = [str(AUDIVERIS_BIN), "-batch", "-transcribe", "-export", "-output", str(work_dir), *constants, str(pdf_path)]
     progress = AudiverisProgress()
@@ -91,7 +92,7 @@ def run_audiveris(pdf_path: Path, work_dir: Path, reporter: ProgressReporter) ->
     exported = sorted(work_dir.glob("*.mxl"))
     if process.returncode != 0 or not exported:
         detail = "\n".join(tail)
-        raise RuntimeError(f"Audiveris no produjo MusicXML (código {process.returncode}):\n{detail}")
+        raise CodedError("audiveris-failed", detail, exit_code=process.returncode)
     return exported[0]
 
 
@@ -100,7 +101,7 @@ def extract_musicxml(compressed_path: Path, target: Path) -> None:
     with zipfile.ZipFile(compressed_path) as archive:
         names = [name for name in archive.namelist() if name.endswith(".xml") and not name.startswith("META-INF")]
         if len(names) != 1:
-            raise RuntimeError(f"El .mxl tiene {len(names)} archivos MusicXML, se esperaba 1: {names}")
+            raise CodedError("mxl-unexpected-files", ", ".join(names), count=len(names))
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(archive.read(names[0]))
 
@@ -160,12 +161,12 @@ def notes_from_midi(midi_path: Path) -> list[dict]:
     return sorted(notes, key=lambda note: (note["start"], note["pitch"]))
 
 
-def engrave(musicxml_path: Path) -> str | None:
-    """Graba el PDF junto al MusicXML. Devuelve el motivo si MuseScore falla."""
+def engrave(musicxml_path: Path) -> ErrorInfo | None:
+    """Graba el PDF junto al MusicXML. Devuelve el error si MuseScore falla."""
     try:
         engrave_pdf(musicxml_path, musicxml_path.with_suffix(".pdf"))
-    except (RuntimeError, FileNotFoundError, subprocess.TimeoutExpired) as error:
-        return str(error)
+    except CodedError as error:
+        return error.info
     return None
 
 
@@ -197,7 +198,7 @@ def convert_pdf(pdf_path: Path, output_dir: Path, reporter: ProgressReporter) ->
     if pdf_error is None:
         summary["pdf"] = str(outputs.musicxml.with_suffix(".pdf"))
     else:
-        summary["pdf_error"] = pdf_error
+        summary["pdf_error"] = str(pdf_error)
     return summary
 
 
@@ -228,4 +229,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run_cli(main))

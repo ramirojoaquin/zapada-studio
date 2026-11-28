@@ -6,14 +6,15 @@ from pathlib import Path
 
 import mido
 
+from piano_lab.errors import CodedError
 from piano_lab.notes_io import MAX_PITCH, apply_saved_hands, MIN_PITCH, SUSTAIN_CONTROLLER, sort_notes, write_midi_file, write_notes_file
 
 MIDI_SOURCE = "midi"
 DRUM_CHANNEL = 9
 
 
-class MidiImportError(RuntimeError):
-    """El .mid no se pudo leer o no tiene notas de piano; el mensaje va al usuario."""
+class MidiImportError(CodedError):
+    """El .mid no se pudo leer o no tiene notas de piano (la app arma el mensaje desde el código)."""
 
 
 def read_general_midi(path: Path) -> tuple[list[dict], list[dict], float]:
@@ -25,7 +26,7 @@ def read_general_midi(path: Path) -> tuple[list[dict], list[dict], float]:
         midi = mido.MidiFile(str(path))
         messages = list(midi)
     except (OSError, EOFError, ValueError, KeyError, IndexError) as error:
-        raise MidiImportError(f"{path.name} no es un archivo MIDI válido: {error}") from error
+        raise MidiImportError("midi-invalid", str(error), name=path.name) from error
     notes: list[dict] = []
     pedal: list[dict] = []
     open_notes: dict[tuple[int, int], tuple[float, int]] = {}
@@ -54,7 +55,7 @@ def read_general_midi(path: Path) -> tuple[list[dict], list[dict], float]:
         pedal.append({"start": pedal_start, "end": now})
     piano_notes = [note for note in notes if MIN_PITCH <= note["pitch"] <= MAX_PITCH and note["end"] > note["start"]]
     if not piano_notes:
-        raise MidiImportError(f"{path.name} no tiene notas de piano (21 a 108, sin percusión)")
+        raise MidiImportError("midi-no-piano-notes", name=path.name)
     return sort_notes(piano_notes), pedal, now
 
 

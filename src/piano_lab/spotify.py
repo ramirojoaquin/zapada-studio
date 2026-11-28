@@ -57,16 +57,16 @@ def parse_embed_page(html: str, track_id: str) -> SpotifyTrack:
     """Lee la canción de la página de incrustación; MediaError si la página no trae los datos esperados."""
     match = NEXT_DATA_PATTERN.search(html)
     if match is None:
-        raise MediaError("La página de Spotify no trae los datos de la canción")
+        raise MediaError("spotify-page-empty")
     try:
         entity = json.loads(match.group(1))["props"]["pageProps"]["state"]["data"]["entity"]
         title = str(entity["title"]).strip()
         artists = tuple(str(artist["name"]).strip() for artist in entity.get("artists", []) if artist.get("name"))
         milliseconds = entity.get("duration")
     except (json.JSONDecodeError, KeyError, TypeError) as error:
-        raise MediaError(f"No se entendió la página de Spotify: {error}") from error
+        raise MediaError("spotify-page-unreadable", str(error)) from error
     if not title:
-        raise MediaError("Spotify no informó el título de la canción")
+        raise MediaError("spotify-title-missing")
     duration = float(milliseconds) / 1000 if isinstance(milliseconds, (int, float)) and milliseconds > 0 else None
     return SpotifyTrack(track_id, title, artists, duration)
 
@@ -76,9 +76,9 @@ def parse_oembed(payload: str, track_id: str) -> SpotifyTrack:
     try:
         title = str(json.loads(payload)["title"]).strip()
     except (json.JSONDecodeError, KeyError, TypeError) as error:
-        raise MediaError(f"No se entendió la respuesta de Spotify: {error}") from error
+        raise MediaError("spotify-response-unreadable", str(error)) from error
     if not title:
-        raise MediaError("Spotify no informó el título de la canción")
+        raise MediaError("spotify-title-missing")
     return SpotifyTrack(track_id, title, (), None)
 
 
@@ -88,7 +88,7 @@ def download_text(url: str) -> str:
         with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
             return response.read().decode("utf-8", errors="replace")
     except (urllib.error.URLError, TimeoutError, OSError) as error:
-        raise MediaError(f"No se pudo leer {urllib.parse.urlsplit(url).netloc}: {error}") from error
+        raise MediaError("host-unreachable", str(error), host=urllib.parse.urlsplit(url).netloc) from error
 
 
 def fetch_track(track_id: str, download: Callable[[str], str] = download_text) -> SpotifyTrack:
@@ -99,9 +99,7 @@ def fetch_track(track_id: str, download: Callable[[str], str] = download_text) -
         try:
             return parse_oembed(download(OEMBED_URL.format(track_id=track_id)), track_id)
         except MediaError as oembed_error:
-            raise MediaError(
-                f"No se pudo leer la canción de Spotify (página: {embed_error}; oEmbed: {oembed_error})"
-            ) from oembed_error
+            raise MediaError("spotify-track-unreadable", f"{embed_error}\n{oembed_error}") from oembed_error
 
 
 def split_words(text: str) -> set[str]:

@@ -8,6 +8,7 @@ from pathlib import Path
 
 import mido
 
+from piano_lab.errors import CodedError, run_cli
 from piano_lab.hand_overrides import HandOverride, HandOverrideSet
 
 TICKS_PER_BEAT = 480
@@ -56,7 +57,7 @@ def read_notes_file(path: Path) -> tuple[list[dict], list[dict]]:
     with Path(path).open(encoding="utf-8") as notes_file:
         payload = json.load(notes_file)
     if payload.get("version") != 1:
-        raise ValueError(f"{path}: version de notes.json no soportada: {payload.get('version')}")
+        raise CodedError("notes-version-unsupported", path=str(path), version=str(payload.get("version")))
     return payload["notes"], payload.get("pedal", [])
 
 
@@ -114,7 +115,7 @@ def read_midi_file(path: Path) -> tuple[list[dict], list[dict]]:
     """Lee notas y pedal de un .mid escrito segun el contrato (tempo fijo 120 BPM)."""
     midi = mido.MidiFile(str(path))
     if midi.ticks_per_beat != TICKS_PER_BEAT:
-        raise ValueError(f"{path}: PPQ {midi.ticks_per_beat}, se esperaba {TICKS_PER_BEAT}")
+        raise CodedError("midi-ppq-unexpected", path=str(path), found=midi.ticks_per_beat, expected=TICKS_PER_BEAT)
     notes: list[dict] = []
     pedal: list[dict] = []
     for track_index, track in enumerate(midi.tracks):
@@ -159,19 +160,19 @@ def midi_file_for(notes_path: Path) -> Path:
 
 
 def read_hand_overrides(path: Path) -> HandOverrideSet:
-    """Las correcciones guardadas; vacías si el archivo no existe. Un archivo ilegible es un error (ValueError)."""
+    """Las correcciones guardadas; vacías si el archivo no existe. Un archivo ilegible es un CodedError."""
     path = Path(path)
     if not path.is_file():
         return HandOverrideSet()
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
         if payload.get("version") != 1:
-            raise ValueError(f"version no soportada: {payload.get('version')}")
+            raise CodedError("hands-version-unsupported", path=str(path), version=str(payload.get("version")))
         return HandOverrideSet([
             HandOverride(int(entry["pitch"]), float(entry["start"]), entry["hand"]) for entry in payload["overrides"]
         ])
     except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
-        raise ValueError(f"Correcciones de mano ilegibles en {path}: {error}") from error
+        raise CodedError("hands-unreadable", str(error), path=str(path)) from error
 
 
 def write_hand_overrides(path: Path, overrides: HandOverrideSet) -> None:
@@ -221,4 +222,4 @@ def main(arguments: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    raise SystemExit(run_cli(lambda: main(sys.argv[1:])))

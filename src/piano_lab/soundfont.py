@@ -6,6 +6,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from piano_lab.errors import CodedError, tail_lines
+
 SOUNDFONT_CANDIDATES = (
     Path("/usr/share/sounds/sf2/FluidR3_GM.sf2"),
     Path("/usr/share/sounds/sf2/default-GM.sf2"),
@@ -27,23 +29,23 @@ def build_fluidsynth_command(fluidsynth: str, soundfont: Path, midi: Path, outpu
 
 
 def missing_renderer_reason() -> str | None:
-    """Por qué no se puede renderizar un MIDI en esta máquina (en español, para el CLI); None si se puede."""
+    """Código de por qué no se puede renderizar un MIDI en esta máquina; None si se puede."""
     if shutil.which("fluidsynth") is None:
-        return "fluidsynth no está instalado (sudo apt-get install fluidsynth)"
+        return "fluidsynth-missing"
     if find_soundfont_file() is None:
-        return "falta un soundfont General MIDI (sudo apt-get install fluid-soundfont-gm)"
+        return "soundfont-missing"
     return None
 
 
 def render_midi_to_wav(midi: Path, output: Path) -> None:
-    """Renderiza `midi` a `output` (WAV 44100); lanza RuntimeError con el motivo si no se puede."""
+    """Renderiza `midi` a `output` (WAV 44100); lanza CodedError con el motivo si no se puede."""
     reason = missing_renderer_reason()
     soundfont = find_soundfont_file()
     fluidsynth = shutil.which("fluidsynth")
     if reason is not None or soundfont is None or fluidsynth is None:
-        raise RuntimeError(reason or "falta fluidsynth")
+        raise CodedError(reason or "fluidsynth-missing")
     command = build_fluidsynth_command(fluidsynth, soundfont, midi, output)
     completed = subprocess.run(command, capture_output=True, text=True, check=False)
     if completed.returncode != 0 or not output.is_file():
-        tail = "\n".join((completed.stdout + completed.stderr).strip().splitlines()[-3:])
-        raise RuntimeError(f"fluidsynth falló (código {completed.returncode}): {tail}")
+        raise CodedError("fluidsynth-failed", tail_lines(completed.stdout + completed.stderr, 3),
+                         exit_code=completed.returncode)

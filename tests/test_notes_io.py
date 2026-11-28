@@ -2,6 +2,7 @@ import mido
 import pytest
 
 from piano_lab import notes_io
+from piano_lab.errors import CodedError
 
 NOTES = [
     {"pitch": 64, "start": 1.0, "end": 1.5, "velocity": 90, "hand": None},
@@ -22,8 +23,9 @@ def test_notes_file_round_trip(tmp_path):
 def test_unsupported_version_is_rejected(tmp_path):
     path = tmp_path / "bad.json"
     path.write_text('{"version": 2, "notes": []}', encoding="utf-8")
-    with pytest.raises(ValueError):
+    with pytest.raises(CodedError) as caught:
         notes_io.read_notes_file(path)
+    assert caught.value.info.code == "notes-version-unsupported" and caught.value.info.params["version"] == "2"
 
 
 def test_midi_conventions(tmp_path):

@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 from statistics import median
 
+from piano_lab.errors import CodedError
+
 MIN_DURATION = Fraction(1, 4)  # una semicorchea, en negras
 DUPLE_DIVISIONS = 4
 TRIPLET_DIVISIONS = 3
@@ -25,7 +27,7 @@ class QuantizedNote:
 def extend_beats(beats: list[float], count_before: int = 0, count_after: int = 0) -> list[float]:
     """Agrega pulsos extrapolados con el intervalo de cada borde (para notas fuera del seguimiento)."""
     if len(beats) < 2:
-        raise ValueError("Se necesitan al menos 2 pulsos para armar la cuadrícula")
+        raise CodedError("beats-too-few")
     head_step = beats[1] - beats[0]
     tail_step = beats[-1] - beats[-2]
     head = [beats[0] - head_step * (i + 1) for i in range(count_before)][::-1]
@@ -36,7 +38,7 @@ def extend_beats(beats: list[float], count_before: int = 0, count_after: int = 0
 def beat_position(time: float, beats: list[float]) -> float:
     """Posición fraccionaria en pulsos (0 = primer pulso), interpolando linealmente y extrapolando en los bordes."""
     if len(beats) < 2:
-        raise ValueError("Se necesitan al menos 2 pulsos para ubicar una nota")
+        raise CodedError("beats-too-few")
     if time <= beats[0]:
         return (time - beats[0]) / (beats[1] - beats[0])
     if time >= beats[-1]:
@@ -93,7 +95,7 @@ def measure_starts(beats: list[float], downbeats: list[float]) -> list[int]:
         if not starts or index > starts[-1]:
             starts.append(index)
     if not starts:
-        raise ValueError("No hay tiempos fuertes para armar compases")
+        raise CodedError("downbeats-missing")
     return starts
 
 
@@ -111,7 +113,7 @@ def measure_lengths(starts: list[int], total_beats: int) -> list[tuple[int, int]
 def estimate_fixed_beats(notes: list[dict]) -> tuple[list[float], list[float]]:
     """Respaldo sin audio: pulso fijo cuyo tempo (40 a 180 ppm) alinea mejor los ataques; compases de 4 pulsos."""
     if not notes:
-        raise ValueError("No hay notas para estimar el tempo")
+        raise CodedError("no-notes-for-tempo")
     onsets = sorted(note["start"] for note in notes)
     first, last = onsets[0], max(note["end"] for note in notes)
     best_period, best_score = 0.5, -1.0

@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from piano_lab import fetch, progress
+from piano_lab.errors import ErrorInfo
 from piano_lab.fetch import FetchError
 from piano_lab.progress import ProgressReporter, parse_line
 
@@ -117,8 +118,9 @@ def test_find_js_runtime_compares_nvm_versions_numerically(monkeypatch, tmp_path
 def test_find_js_runtime_raises_when_nothing_is_installed(monkeypatch, tmp_path):
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(fetch.shutil, "which", fake_which({}))
-    with pytest.raises(FetchError, match="Node.js o Deno"):
+    with pytest.raises(FetchError) as caught:
         fetch.find_js_runtime()
+    assert caught.value.info.code == "js-runtime-missing"
 
 
 def test_proxy_command_matches_contract():
@@ -234,17 +236,19 @@ def test_metadata_is_saved_for_the_downloads(tmp_path, monkeypatch):
 
 
 def test_decode_errors_fail_the_step_that_decoded_the_file():
-    fetch.raise_on_decode_errors("[opus] Error parsing Opus packet header.\n", "El audio")
-    with pytest.raises(FetchError, match="El video no decodifica completo"):
-        fetch.raise_on_decode_errors("[h264] error while decoding MB 3 4\n", "El video")
+    fetch.raise_on_decode_errors("[opus] Error parsing Opus packet header.\n", "audio")
+    with pytest.raises(FetchError) as caught:
+        fetch.raise_on_decode_errors("[h264] error while decoding MB 3 4\n", "video")
+    assert caught.value.info == ErrorInfo("decode-errors", {"media": "video"}, "[h264] error while decoding MB 3 4")
 
 
 def test_audio_wav_fails_on_a_corrupt_audio_stream(tmp_path, monkeypatch):
     monkeypatch.setattr(fetch, "run_ffmpeg", lambda *args: (0, "[aac] channel element 0.0 is not allocated\n"))
     paths = fetch.WorkPaths(tmp_path)
     paths.transcription_dir.mkdir(parents=True)
-    with pytest.raises(FetchError, match="El audio no decodifica completo"):
+    with pytest.raises(FetchError) as caught:
         fetch.extract_audio_wav(paths, tmp_path / "a.webm", 2.0, True, ProgressReporter(io.StringIO()))
+    assert caught.value.info.code == "decode-errors" and caught.value.info.params == {"media": "audio"}
 
 
 def test_url_import_extracts_the_audio_and_announces_it_before_the_video_finishes(tmp_path, monkeypatch):

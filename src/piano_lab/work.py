@@ -5,6 +5,8 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from piano_lab.errors import CodedError
+
 PROXY_ROOT = Path("<carpeta de proxies>")
 WORK_FILE_NAME = "obra.json"
 
@@ -63,8 +65,6 @@ def load_work(root: str | Path) -> tuple[WorkPaths, dict]:
     """Devuelve las rutas y el contenido de obra.json; falla si la obra no existe."""
     paths = WorkPaths(Path(root).expanduser().resolve())
     if not paths.work_file.is_file():
-        raise FileNotFoundError(
-            f"No existe {paths.work_file}: corré primero ./run.sh fetch <url> {paths.root}"
-        )
+        raise CodedError("work-file-missing", path=str(paths.work_file))
     with paths.work_file.open(encoding="utf-8") as work_file:
         return paths, json.load(work_file)

@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Callable
 from urllib.parse import urlparse
 
+from piano_lab.errors import CodedError
 from piano_lab.media import MediaKind, work_kind
 from piano_lab.work import PROXY_ROOT, WORK_FILE_NAME, WorkPaths
 
@@ -28,8 +29,8 @@ THUMBNAIL_POSITION = 0.2
 INVALID_NAME_CHARACTERS = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
 
 
-class LibraryError(RuntimeError):
-    """Falla de la biblioteca con un mensaje listo para mostrar al usuario."""
+class LibraryError(CodedError):
+    """Falla de la biblioteca con su código (la app arma el mensaje; ver docs/formats.md)."""
 
 
 @dataclass(frozen=True)
@@ -84,7 +85,7 @@ def rename_work(root: Path, title: str) -> None:
     """Cambia el título de la obra en obra.json (escritura atómica); un título vacío es un error."""
     title = title.strip()
     if not title:
-        raise LibraryError("El título de la obra no puede quedar vacío")
+        raise LibraryError("title-empty")
     work_file = WorkPaths(root).work_file
     try:
         document = json.loads(work_file.read_text(encoding="utf-8"))
@@ -93,7 +94,7 @@ def rename_work(root: Path, title: str) -> None:
         temporary.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         temporary.replace(work_file)
     except (OSError, json.JSONDecodeError) as error:
-        raise LibraryError(f"No se pudo guardar el título en {work_file}: {error}") from error
+        raise LibraryError("title-save-failed", str(error), path=str(work_file)) from error
 
 
 def list_midi_sources(paths: WorkPaths) -> tuple[str, ...]:
@@ -158,7 +159,7 @@ def sanitize_work_name(name: str) -> str:
     cleaned = INVALID_NAME_CHARACTERS.sub(" ", name)
     cleaned = re.sub(r"\s+", " ", cleaned).strip().lstrip(".").strip()
     if not cleaned:
-        raise LibraryError("El nombre de la obra quedó vacío")
+        raise LibraryError("name-empty")
     return cleaned[:150]
 
 
@@ -166,7 +167,7 @@ def project_dir_for(name: str, projects_root: Path = PROJECTS_ROOT) -> Path:
     """Carpeta de un proyecto nuevo; rechaza si ya hay una obra con ese nombre."""
     target = projects_root / sanitize_work_name(name)
     if (target / TRANSCRIPTION_DIR_NAME / WORK_FILE_NAME).exists():
-        raise LibraryError(f"Ya existe un proyecto con ese nombre: {target}")
+        raise LibraryError("project-exists", path=str(target))
     return target
 
 
@@ -182,12 +183,12 @@ def convert_quick_to_project(
     """Mueve una obra rápida entera a ~/projects/<nombre>; se niega a pisar una carpeta existente."""
     source = quick_root_dir.resolve()
     if source.parent != quick_root.resolve():
-        raise LibraryError(f"{source} no es una obra rápida de {quick_root}")
+        raise LibraryError("not-quick-work", path=str(source), quick_root=str(quick_root))
     if not WorkPaths(source).work_file.is_file():
-        raise LibraryError(f"{source} no tiene obra.json")
+        raise LibraryError("work-file-missing", path=str(source))
     target = projects_root / sanitize_work_name(name)
     if target.exists():
-        raise LibraryError(f"Ya existe {target}: elegí otro nombre, no se pisa nada")
+        raise LibraryError("target-exists", path=str(target))
     projects_root.mkdir(parents=True, exist_ok=True)
     shutil.move(str(source), str(target))
     logger.info("Obra rápida %s convertida en proyecto %s", source, target)
@@ -225,10 +226,10 @@ def trash_work(root: Path, move_to_trash: Callable[[Path], bool]) -> None:
     quedó la obra y el proxy no se puede mover, solo se registra."""
     root = Path(root)
     if not WorkPaths(root).work_file.is_file():
-        raise LibraryError(f"{root} no es una obra: no tiene obra.json")
+        raise LibraryError("work-file-missing", path=str(root))
     proxy = proxy_of(root)
     for path in owned_paths(root):
         if not move_to_trash(path):
-            raise LibraryError(f"No se pudo mover {path} a la papelera")
+            raise LibraryError("trash-failed", path=str(path))
     if proxy is not None and not move_to_trash(proxy):
         logger.warning("La obra %s se movió a la papelera pero su proxy %s quedó en su lugar", root, proxy)

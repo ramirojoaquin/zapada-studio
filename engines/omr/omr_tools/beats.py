@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from piano_lab.errors import CodedError
+
 CHECKPOINT = Path("<ruta local>")
 
 
@@ -12,7 +14,7 @@ def track_beats(audio_path: Path) -> tuple[list[float], list[float]]:
     from beat_this.inference import File2Beats
 
     if not CHECKPOINT.is_file():
-        raise FileNotFoundError(f"Falta el modelo de Beat This en {CHECKPOINT}: ver docs/omr.md")
+        raise CodedError("beat-model-missing", path=str(CHECKPOINT))
     tracker = File2Beats(checkpoint_path=str(CHECKPOINT), device="cpu", dbn=False)
     beats, downbeats = tracker(str(audio_path))
     return [float(value) for value in beats], [float(value) for value in downbeats]

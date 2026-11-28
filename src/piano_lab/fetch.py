@@ -22,8 +22,9 @@ from datetime import datetime
 from pathlib import Path
 
 from piano_lab import library
-from piano_lab.media import MediaError, MediaKind, UrlKind, classify_url, detect_media_kind, parse_spotify_reference
-from piano_lab.midi_import import MIDI_SOURCE, MidiImportError, import_midi_notes
+from piano_lab.errors import CodedError, tail_lines
+from piano_lab.media import MediaKind, UrlKind, classify_url, detect_media_kind, parse_spotify_reference
+from piano_lab.midi_import import MIDI_SOURCE, import_midi_notes
 from piano_lab.pipeline import AUDIO_MILESTONE
 from piano_lab.progress import PlannedStep, ProgressReporter
 from piano_lab.soundfont import missing_renderer_reason, render_midi_to_wav
@@ -88,8 +89,8 @@ SPOTIFY_PLAN = (
 )
 
 
-class FetchError(RuntimeError):
-    """Falla explícita de un paso de fetch, con el mensaje listo para el usuario."""
+class FetchError(CodedError):
+    """Falla explícita de un paso de fetch, con su código (la app arma el mensaje; ver docs/formats.md)."""
 
 
 def slugify_filename(file_name: str) -> str:
@@ -97,7 +98,7 @@ def slugify_filename(file_name: str) -> str:
     ascii_stem = unicodedata.normalize("NFKD", stem).encode("ascii", "ignore").decode("ascii")
     slug = re.sub(r"[^A-Za-z0-9_-]+", "-", ascii_stem).strip("-")
     if not slug:
-        raise FetchError(f"No se puede armar un id a partir del nombre '{file_name}'")
+        raise FetchError("invalid-work-id", name=file_name)
     return slug
 
 
@@ -105,7 +106,7 @@ def parse_frame_rate(text: str) -> float:
     numerator, _, denominator = text.partition("/")
     divisor = float(denominator) if denominator else 1.0
     if divisor == 0:
-        raise FetchError(f"Frecuencia de cuadros inválida: {text}")
+        raise FetchError("invalid-frame-rate", value=text)
     return round(float(numerator) / divisor, 3)
 
 
@@ -119,14 +120,15 @@ def write_json_atomically(path: Path, payload: dict) -> None:
     os.replace(temporary_path, path)
 
 
-def run_command(command: list[str], description: str) -> subprocess.CompletedProcess:
+def run_command(command: list[str], operation: str) -> subprocess.CompletedProcess:
+    """Corre una herramienta externa; `operation` es el id de lo que hace (metadata, probe, ...) para el mensaje."""
     try:
         completed = subprocess.run(command, capture_output=True, text=True, check=False)
     except OSError as error:
-        raise FetchError(f"No se pudo ejecutar {command[0]} ({description}): {error}") from error
+        raise FetchError("command-not-run", str(error), tool=command[0]) from error
     if completed.returncode != 0:
-        tail = "\n".join(completed.stderr.strip().splitlines()[-5:])
-        raise FetchError(f"Falló {description} (código {completed.returncode}):\n{tail}")
+        raise FetchError("command-failed", tail_lines(completed.stderr, 5), operation=operation,
+                         exit_code=completed.returncode)
     return completed
 
 
@@ -156,7 +158,7 @@ def with_ffmpeg_progress(command: list[str]) -> list[str]:
     return [command[0], "-nostats", "-progress", "pipe:1", *command[1:]]
 
 
-def run_ffmpeg(command: list[str], description: str, step: str, duration: float | None,
+def run_ffmpeg(command: list[str], step: str, duration: float | None,
                reporter: ProgressReporter) -> tuple[int, str]:
     """Corre ffmpeg informando segundos procesados contra `duration`; devuelve el código y su stderr.
 
@@ -166,7 +168,7 @@ def run_ffmpeg(command: list[str], description: str, step: str, duration: float 
         process = subprocess.Popen(with_ffmpeg_progress(command), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                    text=True, errors="replace")
     except OSError as error:
-        raise FetchError(f"No se pudo ejecutar {command[0]} ({description}): {error}") from error
+        raise FetchError("command-not-run", str(error), tool=command[0]) from error
     stderr_lines: list[str] = []
     drain = threading.Thread(target=lambda: stderr_lines.extend(process.stderr), daemon=True)
     drain.start()
@@ -180,21 +182,21 @@ def run_ffmpeg(command: list[str], description: str, step: str, duration: float 
     return process.returncode, "".join(stderr_lines)
 
 
-def run_ffmpeg_checked(command: list[str], description: str, step: str, duration: float | None,
-                       reporter: ProgressReporter, decoded_what: str = "") -> None:
-    """ffmpeg que debe terminar bien; con `decoded_what`, además, sin errores de decodificación en su stderr."""
-    returncode, stderr = run_ffmpeg(command, description, step, duration, reporter)
+def run_ffmpeg_checked(command: list[str], step: str, duration: float | None, reporter: ProgressReporter,
+                       decoded_media: str = "") -> None:
+    """ffmpeg que debe terminar bien (el id del paso es la operación del error); con `decoded_media` ("audio" o
+    "video"), además, sin errores de decodificación en su stderr."""
+    returncode, stderr = run_ffmpeg(command, step, duration, reporter)
     if returncode != 0:
-        tail = "\n".join(stderr.strip().splitlines()[-5:])
-        raise FetchError(f"Falló {description} (código {returncode}):\n{tail}")
-    if decoded_what:
-        raise_on_decode_errors(stderr, decoded_what)
+        raise FetchError("command-failed", tail_lines(stderr, 5), operation=step, exit_code=returncode)
+    if decoded_media:
+        raise_on_decode_errors(stderr, decoded_media)
 
 
 def probe_media(path: Path) -> dict:
     completed = run_command(
         ["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", str(path)],
-        f"ffprobe de {path.name}",
+        "probe",
     )
     return json.loads(completed.stdout)
 
@@ -205,12 +207,12 @@ def summarize_probe(probe: dict, requires_video: bool = True) -> dict:
                   and stream.get("disposition", {}).get("attached_pic") != 1), None)
     audio = next((stream for stream in probe["streams"] if stream["codec_type"] == "audio"), None)
     if audio is None:
-        raise FetchError("El archivo no tiene pista de audio")
+        raise FetchError("no-audio-track")
     if not requires_video:
         return {"duration": round(float(probe["format"]["duration"]), 3), "fps": 0, "width": 0, "height": 0,
                 "audio_codec": audio["codec_name"]}
     if video is None:
-        raise FetchError("El archivo no tiene pista de video")
+        raise FetchError("no-video-track")
     frame_rate = video.get("avg_frame_rate", "0/0")
     if frame_rate in ("0/0", "0"):
         frame_rate = video["r_frame_rate"]
@@ -249,9 +251,7 @@ def find_js_runtime() -> str:
     nvm_node_path = find_nvm_node()
     if nvm_node_path:
         return f"node:{nvm_node_path}"
-    raise FetchError(
-        "Hace falta Node.js o Deno para descargar de YouTube y de otros sitios: instálelo o agréguelo al PATH"
-    )
+    raise FetchError("js-runtime-missing")
 
 
 def is_youtube_url(url: str) -> bool:
@@ -311,7 +311,7 @@ def parse_yt_dlp_progress_line(line: str) -> tuple[int, int | None] | None:
 def parse_download_report(stdout: str) -> tuple[Path, int]:
     lines = [line for line in stdout.splitlines() if "\t" in line]
     if not lines:
-        raise FetchError("yt-dlp no informó el archivo descargado")
+        raise FetchError("download-report-missing")
     file_path, _, expected_size = lines[-1].partition("\t")
     return Path(file_path), int(expected_size) if expected_size.isdigit() else 0
 
@@ -325,7 +325,7 @@ def download_stream(url: str, format_selector: str, stream_name: str, download_d
         process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                                    errors="replace")
     except OSError as error:
-        raise FetchError(f"No se pudo ejecutar yt-dlp (la descarga de {stream_name}): {error}") from error
+        raise FetchError("command-not-run", str(error), tool="yt-dlp") from error
     output: list[str] = []
     for line in process.stdout:
         progress = parse_yt_dlp_progress_line(line)
@@ -335,16 +335,15 @@ def download_stream(url: str, format_selector: str, stream_name: str, download_d
             reporter.update(step, progress[0], progress[1], "bytes")
     process.wait()
     if process.returncode != 0:
-        tail = "\n".join("".join(output).strip().splitlines()[-5:])
-        raise FetchError(f"Falló la descarga de {stream_name} (código {process.returncode}):\n{tail}")
+        raise FetchError("command-failed", tail_lines("".join(output), 5), operation=step,
+                         exit_code=process.returncode)
     file_path, expected_size = parse_download_report("".join(output))
     if not file_path.is_file():
-        raise FetchError(f"No aparece el {stream_name} descargado: {file_path}")
+        raise FetchError("download-file-missing", stream=stream_name, path=str(file_path))
     actual_size = file_path.stat().st_size
     if expected_size and actual_size != expected_size:
-        raise FetchError(
-            f"El {stream_name} descargado está incompleto: {actual_size} bytes de {expected_size}"
-        )
+        raise FetchError("download-incomplete", stream=stream_name, actual_bytes=actual_size,
+                         expected_bytes=expected_size)
     return file_path
 
 
@@ -354,7 +353,7 @@ def fetch_metadata(url: str, info_file: Path | None = None) -> dict:
         sys.executable, "-m", "yt_dlp", "--no-update", *js_runtime_arguments(url),
         "--no-playlist", "--no-warnings", "--skip-download", "--dump-single-json", url,
     ]
-    output = run_command(command, "la lectura de metadatos").stdout
+    output = run_command(command, "metadata").stdout
     if info_file is not None:
         info_file.parent.mkdir(parents=True, exist_ok=True)
         info_file.write_text(output, encoding="utf-8")
@@ -374,12 +373,12 @@ def decode_error_lines(stderr: str) -> list[str]:
     ]
 
 
-def raise_on_decode_errors(stderr: str, what: str) -> None:
+def raise_on_decode_errors(stderr: str, media: str) -> None:
     """Los avisos de decodificación (salvo los conocidos del Opus de YouTube) hacen fallar el paso que ya decodificó
     el archivo entero: el proxy (todo el video) y audio.wav (todo el audio) reemplazan a la verificación aparte."""
     problems = decode_error_lines(stderr)
     if problems:
-        raise FetchError(f"{what} no decodifica completo:\n" + "\n".join(problems[-5:]))
+        raise FetchError("decode-errors", "\n".join(problems[-5:]), media=media)
 
 
 def build_merge_command(video_file: Path, audio_file: Path, destination: Path) -> list[str]:
@@ -429,8 +428,7 @@ def create_original_from_url(url: str, paths: WorkPaths, duration: float | None,
             write_through_temporary(
                 paths.video_dir / "original.mkv",
                 lambda destination: run_ffmpeg_checked(
-                    build_merge_command(video_file, audio_file, destination), "la unión de video y audio",
-                    "merge", duration, reporter),
+                    build_merge_command(video_file, audio_file, destination), "merge", duration, reporter),
             )
     finally:
         shutil.rmtree(download_dir, ignore_errors=True)
@@ -445,8 +443,7 @@ def create_original_from_file(source: Path, paths: WorkPaths, duration: float | 
             write_through_temporary(
                 paths.video_dir / "original.mkv",
                 lambda destination: run_ffmpeg_checked(
-                    build_remux_command(source, destination), "el remux del archivo local", "remux", duration,
-                    reporter),
+                    build_remux_command(source, destination), "remux", duration, reporter),
             )
 
     with ThreadPoolExecutor(max_workers=2) as executor:
@@ -521,7 +518,7 @@ def make_thumbnail(video: Path, target: Path, duration: float) -> None:
     command = library.build_thumbnail_command("ffmpeg", video, target, library.thumbnail_seconds(duration))
     partial = library.partial_thumbnail(target)
     try:
-        run_command(command, "la miniatura")
+        run_command(command, "thumbnail")
         os.replace(partial, target)
     finally:
         partial.unlink(missing_ok=True)
@@ -534,8 +531,7 @@ def extract_audio_wav(paths: WorkPaths, source: Path, duration: float | None, fo
     if should_run(paths.audio_file, force):
         with reporter.step("audio-wav"):
             write_through_temporary(paths.audio_file, lambda destination: run_ffmpeg_checked(
-                build_audio_command(source, destination), "la extracción de audio.wav", "audio-wav", duration,
-                reporter, decoded_what="El audio"))
+                build_audio_command(source, destination), "audio-wav", duration, reporter, decoded_media="audio"))
     else:
         reporter.skip("audio-wav")
     reporter.ready(AUDIO_READY_MILESTONE)
@@ -562,16 +558,12 @@ def resolve_source(source: str) -> tuple[Path | None, UrlKind | None, MediaKind 
     """(archivo local, tipo de URL, tipo de medio) de lo que el usuario dio: un archivo que existe o una URL."""
     candidate = Path(source).expanduser()
     if candidate.is_file():
-        try:
-            return candidate, None, detect_media_kind(candidate)
-        except MediaError as error:
-            raise FetchError(str(error)) from error
+        return candidate, None, detect_media_kind(candidate)
     url_kind = classify_url(source)
     if url_kind == UrlKind.INVALID:
-        raise FetchError(f"{source} no es un archivo que exista ni una URL")
+        raise FetchError("source-invalid", source=source)
     if url_kind == UrlKind.SPOTIFY_COLLECTION:
-        raise FetchError("De Spotify solo se pueden importar canciones sueltas (open.spotify.com/track/...): "
-                         "los álbumes, las listas y los artistas no están soportados")
+        raise FetchError("spotify-collection-unsupported")
     return None, url_kind, None
 
 
@@ -625,7 +617,7 @@ def fetch_video_work(source: str, local_file: Path | None, paths: WorkPaths, tit
         with reporter.step("proxy"):
             write_through_temporary(proxy, lambda destination: run_ffmpeg_checked(
                 build_proxy_command(original, probe_summary["audio_codec"], destination),
-                "la creación del proxy", "proxy", duration, reporter, decoded_what="El video"))
+                "proxy", duration, reporter, decoded_media="video"))
     else:
         reporter.skip("proxy")
 
@@ -726,10 +718,7 @@ def fetch_midi_work(local_file: Path, paths: WorkPaths, title: str | None, force
     duration = float((existing_work or {}).get("duration") or 0)
     if should_run(notes_file, force):
         with reporter.step("read-midi"):
-            try:
-                duration = import_midi_notes(original, paths.midi_dir)
-            except MidiImportError as error:
-                raise FetchError(str(error)) from error
+            duration = import_midi_notes(original, paths.midi_dir)
     else:
         reporter.skip("read-midi")
     render_midi_audio(paths, force, reporter)
@@ -747,11 +736,8 @@ def render_midi_audio(paths: WorkPaths, force: bool, reporter: ProgressReporter)
         reporter.skip("render-midi")
     else:
         with reporter.step("render-midi"):
-            try:
-                write_through_temporary(paths.audio_file, lambda destination: render_midi_to_wav(
-                    paths.midi_file(MIDI_SOURCE), destination))
-            except RuntimeError as error:
-                raise FetchError(str(error)) from error
+            write_through_temporary(paths.audio_file, lambda destination: render_midi_to_wav(
+                paths.midi_file(MIDI_SOURCE), destination))
     if paths.audio_file.is_file():
         reporter.ready(AUDIO_READY_MILESTONE)
 
@@ -762,7 +748,7 @@ def list_search_candidates(query: str, limit: int) -> list[SearchCandidate]:
         sys.executable, "-m", "yt_dlp", "--no-update", "--no-warnings", "--flat-playlist", "--dump-json",
         "--playlist-end", str(limit), query,
     ]
-    completed = run_command(command, "la búsqueda en YouTube")
+    completed = run_command(command, "youtube-search")
     candidates = []
     for line in completed.stdout.splitlines():
         entry = json.loads(line)
@@ -797,8 +783,7 @@ def find_youtube_match(track: SpotifyTrack) -> SearchCandidate:
                                      SEARCH_RESULT_LIMIT)
         match = pick_best_candidate(track, web)
     if match is None:
-        raise FetchError(f"No se encontró en YouTube una versión de «{track.display_name}» "
-                         "que dure lo mismo que en Spotify")
+        raise FetchError("youtube-match-missing", track=track.display_name)
     return match
 
 
@@ -808,7 +793,7 @@ def fetch_spotify_work(source: str, paths: WorkPaths, title: str | None, force: 
     mejor coincidencia de YouTube Music o YouTube."""
     reference = parse_spotify_reference(source)
     if reference is None:
-        raise FetchError(f"{source} no es una canción de Spotify")
+        raise FetchError("spotify-track-invalid", source=source)
     track_id = reference[1]
     original = paths.find_original()
     needs_download = force or original is None
@@ -818,10 +803,7 @@ def fetch_spotify_work(source: str, paths: WorkPaths, title: str | None, force: 
         reporter.skip("read-spotify")
     else:
         with reporter.step("read-spotify"):
-            try:
-                track = fetch_spotify_track(track_id)
-            except MediaError as error:
-                raise FetchError(str(error)) from error
+            track = fetch_spotify_track(track_id)
             identity = existing_work or {
                 "id": f"spotify-{track_id}", "title": title or track.display_name,
                 "source_url": f"https://open.spotify.com/track/{track_id}", "uploader": ", ".join(track.artists),
@@ -834,7 +816,7 @@ def fetch_spotify_work(source: str, paths: WorkPaths, title: str | None, force: 
         for step in ("find-youtube", "download-audio"):
             reporter.skip(step)
     if original is None:
-        raise FetchError("No hay audio de la canción de Spotify")
+        raise FetchError("spotify-audio-missing")
     finish_audio_work(paths, original, identity, force, reporter)
 
 
@@ -884,7 +866,7 @@ def main(arguments: list[str] | None = None) -> int:
     parsed = parse_arguments(arguments)
     try:
         fetch_work(parsed.source, parsed.work_dir, parsed.title, parsed.force)
-    except FetchError as error:
+    except CodedError as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
     return 0

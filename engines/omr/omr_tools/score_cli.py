@@ -16,6 +16,7 @@ from omr_tools.build_score import build_score
 from omr_tools.engrave import engrave_pdf
 from omr_tools.grid import estimate_fixed_beats, quantize_notes
 from piano_lab.hands import split_hands
+from piano_lab.errors import CodedError, run_cli
 from piano_lab.progress import PlannedStep, ProgressReporter
 from omr_tools.score_reference import load_reference
 from omr_tools.tempo_map import (SOURCE_ALIGNMENT, SOURCE_ALIGNMENT_DOWNBEATS, SOURCE_BEAT_TRACKER, SOURCE_DOWNBEATS,
@@ -40,10 +41,7 @@ def find_source(transcription_dir: Path, requested: str | None) -> str:
     for source in candidates:
         if (transcription_dir / "midi" / f"{source}.notes.json").is_file():
             return source
-    raise FileNotFoundError(
-        f"No hay notas en {transcription_dir / 'midi'} (se buscó: {', '.join(candidates)}): "
-        "corré antes transcribe-audio"
-    )
+    raise CodedError("notes-missing", directory=str(transcription_dir / "midi"), searched=", ".join(candidates))
 
 
 def tracked_beats(transcription_dir: Path, source: str, notes: list[dict]) -> tuple[list[float], list[float], bool]:
@@ -66,7 +64,7 @@ def align_with_reference(reference_path: Path, notes: list[dict], taps: list[flo
         reference = load_reference(reference_path)
         performance_events = group_onsets([(note["start"], note["pitch"]) for note in notes], ONSET_GROUP_SECONDS)
         alignment = align_performance(reference.events, performance_events, reference.measure_boundaries())
-    except ValueError as error:
+    except (CodedError, ValueError) as error:
         print(f"Aviso: no se pudo alinear con {reference_path.name} ({error}); se usa otra fuente de tempo",
               file=sys.stderr)
         return None
@@ -100,7 +98,7 @@ def draft_score(transcription_dir: Path, source: str, title: str,
         notes_document = json.loads((transcription_dir / "midi" / f"{source}.notes.json").read_text(encoding="utf-8"))
         notes = sorted(notes_document["notes"], key=lambda item: (item["start"], item["pitch"]))
         if not notes:
-            raise ValueError(f"{source}.notes.json no tiene notas")
+            raise CodedError("notes-empty", source=source)
         for note, hand in zip(notes, split_hands(notes)):
             note["hand"] = hand
     with reporter.step("tempo-map"):
@@ -110,7 +108,7 @@ def draft_score(transcription_dir: Path, source: str, title: str,
         for warning in tempo_map.warnings + span_warnings:
             print(f"Aviso: {warning}", file=sys.stderr)
         if not kept_notes:
-            raise ValueError("Ninguna nota cae dentro del tramo del mapa de tempo")
+            raise CodedError("notes-outside-tempo-span")
         quantized = quantize_notes(kept_notes, tempo_map.beats)
     with reporter.step("build-score"):
         score = build_score(quantized, tempo_map.measures, tempo_map.beats, title)
@@ -164,4 +162,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run_cli(main))

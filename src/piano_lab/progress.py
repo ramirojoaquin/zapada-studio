@@ -20,6 +20,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import TextIO
 
+from piano_lab.errors import ErrorInfo
+
 PREFIX = "@@piano-lab-progress "
 EVENTS = ("plan", "start", "progress", "done", "skip", "fail", "ready")
 UNITS = ("bytes", "seconds", "frames", "segments", "blocks", "tiles", "sheets")
@@ -114,9 +116,11 @@ class ProgressReporter:
         self._forget(step)
         self._write({"event": "skip", "step": step})
 
-    def fail(self, step: str, error: str) -> None:
+    def fail(self, step: str, error: ErrorInfo | str) -> None:
+        """`error` es la carga estructurada (código, parámetros, detalle); un texto suelto viaja como detalle."""
+        info = ErrorInfo(detail=error) if isinstance(error, str) else error
         self._forget(step)
-        self._write({"event": "fail", "step": step, "error": error})
+        self._write({"event": "fail", "step": step, "error": info.to_payload()})
 
     def ready(self, milestone: str) -> None:
         """Hito del trabajo: lo que otros pasos esperaban (por ejemplo, "audio") ya está en disco."""
@@ -124,12 +128,12 @@ class ProgressReporter:
 
     @contextmanager
     def step(self, step: str) -> Iterator[None]:
-        """start al entrar, done al salir bien; ante una excepción emite fail con su mensaje y la deja pasar."""
+        """start al entrar, done al salir bien; ante una excepción emite fail con su error estructurado y la deja pasar."""
         self.start(step)
         try:
             yield
         except BaseException as error:
-            self.fail(step, str(error) or type(error).__name__)
+            self.fail(step, ErrorInfo.from_exception(error))
             raise
         self.done(step)
 
@@ -152,7 +156,7 @@ def describe_event(event: dict) -> str:
     if kind == "ready":
         return f"ready: {event['milestone']}"
     if kind != "progress":
-        suffix = f": {event['error']}" if kind == "fail" else ""
+        suffix = f": {ErrorInfo.from_payload(event.get('error'))}" if kind == "fail" else ""
         return f"[{event['step']}] {kind}{suffix}"
     total = event["total"]
     amount = f"{event['done']:.0f}" + ("" if total is None else f"/{total:.0f}") + f" {event['unit']}"
@@ -195,12 +199,13 @@ def parse_line(line: str) -> dict | None:
 def main(arguments: list[str]) -> int:
     """Emisor para scripts de bash: start, done, skip o fail de un paso ya anunciado en el plan."""
     if len(arguments) < 2 or arguments[0] not in ("start", "done", "skip", "fail"):
-        print("Uso: python -m piano_lab.progress start|done|skip|fail <paso> [error]", file=sys.stderr)
+        print("Uso: python -m piano_lab.progress start|done|skip|fail <paso> [código-de-error [detalle]]",
+              file=sys.stderr)
         return 2
     event, step = arguments[0], arguments[1]
     reporter = ProgressReporter()
     if event == "fail":
-        reporter.fail(step, " ".join(arguments[2:]) or "falló")
+        reporter.fail(step, ErrorInfo(arguments[2] if len(arguments) > 2 else "", detail=" ".join(arguments[3:])))
     else:
         getattr(reporter, event)(step)
     return 0

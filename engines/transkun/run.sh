@@ -21,7 +21,7 @@ mv "$MIDI_DIR/audio.notes.json.tmp" "$MIDI_DIR/audio.notes.json"
 # El plan lo anunció transcribe_audio.py; este último paso lo informa bash con el emisor del protocolo.
 "$ROOT_PY" -m piano_lab.progress start write-midi
 if ! "$ROOT_PY" -m piano_lab.notes_io notes-to-midi "$MIDI_DIR/audio.notes.json" "$MIDI_DIR/audio.mid"; then
-  "$ROOT_PY" -m piano_lab.progress fail write-midi "notes_io no pudo escribir audio.mid"
+  "$ROOT_PY" -m piano_lab.progress fail write-midi write-midi-failed
   exit 1
 fi
 "$ROOT_PY" -m piano_lab.progress done write-midi

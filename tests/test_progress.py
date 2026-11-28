@@ -40,7 +40,8 @@ def test_step_context_emits_fail_and_reraises():
     with pytest.raises(RuntimeError):
         with reporter.step("proxy"):
             raise RuntimeError("ffmpeg murió")
-    assert read_events(stream)[-1] == {"event": "fail", "step": "proxy", "error": "ffmpeg murió"}
+    assert read_events(stream)[-1] == {"event": "fail", "step": "proxy",
+                                         "error": {"code": "", "params": {}, "detail": "ffmpeg murió"}}
 
 
 def test_update_throttles_and_measures_rate_from_the_first_point():
@@ -120,6 +121,7 @@ def test_terminal_gets_readable_lines():
 
 
 def test_bash_emitter_cli(capsys):
-    assert progress.main(["fail", "write-midi", "no", "pudo"]) == 0
-    assert parse_line(capsys.readouterr().out.strip()) == {"event": "fail", "step": "write-midi", "error": "no pudo"}
+    assert progress.main(["fail", "write-midi", "write-midi-failed", "no", "pudo"]) == 0
+    assert parse_line(capsys.readouterr().out.strip()) == {"event": "fail", "step": "write-midi",
+                                                              "error": {"code": "write-midi-failed", "params": {}, "detail": "no pudo"}}
     assert progress.main(["progress", "x"]) == 2

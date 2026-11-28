@@ -14,6 +14,8 @@ from enum import Enum
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+from piano_lab.errors import CodedError
+
 from piano_lab.media import MediaKind
 from piano_lab.work import WorkPaths
 
@@ -248,7 +250,7 @@ def stage_arguments(stage: str, paths: WorkPaths, document: dict, is_redo: bool)
                      "--title", str(document.get("title") or paths.root.name)]
         return arguments + (["--force"] if is_redo else [])
     if stage == "pdf2midi":
-        raise ValueError("pdf2midi necesita el PDF de la partitura")
+        raise CodedError("pdf-required")
     return [stage, str(paths.root)]
 
 

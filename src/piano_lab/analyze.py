@@ -18,6 +18,7 @@ import librosa
 import numpy as np
 import soundfile
 
+from piano_lab.errors import CodedError, run_cli
 from piano_lab.notes_io import write_text_atomically
 from piano_lab.progress import PlannedStep, ProgressReporter
 from piano_lab.work import WorkPaths
@@ -103,7 +104,7 @@ def write_tiles(image: np.ndarray, output_dir: Path, duration: float, on_tile=No
         name = f"cqt-{index:03d}.png"
         written, encoded = cv2.imencode(".png", image[:, first_column:first_column + tile_width])
         if not written:
-            raise RuntimeError(f"No se pudo codificar la tesela {name}")
+            raise CodedError("tile-encode-failed", tile=name)
         (output_dir / name).write_bytes(encoded.tobytes())
         names.append(name)
         if on_tile is not None:
@@ -158,4 +159,4 @@ def main(arguments: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    raise SystemExit(run_cli(lambda: main(sys.argv[1:])))

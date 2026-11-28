@@ -10,6 +10,8 @@ import subprocess
 from enum import Enum
 from pathlib import Path
 
+from piano_lab.errors import CodedError, tail_lines
+
 VIDEO_SUFFIXES = (".mp4", ".mkv", ".webm", ".mov", ".avi", ".m4v", ".mpg", ".mpeg", ".wmv", ".flv", ".ts", ".3gp")
 AUDIO_SUFFIXES = (".mp3", ".wav", ".flac", ".m4a", ".aac", ".ogg", ".oga", ".opus", ".wma", ".aiff", ".aif",
                   ".alac", ".ape", ".wv", ".mka", ".ac3", ".amr")
@@ -40,8 +42,8 @@ class UrlKind(Enum):
     INVALID = "invalid"
 
 
-class MediaError(RuntimeError):
-    """Falla explícita al reconocer una fuente, con el mensaje listo para el usuario."""
+class MediaError(CodedError):
+    """Falla explícita al reconocer una fuente, con su código (la app arma el mensaje)."""
 
 
 def work_kind(document: dict) -> MediaKind:
@@ -94,7 +96,7 @@ def kind_from_streams(probe: dict) -> MediaKind:
             return MediaKind.VIDEO
     if any(stream.get("codec_type") == "audio" for stream in streams):
         return MediaKind.AUDIO
-    raise MediaError("El archivo no tiene pistas de video ni de audio")
+    raise MediaError("no-streams")
 
 
 def guess_media_kind(source: str, is_url: bool) -> MediaKind:
@@ -118,8 +120,7 @@ def detect_media_kind(path: Path) -> MediaKind:
             ["ffprobe", "-v", "error", "-print_format", "json", "-show_streams", str(path)],
             capture_output=True, text=True, check=False)
     except OSError as error:
-        raise MediaError(f"No se pudo ejecutar ffprobe: {error}") from error
+        raise MediaError("command-not-run", str(error), tool="ffprobe") from error
     if completed.returncode != 0:
-        tail = "\n".join(completed.stderr.strip().splitlines()[-3:])
-        raise MediaError(f"{path.name} no es un archivo de video, audio ni MIDI que se pueda leer:\n{tail}")
+        raise MediaError("unreadable-media", tail_lines(completed.stderr, 3), name=path.name)
     return kind_from_streams(json.loads(completed.stdout))
