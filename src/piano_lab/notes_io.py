@@ -8,6 +8,8 @@ from pathlib import Path
 
 import mido
 
+from piano_lab.hand_overrides import HandOverride, HandOverrideSet
+
 TICKS_PER_BEAT = 480
 TEMPO_MICROSECONDS_PER_BEAT = 500_000
 TICKS_PER_SECOND = TICKS_PER_BEAT * 2
@@ -142,9 +144,72 @@ def read_midi_file(path: Path) -> tuple[list[dict], list[dict]]:
     return sort_notes(notes), sorted(pedal, key=lambda span: span["start"])
 
 
+def _source_stem(notes_path: Path) -> str:
+    name = Path(notes_path).name
+    return name[: -len(".notes.json")] if name.endswith(".notes.json") else Path(name).stem
+
+
+def hands_file_for(notes_path: Path) -> Path:
+    """`<fuente>.notes.json` -> `<fuente>.hands.json`, en la misma carpeta."""
+    return Path(notes_path).with_name(f"{_source_stem(notes_path)}.hands.json")
+
+
+def midi_file_for(notes_path: Path) -> Path:
+    return Path(notes_path).with_name(f"{_source_stem(notes_path)}.mid")
+
+
+def read_hand_overrides(path: Path) -> HandOverrideSet:
+    """Las correcciones guardadas; vacías si el archivo no existe. Un archivo ilegible es un error (ValueError)."""
+    path = Path(path)
+    if not path.is_file():
+        return HandOverrideSet()
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        if payload.get("version") != 1:
+            raise ValueError(f"version no soportada: {payload.get('version')}")
+        return HandOverrideSet([
+            HandOverride(int(entry["pitch"]), float(entry["start"]), entry["hand"]) for entry in payload["overrides"]
+        ])
+    except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+        raise ValueError(f"Correcciones de mano ilegibles en {path}: {error}") from error
+
+
+def write_hand_overrides(path: Path, overrides: HandOverrideSet) -> None:
+    """Guarda las correcciones; sin ninguna, borra el archivo."""
+    path = Path(path)
+    if not len(overrides):
+        path.unlink(missing_ok=True)
+        return
+    payload = {
+        "version": 1,
+        "overrides": [{"pitch": entry.pitch, "start": entry.start, "hand": entry.hand}
+                      for entry in overrides.entries()],
+    }
+    write_text_atomically(path, json.dumps(payload, ensure_ascii=False, indent=1))
+
+
+def apply_saved_hands(notes_path: Path, notes: list[dict]) -> list[dict]:
+    return read_hand_overrides(hands_file_for(notes_path)).apply(notes)
+
+
 def convert_notes_file_to_midi(notes_path: Path, midi_path: Path) -> None:
     notes, pedal = read_notes_file(notes_path)
+    write_midi_file(midi_path, apply_saved_hands(notes_path, notes), pedal)
+
+
+def save_hand_overrides(notes_path: Path, overrides: HandOverrideSet, notes: list[dict]) -> None:
+    """Guarda las correcciones y reescribe el .mid de la fuente con las manos corregidas (pista 2 = izquierda).
+
+    `notes` ya trae las manos finales. Pasar una nota de mano no cambia el sonido, así que el .mid conserva su
+    fecha de modificación: si no, el audio ya renderizado (que depende de esa fecha) se volvería a generar."""
+    write_hand_overrides(hands_file_for(notes_path), overrides)
+    midi_path = midi_file_for(notes_path)
+    if not midi_path.is_file():
+        return
+    original = midi_path.stat()
+    _, pedal = read_notes_file(notes_path)
     write_midi_file(midi_path, notes, pedal)
+    os.utime(midi_path, ns=(original.st_atime_ns, original.st_mtime_ns))
 
 
 def main(arguments: list[str]) -> int:

@@ -16,8 +16,9 @@ import numpy as np
 
 from piano_lab.app.key_geometry import GeometryError, KeyboardCalibration
 from piano_lab.app.note_index import NoteArrays, build_note_arrays
+from piano_lab.hand_overrides import HandOverrideSet
 from piano_lab.hands import split_hands
-from piano_lab.notes_io import read_notes_file
+from piano_lab.notes_io import hands_file_for, read_hand_overrides, read_notes_file
 
 MAX_PROCESSES = 2
 
@@ -55,19 +56,21 @@ class NoteSourceData:
     measure_times: np.ndarray
     measure_numbers: np.ndarray
     measures_error: str = ""
+    overrides: HandOverrideSet | None = None
 
 
 def read_note_source(name: str, notes_path: Path, tempo_path: Path) -> NoteSourceData:
     modified_ns = notes_path.stat().st_mtime_ns
     notes, pedal = read_notes_file(notes_path)
-    arrays = build_note_arrays(assign_hands(notes))
+    overrides = read_hand_overrides(hands_file_for(notes_path))
+    arrays = build_note_arrays(overrides.apply(assign_hands(notes)))
     measures_error = ""
     try:
         times, numbers = load_measure_times(tempo_path)
     except ValueError as error:
         times, numbers = np.zeros(0), np.zeros(0, dtype=np.int32)
         measures_error = str(error)
-    return NoteSourceData(name, modified_ns, arrays, pedal, times, numbers, measures_error)
+    return NoteSourceData(name, modified_ns, arrays, pedal, times, numbers, measures_error, overrides)
 
 
 def read_calibration(path: Path) -> KeyboardCalibration | None:
