@@ -14,11 +14,11 @@ from piano_lab.app.markers_store import MarkersDocument
 from piano_lab.app.player import DEFAULT_MIX_BALANCE, PlayerController
 from piano_lab.app.practice import DEFAULT_REPETITIONS, DEFAULT_START_PERCENT, DEFAULT_STEP_PERCENT, PracticeSession
 from piano_lab.app.reset_default import enable_reset_on_right_click
-from piano_lab.app.step_labels import stage_label
+from piano_lab.app.step_labels import REMAINING_STEPS_LABEL, stage_label, translate
 from piano_lab.app.transport import format_precise_time
 
 STEP_ICONS = {
-    "transcribe-audio": "ph.music-notes", "analyze": "ph.waves", "score": "ph.file-pdf",
+    "transcribe-audio": "ph.music-notes", "analyze": "ph.waves",
 }
 SINGLE_STEPS = tuple(STEP_ICONS)
 
@@ -395,16 +395,15 @@ class AudioPanel(QWidget):
 class WorkActionsPanel(QWidget):
     run_step_requested = Signal(str)
     run_pipeline_requested = Signal()
-    open_score_requested = Signal()
     import_pdf_requested = Signal()
     convert_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.pipeline_button = make_button(lambda: self.tr("Run full pipeline"), "", "ph.play", "primary")
+        self.pipeline_button = make_button(lambda: translate("PipelineRunner", REMAINING_STEPS_LABEL), "", "ph.play", "primary")
         self.step_buttons: dict[str, QPushButton] = {}
         layout = panel_layout(self)
-        layout.addWidget(make_caption(lambda: self.tr("PIPELINE"), "SectionTitle"))
+        layout.addWidget(make_caption(lambda: self.tr("STEPS"), "SectionTitle"))
         layout.addWidget(self.pipeline_button)
         layout.addSpacing(theme.SPACE_2)
         layout.addWidget(make_caption(lambda: self.tr("SINGLE STEPS"), "SectionTitle"))
@@ -415,18 +414,14 @@ class WorkActionsPanel(QWidget):
             layout.addWidget(button)
         layout.addSpacing(theme.SPACE_2)
         layout.addWidget(make_caption(lambda: self.tr("SCORE"), "SectionTitle"))
-        self.score_button = make_button(lambda: self.tr("Open score (PDF or MusicXML)"),
-                                        lambda: self.tr("Opens with the system's default application"), "ph.file-pdf")
         self.import_button = make_button(lambda: self.tr("Import PDF score (OMR)..."),
                                          lambda: self.tr("Converts a printed score PDF to MusicXML and MIDI"),
                                          "ph.sparkle")
         self.convert_button = make_button(lambda: self.tr("Convert to project..."), "", "ph.folder-open")
-        layout.addWidget(self.score_button)
         layout.addWidget(self.import_button)
         layout.addWidget(self.convert_button)
         layout.addStretch(1)
         self.pipeline_button.clicked.connect(self.run_pipeline_requested)
-        self.score_button.clicked.connect(self.open_score_requested)
         self.import_button.clicked.connect(self.import_pdf_requested)
         self.convert_button.clicked.connect(self.convert_requested)
 

@@ -7,7 +7,7 @@ from __future__ import annotations
 from PySide6.QtCore import QEasingCurve, QEvent, QPoint, QPropertyAnimation, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import (
-    QComboBox, QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QMenu, QSlider, QSplitter, QStackedWidget,
+    QComboBox, QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QMenu, QSlider, QSplitter, QStackedWidget, QToolButton,
     QVBoxLayout, QWidget,
 )
 
@@ -362,6 +362,8 @@ class RollToolbar(QFrame):
     lookahead_requested = Signal(float)
     statistics_toggled = Signal(bool)
     close_requested = Signal()
+    score_view_requested = Signal()
+    score_export_requested = Signal(str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -398,6 +400,21 @@ class RollToolbar(QFrame):
         self.lookahead_label = QLabel(f"{DEFAULT_LOOKAHEAD_SECONDS:.1f} s")
         self.lookahead_label.setFont(theme.tabular_font(theme.FONT_SIZE_SMALL))
         self.lookahead_label.setMinimumWidth(40)
+        self.score_button = ChipButton(lambda: self.tr("Score"), "ph.file-pdf",
+                                       lambda: self.tr("View or export the score of this work"))
+        self.score_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.score_menu = QMenu(self.score_button)
+        self.view_score_action = self.score_menu.addAction("")
+        bind_text(self.view_score_action, lambda: self.tr("View score"))
+        self.view_score_action.triggered.connect(self.score_view_requested)
+        self.score_menu.addSeparator()
+        self.export_actions: dict[str, QAction] = {}
+        for extension, name in (("pdf", "PDF"), ("musicxml", "MusicXML"), ("mid", "MIDI")):
+            action = self.score_menu.addAction("")
+            bind_text(action, lambda name=name: self.tr("Export {format}...").format(format=name))
+            action.triggered.connect(lambda _checked=False, value=extension: self.score_export_requested.emit(value))
+            self.export_actions[extension] = action
+        self.score_button.setMenu(self.score_menu)
         self.zoom_out_button = IconButton("ph.magnifying-glass-minus", lambda: tip("zoom_out"), size=30)
         self.zoom_in_button = IconButton("ph.magnifying-glass-plus", lambda: tip("zoom_in"), size=30)
         self.menu = QMenu(self)
@@ -424,6 +441,8 @@ class RollToolbar(QFrame):
                        self.notes_check, self.spectrogram_check, self.spectrogram_slider):
             layout.addWidget(widget)
         layout.addStretch(1)
+        layout.addWidget(self.score_button)
+        layout.addSpacing(theme.SPACE_2)
         for widget in (self.lookahead_caption, self.lookahead_slider, self.lookahead_label, self.view_mode,
                        self.zoom_out_button, self.zoom_in_button):
             layout.addWidget(widget)

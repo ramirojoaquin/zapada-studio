@@ -53,3 +53,8 @@ def bind_tooltip(target, text: Text) -> None:
     else:
         target.setToolTip(text)
 
+
+
+def resolve_text(text: Text) -> str:
+    """El texto en el idioma vigente: lo llama si es una función, lo devuelve si es un str."""
+    return text() if callable(text) else text

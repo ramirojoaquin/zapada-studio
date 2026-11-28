@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox
 
 from piano_lab import library
 from piano_lab.app import main_window
+from piano_lab.app.jobs import JobStatus
 from piano_lab.app.library_view import EditWorkDialog, LibraryView, menu_button_rect
 from piano_lab.app.settings import AppSettings
 from piano_lab.media import MediaKind
@@ -72,7 +73,7 @@ def test_el_menu_trae_las_entradas_en_orden(qtbot, ventana, tmp_path):
     crear_obra(tmp_path / "quick", "q1")
     refrescar(qtbot, ventana, 1)
     textos = [action.text() for action in menu_de(ventana).actions() if not action.isSeparator()]
-    assert textos == ["Open", "Show pipeline status", "Edit...", "Recreate...", "Show in folder", "Export MIDI...",
+    assert textos == ["Open", "Show steps", "Edit...", "Recreate...", "Show in folder", "Export score...",
                       "Copy source link", "Delete..."]
 
 
@@ -147,9 +148,9 @@ def test_recrear_encola_fetch_con_copia_y_el_pipeline_sigue(qtbot, ventana, tmp_
     assert trabajo.stage == "fetch"
     assert trabajo.arguments == ["fetch", str(origen.resolve()), str(root), "--title", "q1", "--force"]
     assert trabajo.before_start is not None
-    assert len(ventana.import_sessions) == 1 and ventana.import_sessions[0].fetch_job is trabajo
-    ventana.import_sessions[0].start_pipeline(root)
-    assert [job.stage for job in ventana.queue.jobs] == ["fetch", "transcribe-audio", "analyze"]
+    assert len(ventana.task_sessions) == 1 and ventana.task_sessions[0].fetch_job is trabajo
+    ventana.task_sessions[0].start_pipeline(root)
+    assert [job.stage for job in ventana.queue.jobs] == ["fetch", "transcribe-audio", "analyze", "score"]
 
 
 def test_recrear_sin_la_fuente_explica_y_no_hace_nada(qtbot, ventana, tmp_path, monkeypatch):
@@ -161,7 +162,7 @@ def test_recrear_sin_la_fuente_explica_y_no_hace_nada(qtbot, ventana, tmp_path, 
                         lambda title, parent: pytest.fail("no debe pedir confirmación"))
     ventana.recreate_work(root)
     assert len(avisos) == 1 and "not available" in avisos[0]
-    assert not ventana.queue.jobs and not ventana.import_sessions
+    assert not ventana.queue.jobs and not ventana.task_sessions
 
 
 def test_recrear_cancelado_no_encola(qtbot, ventana, tmp_path, monkeypatch):
@@ -172,15 +173,21 @@ def test_recrear_cancelado_no_encola(qtbot, ventana, tmp_path, monkeypatch):
     assert not ventana.queue.jobs
 
 
+def exportar(menu: QMenu, formato: str) -> None:
+    submenu = accion(menu, "Export score...").menu()
+    next(action for action in submenu.actions() if action.text() == formato).trigger()
+
+
 def test_exportar_midi_copia_la_mejor_fuente(qtbot, ventana, tmp_path, monkeypatch):
     crear_obra(tmp_path / "quick", "q1")
     refrescar(qtbot, ventana, 1)
     destino = tmp_path / "salida.mid"
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(destino), ""))
-    accion(menu_de(ventana), "Export MIDI...").trigger()
+    exportar(menu_de(ventana), "MIDI")
     assert destino.read_bytes() == b"MThd-audio"
+    assert not ventana.queue.jobs
     ventana.settings.default_source = "omr"
-    accion(menu_de(ventana), "Export MIDI...").trigger()
+    exportar(menu_de(ventana), "MIDI")
     assert destino.read_bytes() == b"MThd-omr"
 
 
@@ -188,15 +195,53 @@ def test_exportar_midi_cancelado_no_escribe(qtbot, ventana, tmp_path, monkeypatc
     crear_obra(tmp_path / "quick", "q1")
     refrescar(qtbot, ventana, 1)
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: ("", ""))
-    accion(menu_de(ventana), "Export MIDI...").trigger()
+    exportar(menu_de(ventana), "MIDI")
     assert not list(tmp_path.glob("*.mid"))
 
 
-def test_sin_notas_exportar_queda_deshabilitado(qtbot, ventana, tmp_path):
+def test_sin_notas_exportar_midi_avisa_y_no_pregunta_donde_guardar(qtbot, ventana, tmp_path, monkeypatch):
     crear_obra(tmp_path / "quick", "q1", con_midi=False)
     refrescar(qtbot, ventana, 1)
-    exportar = accion(menu_de(ventana), "Export MIDI...")
-    assert not exportar.isEnabled() and "no transcribed notes" in exportar.toolTip()
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: pytest.fail("no debe preguntar"))
+    exportar(menu_de(ventana), "MIDI")
+
+
+def test_exportar_el_pdf_sin_partitura_la_genera_y_despues_pregunta_donde_guardar(qtbot, ventana, tmp_path,
+                                                                                  monkeypatch):
+    root = crear_obra(tmp_path / "quick", "q1")
+    refrescar(qtbot, ventana, 1)
+    destino = tmp_path / "partitura.pdf"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(destino), ""))
+    exportar(menu_de(ventana), "PDF")
+    assert [job.stage for job in ventana.queue.jobs] == ["score"]
+    sesion = ventana.task_sessions[-1]
+    dialogo = ventana.task_dialogs[sesion]
+    assert dialogo.isVisible() and dialogo.title_label.text() == "Generating score"
+    assert dialogo.final_button.text() == "Export PDF..."
+    assert not destino.exists()
+    paths = WorkPaths(root)
+    paths.score_dir.mkdir(parents=True, exist_ok=True)
+    for sufijo in ("musicxml", "tempo.json"):
+        (paths.score_dir / f"audio.{sufijo}").write_text("{}")
+    (paths.score_dir / "audio.pdf").write_bytes(b"%PDF-score")
+    ventana.queue._finish(ventana.queue.jobs[0], JobStatus.DONE, exit_code=0)
+    assert destino.read_bytes() == b"%PDF-score"
+    assert not dialogo.isVisible()
+
+
+def test_exportar_el_pdf_con_la_partitura_lista_no_encola_nada(qtbot, ventana, tmp_path, monkeypatch):
+    root = crear_obra(tmp_path / "quick", "q1")
+    paths = WorkPaths(root)
+    paths.score_dir.mkdir(parents=True, exist_ok=True)
+    for sufijo in ("musicxml", "tempo.json"):
+        (paths.score_dir / f"audio.{sufijo}").write_text("{}")
+    (paths.score_dir / "audio.pdf").write_bytes(b"%PDF-score")
+    refrescar(qtbot, ventana, 1)
+    destino = tmp_path / "partitura.pdf"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(destino), ""))
+    exportar(menu_de(ventana), "PDF")
+    assert destino.read_bytes() == b"%PDF-score"
+    assert not ventana.queue.jobs
 
 
 def test_copiar_el_enlace_pone_la_url_en_el_portapapeles(qtbot, ventana, tmp_path):

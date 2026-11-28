@@ -40,6 +40,7 @@ def panel(qtbot, tmp_path, monkeypatch):
     ajustes = AppSettings(QSettings(str(tmp_path / "ajustes.ini"), QSettings.Format.IniFormat))
     vista = JobsPanel(cola, PipelineRunner(cola, ajustes))
     qtbot.addWidget(vista)
+    vista.task_requested.connect(lambda pedido: pedido.enqueue())
     vista.resize(1400, 520)
     vista.show()
     return vista

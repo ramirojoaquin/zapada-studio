@@ -215,7 +215,7 @@ class DividerSplitter(QSplitter):
 class JobsPanel(QWidget):
     """Lo que va dentro del dock de trabajos."""
 
-    job_queued = Signal(str)
+    task_requested = Signal(object)
     import_requested = Signal(object)
 
     def __init__(self, queue: JobQueue, runner: PipelineRunner, parent: QWidget | None = None) -> None:
@@ -226,7 +226,7 @@ class JobsPanel(QWidget):
         self.pipeline_view = PipelineView(queue, runner, queue.clock)
         self.activity = ActivityView(queue)
         self.pipeline_view.log_requested.connect(lambda job: self.reveal_job(job, open_log=True))
-        self.pipeline_view.job_queued.connect(self.job_queued)
+        self.pipeline_view.task_requested.connect(self.task_requested)
         self.activity.import_requested.connect(self.import_requested)
         self.splitter = DividerSplitter(Qt.Orientation.Horizontal)
         self.splitter.setChildrenCollapsible(False)

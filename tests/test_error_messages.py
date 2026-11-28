@@ -14,7 +14,7 @@ from piano_lab.app import error_messages
 from piano_lab.app.error_messages import (
     DECODE_ERRORS, MESSAGES, OPERATIONS, error_html, error_message, error_text, exception_text)
 from piano_lab.app.i18n import install_language
-from piano_lab.app.import_progress import ImportProgressDialog
+from piano_lab.app.task_progress import TaskProgressDialog
 from piano_lab.app.import_session import ImportSession, NewWorkRequest
 from piano_lab.app.jobs import JobQueue, JobStatus
 from piano_lab.app.jobs_panel import JobsPanel
@@ -146,7 +146,7 @@ def test_el_popup_de_importacion_muestra_el_error_traducido_y_cambia_de_idioma(q
                            work_title="Nocturno")
     sesion = ImportSession(cola, PipelineRunner(cola, ajustes), NewWorkRequest("https://example.com/v", "Nocturno",
                            False), "Nocturno", obra.root, trabajo)
-    dialogo = ImportProgressDialog(sesion)
+    dialogo = TaskProgressDialog(sesion)
     qtbot.addWidget(dialogo)
     dialogo.show()
     fail_download(cola, trabajo)

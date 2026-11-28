@@ -1,6 +1,7 @@
-"""Diálogo de progreso de una importación: todos los pasos, del fetch al pipeline, con su estado y su barra.
+"""Diálogo de progreso de una acción (importar una obra, generar la partitura, rehacer un paso...): todos sus pasos
+con su estado y su barra. Es el mismo para todas; su título dice lo que el usuario pidió.
 
-No bloquea la ventana principal. Las filas salen del ImportSession (que sigue los eventos de plan de cada
+No bloquea la ventana principal. Las filas salen del TaskSession (que sigue los eventos de plan de cada
 trabajo), así que una fuente con otros pasos se ve sin tocar este archivo. Cerrarlo no frena nada: los
 trabajos siguen en la cola y se puede reabrir desde la tarjeta de la biblioteca o desde el panel de trabajos.
 """
@@ -17,12 +18,12 @@ from PySide6.QtWidgets import (
 from piano_lab.app import theme
 from piano_lab.app.controls import ElidedLabel
 from piano_lab.app.error_messages import error_html
-from piano_lab.app.import_session import ImportRow, ImportSession
 from piano_lab.app.job_widgets import make_label, set_property, set_text, small_button, group_detail
 from piano_lab.app.jobs import StepStatus
 from piano_lab.app.live_text import bind_text, on_language_change
 from piano_lab.app.progress_track import ProgressTrack, StatusGlyph
 from piano_lab.app.step_labels import format_clock, format_remaining
+from piano_lab.app.task_session import TaskRow, TaskSession
 
 REFRESH_MILLISECONDS = 1000
 DEFAULT_WIDTH = 560
@@ -44,41 +45,41 @@ def translate(context: str, text: str) -> str:
     return QCoreApplication.translate(context, text)
 
 
-def badge_text(row: ImportRow) -> str:
+def badge_text(row: TaskRow) -> str:
     """OK al terminar, el porcentaje si el paso sabe su total, y un texto corto en los otros estados."""
     if row.status == StepStatus.RUNNING:
         fraction = row.group.fraction if row.group is not None else None
-        return translate("ImportProgress", "Running") if fraction is None else f"{round(fraction * 100)}%"
+        return translate("TaskProgress", "Running") if fraction is None else f"{round(fraction * 100)}%"
     return {
-        StepStatus.PENDING: translate("ImportProgress", "Pending"),
-        StepStatus.DONE: translate("ImportProgress", "OK"),
-        StepStatus.SKIPPED: translate("ImportProgress", "Skipped"),
-        StepStatus.FAILED: translate("ImportProgress", "Failed"),
-        StepStatus.CANCELLED: translate("ImportProgress", "Not run"),
+        StepStatus.PENDING: translate("TaskProgress", "Pending"),
+        StepStatus.DONE: translate("TaskProgress", "OK"),
+        StepStatus.SKIPPED: translate("TaskProgress", "Skipped"),
+        StepStatus.FAILED: translate("TaskProgress", "Failed"),
+        StepStatus.CANCELLED: translate("TaskProgress", "Not run"),
     }[row.status]
 
 
-class ImportStepRow(QFrame):
+class TaskStepRow(QFrame):
     """Un paso: glifo, nombre, estado (insignia) y botón de reintento; debajo su barra, su detalle y su error."""
 
     retry_requested = Signal(object)
 
-    def __init__(self, row: ImportRow, parent: QWidget | None = None) -> None:
+    def __init__(self, row: TaskRow, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.setObjectName("ImportRow")
+        self.setObjectName("TaskRow")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.row = row
         self.glyph = StatusGlyph(GLYPH_SIZE)
         self.label = ElidedLabel(row.label)
-        self.label.setObjectName("ImportLabel")
+        self.label.setObjectName("TaskLabel")
         self.badge = QLabel()
-        self.badge.setObjectName("ImportBadge")
+        self.badge.setObjectName("TaskBadge")
         self.badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.retry_button = small_button(lambda: self.tr("Retry"), "ph.arrow-clockwise")
         self.retry_button.clicked.connect(lambda: self.retry_requested.emit(self.row.job))
         self.track = ProgressTrack(4)
         self.detail = ElidedLabel()
-        self.detail.setObjectName("ImportDetail")
+        self.detail.setObjectName("TaskDetail")
         self.detail.setFont(theme.tabular_font(theme.FONT_SIZE_CAPTION, QFont.Weight.Normal))
         self.error = make_label("StepError")
         self.error.setWordWrap(True)
@@ -105,7 +106,7 @@ class ImportStepRow(QFrame):
         self.retry_button.hide()
         self.detail.hide()
 
-    def refresh(self, row: ImportRow, now: float) -> None:
+    def refresh(self, row: TaskRow, now: float) -> None:
         self.row = row
         status = row.status
         is_running = status == StepStatus.RUNNING
@@ -126,36 +127,35 @@ class ImportStepRow(QFrame):
         self.retry_button.setVisible(status == StepStatus.FAILED)
 
 
-class ImportProgressDialog(QDialog):
-    """`open_requested(root)` pide abrir la obra en el reproductor; el diálogo se cierra al emitirlo."""
+class TaskProgressDialog(QDialog):
+    """El botón final depende de la acción (abrir la obra, ver la partitura, guardar la exportación o cerrar): hace
+    lo que la sesión ofrece (`TaskSession.finish`) y cierra el diálogo."""
 
-    open_requested = Signal(object)
-
-    def __init__(self, session: ImportSession, parent: QWidget | None = None) -> None:
+    def __init__(self, session: TaskSession, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.session = session
-        self.setObjectName("ImportDialog")
+        self.setObjectName("TaskDialog")
         self.setModal(False)
         self.setMinimumWidth(MINIMUM_WIDTH)
         self.resize(DEFAULT_WIDTH, DEFAULT_HEIGHT)
         self.title_label = ElidedLabel()
-        self.title_label.setObjectName("ImportTitle")
+        self.title_label.setObjectName("TaskTitle")
         self.summary = ElidedLabel()
         self.summary.setObjectName("Caption")
         self.overall = ProgressTrack(6)
         self.rows_host = QWidget()
-        self.rows_host.setObjectName("ImportRows")
+        self.rows_host.setObjectName("TaskRows")
         self.rows_layout = QVBoxLayout(self.rows_host)
         self.rows_layout.setContentsMargins(0, 0, theme.SPACE_1, 0)
         self.rows_layout.setSpacing(2)
         self.rows_layout.addStretch(1)
         self.scroll = QScrollArea()
-        self.scroll.setObjectName("ImportScroll")
+        self.scroll.setObjectName("TaskScroll")
         self.scroll.setWidgetResizable(True)
         self.scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.scroll.setWidget(self.rows_host)
-        self.status_label = make_label("ImportStatus")
+        self.status_label = make_label("TaskStatus")
         self.status_label.setWordWrap(True)
         self.background_button = QPushButton()
         bind_text(self.background_button, lambda: self.tr("Run in background"))
@@ -163,17 +163,17 @@ class ImportProgressDialog(QDialog):
         bind_text(self.close_button, lambda: self.tr("Close"))
         self.retry_button = QPushButton()
         bind_text(self.retry_button, lambda: self.tr("Retry"))
-        self.open_button = QPushButton()
-        bind_text(self.open_button, lambda: self.tr("Open work"))
+        self.final_button = QPushButton()
+        bind_text(self.final_button, lambda: session.final_text)
         self.background_button.clicked.connect(self.close)
         self.close_button.clicked.connect(self.close)
         self.retry_button.clicked.connect(self.retry_failed)
-        self.open_button.clicked.connect(self.open_work)
+        self.final_button.clicked.connect(self.finish_task)
         buttons = QHBoxLayout()
         buttons.setContentsMargins(0, 0, 0, 0)
         buttons.setSpacing(theme.SPACE_2)
         buttons.addStretch(1)
-        for button in (self.background_button, self.close_button, self.retry_button, self.open_button):
+        for button in (self.background_button, self.close_button, self.retry_button, self.final_button):
             buttons.addWidget(button)
         header = QVBoxLayout()
         header.setContentsMargins(0, 0, 0, 0)
@@ -189,7 +189,7 @@ class ImportProgressDialog(QDialog):
         layout.addWidget(self.status_label)
         layout.addLayout(buttons)
         self.row_keys: list[str] = []
-        self.step_rows: list[ImportStepRow] = []
+        self.step_rows: list[TaskStepRow] = []
         self._widgets: list[QWidget] = []
         self._timer = QTimer(self)
         self._timer.setInterval(REFRESH_MILLISECONDS)
@@ -208,8 +208,8 @@ class ImportProgressDialog(QDialog):
         if failed is not None:
             self.session.retry(failed.job)
 
-    def open_work(self) -> None:
-        self.open_requested.emit(self.session.root)
+    def finish_task(self) -> None:
+        self.session.finish()
         self.close()
 
     def showEvent(self, event) -> None:
@@ -239,7 +239,7 @@ class ImportProgressDialog(QDialog):
         elif not should_tick and self._timer.isActive():
             self._timer.stop()
 
-    def _rebuild(self, rows: list[ImportRow]) -> None:
+    def _rebuild(self, rows: list[TaskRow]) -> None:
         for widget in self._widgets:
             self.rows_layout.removeWidget(widget)
             widget.hide()
@@ -247,7 +247,7 @@ class ImportProgressDialog(QDialog):
             widget.deleteLater()
         self._widgets, self.step_rows = [], []
         for position, row in enumerate(rows):
-            widget = ImportStepRow(row)
+            widget = TaskStepRow(row)
             widget.retry_requested.connect(self.session.retry)
             self.step_rows.append(widget)
             self._widgets.append(widget)
@@ -255,9 +255,9 @@ class ImportProgressDialog(QDialog):
 
     def _refresh_header(self, now: float) -> None:
         session = self.session
-        set_text(self.title_label, session.title)
+        set_text(self.title_label, session.heading_text)
         finished, total = session.counts()
-        parts = [self.tr("{done} of {total} steps").format(done=finished, total=total)]
+        parts = [session.title, self.tr("{done} of {total} steps").format(done=finished, total=total)]
         elapsed = session.elapsed(now)
         if elapsed is not None:
             parts.append(format_clock(elapsed))
@@ -265,7 +265,7 @@ class ImportProgressDialog(QDialog):
         if remaining:
             parts.append(remaining)
         set_text(self.summary, "  ·  ".join(parts))
-        self.setWindowTitle(session.title)
+        self.setWindowTitle(session.heading_text)
         if session.has_failure:
             self.overall.set_state(session.overall_fraction(), "danger")
         elif session.is_active:
@@ -279,30 +279,33 @@ class ImportProgressDialog(QDialog):
         session = self.session
         is_active, has_failure = session.is_active, session.has_failure
         if has_failure:
-            text, tone = self.tr("Something failed. Retry the step or open the work as it is."), "danger"
-            if not session.can_open:
-                text = self.tr("The import failed. Retry the step.")
+            text, tone = self.tr("Something failed. Retry the step or close this window."), "danger"
+            if session.has_final_action and session.can_finish:
+                text = self.tr("Something failed. Retry the step or open the work as it is.")
         elif is_active:
-            text, tone = self.tr("Importing. You can keep working: the jobs run in the background."), ""
+            text, tone = self.tr("Working. You can keep using the app: the jobs run in the background."), ""
         elif session.is_blocked:
-            text, tone = self.tr("The import was cancelled."), ""
+            text, tone = self.tr("The task was cancelled."), ""
         else:
-            text, tone = self.tr("Ready. The work was imported and analyzed."), "success"
+            text, tone = self.tr("Ready."), "success"
         set_text(self.status_label, text)
         set_property(self.status_label, "tone", tone)
+        has_final = session.has_final_action
+        is_final = not is_active and not has_failure and session.can_finish
         self.background_button.setVisible(is_active)
         self.close_button.setVisible(not is_active)
         self.retry_button.setVisible(has_failure)
-        self.open_button.setVisible(session.can_open or not has_failure)
-        self.open_button.setEnabled(session.can_open)
-        is_final = not is_active and not has_failure and session.can_open
-        self.open_button.setProperty("variant", "primary" if is_final else "")
+        self.final_button.setVisible(has_final and (session.can_finish or not has_failure))
+        self.final_button.setEnabled(session.can_finish)
+        self.final_button.setProperty("variant", "primary" if is_final and has_final else "")
         self.retry_button.setProperty("variant", "primary" if has_failure else "")
-        for button in (self.open_button, self.retry_button):
+        self.close_button.setProperty("variant", "primary" if is_final and not has_final else "")
+        for button in (self.final_button, self.retry_button, self.close_button):
             button.style().unpolish(button)
             button.style().polish(button)
-        self.open_button.setDefault(is_final)
+        self.final_button.setDefault(is_final and has_final)
         self.retry_button.setDefault(has_failure)
+        self.close_button.setDefault(is_final and not has_final)
 
     def closeEvent(self, event) -> None:
         self._timer.stop()

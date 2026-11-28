@@ -97,6 +97,15 @@ def rename_work(root: Path, title: str) -> None:
         raise LibraryError("title-save-failed", str(error), path=str(work_file)) from error
 
 
+PREFERRED_SOURCES = ("audio", "omr", "midi")
+
+
+def pick_default_source(sources: tuple[str, ...], preferred: str = "auto") -> str | None:
+    if preferred in sources:
+        return preferred
+    return next((source for source in PREFERRED_SOURCES if source in sources), None)
+
+
 def list_midi_sources(paths: WorkPaths) -> tuple[str, ...]:
     """Fuentes de notas que además tienen su .mid exportable, en el orden canónico."""
     return tuple(source for source in list_available_sources(paths) if paths.midi_file(source).is_file())

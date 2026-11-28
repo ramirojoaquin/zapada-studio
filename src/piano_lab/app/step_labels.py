@@ -9,9 +9,9 @@ from PySide6.QtCore import QCoreApplication, QT_TRANSLATE_NOOP
 STAGE_LABELS = {
     "fetch": QT_TRANSLATE_NOOP("Pipeline", "Import"),
     "transcribe-audio": QT_TRANSLATE_NOOP("Pipeline", "Transcribe audio"),
-    "analyze": QT_TRANSLATE_NOOP("Pipeline", "Analyze (spectrogram)"),
-    "score": QT_TRANSLATE_NOOP("Pipeline", "Generate score (draft)"),
-    "pdf2midi": QT_TRANSLATE_NOOP("Pipeline", "Import PDF score (OMR)"),
+    "analyze": QT_TRANSLATE_NOOP("Pipeline", "Analyze spectrogram"),
+    "score": QT_TRANSLATE_NOOP("Pipeline", "Generate score"),
+    "pdf2midi": QT_TRANSLATE_NOOP("Pipeline", "Import PDF score"),
 }
 
 STEP_LABELS = {
@@ -57,9 +57,10 @@ GROUP_LABELS = {
     "analyze": QT_TRANSLATE_NOOP("Groups", "Analyze spectrogram"),
 }
 
-# Títulos de los grupos de pasos: se guardan en inglés y se traducen al mostrarlos, así siguen el idioma vigente.
-REMAINING_STEPS_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Remaining steps")
-FULL_PIPELINE_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Full pipeline")
+# Títulos de los grupos de pasos (dicen lo que hizo el usuario): se guardan en inglés y se traducen al mostrarlos, así siguen el idioma vigente.
+REMAINING_STEPS_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Complete missing steps")
+IMPORT_WORK_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Import work")
+GENERATE_SCORE_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Generate score")
 
 BYTE_UNITS = ((1 << 30, "GB"), (1 << 20, "MB"), (1 << 10, "KB"))
 
@@ -80,6 +81,17 @@ def stage_row_label(stage: str) -> str:
 
 def group_title(label: str) -> str:
     return QCoreApplication.translate("PipelineRunner", label)
+
+
+def task_heading(stage: str, is_redo: bool) -> str:
+    """Título del diálogo de progreso de un paso suelto: lo que el usuario acaba de pedir."""
+    if is_redo:
+        return translate("TaskProgress", "Redoing: {step}").format(step=stage_label(stage))
+    if stage == "score":
+        return translate("TaskProgress", "Generating score")
+    if stage == "pdf2midi":
+        return translate("TaskProgress", "Importing PDF score")
+    return translate("TaskProgress", "Running: {step}").format(step=stage_label(stage))
 
 
 def job_title(stage: str, label: str) -> str:

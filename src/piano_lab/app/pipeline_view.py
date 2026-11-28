@@ -22,7 +22,7 @@ from piano_lab.app.jobs import Job, JobQueue, JobStatus
 from piano_lab.app.pipeline_runner import PipelineRunner
 from piano_lab.app.progress_track import ProgressTrack, StatusGlyph
 from piano_lab.app.step_labels import (
-    format_clock, format_progress_detail, format_remaining, group_title, stage_label, step_label,
+    format_clock, format_progress_detail, format_remaining, stage_label, step_label,
 )
 from piano_lab.pipeline import STAGES, StageState, StageStatus
 from piano_lab.work import WorkPaths
@@ -319,7 +319,7 @@ class PipelineView(QWidget):
     """Los pasos del pipeline de una obra: la abierta o la elegida en la biblioteca."""
 
     log_requested = Signal(object)
-    job_queued = Signal(str)
+    task_requested = Signal(object)
 
     def __init__(self, queue: JobQueue, runner: PipelineRunner, clock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -327,6 +327,7 @@ class PipelineView(QWidget):
         self.runner = runner
         self.clock = clock
         self.root: Path | None = None
+        self.title = ""
         self.title_label = ElidedLabel()
         self.title_label.setObjectName("JobTitle")
         self.remaining_button = small_button(lambda: translate("PipelineView", "Run remaining steps"), "ph.play", "primary")
@@ -378,6 +379,7 @@ class PipelineView(QWidget):
 
     def set_work(self, root: Path | None, title: str = "") -> None:
         self.root = root
+        self.title = title or (root.name if root is not None else "")
         self.content.setVisible(root is not None)
         self.empty.setVisible(root is None)
         if root is None:
@@ -455,16 +457,13 @@ class PipelineView(QWidget):
             pdf = ask_score_pdf(self)
             if pdf is None:
                 return
-        job = self.runner.run_stage(self.root, stage, pdf=pdf)
-        self.job_queued.emit(job.label)
+        self.task_requested.emit(self.runner.stage_task(self.root, stage, self.title, pdf=pdf))
         self.refresh()
 
     def run_remaining(self) -> None:
         if self.root is None:
             return
-        group = self.runner.run_remaining(self.root)
-        if group is not None:
-            self.job_queued.emit(group_title(group.label))
+        self.task_requested.emit(self.runner.remaining_task(self.root, self.title))
         self.refresh()
 
     def _cancel(self, job: Job | None) -> None:

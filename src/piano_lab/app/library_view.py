@@ -379,7 +379,7 @@ class LibraryView(QWidget):
     delete_requested = Signal(object)
     edit_requested = Signal(object)
     recreate_requested = Signal(object)
-    export_midi_requested = Signal(object)
+    export_score_requested = Signal(object, str)
     message_posted = Signal(str, str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -565,7 +565,7 @@ class LibraryView(QWidget):
         add("ph.play", self.tr("Open"), lambda: self._open_index(index), importing_reason if is_pending else "")
         if is_pending:
             add("ph.arrow-line-down", self.tr("Show import progress"), lambda: self.import_requested.emit(entry.root))
-        add("ph.queue", self.tr("Show pipeline status"), lambda: self.pipeline_requested.emit(entry.root))
+        add("ph.queue", self.tr("Show steps"), lambda: self.pipeline_requested.emit(entry.root))
         locked_reason = importing_reason if is_pending else (busy_reason if is_busy else "")
         add("ph.pencil-simple", self.tr("Edit..."), lambda: self.edit_requested.emit(entry.root), locked_reason)
         add("ph.arrows-clockwise", self.tr("Recreate..."), lambda: self.recreate_requested.emit(entry.root),
@@ -573,9 +573,14 @@ class LibraryView(QWidget):
         menu.addSeparator()
         add("ph.folder-open", self.tr("Show in folder"), lambda: self.show_in_folder(entry.root),
             importing_reason if is_pending else "")
-        has_midi = not is_pending and bool(library.list_midi_sources(entry.paths))
-        add("ph.export", self.tr("Export MIDI..."), lambda: self.export_midi_requested.emit(entry.root),
-            "" if has_midi else self.tr("There are no transcribed notes to export yet."))
+        export_menu = menu.addMenu(icon("ph.export"), self.tr("Export score..."))
+        export_menu.setToolTipsVisible(True)
+        export_menu.menuAction().setObjectName("ExportScoreMenu")
+        for extension, name in (("pdf", "PDF"), ("musicxml", "MusicXML"), ("mid", "MIDI")):
+            export_menu.addAction(name, lambda value=extension: self.export_score_requested.emit(entry.root, value))
+        if is_pending:
+            export_menu.setEnabled(False)
+            export_menu.menuAction().setToolTip(importing_reason)
         if entry.has_web_source:
             add("ph.link", self.tr("Copy source link"), lambda: QApplication.clipboard().setText(entry.source_url))
         menu.addSeparator()
