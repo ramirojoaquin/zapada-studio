@@ -1,10 +1,9 @@
-"""Pantalla de inicio: grilla de obras con miniatura, búsqueda, arrastrar una URL o un video, y los diálogos para
-crear una obra nueva y lanzar el pipeline."""
+"""Pantalla de inicio: grilla de obras con miniatura, búsqueda, arrastrar una URL o un video, y el diálogo para
+crear una obra nueva."""
 from __future__ import annotations
 
 import logging
 import shutil
-from dataclasses import dataclass
 from pathlib import Path
 
 from PySide6.QtCore import (
@@ -19,6 +18,7 @@ from PySide6.QtWidgets import (
 from piano_lab import library
 from piano_lab.app import theme
 from piano_lab.app.icons import icon
+from piano_lab.app.import_session import NewWorkRequest
 from piano_lab.app.live_text import bind_call, bind_text, bind_tooltip, on_language_change
 from piano_lab.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from piano_lab.app.workers import KeyedTasks, LatestTask
@@ -42,13 +42,6 @@ def entry_matches(entry: library.WorkEntry, query: str) -> bool:
     """Búsqueda por palabras: cada una tiene que aparecer en el título o en las fuentes."""
     haystack = f"{entry.title} {' '.join(entry.sources)}".lower()
     return all(word in haystack for word in query.lower().split())
-
-
-@dataclass(frozen=True)
-class NewWorkRequest:
-    source: str
-    name: str
-    is_quick: bool
 
 
 def read_thumbnail(path: Path) -> QImage:
@@ -327,6 +320,7 @@ class LibraryView(QWidget):
     url_dropped = Signal(str)
     file_dropped = Signal(str)
     pipeline_requested = Signal(object)
+    import_requested = Signal(object)
     delete_requested = Signal(object)
     message_posted = Signal(str, str)
 
@@ -474,7 +468,7 @@ class LibraryView(QWidget):
             return
         entry = index.data(ENTRY_ROLE)
         if self.model.is_pending(entry):
-            self.message_posted.emit(self.tr("\"{title}\" is still importing.").format(title=entry.title), "info")
+            self.import_requested.emit(entry.root)
             return
         self.open_requested.emit(entry.root)
 
@@ -485,7 +479,11 @@ class LibraryView(QWidget):
         entry = index.data(ENTRY_ROLE)
         menu = QMenu(self)
         open_action = menu.addAction(icon("ph.play"), self.tr("Open"), lambda: self._open_index(index))
-        open_action.setEnabled(not self.model.is_pending(entry))
+        is_pending = self.model.is_pending(entry)
+        open_action.setEnabled(not is_pending)
+        if is_pending:
+            menu.addAction(icon("ph.arrow-line-down"), self.tr("Show import progress"),
+                           lambda: self.import_requested.emit(entry.root))
         menu.addAction(icon("ph.queue"), self.tr("Show pipeline status"),
                        lambda: self.pipeline_requested.emit(entry.root))
         menu.addSeparator()
@@ -555,7 +553,7 @@ def confirm_work_deletion(title: str, parent: QWidget | None = None) -> bool:
 
 
 class NewWorkDialog(QDialog):
-    """Pide la fuente (URL o archivo), un nombre opcional y si es proyecto o rápida."""
+    """Pide la fuente (URL o archivo), un nombre opcional, si es proyecto o rápida y si lleva video de notas que caen."""
 
     def __init__(self, source: str = "", is_url: bool = True, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -567,6 +565,10 @@ class NewWorkDialog(QDialog):
         self.project_radio = QRadioButton(self.tr("Create a project in ~/projects"))
         self.quick_radio = QRadioButton(self.tr("Quick, without a project (<ruta local>)"))
         self.project_radio.setChecked(True)
+        self.video_check = QCheckBox()
+        bind_text(self.video_check, lambda: self.tr("Video with falling notes"))
+        bind_tooltip(self.video_check, lambda: self.tr("Also transcribes the video and fuses it with the audio "
+                                                       "(for Synthesia style videos)"))
         form = QFormLayout()
         form.setSpacing(theme.SPACE_3)
         form.addRow(self.tr("URL") if is_url else self.tr("File"), self.source_edit)
@@ -581,40 +583,10 @@ class NewWorkDialog(QDialog):
         layout.addLayout(form)
         layout.addWidget(self.project_radio)
         layout.addWidget(self.quick_radio)
+        layout.addWidget(self.video_check)
         layout.addWidget(buttons)
         self.setMinimumWidth(520)
 
     def request(self) -> NewWorkRequest:
-        return NewWorkRequest(self.source_edit.text().strip(), self.name_edit.text().strip(), self.quick_radio.isChecked())
-
-
-class PipelineDialog(QDialog):
-    """Ofrece correr el pipeline completo tras bajar el video."""
-
-    def __init__(self, title: str, includes_video: bool = False, parent: QWidget | None = None) -> None:
-        super().__init__(parent)
-        self.setWindowTitle(self.tr("Run the pipeline"))
-        self.video_check = QCheckBox(self.tr("Video with falling notes"))
-        self.video_check.setChecked(includes_video)
-        self.video_check.setToolTip(self.tr("Also transcribes the video and fuses it with the audio "
-                                            "(for Synthesia style videos)"))
-        buttons = QDialogButtonBox()
-        run_button = buttons.addButton(self.tr("Run pipeline"), QDialogButtonBox.ButtonRole.AcceptRole)
-        run_button.setProperty("variant", "primary")
-        buttons.addButton(self.tr("Not now"), QDialogButtonBox.ButtonRole.RejectRole)
-        run_button.setDefault(True)
-        buttons.accepted.connect(self.accept)
-        buttons.rejected.connect(self.reject)
-        message = QLabel(self.tr("\"{title}\" is ready.\nThe audio is transcribed and the spectrogram analyzed.")
-                         .format(title=title))
-        message.setWordWrap(True)
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(theme.SPACE_5, theme.SPACE_5, theme.SPACE_5, theme.SPACE_4)
-        layout.setSpacing(theme.SPACE_3)
-        layout.addWidget(message)
-        layout.addWidget(self.video_check)
-        layout.addWidget(buttons)
-        self.setMinimumWidth(440)
-
-    def includes_video(self) -> bool:
-        return self.video_check.isChecked()
+        return NewWorkRequest(self.source_edit.text().strip(), self.name_edit.text().strip(),
+                              self.quick_radio.isChecked(), self.video_check.isChecked())

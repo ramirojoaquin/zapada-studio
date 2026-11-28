@@ -45,6 +45,8 @@ def job_work_title(job: Job) -> str:
 class ActivityView(QWidget):
     """Historial de trabajos: corriendo, en cola y terminados (lo más nuevo primero)."""
 
+    import_requested = Signal(object)
+
     def __init__(self, queue: JobQueue, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.queue = queue
@@ -129,6 +131,7 @@ class ActivityView(QWidget):
             card = JobCard(job, job_work_title)
         for section in card.sections():
             section.cancel_requested.connect(self.queue.cancel)
+            section.import_requested.connect(self.import_requested)
         self.cards[key] = card
         card.refresh(self.queue.clock())
         self.list_layout.insertWidget(self.list_layout.count() - 1, card)
@@ -213,6 +216,7 @@ class JobsPanel(QWidget):
     """Lo que va dentro del dock de trabajos."""
 
     job_queued = Signal(str)
+    import_requested = Signal(object)
 
     def __init__(self, queue: JobQueue, runner: PipelineRunner, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -223,6 +227,7 @@ class JobsPanel(QWidget):
         self.activity = ActivityView(queue)
         self.pipeline_view.log_requested.connect(lambda job: self.reveal_job(job, open_log=True))
         self.pipeline_view.job_queued.connect(self.job_queued)
+        self.activity.import_requested.connect(self.import_requested)
         self.splitter = DividerSplitter(Qt.Orientation.Horizontal)
         self.splitter.setChildrenCollapsible(False)
         self.splitter.setHandleWidth(theme.SPACE_5)
