@@ -10,14 +10,19 @@ import numpy as np
 from piano_lab.errors import CodedError
 
 CHANNELS = 2
+# 50 ms de buffer pedidos a PortAudio: con "low" (unos 11 ms) la máquina cargada vacía el buffer cientos de veces por
+# minuto; la latencia se compensa con el tiempo de DAC, así que solo retrasa la respuesta a pausa y salto.
+OUTPUT_LATENCY = 0.05
 
 
 class SoundDeviceOutput:
     """Un flujo de salida estéreo float32 de bloque fijo. Cuenta los bloques, los vacíos de buffer (underflows) y el
     tiempo de CPU del callback, para medir."""
 
-    def __init__(self, render: Callable[[np.ndarray, float], None], sample_rate: int, block_frames: int) -> None:
+    def __init__(self, render: Callable[[np.ndarray, float], None], sample_rate: int, block_frames: int,
+                 latency: str | float = OUTPUT_LATENCY) -> None:
         self._render = render
+        self.requested_latency = latency
         self.sample_rate = sample_rate
         self.block_frames = block_frames
         self._stream = None
@@ -35,7 +40,7 @@ class SoundDeviceOutput:
         try:
             self._stream = sounddevice.OutputStream(
                 samplerate=self.sample_rate, blocksize=self.block_frames, channels=CHANNELS, dtype="float32",
-                latency="low", callback=self._callback)
+                latency=self.requested_latency, callback=self._callback)
             self.latency = float(self._stream.latency)
             self._stream.start()
         except sounddevice.PortAudioError as error:
