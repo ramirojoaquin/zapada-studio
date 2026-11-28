@@ -149,6 +149,15 @@ def format_progress_detail(done: float | None, total: float | None, unit: str, r
     return text
 
 
+def format_device(device: str) -> str:
+    """Con qué procesador corre un paso, para el detalle junto al avance; vacío si el paso no lo informó."""
+    if device == "gpu":
+        return translate("Jobs", "on GPU")
+    if device == "cpu":
+        return translate("Jobs", "on CPU (slower)")
+    return ""
+
+
 def format_remaining(seconds: float | None) -> str:
     if seconds is None:
         return ""
