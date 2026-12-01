@@ -82,3 +82,21 @@ def test_staff_panel_round_trip(tmp_path):
     path = tmp_path / "view.json"
     write_view_file(path, ViewSettings(panels={"score": True, "roll": False}))
     assert read_view_file(path).panels == {"score": True, "roll": False}
+
+
+def test_score_layout_and_staff_key_round_trip_and_default(tmp_path):
+    assert ViewSettings().score_layout == "notes" and ViewSettings().staff_key == ""
+    path = tmp_path / "view.json"
+    write_view_file(path, ViewSettings(score_layout="strip", staff_key="F# major"))
+    document = json.loads(path.read_text(encoding="utf-8"))
+    assert document["score_layout"] == "strip" and document["staff_key"] == "F# major"
+    settings = read_view_file(path)
+    assert settings.score_layout == "strip" and settings.staff_key == "F# major"
+
+
+@pytest.mark.parametrize("field, value", [("score_layout", "grid"), ("staff_key", "H major"), ("staff_key", 3)])
+def test_invalid_score_layout_or_staff_key_is_an_explicit_error(tmp_path, field, value):
+    path = tmp_path / "view.json"
+    path.write_text(json.dumps({"version": 1, field: value}), encoding="utf-8")
+    with pytest.raises(ViewStateError):
+        read_view_file(path)

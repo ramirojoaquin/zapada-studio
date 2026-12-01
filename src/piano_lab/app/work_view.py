@@ -38,6 +38,7 @@ from piano_lab.app.shortcuts import SHORTCUTS_BY_ID, translated
 from piano_lab.app.live_text import Text, bind_text
 from piano_lab.app.notes_statistics import compute_statistics
 from piano_lab.app.sidebar import Sidebar
+from piano_lab.app.sounding_notes import TRANSCRIBED_SOURCES
 from piano_lab.app.spectrogram import SpectrogramTiles
 from piano_lab.app.stage import KEYBOARD_MODES, Stage
 from piano_lab.app.score_actions import ScoreActions, ScoreFormat
@@ -48,6 +49,8 @@ from piano_lab.app.workers import LatestTask
 from piano_lab.media import MediaKind
 from piano_lab.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report, tempo_bpm
 from piano_lab.hand_overrides import HandOverrideSet
+from piano_lab.harmony import Key, find_key
+from piano_lab.score_reliability import find_unreliable_reason
 from piano_lab.live_piano import PianoEvents, build_piano_events
 from piano_lab.work import WorkPaths, load_work
 
@@ -143,12 +146,15 @@ class WorkView(QWidget):
         self.markers_panel = MarkersPanel()
         self.loops_panel = LoopsPanel()
         self._first_index: HandNoteIndex | None = None
+        self._score_unreliable_reason: str | None = None
         self.midi = MidiService(parent=self)
         self.midi.configure(self.settings.midi_input, self.settings.midi_output)
         self.wait_session = WaitSession(self.controller, self.midi, lambda: self._first_index, parent=self)
         self.practice_panel = PracticePanel(self.controller)
         self.wait_panel = WaitPanel(self.wait_session)
         self.wait_session.feedback_changed.connect(self._on_feedback_changed)
+        self.wait_session.state_changed.connect(self._update_staff_live_input)
+        self.score_view.attach_midi(self.midi)
         self.practice_panel.add_section(self.wait_panel)
         self.audio_panel = AudioPanel()
         self.actions_panel = WorkActionsPanel()
@@ -244,6 +250,8 @@ class WorkView(QWidget):
         self.falling.seek_requested.connect(controller.seek)
         self.score_view.seek_requested.connect(controller.seek)
         self.score_view.generate_requested.connect(self._generate_score_for_view)
+        self.score_view.layout_chosen.connect(self._on_score_layout_chosen)
+        self.score_view.key_changed.connect(self._on_staff_key_changed)
         self.timeline.seek_requested.connect(controller.seek)
         self.markers_panel.jump_requested.connect(controller.seek)
         self.markers_panel.add_requested.connect(self.add_marker_here)
@@ -490,6 +498,7 @@ class WorkView(QWidget):
         self._failed_sources.clear()
         self._signature = ()
         self.source_combo.clear()
+        self._score_unreliable_reason = find_unreliable_reason(kind, paths.find_original())
         self._load_view_settings()
         self.reload_sources(force=True)
         self._on_markers_changed()
@@ -528,7 +537,22 @@ class WorkView(QWidget):
         self.set_roll_mode(view.roll_mode, is_saved=False)
         self.stage.set_fullscreen(self.is_fullscreen, self.settings.fullscreen_keyboard)
         self.stage.apply_sizes(self.settings.splitter_sizes(self.stage.roll_mode))
+        self.score_view.set_unreliable_reason(self._score_unreliable_reason)
+        self.score_view.set_layout(view.score_layout)
+        self.score_view.set_staff_key(find_key(view.staff_key) if view.staff_key else None)
         self.state_changed.emit()
+
+    def _on_score_layout_chosen(self, layout: str) -> None:
+        self.view_settings.score_layout = layout
+        self._save_view_settings()
+
+    def _on_staff_key_changed(self, key: Key | None) -> None:
+        self.view_settings.staff_key = "" if key is None else key.label()
+        self._save_view_settings()
+
+    def _update_staff_live_input(self) -> None:
+        """El pentagrama escucha el teclado MIDI solo si el modo de espera no lo está usando."""
+        self.score_view.set_live_input_allowed(not self.wait_session.is_enabled)
 
     def _save_view_settings(self) -> None:
         if self.paths is None:
@@ -1059,6 +1083,7 @@ class WorkView(QWidget):
     def _apply_layers(self) -> None:
         layers: list[RollLayer] = []
         indexes: list[HandNoteIndex] = []
+        first_name = ""
         pedal: list[dict] = []
         editable: tuple[HandNoteIndex, HandOverrideSet | None, Path] | None = None
         for position, name in enumerate(self._shown_sources()):
@@ -1068,6 +1093,8 @@ class WorkView(QWidget):
             if position == 0:
                 pedal = loaded.pedal
                 editable = (loaded.index, loaded.overrides, self.paths.notes_file(name))
+            if not indexes:
+                first_name = name
             indexes.append(loaded.index)
             layers.append(RollLayer(name, loaded.index, source_color(name, is_second=position == 1),
                                     is_hand_colored=position == 0))
@@ -1084,6 +1111,7 @@ class WorkView(QWidget):
         for widget in self.stage.note_keyboards():
             widget.set_pedal(pedal)
         self._first_index = first
+        self.score_view.set_notes_source(first, first_name in TRANSCRIBED_SOURCES)
         self._update_live_notes()
         self.wait_session.rebuild()
         self.refresh_statistics()

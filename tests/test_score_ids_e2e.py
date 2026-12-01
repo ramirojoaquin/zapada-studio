@@ -43,6 +43,7 @@ def work(application, tmp_path):
     view = ScoreView(PlaybackClock())
     view.resize(1000, 700)
     view.show()
+    view.set_layout("pages")
     view.set_sources(ScoreSources(FIXTURE, None, outputs.midi, outputs.notes))
     wait_for(application, lambda: view.state == "ready" and view._current.engraved.layout == "pages")
     yield view, roll
@@ -88,6 +89,7 @@ def test_with_tempo_changes_the_staff_clock_and_the_roll_agree(application, tmp_
     view = ScoreView(PlaybackClock())
     view.resize(1000, 700)
     view.show()
+    view.set_layout("pages")
     view.set_sources(ScoreSources(changes, None, outputs.midi, outputs.notes))
     wait_for(application, lambda: view.state == "ready" and view._current.engraved.layout == "pages")
     timing = view._current.timing

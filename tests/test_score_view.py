@@ -8,9 +8,11 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from piano_lab.app.clock import PlaybackClock
-from PySide6.QtGui import QImage, QPainter
+from PySide6.QtGui import QIcon, QImage, QPainter
 
 from piano_lab.app import theme
+from piano_lab.app.i18n import install_language
+from piano_lab.score_reliability import REASON_TRANSCRIBED_AUDIO
 from piano_lab.app.score_view import OverlaySvgItem, ScoreSources, ScoreView
 
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"
@@ -39,6 +41,7 @@ def view(application):
     score_view = ScoreView(clock)
     score_view.resize(1000, 700)
     score_view.show()
+    score_view.set_layout("pages")
     score_view.set_sources(ScoreSources(FIXTURE, None, None))
     wait_for(application, lambda: is_ready(score_view, "pages"))
     yield score_view
@@ -118,3 +121,19 @@ def test_sounding_notes_are_drawn_in_the_hand_colors(view):
     colors = {image.pixelColor(x, y).rgb() for x in range(0, 1500, 2) for y in range(0, 700, 2)
               if image.pixelColor(x, y).alpha() > 200}
     assert theme.RIGHT_HAND.rgb() in colors and theme.LEFT_HAND.rgb() in colors
+
+
+def test_segmento_apagado_se_ve_mucho_mas_tenue_que_uno_activo(qtbot) -> None:
+    """Pages y Strip apagados: texto e icono a ~35 % de opacidad, muy por debajo del segmento activo."""
+    install_language("en")
+    view = ScoreView(PlaybackClock())
+    qtbot.addWidget(view)
+    view.set_unreliable_reason(REASON_TRANSCRIBED_AUDIO)
+    assert "#Segmented QToolButton:disabled" in theme.build_style_sheet()
+    assert theme.TEXT_DISABLED.alpha() < 110
+    enabled, disabled = view.layout_control.button("notes"), view.layout_control.button("pages")
+    assert enabled.isEnabled() and not disabled.isEnabled()
+    alpha = lambda button, mode: button.icon().pixmap(16, 16, mode).toImage().convertToFormat(QImage.Format.Format_ARGB32)
+    peak = lambda image: max(image.pixelColor(x, y).alpha() for x in range(16) for y in range(16))
+    assert peak(alpha(disabled, QIcon.Mode.Disabled)) <= theme.TEXT_DISABLED.alpha() + 2
+    assert peak(alpha(enabled, QIcon.Mode.Normal)) > 200

@@ -24,6 +24,7 @@ BORDER_STRONG = QColor("#353b47")
 TEXT = QColor("#e8eaef")
 TEXT_MUTED = QColor("#9aa1ae")
 TEXT_FAINT = QColor("#6c7380")
+TEXT_DISABLED = QColor(154, 161, 174, 90)  # lo apagado de verdad: el gris tenue a ~35 % de opacidad
 
 # Acento y estados.
 ACCENT = QColor("#f5a524")
@@ -123,7 +124,7 @@ def build_style_sheet() -> str:
         "bg": BACKGROUND.name(), "surface": SURFACE.name(), "raised": SURFACE_RAISED.name(),
         "hover": SURFACE_HOVER.name(), "pressed": SURFACE_PRESSED.name(), "border": BORDER.name(),
         "border_strong": BORDER_STRONG.name(), "text": TEXT.name(), "muted": TEXT_MUTED.name(),
-        "faint": TEXT_FAINT.name(), "accent": ACCENT.name(), "accent_hover": ACCENT_HOVER.name(),
+        "faint": TEXT_FAINT.name(), "disabled": rgba(TEXT_DISABLED), "accent": ACCENT.name(), "accent_hover": ACCENT_HOVER.name(),
         "accent_pressed": ACCENT_PRESSED.name(), "accent_soft": rgba(ACCENT_SOFT), "on_accent": ON_ACCENT.name(),
         "danger": DANGER.name(), "danger_hover": DANGER.lighter(115).name(), "danger_line": rgba(with_alpha(DANGER, 110)), "danger_soft": rgba(with_alpha(DANGER, 22)),
         "accent_line": rgba(with_alpha(ACCENT, 120)), "accent_faint": rgba(with_alpha(ACCENT, 16)),
@@ -230,6 +231,7 @@ QToolButton::menu-indicator {{ image: none; width: 0; }}
 }}
 #Segmented QToolButton:hover {{ color: {text}; background: transparent; }}
 #Segmented QToolButton:checked {{ background: {hover}; color: {text}; }}
+#Segmented QToolButton:disabled, #Segmented QToolButton:disabled:hover {{ color: {disabled}; background: transparent; }}
 
 /* Stepper */
 #Stepper {{ background: {raised}; border: 1px solid {border_strong}; border-radius: {radius}px; }}

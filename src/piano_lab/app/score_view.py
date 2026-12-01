@@ -28,7 +28,11 @@ from piano_lab.app.controls import IconButton, PanelCloseButton, SegmentedContro
 from piano_lab.app.error_messages import error_text
 from piano_lab.app.live_text import bind_call, bind_text, bind_tooltip
 from piano_lab.app.piano_roll import PLAYHEAD_FRACTION
-from piano_lab.app.score_engraving import LAYOUT_PAGES, LAYOUT_STRIP, EngravedScore, PageLayout, engrave, tint_notes
+from piano_lab.app.notes_view import NotesView
+from piano_lab.app.score_engraving import (
+    LAYOUT_NOTES, LAYOUT_PAGES, LAYOUT_STRIP, LAYOUTS, EngravedScore, PageLayout, engrave, tint_notes,
+)
+from piano_lab.score_reliability import REASON_LIVE_MIDI, REASON_TRANSCRIBED_AUDIO
 from piano_lab.app.score_timing import (
     QuarterClock, ScoreTiming, grid_clock, interpolate_anchor, midi_clock, strip_repeat_suffix,
 )
@@ -47,6 +51,7 @@ MAX_ZOOM = 3.0
 PAGE_MARGIN = 14
 CLICK_TOLERANCE_PIXELS = 4
 CURSOR_WIDTH = 3.0
+MESSAGE_PAGE, GRAPHICS_PAGE, NOTES_PAGE = 0, 1, 2  # páginas de la pila del visor
 DEFAULT_TEMPO_QUARTERS_PER_SECOND = 2.0  # 120 negras por minuto cuando no hay tempo.json ni MIDI
 
 
@@ -221,11 +226,14 @@ class ScoreView(QWidget):
     seek_requested = Signal(float)
     generate_requested = Signal()
     close_requested = Signal()
+    layout_chosen = Signal(str)  # solo cuando la persona pulsa Notes, Pages o Strip (no al restaurar la vista)
+    key_changed = Signal(object)  # la tonalidad que la persona eligió en el pentagrama fijo: Key o None
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.clock = clock
-        self.layout_name = LAYOUT_PAGES
+        self.layout_name = LAYOUT_NOTES
+        self._unreliable_reason: str | None = None
         self.zoom = 1.0
         self.transpose = 0
         self.sources: ScoreSources | None = None
@@ -257,11 +265,13 @@ class ScoreView(QWidget):
 
     def _build_interface(self) -> None:
         self.layout_control = SegmentedControl()
+        self.layout_control.add_option(LAYOUT_NOTES, lambda: self.tr("Notes"),
+                                       lambda: self._layout_tooltip(LAYOUT_NOTES), "ph.music-notes")
         self.layout_control.add_option(LAYOUT_PAGES, lambda: self.tr("Pages"),
-                                       lambda: self.tr("Show the score as pages"), "ph.file-text")
+                                       lambda: self._layout_tooltip(LAYOUT_PAGES), "ph.file-text")
         self.layout_control.add_option(LAYOUT_STRIP, lambda: self.tr("Strip"),
-                                       lambda: self.tr("Show the score as one continuous strip"), "ph.rows")
-        self.layout_control.selected.connect(self.set_layout)
+                                       lambda: self._layout_tooltip(LAYOUT_STRIP), "ph.rows")
+        self.layout_control.selected.connect(self._on_layout_chosen)
         self.previous_button = IconButton("ph.caret-left", lambda: self.tr("Previous page"), size=28)
         self.next_button = IconButton("ph.caret-right", lambda: self.tr("Next page"), size=28)
         self.previous_button.clicked.connect(lambda: self.show_page(self._page_index - 1))
@@ -305,6 +315,9 @@ class ScoreView(QWidget):
         self.stack = QStackedWidget()
         self.stack.addWidget(message_page)
         self.stack.addWidget(self.view)
+        self.notes_view = NotesView()
+        self.notes_view.key_changed.connect(self.key_changed)
+        self.stack.addWidget(self.notes_view)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
@@ -332,12 +345,14 @@ class ScoreView(QWidget):
     def _show_state(self, state: str) -> None:
         self._state = state
         self._apply_message()
-        self.stack.setCurrentIndex(1 if state == "ready" else 0)
+        is_notes = self.layout_name == LAYOUT_NOTES
+        self.stack.setCurrentIndex(NOTES_PAGE if is_notes else (GRAPHICS_PAGE if state == "ready" else MESSAGE_PAGE))
         is_ready = state == "ready"
         pages_shown = is_ready and self.layout_name == LAYOUT_PAGES and len(self._current.engraved.pages) > 1
         for widget in (self.previous_button, self.next_button, self.page_label):
             widget.setVisible(pages_shown)
         for widget in (self.zoom_in_button, self.zoom_out_button):
+            widget.setVisible(not is_notes)
             widget.setEnabled(is_ready)
 
     @property
@@ -363,20 +378,69 @@ class ScoreView(QWidget):
             self._request()
 
     def set_transpose(self, semitones: int) -> None:
+        self.notes_view.set_transpose(semitones)
         if semitones == self.transpose:
             return
         self.transpose = semitones
         self._request_if_visible()
 
     def set_layout(self, layout: str) -> None:
+        """Cambia la vista sin avisar. Pages y Strip no se admiten con una partitura poco fiable: vuelve a Notes."""
+        if layout not in LAYOUTS or (layout != LAYOUT_NOTES and self._unreliable_reason is not None):
+            layout = LAYOUT_NOTES
         if layout == self.layout_name:
             return
         self.layout_name = layout
         self.layout_control.set_current(layout)
-        if self.sources is None:
-            self._show_state(self._state)
+        self._show_state(self._state)
+        if layout == LAYOUT_NOTES:
+            self.notes_view.update_time(self.clock.now())
         else:
             self._request_if_visible()
+
+    def _on_layout_chosen(self, layout: str) -> None:
+        self.set_layout(layout)
+        self.layout_chosen.emit(layout)
+
+    def set_unreliable_reason(self, reason: str | None) -> None:
+        """Por qué la partitura de esta obra no sirve para compases ni métrica (REASON_*), o None si es fiable. Con
+        un motivo, Pages y Strip quedan apagados con su explicación y, si alguno estaba abierto, pasa a Notes."""
+        self._unreliable_reason = reason
+        for layout in (LAYOUT_PAGES, LAYOUT_STRIP):
+            button = self.layout_control.button(layout)
+            button.setEnabled(reason is None)
+            button.setToolTip(self._layout_tooltip(layout))
+        if reason is not None and self.layout_name != LAYOUT_NOTES:
+            self.set_layout(LAYOUT_NOTES)
+
+    @property
+    def unreliable_reason(self) -> str | None:
+        return self._unreliable_reason
+
+    def _layout_tooltip(self, layout: str) -> str:
+        if layout != LAYOUT_NOTES and self._unreliable_reason == REASON_TRANSCRIBED_AUDIO:
+            return self.tr("Audio transcription does not give reliable measures, meter or key.")
+        if layout != LAYOUT_NOTES and self._unreliable_reason == REASON_LIVE_MIDI:
+            return self.tr("This MIDI was played live, not exported from notation software, so its measures and "
+                           "meter are not reliable.")
+        if layout == LAYOUT_PAGES:
+            return self.tr("Show the score as pages")
+        if layout == LAYOUT_STRIP:
+            return self.tr("Show the score as one continuous strip")
+        return self.tr("Show the notes sounding now on a fixed staff")
+
+    def set_notes_source(self, index, is_transcribed: bool) -> None:
+        """Las notas de la fuente principal de la obra, de las que sale el pentagrama fijo y la tonalidad sugerida."""
+        self.notes_view.set_source(index, is_transcribed)
+
+    def set_staff_key(self, key) -> None:
+        self.notes_view.set_key(key)
+
+    def attach_midi(self, midi) -> None:
+        self.notes_view.attach_midi(midi)
+
+    def set_live_input_allowed(self, is_allowed: bool) -> None:
+        self.notes_view.set_live_allowed(is_allowed)
 
     def _request_if_visible(self) -> None:
         """Con el panel oculto no se graba nada: queda pendiente y `activate` lo pide al mostrarse."""
@@ -388,7 +452,7 @@ class ScoreView(QWidget):
             self._requested_key = None
 
     def _request(self) -> None:
-        if self.sources is None:
+        if self.sources is None or self.layout_name == LAYOUT_NOTES:
             return
         key = (self.layout_name, self.transpose)
         self._requested_key = key
@@ -603,6 +667,9 @@ class ScoreView(QWidget):
 
     def update_playhead(self, force: bool = False) -> None:
         """Una vez por cuadro mientras suena: cursor, notas que suenan y página que se ve (sin redibujar el SVG)."""
+        if self.layout_name == LAYOUT_NOTES:
+            self.notes_view.update_time(self.clock.now())
+            return
         if not self._current or self._state != "ready":
             return
         seconds = self.clock.now()

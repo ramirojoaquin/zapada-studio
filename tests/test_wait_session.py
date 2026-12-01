@@ -314,3 +314,19 @@ def test_el_dialogo_guarda_los_puertos_midi_elegidos(qapp, tmp_path, monkeypatch
     dialogo.save()
     assert ajustes.midi_input == "Mi Teclado:Mi Teclado MIDI 1"
     assert ajustes.midi_output == "Salida de prueba:Salida de prueba"
+
+
+def test_el_servicio_midi_abre_con_el_primero_cierra_con_el_ultimo_y_solo_abre_la_salida_si_alguien_la_pide(qtbot):
+    backend = FakeBackend([KEYBOARD_PORT], [OUTPUT_PORT])
+    midi = MidiService(lambda: backend)
+    midi.configure(AUTO_PORT, "Salida de prueba:Salida de prueba")
+    midi.acquire_input("staff")
+    assert midi.is_input_open() and not midi.has_output()
+    midi.acquire_input("wait", with_output=True)
+    assert midi.has_output()
+    midi.release_input("wait")
+    assert midi.is_input_open() and not midi.has_output()
+    midi.release_input("staff")
+    assert not midi.is_input_open() and backend.opened_inputs == []
+    midi.release_input("staff")
+    assert all(message[1][0] & 0xF0 not in (0x80, 0x90) for message in backend.sent)  # solo el apagado de notas al cerrar

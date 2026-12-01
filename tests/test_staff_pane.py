@@ -10,7 +10,7 @@ import pytest
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 
-from piano_lab.app import work_loader
+from piano_lab.app import work_loader, work_view as work_view_module
 from piano_lab.app.i18n import install_language
 from piano_lab.app.main_window import MainWindow
 from piano_lab.app.piano_roll import PLAYHEAD_FRACTION
@@ -49,6 +49,12 @@ def make_work(root: Path, view_document: dict | None = None) -> Path:
     if view_document is not None:
         (transcription / VIEW_FILE_NAME).write_text(json.dumps(view_document), encoding="utf-8")
     return root
+
+
+@pytest.fixture(autouse=True)
+def reliable_score(monkeypatch):
+    """Estas pruebas son de los paneles y de Pages/Strip: la obra de prueba (sin tipo) cuenta como de partitura fiable."""
+    monkeypatch.setattr(work_view_module, "find_unreliable_reason", lambda kind, original_midi: None)
 
 
 @pytest.fixture
@@ -112,7 +118,9 @@ def test_note_controls_stay_with_the_roll_when_the_staff_is_visible(qtbot, windo
     toolbar = window.work_view.stage.roll_toolbar
     assert toolbar.notes_check.isVisibleTo(toolbar) and toolbar.compare_check.isVisibleTo(toolbar)
     score_view = window.work_view.score_view
-    assert score_view.layout_control.isVisible() and score_view.zoom_in_button.isVisible()
+    assert score_view.layout_control.isVisible() and not score_view.zoom_in_button.isVisible()
+    QTest.mouseClick(score_view.layout_control._buttons["pages"], LEFT_BUTTON)
+    assert score_view.zoom_in_button.isVisible()
 
 
 def test_staff_close_button_hides_the_pane(qtbot, window, tmp_path):
@@ -127,6 +135,7 @@ def test_all_three_panes_with_the_staff_following_playback(qtbot, window, tmp_pa
     click_header(window, "score")
     work_view = window.work_view
     assert all(shown(window)[name] for name in ("video", "roll", "score"))
+    QTest.mouseClick(work_view.score_view.layout_control._buttons["pages"], LEFT_BUTTON)
     qtbot.waitUntil(lambda: work_view.score_view.state == "ready", timeout=60000)
     work_view.controller.clock.jump(1.2)
     work_view._repaint_visuals()
@@ -138,6 +147,7 @@ def test_a_hidden_staff_does_no_engraving_or_overlay_work(qtbot, window, tmp_pat
     open_work(qtbot, window, make_work(tmp_path / "obra"))
     score_view = window.work_view.score_view
     assert not score_view.isVisible()
+    score_view.set_layout("pages")
     assert score_view._requested_key is None
     calls = []
     score_view.update_playhead = lambda force=False: calls.append(force)
@@ -207,6 +217,7 @@ def test_the_strip_scrolls_by_itself_keeping_the_playhead_at_the_fixed_position(
     click_header(window, "score")
     work_view = window.work_view
     score_view = work_view.score_view
+    QTest.mouseClick(score_view.layout_control._buttons["pages"], LEFT_BUTTON)
     qtbot.waitUntil(lambda: score_view.state == "ready", timeout=60000)
     QTest.mouseClick(score_view.layout_control._buttons["strip"], LEFT_BUTTON)
     qtbot.waitUntil(lambda: score_view.state == "ready" and score_view.layout_name == "strip"
