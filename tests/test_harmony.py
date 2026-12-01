@@ -235,3 +235,34 @@ def test_augmented_fifth_with_seventh_is_not_a_flat_thirteenth(pitches, symbol):
     assert reading.quality == "augmented"
     assert "#5" in reading.intervals
     assert "b13" not in reading.intervals
+
+
+def roles_by_name(reading):
+    return [(note.name(), role) for note, role in zip(reading.spelled, reading.roles)]
+
+
+def test_roles_of_a7_with_pedal_held_notes():
+    # Balada 1 en 0:54.7: La2, Sol3, La3 y Do#4 sostenidos con el pedal más el Mi4 tocado.
+    reading = read_chord([45, 55, 57, 61, 64])
+    assert reading.symbol == "A7"
+    assert roles_by_name(reading) == [("A2", "R"), ("G3", "7"), ("A3", "R"), ("C#4", "3"), ("E4", "5")]
+
+
+def test_roles_of_gmaj9_sharp_11():
+    reading = read_chord([43, 55, 59, 62, 66, 69, 73], find_key("G major"))
+    assert reading.symbol == "Gmaj9#11"
+    assert reading.roles == ("R", "R", "3", "5", "7", "9", "#11")
+
+
+def test_roles_of_slash_chords_follow_the_root_not_the_bass():
+    assert roles_by_name(read_chord([52, 60, 67])) == [("E3", "3"), ("C4", "R"), ("G4", "5")]
+    reading = read_chord([53, 55, 59, 62])
+    assert reading.symbol == "G7/F"
+    assert reading.roles == ("7", "R", "3", "5")
+
+
+def test_roles_of_single_notes_and_intervals():
+    assert read_chord([60, 72]).roles == ("R", "R")
+    interval = read_chord([60, 61])
+    assert interval.quality == "interval" and interval.roles == ("", "")
+    assert len(read_chord([60, 64, 67]).roles) == 3

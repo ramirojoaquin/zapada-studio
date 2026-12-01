@@ -1111,7 +1111,7 @@ class WorkView(QWidget):
         for widget in self.stage.note_keyboards():
             widget.set_pedal(pedal)
         self._first_index = first
-        self.score_view.set_notes_source(first, first_name in TRANSCRIBED_SOURCES)
+        self.score_view.set_notes_source(first, first_name in TRANSCRIBED_SOURCES, pedal)
         self._update_live_notes()
         self.wait_session.rebuild()
         self.refresh_statistics()

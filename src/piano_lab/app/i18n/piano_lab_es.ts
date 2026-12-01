@@ -43,166 +43,189 @@
     </message>
 </context>
 <context>
-    <name>ChordPanel</name>
+    <name>ChordFacts</name>
     <message>
-        <location filename="../chord_panel.py" line="14"/>
-        <source>Root position</source>
-        <translation>Estado fundamental</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="15"/>
-        <source>First inversion</source>
-        <translation>Primera inversión</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="16"/>
-        <source>Second inversion</source>
-        <translation>Segunda inversión</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="17"/>
-        <source>Third inversion</source>
-        <translation>Tercera inversión</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="18"/>
-        <source>Inversion</source>
-        <translation>Inversión</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="21"/>
-        <source>Major</source>
-        <translation>Mayor</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="22"/>
-        <source>Minor</source>
-        <translation>Menor</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="23"/>
-        <source>Dominant</source>
-        <translation>Dominante</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="24"/>
-        <source>Diminished</source>
-        <translation>Disminuido</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="25"/>
-        <source>Half-diminished</source>
-        <translation>Semidisminuido</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="26"/>
-        <source>Augmented</source>
-        <translation>Aumentado</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="27"/>
-        <source>Suspended</source>
-        <translation>Suspendido</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="28"/>
-        <source>Power chord</source>
-        <translation>Acorde de quinta</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="29"/>
-        <source>Single note</source>
-        <translation>Nota sola</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="30"/>
-        <source>Interval</source>
-        <translation>Intervalo</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="33"/>
-        <source>minor second</source>
-        <translation>segunda menor</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="34"/>
-        <source>major second</source>
-        <translation>segunda mayor</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="35"/>
-        <source>minor third</source>
-        <translation>tercera menor</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="36"/>
-        <source>major third</source>
-        <translation>tercera mayor</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="37"/>
-        <source>perfect fourth</source>
-        <translation>cuarta justa</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="38"/>
-        <source>tritone</source>
-        <translation>tritono</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="39"/>
-        <source>perfect fifth</source>
-        <translation>quinta justa</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="40"/>
-        <source>minor sixth</source>
-        <translation>sexta menor</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="41"/>
-        <source>major sixth</source>
-        <translation>sexta mayor</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="42"/>
-        <source>minor seventh</source>
-        <translation>séptima menor</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="43"/>
-        <source>major seventh</source>
-        <translation>séptima mayor</translation>
-    </message>
-    <message>
-        <location filename="../chord_panel.py" line="108"/>
+        <location filename="../chord_panel.py" line="212"/>
         <source>Root</source>
         <translation>Fundamental</translation>
     </message>
     <message>
-        <location filename="../chord_panel.py" line="108"/>
+        <location filename="../chord_panel.py" line="212"/>
         <source>Bass</source>
         <translation>Bajo</translation>
     </message>
     <message>
-        <location filename="../chord_panel.py" line="108"/>
-        <source>Intervals</source>
-        <translation>Intervalos</translation>
+        <location filename="../chord_panel.py" line="212"/>
+        <source>Position</source>
+        <translation>Posición</translation>
     </message>
     <message>
-        <location filename="../chord_panel.py" line="109"/>
-        <source>Notes</source>
-        <translation>Notas</translation>
+        <location filename="../chord_panel.py" line="213"/>
+        <source>Sounding</source>
+        <translation>Sonando</translation>
+    </message>
+</context>
+<context>
+    <name>ChordPanel</name>
+    <message>
+        <location filename="../chord_panel.py" line="30"/>
+        <source>Root position</source>
+        <translation>Estado fundamental</translation>
     </message>
     <message>
-        <location filename="../chord_panel.py" line="109"/>
-        <source>Notes held</source>
-        <translation>Notas sonando</translation>
+        <location filename="../chord_panel.py" line="31"/>
+        <source>First inversion</source>
+        <translation>Primera inversión</translation>
     </message>
     <message>
-        <location filename="../chord_panel.py" line="113"/>
+        <location filename="../chord_panel.py" line="32"/>
+        <source>Second inversion</source>
+        <translation>Segunda inversión</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="33"/>
+        <source>Third inversion</source>
+        <translation>Tercera inversión</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="34"/>
+        <source>Inversion</source>
+        <translation>Inversión</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="37"/>
+        <source>Major</source>
+        <translation>Mayor</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="38"/>
+        <source>Minor</source>
+        <translation>Menor</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="39"/>
+        <source>Dominant</source>
+        <translation>Dominante</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="40"/>
+        <source>Diminished</source>
+        <translation>Disminuido</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="41"/>
+        <source>Half-diminished</source>
+        <translation>Semidisminuido</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="42"/>
+        <source>Augmented</source>
+        <translation>Aumentado</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="43"/>
+        <source>Suspended</source>
+        <translation>Suspendido</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="44"/>
+        <source>Power chord</source>
+        <translation>Acorde de quinta</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="45"/>
+        <source>Single note</source>
+        <translation>Nota sola</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="46"/>
+        <source>Interval</source>
+        <translation>Intervalo</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="49"/>
+        <source>minor second</source>
+        <translation>segunda menor</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="50"/>
+        <source>major second</source>
+        <translation>segunda mayor</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="51"/>
+        <source>minor third</source>
+        <translation>tercera menor</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="52"/>
+        <source>major third</source>
+        <translation>tercera mayor</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="53"/>
+        <source>perfect fourth</source>
+        <translation>cuarta justa</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="54"/>
+        <source>tritone</source>
+        <translation>tritono</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="55"/>
+        <source>perfect fifth</source>
+        <translation>quinta justa</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="56"/>
+        <source>minor sixth</source>
+        <translation>sexta menor</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="57"/>
+        <source>major sixth</source>
+        <translation>sexta mayor</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="58"/>
+        <source>minor seventh</source>
+        <translation>séptima menor</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="59"/>
+        <source>major seventh</source>
+        <translation>séptima mayor</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="87"/>
+        <source>{count} played</source>
+        <comment>one</comment>
+        <translation>{count} tocada</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="89"/>
+        <source>{count} played</source>
+        <comment>many</comment>
+        <translation>{count} tocadas</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="92"/>
+        <source>{count} with pedal</source>
+        <translation>{count} con pedal</translation>
+    </message>
+</context>
+<context>
+    <name>ChordPoster</name>
+    <message>
+        <location filename="../chord_panel.py" line="153"/>
         <source>No notes</source>
         <translation>Sin notas</translation>
+    </message>
+    <message>
+        <location filename="../chord_panel.py" line="154"/>
+        <source>Play the work or your MIDI keyboard.</source>
+        <translation>Reproducí la obra o tocá tu teclado MIDI.</translation>
     </message>
 </context>
 <context>
@@ -1165,6 +1188,67 @@
     </message>
 </context>
 <context>
+    <name>KeyPopup</name>
+    <message>
+        <location filename="../key_picker.py" line="143"/>
+        <source>No key</source>
+        <translation>Sin tonalidad</translation>
+    </message>
+    <message>
+        <location filename="../key_picker.py" line="166"/>
+        <source>Majors</source>
+        <translation>Mayores</translation>
+    </message>
+    <message>
+        <location filename="../key_picker.py" line="166"/>
+        <source>Minors</source>
+        <translation>Menores</translation>
+    </message>
+    <message>
+        <location filename="../key_picker.py" line="206"/>
+        <source>Suggested</source>
+        <translation>Sugerida</translation>
+    </message>
+    <message>
+        <location filename="../key_picker.py" line="225"/>
+        <source>Suggested by the work</source>
+        <translation>Sugerida por la obra</translation>
+    </message>
+    <message>
+        <location filename="../key_picker.py" line="228"/>
+        <source>Use</source>
+        <translation>Usar</translation>
+    </message>
+    <message>
+        <location filename="../key_picker.py" line="232"/>
+        <source>Use the key suggested by the work</source>
+        <translation>Usar la tonalidad sugerida por la obra</translation>
+    </message>
+</context>
+<context>
+    <name>KeySelect</name>
+    <message>
+        <location filename="../key_picker.py" line="96"/>
+        <source>Key</source>
+        <translation>Tonalidad</translation>
+    </message>
+    <message>
+        <location filename="../key_picker.py" line="97"/>
+        <source>No key</source>
+        <translation>Sin tonalidad</translation>
+    </message>
+    <message>
+        <location filename="../key_picker.py" line="98"/>
+        <source>Key used to write the notes and name the chords</source>
+        <translation>Tonalidad con que se escriben las notas y se nombran los acordes</translation>
+    </message>
+    <message>
+        <location filename="../key_picker.py" line="100"/>
+        <source>This is the key suggested by the work</source>
+        <translation>Es la tonalidad sugerida por la obra</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardStrip</name>
     <message>
         <location filename="../stage.py" line="243"/>
@@ -1756,39 +1840,14 @@ Detalle: {error}</translation>
 <context>
     <name>NotesView</name>
     <message>
-        <location filename="../notes_view.py" line="105"/>
-        <source>Key</source>
-        <translation>Tonalidad</translation>
-    </message>
-    <message>
-        <location filename="../notes_view.py" line="106"/>
-        <source>Apply</source>
-        <translation>Aplicar</translation>
-    </message>
-    <message>
-        <location filename="../notes_view.py" line="107"/>
-        <source>Use the suggested key for the staff and the chord names</source>
-        <translation>Usar la tonalidad sugerida para el pentagrama y los nombres de acordes</translation>
-    </message>
-    <message>
-        <location filename="../notes_view.py" line="108"/>
-        <source>Key used to write the notes on the staff</source>
-        <translation>Tonalidad con la que se escriben las notas en el pentagrama</translation>
-    </message>
-    <message>
-        <location filename="../notes_view.py" line="109"/>
-        <source>No key</source>
-        <translation>Sin tonalidad</translation>
-    </message>
-    <message>
         <location filename="../notes_view.py" line="116"/>
-        <source>No key suggestion</source>
-        <translation>Sin tonalidad sugerida</translation>
+        <source>The key estimated from the whole work</source>
+        <translation>La tonalidad estimada a partir de toda la obra</translation>
     </message>
     <message>
-        <location filename="../notes_view.py" line="118"/>
-        <source>Suggested key: {key}</source>
-        <translation>Tonalidad sugerida: {key}</translation>
+        <location filename="../notes_view.py" line="122"/>
+        <source>Use {key}</source>
+        <translation>Usar {key}</translation>
     </message>
 </context>
 <context>
@@ -2351,87 +2410,87 @@ Detalle: {error}</translation>
 <context>
     <name>ScoreView</name>
     <message>
-        <location filename="../score_view.py" line="270"/>
+        <location filename="../score_view.py" line="278"/>
         <source>Pages</source>
         <translation>Páginas</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="422"/>
+        <location filename="../score_view.py" line="454"/>
         <source>Audio transcription does not give reliable measures, meter or key.</source>
         <translation>La transcripción de audio no da compases, métrica ni tonalidad confiables.</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="424"/>
+        <location filename="../score_view.py" line="456"/>
         <source>This MIDI was played live, not exported from notation software, so its measures and meter are not reliable.</source>
         <translation>Este MIDI se tocó en vivo, no se exportó de un programa de notación, así que sus compases y su métrica no son confiables.</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="427"/>
+        <location filename="../score_view.py" line="459"/>
         <source>Show the score as pages</source>
         <translation>Mostrar la partitura en páginas</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="272"/>
+        <location filename="../score_view.py" line="280"/>
         <source>Strip</source>
         <translation>Tira</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="429"/>
+        <location filename="../score_view.py" line="461"/>
         <source>Show the score as one continuous strip</source>
         <translation>Mostrar la partitura en una tira continua</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="275"/>
+        <location filename="../score_view.py" line="283"/>
         <source>Previous page</source>
         <translation>Página anterior</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="268"/>
+        <location filename="../score_view.py" line="276"/>
         <source>Notes</source>
         <translation>Notas</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="276"/>
+        <location filename="../score_view.py" line="284"/>
         <source>Next page</source>
         <translation>Página siguiente</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="281"/>
+        <location filename="../score_view.py" line="289"/>
         <source>Zoom out the score</source>
         <translation>Alejar la partitura</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="282"/>
+        <location filename="../score_view.py" line="290"/>
         <source>Zoom in the score</source>
         <translation>Acercar la partitura</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="294"/>
+        <location filename="../score_view.py" line="311"/>
         <source>Hide the staff</source>
         <translation>Ocultar el pentagrama</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="327"/>
+        <location filename="../score_view.py" line="342"/>
         <source>Create score</source>
         <translation>Crear partitura</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="332"/>
+        <location filename="../score_view.py" line="347"/>
         <source>Page {page} of {total}</source>
         <translation>Página {page} de {total}</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="338"/>
+        <location filename="../score_view.py" line="353"/>
         <source>This work has no score yet. Create it from the notes to read along while it plays.</source>
         <translation>Esta obra todavía no tiene partitura. Creala desde las notas para leerla mientras suena.</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="339"/>
+        <location filename="../score_view.py" line="354"/>
         <source>Drawing the score...</source>
         <translation>Dibujando la partitura...</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="430"/>
+        <location filename="../score_view.py" line="462"/>
         <source>Show the notes sounding now on a fixed staff</source>
         <translation>Muestra en un pentagrama fijo las notas que suenan ahora</translation>
     </message>

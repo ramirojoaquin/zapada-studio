@@ -81,6 +81,7 @@ SIDEBAR_WIDTH = 340
 
 # Tipografía.
 FONT_FAMILY = "Inter"
+DISPLAY_FONT_FAMILY = "Inter Display"  # la variante de Inter para tamaños grandes (símbolo del acorde, datos)
 FONT_SIZE = 13
 FONT_SIZE_SMALL = 12
 FONT_SIZE_CAPTION = 11
@@ -98,6 +99,21 @@ def rgba(color: QColor) -> str:
     return f"rgba({color.red()}, {color.green()}, {color.blue()}, {color.alpha()})"
 
 
+def mix_colors(color: QColor, base: QColor, amount: float) -> QColor:
+    """`color` puesto con opacidad `amount` sobre `base`, como color opaco."""
+    return QColor(*(round(top * amount + bottom * (1 - amount))
+                    for top, bottom in zip(color.getRgb()[:3], base.getRgb()[:3])))
+
+
+# Notas que solo sostiene el pedal derecho: la cabeza lleva el color de la mano al 40 % sobre la superficie y el
+# nombre de la nota al 70 % (más apagado que una nota tocada, pero legible).
+RIGHT_HAND_HELD = mix_colors(RIGHT_HAND, SURFACE, 0.4)
+LEFT_HAND_HELD = mix_colors(LEFT_HAND, SURFACE, 0.4)
+RIGHT_HAND_HELD_TEXT = mix_colors(RIGHT_HAND, SURFACE, 0.7)
+LEFT_HAND_HELD_TEXT = mix_colors(LEFT_HAND, SURFACE, 0.7)
+TEXT_HELD = mix_colors(TEXT, SURFACE, 0.7)
+
+
 def with_alpha(color: QColor, alpha: int) -> QColor:
     result = QColor(color)
     result.setAlpha(alpha)
@@ -111,11 +127,30 @@ def ui_font(pixel_size: int = FONT_SIZE, weight: QFont.Weight = QFont.Weight.Nor
     return font
 
 
+def display_font(pixel_size: int, weight: QFont.Weight = QFont.Weight.Medium) -> QFont:
+    """Inter Display para textos grandes, con cifras tabulares."""
+    font = QFont(DISPLAY_FONT_FAMILY)
+    font.setPixelSize(pixel_size)
+    font.setWeight(weight)
+    font.setFeature(QFont.Tag("tnum"), 1)
+    return font
+
+
 def tabular_font(pixel_size: int = FONT_SIZE, weight: QFont.Weight = QFont.Weight.Medium) -> QFont:
     """Inter con cifras tabulares: los tiempos y números no bailan al cambiar."""
     font = ui_font(pixel_size, weight)
     font.setFeature(QFont.Tag("tnum"), 1)
     return font
+
+
+def style_label(label, font: QFont, color: QColor, extra_rules: str = "") -> None:
+    """Fuente y color de un QLabel que no usa la letra de la hoja de estilos: la regla general `*` le ganaría a
+    setFont, así que la familia, el tamaño y el peso van también en su propia hoja (el espaciado y las cifras
+    tabulares quedan del QFont)."""
+    label.setFont(font)
+    label.setStyleSheet(f'font-family: "{font.family()}"; font-size: {font.pixelSize()}px; '
+                        f"font-weight: {font.weight().value}; "
+                        f"color: {color.name()}; {extra_rules}")
 
 
 def build_style_sheet() -> str:
@@ -232,6 +267,37 @@ QToolButton::menu-indicator {{ image: none; width: 0; }}
 #Segmented QToolButton:hover {{ color: {text}; background: transparent; }}
 #Segmented QToolButton:checked {{ background: {hover}; color: {text}; }}
 #Segmented QToolButton:disabled, #Segmented QToolButton:disabled:hover {{ color: {disabled}; background: transparent; }}
+
+#Segmented[size="large"] {{ border: 1px solid {border}; }}
+#Segmented[size="large"] QToolButton {{ min-height: 26px; max-height: 26px; padding: 0 12px; font-size: {size}px; }}
+
+/* Vista Notes del visor de partitura: el acorde anotado y la tonalidad */
+#ScoreView[layout="notes"], #NotesView {{ background: {surface}; }}
+QPushButton#UseSuggestedKey {{
+    padding: 0 12px; border-radius: {radius_small}px; font-size: {size}px; font-weight: 500;
+}}
+QPushButton#UseSuggestedKey:focus {{ border: 1px solid {accent}; }}
+QPushButton#KeySelect {{
+    background: {raised}; border: 1px solid {border_strong}; border-radius: {radius_small}px; padding: 0;
+}}
+QPushButton#KeySelect:hover {{ background: {hover}; }}
+QPushButton#KeySelect:focus {{ border: 1px solid {accent}; }}
+#KeyPopup {{ background: {hover}; border: 1px solid {border_strong}; border-radius: {radius}px; }}
+#KeyPopup QPushButton#KeyOption {{
+    background: transparent; border: 1px solid transparent; border-radius: {radius_small}px; padding: 0 8px;
+    text-align: left; font-weight: 400; color: {text};
+}}
+#KeyPopup QPushButton#KeyOption:hover, #KeyPopup QPushButton#KeyOption[selected="true"] {{ background: {pressed}; }}
+#KeyPopup QPushButton#KeyOption:focus {{ border: 1px solid {accent}; }}
+#KeyPopup QPushButton#KeyPopupUse {{
+    background: transparent; border: 1px solid {border_strong}; border-radius: {radius_small}px; padding: 0 12px;
+    color: {text}; font-weight: 500;
+}}
+#KeyPopup QPushButton#KeyPopupUse:hover {{ background: {pressed}; }}
+#KeyPopup QPushButton#KeyPopupUse:focus {{ border: 1px solid {accent}; }}
+QLabel#SuggestedTag {{
+    color: {muted}; border: 1px solid {border_strong}; border-radius: 4px; padding: 0 4px; font-size: {caption}px;
+}}
 
 /* Stepper */
 #Stepper {{ background: {raised}; border: 1px solid {border_strong}; border-radius: {radius}px; }}
