@@ -163,13 +163,18 @@ class AppSettings:
     def work_speed(self, root: Path) -> int:
         return int(self._float(f"works/{work_key(root)}/speed", 100))
 
-    def set_work_state(self, root: Path, position: float, speed: int) -> None:
+    def work_is_coupled(self, root: Path) -> bool:
+        """Si la obra se practica con altura y tempo acoplados."""
+        return str(self.store.value(f"works/{work_key(root)}/coupled", "false")) == "true"
+
+    def set_work_state(self, root: Path, position: float, speed: int, is_coupled: bool = False) -> None:
         key = work_key(root)
+        self.store.setValue(f"works/{key}/coupled", "true" if is_coupled else "false")
         self.store.setValue(f"works/{key}/position", round(float(position), 2))
         self.store.setValue(f"works/{key}/speed", int(speed))
 
     def forget_work(self, root: Path) -> None:
-        """Borra lo que se recordaba de la obra (posición y velocidad)."""
+        """Borra lo que se recordaba de la obra (posición, velocidad y modo de altura y tempo)."""
         self.store.remove(f"works/{work_key(root)}")
 
     @property

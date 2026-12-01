@@ -47,6 +47,7 @@ class TransportBar(QFrame):
     speed_requested = Signal(int)
     transpose_step_requested = Signal(int)
     transpose_reset_requested = Signal()
+    coupling_requested = Signal(bool)
     loop_start_requested = Signal()
     loop_end_requested = Signal()
     loop_clear_requested = Signal()
@@ -72,8 +73,9 @@ class TransportBar(QFrame):
         self.speed_control = SpeedControl(lambda: self.tr("Playback speed  ([ and ], \\ resets)"))
         self.transpose_stepper = Stepper(lambda: shortcut_tip("transpose_down"), lambda: shortcut_tip("transpose_up"))
         self.transpose_stepper.set_caption(lambda: self.tr("Transpose"))
-        bind_tooltip(self.transpose_stepper, lambda: self.tr("Transpose in semitones; the tempo does not change. "
-                                                             "Ctrl+0 removes it."))
+        self.is_coupled = False
+        bind_tooltip(self.transpose_stepper, self._transpose_tooltip)
+        self.couple_button = IconButton("ph.link", self._couple_tooltip, is_checkable=True)
         self.transpose_stepper.set_value_text(format_transpose(DEFAULT_TRANSPOSE_SEMITONES), True)
         self.loop_a_button = ChipButton("A", "", lambda: self.tr("Set loop start here  (L)"), True)
         self.loop_b_button = ChipButton("B", "", lambda: self.tr("Set loop end here  (L)"), True)
@@ -119,6 +121,22 @@ class TransportBar(QFrame):
         else:
             self._set_compact_minimum_width()
 
+    def _transpose_tooltip(self) -> str:
+        if self.is_coupled:
+            return self.tr("Transpose in semitones; the tempo follows the pitch, like a turntable. Ctrl+0 removes it.")
+        return self.tr("Transpose in semitones; the tempo does not change. Ctrl+0 removes it.")
+
+    def _couple_tooltip(self) -> str:
+        if self.is_coupled:
+            return self.tr("Pitch and tempo coupled: each semitone also changes the speed, with no artifacts. "
+                           "Click to set them apart again.")
+        return self.tr("Couple pitch and tempo, like a turntable: transposing also changes the speed, "
+                       "with no artifacts. Click to couple them.")
+
+    def _locked_speed_tooltip(self) -> str:
+        return self.tr("The speed follows the transposition while pitch and tempo are coupled. "
+                       "Uncouple them to set it freely.")
+
     def _enable_resets(self) -> None:
         """Clic derecho en velocidad, transposición, qué se escucha y volumen los devuelve a su valor por omisión."""
         enable_reset_on_right_click(
@@ -156,7 +174,11 @@ class TransportBar(QFrame):
         row.addLayout(playback)
         row.addStretch(1)
         row.addWidget(self.speed_control)
-        row.addWidget(self.transpose_stepper)
+        transpose = self.transpose_row = QHBoxLayout()
+        transpose.setSpacing(0)
+        transpose.addWidget(self.transpose_stepper)
+        transpose.addWidget(self.couple_button)
+        row.addLayout(transpose)
         row.addLayout(loop)
         row.addStretch(1)
         row.addWidget(self.listening)
@@ -178,6 +200,7 @@ class TransportBar(QFrame):
         self.speed_control.speed_requested.connect(self.speed_requested)
         self.keyboard_actions.triggered.connect(lambda action: self.keyboard_placement_requested.emit(action.data()))
         self.transpose_stepper.step_requested.connect(self.transpose_step_requested)
+        self.couple_button.clicked.connect(self.coupling_requested)
         self.loop_a_button.clicked.connect(self._on_loop_a)
         self.loop_b_button.clicked.connect(self._on_loop_b)
         self.loop_clear_button.clicked.connect(self.loop_clear_requested)
@@ -198,6 +221,14 @@ class TransportBar(QFrame):
 
     def set_speed(self, percent: int) -> None:
         self.speed_control.set_speed(percent)
+
+    def set_coupled(self, is_coupled: bool) -> None:
+        """Acoplada, la velocidad queda bloqueada: la gobierna la transposición."""
+        self.is_coupled = is_coupled
+        self.couple_button.setChecked(is_coupled)
+        self.speed_control.set_locked(is_coupled, self._locked_speed_tooltip)
+        self.couple_button.setToolTip(self._couple_tooltip())
+        self.transpose_stepper.setToolTip(self._transpose_tooltip())
 
     def set_transpose(self, semitones: int) -> None:
         self.transpose_stepper.set_value_text(format_transpose(semitones), semitones == 0)
@@ -257,6 +288,7 @@ class TransportBar(QFrame):
         for widget in (self.speed_control, self.transpose_stepper, self.volume):
             widget.layout().activate()
         self.loop_row.invalidate()
+        self.transpose_row.invalidate()
         self.controls_row.invalidate()
         return self.controls_row.minimumSize().width()
 
