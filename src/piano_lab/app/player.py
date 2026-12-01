@@ -16,7 +16,7 @@ from piano_lab.app.gpu import QuadBatch, QuadRenderer, RhiCanvas
 from piano_lab.app.live_piano import LivePiano
 from piano_lab.live_piano import LIVE_OUTPUT_GAIN
 from piano_lab.app.pitch_speed import (
-    HIGH_QUALITY_RESAMPLER, apply_audio_settings, coupled_speed_percent, plan_audio,
+    HIGH_QUALITY_RESAMPLER, STRETCH_FILTER, apply_audio_settings, coupled_speed_percent, plan_audio,
 )
 from piano_lab.app.practice import LoopBounds, PracticeSession, has_loop_wrapped
 
@@ -82,6 +82,9 @@ def build_mpv_options(headless: bool) -> dict:
         "demuxer_max_bytes": FORWARD_CACHE_BYTES,
         "demuxer_max_back_bytes": BACK_CACHE_BYTES,
         "audio_pitch_correction": True,
+        # La app arranca en el modo independiente: el estiramiento Rubber Band R3 ya está en la cadena (cambiarlo
+        # con la obra sonando da un chasquido; ver `apply_audio_settings`).
+        "af": STRETCH_FILTER,
         # El remuestreo de alta calidad sirve al modo acoplado (la velocidad arrastra la altura).
         "audio_swresample_o": HIGH_QUALITY_RESAMPLER,
         # Con la API de render sin bloquear, mpv no debe adelantar los cuadros esperando el vsync.
