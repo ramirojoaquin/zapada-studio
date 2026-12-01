@@ -228,10 +228,10 @@ def test_transporte_recalcula_la_compactacion_al_cambiar_el_rotulo_del_chip(qtbo
     barra.set_overlay(True)
     barra.set_keyboard_placement("hidden")
     barra.show()
-    barra.resize(1200, 90)
+    barra.resize(1240, 90)
     qtbot.waitExposed(barra)
     barra.set_keyboard_placement("overlay")
-    assert barra.controls_row.minimumSize().width() <= 1200 - 2 * 4 or barra.compact_level == 5
+    assert barra.controls_row.minimumSize().width() <= 1240 - 2 * 4 or barra.compact_level == 5
     nivel = barra.compact_level
     barra.compact_level_for(barra.width())
     assert barra.compact_level == nivel

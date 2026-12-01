@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
 
 from piano_lab.app import theme
 from piano_lab.app.icons import icon
-from piano_lab.app.live_text import Text, bind_text, bind_tooltip
+from piano_lab.app.live_text import Text, bind_call, bind_text, bind_tooltip, resolve_text
 from piano_lab.app.player import (
     DEFAULT_SPEED_PERCENT, DEFAULT_VOLUME_PERCENT, MAX_SPEED_PERCENT, MIN_SPEED_PERCENT, SPEED_STEP_PERCENT,
 )
@@ -238,11 +238,16 @@ class SpeedControl(QFrame):
     def __init__(self, tooltip: Text = "", parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("Stepper")
-        bind_tooltip(self, tooltip)
+        self.locked_tooltip: Text = ""
+        self.is_locked = False
+        self._tooltips: list[tuple[QWidget, Text]] = []
+        self._bind_tooltip(self, tooltip)
         self.icon_label = QLabel()
         self.icon_label.setPixmap(icon("ph.gauge", theme.TEXT_MUTED).pixmap(16, 16))
-        self.minus_button = IconButton("ph.minus", tooltip, size=28)
-        self.plus_button = IconButton("ph.plus", tooltip, size=28)
+        self.minus_button = IconButton("ph.minus", size=28)
+        self.plus_button = IconButton("ph.plus", size=28)
+        self._bind_tooltip(self.minus_button, tooltip)
+        self._bind_tooltip(self.plus_button, tooltip)
         self.slider = QSlider(Qt.Orientation.Horizontal)
         self.slider.setRange(MIN_SPEED_PERCENT, MAX_SPEED_PERCENT)
         self.slider.setSingleStep(SPEED_STEP_PERCENT)
@@ -250,7 +255,7 @@ class SpeedControl(QFrame):
         self.slider.setValue(DEFAULT_SPEED_PERCENT)
         self.slider.setFixedWidth(SPEED_SLIDER_WIDTH)
         self.slider.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        bind_tooltip(self.slider, tooltip)
+        self._bind_tooltip(self.slider, tooltip)
         self.value_button = QToolButton()
         self.value_button.setObjectName("SpeedValue")
         self.value_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -258,7 +263,7 @@ class SpeedControl(QFrame):
         self.value_button.setFont(theme.tabular_font(theme.FONT_SIZE))
         self.value_button.setFixedWidth(52)
         self.value_button.setText(f"{DEFAULT_SPEED_PERCENT}%")
-        bind_tooltip(self.value_button, lambda: self.tr("Back to 100%  (\\)"))
+        self._bind_tooltip(self.value_button, lambda: self.tr("Back to 100%  (\\)"))
         layout = QHBoxLayout(self)
         layout.setContentsMargins(6, 2, 4, 2)
         layout.setSpacing(2)
@@ -271,6 +276,22 @@ class SpeedControl(QFrame):
         self.plus_button.clicked.connect(lambda: self.speed_requested.emit(self.speed() + SPEED_STEP_PERCENT))
         self.value_button.clicked.connect(lambda: self.speed_requested.emit(DEFAULT_SPEED_PERCENT))
         self.slider.valueChanged.connect(self._on_slider)
+
+    def _bind_tooltip(self, widget: QWidget, tooltip: Text) -> None:
+        """Tooltip de una parte del control; con la velocidad bloqueada todas dicen quién la gobierna."""
+        self._tooltips.append((widget, tooltip))
+        bind_call(widget, lambda: self._show_tooltip(widget, tooltip))
+
+    def _show_tooltip(self, widget: QWidget, tooltip: Text) -> None:
+        widget.setToolTip(resolve_text(self.locked_tooltip if self.is_locked else tooltip))
+
+    def set_locked(self, is_locked: bool, tooltip: Text = "") -> None:
+        """Bloquea la velocidad: sigue mostrándose pero no se puede mover; el tooltip dice quién la gobierna."""
+        self.is_locked = is_locked
+        self.locked_tooltip = tooltip
+        self.setEnabled(not is_locked)
+        for widget, text in self._tooltips:
+            self._show_tooltip(widget, text)
 
     def speed(self) -> int:
         return self.slider.value()

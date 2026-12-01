@@ -221,6 +221,7 @@ class WorkView(QWidget):
             lambda step: controller.set_transpose(controller.transpose_semitones + step)
         )
         transport.transpose_reset_requested.connect(lambda: controller.set_transpose(DEFAULT_TRANSPOSE_SEMITONES))
+        transport.coupling_requested.connect(controller.set_coupled)
         transport.loop_start_requested.connect(controller.mark_loop_start)
         transport.loop_end_requested.connect(controller.mark_loop_end)
         transport.loop_clear_requested.connect(controller.clear_loop)
@@ -240,6 +241,7 @@ class WorkView(QWidget):
         controller.pause_changed.connect(self._on_pause_changed)
         controller.position_changed.connect(self._on_position_changed)
         controller.speed_changed.connect(transport.set_speed)
+        controller.coupling_changed.connect(transport.set_coupled)
         controller.transpose_changed.connect(transport.set_transpose)
         controller.transpose_changed.connect(self._on_transpose_changed)
         controller.duration_changed.connect(lambda _duration: self.timeline.update())
@@ -471,8 +473,10 @@ class WorkView(QWidget):
         self.stage.video_frame.set_has_video(kind == MediaKind.VIDEO)
         self.controller.stop_practice()
         self.controller.set_loop(None, None)
+        self.controller.set_coupled(False)
         self.controller.set_speed_percent(self.settings.work_speed(paths.root))
         self.controller.set_transpose(0)
+        self.controller.set_coupled(self.settings.work_is_coupled(paths.root))
         self.controller.set_listening_mode(ListeningMode.ORIGINAL)
         self.transport.set_listening(ListeningMode.ORIGINAL)
         self.controller.clock.duration = float(document.get("duration") or 0.0)
@@ -635,7 +639,8 @@ class WorkView(QWidget):
         self.poll_timer.stop()
         self.sources_task.cancel()
         if self.paths is not None and not self.controller.is_terminated:
-            self.settings.set_work_state(self.paths.root, self.controller.current_time(), self.controller.speed_percent)
+            self.settings.set_work_state(self.paths.root, self.controller.current_time(),
+                                         self.controller.independent_speed_percent, self.controller.is_coupled)
         self.controller.pause()
 
     def _explain_missing_audio(self) -> None:

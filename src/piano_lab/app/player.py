@@ -15,6 +15,9 @@ from piano_lab.app.clock import PlaybackClock
 from piano_lab.app.gpu import QuadBatch, QuadRenderer, RhiCanvas
 from piano_lab.app.live_piano import LivePiano
 from piano_lab.live_piano import LIVE_OUTPUT_GAIN
+from piano_lab.app.pitch_speed import (
+    HIGH_QUALITY_RESAMPLER, apply_audio_settings, coupled_speed_percent, plan_audio,
+)
 from piano_lab.app.practice import LoopBounds, PracticeSession, has_loop_wrapped
 
 logger = logging.getLogger(__name__)
@@ -79,6 +82,8 @@ def build_mpv_options(headless: bool) -> dict:
         "demuxer_max_bytes": FORWARD_CACHE_BYTES,
         "demuxer_max_back_bytes": BACK_CACHE_BYTES,
         "audio_pitch_correction": True,
+        # El remuestreo de alta calidad sirve al modo acoplado (la velocidad arrastra la altura).
+        "audio_swresample_o": HIGH_QUALITY_RESAMPLER,
         # Con la API de render sin bloquear, mpv no debe adelantar los cuadros esperando el vsync.
         "video_timing_offset": 0,
         # Sin decodificación por hardware no hacen falta sus puentes con OpenGL; probarlos al crear el contexto
@@ -108,10 +113,6 @@ def log_mpv_message(level: str, prefix: str, text: str) -> None:
 
 def clamp_speed_percent(percent: int) -> int:
     return max(MIN_SPEED_PERCENT, min(MAX_SPEED_PERCENT, percent))
-
-
-def transpose_to_pitch_ratio(semitones: int) -> float:
-    return 2.0 ** (semitones / 12.0)
 
 
 def mix_gains(balance: float) -> tuple[float, float]:
@@ -165,6 +166,7 @@ class PlayerController(QObject):
     pause_changed = Signal(bool)
     speed_changed = Signal(int)
     transpose_changed = Signal(int)
+    coupling_changed = Signal(bool)
     duration_changed = Signal(float)
     loop_changed = Signal(object, object)
     file_loaded = Signal()
@@ -184,6 +186,9 @@ class PlayerController(QObject):
         self.player = player
         self.clock = PlaybackClock()
         self.speed_percent = DEFAULT_SPEED_PERCENT
+        # La velocidad propia del usuario: vale en el modo independiente y se recupera al desacoplar.
+        self.independent_speed_percent = DEFAULT_SPEED_PERCENT
+        self.is_coupled = False
         self.transpose_semitones = DEFAULT_TRANSPOSE_SEMITONES
         self.loop_start: float | None = None
         self.loop_end: float | None = None
@@ -346,21 +351,41 @@ class PlayerController(QObject):
         self._run_async(QT_TRANSLATE_NOOP("Player", "step a frame"), command)
 
     def set_speed_percent(self, percent: int) -> None:
-        self.speed_percent = clamp_speed_percent(percent)
-        self.clock.set_speed(self.speed_percent / 100)
-        self._run(QT_TRANSLATE_NOOP("Player", "change the speed"), lambda: setattr(self.player, "speed", self.speed_percent / 100))
-        self.speed_changed.emit(self.speed_percent)
+        """Velocidad propia (modo independiente). Acoplada, la velocidad sigue a la transposición: se recuerda el
+        valor para cuando se desacople, pero no se aplica."""
+        self.independent_speed_percent = clamp_speed_percent(percent)
+        if self.is_coupled:
+            return
+        self._apply_audio()
 
     def change_speed(self, steps: int) -> None:
-        self.set_speed_percent(self.speed_percent + steps * SPEED_STEP_PERCENT)
+        self.set_speed_percent(self.independent_speed_percent + steps * SPEED_STEP_PERCENT)
 
     def set_transpose(self, semitones: int) -> None:
         self.transpose_semitones = max(-MAX_TRANSPOSE_SEMITONES, min(MAX_TRANSPOSE_SEMITONES, semitones))
-        ratio = transpose_to_pitch_ratio(self.transpose_semitones)
-        self._run(QT_TRANSLATE_NOOP("Player", "transpose"), lambda: setattr(self.player, "pitch", ratio))
+        self._apply_audio()
         if self.live_piano is not None:
             self.live_piano.set_transpose(self.transpose_semitones)
         self.transpose_changed.emit(self.transpose_semitones)
+
+    def set_coupled(self, is_coupled: bool) -> None:
+        """Acopla (o desacopla) altura y tempo. El cambio no mueve la posición: solo cambian velocidad y altura."""
+        if is_coupled == self.is_coupled:
+            return
+        if is_coupled:
+            self.stop_practice()
+        self.is_coupled = is_coupled
+        self._apply_audio()
+        self.coupling_changed.emit(is_coupled)
+
+    def _apply_audio(self) -> None:
+        """Velocidad y altura que corresponden al modo vigente, en mpv, en el reloj visual y en la interfaz."""
+        settings = plan_audio(self.is_coupled, self.independent_speed_percent, self.transpose_semitones)
+        self.speed_percent = (coupled_speed_percent(self.transpose_semitones) if self.is_coupled
+                              else self.independent_speed_percent)
+        self.clock.set_speed(settings.speed)
+        self._run(QT_TRANSLATE_NOOP("Player", "change the speed"), lambda: apply_audio_settings(self.player, settings))
+        self.speed_changed.emit(self.speed_percent)
 
     def set_loop(self, start: float | None, end: float | None) -> None:
         def apply() -> None:
@@ -405,6 +430,7 @@ class PlayerController(QObject):
         """Empieza la práctica progresiva sobre el loop actual; devuelve False si no hay loop."""
         if not self.has_loop():
             return False
+        self.set_coupled(False)
         self.practice = session
         self.set_speed_percent(session.speed_percent)
         self.seek(self.loop_start)
