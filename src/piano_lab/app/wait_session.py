@@ -17,10 +17,11 @@ from piano_lab.midi_io import AUTO_PORT, NO_PORT, MidiBackend, MidiIO, NoteEvent
 PORT_POLL_INTERVAL_MS = 1500
 FEEDBACK_INTERVAL_MS = 50
 FEEDBACK_HOLD_SECONDS = 0.25
+WAIT_INPUT_OWNER = "wait"  # nombre con el que el modo de espera pide el MIDI al servicio
 
 
 class MidiService(QObject):
-    """Los puertos MIDI de la app. No abre nada hasta `start()`: sin modo de espera la app no toca el MIDI.
+    """Los puertos MIDI de la app. No abre nada hasta `acquire_input`: sin modo de espera ni pentagrama en vivo la app no toca el MIDI.
     `note_received` llega siempre en el hilo de la interfaz aunque rtmidi llame desde el suyo."""
 
     note_received = Signal(object)
@@ -34,6 +35,7 @@ class MidiService(QObject):
         self._unavailable = ErrorInfo()
         self._input_choice = AUTO_PORT
         self._output_choice = NO_PORT
+        self._owners: dict[str, bool] = {}  # quién tiene la entrada abierta y si pidió también la salida
         self._note_from_thread.connect(self.note_received)
         self._poll_timer = QTimer(self)
         self._poll_timer.setInterval(PORT_POLL_INTERVAL_MS)
@@ -43,11 +45,19 @@ class MidiService(QObject):
         self._input_choice = input_choice
         self._output_choice = output_choice
         if self._poll_timer.isActive() and self._io is not None:
-            self._io.choose(input_choice, output_choice)
+            self._io.choose(input_choice, self._effective_output_choice())
             self.status_changed.emit()
 
-    def start(self) -> None:
+    def acquire_input(self, owner: str, with_output: bool = False) -> None:
+        """Un usuario del MIDI (el modo de espera, el pentagrama) pide la entrada abierta. Los puertos se abren con el
+        primero y se cierran cuando el último los suelta; la salida solo se abre si alguno la pidió (`with_output`):
+        el pentagrama nunca manda nada a un sintetizador."""
+        was_output_needed = self._needs_output()
+        self._owners[owner] = with_output
         if self._poll_timer.isActive():
+            if self._needs_output() != was_output_needed and self._io is not None:
+                self._io.choose(self._input_choice, self._effective_output_choice())
+                self.status_changed.emit()
             return
         if self._io is None:
             try:
@@ -56,15 +66,34 @@ class MidiService(QObject):
                 self._unavailable = error.info
                 self.status_changed.emit()
                 return
-        self._io.choose(self._input_choice, self._output_choice)
+        self._io.choose(self._input_choice, self._effective_output_choice())
         self._poll_timer.start()
         self.status_changed.emit()
 
-    def stop(self) -> None:
+    def release_input(self, owner: str) -> None:
+        """Suelta lo que pidió `owner`; con el último, cierra los puertos. Si el que queda no usa la salida, la cierra."""
+        if owner not in self._owners:
+            return
+        was_output_needed = self._needs_output()
+        del self._owners[owner]
+        if self._owners:
+            if self._needs_output() != was_output_needed and self._io is not None:
+                self._io.choose(self._input_choice, self._effective_output_choice())
+                self.status_changed.emit()
+            return
         self._poll_timer.stop()
         if self._io is not None:
             self._io.close()
         self.status_changed.emit()
+
+    def is_input_open(self) -> bool:
+        return self._poll_timer.isActive()
+
+    def _needs_output(self) -> bool:
+        return any(self._owners.values())
+
+    def _effective_output_choice(self) -> str:
+        return self._output_choice if self._needs_output() else NO_PORT
 
     def refresh(self) -> None:
         if self._io is not None and self._io.refresh():
@@ -132,7 +161,7 @@ class WaitSession(QObject):
         self.is_enabled = is_enabled
         if is_enabled:
             self.controller.set_silenced(True)
-            self.midi.start()
+            self.midi.acquire_input(WAIT_INPUT_OWNER, with_output=True)
             self._on_loop_changed(self.controller.loop_start, self.controller.loop_end)
             self.tracker.set_transpose(self.controller.transpose_semitones)
             self.rebuild()
@@ -144,7 +173,7 @@ class WaitSession(QObject):
             self._scheduler = None
             self._pressed.clear()
             self.tracker.waiting = None
-            self.midi.stop()
+            self.midi.release_input(WAIT_INPUT_OWNER)
             self.feedback_changed.emit({}, {})
         self.state_changed.emit()
 

@@ -14,9 +14,11 @@ import verovio
 from piano_lab.errors import CodedError
 from piano_lab.verovio_ids import XML_ID_SEED
 
+# "notes" es el pentagrama fijo de las notas que suenan: no graba la partitura, así que Verovio no la dibuja.
+LAYOUT_NOTES = "notes"
 LAYOUT_PAGES = "pages"
 LAYOUT_STRIP = "strip"
-LAYOUTS = (LAYOUT_PAGES, LAYOUT_STRIP)
+LAYOUTS = (LAYOUT_NOTES, LAYOUT_PAGES, LAYOUT_STRIP)
 PAGE_WIDTH = 1500
 PAGE_HEIGHT = 2100
 SCORE_SCALE = 34  # porcentaje de Verovio: cuántos compases entran por sistema
@@ -84,7 +86,7 @@ def build_options(layout: str, transpose: int, header: str = "none") -> dict:
     return options
 
 
-def _convert_svg(svg: str, ink: str, name: str) -> tuple[bytes, float, float, float]:
+def convert_svg(svg: str, ink: str, name: str) -> tuple[bytes, float, float, float]:
     """(SVG para QtSvg, ancho, alto, factor de las unidades internas a las del SVG)."""
     root = _ROOT_VIEW_BOX.search(svg)
     nested = _NESTED_SVG.search(svg)
@@ -100,7 +102,7 @@ def _convert_svg(svg: str, ink: str, name: str) -> tuple[bytes, float, float, fl
 
 
 def _parse_page(svg: str, ink: str, name: str) -> PageLayout:
-    data, width, height, factor = _convert_svg(svg, ink, name)
+    data, width, height, factor = convert_svg(svg, ink, name)
     margin = _PAGE_MARGIN.search(svg)
     origin_x, origin_y = (float(margin.group(1)) * factor, float(margin.group(2)) * factor) if margin else (0.0, 0.0)
     notes: dict[str, NoteGlyph] = {}

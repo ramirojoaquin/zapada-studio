@@ -8,6 +8,7 @@ from pathlib import Path
 
 from piano_lab.app.key_geometry import KEYBOARD_MODES, GeometryError, ManualAlignment
 from piano_lab.errors import CodedError
+from piano_lab.harmony import find_key
 
 FORMAT_VERSION = 1
 VIEW_FILE_NAME = "view.json"
@@ -17,6 +18,9 @@ LEGACY_SCORE_ROLL_MODE = "score"
 DEFAULT_ROLL_MODE = "scroll"
 # Paneles del escenario que se muestran u ocultan; la partitura empieza oculta.
 PARTS = ("video", "keyboard", "roll", "score")
+# Vistas del visor de partitura: el pentagrama fijo (por omisión) y las dos de partitura entera.
+SCORE_LAYOUTS = ("notes", "pages", "strip")
+DEFAULT_SCORE_LAYOUT = "notes"
 DEFAULT_PARTS_VISIBLE = {"video": True, "keyboard": True, "roll": True, "score": False}
 DEFAULT_SPECTROGRAM_OPACITY_PERCENT = 75
 DEFAULT_NOTES_VISIBLE = True
@@ -46,6 +50,8 @@ class ViewSettings:
     is_notes_visible: bool = DEFAULT_NOTES_VISIBLE
     is_statistics_visible: bool = DEFAULT_STATISTICS_VISIBLE
     panels: dict[str, bool] = field(default_factory=dict)
+    score_layout: str = DEFAULT_SCORE_LAYOUT
+    staff_key: str = ""  # Key.label() de la tonalidad del pentagrama fijo; vacío es sin tonalidad
 
 
 def parse_view_document(document: dict) -> ViewSettings:
@@ -80,9 +86,16 @@ def parse_view_document(document: dict) -> ViewSettings:
         raise ViewStateError("view-invalid", str(error)) from error
     if is_legacy_score:
         panels.setdefault("score", True)
+    score_layout = document.get("score_layout", defaults.score_layout)
+    if score_layout not in SCORE_LAYOUTS:
+        raise ViewStateError("view-field-invalid", field="score_layout", value=repr(score_layout))
+    staff_key = document.get("staff_key", defaults.staff_key)
+    if not isinstance(staff_key, str) or (staff_key and find_key(staff_key) is None):
+        raise ViewStateError("view-field-invalid", field="staff_key", value=repr(staff_key))
     return ViewSettings(keyboard_mode=mode, manual_alignment=manual, lookahead_seconds=lookahead,
                         roll_mode=roll_mode, is_notes_visible=is_notes_visible,
-                        is_statistics_visible=is_statistics_visible, panels=panels)
+                        is_statistics_visible=is_statistics_visible, panels=panels, score_layout=score_layout,
+                        staff_key=staff_key)
 
 
 def build_view_document(settings: ViewSettings) -> dict:
@@ -96,6 +109,8 @@ def build_view_document(settings: ViewSettings) -> dict:
                  "notes_visible": settings.is_notes_visible,
                  "statistics_visible": settings.is_statistics_visible},
         "panels": dict(settings.panels),
+        "score_layout": settings.score_layout,
+        "staff_key": settings.staff_key,
     }
 
 
