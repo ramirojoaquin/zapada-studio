@@ -70,6 +70,27 @@ def test_longer_voice_from_a_rhythm_error_does_not_win_the_vote():
     assert infer_measure_lengths(ends, [None, None]) == [FULL_4, FULL_4]
 
 
+FULL_7_8 = Fraction(7, 8)
+FULL_3_4 = Fraction(3, 4)
+
+
+def test_seven_eight_is_a_candidate_even_when_audiveris_read_three_four():
+    ends = [[FULL_7_8, FULL_7_8]] * 40
+    assert infer_measure_lengths(ends, [FULL_3_4] + [None] * 39) == [FULL_7_8] * 40
+
+
+def test_seven_eight_repair_keeps_every_note(tmp_path):
+    eighth = ("<note><pitch><step>C</step><octave>4</octave></pitch><duration>6</duration>"
+              "<voice>1</voice><type>eighth</type><staff>1</staff></note>")
+    source = tmp_path / "in.musicxml"
+    left = eighth.replace("<staff>1</staff>", "<staff>2</staff>").replace("<voice>1</voice>", "<voice>5</voice>")
+    measure = eighth * 7 + "<backup><duration>42</duration></backup>" + left * 7
+    source.write_text(make_score([measure] * 40, "<time><beats>3</beats><beat-type>4</beat-type></time>"))
+    report = repair_musicxml(source, tmp_path / "out.musicxml")
+    assert report.events_dropped == 0
+    assert report.meters == [(1, "7/8")]
+
+
 def test_meter_for_length_prefers_the_declared_denominator():
     assert meter_for_length(Fraction(3, 4), (6, 8)) == (6, 8)
     assert meter_for_length(Fraction(3, 2), (4, 4)) == (6, 4)
@@ -247,8 +268,10 @@ def test_sixteenths_in_groups_of_six_become_a_sextuplet_reading(tmp_path):
 
 
 def test_overflow_that_is_not_a_triplet_reading_is_cut_and_counted(tmp_path):
-    # 9 corcheas en 4/4 (caben 8): como tresillos ocuparían 6, no llenan el compás y no hay tresillos explícitos antes
-    report, root = repair_to_notes(tmp_path, [eighth(6) * 9], time="<time><beats>4</beats><beat-type>4</beat-type></time>")
+    # 9 corcheas en 4/4 (caben 8): como tresillos ocuparían 6, no llenan el compás y no hay tresillos explícitos antes.
+    # Los compases vecinos en 4/4 sostienen el compás: un compás aislado que se pasa es un error de ritmo.
+    report, root = repair_to_notes(tmp_path, [eighth(6) * 9, eighth(6) * 8, eighth(6) * 8],
+                                   time="<time><beats>4</beats><beat-type>4</beat-type></time>")
     assert report.tuplets_inferred == 0
     assert len(voice_notes(root)) == 8 and report.events_dropped == 1 and report.measures_repaired == 1
     assert root.find("part/measure/note/time-modification") is None
