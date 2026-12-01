@@ -18,12 +18,17 @@ from fractions import Fraction
 from math import gcd
 from pathlib import Path
 
-# Largos de compás (en redondas) que se consideran al inferir: 2/4, 3/4, 4/4, 6/4, 2/2, 3/8, 9/8
-CANDIDATE_LENGTHS = [Fraction(n, d) for n, d in ((1, 2), (3, 8), (3, 4), (1, 1), (9, 8), (3, 2), (2, 1))]
+# Largos de compás (en redondas) que se consideran al inferir: 2/4, 3/4 (o 6/8), 4/4, 6/4 (o 12/8), 2/2, 3/8, 9/8 y los
+# impares 5/8 y 7/8. Sin un largo impar, una obra en 7/8 se forzaba a 3/4 y se cortaba lo que sobraba. 5/4 y 7/4 no
+# entran: absorberían como compás más largo los errores de ritmo de un 4/4 o un 6/4.
+CANDIDATE_LENGTHS = [Fraction(n, d) for n, d in ((3, 8), (1, 2), (5, 8), (3, 4), (7, 8), (1, 1), (9, 8), (3, 2), (2, 1))]
 # Costos del ajuste (Viterbi) entre largos de compás. Una voz más larga que el candidato cuesta mucho (se perderían notas);
 # una más corta casi nada, porque Audiveris omite símbolos y deja compases cortos dentro de un compás largo, así que un
 # compás corto no prueba un compás más corto. Cambiar de compás cuesta más que varias voces cortas: un compás más largo
 # se adopta solo cuando varias voces lo exceden en compases seguidos, y uno más corto solo si Audiveris leyó el símbolo.
+# Un compás donde todas las voces se pasan, aunque sea dentro de EXCESS_TOLERANCE, suma COST_EXCESS: una obra en 7/8
+# leída como 3/4 se pasa justo una corchea en cada compás. (Bajar a un compás más corto tras una racha de compases sin
+# llenar se probó y no se adoptó: en Claro de Luna III y la Balada 1 cortaba notas que hoy se conservan.)
 COST_SHORT_PER_QUARTER = Fraction(1, 50)
 COST_EXCESS = Fraction(1)
 EXCESS_TOLERANCE = Fraction(1, 8)  # los errores de ritmo de Audiveris suelen pasarse por una corchea
@@ -138,6 +143,10 @@ def meter_for_length(length: Fraction, preferred: tuple[int, int] | None) -> tup
 
 def length_cost(voice_ends: list[Fraction], length: Fraction) -> Fraction:
     cost = Fraction(0)
+    if voice_ends and min(voice_ends) > length:
+        # todas las voces se pasan, aunque sea dentro de la tolerancia (un 7/8 leído como 3/4 se pasa justo una corchea):
+        # se perderían notas en cada voz, así que cuesta como un exceso
+        cost += COST_EXCESS
     for end in voice_ends:
         if end > length + EXCESS_TOLERANCE:
             cost += COST_EXCESS
@@ -150,7 +159,7 @@ def infer_measure_lengths(voice_ends_per_measure: list[list[Fraction]], explicit
     """Largo de cada compás en redondas: el camino de menor costo entre CANDIDATE_LENGTHS (Viterbi).
 
     `explicit` trae, por compás, el largo que Audiveris leyó de un símbolo de compás en ese mismo compás (si lo leyó);
-    coincidir con él baja el costo. Los compases sin voces no votan y heredan el vecino.
+    coincidir con él baja el costo, salvo que 2 o más voces lo excedan todas. Los compases sin voces no votan y heredan el vecino.
     """
     states = CANDIDATE_LENGTHS
     best: list[dict[Fraction, tuple[Fraction, Fraction | None]]] = []
@@ -158,7 +167,9 @@ def infer_measure_lengths(voice_ends_per_measure: list[list[Fraction]], explicit
         column: dict[Fraction, tuple[Fraction, Fraction | None]] = {}
         for length in states:
             emission = length_cost(ends, length)
-            if explicit[index] == length:
+            # un símbolo que 2 o más voces contradicen pasándose todas está mal leído (Audiveris lee 7/8 como 3/4) y no
+            # da el bono; una sola voz que se pasa puede ser un error de ritmo
+            if explicit[index] == length and not (len(ends) >= 2 and min(ends) > length):
                 emission -= BONUS_EXPLICIT_METER
             if index == 0:
                 column[length] = (emission, None)
