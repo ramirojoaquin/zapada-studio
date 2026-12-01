@@ -8,9 +8,10 @@ from PySide6.QtTest import QTest
 from piano_lab.app import work_loader
 from piano_lab.app.i18n import install_language
 from piano_lab.app.pitch_speed import (
-    HIGH_QUALITY_RESAMPLER, coupled_rate, coupled_speed_percent, plan_audio, transpose_to_pitch_ratio,
+    HIGH_QUALITY_RESAMPLER, STRETCH_FILTER, apply_audio_settings, coupled_rate, coupled_speed_percent, plan_audio,
+    transpose_to_pitch_ratio,
 )
-from piano_lab.app.player import PlayerController, build_mpv_options
+from piano_lab.app.player import PlayerController, build_mpv_options, create_mpv
 from piano_lab.app.practice import PracticeSession
 from piano_lab.app.settings import AppSettings
 from test_audio_only_work import make_media_work
@@ -32,10 +33,18 @@ def english():
 
 
 class FakeMpv:
-    """mpv de mentira: guarda cada propiedad que se le asigna, en orden."""
+    """mpv de mentira: guarda cada propiedad que se le asigna, en orden, y lleva la cadena de filtros `af` que le
+    piden con `command("af", "set", ...)`. Arranca con el filtro de estiramiento, como el mpv de la app."""
 
     def __init__(self) -> None:
         object.__setattr__(self, "assigned", [])
+        object.__setattr__(self, "commands", [])
+        object.__setattr__(self, "af", [{"name": "rubberband"}])
+
+    def command(self, *command) -> None:
+        self.commands.append(command)
+        if command[:2] == ("af", "set"):
+            object.__setattr__(self, "af", [{"name": "rubberband"}] if command[2] else [])
 
     def observe_property(self, *_args) -> None:
         return None
@@ -79,6 +88,72 @@ def test_mpv_arranca_con_el_remuestreo_de_alta_calidad():
     assert build_mpv_options(headless=True)["audio_swresample_o"] == HIGH_QUALITY_RESAMPLER
 
 
+def test_mpv_arranca_en_modo_independiente_con_rubber_band_r3():
+    options = build_mpv_options(headless=True)
+    assert options["af"] == STRETCH_FILTER and options["audio_pitch_correction"] is True
+    assert STRETCH_FILTER.startswith("rubberband=engine=finer:")
+
+
+def chain(controller) -> list[str]:
+    return [entry["name"] for entry in controller.player.af]
+
+
+def test_independiente_estira_con_rubber_band_y_acoplado_no_lleva_filtro(controller):
+    controller.set_speed_percent(80)
+    controller.set_transpose(2)
+    assert chain(controller) == ["rubberband"]
+    controller.set_coupled(True)
+    assert chain(controller) == [] and controller.player.audio_pitch_correction is False
+    controller.set_coupled(False)
+    assert chain(controller) == ["rubberband"] and controller.player.audio_pitch_correction is True
+
+
+def test_cambiar_la_velocidad_o_la_altura_no_rehace_la_cadena_de_filtros(controller):
+    for percent in (95, 90, 100, 105):
+        controller.set_speed_percent(percent)
+    for semitones in (1, 2, 0):
+        controller.set_transpose(semitones)
+    assert controller.player.commands == []
+    assert controller.player.speed == 1.05 and controller.player.pitch == 1.0
+
+
+def test_el_cambio_de_modo_pone_el_filtro_una_sola_vez_y_antes_de_la_velocidad(controller):
+    controller.set_coupled(True)
+    controller.set_transpose(3)
+    controller.set_coupled(False)
+    controller.set_coupled(True)
+    assert controller.player.commands == [("af", "set", ""), ("af", "set", STRETCH_FILTER), ("af", "set", "")]
+
+
+def test_a_100_y_0_semitonos_el_filtro_sigue_puesto(controller):
+    controller.set_speed_percent(100)
+    controller.set_transpose(0)
+    assert chain(controller) == ["rubberband"] and controller.player.commands == []
+
+
+def test_apply_audio_settings_es_idempotente_con_la_cadena(controller):
+    for _ in range(3):
+        apply_audio_settings(controller.player, plan_audio(True, 100, 1))
+    assert controller.player.commands == [("af", "set", "")]
+
+
+def test_mpv_real_aplica_cada_modo_en_su_cadena():
+    player = create_mpv(headless=True)
+    try:
+        assert [entry["name"] for entry in player.af] == ["rubberband"]
+        apply_audio_settings(player, plan_audio(False, 80, 3))
+        assert [entry["name"] for entry in player.af] == ["rubberband"]
+        assert player.speed == pytest.approx(0.8) and player.pitch == pytest.approx(2 ** (3 / 12))
+        assert player.audio_pitch_correction is True
+        apply_audio_settings(player, plan_audio(True, 80, 3))
+        assert list(player.af) == [] and player.audio_pitch_correction is False
+        assert player.pitch == 1.0 and player.speed == pytest.approx(2 ** (3 / 12))
+        apply_audio_settings(player, plan_audio(False, 90, 0))
+        assert [entry["name"] for entry in player.af] == ["rubberband"] and player.speed == pytest.approx(0.9)
+    finally:
+        player.terminate()
+
+
 def test_acoplado_pide_a_mpv_remuestreo_puro(controller):
     controller.set_speed_percent(80)
     controller.player.assigned.clear()
@@ -86,6 +161,7 @@ def test_acoplado_pide_a_mpv_remuestreo_puro(controller):
     controller.set_transpose(-2)
     final = dict(controller.player.assigned)
     assert final["audio_pitch_correction"] is False and final["pitch"] == 1.0
+    assert chain(controller) == []
     assert final["speed"] == pytest.approx(2 ** (-2 / 12))
     assert controller.clock.speed == pytest.approx(2 ** (-2 / 12))
     assert controller.speed_percent == 89
@@ -203,6 +279,7 @@ def test_e2e_el_enlace_acopla_la_transposicion_con_la_velocidad(qtbot, view, tmp
     assert transport.speed_control.value_button.text() == "94%"
     assert view.controller.clock.speed == pytest.approx(2 ** (-1 / 12))
     assert view.controller.player.pitch == 1.0 and view.controller.player.audio_pitch_correction is False
+    assert list(view.controller.player.af) == []
     QTest.mouseClick(transport.transpose_stepper.plus_button, BUTTON)
     QTest.mouseClick(transport.transpose_stepper.plus_button, BUTTON)
     assert transport.speed_control.value_button.text() == "106%"
@@ -211,6 +288,7 @@ def test_e2e_el_enlace_acopla_la_transposicion_con_la_velocidad(qtbot, view, tmp
     assert transport.speed_control.value_button.text() == "105%"
     assert view.controller.clock.speed == pytest.approx(1.05)
     assert view.controller.player.audio_pitch_correction is True
+    assert [entry["name"] for entry in view.controller.player.af] == ["rubberband"]
     assert view.controller.player.pitch == pytest.approx(2 ** (1 / 12))
 
 
