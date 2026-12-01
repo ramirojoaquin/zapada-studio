@@ -52,6 +52,12 @@ PAGE_MARGIN = 14
 CLICK_TOLERANCE_PIXELS = 4
 CURSOR_WIDTH = 3.0
 MESSAGE_PAGE, GRAPHICS_PAGE, NOTES_PAGE = 0, 1, 2  # páginas de la pila del visor
+# Barra en la vista Notes: 16 px a los costados, 12 arriba y abajo (los 12 de abajo separan la barra del cuerpo),
+# la X de 32 px y el separador vertical antes de ella.
+NOTES_BAR_MARGIN = 16
+NOTES_BAR_TOP = 12
+NOTES_CLOSE_SIZE = 32
+BAR_SEPARATOR_HEIGHT = 20
 DEFAULT_TEMPO_QUARTERS_PER_SECOND = 2.0  # 120 negras por minuto cuando no hay tempo.json ni MIDI
 
 
@@ -231,6 +237,8 @@ class ScoreView(QWidget):
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self.setObjectName("ScoreView")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.clock = clock
         self.layout_name = LAYOUT_NOTES
         self._unreliable_reason: str | None = None
@@ -282,18 +290,27 @@ class ScoreView(QWidget):
         self.zoom_in_button = IconButton("ph.magnifying-glass-plus", lambda: self.tr("Zoom in the score"), size=28)
         self.zoom_out_button.clicked.connect(lambda: self.change_zoom(-1))
         self.zoom_in_button.clicked.connect(lambda: self.change_zoom(1))
+        self.layout_control.setProperty("size", "large")
+        self.notes_view = NotesView()
+        self.notes_view.key_changed.connect(self.key_changed)
+        self.bar_separator = QFrame()
+        self.bar_separator.setFixedSize(1, BAR_SEPARATOR_HEIGHT)
+        self.bar_separator.setStyleSheet(f"background: {theme.BORDER.name()};")
         bar = QWidget()
-        bar_layout = QHBoxLayout(bar)
-        bar_layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_3, theme.SPACE_1)
-        bar_layout.setSpacing(theme.SPACE_2)
+        self.bar_layout = QHBoxLayout(bar)
+        self.bar_layout.setSpacing(theme.SPACE_2)
         for widget in (self.layout_control, self.previous_button, self.page_label, self.next_button):
-            bar_layout.addWidget(widget)
-        bar_layout.addStretch(1)
-        bar_layout.addWidget(self.zoom_out_button)
-        bar_layout.addWidget(self.zoom_in_button)
+            self.bar_layout.addWidget(widget)
+        self.bar_layout.addStretch(1)
+        self.bar_layout.addWidget(self.zoom_out_button)
+        self.bar_layout.addWidget(self.zoom_in_button)
+        self.bar_layout.addWidget(self.notes_view.header_controls)
+        self.bar_layout.addSpacing(theme.SPACE_1)
+        self.bar_layout.addWidget(self.bar_separator)
+        self.bar_layout.addSpacing(theme.SPACE_1)
         self.close_button = PanelCloseButton(lambda: self.tr("Hide the staff"), "toggle_score")
         self.close_button.clicked.connect(self.close_requested)
-        bar_layout.addWidget(self.close_button)
+        self.bar_layout.addWidget(self.close_button)
         self.scene = QGraphicsScene(self)
         self.view = ScoreGraphicsView(self.scene)
         self.view.clicked.connect(self._on_clicked)
@@ -315,8 +332,6 @@ class ScoreView(QWidget):
         self.stack = QStackedWidget()
         self.stack.addWidget(message_page)
         self.stack.addWidget(self.view)
-        self.notes_view = NotesView()
-        self.notes_view.key_changed.connect(self.key_changed)
         self.stack.addWidget(self.notes_view)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -354,6 +369,23 @@ class ScoreView(QWidget):
         for widget in (self.zoom_in_button, self.zoom_out_button):
             widget.setVisible(not is_notes)
             widget.setEnabled(is_ready)
+        self._arrange_bar(is_notes)
+
+    def _arrange_bar(self, is_notes: bool) -> None:
+        """En Notes la barra lleva la tonalidad, el separador y la X grande, y el panel entero va sobre la superficie;
+        en Pages y Strip queda la barra compacta de siempre."""
+        self.notes_view.header_controls.setVisible(is_notes)
+        self.bar_separator.setVisible(is_notes)
+        if is_notes:
+            self.bar_layout.setContentsMargins(NOTES_BAR_MARGIN, NOTES_BAR_TOP, NOTES_BAR_MARGIN, NOTES_BAR_TOP)
+        else:
+            self.bar_layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_3, theme.SPACE_1)
+        size = NOTES_CLOSE_SIZE if is_notes else PanelCloseButton.SIZE
+        self.close_button.setFixedSize(size, size)
+        if self.property("layout") != self.layout_name:
+            self.setProperty("layout", self.layout_name)
+            self.style().unpolish(self)
+            self.style().polish(self)
 
     @property
     def state(self) -> str:
@@ -429,9 +461,10 @@ class ScoreView(QWidget):
             return self.tr("Show the score as one continuous strip")
         return self.tr("Show the notes sounding now on a fixed staff")
 
-    def set_notes_source(self, index, is_transcribed: bool) -> None:
-        """Las notas de la fuente principal de la obra, de las que sale el pentagrama fijo y la tonalidad sugerida."""
-        self.notes_view.set_source(index, is_transcribed)
+    def set_notes_source(self, index, is_transcribed: bool, pedal: list[dict] | None = None) -> None:
+        """Las notas de la fuente principal de la obra (de las que salen el pentagrama fijo y la tonalidad sugerida) y
+        sus tramos de pedal derecho."""
+        self.notes_view.set_source(index, is_transcribed, pedal)
 
     def set_staff_key(self, key) -> None:
         self.notes_view.set_key(key)

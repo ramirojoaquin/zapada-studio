@@ -167,6 +167,9 @@ class ChordReading:
     intervals: tuple[str, ...]
     spelled: tuple[SpelledNote, ...]
     interval_name: str | None
+    # Papel de cada nota de `spelled` (misma posición): "R", "3", "7", "#11"... Una nota sola es "R" en todas sus
+    # octavas; un intervalo sin raíz ("interval") y una nota que el acorde no explica quedan con "".
+    roles: tuple[str, ...]
 
 
 # Papel de cada distancia en semitones desde la raíz: etiqueta del grado y letras que se avanzan desde la raíz.
@@ -397,7 +400,8 @@ def read_chord(pitches: Iterable[int], key: Key | None = None) -> ChordReading |
     if len(classes) == 1:
         bass = spell_pitch(bass_midi, key)
         spelled = tuple(spell_pitch(pitch, key) for pitch in sounding)
-        return ChordReading(bass.pitch_class_name(), "note", bass, bass, 0, ("R",), spelled, None)
+        return ChordReading(bass.pitch_class_name(), "note", bass, bass, 0, ("R",), spelled, None,
+                            ("R",) * len(spelled))
 
     if len(classes) == 2:
         pair = _two_class_roots(classes)
@@ -425,7 +429,8 @@ def read_chord(pitches: Iterable[int], key: Key | None = None) -> ChordReading |
         symbol += "/" + bass.pitch_class_name()
     degree_labels = sorted(roles.items(), key=lambda entry: (_degree_number(entry[1][0]), entry[0]))
     return ChordReading(symbol, quality, root, bass, _inversion(roles, (bass_class - root_class) % 12),
-                        tuple(label for _, (label, _) in degree_labels), spelled, None)
+                        tuple(label for _, (label, _) in degree_labels), spelled, None,
+                        tuple(roles.get((pitch - root_class) % 12, ("", 0))[0] for pitch in sounding))
 
 
 def _read_interval(sounding: list[int], key: Key | None) -> ChordReading:
@@ -434,4 +439,4 @@ def _read_interval(sounding: list[int], key: Key | None) -> ChordReading:
     other = next(note for note in spelled if note.midi % 12 != bass.midi % 12)
     name = INTERVAL_NAMES[(other.midi - bass.midi) % 12]
     return ChordReading(f"{bass.pitch_class_name()} {other.pitch_class_name()}", "interval", None, bass, -1, (),
-                        spelled, name)
+                        spelled, name, ("",) * len(spelled))
