@@ -1,0 +1,58 @@
+# Fichas de la familia harmonica. Generado desde el catálogo del prototipo; ver docs/instruments.md.
+
+[[instrument]]
+id = "harmonica_diatonic_10"
+name = "Diatónica de 10 agujeros"
+family = "harmonica"
+description = "Afinación Richter; una por tonalidad; notas dobladas"
+icon = "assets/instruments/harmonica_diatonic_10.svg"
+range_low = "C4"
+range_high = "C7"
+transposition = 0
+holes = 10
+harmonica_kind = "diatonic"
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "holes", "harmonica_kind"]
+
+[[instrument]]
+id = "harmonica_chromatic_12"
+name = "Cromática de 12 agujeros"
+family = "harmonica"
+description = "Botón lateral para el semitono"
+icon = "assets/instruments/harmonica_chromatic_12.svg"
+range_low = "C4"
+range_high = "D7"
+transposition = 0
+holes = 12
+harmonica_kind = "chromatic"
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "holes", "harmonica_kind"]
+
+[[instrument]]
+id = "harmonica_chromatic_16"
+name = "Cromática de 16 agujeros"
+family = "harmonica"
+description = "Botón lateral; una octava más grave"
+icon = "assets/instruments/harmonica_chromatic_16.svg"
+range_low = "C3"
+range_high = "D7"
+transposition = 0
+holes = 16
+harmonica_kind = "chromatic"
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "holes", "harmonica_kind"]

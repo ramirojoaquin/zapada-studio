@@ -1,0 +1,89 @@
+# Piezas de batería: carril (lane) y nota GM de cada golpe. Las 6 de DrumSep son los carriles kick, snare, toms, hihat, ride y crash.
+# gm_note: número de nota de General MIDI, canal 10 (MIDI Manufacturers Association, especificación pública: solo se usan los números).
+# staff_position: posición en el pentagrama de percusión, en pasos desde la línea inferior (0 = línea inferior, 2 = segunda línea,
+# 1 = primer espacio). Convención de notación de batería de práctica común, elaboración propia; a revisar con un músico.
+# Fuente de la nota: MIDI General MIDI Level 1 (MMA). Licencia: especificación pública; sin tabla copiada.
+
+[[piece]]
+id = "kick"
+name = "Bombo"
+lane = "kick"
+gm_note = 36
+staff_position = 1
+
+[[piece]]
+id = "snare"
+name = "Caja"
+lane = "snare"
+gm_note = 38
+staff_position = 4
+
+[[piece]]
+id = "side_stick"
+name = "Aro de caja"
+lane = "snare"
+gm_note = 37
+staff_position = 4
+
+[[piece]]
+id = "tom_high"
+name = "Tom agudo"
+lane = "toms"
+gm_note = 50
+staff_position = 6
+
+[[piece]]
+id = "tom_mid"
+name = "Tom medio"
+lane = "toms"
+gm_note = 47
+staff_position = 5
+
+[[piece]]
+id = "tom_low"
+name = "Tom grave"
+lane = "toms"
+gm_note = 45
+staff_position = 3
+
+[[piece]]
+id = "hihat_closed"
+name = "Hi-hat cerrado"
+lane = "hihat"
+gm_note = 42
+staff_position = 10
+
+[[piece]]
+id = "hihat_open"
+name = "Hi-hat abierto"
+lane = "hihat"
+gm_note = 46
+staff_position = 10
+
+[[piece]]
+id = "hihat_pedal"
+name = "Pedal de hi-hat"
+lane = "hihat"
+gm_note = 44
+staff_position = -2
+
+[[piece]]
+id = "ride"
+name = "Ride"
+lane = "ride"
+gm_note = 51
+staff_position = 9
+
+[[piece]]
+id = "ride_bell"
+name = "Campana del ride"
+lane = "ride"
+gm_note = 53
+staff_position = 9
+
+[[piece]]
+id = "crash"
+name = "Platillo de choque"
+lane = "crash"
+gm_note = 49
+staff_position = 11

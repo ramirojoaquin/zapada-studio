@@ -1,0 +1,118 @@
+# Fichas de la familia voice. Generado desde el catálogo del prototipo; ver docs/instruments.md.
+
+[[instrument]]
+id = "voice_soprano"
+name = "Soprano"
+family = "voice"
+description = "Clave de sol"
+icon = "assets/instruments/voice_soprano.svg"
+range_low = "C4"
+range_high = "C6"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "voice_mezzo"
+name = "Mezzosoprano"
+family = "voice"
+description = "Clave de sol"
+icon = "assets/instruments/voice_mezzo.svg"
+range_low = "A3"
+range_high = "A5"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "voice_contralto"
+name = "Contralto"
+family = "voice"
+description = "Clave de sol"
+icon = "assets/instruments/voice_contralto.svg"
+range_low = "F3"
+range_high = "F5"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "voice_tenor"
+name = "Tenor"
+family = "voice"
+description = "Clave de sol con 8 abajo"
+icon = "assets/instruments/voice_tenor.svg"
+range_low = "C3"
+range_high = "C5"
+transposition = -12
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "voice_baritone"
+name = "Barítono"
+family = "voice"
+description = "Clave de fa"
+icon = "assets/instruments/voice_baritone.svg"
+range_low = "A2"
+range_high = "A4"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "voice_bass"
+name = "Bajo"
+family = "voice"
+description = "Clave de fa"
+icon = "assets/instruments/voice_bass.svg"
+range_low = "E2"
+range_high = "E4"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "voice_choir"
+name = "Coros"
+family = "voice"
+description = "Cada voz con su tesitura; separarlas, por investigar"
+icon = "assets/instruments/voice_choir.svg"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]

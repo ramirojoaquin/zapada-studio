@@ -1,0 +1,46 @@
+# Fichas de la familia generic. Generado desde el catálogo del prototipo; ver docs/instruments.md.
+
+[[instrument]]
+id = "staff"
+name = "Pentagrama"
+family = "generic"
+description = "Clave y transposición salen de la ficha"
+icon = "assets/instruments/staff.svg"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "tablature"
+name = "Tablatura"
+family = "generic"
+description = "Para partes con ficha de cuerdas"
+icon = "assets/instruments/tablature.svg"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "roll"
+name = "Rollo"
+family = "generic"
+description = "Barras en el tiempo, sin instrumento"
+icon = "assets/instruments/roll.svg"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]

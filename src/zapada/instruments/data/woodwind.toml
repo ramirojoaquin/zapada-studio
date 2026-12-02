@@ -1,0 +1,222 @@
+# Fichas de la familia woodwind. Generado desde el catálogo del prototipo; ver docs/instruments.md.
+
+[[instrument]]
+id = "flute"
+name = "Flauta"
+family = "woodwind"
+description = "Sistema Boehm"
+icon = "assets/instruments/flute.svg"
+range_low = "C4"
+range_high = "C7"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "piccolo"
+name = "Flautín"
+family = "woodwind"
+description = "Llaves de la flauta"
+icon = "assets/instruments/piccolo.svg"
+range_low = "D5"
+range_high = "C8"
+transposition = 12
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "recorder_soprano"
+name = "Flauta dulce soprano"
+family = "woodwind"
+description = "Digitación barroca o alemana"
+icon = "assets/instruments/recorder_soprano.svg"
+range_low = "C5"
+range_high = "D7"
+transposition = 12
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "quena"
+name = "Quena"
+family = "woodwind"
+description = "6 agujeros adelante y 1 atrás"
+icon = "assets/instruments/quena.svg"
+range_low = "G4"
+range_high = "A6"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "clarinet_bb"
+name = "Clarinete en Sib"
+family = "woodwind"
+description = "Sistema Boehm u Oehler"
+icon = "assets/instruments/clarinet_bb.svg"
+range_low = "D3"
+range_high = "Bb6"
+transposition = -2
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "bass_clarinet"
+name = "Clarinete bajo"
+family = "woodwind"
+description = "Escrito en clave de sol"
+icon = "assets/instruments/bass_clarinet.svg"
+range_low = "C#2"
+range_high = "F5"
+transposition = -14
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "oboe"
+name = "Oboe"
+family = "woodwind"
+description = "Doble lengüeta"
+icon = "assets/instruments/oboe.svg"
+range_low = "Bb3"
+range_high = "A6"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "english_horn"
+name = "Corno inglés"
+family = "woodwind"
+description = "Doble lengüeta"
+icon = "assets/instruments/english_horn.svg"
+range_low = "E3"
+range_high = "C6"
+transposition = -7
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "bassoon"
+name = "Fagot"
+family = "woodwind"
+description = "Claves de fa y de tenor"
+icon = "assets/instruments/bassoon.svg"
+range_low = "Bb1"
+range_high = "E5"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "sax_soprano"
+name = "Saxo soprano"
+family = "woodwind"
+description = "Llaves de saxo"
+icon = "assets/instruments/sax_soprano.svg"
+range_low = "Ab3"
+range_high = "E6"
+transposition = -2
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "sax_alto"
+name = "Saxo alto"
+family = "woodwind"
+description = "Llaves de saxo"
+icon = "assets/instruments/sax_alto.svg"
+range_low = "C#3"
+range_high = "A5"
+transposition = -9
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "sax_tenor"
+name = "Saxo tenor"
+family = "woodwind"
+description = "Llaves de saxo"
+icon = "assets/instruments/sax_tenor.svg"
+range_low = "Ab2"
+range_high = "E5"
+transposition = -14
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "sax_baritone"
+name = "Saxo barítono"
+family = "woodwind"
+description = "Llaves de saxo, con A grave"
+icon = "assets/instruments/sax_baritone.svg"
+range_low = "C2"
+range_high = "A4"
+transposition = -21
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
