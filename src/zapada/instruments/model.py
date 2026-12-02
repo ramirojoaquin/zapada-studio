@@ -13,7 +13,7 @@ TRANSPOSITION_VALUES = (0, 12, 24, -2, -7, -9, -12, -14, -21)
 # Campos de la ficha que llevan datos y necesitan una fuente que los cubra.
 COVERABLE_FIELDS = (
     "range", "transposition", "description", "tuning", "strings", "frets", "valves", "slide_positions",
-    "harmonic_base", "trigger_base", "holes", "harmonica_kind", "layout",
+    "harmonic_base", "trigger_base", "holes", "harmonica_kind", "layout", "fingering_table",
 )
 HARMONICA_KINDS = ("diatonic", "chromatic")
 ICON_DIRECTORY = "assets/instruments"
@@ -63,6 +63,7 @@ class Instrument:
     holes: int | None
     harmonica_kind: str | None
     layout: str | None
+    fingering_table: str | None
     musician_review: bool
     sources: tuple[Source, ...]
 
@@ -164,6 +165,8 @@ def _check_family_fields(instrument: Instrument, context: str) -> None:
         raise _fail(context, "una armónica necesita holes, harmonica_kind y layout")
     if instrument.harmonica_kind is not None and instrument.harmonica_kind not in HARMONICA_KINDS:
         raise _fail(context, f"harmonica_kind debe ser {HARMONICA_KINDS}")
+    if instrument.fingering_table is not None and family != "woodwind":
+        raise _fail(context, "fingering_table solo va en una madera")
 
 
 def parse_instrument(raw: dict[str, Any], family: str, source_file: str) -> Instrument:
@@ -214,6 +217,7 @@ def parse_instrument(raw: dict[str, Any], family: str, source_file: str) -> Inst
         holes=_optional_int(raw, "holes", context, 1, 16),
         harmonica_kind=raw.get("harmonica_kind"),
         layout=raw.get("layout"),
+        fingering_table=raw.get("fingering_table"),
         musician_review=musician_review,
         sources=_parse_sources(raw, context),
     )
@@ -223,7 +227,7 @@ def parse_instrument(raw: dict[str, Any], family: str, source_file: str) -> Inst
         fields_present.add("range")
     if instrument.tunings:
         fields_present.add("strings")
-    for field in ("frets", "valves", "slide_positions", "holes", "harmonica_kind", "layout"):
+    for field in ("frets", "valves", "slide_positions", "holes", "harmonica_kind", "layout", "fingering_table"):
         if raw.get(field) is not None:
             fields_present.add(field)
     if "harmonic_base" in raw:

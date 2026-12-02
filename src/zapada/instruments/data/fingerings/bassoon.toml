@@ -1,0 +1,294 @@
+# Tabla de digitación: fagot sistema Heckel, de Sib1 a Re4 (el registro de tenor queda fuera).
+# Fuente: Zapada, elaboración propia (GPL-3.0-or-later), escrita desde el conocimiento del instrumento, sin copiar
+# ninguna tabla de terceros. A revisar con un músico: las digitaciones con `doubt` quedan marcadas en duda.
+# Notas escritas (lo que lee el músico). keys = llaves apretadas o agujeros tapados; half = agujeros a medio tapar.
+# x e y son posiciones dibujadas del diagrama (x a lo ancho, y a lo largo del cuerpo, desde la boquilla).
+# Formato: docs/instruments.md.
+
+
+name = "Fagot sistema Heckel"
+low = "Bb1"
+high = "D4"
+register_keys = ["flick-a", "flick-c"]
+
+[[key]]
+id = "flick-c"
+name = "Do agudo (pulgar izquierdo, al ataque)"
+x = 22
+y = 22
+
+[[key]]
+id = "flick-a"
+name = "La agudo (pulgar izquierdo, al ataque)"
+x = 22
+y = 32
+
+[[key]]
+id = "whisper"
+name = "Pianissimo (pulgar izquierdo)"
+x = 30
+y = 42
+
+[[key]]
+id = "c-sharp"
+name = "Do# (pulgar izquierdo)"
+x = 38
+y = 52
+
+[[key]]
+id = "low-d"
+name = "Re grave (pulgar izquierdo)"
+x = 30
+y = 60
+
+[[key]]
+id = "low-c"
+name = "Do grave (pulgar izquierdo)"
+x = 24
+y = 68
+
+[[key]]
+id = "low-b"
+name = "Si grave (pulgar izquierdo)"
+x = 30
+y = 76
+
+[[key]]
+id = "low-b-flat"
+name = "Sib grave (pulgar izquierdo)"
+x = 24
+y = 84
+
+[[key]]
+id = "lh1"
+name = "Índice izquierdo (medio agujero)"
+x = 50
+y = 45
+
+[[key]]
+id = "lh2"
+name = "Medio izquierdo"
+x = 50
+y = 62
+
+[[key]]
+id = "lh3"
+name = "Anular izquierdo"
+x = 50
+y = 80
+
+[[key]]
+id = "e-flat"
+name = "Mib (meñique izquierdo)"
+x = 40
+y = 92
+
+[[key]]
+id = "rh-e"
+name = "Mi grave (pulgar derecho)"
+x = 70
+y = 120
+
+[[key]]
+id = "rh-f-sharp"
+name = "Fa# (pulgar derecho)"
+x = 76
+y = 128
+
+[[key]]
+id = "rh-b-flat"
+name = "Sib (pulgar derecho)"
+x = 70
+y = 136
+
+[[key]]
+id = "rh1"
+name = "Índice derecho"
+x = 50
+y = 130
+
+[[key]]
+id = "rh2"
+name = "Medio derecho"
+x = 50
+y = 148
+
+[[key]]
+id = "rh3"
+name = "Anular derecho"
+x = 50
+y = 166
+
+[[key]]
+id = "rh-f"
+name = "Fa (meñique derecho)"
+x = 62
+y = 180
+
+[[key]]
+id = "rh-g-sharp"
+name = "Sol# (meñique derecho)"
+x = 68
+y = 188
+
+[[fingering]]
+note = "Bb1"
+register = 1
+keys = ["whisper", "low-b-flat", "lh1", "lh2", "lh3", "rh-e", "rh1", "rh2", "rh3", "rh-f"]
+doubt = "Qué llaves graves del pulgar izquierdo se mantienen juntas cambia según el fagot."
+
+[[fingering]]
+note = "B1"
+register = 1
+keys = ["whisper", "low-b", "lh1", "lh2", "lh3", "rh-e", "rh1", "rh2", "rh3", "rh-f"]
+doubt = "Qué llaves graves del pulgar izquierdo se mantienen juntas cambia según el fagot."
+
+[[fingering]]
+note = "C2"
+register = 1
+keys = ["whisper", "low-c", "lh1", "lh2", "lh3", "rh-e", "rh1", "rh2", "rh3", "rh-f"]
+doubt = "Qué llaves graves del pulgar izquierdo se mantienen juntas cambia según el fagot."
+
+[[fingering]]
+note = "C#2"
+register = 1
+keys = ["whisper", "low-c", "c-sharp", "lh1", "lh2", "lh3", "rh-e", "rh1", "rh2", "rh3", "rh-f"]
+doubt = "Do#2: a confirmar con qué dedo va la llave de Do#."
+
+[[fingering]]
+note = "D2"
+register = 1
+keys = ["whisper", "low-d", "lh1", "lh2", "lh3", "rh-e", "rh1", "rh2", "rh3", "rh-f"]
+
+[[fingering]]
+note = "Eb2"
+register = 1
+keys = ["whisper", "low-d", "e-flat", "lh1", "lh2", "lh3", "rh-e", "rh1", "rh2", "rh3", "rh-f"]
+doubt = "Mib2: a confirmar con qué dedo va la llave de Mib."
+
+[[fingering]]
+note = "E2"
+register = 1
+keys = ["whisper", "lh1", "lh2", "lh3", "rh-e", "rh1", "rh2", "rh3", "rh-f"]
+
+[[fingering]]
+note = "F2"
+register = 1
+keys = ["whisper", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "rh-f"]
+
+[[fingering]]
+note = "F#2"
+register = 1
+keys = ["whisper", "lh1", "lh2", "lh3", "rh-f-sharp", "rh1", "rh2", "rh3"]
+
+[[fingering]]
+note = "G2"
+register = 1
+keys = ["whisper", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3"]
+
+[[fingering]]
+note = "G#2"
+register = 1
+keys = ["whisper", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "rh-g-sharp"]
+
+[[fingering]]
+note = "A2"
+register = 1
+keys = ["whisper", "lh1", "lh2", "lh3", "rh1", "rh2"]
+
+[[fingering]]
+note = "Bb2"
+register = 1
+keys = ["whisper", "lh1", "lh2", "lh3", "rh-b-flat", "rh1"]
+
+[[fingering]]
+note = "B2"
+register = 1
+keys = ["whisper", "lh1", "lh2", "lh3", "rh1"]
+
+[[fingering]]
+note = "C3"
+register = 1
+keys = ["whisper", "lh1", "lh2", "lh3"]
+
+[[fingering]]
+note = "C#3"
+register = 1
+keys = ["whisper", "c-sharp", "lh1", "lh2", "lh3"]
+doubt = "Do#3: a confirmar la llave y los dedos."
+
+[[fingering]]
+note = "D3"
+register = 1
+keys = ["whisper", "lh1", "lh2"]
+
+[[fingering]]
+note = "Eb3"
+register = 1
+keys = ["whisper", "lh1", "lh2", "e-flat"]
+doubt = "Mib3: a confirmar la llave y los dedos."
+
+[[fingering]]
+note = "E3"
+register = 1
+keys = ["whisper", "lh1"]
+
+[[fingering]]
+note = "F3"
+register = 1
+keys = ["whisper", "rh1", "rh2", "rh3", "rh-f"]
+doubt = "Fa3: mano izquierda abierta y la derecha tapada, a confirmar."
+
+[[fingering]]
+note = "F#3"
+register = 2
+keys = ["lh2", "lh3", "rh-f-sharp", "rh1", "rh2", "rh3"]
+half = ["lh1"]
+
+[[fingering]]
+note = "G3"
+register = 2
+keys = ["lh2", "lh3", "rh1", "rh2", "rh3"]
+half = ["lh1"]
+
+[[fingering]]
+note = "G#3"
+register = 2
+keys = ["lh2", "lh3", "rh1", "rh2", "rh3", "rh-g-sharp"]
+half = ["lh1"]
+
+[[fingering]]
+note = "A3"
+register = 2
+keys = ["flick-a", "lh1", "lh2", "lh3", "rh1", "rh2"]
+doubt = "La3: la llave de La agudo se toca al ataque; a confirmar."
+
+[[fingering]]
+note = "Bb3"
+register = 2
+keys = ["lh1", "lh2", "lh3", "rh-b-flat", "rh1"]
+doubt = "Sib3: a confirmar si suma llave al ataque."
+
+[[fingering]]
+note = "B3"
+register = 2
+keys = ["lh1", "lh2", "lh3", "rh1"]
+doubt = "Si3: a confirmar si suma llave al ataque."
+
+[[fingering]]
+note = "C4"
+register = 2
+keys = ["flick-c", "lh1", "lh2", "lh3"]
+doubt = "Do4: a confirmar la llave al ataque."
+
+[[fingering]]
+note = "C#4"
+register = 2
+keys = ["c-sharp", "lh1", "lh2"]
+doubt = "Do#4: a confirmar."
+
+[[fingering]]
+note = "D4"
+register = 2
+keys = ["flick-c", "lh1", "lh2"]
+doubt = "Re4: a confirmar la llave al ataque."

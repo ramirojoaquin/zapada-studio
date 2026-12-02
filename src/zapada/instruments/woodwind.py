@@ -1,13 +1,15 @@
-"""Maderas (VIS-14 y las demás maderas): nota escrita y sonora, y sugerencia de tipo de saxo por registro. Lógica pura.
+"""Maderas (VIS-14 y las demás maderas): nota escrita y sonora, digitación por nota y sugerencia de tipo de saxo.
 
-La digitación nota por nota no entra en esta versión: no hay tabla de digitación con licencia que se pueda usar (ver
-docs/instruments.md). El puntaje de timbre queda como enganche: timbre_score recibe el id del instrumento y devuelve 0 a 1.
+La digitación sale de la tabla de la ficha (data/fingerings, ver docs/instruments.md), en nota escrita. El puntaje de
+timbre queda como enganche: timbre_score recibe el id del instrumento y devuelve 0 a 1.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Callable, Sequence
 
+from zapada.instruments.catalog import load_fingering_table
+from zapada.instruments.fingering_tables import WoodwindFingering
 from zapada.instruments.model import Instrument
 from zapada.instruments.range_rule import RangeAdjustment, fit_to_range
 
@@ -23,6 +25,14 @@ def sounding_from_written(instrument: Instrument, written_midi: int) -> int:
 def written_from_sounding(instrument: Instrument, sounding_midi: int) -> int:
     """Nota escrita que hay que leer para sonar esa altura real."""
     return sounding_midi - instrument.transposition
+
+
+def woodwind_fingerings(instrument: Instrument, sounding_midi: int) -> tuple[WoodwindFingering, ...]:
+    """Digitaciones de la altura real en ese instrumento, la principal primero. Vacío sin tabla o fuera de la tabla."""
+    if instrument.fingering_table is None:
+        return ()
+    table = load_fingering_table(instrument.fingering_table)
+    return table.fingerings_for(written_from_sounding(instrument, sounding_midi))
 
 
 @dataclass(frozen=True)

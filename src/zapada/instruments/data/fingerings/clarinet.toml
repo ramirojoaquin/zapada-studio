@@ -1,0 +1,359 @@
+# Tabla de digitación: clarinete en Sib sistema Boehm (17 llaves y 6 anillos), de Mi3 a Do6 escritos, con registro y laterales.
+# Fuente: Zapada, elaboración propia (GPL-3.0-or-later), escrita desde el conocimiento del instrumento, sin copiar
+# ninguna tabla de terceros. A revisar con un músico: las digitaciones con `doubt` quedan marcadas en duda.
+# Notas escritas (lo que lee el músico). keys = llaves apretadas o agujeros tapados; half = agujeros a medio tapar.
+# x e y son posiciones dibujadas del diagrama (x a lo ancho, y a lo largo del cuerpo, desde la boquilla).
+# Formato: docs/instruments.md.
+
+
+name = "Clarinete sistema Boehm"
+low = "E3"
+high = "C6"
+register_keys = ["register"]
+
+[[key]]
+id = "register"
+name = "Llave de registro (pulgar izquierdo)"
+x = 22
+y = 40
+
+[[key]]
+id = "thumb"
+name = "Agujero del pulgar izquierdo"
+x = 30
+y = 50
+
+[[key]]
+id = "a-key"
+name = "La (índice izquierdo, arriba)"
+x = 56
+y = 26
+
+[[key]]
+id = "g-sharp"
+name = "Sol# (índice izquierdo, costado)"
+x = 62
+y = 36
+
+[[key]]
+id = "lh1"
+name = "Índice izquierdo"
+x = 50
+y = 50
+
+[[key]]
+id = "sliver"
+name = "Mib/Sib de horquilla (índice izquierdo)"
+x = 40
+y = 58
+
+[[key]]
+id = "lh2"
+name = "Medio izquierdo"
+x = 50
+y = 70
+
+[[key]]
+id = "lh3"
+name = "Anular izquierdo"
+x = 50
+y = 90
+
+[[key]]
+id = "lh-e-b"
+name = "Mi/Si (meñique izquierdo)"
+x = 28
+y = 100
+
+[[key]]
+id = "lh-f-c"
+name = "Fa/Do (meñique izquierdo)"
+x = 22
+y = 108
+
+[[key]]
+id = "lh-f-sharp-c-sharp"
+name = "Fa#/Do# (meñique izquierdo)"
+x = 30
+y = 114
+
+[[key]]
+id = "side-1"
+name = "Llave lateral 1 (trino, mano derecha)"
+x = 76
+y = 108
+
+[[key]]
+id = "side-2"
+name = "Llave lateral 2 (trino, mano derecha)"
+x = 76
+y = 120
+
+[[key]]
+id = "side-eb-bb"
+name = "Llave lateral Mib/Sib (mano derecha)"
+x = 76
+y = 134
+
+[[key]]
+id = "rh1"
+name = "Índice derecho"
+x = 50
+y = 130
+
+[[key]]
+id = "rh2"
+name = "Medio derecho"
+x = 50
+y = 150
+
+[[key]]
+id = "rh3"
+name = "Anular derecho"
+x = 50
+y = 170
+
+[[key]]
+id = "c-sharp-g-sharp"
+name = "Do#/Sol# (meñique derecho)"
+x = 60
+y = 182
+
+[[key]]
+id = "rh-e-b"
+name = "Mi/Si (meñique derecho)"
+x = 66
+y = 192
+
+[[key]]
+id = "rh-f-c"
+name = "Fa/Do (meñique derecho)"
+x = 72
+y = 200
+
+[[key]]
+id = "rh-a-flat-e-flat"
+name = "Lab/Mib (meñique derecho)"
+x = 60
+y = 206
+
+[[fingering]]
+note = "E3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-e-b"]
+
+[[fingering]]
+note = "E3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "rh-e-b"]
+alternate = true
+label = "Mi con meñique derecho"
+
+[[fingering]]
+note = "F3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "rh-f-c"]
+
+[[fingering]]
+note = "F3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-f-c"]
+alternate = true
+label = "Fa con meñique izquierdo"
+doubt = "No todos los clarinetes Boehm tienen Fa/Do para el meñique izquierdo."
+
+[[fingering]]
+note = "F#3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-f-sharp-c-sharp"]
+
+[[fingering]]
+note = "G3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3"]
+
+[[fingering]]
+note = "G#3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "rh-a-flat-e-flat"]
+
+[[fingering]]
+note = "A3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2"]
+
+[[fingering]]
+note = "Bb3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1"]
+
+[[fingering]]
+note = "B3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh2"]
+doubt = "Horquilla con el medio derecho; algunas tablas dan una llave lateral."
+
+[[fingering]]
+note = "C4"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3"]
+
+[[fingering]]
+note = "C#4"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "c-sharp-g-sharp"]
+doubt = "La llave Do#/Sol# cambia de lugar según el modelo."
+
+[[fingering]]
+note = "D4"
+register = 1
+keys = ["thumb", "lh1", "lh2"]
+
+[[fingering]]
+note = "Eb4"
+register = 1
+keys = ["thumb", "lh1", "side-eb-bb"]
+
+[[fingering]]
+note = "Eb4"
+register = 1
+keys = ["thumb", "lh1", "sliver"]
+alternate = true
+label = "Mib de horquilla"
+
+[[fingering]]
+note = "E4"
+register = 1
+keys = ["thumb", "lh1"]
+
+[[fingering]]
+note = "F4"
+register = 1
+keys = ["thumb"]
+
+[[fingering]]
+note = "F#4"
+register = 1
+keys = ["lh1"]
+
+[[fingering]]
+note = "G4"
+register = 1
+keys = []
+
+[[fingering]]
+note = "G#4"
+register = 1
+keys = ["g-sharp"]
+
+[[fingering]]
+note = "A4"
+register = 1
+keys = ["a-key"]
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["a-key", "register"]
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["a-key", "side-1", "side-2"]
+alternate = true
+label = "Sib de garganta con laterales"
+doubt = "Qué llaves laterales se suman cambia según la escuela."
+
+[[fingering]]
+note = "B4"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-e-b"]
+
+[[fingering]]
+note = "B4"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "rh-e-b"]
+alternate = true
+label = "Mi con meñique derecho"
+
+[[fingering]]
+note = "C5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "rh-f-c"]
+
+[[fingering]]
+note = "C5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-f-c"]
+alternate = true
+label = "Fa con meñique izquierdo"
+doubt = "No todos los clarinetes Boehm tienen Fa/Do para el meñique izquierdo."
+
+[[fingering]]
+note = "C#5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-f-sharp-c-sharp"]
+
+[[fingering]]
+note = "D5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3"]
+
+[[fingering]]
+note = "Eb5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "rh-a-flat-e-flat"]
+
+[[fingering]]
+note = "E5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1", "rh2"]
+
+[[fingering]]
+note = "F5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1"]
+
+[[fingering]]
+note = "F#5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh2"]
+doubt = "Horquilla con el medio derecho; algunas tablas dan una llave lateral."
+
+[[fingering]]
+note = "G5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3"]
+
+[[fingering]]
+note = "Ab5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "c-sharp-g-sharp"]
+doubt = "La llave Do#/Sol# cambia de lugar según el modelo."
+
+[[fingering]]
+note = "A5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2"]
+
+[[fingering]]
+note = "Bb5"
+register = 2
+keys = ["register", "thumb", "lh1", "side-eb-bb"]
+
+[[fingering]]
+note = "Bb5"
+register = 2
+keys = ["register", "thumb", "lh1", "sliver"]
+alternate = true
+label = "Mib de horquilla"
+
+[[fingering]]
+note = "B5"
+register = 2
+keys = ["register", "thumb", "lh1"]
+
+[[fingering]]
+note = "C6"
+register = 2
+keys = ["register", "thumb"]

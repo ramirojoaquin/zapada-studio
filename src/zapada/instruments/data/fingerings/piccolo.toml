@@ -1,0 +1,19 @@
+# Tabla de digitación: flautín: la tabla de la flauta sin el pie de Do (de Re4 a Do7 escritos).
+# Fuente: Zapada, elaboración propia (GPL-3.0-or-later), escrita desde el conocimiento del instrumento, sin copiar
+# ninguna tabla de terceros. A revisar con un músico: las digitaciones con `doubt` quedan marcadas en duda.
+# Notas escritas (lo que lee el músico). keys = llaves apretadas o agujeros tapados; half = agujeros a medio tapar.
+# x e y son posiciones dibujadas del diagrama (x a lo ancho, y a lo largo del cuerpo, desde la boquilla).
+# Formato: docs/instruments.md.
+
+
+extends = "flute"
+name = "Flautín"
+low = "D4"
+high = "C7"
+drop_keys = ["low-c", "low-c-sharp"]
+
+[[fingering]]
+note = "B6"
+register = 3
+keys = ["thumb-b", "lh1", "lh3", "rh2", "e-flat"]
+doubt = "Si6 del flautín: sin pie de Do el meñique queda en Mib; las digitaciones agudas cambian entre modelos."

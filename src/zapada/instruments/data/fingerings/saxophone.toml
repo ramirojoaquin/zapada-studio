@@ -1,0 +1,352 @@
+# Tabla de digitación: saxofón (soprano, alto y tenor), sistema Boehm de saxo moderno, del Sib grave al Fa# agudo escritos.
+# Fuente: Zapada, elaboración propia (GPL-3.0-or-later), escrita desde el conocimiento del instrumento, sin copiar
+# ninguna tabla de terceros. A revisar con un músico: las digitaciones con `doubt` quedan marcadas en duda.
+# Notas escritas (lo que lee el músico). keys = llaves apretadas o agujeros tapados; half = agujeros a medio tapar.
+# x e y son posiciones dibujadas del diagrama (x a lo ancho, y a lo largo del cuerpo, desde la boquilla).
+# Formato: docs/instruments.md.
+
+
+name = "Saxofón, sistema moderno"
+low = "Bb3"
+high = "F#6"
+register_keys = ["octave"]
+
+[[key]]
+id = "octave"
+name = "Llave de octava (pulgar izquierdo)"
+x = 20
+y = 40
+
+[[key]]
+id = "front-f"
+name = "Fa frontal (índice izquierdo)"
+x = 56
+y = 36
+
+[[key]]
+id = "palm-d"
+name = "Palma Re (mano izquierda)"
+x = 80
+y = 30
+
+[[key]]
+id = "palm-eb"
+name = "Palma Mib (mano izquierda)"
+x = 88
+y = 42
+
+[[key]]
+id = "palm-f"
+name = "Palma Fa (mano izquierda)"
+x = 80
+y = 54
+
+[[key]]
+id = "lh1"
+name = "Índice izquierdo (Si)"
+x = 50
+y = 50
+
+[[key]]
+id = "bis"
+name = "Sib bis (entre índice y medio izquierdos)"
+x = 50
+y = 62
+
+[[key]]
+id = "lh2"
+name = "Medio izquierdo (La)"
+x = 50
+y = 75
+
+[[key]]
+id = "lh3"
+name = "Anular izquierdo (Sol)"
+x = 50
+y = 95
+
+[[key]]
+id = "g-sharp"
+name = "Sol# (meñique izquierdo)"
+x = 30
+y = 105
+
+[[key]]
+id = "low-c-sharp"
+name = "Do# grave (meñique izquierdo)"
+x = 22
+y = 115
+
+[[key]]
+id = "low-b"
+name = "Si grave (meñique izquierdo)"
+x = 30
+y = 123
+
+[[key]]
+id = "low-b-flat"
+name = "Sib grave (meñique izquierdo)"
+x = 22
+y = 131
+
+[[key]]
+id = "side-e"
+name = "Mi agudo lateral (mano derecha)"
+x = 78
+y = 135
+
+[[key]]
+id = "side-c"
+name = "Do lateral (mano derecha)"
+x = 78
+y = 150
+
+[[key]]
+id = "side-b-flat"
+name = "Sib lateral (mano derecha)"
+x = 78
+y = 162
+
+[[key]]
+id = "high-f-sharp"
+name = "Fa# agudo (mano derecha)"
+x = 78
+y = 180
+
+[[key]]
+id = "rh1"
+name = "Índice derecho (Fa)"
+x = 50
+y = 160
+
+[[key]]
+id = "rh2"
+name = "Medio derecho (Mi)"
+x = 50
+y = 180
+
+[[key]]
+id = "rh3"
+name = "Anular derecho (Re)"
+x = 50
+y = 200
+
+[[key]]
+id = "low-e-flat"
+name = "Mib grave (meñique derecho)"
+x = 62
+y = 218
+
+[[key]]
+id = "low-c"
+name = "Do grave (meñique derecho)"
+x = 62
+y = 232
+
+[[fingering]]
+note = "Bb3"
+register = 1
+keys = ["lh1", "lh2", "lh3", "low-b-flat", "rh1", "rh2", "rh3", "low-c"]
+
+[[fingering]]
+note = "B3"
+register = 1
+keys = ["lh1", "lh2", "lh3", "low-b", "rh1", "rh2", "rh3", "low-c"]
+
+[[fingering]]
+note = "C4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "low-c"]
+
+[[fingering]]
+note = "C#4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "low-c-sharp", "rh1", "rh2", "rh3", "low-c"]
+
+[[fingering]]
+note = "D4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2", "rh3"]
+
+[[fingering]]
+note = "Eb4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "low-e-flat"]
+
+[[fingering]]
+note = "E4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2"]
+
+[[fingering]]
+note = "F4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1"]
+
+[[fingering]]
+note = "F#4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh2"]
+
+[[fingering]]
+note = "G4"
+register = 1
+keys = ["lh1", "lh2", "lh3"]
+
+[[fingering]]
+note = "G#4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "g-sharp"]
+
+[[fingering]]
+note = "A4"
+register = 1
+keys = ["lh1", "lh2"]
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["lh1", "bis"]
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["lh1", "rh1"]
+alternate = true
+label = "Sib 1 y 1"
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["lh1", "side-b-flat"]
+alternate = true
+label = "Sib lateral"
+
+[[fingering]]
+note = "B4"
+register = 1
+keys = ["lh1"]
+
+[[fingering]]
+note = "C5"
+register = 1
+keys = ["lh2"]
+
+[[fingering]]
+note = "C5"
+register = 1
+keys = ["lh1", "side-c"]
+alternate = true
+label = "Do lateral"
+
+[[fingering]]
+note = "C#5"
+register = 1
+keys = []
+
+[[fingering]]
+note = "D5"
+register = 2
+keys = ["octave", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3"]
+
+[[fingering]]
+note = "Eb5"
+register = 2
+keys = ["octave", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "low-e-flat"]
+
+[[fingering]]
+note = "E5"
+register = 2
+keys = ["octave", "lh1", "lh2", "lh3", "rh1", "rh2"]
+
+[[fingering]]
+note = "F5"
+register = 2
+keys = ["octave", "lh1", "lh2", "lh3", "rh1"]
+
+[[fingering]]
+note = "F#5"
+register = 2
+keys = ["octave", "lh1", "lh2", "lh3", "rh2"]
+
+[[fingering]]
+note = "G5"
+register = 2
+keys = ["octave", "lh1", "lh2", "lh3"]
+
+[[fingering]]
+note = "Ab5"
+register = 2
+keys = ["octave", "lh1", "lh2", "lh3", "g-sharp"]
+
+[[fingering]]
+note = "A5"
+register = 2
+keys = ["octave", "lh1", "lh2"]
+
+[[fingering]]
+note = "Bb5"
+register = 2
+keys = ["octave", "lh1", "bis"]
+
+[[fingering]]
+note = "Bb5"
+register = 2
+keys = ["octave", "lh1", "rh1"]
+alternate = true
+label = "Sib 1 y 1"
+
+[[fingering]]
+note = "Bb5"
+register = 2
+keys = ["octave", "lh1", "side-b-flat"]
+alternate = true
+label = "Sib lateral"
+
+[[fingering]]
+note = "B5"
+register = 2
+keys = ["octave", "lh1"]
+
+[[fingering]]
+note = "C6"
+register = 2
+keys = ["octave", "lh2"]
+
+[[fingering]]
+note = "C6"
+register = 2
+keys = ["octave", "lh1", "side-c"]
+alternate = true
+label = "Do lateral"
+
+[[fingering]]
+note = "C#6"
+register = 2
+keys = ["octave"]
+
+[[fingering]]
+note = "D6"
+register = 3
+keys = ["octave", "palm-d"]
+
+[[fingering]]
+note = "Eb6"
+register = 3
+keys = ["octave", "palm-d", "palm-eb"]
+
+[[fingering]]
+note = "E6"
+register = 3
+keys = ["octave", "palm-d", "palm-eb", "side-e"]
+
+[[fingering]]
+note = "F6"
+register = 3
+keys = ["octave", "palm-d", "palm-eb", "palm-f"]
+
+[[fingering]]
+note = "F#6"
+register = 3
+keys = ["octave", "palm-d", "palm-eb", "palm-f", "high-f-sharp"]
+doubt = "Algunos modelos piden además el Mi lateral; muchos sopranos no tienen llave de Fa# agudo."

@@ -40,13 +40,16 @@ def _bowed(instrument: Instrument, events: Events) -> tuple:
 
 
 def _woodwind(instrument: Instrument, events: Events) -> tuple:
-    return tuple(
-        tuple(
-            (midi, woodwind.written_from_sounding(instrument, midi), fit_to_range(midi, instrument.range_low, instrument.range_high))
-            for midi in event
-        )
-        for event in events
-    )
+    """Por nota: altura real, nota escrita, ajuste al rango y digitaciones de la nota ya ajustada."""
+    results = []
+    for event in events:
+        notes = []
+        for midi in event:
+            fit = fit_to_range(midi, instrument.range_low, instrument.range_high)
+            fingerings = woodwind.woodwind_fingerings(instrument, fit.midi)
+            notes.append((midi, woodwind.written_from_sounding(instrument, midi), fit, fingerings))
+        results.append(tuple(notes))
+    return tuple(results)
 
 
 def _brass(instrument: Instrument, events: Events) -> tuple:

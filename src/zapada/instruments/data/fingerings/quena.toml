@@ -1,0 +1,205 @@
+# Tabla de digitación: quena en Sol, 6 agujeros adelante y 1 atrás, de Sol4 a La6.
+# Fuente: Zapada, elaboración propia (GPL-3.0-or-later), escrita desde el conocimiento del instrumento, sin copiar
+# ninguna tabla de terceros. A revisar con un músico: las digitaciones con `doubt` quedan marcadas en duda.
+# Notas escritas (lo que lee el músico). keys = llaves apretadas o agujeros tapados; half = agujeros a medio tapar.
+# x e y son posiciones dibujadas del diagrama (x a lo ancho, y a lo largo del cuerpo, desde la boquilla).
+# Formato: docs/instruments.md.
+
+
+name = "Quena en Sol"
+low = "G4"
+high = "A6"
+
+[[key]]
+id = "thumb"
+name = "Pulgar izquierdo (agujero trasero)"
+x = 30
+y = 40
+
+[[key]]
+id = "lh1"
+name = "Índice izquierdo"
+x = 50
+y = 50
+
+[[key]]
+id = "lh2"
+name = "Medio izquierdo"
+x = 50
+y = 70
+
+[[key]]
+id = "lh3"
+name = "Anular izquierdo"
+x = 50
+y = 90
+
+[[key]]
+id = "rh1"
+name = "Índice derecho"
+x = 50
+y = 120
+
+[[key]]
+id = "rh2"
+name = "Medio derecho"
+x = 50
+y = 140
+
+[[key]]
+id = "rh3"
+name = "Anular derecho"
+x = 50
+y = 160
+
+[[fingering]]
+note = "G4"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3"]
+
+[[fingering]]
+note = "G#4"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2"]
+half = ["rh3"]
+
+[[fingering]]
+note = "A4"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2"]
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1"]
+half = ["rh2"]
+
+[[fingering]]
+note = "B4"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1"]
+
+[[fingering]]
+note = "C5"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3"]
+
+[[fingering]]
+note = "C#5"
+register = 1
+keys = ["thumb", "lh1", "lh2"]
+half = ["lh3"]
+
+[[fingering]]
+note = "D5"
+register = 1
+keys = ["thumb", "lh1", "lh2"]
+
+[[fingering]]
+note = "Eb5"
+register = 1
+keys = ["thumb", "lh1"]
+half = ["lh2"]
+
+[[fingering]]
+note = "E5"
+register = 1
+keys = ["thumb", "lh1"]
+
+[[fingering]]
+note = "F5"
+register = 1
+keys = ["thumb"]
+half = ["lh1"]
+doubt = "Fa5: también se hace en horquilla (pulgar, medio y anular izquierdos)."
+
+[[fingering]]
+note = "F#5"
+register = 1
+keys = ["thumb"]
+
+[[fingering]]
+note = "G5"
+register = 1
+keys = []
+doubt = "Sol5: muchos quenistas usan la digitación de Sol4 soplando más fuerte."
+
+[[fingering]]
+note = "Ab5"
+register = 2
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2"]
+half = ["rh3"]
+
+[[fingering]]
+note = "A5"
+register = 2
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2"]
+
+[[fingering]]
+note = "Bb5"
+register = 2
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1"]
+half = ["rh2"]
+
+[[fingering]]
+note = "B5"
+register = 2
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1"]
+
+[[fingering]]
+note = "C6"
+register = 2
+keys = ["thumb", "lh1", "lh2", "lh3"]
+
+[[fingering]]
+note = "C#6"
+register = 2
+keys = ["thumb", "lh1", "lh2"]
+half = ["lh3"]
+
+[[fingering]]
+note = "D6"
+register = 2
+keys = ["thumb", "lh1", "lh2"]
+
+[[fingering]]
+note = "Eb6"
+register = 2
+keys = ["thumb", "lh1"]
+half = ["lh2"]
+
+[[fingering]]
+note = "E6"
+register = 2
+keys = ["thumb", "lh1"]
+
+[[fingering]]
+note = "F6"
+register = 2
+keys = ["thumb"]
+half = ["lh1"]
+doubt = "Fa5: también se hace en horquilla (pulgar, medio y anular izquierdos)."
+
+[[fingering]]
+note = "F#6"
+register = 2
+keys = ["thumb"]
+
+[[fingering]]
+note = "G6"
+register = 3
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3"]
+doubt = "Sol6: registro agudo (cuarto armónico de Sol4), a confirmar."
+
+[[fingering]]
+note = "G#6"
+register = 3
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2"]
+half = ["rh3"]
+doubt = "Sol#6: registro agudo (cuarto armónico de Sol#4), a confirmar."
+
+[[fingering]]
+note = "A6"
+register = 3
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2"]
+doubt = "La6: registro agudo (cuarto armónico de La4), a confirmar."

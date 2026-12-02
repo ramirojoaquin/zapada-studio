@@ -9,6 +9,7 @@ icon = "assets/instruments/flute.svg"
 range_low = "C4"
 range_high = "C7"
 transposition = 0
+fingering_table = "flute"
 musician_review = true
 
 [[instrument.source]]
@@ -16,6 +17,12 @@ name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada, elaboración propia (tabla de digitación)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
 
 [[instrument]]
 id = "piccolo"
@@ -26,6 +33,7 @@ icon = "assets/instruments/piccolo.svg"
 range_low = "D5"
 range_high = "C8"
 transposition = 12
+fingering_table = "piccolo"
 musician_review = true
 
 [[instrument.source]]
@@ -33,6 +41,12 @@ name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada, elaboración propia (tabla de digitación)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
 
 [[instrument]]
 id = "recorder-soprano"
@@ -43,6 +57,7 @@ icon = "assets/instruments/recorder-soprano.svg"
 range_low = "C5"
 range_high = "D7"
 transposition = 12
+fingering_table = "recorder-baroque"
 musician_review = true
 
 [[instrument.source]]
@@ -50,6 +65,12 @@ name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada, elaboración propia (tabla de digitación)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
 
 [[instrument]]
 id = "quena"
@@ -60,6 +81,7 @@ icon = "assets/instruments/quena.svg"
 range_low = "G4"
 range_high = "A6"
 transposition = 0
+fingering_table = "quena"
 musician_review = true
 
 [[instrument.source]]
@@ -67,6 +89,12 @@ name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada, elaboración propia (tabla de digitación)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
 
 [[instrument]]
 id = "clarinet-bb"
@@ -77,6 +105,7 @@ icon = "assets/instruments/clarinet-bb.svg"
 range_low = "D3"
 range_high = "Bb6"
 transposition = -2
+fingering_table = "clarinet"
 musician_review = true
 
 [[instrument.source]]
@@ -84,6 +113,12 @@ name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada, elaboración propia (tabla de digitación)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
 
 [[instrument]]
 id = "bass-clarinet"
@@ -94,6 +129,7 @@ icon = "assets/instruments/bass-clarinet.svg"
 range_low = "C#2"
 range_high = "F5"
 transposition = -14
+fingering_table = "bass-clarinet"
 musician_review = true
 
 [[instrument.source]]
@@ -101,6 +137,12 @@ name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada, elaboración propia (tabla de digitación)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
 
 [[instrument]]
 id = "oboe"
@@ -111,6 +153,7 @@ icon = "assets/instruments/oboe.svg"
 range_low = "Bb3"
 range_high = "A6"
 transposition = 0
+fingering_table = "oboe"
 musician_review = true
 
 [[instrument.source]]
@@ -118,6 +161,12 @@ name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada, elaboración propia (tabla de digitación)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
 
 [[instrument]]
 id = "english-horn"
@@ -128,6 +177,7 @@ icon = "assets/instruments/english-horn.svg"
 range_low = "E3"
 range_high = "C6"
 transposition = -7
+fingering_table = "english-horn"
 musician_review = true
 
 [[instrument.source]]
@@ -135,6 +185,12 @@ name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada, elaboración propia (tabla de digitación)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
 
 [[instrument]]
 id = "bassoon"
@@ -145,6 +201,7 @@ icon = "assets/instruments/bassoon.svg"
 range_low = "Bb1"
 range_high = "E5"
 transposition = 0
+fingering_table = "bassoon"
 musician_review = true
 
 [[instrument.source]]
@@ -152,6 +209,12 @@ name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada, elaboración propia (tabla de digitación)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
 
 [[instrument]]
 id = "soprano-sax"
@@ -162,6 +225,7 @@ icon = "assets/instruments/soprano-sax.svg"
 range_low = "Ab3"
 range_high = "E6"
 transposition = -2
+fingering_table = "saxophone"
 musician_review = true
 
 [[instrument.source]]
@@ -169,6 +233,12 @@ name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada, elaboración propia (tabla de digitación)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
 
 [[instrument]]
 id = "alto-sax"
@@ -179,6 +249,7 @@ icon = "assets/instruments/alto-sax.svg"
 range_low = "C#3"
 range_high = "A5"
 transposition = -9
+fingering_table = "saxophone"
 musician_review = true
 
 [[instrument.source]]
@@ -186,6 +257,12 @@ name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada, elaboración propia (tabla de digitación)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
 
 [[instrument]]
 id = "tenor-sax"
@@ -196,6 +273,7 @@ icon = "assets/instruments/tenor-sax.svg"
 range_low = "Ab2"
 range_high = "E5"
 transposition = -14
+fingering_table = "saxophone"
 musician_review = true
 
 [[instrument.source]]
@@ -203,6 +281,12 @@ name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada, elaboración propia (tabla de digitación)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
 
 [[instrument]]
 id = "baritone-sax"
@@ -213,6 +297,7 @@ icon = "assets/instruments/baritone-sax.svg"
 range_low = "C2"
 range_high = "A4"
 transposition = -21
+fingering_table = "baritone-saxophone"
 musician_review = true
 
 [[instrument.source]]
@@ -220,3 +305,9 @@ name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada, elaboración propia (tabla de digitación)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
