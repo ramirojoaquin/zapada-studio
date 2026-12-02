@@ -10,9 +10,9 @@ Set propio de Zapada: un SVG por instrumento del catálogo, con el mismo id de s
 - Rellenos solo para puntos (agujeros, teclas, clavijas) y barras mínimas (tesituras), también en `currentColor`. No hay acento de color.
 - Sin estilos, sin metadatos de editores, sin comentarios.
 - Cada instrumento se reconoce por su silueta. Cuando dos siluetas se parecen, un detalle las separa:
-  - Cuerdas con trastes: la guitarra de 6 tiene el mástil de 2 líneas, la de 7 suma una línea central y una cabeza más alta, la de 12 tiene 4 líneas en el mástil, el bajo tiene el cuerpo más grande y el bajo sin trastes no tiene marcas de traste.
+  - Cuerdas con trastes: la guitarra de 6 tiene el mástil de 2 líneas, la de 7 suma una línea central y una cabeza más alta, la de 12 tiene 4 líneas en el mástil, los bajos son de doble corte con dos pastillas rectangulares, el de 4 cuerdas tiene 2 clavijas por lado, el de 5 tiene 3 y 2, el de 6 tiene 3 y 3, y el bajo sin trastes tiene puntos de referencia en lugar de trastes.
   - Cuerdas frotadas: el violín es el más chico, la viola es más grande, el violonchelo tiene puntal y el contrabajo un mástil muy largo.
-  - Maderas: los saxos se distinguen por tamaño (soprano recto, alto, tenor y barítono con pabellón más grande), el clarinete bajo tiene curva al final y el fagot, dos tubos.
+  - Maderas: los saxos se distinguen por forma: el soprano es recto, el alto tiene un tudel corto, el tenor tiene una joroba y el barítono un lazo completo., el clarinete bajo tiene curva al final y el fagot, dos tubos.
   - Metales: la trompeta tiene pistones, el flugelhorn tiene pabellón redondo, la trompa tiene la espiral con el pabellón hacia el costado, y la tuba es más grande que el eufonio.
   - Armónicas: la diatónica no tiene pulsador; las cromáticas, sí, con 12 o 16 agujeros.
   - Teclados: el acordeón lado piano tiene teclas en el costado, el de botones tiene botones a la derecha, el de bajos Stradella tiene botones a la izquierda y el bandoneón tiene botones en los dos lados.
