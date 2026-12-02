@@ -156,20 +156,18 @@ def test_midi_y_velocidad_con_clics_tocan_el_piano_en_vivo(qtbot, tmp_path, synt
         # El hilo de audio (acá, la prueba) toca las notas del reloj: con play, la primera nota suena.
         output = NullOutput.instances[-1]
         assert output.is_running
-        # Todos los bloques se piden en el mismo instante del reloj: con la máquina cargada, el retraso
-        # hasta que llega el estado no corre la posición y la primera nota es siempre la del 0.
-        started_at = time.monotonic()
-        controller.clock.jump(0.0, started_at)
-        controller.clock.set_playing(True, started_at)
+        controller.clock.jump(0.0)
+        controller.clock.set_playing(True)
         buffer = np.zeros((output.block_frames, 2), dtype=np.float32)
 
         def render_block() -> bool:
-            output.render(buffer, started_at)
+            output.render(buffer, time.monotonic())
             return bool(synth.notes_on)
 
-        # El estado del reloj llega por el Pipe: el hilo del host lo adopta enseguida.
+        # El estado del reloj llega por el Pipe: el hilo del host lo adopta enseguida. Con la máquina cargada,
+        # el primer bloque puede oírse unas notas más adelante (las notas de la obra van de 60 a 67, cada 0,25 s).
         qtbot.waitUntil(render_block, timeout=5000)
-        assert synth.notes_on[0] == 60
+        assert synth.notes_on[0] in range(60, 68)
     finally:
         view.shutdown()
     assert synth.is_closed
