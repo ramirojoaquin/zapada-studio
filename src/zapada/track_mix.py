@@ -13,6 +13,9 @@ from zapada.errors import CodedError
 
 # Rampa de los cambios de ganancia: corta para que el cambio se oiga al instante, larga para no hacer clic.
 GAIN_RAMP_SECONDS = 0.01
+# Cuadros que cada pista decodifica de una vez. Leer bloques de 512 con un seek por llamada costaba unas 2,3 % de un
+# núcleo por pista (medido con 14 pistas); con este búfer la lectura secuencial no vuelve a decodificar.
+READ_CHUNK_FRAMES = 16384
 
 
 @dataclass
@@ -53,18 +56,37 @@ class StemSource:
             raise CodedError("mix-stem-rate", f"{self._file.samplerate} Hz", path=str(path))
         self.channels = self._file.channels
         self.frames = self._file.frames
+        self._buffer: np.ndarray | None = None
+        self._buffer_start = 0
+        self._buffer_end = 0
 
     def read(self, start_frame: int, frame_count: int) -> np.ndarray:
-        """Bloque (2, n) float32 desde start_frame; si la pista es mono, lo duplica a estéreo."""
+        """Bloque (2, n) float32 desde start_frame; si la pista es mono, lo duplica a estéreo. Lo que cae fuera
+        del archivo sale en silencio."""
         out = np.zeros((2, frame_count), dtype=np.float32)
         if start_frame < 0 or start_frame >= self.frames or frame_count <= 0:
             return out
+        end_frame = min(start_frame + frame_count, self.frames)
+        if not self._is_buffered(start_frame, end_frame):
+            self._fill_buffer(start_frame)
+        if not self._is_buffered(start_frame, end_frame):
+            self._fill_buffer(start_frame, length=end_frame - start_frame)
+        first = start_frame - self._buffer_start
+        out[:, :end_frame - start_frame] = self._buffer[:, first:first + (end_frame - start_frame)]
+        return out
+
+    def _is_buffered(self, start_frame: int, end_frame: int) -> bool:
+        return self._buffer is not None and self._buffer_start <= start_frame and end_frame <= self._buffer_end
+
+    def _fill_buffer(self, start_frame: int, length: int = READ_CHUNK_FRAMES) -> None:
+        length = min(length, self.frames - start_frame)
         self._file.seek(start_frame)
-        block = self._file.read(min(frame_count, self.frames - start_frame), dtype="float32", always_2d=True).T
+        block = self._file.read(length, dtype="float32", always_2d=True).T
         if self.channels == 1:
             block = np.vstack([block[0], block[0]])
-        out[:, :block.shape[1]] = block[:2]
-        return out
+        self._buffer = np.ascontiguousarray(block[:2])
+        self._buffer_start = start_frame
+        self._buffer_end = start_frame + self._buffer.shape[1]
 
     def close(self) -> None:
         self._file.close()
