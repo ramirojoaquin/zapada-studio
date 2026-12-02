@@ -590,7 +590,7 @@ wheels = [
 ]
 
 [[package]]
-name = "piano-lab-transkun"
+name = "zapada-transkun"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

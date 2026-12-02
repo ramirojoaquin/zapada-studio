@@ -4,12 +4,12 @@ import json
 
 import pytest
 
-from piano_lab.errors import NO_ERROR, ErrorInfo
+from zapada.errors import NO_ERROR, ErrorInfo
 
-from piano_lab.app.jobs import (
+from zapada.app.jobs import (
     MAX_CPU_JOBS, Job, JobQueue, JobRequest, JobStatus, StepStatus, apply_event, dependent_stages, settle_steps,
 )
-from piano_lab.progress import PREFIX
+from zapada.progress import PREFIX
 
 
 def evento(**campos) -> dict:
@@ -326,8 +326,8 @@ def test_solo_cpu_vale_aunque_haya_gpu(qapp):
 
 
 def test_el_evento_device_queda_en_el_paso_y_se_muestra(qapp):
-    from piano_lab.app.job_widgets import group_detail, step_detail
-    from piano_lab.app.step_groups import job_groups
+    from zapada.app.job_widgets import group_detail, step_detail
+    from zapada.app.step_groups import job_groups
 
     job = Job(1, "Transcribir", ["transcribe-audio"], status=JobStatus.RUNNING)
     apply_event(job, evento(event="plan", steps=[{"id": "load-model", "group": "transcribe-audio"},

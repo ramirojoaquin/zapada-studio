@@ -2,10 +2,10 @@
 
 Corre dentro del entorno aislado de engines/transkun. Carga el modelo una sola vez
 y procesa la pieza completa en segmentos por GPU, o por CPU si no hay GPU NVIDIA o la app pide solo CPU
-(PIANO_LAB_DEVICE=cpu; ver piano_lab.device). El MIDI final lo escribe notes_io
+(ZAPADA_DEVICE=cpu; ver zapada.device). El MIDI final lo escribe notes_io
 desde el entorno raiz, para que todos los MIDI sigan la misma convencion.
 
-El avance sale por el protocolo de piano_lab.progress (run.sh pone src/ en el PYTHONPATH):
+El avance sale por el protocolo de zapada.progress (run.sh pone src/ en el PYTHONPATH):
 segmentos de Transkun procesados contra el total que resulta del largo del audio.
 """
 from __future__ import annotations
@@ -24,8 +24,8 @@ import soundfile
 import soxr
 import torch
 
-from piano_lab.device import select_device
-from piano_lab.progress import PlannedStep, ProgressReporter
+from zapada.device import select_device
+from zapada.progress import PlannedStep, ProgressReporter
 
 PEDAL_CONTROLLER = 64
 PEDAL_MIN_SECONDS = 0.02

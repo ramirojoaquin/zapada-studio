@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from piano_lab.app.player import build_mix_filter, build_mpv_options, create_mpv
+from zapada.app.player import build_mix_filter, build_mpv_options, create_mpv
 
 CHOPIN = Path("~/projects/Chopin - Balada 1/Transcripcion/obra.json")
 
@@ -48,7 +48,7 @@ def test_mpv_headless_carga_salta_y_avanza_cuadros():
 
 
 def test_un_salto_que_mpv_rechaza_llega_como_error_a_la_interfaz(qtbot):
-    from piano_lab.app.player import PlayerController
+    from zapada.app.player import PlayerController
     reproductor = create_mpv(headless=True)
     controlador = PlayerController(reproductor)
     try:

@@ -5,8 +5,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from piano_lab.app.clock import ClockState
-from piano_lab.live_piano import (
+from zapada.app.clock import ClockState
+from zapada.live_piano import (
     BLOCK_FRAMES,
     SAMPLE_RATE,
     LivePianoEngine,
@@ -14,7 +14,7 @@ from piano_lab.live_piano import (
     render_offline,
     wrap_into_loop,
 )
-from piano_lab.sfizz_library import ALL_SOUND_OFF_CONTROLLER, SUSTAIN_CONTROLLER
+from zapada.sfizz_library import ALL_SOUND_OFF_CONTROLLER, SUSTAIN_CONTROLLER
 
 
 class FakeSynth:
@@ -204,9 +204,9 @@ def test_sin_eventos_no_toca_nada():
 # Sintetizador real: libsfizz y el piano abierto instalados por scripts/install-piano-sound.sh.
 
 def real_synth():
-    from piano_lab.live_piano_host import load_sfizz_synth
-    from piano_lab.sfizz_library import find_libsfizz
-    from piano_lab.soundfont import find_piano_sfz
+    from zapada.live_piano_host import load_sfizz_synth
+    from zapada.sfizz_library import find_libsfizz
+    from zapada.soundfont import find_piano_sfz
 
     if find_libsfizz() is None or find_piano_sfz() is None:
         pytest.skip("hacen falta libsfizz y el piano abierto (scripts/install-piano-sound.sh)")
@@ -257,15 +257,15 @@ def test_sfizz_toca_las_notas_a_tiempo_y_sin_cambiar_la_altura(sfizz_synth, spee
 
 
 def test_sfizz_informa_las_voces_activas_y_el_tamano_de_precarga(sfizz_synth):
-    from piano_lab.live_piano_host import PRELOAD_FRAMES
+    from zapada.live_piano_host import PRELOAD_FRAMES
 
     assert sfizz_synth.preload_size() == PRELOAD_FRAMES
     assert sfizz_synth.active_voices() >= 0
 
 
 def test_una_biblioteca_que_no_existe_da_un_error_con_codigo(tmp_path):
-    from piano_lab.errors import CodedError
-    from piano_lab.sfizz_library import load_library
+    from zapada.errors import CodedError
+    from zapada.sfizz_library import load_library
 
     with pytest.raises(CodedError) as raised:
         load_library(tmp_path / "libsfizz.so.1")
@@ -275,7 +275,7 @@ def test_una_biblioteca_que_no_existe_da_un_error_con_codigo(tmp_path):
 # Ganancias de cada modo.
 
 def test_las_ganancias_de_cada_modo_de_escucha():
-    from piano_lab.app.player import ListeningMode, listening_gains, live_piano_amplitude, mpv_volume
+    from zapada.app.player import ListeningMode, listening_gains, live_piano_amplitude, mpv_volume
 
     assert listening_gains(ListeningMode.ORIGINAL, 0.5, True) == (1.0, 0.0)
     assert listening_gains(ListeningMode.TRANSCRIPTION, 0.5, True) == (0.0, 1.0)

@@ -5,9 +5,9 @@ import os
 import pytest
 from PySide6.QtCore import QSettings
 
-from piano_lab import device
-from piano_lab.app.settings import AppSettings, SettingsDialog
-from piano_lab.progress import PREFIX, ProgressReporter, ProtocolError, parse_line
+from zapada import device
+from zapada.app.settings import AppSettings, SettingsDialog
+from zapada.progress import PREFIX, ProgressReporter, ProtocolError, parse_line
 
 
 class FakeCuda:

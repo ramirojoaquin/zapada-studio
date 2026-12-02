@@ -5,15 +5,15 @@ import pytest
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 
-from piano_lab.app import work_loader
-from piano_lab.app.i18n import install_language
-from piano_lab.app.pitch_speed import (
+from zapada.app import work_loader
+from zapada.app.i18n import install_language
+from zapada.app.pitch_speed import (
     HIGH_QUALITY_RESAMPLER, STRETCH_FILTER, apply_audio_settings, coupled_rate, coupled_speed_percent, plan_audio,
     transpose_to_pitch_ratio,
 )
-from piano_lab.app.player import PlayerController, build_mpv_options, create_mpv
-from piano_lab.app.practice import PracticeSession
-from piano_lab.app.settings import AppSettings
+from zapada.app.player import PlayerController, build_mpv_options, create_mpv
+from zapada.app.practice import PracticeSession
+from zapada.app.settings import AppSettings
 from test_audio_only_work import make_media_work
 
 BUTTON = Qt.MouseButton.LeftButton
@@ -246,8 +246,8 @@ def test_el_estado_acoplado_se_recuerda_por_obra(tmp_path):
 
 @pytest.fixture
 def view(qtbot, tmp_path):
-    from piano_lab.app.jobs import JobQueue
-    from piano_lab.app.work_view import WorkView
+    from zapada.app.jobs import JobQueue
+    from zapada.app.work_view import WorkView
 
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     widget = WorkView(JobQueue(), settings)

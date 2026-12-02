@@ -1,5 +1,5 @@
 [project]
-name = "piano-lab-transkun"
+name = "zapada-transkun"
 version = "0.1.0"
 description = "Motor de transcripcion de audio a MIDI (Transkun) aislado en su propio entorno"
 requires-python = ">=3.12,<3.13"

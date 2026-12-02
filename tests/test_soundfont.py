@@ -6,8 +6,8 @@ import numpy
 import pytest
 import soundfile
 
-from piano_lab import soundfont
-from piano_lab.errors import CodedError
+from zapada import soundfont
+from zapada.errors import CodedError
 
 
 @pytest.fixture

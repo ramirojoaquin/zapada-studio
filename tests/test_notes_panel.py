@@ -1,8 +1,8 @@
 """Piezas sin ventana del panel Notes: cómo se apilan las anotaciones del pentagrama y el texto de "Sonando"."""
 from __future__ import annotations
 
-from piano_lab.app.chord_panel import describe_sounding
-from piano_lab.app.static_staff import MIN_LABEL_GAP, stack_label_positions
+from zapada.app.chord_panel import describe_sounding
+from zapada.app.static_staff import MIN_LABEL_GAP, stack_label_positions
 
 
 def test_labels_far_apart_stay_at_their_heads():

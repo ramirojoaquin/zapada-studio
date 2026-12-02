@@ -7,7 +7,7 @@ import threading
 import pytest
 from PySide6.QtCore import QThreadPool
 
-from piano_lab.app.workers import KeyedTasks, LatestTask, background_thread_count
+from zapada.app.workers import KeyedTasks, LatestTask, background_thread_count
 
 
 @pytest.fixture

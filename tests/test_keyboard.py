@@ -6,13 +6,13 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 
 from gpu_raster import render_scene
-from piano_lab.app.clock import PlaybackClock
-from piano_lab.app.key_geometry import KeyGeometry, ManualAlignment, VideoRect
-from piano_lab.app.keyboard import (
+from zapada.app.clock import PlaybackClock
+from zapada.app.key_geometry import KeyGeometry, ManualAlignment, VideoRect
+from zapada.app.keyboard import (
     HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN, RELEASE_SECONDS, HandNoteIndex, KeyboardWidget, OverlayKeyboard,
     VisualPalette, mask_channel, pitch_name, velocity_strength,
 )
-from piano_lab.app.note_index import NoteIndex
+from zapada.app.note_index import NoteIndex
 
 # Teclado de un video de 1920 px: centro de La0 en 3,4 px y paso de 37,35 px por tecla blanca.
 MANUAL = ManualAlignment(-15.275 / 1920, (-15.275 + 52 * 37.35) / 1920)

@@ -10,12 +10,12 @@ import time
 
 import pytest
 
-from piano_lab.app.clock import ClockState, PlaybackClock
-from piano_lab.audio_output import make_thread_realtime
-from piano_lab.errors import CodedError
-from piano_lab.live_piano_host import PARENT_WATCH_SECONDS, PianoHost, serve_piano
-from piano_lab.sfizz_library import find_libsfizz
-from piano_lab.soundfont import find_piano_sfz
+from zapada.app.clock import ClockState, PlaybackClock
+from zapada.audio_output import make_thread_realtime
+from zapada.errors import CodedError
+from zapada.live_piano_host import PARENT_WATCH_SECONDS, PianoHost, serve_piano
+from zapada.sfizz_library import find_libsfizz
+from zapada.soundfont import find_piano_sfz
 
 
 class CountingSynth:
@@ -138,7 +138,7 @@ def test_el_reloj_avisa_cada_estado_nuevo_y_la_duracion():
 
 @pytest.mark.skipif(find_libsfizz() is None or find_piano_sfz() is None, reason="hace falta libsfizz y el piano")
 def test_el_proceso_real_carga_el_piano_y_termina_con_shutdown():
-    from piano_lab.app.live_piano import start_piano_process
+    from zapada.app.live_piano import start_piano_process
 
     connection, finish = start_piano_process()
     try:

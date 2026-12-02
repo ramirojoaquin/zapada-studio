@@ -8,8 +8,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr"))
 
 from omr_tools.tempo_marking import choose_tempo, tempo_from_word  # noqa: E402
-from piano_lab.errors import CodedError  # noqa: E402
-from piano_lab.score_report import measures_repaired, notes_cut, read_report, report_path, write_report  # noqa: E402
+from zapada.errors import CodedError  # noqa: E402
+from zapada.score_report import measures_repaired, notes_cut, read_report, report_path, write_report  # noqa: E402
 
 NOTES = "".join("<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>"
                 for _ in range(4))
@@ -104,7 +104,7 @@ def test_write_midi_uses_the_tempo_word_and_set_tempo_overrides_it(tmp_path):
     from omr_tools.paths import resolve_omr_outputs
     from omr_tools.pdf2midi import write_midi_and_notes
     from omr_tools.set_tempo import set_tempo
-    from piano_lab.progress import ProgressReporter
+    from zapada.progress import ProgressReporter
 
     work = make_work(tmp_path, header="<movement-title>Largo</movement-title>")
     outputs = resolve_omr_outputs(work / "Transcripcion", "omr", is_work_folder=True)
@@ -121,7 +121,7 @@ def test_write_midi_uses_the_tempo_word_and_set_tempo_overrides_it(tmp_path):
 
 def test_set_tempo_rejects_a_tempo_out_of_range(tmp_path):
     from omr_tools.set_tempo import set_tempo
-    from piano_lab.progress import ProgressReporter
+    from zapada.progress import ProgressReporter
 
     work = make_work(tmp_path)
     with pytest.raises(CodedError) as error:

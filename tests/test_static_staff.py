@@ -2,9 +2,9 @@
 después del final real de las líneas, sin que ninguna pase por debajo."""
 import pytest
 
-from piano_lab.app.keyboard import HAND_LEFT, HAND_RIGHT
-from piano_lab.app.static_staff import CHORD_GAP, StaffChord, StaticStaff
-from piano_lab.harmony import find_key
+from zapada.app.keyboard import HAND_LEFT, HAND_RIGHT
+from zapada.app.static_staff import CHORD_GAP, StaffChord, StaticStaff
+from zapada.harmony import find_key
 
 CHORDS = {
     "gmaj": StaffChord(sounding=((43, HAND_LEFT), (55, HAND_LEFT), (59, HAND_RIGHT), (62, HAND_RIGHT),

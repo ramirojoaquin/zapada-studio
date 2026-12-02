@@ -4,8 +4,8 @@
 # keyboard.py y falling_roll.py usan su propia tr(): sus textos se extraen de i18n/visualization_strings.py.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-app="src/piano_lab/app"
-ts="$app/i18n/piano_lab_es.ts"
+app="src/zapada/app"
+ts="$app/i18n/zapada_es.ts"
 sources=$(ls "$app"/*.py | grep -v -e '/keyboard.py$' -e '/falling_roll.py$')
 uv run pyside6-lupdate -no-obsolete -target-language es_ES $sources "$app/i18n/visualization_strings.py" -ts "$ts"
 uv run pyside6-lrelease "$ts" -qm "${ts%.ts}.qm"

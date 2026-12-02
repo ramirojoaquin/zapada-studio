@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-from piano_lab.app.key_geometry import ManualAlignment
-from piano_lab.app.view_state import (
+from zapada.app.key_geometry import ManualAlignment
+from zapada.app.view_state import (
     ViewSettings, ViewStateError, build_view_document, read_view_file, write_view_file,
 )
 

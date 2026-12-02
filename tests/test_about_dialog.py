@@ -1,17 +1,17 @@
-"""Diálogo "About PianoLab": autoría, versión, accesos (encabezado, paleta, ayuda) y cambio de idioma en vivo."""
+"""Diálogo "About Zapada": autoría, versión, accesos (encabezado, paleta, ayuda) y cambio de idioma en vivo."""
 from __future__ import annotations
 
 import pytest
 from PySide6.QtCore import QSettings, QTimer
 from PySide6.QtWidgets import QApplication
 
-from piano_lab.app import work_loader
-from piano_lab.app.about_dialog import COMPONENTS, AboutDialog, read_version
-from piano_lab.app.command_palette import CommandPalette
-from piano_lab.app.help_dialog import HelpDialog
-from piano_lab.app.i18n import install_language
-from piano_lab.app.main_window import MainWindow
-from piano_lab.app.settings import AppSettings
+from zapada.app import work_loader
+from zapada.app.about_dialog import COMPONENTS, AboutDialog, read_version
+from zapada.app.command_palette import CommandPalette
+from zapada.app.help_dialog import HelpDialog
+from zapada.app.i18n import install_language
+from zapada.app.main_window import MainWindow
+from zapada.app.settings import AppSettings
 
 
 @pytest.fixture(autouse=True)
@@ -62,11 +62,11 @@ def test_el_dialogo_cambia_de_idioma_en_vivo(qtbot):
     assert install_language("es")
     assert dialog.author_label.text() == "Creado por Ramiro Gómez Massetti"
     assert dialog.version_label.text() == f"Versión {read_version()}"
-    assert dialog.windowTitle() == "Acerca de PianoLab"
+    assert dialog.windowTitle() == "Acerca de Zapada"
     assert not any(character in dialog.author_label.text() for character in "—–")
     assert install_language("en")
     assert dialog.author_label.text() == "Created by Ramiro Gómez Massetti"
-    assert dialog.windowTitle() == "About PianoLab"
+    assert dialog.windowTitle() == "About Zapada"
 
 
 def test_se_abre_desde_el_encabezado(qtbot, tmp_path):

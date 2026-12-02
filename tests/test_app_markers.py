@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from piano_lab.app.markers_store import MarkersDocument, MarkersError, read_markers_file
+from zapada.app.markers_store import MarkersDocument, MarkersError, read_markers_file
 
 
 def test_guardar_respeta_el_contrato(qtbot, tmp_path):

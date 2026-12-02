@@ -4,13 +4,13 @@ import re
 
 import pytest
 
-from piano_lab.app.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
-from piano_lab.app import staff_mei
-from piano_lab.app.staff_mei import (
+from zapada.app.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
+from zapada.app import staff_mei
+from zapada.app.staff_mei import (
     TRAILING_SPACE, StaffNote, build_staff_mei, crop_svg_width, is_treble_note, key_signature_text, render_staff,
     spell_sounding_notes,
 )
-from piano_lab.harmony import find_key
+from zapada.harmony import find_key
 
 
 def staff_notes(pitches_and_hands, key=None):
@@ -110,7 +110,7 @@ def test_render_without_a_readable_view_box_warns_and_stays_whole(monkeypatch, c
     monkeypatch.setattr(staff_mei, "crop_svg_width", lambda _svg, _width: None)
     staff_mei._cache.clear()
     notes = staff_notes([(62, HAND_RIGHT)])
-    with caplog.at_level(logging.WARNING, logger="piano_lab.app.staff_mei"):
+    with caplog.at_level(logging.WARNING, logger="zapada.app.staff_mei"):
         drawing = render_staff(notes, None, "#333333", 3)
     staff_mei._cache.clear()
     assert "viewBox" in caplog.text

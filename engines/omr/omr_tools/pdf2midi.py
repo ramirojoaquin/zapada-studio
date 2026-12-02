@@ -1,6 +1,6 @@
 """Reconocimiento óptico de partituras (PDF o imagen) con Audiveris y paso de MusicXML a MIDI y notes.json con Verovio.
 
-El avance de Audiveris sale por el protocolo de piano_lab.progress y se lee de su log (cuántas hojas tiene el libro y
+El avance de Audiveris sale por el protocolo de zapada.progress y se lee de su log (cuántas hojas tiene el libro y
 cada paso de StepMonitoring que termina por hoja). El comando completo (con la notación digital y el PDF grabado) es
 `import_score`.
 """
@@ -15,9 +15,9 @@ from pathlib import Path
 from omr_tools.paths import OmrOutputs
 from omr_tools.score_notes import DEFAULT_VELOCITY, read_score
 from omr_tools.tempo_marking import TempoChoice, choose_tempo, read_tempo_marks
-from piano_lab.errors import CodedError
-from piano_lab.notes_io import MAX_PITCH, MIN_PITCH, TempoMap, write_midi_file, write_notes_file
-from piano_lab.progress import ProgressReporter
+from zapada.errors import CodedError
+from zapada.notes_io import MAX_PITCH, MIN_PITCH, TempoMap, write_midi_file, write_notes_file
+from zapada.progress import ProgressReporter
 
 ENGINE_DIR = Path(__file__).resolve().parent.parent
 AUDIVERIS_BIN = ENGINE_DIR / "vendor" / "audiveris" / "bin" / "Audiveris"

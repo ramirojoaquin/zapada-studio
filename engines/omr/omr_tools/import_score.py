@@ -1,11 +1,11 @@
 """Partitura a MusicXML, MIDI, notes.json y PDF grabado: reconocimiento óptico o notación digital.
 
-Dos familias, por la extensión del archivo (listas en piano_lab.media):
+Dos familias, por la extensión del archivo (listas en zapada.media):
 - Impresa o escaneada (PDF, png, jpg, tif): Audiveris reconoce las notas; fuente de notas "omr".
 - Notación digital (MusicXML, mxl, MuseScore, MEI, ABC, Humdrum): trae las notas exactas, no hay reconocimiento;
   fuente de notas "notation". MusicXML se copia tal cual, MuseScore convierte sus propios formatos y music21 lee el resto.
 
-El avance sale por el protocolo de piano_lab.progress. MuseScore no informa avance y sus pasos son indeterminados.
+El avance sale por el protocolo de zapada.progress. MuseScore no informa avance y sus pasos son indeterminados.
 """
 from __future__ import annotations
 
@@ -22,10 +22,10 @@ from omr_tools.engrave import engrave_pdf, run_musescore
 from omr_tools.musicxml_repair import RepairReport, repair_musicxml
 from omr_tools.paths import resolve_omr_outputs
 from omr_tools.pdf2midi import extract_musicxml, run_audiveris, write_midi_and_notes
-from piano_lab.errors import CodedError, ErrorInfo, run_cli
-from piano_lab.media import SCORE_NOTATION_SUFFIXES, SCORE_OPTICAL_SUFFIXES
-from piano_lab.progress import PlannedStep, ProgressReporter
-from piano_lab.score_report import report_path, write_report
+from zapada.errors import CodedError, ErrorInfo, run_cli
+from zapada.media import SCORE_NOTATION_SUFFIXES, SCORE_OPTICAL_SUFFIXES
+from zapada.progress import PlannedStep, ProgressReporter
+from zapada.score_report import report_path, write_report
 
 OPTICAL_SOURCE = "omr"
 NOTATION_SOURCE = "notation"
@@ -111,7 +111,7 @@ def engrave_reporting(reporter: ProgressReporter, musicxml: Path) -> ErrorInfo |
 
 def convert_optical(score_path: Path, output_dir: Path, reporter: ProgressReporter, is_work_folder: bool) -> dict:
     outputs = resolve_omr_outputs(output_dir, OPTICAL_SOURCE, is_work_folder)
-    scratch_root = Path(os.environ.get("PIANO_LAB_SCRATCH", "<ruta local>"))
+    scratch_root = Path(os.environ.get("ZAPADA_SCRATCH", "<ruta local>"))
     scratch_root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=scratch_root, prefix="omr-") as work_name:
         with reporter.step("audiveris"):

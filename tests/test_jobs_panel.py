@@ -8,12 +8,12 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFileDialog
 
-from piano_lab.app.jobs import JobQueue, JobStatus
-from piano_lab.errors import ErrorInfo
-from piano_lab.app.jobs_panel import JobsPanel
-from piano_lab.app.pipeline_runner import PipelineRunner
-from piano_lab.app.settings import AppSettings
-from piano_lab.work import WorkPaths
+from zapada.app.jobs import JobQueue, JobStatus
+from zapada.errors import ErrorInfo
+from zapada.app.jobs_panel import JobsPanel
+from zapada.app.pipeline_runner import PipelineRunner
+from zapada.app.settings import AppSettings
+from zapada.work import WorkPaths
 
 
 def escribir(path, texto="x", mtime=None):
@@ -107,8 +107,8 @@ def test_correr_lo_que_falta_encola_los_pasos_y_la_fila_muestra_el_avance(panel,
     assert panel.pipeline_view.rows["score"].status.text() == "Queued"
     analisis = panel.queue.jobs[0]
     analisis.status, analisis.started_at = JobStatus.RUNNING, panel.queue.clock()
-    panel.queue._consume(analisis, '@@piano-lab-progress {"event": "plan", "steps": [{"id": "cqt", "weight": 1}]}\n'
-                         '@@piano-lab-progress {"event": "progress", "step": "cqt", "done": 40, "total": 100, '
+    panel.queue._consume(analisis, '@@zapada-progress {"event": "plan", "steps": [{"id": "cqt", "weight": 1}]}\n'
+                         '@@zapada-progress {"event": "progress", "step": "cqt", "done": 40, "total": 100, '
                          '"unit": "blocks", "rate": 20.0, "remaining": 3.0}\n', is_final=False)
     fila = panel.pipeline_view.rows["analyze"]
     assert fila.action.text() == "Cancel"
@@ -140,7 +140,7 @@ def test_un_clic_en_la_fila_despliega_subpasos_y_log(panel, obra):
     panel.set_work(obra.root, "Nocturno")
     job = panel.pipeline_view.runner.run_stage(obra.root, "analyze")
     job.status, job.started_at = JobStatus.RUNNING, panel.queue.clock()
-    panel.queue._consume(job, '@@piano-lab-progress {"event": "plan", "steps": [{"id": "cqt", "weight": 1}]}\n',
+    panel.queue._consume(job, '@@zapada-progress {"event": "plan", "steps": [{"id": "cqt", "weight": 1}]}\n',
                          is_final=False)
     fila = panel.pipeline_view.rows["analyze"]
     assert not fila.is_expanded and not fila.detail_box.isVisible()
@@ -171,7 +171,7 @@ def test_paso_que_fallo_muestra_el_error_y_reintentar(panel, obra):
     panel.set_work(obra.root, "Nocturno")
     job = panel.pipeline_view.runner.run_stage(obra.root, "analyze")
     job.status, job.started_at = JobStatus.RUNNING, panel.queue.clock()
-    panel.queue._consume(job, '@@piano-lab-progress {"event": "fail", "step": "cqt", "error": "sin memoria"}\n',
+    panel.queue._consume(job, '@@zapada-progress {"event": "fail", "step": "cqt", "error": "sin memoria"}\n',
                          is_final=True)
     job.error = ErrorInfo(detail="sin memoria")
     panel.queue._finish(job, JobStatus.FAILED, exit_code=1)
@@ -220,8 +220,8 @@ def test_la_franja_lista_solo_lo_que_corre_o_espera_en_otras_obras(panel, obra, 
     assert not panel.other_works.isVisible()
     ajeno = encolar_en_otra_obra(panel, otra, "Vals")
     ajeno.status, ajeno.started_at = JobStatus.RUNNING, panel.queue.clock()
-    panel.queue._consume(ajeno, '@@piano-lab-progress {"event": "plan", "steps": [{"id": "transcribe", "weight": 1}]}\n'
-                         '@@piano-lab-progress {"event": "progress", "step": "transcribe", "done": 40, "total": 100, "unit": "blocks"}\n',
+    panel.queue._consume(ajeno, '@@zapada-progress {"event": "plan", "steps": [{"id": "transcribe", "weight": 1}]}\n'
+                         '@@zapada-progress {"event": "progress", "step": "transcribe", "done": 40, "total": 100, "unit": "blocks"}\n',
                          is_final=False)
     assert panel.other_works.isVisible()
     [boton] = panel.other_works.buttons.values()
@@ -259,11 +259,11 @@ def test_mostrar_el_progreso_de_la_importacion_solo_con_un_fetch_activo(panel, o
 def test_la_biblioteca_repinta_solo_cuando_cambia_el_pixel(qtbot):
     from pathlib import Path
 
-    from piano_lab.app.library_view import LibraryModel
+    from zapada.app.library_view import LibraryModel
     modelo = LibraryModel()
     cambios = []
     modelo.dataChanged.connect(lambda first, _last: cambios.append(first.row()))
-    from piano_lab import library
+    from zapada import library
     raiz = Path("/obras/a")
     modelo.set_entries([library.WorkEntry(raiz, "A", False, 10.0, "")])
     modelo.set_activity({raiz: 0.5})

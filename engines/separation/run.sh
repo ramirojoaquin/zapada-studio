@@ -12,8 +12,8 @@ export PYTHONPATH="$TOOL_DIR/src${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONWARNINGS=ignore
 export HF_HOME="${HF_HOME:-<ruta local>"
 export TORCH_HOME="${TORCH_HOME:-<ruta local>"
-SEPARATION_PY="${PIANO_LAB_SEPARATION_PYTHON:-<ruta local>"
-TAGGING_PY="${PIANO_LAB_TAGGING_PYTHON:-<ruta local>"
+SEPARATION_PY="${ZAPADA_SEPARATION_PYTHON:-<ruta local>"
+TAGGING_PY="${ZAPADA_TAGGING_PYTHON:-<ruta local>"
 
 cmd="${1:-}"; [ -n "$cmd" ] && shift || { echo "Uso: run.sh <separate-stems|refine-stems|clap|excerpt> ..." >&2; exit 1; }
 case "$cmd" in

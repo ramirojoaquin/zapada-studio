@@ -5,7 +5,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from piano_lab.errors import CodedError
+from zapada.errors import CodedError
 
 DEFAULT_MUSESCORE = Path("~/.local/bin/MuseScore4.AppImage")
 ENGRAVE_TIMEOUT_SECONDS = 900

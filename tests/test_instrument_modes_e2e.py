@@ -13,17 +13,17 @@ from PySide6.QtCore import QPoint, QSettings, Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QFileDialog, QMessageBox
 
-from piano_lab import library, pipeline
-from piano_lab.app import main_window, work_loader
-from piano_lab.app.jobs import JobQueue, JobStatus
-from piano_lab.app.library_view import NewWorkDialog
-from piano_lab.app.settings import AppSettings
-from piano_lab.media import MediaKind
-from piano_lab.modes import (
+from zapada import library, pipeline
+from zapada.app import main_window, work_loader
+from zapada.app.jobs import JobQueue, JobStatus
+from zapada.app.library_view import NewWorkDialog
+from zapada.app.settings import AppSettings
+from zapada.media import MediaKind
+from zapada.modes import (
     CHOSEN_BY_DETECTION, CHOSEN_BY_USER, MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice,
     mode_value,
 )
-from piano_lab.work import WorkPaths
+from zapada.work import WorkPaths
 
 SOURCE_URL = "https://example.com/video"
 
@@ -191,7 +191,7 @@ def make_audio_work(root: Path) -> Path:
 
 @needs_ffmpeg
 def test_separate_instruments_button_queues_the_stems_pipeline(qtbot, tmp_path):
-    from piano_lab.app.work_view import WorkView
+    from zapada.app.work_view import WorkView
 
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     queue = JobQueue()
@@ -218,7 +218,7 @@ def test_separate_instruments_button_queues_the_stems_pipeline(qtbot, tmp_path):
 
 @needs_ffmpeg
 def test_separate_instruments_button_is_hidden_when_the_work_already_has_stems(qtbot, tmp_path):
-    from piano_lab.app.work_view import WorkView
+    from zapada.app.work_view import WorkView
 
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     view = WorkView(JobQueue(), settings)
@@ -235,7 +235,7 @@ def test_separate_instruments_button_is_hidden_when_the_work_already_has_stems(q
 
 
 def test_separate_instruments_is_not_offered_for_score_works(qtbot):
-    from piano_lab.app.panels import WorkActionsPanel
+    from zapada.app.panels import WorkActionsPanel
 
     panel = WorkActionsPanel()
     qtbot.addWidget(panel)

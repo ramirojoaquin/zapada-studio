@@ -10,15 +10,15 @@ from pathlib import Path
 
 import pytest
 
-from piano_lab import detect_mode, modes, pipeline, stems
-from piano_lab.errors import CodedError
-from piano_lab.media import MediaKind
-from piano_lab.modes import (
+from zapada import detect_mode, modes, pipeline, stems
+from zapada.errors import CodedError
+from zapada.media import MediaKind
+from zapada.modes import (
     CHOSEN_BY_DETECTION, CHOSEN_BY_USER, MODE_BAND, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice, decide_mode,
 )
-from piano_lab.pipeline import StageStatus
-from piano_lab.progress import ProgressReporter, parse_line
-from piano_lab.work import WorkPaths
+from zapada.pipeline import StageStatus
+from zapada.progress import ProgressReporter, parse_line
+from zapada.work import WorkPaths
 
 TOOL_DIR = Path(__file__).resolve().parent.parent
 FAKE_SEPARATOR = TOOL_DIR / "tests" / "fixtures" / "fake_separator.py"
@@ -273,7 +273,7 @@ def fake_environment(tmp_path):
     wrapper.write_text(f"#!/usr/bin/env bash\nshift\nexec {sys.executable} {FAKE_SEPARATOR} \"$@\"\n",
                        encoding="utf-8")
     wrapper.chmod(0o755)
-    environment = {**os.environ, "PIANO_LAB_SEPARATION_PYTHON": str(wrapper), "PYTHONPATH": str(TOOL_DIR / "src")}
+    environment = {**os.environ, "ZAPADA_SEPARATION_PYTHON": str(wrapper), "PYTHONPATH": str(TOOL_DIR / "src")}
     environment.pop("FAKE_SEPARATOR_FAIL", None)
     return environment
 

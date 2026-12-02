@@ -8,12 +8,12 @@ from PySide6.QtCore import QSettings, Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QDoubleSpinBox, QInputDialog, QLabel
 
-from piano_lab.app import main_window
-from piano_lab.app.jobs import JobStatus
-from piano_lab.app.library_view import NewWorkDialog
-from piano_lab.app.settings import AppSettings
-from piano_lab.score_report import read_report, report_path, write_report
-from piano_lab.work import WorkPaths
+from zapada.app import main_window
+from zapada.app.jobs import JobStatus
+from zapada.app.library_view import NewWorkDialog
+from zapada.app.settings import AppSettings
+from zapada.score_report import read_report, report_path, write_report
+from zapada.work import WorkPaths
 
 ROOT = Path(__file__).resolve().parent.parent
 ENGINE_PYTHON = ROOT / "engines" / "omr" / ".venv" / "bin" / "python"

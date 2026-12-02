@@ -13,7 +13,7 @@ pytest.importorskip("verovio")
 from omr_tools.paths import resolve_omr_outputs  # noqa: E402
 from omr_tools.pdf2midi import write_midi_and_notes  # noqa: E402
 from omr_tools.score_notes import read_score, strip_repeat_suffix  # noqa: E402
-from piano_lab.errors import CodedError  # noqa: E402
+from zapada.errors import CodedError  # noqa: E402
 
 ATTRIBUTES = ('<attributes><divisions>2</divisions><time><beats>4</beats><beat-type>4</beat-type></time>'
               '<staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef>'

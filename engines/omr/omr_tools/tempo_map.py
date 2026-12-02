@@ -9,7 +9,7 @@ from statistics import median
 
 import numpy as np
 
-from piano_lab.errors import CodedError
+from zapada.errors import CodedError
 
 from omr_tools.align import Alignment, map_score_to_time
 from omr_tools.grid import beat_position, fit_beats_to_notes, measure_lengths, measure_starts

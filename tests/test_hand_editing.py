@@ -9,15 +9,15 @@ import pytest
 from PySide6.QtCore import QPoint, QPointF, QSettings, Qt
 from PySide6.QtTest import QTest
 
-from piano_lab.app import work_loader
-from piano_lab.app.hand_editing import HandEditor
-from piano_lab.app.i18n import install_language
-from piano_lab.app.keyboard import HAND_LEFT, HAND_RIGHT, HandNoteIndex
-from piano_lab.app.note_index import build_note_arrays
-from piano_lab.app.settings import AppSettings
-from piano_lab.app.shortcuts import SHORTCUTS_BY_ID
-from piano_lab.hand_overrides import HandOverrideSet
-from piano_lab.notes_io import hands_file_for, read_hand_overrides, read_midi_file, write_notes_file
+from zapada.app import work_loader
+from zapada.app.hand_editing import HandEditor
+from zapada.app.i18n import install_language
+from zapada.app.keyboard import HAND_LEFT, HAND_RIGHT, HandNoteIndex
+from zapada.app.note_index import build_note_arrays
+from zapada.app.settings import AppSettings
+from zapada.app.shortcuts import SHORTCUTS_BY_ID
+from zapada.hand_overrides import HandOverrideSet
+from zapada.notes_io import hands_file_for, read_hand_overrides, read_midi_file, write_notes_file
 
 NOTES = [
     {"pitch": 48, "start": 1.0, "end": 1.8, "velocity": 80, "hand": "L"},
@@ -53,8 +53,8 @@ def make_work(root: Path) -> Path:
 
 @pytest.fixture
 def view(qtbot, tmp_path):
-    from piano_lab.app.jobs import JobQueue
-    from piano_lab.app.work_view import WorkView
+    from zapada.app.jobs import JobQueue
+    from zapada.app.work_view import WorkView
 
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     widget = WorkView(JobQueue(), settings)
@@ -196,7 +196,7 @@ def test_atajos_barra_estadisticas_y_persistencia(qtbot, view, tmp_path):
 def test_menu_contextual_y_el_mid_usa_las_manos_corregidas(qtbot, view, tmp_path):
     root = make_work(tmp_path / "obra")
     midi = root / "Transcripcion" / "midi" / "audio.mid"
-    from piano_lab.notes_io import write_midi_file
+    from zapada.notes_io import write_midi_file
     write_midi_file(midi, NOTES, [])
     open_work(qtbot, view, root)
     QTest.mouseClick(view.roll, BUTTON, LEFT, roll_point(view, 2))
@@ -209,8 +209,8 @@ def test_menu_contextual_y_el_mid_usa_las_manos_corregidas(qtbot, view, tmp_path
 
 
 def test_esc_con_la_ventana_limpia_la_seleccion_sin_pantalla_completa(qtbot, tmp_path, monkeypatch):
-    from piano_lab import library
-    from piano_lab.app import main_window
+    from zapada import library
+    from zapada.app import main_window
 
     monkeypatch.setattr(library, "find_works", lambda: [])
     settings = AppSettings(QSettings(str(tmp_path / "ventana.ini"), QSettings.Format.IniFormat))

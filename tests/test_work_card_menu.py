@@ -8,13 +8,13 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox
 
-from piano_lab import library
-from piano_lab.app import main_window
-from piano_lab.app.jobs import JobStatus
-from piano_lab.app.library_view import EditWorkDialog, LibraryView, menu_button_rect
-from piano_lab.app.settings import AppSettings
-from piano_lab.media import MediaKind
-from piano_lab.work import WorkPaths
+from zapada import library
+from zapada.app import main_window
+from zapada.app.jobs import JobStatus
+from zapada.app.library_view import EditWorkDialog, LibraryView, menu_button_rect
+from zapada.app.settings import AppSettings
+from zapada.media import MediaKind
+from zapada.work import WorkPaths
 
 
 def crear_obra(base: Path, nombre: str, source_url: str = "https://example.com/v", kind: str = "video",

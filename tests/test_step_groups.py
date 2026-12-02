@@ -3,13 +3,13 @@ import json
 
 import pytest
 
-from piano_lab.app.jobs import JobQueue, JobStatus, StepStatus
-from piano_lab.errors import ErrorInfo
-from piano_lab.app.step_groups import job_groups
+from zapada.app.jobs import JobQueue, JobStatus, StepStatus
+from zapada.errors import ErrorInfo
+from zapada.app.step_groups import job_groups
 
 
 def evento(**campos):
-    return "@@piano-lab-progress " + json.dumps(campos) + "\n"
+    return "@@zapada-progress " + json.dumps(campos) + "\n"
 
 
 PLAN = evento(event="plan", steps=[

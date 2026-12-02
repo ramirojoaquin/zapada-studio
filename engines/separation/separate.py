@@ -13,7 +13,7 @@ Tres comandos:
 Cada modelo se carga una sola vez y se suelta (con su memoria de GPU) antes del siguiente (la GPU de 8 GB
 se comparte, no caben dos a la vez). Antes de cargar nada se mira la memoria libre de la GPU y, si no alcanza, el
 trabajo falla con un error claro: nunca se toca un proceso ajeno. El avance sale por el protocolo de
-piano_lab.progress, en bloques del modelo.
+zapada.progress, en bloques del modelo.
 """
 from __future__ import annotations
 
@@ -36,15 +36,15 @@ from pathlib import Path
 import numpy as np
 import soundfile
 
-from piano_lab.device import CPU, read_preference
-from piano_lab.errors import CodedError, run_cli
-from piano_lab.progress import PlannedStep, ProgressReporter
-from piano_lab.stems import (
+from zapada.device import CPU, read_preference
+from zapada.errors import CodedError, run_cli
+from zapada.progress import PlannedStep, ProgressReporter
+from zapada.stems import (
     SILENCE_DBFS, SKIP_SILENT_DRUMS, SKIP_SILENT_VOCALS, STEM_FORMAT, STEMS_FROM_MIX, StemEntry, StemsManifest,
     is_stem_audible, read_manifest, write_manifest,
 )
 
-MODEL_DIR = Path(os.environ.get("PIANO_LAB_SEPARATOR_MODELS", "<ruta local>"))
+MODEL_DIR = Path(os.environ.get("ZAPADA_SEPARATOR_MODELS", "<ruta local>"))
 MIX_MODEL = "BS-Roformer-SW.ckpt"
 VOCALS_MODEL = "bs_roformer_karaoke_frazer_becruily.ckpt"
 DRUMS_MODEL = "MDX23C-DrumSep-aufr33-jarredou.ckpt"
@@ -294,7 +294,7 @@ def run_excerpt(audio: Path, start: float, seconds: float, output: Path) -> int:
     except CodedError as error:
         ProgressReporter().fail("check-stems", error.info)
         raise
-    with tempfile.TemporaryDirectory(prefix="piano-lab-excerpt-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="zapada-excerpt-") as scratch:
         scratch_dir = Path(scratch)
         info = soundfile.info(str(audio))
         first = int(start * info.samplerate)

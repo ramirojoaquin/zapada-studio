@@ -7,12 +7,12 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QLabel, QMessageBox
 
-from piano_lab import library
-from piano_lab.app import library_view, main_window
-from piano_lab.app.i18n import install_language
-from piano_lab.app.jobs import JobQueue
-from piano_lab.app.library_view import LibraryView
-from piano_lab.app.settings import AppSettings, work_key
+from zapada import library
+from zapada.app import library_view, main_window
+from zapada.app.i18n import install_language
+from zapada.app.jobs import JobQueue
+from zapada.app.library_view import LibraryView
+from zapada.app.settings import AppSettings, work_key
 
 
 def crear_obra(base: Path, nombre: str, proxy: Path | None = None, extra: str | None = None) -> Path:

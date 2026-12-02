@@ -1,10 +1,10 @@
 """Geometría de teclas: modo completo y alineación manual."""
 import pytest
 
-from piano_lab.app.key_geometry import (
+from zapada.app.key_geometry import (
     GeometryError, KeyGeometry, ManualAlignment, VideoRect, build_geometry, fit_video_rect,
 )
-from piano_lab.app.note_index import is_black_key
+from zapada.app.note_index import is_black_key
 
 # Teclado de un video de 1920 px: centro de La0 en 3,4 px y paso de 37,35 px por tecla blanca.
 MANUAL = ManualAlignment(-15.275 / 1920, (-15.275 + 52 * 37.35) / 1920)
