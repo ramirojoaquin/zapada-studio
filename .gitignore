@@ -6,3 +6,5 @@ engines/*/.venv
 engines/*/vendor
 .pytest_cache/
 engines/*/state
+.claude/
+.ruff_cache/
