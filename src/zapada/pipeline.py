@@ -67,7 +67,8 @@ STAGES: tuple[Stage, ...] = (
     Stage("analyze", requires=("fetch",), weight=1, needs_only_audio=True),
     Stage("score", requires_any=("transcribe-audio", "transcribe-piano-stem"), weight=3),
     Stage("refine-stems", requires=("separate-stems",), weight=15, resource=Resource.GPU),
-    # Va después de refine-stems. La etapa de letra (lyrics, otra fase) se agrega entre las dos.
+    Stage("lyrics", requires=("refine-stems",), weight=2, resource=Resource.GPU),
+    # Va al final de la separación, después de la letra: la letra llega antes y otros es lo más largo.
     Stage("separate-others", requires=("separate-stems",), weight=20, resource=Resource.GPU),
     Stage("import-score", requires=("fetch",), is_in_remaining=False, weight=3),
 )
@@ -98,7 +99,7 @@ def pipeline_steps(kind: MediaKind = MediaKind.VIDEO) -> list[str]:
 
 
 # Lo que corre la acción "Separar instrumentos" sobre una obra que ya existe.
-SEPARATION_STEPS = ("separate-stems", "transcribe-piano-stem", "score", "refine-stems", "separate-others")
+SEPARATION_STEPS = ("separate-stems", "transcribe-piano-stem", "score", "refine-stems", "lyrics", "separate-others")
 
 
 def import_steps(kind: MediaKind, mode: str) -> list[str]:
@@ -118,11 +119,11 @@ def steps_after_detection(mode: str) -> list[str]:
 
 def steps_after_separation(paths: WorkPaths) -> list[str]:
     """Lo que sigue a la separación: transcribir el piano y la partitura primero (las notas llegan sin esperar a las
-    voces ni a la batería) y refinar las pistas al final. Si el piano quedó vacío no hay notas de dónde sacar la
-    partitura: solo se refina."""
+    voces ni a la batería), refinar las pistas y, al final, la letra de la voz principal. Si el piano quedó vacío no
+    hay notas de dónde sacar la partitura: solo se refina y se hace la letra."""
     if derive_stage_state(paths, "transcribe-piano-stem").status == StageStatus.NOT_APPLICABLE:
-        return ["refine-stems", "separate-others"]
-    return ["transcribe-piano-stem", "score", "refine-stems", "separate-others"]
+        return ["refine-stems", "lyrics", "separate-others"]
+    return ["transcribe-piano-stem", "score", "refine-stems", "lyrics", "separate-others"]
 
 
 @dataclass(frozen=True)
@@ -168,6 +169,8 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
         return [paths.stems_manifest_file], [paths.audio_file]
     if stage == "refine-stems":
         return [paths.stems_manifest_file], [paths.audio_file]
+    if stage == "lyrics":
+        return [paths.lyrics_file], [paths.stem_file(stems.LEAD_VOCALS_STEM)]
     if stage == "separate-others":
         return [paths.curation_file], [paths.stems_manifest_file, paths.stem_file(stems.OTHERS_STEM)]
     if stage == "transcribe-piano-stem":
@@ -189,10 +192,12 @@ REASON_BAND_USES_STEM = "band-uses-stem"
 REASON_PIANO_STEM_SILENT = "piano-stem-silent"
 REASON_OTHER_STEM_SILENT = "other-stem-silent"
 REASON_NO_MODE = "no-mode"
+REASON_NO_LEAD_VOCALS = "no-lead-vocals"
+REASON_LEAD_VOCALS_SILENT = "lead-vocals-silent"
 
 
 # Pasos que solo existen en una obra separada (banda con separación hecha o pedida).
-SEPARATED_STAGES = ("separate-stems", "refine-stems", "transcribe-piano-stem", "separate-others")
+SEPARATED_STAGES = ("separate-stems", "refine-stems", "transcribe-piano-stem", "lyrics", "separate-others")
 
 
 def not_applicable_reason(paths: WorkPaths, stage: str, kind: MediaKind) -> str:
@@ -208,6 +213,12 @@ def not_applicable_reason(paths: WorkPaths, stage: str, kind: MediaKind) -> str:
         return REASON_MODE_NO_SEPARATION
     if stage in SEPARATED_STAGES and not mode:
         return REASON_NO_MODE
+    if stage == "lyrics":
+        manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
+        if manifest is None or manifest.entry(stems.LEAD_VOCALS_STEM) is None:
+            return REASON_NO_LEAD_VOCALS
+        if not stems.is_stem_audible(manifest, stems.LEAD_VOCALS_STEM):
+            return REASON_LEAD_VOCALS_SILENT
     if stage == "transcribe-audio" and mode == MODE_BAND:
         return REASON_BAND_USES_STEM
     if stage == "transcribe-piano-stem":

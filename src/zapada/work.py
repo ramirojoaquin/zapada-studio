@@ -40,6 +40,11 @@ class WorkPaths:
         return self.transcription_dir / "audio.wav"
 
     @property
+    def lyrics_file(self) -> Path:
+        """Letra de la voz principal: versos, palabras y sílabas con tiempos (docs/formats.md)."""
+        return self.transcription_dir / "lyrics" / "lyrics.json"
+
+    @property
     def midi_dir(self) -> Path:
         return self.transcription_dir / "midi"
 
