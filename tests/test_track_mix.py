@@ -1,4 +1,4 @@
-"""Mezcla de pistas: ganancias con M y S, lectura sincronizada y rampa de los cambios."""
+"""Mezcla de pistas: lectura sincronizada, rampa de los cambios, picos y niveles para los vúmetros."""
 from pathlib import Path
 
 import numpy as np
@@ -6,7 +6,7 @@ import pytest
 import soundfile
 
 from zapada.errors import CodedError
-from zapada.track_mix import StemSource, TrackState, audible_gains, render_block
+from zapada.track_mix import StemSource, open_sources, render_block, track_levels
 
 SAMPLE_RATE = 44100
 
@@ -16,30 +16,6 @@ def write_tone(path: Path, frequency: float, frames: int, channels: int = 2) -> 
     tone = (0.25 * np.sin(2 * np.pi * frequency * t)).astype(np.float32)
     data = np.stack([tone] * channels, axis=1)
     soundfile.write(str(path), data, SAMPLE_RATE, subtype="FLOAT")
-
-
-def test_gain_is_volume_when_not_muted_and_no_solo():
-    tracks = [TrackState("voz", 50), TrackState("bajo", 100)]
-    assert audible_gains(tracks) == {"voz": 0.5, "bajo": 1.0}
-
-
-def test_mute_silences_only_its_track():
-    tracks = [TrackState("voz", 100, is_muted=True), TrackState("bajo", 80)]
-    assert audible_gains(tracks) == {"voz": 0.0, "bajo": 0.8}
-
-
-def test_solo_leaves_only_soloed_tracks_and_keeps_their_volume():
-    tracks = [TrackState("voz", 60, is_soloed=True), TrackState("bajo", 100), TrackState("piano", 100, is_soloed=True)]
-    assert audible_gains(tracks) == {"voz": 0.6, "bajo": 0.0, "piano": 1.0}
-
-
-def test_mute_wins_over_solo_on_the_same_track():
-    tracks = [TrackState("voz", 100, is_muted=True, is_soloed=True), TrackState("bajo", 100)]
-    assert audible_gains(tracks) == {"voz": 0.0, "bajo": 0.0}
-
-
-def test_volume_is_clamped_between_zero_and_full():
-    assert audible_gains([TrackState("a", 150), TrackState("b", -5)]) == {"a": 1.0, "b": 0.0}
 
 
 def test_stem_source_reads_the_same_frames_as_a_full_read(tmp_path):
@@ -112,3 +88,24 @@ def test_gain_change_is_ramped_without_a_step(tmp_path):
     step = np.max(np.abs(np.diff(mix[0, :ramp + 1])))
     assert step <= np.max(np.abs(np.diff(raw[0, :ramp + 1]))) + 1e-6
     sources["a"].close()
+
+
+def test_render_reports_the_peak_of_each_source_with_its_gain(tmp_path):
+    write_tone(tmp_path / "a.wav", 220.0, 2000)
+    sources = {"a": StemSource("a", tmp_path / "a.wav", SAMPLE_RATE)}
+    peaks: dict[str, float] = {}
+    render_block(sources, {"a": 0.5}, 0, 1000, peaks=peaks)
+    assert peaks["a"] == pytest.approx(0.125, abs=1e-3)
+    sources["a"].close()
+
+
+def test_track_levels_clamp_and_give_a_parent_the_loudest_child():
+    levels = track_levels({"drums": 0.0, "kick": 0.4, "snare": 1.7, "bass": 0.2}, {"drums": ["kick", "snare"]})
+    assert levels == {"drums": 1.0, "kick": 0.4, "snare": 1.0, "bass": 0.2}
+
+
+def test_open_sources_closes_what_it_opened_when_one_fails(tmp_path):
+    write_tone(tmp_path / "a.wav", 220.0, 100)
+    with pytest.raises(CodedError) as error:
+        open_sources({"a": str(tmp_path / "a.wav"), "b": str(tmp_path / "falta.wav")}, SAMPLE_RATE)
+    assert error.value.info.code == "mix-stem-unreadable"

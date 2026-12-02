@@ -1,10 +1,10 @@
-"""Mezcla de pistas separadas: ganancias efectivas (volumen, M y S), lectura de cada pista y suma en el mismo instante.
+"""Mezcla de pistas separadas: lectura de cada pista, suma en el mismo instante y nivel de cada una para los vúmetros.
+Las ganancias (volumen, M, S, Yo toco) salen de `mix_state.source_gains`.
 
 Sin Qt. Todas las pistas se leen con el mismo índice de muestra, así que una búsqueda las mueve juntas. El cambio de
 ganancia se rampa en unos milisegundos para que un M, un S o un volumen no haga clic."""
 from __future__ import annotations
 
-from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -16,28 +16,6 @@ GAIN_RAMP_SECONDS = 0.01
 # Cuadros que cada pista decodifica de una vez. Leer bloques de 512 con un seek por llamada costaba unas 2,3 % de un
 # núcleo por pista (medido con 14 pistas); con este búfer la lectura secuencial no vuelve a decodificar.
 READ_CHUNK_FRAMES = 16384
-
-
-@dataclass
-class TrackState:
-    """Estado de una pista en la mezcla: volumen de 0 a 100 %, silencio (M) y solo (S)."""
-
-    name: str
-    volume_percent: int = 100
-    is_muted: bool = False
-    is_soloed: bool = False
-
-    def gain(self, any_solo: bool) -> float:
-        """Ganancia que suena: 0 si está en M, o si hay algún solo y esta pista no es uno de ellos."""
-        if self.is_muted or (any_solo and not self.is_soloed):
-            return 0.0
-        return max(0, min(100, self.volume_percent)) / 100.0
-
-
-def audible_gains(tracks: list[TrackState]) -> dict[str, float]:
-    """Ganancia efectiva de cada pista, con la regla de S: si hay solos, solo suenan ellos."""
-    any_solo = any(track.is_soloed for track in tracks)
-    return {track.name: track.gain(any_solo) for track in tracks}
 
 
 class StemSource:
@@ -92,10 +70,26 @@ class StemSource:
         self._file.close()
 
 
+def open_sources(stem_paths: dict[str, str], sample_rate: int) -> dict[str, StemSource]:
+    """Abre todas las pistas o ninguna: si una falla, cierra las que ya abrió y propaga el error."""
+    sources: dict[str, StemSource] = {}
+    try:
+        for name, path in stem_paths.items():
+            sources[name] = StemSource(name, Path(path), sample_rate)
+    except CodedError:
+        for source in sources.values():
+            source.close()
+        raise
+    return sources
+
+
 def render_block(sources: dict[str, StemSource], gains: dict[str, float], start_frame: int, frame_count: int,
-                 previous_gains: dict[str, float] | None = None, ramp_frames: int = 0) -> np.ndarray:
+                 previous_gains: dict[str, float] | None = None, ramp_frames: int = 0,
+                 peaks: dict[str, float] | None = None) -> np.ndarray:
     """Suma de las pistas en [start_frame, start_frame + frame_count). Si hay ganancias anteriores, cada pista se
-    rampa de la anterior a la nueva en ramp_frames muestras y el resto del bloque queda en la ganancia nueva."""
+    rampa de la anterior a la nueva en ramp_frames muestras y el resto del bloque queda en la ganancia nueva. Con
+    `peaks`, guarda ahí el pico de cada pista que suena (ya con su ganancia), el máximo entre lo que tenía y este
+    bloque."""
     mix = np.zeros((2, frame_count), dtype=np.float32)
     ramp = np.ones(frame_count, dtype=np.float32)
     if previous_gains is None or ramp_frames <= 0:
@@ -113,4 +107,17 @@ def render_block(sources: dict[str, StemSource], gains: dict[str, float], start_
             curve = np.linspace(before, target, ramp_length, dtype=np.float32)
             envelope = np.concatenate([curve, np.full(frame_count - ramp_length, target, dtype=np.float32)])
             mix += block * envelope
+        if peaks is not None and frame_count > 0:
+            peak = float(np.max(np.abs(block))) * max(before, target)
+            peaks[name] = max(peaks.get(name, 0.0), peak)
     return mix
+
+
+def track_levels(source_peaks: dict[str, float], children_of: dict[str, list[str]]) -> dict[str, float]:
+    """Nivel de cada pista para los vúmetros, de 0 a 1: el pico de su archivo, y para una madre que suena por sus
+    hijas, el mayor de ellas."""
+    levels = {name: min(1.0, peak) for name, peak in source_peaks.items()}
+    for parent, children in children_of.items():
+        if levels.get(parent, 0.0) == 0.0:
+            levels[parent] = max((levels.get(child, 0.0) for child in children), default=0.0)
+    return levels

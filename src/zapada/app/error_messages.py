@@ -75,6 +75,20 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "separation-failed": lambda: translate("Errors", "The separation did not produce all the instrument tracks"),
     "detection-failed": lambda: translate("Errors", "Could not detect the kind of music of the work"),
     "stems-unreadable": lambda: translate("Errors", "Could not read the separated instrument tracks: {path}"),
+    "mix-stem-unreadable": lambda: translate(
+        "Errors", "Could not read the instrument track {path}: playing the original audio instead"),
+    "mix-stem-rate": lambda: translate(
+        "Errors", "The instrument track {path} has a different sample rate from the others: playing the original audio instead"),
+    "mix-stretch-unavailable": lambda: translate(
+        "Errors", "The time stretcher (Rubber Band) is not available: playing the original audio instead"),
+    "mix-device-failed": lambda: translate(
+        "Errors", "Could not open the audio output for the track mix: playing the original audio instead"),
+    "mix-process-ended": lambda: translate(
+        "Errors", "The track mixer stopped unexpectedly: playing the original audio instead"),
+    "mix-state-invalid": lambda: translate(
+        "Errors", "The saved track mix of this work is invalid: starting from the default mix"),
+    "mix-proxy-write-failed": lambda: translate(
+        "Errors", "Could not save the optimized mix in {path}"),
     "tempo-out-of-range": lambda: translate("Errors", "The tempo must be between {minimum} and {maximum} beats per minute"),
     "score-musicxml-missing": lambda: translate("Errors", "The score has no MusicXML file yet: {path}"),
     "score-unreadable": lambda: translate("Errors", "Could not read the score {name}"),

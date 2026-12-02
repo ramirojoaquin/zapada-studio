@@ -1,30 +1,49 @@
 """Estado del mezclador de una obra (clave `mix` de obra.json): volúmenes, M, S, familias expandidas, Yo toco y su
-modo y nivel de guía. Contrato en docs/formats.md. Sin Qt.
+modo y nivel de guía. Contrato en docs/formats.md. Acá vive también la regla de qué suena: la ganancia de cada pista
+separada, los presets y cuándo vale el audio original. Sin Qt.
 
 Un valor fuera de rango o un modo desconocido es un error explícito: no se corrige en silencio."""
 from __future__ import annotations
 
+import copy
 import json
 from dataclasses import dataclass, field
-from pathlib import Path
+from enum import Enum
 
 from zapada.errors import CodedError
+from zapada.stems import present_children
 from zapada.work import WorkPaths
 
 MIX_VERSION = 1
-MODE_SILENCED = "silenced"
-MODE_GUIDE = "guide"
-MODES = (MODE_SILENCED, MODE_GUIDE)
 DEFAULT_GUIDE_PERCENT = 20
 MIN_GUIDE_PERCENT = 5
 MAX_GUIDE_PERCENT = 50
+FULL_VOLUME_PERCENT = 100
+
+
+class PartMode(Enum):
+    """Cómo suena la parte del músico con Yo toco prendido (el valor es el que se guarda en obra.json)."""
+
+    MUTED = "silenced"
+    GUIDE = "guide"
+
+
+class MixPreset(Enum):
+    """Los 3 atajos del mezclador (decisión 1 del plan)."""
+
+    ALL = "all"
+    WITHOUT_MY_PART = "without-my-part"
+    ONLY_MY_PART = "only-my-part"
 
 
 @dataclass
 class TrackSettings:
-    volume_percent: int = 100
+    volume_percent: int = FULL_VOLUME_PERCENT
     is_muted: bool = False
     is_soloed: bool = False
+
+    def is_default(self) -> bool:
+        return self == TrackSettings()
 
 
 @dataclass
@@ -32,7 +51,7 @@ class YourPart:
     """Yo toco: la pista del músico, cómo suena (Silenciada o Guía) y el nivel de la guía."""
 
     track: str | None = None
-    mode: str = MODE_SILENCED
+    mode: PartMode = PartMode.MUTED
     guide_percent: int = DEFAULT_GUIDE_PERCENT
 
 
@@ -43,6 +62,12 @@ class MixState:
     your_part: YourPart = field(default_factory=YourPart)
     is_your_part_enabled: bool = False
 
+    def settings(self, name: str) -> TrackSettings:
+        return self.tracks.get(name, TrackSettings())
+
+    def copy(self) -> MixState:
+        return copy.deepcopy(self)
+
     def to_payload(self) -> dict:
         return {
             "version": MIX_VERSION,
@@ -50,7 +75,7 @@ class MixState:
                        for name, settings in self.tracks.items()},
             "expanded": list(self.expanded),
             "your_part": {"enabled": self.is_your_part_enabled, "track": self.your_part.track,
-                          "mode": self.your_part.mode, "guide_percent": self.your_part.guide_percent},
+                          "mode": self.your_part.mode.value, "guide_percent": self.your_part.guide_percent},
         }
 
 
@@ -70,12 +95,14 @@ def read_mix_state(document: dict) -> MixState:
     tracks = {}
     for name, value in dict(raw.get("tracks", {})).items():
         tracks[str(name)] = TrackSettings(
-            volume_percent=_checked_percent(value.get("volume", 100), 0, 100, f"tracks.{name}.volume"),
+            volume_percent=_checked_percent(value.get("volume", FULL_VOLUME_PERCENT), 0, FULL_VOLUME_PERCENT,
+                                            f"tracks.{name}.volume"),
             is_muted=bool(value.get("muted", False)), is_soloed=bool(value.get("soloed", False)))
     part = raw.get("your_part", {})
-    mode = part.get("mode", MODE_SILENCED)
-    if mode not in MODES:
-        raise CodedError("mix-state-invalid", f"modo de Yo toco desconocido: {mode!r}")
+    try:
+        mode = PartMode(part.get("mode", PartMode.MUTED.value))
+    except ValueError as error:
+        raise CodedError("mix-state-invalid", f"modo de Yo toco desconocido: {part.get('mode')!r}") from error
     your_part = YourPart(track=part.get("track"), mode=mode,
                          guide_percent=_checked_percent(part.get("guide_percent", DEFAULT_GUIDE_PERCENT),
                                                         MIN_GUIDE_PERCENT, MAX_GUIDE_PERCENT, "your_part.guide_percent"))
@@ -98,3 +125,60 @@ def load_mix_state(paths: WorkPaths) -> MixState:
     if not paths.work_file.is_file():
         return MixState()
     return read_mix_state(json.loads(paths.work_file.read_text(encoding="utf-8")))
+
+
+def apply_preset(state: MixState, preset: MixPreset) -> MixState:
+    """Estado que deja cada preset: los 3 vuelven M, S y volúmenes a su valor por omisión. "Todo" apaga Yo toco (suena
+    el original), "Sin mi parte" lo prende con el modo guardado y "Solo mi parte" deja sonar solo la parte (un solo S)
+    sin prender Yo toco. Sin parte elegida, "Sin mi parte" y "Solo mi parte" dejan todo sonando."""
+    result = state.copy()
+    result.tracks = {}
+    result.is_your_part_enabled = preset == MixPreset.WITHOUT_MY_PART
+    if preset == MixPreset.ONLY_MY_PART and state.your_part.track is not None:
+        result.tracks[state.your_part.track] = TrackSettings(is_soloed=True)
+    return result
+
+
+def _part_factor(state: MixState, name: str) -> float:
+    """Lo que Yo toco le hace a la pista elegida: callarla o dejarla de guía a su nivel."""
+    if not state.is_your_part_enabled or state.your_part.track != name:
+        return 1.0
+    return 0.0 if state.your_part.mode == PartMode.MUTED else state.your_part.guide_percent / 100.0
+
+
+def source_gains(state: MixState, stem_names: list[str] | tuple[str, ...]) -> dict[str, float]:
+    """Ganancia de cada archivo de pista en la mezcla.
+
+    M calla la pista; si hay algún S, solo suenan las pistas con S (una hija suena si ella o su madre lo tiene). Una
+    madre (voces, batería) suena con su propio archivo mientras todas sus hijas siguen en su valor por omisión; si
+    alguna hija cambia (o es la parte de Yo toco), suenan las hijas con el volumen de la madre multiplicado y la madre
+    calla. Silenciar la madre calla a las hijas."""
+    names = set(stem_names)
+    children_of = present_children(stem_names)
+    parent_of = {child: parent for parent, children in children_of.items() for child in children}
+    any_solo = any(state.settings(name).is_soloed for name in names)
+
+    def level(name: str) -> float:
+        return state.settings(name).volume_percent / 100.0 * _part_factor(state, name)
+
+    def is_audible(name: str, *related: str) -> bool:
+        if any(state.settings(other).is_muted for other in (name, *related)):
+            return False
+        return not any_solo or any(state.settings(other).is_soloed for other in (name, *related))
+
+    gains: dict[str, float] = {}
+    for name in stem_names:
+        if name in parent_of:
+            continue
+        children = children_of.get(name, [])
+        uses_children = any(not state.settings(child).is_default() or _part_factor(state, child) != 1.0
+                            for child in children)
+        gains[name] = 0.0 if uses_children or not is_audible(name) else level(name)
+        for child in children:
+            gains[child] = level(name) * level(child) if uses_children and is_audible(child, name) else 0.0
+    return gains
+
+
+def is_original_mix(state: MixState, stem_names: list[str] | tuple[str, ...]) -> bool:
+    """Todo suena como en la grabación: entonces se reproduce el audio original, no la suma de pistas (TRK-05)."""
+    return not stem_names or source_gains(state, stem_names) == source_gains(MixState(), stem_names)

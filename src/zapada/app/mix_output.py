@@ -1,72 +1,277 @@
-"""Salida de audio del mezclador: un callback de sounddevice que pide al MixPipeline los cuadros de cada bloque.
+"""Salida de audio del mezclador: un callback que pide al pipeline (la mezcla en vivo o el proxy) los cuadros de cada
+bloque. Sin Qt: corre en el proceso del mezclador (zapada.mix_host).
 
-El pipeline lo tocan dos hilos (la interfaz y el callback de audio), así que cada llamada pasa por un candado. El
-stream se puede reemplazar (las pruebas lo hacen sin abrir ningún dispositivo)."""
+El pipeline lo tocan dos hilos (las órdenes y el callback de audio), así que todo pasa por un candado. Lo que corta el
+sonido (un salto, la pausa, cambiar de pipeline) se aplica dentro del callback después de un fundido de salida corto,
+así no hace clic; si la salida no está sonando se aplica en el momento.
+
+Dispositivo: la variable de entorno ZAPADA_AUDIO_DEVICE elige la salida. Vacía, la salida por omisión del sistema;
+"null", ninguna (un hilo llama al callback al ritmo del reloj y el audio se descarta: lo usan las pruebas, que nunca
+mandan sonido a la placa); cualquier otro valor es el nombre de un dispositivo de PortAudio (por ejemplo un sink nulo
+propio, "zapada_null_f5a, PulseAudio", para medir sin sonar)."""
 from __future__ import annotations
 
+import logging
+import os
 import threading
+import time
 from collections.abc import Callable
 
 import numpy as np
 
+from zapada.audio_output import NORMAL_SCHEDULING, make_thread_realtime
 from zapada.errors import CodedError
-from zapada.mix_pipeline import MixPipeline
 
+logger = logging.getLogger(__name__)
+
+AUDIO_DEVICE_ENV = "ZAPADA_AUDIO_DEVICE"
+NULL_AUDIO_DEVICE = "null"
 OUTPUT_CHANNELS = 2
 OUTPUT_LATENCY = "low"
+FADE_OUT_SECONDS = 0.005
+CALLBACK_THREAD_WAIT_SECONDS = 1.0
 
 
-class MixOutput:
-    def __init__(self, pipeline: MixPipeline, block_frames: int = 512, stream_factory: Callable | None = None) -> None:
-        self._pipeline = pipeline
-        self._lock = threading.Lock()
-        self._block_frames = block_frames
-        self._stream_factory = stream_factory
-        self._stream = None
-        self.blocks = 0
-        self.underflows = 0
+class NullStatus:
+    output_underflow = False
+
+
+class NullStream:
+    """Salida sin dispositivo: un hilo llama al callback cada bloque, al ritmo del reloj monotónico, y descarta el
+    audio. Tiene la misma interfaz que sounddevice.OutputStream en lo que usa MixOutput."""
+
+    is_device = False
+
+    def __init__(self, samplerate: float, channels: int, blocksize: int, callback: Callable, **_options) -> None:
+        self.samplerate = samplerate
+        self.channels = channels
+        self.blocksize = blocksize
+        self.latency = 0.0
+        self._callback = callback
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
 
     def start(self) -> None:
-        """Abre la salida y arranca el callback; lanza CodedError si el dispositivo no se puede abrir."""
-        factory = self._stream_factory or _default_stream_factory
-        try:
-            self._stream = factory(
-                samplerate=self._pipeline.sample_rate, channels=OUTPUT_CHANNELS, blocksize=self._block_frames,
-                dtype="float32", latency=OUTPUT_LATENCY, callback=self._on_audio)
-            self._stream.start()
-        except OSError as error:
-            raise CodedError("mix-device-failed", str(error)) from error
+        self._stop.clear()
+        self._thread = threading.Thread(target=self._run, name="salida-nula-de-la-mezcla", daemon=True)
+        self._thread.start()
+
+    def _run(self) -> None:
+        period = self.blocksize / self.samplerate
+        deadline = time.monotonic()
+        buffer = np.zeros((self.blocksize, self.channels), dtype=np.float32)
+        while not self._stop.is_set():
+            self._callback(buffer, self.blocksize, None, NullStatus())
+            deadline += period
+            self._stop.wait(max(0.0, deadline - time.monotonic()))
 
     def stop(self) -> None:
-        if self._stream is not None:
-            self._stream.stop()
-            self._stream.close()
-            self._stream = None
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join()
+            self._thread = None
 
-    def _on_audio(self, outdata, frame_count, _time_info, status) -> None:
-        if status.output_underflow:
-            self.underflows += 1
-        with self._lock:
-            block = self._pipeline.read(frame_count)
-        outdata[:] = block.T
-        self.blocks += 1
-
-    def call(self, action: Callable[[MixPipeline], None]) -> None:
-        """Ejecuta una orden sobre el pipeline (ganancias, búsqueda, velocidad) con el candado del callback."""
-        with self._lock:
-            action(self._pipeline)
-
-    def media_frame(self) -> float:
-        """Muestra de la mezcla que se oye ahora: lo que entregó el pipeline menos la latencia del dispositivo, que
-        informa PortAudio (el stream tiene su latencia de salida en segundos)."""
-        with self._lock:
-            device_seconds = float(getattr(self._stream, "latency", 0.0) or 0.0)
-            return self._pipeline.media_frame() - device_seconds * self._pipeline.sample_rate * self._pipeline.speed
+    def close(self) -> None:
+        self.stop()
 
 
-def _default_stream_factory(**options):
+def open_output_stream(**options):
+    """El flujo de salida que pide ZAPADA_AUDIO_DEVICE; lanza CodedError si el dispositivo no se puede abrir."""
+    device = os.environ.get(AUDIO_DEVICE_ENV, "")
+    if device == NULL_AUDIO_DEVICE:
+        return NullStream(**options)
     try:
         import sounddevice
     except OSError as error:
         raise CodedError("mix-device-failed", str(error)) from error
-    return sounddevice.OutputStream(**options)
+    try:
+        return sounddevice.OutputStream(device=device or None, **options)
+    except (sounddevice.PortAudioError, ValueError) as error:
+        raise CodedError("mix-device-failed", str(error)) from error
+
+
+class MixOutput:
+    def __init__(self, pipeline, block_frames: int = 512, stream_factory: Callable | None = None) -> None:
+        self._pipeline = pipeline
+        self._lock = threading.Lock()
+        self._block_frames = block_frames
+        self._stream_factory = stream_factory or open_output_stream
+        self._stream = None
+        self._callback_started = threading.Event()
+        self._callback_thread_id = 0
+        self._fade_out_frames = max(1, int(FADE_OUT_SECONDS * pipeline.sample_rate))
+        self._is_playing = False
+        self._is_holding = False
+        self._is_fading_out = False
+        self._was_sounding = False
+        self._pending: list[Callable[[], None]] = []
+        self._retired: list = []
+        self._gain = 1.0
+        self._target_gain = 1.0
+        # Ancla de lo que se oye: (muestra de la obra, instante monotónico en que suena, velocidad). La primera es la
+        # del arranque tras el último corte: antes de ese instante todavía no suena nada nuevo.
+        self._heard: tuple[float, float, float] | None = None
+        self._first_heard: tuple[float, float] | None = None
+        self.blocks = 0
+        self.underflows = 0
+        self.busy_seconds = 0.0
+        self.latency = 0.0
+        self.scheduling = NORMAL_SCHEDULING
+
+    @property
+    def pipeline(self):
+        return self._pipeline
+
+    @property
+    def is_open(self) -> bool:
+        return self._stream is not None
+
+    def start(self) -> None:
+        """Abre la salida y arranca el callback, con el hilo de audio en tiempo real si el sistema lo permite; lanza
+        CodedError si el dispositivo no se puede abrir."""
+        try:
+            stream = self._stream_factory(
+                samplerate=self._pipeline.sample_rate, channels=OUTPUT_CHANNELS, blocksize=self._block_frames,
+                dtype="float32", latency=OUTPUT_LATENCY, callback=self._on_audio)
+            self.latency = float(getattr(stream, "latency", 0.0) or 0.0)
+            stream.start()
+        except OSError as error:
+            raise CodedError("mix-device-failed", str(error)) from error
+        self._stream = stream
+        if not getattr(stream, "is_device", True):
+            return
+        if self._callback_started.wait(CALLBACK_THREAD_WAIT_SECONDS):
+            self.scheduling = make_thread_realtime(self._callback_thread_id)
+        else:
+            logger.warning("El callback de la mezcla no arrancó en %.0f s: sigue con prioridad normal",
+                           CALLBACK_THREAD_WAIT_SECONDS)
+
+    def stop(self) -> None:
+        stream, self._stream = self._stream, None
+        if stream is not None:
+            stream.stop()
+            stream.close()
+        with self._lock:
+            for action in self._pending:
+                action()
+            self._pending.clear()
+            self._is_fading_out = False
+            self._was_sounding = False
+
+    def is_sounding(self) -> bool:
+        return self._is_playing and not self._is_holding
+
+    def _interrupt(self, action: Callable[[], None]) -> None:
+        """Aplica un cambio que corta lo que suena: con la salida sonando, en el próximo callback tras un fundido."""
+        with self._lock:
+            if self._stream is not None and self._was_sounding:
+                self._is_fading_out = True
+                self._pending.append(action)
+            else:
+                action()
+
+    def seek(self, frame: int, is_holding: bool = False) -> None:
+        """Salta; con `is_holding` queda callada en la nueva posición hasta `set_holding(False)` (espera al video)."""
+        def apply() -> None:
+            self._pipeline.seek(frame)
+            self._is_holding = is_holding
+
+        self._interrupt(apply)
+
+    def set_holding(self, is_holding: bool) -> None:
+        if is_holding:
+            self._interrupt(lambda: setattr(self, "_is_holding", True))
+            return
+        with self._lock:
+            self._is_holding = False
+
+    def set_playing(self, is_playing: bool) -> None:
+        if not is_playing:
+            self._interrupt(lambda: setattr(self, "_is_playing", False))
+            return
+        with self._lock:
+            self._is_playing = True
+
+    def set_pipeline(self, pipeline) -> None:
+        """Cambia de pipeline (la mezcla en vivo o el proxy). El anterior queda retirado hasta `collect_retired`, que lo
+        cierra fuera del hilo de audio."""
+        def apply() -> None:
+            self._retired.append(self._pipeline)
+            self._pipeline = pipeline
+
+        self._interrupt(apply)
+
+    def collect_retired(self) -> list:
+        with self._lock:
+            retired, self._retired = self._retired, []
+        return retired
+
+    def set_master_gain(self, amplitude: float) -> None:
+        """Volumen general (amplitud); el cambio se rampa a lo largo del próximo bloque."""
+        with self._lock:
+            self._target_gain = max(0.0, float(amplitude))
+
+    def call(self, action: Callable) -> object:
+        """Ejecuta una orden sobre el pipeline (ganancias, velocidad, loop) con el candado del callback."""
+        with self._lock:
+            return action(self._pipeline)
+
+    def take_peaks(self) -> dict[str, float]:
+        with self._lock:
+            return self._pipeline.take_peaks()
+
+    def media_frame(self, monotonic: float | None = None) -> float:
+        """Muestra de la obra que se oye en el instante `monotonic`: la del último bloque entregado, corrida por el
+        tiempo que falta para que ese bloque suene (lo que informa PortAudio) o el que pasó desde entonces."""
+        now = time.monotonic() if monotonic is None else monotonic
+        with self._lock:
+            if not self._was_sounding or self._heard is None:
+                return self._pipeline.media_frame()
+            first_frame, first_at = self._first_heard
+            if now < first_at:
+                return first_frame
+            frame, heard_at, speed = self._heard
+            return min(float(self._pipeline.total_frames),
+                       frame + (now - heard_at) * self._pipeline.sample_rate * speed)
+
+    def _lead_seconds(self, time_info) -> float:
+        if time_info is None:
+            return self.latency
+        lead = time_info.outputBufferDacTime - time_info.currentTime
+        return lead if 0.0 < lead < 1.0 else self.latency
+
+    def _on_audio(self, outdata, frame_count, time_info, status) -> None:
+        began = time.perf_counter()
+        if not self._callback_started.is_set():
+            self._callback_thread_id = threading.get_native_id()
+            self._callback_started.set()
+        if status.output_underflow:
+            self.underflows += 1
+        heard_at = time.monotonic() + self._lead_seconds(time_info)
+        out = np.zeros((OUTPUT_CHANNELS, frame_count), dtype=np.float32)
+        with self._lock:
+            written = 0
+            if self._is_fading_out:
+                written = min(self._fade_out_frames, frame_count)
+                envelope = np.linspace(self._gain, 0.0, written, dtype=np.float32)
+                out[:, :written] = self._pipeline.read(written) * envelope
+                self._is_fading_out = False
+            is_restart = bool(self._pending) or not self._was_sounding
+            for action in self._pending:
+                action()
+            self._pending.clear()
+            if self.is_sounding() and written < frame_count:
+                start_at = heard_at + written / self._pipeline.sample_rate
+                frame = self._pipeline.media_frame()
+                if is_restart:
+                    self._first_heard = (frame, start_at)
+                self._heard = (frame, start_at, self._pipeline.speed)
+                envelope = np.linspace(self._gain, self._target_gain, frame_count - written, dtype=np.float32)
+                out[:, written:] = self._pipeline.read(frame_count - written) * envelope
+                self._gain = self._target_gain
+                self._was_sounding = True
+            else:
+                self._was_sounding = False
+        outdata[:] = out.T
+        self.blocks += 1
+        self.busy_seconds += time.perf_counter() - began

@@ -19,6 +19,8 @@ STEMS_FROM_VOCALS = ("lead_vocals", "backing_vocals")
 # Partes de la batería, que salen de la pista de batería.
 STEMS_FROM_DRUMS = ("kick", "snare", "toms", "hi_hat", "ride", "crash")
 ALL_STEMS = ("vocals", *STEMS_FROM_VOCALS, "drums", *STEMS_FROM_DRUMS, "bass", "guitar", "piano", "other")
+# Pistas madre y sus hijas: el mezclador suena la madre mientras ninguna hija cambia, y las hijas cuando alguna sí.
+STEM_CHILDREN = {"vocals": STEMS_FROM_VOCALS, "drums": STEMS_FROM_DRUMS}
 PIANO_STEM = "piano"
 # Nivel RMS (dBFS) por debajo del cual la pista de piano se considera vacía y no se transcribe. Medido en una canción de prueba
 # (banda con piano, docs/app.md): el piano separado queda en -28 dBFS y la pista más baja con música continua en -43
@@ -109,6 +111,13 @@ def read_manifest_or_none(path: Path) -> StemsManifest | None:
         return read_manifest(path)
     except CodedError:
         return None
+
+
+def present_children(stem_names) -> dict[str, list[str]]:
+    """Madres presentes y sus hijas presentes, en el orden de STEM_CHILDREN."""
+    names = set(stem_names)
+    return {parent: [child for child in children if child in names]
+            for parent, children in STEM_CHILDREN.items() if parent in names}
 
 
 def is_stem_audible(manifest: StemsManifest, name: str = PIANO_STEM, threshold_dbfs: float = PIANO_STEM_SILENT_DBFS) -> bool:

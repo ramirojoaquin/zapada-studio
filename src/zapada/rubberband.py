@@ -26,6 +26,12 @@ R3_REALTIME_OPTIONS = (OPTION_PROCESS_REALTIME | OPTION_ENGINE_FINER | OPTION_PI
                        | OPTION_WINDOW_STANDARD | OPTION_CHANNELS_TOGETHER)
 
 _library = None
+# Estiradores abiertos en este proceso: la mezcla tiene que usar uno solo (TRK-06) y las pruebas lo verifican.
+_open_count = 0
+
+
+def open_stretcher_count() -> int:
+    return _open_count
 
 
 def load_library() -> ctypes.CDLL:
@@ -47,8 +53,10 @@ def load_library() -> ctypes.CDLL:
     library.rubberband_set_max_process_size.argtypes = [c_void_p, c_uint]
     library.rubberband_get_samples_required.restype = c_uint
     library.rubberband_get_samples_required.argtypes = [c_void_p]
-    library.rubberband_get_latency.restype = c_uint
-    library.rubberband_get_latency.argtypes = [c_void_p]
+    library.rubberband_get_start_delay.restype = c_uint
+    library.rubberband_get_start_delay.argtypes = [c_void_p]
+    library.rubberband_get_preferred_start_pad.restype = c_uint
+    library.rubberband_get_preferred_start_pad.argtypes = [c_void_p]
     library.rubberband_available.restype = c_int
     library.rubberband_available.argtypes = [c_void_p]
     library.rubberband_process.argtypes = [c_void_p, POINTER(POINTER(c_float)), c_size_t, c_int]
@@ -68,7 +76,10 @@ class RealtimeStretcher:
         self._handle = self._library.rubberband_new(sample_rate, channels, R3_REALTIME_OPTIONS, time_ratio, pitch_scale)
         if not self._handle:
             raise CodedError("mix-stretch-unavailable", "rubberband_new devolvió nulo")
+        global _open_count
+        _open_count += 1
         self._library.rubberband_set_max_process_size(self._handle, block_frames)
+        self.block_frames = block_frames
         self._input_scratch = [(c_float * block_frames)() for _ in range(channels)]
         self._output_scratch = [(c_float * block_frames)() for _ in range(channels)]
 
@@ -84,11 +95,17 @@ class RealtimeStretcher:
     def samples_required(self) -> int:
         return int(self._library.rubberband_get_samples_required(self._handle))
 
-    def latency_frames(self) -> int:
-        return int(self._library.rubberband_get_latency(self._handle))
+    def start_delay_frames(self) -> int:
+        """Cuadros de salida que hay que descartar al empezar para que la salida quede alineada con la entrada."""
+        return int(self._library.rubberband_get_start_delay(self._handle))
+
+    def preferred_start_pad_frames(self) -> int:
+        """Silencio que conviene entregar antes de la primera muestra para que el comienzo suene limpio."""
+        return int(self._library.rubberband_get_preferred_start_pad(self._handle))
 
     def available_frames(self) -> int:
-        return int(self._library.rubberband_available(self._handle))
+        """Cuadros listos para sacar; -1 de la biblioteca (terminó y no queda nada) vale 0."""
+        return max(0, int(self._library.rubberband_available(self._handle)))
 
     def feed(self, block, is_final: bool = False) -> None:
         """Entrega un bloque de forma (canales, muestras) float32; no debe pasar de la muestra máxima del estirador."""
@@ -112,6 +129,8 @@ class RealtimeStretcher:
         return out
 
     def close(self) -> None:
+        global _open_count
         if self._handle:
             self._library.rubberband_delete(self._handle)
             self._handle = None
+            _open_count -= 1
