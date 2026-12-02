@@ -49,6 +49,10 @@ MIX_MODEL = "BS-Roformer-SW.ckpt"
 VOCALS_MODEL = "bs_roformer_karaoke_frazer_becruily.ckpt"
 DRUMS_MODEL = "MDX23C-DrumSep-aufr33-jarredou.ckpt"
 SAMPLE_RATE = 44100
+# Pasadas (overlap) del modelo karaoke: fijadas aquí y no heredadas del YAML del modelo (SEP-03, decisión 16).
+VOCALS_PASSES = 4
+MDXC_DEFAULT_PARAMS = {"segment_size": 256, "override_model_segment_size": False, "batch_size": None, "overlap": None,
+                       "pitch_shift": 0}
 # Nombre que da cada modelo a sus pistas (en minúsculas) y nombre con el que se guarda en la obra.
 MIX_STEM_NAMES = {name: name for name in STEMS_FROM_MIX}
 VOCALS_STEM_NAMES = {"vocals": "lead_vocals", "instrumental": "backing_vocals"}
@@ -66,6 +70,11 @@ REFINE_MODELS = (("separate-vocals", VOCALS_MODEL, "vocals", VOCALS_STEM_NAMES, 
                  ("separate-drums", DRUMS_MODEL, "drums", DRUMS_STEM_NAMES, SKIP_SILENT_DRUMS))
 REFINE_PLAN = (PlannedStep("check-memory", 1, REFINE_GROUP), PlannedStep("separate-vocals", 10, REFINE_GROUP),
                PlannedStep("separate-drums", 5, REFINE_GROUP), PlannedStep("write-stems", 1, REFINE_GROUP))
+
+
+def pass_count(model_name: str) -> int | None:
+    """Pasadas explícitas de un modelo: solo el karaoke las fija; los demás usan su default."""
+    return VOCALS_PASSES if model_name == VOCALS_MODEL else None
 
 
 def free_vram_mb() -> int | None:
@@ -152,10 +161,14 @@ def route_block_progress(on_block: Callable[[int, int], None]) -> None:
     mdxc_separator.tqdm = lambda iterable: CountedIterable(iterable, on_block)
 
 
-def build_separator(output_dir: Path):
+def build_separator(output_dir: Path, passes: int | None = None):
+    """Separador de audio-separator. `passes` fija las pasadas (overlap) del modelo MDXC; None deja el default del
+    modelo (inference.num_overlap de su YAML), que es lo que se quiere evitar para el karaoke."""
     from audio_separator.separator import Separator
+    mdxc_params = dict(MDXC_DEFAULT_PARAMS, **({"overlap": passes} if passes is not None else {}))
     return Separator(model_file_dir=str(MODEL_DIR), output_dir=str(output_dir), output_format=STEM_FORMAT.upper(),
-                     sample_rate=SAMPLE_RATE, normalization_threshold=1.0, log_level=logging.WARNING)
+                     sample_rate=SAMPLE_RATE, normalization_threshold=1.0, log_level=logging.WARNING,
+                     mdxc_params=mdxc_params)
 
 
 def release_gpu_memory() -> None:
@@ -166,10 +179,11 @@ def release_gpu_memory() -> None:
         torch.cuda.empty_cache()
 
 
-def separate_with(model_name: str, audio: Path, output_dir: Path, names: dict[str, str]) -> dict[str, Path]:
+def separate_with(model_name: str, audio: Path, output_dir: Path, names: dict[str, str],
+                  passes: int | None = None) -> dict[str, Path]:
     """Corre un modelo y devuelve {nombre en la obra: archivo}; falla si el modelo no entregó alguna pista esperada.
     Suelta el separador y la memoria de GPU al terminar, también si falla."""
-    separator = build_separator(output_dir)
+    separator = build_separator(output_dir, passes)
     try:
         separator.load_model(model_filename=model_name)
         separator.separate(str(audio), custom_output_names=dict(names))
@@ -198,11 +212,11 @@ def package_version(name: str) -> str:
 
 
 def run_model(reporter: ProgressReporter, step: str, model_name: str, audio: Path, output_dir: Path,
-              names: dict[str, str], timings: dict[str, float]) -> dict[str, Path]:
+              names: dict[str, str], timings: dict[str, float], passes: int | None = None) -> dict[str, Path]:
     with reporter.step(step):
         route_block_progress(lambda done, total: reporter.update(step, done, total, "blocks"))
         started = time.perf_counter()
-        produced = separate_with(model_name, audio, output_dir, names)
+        produced = separate_with(model_name, audio, output_dir, names, passes)
         timings[step] = round(time.perf_counter() - started, 1)
     return produced
 
@@ -260,7 +274,7 @@ def run_refine(stems_dir: Path) -> int:
         with VramPeak() as vram:
             for step, model, source, names in pending:
                 produced.append((run_model(reporter, step, model, stems_dir / f"{source}.{STEM_FORMAT}", work_dir,
-                                           names, manifest.timings_seconds), model))
+                                           names, manifest.timings_seconds, pass_count(model)), model))
             peak = float(vram.peak)
         with reporter.step("write-stems"):
             replaced = {name for stems, _ in produced for name in stems}
