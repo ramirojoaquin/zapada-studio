@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 
 from zapada.errors import CodedError
 from zapada.media import MediaKind, work_kind
-from zapada.work import PROXY_ROOT, WORK_FILE_NAME, WorkPaths
+from zapada.work import PROXY_ROOT, WORK_FILE_NAME, WorkPaths, mix_proxies
 
 logger = logging.getLogger(__name__)
 
@@ -222,6 +222,17 @@ def proxy_of(root: Path) -> Path | None:
     return proxy if proxy.parent == PROXY_ROOT and proxy.is_file() else None
 
 
+def work_id_of(root: Path) -> str:
+    """El id de la obra (obra.json) o, sin id, el nombre de su carpeta: el mismo con el que la app nombra los proxies
+    de Optimizar."""
+    try:
+        document = json.loads(WorkPaths(root).work_file.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        logger.warning("No se pudo leer el id de %s: %s", root, error)
+        return Path(root).name
+    return str(document.get("id") or Path(root).name)
+
+
 def owned_paths(root: Path) -> list[Path]:
     """Lo que la obra posee en disco: su carpeta entera si solo tiene lo que crea Zapada; si la carpeta guarda
     algo más (un proyecto con archivos propios), solo sus subcarpetas Video, Transcripcion y Partitura."""
@@ -235,14 +246,15 @@ def owned_paths(root: Path) -> list[Path]:
 def trash_work(root: Path, move_to_trash: Callable[[Path], bool]) -> None:
     """Manda a la papelera lo que posee la obra (nunca borra de forma permanente).
 
-    Lo primero que falla corta todo con LibraryError y deja el resto en su lugar. El proxy va al final: si ya no
-    quedó la obra y el proxy no se puede mover, solo se registra."""
+    Lo primero que falla corta todo con LibraryError y deja el resto en su lugar. Los proxies (el del video y los de
+    Optimizar) van al final: si ya no quedó la obra y un proxy no se puede mover, solo se registra."""
     root = Path(root)
     if not WorkPaths(root).work_file.is_file():
         raise LibraryError("work-file-missing", path=str(root))
-    proxy = proxy_of(root)
+    proxies = [proxy for proxy in [proxy_of(root)] if proxy is not None] + mix_proxies(work_id_of(root))
     for path in owned_paths(root):
         if not move_to_trash(path):
             raise LibraryError("trash-failed", path=str(path))
-    if proxy is not None and not move_to_trash(proxy):
-        logger.warning("La obra %s se movió a la papelera pero su proxy %s quedó en su lugar", root, proxy)
+    for proxy in proxies:
+        if not move_to_trash(proxy):
+            logger.warning("La obra %s se movió a la papelera pero su proxy %s quedó en su lugar", root, proxy)

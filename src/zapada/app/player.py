@@ -4,6 +4,7 @@ from __future__ import annotations
 import ctypes
 import locale
 import logging
+import time
 from enum import Enum
 from pathlib import Path
 
@@ -12,13 +13,25 @@ from PySide6.QtCore import QCoreApplication, QObject, QT_TRANSLATE_NOOP, Qt, QTi
 from PySide6.QtGui import QColor, QGuiApplication, QOpenGLContext
 
 from zapada.app.clock import PlaybackClock
+from zapada.app.error_messages import error_text
 from zapada.app.gpu import QuadBatch, QuadRenderer, RhiCanvas
+from zapada.app.jobs import JobQueue, JobStatus
 from zapada.app.live_piano import LivePiano
+from zapada.app.track_mixer import TrackMixer
+from zapada.errors import CodedError, ErrorInfo
 from zapada.live_piano import LIVE_OUTPUT_GAIN
 from zapada.app.pitch_speed import (
-    HIGH_QUALITY_RESAMPLER, STRETCH_FILTER, apply_audio_settings, coupled_speed_percent, plan_audio,
+    HIGH_QUALITY_RESAMPLER, STRETCH_FILTER, AudioSettings, apply_audio_settings, coupled_speed_percent, plan_audio,
 )
 from zapada.app.practice import LoopBounds, PracticeSession, has_loop_wrapped
+from zapada.mix_pipeline import pitch_scale
+from zapada.mix_proxy import STAGE_ID as MIX_PROXY_STAGE, build_arguments, proxy_key
+from zapada.mix_state import (
+    MAX_GUIDE_PERCENT, MIN_GUIDE_PERCENT, MixPreset, MixState, PartMode, TrackSettings, apply_preset, is_original_mix,
+    load_mix_state, save_mix_state, source_gains,
+)
+from zapada.stems import read_manifest_or_none
+from zapada.work import WorkPaths, mix_proxies, mix_proxy_path
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +47,17 @@ SILENT_SAMPLE_RATE = 8000
 BACK_CACHE_BYTES = "1GiB"
 GL_GET_INTEGER = ctypes.CFUNCTYPE(None, ctypes.c_uint, ctypes.POINTER(ctypes.c_int))
 FORWARD_CACHE_BYTES = "512MiB"
+# Al volver de la mezcla al original, mpv vuelve a poner Rubber Band en su cadena con el audio callado este tiempo: el
+# chasquido de meter el filtro a media señal (medido, ver docs/app.md) no se oye y la mezcla se apaga con su fundido.
+ORIGINAL_SWITCH_SECONDS = 0.15
+# Un salto con la mezcla sonando la deja callada hasta que mpv muestra el cuadro nuevo (playback-restart), así video
+# y audio arrancan juntos; si mpv no avisa en este tiempo, la mezcla sigue igual.
+SEEK_HOLD_LIMIT_SECONDS = 1.0
+# Desfase entre el video (mpv) y la mezcla por encima del cual mpv salta a donde suena la mezcla, a lo sumo una vez
+# por SYNC_CORRECTION_INTERVAL_SECONDS.
+VIDEO_SYNC_TOLERANCE_SECONDS = 0.08
+SYNC_CORRECTION_INTERVAL_SECONDS = 1.0
+MIX_SAVE_DELAY_MILLISECONDS = 300
 
 
 class ListeningMode(Enum):
@@ -146,6 +170,11 @@ def live_piano_amplitude(volume_percent: int, gain: float) -> float:
     return (volume_percent / 100.0) ** 3 * gain * LIVE_OUTPUT_GAIN
 
 
+def mix_amplitude(volume_percent: int, gain: float) -> float:
+    """Volumen de la mezcla de pistas con la curva cúbica de mpv: suena igual de fuerte que el original."""
+    return (volume_percent / 100.0) ** 3 * gain
+
+
 def silent_source_url(duration: float) -> str:
     """Fuente de silencio de mpv para una obra sin audio: mpv sigue llevando el reloj (velocidad, saltos, loops)."""
     return f"av://lavfi:anullsrc=r={SILENT_SAMPLE_RATE}:cl=mono:d={duration:.3f}"
@@ -176,15 +205,22 @@ class PlayerController(QObject):
     practice_changed = Signal()
     error_occurred = Signal(str)
     listening_changed = Signal()
+    # Mezclador de pistas (API para la interfaz, docs/app.md): el estado nuevo tras cada cambio, el nivel de cada pista
+    # de 0 a 1 unas 30 veces por segundo mientras suena la mezcla, y el proxy de Optimizar listo o invalidado.
+    mix_state_changed = Signal(object)
+    track_levels_changed = Signal(dict)
+    optimize_ready = Signal()
+    optimize_invalidated = Signal()
 
     _time_observed = Signal(float)
     _pause_observed = Signal(bool)
     _duration_observed = Signal(float)
     _loop_observed = Signal()
     _file_loaded_event = Signal()
+    _restart_observed = Signal()
     _command_failed = Signal(str, str)
 
-    def __init__(self, player: mpv.MPV, parent: QObject | None = None) -> None:
+    def __init__(self, player: mpv.MPV, parent: QObject | None = None, track_mixer: TrackMixer | None = None) -> None:
         super().__init__(parent)
         self.player = player
         self.clock = PlaybackClock()
@@ -207,6 +243,40 @@ class PlayerController(QObject):
         self._fixed_duration: float | None = None
         self._previous_time = 0.0
         self.is_terminated = False
+        self.track_mixer = track_mixer or TrackMixer(self)
+        self._job_queue: JobQueue | None = None
+        self._mix_paths: WorkPaths | None = None
+        self._work_id = ""
+        self._stem_names: tuple[str, ...] = ()
+        self._manifest_stamp = 0
+        self._mix_state = MixState()
+        self._is_mix_loaded = False
+        self.is_mix_sounding = False
+        self._is_switching_to_original = False
+        self._is_waiting_for_restart = False
+        self._mpv_time: tuple[float, float] | None = None
+        self._last_sync_correction = 0.0
+        self.sync_corrections = 0
+        self._optimize_job = None
+        self._optimize_key: str | None = None
+        self._active_proxy: tuple[str, Path] | None = None
+        self._save_timer = QTimer(self)
+        self._save_timer.setSingleShot(True)
+        self._save_timer.setInterval(MIX_SAVE_DELAY_MILLISECONDS)
+        self._save_timer.timeout.connect(self._save_mix_state)
+        self._switch_timer = QTimer(self)
+        self._switch_timer.setSingleShot(True)
+        self._switch_timer.setInterval(round(ORIGINAL_SWITCH_SECONDS * 1000))
+        self._switch_timer.timeout.connect(self._finish_switch_to_original)
+        self._hold_timer = QTimer(self)
+        self._hold_timer.setSingleShot(True)
+        self._hold_timer.setInterval(round(SEEK_HOLD_LIMIT_SECONDS * 1000))
+        self._hold_timer.timeout.connect(self._release_mix_hold)
+        self.track_mixer.loaded.connect(self._on_mix_loaded)
+        self.track_mixer.failed.connect(self._on_mix_failed)
+        self.track_mixer.ended.connect(lambda: self._on_mix_failed(ErrorInfo("mix-process-ended")))
+        self.track_mixer.position_reported.connect(self._on_mix_position)
+        self._restart_observed.connect(self._release_mix_hold)
         self._time_observed.connect(self._on_time_observed)
         self._pause_observed.connect(self._on_pause_observed)
         self._duration_observed.connect(self._on_duration_observed)
@@ -219,6 +289,7 @@ class PlayerController(QObject):
         player.observe_property("ab-loop-a", self._observe_loop)
         player.observe_property("ab-loop-b", self._observe_loop)
         player.event_callback("file-loaded")(self._observe_file_loaded)
+        player.event_callback("playback-restart")(self._observe_restart)
 
     def _observe_time(self, _name: str, value: float | None) -> None:
         if value is not None:
@@ -238,14 +309,29 @@ class PlayerController(QObject):
     def _observe_file_loaded(self, _event: object) -> None:
         self._file_loaded_event.emit()
 
+    def _observe_restart(self, _event: object) -> None:
+        self._restart_observed.emit()
+
     def _on_time_observed(self, position: float) -> None:
-        self.clock.observe(position)
+        self._mpv_time = (position, time.monotonic())
+        # Con la mezcla sonando el reloj sigue al motor de audio (_on_mix_position); en pausa sigue a mpv (cuadro a
+        # cuadro, saltos).
+        if not self.is_mix_sounding or not self.clock.is_playing:
+            self.clock.observe(position)
         self._count_loop_repetition(position)
         self._previous_time = position
         self.position_changed.emit(position)
 
     def _on_pause_observed(self, is_paused: bool) -> None:
         self.clock.set_playing(not is_paused)
+        if self.is_mix_sounding:
+            if is_paused:
+                self.track_mixer.send("play", False)
+                self.track_levels_changed.emit({name: 0.0 for name in self._stem_names})
+            else:
+                # La mezcla arranca donde quedó el reloj en la pausa (mpv lo llevó, cuadro a cuadro incluido).
+                self.track_mixer.send("seek", self.clock.now(), False)
+                self.track_mixer.send("play", True)
         self.pause_changed.emit(is_paused)
 
     def _on_duration_observed(self, duration: float) -> None:
@@ -261,7 +347,12 @@ class PlayerController(QObject):
             self.stop_practice()
         if self.live_piano is not None:
             self.live_piano.set_loop((self.loop_start, self.loop_end) if self.has_loop() else None)
+        if self._is_mix_loaded:
+            self.track_mixer.send("loop", *self._mix_loop())
         self.loop_changed.emit(self.loop_start, self.loop_end)
+
+    def _mix_loop(self) -> tuple[float | None, float | None]:
+        return (self.loop_start, self.loop_end) if self.has_loop() else (None, None)
 
     def _read_loop_point(self, name: str) -> float | None:
         try:
@@ -343,6 +434,12 @@ class PlayerController(QObject):
         target = max(0.0, min(seconds, self.clock.duration or seconds))
         self.clock.jump(target)
         self._previous_time = target
+        if self.is_mix_sounding:
+            # Sonando, la mezcla espera callada en el destino a que mpv muestre el cuadro nuevo.
+            self._is_waiting_for_restart = self.clock.is_playing
+            self.track_mixer.send("seek", target, self._is_waiting_for_restart)
+            if self._is_waiting_for_restart:
+                self._hold_timer.start()
         self._run_async(QT_TRANSLATE_NOOP("Player", "seek"), "seek", str(target), "absolute+exact")
         self.position_changed.emit(target)
 
@@ -387,8 +484,20 @@ class PlayerController(QObject):
         self.speed_percent = (coupled_speed_percent(self.transpose_semitones) if self.is_coupled
                               else self.independent_speed_percent)
         self.clock.set_speed(settings.speed)
-        self._run(QT_TRANSLATE_NOOP("Player", "change the speed"), lambda: apply_audio_settings(self.player, settings))
+        self._apply_mpv_audio()
+        if self._is_mix_loaded:
+            self.track_mixer.send("audio", self.independent_speed_percent / 100, self.transpose_semitones,
+                                  self.is_coupled)
+            self._invalidate_stale_proxy()
         self.speed_changed.emit(self.speed_percent)
+
+    def _apply_mpv_audio(self) -> None:
+        """Lo que estira mpv. Con la mezcla sonando, nada: el único R3 es el del mezclador y mpv solo remuestrea su
+        audio callado a la velocidad (lleva el reloj del video)."""
+        settings = plan_audio(self.is_coupled, self.independent_speed_percent, self.transpose_semitones)
+        if self.is_mix_sounding:
+            settings = AudioSettings(speed=settings.speed, pitch_ratio=1.0, is_pitch_corrected=False)
+        self._run(QT_TRANSLATE_NOOP("Player", "change the speed"), lambda: apply_audio_settings(self.player, settings))
 
     def set_loop(self, start: float | None, end: float | None) -> None:
         def apply() -> None:
@@ -492,6 +601,7 @@ class PlayerController(QObject):
         self.mix_balance = max(0.0, min(1.0, balance))
         if self.is_live_piano_ready():
             self._apply_levels()
+            self._update_mix_engine()
         elif self.listening_mode == ListeningMode.BOTH:
             self.apply_listening_mode()
 
@@ -516,6 +626,7 @@ class PlayerController(QObject):
 
         self._run(QT_TRANSLATE_NOOP("Player", "change what you hear"), apply)
         self._apply_levels()
+        self._update_mix_engine()
         self.listening_changed.emit()
 
     def _apply_live_listening(self) -> None:
@@ -529,6 +640,7 @@ class PlayerController(QObject):
 
         self._run(QT_TRANSLATE_NOOP("Player", "change what you hear"), apply)
         self._apply_levels()
+        self._update_mix_engine()
         self.listening_changed.emit()
 
     def listening_gains(self) -> tuple[float, float]:
@@ -541,9 +653,11 @@ class PlayerController(QObject):
         original_gain, live_gain = self.listening_gains()
         volume = mpv_volume(self.volume_percent, original_gain)
         self._run(QT_TRANSLATE_NOOP("Player", "change the volume"), lambda: setattr(self.player, "volume", volume))
+        is_mute = self.is_muted or self.is_silenced
+        if self._is_mix_loaded:
+            self.track_mixer.send("master", 0.0 if is_mute else mix_amplitude(self.volume_percent, original_gain))
         if self.live_piano is None or not self.live_piano.is_ready():
             return
-        is_mute = self.is_muted or self.is_silenced
         self.live_piano.set_gain(0.0 if is_mute else live_piano_amplitude(self.volume_percent, live_gain))
         self.live_piano.set_active(live_gain > 0.0)
 
@@ -561,14 +675,354 @@ class PlayerController(QObject):
         self._apply_mute()
 
     def _apply_mute(self) -> None:
-        is_mute = self.is_muted or self.is_silenced
+        """mpv calla con el silencio del usuario, el del modo de espera, y mientras suena la mezcla (o se pasa de ella al
+        original)."""
+        is_mute = self.is_muted or self.is_silenced or self.is_mix_sounding or self._is_switching_to_original
         self._run(QT_TRANSLATE_NOOP("Player", "mute"), lambda: setattr(self.player, "mute", is_mute))
         self._apply_levels()
+
+    # Mezclador de pistas ------------------------------------------------------------------------------------------
+
+    def attach_job_queue(self, queue: JobQueue) -> None:
+        """La cola donde corre el render del proxy de Optimizar."""
+        self._job_queue = queue
+        queue.job_finished.connect(self._on_job_finished)
+
+    def open_mix(self, paths: WorkPaths, work_id: str) -> None:
+        """Al abrir una obra: lee sus pistas separadas y el estado guardado del mezclador, y carga las pistas en el
+        proceso del mezclador. Sin pistas, el mezclador no tiene nada y suena siempre el original."""
+        self.close_mix()
+        self._mix_paths, self._work_id = paths, work_id
+        try:
+            self._mix_state = load_mix_state(paths)
+        except CodedError as error:
+            logger.error("No se pudo leer el estado del mezclador de %s: %s", paths.root, error.info)
+            self._report_error(error.info)
+            self._mix_state = MixState()
+        manifest = read_manifest_or_none(paths.stems_manifest_file)
+        stems = [] if manifest is None else [stem for stem in manifest.stems if (paths.stems_dir / stem.file).is_file()]
+        self._stem_names = tuple(stem.name for stem in stems)
+        self.mix_state_changed.emit(self._mix_state.copy())
+        if not stems:
+            return
+        self._manifest_stamp = paths.stems_manifest_file.stat().st_mtime_ns
+        stem_paths = {stem.name: str(paths.stems_dir / stem.file) for stem in stems}
+        self.track_mixer.send("load", stem_paths, manifest.sample_rate, self._source_gains(),
+                              (self.independent_speed_percent / 100, self.transpose_semitones, self.is_coupled))
+
+    def reload_mix_if_stems_changed(self) -> None:
+        """Tras una separación nueva (o rehecha) de la obra abierta, vuelve a cargar las pistas."""
+        paths = self._mix_paths
+        if paths is None or not paths.stems_manifest_file.is_file():
+            return
+        if paths.stems_manifest_file.stat().st_mtime_ns != self._manifest_stamp:
+            self.open_mix(paths, self._work_id)
+
+    def close_mix(self) -> None:
+        """Al cerrar la obra: guarda lo pendiente, vuelve al original y descarga las pistas."""
+        if self._save_timer.isActive():
+            self._save_timer.stop()
+            self._save_mix_state()
+        if self.is_mix_sounding:
+            self._stop_mix()
+        if self._switch_timer.isActive():
+            self._switch_timer.stop()
+            self._finish_switch_to_original()
+        self._cancel_optimize_job()
+        if self._is_mix_loaded:
+            self.track_mixer.send("unload")
+        self._is_mix_loaded = False
+        self._active_proxy = None
+        self._mix_paths, self._work_id, self._stem_names = None, "", ()
+        self._mix_state = MixState()
+
+    def is_mix_loaded(self) -> bool:
+        """El proceso del mezclador ya tiene las pistas de la obra abierta (puede sonar la mezcla)."""
+        return self._is_mix_loaded
+
+    def track_names(self) -> tuple[str, ...]:
+        """Las pistas separadas de la obra abierta, en el orden del manifiesto."""
+        return self._stem_names
+
+    def mix_state(self) -> MixState:
+        return self._mix_state.copy()
+
+    def is_original_active(self) -> bool:
+        """Suena el audio original: no hay pistas separadas o el estado del mezclador deja todo como en la grabación
+        (TRK-05). No depende de qué se escucha (Original, MIDI o Ambos)."""
+        return is_original_mix(self._mix_state, self._stem_names)
+
+    def set_track_gain(self, track_id: str, gain: float) -> None:
+        """Volumen de una pista, de 0 a 1."""
+        percent = round(max(0.0, min(1.0, gain)) * 100)
+        self._change_track(track_id, lambda settings: TrackSettings(percent, settings.is_muted, settings.is_soloed))
+
+    def set_track_muted(self, track_id: str, is_muted: bool) -> None:
+        self._change_track(track_id, lambda settings: TrackSettings(settings.volume_percent, is_muted,
+                                                                    settings.is_soloed))
+
+    def set_track_solo(self, track_id: str, is_solo: bool) -> None:
+        self._change_track(track_id, lambda settings: TrackSettings(settings.volume_percent, settings.is_muted,
+                                                                    is_solo))
+
+    def apply_preset(self, preset: MixPreset) -> None:
+        self._change_mix(apply_preset(self._mix_state, preset))
+
+    def set_play_along(self, is_enabled: bool) -> None:
+        """El switch Yo toco."""
+        state = self._mix_state.copy()
+        state.is_your_part_enabled = is_enabled
+        self._change_mix(state)
+
+    def set_my_part(self, track_id: str | None) -> None:
+        if track_id is not None:
+            self._check_track(track_id)
+        state = self._mix_state.copy()
+        state.your_part.track = track_id
+        self._change_mix(state)
+
+    def set_part_mode(self, mode: PartMode) -> None:
+        state = self._mix_state.copy()
+        state.your_part.mode = mode
+        self._change_mix(state)
+
+    def set_guide_level(self, level: float) -> None:
+        """Nivel de la guía, de 0,05 a 0,5 (5 a 50 %)."""
+        state = self._mix_state.copy()
+        state.your_part.guide_percent = max(MIN_GUIDE_PERCENT, min(MAX_GUIDE_PERCENT, round(level * 100)))
+        self._change_mix(state)
+
+    def set_expanded_tracks(self, track_ids: list[str]) -> None:
+        """Las familias expandidas en la lista de pistas (se guardan por obra, no cambian el sonido)."""
+        state = self._mix_state.copy()
+        state.expanded = list(track_ids)
+        self._change_mix(state)
+
+    def _check_track(self, track_id: str) -> None:
+        if track_id not in self._stem_names:
+            raise ValueError(f"La obra no tiene la pista {track_id!r}")
+
+    def _change_track(self, track_id: str, change) -> None:
+        self._check_track(track_id)
+        state = self._mix_state.copy()
+        settings = change(state.settings(track_id))
+        if settings.is_default():
+            state.tracks.pop(track_id, None)
+        else:
+            state.tracks[track_id] = settings
+        self._change_mix(state)
+
+    def _change_mix(self, state: MixState) -> None:
+        if state == self._mix_state:
+            return
+        self._mix_state = state
+        if self._mix_paths is not None:
+            self._save_timer.start()
+        if self._is_mix_loaded:
+            self.track_mixer.send("gains", self._source_gains())
+            self._invalidate_stale_proxy()
+        self._update_mix_engine()
+        self.mix_state_changed.emit(state.copy())
+
+    def _source_gains(self) -> dict[str, float]:
+        return source_gains(self._mix_state, self._stem_names)
+
+    def _save_mix_state(self) -> None:
+        if self._mix_paths is None:
+            return
+        try:
+            save_mix_state(self._mix_paths, self._mix_state)
+        except (CodedError, OSError) as error:
+            info = ErrorInfo.from_exception(error)
+            logger.error("No se pudo guardar el estado del mezclador de %s: %s", self._mix_paths.root, info)
+            self._report_error(info)
+
+    def _report_error(self, info: ErrorInfo) -> None:
+        self.error_occurred.emit(error_text(info))
+
+    def _on_mix_loaded(self, _duration: float) -> None:
+        if self._mix_paths is None:
+            return
+        self._is_mix_loaded = True
+        self.track_mixer.send("loop", *self._mix_loop())
+        self._apply_levels()
+        self._update_mix_engine()
+
+    def _on_mix_failed(self, info: ErrorInfo) -> None:
+        """El mezclador no puede sonar (pistas ilegibles, sin dispositivo, proceso caído): vuelve el original."""
+        logger.error("Mezclador de pistas no disponible: %s", info)
+        if self.is_mix_sounding:
+            self._stop_mix()
+            self._switch_timer.stop()
+            self._finish_switch_to_original()
+        self._is_mix_loaded = False
+        self._report_error(info)
+
+    def _wants_mix(self) -> bool:
+        """Suena la mezcla cuando hay pistas cargadas, el estado no es "todo sonando" y lo que se escucha incluye la
+        grabación. Sin el piano en vivo (el MIDI es el WAV que mezcla mpv) la mezcla solo reemplaza al original en
+        el modo Original."""
+        if not self._is_mix_loaded or not self.has_recording or self.is_original_active():
+            return False
+        if not self.is_live_piano_ready() and self.listening_mode != ListeningMode.ORIGINAL:
+            return False
+        return self.listening_gains()[0] > 0.0
+
+    def _update_mix_engine(self) -> None:
+        if self.is_terminated:
+            return
+        is_wanted = self._wants_mix()
+        if is_wanted and not self.is_mix_sounding:
+            self._start_mix()
+        elif not is_wanted and self.is_mix_sounding:
+            self._stop_mix()
+
+    def _start_mix(self) -> None:
+        """Del original a la mezcla: mpv se calla y deja de estirar, y la mezcla arranca donde está el reloj."""
+        self._switch_timer.stop()
+        self._is_switching_to_original = False
+        self.is_mix_sounding = True
+        self._apply_mute()
+        self._apply_mpv_audio()
+        self.track_mixer.send("seek", self.clock.now(), False)
+        self.track_mixer.send("play", self.clock.is_playing)
+        self.track_mixer.send("open")
+
+    def _stop_mix(self) -> None:
+        """De la mezcla al original: mpv vuelve a poner su estiramiento callado y, pasado ORIGINAL_SWITCH_SECONDS, se
+        oye mpv y la mezcla se apaga."""
+        self.is_mix_sounding = False
+        self._is_switching_to_original = True
+        self._is_waiting_for_restart = False
+        self._hold_timer.stop()
+        self._apply_mute()
+        self._apply_mpv_audio()
+        self._switch_timer.start()
+
+    def _finish_switch_to_original(self) -> None:
+        self._is_switching_to_original = False
+        self._apply_mute()
+        if not self.is_mix_sounding:
+            self.track_mixer.send("play", False)
+            self.track_mixer.send("close")
+            self.track_levels_changed.emit({name: 0.0 for name in self._stem_names})
+
+    def _release_mix_hold(self) -> None:
+        self._hold_timer.stop()
+        if self._is_waiting_for_restart:
+            self._is_waiting_for_restart = False
+            self.track_mixer.send("hold", False)
+
+    def _on_mix_position(self, seconds: float, stamp: float, levels: dict) -> None:
+        """Lo que informa el mezclador mientras suena: el reloj sigue a la mezcla, los vúmetros reciben el nivel de cada
+        pista y, si el video quedó lejos, mpv salta a donde suena la mezcla."""
+        if not self.is_mix_sounding or not self.clock.is_playing or self._is_waiting_for_restart:
+            return
+        self.clock.observe(seconds, stamp)
+        self.track_levels_changed.emit({name: float(levels.get(name, 0.0)) for name in self._stem_names})
+        self._correct_video_drift(seconds, stamp)
+
+    def video_drift(self, mix_seconds: float, stamp: float) -> float | None:
+        """Cuánto va el video (mpv) delante (+) o detrás (-) de la mezcla en el instante `stamp`."""
+        if self._mpv_time is None:
+            return None
+        position, observed_at = self._mpv_time
+        return position + (stamp - observed_at) * self.clock.speed - mix_seconds
+
+    def _correct_video_drift(self, mix_seconds: float, stamp: float) -> None:
+        drift = self.video_drift(mix_seconds, stamp)
+        if drift is None or abs(drift) <= VIDEO_SYNC_TOLERANCE_SECONDS:
+            return
+        if stamp - self._last_sync_correction < SYNC_CORRECTION_INTERVAL_SECONDS:
+            return
+        self._last_sync_correction = stamp
+        self.sync_corrections += 1
+        target = mix_seconds + (time.monotonic() - stamp) * self.clock.speed
+        logger.info("Video a %.0f ms de la mezcla: mpv salta a %.3f s", drift * 1000, target)
+        self._run_async(QT_TRANSLATE_NOOP("Player", "seek"), "seek", str(target), "absolute+exact")
+
+    # Proxy de Optimizar -------------------------------------------------------------------------------------------
+
+    def _proxy_audio(self) -> tuple[float, int, bool]:
+        return self.independent_speed_percent / 100, self.transpose_semitones, self.is_coupled
+
+    def current_proxy_key(self) -> str:
+        speed, pitch, is_coupled = self._proxy_audio()
+        return proxy_key(self._source_gains(), speed, pitch, is_coupled, self._manifest_stamp)
+
+    def is_optimized(self) -> bool:
+        """Suena el proxy de Optimizar (la mezcla ya renderizada) en lugar de la mezcla en vivo."""
+        return self._active_proxy is not None
+
+    def start_optimize(self) -> bool:
+        """Renderiza la mezcla actual a un proxy (trabajo de CPU con progreso y cancelación en el panel de trabajos) y
+        al terminar la reproduce desde ahí: `optimize_ready`. Si ese proxy ya existe, se usa enseguida. Devuelve False
+        si no hay nada que optimizar (sin pistas, sin cola, o suena el original)."""
+        if self._job_queue is None or self._mix_paths is None or not self._is_mix_loaded or self.is_original_active():
+            return False
+        key = self.current_proxy_key()
+        if self._active_proxy is not None and self._active_proxy[0] == key:
+            return True
+        path = mix_proxy_path(self._work_id, key)
+        if path.is_file():
+            self._activate_proxy(key, path)
+            return True
+        if self._optimize_job is not None and self._optimize_key == key:
+            return True
+        self._cancel_optimize_job()
+        speed, pitch, is_coupled = self._proxy_audio()
+        arguments = build_arguments(self._mix_paths.root, path, speed, pitch, is_coupled, self._source_gains())
+        label = QCoreApplication.translate("Player", "Optimize the mix")
+        self._optimize_key = key
+        self._optimize_job = self._job_queue.enqueue(label, arguments, self._mix_paths.root, MIX_PROXY_STAGE)
+        return True
+
+    def _on_job_finished(self, job) -> None:
+        if job is not self._optimize_job:
+            return
+        key, self._optimize_job, self._optimize_key = self._optimize_key, None, None
+        if job.status == JobStatus.FAILED:
+            self._report_error(job.error)
+            return
+        path = mix_proxy_path(self._work_id, key)
+        if job.status == JobStatus.DONE and key == self.current_proxy_key() and path.is_file():
+            self._activate_proxy(key, path)
+
+    def _activate_proxy(self, key: str, path: Path) -> None:
+        speed, pitch, is_coupled = self._proxy_audio()
+        self._active_proxy = (key, path)
+        self.track_mixer.send("proxy", str(path), pitch_scale(pitch) if is_coupled else speed)
+        for other in mix_proxies(self._work_id):
+            if other != path:
+                other.unlink(missing_ok=True)
+        self.optimize_ready.emit()
+
+    def _cancel_optimize_job(self) -> None:
+        job, self._optimize_job, self._optimize_key = self._optimize_job, None, None
+        if job is not None and self._job_queue is not None and job.is_active:
+            self._job_queue.cancel(job)
+
+    def _invalidate_stale_proxy(self) -> None:
+        """Cualquier cambio de la configuración deja viejo al proxy (o al que se está renderizando): se vuelve a la
+        mezcla en vivo y se avisa."""
+        key = self.current_proxy_key()
+        is_stale_job = self._optimize_job is not None and self._optimize_key != key
+        is_stale_proxy = self._active_proxy is not None and self._active_proxy[0] != key
+        if not is_stale_job and not is_stale_proxy:
+            return
+        if is_stale_job:
+            self._cancel_optimize_job()
+        if is_stale_proxy:
+            self._active_proxy = None
+            self.track_mixer.send("proxy", None, 1.0)
+        self.optimize_invalidated.emit()
 
     def shutdown(self) -> None:
         if self.is_terminated:
             return
+        self.close_mix()
         self.is_terminated = True
+        self.track_mixer.shutdown()
         if self.live_piano is not None:
             self.live_piano.shutdown()
         try:

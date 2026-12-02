@@ -125,6 +125,7 @@ class WorkView(QWidget):
         # El piano en vivo empieza a cargar al mostrarse la ventana (main_window.run); mientras, suena el WAV.
         self.live_piano = live_piano_factory(self.controller.clock, self)
         self.controller.attach_live_piano(self.live_piano)
+        self.controller.attach_job_queue(queue)
         self.renderer = MidiRenderer(self)
         clock = self.controller.clock
         self.stage = Stage(self.video, clock)
@@ -481,6 +482,7 @@ class WorkView(QWidget):
         self.controller.set_coupled(self.settings.work_is_coupled(paths.root))
         self.controller.set_listening_mode(ListeningMode.ORIGINAL)
         self.transport.set_listening(ListeningMode.ORIGINAL)
+        self.controller.open_mix(paths, library.work_id_of(paths.root))
         self.controller.clock.duration = float(document.get("duration") or 0.0)
         self._rendered_source = None
         self._pending_mode = None
@@ -644,6 +646,8 @@ class WorkView(QWidget):
             self.settings.set_work_state(self.paths.root, self.controller.current_time(),
                                          self.controller.independent_speed_percent, self.controller.is_coupled)
         self.controller.pause()
+        if not self.controller.is_terminated:
+            self.controller.close_mix()
 
     def _explain_missing_audio(self) -> None:
         self.message_posted.emit(self.tr("This work has no rendered audio: the notes are shown but there is no "
@@ -1291,6 +1295,7 @@ class WorkView(QWidget):
         if self.paths is not None and job.work_root == self.paths.root and job.status == JobStatus.DONE:
             self.reload_sources(force=True)
             self._refresh_separate_action()
+            self.controller.reload_mix_if_stems_changed()
 
     def view_score(self) -> None:
         if self.paths is not None:

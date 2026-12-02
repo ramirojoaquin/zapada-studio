@@ -1,0 +1,273 @@
+"""Mezclador conectado al reproductor, con mpv headless (ao=null) y el mezclador en un hilo con la salida nula:
+"Todo" suena por mpv, cualquier otra mezcla por el motor propio con un solo R3, sincronía tras saltos, proxy de
+Optimizar e invalidación, y estado guardado por obra."""
+import json
+import logging
+import multiprocessing
+import os
+import statistics
+import threading
+import time
+from types import SimpleNamespace
+
+import pytest
+from PySide6.QtCore import QObject, Signal
+
+from mix_work import make_mix_work
+from zapada import work
+from zapada.app.jobs import JobStatus
+from zapada.app.player import PlayerController, create_mpv
+from zapada.app.pitch_speed import STRETCH_FILTER_NAME
+from zapada.app.track_mixer import TrackMixer
+from zapada.errors import NO_ERROR
+from zapada.mix_host import MixHost, serve_mix
+from zapada.mix_proxy import render_proxy
+from zapada.mix_state import MixPreset, PartMode, TrackSettings
+from zapada.progress import ProgressReporter
+from zapada.rubberband import open_stretcher_count
+
+logger = logging.getLogger(__name__)
+
+WORK_ID = "obra-prueba"
+SEEK_COUNT = 20
+
+
+def start_thread_host():
+    """El mezclador en un hilo del proceso de la prueba (la salida es la nula de conftest.py)."""
+    app_end, mixer_end = multiprocessing.Pipe()
+    thread = threading.Thread(target=serve_mix, args=(mixer_end, os.getppid(), MixHost()), daemon=True)
+    thread.start()
+    return app_end, thread.join
+
+
+class FakeQueue(QObject):
+    """Cola de trabajos que anota lo encolado; la prueba renderiza el proxy y avisa el final."""
+
+    job_finished = Signal(object)
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.jobs: list[SimpleNamespace] = []
+        self.cancelled: list[SimpleNamespace] = []
+
+    def enqueue(self, label, arguments, work_root=None, stage=""):
+        job = SimpleNamespace(label=label, arguments=arguments, stage=stage, status=JobStatus.QUEUED, error=NO_ERROR,
+                              is_active=True)
+        self.jobs.append(job)
+        return job
+
+    def cancel(self, job) -> None:
+        job.status, job.is_active = JobStatus.CANCELLED, False
+        self.cancelled.append(job)
+
+
+@pytest.fixture
+def mix_player(tmp_path, monkeypatch, qtbot):
+    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    paths = make_mix_work(tmp_path / "obra", seconds=8.0, work_id=WORK_ID, with_video=True)
+    controller = PlayerController(create_mpv(headless=True), track_mixer=TrackMixer(host_starter=start_thread_host))
+    queue = FakeQueue()
+    controller.attach_job_queue(queue)
+    controller.load(paths.root / "Video" / "proxy.mkv")
+    qtbot.waitUntil(lambda: controller.clock.duration > 7.0, timeout=10000)
+    controller.open_mix(paths, WORK_ID)
+    qtbot.waitUntil(controller.is_mix_loaded, timeout=10000)
+    yield SimpleNamespace(controller=controller, paths=paths, queue=queue)
+    controller.shutdown()
+
+
+def has_stretch_filter(controller: PlayerController) -> bool:
+    return any(entry.get("name") == STRETCH_FILTER_NAME for entry in controller.player.af)
+
+
+def wait_for_levels(qtbot, controller: PlayerController) -> dict:
+    with qtbot.waitSignal(controller.track_levels_changed, timeout=5000) as signal:
+        pass
+    return signal.args[0]
+
+
+def test_all_tracks_as_recorded_plays_the_original_through_mpv(mix_player, qtbot):
+    controller = mix_player.controller
+    controller.resume()
+    qtbot.wait(300)
+    assert controller.is_original_active()
+    assert not controller.is_mix_sounding
+    assert controller.player.mute is False
+    assert has_stretch_filter(controller)
+
+
+def test_changing_a_track_switches_to_the_mix_with_a_single_stretcher(mix_player, qtbot):
+    controller = mix_player.controller
+    controller.resume()
+    with qtbot.waitSignal(controller.mix_state_changed) as changed:
+        controller.set_track_gain("bass", 0.5)
+    assert changed.args[0].tracks == {"bass": TrackSettings(50)}
+    assert controller.is_mix_sounding and not controller.is_original_active()
+    assert controller.player.mute is True
+    assert not has_stretch_filter(controller)
+    levels = wait_for_levels(qtbot, controller)
+    assert set(levels) == {"vocals", "bass", "guitar"} and all(0.0 <= level <= 1.0 for level in levels.values())
+    assert open_stretcher_count() == 1
+    controller.set_speed_percent(80)
+    controller.set_transpose(2)
+    qtbot.wait(200)
+    assert open_stretcher_count() == 1 and not has_stretch_filter(controller)
+    controller.set_coupled(True)
+    qtbot.wait(200)
+    assert open_stretcher_count() == 0 and not has_stretch_filter(controller)
+    controller.set_coupled(False)
+    controller.apply_preset(MixPreset.ALL)
+    qtbot.waitUntil(lambda: controller.player.mute is False, timeout=2000)
+    assert not controller.is_mix_sounding and has_stretch_filter(controller)
+
+
+def test_presets_follow_play_along(mix_player):
+    controller = mix_player.controller
+    controller.set_my_part("guitar")
+    controller.set_part_mode(PartMode.GUIDE)
+    controller.apply_preset(MixPreset.WITHOUT_MY_PART)
+    state = controller.mix_state()
+    assert state.is_your_part_enabled and state.your_part.mode == PartMode.GUIDE
+    assert controller.is_mix_sounding
+    controller.apply_preset(MixPreset.ONLY_MY_PART)
+    state = controller.mix_state()
+    assert not state.is_your_part_enabled and state.tracks == {"guitar": TrackSettings(is_soloed=True)}
+    controller.apply_preset(MixPreset.ALL)
+    assert controller.is_original_active()
+    with pytest.raises(ValueError):
+        controller.set_track_muted("tuba", True)
+
+
+def test_the_video_follows_the_mix_after_seeks(mix_player, qtbot):
+    """Desfase entre el video (mpv) y la mezcla medido 20 veces, después de cada salto (ver docs/app.md)."""
+    controller = mix_player.controller
+    controller.set_track_muted("vocals", True)
+    controller.resume()
+    qtbot.wait(500)
+    drifts = []
+    for index in range(SEEK_COUNT):
+        controller.seek(0.5 + (index * 2.7) % 6.0)
+        qtbot.wait(450)
+        reports = []
+
+        def collect(seconds: float, stamp: float, _levels: dict) -> None:
+            reports.append((seconds, stamp))
+
+        controller.track_mixer.position_reported.connect(collect)
+        qtbot.waitUntil(lambda: len(reports) >= 3, timeout=3000)
+        controller.track_mixer.position_reported.disconnect(collect)
+        seconds, stamp = reports[-1]
+        drifts.append(abs(controller.video_drift(seconds, stamp)))
+        assert abs(controller.clock.now() - seconds - (time.monotonic() - stamp) * controller.clock.speed) < 0.05
+    logger.info("Desfase video-mezcla tras %d saltos: mediana %.1f ms, máximo %.1f ms, %d correcciones", SEEK_COUNT,
+                statistics.median(drifts) * 1000, max(drifts) * 1000, controller.sync_corrections)
+    assert statistics.median(drifts) < 0.04
+    assert max(drifts) < 0.1
+
+
+def test_pause_and_resume_keep_the_mix_where_the_clock_is(mix_player, qtbot):
+    controller = mix_player.controller
+    controller.set_track_gain("guitar", 0.2)
+    controller.resume()
+    qtbot.wait(400)
+    controller.pause()
+    qtbot.wait(200)
+    paused_at = controller.clock.now()
+    controller.seek(paused_at + 1.0)
+    qtbot.wait(200)
+    controller.resume()
+    with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=3000) as report:
+        pass
+    seconds, stamp, _levels = report.args
+    assert seconds - (time.monotonic() - stamp) == pytest.approx(paused_at + 1.0, abs=0.15)
+
+
+def test_the_loop_reaches_the_mix(mix_player, qtbot):
+    controller = mix_player.controller
+    controller.set_track_gain("bass", 0.1)
+    controller.set_loop(2.0, 3.0)
+    controller.seek(2.0)
+    controller.resume()
+    positions = []
+    controller.track_mixer.position_reported.connect(lambda seconds, _stamp, _levels: positions.append(seconds))
+    qtbot.wait(2500)
+    assert positions and all(1.9 <= seconds <= 3.05 for seconds in positions[3:])
+
+
+def test_optimize_renders_plays_the_proxy_and_is_invalidated_by_a_change(mix_player, qtbot):
+    controller, queue, paths = mix_player.controller, mix_player.queue, mix_player.paths
+    assert controller.start_optimize() is False
+    controller.set_track_gain("vocals", 0.3)
+    controller.set_speed_percent(80)
+    assert controller.start_optimize() is True
+    job = queue.jobs[-1]
+    assert job.stage == "mix-proxy" and job.arguments[0] == "mix-proxy"
+    output = work.mix_proxy_path(WORK_ID, controller.current_proxy_key())
+    assert job.arguments[job.arguments.index("--output") + 1] == str(output)
+    reporter = ProgressReporter(open(os.devnull, "w"))
+    reporter.start("render-mix")
+    render_proxy(paths.root, output, 0.8, 0, False, {"vocals": 0.3, "bass": 1.0, "guitar": 1.0}, reporter)
+    job.status, job.is_active = JobStatus.DONE, False
+    with qtbot.waitSignal(controller.optimize_ready, timeout=3000):
+        queue.job_finished.emit(job)
+    assert controller.is_optimized()
+    controller.resume()
+    levels = wait_for_levels(qtbot, controller)
+    assert set(levels) == {"vocals", "bass", "guitar"}
+    with qtbot.waitSignal(controller.optimize_invalidated, timeout=1000):
+        controller.set_track_gain("bass", 0.9)
+    assert not controller.is_optimized()
+    assert controller.start_optimize() is True
+    pending = queue.jobs[-1]
+    with qtbot.waitSignal(controller.optimize_invalidated, timeout=1000):
+        controller.set_speed_percent(90)
+    assert queue.cancelled == [pending]
+    controller.set_speed_percent(80)
+    controller.set_track_gain("bass", 1.0)
+    with qtbot.waitSignal(controller.optimize_ready, timeout=1000):
+        assert controller.start_optimize() is True
+    assert queue.jobs[-1] is pending
+
+
+def test_the_mix_state_is_saved_with_the_work_and_restored(mix_player, qtbot):
+    controller, paths = mix_player.controller, mix_player.paths
+    controller.set_track_muted("guitar", True)
+    controller.set_track_solo("vocals", True)
+    controller.set_my_part("bass")
+    controller.set_guide_level(0.35)
+    controller.set_expanded_tracks(["vocals"])
+    qtbot.waitUntil(lambda: "mix" in json.loads(paths.work_file.read_text()), timeout=2000)
+    saved = controller.mix_state()
+    controller.close_mix()
+    assert controller.mix_state().tracks == {}
+    with qtbot.waitSignal(controller.mix_state_changed, timeout=2000) as restored:
+        controller.open_mix(paths, WORK_ID)
+    assert restored.args[0] == saved
+    assert restored.args[0].your_part.guide_percent == 35
+    document = json.loads(paths.work_file.read_text())
+    assert document["title"] == "Prueba" and document["mix"]["tracks"]["guitar"]["muted"] is True
+
+
+def test_a_failing_mixer_returns_to_the_original_and_says_why(mix_player, qtbot):
+    from zapada.errors import ErrorInfo
+
+    controller = mix_player.controller
+    controller.set_track_gain("bass", 0.4)
+    assert controller.is_mix_sounding
+    with qtbot.waitSignal(controller.error_occurred, timeout=1000) as error:
+        controller.track_mixer.failed.emit(ErrorInfo("mix-device-failed"))
+    assert "audio output" in error.args[0]
+    qtbot.waitUntil(lambda: controller.player.mute is False, timeout=2000)
+    assert not controller.is_mix_sounding and not controller.is_mix_loaded()
+    assert has_stretch_filter(controller)
+
+
+def test_the_real_mixer_process_starts_loads_and_shuts_down(tmp_path, qtbot):
+    paths = make_mix_work(tmp_path / "obra", seconds=2.0)
+    mixer = TrackMixer()
+    stem_paths = {name: str(paths.stems_dir / f"{name}.wav") for name in ("vocals", "bass", "guitar")}
+    with qtbot.waitSignal(mixer.loaded, timeout=20000) as loaded:
+        mixer.send("load", stem_paths, 44100, {"vocals": 1.0}, (1.0, 0, False))
+    assert loaded.args[0] == pytest.approx(2.0)
+    mixer.shutdown()
+    assert not mixer.is_started()

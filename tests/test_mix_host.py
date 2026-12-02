@@ -1,0 +1,125 @@
+"""Proceso del mezclador: órdenes, informes de posición y niveles, proxy y cierre, con la salida nula (sin placa)."""
+import multiprocessing
+import os
+import threading
+import time
+
+import pytest
+
+from mix_work import RATE, make_mix_work
+from zapada.mix_host import MixHost, serve_mix
+from zapada.rubberband import open_stretcher_count
+from zapada.stems import read_manifest
+
+
+def stem_paths_of(paths) -> dict[str, str]:
+    manifest = read_manifest(paths.stems_manifest_file)
+    return {stem.name: str(paths.stems_dir / stem.file) for stem in manifest.stems}
+
+
+@pytest.fixture
+def host(tmp_path):
+    paths = make_mix_work(tmp_path / "obra", seconds=4.0)
+    host = MixHost()
+    reply = host.handle(("load", stem_paths_of(paths), RATE, {"vocals": 1.0, "bass": 0.0, "guitar": 1.0},
+                         (1.0, 0, False)))
+    assert reply == ("loaded", pytest.approx(4.0))
+    yield host
+    host.close()
+
+
+def wait_for_report(host: MixHost, timeout: float = 2.0) -> tuple:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        report = host.report(time.monotonic())
+        if report is not None:
+            return report
+        time.sleep(0.01)
+    raise AssertionError("el mezclador no informó la posición")
+
+
+def test_orders_before_loading_are_ignored():
+    assert MixHost().handle(("play", True)) is None
+
+
+def test_unknown_order_is_an_error(host):
+    with pytest.raises(ValueError):
+        host.handle(("bailar",))
+
+
+def test_loading_an_unreadable_track_fails_with_its_code(tmp_path):
+    reply = MixHost().handle(("load", {"vocals": str(tmp_path / "falta.wav")}, RATE, {}, (1.0, 0, False)))
+    assert reply[0] == "failed" and reply[1].code == "mix-stem-unreadable"
+
+
+def test_playing_reports_the_heard_position_and_the_levels(host):
+    assert host.handle(("open",))[0] == "opened"
+    host.handle(("seek", 1.0, False))
+    host.handle(("play", True))
+    time.sleep(0.3)
+    name, seconds, stamp, levels = wait_for_report(host)
+    assert name == "position"
+    assert seconds == pytest.approx(1.0 + (stamp - time.monotonic()) + 0.3, abs=0.15)
+    assert levels["vocals"] > 0.05 and levels["bass"] == 0.0
+    assert host.handle(("close",))[0] == "closed"
+
+
+def test_no_report_while_paused_or_holding(host):
+    host.handle(("open",))
+    host.handle(("seek", 1.0, True))
+    host.handle(("play", True))
+    time.sleep(0.1)
+    assert host.report(time.monotonic()) is None
+    host.handle(("hold", False))
+    assert wait_for_report(host)[0] == "position"
+    host.handle(("play", False))
+    time.sleep(0.05)
+    assert host.report(time.monotonic() + 1.0) is None
+
+
+def test_only_one_stretcher_is_open_at_a_time(host, tmp_path):
+    host.handle(("open",))
+    host.handle(("play", True))
+    for speed in (0.8, 0.6, 1.2):
+        host.handle(("audio", speed, 0, False))
+    host.handle(("proxy", None, 1.0))
+    time.sleep(0.1)
+    host.report(time.monotonic())
+    assert open_stretcher_count() == 1
+
+
+def test_switching_to_a_proxy_keeps_the_position(host, tmp_path):
+    from mix_work import write_tone
+
+    proxy = tmp_path / "proxy.wav"
+    write_tone(proxy, 440.0, 4.0 / 0.8)
+    host.handle(("open",))
+    host.handle(("audio", 0.8, 0, False))
+    host.handle(("seek", 2.0, False))
+    reply = host.handle(("proxy", str(proxy), 0.8))
+    assert reply is None
+    assert host.output.media_frame() == pytest.approx(2.0 * RATE, abs=2)
+    host.handle(("play", True))
+    time.sleep(0.2)
+    name, seconds, _stamp, levels = wait_for_report(host)
+    assert seconds > 2.0 and not any(levels.values())
+    host.handle(("proxy", None, 1.0))
+    host.report(time.monotonic())
+    assert open_stretcher_count() == 1
+
+
+def test_serve_answers_through_the_pipe_and_ends_on_shutdown(tmp_path):
+    paths = make_mix_work(tmp_path / "obra", seconds=2.0)
+    app_end, mixer_end = multiprocessing.Pipe()
+    thread = threading.Thread(target=serve_mix, args=(mixer_end, os.getppid(), MixHost()), daemon=True)
+    thread.start()
+    app_end.send(("load", stem_paths_of(paths), RATE, {"vocals": 1.0}, (1.0, 0, False)))
+    assert app_end.poll(5) and app_end.recv()[0] == "loaded"
+    app_end.send(("open",))
+    assert app_end.poll(5) and app_end.recv()[0] == "opened"
+    app_end.send(("play", True))
+    assert app_end.poll(5) and app_end.recv()[0] == "position"
+    app_end.send(("shutdown",))
+    thread.join(5)
+    assert not thread.is_alive()
+    assert open_stretcher_count() == 0
