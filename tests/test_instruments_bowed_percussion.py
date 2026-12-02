@@ -1,7 +1,9 @@
 """Cuerdas frotadas (posición y dedo), batería (carriles y notación), regla de rango y despachador por familia."""
+from itertools import product
+
 import pytest
 
-from zapada.instruments.bowed import assign_bowed, bowed_options
+from zapada.instruments.bowed import _event_cost, _transition_cost, assign_bowed, bowed_options
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.families import ALGORITHM_BY_FAMILY, play_events
 from zapada.instruments.model import FAMILIES
@@ -97,3 +99,36 @@ def test_el_despachador_devuelve_un_resultado_por_evento(instrument_id, events):
     result = play_events(CATALOG.get(instrument_id), events)
     assert len(result) == len(events)
     assert all(len(event_result) == len(event) for event_result, event in zip(result, events))
+
+
+def _path_cost(path):
+    cost = sum(_event_cost(option) for option in path)
+    cost += sum(_transition_cost(previous, current) for previous, current in zip(path, path[1:]))
+    return cost
+
+
+@pytest.mark.parametrize("melody", [["G4", "A4", "B4", "C5"], ["E5", "F#5", "G#5", "A5"], ["D4", "G4", "E5", "A4"]])
+def test_la_programacion_dinamica_da_el_camino_de_menor_costo(melody):
+    violin = CATALOG.get("violin")
+    midis = [parse_note(name) for name in melody]
+    chosen = [ranked[0] for ranked in assign_bowed(midis, violin.strings)]
+    candidates = [bowed_options(midi, violin.strings) for midi in midis]
+    best_cost = min(_path_cost(path) for path in product(*candidates))
+    assert _path_cost(chosen) == pytest.approx(best_cost)
+
+
+def test_un_pasaje_por_grados_conjuntos_no_cambia_de_posicion_sobre_una_cuerda():
+    violin = CATALOG.get("violin")
+    midis = [parse_note(name) for name in ("E5", "F#5", "G#5", "A5", "B5")]
+    chosen = [ranked[0] for ranked in assign_bowed(midis, violin.strings)]
+    assert len({option.string for option in chosen}) == 1
+    assert len({option.position for option in chosen if not option.open}) == 1
+
+
+def test_la_primera_opcion_es_la_elegida_y_las_demas_son_alternativas():
+    violin = CATALOG.get("violin")
+    midis = [parse_note("G4"), parse_note("A4")]
+    ranked = assign_bowed(midis, violin.strings)
+    for midi, options in zip(midis, ranked):
+        assert set(options) == set(bowed_options(midi, violin.strings))
+        assert len(options) == len(set(options))

@@ -2,18 +2,25 @@
 
 Modelo por semitonos: en la 1.ª posición el 1.º, 2.º, 3.º y 4.º dedo caen a 2, 4, 5 y 7 semitonos de la cuerda al aire
 (la escala de sol en la cuerda de sol). Cada posición sube la mano dos semitonos. Es una aproximación de tocabilidad;
-a revisar con un músico. Se elige por nota, siguiendo la melodía: la posición se queda cerca de la anterior.
+a revisar con un músico.
+
+La elección es un camino de menor costo sobre toda la melodía (programación dinámica, igual que las cuerdas con
+trastes): cada nota tiene sus posiciones posibles, y el costo suma el uso de cada posición, el cambio de posición de la
+mano y el cambio de cuerda. Una cuerda al aire no mueve la mano, así que no cuenta para el cambio de posición.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Sequence
 
+from zapada.instruments.viterbi import cheapest_path
+
 FINGER_SEMITONES = {1: 2, 2: 4, 3: 5, 4: 7}
 POSITIONS = (1, 2, 3, 4, 5, 6, 7)
 POSITION_SHIFT_SEMITONES = 2
 STRING_CHANGE_COST = 0.5
 POSITION_CHANGE_COST = 1.0
+POSITION_USE_COST = 0.1
 
 
 @dataclass(frozen=True)
@@ -46,32 +53,47 @@ def bowed_options(midi: int, open_strings: Sequence[int]) -> tuple[BowedPosition
     return tuple(options)
 
 
-def _option_cost(option: BowedPosition, previous: BowedPosition | None) -> float:
-    if option.open:
-        cost = 0.0
-    else:
-        cost = 0.1 * option.position
-    if previous is None:
-        return cost
-    previous_position = previous.position if not previous.open else 1
-    cost += POSITION_CHANGE_COST * abs(option.position - previous_position)
-    if option.string != previous.string:
+def _event_cost(option: BowedPosition) -> float:
+    return 0.0 if option.open else POSITION_USE_COST * option.position
+
+
+def _transition_cost(previous: BowedPosition, current: BowedPosition) -> float:
+    cost = 0.0
+    if not previous.open and not current.open:
+        cost += POSITION_CHANGE_COST * abs(current.position - previous.position)
+    if current.string != previous.string:
         cost += STRING_CHANGE_COST
     return cost
 
 
 def assign_bowed(midis: Sequence[int], open_strings: Sequence[int]) -> tuple[tuple[BowedPosition, ...], ...]:
-    """Para cada nota, las posiciones posibles ordenadas: la primera es la sugerida, el resto son alternativas.
+    """Para cada nota, las posiciones posibles ordenadas: la primera es la elegida por el camino de menor costo.
 
-    Lanza ValueError si una nota no se puede tocar en esas cuerdas.
+    El resto son alternativas, ordenadas por lo que cuestan desde la nota anterior elegida. Lanza ValueError si una nota
+    no se puede tocar en esas cuerdas.
     """
-    result = []
-    previous: BowedPosition | None = None
+    states = []
     for midi in midis:
         options = bowed_options(midi, open_strings)
         if not options:
             raise ValueError(f"la nota {midi} no se puede tocar en estas cuerdas al aire {tuple(open_strings)}")
-        ranked = tuple(sorted(options, key=lambda option: _option_cost(option, previous)))
-        result.append(ranked)
-        previous = ranked[0]
+        states.append(options)
+    if not states:
+        return ()
+    chosen_indexes = cheapest_path(states, _event_cost, _transition_cost)
+    result = []
+    previous: BowedPosition | None = None
+    for options, chosen_index in zip(states, chosen_indexes):
+        chosen = options[chosen_index]
+        others = [option for index, option in enumerate(options) if index != chosen_index]
+        others.sort(key=lambda option: _local_cost(option, previous))
+        result.append((chosen, *others))
+        previous = chosen
     return tuple(result)
+
+
+def _local_cost(option: BowedPosition, previous: BowedPosition | None) -> float:
+    cost = _event_cost(option)
+    if previous is not None:
+        cost += _transition_cost(previous, option)
+    return cost
