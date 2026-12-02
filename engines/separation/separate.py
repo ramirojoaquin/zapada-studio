@@ -461,6 +461,11 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
     separated = {entry.name: entry.rms_dbfs for entry in manifest.stems if entry.name != OTHERS_STEM}
     covered = curation.covered_heads(separated, th.separated_floor_db)
     result = curation.curate(heads, th, covered)
+    # Las fuentes extra solo sirven de referencia (cubren cabezas, reciben pliegues y su descarte se mide igual):
+    # no aparecen como pistas propias.
+    extra_prefixes = tuple(f"{stem}/" for stem in sources if stem != OTHERS_STEM)
+    result["units"] = [unit for unit in result["units"]
+                       if not str((unit.get("track") or unit).get("key", "")).startswith(extra_prefixes)]
     with reporter.step("write-curation"):
         sums = sum_folds(manifest, stems_dir, result["folds"], heads)
         payload = curation_payload(manifest, heads, result, th, other_input_db, sums,
