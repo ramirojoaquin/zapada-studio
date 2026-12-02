@@ -160,8 +160,8 @@ def _check_family_fields(instrument: Instrument, context: str) -> None:
         raise _fail(context, "un metal necesita harmonic_base (segundo armónico abierto)")
     if instrument.trigger_base is not None and (family != "brass" or instrument.valves is None):
         raise _fail(context, "trigger_base solo va en un metal con pistones (corno doble)")
-    if family == "harmonica" and (instrument.holes is None or instrument.harmonica_kind is None):
-        raise _fail(context, "una armónica necesita holes y harmonica_kind")
+    if family == "harmonica" and (instrument.holes is None or instrument.harmonica_kind is None or instrument.layout is None):
+        raise _fail(context, "una armónica necesita holes, harmonica_kind y layout")
     if instrument.harmonica_kind is not None and instrument.harmonica_kind not in HARMONICA_KINDS:
         raise _fail(context, f"harmonica_kind debe ser {HARMONICA_KINDS}")
 

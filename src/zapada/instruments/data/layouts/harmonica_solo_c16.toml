@@ -1,0 +1,87 @@
+# Armónica cromática en Do de 16 agujeros, afinación solista estándar. Notas sonoras en altura real.
+# Cada grupo de 4 agujeros es una octava: soplar Do Mi Sol Do, aspirar Re Fa La Si. La corredera (botón lateral) sube
+# un semitono cualquier agujero, soplando o aspirando; se calcula en harmonica.py y no se escribe aquí.
+# Elaboración propia a partir de la afinación solista, que es un hecho de la práctica; a revisar con un músico.
+
+kind = "chromatic"
+key = "C"
+
+[[hole]]
+number = 1
+blow = "C3"
+draw = "D3"
+
+[[hole]]
+number = 2
+blow = "E3"
+draw = "F3"
+
+[[hole]]
+number = 3
+blow = "G3"
+draw = "A3"
+
+[[hole]]
+number = 4
+blow = "C4"
+draw = "B3"
+
+[[hole]]
+number = 5
+blow = "C4"
+draw = "D4"
+
+[[hole]]
+number = 6
+blow = "E4"
+draw = "F4"
+
+[[hole]]
+number = 7
+blow = "G4"
+draw = "A4"
+
+[[hole]]
+number = 8
+blow = "C5"
+draw = "B4"
+
+[[hole]]
+number = 9
+blow = "C5"
+draw = "D5"
+
+[[hole]]
+number = 10
+blow = "E5"
+draw = "F5"
+
+[[hole]]
+number = 11
+blow = "G5"
+draw = "A5"
+
+[[hole]]
+number = 12
+blow = "C6"
+draw = "B5"
+
+[[hole]]
+number = 13
+blow = "C6"
+draw = "D6"
+
+[[hole]]
+number = 14
+blow = "E6"
+draw = "F6"
+
+[[hole]]
+number = 15
+blow = "G6"
+draw = "A6"
+
+[[hole]]
+number = 16
+blow = "C7"
+draw = "B6"

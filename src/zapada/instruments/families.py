@@ -62,7 +62,7 @@ def _brass(instrument: Instrument, events: Events) -> tuple:
 
 
 def _harmonica(instrument: Instrument, events: Events) -> tuple:
-    return tuple(tuple(harmonica.harmonica_options(midi, "C", instrument.harmonica_kind) for midi in event) for event in events)
+    return tuple(tuple(harmonica.harmonica_options(midi, "C", instrument.layout) for midi in event) for event in events)
 
 
 def _percussion(instrument: Instrument, events: Events) -> tuple:
