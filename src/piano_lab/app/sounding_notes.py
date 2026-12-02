@@ -10,7 +10,7 @@ import numpy as np
 from piano_lab.app.keyboard import HandNoteIndex
 
 # Fuentes que salen de transcribir audio: traen notas espurias (muy cortas o casi inaudibles) que el visor descarta.
-TRANSCRIBED_SOURCES = frozenset({"audio"})
+TRANSCRIBED_SOURCES = frozenset({"audio", "piano-stem"})
 # Una nota transcripta más corta que esto es ruido de la transcripción, no una nota tocada.
 MIN_TRANSCRIBED_SECONDS = 0.06
 # Una nota transcripta con velocidad conocida y menor que esta es casi inaudible y no se muestra.

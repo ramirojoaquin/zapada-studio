@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 PROJECTS_ROOT = Path.home() / "projects"
 QUICK_ROOT = Path.home() / "scratch" / "piano-lab"
 TRANSCRIPTION_DIR_NAME = "Transcripcion"
-NOTE_SOURCES = ("audio", "notation", "omr", "midi")
+NOTE_SOURCES = ("piano-stem", "audio", "notation", "omr", "midi")
 OWNED_FOLDER_NAMES = ("Video", TRANSCRIPTION_DIR_NAME, "Partitura")
 THUMBNAIL_FILE_NAME = "thumb.jpg"
 THUMBNAIL_WIDTH = 480
@@ -101,7 +101,7 @@ def rename_work(root: Path, title: str) -> None:
         raise LibraryError("title-save-failed", str(error), path=str(work_file)) from error
 
 
-PREFERRED_SOURCES = ("audio", "notation", "omr", "midi")
+PREFERRED_SOURCES = ("piano-stem", "audio", "notation", "omr", "midi")
 
 
 def pick_default_source(sources: tuple[str, ...], preferred: str = "auto") -> str | None:

@@ -30,9 +30,13 @@ from piano_lab.progress import PlannedStep, ProgressReporter
 PEDAL_CONTROLLER = 64
 PEDAL_MIN_SECONDS = 0.02
 # El MIDI lo escribe run.sh con notes_io desde el entorno raiz; el paso write-midi lo informa run.sh.
-GROUP = "transcribe-audio"
-PLAN = (PlannedStep("load-model", 2, GROUP), PlannedStep("read-audio", 1, GROUP), PlannedStep("transcribe", 30, GROUP),
-        PlannedStep("write-notes", 1, GROUP), PlannedStep("write-midi", 1, GROUP))
+# Fuente de las notas y grupo de pasos de cada entrada: la mezcla (audio.wav) o la pista de piano separada.
+GROUP_BY_SOURCE = {"audio": "transcribe-audio", "piano-stem": "transcribe-piano-stem"}
+
+
+def build_plan(group: str) -> tuple[PlannedStep, ...]:
+    return (PlannedStep("load-model", 2, group), PlannedStep("read-audio", 1, group), PlannedStep("transcribe", 30, group),
+            PlannedStep("write-notes", 1, group), PlannedStep("write-midi", 1, group))
 
 
 def read_stereo_audio(audio_path: Path) -> tuple[int, np.ndarray]:
@@ -96,12 +100,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Audio a notas con Transkun")
     parser.add_argument("audio", type=Path)
     parser.add_argument("output", type=Path, help="notes.json de salida")
+    parser.add_argument("--source", choices=sorted(GROUP_BY_SOURCE), default="audio",
+                        help="fuente que se anota en el notes.json: audio (la mezcla) o piano-stem (el piano separado)")
     parser.add_argument("--start", type=float, default=0.0, help="segundo inicial (para pruebas)")
     parser.add_argument("--seconds", type=float, default=0.0, help="duracion a procesar, 0 = todo")
     args = parser.parse_args()
 
     reporter = ProgressReporter()
-    reporter.plan(PLAN)
+    reporter.plan(build_plan(GROUP_BY_SOURCE[args.source]))
     device = select_device(torch)
     reporter.device("transcribe", "gpu" if device == "cuda" else "cpu")
     torch.set_grad_enabled(False)
@@ -135,7 +141,7 @@ def main() -> int:
         span["start"] = round(span["start"] + offset, 4)
         span["end"] = round(span["end"] + offset, 4)
 
-    payload = {"version": 1, "source": "audio", "notes": notes, "pedal": pedal}
+    payload = {"version": 1, "source": args.source, "notes": notes, "pedal": pedal}
     with reporter.step("write-notes"):
         args.output.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
     peak_gpu_mb = torch.cuda.max_memory_allocated() / 2**20 if device == "cuda" else 0.0
