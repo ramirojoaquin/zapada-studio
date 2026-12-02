@@ -35,11 +35,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
-id = "recorder_soprano"
+id = "recorder-soprano"
 name = "Flauta dulce soprano"
 family = "woodwind"
 description = "Digitación barroca o alemana"
-icon = "assets/instruments/recorder_soprano.svg"
+icon = "assets/instruments/recorder-soprano.svg"
 range_low = "C5"
 range_high = "D7"
 transposition = 12
@@ -69,11 +69,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
-id = "clarinet_bb"
+id = "clarinet-bb"
 name = "Clarinete en Sib"
 family = "woodwind"
 description = "Sistema Boehm u Oehler"
-icon = "assets/instruments/clarinet_bb.svg"
+icon = "assets/instruments/clarinet-bb.svg"
 range_low = "D3"
 range_high = "Bb6"
 transposition = -2
@@ -86,11 +86,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
-id = "bass_clarinet"
+id = "bass-clarinet"
 name = "Clarinete bajo"
 family = "woodwind"
 description = "Escrito en clave de sol"
-icon = "assets/instruments/bass_clarinet.svg"
+icon = "assets/instruments/bass-clarinet.svg"
 range_low = "C#2"
 range_high = "F5"
 transposition = -14
@@ -120,11 +120,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
-id = "english_horn"
+id = "english-horn"
 name = "Corno inglés"
 family = "woodwind"
 description = "Doble lengüeta"
-icon = "assets/instruments/english_horn.svg"
+icon = "assets/instruments/english-horn.svg"
 range_low = "E3"
 range_high = "C6"
 transposition = -7
@@ -154,11 +154,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
-id = "sax_soprano"
+id = "soprano-sax"
 name = "Saxo soprano"
 family = "woodwind"
 description = "Llaves de saxo"
-icon = "assets/instruments/sax_soprano.svg"
+icon = "assets/instruments/soprano-sax.svg"
 range_low = "Ab3"
 range_high = "E6"
 transposition = -2
@@ -171,11 +171,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
-id = "sax_alto"
+id = "alto-sax"
 name = "Saxo alto"
 family = "woodwind"
 description = "Llaves de saxo"
-icon = "assets/instruments/sax_alto.svg"
+icon = "assets/instruments/alto-sax.svg"
 range_low = "C#3"
 range_high = "A5"
 transposition = -9
@@ -188,11 +188,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
-id = "sax_tenor"
+id = "tenor-sax"
 name = "Saxo tenor"
 family = "woodwind"
 description = "Llaves de saxo"
-icon = "assets/instruments/sax_tenor.svg"
+icon = "assets/instruments/tenor-sax.svg"
 range_low = "Ab2"
 range_high = "E5"
 transposition = -14
@@ -205,11 +205,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
-id = "sax_baritone"
+id = "baritone-sax"
 name = "Saxo barítono"
 family = "woodwind"
 description = "Llaves de saxo, con A grave"
-icon = "assets/instruments/sax_baritone.svg"
+icon = "assets/instruments/baritone-sax.svg"
 range_low = "C2"
 range_high = "A4"
 transposition = -21

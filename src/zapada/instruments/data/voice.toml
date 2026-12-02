@@ -1,11 +1,11 @@
 # Fichas de la familia voice. Generado desde el catálogo del prototipo; ver docs/instruments.md.
 
 [[instrument]]
-id = "voice_soprano"
+id = "soprano"
 name = "Soprano"
 family = "voice"
 description = "Clave de sol"
-icon = "assets/instruments/voice_soprano.svg"
+icon = "assets/instruments/soprano.svg"
 range_low = "C4"
 range_high = "C6"
 transposition = 0
@@ -18,11 +18,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
-id = "voice_mezzo"
+id = "mezzo-soprano"
 name = "Mezzosoprano"
 family = "voice"
 description = "Clave de sol"
-icon = "assets/instruments/voice_mezzo.svg"
+icon = "assets/instruments/mezzo-soprano.svg"
 range_low = "A3"
 range_high = "A5"
 transposition = 0
@@ -35,11 +35,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
-id = "voice_contralto"
+id = "contralto"
 name = "Contralto"
 family = "voice"
 description = "Clave de sol"
-icon = "assets/instruments/voice_contralto.svg"
+icon = "assets/instruments/contralto.svg"
 range_low = "F3"
 range_high = "F5"
 transposition = 0
@@ -52,11 +52,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
-id = "voice_tenor"
+id = "tenor"
 name = "Tenor"
 family = "voice"
 description = "Clave de sol con 8 abajo"
-icon = "assets/instruments/voice_tenor.svg"
+icon = "assets/instruments/tenor.svg"
 range_low = "C3"
 range_high = "C5"
 transposition = -12
@@ -69,11 +69,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
-id = "voice_baritone"
+id = "baritone"
 name = "Barítono"
 family = "voice"
 description = "Clave de fa"
-icon = "assets/instruments/voice_baritone.svg"
+icon = "assets/instruments/baritone.svg"
 range_low = "A2"
 range_high = "A4"
 transposition = 0
@@ -86,11 +86,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
-id = "voice_bass"
+id = "bass"
 name = "Bajo"
 family = "voice"
 description = "Clave de fa"
-icon = "assets/instruments/voice_bass.svg"
+icon = "assets/instruments/bass.svg"
 range_low = "E2"
 range_high = "E4"
 transposition = 0
@@ -103,11 +103,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
-id = "voice_choir"
+id = "choir"
 name = "Coros"
 family = "voice"
 description = "Cada voz con su tesitura; separarlas, por investigar"
-icon = "assets/instruments/voice_choir.svg"
+icon = "assets/instruments/choir.svg"
 transposition = 0
 musician_review = true
 

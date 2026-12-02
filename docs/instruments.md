@@ -17,7 +17,7 @@ una ficha en el archivo de su familia, sin código.
 
 | Campo | Tipo | Significado |
 | --- | --- | --- |
-| `id` | texto | Identificador único en inglés, snake_case (`guitar_6`, `sax_alto`). |
+| `id` | texto | Identificador único en inglés, kebab-case (lista de F4) (`guitar`, `alto-sax`). |
 | `name` | texto | Nombre visible en español. La interfaz lo traduce con `tr()`. |
 | `family` | texto | Una de las 9 familias. Debe coincidir con el archivo. |
 | `description` | texto | Dato corto de configuración (sale del catálogo). |

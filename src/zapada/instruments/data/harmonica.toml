@@ -1,11 +1,11 @@
 # Fichas de la familia harmonica. Generado desde el catálogo del prototipo; ver docs/instruments.md.
 
 [[instrument]]
-id = "harmonica_diatonic_10"
+id = "diatonic-harmonica"
 name = "Diatónica de 10 agujeros"
 family = "harmonica"
 description = "Afinación Richter; una por tonalidad; notas dobladas"
-icon = "assets/instruments/harmonica_diatonic_10.svg"
+icon = "assets/instruments/diatonic-harmonica.svg"
 range_low = "C4"
 range_high = "C7"
 transposition = 0
@@ -20,11 +20,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description", "holes", "harmonica_kind"]
 
 [[instrument]]
-id = "harmonica_chromatic_12"
+id = "chromatic-harmonica-12"
 name = "Cromática de 12 agujeros"
 family = "harmonica"
 description = "Botón lateral para el semitono"
-icon = "assets/instruments/harmonica_chromatic_12.svg"
+icon = "assets/instruments/chromatic-harmonica-12.svg"
 range_low = "C4"
 range_high = "D7"
 transposition = 0
@@ -39,11 +39,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description", "holes", "harmonica_kind"]
 
 [[instrument]]
-id = "harmonica_chromatic_16"
+id = "chromatic-harmonica-16"
 name = "Cromática de 16 agujeros"
 family = "harmonica"
 description = "Botón lateral; una octava más grave"
-icon = "assets/instruments/harmonica_chromatic_16.svg"
+icon = "assets/instruments/chromatic-harmonica-16.svg"
 range_low = "C3"
 range_high = "D7"
 transposition = 0

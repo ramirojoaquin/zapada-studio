@@ -41,10 +41,10 @@ def test_las_fichas_con_digitacion_quedan_para_revision_de_un_musico():
 
 
 def test_los_datos_de_cuerdas_tienen_afinacion_y_cubren_la_ficha():
-    guitar = CATALOG.get("guitar_6")
+    guitar = CATALOG.get("guitar")
     assert guitar.strings == (40, 45, 50, 55, 59, 64)
     assert [tuning.name for tuning in guitar.tunings] == ["Estándar", "Drop D"]
-    assert CATALOG.get("bass_fretless").frets == 0
+    assert CATALOG.get("fretless-bass").frets == 0
 
 
 def test_el_bandoneon_tiene_rango_de_su_disposicion():

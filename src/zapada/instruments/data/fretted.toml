@@ -1,11 +1,11 @@
 # Fichas de la familia fretted. Generado desde el catálogo del prototipo; ver docs/instruments.md.
 
 [[instrument]]
-id = "guitar_6"
+id = "guitar"
 name = "Guitarra"
 family = "fretted"
 description = "Afinaciones alternativas como otra ficha de afinación"
-icon = "assets/instruments/guitar_6.svg"
+icon = "assets/instruments/guitar.svg"
 range_low = "E2"
 range_high = "B5"
 transposition = -12
@@ -33,11 +33,11 @@ url = "docs/instruments.md"
 covers = ["strings", "tuning"]
 
 [[instrument]]
-id = "guitar_7"
+id = "guitar-7-string"
 name = "Guitarra de 7 cuerdas"
 family = "fretted"
 description = "B grave extra"
-icon = "assets/instruments/guitar_7.svg"
+icon = "assets/instruments/guitar-7-string.svg"
 range_low = "B1"
 range_high = "D6"
 transposition = -12
@@ -61,11 +61,11 @@ url = "docs/instruments.md"
 covers = ["strings", "tuning"]
 
 [[instrument]]
-id = "guitar_12"
+id = "guitar-12-string"
 name = "Guitarra de 12 cuerdas"
 family = "fretted"
 description = "6 órdenes dobles; octavas en los 4 graves"
-icon = "assets/instruments/guitar_12.svg"
+icon = "assets/instruments/guitar-12-string.svg"
 range_low = "E2"
 range_high = "Bb5"
 transposition = -12
@@ -89,11 +89,11 @@ url = "docs/instruments.md"
 covers = ["strings", "tuning"]
 
 [[instrument]]
-id = "bass_4"
+id = "bass-4-string"
 name = "Bajo de 4"
 family = "fretted"
 description = "Afinación estándar"
-icon = "assets/instruments/bass_4.svg"
+icon = "assets/instruments/bass-4-string.svg"
 range_low = "E1"
 range_high = "Eb4"
 transposition = -12
@@ -121,11 +121,11 @@ url = "docs/instruments.md"
 covers = ["strings", "tuning"]
 
 [[instrument]]
-id = "bass_5"
+id = "bass-5-string"
 name = "Bajo de 5"
 family = "fretted"
 description = "B grave extra"
-icon = "assets/instruments/bass_5.svg"
+icon = "assets/instruments/bass-5-string.svg"
 range_low = "B0"
 range_high = "G4"
 transposition = -12
@@ -149,11 +149,11 @@ url = "docs/instruments.md"
 covers = ["strings", "tuning"]
 
 [[instrument]]
-id = "bass_6"
+id = "bass-6-string"
 name = "Bajo de 6"
 family = "fretted"
 description = "B grave y C aguda extra"
-icon = "assets/instruments/bass_6.svg"
+icon = "assets/instruments/bass-6-string.svg"
 range_low = "B0"
 range_high = "C5"
 transposition = -12
@@ -177,11 +177,11 @@ url = "docs/instruments.md"
 covers = ["strings", "tuning"]
 
 [[instrument]]
-id = "bass_fretless"
+id = "fretless-bass"
 name = "Bajo sin trastes"
 family = "fretted"
 description = "La ficha oculta los trastes"
-icon = "assets/instruments/bass_fretless.svg"
+icon = "assets/instruments/fretless-bass.svg"
 range_low = "E1"
 range_high = "G4"
 transposition = -12
@@ -237,11 +237,11 @@ url = "docs/instruments.md"
 covers = ["strings", "tuning"]
 
 [[instrument]]
-id = "ukulele_baritone"
+id = "baritone-ukulele"
 name = "Ukelele barítono"
 family = "fretted"
 description = "Como las 4 cuerdas agudas de la guitarra"
-icon = "assets/instruments/ukulele_baritone.svg"
+icon = "assets/instruments/baritone-ukulele.svg"
 range_low = "D3"
 range_high = "Bb5"
 transposition = 0
@@ -293,11 +293,11 @@ url = "docs/instruments.md"
 covers = ["strings", "tuning"]
 
 [[instrument]]
-id = "banjo_5"
+id = "banjo-5-string"
 name = "Banjo de 5 cuerdas"
 family = "fretted"
 description = "5.ª cuerda corta (G4)"
-icon = "assets/instruments/banjo_5.svg"
+icon = "assets/instruments/banjo-5-string.svg"
 range_low = "D3"
 range_high = "F6"
 transposition = -12
@@ -377,11 +377,11 @@ url = "docs/instruments.md"
 covers = ["strings", "tuning"]
 
 [[instrument]]
-id = "bouzouki_irish"
+id = "irish-bouzouki"
 name = "Bouzouki irlandés"
 family = "fretted"
 description = "Órdenes dobles"
-icon = "assets/instruments/bouzouki_irish.svg"
+icon = "assets/instruments/irish-bouzouki.svg"
 range_low = "G2"
 range_high = "A5"
 transposition = 0

@@ -17,7 +17,7 @@ COVERABLE_FIELDS = (
 )
 HARMONICA_KINDS = ("diatonic", "chromatic")
 ICON_DIRECTORY = "assets/instruments"
-_ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
+_ID_PATTERN = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 
 
 class InstrumentDataError(ValueError):
@@ -168,7 +168,7 @@ def parse_instrument(raw: dict[str, Any], family: str, source_file: str) -> Inst
     identifier = _text(raw, "id", source_file)
     context = f"{source_file} ficha {identifier!r}"
     if not _ID_PATTERN.match(identifier):
-        raise _fail(context, "el id debe ser snake_case en minúsculas")
+        raise _fail(context, "el id debe ser kebab-case en minúsculas")
     if family not in FAMILIES:
         raise _fail(context, f"familia desconocida: {family!r}")
     raw_family = _text(raw, "family", context)

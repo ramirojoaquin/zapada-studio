@@ -82,11 +82,11 @@ url = "docs/instruments.md"
 covers = ["strings", "tuning"]
 
 [[instrument]]
-id = "double_bass"
+id = "double-bass"
 name = "Contrabajo"
 family = "bowed"
 description = "Extensión opcional hasta C1"
-icon = "assets/instruments/double_bass.svg"
+icon = "assets/instruments/double-bass.svg"
 range_low = "E1"
 range_high = "G4"
 transposition = -12

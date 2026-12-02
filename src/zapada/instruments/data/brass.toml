@@ -1,11 +1,11 @@
 # Fichas de la familia brass. Generado desde el catálogo del prototipo; ver docs/instruments.md.
 
 [[instrument]]
-id = "trumpet_bb"
+id = "trumpet-bb"
 name = "Trompeta en Sib"
 family = "brass"
 description = "3 pistones"
-icon = "assets/instruments/trumpet_bb.svg"
+icon = "assets/instruments/trumpet-bb.svg"
 range_low = "E3"
 range_high = "Bb5"
 transposition = -2
@@ -20,11 +20,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description", "valves", "harmonic_base"]
 
 [[instrument]]
-id = "trumpet_c"
+id = "trumpet-c"
 name = "Trompeta en Do"
 family = "brass"
 description = "3 pistones"
-icon = "assets/instruments/trumpet_c.svg"
+icon = "assets/instruments/trumpet-c.svg"
 range_low = "F#3"
 range_high = "C6"
 transposition = 0
@@ -58,11 +58,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description", "valves", "harmonic_base"]
 
 [[instrument]]
-id = "horn_f"
+id = "french-horn"
 name = "Corno en Fa"
 family = "brass"
 description = "3 cilindros; doble en Sib con el pulgar"
-icon = "assets/instruments/horn_f.svg"
+icon = "assets/instruments/french-horn.svg"
 range_low = "B1"
 range_high = "F5"
 transposition = -7
@@ -77,11 +77,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description", "valves", "harmonic_base"]
 
 [[instrument]]
-id = "trombone_tenor"
+id = "trombone-tenor"
 name = "Trombón tenor"
 family = "brass"
 description = "Vara de 7 posiciones; transpositor en Fa opcional"
-icon = "assets/instruments/trombone_tenor.svg"
+icon = "assets/instruments/trombone-tenor.svg"
 range_low = "E2"
 range_high = "F5"
 transposition = 0
@@ -96,11 +96,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description", "valves", "slide_positions", "harmonic_base"]
 
 [[instrument]]
-id = "trombone_bass"
+id = "bass-trombone"
 name = "Trombón bajo"
 family = "brass"
 description = "Vara y 2 cilindros"
-icon = "assets/instruments/trombone_bass.svg"
+icon = "assets/instruments/bass-trombone.svg"
 range_low = "Bb1"
 range_high = "Bb4"
 transposition = 0

@@ -1,11 +1,11 @@
 # Fichas de la familia percussion. Generado desde el catálogo del prototipo; ver docs/instruments.md.
 
 [[instrument]]
-id = "drums"
+id = "drum-kit"
 name = "Batería"
 family = "percussion"
 description = "Bombo, redoblante, toms, hi-hat y platillos"
-icon = "assets/instruments/drums.svg"
+icon = "assets/instruments/drum-kit.svg"
 transposition = 0
 pitched = false
 musician_review = true
@@ -81,11 +81,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
-id = "bombo_leguero"
+id = "bombo-leguero"
 name = "Bombo legüero"
 family = "percussion"
 description = "Parche y aro"
-icon = "assets/instruments/bombo_leguero.svg"
+icon = "assets/instruments/bombo-leguero.svg"
 transposition = 0
 pitched = false
 musician_review = true
@@ -97,11 +97,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
-id = "percussion_auxiliary"
+id = "guiro-maracas-claves-cowbell"
 name = "Güiro, maracas, claves y cencerro"
 family = "percussion"
 description = "Un carril cada uno"
-icon = "assets/instruments/percussion_auxiliary.svg"
+icon = "assets/instruments/guiro-maracas-claves-cowbell.svg"
 transposition = 0
 pitched = false
 musician_review = true

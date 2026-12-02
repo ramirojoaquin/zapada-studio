@@ -84,11 +84,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
-id = "accordion_piano_side"
+id = "piano-accordion"
 name = "Acordeón, lado piano"
 family = "keyboard"
 description = "41 teclas; registros que suman octavas"
-icon = "assets/instruments/accordion_piano_side.svg"
+icon = "assets/instruments/piano-accordion.svg"
 range_low = "F3"
 range_high = "A6"
 transposition = 0
@@ -101,11 +101,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
-id = "accordion_stradella"
+id = "stradella-accordion"
 name = "Acordeón, bajos Stradella"
 family = "keyboard"
 description = "120 botones en círculo de quintas: bajos y acordes mayor, menor, 7.ª y disminuido"
-icon = "assets/instruments/accordion_stradella.svg"
+icon = "assets/instruments/stradella-accordion.svg"
 transposition = 0
 musician_review = true
 
@@ -116,11 +116,11 @@ url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
-id = "button_accordion"
+id = "button-accordion"
 name = "Acordeón de botones"
 family = "keyboard"
 description = "Mano derecha en botones cromáticos, sistema C o B"
-icon = "assets/instruments/button_accordion.svg"
+icon = "assets/instruments/button-accordion.svg"
 transposition = 0
 musician_review = true
 
