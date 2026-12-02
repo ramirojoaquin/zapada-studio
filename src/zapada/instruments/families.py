@@ -51,7 +51,13 @@ def _woodwind(instrument: Instrument, events: Events) -> tuple:
 
 def _brass(instrument: Instrument, events: Events) -> tuple:
     if instrument.valves is not None:
-        return tuple(tuple(brass.piston_fingerings(midi, instrument.harmonic_base, instrument.valves) for midi in event) for event in events)
+        return tuple(
+            tuple(
+                brass.piston_fingerings(midi, instrument.harmonic_base, instrument.valves, instrument.trigger_base)
+                for midi in event
+            )
+            for event in events
+        )
     return tuple(tuple(brass.slide_fingerings(midi, instrument.harmonic_base) for midi in event) for event in events)
 
 

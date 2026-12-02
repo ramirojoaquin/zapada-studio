@@ -29,6 +29,7 @@ una ficha en el archivo de su familia, sin código.
 | `valves` | entero | Pistones (2 a 5). |
 | `slide_positions` | entero | Posiciones de la vara (7 en el trombón). |
 | `harmonic_base` | nota | Sonido del segundo armónico abierto del tubo: base del cálculo de pistones y vara. |
+| `trigger_base` | nota | Solo en el corno doble: segundo armónico de la otra tonalidad, que suena con el gatillo (pulgar). |
 | `holes`, `harmonica_kind` | entero, texto | Agujeros y `diatonic` o `chromatic`. |
 | `layout` | texto | Disposición que usa el instrumento (`bandoneon_142`). |
 | `pitched` | (ausente) | Un instrumento sin `range_low` es sin altura (batería, congas). |

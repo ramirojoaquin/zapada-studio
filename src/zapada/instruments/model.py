@@ -13,7 +13,7 @@ TRANSPOSITION_VALUES = (0, 12, 24, -2, -7, -9, -12, -14, -21)
 # Campos de la ficha que llevan datos y necesitan una fuente que los cubra.
 COVERABLE_FIELDS = (
     "range", "transposition", "description", "tuning", "strings", "frets", "valves", "slide_positions",
-    "harmonic_base", "holes", "harmonica_kind", "layout",
+    "harmonic_base", "trigger_base", "holes", "harmonica_kind", "layout",
 )
 HARMONICA_KINDS = ("diatonic", "chromatic")
 ICON_DIRECTORY = "assets/instruments"
@@ -59,6 +59,7 @@ class Instrument:
     valves: int | None
     slide_positions: int | None
     harmonic_base: int | None
+    trigger_base: int | None
     holes: int | None
     harmonica_kind: str | None
     layout: str | None
@@ -157,6 +158,8 @@ def _check_family_fields(instrument: Instrument, context: str) -> None:
         raise _fail(context, "un metal necesita valves o slide_positions, uno de los dos")
     if family == "brass" and instrument.harmonic_base is None:
         raise _fail(context, "un metal necesita harmonic_base (segundo armónico abierto)")
+    if instrument.trigger_base is not None and (family != "brass" or instrument.valves is None):
+        raise _fail(context, "trigger_base solo va en un metal con pistones (corno doble)")
     if family == "harmonica" and (instrument.holes is None or instrument.harmonica_kind is None):
         raise _fail(context, "una armónica necesita holes y harmonica_kind")
     if instrument.harmonica_kind is not None and instrument.harmonica_kind not in HARMONICA_KINDS:
@@ -207,6 +210,7 @@ def parse_instrument(raw: dict[str, Any], family: str, source_file: str) -> Inst
         valves=_optional_int(raw, "valves", context, 2, 5),
         slide_positions=_optional_int(raw, "slide_positions", context, 7, 7),
         harmonic_base=_note_number(raw["harmonic_base"], context) if "harmonic_base" in raw else None,
+        trigger_base=_note_number(raw["trigger_base"], context) if "trigger_base" in raw else None,
         holes=_optional_int(raw, "holes", context, 1, 16),
         harmonica_kind=raw.get("harmonica_kind"),
         layout=raw.get("layout"),
@@ -224,5 +228,7 @@ def parse_instrument(raw: dict[str, Any], family: str, source_file: str) -> Inst
             fields_present.add(field)
     if "harmonic_base" in raw:
         fields_present.add("harmonic_base")
+    if "trigger_base" in raw:
+        fields_present.add("trigger_base")
     _check_coverage(instrument, fields_present, context)
     return instrument

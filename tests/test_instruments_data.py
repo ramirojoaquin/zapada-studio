@@ -110,3 +110,15 @@ def test_rechaza_un_campo_sin_fuente_que_lo_cubra(tmp_path):
     _replace_in_family(data, "fretted", "frets = 19", "frets = 19\nharmonic_base = \"E2\"")
     with pytest.raises(InstrumentDataError, match="ningún fuente cubre"):
         load_catalog.__wrapped__(data)
+
+
+def test_el_gatillo_del_corno_doble_solo_va_en_un_metal_con_pistones(tmp_path):
+    data = _copy_data(tmp_path)
+    _replace_in_family(data, "brass", "slide_positions = 7", 'slide_positions = 7\ntrigger_base = "Bb3"')
+    with pytest.raises(InstrumentDataError, match="trigger_base"):
+        load_catalog.__wrapped__(data)
+
+
+def test_el_corno_doble_tiene_su_gatillo_en_la_ficha():
+    horn = CATALOG.get("french-horn")
+    assert horn.trigger_base is not None and horn.harmonic_base is not None

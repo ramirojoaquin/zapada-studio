@@ -93,3 +93,27 @@ def test_cromatica_usa_la_palanca_para_el_semitono_de_mas():
 def test_tonalidad_sugerida_cubre_la_melodia_sin_bendas():
     key_name, fraction = suggest_harmonica_key([parse_note(note) for note in ("C4", "E4", "G4", "C5")])
     assert key_name == "C" and fraction == 1.0
+
+
+def test_euphonium_cuarto_pistón_da_el_pedal_grave_F1():
+    # Bb2 es el segundo armónico; el primero (Bb1) bajado 5 semitonos por el cuarto pistón da F1.
+    best = piston_fingerings(parse_note("F1"), parse_note("Bb2"), 4)[0]
+    assert best.valves == (4,) and best.partial == 1 and not best.trigger
+
+
+def test_tuba_cuarto_pistón_da_el_pedal_grave_G0():
+    # C2 es el segundo armónico; el primero (C1) bajado 5 semitonos por el cuarto pistón da G0.
+    best = piston_fingerings(parse_note("G0"), parse_note("C2"), 4)[0]
+    assert best.valves == (4,) and best.partial == 1
+
+
+def test_corno_doble_usa_el_gatillo_para_la_serie_de_sib():
+    horn_f = parse_note("F3")
+    trigger_base = parse_note("Bb3")
+    best = piston_fingerings(parse_note("Bb3"), horn_f, 3, trigger_base=trigger_base)[0]
+    assert best.trigger and best.valves == () and best.partial == 2
+
+
+def test_corno_doble_sin_gatillo_no_ofrece_la_serie_de_sib():
+    options = piston_fingerings(parse_note("Bb3"), parse_note("F3"), 3)
+    assert options and all(not option.trigger for option in options)
