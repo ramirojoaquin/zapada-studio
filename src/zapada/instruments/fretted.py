@@ -9,6 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from itertools import product
 
+from zapada.instruments.viterbi import cheapest_path
+
 MAX_COMFORTABLE_STRETCH = 3  # trastes que la mano abarca dentro de un acorde sin esfuerzo
 STRETCH_COST = 2.0  # por traste de estiramiento por encima de MAX_COMFORTABLE_STRETCH, dentro de un evento
 FRET_COST = 0.15  # por traste, prefiere la posición baja
@@ -144,29 +146,7 @@ def assign_frets(
             candidates.append(options)
         event_candidates.append(candidates)
     event_states = [_event_states(candidates) for candidates in event_candidates]
-
-    costs = [[_event_cost(state) for state in event_states[0]]]
-    pointers: list[list[int]] = [[-1] * len(event_states[0])]
-    for event_index in range(1, len(event_states)):
-        event_costs = []
-        event_pointers = []
-        for state in event_states[event_index]:
-            best_total, best_previous = min(
-                (
-                    costs[event_index - 1][previous_index] + _transition_cost(previous_state, state),
-                    previous_index,
-                )
-                for previous_index, previous_state in enumerate(event_states[event_index - 1])
-            )
-            event_costs.append(best_total + _event_cost(state))
-            event_pointers.append(best_previous)
-        costs.append(event_costs)
-        pointers.append(event_pointers)
-
-    chosen_indexes = [0] * len(event_states)
-    chosen_indexes[-1] = min(range(len(costs[-1])), key=lambda index: costs[-1][index])
-    for event_index in range(len(event_states) - 1, 0, -1):
-        chosen_indexes[event_index - 1] = pointers[event_index][chosen_indexes[event_index]]
+    chosen_indexes = cheapest_path(event_states, _event_cost, _transition_cost)
     chosen = [event_states[index][chosen_indexes[index]] for index in range(len(event_states))]
 
     result = []
