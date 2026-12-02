@@ -1,4 +1,4 @@
-"""Preferencias globales (QSettings, organización "piano-lab") y su diálogo; también recuerda posición y
+"""Preferencias globales (QSettings, organización "zapada") y su diálogo; también recuerda posición y
 velocidad por obra y el tamaño de las partes de la vista."""
 from __future__ import annotations
 
@@ -22,8 +22,8 @@ from zapada.app.view_state import (
 from zapada.errors import CodedError
 from zapada.midi_io import AUTO_PORT, NO_PORT, list_ports, port_identity
 
-ORGANIZATION = "piano-lab"
-APPLICATION = "piano-lab"
+ORGANIZATION = "zapada"
+APPLICATION = "zapada"
 SOURCE_CHOICES = ("auto",) + tuple(library.NOTE_SOURCES)
 FULLSCREEN_KEYBOARD_CHOICES = ("hidden", "overlay", "floating", "below")
 FULLSCREEN_KEYBOARD_LABELS = {

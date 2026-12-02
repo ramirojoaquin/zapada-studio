@@ -1,5 +1,5 @@
 [project]
-name = "piano-lab"
+name = "zapada"
 version = "0.1.0"
 authors = [{ name = "Ramiro Gómez Massetti" }]
 requires-python = ">=3.12"

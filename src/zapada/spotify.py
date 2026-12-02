@@ -19,7 +19,7 @@ from zapada.media import MediaError
 EMBED_URL = "https://open.spotify.com/embed/track/{track_id}"
 OEMBED_URL = "https://open.spotify.com/oembed?url=https://open.spotify.com/track/{track_id}"
 REQUEST_TIMEOUT_SECONDS = 20
-REQUEST_HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) PianoLab/1.0", "Accept-Language": "en"}
+REQUEST_HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Zapada/1.0", "Accept-Language": "en"}
 NEXT_DATA_PATTERN = re.compile(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', re.DOTALL)
 DURATION_TOLERANCE_SECONDS = 3.0
 LOOSE_DURATION_TOLERANCE_SECONDS = 10.0

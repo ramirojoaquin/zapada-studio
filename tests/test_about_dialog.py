@@ -1,4 +1,4 @@
-"""Diálogo "About PianoLab": autoría, versión, accesos (encabezado, paleta, ayuda) y cambio de idioma en vivo."""
+"""Diálogo "About Zapada": autoría, versión, accesos (encabezado, paleta, ayuda) y cambio de idioma en vivo."""
 from __future__ import annotations
 
 import pytest
@@ -62,11 +62,11 @@ def test_el_dialogo_cambia_de_idioma_en_vivo(qtbot):
     assert install_language("es")
     assert dialog.author_label.text() == "Creado por Ramiro Gómez Massetti"
     assert dialog.version_label.text() == f"Versión {read_version()}"
-    assert dialog.windowTitle() == "Acerca de PianoLab"
+    assert dialog.windowTitle() == "Acerca de Zapada"
     assert not any(character in dialog.author_label.text() for character in "—–")
     assert install_language("en")
     assert dialog.author_label.text() == "Created by Ramiro Gómez Massetti"
-    assert dialog.windowTitle() == "About PianoLab"
+    assert dialog.windowTitle() == "About Zapada"
 
 
 def test_se_abre_desde_el_encabezado(qtbot, tmp_path):

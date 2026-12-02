@@ -107,8 +107,8 @@ def test_correr_lo_que_falta_encola_los_pasos_y_la_fila_muestra_el_avance(panel,
     assert panel.pipeline_view.rows["score"].status.text() == "Queued"
     analisis = panel.queue.jobs[0]
     analisis.status, analisis.started_at = JobStatus.RUNNING, panel.queue.clock()
-    panel.queue._consume(analisis, '@@piano-lab-progress {"event": "plan", "steps": [{"id": "cqt", "weight": 1}]}\n'
-                         '@@piano-lab-progress {"event": "progress", "step": "cqt", "done": 40, "total": 100, '
+    panel.queue._consume(analisis, '@@zapada-progress {"event": "plan", "steps": [{"id": "cqt", "weight": 1}]}\n'
+                         '@@zapada-progress {"event": "progress", "step": "cqt", "done": 40, "total": 100, '
                          '"unit": "blocks", "rate": 20.0, "remaining": 3.0}\n', is_final=False)
     fila = panel.pipeline_view.rows["analyze"]
     assert fila.action.text() == "Cancel"
@@ -140,7 +140,7 @@ def test_un_clic_en_la_fila_despliega_subpasos_y_log(panel, obra):
     panel.set_work(obra.root, "Nocturno")
     job = panel.pipeline_view.runner.run_stage(obra.root, "analyze")
     job.status, job.started_at = JobStatus.RUNNING, panel.queue.clock()
-    panel.queue._consume(job, '@@piano-lab-progress {"event": "plan", "steps": [{"id": "cqt", "weight": 1}]}\n',
+    panel.queue._consume(job, '@@zapada-progress {"event": "plan", "steps": [{"id": "cqt", "weight": 1}]}\n',
                          is_final=False)
     fila = panel.pipeline_view.rows["analyze"]
     assert not fila.is_expanded and not fila.detail_box.isVisible()
@@ -171,7 +171,7 @@ def test_paso_que_fallo_muestra_el_error_y_reintentar(panel, obra):
     panel.set_work(obra.root, "Nocturno")
     job = panel.pipeline_view.runner.run_stage(obra.root, "analyze")
     job.status, job.started_at = JobStatus.RUNNING, panel.queue.clock()
-    panel.queue._consume(job, '@@piano-lab-progress {"event": "fail", "step": "cqt", "error": "sin memoria"}\n',
+    panel.queue._consume(job, '@@zapada-progress {"event": "fail", "step": "cqt", "error": "sin memoria"}\n',
                          is_final=True)
     job.error = ErrorInfo(detail="sin memoria")
     panel.queue._finish(job, JobStatus.FAILED, exit_code=1)
@@ -220,8 +220,8 @@ def test_la_franja_lista_solo_lo_que_corre_o_espera_en_otras_obras(panel, obra, 
     assert not panel.other_works.isVisible()
     ajeno = encolar_en_otra_obra(panel, otra, "Vals")
     ajeno.status, ajeno.started_at = JobStatus.RUNNING, panel.queue.clock()
-    panel.queue._consume(ajeno, '@@piano-lab-progress {"event": "plan", "steps": [{"id": "transcribe", "weight": 1}]}\n'
-                         '@@piano-lab-progress {"event": "progress", "step": "transcribe", "done": 40, "total": 100, "unit": "blocks"}\n',
+    panel.queue._consume(ajeno, '@@zapada-progress {"event": "plan", "steps": [{"id": "transcribe", "weight": 1}]}\n'
+                         '@@zapada-progress {"event": "progress", "step": "transcribe", "done": 40, "total": 100, "unit": "blocks"}\n',
                          is_final=False)
     assert panel.other_works.isVisible()
     [boton] = panel.other_works.buttons.values()

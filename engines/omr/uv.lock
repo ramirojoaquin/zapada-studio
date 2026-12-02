@@ -3,6 +3,6 @@ revision = 5
 requires-python = "==3.12.*"
 
 [[package]]
-name = "piano-lab-omr"
+name = "zapada-omr"
 version = "0.1.0"
 source = { virtual = "." }

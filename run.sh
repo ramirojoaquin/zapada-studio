@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Punto de entrada único de piano-lab. Uso: ./run.sh <comando> [args]
+# Punto de entrada único de zapada. Uso: ./run.sh <comando> [args]
 set -euo pipefail
 TOOL_DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 export PYTHONPATH="$TOOL_DIR/src${PYTHONPATH:+:$PYTHONPATH}"
@@ -7,7 +7,7 @@ PY="$TOOL_DIR/.venv/bin/python"
 
 usage() {
   cat <<'USAGE'
-piano-lab: sacar piezas de piano desde videos
+zapada: sacar piezas de piano desde videos
 
   fetch <url|archivo> <carpeta-obra> [--title T]  Baja el video, arma proxy all-intra y audio.wav
   app                                              Abre la app de escritorio (biblioteca, reproductor, piano roll)

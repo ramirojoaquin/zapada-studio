@@ -33,7 +33,7 @@ def _draw_arrow(is_up: bool, color: QColor) -> QImage:
 def write_spin_arrows(color: QColor) -> dict[str, str]:
     """Rutas (con barras normales, listas para url()) de las flechas "up" y "down" del color dado."""
     base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.CacheLocation)
-    folder = Path(base or Path.home() / ".cache" / "piano-lab") / "spin-arrows"
+    folder = Path(base or Path.home() / ".cache" / "zapada") / "spin-arrows"
     folder.mkdir(parents=True, exist_ok=True)
     paths: dict[str, str] = {}
     for name, is_up in (("up", True), ("down", False)):

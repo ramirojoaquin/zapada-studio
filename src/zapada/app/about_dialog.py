@@ -1,4 +1,4 @@
-"""Diálogo "About PianoLab": autoría, versión y el software libre en el que se apoya la app."""
+"""Diálogo "About Zapada": autoría, versión y el software libre en el que se apoya la app."""
 from __future__ import annotations
 
 import tomllib
@@ -18,7 +18,7 @@ from zapada.app.shortcuts import SHORTCUTS_BY_ID, translated
 
 AUTHOR = "Ramiro Gómez Massetti"
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-ICON_PATH = PROJECT_ROOT / "assets" / "piano-lab.svg"
+ICON_PATH = PROJECT_ROOT / "assets" / "zapada.svg"
 ICON_SIZE = 72
 
 # (nombre, página oficial, licencia). Licencias verificadas en los metadatos del paquete instalado (PySide6, mpv,
@@ -42,7 +42,7 @@ COMPONENTS: tuple[tuple[str, str, str], ...] = (
 def read_version() -> str:
     """Versión del paquete instalado; si la app corre desde el código fuente, la de pyproject.toml."""
     try:
-        return metadata.version("piano-lab")
+        return metadata.version("zapada")
     except metadata.PackageNotFoundError:
         with (PROJECT_ROOT / "pyproject.toml").open("rb") as pyproject:
             return tomllib.load(pyproject)["project"]["version"]
@@ -58,7 +58,7 @@ class AboutDialog(QDialog):
         self.icon_label = QLabel()
         self.icon_label.setPixmap(QIcon(str(ICON_PATH)).pixmap(QSize(ICON_SIZE, ICON_SIZE)))
         self.icon_label.setFixedSize(ICON_SIZE, ICON_SIZE)
-        name_label = QLabel("PianoLab")
+        name_label = QLabel("Zapada")
         name_label.setObjectName("Title")
         self.version_label = QLabel()
         self.version_label.setObjectName("Muted")

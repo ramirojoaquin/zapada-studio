@@ -13,7 +13,7 @@ import soundfile
 
 from zapada.errors import CodedError, tail_lines
 
-PIANO_SFZ_ENV = "PIANO_LAB_PIANO_SFZ"
+PIANO_SFZ_ENV = "ZAPADA_PIANO_SFZ"
 DEFAULT_PIANO_SFZ = Path.home() / "zapada-data/piano/salamander-grand-piano-v3/SalamanderGrandPianoV3.sfz"
 SFIZZ_CANDIDATES = (Path.home() / ".local/bin/sfizz_render",)
 SOUNDFONT_CANDIDATES = (
@@ -33,7 +33,7 @@ PEAK_TARGET = 10 ** (PEAK_TARGET_DBFS / 20)
 
 
 def find_piano_sfz(environ: dict[str, str] | None = None) -> Path | None:
-    """El SFZ del piano abierto: el de PIANO_LAB_PIANO_SFZ si está definida, si no el de la instalación por defecto."""
+    """El SFZ del piano abierto: el de ZAPADA_PIANO_SFZ si está definida, si no el de la instalación por defecto."""
     configured = (os.environ if environ is None else environ).get(PIANO_SFZ_ENV)
     candidate = Path(configured).expanduser() if configured else DEFAULT_PIANO_SFZ
     return candidate if candidate.is_file() else None

@@ -21,7 +21,7 @@ PLAN = ["metadata", "download-video", "merge"]
 
 
 def evento(**campos):
-    return "@@piano-lab-progress " + json.dumps(campos) + "\n"
+    return "@@zapada-progress " + json.dumps(campos) + "\n"
 
 
 def plan(*pasos):

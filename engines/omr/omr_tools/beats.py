@@ -12,7 +12,7 @@ CHECKPOINT = Path("<ruta local>")
 
 def track_beats(audio_path: Path) -> tuple[list[float], list[float]]:
     """Pulsos y tiempos fuertes en segundos. Corre en la GPU si hay una y la app no pidió solo CPU
-    (PIANO_LAB_DEVICE, ver zapada.device); en CPU usa los hilos medidos y baja la prioridad del proceso."""
+    (ZAPADA_DEVICE, ver zapada.device); en CPU usa los hilos medidos y baja la prioridad del proceso."""
     import torch
     from beat_this.inference import File2Beats
 

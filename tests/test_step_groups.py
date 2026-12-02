@@ -9,7 +9,7 @@ from zapada.app.step_groups import job_groups
 
 
 def evento(**campos):
-    return "@@piano-lab-progress " + json.dumps(campos) + "\n"
+    return "@@zapada-progress " + json.dumps(campos) + "\n"
 
 
 PLAN = evento(event="plan", steps=[

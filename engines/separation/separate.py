@@ -44,7 +44,7 @@ from zapada.stems import (
     is_stem_audible, read_manifest, write_manifest,
 )
 
-MODEL_DIR = Path(os.environ.get("PIANO_LAB_SEPARATOR_MODELS", "<ruta local>"))
+MODEL_DIR = Path(os.environ.get("ZAPADA_SEPARATOR_MODELS", "<ruta local>"))
 MIX_MODEL = "BS-Roformer-SW.ckpt"
 VOCALS_MODEL = "bs_roformer_karaoke_frazer_becruily.ckpt"
 DRUMS_MODEL = "MDX23C-DrumSep-aufr33-jarredou.ckpt"
@@ -294,7 +294,7 @@ def run_excerpt(audio: Path, start: float, seconds: float, output: Path) -> int:
     except CodedError as error:
         ProgressReporter().fail("check-stems", error.info)
         raise
-    with tempfile.TemporaryDirectory(prefix="piano-lab-excerpt-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="zapada-excerpt-") as scratch:
         scratch_dir = Path(scratch)
         info = soundfile.info(str(audio))
         first = int(start * info.samplerate)

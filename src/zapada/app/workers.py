@@ -29,7 +29,7 @@ def background_pool() -> QThreadPool:
     global _pool
     if _pool is None:
         _pool = QThreadPool()
-        _pool.setObjectName("piano-lab-background")
+        _pool.setObjectName("zapada-background")
         _pool.setMaxThreadCount(background_thread_count(os.cpu_count()))
     return _pool
 

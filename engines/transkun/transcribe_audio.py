@@ -2,7 +2,7 @@
 
 Corre dentro del entorno aislado de engines/transkun. Carga el modelo una sola vez
 y procesa la pieza completa en segmentos por GPU, o por CPU si no hay GPU NVIDIA o la app pide solo CPU
-(PIANO_LAB_DEVICE=cpu; ver zapada.device). El MIDI final lo escribe notes_io
+(ZAPADA_DEVICE=cpu; ver zapada.device). El MIDI final lo escribe notes_io
 desde el entorno raiz, para que todos los MIDI sigan la misma convencion.
 
 El avance sale por el protocolo de zapada.progress (run.sh pone src/ en el PYTHONPATH):

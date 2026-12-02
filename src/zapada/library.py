@@ -19,7 +19,7 @@ from zapada.work import PROXY_ROOT, WORK_FILE_NAME, WorkPaths
 logger = logging.getLogger(__name__)
 
 PROJECTS_ROOT = Path.home() / "projects"
-QUICK_ROOT = Path.home() / "scratch" / "piano-lab"
+QUICK_ROOT = Path.home() / "scratch" / "zapada"
 TRANSCRIPTION_DIR_NAME = "Transcripcion"
 NOTE_SOURCES = ("piano-stem", "audio", "notation", "omr", "midi")
 OWNED_FOLDER_NAMES = ("Video", TRANSCRIPTION_DIR_NAME, "Partitura")
@@ -223,7 +223,7 @@ def proxy_of(root: Path) -> Path | None:
 
 
 def owned_paths(root: Path) -> list[Path]:
-    """Lo que la obra posee en disco: su carpeta entera si solo tiene lo que crea PianoLab; si la carpeta guarda
+    """Lo que la obra posee en disco: su carpeta entera si solo tiene lo que crea Zapada; si la carpeta guarda
     algo más (un proyecto con archivos propios), solo sus subcarpetas Video, Transcripcion y Partitura."""
     root = root.resolve()
     content = {child.name for child in root.iterdir()}

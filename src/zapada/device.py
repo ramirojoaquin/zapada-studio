@@ -1,6 +1,6 @@
 """Procesador de los motores de IA (Transkun, Beat This): GPU NVIDIA si hay, o solo CPU.
 
-La app pasa la preferencia del usuario a los procesos de los motores en la variable PIANO_LAB_DEVICE (`auto` o `cpu`);
+La app pasa la preferencia del usuario a los procesos de los motores en la variable ZAPADA_DEVICE (`auto` o `cpu`);
 los motores la leen acá. Solo usa la biblioteca estándar (torch llega como argumento) para que lo importen todos los
 entornos: la raíz, engines/transkun y engines/omr.
 
@@ -16,7 +16,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-DEVICE_ENV = "PIANO_LAB_DEVICE"
+DEVICE_ENV = "ZAPADA_DEVICE"
 AUTO = "auto"
 CPU = "cpu"
 DEVICE_CHOICES = (AUTO, CPU)

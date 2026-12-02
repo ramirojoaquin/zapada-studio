@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-# Instala el lanzador de PianoLab en el menú de aplicaciones (solo archivos en ~/.local/share).
+# Instala el lanzador de Zapada en el menú de aplicaciones (solo archivos en ~/.local/share).
 set -euo pipefail
 TOOL_DIR="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 APPLICATIONS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 ICONS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps"
 
 mkdir -p "$APPLICATIONS_DIR" "$ICONS_DIR"
-install -m 644 "$TOOL_DIR/assets/piano-lab.svg" "$ICONS_DIR/piano-lab.svg"
-cat > "$APPLICATIONS_DIR/piano-lab.desktop" <<DESKTOP
+install -m 644 "$TOOL_DIR/assets/zapada.svg" "$ICONS_DIR/zapada.svg"
+cat > "$APPLICATIONS_DIR/zapada.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
-Name=PianoLab
+Name=Zapada
 Comment=Reproductor y transcripción de piano con piano roll
 Exec=$TOOL_DIR/run.sh app
-Icon=piano-lab
+Icon=zapada
 Terminal=false
 Categories=AudioVideo;Audio;Music;
-StartupWMClass=piano-lab
+StartupWMClass=zapada
 DESKTOP
 command -v update-desktop-database >/dev/null && update-desktop-database "$APPLICATIONS_DIR" || true
-echo "Instalado: $APPLICATIONS_DIR/piano-lab.desktop"
+echo "Instalado: $APPLICATIONS_DIR/zapada.desktop"

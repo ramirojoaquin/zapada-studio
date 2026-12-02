@@ -60,7 +60,7 @@ class HeaderBar(QFrame):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.setFixedHeight(theme.HEADER_HEIGHT)
         self.back_button = self._action_button(actions["show_library"])
-        self.title_label = ElidedLabel("PianoLab")
+        self.title_label = ElidedLabel("Zapada")
         self.title_label.setObjectName("HeaderTitle")
         self.part_buttons = [self._action_button(actions[action_id]) for action_id in HEADER_PART_ACTIONS]
         self.fullscreen_button = self._action_button(actions["toggle_fullscreen"])
@@ -94,7 +94,7 @@ class HeaderBar(QFrame):
         button.setDefaultAction(action)
         return button
 
-    def set_work_mode(self, is_work: bool, title: str = "PianoLab") -> None:
+    def set_work_mode(self, is_work: bool, title: str = "Zapada") -> None:
         self.back_button.setVisible(is_work)
         self.work_controls.setVisible(is_work)
         self.title_label.setText(title)
@@ -109,7 +109,7 @@ class MainWindow(QMainWindow):
     def __init__(self, settings: AppSettings | None = None) -> None:
         super().__init__()
         self.settings = settings or AppSettings()
-        self.setWindowTitle("PianoLab")
+        self.setWindowTitle("Zapada")
         self.resize(1500, 900)
         self.queue = JobQueue(self, device_preference=lambda: self.settings.transcription_device)
         self.runner = PipelineRunner(self.queue, self.settings, self)
@@ -263,7 +263,7 @@ class MainWindow(QMainWindow):
 
     def _on_title_changed(self, title: str) -> None:
         self.header.set_work_mode(True, title)
-        self.setWindowTitle(f"{title} - PianoLab")
+        self.setWindowTitle(f"{title} - Zapada")
 
     def toggle_jobs(self) -> None:
         self.jobs_dock.setVisible(not self.jobs_dock.isVisible())
@@ -342,7 +342,7 @@ class MainWindow(QMainWindow):
         self.library_view.refresh()
         self.stack.setCurrentWidget(self.library_view)
         self.header.set_work_mode(False)
-        self.setWindowTitle("PianoLab")
+        self.setWindowTitle("Zapada")
         self._update_action_state()
         self.library_view.setFocus()
 
@@ -620,10 +620,10 @@ class MainWindow(QMainWindow):
 def run() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     application = QApplication(sys.argv)
-    application.setOrganizationName("piano-lab")
-    application.setApplicationName("piano-lab")
-    application.setApplicationDisplayName("PianoLab")
-    application.setDesktopFileName("piano-lab")
+    application.setOrganizationName("zapada")
+    application.setApplicationName("zapada")
+    application.setApplicationDisplayName("Zapada")
+    application.setDesktopFileName("zapada")
     application.aboutToQuit.connect(shutdown_process_pool)
     settings = AppSettings()
     install_language(settings.language)

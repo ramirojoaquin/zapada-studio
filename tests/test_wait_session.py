@@ -261,7 +261,7 @@ def test_el_panel_muestra_conteos_resumen_y_se_reinicia(scene, qtbot):
     for pitch in (64, 67):
         scene.play(pitch)
     qtbot.waitUntil(lambda: "Section done" in wait_panel.summary_label.text(), timeout=2000)
-    folder = os.environ.get("PIANO_LAB_PNG_DIR")
+    folder = os.environ.get("ZAPADA_PNG_DIR")
     if folder:
         Path(folder).mkdir(parents=True, exist_ok=True)
         panel.resize(340, 640)
@@ -285,7 +285,7 @@ def test_con_dos_teclados_el_panel_avisa_que_no_hay_ninguno_elegido(qtbot):
 
 
 def test_foto_del_teclado_con_el_feedback(tmp_path):
-    folder = os.environ.get("PIANO_LAB_PNG_DIR")
+    folder = os.environ.get("ZAPADA_PNG_DIR")
     if not folder:
         pytest.skip("sin carpeta de capturas")
     widget = KeyboardWidget()

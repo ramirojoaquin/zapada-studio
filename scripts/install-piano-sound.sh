@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Instala el piano abierto de PianoLab: Salamander Grand Piano V3 (SFZ, CC-BY 3.0) en <ruta local> y el
+# Instala el piano abierto de Zapada: Salamander Grand Piano V3 (SFZ, CC-BY 3.0) en <ruta local> y el
 # renderizador sfizz_render (BSD-2-Clause, compilado de las fuentes oficiales) en ~/.local/bin y libsfizz para el
 # piano en vivo en ~/.local/lib. Es idempotente.
 # Uso: scripts/install-piano-sound.sh   (necesita aria2c, cmake, ninja y g++)
 set -euo pipefail
 
-piano_root="${PIANO_LAB_PIANO_ROOT:-$HOME/zapada-data/piano}"
+piano_root="${ZAPADA_PIANO_ROOT:-$HOME/zapada-data/piano}"
 piano_dir="$piano_root/salamander-grand-piano-v3"
 bin_dir="$HOME/.local/bin"
 
@@ -63,7 +63,7 @@ else
   rm -rf "$work"
 fi
 
-# libsfizz compartida para el piano en vivo de la app (la carga por ctypes; PIANO_LAB_LIBSFIZZ apunta a otra).
+# libsfizz compartida para el piano en vivo de la app (la carga por ctypes; ZAPADA_LIBSFIZZ apunta a otra).
 lib_dir="$HOME/.local/lib"
 if [ -f "$lib_dir/libsfizz.so.$sfizz_version" ]; then
   echo "libsfizz ya instalada en $lib_dir"

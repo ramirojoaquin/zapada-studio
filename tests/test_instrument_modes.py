@@ -273,7 +273,7 @@ def fake_environment(tmp_path):
     wrapper.write_text(f"#!/usr/bin/env bash\nshift\nexec {sys.executable} {FAKE_SEPARATOR} \"$@\"\n",
                        encoding="utf-8")
     wrapper.chmod(0o755)
-    environment = {**os.environ, "PIANO_LAB_SEPARATION_PYTHON": str(wrapper), "PYTHONPATH": str(TOOL_DIR / "src")}
+    environment = {**os.environ, "ZAPADA_SEPARATION_PYTHON": str(wrapper), "PYTHONPATH": str(TOOL_DIR / "src")}
     environment.pop("FAKE_SEPARATOR_FAIL", None)
     return environment
 

@@ -22,7 +22,7 @@ from typing import TextIO
 
 from zapada.errors import ErrorInfo
 
-PREFIX = "@@piano-lab-progress "
+PREFIX = "@@zapada-progress "
 EVENTS = ("plan", "start", "progress", "done", "skip", "fail", "ready", "device")
 DEVICES = ("gpu", "cpu")
 UNITS = ("bytes", "seconds", "frames", "segments", "blocks", "tiles", "sheets")

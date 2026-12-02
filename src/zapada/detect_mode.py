@@ -67,7 +67,7 @@ def read_json(path: Path) -> dict:
 def detect_mode(paths: WorkPaths, reporter: ProgressReporter, engine: EngineRunner = run_engine) -> ModeChoice:
     """Mide, decide y guarda el modo de la obra. Devuelve lo que decidió."""
     reporter.plan(PLAN)
-    with tempfile.TemporaryDirectory(prefix="piano-lab-detect-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="zapada-detect-") as scratch:
         scratch_dir = Path(scratch)
         with reporter.step("listen"):
             clap_file = scratch_dir / "clap.json"

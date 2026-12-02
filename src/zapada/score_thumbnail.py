@@ -77,7 +77,7 @@ def fit_to_card(page: QImage) -> QImage:
 
 def rasterize_pdf(pdf: Path) -> QImage:
     """Página 1 con pdftoppm al doble del ancho de la miniatura."""
-    with tempfile.TemporaryDirectory(prefix="piano-lab-thumb-") as folder:
+    with tempfile.TemporaryDirectory(prefix="zapada-thumb-") as folder:
         prefix = Path(folder) / "page"
         command = [PDFTOPPM, "-png", "-singlefile", "-f", "1", "-l", "1", "-scale-to-x",
                    str(library.THUMBNAIL_WIDTH * SUPERSAMPLING), "-scale-to-y", "-1", str(pdf), str(prefix)]
@@ -105,7 +105,7 @@ def ensure_gui_application() -> None:
     global _headless_application
     if QGuiApplication.instance() is None:
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-        _headless_application = QGuiApplication(["piano-lab"])
+        _headless_application = QGuiApplication(["zapada"])
 
 
 def rasterize_notation(musicxml: Path) -> QImage:

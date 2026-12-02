@@ -134,7 +134,7 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
     _spec("command_palette", APP, QT_TRANSLATE_NOOP("Shortcuts", "Command palette"), ("Ctrl+K",), "ph.command"),
     _spec("show_settings", APP, QT_TRANSLATE_NOOP("Shortcuts", "Settings"), ("Ctrl+,",), "ph.gear-six"),
     _spec("show_help", APP, QT_TRANSLATE_NOOP("Shortcuts", "Keyboard shortcuts"), ("F1",), "ph.keyboard"),
-    _spec("show_about", APP, QT_TRANSLATE_NOOP("Shortcuts", "About PianoLab"), (), "ph.info"),
+    _spec("show_about", APP, QT_TRANSLATE_NOOP("Shortcuts", "About Zapada"), (), "ph.info"),
     _spec("quit", APP, QT_TRANSLATE_NOOP("Shortcuts", "Quit"), ("Ctrl+Q",), "ph.sign-out"),
 )
 

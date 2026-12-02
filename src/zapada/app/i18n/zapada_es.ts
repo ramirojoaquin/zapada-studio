@@ -3204,8 +3204,8 @@ Detalle: {error}</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="137"/>
-        <source>About PianoLab</source>
-        <translation>Acerca de PianoLab</translation>
+        <source>About Zapada</source>
+        <translation>Acerca de Zapada</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="138"/>

@@ -2,8 +2,8 @@
 ENGINE_DIR="${ENGINE_DIR:?definir ENGINE_DIR antes de cargar env.sh}"
 STATE_DIR="$ENGINE_DIR/state"
 mkdir -p "$STATE_DIR"/{config,data,cache,prefs,javacpp}
-PIANO_LAB_SRC_DIR="$(cd "$ENGINE_DIR/../.." && pwd)/src"  # paquete zapada (hands.py) del repo principal
-export PYTHONPATH="$ENGINE_DIR:$PIANO_LAB_SRC_DIR${PYTHONPATH:+:$PYTHONPATH}"
+ZAPADA_SRC_DIR="$(cd "$ENGINE_DIR/../.." && pwd)/src"  # paquete zapada (hands.py) del repo principal
+export PYTHONPATH="$ENGINE_DIR:$ZAPADA_SRC_DIR${PYTHONPATH:+:$PYTHONPATH}"
 export XDG_CONFIG_HOME="$STATE_DIR/config"
 export XDG_DATA_HOME="$STATE_DIR/data"
 export XDG_CACHE_HOME="$STATE_DIR/cache"

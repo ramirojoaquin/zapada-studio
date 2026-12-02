@@ -9,7 +9,7 @@ from pathlib import Path
 
 from zapada.errors import CodedError
 
-LIBSFIZZ_ENV = "PIANO_LAB_LIBSFIZZ"
+LIBSFIZZ_ENV = "ZAPADA_LIBSFIZZ"
 LIBSFIZZ_CANDIDATES = (Path.home() / ".local/lib/libsfizz.so.1",)
 SUSTAIN_CONTROLLER = 64
 ALL_SOUND_OFF_CONTROLLER = 120
@@ -19,7 +19,7 @@ FLOAT_POINTER = ctypes.POINTER(ctypes.c_float)
 
 
 def find_libsfizz(environ: dict[str, str] | None = None) -> Path | None:
-    """La biblioteca de PIANO_LAB_LIBSFIZZ si está definida, si no la de la instalación por defecto."""
+    """La biblioteca de ZAPADA_LIBSFIZZ si está definida, si no la de la instalación por defecto."""
     configured = (os.environ if environ is None else environ).get(LIBSFIZZ_ENV)
     candidates = (Path(configured).expanduser(),) if configured else LIBSFIZZ_CANDIDATES
     return next((candidate for candidate in candidates if candidate.is_file()), None)
