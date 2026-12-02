@@ -15,6 +15,7 @@ STAGE_LABELS = {
     "analyze": QT_TRANSLATE_NOOP("Pipeline", "Analyze spectrogram"),
     "score": QT_TRANSLATE_NOOP("Pipeline", "Generate score"),
     "import-score": QT_TRANSLATE_NOOP("Pipeline", "Import score"),
+    "refine-stems": QT_TRANSLATE_NOOP("Pipeline", "Separate vocals and drums"),
 }
 
 STEP_LABELS = {
@@ -71,6 +72,7 @@ GROUP_LABELS = {
     "detect-mode": QT_TRANSLATE_NOOP("Groups", "Detect the kind of work"),
     "separate-stems": QT_TRANSLATE_NOOP("Groups", "Separate instruments"),
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("Groups", "Transcribe the separated piano"),
+    "refine-stems": QT_TRANSLATE_NOOP("Groups", "Separate vocals and drums"),
 }
 
 # Títulos de los grupos de pasos (dicen lo que hizo el usuario): se guardan en inglés y se traducen al mostrarlos, así siguen el idioma vigente.
