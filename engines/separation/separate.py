@@ -1,20 +1,24 @@
 """Separa los instrumentos de una obra con audio-separator (corre en el entorno de <ruta local>).
 
-Dos comandos:
-  chain <audio> <carpeta-pistas>     BS-Roformer-SW sobre la mezcla (voz, batería, bajo, guitarra, piano, otros), el
-                                     modelo de karaoke sobre la voz (voz principal y coros) y DrumSep sobre la batería
-                                     (bombo, caja, toms, hi-hat, ride, crash). Escribe las pistas FLAC y stems.json.
+Tres comandos:
+  mix <audio> <carpeta-pistas>       BS-Roformer-SW sobre la mezcla (voz, batería, bajo, guitarra, piano, otros).
+                                     Escribe las 6 pistas FLAC y stems.json (etapa separate-stems).
+  refine <carpeta-pistas>            Karaoke sobre la voz (principal y coros) y DrumSep sobre la batería (bombo, caja,
+                                     toms, hi-hat, ride, crash); suma sus pistas a stems.json (etapa refine-stems).
+                                     Un modelo no corre si su pista de entrada es silenciosa.
   excerpt <audio> <inicio> <segundos> <salida.json>
                                      Solo BS-Roformer-SW sobre un tramo corto y la energía de cada pista (la
                                      comprobación de piano solo de la detección del modo).
 
-Cada modelo se carga una sola vez y los tres corren uno tras otro (la GPU de 8 GB se comparte, no caben dos
-a la vez). Antes de cargar nada se mira la memoria libre de la GPU y, si no alcanza, el trabajo falla con un error
-claro: nunca se toca un proceso ajeno. El avance sale por el protocolo de piano_lab.progress, en bloques del modelo.
+Cada modelo se carga una sola vez y se suelta (con su memoria de GPU) antes del siguiente (la GPU de 8 GB
+se comparte, no caben dos a la vez). Antes de cargar nada se mira la memoria libre de la GPU y, si no alcanza, el
+trabajo falla con un error claro: nunca se toca un proceso ajeno. El avance sale por el protocolo de
+piano_lab.progress, en bloques del modelo.
 """
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import logging
 import math
@@ -36,8 +40,8 @@ from piano_lab.device import CPU, read_preference
 from piano_lab.errors import CodedError, run_cli
 from piano_lab.progress import PlannedStep, ProgressReporter
 from piano_lab.stems import (
-    SILENCE_DBFS, STEM_FORMAT, STEMS_FROM_DRUMS, STEMS_FROM_MIX, STEMS_FROM_VOCALS, StemEntry, StemsManifest,
-    write_manifest,
+    SILENCE_DBFS, SKIP_SILENT_DRUMS, SKIP_SILENT_VOCALS, STEM_FORMAT, STEMS_FROM_MIX, StemEntry, StemsManifest,
+    is_stem_audible, read_manifest, write_manifest,
 )
 
 MODEL_DIR = Path(os.environ.get("PIANO_LAB_SEPARATOR_MODELS", "<ruta local>"))
@@ -53,10 +57,15 @@ DRUMS_STEM_NAMES = {"kick": "kick", "snare": "snare", "toms": "toms", "hh": "hi_
 # olvida, 229,9 s), más un margen del 20 %; con menos libre no se arranca.
 NEEDED_VRAM_MB = 5000
 VRAM_SAMPLE_SECONDS = 0.3
-GROUP = "separate-stems"
-PLAN = (PlannedStep("check-memory", 1, GROUP), PlannedStep("separate-mix", 8, GROUP),
-        PlannedStep("separate-vocals", 10, GROUP), PlannedStep("separate-drums", 5, GROUP),
-        PlannedStep("write-stems", 1, GROUP))
+MIX_GROUP = "separate-stems"
+REFINE_GROUP = "refine-stems"
+MIX_PLAN = (PlannedStep("check-memory", 1, MIX_GROUP), PlannedStep("separate-mix", 8, MIX_GROUP),
+            PlannedStep("write-stems", 1, MIX_GROUP))
+# Modelos de refine-stems: paso, modelo, pista que separa, nombres de sus pistas y motivo si se salta.
+REFINE_MODELS = (("separate-vocals", VOCALS_MODEL, "vocals", VOCALS_STEM_NAMES, SKIP_SILENT_VOCALS),
+                 ("separate-drums", DRUMS_MODEL, "drums", DRUMS_STEM_NAMES, SKIP_SILENT_DRUMS))
+REFINE_PLAN = (PlannedStep("check-memory", 1, REFINE_GROUP), PlannedStep("separate-vocals", 10, REFINE_GROUP),
+               PlannedStep("separate-drums", 5, REFINE_GROUP), PlannedStep("write-stems", 1, REFINE_GROUP))
 
 
 def free_vram_mb() -> int | None:
@@ -149,11 +158,24 @@ def build_separator(output_dir: Path):
                      sample_rate=SAMPLE_RATE, normalization_threshold=1.0, log_level=logging.WARNING)
 
 
+def release_gpu_memory() -> None:
+    """Devuelve la memoria de GPU que tenía el modelo ya soltado: el siguiente modelo parte de una GPU libre."""
+    import torch
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
 def separate_with(model_name: str, audio: Path, output_dir: Path, names: dict[str, str]) -> dict[str, Path]:
-    """Corre un modelo y devuelve {nombre en la obra: archivo}; falla si el modelo no entregó alguna pista esperada."""
+    """Corre un modelo y devuelve {nombre en la obra: archivo}; falla si el modelo no entregó alguna pista esperada.
+    Suelta el separador y la memoria de GPU al terminar, también si falla."""
     separator = build_separator(output_dir)
-    separator.load_model(model_filename=model_name)
-    separator.separate(str(audio), custom_output_names=dict(names))
+    try:
+        separator.load_model(model_filename=model_name)
+        separator.separate(str(audio), custom_output_names=dict(names))
+    finally:
+        del separator
+        release_gpu_memory()
     produced = {target: output_dir / f"{target}.{STEM_FORMAT}" for target in names.values()}
     missing = [target for target, path in produced.items() if not path.is_file()]
     if missing:
@@ -185,9 +207,10 @@ def run_model(reporter: ProgressReporter, step: str, model_name: str, audio: Pat
     return produced
 
 
-def run_chain(audio: Path, stems_dir: Path) -> int:
+def run_mix(audio: Path, stems_dir: Path) -> int:
+    """BS-Roformer-SW sobre la mezcla: escribe las 6 pistas y stems.json (todavía sin refinar)."""
     reporter = ProgressReporter()
-    reporter.plan(PLAN)
+    reporter.plan(MIX_PLAN)
     reporter.device("separate-mix", "gpu")
     with reporter.step("check-memory"):
         require_gpu_memory()
@@ -198,33 +221,69 @@ def run_chain(audio: Path, stems_dir: Path) -> int:
     try:
         with VramPeak() as vram:
             mix = run_model(reporter, "separate-mix", MIX_MODEL, audio, work_dir, MIX_STEM_NAMES, timings)
-            vocals = run_model(reporter, "separate-vocals", VOCALS_MODEL, mix["vocals"], work_dir,
-                               VOCALS_STEM_NAMES, timings)
-            drums = run_model(reporter, "separate-drums", DRUMS_MODEL, mix["drums"], work_dir, DRUMS_STEM_NAMES,
-                              timings)
         with reporter.step("write-stems"):
-            manifest = collect_manifest(stems_dir, work_dir, [(mix, MIX_MODEL), (vocals, VOCALS_MODEL),
-                                                              (drums, DRUMS_MODEL)], timings, vram.peak)
+            manifest = StemsManifest(SAMPLE_RATE, timings_seconds=timings, peak_vram_mb=float(vram.peak),
+                                     versions={"audio-separator": package_version("audio-separator")})
+            add_stems(manifest, stems_dir, [(mix, MIX_MODEL)])
             write_manifest(stems_dir / "stems.json", manifest)
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
-    print(f"Separación: {time.perf_counter() - started:.1f} s en total, tiempos por modelo {timings}, "
-          f"pico de GPU {vram.peak} MB", file=sys.stderr)
+    print(f"Separación: {time.perf_counter() - started:.1f} s, tiempos {timings}, pico de GPU {vram.peak} MB",
+          file=sys.stderr)
     return 0
 
 
-def collect_manifest(stems_dir: Path, work_dir: Path, produced: list[tuple[dict[str, Path], str]],
-                     timings: dict[str, float], peak_vram_mb: float) -> StemsManifest:
-    """Mueve las pistas de la carpeta de trabajo a la definitiva y arma el manifiesto con el nivel de cada una."""
-    manifest = StemsManifest(SAMPLE_RATE, timings_seconds=timings, peak_vram_mb=float(peak_vram_mb),
-                             versions={"audio-separator": package_version("audio-separator")})
+def run_refine(stems_dir: Path) -> int:
+    """Karaoke sobre la voz y DrumSep sobre la batería de una obra ya separada, y los suma a stems.json. Un modelo
+    cuya pista de entrada es silenciosa no corre: queda anotado en `skipped_models` con el motivo."""
+    manifest = read_manifest(stems_dir / "stems.json")
+    reporter = ProgressReporter()
+    reporter.plan(REFINE_PLAN)
+    pending = []
+    manifest.skipped_models = {}
+    for step, model, source, names, reason in REFINE_MODELS:
+        if is_stem_audible(manifest, source):
+            pending.append((step, model, source, names))
+        else:
+            manifest.skipped_models[model] = reason
+            reporter.skip(step)
+    if pending:
+        reporter.device(pending[0][0], "gpu")
+    with reporter.step("check-memory"):
+        if pending:
+            require_gpu_memory()
+    work_dir = Path(tempfile.mkdtemp(prefix=".refining-", dir=stems_dir))
+    started = time.perf_counter()
+    peak = 0.0
+    try:
+        produced = []
+        with VramPeak() as vram:
+            for step, model, source, names in pending:
+                produced.append((run_model(reporter, step, model, stems_dir / f"{source}.{STEM_FORMAT}", work_dir,
+                                           names, manifest.timings_seconds), model))
+            peak = float(vram.peak)
+        with reporter.step("write-stems"):
+            replaced = {name for stems, _ in produced for name in stems}
+            manifest.stems = [stem for stem in manifest.stems if stem.name not in replaced]
+            manifest.peak_vram_mb = max(manifest.peak_vram_mb, peak)
+            add_stems(manifest, stems_dir, produced)
+            manifest.is_refined_marked = True
+            write_manifest(stems_dir / "stems.json", manifest)
+    finally:
+        shutil.rmtree(work_dir, ignore_errors=True)
+    print(f"Refinado: {time.perf_counter() - started:.1f} s, tiempos {manifest.timings_seconds}, omitidos "
+          f"{manifest.skipped_models}, pico de GPU {peak} MB", file=sys.stderr)
+    return 0
+
+
+def add_stems(manifest: StemsManifest, stems_dir: Path, produced: list[tuple[dict[str, Path], str]]) -> None:
+    """Mueve las pistas de la carpeta de trabajo a la definitiva y las suma al manifiesto con su nivel."""
     for stems, model_name in produced:
         manifest.models[model_name] = ",".join(stems)
         for name, path in stems.items():
             target = stems_dir / path.name
             path.replace(target)
             manifest.stems.append(StemEntry(name, target.name, model_name, rms_dbfs(target)))
-    return manifest
 
 
 def run_excerpt(audio: Path, start: float, seconds: float, output: Path) -> int:
@@ -257,17 +316,21 @@ def run_excerpt(audio: Path, start: float, seconds: float, output: Path) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Separación de instrumentos")
     commands = parser.add_subparsers(dest="command", required=True)
-    chain = commands.add_parser("chain")
-    chain.add_argument("audio", type=Path)
-    chain.add_argument("stems_dir", type=Path)
+    mix = commands.add_parser("mix")
+    mix.add_argument("audio", type=Path)
+    mix.add_argument("stems_dir", type=Path)
+    refine = commands.add_parser("refine")
+    refine.add_argument("stems_dir", type=Path)
     excerpt = commands.add_parser("excerpt")
     excerpt.add_argument("audio", type=Path)
     excerpt.add_argument("start", type=float)
     excerpt.add_argument("seconds", type=float)
     excerpt.add_argument("output", type=Path)
     args = parser.parse_args()
-    if args.command == "chain":
-        return run_chain(args.audio, args.stems_dir)
+    if args.command == "mix":
+        return run_mix(args.audio, args.stems_dir)
+    if args.command == "refine":
+        return run_refine(args.stems_dir)
     return run_excerpt(args.audio, args.start, args.seconds, args.output)
 
 

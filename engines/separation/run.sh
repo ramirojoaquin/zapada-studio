@@ -2,6 +2,7 @@
 # Separación de instrumentos y señales para detectar el modo. Los modelos viven en los entornos de
 # <ruta local> (BS-Roformer-SW, karaoke, DrumSep) y <ruta local> (CLAP).
 # Uso: run.sh separate-stems <carpeta-obra>
+#      run.sh refine-stems <carpeta-obra>
 #      run.sh clap <audio> <salida.json>
 #      run.sh excerpt <audio> <inicio> <segundos> <salida.json>
 set -euo pipefail
@@ -14,14 +15,20 @@ export TORCH_HOME="${TORCH_HOME:-<ruta local>"
 SEPARATION_PY="${PIANO_LAB_SEPARATION_PYTHON:-<ruta local>"
 TAGGING_PY="${PIANO_LAB_TAGGING_PYTHON:-<ruta local>"
 
-cmd="${1:-}"; [ -n "$cmd" ] && shift || { echo "Uso: run.sh <separate-stems|clap|excerpt> ..." >&2; exit 1; }
+cmd="${1:-}"; [ -n "$cmd" ] && shift || { echo "Uso: run.sh <separate-stems|refine-stems|clap|excerpt> ..." >&2; exit 1; }
 case "$cmd" in
   separate-stems)
     [ $# -eq 1 ] || { echo "Uso: separate-stems <carpeta-obra>" >&2; exit 1; }
     WORK_DIR="$(readlink -f "$1")"
     AUDIO="$WORK_DIR/Transcripcion/audio.wav"
     [ -f "$AUDIO" ] || { echo "No existe $AUDIO: corré primero ./run.sh fetch" >&2; exit 1; }
-    exec "$SEPARATION_PY" "$ENGINE_DIR/separate.py" chain "$AUDIO" "$WORK_DIR/Transcripcion/stems" ;;
+    exec "$SEPARATION_PY" "$ENGINE_DIR/separate.py" mix "$AUDIO" "$WORK_DIR/Transcripcion/stems" ;;
+  refine-stems)
+    [ $# -eq 1 ] || { echo "Uso: refine-stems <carpeta-obra>" >&2; exit 1; }
+    WORK_DIR="$(readlink -f "$1")"
+    STEMS="$WORK_DIR/Transcripcion/stems"
+    [ -f "$STEMS/stems.json" ] || { echo "No existe $STEMS/stems.json: corré primero ./run.sh separate-stems" >&2; exit 1; }
+    exec "$SEPARATION_PY" "$ENGINE_DIR/separate.py" refine "$STEMS" ;;
   clap)
     exec "$TAGGING_PY" "$ENGINE_DIR/clap_scores.py" "$@" ;;
   excerpt)
