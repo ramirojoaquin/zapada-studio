@@ -1,0 +1,714 @@
+# Disposición del bandoneón bisonoro de 142 voces (Rheinische 38/33). Botón por botón.
+# Fuentes: Omar Caccia, layout del 142 (CC BY 4.0), comprobado con Krapovickas 2012 y Heveling; ver docs/instruments.md.
+# x e y son posiciones dibujadas (origen en el botón más a la izquierda y arriba de cada mano); column y row cuentan el dibujo.
+# Notas en notación científica (C4 = do central). open = nota abriendo el fuelle, close = nota cerrando.
+
+[[button]]
+hand = "right"
+number = 1
+open = "A3"
+close = "A3"
+x = 0
+y = 154
+column = 1
+row = 7
+
+[[button]]
+hand = "right"
+number = 2
+open = "B3"
+close = "B3"
+x = 23
+y = 114
+column = 2
+row = 5
+
+[[button]]
+hand = "right"
+number = 3
+open = "A#3"
+close = "A#3"
+x = 30
+y = 187
+column = 2
+row = 9
+
+[[button]]
+hand = "right"
+number = 4
+open = "C4"
+close = "D4"
+x = 52
+y = 72
+column = 3
+row = 3
+
+[[button]]
+hand = "right"
+number = 5
+open = "F4"
+close = "F4"
+x = 56
+y = 141
+column = 3
+row = 6
+
+[[button]]
+hand = "right"
+number = 6
+open = "C#4"
+close = "C4"
+x = 76
+y = 39
+column = 4
+row = 2
+
+[[button]]
+hand = "right"
+number = 7
+open = "E4"
+close = "F#4"
+x = 81
+y = 104
+column = 4
+row = 4
+
+[[button]]
+hand = "right"
+number = 8
+open = "D#4"
+close = "D#4"
+x = 85
+y = 174
+column = 4
+row = 8
+
+[[button]]
+hand = "right"
+number = 9
+open = "B6"
+close = "A6"
+x = 107
+y = 4
+column = 5
+row = 1
+
+[[button]]
+hand = "right"
+number = 10
+open = "D4"
+close = "C#4"
+x = 108
+y = 66
+column = 5
+row = 3
+
+[[button]]
+hand = "right"
+number = 11
+open = "A#4"
+close = "E4"
+x = 110
+y = 136
+column = 5
+row = 6
+
+[[button]]
+hand = "right"
+number = 12
+open = "A6"
+close = "G6"
+x = 135
+y = 32
+column = 6
+row = 2
+
+[[button]]
+hand = "right"
+number = 13
+open = "C#5"
+close = "F#5"
+x = 140
+y = 98
+column = 6
+row = 4
+
+[[button]]
+hand = "right"
+number = 14
+open = "F5"
+close = "F5"
+x = 140
+y = 166
+column = 6
+row = 8
+
+[[button]]
+hand = "right"
+number = 15
+open = "G#4"
+close = "A4"
+x = 166
+y = 132
+column = 7
+row = 6
+
+[[button]]
+hand = "right"
+number = 16
+open = "G4"
+close = "G#4"
+x = 169
+y = 60
+column = 7
+row = 3
+
+[[button]]
+hand = "right"
+number = 17
+open = "G#6"
+close = "G#6"
+x = 170
+y = 0
+column = 7
+row = 1
+
+[[button]]
+hand = "right"
+number = 18
+open = "D#5"
+close = "E5"
+x = 194
+y = 163
+column = 8
+row = 8
+
+[[button]]
+hand = "right"
+number = 19
+open = "F#6"
+close = "A#5"
+x = 200
+y = 31
+column = 8
+row = 2
+
+[[button]]
+hand = "right"
+number = 20
+open = "F#4"
+close = "G4"
+x = 200
+y = 95
+column = 8
+row = 4
+
+[[button]]
+hand = "right"
+number = 21
+open = "B4"
+close = "C#5"
+x = 222
+y = 130
+column = 9
+row = 6
+
+[[button]]
+hand = "right"
+number = 22
+open = "A#5"
+close = "A#4"
+x = 233
+y = 61
+column = 9
+row = 3
+
+[[button]]
+hand = "right"
+number = 23
+open = "G6"
+close = "F#6"
+x = 240
+y = 2
+column = 9
+row = 1
+
+[[button]]
+hand = "right"
+number = 24
+open = "F#5"
+close = "G#5"
+x = 252
+y = 163
+column = 9
+row = 8
+
+[[button]]
+hand = "right"
+number = 25
+open = "A4"
+close = "B4"
+x = 257
+y = 98
+column = 9
+row = 4
+
+[[button]]
+hand = "right"
+number = 26
+open = "E6"
+close = "C6"
+x = 272
+y = 31
+column = 10
+row = 2
+
+[[button]]
+hand = "right"
+number = 27
+open = "D5"
+close = "E5"
+x = 284
+y = 130
+column = 10
+row = 6
+
+[[button]]
+hand = "right"
+number = 28
+open = "C6"
+close = "C5"
+x = 293
+y = 69
+column = 10
+row = 3
+
+[[button]]
+hand = "right"
+number = 29
+open = "F6"
+close = "F6"
+x = 306
+y = 6
+column = 11
+row = 1
+
+[[button]]
+hand = "right"
+number = 30
+open = "A5"
+close = "B5"
+x = 307
+y = 169
+column = 11
+row = 8
+
+[[button]]
+hand = "right"
+number = 31
+open = "C5"
+close = "D5"
+x = 320
+y = 104
+column = 11
+row = 4
+
+[[button]]
+hand = "right"
+number = 32
+open = "D#6"
+close = "D#6"
+x = 326
+y = 43
+column = 11
+row = 2
+
+[[button]]
+hand = "right"
+number = 33
+open = "G#5"
+close = "A5"
+x = 340
+y = 141
+column = 12
+row = 6
+
+[[button]]
+hand = "right"
+number = 34
+open = "D6"
+close = "D6"
+x = 353
+y = 79
+column = 13
+row = 3
+
+[[button]]
+hand = "right"
+number = 35
+open = "C#6"
+close = "E6"
+x = 360
+y = 178
+column = 13
+row = 8
+
+[[button]]
+hand = "right"
+number = 36
+open = "E5"
+close = "G5"
+x = 376
+y = 116
+column = 14
+row = 5
+
+[[button]]
+hand = "right"
+number = 37
+open = "B5"
+close = "C#6"
+x = 400
+y = 154
+column = 15
+row = 7
+
+[[button]]
+hand = "right"
+number = 38
+open = "G5"
+close = "D#5"
+x = 412
+y = 196
+column = 15
+row = 10
+
+[[button]]
+hand = "left"
+number = 1
+open = "D2"
+close = "E2"
+x = 0
+y = 184
+column = 1
+row = 10
+
+[[button]]
+hand = "left"
+number = 2
+open = "E2"
+close = "D2"
+x = 18
+y = 56
+column = 2
+row = 3
+
+[[button]]
+hand = "left"
+number = 3
+open = "E3"
+close = "A2"
+x = 22
+y = 134
+column = 2
+row = 8
+
+[[button]]
+hand = "left"
+number = 4
+open = "D3"
+close = "G2"
+x = 48
+y = 92
+column = 3
+row = 5
+
+[[button]]
+hand = "left"
+number = 5
+open = "B2"
+close = "E3"
+x = 58
+y = 167
+column = 3
+row = 9
+
+[[button]]
+hand = "left"
+number = 6
+open = "A2"
+close = "D3"
+x = 70
+y = 47
+column = 4
+row = 2
+
+[[button]]
+hand = "left"
+number = 7
+open = "G#3"
+close = "E3"
+x = 80
+y = 124
+column = 4
+row = 7
+
+[[button]]
+hand = "left"
+number = 8
+open = "G#2"
+close = "G#2"
+x = 97
+y = 9
+column = 5
+row = 1
+
+[[button]]
+hand = "left"
+number = 9
+open = "A3"
+close = "G3"
+x = 104
+y = 81
+column = 5
+row = 4
+
+[[button]]
+hand = "left"
+number = 10
+open = "G4"
+close = "F#4"
+x = 114
+y = 158
+column = 5
+row = 9
+
+[[button]]
+hand = "left"
+number = 11
+open = "G3"
+close = "A#3"
+x = 129
+y = 36
+column = 6
+row = 2
+
+[[button]]
+hand = "left"
+number = 12
+open = "B3"
+close = "A3"
+x = 139
+y = 115
+column = 6
+row = 6
+
+[[button]]
+hand = "left"
+number = 13
+open = "A#2"
+close = "A#2"
+x = 155
+y = 0
+column = 7
+row = 1
+
+[[button]]
+hand = "left"
+number = 14
+open = "C4"
+close = "B3"
+x = 168
+y = 77
+column = 7
+row = 4
+
+[[button]]
+hand = "left"
+number = 15
+open = "A4"
+close = "G#4"
+x = 172
+y = 146
+column = 7
+row = 9
+
+[[button]]
+hand = "left"
+number = 16
+open = "D#3"
+close = "C4"
+x = 194
+y = 33
+column = 8
+row = 2
+
+[[button]]
+hand = "left"
+number = 17
+open = "D4"
+close = "C#4"
+x = 200
+y = 106
+column = 8
+row = 6
+
+[[button]]
+hand = "left"
+number = 18
+open = "C#3"
+close = "D#3"
+x = 221
+y = 0
+column = 9
+row = 1
+
+[[button]]
+hand = "left"
+number = 19
+open = "E4"
+close = "D4"
+x = 228
+y = 68
+column = 9
+row = 4
+
+[[button]]
+hand = "left"
+number = 20
+open = "D#4"
+close = "B4"
+x = 233
+y = 146
+column = 9
+row = 9
+
+[[button]]
+hand = "left"
+number = 21
+open = "F4"
+close = "C#3"
+x = 258
+y = 29
+column = 10
+row = 2
+
+[[button]]
+hand = "left"
+number = 22
+open = "F#4"
+close = "E4"
+x = 259
+y = 106
+column = 10
+row = 6
+
+[[button]]
+hand = "left"
+number = 23
+open = "C3"
+close = "F4"
+x = 288
+y = 70
+column = 11
+row = 4
+
+[[button]]
+hand = "left"
+number = 24
+open = "F3"
+close = "D#4"
+x = 292
+y = 0
+column = 11
+row = 1
+
+[[button]]
+hand = "left"
+number = 25
+open = "F#3"
+close = "F3"
+x = 292
+y = 149
+column = 11
+row = 9
+
+[[button]]
+hand = "left"
+number = 26
+open = "C#4"
+close = "G#3"
+x = 320
+y = 113
+column = 12
+row = 6
+
+[[button]]
+hand = "left"
+number = 27
+open = "A#3"
+close = "C3"
+x = 321
+y = 36
+column = 12
+row = 2
+
+[[button]]
+hand = "left"
+number = 28
+open = "G2"
+close = "F#3"
+x = 348
+y = 74
+column = 13
+row = 4
+
+[[button]]
+hand = "left"
+number = 29
+open = "D#2"
+close = "C#2"
+x = 348
+y = 152
+column = 13
+row = 9
+
+[[button]]
+hand = "left"
+number = 30
+open = "G#4"
+close = "G4"
+x = 354
+y = 7
+column = 13
+row = 1
+
+[[button]]
+hand = "left"
+number = 31
+open = "F#2"
+close = "B2"
+x = 378
+y = 115
+column = 14
+row = 6
+
+[[button]]
+hand = "left"
+number = 32
+open = "F2"
+close = "F#2"
+x = 382
+y = 42
+column = 14
+row = 2
+
+[[button]]
+hand = "left"
+number = 33
+open = "C2"
+close = "F2"
+x = 405
+y = 161
+column = 15
+row = 9

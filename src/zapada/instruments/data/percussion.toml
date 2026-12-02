@@ -1,0 +1,198 @@
+# Fichas de la familia percussion. Generado desde el catálogo del prototipo; ver docs/instruments.md.
+
+[[instrument]]
+id = "drum-kit"
+name = "Batería"
+family = "percussion"
+description = "Bombo, redoblante, toms, hi-hat y platillos"
+icon = "assets/instruments/drum-kit.svg"
+transposition = 0
+pitched = false
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "congas"
+name = "Congas"
+family = "percussion"
+description = "Quinto, conga y tumbadora: abierto, tapado, slap, bajo y punta"
+icon = "assets/instruments/congas.svg"
+transposition = 0
+pitched = false
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "bongos"
+name = "Bongós"
+family = "percussion"
+description = "Macho y hembra; martillo"
+icon = "assets/instruments/bongos.svg"
+transposition = 0
+pitched = false
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "timbales"
+name = "Timbales"
+family = "percussion"
+description = "2 parches, campana y cáscara"
+icon = "assets/instruments/timbales.svg"
+transposition = 0
+pitched = false
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "cajon"
+name = "Cajón peruano"
+family = "percussion"
+description = "Bajo, agudo y slap"
+icon = "assets/instruments/cajon.svg"
+transposition = 0
+pitched = false
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "bombo-leguero"
+name = "Bombo legüero"
+family = "percussion"
+description = "Parche y aro"
+icon = "assets/instruments/bombo-leguero.svg"
+transposition = 0
+pitched = false
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "guiro-maracas-claves-cowbell"
+name = "Güiro, maracas, claves y cencerro"
+family = "percussion"
+description = "Un carril cada uno"
+icon = "assets/instruments/guiro-maracas-claves-cowbell.svg"
+transposition = 0
+pitched = false
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "timpani"
+name = "Timbales sinfónicos"
+family = "percussion"
+description = "4 parches afinados: un carril por timbal con su nota"
+icon = "assets/instruments/timpani.svg"
+range_low = "D2"
+range_high = "C4"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "xylophone"
+name = "Xilofón"
+family = "percussion"
+description = "Láminas: visor de teclado"
+icon = "assets/instruments/xylophone.svg"
+range_low = "F4"
+range_high = "C8"
+transposition = 12
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "marimba"
+name = "Marimba"
+family = "percussion"
+description = "5 octavas de láminas: visor de teclado"
+icon = "assets/instruments/marimba.svg"
+range_low = "C2"
+range_high = "C7"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "vibraphone"
+name = "Vibráfono"
+family = "percussion"
+description = "Pedal y motor: visor de teclado"
+icon = "assets/instruments/vibraphone.svg"
+range_low = "F3"
+range_high = "F6"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "glockenspiel"
+name = "Glockenspiel"
+family = "percussion"
+description = "Láminas de metal: visor de teclado"
+icon = "assets/instruments/glockenspiel.svg"
+range_low = "G5"
+range_high = "C8"
+transposition = 24
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]

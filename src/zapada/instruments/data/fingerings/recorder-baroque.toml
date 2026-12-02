@@ -1,0 +1,212 @@
+# Tabla de digitación: flauta dulce soprano con digitación barroca, de Do4 a Re6 escritos (suena una octava arriba).
+# Fuente: Zapada, elaboración propia (GPL-3.0-or-later), escrita desde el conocimiento del instrumento, sin copiar
+# ninguna tabla de terceros. A revisar con un músico: las digitaciones con `doubt` quedan marcadas en duda.
+# Notas escritas (lo que lee el músico). keys = llaves apretadas o agujeros tapados; half = agujeros a medio tapar.
+# x e y son posiciones dibujadas del diagrama (x a lo ancho, y a lo largo del cuerpo, desde la boquilla).
+# Formato: docs/instruments.md.
+
+
+name = "Flauta dulce soprano barroca"
+low = "C4"
+high = "D6"
+
+[[key]]
+id = "thumb"
+name = "Pulgar izquierdo (agujero trasero)"
+x = 30
+y = 30
+
+[[key]]
+id = "lh1"
+name = "Índice izquierdo"
+x = 50
+y = 40
+
+[[key]]
+id = "lh2"
+name = "Medio izquierdo"
+x = 50
+y = 60
+
+[[key]]
+id = "lh3"
+name = "Anular izquierdo"
+x = 50
+y = 80
+
+[[key]]
+id = "rh1"
+name = "Índice derecho"
+x = 50
+y = 110
+
+[[key]]
+id = "rh2"
+name = "Medio derecho"
+x = 50
+y = 130
+
+[[key]]
+id = "rh3"
+name = "Anular derecho (agujero doble)"
+x = 50
+y = 150
+
+[[key]]
+id = "rh4"
+name = "Meñique derecho (agujero doble)"
+x = 50
+y = 170
+
+[[fingering]]
+note = "C4"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "rh4"]
+
+[[fingering]]
+note = "C#4"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3"]
+half = ["rh4"]
+
+[[fingering]]
+note = "D4"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3"]
+
+[[fingering]]
+note = "Eb4"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2"]
+half = ["rh3"]
+
+[[fingering]]
+note = "E4"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2"]
+
+[[fingering]]
+note = "F4"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh3", "rh4"]
+
+[[fingering]]
+note = "F#4"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh2", "rh3"]
+
+[[fingering]]
+note = "G4"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3"]
+
+[[fingering]]
+note = "G#4"
+register = 1
+keys = ["thumb", "lh1", "lh2", "rh1", "rh2", "rh3"]
+
+[[fingering]]
+note = "A4"
+register = 1
+keys = ["thumb", "lh1", "lh2"]
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["thumb", "lh1", "lh3", "rh1"]
+
+[[fingering]]
+note = "B4"
+register = 1
+keys = ["thumb", "lh1"]
+
+[[fingering]]
+note = "C5"
+register = 1
+keys = ["thumb", "lh2"]
+
+[[fingering]]
+note = "C#5"
+register = 1
+keys = ["lh1", "lh2"]
+doubt = "Do#5: algunas tablas suman índice y medio derechos para afinar."
+
+[[fingering]]
+note = "D5"
+register = 1
+keys = ["lh2"]
+
+[[fingering]]
+note = "Eb5"
+register = 2
+keys = ["lh2", "lh3", "rh1", "rh2", "rh3"]
+doubt = "Mib5: a confirmar si se agrega el meñique derecho."
+
+[[fingering]]
+note = "E5"
+register = 2
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2"]
+half = ["thumb"]
+
+[[fingering]]
+note = "F5"
+register = 2
+keys = ["lh1", "lh2", "lh3", "rh1", "rh3"]
+half = ["thumb"]
+
+[[fingering]]
+note = "F#5"
+register = 2
+keys = ["lh1", "lh2", "lh3", "rh2"]
+half = ["thumb"]
+
+[[fingering]]
+note = "G5"
+register = 2
+keys = ["lh1", "lh2", "lh3"]
+half = ["thumb"]
+
+[[fingering]]
+note = "G#5"
+register = 2
+keys = ["lh1", "lh2", "rh1"]
+half = ["thumb"]
+
+[[fingering]]
+note = "A5"
+register = 2
+keys = ["lh1", "lh2"]
+half = ["thumb"]
+
+[[fingering]]
+note = "Bb5"
+register = 3
+keys = ["lh1", "lh2", "rh1", "rh2", "rh3"]
+half = ["thumb"]
+doubt = "Sib5: digitación de horquilla aguda, a confirmar."
+
+[[fingering]]
+note = "B5"
+register = 3
+keys = ["lh1", "lh2", "rh1", "rh2"]
+half = ["thumb"]
+
+[[fingering]]
+note = "C6"
+register = 3
+keys = ["lh1", "rh1", "rh2"]
+half = ["thumb"]
+
+[[fingering]]
+note = "C#6"
+register = 3
+keys = ["lh1", "lh3", "rh1", "rh3", "rh4"]
+half = ["thumb"]
+doubt = "Do#6: digitación del extremo agudo, a confirmar."
+
+[[fingering]]
+note = "D6"
+register = 3
+keys = ["lh1", "lh3", "rh1", "rh3"]
+half = ["thumb"]
+doubt = "Re6: digitación del extremo agudo, a confirmar."

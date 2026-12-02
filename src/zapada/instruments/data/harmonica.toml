@@ -1,0 +1,79 @@
+# Fichas de la familia harmonica. Generado desde el catálogo del prototipo; ver docs/instruments.md.
+
+[[instrument]]
+id = "diatonic-harmonica"
+name = "Diatónica de 10 agujeros"
+family = "harmonica"
+description = "Afinación Richter; una por tonalidad; notas dobladas"
+icon = "assets/instruments/diatonic-harmonica.svg"
+range_low = "C4"
+range_high = "C7"
+transposition = 0
+holes = 10
+harmonica_kind = "diatonic"
+layout = "harmonica_richter_c"
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "holes", "harmonica_kind"]
+
+[[instrument.source]]
+name = "Zapada, elaboración propia (disposición de agujeros, bendas y corredera)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["layout"]
+
+[[instrument]]
+id = "chromatic-harmonica-12"
+name = "Cromática de 12 agujeros"
+family = "harmonica"
+description = "Afinación solista; corredera lateral para el semitono"
+icon = "assets/instruments/chromatic-harmonica-12.svg"
+range_low = "C4"
+range_high = "C#7"
+transposition = 0
+holes = 12
+harmonica_kind = "chromatic"
+layout = "harmonica_solo_c12"
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "holes", "harmonica_kind"]
+
+[[instrument.source]]
+name = "Zapada, elaboración propia (disposición de agujeros, bendas y corredera)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["layout"]
+
+[[instrument]]
+id = "chromatic-harmonica-16"
+name = "Cromática de 16 agujeros"
+family = "harmonica"
+description = "Afinación solista; corredera lateral; de Do3 a Do#7"
+icon = "assets/instruments/chromatic-harmonica-16.svg"
+range_low = "C3"
+range_high = "C#7"
+transposition = 0
+holes = 16
+harmonica_kind = "chromatic"
+layout = "harmonica_solo_c16"
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "holes", "harmonica_kind"]
+
+[[instrument.source]]
+name = "Zapada, elaboración propia (disposición de agujeros, bendas y corredera)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["layout"]

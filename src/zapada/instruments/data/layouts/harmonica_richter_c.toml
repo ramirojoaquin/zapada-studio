@@ -1,0 +1,158 @@
+# Armónica diatónica en Do (sistema Richter), 10 agujeros. Notas sonoras en altura real.
+# blow = nota al soplar; draw = nota al aspirar. Convención de Zapada: soplar = número positivo, aspirar = número negativo.
+# Elaboración propia a partir de la disposición Richter, que es un hecho de la práctica; a revisar con un músico.
+# Las demás tonalidades se calculan corriendo esta tabla (ver harmonica.py).
+
+kind = "diatonic"
+key = "C"
+
+[[hole]]
+number = 1
+blow = "C4"
+draw = "D4"
+
+[[hole]]
+number = 2
+blow = "E4"
+draw = "G4"
+
+[[hole]]
+number = 3
+blow = "G4"
+draw = "B4"
+
+[[hole]]
+number = 4
+blow = "C5"
+draw = "D5"
+
+[[hole]]
+number = 5
+blow = "E5"
+draw = "F5"
+
+[[hole]]
+number = 6
+blow = "G5"
+draw = "A5"
+
+[[hole]]
+number = 7
+blow = "C6"
+draw = "B5"
+
+[[hole]]
+number = 8
+blow = "E6"
+draw = "D6"
+
+[[hole]]
+number = 9
+blow = "G6"
+draw = "F6"
+
+[[hole]]
+number = 10
+blow = "C7"
+draw = "A6"
+
+# Bendas, overblows y overdraws (solo diatónica). kind: "draw" (aspirar y bajar), "blow" (soplar y bajar),
+# "overblow" (soplar y subir un semitono por encima de la nota aspirada) u "overdraw" (aspirar y subir un semitono por
+# encima de la nota soplada). note = nota sonora en altura real. Una benda puede bajar 1, 2 o 3 semitonos: se calcula
+# contra la nota natural del agujero. Overblows y overdraws son técnica avanzada: apagados por defecto.
+# Elaboración propia a partir de las bendas usuales de la Richter en Do; a revisar con un músico.
+
+[[bend]]
+hole = 1
+kind = "draw"
+note = "Db4"
+
+[[bend]]
+hole = 2
+kind = "draw"
+note = "F#4"
+
+[[bend]]
+hole = 2
+kind = "draw"
+note = "F4"
+
+[[bend]]
+hole = 3
+kind = "draw"
+note = "Bb4"
+
+[[bend]]
+hole = 3
+kind = "draw"
+note = "A4"
+
+[[bend]]
+hole = 3
+kind = "draw"
+note = "Ab4"
+
+[[bend]]
+hole = 4
+kind = "draw"
+note = "Db5"
+
+[[bend]]
+hole = 6
+kind = "draw"
+note = "Ab5"
+
+[[bend]]
+hole = 8
+kind = "blow"
+note = "Eb6"
+
+[[bend]]
+hole = 9
+kind = "blow"
+note = "F#6"
+
+[[bend]]
+hole = 10
+kind = "blow"
+note = "B6"
+
+[[bend]]
+hole = 10
+kind = "blow"
+note = "Bb6"
+
+[[bend]]
+hole = 1
+kind = "overblow"
+note = "Eb4"
+
+[[bend]]
+hole = 4
+kind = "overblow"
+note = "Eb5"
+
+[[bend]]
+hole = 5
+kind = "overblow"
+note = "F#5"
+
+[[bend]]
+hole = 6
+kind = "overblow"
+note = "Bb5"
+
+[[bend]]
+hole = 7
+kind = "overdraw"
+note = "C#6"
+
+[[bend]]
+hole = 9
+kind = "overdraw"
+note = "Ab6"
+
+[[bend]]
+hole = 10
+kind = "overdraw"
+note = "C#7"

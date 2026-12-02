@@ -1,0 +1,24 @@
+# Tabla de digitación: clarinete bajo: la tabla del clarinete más la llave de Mib grave.
+# Fuente: Zapada, elaboración propia (GPL-3.0-or-later), escrita desde el conocimiento del instrumento, sin copiar
+# ninguna tabla de terceros. A revisar con un músico: las digitaciones con `doubt` quedan marcadas en duda.
+# Notas escritas (lo que lee el músico). keys = llaves apretadas o agujeros tapados; half = agujeros a medio tapar.
+# x e y son posiciones dibujadas del diagrama (x a lo ancho, y a lo largo del cuerpo, desde la boquilla).
+# Formato: docs/instruments.md.
+
+
+extends = "clarinet"
+name = "Clarinete bajo con Mib grave"
+low = "Eb3"
+high = "C6"
+
+[[key]]
+id = "low-e-flat"
+name = "Mib grave (llave de extensión)"
+x = 70
+y = 230
+
+[[fingering]]
+note = "Eb3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-e-b", "low-e-flat"]
+doubt = "La llave de Mib grave se toca con el pulgar derecho o con un meñique según el modelo."

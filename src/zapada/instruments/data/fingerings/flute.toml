@@ -1,0 +1,317 @@
+# Tabla de digitación: flauta traversa sistema Boehm con pie de Do, de Do4 a Do7 escritos.
+# Fuente: Zapada, elaboración propia (GPL-3.0-or-later), escrita desde el conocimiento del instrumento, sin copiar
+# ninguna tabla de terceros. A revisar con un músico: las digitaciones con `doubt` quedan marcadas en duda.
+# Notas escritas (lo que lee el músico). keys = llaves apretadas o agujeros tapados; half = agujeros a medio tapar.
+# x e y son posiciones dibujadas del diagrama (x a lo ancho, y a lo largo del cuerpo, desde la boquilla).
+# Formato: docs/instruments.md.
+
+
+name = "Flauta sistema Boehm"
+low = "C4"
+high = "C7"
+
+[[key]]
+id = "thumb-b"
+name = "Si (pulgar izquierdo)"
+x = 30
+y = 42
+
+[[key]]
+id = "thumb-b-flat"
+name = "Sib de Briccialdi (pulgar izquierdo)"
+x = 22
+y = 36
+
+[[key]]
+id = "lh1"
+name = "Índice izquierdo"
+x = 50
+y = 40
+
+[[key]]
+id = "lh2"
+name = "Medio izquierdo"
+x = 50
+y = 60
+
+[[key]]
+id = "lh3"
+name = "Anular izquierdo"
+x = 50
+y = 80
+
+[[key]]
+id = "g-sharp"
+name = "Sol# (meñique izquierdo)"
+x = 32
+y = 92
+
+[[key]]
+id = "rh1"
+name = "Índice derecho"
+x = 50
+y = 120
+
+[[key]]
+id = "b-flat-lever"
+name = "Sib de palanca (índice derecho)"
+x = 64
+y = 112
+
+[[key]]
+id = "d-trill"
+name = "Trino de Re (mano derecha)"
+x = 66
+y = 130
+
+[[key]]
+id = "d-sharp-trill"
+name = "Trino de Re# (mano derecha)"
+x = 66
+y = 148
+
+[[key]]
+id = "rh2"
+name = "Medio derecho"
+x = 50
+y = 140
+
+[[key]]
+id = "rh3"
+name = "Anular derecho"
+x = 50
+y = 160
+
+[[key]]
+id = "e-flat"
+name = "Mib (meñique derecho)"
+x = 62
+y = 175
+
+[[key]]
+id = "low-c-sharp"
+name = "Do# grave (pie, meñique derecho)"
+x = 60
+y = 200
+
+[[key]]
+id = "low-c"
+name = "Do grave (pie, meñique derecho)"
+x = 66
+y = 212
+
+[[fingering]]
+note = "C4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "low-c"]
+
+[[fingering]]
+note = "C#4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "low-c-sharp"]
+
+[[fingering]]
+note = "D4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3"]
+
+[[fingering]]
+note = "Eb4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "e-flat"]
+
+[[fingering]]
+note = "E4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh1", "rh2", "e-flat"]
+
+[[fingering]]
+note = "F4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh1", "e-flat"]
+
+[[fingering]]
+note = "F#4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh3", "e-flat"]
+
+[[fingering]]
+note = "G4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "lh3", "e-flat"]
+
+[[fingering]]
+note = "G#4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "lh3", "g-sharp", "e-flat"]
+
+[[fingering]]
+note = "A4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "e-flat"]
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["thumb-b-flat", "lh1", "e-flat"]
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["thumb-b", "lh1", "rh1", "e-flat"]
+alternate = true
+label = "Sib 1 y 1"
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["thumb-b", "lh1", "b-flat-lever", "e-flat"]
+alternate = true
+label = "Sib de palanca"
+
+[[fingering]]
+note = "B4"
+register = 1
+keys = ["thumb-b", "lh1", "e-flat"]
+
+[[fingering]]
+note = "C5"
+register = 1
+keys = ["lh1", "e-flat"]
+
+[[fingering]]
+note = "C#5"
+register = 1
+keys = ["e-flat"]
+
+[[fingering]]
+note = "D5"
+register = 2
+keys = ["thumb-b", "lh2", "lh3", "rh1", "rh2", "rh3"]
+
+[[fingering]]
+note = "Eb5"
+register = 2
+keys = ["thumb-b", "lh2", "lh3", "rh1", "rh2", "rh3", "e-flat"]
+
+[[fingering]]
+note = "E5"
+register = 2
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh1", "rh2", "e-flat"]
+
+[[fingering]]
+note = "F5"
+register = 2
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh1", "e-flat"]
+
+[[fingering]]
+note = "F#5"
+register = 2
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh3", "e-flat"]
+
+[[fingering]]
+note = "G5"
+register = 2
+keys = ["thumb-b", "lh1", "lh2", "lh3", "e-flat"]
+
+[[fingering]]
+note = "Ab5"
+register = 2
+keys = ["thumb-b", "lh1", "lh2", "lh3", "g-sharp", "e-flat"]
+
+[[fingering]]
+note = "A5"
+register = 2
+keys = ["thumb-b", "lh1", "lh2", "e-flat"]
+
+[[fingering]]
+note = "Bb5"
+register = 2
+keys = ["thumb-b-flat", "lh1", "e-flat"]
+
+[[fingering]]
+note = "Bb5"
+register = 2
+keys = ["thumb-b", "lh1", "rh1", "e-flat"]
+alternate = true
+label = "Sib 1 y 1"
+
+[[fingering]]
+note = "Bb5"
+register = 2
+keys = ["thumb-b", "lh1", "b-flat-lever", "e-flat"]
+alternate = true
+label = "Sib de palanca"
+
+[[fingering]]
+note = "B5"
+register = 2
+keys = ["thumb-b", "lh1", "e-flat"]
+
+[[fingering]]
+note = "C6"
+register = 2
+keys = ["lh1", "e-flat"]
+
+[[fingering]]
+note = "C#6"
+register = 2
+keys = ["e-flat"]
+
+[[fingering]]
+note = "D6"
+register = 3
+keys = ["thumb-b", "lh1", "lh2", "rh1", "rh2", "rh3", "e-flat"]
+
+[[fingering]]
+note = "Eb6"
+register = 3
+keys = ["thumb-b", "lh1", "lh2", "lh3", "g-sharp", "rh1", "rh2", "rh3", "e-flat"]
+
+[[fingering]]
+note = "E6"
+register = 3
+keys = ["thumb-b", "lh1", "lh2", "rh1", "rh2", "e-flat"]
+
+[[fingering]]
+note = "F6"
+register = 3
+keys = ["thumb-b", "lh1", "lh3", "rh1", "e-flat"]
+
+[[fingering]]
+note = "F#6"
+register = 3
+keys = ["thumb-b", "lh1", "lh3", "rh3", "e-flat"]
+
+[[fingering]]
+note = "G6"
+register = 3
+keys = ["lh1", "lh2", "lh3", "e-flat"]
+
+[[fingering]]
+note = "G#6"
+register = 3
+keys = ["lh2", "lh3", "g-sharp", "e-flat"]
+
+[[fingering]]
+note = "A6"
+register = 3
+keys = ["thumb-b", "lh2", "rh1", "e-flat"]
+
+[[fingering]]
+note = "Bb6"
+register = 3
+keys = ["thumb-b", "lh1", "rh1", "e-flat"]
+doubt = "Sib6: hay tablas que dan otra combinación de la mano izquierda."
+
+[[fingering]]
+note = "B6"
+register = 3
+keys = ["thumb-b", "lh1", "lh3", "rh2", "low-c"]
+doubt = "Si6: el meñique va al Do grave o al Do# según la flauta."
+
+[[fingering]]
+note = "C7"
+register = 3
+keys = ["lh1", "lh3", "g-sharp", "rh1", "e-flat"]
+doubt = "Do7: digitación del extremo agudo, a confirmar."

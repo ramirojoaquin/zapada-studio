@@ -1,0 +1,172 @@
+# Fichas de la familia keyboard. Generado desde el catálogo del prototipo; ver docs/instruments.md.
+
+[[instrument]]
+id = "piano"
+name = "Piano"
+family = "keyboard"
+description = "88 teclas; manos en ámbar y celeste"
+icon = "assets/instruments/piano.svg"
+range_low = "A0"
+range_high = "C8"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "organ"
+name = "Órgano"
+family = "keyboard"
+description = "Manuales de 61 teclas y pedalero de 32; los registros de 16' y 4' corren la octava"
+icon = "assets/instruments/organ.svg"
+range_low = "C2"
+range_high = "C7"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "synthesizer"
+name = "Sintetizador"
+family = "keyboard"
+description = "49, 61 u 88 teclas, con octava ajustable"
+icon = "assets/instruments/synthesizer.svg"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "harpsichord"
+name = "Clave"
+family = "keyboard"
+description = "1 o 2 manuales de 5 octavas"
+icon = "assets/instruments/harpsichord.svg"
+range_low = "F1"
+range_high = "F6"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "melodica"
+name = "Melódica"
+family = "keyboard"
+description = "32 teclas; se sopla"
+icon = "assets/instruments/melodica.svg"
+range_low = "F3"
+range_high = "C6"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "piano-accordion"
+name = "Acordeón, lado piano"
+family = "keyboard"
+description = "41 teclas; registros que suman octavas"
+icon = "assets/instruments/piano-accordion.svg"
+range_low = "F3"
+range_high = "A6"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "stradella-accordion"
+name = "Acordeón, bajos Stradella"
+family = "keyboard"
+description = "120 botones en círculo de quintas: bajos y acordes mayor, menor, 7.ª y disminuido"
+icon = "assets/instruments/stradella-accordion.svg"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "button-accordion"
+name = "Acordeón de botones"
+family = "keyboard"
+description = "Mano derecha en botones cromáticos, sistema C o B"
+icon = "assets/instruments/button-accordion.svg"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "bandoneon"
+name = "Bandoneón"
+family = "keyboard"
+description = "Bisonoro Rheinische: 38 botones a la derecha y 33 a la izquierda; cada botón da una nota abriendo y otra cerrando"
+icon = "assets/instruments/bandoneon.svg"
+layout = "bandoneon_142"
+range_low = "C2"
+range_high = "B6"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Omar Caccia, layout del bandoneón de 142 voces (PDF)"
+license = "CC BY 4.0"
+url = "https://omarcaccia.com/wp-content/uploads/2024/08/142-bisonoric-bandoneon-keyboard-layout.pdf"
+covers = ["range", "layout"]
+
+[[instrument]]
+id = "harp"
+name = "Arpa"
+family = "keyboard"
+description = "47 cuerdas en fila y 7 pedales; Do en rojo y Fa en azul"
+icon = "assets/instruments/harp.svg"
+range_low = "B0"
+range_high = "Ab7"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description"]

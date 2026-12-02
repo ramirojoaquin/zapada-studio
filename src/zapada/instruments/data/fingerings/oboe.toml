@@ -1,0 +1,279 @@
+# Tabla de digitación: oboe sistema conservatorio, de Sib3 a Do6 escritos (el extremo agudo queda fuera).
+# Fuente: Zapada, elaboración propia (GPL-3.0-or-later), escrita desde el conocimiento del instrumento, sin copiar
+# ninguna tabla de terceros. A revisar con un músico: las digitaciones con `doubt` quedan marcadas en duda.
+# Notas escritas (lo que lee el músico). keys = llaves apretadas o agujeros tapados; half = agujeros a medio tapar.
+# x e y son posiciones dibujadas del diagrama (x a lo ancho, y a lo largo del cuerpo, desde la boquilla).
+# Formato: docs/instruments.md.
+
+
+name = "Oboe sistema conservatorio"
+low = "Bb3"
+high = "C6"
+register_keys = ["thumb-plate", "side-octave"]
+
+[[key]]
+id = "thumb-plate"
+name = "Placa del pulgar (primera octava)"
+x = 22
+y = 40
+
+[[key]]
+id = "side-octave"
+name = "Octava lateral (segunda octava, índice izquierdo)"
+x = 64
+y = 30
+
+[[key]]
+id = "lh1"
+name = "Índice izquierdo (medio agujero)"
+x = 50
+y = 45
+
+[[key]]
+id = "lh2"
+name = "Medio izquierdo"
+x = 50
+y = 62
+
+[[key]]
+id = "lh3"
+name = "Anular izquierdo"
+x = 50
+y = 80
+
+[[key]]
+id = "g-sharp"
+name = "Sol# (meñique izquierdo)"
+x = 32
+y = 90
+
+[[key]]
+id = "lh-f"
+name = "Fa izquierdo (meñique izquierdo)"
+x = 24
+y = 98
+
+[[key]]
+id = "lh-e-flat"
+name = "Mib izquierdo (meñique izquierdo)"
+x = 32
+y = 106
+
+[[key]]
+id = "low-b"
+name = "Si grave (meñique izquierdo)"
+x = 24
+y = 114
+
+[[key]]
+id = "low-b-flat"
+name = "Sib grave (meñique izquierdo)"
+x = 32
+y = 122
+
+[[key]]
+id = "rh1"
+name = "Índice derecho"
+x = 50
+y = 130
+
+[[key]]
+id = "rh2"
+name = "Medio derecho"
+x = 50
+y = 148
+
+[[key]]
+id = "rh3"
+name = "Anular derecho"
+x = 50
+y = 166
+
+[[key]]
+id = "rh-e-flat"
+name = "Mib derecho (meñique derecho)"
+x = 62
+y = 178
+
+[[key]]
+id = "low-c-sharp"
+name = "Do# grave (meñique derecho)"
+x = 68
+y = 188
+
+[[key]]
+id = "low-c"
+name = "Do grave (meñique derecho)"
+x = 62
+y = 196
+
+[[fingering]]
+note = "Bb3"
+register = 1
+keys = ["lh1", "lh2", "lh3", "low-b-flat", "rh1", "rh2", "rh3", "low-c"]
+
+[[fingering]]
+note = "B3"
+register = 1
+keys = ["lh1", "lh2", "lh3", "low-b", "rh1", "rh2", "rh3", "low-c"]
+
+[[fingering]]
+note = "C4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "low-c"]
+
+[[fingering]]
+note = "C#4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "low-c-sharp"]
+
+[[fingering]]
+note = "D4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2", "rh3"]
+
+[[fingering]]
+note = "Eb4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "rh-e-flat"]
+
+[[fingering]]
+note = "Eb4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-e-flat"]
+alternate = true
+label = "Mib izquierdo"
+
+[[fingering]]
+note = "E4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2"]
+
+[[fingering]]
+note = "F4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh3", "rh-e-flat"]
+label = "Fa de horquilla"
+doubt = "Fa de horquilla: con llave de resonancia de Fa no hace falta el Mib derecho."
+
+[[fingering]]
+note = "F4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh2", "rh3", "lh-f"]
+alternate = true
+label = "Fa izquierdo"
+doubt = "Fa izquierdo: a confirmar qué dedos de la mano derecha bajan."
+
+[[fingering]]
+note = "F#4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh3"]
+doubt = "Fa#4: a confirmar si va con el anular o con el medio derecho."
+
+[[fingering]]
+note = "G4"
+register = 1
+keys = ["lh1", "lh2", "lh3"]
+
+[[fingering]]
+note = "G#4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "g-sharp"]
+
+[[fingering]]
+note = "A4"
+register = 1
+keys = ["lh1", "lh2"]
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["lh1", "rh1"]
+doubt = "Sib4: hay oboes con llave de Sib propia; a confirmar la digitación usual."
+
+[[fingering]]
+note = "B4"
+register = 1
+keys = ["lh1"]
+
+[[fingering]]
+note = "C5"
+register = 1
+keys = ["lh2", "lh3"]
+doubt = "Do5: a confirmar qué dedos de la mano izquierda bajan."
+
+[[fingering]]
+note = "C#5"
+register = 1
+keys = []
+doubt = "Do#5: a confirmar; varios oboes suman llaves de resonancia."
+
+[[fingering]]
+note = "D5"
+register = 2
+keys = ["lh2", "lh3", "rh1", "rh2", "rh3"]
+half = ["lh1"]
+
+[[fingering]]
+note = "Eb5"
+register = 2
+keys = ["lh2", "lh3", "rh1", "rh2", "rh3", "rh-e-flat"]
+half = ["lh1"]
+
+[[fingering]]
+note = "E5"
+register = 2
+keys = ["thumb-plate", "lh1", "lh2", "lh3", "rh1", "rh2"]
+
+[[fingering]]
+note = "F5"
+register = 2
+keys = ["thumb-plate", "lh1", "lh2", "lh3", "rh1", "rh3", "rh-e-flat"]
+label = "Fa de horquilla"
+doubt = "Fa de horquilla: con llave de resonancia de Fa no hace falta el Mib derecho."
+
+[[fingering]]
+note = "F5"
+register = 2
+keys = ["thumb-plate", "lh1", "lh2", "lh3", "rh2", "rh3", "lh-f"]
+alternate = true
+label = "Fa izquierdo"
+doubt = "Fa izquierdo: a confirmar qué dedos de la mano derecha bajan."
+
+[[fingering]]
+note = "F#5"
+register = 2
+keys = ["thumb-plate", "lh1", "lh2", "lh3", "rh3"]
+doubt = "Fa#4: a confirmar si va con el anular o con el medio derecho."
+
+[[fingering]]
+note = "G5"
+register = 2
+keys = ["thumb-plate", "lh1", "lh2", "lh3"]
+
+[[fingering]]
+note = "Ab5"
+register = 2
+keys = ["thumb-plate", "lh1", "lh2", "lh3", "g-sharp"]
+
+[[fingering]]
+note = "A5"
+register = 2
+keys = ["side-octave", "lh1", "lh2"]
+
+[[fingering]]
+note = "Bb5"
+register = 2
+keys = ["side-octave", "lh1", "rh1"]
+doubt = "Sib4: hay oboes con llave de Sib propia; a confirmar la digitación usual."
+
+[[fingering]]
+note = "B5"
+register = 2
+keys = ["side-octave", "lh1"]
+
+[[fingering]]
+note = "C6"
+register = 2
+keys = ["side-octave", "lh2", "lh3"]
+doubt = "Do5: a confirmar qué dedos de la mano izquierda bajan."

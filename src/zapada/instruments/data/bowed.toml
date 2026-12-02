@@ -1,0 +1,109 @@
+# Fichas de la familia bowed. Generado desde el catálogo del prototipo; ver docs/instruments.md.
+
+[[instrument]]
+id = "violin"
+name = "Violín"
+family = "bowed"
+description = "Clave de sol; posiciones 1.ª a 7.ª"
+icon = "assets/instruments/violin.svg"
+range_low = "G3"
+range_high = "E7"
+transposition = 0
+musician_review = true
+
+[[instrument.tuning]]
+name = "Quintas"
+strings = ["G3", "D4", "A4", "E5"]
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "strings"]
+
+[[instrument.source]]
+name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+license = "Hecho común, sin copia de tabla"
+url = "docs/instruments.md"
+covers = ["strings", "tuning"]
+
+[[instrument]]
+id = "viola"
+name = "Viola"
+family = "bowed"
+description = "Clave de do en 3.ª"
+icon = "assets/instruments/viola.svg"
+range_low = "C3"
+range_high = "E6"
+transposition = 0
+musician_review = true
+
+[[instrument.tuning]]
+name = "Estándar"
+strings = ["C3", "G3", "D4", "A4"]
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "strings"]
+
+[[instrument.source]]
+name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+license = "Hecho común, sin copia de tabla"
+url = "docs/instruments.md"
+covers = ["strings", "tuning"]
+
+[[instrument]]
+id = "cello"
+name = "Violonchelo"
+family = "bowed"
+description = "Claves de fa, do en 4.ª y sol"
+icon = "assets/instruments/cello.svg"
+range_low = "C2"
+range_high = "A5"
+transposition = 0
+musician_review = true
+
+[[instrument.tuning]]
+name = "Estándar"
+strings = ["C2", "G2", "D3", "A3"]
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "strings"]
+
+[[instrument.source]]
+name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+license = "Hecho común, sin copia de tabla"
+url = "docs/instruments.md"
+covers = ["strings", "tuning"]
+
+[[instrument]]
+id = "double-bass"
+name = "Contrabajo"
+family = "bowed"
+description = "Extensión opcional hasta C1"
+icon = "assets/instruments/double-bass.svg"
+range_low = "E1"
+range_high = "G4"
+transposition = -12
+musician_review = true
+
+[[instrument.tuning]]
+name = "Estándar"
+strings = ["E1", "A1", "D2", "G2"]
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "strings"]
+
+[[instrument.source]]
+name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+license = "Hecho común, sin copia de tabla"
+url = "docs/instruments.md"
+covers = ["strings", "tuning"]

@@ -1,0 +1,433 @@
+# Fichas de la familia fretted. Generado desde el catálogo del prototipo; ver docs/instruments.md.
+
+[[instrument]]
+id = "guitar"
+name = "Guitarra"
+family = "fretted"
+description = "Afinaciones alternativas como otra ficha de afinación"
+icon = "assets/instruments/guitar.svg"
+range_low = "E2"
+range_high = "B5"
+transposition = -12
+frets = 19
+musician_review = true
+
+[[instrument.tuning]]
+name = "Estándar"
+strings = ["E2", "A2", "D3", "G3", "B3", "E4"]
+
+[[instrument.tuning]]
+name = "Drop D"
+strings = ["D2", "A2", "D3", "G3", "B3", "E4"]
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "strings", "frets"]
+
+[[instrument.source]]
+name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+license = "Hecho común, sin copia de tabla"
+url = "docs/instruments.md"
+covers = ["strings", "tuning"]
+
+[[instrument]]
+id = "guitar-7-string"
+name = "Guitarra de 7 cuerdas"
+family = "fretted"
+description = "B grave extra"
+icon = "assets/instruments/guitar-7-string.svg"
+range_low = "B1"
+range_high = "D6"
+transposition = -12
+frets = 22
+musician_review = true
+
+[[instrument.tuning]]
+name = "Estándar"
+strings = ["B1", "E2", "A2", "D3", "G3", "B3", "E4"]
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "strings", "frets"]
+
+[[instrument.source]]
+name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+license = "Hecho común, sin copia de tabla"
+url = "docs/instruments.md"
+covers = ["strings", "tuning"]
+
+[[instrument]]
+id = "guitar-12-string"
+name = "Guitarra de 12 cuerdas"
+family = "fretted"
+description = "6 órdenes dobles; octavas en los 4 graves"
+icon = "assets/instruments/guitar-12-string.svg"
+range_low = "E2"
+range_high = "Bb5"
+transposition = -12
+frets = 18
+musician_review = true
+
+[[instrument.tuning]]
+name = "Estándar"
+strings = ["E2", "A2", "D3", "G3", "B3", "E4"]
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "strings", "frets"]
+
+[[instrument.source]]
+name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+license = "Hecho común, sin copia de tabla"
+url = "docs/instruments.md"
+covers = ["strings", "tuning"]
+
+[[instrument]]
+id = "bass-4-string"
+name = "Bajo de 4"
+family = "fretted"
+description = "Afinación estándar"
+icon = "assets/instruments/bass-4-string.svg"
+range_low = "E1"
+range_high = "Eb4"
+transposition = -12
+frets = 20
+musician_review = true
+
+[[instrument.tuning]]
+name = "Estándar"
+strings = ["E1", "A1", "D2", "G2"]
+
+[[instrument.tuning]]
+name = "Drop D"
+strings = ["D1", "A1", "D2", "G2"]
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "strings", "frets"]
+
+[[instrument.source]]
+name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+license = "Hecho común, sin copia de tabla"
+url = "docs/instruments.md"
+covers = ["strings", "tuning"]
+
+[[instrument]]
+id = "bass-5-string"
+name = "Bajo de 5"
+family = "fretted"
+description = "B grave extra"
+icon = "assets/instruments/bass-5-string.svg"
+range_low = "B0"
+range_high = "G4"
+transposition = -12
+frets = 24
+musician_review = true
+
+[[instrument.tuning]]
+name = "Estándar"
+strings = ["B0", "E1", "A1", "D2", "G2"]
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "strings", "frets"]
+
+[[instrument.source]]
+name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+license = "Hecho común, sin copia de tabla"
+url = "docs/instruments.md"
+covers = ["strings", "tuning"]
+
+[[instrument]]
+id = "bass-6-string"
+name = "Bajo de 6"
+family = "fretted"
+description = "B grave y C aguda extra"
+icon = "assets/instruments/bass-6-string.svg"
+range_low = "B0"
+range_high = "C5"
+transposition = -12
+frets = 24
+musician_review = true
+
+[[instrument.tuning]]
+name = "Estándar"
+strings = ["B0", "E1", "A1", "D2", "G2", "C3"]
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "strings", "frets"]
+
+[[instrument.source]]
+name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+license = "Hecho común, sin copia de tabla"
+url = "docs/instruments.md"
+covers = ["strings", "tuning"]
+
+[[instrument]]
+id = "fretless-bass"
+name = "Bajo sin trastes"
+family = "fretted"
+description = "La ficha oculta los trastes"
+icon = "assets/instruments/fretless-bass.svg"
+range_low = "E1"
+range_high = "G4"
+transposition = -12
+frets = 0
+musician_review = true
+
+[[instrument.tuning]]
+name = "Estándar"
+strings = ["E1", "A1", "D2", "G2"]
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "strings", "frets"]
+
+[[instrument.source]]
+name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+license = "Hecho común, sin copia de tabla"
+url = "docs/instruments.md"
+covers = ["strings", "tuning"]
+
+[[instrument]]
+id = "ukulele"
+name = "Ukelele"
+family = "fretted"
+description = "Reentrante (G aguda); soprano, concierto o tenor"
+icon = "assets/instruments/ukulele.svg"
+range_low = "C4"
+range_high = "C6"
+transposition = 0
+frets = 15
+musician_review = true
+
+[[instrument.tuning]]
+name = "Reentrante"
+strings = ["G4", "C4", "E4", "A4"]
+
+[[instrument.tuning]]
+name = "Lineal"
+strings = ["G3", "C4", "E4", "A4"]
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "strings", "frets"]
+
+[[instrument.source]]
+name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+license = "Hecho común, sin copia de tabla"
+url = "docs/instruments.md"
+covers = ["strings", "tuning"]
+
+[[instrument]]
+id = "baritone-ukulele"
+name = "Ukelele barítono"
+family = "fretted"
+description = "Como las 4 cuerdas agudas de la guitarra"
+icon = "assets/instruments/baritone-ukulele.svg"
+range_low = "D3"
+range_high = "Bb5"
+transposition = 0
+frets = 18
+musician_review = true
+
+[[instrument.tuning]]
+name = "Estándar"
+strings = ["D3", "G3", "B3", "E4"]
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "strings", "frets"]
+
+[[instrument.source]]
+name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+license = "Hecho común, sin copia de tabla"
+url = "docs/instruments.md"
+covers = ["strings", "tuning"]
+
+[[instrument]]
+id = "mandolin"
+name = "Mandolina"
+family = "fretted"
+description = "Órdenes dobles, afinada como el violín"
+icon = "assets/instruments/mandolin.svg"
+range_low = "G3"
+range_high = "C7"
+transposition = 0
+frets = 20
+musician_review = true
+
+[[instrument.tuning]]
+name = "Estándar"
+strings = ["G3", "D4", "A4", "E5"]
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "strings", "frets"]
+
+[[instrument.source]]
+name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+license = "Hecho común, sin copia de tabla"
+url = "docs/instruments.md"
+covers = ["strings", "tuning"]
+
+[[instrument]]
+id = "banjo-5-string"
+name = "Banjo de 5 cuerdas"
+family = "fretted"
+description = "5.ª cuerda corta (G4)"
+icon = "assets/instruments/banjo-5-string.svg"
+range_low = "D3"
+range_high = "F6"
+transposition = -12
+frets = 22
+musician_review = true
+
+[[instrument.tuning]]
+name = "Estándar"
+strings = ["G4", "D3", "G3", "B3", "D4"]
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "strings", "frets"]
+
+[[instrument.source]]
+name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+license = "Hecho común, sin copia de tabla"
+url = "docs/instruments.md"
+covers = ["strings", "tuning"]
+
+[[instrument]]
+id = "charango"
+name = "Charango"
+family = "fretted"
+description = "5 órdenes dobles; reentrante, el 3.º en octava"
+icon = "assets/instruments/charango.svg"
+range_low = "E4"
+range_high = "A6"
+transposition = 0
+frets = 17
+musician_review = true
+
+[[instrument.tuning]]
+name = "Estándar"
+strings = ["G4", "C5", "E5", "A4", "E5"]
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "strings", "frets"]
+
+[[instrument.source]]
+name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+license = "Hecho común, sin copia de tabla"
+url = "docs/instruments.md"
+covers = ["strings", "tuning"]
+
+[[instrument]]
+id = "cuatro"
+name = "Cuatro venezolano"
+family = "fretted"
+description = "Reentrante"
+icon = "assets/instruments/cuatro.svg"
+range_low = "A3"
+range_high = "B5"
+transposition = 0
+frets = 17
+musician_review = true
+
+[[instrument.tuning]]
+name = "Estándar"
+strings = ["A3", "D4", "F#4", "B3"]
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "strings", "frets"]
+
+[[instrument.source]]
+name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+license = "Hecho común, sin copia de tabla"
+url = "docs/instruments.md"
+covers = ["strings", "tuning"]
+
+[[instrument]]
+id = "irish-bouzouki"
+name = "Bouzouki irlandés"
+family = "fretted"
+description = "Órdenes dobles"
+icon = "assets/instruments/irish-bouzouki.svg"
+range_low = "G2"
+range_high = "A5"
+transposition = 0
+frets = 19
+musician_review = true
+
+[[instrument.tuning]]
+name = "Estándar"
+strings = ["G2", "D3", "A3", "D4"]
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "strings", "frets"]
+
+[[instrument.source]]
+name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+license = "Hecho común, sin copia de tabla"
+url = "docs/instruments.md"
+covers = ["strings", "tuning"]
+
+[[instrument]]
+id = "cavaquinho"
+name = "Cavaquinho"
+family = "fretted"
+description = "La afinación más común en Brasil"
+icon = "assets/instruments/cavaquinho.svg"
+range_low = "D4"
+range_high = "G6"
+transposition = 0
+frets = 17
+musician_review = true
+
+[[instrument.tuning]]
+name = "Estándar"
+strings = ["D4", "G4", "B4", "D5"]
+
+[[instrument.source]]
+name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+license = "GPL-3.0-or-later"
+url = "docs/spec/requisitos.md"
+covers = ["range", "transposition", "description", "strings", "frets"]
+
+[[instrument.source]]
+name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+license = "Hecho común, sin copia de tabla"
+url = "docs/instruments.md"
+covers = ["strings", "tuning"]
