@@ -259,6 +259,9 @@ def test_every_row_mutes_solos_and_sets_its_volume_with_real_clicks(qtbot, windo
                            "ride", "crash", "bass", "guitar", "piano", "other")
     for track, row in rows.items():
         panel(window).scroll.ensureWidgetVisible(row)
+        # Todos los controles de la fila entran en el ancho de la barra lateral (nada queda recortado).
+        for control in (row.mute_button, row.solo_button, row.volume.slider, row.notes_button):
+            assert not control.visibleRegion().isEmpty() and control.visibleRegion().boundingRect() == control.rect()
         click(row.mute_button)
         assert player(window).state.tracks[track].is_muted and row.mute_button.isChecked()
         click(row.mute_button)

@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
 )
 
 from zapada.app import theme
-from zapada.app.controls import IconButton, SegmentedControl
+from zapada.app.controls import ElidedLabel, IconButton, SegmentedControl
 from zapada.app.icons import icon
 from zapada.app.live_text import Text, bind_call, bind_text
 from zapada.app.panels import make_button, make_caption, panel_layout
@@ -25,8 +25,8 @@ from zapada.track_tree import TrackNode, active_preset, is_inherited_mute, track
 DEFAULT_VOLUME_PERCENT = TrackSettings().volume_percent
 ROW_ICON_SIZE = 18
 CHILD_DOT_SIZE = 8
-MUTE_SOLO_SIZE = QSize(24, 22)
-VOLUME_WIDTH = 92
+MUTE_SOLO_SIZE = QSize(22, 22)
+VOLUME_WIDTH = 56
 
 
 class TrackMeter(QWidget):
@@ -136,28 +136,28 @@ class TrackRow(QFrame):
             self.icon_label.setFixedSize(CHILD_DOT_SIZE, CHILD_DOT_SIZE)
             self.icon_label.setStyleSheet(f"background: {color.name()}; border-radius: {CHILD_DOT_SIZE // 2}px;")
         self.icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.name_label = QLabel()
+        # Nombre y detalle se recortan con elipsis: M, S, volumen y notas entran siempre en el ancho de la barra.
+        self.name_label = ElidedLabel()
         self.name_label.setObjectName("TrackName")
         self.mine_badge = QLabel()
         self.mine_badge.setObjectName("MineBadge")
         self.mine_badge.hide()
-        self.detail_label = QLabel()
+        self.detail_label = ElidedLabel()
         self.detail_label.setObjectName("TrackDetail")
         self.mute_button = make_toggle_letter(lambda: self.tr("M", "mute"), "MuteButton",
                                               lambda: self.tr("Mute this track"))
         self.solo_button = make_toggle_letter(lambda: self.tr("S", "solo"), "SoloButton",
                                               lambda: self.tr("Solo: hear only the soloed tracks"))
         self.volume = TrackVolume(color)
-        self.notes_button = IconButton("ph.music-notes", self._notes_tooltip, size=26)
+        self.notes_button = IconButton("ph.music-notes", self._notes_tooltip, size=24)
         self.notes_button.setEnabled(node.has_notes)
         texts = QVBoxLayout()
         texts.setContentsMargins(0, 0, 0, 0)
         texts.setSpacing(0)
         name_row = QHBoxLayout()
         name_row.setSpacing(theme.SPACE_1)
-        name_row.addWidget(self.name_label)
+        name_row.addWidget(self.name_label, 1)
         name_row.addWidget(self.mine_badge)
-        name_row.addStretch(1)
         texts.addLayout(name_row)
         texts.addWidget(self.detail_label)
         layout = QHBoxLayout(self)
@@ -194,7 +194,14 @@ class TrackRow(QFrame):
     def _retranslate(self) -> None:
         self.name_label.setText(track_label(self.node.id))
         self.mine_badge.setText(self.tr("I play"))
-        self.detail_label.setText(self._detail() if callable(self._detail) else self._detail)
+        self._refresh_detail()
+
+    def _refresh_detail(self) -> None:
+        """El detalle y, en el tooltip del nombre, el texto entero por si la elipsis lo recortó."""
+        detail = self._detail() if callable(self._detail) else self._detail
+        self.detail_label.setText(detail)
+        self.detail_label.setVisible(bool(detail))
+        self.name_label.setToolTip("\n".join(text for text in (self.name_label.text(), detail) if text))
 
     def apply(self, settings: TrackSettings, is_inherited_mute: bool, is_mine: bool, detail: Text) -> None:
         for button, value in ((self.mute_button, settings.is_muted or is_inherited_mute),
@@ -213,8 +220,7 @@ class TrackRow(QFrame):
         self.style().polish(self)
         self.mine_badge.setVisible(is_mine)
         self._detail = detail
-        self.detail_label.setText(detail() if callable(detail) else detail)
-        self.detail_label.setVisible(bool(self.detail_label.text()))
+        self._refresh_detail()
 
     def set_expanded(self, is_expanded: bool) -> None:
         if self.expand_button is None:
