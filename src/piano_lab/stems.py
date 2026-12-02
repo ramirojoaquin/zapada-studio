@@ -20,9 +20,10 @@ STEMS_FROM_VOCALS = ("lead_vocals", "backing_vocals")
 STEMS_FROM_DRUMS = ("kick", "snare", "toms", "hi_hat", "ride", "crash")
 ALL_STEMS = ("vocals", *STEMS_FROM_VOCALS, "drums", *STEMS_FROM_DRUMS, "bass", "guitar", "piano", "other")
 PIANO_STEM = "piano"
-# Nivel RMS (dBFS) por debajo del cual la pista de piano se considera vacía y no se transcribe. Se mide con los
-# niveles reales de las pistas (docs/app.md): una pista de piano con música tiene RMS de -35 dBFS o más; el residuo
-# de la separación cuando no hay piano queda por debajo de este umbral.
+# Nivel RMS (dBFS) por debajo del cual la pista de piano se considera vacía y no se transcribe. Medido en una canción de prueba
+# (banda con piano, docs/app.md): el piano separado queda en -28 dBFS y la pista más baja con música continua en -43
+# (coros de fondo); solo los platillos sueltos (ride, crash) bajan de -57 por tocar apenas unos golpes. -50 queda
+# entre ambos: no descarta un piano tímido y sí lo que es solo residuo de la separación.
 PIANO_STEM_SILENT_DBFS = -50.0
 # Lo que se mide de una pista silenciosa del todo (la RMS de ceros).
 SILENCE_DBFS = -120.0

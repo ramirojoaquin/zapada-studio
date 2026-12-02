@@ -8,7 +8,10 @@ from PySide6.QtCore import QCoreApplication, QT_TRANSLATE_NOOP
 
 STAGE_LABELS = {
     "fetch": QT_TRANSLATE_NOOP("Pipeline", "Import"),
+    "detect-mode": QT_TRANSLATE_NOOP("Pipeline", "Detect the kind of work"),
+    "separate-stems": QT_TRANSLATE_NOOP("Pipeline", "Separate instruments"),
     "transcribe-audio": QT_TRANSLATE_NOOP("Pipeline", "Transcribe audio"),
+    "transcribe-piano-stem": QT_TRANSLATE_NOOP("Pipeline", "Transcribe the separated piano"),
     "analyze": QT_TRANSLATE_NOOP("Pipeline", "Analyze spectrogram"),
     "score": QT_TRANSLATE_NOOP("Pipeline", "Generate score"),
     "import-score": QT_TRANSLATE_NOOP("Pipeline", "Import score"),
@@ -47,6 +50,14 @@ STEP_LABELS = {
     "extract": QT_TRANSLATE_NOOP("Steps", "Extract the MusicXML"),
     "repair": QT_TRANSLATE_NOOP("Steps", "Repair the MusicXML"),
     "convert-score": QT_TRANSLATE_NOOP("Steps", "Convert the score to MusicXML"),
+    "listen": QT_TRANSLATE_NOOP("Steps", "Listen to the audio"),
+    "check-stems": QT_TRANSLATE_NOOP("Steps", "Check the piano in a short excerpt"),
+    "decide": QT_TRANSLATE_NOOP("Steps", "Decide the kind of work"),
+    "check-memory": QT_TRANSLATE_NOOP("Steps", "Check the graphics memory"),
+    "separate-mix": QT_TRANSLATE_NOOP("Steps", "Separate the instruments"),
+    "separate-vocals": QT_TRANSLATE_NOOP("Steps", "Separate the lead and backing vocals"),
+    "separate-drums": QT_TRANSLATE_NOOP("Steps", "Separate the drum kit"),
+    "write-stems": QT_TRANSLATE_NOOP("Steps", "Save the stems"),
 }
 
 # Filas que ve el usuario: los grupos de pasos que declara cada CLI en su plan (docs/formats.md, campo `group`).
@@ -57,11 +68,15 @@ GROUP_LABELS = {
     "prepare-video": QT_TRANSLATE_NOOP("Groups", "Prepare video"),
     "transcribe-audio": QT_TRANSLATE_NOOP("Groups", "Transcribe audio"),
     "analyze": QT_TRANSLATE_NOOP("Groups", "Analyze spectrogram"),
+    "detect-mode": QT_TRANSLATE_NOOP("Groups", "Detect the kind of work"),
+    "separate-stems": QT_TRANSLATE_NOOP("Groups", "Separate instruments"),
+    "transcribe-piano-stem": QT_TRANSLATE_NOOP("Groups", "Transcribe the separated piano"),
 }
 
 # Títulos de los grupos de pasos (dicen lo que hizo el usuario): se guardan en inglés y se traducen al mostrarlos, así siguen el idioma vigente.
 REMAINING_STEPS_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Complete missing steps")
 IMPORT_WORK_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Import work")
+SEPARATE_STEMS_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Separate instruments")
 GENERATE_SCORE_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Generate score")
 
 BYTE_UNITS = ((1 << 30, "GB"), (1 << 20, "MB"), (1 << 10, "KB"))

@@ -291,6 +291,7 @@ class WorkView(QWidget):
         self.actions_panel.run_pipeline_requested.connect(self.run_pipeline)
         self.actions_panel.import_score_requested.connect(self.import_score)
         self.actions_panel.tempo_requested.connect(self.change_tempo)
+        self.actions_panel.separate_requested.connect(self.separate_instruments)
         self.score_actions = ScoreActions(self.runner, self.settings, self)
         self.score_actions.task_requested.connect(self.task_requested)
         self.score_actions.message_posted.connect(lambda text, _kind: self.message_posted.emit(text))
@@ -469,6 +470,7 @@ class WorkView(QWidget):
         self.actions_panel.set_is_quick(self.is_quick)
         kind = self.runner.work_kind(paths.root)
         self.actions_panel.set_is_score(kind == MediaKind.SCORE)
+        self._refresh_separate_action()
         self.controller.has_recording = kind not in (MediaKind.MIDI, MediaKind.SCORE)
         self.stage.video_frame.set_has_video(kind == MediaKind.VIDEO)
         self.controller.stop_practice()
@@ -1272,9 +1274,23 @@ class WorkView(QWidget):
             return
         self.task_requested.emit(self.runner.remaining_task(self.paths.root, self.work_title()))
 
+    def separate_instruments(self) -> None:
+        if self.paths is None:
+            return
+        self.task_requested.emit(self.runner.separate_task(self.paths.root, self.work_title()))
+
+    def _refresh_separate_action(self) -> None:
+        """"Separar instrumentos" se ofrece en las obras con grabación que todavía no tienen pistas separadas."""
+        if self.paths is None:
+            return
+        kind = self.runner.work_kind(self.paths.root)
+        has_recording = kind in (MediaKind.VIDEO, MediaKind.AUDIO)
+        self.actions_panel.set_can_separate(has_recording and not self.paths.stems_manifest_file.is_file())
+
     def _on_job_finished(self, job) -> None:
         if self.paths is not None and job.work_root == self.paths.root and job.status == JobStatus.DONE:
             self.reload_sources(force=True)
+            self._refresh_separate_action()
 
     def view_score(self) -> None:
         if self.paths is not None:

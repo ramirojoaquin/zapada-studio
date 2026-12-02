@@ -94,6 +94,10 @@ def pipeline_steps(kind: MediaKind = MediaKind.VIDEO) -> list[str]:
     return ["transcribe-audio", "analyze", "score"]
 
 
+# Lo que corre la acción "Separar instrumentos" sobre una obra que ya existe.
+SEPARATION_STEPS = ("separate-stems", "transcribe-piano-stem", "score")
+
+
 def import_steps(kind: MediaKind, mode: str) -> list[str]:
     """Pasos que se encolan al importar una obra con el modo pedido ("detect" o uno de MODES). Piano solo y orquesta
     siguen el pipeline de siempre (orquesta es provisional: Transkun sobre la mezcla). Banda separa antes de

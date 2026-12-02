@@ -49,9 +49,9 @@ SAMPLE_RATE = 44100
 MIX_STEM_NAMES = {name: name for name in STEMS_FROM_MIX}
 VOCALS_STEM_NAMES = {"vocals": "lead_vocals", "instrumental": "backing_vocals"}
 DRUMS_STEM_NAMES = {"kick": "kick", "snare": "snare", "toms": "toms", "hh": "hi_hat", "ride": "ride", "crash": "crash"}
-# Memoria de GPU que necesita el modelo más pesado (karaoke: pico medido de 5,9 GB sobre la base de otros procesos)
-# más un margen; con menos libre no se arranca.
-NEEDED_VRAM_MB = 6500
+# Memoria de GPU que necesita la separación: pico medido de 4,1 GB sobre lo que ya usaban otros procesos (Se te
+# olvida, 229,9 s), más un margen del 20 %; con menos libre no se arranca.
+NEEDED_VRAM_MB = 5000
 VRAM_SAMPLE_SECONDS = 0.3
 GROUP = "separate-stems"
 PLAN = (PlannedStep("check-memory", 1, GROUP), PlannedStep("separate-mix", 8, GROUP),

@@ -15,9 +15,11 @@ from piano_lab.app.jobs import Job, JobGroup, JobQueue, JobRequest
 from piano_lab.app.settings import AppSettings
 from piano_lab.app.task_session import TaskRequest
 from piano_lab.app.step_labels import (
-    GENERATE_SCORE_LABEL, IMPORT_WORK_LABEL, REMAINING_STEPS_LABEL, stage_label, task_heading,
+    GENERATE_SCORE_LABEL, IMPORT_WORK_LABEL, REMAINING_STEPS_LABEL, SEPARATE_STEMS_LABEL, stage_label,
+    task_heading,
 )
 from piano_lab.errors import CodedError
+from piano_lab.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
 from piano_lab.media import MediaKind, work_kind
 from piano_lab.pipeline import RemainingPlan, StageState, StageStatus
 from piano_lab.work import WorkPaths
@@ -105,6 +107,16 @@ class PipelineRunner(QObject):
             return group.jobs if group is not None else []
 
         return TaskRequest(root, title, lambda: translate("PipelineRunner", REMAINING_STEPS_LABEL), enqueue)
+
+    def separate_task(self, root: Path, title: str) -> TaskRequest:
+        """La acción "Separar instrumentos": la obra pasa a banda (lo anota obra.json) y se encola la separación, la
+        transcripción del piano separado y la partitura."""
+        def enqueue() -> list[Job]:
+            pipeline.record_mode(WorkPaths(root), ModeChoice(MODE_BAND, CHOSEN_BY_USER))
+            group = self.run_full_pipeline(root, list(pipeline.SEPARATION_STEPS), title, SEPARATE_STEMS_LABEL)
+            return group.jobs
+
+        return TaskRequest(root, title, lambda: translate("TaskProgress", "Separating instruments"), enqueue)
 
     def run_remaining(self, root: Path) -> JobGroup | None:
         plan = self.remaining_plan(root)
