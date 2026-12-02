@@ -8,10 +8,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from zapada.errors import CodedError
 from zapada.lyrics.syllables import syllabify_for_language
 from zapada.lyrics.verses import split_into_verses
 
 LYRICS_FORMAT_VERSION = 1
+LYRICS_LANGUAGE_KEY = "lyrics_language"
 # Una sílaba se pinta hasta la siguiente, pero como mucho este tiempo (lo que pide el visor de karaoke).
 FILL_MAX_SECONDS = 1.5
 MIN_FILL_SECONDS = 0.05
@@ -107,6 +109,16 @@ def build_lyrics_document(words: list[dict], language: str, language_source: str
         "model": model, "compute_type": compute_type, "duration_seconds": round(duration_seconds, 1),
         "verses": verses,
     }
+
+
+def read_fixed_language(work_document: dict) -> str | None:
+    """Idioma fijado en obra.json (clave `lyrics_language`, código como "es"); None si no hay, para que Whisper lo detecte."""
+    value = work_document.get(LYRICS_LANGUAGE_KEY)
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value.strip():
+        raise CodedError("lyrics-bad-language", f"{LYRICS_LANGUAGE_KEY}={value!r}")
+    return value.strip().lower()
 
 
 def write_lyrics_document(path: Path, document: dict) -> None:

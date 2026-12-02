@@ -16,6 +16,8 @@ STEM_FORMAT = "flac"
 STEMS_FROM_MIX = ("vocals", "drums", "bass", "guitar", "piano", "other")
 # Voz principal y coros, que salen de la pista de voz.
 STEMS_FROM_VOCALS = ("lead_vocals", "backing_vocals")
+# Voz principal: la letra (etapa lyrics) se transcribe de esta pista.
+LEAD_VOCALS_STEM = "lead_vocals"
 # Partes de la batería, que salen de la pista de batería.
 STEMS_FROM_DRUMS = ("kick", "snare", "toms", "hi_hat", "ride", "crash")
 ALL_STEMS = ("vocals", *STEMS_FROM_VOCALS, "drums", *STEMS_FROM_DRUMS, "bass", "guitar", "piano", "other")
