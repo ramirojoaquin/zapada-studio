@@ -150,7 +150,7 @@ def test_recrear_encola_fetch_con_copia_y_el_pipeline_sigue(qtbot, ventana, tmp_
     assert trabajo.before_start is not None
     assert len(ventana.task_sessions) == 1 and ventana.task_sessions[0].fetch_job is trabajo
     ventana.task_sessions[0].start_pipeline(root)
-    assert [job.stage for job in ventana.queue.jobs] == ["fetch", "transcribe-audio", "analyze", "score"]
+    assert [job.stage for job in ventana.queue.jobs] == ["fetch", "detect-mode", "analyze"]
 
 
 def test_recrear_sin_la_fuente_explica_y_no_hace_nada(qtbot, ventana, tmp_path, monkeypatch):

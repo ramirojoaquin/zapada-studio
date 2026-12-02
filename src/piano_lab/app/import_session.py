@@ -17,10 +17,14 @@ from piano_lab.app.pipeline_runner import PipelineRunner
 from piano_lab.app.task_session import TaskSession
 from piano_lab.errors import NO_ERROR, CodedError, ErrorInfo
 from piano_lab.media import MediaKind
+from piano_lab.modes import CHOSEN_BY_USER, MODE_DETECT, ModeChoice, mode_value
+from piano_lab.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
 FETCH_STAGE = "fetch"
+# Pasos cuyo resultado decide qué se encola a continuación (la detección elige el modo, la separación habilita al piano).
+FOLLOW_UP_STAGES = ("detect-mode", "separate-stems")
 
 
 def translate(context: str, text: str) -> str:
@@ -34,6 +38,7 @@ class NewWorkRequest:
     name: str
     is_quick: bool
     kind: MediaKind = MediaKind.VIDEO
+    mode: str = MODE_DETECT
 
 
 class ImportSession(TaskSession):
@@ -43,7 +48,8 @@ class ImportSession(TaskSession):
                          [fetch_job], parent)
         self.request = request
         self.fetch_job = fetch_job
-        self.pending_stages = pipeline.pipeline_steps(request.kind)
+        self.pending_stages = pipeline.import_steps(request.kind, request.mode)
+        self.awaiting_stages: set[str] = set()
         self.is_promotion_pending = False
         self.final_label = lambda: translate("TaskProgress", "Open work")
 
@@ -62,7 +68,39 @@ class ImportSession(TaskSession):
         """Encola lo que falta del pipeline como un grupo, igual que "Correr lo que falta"."""
         if root is not None:
             self.root = root
+        self._record_requested_mode()
         self._enqueue_stages(list(self.pending_stages))
+
+    def _record_requested_mode(self) -> None:
+        """Un modo elegido a mano se anota en obra.json antes de encolar; con "detectar" lo anota la detección."""
+        if self.request.mode == MODE_DETECT or self.request.kind in (MediaKind.MIDI, MediaKind.SCORE):
+            return
+        try:
+            pipeline.record_mode(WorkPaths(self.root), ModeChoice(self.request.mode, CHOSEN_BY_USER))
+        except (OSError, CodedError) as error:
+            logger.error("No se pudo guardar el modo de %s: %s", self.root, error)
+            self.error = ErrorInfo.from_exception(error)
+            self.changed.emit()
+
+    def continue_after(self, job: Job) -> None:
+        """Un trabajo de este import terminó: si fue la detección o la separación, encola lo que sigue según lo que
+        salió (modo detectado, piano separado con sonido)."""
+        if job.stage not in self.awaiting_stages or job.is_active:
+            return
+        self.awaiting_stages.discard(job.stage)
+        if job.status != JobStatus.DONE:
+            return
+        paths = WorkPaths(self.root)
+        if job.stage == "detect-mode":
+            follow_up = pipeline.steps_after_detection(mode_value(pipeline.read_work_document(paths)))
+        else:
+            follow_up = pipeline.steps_after_separation(paths)
+        self.pending_stages.extend(stage for stage in follow_up if stage not in self.pending_stages)
+        self._enqueue_stages(follow_up)
+
+    @property
+    def has_follow_up(self) -> bool:
+        return bool(self.awaiting_stages)
 
     def _enqueue_stages(self, stages: list[str]) -> None:
         if not stages:
@@ -76,6 +114,7 @@ class ImportSession(TaskSession):
             return
         self.error = NO_ERROR
         self.jobs.extend(group.jobs)
+        self.awaiting_stages.update(stage for stage in stages if stage in FOLLOW_UP_STAGES)
         self.pending_stages = [stage for stage in self.pending_stages if stage not in stages]
         self.changed.emit()
 

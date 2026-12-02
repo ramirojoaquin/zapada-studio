@@ -12,6 +12,9 @@ piano-lab: sacar piezas de piano desde videos
   fetch <url|archivo> <carpeta-obra> [--title T]  Baja el video, arma proxy all-intra y audio.wav
   app                                              Abre la app de escritorio (biblioteca, reproductor, piano roll)
   transcribe-audio <carpeta-obra>                  Audio a MIDI (Transkun, GPU)
+  transcribe-piano-stem <carpeta-obra>             Transkun sobre la pista de piano separada (GPU)
+  detect-mode <carpeta-obra>                       Detecta el modo (piano solo, banda u orquesta) y lo guarda en obra.json
+  separate-stems <carpeta-obra>                    Separa los instrumentos en Transcripcion/stems (GPU)
   analyze <carpeta-obra>                           Espectrograma CQT para la app
   import-score <archivo> <carpeta-salida>           Partitura (PDF, imagen o notación digital) a MusicXML y MIDI
   set-tempo <carpeta-obra> <negras-por-minuto>     Cambia el tempo de una obra de partitura y vuelve a renderizar su audio
@@ -24,6 +27,9 @@ case "$cmd" in
   fetch)            exec "$PY" -m piano_lab.fetch "$@" ;;
   app)              exec "$PY" -m piano_lab.app "$@" ;;
   transcribe-audio) exec "$TOOL_DIR/engines/transkun/run.sh" "$@" ;;
+  transcribe-piano-stem) exec "$TOOL_DIR/engines/transkun/run.sh" "$1" piano-stem ;;
+  detect-mode)      exec "$PY" -m piano_lab.detect_mode "$@" ;;
+  separate-stems)   exec "$TOOL_DIR/engines/separation/run.sh" separate-stems "$@" ;;
   analyze)          exec "$PY" -m piano_lab.analyze "$@" ;;
   import-score)     exec "$TOOL_DIR/engines/omr/run.sh" "$@" ;;
   set-tempo)        exec "$PY" -m piano_lab.set_tempo "$@" ;;

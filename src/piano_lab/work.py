@@ -51,6 +51,18 @@ class WorkPaths:
     def analysis_dir(self) -> Path:
         return self.transcription_dir / "analysis"
 
+    @property
+    def stems_dir(self) -> Path:
+        return self.transcription_dir / "stems"
+
+    @property
+    def stems_manifest_file(self) -> Path:
+        """Manifiesto de la separación de instrumentos: modelos, archivos, niveles y tiempos (docs/formats.md)."""
+        return self.stems_dir / "stems.json"
+
+    def stem_file(self, stem: str) -> Path:
+        return self.stems_dir / f"{stem}.flac"
+
     def notes_file(self, source: str) -> Path:
         return self.midi_dir / f"{source}.notes.json"
 

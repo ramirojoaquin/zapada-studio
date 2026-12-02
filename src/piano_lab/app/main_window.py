@@ -556,6 +556,8 @@ class MainWindow(QMainWindow):
         if isinstance(session, ImportSession):
             if job is session.fetch_job and job.status == JobStatus.DONE:
                 session.start_pipeline()
+            else:
+                session.continue_after(job)
             self._promote_when_idle(session)
         elif session.finishes_itself and session.is_succeeded and not session.has_finished:
             session.finish()
@@ -571,7 +573,8 @@ class MainWindow(QMainWindow):
     def _promote_when_idle(self, session: ImportSession) -> None:
         """Una importación sin nombre pasa a proyecto (con el título del video) cuando ya no hay trabajos suyos
         corriendo ni en cola: mover la carpeta antes dejaría a los pasos en marcha sin su obra."""
-        if not session.is_fetch_done or session.has_unfinished_jobs or session.pending_stages:
+        if not session.is_fetch_done or session.has_unfinished_jobs or session.pending_stages \
+                or session.has_follow_up:
             return
         if not session.is_promotion_pending:
             return

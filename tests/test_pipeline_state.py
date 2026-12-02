@@ -40,7 +40,9 @@ def test_estados_hecho_falta_desactualizado_y_no_corresponde(tmp_path):
 
 def test_obra_sin_nada_solo_tiene_fetch_por_hacer(tmp_path):
     estados = pipeline.derive_stage_states(WorkPaths(tmp_path))
-    assert all(state.status == StageStatus.MISSING for state in estados.values())
+    sin_modo = {"separate-stems", "transcribe-piano-stem"}
+    assert all(state.status == StageStatus.MISSING for stage, state in estados.items() if stage not in sin_modo)
+    assert all(estados[stage].status == StageStatus.NOT_APPLICABLE for stage in sin_modo)
     plan = pipeline.plan_remaining(estados, set())
     assert plan.steps == []
     assert plan.blocked["transcribe-audio"] == ["fetch"]

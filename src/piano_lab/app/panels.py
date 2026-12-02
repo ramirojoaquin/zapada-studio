@@ -403,6 +403,7 @@ class WorkActionsPanel(QWidget):
     import_score_requested = Signal()
     tempo_requested = Signal()
     convert_requested = Signal()
+    separate_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -418,6 +419,13 @@ class WorkActionsPanel(QWidget):
             self.step_buttons[step] = button
             button.clicked.connect(lambda _checked=False, name=step: self.run_step_requested.emit(name))
             layout.addWidget(button)
+        self.separate_button = make_button(
+            lambda: self.tr("Separate instruments"),
+            lambda: self.tr("Separates the vocals, drums, bass, guitar and piano into their own tracks and "
+                            "transcribes the piano alone, so the score does not mix in the other instruments"),
+            "ph.faders")
+        self.separate_button.hide()
+        layout.addWidget(self.separate_button)
         layout.addSpacing(theme.SPACE_2)
         layout.addWidget(make_caption(lambda: self.tr("SCORE"), "SectionTitle"))
         self.import_button = make_button(lambda: self.tr("Import score..."),
@@ -439,9 +447,13 @@ class WorkActionsPanel(QWidget):
         self.import_button.clicked.connect(self.import_score_requested)
         self.tempo_button.clicked.connect(self.tempo_requested)
         self.convert_button.clicked.connect(self.convert_requested)
+        self.separate_button.clicked.connect(self.separate_requested)
 
     def set_is_score(self, is_score: bool) -> None:
         self.tempo_button.setVisible(is_score)
+
+    def set_can_separate(self, can_separate: bool) -> None:
+        self.separate_button.setVisible(can_separate)
 
     def set_is_quick(self, is_quick: bool) -> None:
         self.convert_button.setVisible(is_quick)

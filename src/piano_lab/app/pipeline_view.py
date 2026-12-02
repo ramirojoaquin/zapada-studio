@@ -74,6 +74,21 @@ def not_applicable_texts(reason: str) -> tuple[str, str]:
         return (translate("PipelineView", "The notes come from the score"),
                 translate("PipelineView", "A score work already has its notes and its score: there is nothing to "
                                           "transcribe or draw"))
+    if reason == pipeline.REASON_NO_MODE:
+        return (translate("PipelineView", "This work has no separated instruments"),
+                translate("PipelineView", "Use \"Separate instruments\" in the Work panel to separate them"))
+    if reason == pipeline.REASON_MODE_NO_SEPARATION:
+        return (translate("PipelineView", "This kind of work is not separated"),
+                translate("PipelineView", "Piano solo and orchestra works are transcribed from the whole audio"))
+    if reason == pipeline.REASON_BAND_USES_STEM:
+        return (translate("PipelineView", "The notes come from the separated piano"),
+                translate("PipelineView", "In a band work the piano is separated first and transcribed alone"))
+    if reason == pipeline.REASON_PIANO_STEM_SILENT:
+        return (translate("PipelineView", "The separated piano is silent"),
+                translate("PipelineView", "There is no piano to transcribe in this recording"))
+    if reason == pipeline.REASON_NOT_AUDIO:
+        return (translate("PipelineView", "This work has no audio to separate"),
+                translate("PipelineView", "Only works with a recording can be separated"))
     return (translate("PipelineView", "The notes come from the MIDI file"),
             translate("PipelineView", "A MIDI work already has its notes: there is nothing to transcribe"))
 

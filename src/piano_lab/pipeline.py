@@ -14,15 +14,18 @@ from enum import Enum
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+from piano_lab import stems
 from piano_lab.errors import CodedError
-
 from piano_lab.media import MediaKind
+from piano_lab.modes import MODE_BAND, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice, mode_value
 from piano_lab.work import WorkPaths
 
 # Hito que fetch avisa (evento "ready") cuando audio.wav está completo: los pasos que solo leen el audio ya pueden correr.
 AUDIO_MILESTONE = "audio"
 AUDIO_FILE_NAME = "audio.wav"
-NOTE_SOURCE_ORDER = ("audio", "midi")
+# Fuente de las notas del piano separado (Transkun sobre la pista de piano): gana sobre la mezcla cuando existe.
+PIANO_STEM_SOURCE = "piano-stem"
+NOTE_SOURCE_ORDER = (PIANO_STEM_SOURCE, "audio", "midi")
 SCORE_NOTE_SOURCES = ("notation", "omr")
 BACKUP_DIR_NAME = "backups"
 
@@ -57,9 +60,12 @@ class Stage:
 
 STAGES: tuple[Stage, ...] = (
     Stage("fetch", is_in_remaining=False, weight=4),
+    Stage("detect-mode", requires=("fetch",), is_in_remaining=False, weight=1, resource=Resource.GPU),
+    Stage("separate-stems", requires=("detect-mode",), weight=8, resource=Resource.GPU),
     Stage("transcribe-audio", requires=("fetch",), weight=4, resource=Resource.GPU, needs_only_audio=True),
+    Stage("transcribe-piano-stem", requires=("separate-stems",), weight=4, resource=Resource.GPU),
     Stage("analyze", requires=("fetch",), weight=1, needs_only_audio=True),
-    Stage("score", requires_any=("transcribe-audio",), weight=3),
+    Stage("score", requires_any=("transcribe-audio", "transcribe-piano-stem"), weight=3),
     Stage("import-score", requires=("fetch",), is_in_remaining=False, weight=3),
 )
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
@@ -86,6 +92,33 @@ def pipeline_steps(kind: MediaKind = MediaKind.VIDEO) -> list[str]:
     if kind == MediaKind.MIDI:
         return ["analyze", "score"]
     return ["transcribe-audio", "analyze", "score"]
+
+
+# Lo que corre la acción "Separar instrumentos" sobre una obra que ya existe.
+SEPARATION_STEPS = ("separate-stems", "transcribe-piano-stem", "score")
+
+
+def import_steps(kind: MediaKind, mode: str) -> list[str]:
+    """Pasos que se encolan al importar una obra con el modo pedido ("detect" o uno de MODES). Piano solo y orquesta
+    siguen el pipeline de siempre (orquesta es provisional: Transkun sobre la mezcla). Banda separa antes de
+    transcribir y la detección va primero: lo que sigue a esos pasos lo encola la importación según lo que salió
+    (ImportSession), no esta lista. MIDI y partitura no tienen audio que separar."""
+    if kind in (MediaKind.MIDI, MediaKind.SCORE) or mode in (MODE_PIANO_SOLO, MODE_ORCHESTRA):
+        return pipeline_steps(kind)
+    return ["detect-mode", "analyze"] if mode == "detect" else ["separate-stems", "analyze"]
+
+
+def steps_after_detection(mode: str) -> list[str]:
+    """Lo que sigue a la detección: el pipeline de siempre, o la separación si salió banda."""
+    return ["separate-stems"] if mode == MODE_BAND else ["transcribe-audio", "score"]
+
+
+def steps_after_separation(paths: WorkPaths) -> list[str]:
+    """Lo que sigue a la separación: transcribir el piano y la partitura; si el piano quedó vacío no hay notas de
+    dónde sacar la partitura y no se encola nada."""
+    if derive_stage_state(paths, "transcribe-piano-stem").status == StageStatus.NOT_APPLICABLE:
+        return []
+    return ["transcribe-piano-stem", "score"]
 
 
 @dataclass(frozen=True)
@@ -125,6 +158,12 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
         source = score_source(paths) or NOTE_SOURCE_ORDER[0]
         outputs = [paths.score_dir / f"{source}.{suffix}" for suffix in ("musicxml", "pdf", "tempo.json")]
         return outputs, [paths.notes_file(source), paths.hands_file(source)]
+    if stage == "detect-mode":
+        return [paths.work_file], []
+    if stage == "separate-stems":
+        return [paths.stems_manifest_file], [paths.audio_file]
+    if stage == "transcribe-piano-stem":
+        return [paths.notes_file(PIANO_STEM_SOURCE), paths.midi_file(PIANO_STEM_SOURCE)], [paths.stem_file(stems.PIANO_STEM)]
     if stage == "import-score":
         source = imported_score_source(paths)
         return [paths.score_dir / f"{source}.musicxml", paths.score_dir / f"{source}.pdf", paths.notes_file(source),
@@ -136,12 +175,32 @@ REASON_MIDI_NOTES = "midi-notes"
 REASON_MIDI_NO_AUDIO = "midi-no-audio"
 REASON_SCORE_NOTES = "score-notes"
 REASON_SCORE_NO_AUDIO = "score-no-audio"
+REASON_NOT_AUDIO = "not-audio"
+REASON_MODE_NO_SEPARATION = "mode-no-separation"
+REASON_BAND_USES_STEM = "band-uses-stem"
+REASON_PIANO_STEM_SILENT = "piano-stem-silent"
+REASON_NO_MODE = "no-mode"
 
 
 def not_applicable_reason(paths: WorkPaths, stage: str, kind: MediaKind) -> str:
     """Por qué un paso no se puede correr en esta obra ("" si se puede): un MIDI ya trae sus notas y, sin soundfont,
     tampoco tiene audio que analizar. Una partitura trae sus notas y su propia partitura (no hay nada que transcribir
-    ni que dibujar) y su audio sale del MIDI con el soundfont."""
+    ni que dibujar) y su audio sale del MIDI con el soundfont. La separación solo se hace en modo banda; en banda la
+    mezcla no se transcribe (se transcribe el piano separado) y, si el piano separado quedó vacío, tampoco.
+    Una obra sin modo (anterior a los modos) no separa hasta que el usuario lo pide: "Separar instrumentos" fija banda."""
+    mode = mode_value(read_work_document(paths))
+    if stage in ("detect-mode", "separate-stems", "transcribe-piano-stem") and kind in (MediaKind.MIDI, MediaKind.SCORE):
+        return REASON_NOT_AUDIO
+    if stage in ("separate-stems", "transcribe-piano-stem") and mode in (MODE_PIANO_SOLO, MODE_ORCHESTRA):
+        return REASON_MODE_NO_SEPARATION
+    if stage in ("separate-stems", "transcribe-piano-stem") and not mode:
+        return REASON_NO_MODE
+    if stage == "transcribe-audio" and mode == MODE_BAND:
+        return REASON_BAND_USES_STEM
+    if stage == "transcribe-piano-stem":
+        manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
+        if manifest is not None and not stems.is_stem_audible(manifest):
+            return REASON_PIANO_STEM_SILENT
     if kind == MediaKind.MIDI and stage == "transcribe-audio":
         return REASON_MIDI_NOTES
     if kind == MediaKind.SCORE and stage in ("transcribe-audio", "score"):
@@ -157,7 +216,8 @@ def derive_stage_state(paths: WorkPaths, stage: str, kind: MediaKind = MediaKind
     outputs, inputs = stage_files(paths, stage)
     existing = tuple(path for path in outputs if path.is_file())
     source = score_source(paths) if stage == "score" else ""
-    if not outputs[0].is_file():
+    has_output = outputs[0].is_file() and (stage != "detect-mode" or bool(mode_value(read_work_document(paths))))
+    if not has_output:
         reason = not_applicable_reason(paths, stage, kind)
         has_score_notes = any(paths.notes_file(name).is_file() for name in SCORE_NOTE_SOURCES)
         is_provided = ((reason == REASON_MIDI_NOTES and paths.notes_file("midi").is_file())
@@ -239,6 +299,9 @@ def redo_impact(paths: WorkPaths, stage: str) -> RedoImpact:
     if stage == "fetch":
         media = tuple(path for path in existing if path != paths.work_file)
         return RedoImpact(tuple(path for path in existing if path == paths.work_file), media)
+    if stage == "separate-stems":
+        audio = tuple(sorted(path for path in paths.stems_dir.glob(f"*.{stems.STEM_FORMAT}")))
+        return RedoImpact(tuple(path for path in existing), audio)
     return RedoImpact(tuple(existing), ())
 
 
@@ -280,3 +343,14 @@ def read_work_document(paths: WorkPaths) -> dict:
     if not paths.work_file.is_file():
         return {}
     return json.loads(paths.work_file.read_text(encoding="utf-8"))
+
+
+def record_mode(paths: WorkPaths, choice: ModeChoice) -> None:
+    """Guarda el modo en obra.json (a un temporal que se renombra). Lanza CodedError si la obra no tiene obra.json."""
+    if not paths.work_file.is_file():
+        raise CodedError("work-file-missing", path=str(paths.work_file))
+    document = read_work_document(paths)
+    document["mode"] = choice.to_payload()
+    temporary = paths.work_file.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    temporary.replace(paths.work_file)

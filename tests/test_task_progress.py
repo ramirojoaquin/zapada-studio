@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QMessageBox
 from piano_lab.app.task_progress import TaskProgressDialog
 from piano_lab.app.import_session import ImportSession, NewWorkRequest
 from piano_lab.app.jobs import JobQueue, JobStatus, StepStatus
+from piano_lab.modes import MODE_PIANO_SOLO
 from piano_lab.errors import ErrorInfo
 from piano_lab.app.library_view import NewWorkDialog
 from piano_lab.app.main_window import MainWindow
@@ -61,7 +62,7 @@ def importacion(qtbot, cola, ajustes, obra):
     runner = PipelineRunner(cola, ajustes)
     trabajo = cola.enqueue("Import: Nocturno", ["fetch", "https://example.com/v", str(obra.root)],
                            obra.root, "fetch", work_title="Nocturno")
-    sesion = ImportSession(cola, runner, NewWorkRequest("https://example.com/v", "Nocturno", False), "Nocturno",
+    sesion = ImportSession(cola, runner, NewWorkRequest("https://example.com/v", "Nocturno", False, mode=MODE_PIANO_SOLO), "Nocturno",
                            obra.root, trabajo)
     dialogo = TaskProgressDialog(sesion)
     qtbot.addWidget(dialogo)
@@ -220,7 +221,7 @@ def ventana(qtbot, tmp_path, monkeypatch, obra):
 
 
 def importar_y_terminar_el_fetch(ventana):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True))
+    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
     assert sesion.pending_stages
     assert ventana.task_dialogs[sesion].isVisible()
     terminar(ventana.queue, sesion.fetch_job)
@@ -236,14 +237,14 @@ def test_el_pipeline_se_encola_solo_al_terminar_el_fetch(ventana):
 
 
 def test_si_el_fetch_falla_el_pipeline_no_se_encola(ventana):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True))
+    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
     terminar(ventana.queue, sesion.fetch_job, JobStatus.FAILED)
     assert [trabajo.stage for trabajo in sesion.jobs] == ["fetch"]
     assert sesion.is_blocked and not sesion.is_active
 
 
 def test_reabrir_el_dialogo_desde_la_tarjeta_de_la_biblioteca(ventana, obra):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True))
+    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
     dialogo = ventana.task_dialogs[sesion]
     dialogo.close()
     assert not dialogo.isVisible()
@@ -252,7 +253,7 @@ def test_reabrir_el_dialogo_desde_la_tarjeta_de_la_biblioteca(ventana, obra):
 
 
 def test_el_boton_del_panel_de_trabajos_reabre_el_dialogo(ventana):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True))
+    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
     dialogo = ventana.task_dialogs[sesion]
     dialogo.close()
     ventana.jobs_panel.set_work(sesion.root, "Nocturno")
@@ -267,7 +268,7 @@ def anunciar_audio(ventana, trabajo):
 
 
 def test_con_el_audio_listo_arrancan_solo_los_pasos_que_lo_necesitan(ventana):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True))
+    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
     empezar(ventana.queue, sesion.fetch_job)
     anunciar_audio(ventana, sesion.fetch_job)
     assert [trabajo.stage for trabajo in sesion.jobs] == ["fetch", "transcribe-audio", "analyze"]
@@ -277,7 +278,7 @@ def test_con_el_audio_listo_arrancan_solo_los_pasos_que_lo_necesitan(ventana):
 
 
 def test_otro_hito_o_un_aviso_repetido_no_encola_de_mas(ventana):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, False))
+    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, False, mode=MODE_PIANO_SOLO))
     ventana.queue.job_milestone.emit(sesion.fetch_job, "otro")
     assert len(sesion.jobs) == 1
     anunciar_audio(ventana, sesion.fetch_job)
@@ -289,7 +290,7 @@ def test_el_proyecto_sin_nombre_se_crea_cuando_no_queda_ningun_trabajo_de_la_imp
     destino = obra.root.parent / "proyecto"
     movidas = []
     monkeypatch.setattr(MainWindow, "_promote_to_project", lambda self, origen: movidas.append(origen) or destino)
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "", False, False))
+    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "", False, False, mode=MODE_PIANO_SOLO))
     assert sesion.is_promotion_pending
     empezar(ventana.queue, sesion.fetch_job)
     anunciar_audio(ventana, sesion.fetch_job)
@@ -304,7 +305,7 @@ def test_el_proyecto_sin_nombre_se_crea_cuando_no_queda_ningun_trabajo_de_la_imp
 
 
 def test_con_nombre_no_hay_promocion_pendiente(ventana):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", False, False))
+    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", False, False, mode=MODE_PIANO_SOLO))
     assert not sesion.is_promotion_pending
     terminar(ventana.queue, sesion.fetch_job)
     assert sesion.can_finish

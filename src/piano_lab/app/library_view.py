@@ -14,7 +14,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import (
     QApplication, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListView, QMenu, QMessageBox, QPushButton,
-    QRadioButton, QStackedWidget, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QVBoxLayout, QWidget,
+    QGroupBox, QRadioButton, QStackedWidget, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QVBoxLayout, QWidget,
 )
 
 from piano_lab import library
@@ -25,6 +25,7 @@ from piano_lab.app.live_text import bind_call, bind_text, bind_tooltip, on_langu
 from piano_lab.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from piano_lab.app.workers import KeyedTasks, LatestTask
 from piano_lab.media import MediaKind, guess_media_kind, has_media_suffix
+from piano_lab.modes import MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO
 from piano_lab.score_thumbnail import make_score_thumbnail
 from piano_lab.work import WorkPaths
 
@@ -679,6 +680,17 @@ class NewWorkDialog(QDialog):
         self.project_radio = QRadioButton(self.tr("Create a project in ~/projects"))
         self.quick_radio = QRadioButton(self.tr("Quick, without a project (<ruta local>)"))
         self.project_radio.setChecked(True)
+        self.mode_radios = {
+            MODE_DETECT: QRadioButton(self.tr("Detect it for me")),
+            MODE_PIANO_SOLO: QRadioButton(self.tr("Piano solo")),
+            MODE_BAND: QRadioButton(self.tr("Band")),
+            MODE_ORCHESTRA: QRadioButton(self.tr("Orchestra (provisional)")),
+        }
+        self.mode_radios[MODE_DETECT].setChecked(True)
+        self.mode_radios[MODE_BAND].setToolTip(self.tr(
+            "The instruments are separated first and only the piano is transcribed"))
+        self.mode_radios[MODE_ORCHESTRA].setToolTip(self.tr(
+            "Provisional: the whole audio is transcribed as it is, with no separation"))
         form = QFormLayout()
         form.setSpacing(theme.SPACE_3)
         form.addRow(self.tr("URL") if is_url else self.tr("File"), self.source_edit)
@@ -699,15 +711,23 @@ class NewWorkDialog(QDialog):
             layout.addWidget(hint)
         layout.addWidget(self.project_radio)
         layout.addWidget(self.quick_radio)
+        mode_box = QGroupBox(self.tr("What is in the recording"))
+        mode_layout = QVBoxLayout(mode_box)
+        for radio in self.mode_radios.values():
+            mode_layout.addWidget(radio)
+        layout.addWidget(mode_box)
         layout.addWidget(buttons)
         self.setMinimumWidth(520)
 
     def source_kind(self) -> MediaKind:
         return guess_media_kind(self.source_edit.text(), self.is_url)
 
+    def mode(self) -> str:
+        return next(mode for mode, radio in self.mode_radios.items() if radio.isChecked())
+
     def request(self) -> NewWorkRequest:
         return NewWorkRequest(self.source_edit.text().strip(), self.name_edit.text().strip(),
-                              self.quick_radio.isChecked(), kind=self.source_kind())
+                              self.quick_radio.isChecked(), kind=self.source_kind(), mode=self.mode())
 
 
 class EditWorkDialog(QDialog):
