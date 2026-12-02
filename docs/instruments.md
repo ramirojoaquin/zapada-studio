@@ -8,6 +8,8 @@ una ficha en el archivo de su familia, sin código.
 
 - `src/zapada/instruments/data/<familia>.toml`: una tabla `[[instrument]]` por ficha. Hay 9 archivos, uno por familia:
   `keyboard`, `fretted`, `bowed`, `woodwind`, `brass`, `harmonica`, `percussion`, `voice`, `generic`.
+- `src/zapada/instruments/data/fingerings/`: tablas de digitación de maderas que referencia una ficha en
+  `fingering_table` (ver abajo).
 - `src/zapada/instruments/data/percussion_pieces.toml`: piezas de batería (carril y nota GM).
 - `src/zapada/instruments/data/layouts/`: disposiciones que referencia una ficha en `layout` (`bandoneon_142.toml`,
   `harmonica_richter_c.toml`, `harmonica_solo_c12.toml`, `harmonica_solo_c16.toml`).
@@ -33,6 +35,7 @@ una ficha en el archivo de su familia, sin código.
 | `holes`, `harmonica_kind` | entero, texto | Agujeros y `diatonic` o `chromatic`. |
 | `layout` | texto | Disposición que usa el instrumento (`bandoneon_142`). Obligatoria en las armónicas. |
 | `pitched` | (ausente) | Un instrumento sin `range_low` es sin altura (batería, congas). |
+| `fingering_table` | texto | Solo maderas: tabla de `data/fingerings/<id>.toml` (`saxophone`, `flute`). |
 | `musician_review` | booleano | `true` mientras una digitación o un dato de técnica no lo revisó un músico. |
 | `[[instrument.source]]` | tabla | Fuentes: `name`, `license`, `url` y `covers` (los campos que cubre). |
 
@@ -48,9 +51,11 @@ sin fuente. La fuente dice de dónde sale el dato y con qué licencia, para que 
 - Piezas de batería: números de nota de General MIDI (MIDI Manufacturers Association). Son solo números de nota; no se copió
   ninguna tabla con texto.
 - Afinaciones: convención de la práctica musical; tabla propia.
-- Digitaciones de maderas y metales: sin tabla. No se encontró una fuente abierta con licencia que permita redistribuirla
-  (las tablas de WFG, Yamaha, las apps y los repositorios de digitación consultados no declaran licencia de reutilización).
-  La ficha queda sin tabla hasta que haya una fuente, o hasta que un músico la escriba.
+- Digitaciones de maderas: "Zapada, elaboración propia" (GPL-3.0-or-later). No se encontró una fuente abierta con
+  licencia que permita redistribuirla (las tablas de WFG, Yamaha, las apps y los repositorios consultados no declaran
+  licencia de reutilización), así que las tablas se escribieron desde el conocimiento del instrumento, sin copiar la
+  presentación de ninguna tabla de terceros. Las digitaciones dudosas llevan `doubt`.
+- Metales: sin tabla; los pistones y la vara se calculan desde la serie armónica (`brass.py`).
 
 Las tablas de digitación se marcan para revisión de un músico con `musician_review = true`.
 
@@ -69,6 +74,45 @@ mapa por el camino más corto (Sol suena Sol3, Fa# suena Fa#4).
 - `harmonica_solo_c16` y `harmonica_solo_c12`: cromáticas en afinación solista (cada 4 agujeros, soplar Do Mi Sol Do y
   aspirar Re Fa La Si). La corredera sube un semitono cualquier agujero y no se escribe: la de 16 va de Do3 a Do#7 y la de
   12 de Do4 a Do#7. Sin bendas modeladas.
+
+## Tablas de digitación de maderas
+
+Una tabla por sistema de digitación en `data/fingerings/<id>.toml`, en nota escrita (lo que lee el músico; la ficha
+dice la transposición). Varias fichas pueden compartir una tabla: soprano, alto y tenor usan `saxophone`.
+
+| Campo | Tipo | Significado |
+| --- | --- | --- |
+| `name` | texto | Nombre de la tabla. |
+| `low`, `high` | nota | Rango escrito que cubre la tabla, sin huecos. Tiene que entrar en el rango escrito de la ficha. |
+| `register_keys` | lista | Llaves de registro (octava, portavoz, llaves al ataque del fagot). |
+| `extends` | texto | Tabla madre (un solo nivel): hereda sus llaves y digitaciones. |
+| `drop_keys` | lista | Llaves de la madre que este instrumento no tiene (el pie de Do en el flautín). |
+| `[[key]]` | tabla | Diagrama: `id`, `name` (visible), `x` (a lo ancho) e `y` (a lo largo, desde la boquilla). |
+| `[[fingering]]` | tabla | `note`, `register` (1 = fundamental), `keys` (llaves apretadas o agujeros tapados), `half` (agujeros a medio tapar), `alternate` (alterna), `label` (nombre de la alterna) y `doubt` (por qué queda en duda). |
+
+Una nota escrita en la tabla hija reemplaza todas las digitaciones de esa nota en la madre. El cargador
+(`load_fingering_table` en `catalog.py`) rechaza una tabla con un semitono sin digitación principal o con dos, una
+digitación fuera de `low` y `high`, una llave que no está en el diagrama, o una ficha cuya tabla se sale de su rango
+escrito. Los tests de `tests/test_instruments_fingering_tables.py` comprueban además que ninguna principal repite la de
+otra nota del mismo registro, que en los saxos de Re5 a Do#6 escritos la digitación es la de la octava de abajo más la
+llave de octava y que en los clarinetes de Si4 a Do6 es la del chalumeau más el registro (a la duodécima).
+
+| Tabla | Fichas | Rango escrito |
+| --- | --- | --- |
+| `saxophone` | saxos soprano, alto y tenor | Sib3 a Fa#6 |
+| `baritone-saxophone` | saxo barítono (`saxophone` más La grave) | La3 a Fa#6 |
+| `flute` | flauta, sistema Boehm con pie de Do | Do4 a Do7 |
+| `piccolo` | flautín (`flute` sin pie de Do) | Re4 a Do7 |
+| `recorder-baroque` | flauta dulce soprano, digitación barroca | Do4 a Re6 |
+| `quena` | quena en Sol | Sol4 a La6 |
+| `clarinet` | clarinete en Sib, sistema Boehm | Mi3 a Do6 |
+| `bass-clarinet` | clarinete bajo (`clarinet` más Mib grave) | Mib3 a Do6 |
+| `oboe` | oboe, sistema conservatorio | Sib3 a Do6 |
+| `english-horn` | corno inglés (`oboe` sin Sib grave) | Si3 a Do6 |
+| `bassoon` | fagot, sistema Heckel | Sib1 a Re4 |
+
+Quedan fuera de las tablas: el altísimo del saxo y del clarinete, el extremo agudo del oboe y del corno inglés (desde
+Do#6 escrito) y el registro de tenor del fagot (desde Mib4). La flauta dulce tiene solo la digitación barroca.
 
 ## Cómo agregar una ficha
 
