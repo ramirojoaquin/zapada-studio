@@ -14,6 +14,8 @@ MANIFEST_VERSION = 1
 STEM_FORMAT = "flac"
 # Pistas que salen de BS-Roformer-SW sobre la mezcla completa.
 STEMS_FROM_MIX = ("vocals", "drums", "bass", "guitar", "piano", "other")
+# Pista de la que sale la curación de instrumentos (separate-others, Mega de 53 cabezas).
+OTHERS_STEM = "other"
 # Voz principal y coros, que salen de la pista de voz.
 STEMS_FROM_VOCALS = ("lead_vocals", "backing_vocals")
 # Partes de la batería, que salen de la pista de batería.

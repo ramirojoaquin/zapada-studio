@@ -6,7 +6,9 @@ sección de curación de otros).
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import numpy as np
 
@@ -530,3 +532,23 @@ def _family_unit(cluster, clusters, absorbed, kept, matrix, specific_track, disc
     if not children:
         return {"kind": "track", "track": family_track}
     return {"kind": "family", "track": family_track, "children": children, "suggested": verdict["suggested"], "subdivision": subdivision}
+
+
+CURATION_VERSION = 2
+CURATION_FILE_NAME = "curation.json"
+
+
+def write_curation_manifest(path: Path, payload: dict) -> None:
+    """Escribe curation.json a un temporal y lo renombra: su presencia dice que la etapa separate-others terminó."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps({"version": CURATION_VERSION, **payload}, indent=2, ensure_ascii=False, default=float)
+                         + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def read_curation_manifest(path: Path) -> dict | None:
+    """El manifiesto v2 si existe; None si la obra no tiene curación (una obra v1 se sigue leyendo sin ese apartado)."""
+    if not path.is_file():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))

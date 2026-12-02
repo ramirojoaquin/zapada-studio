@@ -932,6 +932,11 @@
         <source>Separate vocals and drums</source>
         <translation>Separar voces y batería</translation>
     </message>
+    <message>
+        <location filename="../step_labels.py" line="19"/>
+        <source>Separate the other instruments</source>
+        <translation>Separar los otros instrumentos</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>
@@ -1976,6 +1981,11 @@ Detalle: {error}</translation>
         <location filename="../step_labels.py" line="18"/>
         <source>Separate vocals and drums</source>
         <translation>Separar voces y batería</translation>
+    </message>
+    <message>
+        <location filename="../step_labels.py" line="76"/>
+        <source>Separate the other instruments</source>
+        <translation>Separar los otros instrumentos</translation>
     </message>
 </context>
 <context>

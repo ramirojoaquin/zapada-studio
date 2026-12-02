@@ -3,6 +3,7 @@
 # <ruta local> (BS-Roformer-SW, karaoke, DrumSep) y <ruta local> (CLAP).
 # Uso: run.sh separate-stems <carpeta-obra>
 #      run.sh refine-stems <carpeta-obra>
+#      run.sh separate-others <carpeta-obra>
 #      run.sh clap <audio> <salida.json>
 #      run.sh excerpt <audio> <inicio> <segundos> <salida.json>
 set -euo pipefail
@@ -15,7 +16,7 @@ export TORCH_HOME="${TORCH_HOME:-<ruta local>"
 SEPARATION_PY="${ZAPADA_SEPARATION_PYTHON:-<ruta local>"
 TAGGING_PY="${ZAPADA_TAGGING_PYTHON:-<ruta local>"
 
-cmd="${1:-}"; [ -n "$cmd" ] && shift || { echo "Uso: run.sh <separate-stems|refine-stems|clap|excerpt> ..." >&2; exit 1; }
+cmd="${1:-}"; [ -n "$cmd" ] && shift || { echo "Uso: run.sh <separate-stems|refine-stems|separate-others|clap|excerpt> ..." >&2; exit 1; }
 case "$cmd" in
   separate-stems)
     [ $# -eq 1 ] || { echo "Uso: separate-stems <carpeta-obra>" >&2; exit 1; }
@@ -29,6 +30,12 @@ case "$cmd" in
     STEMS="$WORK_DIR/Transcripcion/stems"
     [ -f "$STEMS/stems.json" ] || { echo "No existe $STEMS/stems.json: corré primero ./run.sh separate-stems" >&2; exit 1; }
     exec "$SEPARATION_PY" "$ENGINE_DIR/separate.py" refine "$STEMS" ;;
+  separate-others)
+    [ $# -eq 1 ] || { echo "Uso: separate-others <carpeta-obra>" >&2; exit 1; }
+    WORK_DIR="$(readlink -f "$1")"
+    STEMS="$WORK_DIR/Transcripcion/stems"
+    [ -f "$STEMS/stems.json" ] || { echo "No existe $STEMS/stems.json: corré primero ./run.sh separate-stems" >&2; exit 1; }
+    exec "$SEPARATION_PY" "$ENGINE_DIR/separate.py" others "$STEMS" ;;
   clap)
     exec "$TAGGING_PY" "$ENGINE_DIR/clap_scores.py" "$@" ;;
   excerpt)

@@ -67,6 +67,8 @@ STAGES: tuple[Stage, ...] = (
     Stage("analyze", requires=("fetch",), weight=1, needs_only_audio=True),
     Stage("score", requires_any=("transcribe-audio", "transcribe-piano-stem"), weight=3),
     Stage("refine-stems", requires=("separate-stems",), weight=15, resource=Resource.GPU),
+    # Va después de refine-stems. La etapa de letra (lyrics, otra fase) se agrega entre las dos.
+    Stage("separate-others", requires=("separate-stems",), weight=20, resource=Resource.GPU),
     Stage("import-score", requires=("fetch",), is_in_remaining=False, weight=3),
 )
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
@@ -96,7 +98,7 @@ def pipeline_steps(kind: MediaKind = MediaKind.VIDEO) -> list[str]:
 
 
 # Lo que corre la acción "Separar instrumentos" sobre una obra que ya existe.
-SEPARATION_STEPS = ("separate-stems", "transcribe-piano-stem", "score", "refine-stems")
+SEPARATION_STEPS = ("separate-stems", "transcribe-piano-stem", "score", "refine-stems", "separate-others")
 
 
 def import_steps(kind: MediaKind, mode: str) -> list[str]:
@@ -119,8 +121,8 @@ def steps_after_separation(paths: WorkPaths) -> list[str]:
     voces ni a la batería) y refinar las pistas al final. Si el piano quedó vacío no hay notas de dónde sacar la
     partitura: solo se refina."""
     if derive_stage_state(paths, "transcribe-piano-stem").status == StageStatus.NOT_APPLICABLE:
-        return ["refine-stems"]
-    return ["transcribe-piano-stem", "score", "refine-stems"]
+        return ["refine-stems", "separate-others"]
+    return ["transcribe-piano-stem", "score", "refine-stems", "separate-others"]
 
 
 @dataclass(frozen=True)
@@ -166,6 +168,8 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
         return [paths.stems_manifest_file], [paths.audio_file]
     if stage == "refine-stems":
         return [paths.stems_manifest_file], [paths.audio_file]
+    if stage == "separate-others":
+        return [paths.curation_file], [paths.stems_manifest_file, paths.stem_file(stems.OTHERS_STEM)]
     if stage == "transcribe-piano-stem":
         return [paths.notes_file(PIANO_STEM_SOURCE), paths.midi_file(PIANO_STEM_SOURCE)], [paths.stem_file(stems.PIANO_STEM)]
     if stage == "import-score":
@@ -183,7 +187,12 @@ REASON_NOT_AUDIO = "not-audio"
 REASON_MODE_NO_SEPARATION = "mode-no-separation"
 REASON_BAND_USES_STEM = "band-uses-stem"
 REASON_PIANO_STEM_SILENT = "piano-stem-silent"
+REASON_OTHER_STEM_SILENT = "other-stem-silent"
 REASON_NO_MODE = "no-mode"
+
+
+# Pasos que solo existen en una obra separada (banda con separación hecha o pedida).
+SEPARATED_STAGES = ("separate-stems", "refine-stems", "transcribe-piano-stem", "separate-others")
 
 
 def not_applicable_reason(paths: WorkPaths, stage: str, kind: MediaKind) -> str:
@@ -193,11 +202,11 @@ def not_applicable_reason(paths: WorkPaths, stage: str, kind: MediaKind) -> str:
     mezcla no se transcribe (se transcribe el piano separado) y, si el piano separado quedó vacío, tampoco.
     Una obra sin modo (anterior a los modos) no separa hasta que el usuario lo pide: "Separar instrumentos" fija banda."""
     mode = mode_value(read_work_document(paths))
-    if stage in ("detect-mode", "separate-stems", "refine-stems", "transcribe-piano-stem") and kind in (MediaKind.MIDI, MediaKind.SCORE):
+    if stage in ("detect-mode", *SEPARATED_STAGES) and kind in (MediaKind.MIDI, MediaKind.SCORE):
         return REASON_NOT_AUDIO
-    if stage in ("separate-stems", "refine-stems", "transcribe-piano-stem") and mode in (MODE_PIANO_SOLO, MODE_ORCHESTRA):
+    if stage in SEPARATED_STAGES and mode in (MODE_PIANO_SOLO, MODE_ORCHESTRA):
         return REASON_MODE_NO_SEPARATION
-    if stage in ("separate-stems", "refine-stems", "transcribe-piano-stem") and not mode:
+    if stage in SEPARATED_STAGES and not mode:
         return REASON_NO_MODE
     if stage == "transcribe-audio" and mode == MODE_BAND:
         return REASON_BAND_USES_STEM
@@ -205,6 +214,10 @@ def not_applicable_reason(paths: WorkPaths, stage: str, kind: MediaKind) -> str:
         manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
         if manifest is not None and not stems.is_stem_audible(manifest):
             return REASON_PIANO_STEM_SILENT
+    if stage == "separate-others":
+        manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
+        if manifest is not None and not stems.is_stem_audible(manifest, stems.OTHERS_STEM):
+            return REASON_OTHER_STEM_SILENT
     if kind == MediaKind.MIDI and stage == "transcribe-audio":
         return REASON_MIDI_NOTES
     if kind == MediaKind.SCORE and stage in ("transcribe-audio", "score"):
@@ -313,6 +326,10 @@ def redo_impact(paths: WorkPaths, stage: str) -> RedoImpact:
         refined = tuple(path for name in (*stems.STEMS_FROM_VOCALS, *stems.STEMS_FROM_DRUMS)
                         if (path := paths.stem_file(name)).is_file())
         return RedoImpact(tuple(existing), refined)
+    if stage == "separate-others":
+        generated = tuple(sorted((paths.stems_dir / "heads").rglob("*.flac"))) + tuple(
+            sorted((paths.stems_dir / "folded").glob("*.flac")))
+        return RedoImpact(tuple(existing), generated)
     return RedoImpact(tuple(existing), ())
 
 
