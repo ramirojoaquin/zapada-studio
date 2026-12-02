@@ -186,6 +186,14 @@ class SegmentedControl(QFrame):
         if key in self._buttons:
             self._buttons[key].setChecked(True)
 
+    def clear_selection(self) -> None:
+        """Ninguna opción marcada (el estado ya no coincide con ninguna)."""
+        checked = self._group.checkedButton()
+        if checked is not None:
+            self._group.setExclusive(False)
+            checked.setChecked(False)
+            self._group.setExclusive(True)
+
     def choose(self, key: str) -> None:
         """Elige la opción como si el usuario la hubiera pulsado: marca el botón y emite selected."""
         self.set_current(key)

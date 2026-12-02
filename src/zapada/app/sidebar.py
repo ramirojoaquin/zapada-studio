@@ -1,4 +1,4 @@
-"""Barra lateral plegable: riel de iconos (Marcadores, Loops, Práctica, Audio, Obra) y el panel elegido."""
+"""Barra lateral plegable: riel de iconos (Pistas, Marcadores, Loops, Práctica, Audio, Obra) y el panel elegido."""
 from __future__ import annotations
 
 from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, Signal
@@ -21,6 +21,7 @@ class Sidebar(QWidget):
         self._buttons: dict[str, IconButton] = {}
         self._pages: dict[str, QWidget] = {}
         self._titles: dict[str, Text] = {}
+        self._unavailable: set[str] = set()
         self._current = ""
         self._is_collapsed = False
         self.rail = QFrame()
@@ -75,6 +76,22 @@ class Sidebar(QWidget):
     def pages(self) -> tuple[str, ...]:
         return tuple(self._pages)
 
+    def is_page_available(self, key: str) -> bool:
+        return key in self._pages and key not in self._unavailable
+
+    def set_page_available(self, key: str, is_available: bool) -> None:
+        """Oculta del riel una sección que la obra no tiene (Pistas en una obra de una sola pista). Si era la
+        sección abierta, pasa a la primera que quede."""
+        if is_available:
+            self._unavailable.discard(key)
+        else:
+            self._unavailable.add(key)
+        self._buttons[key].setVisible(is_available)
+        if not is_available and key == self._current:
+            following = next((name for name in self._pages if self.is_page_available(name)), None)
+            if following is not None:
+                self._select(following)
+
     def current_page(self) -> str:
         return self._current
 
@@ -82,9 +99,13 @@ class Sidebar(QWidget):
         return self._is_collapsed
 
     def show_page(self, key: str) -> None:
-        if key in self._pages:
+        if self.is_page_available(key):
             self._select(key)
             self.set_collapsed(False)
+
+    def toggle_page(self, key: str) -> None:
+        """Abre la sección o, si ya está abierta, pliega la barra (el atajo de una sección la abre y la cierra)."""
+        self._on_rail_clicked(key)
 
     def toggle(self) -> None:
         self.set_collapsed(not self._is_collapsed)

@@ -8,6 +8,7 @@ from PySide6.QtCore import QCoreApplication, QT_TRANSLATE_NOOP
 
 PLAYBACK = QT_TRANSLATE_NOOP("Shortcuts", "Playback")
 MARKERS = QT_TRANSLATE_NOOP("Shortcuts", "Markers and loops")
+TRACKS = QT_TRANSLATE_NOOP("Shortcuts", "Tracks and Play along")
 VIEW = QT_TRANSLATE_NOOP("Shortcuts", "View")
 HANDS = QT_TRANSLATE_NOOP("Shortcuts", "Hands")
 WORK = QT_TRANSLATE_NOOP("Shortcuts", "Work")
@@ -68,6 +69,16 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
           "ph.barbell"),
     _spec("toggle_wait_mode", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Start or stop wait mode"), ("W",),
           "ph.keyboard"),
+    _spec("toggle_play_along", TRACKS, QT_TRANSLATE_NOOP("Shortcuts", "Play along: on or off"), ("Y",), "ph.hand",
+          True),
+    _spec("show_play_along", TRACKS, QT_TRANSLATE_NOOP("Shortcuts", "Choose my part for Play along"), (),
+          "ph.user-focus"),
+    _spec("mix_all", TRACKS, QT_TRANSLATE_NOOP("Shortcuts", "Mix: all tracks"), (), "ph.speaker-high", True),
+    _spec("mix_without_my_part", TRACKS, QT_TRANSLATE_NOOP("Shortcuts", "Mix: without my part"), (),
+          "ph.speaker-simple-slash", True),
+    _spec("mix_only_my_part", TRACKS, QT_TRANSLATE_NOOP("Shortcuts", "Mix: only my part"), (),
+          "ph.speaker-simple-high", True),
+    _spec("optimize_mix", TRACKS, QT_TRANSLATE_NOOP("Shortcuts", "Optimize the mix"), (), "ph.lightning"),
     _spec("toggle_video", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the video"), ("Ctrl+1",),
           "ph.monitor-play", True),
     _spec("toggle_keyboard", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the keyboard"), ("Ctrl+2",),
@@ -109,6 +120,7 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
     _spec("zoom_in", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Zoom in the notes"), ("+", "="), "ph.magnifying-glass-plus"),
     _spec("zoom_out", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Zoom out the notes"), ("-",),
           "ph.magnifying-glass-minus"),
+    _spec("show_tracks", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Open or close the Tracks panel"), ("T",), "ph.faders"),
     _spec("show_markers", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Open the Markers panel"), (), "ph.bookmarks"),
     _spec("show_loops", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Open the Loops panel"), (), "ph.repeat"),
     _spec("show_practice", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Open the Practice panel"), (), "ph.barbell"),

@@ -50,9 +50,13 @@ HEADER_PART_ACTIONS = ("toggle_video", "toggle_keyboard", "toggle_roll", "toggle
 
 logger = logging.getLogger(__name__)
 
+# El ancho máximo de un widget en Qt (QWIDGETSIZE_MAX, que PySide6 no exporta).
+QWIDGETSIZE_MAX = (1 << 24) - 1
+
 
 class HeaderBar(QFrame):
-    """Barra superior: volver, título de la obra, partes visibles, pantalla completa, trabajos, paleta, ajustes y Acerca de."""
+    """Barra superior: volver, título de la obra con sus chips y Yo toco, partes visibles, pantalla completa, trabajos,
+    paleta, ajustes y Acerca de."""
 
     def __init__(self, actions: dict[str, QAction], parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -75,6 +79,7 @@ class HeaderBar(QFrame):
         layout.addWidget(self.back_button)
         layout.addSpacing(theme.SPACE_2)
         layout.addWidget(self.title_label, 1)
+        self.work_extras: QWidget | None = None
         self.work_controls = QWidget()
         work_layout = QHBoxLayout(self.work_controls)
         work_layout.setContentsMargins(0, 0, 0, 0)
@@ -94,10 +99,24 @@ class HeaderBar(QFrame):
         button.setDefaultAction(action)
         return button
 
+    def set_work_extras(self, extras: QWidget) -> None:
+        """Lo que la vista de obra suma junto al título (chips de la obra y Yo toco); se ve solo con una obra abierta."""
+        layout = self.layout()
+        layout.insertWidget(layout.indexOf(self.title_label) + 1, extras, 1)
+        layout.insertSpacing(layout.indexOf(extras), theme.SPACE_3)
+        extras.setVisible(self.work_controls.isVisibleTo(self))
+        self.work_extras = extras
+
     def set_work_mode(self, is_work: bool, title: str = "Zapada") -> None:
         self.back_button.setVisible(is_work)
         self.work_controls.setVisible(is_work)
+        if self.work_extras is not None:
+            self.work_extras.setVisible(is_work)
         self.title_label.setText(title)
+        # Con chips al lado, el título ocupa lo que mide su texto y los chips quedan pegados a él.
+        is_fitted = is_work and self.work_extras is not None
+        self.title_label.setMaximumWidth(self.title_label.fontMetrics().horizontalAdvance(title) + theme.SPACE_1
+                                         if is_fitted else QWIDGETSIZE_MAX)
         self.title_label.update()
 
 
@@ -125,6 +144,7 @@ class MainWindow(QMainWindow):
         self._is_switching_fullscreen = False
         self._build_actions()
         self.header = HeaderBar(self.actions_by_id)
+        self.header.set_work_extras(self.work_view.mix.header_extras)
         central = QWidget()
         central_layout = QVBoxLayout(central)
         central_layout.setContentsMargins(0, 0, 0, 0)
