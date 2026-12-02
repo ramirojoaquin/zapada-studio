@@ -94,10 +94,10 @@ def last_known(values: list[float | None]) -> float | None:
     return next((value for value in reversed(values) if value is not None), None)
 
 
-def build_lyrics_document(words: list[dict], language: str, language_source: str, model: str, compute_type: str,
-                          duration_seconds: float) -> dict:
+def build_lyrics_document(words: list[dict], language: str, language_source: str, language_confidence: float | None,
+                          model: str, compute_type: str, duration_seconds: float) -> dict:
     """Documento de letra: versos por frase y pausa, con sus palabras y sílabas. `words` lleva text, start, end, score
-    y chars (cada letra con start y end, o None si no se alineó)."""
+    y chars (cada letra con start y end, o None si no se alineó). La confianza del idioma es None si estaba fijado."""
     verses = []
     for verse_words in split_into_verses(words):
         entries = [build_word_entry(word, language) for word in verse_words]
@@ -106,7 +106,7 @@ def build_lyrics_document(words: list[dict], language: str, language_source: str
                        "end": last_known([word["end"] for word in entries]), "words": entries})
     return {
         "version": LYRICS_FORMAT_VERSION, "language": language, "language_source": language_source,
-        "model": model, "compute_type": compute_type, "duration_seconds": round(duration_seconds, 1),
+        "language_confidence": language_confidence, "model": model, "compute_type": compute_type, "duration_seconds": round(duration_seconds, 1),
         "verses": verses,
     }
 

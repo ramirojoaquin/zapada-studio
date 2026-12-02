@@ -70,9 +70,10 @@ def test_letter_times_must_match_the_word_letters():
 
 def test_document_groups_words_into_verses_with_their_times():
     words = [timed_word("Me", 0.0, 0.1), timed_word("dice.", 0.3, 0.1), timed_word("Sí", 5.0, 0.1)]
-    document = build_lyrics_document(words, "es", "detected", "large-v3", "int8_float16", 12.34)
+    document = build_lyrics_document(words, "es", "detected", 0.9, "large-v3", "int8_float16", 12.34)
     assert document["version"] == 1
     assert document["language"] == "es" and document["language_source"] == "detected"
+    assert document["language_confidence"] == 0.9
     assert document["duration_seconds"] == 12.3
     assert [[word["text"] for word in verse["words"]] for verse in document["verses"]] == [["Me", "dice."], ["Sí"]]
     assert document["verses"][0]["start"] == 0.0
@@ -81,7 +82,7 @@ def test_document_groups_words_into_verses_with_their_times():
 
 
 def test_document_is_written_atomically_and_reads_back(tmp_path):
-    document = build_lyrics_document([timed_word("Hola", 0.0, 0.1)], "es", "fixed", "large-v3", "int8_float16", 1.0)
+    document = build_lyrics_document([timed_word("Hola", 0.0, 0.1)], "es", "fixed", None, "large-v3", "int8_float16", 1.0)
     target = tmp_path / "lyrics" / "lyrics.json"
     write_lyrics_document(target, document)
     assert json.loads(target.read_text(encoding="utf-8")) == document

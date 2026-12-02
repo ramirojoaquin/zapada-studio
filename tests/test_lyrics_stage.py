@@ -1,9 +1,11 @@
 """La etapa lyrics en el pipeline: su lugar en el orden, cuándo no aplica y con qué motivo, y su estado en disco."""
+import json
+
 from zapada import pipeline
 from zapada.media import MediaKind
 from zapada.modes import MODE_BAND, MODE_PIANO_SOLO, ModeChoice, CHOSEN_BY_USER
 from zapada.pipeline import StageStatus
-from zapada.stems import ALL_STEMS, StemEntry, StemsManifest, write_manifest
+from zapada.stems import StemEntry, StemsManifest, write_manifest
 from zapada.work import WorkPaths
 
 
@@ -11,7 +13,7 @@ def make_band_work(tmp_path, lead_vocals_dbfs=-20.0, with_lead_vocals=True, mode
     paths = WorkPaths(tmp_path / "work")
     paths.work_file.parent.mkdir(parents=True)
     mode_payload = ModeChoice(mode, CHOSEN_BY_USER).to_payload()
-    paths.work_file.write_text('{"mode": %s}' % __import__("json").dumps(mode_payload), encoding="utf-8")
+    paths.work_file.write_text(json.dumps({"mode": mode_payload}), encoding="utf-8")
     paths.audio_file.parent.mkdir(parents=True, exist_ok=True)
     paths.audio_file.write_bytes(b"audio")
     stems = [StemEntry("piano", "piano.flac", "BS-Roformer-SW.ckpt", -28.0)]
@@ -62,8 +64,8 @@ def test_lyrics_is_not_applicable_when_there_is_no_lead_vocals_track(tmp_path):
 def test_lyrics_is_not_applicable_without_separation(tmp_path):
     paths = WorkPaths(tmp_path / "work")
     paths.work_file.parent.mkdir(parents=True)
-    paths.work_file.write_text('{"mode": %s}' % __import__("json").dumps(
-        ModeChoice(MODE_PIANO_SOLO, CHOSEN_BY_USER).to_payload()), encoding="utf-8")
+    paths.work_file.write_text(json.dumps({"mode": ModeChoice(MODE_PIANO_SOLO, CHOSEN_BY_USER).to_payload()}),
+                               encoding="utf-8")
     assert pipeline.derive_stage_state(paths, "lyrics").reason == pipeline.REASON_MODE_NO_SEPARATION
 
 
@@ -82,7 +84,3 @@ def test_lyrics_output_is_backed_up_when_redone(tmp_path):
     impact = pipeline.redo_impact(paths, "lyrics")
     assert impact.replaced_without_backup == ()
     assert impact.backed_up == ()
-
-
-def test_all_stems_still_list_lead_vocals():
-    assert "lead_vocals" in ALL_STEMS

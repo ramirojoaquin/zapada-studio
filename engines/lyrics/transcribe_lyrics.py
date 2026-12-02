@@ -17,6 +17,7 @@ import whisperx
 from zapada import stems
 from zapada.errors import CodedError, run_cli
 from zapada.lyrics.alignment import words_from_alignment
+from zapada.lyrics.language import pick_language
 from zapada.lyrics.document import build_lyrics_document, read_fixed_language, write_lyrics_document
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.work import load_work
@@ -26,8 +27,11 @@ COMPUTE_TYPE = "int8_float16"
 DEVICE = "cuda"
 BATCH_SIZE = 4
 SAMPLE_RATE = 16000
-# Memoria de GPU libre que pide la etapa (medida en docs/app.md); con menos no se arranca.
-NEEDED_VRAM_MB = 3000
+# Ventanas de 30 s repartidas en la canción para detectar el idioma (una sola puede ser la intro instrumental).
+LANGUAGE_WINDOWS = 8
+LANGUAGE_WINDOW_SECONDS = 30
+# Memoria de GPU libre que pide la etapa: pico medido de unos 3,7 GB (docs/app.md) más margen; con menos no se arranca.
+NEEDED_VRAM_MB = 4000
 LYRICS_GROUP = "lyrics"
 LYRICS_PLAN = (PlannedStep("check-memory", 1, LYRICS_GROUP), PlannedStep("load-models", 2, LYRICS_GROUP),
                PlannedStep("transcribe-vocals", 6, LYRICS_GROUP), PlannedStep("align-words", 2, LYRICS_GROUP),
@@ -48,6 +52,21 @@ def require_gpu_memory() -> None:
     free = free_vram_mb()
     if free < NEEDED_VRAM_MB:
         raise CodedError("lyrics-low-memory", f"libres {free} MB", free_mb=free, needed_mb=NEEDED_VRAM_MB)
+
+
+def detect_language(model, audio) -> tuple[str, float]:
+    """Idioma de la canción: Whisper detecta en varias ventanas repartidas y se suman sus probabilidades."""
+    window = SAMPLE_RATE * LANGUAGE_WINDOW_SECONDS
+    if len(audio) <= window:
+        starts = [0]
+    else:
+        last_start = len(audio) - window
+        starts = [round(last_start * index / (LANGUAGE_WINDOWS - 1)) for index in range(LANGUAGE_WINDOWS)]
+    probabilities = []
+    for start in starts:
+        _, _, language_probabilities = model.model.detect_language(audio[start:start + window])
+        probabilities.append(dict(language_probabilities))
+    return pick_language(probabilities)
 
 
 def load_align_model_for(language: str):
@@ -78,9 +97,12 @@ def run_lyrics(work_dir: Path) -> int:
     loaded = time.perf_counter()
     audio = whisperx.load_audio(str(stem_file))
     with reporter.step("transcribe-vocals"):
-        transcription = model.transcribe(audio, batch_size=BATCH_SIZE, language=fixed_language)
+        if fixed_language:
+            language, confidence = fixed_language, None
+        else:
+            language, confidence = detect_language(model, audio)
+        transcription = model.transcribe(audio, batch_size=BATCH_SIZE, language=language)
     transcribed = time.perf_counter()
-    language = fixed_language or transcription["language"]
     with reporter.step("align-words"):
         align_model, metadata = load_align_model_for(language)
         aligned = whisperx.align(transcription["segments"], align_model, metadata, audio, DEVICE,
@@ -88,8 +110,8 @@ def run_lyrics(work_dir: Path) -> int:
     aligned_at = time.perf_counter()
     with reporter.step("write-lyrics"):
         lyrics = build_lyrics_document(words_from_alignment(aligned), language,
-                                       "fixed" if fixed_language else "detected", MODEL_NAME, COMPUTE_TYPE,
-                                       len(audio) / SAMPLE_RATE)
+                                       "fixed" if fixed_language else "detected", confidence, MODEL_NAME,
+                                       COMPUTE_TYPE, len(audio) / SAMPLE_RATE)
         write_lyrics_document(paths.lyrics_file, lyrics)
     print(f"Letra: idioma {language}, {len(lyrics['verses'])} versos, carga {loaded - started:.1f} s, "
           f"transcripción {transcribed - loaded:.1f} s, alineación {aligned_at - transcribed:.1f} s",
