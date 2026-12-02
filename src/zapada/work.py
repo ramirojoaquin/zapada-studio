@@ -11,6 +11,16 @@ PROXY_ROOT = Path("<carpeta de proxies>")
 WORK_FILE_NAME = "obra.json"
 
 
+def mix_proxy_path(work_id: str, key: str) -> Path:
+    """Proxy de Optimizar de una obra para una configuración del mezclador (clave de zapada.mix_proxy.proxy_key)."""
+    return PROXY_ROOT / f"{work_id}-mix-{key}.flac"
+
+
+def mix_proxies(work_id: str) -> list[Path]:
+    """Los proxies de Optimizar de una obra, de cualquier configuración."""
+    return sorted(PROXY_ROOT.glob(f"{work_id}-mix-*.flac")) if PROXY_ROOT.is_dir() else []
+
+
 @dataclass(frozen=True)
 class WorkPaths:
     root: Path

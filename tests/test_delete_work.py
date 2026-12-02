@@ -216,3 +216,21 @@ def test_el_toast_de_un_error_de_biblioteca_sigue_el_idioma(qtbot, ventana, tmp_
         assert etiqueta.text().startswith("No se pudo mover \"q1\" a la papelera: No se pudo mandar ")
     finally:
         install_language("en")
+
+
+def test_manda_a_la_papelera_los_proxies_de_optimizar_de_la_obra(tmp_path, proxies, monkeypatch):
+    from zapada import work
+
+    monkeypatch.setattr(work, "PROXY_ROOT", proxies)
+    root = crear_obra(tmp_path / "quick", "q1")
+    documento = json.loads((root / "Transcripcion" / "obra.json").read_text())
+    (root / "Transcripcion" / "obra.json").write_text(json.dumps({**documento, "id": "abc"}))
+    proxies.mkdir()
+    propios = [proxies / "abc-mix-111111111111.flac", proxies / "abc-mix-222222222222.flac"]
+    ajeno = proxies / "otra-mix-333333333333.flac"
+    for path in [*propios, ajeno]:
+        path.write_text("mezcla")
+    papelera = Papelera(tmp_path / "trash")
+    library.trash_work(root, papelera)
+    assert papelera.movidos == [root.resolve(), *propios]
+    assert ajeno.is_file()

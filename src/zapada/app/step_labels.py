@@ -16,6 +16,7 @@ STAGE_LABELS = {
     "score": QT_TRANSLATE_NOOP("Pipeline", "Generate score"),
     "import-score": QT_TRANSLATE_NOOP("Pipeline", "Import score"),
     "refine-stems": QT_TRANSLATE_NOOP("Pipeline", "Separate vocals and drums"),
+    "mix-proxy": QT_TRANSLATE_NOOP("Pipeline", "Optimize the mix"),
 }
 
 STEP_LABELS = {
@@ -59,6 +60,7 @@ STEP_LABELS = {
     "separate-vocals": QT_TRANSLATE_NOOP("Steps", "Separate the lead and backing vocals"),
     "separate-drums": QT_TRANSLATE_NOOP("Steps", "Separate the drum kit"),
     "write-stems": QT_TRANSLATE_NOOP("Steps", "Save the stems"),
+    "render-mix": QT_TRANSLATE_NOOP("Steps", "Render the mix"),
 }
 
 # Filas que ve el usuario: los grupos de pasos que declara cada CLI en su plan (docs/formats.md, campo `group`).

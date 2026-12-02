@@ -20,6 +20,7 @@ zapada: sacar piezas de piano desde videos
   import-score <archivo> <carpeta-salida>           Partitura (PDF, imagen o notación digital) a MusicXML y MIDI
   set-tempo <carpeta-obra> <negras-por-minuto>     Cambia el tempo de una obra de partitura y vuelve a renderizar su audio
   score <carpeta-obra> [fuente]                    MIDI a MusicXML y PDF (borrador)
+  mix-proxy <carpeta-obra> --output <archivo> ...  Renderiza la mezcla de pistas actual a un proxy (Optimizar)
 USAGE
 }
 
@@ -36,6 +37,7 @@ case "$cmd" in
   import-score)     exec "$TOOL_DIR/engines/omr/run.sh" "$@" ;;
   set-tempo)        exec "$PY" -m zapada.set_tempo "$@" ;;
   score)            exec "$TOOL_DIR/engines/omr/score.sh" "$@" ;;
+  mix-proxy)        exec "$PY" -m zapada.mix_proxy "$@" ;;
   -h|--help|help)   usage ;;
   *) echo "Comando desconocido: $cmd" >&2; usage; exit 1 ;;
 esac
