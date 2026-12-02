@@ -180,22 +180,26 @@ class MixSection(QObject):
     # Obra
 
     def open_work(self, paths: WorkPaths, parts_with_notes: frozenset[str], has_score: bool) -> None:
-        """Arma las pistas de la obra, recupera el estado guardado y se lo pasa al reproductor."""
+        """Arma las pistas de la obra, recupera el estado guardado y se lo pasa al reproductor. Mientras lo pasa no
+        hay obra abierta para la interfaz: los avisos intermedios del reproductor no se dibujan ni se guardan."""
         self.flush()
-        self.paths = paths
+        self.paths = None
         self.tree = build_track_tree(read_manifest_or_none(paths.stems_manifest_file), parts_with_notes)
         notes = tuple(part for part in TOP_LEVEL_ORDER if part in parts_with_notes)
         self.chips.set_work(tuple(node.id for node in self.tree), notes, has_score)
         self._set_available(has_mixer(self.tree) and self.player is not None)
         if not self.is_available():
+            self.paths = paths
             return
         saved = self._read_saved_state(paths)
-        self.instrument = saved.your_part.instrument
         self.panel.set_tree(self.tree, tuple(saved.expanded))
         self.popover.set_contents(self.tree, load_catalog())
         self._restore(saved)
-        self._last_saved = self._payload(self.player.mix_state())
-        self._on_mix_state_changed(self.player.mix_state())
+        self.paths = paths
+        self.instrument = saved.your_part.instrument
+        state = self.player.mix_state()
+        self._last_saved = self._payload(state)
+        self._on_mix_state_changed(state)
 
     def close_work(self) -> None:
         self.flush()

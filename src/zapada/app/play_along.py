@@ -26,7 +26,7 @@ from zapada.mix_state import (
     DEFAULT_GUIDE_PERCENT, MAX_GUIDE_PERCENT, MIN_GUIDE_PERCENT, MixState, PartMode,
 )
 from zapada.track_tree import (
-    NUMBERED_PART_KEYS, CatalogInstrument, PartChoice, TrackNode, choose_instrument, family_counts,
+    NUMBERED_PART_KEYS, CatalogInstrument, PartChoice, TrackNode, choose_instrument, family_counts, find_node,
     search_instruments, selectable_parts,
 )
 
@@ -271,7 +271,8 @@ class PlayAlongPopover(QFrame):
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
         key = event.key()
-        if Qt.Key.Key_1 <= key <= Qt.Key.Key_9 and event.modifiers() == Qt.KeyboardModifier.NoModifier:
+        if Qt.Key.Key_1 <= key < Qt.Key.Key_1 + NUMBERED_PART_KEYS \
+                and event.modifiers() == Qt.KeyboardModifier.NoModifier:
             self.choose_numbered(key - Qt.Key.Key_0)
             return
         if key == Qt.Key.Key_Y and event.modifiers() == Qt.KeyboardModifier.NoModifier:
@@ -372,8 +373,8 @@ class PlayAlongPopover(QFrame):
         self._rebuild_list()
 
     def _track_tooltip(self, track: str) -> str:
-        node = next((node for node in self.tree for item in (node, *node.children) if item.id == track), None)
-        if node is not None and any(item.id == track and item.has_notes for item in (node, *node.children)):
+        node = find_node(self.tree, track)
+        if node is not None and node.has_notes:
             return self.tr("Notes ready")
         return self.tr("No notes yet")
 
