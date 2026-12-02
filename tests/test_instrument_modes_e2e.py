@@ -144,6 +144,7 @@ def test_detected_band_queues_the_separation_then_the_piano_transcription(window
     separate_job.status = JobStatus.DONE
     window._on_job_finished(separate_job)
     assert not session.has_follow_up
+    assert queued_stages(window, session)[-3:] == ["transcribe-piano-stem", "score", "refine-stems"]
 
 
 def test_detected_piano_solo_queues_the_usual_transcription(window, monkeypatch):

@@ -25,6 +25,9 @@ PIANO_STEM = "piano"
 # (coros de fondo); solo los platillos sueltos (ride, crash) bajan de -57 por tocar apenas unos golpes. -50 queda
 # entre ambos: no descarta un piano tímido y sí lo que es solo residuo de la separación.
 PIANO_STEM_SILENT_DBFS = -50.0
+# Motivos por los que refine-stems salta un modelo (clave `skipped_models` del manifiesto).
+SKIP_SILENT_VOCALS = "silent-vocals"
+SKIP_SILENT_DRUMS = "silent-drums"
 # Lo que se mide de una pista silenciosa del todo (la RMS de ceros).
 SILENCE_DBFS = -120.0
 
@@ -49,15 +52,25 @@ class StemsManifest:
     timings_seconds: dict[str, float] = field(default_factory=dict)
     versions: dict[str, str] = field(default_factory=dict)
     peak_vram_mb: float = 0.0
+    # Marca de que la etapa refine-stems terminó (aunque no haya separado nada) y qué modelos saltó y por qué.
+    is_refined_marked: bool = False
+    skipped_models: dict[str, str] = field(default_factory=dict)
 
     def entry(self, name: str) -> StemEntry | None:
         return next((stem for stem in self.stems if stem.name == name), None)
+
+    def is_refined(self) -> bool:
+        """refine-stems ya corrió: lo dice la marca, o (obras anteriores a la etapa, cuya cadena única dejaba todo en el
+        manifiesto) porque ya están las pistas de voces o de batería."""
+        return self.is_refined_marked or any(self.entry(name) is not None
+                                             for name in (*STEMS_FROM_VOCALS, *STEMS_FROM_DRUMS))
 
     def to_payload(self) -> dict:
         return {
             "version": MANIFEST_VERSION, "sample_rate": self.sample_rate, "format": STEM_FORMAT,
             "models": self.models, "timings_seconds": self.timings_seconds, "versions": self.versions,
-            "peak_vram_mb": self.peak_vram_mb,
+            "peak_vram_mb": self.peak_vram_mb, "refined": self.is_refined_marked,
+            "skipped_models": self.skipped_models,
             "stems": [{"name": stem.name, "file": stem.file, "model": stem.model, "rms_dbfs": stem.rms_dbfs}
                       for stem in self.stems],
         }
@@ -82,7 +95,8 @@ def read_manifest(path: Path) -> StemsManifest:
             [StemEntry(str(stem["name"]), str(stem["file"]), str(stem["model"]), float(stem["rms_dbfs"]))
              for stem in payload["stems"]],
             dict(payload.get("models", {})), {key: float(value) for key, value in payload.get("timings_seconds", {}).items()},
-            dict(payload.get("versions", {})), float(payload.get("peak_vram_mb", 0.0)))
+            dict(payload.get("versions", {})), float(payload.get("peak_vram_mb", 0.0)),
+            bool(payload.get("refined", False)), dict(payload.get("skipped_models", {})))
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise CodedError("stems-unreadable", str(error), path=str(path)) from error
 
