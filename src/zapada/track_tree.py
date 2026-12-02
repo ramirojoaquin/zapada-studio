@@ -110,6 +110,11 @@ def numbered_part(tree: tuple[TrackNode, ...], number: int) -> str | None:
     return None
 
 
+def find_node(tree: tuple[TrackNode, ...], track: str) -> TrackNode | None:
+    """La pista `track` del árbol, madre o hija; None si la obra no la tiene."""
+    return next((node for parent in tree for node in (parent, *parent.children) if node.id == track), None)
+
+
 def track_ids(tree: tuple[TrackNode, ...]) -> frozenset[str]:
     """Ids de todas las pistas del árbol, madres e hijas."""
     return frozenset(track for node in tree for track in node.ids())
