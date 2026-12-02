@@ -136,14 +136,16 @@ class MixPipeline:
     """Mezcla y estira de forma continua; el tiempo de medio sale de las muestras que se entregaron."""
 
     def __init__(self, sources: dict[str, StemSource], sample_rate: int, total_frames: int,
-                 speed: float = 1.0, pitch_semitones: int = 0, is_coupled: bool = False) -> None:
+                 speed: float = 1.0, pitch_semitones: int = 0, is_coupled: bool = False,
+                 gains: dict[str, float] | None = None) -> None:
         self.sources = sources
         self.sample_rate = sample_rate
         self.total_frames = total_frames
         self.user_speed = clamp_speed(speed)
         self.pitch_semitones = pitch_semitones
         self.is_coupled = is_coupled
-        self.gains: dict[str, float] = {name: 1.0 for name in sources}
+        # Las ganancias iniciales valen desde la primera muestra, sin rampa.
+        self.gains = {name: 1.0 if gains is None else float(gains.get(name, 0.0)) for name in sources}
         self._previous_gains: dict[str, float] | None = None
         self._ramp_frames = max(1, int(GAIN_RAMP_SECONDS * sample_rate))
         self._fade_frames = max(1, int(SEEK_FADE_SECONDS * sample_rate))

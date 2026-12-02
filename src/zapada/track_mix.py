@@ -19,13 +19,17 @@ READ_CHUNK_FRAMES = 16384
 
 
 class StemSource:
-    """Una pista FLAC o WAV leída por bloques. Pasa del final con silencio; la frecuencia debe ser la de la mezcla."""
+    """Una pista FLAC o WAV leída por bloques. Pasa del final con silencio; la frecuencia debe ser la de la mezcla.
 
-    def __init__(self, name: str, path: Path, expected_sample_rate: int) -> None:
+    `stagger_frames` acorta el primer bloque tras un salto: con un desfase distinto por pista, cada una decodifica su
+    bloque siguiente en un callback distinto en lugar de todas en el mismo."""
+
+    def __init__(self, name: str, path: Path, expected_sample_rate: int, stagger_frames: int = 0) -> None:
         import soundfile
 
         self.name = name
         self.path = path
+        self._stagger_frames = stagger_frames
         try:
             self._file = soundfile.SoundFile(str(path), mode="r")
         except (OSError, RuntimeError) as error:
@@ -46,7 +50,8 @@ class StemSource:
             return out
         end_frame = min(start_frame + frame_count, self.frames)
         if not self._is_buffered(start_frame, end_frame):
-            self._fill_buffer(start_frame)
+            is_sequential = self._buffer is not None and self._buffer_start <= start_frame <= self._buffer_end
+            self._fill_buffer(start_frame, READ_CHUNK_FRAMES - (0 if is_sequential else self._stagger_frames))
         if not self._is_buffered(start_frame, end_frame):
             self._fill_buffer(start_frame, length=end_frame - start_frame)
         first = start_frame - self._buffer_start
@@ -74,8 +79,9 @@ def open_sources(stem_paths: dict[str, str], sample_rate: int) -> dict[str, Stem
     """Abre todas las pistas o ninguna: si una falla, cierra las que ya abrió y propaga el error."""
     sources: dict[str, StemSource] = {}
     try:
-        for name, path in stem_paths.items():
-            sources[name] = StemSource(name, Path(path), sample_rate)
+        for index, (name, path) in enumerate(stem_paths.items()):
+            stagger = index * READ_CHUNK_FRAMES // (2 * len(stem_paths))
+            sources[name] = StemSource(name, Path(path), sample_rate, stagger)
     except CodedError:
         for source in sources.values():
             source.close()

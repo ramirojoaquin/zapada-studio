@@ -105,6 +105,8 @@ class MixOutput:
         self._is_fading_out = False
         self._was_sounding = False
         self._pending: list[Callable[[], None]] = []
+        # El pipeline que todavía suena mientras se apaga, tras cambiar de pipeline con la salida sonando.
+        self._fading_pipeline = None
         self._retired: list = []
         self._gain = 1.0
         self._target_gain = 1.0
@@ -115,6 +117,7 @@ class MixOutput:
         self.blocks = 0
         self.underflows = 0
         self.busy_seconds = 0.0
+        self.max_busy_seconds = 0.0
         self.latency = 0.0
         self.scheduling = NORMAL_SCHEDULING
 
@@ -155,8 +158,17 @@ class MixOutput:
             for action in self._pending:
                 action()
             self._pending.clear()
+            self._retire_fading_pipeline()
             self._is_fading_out = False
             self._was_sounding = False
+
+    def _retire_fading_pipeline(self) -> bool:
+        """Con el candado tomado. Devuelve si había uno."""
+        if self._fading_pipeline is None:
+            return False
+        self._retired.append(self._fading_pipeline)
+        self._fading_pipeline = None
+        return True
 
     def is_sounding(self) -> bool:
         return self._is_playing and not self._is_holding
@@ -178,28 +190,38 @@ class MixOutput:
 
         self._interrupt(apply)
 
+    def _resume(self, action: Callable[[], None]) -> None:
+        """Aplica un cambio que no corta el sonido; si hay cortes pendientes, después de ellos (el orden de las órdenes
+        se respeta: soltar la retención no puede quedar antes del salto que la puso)."""
+        with self._lock:
+            if self._pending:
+                self._pending.append(action)
+            else:
+                action()
+
     def set_holding(self, is_holding: bool) -> None:
         if is_holding:
             self._interrupt(lambda: setattr(self, "_is_holding", True))
-            return
-        with self._lock:
-            self._is_holding = False
+        else:
+            self._resume(lambda: setattr(self, "_is_holding", False))
 
     def set_playing(self, is_playing: bool) -> None:
-        if not is_playing:
+        if is_playing:
+            self._resume(lambda: setattr(self, "_is_playing", True))
+        else:
             self._interrupt(lambda: setattr(self, "_is_playing", False))
-            return
-        with self._lock:
-            self._is_playing = True
 
     def set_pipeline(self, pipeline) -> None:
-        """Cambia de pipeline (la mezcla en vivo o el proxy). El anterior queda retirado hasta `collect_retired`, que lo
-        cierra fuera del hilo de audio."""
-        def apply() -> None:
-            self._retired.append(self._pipeline)
-            self._pipeline = pipeline
-
-        self._interrupt(apply)
+        """Cambia de pipeline (la mezcla en vivo o el proxy) en el acto: las órdenes que siguen ya van al nuevo. Con la
+        salida sonando, el anterior se apaga con el fundido del próximo bloque. Queda retirado hasta
+        `collect_retired`, que lo cierra fuera del hilo de audio."""
+        with self._lock:
+            previous, self._pipeline = self._pipeline, pipeline
+            if self._stream is not None and self._was_sounding and self._fading_pipeline is None:
+                self._is_fading_out = True
+                self._fading_pipeline = previous
+            else:
+                self._retired.append(previous)
 
     def collect_retired(self) -> list:
         with self._lock:
@@ -254,9 +276,9 @@ class MixOutput:
             if self._is_fading_out:
                 written = min(self._fade_out_frames, frame_count)
                 envelope = np.linspace(self._gain, 0.0, written, dtype=np.float32)
-                out[:, :written] = self._pipeline.read(written) * envelope
+                out[:, :written] = (self._fading_pipeline or self._pipeline).read(written) * envelope
                 self._is_fading_out = False
-            is_restart = bool(self._pending) or not self._was_sounding
+            is_restart = self._retire_fading_pipeline() or bool(self._pending) or not self._was_sounding
             for action in self._pending:
                 action()
             self._pending.clear()
@@ -274,4 +296,6 @@ class MixOutput:
                 self._was_sounding = False
         outdata[:] = out.T
         self.blocks += 1
-        self.busy_seconds += time.perf_counter() - began
+        busy = time.perf_counter() - began
+        self.busy_seconds += busy
+        self.max_busy_seconds = max(self.max_busy_seconds, busy)
