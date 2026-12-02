@@ -390,10 +390,11 @@ def curation_payload(manifest: StemsManifest, heads: dict[str, curation.Head], r
     written = [{"key": head.key, "head": head.head, "stem": head.stem, "level_db": head.level_db,
                 "input_db": head.input_level_db, "file": f"{HEADS_DIR_NAME}/{head.stem}/{head.head}.{STEM_FORMAT}"}
                for head in heads.values() if head.band is not None]
+    discarded_keys = {entry["key"] for entry in result["discarded"]}
     discarded = list(result["discarded"]) + [
         {"key": head.key, "head": head.head, "stem": head.stem, "kind": "empty", "level_db": head.level_db,
          "reason": curation.empty_reason(head, th)}
-        for head in heads.values() if head.band is None]
+        for head in heads.values() if head.band is None and head.key not in discarded_keys]
     references = [{"key": head.key, "head": head.head, "level_db": head.level_db}
                   for head in heads.values() if head.stem == OTHERS_STEM and head.head in mega_others.GUITAR_HEADS]
     questions = [track for track in curation.iterate_tracks(result["units"]) if track["doubtful"]]
