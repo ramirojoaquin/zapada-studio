@@ -456,7 +456,7 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
                     for head, signal_out in outputs.items():
                         heads[f"{stem}/{head}"] = collect_head(stem, head, signal_out, input_db, stems_dir, th)
                     done += 1
-                    reporter.update("separate-others", done, passes_total, "passes")
+                    reporter.update("separate-others", done, passes_total, "blocks")
     separated = {entry.name: entry.rms_dbfs for entry in manifest.stems if entry.name != OTHERS_STEM}
     covered = curation.covered_heads(separated, th.separated_floor_db)
     result = curation.curate(heads, th, covered)
