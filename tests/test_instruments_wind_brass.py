@@ -87,7 +87,7 @@ def test_armonica_en_sol_corre_cinco_semitonos_por_el_camino_corto():
 def test_cromatica_usa_la_palanca_para_el_semitono_de_mas():
     options = harmonica_options(parse_note("C#4"), "C", "chromatic")
     assert any(option.slide and option.hole == 1 and option.blow for option in options)
-    assert harmonica_options(parse_note("C#4"), "C", "diatonic") == ()
+    assert harmonica_options(parse_note("C#4"), "C", "diatonic", include_bends=False) == ()
 
 
 def test_tonalidad_sugerida_cubre_la_melodia_sin_bendas():
@@ -117,3 +117,27 @@ def test_corno_doble_usa_el_gatillo_para_la_serie_de_sib():
 def test_corno_doble_sin_gatillo_no_ofrece_la_serie_de_sib():
     options = piston_fingerings(parse_note("Bb3"), parse_note("F3"), 3)
     assert options and all(not option.trigger for option in options)
+
+
+def test_benda_de_aspirar_del_agujero_1_da_do_sostenido():
+    options = harmonica_options(parse_note("C#4"), "C", "diatonic")
+    assert [(option.hole, option.blow, option.bend) for option in options] == [(1, False, True)]
+
+
+def test_benda_de_soplar_de_la_octava_alta_se_marca_como_benda():
+    options = harmonica_options(parse_note("F#6"), "C", "diatonic")
+    assert [(option.hole, option.blow, option.bend) for option in options] == [(10, True, True)]
+
+
+def test_las_bendas_se_pueden_apagar():
+    assert harmonica_options(parse_note("C#4"), "C", "diatonic", include_bends=False) == ()
+
+
+def test_los_overblows_estan_apagados_por_defecto():
+    assert harmonica_options(parse_note("C#4"), "C", "diatonic", include_overblows=False)[0].overblow is False
+    overblow = [option for option in harmonica_options(parse_note("C#4"), "C", "diatonic", include_overblows=True) if option.overblow]
+    assert [(option.hole, option.blow) for option in overblow] == [(1, True)]
+
+
+def test_la_cromatica_no_tiene_bendas_modeladas():
+    assert all(not option.bend for option in harmonica_options(parse_note("C#4"), "C", "chromatic"))
