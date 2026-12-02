@@ -7,13 +7,13 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from piano_lab.app.clock import PlaybackClock
+from zapada.app.clock import PlaybackClock
 from PySide6.QtGui import QIcon, QImage, QPainter
 
-from piano_lab.app import theme
-from piano_lab.app.i18n import install_language
-from piano_lab.score_reliability import REASON_TRANSCRIBED_AUDIO
-from piano_lab.app.score_view import OverlaySvgItem, ScoreSources, ScoreView
+from zapada.app import theme
+from zapada.app.i18n import install_language
+from zapada.score_reliability import REASON_TRANSCRIBED_AUDIO
+from zapada.app.score_view import OverlaySvgItem, ScoreSources, ScoreView
 
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"
 

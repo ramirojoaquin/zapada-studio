@@ -3,11 +3,11 @@ import pytest
 from PySide6.QtCore import QCoreApplication, QSettings
 
 from gpu_raster import video_stand_in
-from piano_lab.app.clock import PlaybackClock
-from piano_lab.app.command_palette import matches, score
-from piano_lab.app.i18n import install_language
-from piano_lab.app.settings import AppSettings
-from piano_lab.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, tooltip_for
+from zapada.app.clock import PlaybackClock
+from zapada.app.command_palette import matches, score
+from zapada.app.i18n import install_language
+from zapada.app.settings import AppSettings
+from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, tooltip_for
 
 
 @pytest.fixture(autouse=True)
@@ -63,7 +63,7 @@ def test_traduccion_al_espanol_completa(qapp):
 
 def test_barra_lateral_se_pliega_y_cambia_de_panel(qtbot):
     from PySide6.QtWidgets import QLabel
-    from piano_lab.app.sidebar import Sidebar
+    from zapada.app.sidebar import Sidebar
     barra = Sidebar()
     qtbot.addWidget(barra)
     barra.add_page("markers", "ph.bookmarks", "Markers", QLabel("a"))
@@ -77,7 +77,7 @@ def test_barra_lateral_se_pliega_y_cambia_de_panel(qtbot):
 
 
 def test_escenario_ordena_las_partes_segun_la_vista(qtbot):
-    from piano_lab.app.stage import Stage
+    from zapada.app.stage import Stage
     escenario = Stage(video_stand_in(), PlaybackClock())
     qtbot.addWidget(escenario)
     assert escenario.ordered_parts() == ("video", "score", "keyboard", "roll")
@@ -92,7 +92,7 @@ def test_escenario_ordena_las_partes_segun_la_vista(qtbot):
 
 
 def test_transporte_muestra_transposicion_y_loop(qtbot):
-    from piano_lab.app.transport import TransportBar, format_transpose
+    from zapada.app.transport import TransportBar, format_transpose
     barra = TransportBar(PlaybackClock())
     qtbot.addWidget(barra)
     assert format_transpose(2) == "+2" and format_transpose(-3) == "-3" and format_transpose(0) == "0"
@@ -106,10 +106,10 @@ def test_piano_roll_colorea_por_mano_y_si_no_usa_el_color_de_la_capa():
     import numpy as np
     from PySide6.QtCore import QRectF
     from PySide6.QtGui import QColor
-    from piano_lab.app import theme
-    from piano_lab.app.keyboard import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
-    from piano_lab.app.note_index import VisibleNotes
-    from piano_lab.app.piano_roll import UNKNOWN_VELOCITY_ALPHA, build_roll_notes
+    from zapada.app import theme
+    from zapada.app.keyboard import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
+    from zapada.app.note_index import VisibleNotes
+    from zapada.app.piano_roll import UNKNOWN_VELOCITY_ALPHA, build_roll_notes
     capa = QColor("#a78bfa")
     visibles = VisibleNotes(np.array([1.0, 1.0, 1.0, 2.0]), np.array([2.0, 2.0, 2.0, 2.5]), np.array([60, 62, 64, 65]),
                             np.array([127, 127, 127, 0]))
@@ -127,7 +127,7 @@ def test_piano_roll_colorea_por_mano_y_si_no_usa_el_color_de_la_capa():
 
 def test_panel_de_marcadores_vacio_muestra_estado_centrado_y_boton_principal(qtbot):
     from PySide6.QtWidgets import QPushButton
-    from piano_lab.app.panels import MarkersPanel
+    from zapada.app.panels import MarkersPanel
     panel = MarkersPanel()
     qtbot.addWidget(panel)
     assert panel.list_area.is_empty_shown()
@@ -138,7 +138,7 @@ def test_panel_de_marcadores_vacio_muestra_estado_centrado_y_boton_principal(qtb
 def test_teclado_superpuesto_no_dibuja_teclas_en_reposo(qtbot):
     from PySide6.QtCore import QSize
     from gpu_raster import render_scene
-    from piano_lab.app.keyboard import KeyboardWidget
+    from zapada.app.keyboard import KeyboardWidget
     teclado = KeyboardWidget()
     qtbot.addWidget(teclado)
     teclado.resize(QSize(880, 100))
@@ -150,8 +150,8 @@ def test_teclado_superpuesto_no_dibuja_teclas_en_reposo(qtbot):
 
 
 def test_la_linea_de_tiempo_repinta_solo_si_el_cabezal_cambia_de_pixel(qtbot, monkeypatch):
-    from piano_lab.app.clock import PlaybackClock
-    from piano_lab.app.timeline import TimelineWidget
+    from zapada.app.clock import PlaybackClock
+    from zapada.app.timeline import TimelineWidget
 
     clock = PlaybackClock(duration=1000.0)
     timeline = TimelineWidget(clock)
@@ -169,7 +169,7 @@ def test_la_linea_de_tiempo_repinta_solo_si_el_cabezal_cambia_de_pixel(qtbot, mo
 
 
 def test_cada_parte_del_escenario_se_cierra_con_su_boton(qtbot):
-    from piano_lab.app.stage import Stage
+    from zapada.app.stage import Stage
     escenario = Stage(video_stand_in(), PlaybackClock())
     qtbot.addWidget(escenario)
     escenario.show()
@@ -185,7 +185,7 @@ def test_cada_parte_del_escenario_se_cierra_con_su_boton(qtbot):
 
 
 def test_los_botones_de_cerrar_ocultan_el_panel_y_sincronizan_el_atajo(qtbot):
-    from piano_lab.app.main_window import MainWindow
+    from zapada.app.main_window import MainWindow
     ventana = MainWindow()
     qtbot.addWidget(ventana)
     ventana.show()

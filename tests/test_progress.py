@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from piano_lab import progress
-from piano_lab.progress import PREFIX, PlannedStep, ProgressReporter, ProtocolError, parse_line
+from zapada import progress
+from zapada.progress import PREFIX, PlannedStep, ProgressReporter, ProtocolError, parse_line
 
 
 class FakeClock:

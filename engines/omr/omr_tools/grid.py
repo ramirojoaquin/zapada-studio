@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from statistics import median
 
-from piano_lab.errors import CodedError
+from zapada.errors import CodedError
 
 MIN_DURATION = Fraction(1, 4)  # una semicorchea, en negras
 DUPLE_DIVISIONS = 4

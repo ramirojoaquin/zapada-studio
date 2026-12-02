@@ -5,13 +5,13 @@ import pytest
 from PySide6.QtCore import QSettings, QTimer
 from PySide6.QtWidgets import QApplication
 
-from piano_lab.app import work_loader
-from piano_lab.app.about_dialog import COMPONENTS, AboutDialog, read_version
-from piano_lab.app.command_palette import CommandPalette
-from piano_lab.app.help_dialog import HelpDialog
-from piano_lab.app.i18n import install_language
-from piano_lab.app.main_window import MainWindow
-from piano_lab.app.settings import AppSettings
+from zapada.app import work_loader
+from zapada.app.about_dialog import COMPONENTS, AboutDialog, read_version
+from zapada.app.command_palette import CommandPalette
+from zapada.app.help_dialog import HelpDialog
+from zapada.app.i18n import install_language
+from zapada.app.main_window import MainWindow
+from zapada.app.settings import AppSettings
 
 
 @pytest.fixture(autouse=True)

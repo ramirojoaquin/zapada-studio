@@ -4,7 +4,7 @@ from pathlib import Path
 
 import mido
 
-from piano_lab.midi_quantization import is_quantized
+from zapada.midi_quantization import is_quantized
 
 TICKS_PER_BEAT = 480
 SIXTEENTH = TICKS_PER_BEAT // 4

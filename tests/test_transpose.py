@@ -11,17 +11,17 @@ from PySide6.QtGui import QImage
 from PySide6.QtTest import QTest
 
 from gpu_raster import render_scene
-from piano_lab.app import work_loader
-from piano_lab.app.clock import PlaybackClock
-from piano_lab.app.falling_roll import FallingRollWidget, build_note_quads
-from piano_lab.app.i18n import install_language
-from piano_lab.app.key_geometry import KeyGeometry
-from piano_lab.app.keyboard import HandNoteIndex, KeyboardWidget
-from piano_lab.app.notes_statistics import compute_statistics
-from piano_lab.app.piano_roll import KEYBOARD_WIDTH, PianoRollWidget, RollLayer
-from piano_lab.app.settings import AppSettings
-from piano_lab.app.spectrogram import SpectrogramInfo, SpectrogramTiles, bin_columns, key_centers
-from piano_lab.notes_io import hands_file_for, read_hand_overrides, read_midi_file, write_midi_file, write_notes_file
+from zapada.app import work_loader
+from zapada.app.clock import PlaybackClock
+from zapada.app.falling_roll import FallingRollWidget, build_note_quads
+from zapada.app.i18n import install_language
+from zapada.app.key_geometry import KeyGeometry
+from zapada.app.keyboard import HandNoteIndex, KeyboardWidget
+from zapada.app.notes_statistics import compute_statistics
+from zapada.app.piano_roll import KEYBOARD_WIDTH, PianoRollWidget, RollLayer
+from zapada.app.settings import AppSettings
+from zapada.app.spectrogram import SpectrogramInfo, SpectrogramTiles, bin_columns, key_centers
+from zapada.notes_io import hands_file_for, read_hand_overrides, read_midi_file, write_midi_file, write_notes_file
 from PySide6.QtGui import QColor
 
 NOTES = [
@@ -198,8 +198,8 @@ def make_work(root: Path) -> Path:
 
 @pytest.fixture
 def view(qtbot, tmp_path):
-    from piano_lab.app.jobs import JobQueue
-    from piano_lab.app.work_view import WorkView
+    from zapada.app.jobs import JobQueue
+    from zapada.app.work_view import WorkView
 
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     widget = WorkView(JobQueue(), settings)

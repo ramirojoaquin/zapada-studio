@@ -4,12 +4,12 @@ from PySide6.QtCore import QObject, QPoint, QSettings, Signal
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtWidgets import QApplication, QWidget
 
-from piano_lab.app.clock import PlaybackClock
-from piano_lab.app.player import (DEFAULT_LISTENING_MODE, DEFAULT_MIX_BALANCE, DEFAULT_SPEED_PERCENT,
+from zapada.app.clock import PlaybackClock
+from zapada.app.player import (DEFAULT_LISTENING_MODE, DEFAULT_MIX_BALANCE, DEFAULT_SPEED_PERCENT,
                                   DEFAULT_VOLUME_PERCENT, ListeningMode)
-from piano_lab.app.practice import DEFAULT_REPETITIONS, DEFAULT_START_PERCENT, DEFAULT_STEP_PERCENT
-from piano_lab.app.reset_default import reset_hint
-from piano_lab.app.view_state import DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_SPECTROGRAM_OPACITY_PERCENT
+from zapada.app.practice import DEFAULT_REPETITIONS, DEFAULT_START_PERCENT, DEFAULT_STEP_PERCENT
+from zapada.app.reset_default import reset_hint
+from zapada.app.view_state import DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_SPECTROGRAM_OPACITY_PERCENT
 
 
 @pytest.fixture(autouse=True)
@@ -28,7 +28,7 @@ def assert_pista(*widgets: QWidget) -> None:
 
 @pytest.fixture
 def transporte(qtbot):
-    from piano_lab.app.transport import TransportBar
+    from zapada.app.transport import TransportBar
     barra = TransportBar(PlaybackClock())
     qtbot.addWidget(barra)
     return barra
@@ -76,7 +76,7 @@ def test_que_se_escucha_vuelve_a_original(transporte, qtbot):
 
 
 def test_barra_de_notas_restaura_opacidad_anticipacion_y_vista(qtbot):
-    from piano_lab.app.stage import RollToolbar
+    from zapada.app.stage import RollToolbar
     barra = RollToolbar()
     qtbot.addWidget(barra)
     barra.spectrogram_slider.setValue(30)
@@ -102,7 +102,7 @@ def test_barra_de_notas_restaura_opacidad_anticipacion_y_vista(qtbot):
 
 
 def test_practica_restaura_los_tres_campos(qtbot):
-    from piano_lab.app.panels import PracticePanel
+    from zapada.app.panels import PracticePanel
 
     class Senales(QObject):
         practice_changed = Signal()
@@ -127,7 +127,7 @@ def test_practica_restaura_los_tres_campos(qtbot):
 
 
 def test_balance_vuelve_al_centro(qtbot):
-    from piano_lab.app.panels import AudioPanel
+    from zapada.app.panels import AudioPanel
     panel = AudioPanel()
     qtbot.addWidget(panel)
     panel.balance_slider.setValue(5)
@@ -138,7 +138,7 @@ def test_balance_vuelve_al_centro(qtbot):
 
 
 def test_ajustes_restauran_la_anticipacion(qtbot, tmp_path):
-    from piano_lab.app.settings import AppSettings, SettingsDialog
+    from zapada.app.settings import AppSettings, SettingsDialog
     ajustes = AppSettings(QSettings(str(tmp_path / "ajustes.ini"), QSettings.Format.IniFormat))
     dialogo = SettingsDialog(ajustes)
     qtbot.addWidget(dialogo)

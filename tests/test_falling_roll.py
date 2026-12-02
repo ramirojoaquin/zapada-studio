@@ -6,19 +6,19 @@ import time
 import numpy as np
 import pytest
 
-from piano_lab.errors import CodedError
+from zapada.errors import CodedError
 from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtGui import QImage, QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from gpu_raster import CapturingRenderer, render_scene
-from piano_lab.app.clock import PlaybackClock
-from piano_lab.app.gpu import QuadBatch
-from piano_lab.app.falling_roll import FallingRollWidget
-from piano_lab.app.work_loader import load_measure_times
-from piano_lab.app.key_geometry import ManualAlignment
-from piano_lab.app.keyboard import HandNoteIndex, KeyboardWidget, VisualPalette
+from zapada.app.clock import PlaybackClock
+from zapada.app.gpu import QuadBatch
+from zapada.app.falling_roll import FallingRollWidget
+from zapada.app.work_loader import load_measure_times
+from zapada.app.key_geometry import ManualAlignment
+from zapada.app.keyboard import HandNoteIndex, KeyboardWidget, VisualPalette
 
 # Teclado de un video de 1920 px: centro de La0 en 3,4 px y paso de 37,35 px por tecla blanca.
 MANUAL = ManualAlignment(-15.275 / 1920, (-15.275 + 52 * 37.35) / 1920)

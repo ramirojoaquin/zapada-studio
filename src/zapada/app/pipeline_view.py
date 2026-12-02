@@ -1,0 +1,622 @@
+"""Los pasos de una obra en el panel de trabajos, en una sola columna: cada paso con su estado leído del disco
+(hecho y cuándo, falta, desactualizado, no corresponde), lo que la cola agrega (en cola, corriendo, falló la última
+vez) y su acción: correr, rehacer (con confirmación en el lugar que dice qué se reemplaza), reintentar o cancelar.
+Al hacer clic en un paso se despliega lo que hizo la última vez: sus subpasos y el log, que se puede descargar.
+"""
+from __future__ import annotations
+
+from datetime import datetime
+from pathlib import Path
+
+from PySide6.QtCore import QCoreApplication, Qt, QTimer, Signal
+from PySide6.QtWidgets import (
+    QFileDialog, QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget,
+)
+
+from zapada import pipeline
+from zapada.app import theme
+from zapada.app.controls import ElidedLabel, IconButton
+from zapada.app.error_messages import error_text
+from zapada.app.file_filters import score_file_filters
+from zapada.app.icons import icon
+from zapada.app.import_quality import read_quality
+from zapada.app.job_widgets import LogView, StepList, make_label, set_property, set_text, small_button
+from zapada.app.live_text import bind_text, on_language_change
+from zapada.app.jobs import Job, JobQueue, JobStatus
+from zapada.app.pipeline_runner import PipelineRunner
+from zapada.app.progress_track import ProgressTrack, StatusGlyph
+from zapada.app.step_labels import REMAINING_STEPS_LABEL, format_clock, format_device, format_remaining, stage_label
+from zapada.pipeline import STAGES, StageState, StageStatus
+from zapada.work import WorkPaths
+
+MAX_LISTED_FILES = 4
+STAGE_ICONS = {
+    StageStatus.DONE: ("ph.check-circle-fill", theme.SUCCESS),
+    StageStatus.OUTDATED: ("ph.warning-circle-fill", theme.ACCENT),
+    StageStatus.NOT_APPLICABLE: ("ph.minus-circle", theme.TEXT_FAINT),
+    "failed": ("ph.x-circle-fill", theme.DANGER),
+}
+
+
+def translate(context: str, text: str) -> str:
+    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto")."""
+    return QCoreApplication.translate(context, text)
+
+
+def ask_score_file(parent: QWidget) -> Path | None:
+    """Pide el archivo de una partitura (impresa o en notación digital) para import-score."""
+    path, _filter = QFileDialog.getOpenFileName(parent, translate("PipelineView", "Import score"), str(Path.home()),
+                                                score_file_filters())
+    return Path(path) if path else None
+
+
+def format_when(moment: datetime, today: datetime | None = None) -> str:
+    today = today or datetime.now()
+    if moment.date() == today.date():
+        return translate("PipelineView", "today at {time}").format(time=moment.strftime("%H:%M"))
+    return moment.strftime("%d/%m/%Y %H:%M")
+
+
+def describe_files(paths: list[Path], root: Path) -> str:
+    names = [str(path.relative_to(root)) if path.is_relative_to(root) else path.name for path in paths]
+    if len(names) > MAX_LISTED_FILES:
+        extra = len(names) - MAX_LISTED_FILES
+        names = names[:MAX_LISTED_FILES] + [translate("PipelineView", "{count} more").format(count=extra)]
+    return ", ".join(names)
+
+
+def not_applicable_texts(reason: str) -> tuple[str, str]:
+    """(estado, ayuda) de un paso que esta obra no puede correr, según por qué."""
+    if reason in (pipeline.REASON_MIDI_NO_AUDIO, pipeline.REASON_SCORE_NO_AUDIO):
+        return (translate("PipelineView", "This work has no rendered audio"),
+                translate("PipelineView", "Install fluidsynth and a General MIDI soundfont, then import the file again"))
+    if reason == pipeline.REASON_SCORE_NOTES:
+        return (translate("PipelineView", "The notes come from the score"),
+                translate("PipelineView", "A score work already has its notes and its score: there is nothing to "
+                                          "transcribe or draw"))
+    if reason == pipeline.REASON_NO_MODE:
+        return (translate("PipelineView", "This work has no separated instruments"),
+                translate("PipelineView", "Use \"Separate instruments\" in the Work panel to separate them"))
+    if reason == pipeline.REASON_MODE_NO_SEPARATION:
+        return (translate("PipelineView", "This kind of work is not separated"),
+                translate("PipelineView", "Piano solo and orchestra works are transcribed from the whole audio"))
+    if reason == pipeline.REASON_BAND_USES_STEM:
+        return (translate("PipelineView", "The notes come from the separated piano"),
+                translate("PipelineView", "In a band work the piano is separated first and transcribed alone"))
+    if reason == pipeline.REASON_PIANO_STEM_SILENT:
+        return (translate("PipelineView", "The separated piano is silent"),
+                translate("PipelineView", "There is no piano to transcribe in this recording"))
+    if reason == pipeline.REASON_NOT_AUDIO:
+        return (translate("PipelineView", "This work has no audio to separate"),
+                translate("PipelineView", "Only works with a recording can be separated"))
+    return (translate("PipelineView", "The notes come from the MIDI file"),
+            translate("PipelineView", "A MIDI work already has its notes: there is nothing to transcribe"))
+
+
+def describe_requirements(missing: list[str]) -> str:
+    steps = ", ".join(stage_label(stage) for stage in missing)
+    return translate("PipelineView", "Needs {steps} first").format(steps=steps)
+
+
+def redo_message(paths: WorkPaths, stage: str) -> str:
+    impact = pipeline.redo_impact(paths, stage)
+    parts = []
+    if impact.backed_up:
+        parts.append(translate("PipelineView", "Replaces {files}. A copy goes to Transcripcion/backups first.").format(
+            files=describe_files(list(impact.backed_up), paths.root)))
+    if impact.replaced_without_backup:
+        parts.append(translate("PipelineView", "{files} are made again from the source, without a copy.").format(
+            files=describe_files(list(impact.replaced_without_backup), paths.root)))
+    return " ".join(parts) or translate("PipelineView", "There is nothing to replace.")
+
+
+class ClickArea(QWidget):
+    """Zona que avisa un clic izquierdo suelto sobre ella o sobre sus etiquetas; los botones de adentro lo consumen."""
+
+    clicked = Signal()
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def mouseReleaseEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
+            self.clicked.emit()
+        super().mouseReleaseEvent(event)
+
+
+def describe_done(state: StageState, last_job: Job | None, now: float) -> str:
+    """"Done today at 13:50 in 0:22": cuándo terminó y cuánto tardó la última corrida, si la cola la conoce."""
+    text = translate("PipelineView", "Done {when}").format(when=format_when(state.produced_at))
+    elapsed = last_job.elapsed(now) if last_job is not None and last_job.status == JobStatus.DONE else None
+    if elapsed is not None:
+        text += " " + translate("PipelineView", "in {duration}").format(duration=format_clock(elapsed))
+    if state.note_source:
+        text += "  ·  " + translate("PipelineView", "from the {source} notes").format(source=state.note_source)
+    return text
+
+
+def describe_running(job: Job, now: float) -> str:
+    """"Running 45% · 0:12 left"; sin avance medido, solo "Running"."""
+    fraction = job.overall_fraction() if job.steps else None
+    if fraction is None:
+        text = translate("PipelineView", "Running")
+    else:
+        text = translate("PipelineView", "Running {percent}%").format(percent=int(fraction * 100))
+    device = format_device(next((step.device for step in job.steps if step.device), ""))
+    remaining = format_remaining(job.remaining(now))
+    return "  ·  ".join(part for part in (text, device, remaining) if part)
+
+
+def describe_failure(job: Job) -> str:
+    if job.error:
+        return translate("PipelineView", "Failed: {error}").format(error=error_text(job.error))
+    return translate("PipelineView", "Failed")
+
+
+class StageRow(QFrame):
+    """Un paso de la obra: ícono de estado, nombre, una línea de estado, la barra mientras corre y su acción.
+    Un clic en la fila despliega los subpasos y el log de la última corrida."""
+
+    run_requested = Signal(str)
+    cancel_requested = Signal(object)
+    expanded_changed = Signal(bool)
+
+    def __init__(self, stage: str, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("StageRow")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.stage = stage
+        self.job: Job | None = None
+        self.failed_job: Job | None = None
+        self.detail_job: Job | None = None
+        self.last_now = 0.0
+        self.glyph = StatusGlyph(18)
+        self.label = ElidedLabel()
+        self.label.setText(stage_label(stage))
+        self.label.setObjectName("StageLabel")
+        self.status = ElidedLabel()
+        self.status.setObjectName("StageStatus")
+        self.action = small_button(translate("PipelineView", "Run"))
+        self.action.setMinimumWidth(self._widest_action_width())
+        self.action.clicked.connect(self._on_action)
+        self.chevron = IconButton("ph.caret-right", lambda: translate("PipelineView", "Show what the last run did"),
+                                  size=22)
+        self.chevron.clicked.connect(self.toggle_expanded)
+        titles = QVBoxLayout()
+        titles.setContentsMargins(0, 0, 0, 0)
+        titles.setSpacing(1)
+        titles.addWidget(self.label)
+        titles.addWidget(self.status)
+        self.header_area = ClickArea()
+        self.header_area.clicked.connect(self.toggle_expanded)
+        header = QHBoxLayout(self.header_area)
+        header.setContentsMargins(0, 0, 0, 0)
+        header.setSpacing(theme.SPACE_2)
+        header.addWidget(self.glyph, 0, Qt.AlignmentFlag.AlignVCenter)
+        header.addLayout(titles, 1)
+        header.addWidget(self.action)
+        header.addWidget(self.chevron)
+        self.track = ProgressTrack(3)
+        self.track_box = QWidget()
+        track_layout = QVBoxLayout(self.track_box)
+        track_layout.setContentsMargins(18 + theme.SPACE_2, 0, 22 + theme.SPACE_2, 0)
+        track_layout.addWidget(self.track)
+        self.steps = StepList()
+        self.log: LogView | None = None
+        self.no_run_label = make_label("Caption")
+        bind_text(self.no_run_label, lambda: translate("PipelineView", "This step has not run since the app opened."))
+        self.detail_box = QWidget()
+        self.detail_layout = QVBoxLayout(self.detail_box)
+        self.detail_layout.setContentsMargins(18 + theme.SPACE_2, theme.SPACE_1, 0, 0)
+        self.detail_layout.setSpacing(theme.SPACE_2)
+        self.quality_label = make_label("Caption")
+        self.quality_label.setWordWrap(True)
+        self.detail_layout.addWidget(self.quality_label)
+        self.detail_layout.addWidget(self.no_run_label)
+        self.detail_layout.addWidget(self.steps)
+        self.confirm_box = QFrame()
+        self.confirm_box.setObjectName("ConfirmStrip")
+        self.confirm_box.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.confirm_text = QLabel()
+        self.confirm_text.setObjectName("ConfirmText")
+        self.confirm_text.setWordWrap(True)
+        self.keep_button = small_button(lambda: translate("PipelineView", "Keep"), variant="ghost")
+        self.confirm_button = small_button(lambda: translate("PipelineView", "Redo"), "ph.arrow-counter-clockwise",
+                                           "primary")
+        self.keep_button.clicked.connect(self.hide_confirmation)
+        self.confirm_button.clicked.connect(self._confirm_redo)
+        confirm_buttons = QHBoxLayout()
+        confirm_buttons.addStretch(1)
+        confirm_buttons.addWidget(self.keep_button)
+        confirm_buttons.addWidget(self.confirm_button)
+        confirm_layout = QVBoxLayout(self.confirm_box)
+        confirm_layout.setContentsMargins(theme.SPACE_3, theme.SPACE_2, theme.SPACE_2, theme.SPACE_2)
+        confirm_layout.setSpacing(theme.SPACE_2)
+        confirm_layout.addWidget(self.confirm_text)
+        confirm_layout.addLayout(confirm_buttons)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_2, theme.SPACE_2, theme.SPACE_2, theme.SPACE_2)
+        layout.setSpacing(theme.SPACE_2)
+        layout.addWidget(self.header_area)
+        layout.addWidget(self.track_box)
+        layout.addWidget(self.confirm_box)
+        layout.addWidget(self.detail_box)
+        self.track_box.hide()
+        self.confirm_box.hide()
+        self.detail_box.hide()
+        self.mode = "run"
+        self.paths: WorkPaths | None = None
+        on_language_change(self, self._retranslate)
+
+    @property
+    def is_expanded(self) -> bool:
+        return not self.detail_box.isHidden()
+
+    def toggle_expanded(self) -> None:
+        self.set_expanded(not self.is_expanded)
+
+    def set_expanded(self, is_expanded: bool) -> None:
+        if is_expanded == self.is_expanded:
+            return
+        self.detail_box.setVisible(is_expanded)
+        self.chevron.setIcon(icon("ph.caret-down" if is_expanded else "ph.caret-right"))
+        if is_expanded:
+            self._show_detail(self.last_now)
+        self.expanded_changed.emit(is_expanded)
+
+    def open_log(self) -> None:
+        """Despliega la fila y abre el log de la última corrida."""
+        self.set_expanded(True)
+        if self.log is not None:
+            self.log.set_open(True)
+
+    def append_log(self, job: Job, text: str) -> None:
+        if self.log is not None and self.log.job is job:
+            self.log.append(text)
+
+    def _show_detail(self, now: float) -> None:
+        """Los subpasos y el log del trabajo vigente del paso o, si no hay, de la última corrida."""
+        job = self.detail_job
+        self._show_quality()
+        self.no_run_label.setVisible(job is None)
+        self.steps.setVisible(job is not None)
+        if self.log is not None:
+            self.log.setVisible(job is not None)
+        if job is None:
+            return
+        self.steps.refresh(job, now)
+        if self.log is None:
+            self.log = LogView(job)
+            self.detail_layout.addWidget(self.log)
+            self.log.show()
+        self.log.set_job(job)
+
+    def _show_quality(self) -> None:
+        """En el paso de importar partitura, el informe de la lectura óptica (compases reparados, tresillos, notas)."""
+        quality = read_quality(self.paths) if self.stage == "import-score" and self.paths is not None else None
+        self.quality_label.setVisible(quality is not None and quality.has_repairs)
+        if quality is not None and quality.has_repairs:
+            self.quality_label.setText(quality.detail() + ("\n" + quality.warning() if quality.warning() else ""))
+
+    def _retranslate(self) -> None:
+        """El título del paso, el ancho de la columna de acciones y el aviso de rehacer, en el idioma nuevo; el
+        estado y la acción los reescribe `show_state` cuando la vista se refresca."""
+        self.label.setText(stage_label(self.stage))
+        self.label.update()
+        self.action.setMinimumWidth(self._widest_action_width())
+        if self.confirm_box.isVisible() and self.paths is not None:
+            self.confirm_text.setText(redo_message(self.paths, self.stage))
+
+    def _widest_action_width(self) -> int:
+        """Ancho de la columna de acciones: el del texto más largo (Run..., Redo, Retry, Cancel), para que los
+        botones de todas las filas queden alineados contra el borde derecho aunque cambie su texto."""
+        self.action.ensurePolished()
+        widths = []
+        for text in (translate("PipelineView", "Run..."), translate("PipelineView", "Redo"),
+                     translate("PipelineView", "Retry"), translate("PipelineView", "Cancel")):
+            self.action.setText(text)
+            widths.append(self.action.sizeHint().width())
+        self.action.setText(translate("PipelineView", "Run"))
+        return max(widths)
+
+    def show_state(self, paths: WorkPaths, state: StageState, job: Job | None, failed_job: Job | None,
+                   blocked_reason: str, now: float, last_job: Job | None = None) -> None:
+        """job es el trabajo en cola o corriendo de este paso; failed_job, la última corrida si falló después
+        de la última salida en disco; last_job, la última corrida sea cual sea; blocked_reason, por qué no se
+        puede correr todavía ("" si se puede)."""
+        self.paths, self.job, self.failed_job = paths, job, failed_job
+        self.detail_job = job or last_job
+        self.last_now = now
+        if job is not None:
+            self.hide_confirmation()
+            self._show_job(job, now)
+        elif failed_job is not None:
+            self.glyph.set_icon(*STAGE_ICONS["failed"])
+            set_text(self.status, describe_failure(failed_job))
+            self.status.setToolTip(self.status.text())
+            self._set_tone("failed")
+        else:
+            self._show_disk_state(state, blocked_reason, last_job, now)
+        self.track_box.setVisible(job is not None and job.status == JobStatus.RUNNING)
+        self._set_action(state, job, failed_job, blocked_reason)
+        if self.is_expanded:
+            self._show_detail(now)
+        self.status.update()
+        self.label.update()
+
+    def _show_job(self, job: Job, now: float) -> None:
+        if job.status == JobStatus.QUEUED:
+            self.glyph.set_state(JobStatus.QUEUED)
+            set_text(self.status, translate("PipelineView", "Queued"))
+            self._set_tone("queued")
+            return
+        fraction = job.overall_fraction()
+        self.glyph.set_state(JobStatus.RUNNING, fraction)
+        self.track.set_state(fraction if job.steps else None)
+        set_text(self.status, describe_running(job, now))
+        self._set_tone("running")
+        if self.is_expanded:
+            self.steps.refresh(job, now)
+
+    def _show_disk_state(self, state: StageState, blocked_reason: str, last_job: Job | None, now: float) -> None:
+        if state.status in STAGE_ICONS:
+            self.glyph.set_icon(*STAGE_ICONS[state.status])
+        else:
+            self.glyph.set_state(None)
+        self.status.setToolTip("")
+        if state.status == StageStatus.DONE:
+            text = describe_done(state, last_job, now)
+        elif state.status == StageStatus.OUTDATED:
+            name = state.newer_input.name if state.newer_input else ""
+            text = translate("PipelineView", "Outdated: {file} changed after it").format(file=name)
+        elif state.status == StageStatus.NOT_APPLICABLE:
+            text = not_applicable_texts(state.reason)[0]
+        else:
+            text = translate("PipelineView", "Not run")
+            if blocked_reason:
+                text += f"  ·  {blocked_reason}"
+        set_text(self.status, text)
+        self._set_tone(state.status.value)
+
+    def _set_action(self, state: StageState, job: Job | None, failed_job: Job | None, blocked_reason: str) -> None:
+        self.action.setEnabled(True)
+        self.action.setToolTip("")
+        if job is not None:
+            self.mode = "cancel"
+            set_text(self.action, translate("PipelineView", "Cancel"))
+            set_property(self.action, "variant", "danger")
+            return
+        has_outputs = state.status in (StageStatus.DONE, StageStatus.OUTDATED)
+        if failed_job is not None:
+            self.mode = "redo" if has_outputs else "run"
+            set_text(self.action, translate("PipelineView", "Retry"))
+        elif has_outputs:
+            self.mode = "redo"
+            set_text(self.action, translate("PipelineView", "Redo"))
+        else:
+            self.mode = "run"
+            is_asking = self.stage == "import-score"
+            set_text(self.action, translate("PipelineView", "Run...") if is_asking else translate("PipelineView", "Run"))
+        set_property(self.action, "variant", "")
+        if state.status == StageStatus.NOT_APPLICABLE:
+            self.action.setEnabled(False)
+            self.action.setToolTip(not_applicable_texts(state.reason)[1])
+        elif blocked_reason and (not has_outputs or self.stage == "fetch"):
+            self.action.setEnabled(False)
+            self.action.setToolTip(blocked_reason)
+        elif self.mode == "redo":
+            self.action.setToolTip(translate("PipelineView", "Runs it again; you confirm first what gets replaced"))
+
+    def _set_tone(self, tone: str) -> None:
+        set_property(self, "tone", tone)
+        set_property(self.label, "tone", tone)
+
+    def _on_action(self) -> None:
+        if self.mode == "cancel":
+            self.cancel_requested.emit(self.job)
+        elif self.mode == "redo":
+            self.show_confirmation()
+        else:
+            self.run_requested.emit(self.stage)
+
+    def show_confirmation(self) -> None:
+        if self.paths is None:
+            return
+        self.confirm_text.setText(redo_message(self.paths, self.stage))
+        self.confirm_box.show()
+        self.action.setEnabled(False)
+
+    def hide_confirmation(self) -> None:
+        if self.confirm_box.isVisible() or not self.action.isEnabled():
+            self.confirm_box.hide()
+            self.action.setEnabled(True)
+
+    def _confirm_redo(self) -> None:
+        self.hide_confirmation()
+        self.run_requested.emit(self.stage)
+
+
+class PipelineView(QWidget):
+    """Los pasos de una obra, en una columna: la abierta o la elegida en la biblioteca."""
+
+    task_requested = Signal(object)
+    import_requested = Signal(object)
+
+    def __init__(self, queue: JobQueue, runner: PipelineRunner, clock, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.queue = queue
+        self.runner = runner
+        self.clock = clock
+        self.root: Path | None = None
+        self.title = ""
+        self.title_label = ElidedLabel()
+        self.title_label.setObjectName("JobTitle")
+        self.caption = make_label("Muted")
+        bind_text(self.caption, lambda: translate("PipelineView", "Steps of this work"))
+        self.remaining_button = small_button(lambda: translate("PipelineRunner", REMAINING_STEPS_LABEL), "ph.play",
+                                             "primary")
+        self.remaining_button.clicked.connect(self.run_remaining)
+        self.progress_button = small_button(lambda: translate("PipelineView", "Show progress"), "ph.arrow-line-down",
+                                            "ghost")
+        self.progress_button.clicked.connect(self._show_import_progress)
+        titles = QVBoxLayout()
+        titles.setContentsMargins(0, 0, 0, 0)
+        titles.setSpacing(1)
+        titles.addWidget(self.title_label)
+        titles.addWidget(self.caption)
+        self.header = QWidget()
+        header_layout = QHBoxLayout(self.header)
+        header_layout.setContentsMargins(0, 0, 0, 0)
+        header_layout.setSpacing(theme.SPACE_3)
+        header_layout.addLayout(titles, 1)
+        header_layout.addWidget(self.progress_button, 0, Qt.AlignmentFlag.AlignVCenter)
+        header_layout.addWidget(self.remaining_button, 0, Qt.AlignmentFlag.AlignVCenter)
+        self.rows = {stage.id: StageRow(stage.id) for stage in STAGES}
+        rows_box = QWidget()
+        rows_layout = QVBoxLayout(rows_box)
+        rows_layout.setContentsMargins(0, 0, theme.SPACE_2, 0)
+        rows_layout.setSpacing(2)
+        for row in self.rows.values():
+            rows_layout.addWidget(row)
+            row.run_requested.connect(self.run_stage)
+            row.cancel_requested.connect(self._cancel)
+        rows_layout.addStretch(1)
+        self.scroll = QScrollArea()
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.scroll.setWidget(rows_box)
+        self.content = QWidget()
+        content_layout = QVBoxLayout(self.content)
+        content_layout.setContentsMargins(0, 0, 0, 0)
+        content_layout.setSpacing(theme.SPACE_3)
+        content_layout.addWidget(self.header)
+        content_layout.addWidget(self.scroll, 1)
+        self.empty = make_label("Muted")
+        bind_text(self.empty, lambda: translate("PipelineView", "Open a work, or choose \"Show steps\" on a work in "
+                                                "the library, to see its steps here."))
+        self.empty.setWordWrap(True)
+        self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self.content, 1)
+        layout.addWidget(self.empty, 1)
+        self.content.hide()
+        queue.job_added.connect(self._on_job_event)
+        queue.job_finished.connect(self._on_job_event)
+        queue.jobs_removed.connect(lambda _jobs: self.refresh())
+        queue.job_changed.connect(self._on_job_changed)
+        queue.log_appended.connect(self._on_log_appended)
+        on_language_change(self, self.refresh)
+
+    def set_work(self, root: Path | None, title: str = "") -> None:
+        is_same_work = root == self.root
+        self.root = root
+        self.title = title or (root.name if root is not None else "")
+        self.content.setVisible(root is not None)
+        self.empty.setVisible(root is None)
+        if root is None:
+            return
+        set_text(self.title_label, self.title)
+        self.title_label.update()
+        for row in self.rows.values():
+            row.hide_confirmation()
+            if not is_same_work:
+                row.set_expanded(False)
+        self.refresh()
+
+    def refresh(self) -> None:
+        """Vuelve a leer el estado del disco (unas decenas de stat) y lo combina con la cola."""
+        if self.root is None:
+            return
+        paths = WorkPaths(self.root)
+        has_source = bool(pipeline.read_work_document(paths).get("source_url"))
+        states = self.runner.states(self.root)
+        scheduled = self.queue.active_stages(self.root)
+        now = self.clock()
+        for stage_id, row in self.rows.items():
+            state = states[stage_id]
+            job = self.queue.active_job(self.root, stage_id)
+            last = self.queue.last_job(self.root, stage_id)
+            is_failure = last is not None and last.status == JobStatus.FAILED and (
+                state.produced_at is None or (last.finished_wall is not None and
+                                              last.finished_wall > state.produced_at))
+            missing = pipeline.missing_requirements(stage_id, states, scheduled)
+            reason = describe_requirements(missing) if missing else ""
+            if stage_id == "fetch" and not has_source:
+                reason = translate("PipelineView", "The work does not say where its video came from")
+            row.show_state(paths, state, job, last if is_failure else None, reason, now, last)
+        plan = pipeline.plan_remaining(states, scheduled)
+        self.remaining_button.setVisible(bool(plan.steps))
+        if plan.steps:
+            steps = ", ".join(stage_label(step) for step in plan.steps)
+            self.remaining_button.setToolTip(translate("PipelineView", "Runs in order: {steps}").format(steps=steps))
+        self.progress_button.setVisible(self.queue.active_job(self.root, "fetch") is not None)
+
+    def tick(self) -> None:
+        """Una vez por segundo con el panel a la vista: tiempos de lo que corre."""
+        if self.root is None:
+            return
+        now = self.clock()
+        for row in self.rows.values():
+            if row.job is not None and row.job.status == JobStatus.RUNNING:
+                row._show_job(row.job, now)
+
+    def reveal_job(self, job: Job, open_log: bool = False) -> None:
+        """Despliega el paso de este trabajo (con su log abierto si se pide) y lo trae a la vista."""
+        row = self.rows.get(job.stage)
+        if self.root is None or job.work_root != self.root or row is None:
+            return
+        if open_log:
+            row.open_log()
+        else:
+            row.set_expanded(True)
+        QTimer.singleShot(0, lambda: self.scroll.ensureWidgetVisible(row, 0, theme.SPACE_3))
+
+    def _on_job_event(self, job: Job) -> None:
+        if self.root is not None and job.work_root == self.root:
+            self.refresh()
+
+    def _on_job_changed(self, job: Job) -> None:
+        if self.root is None or job.work_root != self.root:
+            return
+        row = self.rows.get(job.stage)
+        if row is None:
+            return
+        if row.job is not job or job.status != JobStatus.RUNNING:
+            self.refresh()
+            return
+        row._show_job(job, self.clock())
+        row.track_box.setVisible(True)
+
+    def _on_log_appended(self, job: Job, text: str) -> None:
+        row = self.rows.get(job.stage)
+        if row is not None and job.work_root == self.root:
+            row.append_log(job, text)
+
+    def _show_import_progress(self) -> None:
+        job = self.queue.active_job(self.root, "fetch") if self.root is not None else None
+        if job is not None:
+            self.import_requested.emit(job)
+
+    def run_stage(self, stage: str) -> None:
+        if self.root is None:
+            return
+        score_file = None
+        if stage == "import-score":
+            score_file = ask_score_file(self)
+            if score_file is None:
+                return
+        self.task_requested.emit(self.runner.stage_task(self.root, stage, self.title, score_file=score_file))
+        self.refresh()
+
+    def run_remaining(self) -> None:
+        if self.root is None:
+            return
+        self.task_requested.emit(self.runner.remaining_task(self.root, self.title))
+        self.refresh()
+
+    def _cancel(self, job: Job | None) -> None:
+        if job is not None:
+            self.queue.cancel(job)

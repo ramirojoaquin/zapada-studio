@@ -1,6 +1,6 @@
 """MIDI sin hardware: un backend falso reemplaza a rtmidi."""
-from piano_lab.midi_io import AUTO_PORT, MidiIO, NoteEvent, note_message, parse_message, port_identity
-from piano_lab.errors import CodedError
+from zapada.midi_io import AUTO_PORT, MidiIO, NoteEvent, note_message, parse_message, port_identity
+from zapada.errors import CodedError
 
 
 class FakeInput:

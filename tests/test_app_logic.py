@@ -4,15 +4,15 @@ from pathlib import Path
 
 import numpy as np
 
-from piano_lab.app.clock import PlaybackClock
-from piano_lab.app.midi_render import cached_wav_path, is_cache_current
-from piano_lab.soundfont import build_fluidsynth_command
-from piano_lab.app.note_index import NoteIndex, is_black_key
-from piano_lab.app.practice import LoopBounds, PracticeSession, has_loop_wrapped
-from piano_lab.app.shortcuts import SHORTCUTS
-from piano_lab.media import MediaKind
-from piano_lab.pipeline import pipeline_steps
-from piano_lab.work import WorkPaths
+from zapada.app.clock import PlaybackClock
+from zapada.app.midi_render import cached_wav_path, is_cache_current
+from zapada.soundfont import build_fluidsynth_command
+from zapada.app.note_index import NoteIndex, is_black_key
+from zapada.app.practice import LoopBounds, PracticeSession, has_loop_wrapped
+from zapada.app.shortcuts import SHORTCUTS
+from zapada.media import MediaKind
+from zapada.pipeline import pipeline_steps
+from zapada.work import WorkPaths
 
 DOCS = Path(__file__).resolve().parents[1] / "docs" / "app.md"
 

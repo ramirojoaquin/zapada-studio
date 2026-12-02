@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from piano_lab import fetch, progress
-from piano_lab.errors import ErrorInfo
-from piano_lab.fetch import FetchError
-from piano_lab.progress import ProgressReporter, parse_line
+from zapada import fetch, progress
+from zapada.errors import ErrorInfo
+from zapada.fetch import FetchError
+from zapada.progress import ProgressReporter, parse_line
 
 
 def test_slugify_filename_removes_accents_and_symbols():

@@ -12,11 +12,11 @@ import time
 
 import pytest
 
-from piano_lab.app import work_loader
+from zapada.app import work_loader
 
 ABRUPT_PARENT_CODE = (
     "import json, multiprocessing.resource_tracker as tracker, time\n"
-    "from piano_lab.app import work_loader\n"
+    "from zapada.app import work_loader\n"
     "pool = work_loader.process_pool()\n"
     "pool.submit(work_loader.warm_up).result(timeout=60)\n"
     "workers = [process.pid for process in pool._processes.values()]\n"

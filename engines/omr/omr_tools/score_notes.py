@@ -15,8 +15,8 @@ from pathlib import Path
 
 import verovio
 
-from piano_lab.errors import CodedError
-from piano_lab.verovio_ids import XML_ID_SEED
+from zapada.errors import CodedError
+from zapada.verovio_ids import XML_ID_SEED
 
 MEI_NAMESPACE = "{http://www.music-encoding.org/ns/mei}"
 XML_ID = "{http://www.w3.org/XML/1998/namespace}id"

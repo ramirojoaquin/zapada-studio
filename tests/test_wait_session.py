@@ -10,13 +10,13 @@ import pytest
 from PySide6.QtCore import QObject, Signal
 
 from gpu_raster import render_scene
-from piano_lab.app import theme
-from piano_lab.app.keyboard import FEEDBACK_CORRECT, FEEDBACK_WRONG, HAND_RIGHT, HandNoteIndex, KeyboardWidget
-from piano_lab.app.panels import PracticePanel
-from piano_lab.app.wait_mode import HandChoice
-from piano_lab.app.wait_panel import WaitPanel
-from piano_lab.app.wait_session import MidiService, WaitSession
-from piano_lab.midi_io import AUTO_PORT
+from zapada.app import theme
+from zapada.app.keyboard import FEEDBACK_CORRECT, FEEDBACK_WRONG, HAND_RIGHT, HandNoteIndex, KeyboardWidget
+from zapada.app.panels import PracticePanel
+from zapada.app.wait_mode import HandChoice
+from zapada.app.wait_panel import WaitPanel
+from zapada.app.wait_session import MidiService, WaitSession
+from zapada.midi_io import AUTO_PORT
 from test_midi_io import FakeBackend
 
 KEYBOARD_PORT = "Mi Teclado:Mi Teclado MIDI 1 24:0"
@@ -301,8 +301,8 @@ def test_foto_del_teclado_con_el_feedback(tmp_path):
 def test_el_dialogo_guarda_los_puertos_midi_elegidos(qapp, tmp_path, monkeypatch):
     from PySide6.QtCore import QSettings
 
-    from piano_lab.app import settings as settings_module
-    from piano_lab.app.settings import AppSettings, SettingsDialog
+    from zapada.app import settings as settings_module
+    from zapada.app.settings import AppSettings, SettingsDialog
 
     monkeypatch.setattr(settings_module, "list_ports", lambda: ([KEYBOARD_PORT], [OUTPUT_PORT]))
     ajustes = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))

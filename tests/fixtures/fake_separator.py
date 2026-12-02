@@ -13,9 +13,9 @@ from pathlib import Path
 import numpy as np
 import soundfile
 
-from piano_lab.errors import CodedError, run_cli
-from piano_lab.progress import PlannedStep, ProgressReporter
-from piano_lab.stems import (
+from zapada.errors import CodedError, run_cli
+from zapada.progress import PlannedStep, ProgressReporter
+from zapada.stems import (
     SKIP_SILENT_DRUMS, SKIP_SILENT_VOCALS, STEMS_FROM_DRUMS, STEMS_FROM_MIX, STEMS_FROM_VOCALS, StemEntry,
     StemsManifest, is_stem_audible, read_manifest, write_manifest,
 )

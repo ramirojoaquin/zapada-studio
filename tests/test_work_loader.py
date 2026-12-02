@@ -6,10 +6,10 @@ import json
 import numpy as np
 import pytest
 
-from piano_lab.app import work_loader
-from piano_lab.app.keyboard import HandNoteIndex
-from piano_lab.app.note_index import HAND_LEFT, HAND_RIGHT, NoteIndex, build_note_arrays
-from piano_lab.app.work_loader import background_process_count, load_work_sources
+from zapada.app import work_loader
+from zapada.app.keyboard import HandNoteIndex
+from zapada.app.note_index import HAND_LEFT, HAND_RIGHT, NoteIndex, build_note_arrays
+from zapada.app.work_loader import background_process_count, load_work_sources
 
 
 @pytest.fixture(scope="module", autouse=True)

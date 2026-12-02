@@ -11,15 +11,15 @@ from PySide6.QtGui import QColor, QContextMenuEvent
 from PySide6.QtWidgets import QApplication
 
 from gpu_raster import render_scene
-from piano_lab.app import work_loader
-from piano_lab.app.clock import PlaybackClock
-from piano_lab.app.falling_roll import FallingRollWidget
-from piano_lab.app.keyboard import HandNoteIndex
-from piano_lab.app.piano_roll import PianoRollWidget, RollLayer
-from piano_lab.app.settings import AppSettings
-from piano_lab.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID
-from piano_lab.app.stage import RollToolbar
-from piano_lab.app.view_state import (
+from zapada.app import work_loader
+from zapada.app.clock import PlaybackClock
+from zapada.app.falling_roll import FallingRollWidget
+from zapada.app.keyboard import HandNoteIndex
+from zapada.app.piano_roll import PianoRollWidget, RollLayer
+from zapada.app.settings import AppSettings
+from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID
+from zapada.app.stage import RollToolbar
+from zapada.app.view_state import (
     DEFAULT_NOTES_VISIBLE, ViewSettings, ViewStateError, read_view_file, write_view_file,
 )
 
@@ -123,8 +123,8 @@ def make_work(root: Path) -> Path:
 
 @pytest.fixture
 def view(qtbot, tmp_path):
-    from piano_lab.app.jobs import JobQueue
-    from piano_lab.app.work_view import WorkView
+    from zapada.app.jobs import JobQueue
+    from zapada.app.work_view import WorkView
 
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     widget = WorkView(JobQueue(), settings)

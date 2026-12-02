@@ -1,8 +1,8 @@
 import mido
 import pytest
 
-from piano_lab import notes_io
-from piano_lab.errors import CodedError
+from zapada import notes_io
+from zapada.errors import CodedError
 
 NOTES = [
     {"pitch": 64, "start": 1.0, "end": 1.5, "velocity": 90, "hand": None},

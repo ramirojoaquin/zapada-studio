@@ -1,9 +1,9 @@
 """Nombres de tonalidades traducidos y su transposición."""
 import pytest
 
-from piano_lab.app.i18n import install_language
-from piano_lab.app.key_names import KEY_LABELS, key_display_name, transpose_key
-from piano_lab.harmony import ALL_KEYS, find_key
+from zapada.app.i18n import install_language
+from zapada.app.key_names import KEY_LABELS, key_display_name, transpose_key
+from zapada.harmony import ALL_KEYS, find_key
 
 
 @pytest.fixture(autouse=True)

@@ -25,16 +25,16 @@ USAGE
 
 cmd="${1:-}"; [ -n "$cmd" ] && shift || { usage; exit 1; }
 case "$cmd" in
-  fetch)            exec "$PY" -m piano_lab.fetch "$@" ;;
-  app)              exec "$PY" -m piano_lab.app "$@" ;;
+  fetch)            exec "$PY" -m zapada.fetch "$@" ;;
+  app)              exec "$PY" -m zapada.app "$@" ;;
   transcribe-audio) exec "$TOOL_DIR/engines/transkun/run.sh" "$@" ;;
   transcribe-piano-stem) exec "$TOOL_DIR/engines/transkun/run.sh" "$1" piano-stem ;;
-  detect-mode)      exec "$PY" -m piano_lab.detect_mode "$@" ;;
+  detect-mode)      exec "$PY" -m zapada.detect_mode "$@" ;;
   separate-stems)   exec "$TOOL_DIR/engines/separation/run.sh" separate-stems "$@" ;;
   refine-stems)     exec "$TOOL_DIR/engines/separation/run.sh" refine-stems "$@" ;;
-  analyze)          exec "$PY" -m piano_lab.analyze "$@" ;;
+  analyze)          exec "$PY" -m zapada.analyze "$@" ;;
   import-score)     exec "$TOOL_DIR/engines/omr/run.sh" "$@" ;;
-  set-tempo)        exec "$PY" -m piano_lab.set_tempo "$@" ;;
+  set-tempo)        exec "$PY" -m zapada.set_tempo "$@" ;;
   score)            exec "$TOOL_DIR/engines/omr/score.sh" "$@" ;;
   -h|--help|help)   usage ;;
   *) echo "Comando desconocido: $cmd" >&2; usage; exit 1 ;;

@@ -4,15 +4,15 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from piano_lab.device import select_device
-from piano_lab.errors import CodedError
+from zapada.device import select_device
+from zapada.errors import CodedError
 
 CHECKPOINT = Path("<ruta local>")
 
 
 def track_beats(audio_path: Path) -> tuple[list[float], list[float]]:
     """Pulsos y tiempos fuertes en segundos. Corre en la GPU si hay una y la app no pidió solo CPU
-    (PIANO_LAB_DEVICE, ver piano_lab.device); en CPU usa los hilos medidos y baja la prioridad del proceso."""
+    (PIANO_LAB_DEVICE, ver zapada.device); en CPU usa los hilos medidos y baja la prioridad del proceso."""
     import torch
     from beat_this.inference import File2Beats
 

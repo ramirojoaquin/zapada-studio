@@ -10,20 +10,20 @@ import pytest
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QLabel
 
-from piano_lab.app import error_messages
-from piano_lab.app.error_messages import (
+from zapada.app import error_messages
+from zapada.app.error_messages import (
     DECODE_ERRORS, MESSAGES, OPERATIONS, error_html, error_message, error_text, exception_text)
-from piano_lab.app.i18n import install_language
-from piano_lab.app.task_progress import TaskProgressDialog
-from piano_lab.app.import_session import ImportSession, NewWorkRequest
-from piano_lab.app.jobs import JobQueue, JobStatus
-from piano_lab.app.jobs_panel import JobsPanel
-from piano_lab.app.pipeline_runner import PipelineRunner
-from piano_lab.app.settings import AppSettings
-from piano_lab.errors import CodedError, ErrorInfo
-from piano_lab.library import LibraryError
-from piano_lab.progress import PREFIX, ProgressReporter, parse_line
-from piano_lab.work import WorkPaths
+from zapada.app.i18n import install_language
+from zapada.app.task_progress import TaskProgressDialog
+from zapada.app.import_session import ImportSession, NewWorkRequest
+from zapada.app.jobs import JobQueue, JobStatus
+from zapada.app.jobs_panel import JobsPanel
+from zapada.app.pipeline_runner import PipelineRunner
+from zapada.app.settings import AppSettings
+from zapada.errors import CodedError, ErrorInfo
+from zapada.library import LibraryError
+from zapada.progress import PREFIX, ProgressReporter, parse_line
+from zapada.work import WorkPaths
 
 PLACEHOLDER = re.compile(r"{(\w+)}")
 
@@ -104,7 +104,7 @@ def test_un_error_con_codigo_sobrevive_al_paso_entre_procesos():
 
 def test_el_catalogo_cubre_los_codigos_que_lanzan_los_modulos():
     root = error_messages.__file__.rsplit("/src/", 1)[0]
-    output = subprocess.run(["grep", "-rhoE", r'(Error|ErrorInfo)\(\s*"[a-z0-9-]+"', f"{root}/src/piano_lab",
+    output = subprocess.run(["grep", "-rhoE", r'(Error|ErrorInfo)\(\s*"[a-z0-9-]+"', f"{root}/src/zapada",
                              f"{root}/engines/omr/omr_tools", "--include=*.py"],
                             capture_output=True, text=True, check=False).stdout
     raised = set(re.findall(r'"([a-z0-9-]+)"', output))

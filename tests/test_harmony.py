@@ -1,7 +1,7 @@
 """Pruebas de la armonía: ortografía, tonalidades y lectura de acordes."""
 import pytest
 
-from piano_lab.harmony import (
+from zapada.harmony import (
     ALL_KEYS,
     Key,
     estimate_key,

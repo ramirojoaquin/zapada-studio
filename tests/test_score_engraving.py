@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from piano_lab.app.score_engraving import LAYOUT_PAGES, LAYOUT_STRIP, EngravingError, engrave
+from zapada.app.score_engraving import LAYOUT_PAGES, LAYOUT_STRIP, EngravingError, engrave
 
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"
 INK = "#e5e7eb"

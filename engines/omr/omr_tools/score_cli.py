@@ -1,6 +1,6 @@
 """score: notes.json (segundos, sin cuantizar) a un borrador MusicXML y PDF.
 
-El avance sale por el protocolo de piano_lab.progress, un paso por etapa. El mapa de tempo (alineación o Beat
+El avance sale por el protocolo de zapada.progress, un paso por etapa. El mapa de tempo (alineación o Beat
 This) y el grabado con MuseScore no informan avance interno: sus pasos son indeterminados.
 """
 from __future__ import annotations
@@ -15,10 +15,10 @@ from omr_tools.beats import load_or_track_beats
 from omr_tools.build_score import build_score
 from omr_tools.engrave import engrave_pdf
 from omr_tools.grid import estimate_fixed_beats, quantize_notes
-from piano_lab.hands import split_hands
-from piano_lab.notes_io import apply_saved_hands
-from piano_lab.errors import CodedError, run_cli
-from piano_lab.progress import PlannedStep, ProgressReporter
+from zapada.hands import split_hands
+from zapada.notes_io import apply_saved_hands
+from zapada.errors import CodedError, run_cli
+from zapada.progress import PlannedStep, ProgressReporter
 from omr_tools.score_reference import load_reference
 from omr_tools.tempo_map import (SOURCE_ALIGNMENT, SOURCE_ALIGNMENT_DOWNBEATS, SOURCE_BEAT_TRACKER, SOURCE_DOWNBEATS,
                                  SOURCE_FIXED, TempoMap, filter_notes_to_span, read_downbeats, save_tempo_map,
