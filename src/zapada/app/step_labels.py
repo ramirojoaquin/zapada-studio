@@ -16,6 +16,7 @@ STAGE_LABELS = {
     "score": QT_TRANSLATE_NOOP("Pipeline", "Generate score"),
     "import-score": QT_TRANSLATE_NOOP("Pipeline", "Import score"),
     "refine-stems": QT_TRANSLATE_NOOP("Pipeline", "Separate vocals and drums"),
+    "lyrics": QT_TRANSLATE_NOOP("Pipeline", "Transcribe the lyrics"),
 }
 
 STEP_LABELS = {
@@ -59,6 +60,10 @@ STEP_LABELS = {
     "separate-vocals": QT_TRANSLATE_NOOP("Steps", "Separate the lead and backing vocals"),
     "separate-drums": QT_TRANSLATE_NOOP("Steps", "Separate the drum kit"),
     "write-stems": QT_TRANSLATE_NOOP("Steps", "Save the stems"),
+    "load-models": QT_TRANSLATE_NOOP("Steps", "Load the lyrics models"),
+    "transcribe-vocals": QT_TRANSLATE_NOOP("Steps", "Transcribe the vocals"),
+    "align-words": QT_TRANSLATE_NOOP("Steps", "Align the words and syllables"),
+    "write-lyrics": QT_TRANSLATE_NOOP("Steps", "Write the lyrics file"),
 }
 
 # Filas que ve el usuario: los grupos de pasos que declara cada CLI en su plan (docs/formats.md, campo `group`).
@@ -73,6 +78,7 @@ GROUP_LABELS = {
     "separate-stems": QT_TRANSLATE_NOOP("Groups", "Separate instruments"),
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("Groups", "Transcribe the separated piano"),
     "refine-stems": QT_TRANSLATE_NOOP("Groups", "Separate vocals and drums"),
+    "lyrics": QT_TRANSLATE_NOOP("Groups", "Transcribe the lyrics"),
 }
 
 # Títulos de los grupos de pasos (dicen lo que hizo el usuario): se guardan en inglés y se traducen al mostrarlos, así siguen el idioma vigente.

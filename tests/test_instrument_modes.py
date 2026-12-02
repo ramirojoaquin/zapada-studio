@@ -223,14 +223,14 @@ def test_a_silent_piano_stem_is_not_transcribed(tmp_path):
     write_stems(paths, -70.0)
     state = pipeline.derive_stage_state(paths, "transcribe-piano-stem")
     assert state.status == StageStatus.NOT_APPLICABLE and state.reason == pipeline.REASON_PIANO_STEM_SILENT
-    assert pipeline.steps_after_separation(paths) == ["refine-stems"]
+    assert pipeline.steps_after_separation(paths) == ["refine-stems", "lyrics"]
 
 
 def test_an_audible_piano_stem_continues_to_transcription_and_score_and_refines_last(tmp_path):
     paths = make_work(tmp_path, ModeChoice(MODE_BAND, CHOSEN_BY_USER))
     write_stems(paths, -28.0)
-    assert pipeline.steps_after_separation(paths) == ["transcribe-piano-stem", "score", "refine-stems"]
-    assert pipeline.SEPARATION_STEPS == ("separate-stems", "transcribe-piano-stem", "score", "refine-stems")
+    assert pipeline.steps_after_separation(paths) == ["transcribe-piano-stem", "score", "refine-stems", "lyrics"]
+    assert pipeline.SEPARATION_STEPS == ("separate-stems", "transcribe-piano-stem", "score", "refine-stems", "lyrics")
     assert pipeline.derive_stage_state(paths, "separate-stems").status == StageStatus.DONE
 
 
@@ -327,7 +327,7 @@ def test_a_silent_separated_piano_leaves_the_piano_transcription_not_applicable(
     assert result.returncode == 0, result.stderr
     state = pipeline.derive_stage_state(paths, "transcribe-piano-stem")
     assert state.reason == pipeline.REASON_PIANO_STEM_SILENT
-    assert pipeline.steps_after_separation(paths) == ["refine-stems"]
+    assert pipeline.steps_after_separation(paths) == ["refine-stems", "lyrics"]
 
 
 def test_redoing_the_separation_backs_up_only_the_manifest(tmp_path, fake_environment):
@@ -404,7 +404,7 @@ def test_refine_stems_skips_the_models_whose_input_is_silent(tmp_path, fake_envi
 
 def test_refine_stems_runs_even_when_the_piano_is_silent(tmp_path, fake_environment):
     paths = separated_work(tmp_path, fake_environment, FAKE_SEPARATOR_PIANO_DBFS="-75")
-    assert pipeline.steps_after_separation(paths) == ["refine-stems"]
+    assert pipeline.steps_after_separation(paths) == ["refine-stems", "lyrics"]
     assert run_refinement(paths, fake_environment).returncode == 0
     assert stems.read_manifest(paths.stems_manifest_file).entry("kick") is not None
 
