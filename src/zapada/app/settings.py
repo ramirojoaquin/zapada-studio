@@ -7,10 +7,10 @@ from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QSettings, QT_TRANSLATE_NOOP
 from PySide6.QtWidgets import (
-    QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QLabel, QVBoxLayout, QWidget,
+    QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QLabel, QSpinBox, QVBoxLayout, QWidget,
 )
 
-from zapada import device, library
+from zapada import device, library, resource_budget
 from zapada.app import theme
 from zapada.app.error_messages import error_text
 from zapada.app.i18n import DEFAULT_LANGUAGE, LANGUAGES
@@ -36,6 +36,10 @@ FULLSCREEN_KEYBOARD_LABELS = {
 DEVICE_LABELS = {
     device.AUTO: QT_TRANSLATE_NOOP("Settings", "Automatic (GPU if available)"),
     device.CPU: QT_TRANSLATE_NOOP("Settings", "CPU only"),
+}
+PARALLEL_LABELS = {
+    resource_budget.AUTOMATIC: QT_TRANSLATE_NOOP("Settings", "Automatic (based on the machine)"),
+    resource_budget.MANUAL: QT_TRANSLATE_NOOP("Settings", "Manual"),
 }
 SOURCE_LABELS = {
     "auto": QT_TRANSLATE_NOOP("Settings", "Best available"),
@@ -96,6 +100,43 @@ class AppSettings:
     @transcription_device.setter
     def transcription_device(self, value: str) -> None:
         self.store.setValue("processing/device", value)
+
+    @property
+    def parallel_mode(self) -> str:
+        """Trabajos en paralelo: `automatic` (según VRAM, RAM y núcleos libres) o `manual` (cupos fijos)."""
+        return self._text("processing/parallel_mode", resource_budget.AUTOMATIC, resource_budget.PARALLEL_MODES)
+
+    @parallel_mode.setter
+    def parallel_mode(self, value: str) -> None:
+        self.store.setValue("processing/parallel_mode", value)
+
+    def _count(self, key: str, default: int, maximum: int) -> int:
+        try:
+            return max(1, min(maximum, int(self.store.value(key, default))))
+        except (TypeError, ValueError):
+            return default
+
+    @property
+    def manual_gpu_jobs(self) -> int:
+        return self._count("processing/manual_gpu_jobs", resource_budget.DEFAULT_MANUAL_GPU_JOBS,
+                           resource_budget.MAX_MANUAL_GPU_JOBS)
+
+    @manual_gpu_jobs.setter
+    def manual_gpu_jobs(self, value: int) -> None:
+        self.store.setValue("processing/manual_gpu_jobs", value)
+
+    @property
+    def manual_cpu_jobs(self) -> int:
+        return self._count("processing/manual_cpu_jobs", resource_budget.DEFAULT_MANUAL_CPU_JOBS,
+                           resource_budget.MAX_MANUAL_CPU_JOBS)
+
+    @manual_cpu_jobs.setter
+    def manual_cpu_jobs(self, value: int) -> None:
+        self.store.setValue("processing/manual_cpu_jobs", value)
+
+    @property
+    def parallel_setting(self) -> resource_budget.ParallelSetting:
+        return resource_budget.ParallelSetting(self.parallel_mode, self.manual_gpu_jobs, self.manual_cpu_jobs)
 
     @property
     def default_lookahead(self) -> float:
@@ -280,6 +321,7 @@ class SettingsDialog(QDialog):
         bind_text(device_label, lambda: self.tr("Transcription processor"))
         bind_tooltip(device_label, self._device_tooltip)
         bind_tooltip(self.device_combo, self._device_tooltip)
+        self._build_parallel_controls()
         self.midi_input_combo = QComboBox()
         self.midi_output_combo = QComboBox()
         self.midi_status = QLabel()
@@ -295,6 +337,9 @@ class SettingsDialog(QDialog):
         form.addRow(self.tr("Falling notes lookahead"), self.lookahead_spin)
         form.addRow(self.tr("Keyboard in fullscreen"), self.fullscreen_combo)
         form.addRow(device_label, self.device_combo)
+        form.addRow(self.parallel_label, self.parallel_combo)
+        form.addRow(self.manual_gpu_label, self.manual_gpu_spin)
+        form.addRow(self.manual_cpu_label, self.manual_cpu_spin)
         form.addRow(self.tr("MIDI keyboard (input)"), self.midi_input_combo)
         form.addRow(self.tr("MIDI output (other hand)"), self.midi_output_combo)
         hint = QLabel(self.tr("Lookahead is how many seconds of upcoming notes the falling view shows. "
@@ -339,6 +384,56 @@ class SettingsDialog(QDialog):
         self.midi_output_combo.setToolTip(self.tr("Where the hand you are not practicing is played, for example your "
                                                   "digital piano. None keeps it silent."))
 
+    def _build_parallel_controls(self) -> None:
+        """Trabajos en paralelo: automático (por omisión) o manual con cupos de GPU y de CPU. Los cupos solo valen en
+        manual; clic derecho vuelve cada control a su valor por omisión."""
+        self.parallel_combo = QComboBox()
+        for code in resource_budget.PARALLEL_MODES:
+            self.parallel_combo.addItem("", code)
+        self.parallel_combo.setCurrentIndex(self.parallel_combo.findData(self.settings.parallel_mode))
+        on_language_change(self.parallel_combo, self._apply_parallel_labels)
+        self._apply_parallel_labels()
+        self.parallel_label = QLabel()
+        bind_text(self.parallel_label, lambda: self.tr("Parallel jobs"))
+        for widget in (self.parallel_label, self.parallel_combo):
+            bind_tooltip(widget, self._parallel_tooltip)
+        enable_reset_on_right_click(
+            self.parallel_combo, lambda: self.parallel_combo.setCurrentIndex(
+                self.parallel_combo.findData(resource_budget.AUTOMATIC)),
+            lambda: settings_label(PARALLEL_LABELS[resource_budget.AUTOMATIC]))
+        self.manual_gpu_spin = self._manual_jobs_spin(
+            self.settings.manual_gpu_jobs, resource_budget.MAX_MANUAL_GPU_JOBS, resource_budget.DEFAULT_MANUAL_GPU_JOBS)
+        self.manual_cpu_spin = self._manual_jobs_spin(
+            self.settings.manual_cpu_jobs, resource_budget.MAX_MANUAL_CPU_JOBS, resource_budget.DEFAULT_MANUAL_CPU_JOBS)
+        self.manual_gpu_label = QLabel()
+        bind_text(self.manual_gpu_label, lambda: self.tr("AI jobs at once (manual)"))
+        self.manual_cpu_label = QLabel()
+        bind_text(self.manual_cpu_label, lambda: self.tr("CPU jobs at once (manual)"))
+        self.parallel_combo.currentIndexChanged.connect(self._sync_manual_enabled)
+        self._sync_manual_enabled()
+
+    @staticmethod
+    def _manual_jobs_spin(value: int, maximum: int, default: int) -> QSpinBox:
+        spin = QSpinBox()
+        spin.setRange(1, maximum)
+        spin.setValue(value)
+        enable_reset_on_right_click(spin, lambda: spin.setValue(default), str(default))
+        return spin
+
+    def _sync_manual_enabled(self) -> None:
+        is_manual = self.parallel_combo.currentData() == resource_budget.MANUAL
+        for widget in (self.manual_gpu_spin, self.manual_cpu_spin, self.manual_gpu_label, self.manual_cpu_label):
+            widget.setEnabled(is_manual)
+
+    def _parallel_tooltip(self) -> str:
+        return self.tr("Automatic starts more jobs at once while the free GPU memory, RAM and cores of this machine "
+                       "allow it, leaving alone what other programs use. Manual uses the fixed numbers below.")
+
+    def _apply_parallel_labels(self) -> None:
+        for index in range(self.parallel_combo.count()):
+            self.parallel_combo.setItemText(
+                index, settings_label(PARALLEL_LABELS[self.parallel_combo.itemData(index)]))
+
     def _device_tooltip(self) -> str:
         return self.tr("Transcription and beat tracking use the NVIDIA GPU when there is one. "
                        "CPU only is slower but works on any computer.")
@@ -356,6 +451,9 @@ class SettingsDialog(QDialog):
         self.settings.default_lookahead = self.lookahead_spin.value()
         self.settings.fullscreen_keyboard = self.fullscreen_combo.currentData()
         self.settings.transcription_device = self.device_combo.currentData()
+        self.settings.parallel_mode = self.parallel_combo.currentData()
+        self.settings.manual_gpu_jobs = self.manual_gpu_spin.value()
+        self.settings.manual_cpu_jobs = self.manual_cpu_spin.value()
         self.settings.midi_input = self.midi_input_combo.currentData()
         self.settings.midi_output = self.midi_output_combo.currentData()
         self.settings.store.sync()

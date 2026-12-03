@@ -6,8 +6,9 @@ import pytest
 
 from zapada.errors import NO_ERROR, ErrorInfo
 
+from zapada.resource_budget import DEFAULT_MANUAL_CPU_JOBS
 from zapada.app.jobs import (
-    MAX_CPU_JOBS, Job, JobQueue, JobRequest, JobStatus, StepStatus, apply_event, dependent_stages, settle_steps,
+    Job, JobQueue, JobRequest, JobStatus, StepStatus, apply_event, dependent_stages, settle_steps,
 )
 from zapada.progress import PREFIX
 
@@ -200,10 +201,10 @@ def test_la_gpu_corre_de_a_un_trabajo_y_la_cpu_en_paralelo(cola_sin_procesos, tm
 
 def test_la_cpu_tiene_un_tope_de_trabajos_a_la_vez(cola_sin_procesos, tmp_path):
     cola = cola_sin_procesos
-    jobs = [encolar(cola, tmp_path / str(numero), "analyze") for numero in range(MAX_CPU_JOBS + 2)]
-    assert [job.status for job in jobs].count(JobStatus.RUNNING) == MAX_CPU_JOBS
+    jobs = [encolar(cola, tmp_path / str(numero), "analyze") for numero in range(DEFAULT_MANUAL_CPU_JOBS + 2)]
+    assert [job.status for job in jobs].count(JobStatus.RUNNING) == DEFAULT_MANUAL_CPU_JOBS
     cola._finish(jobs[0], JobStatus.DONE, 0)
-    assert [job.status for job in jobs].count(JobStatus.RUNNING) == MAX_CPU_JOBS
+    assert [job.status for job in jobs].count(JobStatus.RUNNING) == DEFAULT_MANUAL_CPU_JOBS
 
 
 def test_un_paso_espera_a_su_prerrequisito_y_al_mismo_paso_de_su_obra(cola_sin_procesos, tmp_path):
@@ -306,15 +307,15 @@ def test_con_una_transcripcion_en_cpu_el_resto_de_la_cpu_baja_a_un_solo_paso(qap
     pasos = [encolar(cola, tmp_path / str(numero), "analyze") for numero in range(3)]
     assert estados(transcripcion, *pasos) == [JobStatus.RUNNING, JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.QUEUED]
     cola._finish(transcripcion, JobStatus.DONE, 0)
-    assert [job.status for job in pasos].count(JobStatus.RUNNING) == MAX_CPU_JOBS
+    assert [job.status for job in pasos].count(JobStatus.RUNNING) == DEFAULT_MANUAL_CPU_JOBS
 
 
 def test_en_gpu_la_transcripcion_no_limita_a_la_cpu(qapp, monkeypatch, tmp_path):
     cola = cola_con_arranque_simulado(monkeypatch, has_gpu=True)
     transcripcion = encolar(cola, tmp_path / "a", "transcribe-audio")
-    pasos = [encolar(cola, tmp_path / str(numero), "analyze") for numero in range(MAX_CPU_JOBS)]
+    pasos = [encolar(cola, tmp_path / str(numero), "analyze") for numero in range(DEFAULT_MANUAL_CPU_JOBS)]
     assert not transcripcion.is_cpu_transcription
-    assert [job.status for job in pasos].count(JobStatus.RUNNING) == MAX_CPU_JOBS
+    assert [job.status for job in pasos].count(JobStatus.RUNNING) == DEFAULT_MANUAL_CPU_JOBS
 
 
 def test_solo_cpu_vale_aunque_haya_gpu(qapp):

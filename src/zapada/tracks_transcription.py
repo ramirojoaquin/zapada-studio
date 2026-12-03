@@ -43,7 +43,9 @@ STEP_SEPARATOR = ":"
 PIANO_STEPS = (("load-model", 2), ("read-audio", 1), ("transcribe", 30), ("write-notes", 1), ("write-midi", 1))
 TRANSKUN_RUNNER = Path(__file__).resolve().parents[2] / "engines" / "transkun" / "run.sh"
 # Partes de CPU a la vez. Medido en docs/app.md ("Transcribir las notas"): cada motor de CPU ya usa varios núcleos.
+# La cola (modo automático) la cambia con ZAPADA_TRACK_PARTS según los núcleos y la RAM libres (resource_budget).
 CPU_PARALLEL_PARTS = 3
+PARTS_ENV = "ZAPADA_TRACK_PARTS"
 ENGINE_DETAIL_LINES = 20
 
 
@@ -230,12 +232,18 @@ def transcribe_tracks(work_root: Path, reporter: ProgressReporter, is_redo: bool
     return {key: error for key, error in errors.items() if error}
 
 
+def parts_from_environment() -> int:
+    """Partes de CPU a la vez: las que pide la cola en ZAPADA_TRACK_PARTS, o CPU_PARALLEL_PARTS si no dice."""
+    value = os.environ.get(PARTS_ENV, "")
+    return int(value) if value.isdigit() and int(value) > 0 else CPU_PARALLEL_PARTS
+
+
 def main(arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(prog=STAGE_ID, description="Transcribe las notas de todas las pistas separadas")
     parser.add_argument("work", type=Path, help="carpeta de la obra")
     parser.add_argument("--redo", action="store_true", help="vuelve a transcribir las partes que ya tienen notas")
     options = parser.parse_args(arguments)
-    errors = transcribe_tracks(options.work, ProgressReporter(), options.redo)
+    errors = transcribe_tracks(options.work, ProgressReporter(), options.redo, parts_from_environment())
     for key, error in errors.items():
         logger.error("Falló la parte %s: %s", key, error)
     return 1 if errors else 0
