@@ -8,13 +8,13 @@ from __future__ import annotations
 from PySide6.QtCore import QEasingCurve, QEvent, QPoint, QPropertyAnimation, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import (
-    QComboBox, QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QMenu, QSlider, QSplitter, QStackedWidget, QToolButton,
-    QVBoxLayout, QWidget,
+    QComboBox, QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QMenu, QSizePolicy, QSlider, QSplitter,
+    QStackedWidget, QToolButton, QVBoxLayout, QWidget,
 )
 
 from zapada.app import theme
 from zapada.app.clock import PlaybackClock
-from zapada.app.controls import ChipButton, IconButton, PanelCloseButton, SegmentedControl
+from zapada.app.controls import ChipButton, ElidedLabel, IconButton, PanelCloseButton, SegmentedControl
 from zapada.app.icons import icon
 from zapada.app.live_text import bind_call, bind_text, bind_tooltip
 from zapada.app.falling_roll import FallingRollWidget
@@ -531,7 +531,10 @@ class ViewerBar(QFrame):
         self.viewer_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self.viewer_button.setIconSize(QSize(16, 16))
         self.viewer_button.clicked.connect(self.viewer_requested)
-        self.notice_label = QLabel()
+        # El aviso ocupa lo que sobra y se recorta con elipsis (el texto entero queda en su tooltip): un aviso largo
+        # no puede ensanchar la barra, y con ella la ventana entera.
+        self.notice_label = ElidedLabel()
+        self.notice_label.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         self.notice_label.setObjectName("ViewerNotice")
         self.notice_label.hide()
         self.options = QWidget()
@@ -568,6 +571,7 @@ class ViewerBar(QFrame):
 
     def set_notice(self, text: str) -> None:
         self.notice_label.setText(text)
+        self.notice_label.setToolTip(text)
         self.notice_label.setVisible(bool(text))
 
     def set_back_visible(self, is_visible: bool) -> None:
