@@ -31,6 +31,7 @@ from zapada.app.panels import AudioPanel, LoopsPanel, MarkersPanel, PracticePane
 from zapada.app.piano_roll import RollLayer
 from zapada.app.pipeline_runner import PipelineRunner
 from zapada.app.pipeline_view import ask_score_file
+from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.player import (
     DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, ListeningMode, MpvVideoWidget, PlayerController, listening_label,
 )
@@ -339,6 +340,9 @@ class WorkView(QWidget):
         tablature_zoom.zoom_in_button.clicked.connect(lambda: self.tablature.zoom(1))
         tablature_zoom.zoom_out_button.clicked.connect(lambda: self.tablature.zoom(-1))
         self.stage.tablature_options.instrument_chosen.connect(self.set_tablature_instrument)
+        enable_reset_on_right_click(self.stage.tablature_options.instrument_combo,
+                                    lambda: self.set_tablature_instrument(""),
+                                    lambda: self.tr("the instrument of the part"))
         self.sidebar.collapsed_changed.connect(self._on_sidebar_collapsed)
         self.sidebar.page_changed.connect(self._on_sidebar_page)
         self.actions_panel.run_step_requested.connect(self.run_step)

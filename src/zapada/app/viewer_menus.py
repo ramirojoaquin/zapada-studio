@@ -2,20 +2,22 @@
 
 El menú Visor lista primero el visor nativo de la parte y después, bajo "Read in another instrument", los demás; el
 que no sirve para esa parte sale apagado con su motivo. El menú Parte lista las pistas de la obra (`parts.Part`) con
-el ícono de su instrumento sugerido, el instrumento, si tiene notas y, si no las tiene y se puede, "Transcribe".
+el ícono de su instrumento sugerido, el instrumento, si tiene notas y, si no las tiene y se puede, "Transcribe"; es un
+panel flotante como el de Yo toco.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from PySide6.QtCore import QCoreApplication, QSize, Qt, Signal
+from PySide6.QtCore import QCoreApplication, QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QIcon, QMouseEvent
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QVBoxLayout, QWidget, QWidgetAction
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QVBoxLayout, QWidget
 
 from zapada.app import theme
-from zapada.app.controls import ChipButton
 from zapada.app.error_messages import error_text
 from zapada.app.icons import icon
+from zapada.app.job_widgets import small_button
+from zapada.app.live_text import bind_text, bind_tooltip
 from zapada.app.track_visuals import instrument_icon, track_color, track_label
 from zapada.app.viewer_catalog import (
     PIANO_VIEWER, REASON_ALREADY_SHOWN, REASON_NEEDS_PITCHES, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER,
@@ -33,6 +35,7 @@ VIEWER_LABELS = {
 VIEWER_INSTRUMENTS = {PIANO_VIEWER: ("piano", "keyboard"), STAFF_VIEWER: ("staff", "generic"),
                       ROLL_VIEWER: ("roll", "generic"), TABLATURE_VIEWER: ("tablature", "generic")}
 PART_ICON_SIZE = 22
+PART_MENU_WIDTH = 420
 
 
 def viewer_label(viewer: str) -> str:
@@ -145,10 +148,10 @@ class PartRow(QFrame):
         if state.is_current:
             self.check_label.setPixmap(icon("ph.check", theme.ACCENT).pixmap(QSize(16, 16)))
         self.check_label.setFixedWidth(18)
-        self.transcribe_button = ChipButton(lambda: QCoreApplication.translate("Viewers", "Transcribe"),
-                                            "ph.music-notes",
-                                            lambda: QCoreApplication.translate(
-                                                "Viewers", "Transcribe this part (it runs in the Jobs panel)"))
+        self.transcribe_button = small_button(lambda: QCoreApplication.translate("Viewers", "Transcribe"),
+                                              "ph.music-notes")
+        bind_tooltip(self.transcribe_button, lambda: QCoreApplication.translate(
+            "Viewers", "Transcribe this part (it runs in the Jobs panel)"))
         self.transcribe_button.setVisible(not part.has_notes and part.can_transcribe and not state.is_transcribing)
         self.transcribe_button.clicked.connect(lambda: self.transcribe_requested.emit(self.track))
         layout = QHBoxLayout(self)
@@ -167,28 +170,54 @@ class PartRow(QFrame):
         super().mouseReleaseEvent(event)
 
 
-class PartMenu(QMenu):
-    """Menú Parte de un lugar del escenario."""
+class PartMenu(QFrame):
+    """Menú Parte de un lugar del escenario: un panel flotante como el de Yo toco (filas con botón propio, que un
+    QMenu no deja abiertas), con el título y una fila por parte."""
 
     part_chosen = Signal(str)
     transcribe_requested = Signal(str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
-        super().__init__(parent)
-        self.setMinimumWidth(420)
+        super().__init__(parent, Qt.WindowType.Popup)
+        self.setObjectName("Popover")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.setMinimumWidth(PART_MENU_WIDTH)
         self.rows: dict[str, PartRow] = {}
+        self.title = QLabel()
+        self.title.setObjectName("SectionTitle")
+        bind_text(self.title, lambda: QCoreApplication.translate("Viewers", "Part"))
+        self.rows_layout = QVBoxLayout()
+        self.rows_layout.setContentsMargins(0, 0, 0, 0)
+        self.rows_layout.setSpacing(1)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_2, theme.SPACE_2, theme.SPACE_2, theme.SPACE_2)
+        layout.setSpacing(theme.SPACE_1)
+        layout.addWidget(self.title)
+        layout.addLayout(self.rows_layout)
 
     def set_rows(self, states: list[PartRowState]) -> None:
-        self.clear()
+        for row in self.rows.values():
+            self.rows_layout.removeWidget(row)
+            row.deleteLater()
         self.rows = {}
         for state in states:
-            row = PartRow(state)
+            row = PartRow(state, self)
             row.chosen.connect(self._on_chosen)
             row.transcribe_requested.connect(self._on_transcribe)
-            action = QWidgetAction(self)
-            action.setDefaultWidget(row)
-            self.addAction(action)
+            self.rows_layout.addWidget(row)
             self.rows[state.part.track] = row
+        self.adjustSize()
+
+    def popup(self, position: QPoint) -> None:
+        """Se abre con la esquina de arriba a la izquierda en `position` (global), dentro de la pantalla."""
+        self.adjustSize()
+        screen = self.screen().availableGeometry() if self.screen() is not None else None
+        if screen is not None:
+            position = QPoint(min(position.x(), screen.right() - self.width()),
+                              min(position.y(), screen.bottom() - self.height()))
+        self.move(position)
+        self.show()
+        self.setFocus()
 
     def _on_chosen(self, track: str) -> None:
         self.close()

@@ -38,6 +38,7 @@ PITCHED_VIEWERS = (PIANO_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER)
 REASON_NEEDS_PITCHES = "viewer-needs-pitches"
 REASON_ALREADY_SHOWN = "viewer-already-shown"
 GENERIC_FAMILY = "generic"
+PERCUSSION_FAMILY = "percussion"
 
 
 @dataclass(frozen=True)
@@ -67,9 +68,10 @@ def instrument_family(instrument_id: str) -> str:
 
 
 def is_pitched_instrument(instrument_id: str) -> bool:
-    """La batería y la percusión sin altura no tienen notas que leer en un teclado o un pentagrama."""
+    """La batería y la percusión sin altura no tienen notas que leer en un teclado o un pentagrama. Un instrumento
+    sin rango fijo de otra familia (el sintetizador, el acordeón a botones) sí tiene alturas."""
     instrument = find_instrument(instrument_id)
-    return instrument is None or instrument.is_pitched
+    return instrument is None or instrument.family != PERCUSSION_FAMILY or instrument.is_pitched
 
 
 def native_viewer(instrument_id: str) -> str:

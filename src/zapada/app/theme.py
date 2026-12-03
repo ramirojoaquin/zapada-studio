@@ -508,6 +508,10 @@ QPushButton#PartOption {{
 QPushButton#PartOption:hover {{ background: {hover}; }}
 QPushButton#PartOption:checked {{ background: {accent_soft}; border-color: {accent_line}; }}
 QPushButton#PartOption:disabled {{ color: {faint}; }}
+QFrame#PartRow {{ border: 1px solid transparent; border-radius: {radius_small}px; }}
+QFrame#PartRow:hover {{ background: {hover}; }}
+QFrame#PartRow[current="true"] {{ background: {accent_soft}; border-color: {accent_line}; }}
+QLabel#PartName {{ font-weight: 500; }}
 """
 
 
