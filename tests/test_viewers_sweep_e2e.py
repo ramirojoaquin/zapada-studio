@@ -80,3 +80,24 @@ def test_la_obra_real_dibuja_todos_los_visores_en_cada_parte(qtbot, window, tmp_
                            ignore=shutil.ignore_patterns("*.flac", "original.mkv", "audio.wav"))
     open_work(qtbot, window, root)
     assert sweep(qtbot, window, caplog, VIEWERS) > 0
+
+
+def test_el_visor_de_guitarra_sin_datos_de_su_parte_muestra_el_estado_vacio(qtbot, window, tmp_path, monkeypatch):
+    """Elegir el visor de guitarra con clics cuando la parte todavía no le llegó (sin afinación): no falla en cada
+    cuadro, dibuja el estado vacío y, cuando llegan los datos, vuelve el diapasón."""
+    make_strings_work(tmp_path / "obra")
+    open_work(qtbot, window, tmp_path / "obra")
+    view = window.work_view
+    monkeypatch.setattr(view.strings, "apply", lambda *arguments, **options: None)
+    pick_part(qtbot, window, "other")
+    choose_viewer(qtbot, window, "guitar", view.stage.shown_viewers()[0])
+    canvas = view.stage.strings.canvases["guitar"]
+    assert canvas.isVisible() and canvas.scene.tuning == ()
+    empty = QuadBatch()
+    assert canvas.paint_guarded(empty) and len(empty) > 0
+    assert canvas.render_error == ""
+    monkeypatch.undo()
+    view._apply_family_viewers()
+    assert canvas.scene.tuning
+    board = QuadBatch()
+    assert canvas.paint_guarded(board) and len(board) > len(empty)

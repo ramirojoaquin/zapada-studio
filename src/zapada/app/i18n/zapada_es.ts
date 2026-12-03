@@ -6484,6 +6484,36 @@ Detalle: {error}</translation>
         <source>No chords to strum in this part</source>
         <translation>Esta parte no tiene acordes para rasguear</translation>
     </message>
+    <message>
+        <location filename="../string_viewer.py" line="338"/>
+        <source>guitar</source>
+        <translation>guitarra</translation>
+    </message>
+    <message>
+        <location filename="../string_viewer.py" line="338"/>
+        <source>bass</source>
+        <translation>bajo</translation>
+    </message>
+    <message>
+        <location filename="../string_viewer.py" line="338"/>
+        <source>ukulele</source>
+        <translation>ukelele</translation>
+    </message>
+    <message>
+        <location filename="../string_viewer.py" line="338"/>
+        <source>violin</source>
+        <translation>violín</translation>
+    </message>
+    <message>
+        <location filename="../string_viewer.py" line="338"/>
+        <source>This part has no {instrument} notes.</source>
+        <translation>Esta parte no tiene notas de {instrument}.</translation>
+    </message>
+    <message>
+        <location filename="../string_viewer.py" line="338"/>
+        <source>Choose the {instrument} part or transcribe it from the Part menu.</source>
+        <translation>Elegí la parte de {instrument} o transcribila desde el menú Parte.</translation>
+    </message>
 </context>
 <context>
     <name>StringViewerOptions</name>

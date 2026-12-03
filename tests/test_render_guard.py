@@ -86,3 +86,19 @@ def test_el_aviso_del_visor_se_ve_y_se_va_cuando_cambian_los_datos(viewer):
     assert viewer.render_error == ""
     assert not viewer._error_label.isVisible()
     assert viewer.paint_guarded(QuadBatch())
+
+
+def test_sin_afinacion_el_tablero_viejo_fallaba_con_indexerror(viewer):
+    """La causa del cierre: con la afinación vacía `board()` arma 1 cuerda y `_paint_board` lee `tuning[0]`."""
+    assert viewer.scene.tuning == ()
+    board = viewer.board(0)
+    assert len(board.string_ys) == 1
+    with pytest.raises(IndexError):
+        viewer._paint_board(QuadBatch(), board, 1.0, 0.0, np.zeros(0, dtype=np.int64))
+
+
+def test_sin_afinacion_el_visor_dice_que_falta_y_que_hacer(viewer):
+    batch = QuadBatch()
+    assert viewer.paint_guarded(batch)
+    assert viewer.render_error == ""
+    assert len(batch) > 0

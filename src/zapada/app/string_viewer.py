@@ -335,8 +335,27 @@ class StringViewerScene:
             raise StringSceneError(f"las notas usan la cuerda {int(notes.strings.max())} y la afinación tiene "
                                    f"{len(self.scene.tuning)} cuerdas")
 
+    def _paint_empty(self, batch: QuadBatch, renderer) -> None:
+        """Sin afinación (la parte todavía no llegó al visor): dice qué falta y qué hacer, en vez de un lienzo vacío."""
+        ratio = self.devicePixelRatioF()
+        instrument = {GUITAR_KIND: translate("StringViewer", "guitar"), BASS_KIND: translate("StringViewer", "bass"),
+                      UKULELE_KIND: translate("StringViewer", "ukulele"),
+                      BOWED_KIND: translate("StringViewer", "violin")}[self.kind]
+        lines = ((self._title, translate("StringViewer", "This part has no {instrument} notes.").format(
+                      instrument=instrument), theme.TEXT_MUTED),
+                 (self._caption, translate("StringViewer", "Choose the {instrument} part or transcribe it from the "
+                                           "Part menu.").format(instrument=instrument), theme.TEXT_FAINT))
+        top = self.height() / 2 - 20
+        for atlas, text, color in lines:
+            width = atlas.entry(text, color, ratio).logical_width
+            atlas.add_text(batch, text, max(8.0, (self.width() - width) / 2), top, color, ratio)
+            top += 24
+        for atlas in self._atlases():
+            atlas.register(renderer)
+
     def paint_scene(self, batch: QuadBatch, renderer) -> None:
         if not self.scene.tuning:
+            self._paint_empty(batch, renderer)
             return
         self._check_scene()
         ratio = self.devicePixelRatioF()
