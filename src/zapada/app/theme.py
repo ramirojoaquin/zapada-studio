@@ -255,6 +255,7 @@ QPushButton[variant="primary"] {{
 QPushButton[variant="primary"]:hover {{ background: {accent_hover}; border-color: {accent_hover}; }}
 QPushButton[variant="primary"]:pressed {{ background: {accent_pressed}; }}
 QPushButton[variant="primary"]:focus {{ border: 2px solid {text}; }}
+QPushButton[variant="primary"]:disabled {{ background: {surface}; color: {faint}; border-color: {border}; font-weight: 400; }}
 QPushButton[variant="ghost"] {{ background: transparent; border: 1px solid transparent; color: {muted}; }}
 QPushButton[variant="ghost"]:hover {{ background: {hover}; color: {text}; }}
 QPushButton[variant="danger"]:hover {{ color: {danger}; border-color: {danger}; }}

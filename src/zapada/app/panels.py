@@ -17,6 +17,7 @@ from zapada.app.practice import DEFAULT_REPETITIONS, DEFAULT_START_PERCENT, DEFA
 from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.step_labels import REMAINING_STEPS_LABEL, stage_label, translate
 from zapada.app.transport import format_precise_time
+from zapada.pipeline import RemainingPlan
 
 STEP_ICONS = {
     "transcribe-audio": "ph.music-notes", "analyze": "ph.waves",
@@ -411,6 +412,8 @@ class WorkActionsPanel(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.pipeline_button = make_button(lambda: translate("PipelineRunner", REMAINING_STEPS_LABEL), "", "ph.play", "primary")
+        self._missing_plan = RemainingPlan()
+        self._is_pipeline_running = False
         self.step_buttons: dict[str, QPushButton] = {}
         layout = panel_layout(self)
         layout.addWidget(make_caption(lambda: self.tr("STEPS"), "SectionTitle"))
@@ -462,6 +465,31 @@ class WorkActionsPanel(QWidget):
         self.tempo_button.clicked.connect(self.tempo_requested)
         self.convert_button.clicked.connect(self.convert_requested)
         self.separate_button.clicked.connect(self.separate_requested)
+        on_language_change(self, self._refresh_pipeline_tooltip)
+
+    def set_missing_steps(self, plan: RemainingPlan, is_running: bool) -> None:
+        """"Completar lo que falta" se apaga cuando no hay nada por correr, con el motivo en el tooltip: todo hecho, lo
+        que faltaba ya está en la cola (`is_running`) o lo que falta espera un paso que no puede correr. Con pasos por
+        correr, el tooltip dice cuáles y en qué orden."""
+        self._missing_plan, self._is_pipeline_running = plan, is_running
+        self.pipeline_button.setEnabled(bool(plan.steps))
+        self._refresh_pipeline_tooltip()
+
+    def _refresh_pipeline_tooltip(self) -> None:
+        plan = self._missing_plan
+        if plan.steps:
+            tooltip = translate("WorkActionsPanel", "Runs in order: {steps}").format(
+                steps=", ".join(stage_label(step) for step in plan.steps))
+        elif self._is_pipeline_running:
+            tooltip = translate("WorkActionsPanel", "Nothing else to run: the missing steps are already in the Jobs "
+                                                    "panel")
+        elif plan.blocked:
+            tooltip = translate("WorkActionsPanel", "Nothing can run now: {steps} wait for a step that cannot run "
+                                                    "(see the Jobs panel)").format(
+                steps=", ".join(stage_label(step) for step in plan.blocked))
+        else:
+            tooltip = translate("WorkActionsPanel", "Nothing is missing: every step of this work is done")
+        self.pipeline_button.setToolTip(tooltip)
 
     def set_is_score(self, is_score: bool) -> None:
         self.tempo_button.setVisible(is_score)

@@ -375,6 +375,7 @@ class WorkView(QWidget):
         self.actions_panel.convert_requested.connect(self.convert_to_project)
         self.actions_panel.export_video_requested.connect(self.open_export_dialog)
         self.queue.job_finished.connect(self._on_job_finished)
+        self.queue.job_added.connect(self._refresh_missing_steps)
         self.mix.availability_changed.connect(lambda is_available: self.sidebar.set_page_available("tracks",
                                                                                                    is_available))
         self.mix.page_requested.connect(self.sidebar.show_page)
@@ -1663,10 +1664,20 @@ class WorkView(QWidget):
             return
         self.task_requested.emit(self.runner.separate_task(self.paths.root, self.work_title()))
 
+    def _refresh_missing_steps(self, job=None) -> None:
+        """"Completar lo que falta" del panel Obra: apagado, con su motivo, si no queda nada por correr en la obra
+        abierta (se rehace al abrirla y cada vez que la cola suma o termina un trabajo de ella)."""
+        if self.paths is None or (job is not None and job.work_root != self.paths.root):
+            return
+        states = self.runner.states(self.paths.root)
+        plan = pipeline.plan_remaining(states, self.queue.active_stages(self.paths.root))
+        self.actions_panel.set_missing_steps(plan, not plan.steps and bool(pipeline.plan_remaining(states, set()).steps))
+
     def _refresh_separate_action(self) -> None:
         """"Separar instrumentos" se ofrece en las obras con grabación que todavía no tienen pistas separadas."""
         if self.paths is None:
             return
+        self._refresh_missing_steps()
         kind = self.runner.work_kind(self.paths.root)
         has_recording = kind in (MediaKind.VIDEO, MediaKind.AUDIO)
         self.actions_panel.set_can_separate(has_recording and not self.paths.stems_manifest_file.is_file())
@@ -1701,12 +1712,16 @@ class WorkView(QWidget):
         self.stages_changed.emit()
 
     def _on_job_finished(self, job) -> None:
-        if self.paths is not None and job.work_root == self.paths.root and job.status == JobStatus.DONE:
-            self.stage_slots.refresh_parts()
-            self.stage_slots.refresh_bars()
-            self.reload_sources(force=True)
-            self._refresh_separate_action()
-            self.mix.refresh_work(self.paths, *self._mix_work_parts())
+        if self.paths is None or job.work_root != self.paths.root:
+            return
+        if job.status != JobStatus.DONE:
+            self._refresh_missing_steps()
+            return
+        self.stage_slots.refresh_parts()
+        self.stage_slots.refresh_bars()
+        self.reload_sources(force=True)
+        self._refresh_separate_action()
+        self.mix.refresh_work(self.paths, *self._mix_work_parts())
 
     def view_score(self) -> None:
         if self.paths is not None:
