@@ -74,14 +74,37 @@ VELOCITY_PER_DB = (REFERENCE_VELOCITY - 1) / GATE_DB
 MAX_VELOCITY = 127
 # Duración de una nota de percusión: hasta el golpe siguiente de la pista, como mucho 0,1 s.
 HIT_SECONDS = 0.1
-# Toms: frecuencia dominante entre 50 y 500 Hz en los primeros 80 ms; un salto de 0,15 octavas (casi 2 semitonos)
-# entre golpes vecinos, ordenados por frecuencia, separa dos toms. Cada grupo necesita al menos 2 golpes.
+# Toms: la fundamental se busca entre 50 y 500 Hz en los primeros 80 ms; cada tom necesita al menos 2 golpes. Dos
+# alturas a menos de 0,15 octavas (casi 2 semitonos) son el mismo tambor (lo usa la medición de la referencia).
 TOM_LOW_HZ = 50.0
 TOM_HIGH_HZ = 500.0
 TOM_ANALYSIS_SECONDS = 0.08
 TOM_GAP_OCTAVES = 0.15
 TOM_MIN_GROUP_HITS = 2
 MAX_TOMS = 3
+# Toms: la fundamental de cada golpe es el pico más grave del espectro a menos de 10 dB del más fuerte (un parcial de
+# arriba suele sonar más que la fundamental, y el eco del bombo queda más de 10 dB abajo). Los toms son los picos del
+# histograma de las fundamentales (casillas de 1/24 de octava suavizadas con una campana de 1 casilla); un pico con
+# menos del 15 % de los golpes es eco de otra pieza o un error de altura. Elegido sobre la referencia
+# (scripts/measure-drum-hits.py).
+TOM_FUNDAMENTAL_DB = 10.0
+TOM_FFT = 8192
+TOM_HISTOGRAM_BIN_OCTAVES = 1 / 24
+TOM_HISTOGRAM_SMOOTH_BINS = 1.0
+TOM_MIN_GROUP_SHARE = 0.15
+# Hi-hat abierto o cerrado: la banda desde 5 kHz, en cuadros de 5 ms; se compara el pico de los primeros 20 ms con el
+# nivel 150 ms después (o 15 ms antes del golpe siguiente, llevado a 150 ms). En la referencia (scripts/
+# measure-drum-hits.py, 4 bancos) el abierto cae de 3,6 a 8,9 dB y el cerrado 14,5 dB o más; el corte va en 10 dB,
+# cerca del abierto, porque en una pista real el eco de ride y crash alarga lo que suena después de un cerrado.
+HAT_FFT = 1024
+HAT_HOP = 220
+HAT_BAND_LOW_HZ = 5000.0
+HAT_PEAK_SECONDS = 0.02
+HAT_SUSTAIN_SECONDS = 0.15
+HAT_BEFORE_NEXT_SECONDS = 0.015
+HAT_OPEN_MAX_DROP_DB = 10.0
+HAT_CLOSED_NOTE = 42
+HAT_OPEN_NOTE = 46
 SILENCE_DBFS = -120.0
 
 
@@ -240,41 +263,83 @@ def velocity_for(level_dbfs: float, reference_dbfs: float) -> int:
     return int(min(MAX_VELOCITY, max(1, round(velocity))))
 
 
-def dominant_frequency(samples: np.ndarray, sample_rate: int, onset: float) -> float:
-    """Frecuencia con más energía entre TOM_LOW_HZ y TOM_HIGH_HZ en los primeros ms del golpe (0 si no hay)."""
-    first = int(onset * sample_rate)
+def tom_fundamental(samples: np.ndarray, sample_rate: int, onset: float) -> float:
+    """Fundamental de un golpe de tom en Hz: el pico más grave entre TOM_LOW_HZ y TOM_HIGH_HZ a menos de
+    TOM_FUNDAMENTAL_DB del más fuerte, en los primeros TOM_ANALYSIS_SECONDS (0 si no hay)."""
+    first = max(0, int(onset * sample_rate))
     window = samples[first:first + int(TOM_ANALYSIS_SECONDS * sample_rate)]
     if window.size < 64:
         return 0.0
-    size = max(8192, window.size)
+    size = max(TOM_FFT, window.size)
     spectrum = np.abs(np.fft.rfft(window * np.hanning(window.size), n=size))
     frequencies = np.fft.rfftfreq(size, 1 / sample_rate)
-    band = (frequencies >= TOM_LOW_HZ) & (frequencies <= TOM_HIGH_HZ)
-    if spectrum[band].max() <= 0:
+    band = np.flatnonzero((frequencies >= TOM_LOW_HZ) & (frequencies <= TOM_HIGH_HZ))
+    magnitudes = spectrum[band]
+    if magnitudes.max() <= 0:
         return 0.0
-    return float(frequencies[band][np.argmax(spectrum[band])])
+    is_peak = np.r_[False, (magnitudes[1:-1] >= magnitudes[:-2]) & (magnitudes[1:-1] >= magnitudes[2:]), False]
+    is_peak[np.argmax(magnitudes)] = True
+    strong = np.flatnonzero(is_peak & (magnitudes >= magnitudes.max() * 10 ** (-TOM_FUNDAMENTAL_DB / 20)))
+    return float(frequencies[band[strong[0]]])
+
+
+def high_band_envelope(samples: np.ndarray, sample_rate: int) -> tuple[np.ndarray, float]:
+    """Nivel en dB por cuadro de la banda aguda del hi-hat (desde HAT_BAND_LOW_HZ) y cuadros por segundo."""
+    spectrum = np.abs(librosa.stft(samples, n_fft=HAT_FFT, hop_length=HAT_HOP, center=True)) ** 2
+    frequencies = librosa.fft_frequencies(sr=sample_rate, n_fft=HAT_FFT)
+    energy = spectrum[frequencies >= HAT_BAND_LOW_HZ].sum(axis=0)
+    return 10 * np.log10(energy + 1e-12), sample_rate / HAT_HOP
+
+
+def hat_sustain_db(envelope: np.ndarray, frames_per_second: float, onset: float, next_onset: float | None) -> float:
+    """Cuántos dB cae la banda aguda de un golpe de hi-hat desde su pico (primeros HAT_PEAK_SECONDS) hasta
+    HAT_SUSTAIN_SECONDS después, o hasta poco antes del golpe siguiente si llega antes. El cerrado se apaga enseguida
+    (cae mucho); el abierto sigue sonando (cae poco)."""
+    first = int(round(onset * frames_per_second))
+    peak_end = first + max(1, int(round(HAT_PEAK_SECONDS * frames_per_second)))
+    if first >= len(envelope):
+        return 0.0
+    peak = float(envelope[first:peak_end].max())
+    measured = onset + HAT_SUSTAIN_SECONDS
+    if next_onset is not None:
+        measured = min(measured, next_onset - HAT_BEFORE_NEXT_SECONDS)
+    elapsed = max(measured - onset, HAT_PEAK_SECONDS)
+    frame = min(len(envelope) - 1, int(round((onset + elapsed) * frames_per_second)))
+    drop = peak - float(envelope[max(peak_end, frame - 1):frame + 2].mean()) if frame >= peak_end else 0.0
+    # Un golpe medido antes de tiempo (el siguiente llega pronto) cae menos: se lleva la caída a HAT_SUSTAIN_SECONDS.
+    return drop * HAT_SUSTAIN_SECONDS / elapsed
+
+
+def is_open_hat(sustain_drop_db: float) -> bool:
+    return sustain_drop_db < HAT_OPEN_MAX_DROP_DB
 
 
 def group_toms(frequencies: list[float]) -> list[int]:
-    """Índice de tom de cada golpe (0 el más grave), cortando la lista ordenada en los saltos de frecuencia más grandes
-    que superan TOM_GAP_OCTAVES, hasta MAX_TOMS grupos de al menos TOM_MIN_GROUP_HITS golpes."""
+    """Índice de tom de cada golpe (0 el más grave). Los toms son los picos del histograma de las fundamentales (en
+    octavas, suavizado): hasta MAX_TOMS picos, cada uno con al menos TOM_MIN_GROUP_SHARE de los golpes a su alrededor
+    (y TOM_MIN_GROUP_HITS); cada golpe va al pico más cercano. Un pico chico es eco de otra pieza o un error de
+    altura, y sus golpes van al tom más cercano."""
     if not frequencies:
         return []
     octaves = np.log2(np.maximum(np.array(frequencies), 1.0))
-    order = np.argsort(octaves)
-    gaps = np.diff(octaves[order])
-    cuts: list[int] = []
-    for position in np.argsort(gaps)[::-1]:
-        if gaps[position] < TOM_GAP_OCTAVES or len(cuts) == MAX_TOMS - 1:
+    low = octaves.min() - 4 * TOM_HISTOGRAM_BIN_OCTAVES
+    counts = np.bincount(((octaves - low) / TOM_HISTOGRAM_BIN_OCTAVES).astype(int),
+                         minlength=int((octaves.max() - low) / TOM_HISTOGRAM_BIN_OCTAVES) + 5).astype(float)
+    offsets = np.arange(-3, 4)
+    kernel = np.exp(-0.5 * (offsets / TOM_HISTOGRAM_SMOOTH_BINS) ** 2)
+    density = np.convolve(counts, kernel / kernel.sum(), mode="same")
+    is_peak = (density >= np.r_[0.0, density[:-1]]) & (density > np.r_[density[1:], 0.0])
+    centers = low + (np.flatnonzero(is_peak) + 0.5) * TOM_HISTOGRAM_BIN_OCTAVES
+    minimum = max(TOM_MIN_GROUP_HITS, TOM_MIN_GROUP_SHARE * len(octaves))
+    kept = list(centers)
+    while len(kept) > 1:
+        nearest = np.argmin(np.abs(octaves[:, None] - np.array(kept)[None, :]), axis=1)
+        sizes = np.bincount(nearest, minlength=len(kept))
+        if sizes.min() >= minimum and len(kept) <= MAX_TOMS:
             break
-        candidate = sorted([*cuts, int(position) + 1])
-        bounds = [0, *candidate, len(octaves)]
-        if all(end - start >= TOM_MIN_GROUP_HITS for start, end in zip(bounds, bounds[1:])):
-            cuts = candidate
-    groups = np.zeros(len(frequencies), dtype=int)
-    for cut in cuts:
-        groups[order[cut:]] += 1
-    return groups.tolist()
+        kept.pop(int(np.argmin(sizes)))
+    nearest = np.argmin(np.abs(octaves[:, None] - np.array(sorted(kept))[None, :]), axis=1)
+    return nearest.tolist()
 
 
 def tom_notes(group_count: int) -> list[int]:
@@ -288,12 +353,17 @@ def tom_notes(group_count: int) -> list[int]:
 
 
 def name_hits(samples: np.ndarray, sample_rate: int, stem: str, found: Candidates) -> list[DrumHit]:
-    """Nota GM de cada golpe de una pista; los toms, por su frecuencia dominante."""
+    """Nota GM de cada golpe de una pista; los toms, por su fundamental, y el hi-hat, abierto o cerrado."""
     lane = LANE_BY_STEM[stem]
     if lane == "toms":
-        groups = group_toms([dominant_frequency(samples, sample_rate, onset) for onset in found.onsets])
+        groups = group_toms([tom_fundamental(samples, sample_rate, onset) for onset in found.onsets])
         notes = tom_notes(max(groups, default=0) + 1)
         gm_notes = [notes[group] for group in groups]
+    elif lane == "hihat":
+        envelope, frames_per_second = high_band_envelope(samples, sample_rate)
+        following = [*found.onsets[1:], None]
+        gm_notes = [HAT_OPEN_NOTE if is_open_hat(hat_sustain_db(envelope, frames_per_second, onset, next_onset))
+                    else HAT_CLOSED_NOTE for onset, next_onset in zip(found.onsets, following)]
     else:
         gm_notes = [percussion.default_piece_for_lane(lane).gm_note] * found.onsets.size
     return [DrumHit(round(float(onset), 4), note, float(level))

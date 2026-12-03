@@ -1,7 +1,7 @@
 """Etapa transcribe-track (TRN-06): las notas de una pista separada, a pedido, según la ficha de su instrumento.
 
 `./run.sh transcribe-track <obra> --track <pista> --instrument <id-de-ficha>` escribe
-`Transcripcion/midi/track-<pista>.notes.json` y su entrada en `Transcripcion/midi/tracks.json` (docs/formats.md, "Notas
+`Transcripcion/midi/track-<pista>.notes.json`, el mismo contenido en `track-<pista>.mid` y su entrada en `Transcripcion/midi/tracks.json` (docs/formats.md, "Notas
 por pista"). Según la ficha:
 
 - Batería (`drum-kit`): golpes por pieza sobre las 6 pistas de DrumSep, en este proceso (zapada.drum_hits).
@@ -33,11 +33,12 @@ from zapada.notes_io import MAX_PITCH, MIN_PITCH
 from zapada.pitch_curve import limit_curve
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.track_notes import (DRUM_HITS, DRUM_KIT, DRUM_TRACK, MONOPHONIC, STAGE_ID, is_drum_track, record_track,
-                                track_notes_file, track_source, transcription_mode, write_track_notes)
+                                track_midi_file, track_notes_file, track_source, transcription_mode, write_track_midi,
+                                write_track_notes)
 from zapada.work import WorkPaths, load_work
 
 # Versión de la regla de golpes de zapada.drum_hits: cambia si cambia lo que detecta.
-DRUM_ENGINE_VERSION = "1"
+DRUM_ENGINE_VERSION = "2"
 PITCH_ENGINE = "basic-pitch"
 # Una sola voz: dos notas que arrancan a menos de 30 ms son la misma (queda la más fuerte); una nota que arranca
 # corta a la anterior, salvo que caiga entera adentro y tenga menos de la mitad de su intensidad (un armónico).
@@ -199,6 +200,7 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
     notes_path = track_notes_file(paths, track)
     with reporter.step("write-notes"):
         write_track_notes(notes_path, track_source(track), notes, pitch_curve)
+        write_track_midi(track_midi_file(paths, track), notes, mode)
         entry = {"source": track_source(track), "file": str(notes_path.relative_to(paths.root)),
                  "instrument": instrument.id, "mode": mode, "engine": engine, "engine_version": engine_version,
                  "stems": list(stem_files), "notes": len(notes), "dropped_out_of_range": dropped,

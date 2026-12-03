@@ -12,7 +12,7 @@ from pathlib import Path
 from zapada import stems
 from zapada.errors import CodedError
 from zapada.instruments.model import Instrument
-from zapada.notes_io import note_entry, sort_notes, write_text_atomically
+from zapada.notes_io import PERCUSSION_CHANNEL, note_entry, sort_notes, write_midi_file, write_text_atomically
 from zapada.pipeline import BACKUP_DIR_NAME, TRACK_TRANSCRIPTION_STAGE
 from zapada.work import WorkPaths
 
@@ -37,6 +37,10 @@ def track_source(track: str) -> str:
 
 def track_notes_file(paths: WorkPaths, track: str) -> Path:
     return paths.notes_file(track_source(track))
+
+
+def track_midi_file(paths: WorkPaths, track: str) -> Path:
+    return paths.midi_file(track_source(track))
 
 
 def manifest_file(paths: WorkPaths) -> Path:
@@ -91,6 +95,12 @@ def write_track_notes(path: Path, source: str, notes: list[dict], pitch_curve: d
     write_text_atomically(path, json.dumps(payload, ensure_ascii=False, indent=1))
 
 
+def write_track_midi(path: Path, notes: list[dict], mode: str) -> None:
+    """El .mid de una pista, con las mismas notas que su notes.json: tempo fijo de 120 negras por minuto como cualquier
+    `<fuente>.mid`, y la batería en el canal 10 de percusión de General MIDI."""
+    write_midi_file(path, sort_notes(notes), [], channel=PERCUSSION_CHANNEL if mode == DRUM_HITS else 0)
+
+
 def build_arguments(work_root: Path, track: str, instrument_id: str) -> list[str]:
     """Argumentos de run.sh para encolar la etapa (los usa la cola de trabajos de la app)."""
     return [STAGE_ID, str(work_root), "--track", track, "--instrument", instrument_id]
@@ -105,11 +115,12 @@ def track_argument(arguments: list[str]) -> str | None:
 
 
 def backup_track_outputs(paths: WorkPaths, track: str, now: datetime | None = None) -> Path | None:
-    """Antes de rehacer una pista: copia sus notas y tracks.json a backups/<fecha>-transcribe-track-<pista>/, con sus
+    """Antes de rehacer una pista: copia sus notas, su .mid y tracks.json a backups/<fecha>-transcribe-track-<pista>/, con sus
     rutas relativas a la obra. Devuelve la carpeta, o None si no había nada. Lanza OSError si la copia falla."""
     if not track_notes_file(paths, track).is_file():
         return None
-    files = [path for path in (track_notes_file(paths, track), manifest_file(paths)) if path.is_file()]
+    files = [path for path in (track_notes_file(paths, track), track_midi_file(paths, track), manifest_file(paths))
+             if path.is_file()]
     stamp = (now or datetime.now()).strftime("%Y%m%d-%H%M%S")
     target = paths.transcription_dir / BACKUP_DIR_NAME / f"{stamp}-{STAGE_ID}-{track}"
     for path in files:

@@ -7,12 +7,14 @@ import stat
 from datetime import datetime
 from pathlib import Path
 
+import mido
 import numpy as np
 import pytest
 import soundfile
 
 from zapada import track_transcription
 from zapada.errors import CodedError
+from zapada.notes_io import read_midi_file
 from zapada.instruments.catalog import load_catalog
 from zapada.pitch_curve import build_pitch_curve, frame_pitches, limit_curve
 from zapada.progress import PREFIX, ProgressReporter
@@ -158,10 +160,12 @@ def test_backup_copies_the_track_notes_and_the_manifest(tmp_path):
     assert backup_track_outputs(paths, "bass") is None
     paths.midi_dir.mkdir(parents=True)
     paths.notes_file("track-bass").write_text("{}", encoding="utf-8")
+    paths.midi_file("track-bass").write_bytes(b"MThd")
     record_track(paths, "bass", {"notes": 0})
     target = backup_track_outputs(paths, "bass", datetime(2026, 12, 2, 10, 0, 0))
     assert target == paths.transcription_dir / "backups" / "20261202-100000-transcribe-track-bass"
     assert (target / "Transcripcion" / "midi" / "track-bass.notes.json").is_file()
+    assert (target / "Transcripcion" / "midi" / "track-bass.mid").is_file()
     assert (target / "Transcripcion" / "midi" / "tracks.json").is_file()
 
 
@@ -187,6 +191,10 @@ def test_a_bass_track_keeps_one_voice_in_range_and_records_where_it_came_from(tm
     assert entry["engine"] == "basic-pitch" and entry["engine_version"] == "0.4.0" and entry["stems"] == ["bass"]
     assert read_tracks_manifest(paths)["tracks"]["bass"] == entry
     assert entry["file"] == "Transcripcion/midi/track-bass.notes.json"
+    midi_notes, _ = read_midi_file(paths.midi_file("track-bass"))
+    assert [(note["pitch"], note["velocity"]) for note in midi_notes] == [(40, 102), (43, 76)]
+    assert {message.channel for message in mido.MidiFile(str(paths.midi_file("track-bass"))).tracks[1]
+            if message.type == "note_on"} == {0}
     events = events_of(stream)
     assert events[0]["event"] == "plan"
     assert [step["id"] for step in events[0]["steps"]] == [
@@ -249,6 +257,10 @@ def test_drums_come_from_the_six_pieces_and_a_piece_alone_gives_only_its_notes(t
     assert [(round(entry_["start"], 1), entry_["pitch"]) for entry_ in document["notes"]] == [
         (0.5, 36), (1.0, 38), (1.5, 36), (2.0, 38), (2.5, 36)]
     assert entry["mode"] == "drum-hits" and entry["engine"] == "drum-hits" and entry["stems"] == list(DRUM_PIECES)
+    assert entry["engine_version"] == "2"
+    midi = mido.MidiFile(str(paths.midi_file("track-drums")))
+    hits = [(message.channel, message.note) for message in midi.tracks[1] if message.type == "note_on"]
+    assert hits == [(9, 36), (9, 38), (9, 36), (9, 38), (9, 36)]
     steps = [event["id"] for event in events_of(stream)[0]["steps"]]
     assert steps == ["check-track", "read-audio", "detect-hits", "write-notes"]
     units = {event["unit"] for event in events_of(stream) if event["event"] == "progress"}
