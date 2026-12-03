@@ -65,7 +65,11 @@ NEEDED_VRAM_FALLBACK_MB = 4200
 # El resto de los pasos (CPU): RAM típica y núcleos.
 CPU_STEP_COST = StepCost(ram_mb=1500, cores=CORES_PER_CPU_JOB)
 # Un paso de IA que corre en CPU: sus hilos (device.cpu_thread_count) y la RAM medida en CPU (docs/app.md).
-CPU_AI_STEP_RAM_MB: dict[str, int] = {}
+# RAM pico medida de cada paso de IA con ZAPADA_DEVICE=cpu (excerpt de 60 s)
+CPU_AI_STEP_RAM_MB: dict[str, int] = {
+    "detect-mode": 1400, "separate-stems": 2700, "refine-stems": 3300, "separate-others": 3200,
+    "lyrics": 5800, "transcribe-audio": 1800, "transcribe-piano-stem": 1800, "transcribe-track": 1800,
+}
 DEFAULT_CPU_AI_RAM_MB = 4000
 
 
