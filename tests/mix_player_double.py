@@ -10,8 +10,8 @@ from PySide6.QtCore import QObject, Signal
 from zapada.curated_tracks import CuratedTracks, read_curated_tracks, record_curation_decision
 from zapada.errors import CodedError
 from zapada.mix_state import (
-    GUIDE_SLIDER, MixHistory, MixPreset, MixState, PartMode, TrackSettings, apply_preset, load_mix_state,
-    save_mix_state, volume_slider,
+    GUIDE_SLIDER, NO_CURATION, MixHistory, MixPreset, MixState, PartMode, TrackSettings, apply_preset, load_mix_state,
+    meter_gains, save_mix_state, source_gains, volume_slider,
 )
 from zapada.stems import read_manifest_or_none
 from zapada.track_tree import active_preset
@@ -59,6 +59,15 @@ class FakeMixPlayer(QObject):
 
     def close_mix(self) -> None:
         self.paths, self.names, self.state, self.curation = None, (), MixState(), None
+
+    def _curated_mix(self):
+        return NO_CURATION if self.curation is None else self.curation.mix()
+
+    def current_source_gains(self) -> dict[str, float]:
+        return source_gains(self.state, self.names, self._curated_mix())
+
+    def current_meter_gains(self) -> dict[str, float]:
+        return meter_gains(self.state, self.names, self._curated_mix())
 
     def curated_tracks(self) -> CuratedTracks | None:
         return self.curation

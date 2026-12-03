@@ -538,3 +538,16 @@ def test_the_notes_button_of_a_part_without_lane_opens_it_as_a_part(qtbot, windo
     assert view.open_part_track == "other" and view.stage.isVisible() and view.stage_slots.slots[0].part == "other"
     press_shortcut(window, Qt.Key.Key_Escape, NO_MODIFIER)
     assert not view.is_part_open()
+
+
+def test_open_the_selected_part_and_go_back_to_all_from_shortcuts_and_the_palette(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    view = window.work_view
+    QTest.mouseClick(multitrack(window).canvas, LEFT, NO_MODIFIER, lane_point(window, "bass", 12.0))
+    assert multitrack(window).canvas.selected_track == "bass"
+    press_shortcut(window, Qt.Key.Key_9, CONTROL | Qt.KeyboardModifier.ShiftModifier)
+    assert view.open_part_track == "bass" and view.stage.isVisible()
+    press_shortcut(window, Qt.Key.Key_8, CONTROL | Qt.KeyboardModifier.ShiftModifier)
+    assert not view.is_part_open()
+    run_from_palette(window, "open the selected", "Multitrack: open the selected part")
+    assert view.open_part_track == "bass"

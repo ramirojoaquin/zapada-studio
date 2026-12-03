@@ -494,6 +494,7 @@ class WorkView(QWidget):
             "mix_only_my_part": lambda: self.mix.request_preset(MixPreset.ONLY_MY_PART),
             "optimize_mix": self.mix.optimize,
             "show_all_parts": self.show_all_parts,
+            "open_selected_part": self.open_selected_part,
             "toggle_follow_playhead": lambda: self.multitrack.view.set_following(
                 not self.multitrack.view.is_following()),
             "show_whole_work": self.multitrack.view.show_whole_work,
@@ -1328,6 +1329,12 @@ class WorkView(QWidget):
         self._apply_work_layout()
         self._save_view_settings()
         self.state_changed.emit()
+
+    def open_selected_part(self) -> None:
+        """Abre la parte del carril elegido (clic en su cabecera o en su fila) de la multipista."""
+        track = self.multitrack.view.canvas.selected_track
+        if track:
+            self.open_part(track)
 
     def _is_part_track(self, track: str) -> bool:
         """Una parte de la obra se abre aunque no tenga carril (Otros con instrumentos recuperados): la franja
