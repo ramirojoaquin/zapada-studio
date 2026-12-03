@@ -223,14 +223,14 @@ def test_a_silent_piano_stem_is_not_transcribed(tmp_path):
     write_stems(paths, -70.0)
     state = pipeline.derive_stage_state(paths, "transcribe-piano-stem")
     assert state.status == StageStatus.NOT_APPLICABLE and state.reason == pipeline.REASON_PIANO_STEM_SILENT
-    assert pipeline.steps_after_separation(paths) == ["refine-stems", "lyrics"]
+    assert pipeline.steps_after_separation(paths) == ["refine-stems", "lyrics", "separate-others"]
 
 
 def test_an_audible_piano_stem_continues_to_transcription_and_score_and_refines_last(tmp_path):
     paths = make_work(tmp_path, ModeChoice(MODE_BAND, CHOSEN_BY_USER))
     write_stems(paths, -28.0)
-    assert pipeline.steps_after_separation(paths) == ["transcribe-piano-stem", "score", "refine-stems", "lyrics"]
-    assert pipeline.SEPARATION_STEPS == ("separate-stems", "transcribe-piano-stem", "score", "refine-stems", "lyrics")
+    assert pipeline.steps_after_separation(paths) == ["transcribe-piano-stem", "score", "refine-stems", "lyrics", "separate-others"]
+    assert pipeline.SEPARATION_STEPS == ("separate-stems", "transcribe-piano-stem", "score", "refine-stems", "lyrics", "separate-others")
     assert pipeline.derive_stage_state(paths, "separate-stems").status == StageStatus.DONE
 
 
@@ -295,6 +295,32 @@ def events_of(result: subprocess.CompletedProcess) -> list[dict]:
     return [event for event in (parse_line(line) for line in result.stdout.splitlines()) if event is not None]
 
 
+def test_separate_others_writes_the_curation_and_reports_its_progress(tmp_path, fake_environment):
+    paths = make_work(tmp_path / "work", ModeChoice(MODE_BAND, CHOSEN_BY_USER))
+    assert run_separation(paths, fake_environment).returncode == 0
+    result = run_stage("separate-others", paths, fake_environment)
+    assert result.returncode == 0, result.stderr
+    events = events_of(result)
+    assert [step["id"] for step in events[0]["steps"]] == ["download-model", "check-memory", "separate-others",
+                                                           "write-curation"]
+    assert {step["group"] for step in events[0]["steps"]} == {"separate-others"}
+    assert ("done", "write-curation") in [(event["event"], event.get("step")) for event in events]
+    assert pipeline.derive_stage_state(paths, "separate-others").status == StageStatus.DONE
+
+
+def test_separate_others_with_a_silent_other_stem_skips_every_step_and_is_not_applicable(tmp_path, fake_environment):
+    paths = make_work(tmp_path / "work", ModeChoice(MODE_BAND, CHOSEN_BY_USER))
+    assert run_separation(paths, {**fake_environment, "FAKE_SEPARATOR_OTHER_DBFS": "-80"}).returncode == 0
+    result = run_stage("separate-others", paths, fake_environment)
+    assert result.returncode == 0, result.stderr
+    skipped = [event["step"] for event in events_of(result) if event["event"] == "skip"]
+    assert skipped == ["download-model", "check-memory", "separate-others", "write-curation"]
+    assert not paths.curation_file.exists()
+    state = pipeline.derive_stage_state(paths, "separate-others")
+    assert state.status == StageStatus.NOT_APPLICABLE
+    assert state.reason == pipeline.REASON_OTHER_STEM_SILENT
+
+
 def test_the_separation_stage_writes_every_stem_and_the_manifest(tmp_path, fake_environment):
     paths = make_work(tmp_path / "work", ModeChoice(MODE_BAND, CHOSEN_BY_USER))
     result = run_separation(paths, fake_environment)
@@ -327,7 +353,7 @@ def test_a_silent_separated_piano_leaves_the_piano_transcription_not_applicable(
     assert result.returncode == 0, result.stderr
     state = pipeline.derive_stage_state(paths, "transcribe-piano-stem")
     assert state.reason == pipeline.REASON_PIANO_STEM_SILENT
-    assert pipeline.steps_after_separation(paths) == ["refine-stems", "lyrics"]
+    assert pipeline.steps_after_separation(paths) == ["refine-stems", "lyrics", "separate-others"]
 
 
 def test_redoing_the_separation_backs_up_only_the_manifest(tmp_path, fake_environment):
@@ -404,7 +430,7 @@ def test_refine_stems_skips_the_models_whose_input_is_silent(tmp_path, fake_envi
 
 def test_refine_stems_runs_even_when_the_piano_is_silent(tmp_path, fake_environment):
     paths = separated_work(tmp_path, fake_environment, FAKE_SEPARATOR_PIANO_DBFS="-75")
-    assert pipeline.steps_after_separation(paths) == ["refine-stems", "lyrics"]
+    assert pipeline.steps_after_separation(paths) == ["refine-stems", "lyrics", "separate-others"]
     assert run_refinement(paths, fake_environment).returncode == 0
     assert stems.read_manifest(paths.stems_manifest_file).entry("kick") is not None
 

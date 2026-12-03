@@ -78,6 +78,11 @@ class WorkPaths:
     def stem_file(self, stem: str) -> Path:
         return self.stems_dir / f"{stem}.flac"
 
+    @property
+    def curation_file(self) -> Path:
+        """Curación de "otros" (manifiesto v2, docs/formats.md); su presencia dice que separate-others terminó."""
+        return self.stems_dir / "curation.json"
+
     def notes_file(self, source: str) -> Path:
         return self.midi_dir / f"{source}.notes.json"
 

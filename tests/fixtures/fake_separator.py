@@ -13,10 +13,11 @@ from pathlib import Path
 import numpy as np
 import soundfile
 
+from zapada import curation
 from zapada.errors import CodedError, run_cli
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.stems import (
-    SKIP_SILENT_DRUMS, SKIP_SILENT_VOCALS, STEMS_FROM_DRUMS, STEMS_FROM_MIX, STEMS_FROM_VOCALS, StemEntry,
+    OTHERS_STEM, SKIP_SILENT_DRUMS, SKIP_SILENT_VOCALS, STEMS_FROM_DRUMS, STEMS_FROM_MIX, STEMS_FROM_VOCALS, StemEntry,
     StemsManifest, is_stem_audible, read_manifest, write_manifest,
 )
 
@@ -27,6 +28,9 @@ MIX_GROUP = "separate-stems"
 REFINE_GROUP = "refine-stems"
 MIX_PLAN = (PlannedStep("check-memory", 1, MIX_GROUP), PlannedStep("separate-mix", 8, MIX_GROUP),
             PlannedStep("write-stems", 1, MIX_GROUP))
+OTHERS_GROUP = "separate-others"
+OTHERS_PLAN = (PlannedStep("download-model", 2, OTHERS_GROUP), PlannedStep("check-memory", 1, OTHERS_GROUP),
+               PlannedStep("separate-others", 20, OTHERS_GROUP), PlannedStep("write-curation", 1, OTHERS_GROUP))
 REFINE_PLAN = (PlannedStep("check-memory", 1, REFINE_GROUP), PlannedStep("separate-vocals", 10, REFINE_GROUP),
                PlannedStep("separate-drums", 5, REFINE_GROUP), PlannedStep("write-stems", 1, REFINE_GROUP))
 # Pasos de refine: paso, modelo, pista que separa, pistas que da, motivo si se salta.
@@ -92,10 +96,32 @@ def run_refine(stems_dir: Path) -> int:
     return 0
 
 
+def run_others(stems_dir: Path) -> int:
+    """Curación de mentira: si "otros" está en silencio no escribe nada (la etapa no aplica); si no, deja un
+    curation.json vacío de unidades con la versión 2."""
+    reporter = ProgressReporter()
+    reporter.plan(OTHERS_PLAN)
+    manifest = read_manifest(stems_dir / "stems.json")
+    if not is_stem_audible(manifest, OTHERS_STEM):
+        for planned in OTHERS_PLAN:
+            reporter.skip(planned.id)
+        return 0
+    reporter.skip("download-model")
+    check_memory(reporter)
+    with reporter.step("separate-others"):
+        reporter.update("separate-others", 1, 1, "blocks")
+    with reporter.step("write-curation"):
+        curation.write_curation_manifest(stems_dir / curation.CURATION_FILE_NAME,
+                                         {"units": [], "discarded": [], "folds": [], "questions": []})
+    return 0
+
+
 def main() -> int:
     command, *arguments = sys.argv[1:]
     if command == "mix":
         return run_mix(Path(arguments[1]))
+    if command == "others":
+        return run_others(Path(arguments[0]))
     assert command == "refine"
     return run_refine(Path(arguments[0]))
 

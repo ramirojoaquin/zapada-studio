@@ -18,6 +18,7 @@ STAGE_LABELS = {
     "refine-stems": QT_TRANSLATE_NOOP("Pipeline", "Separate vocals and drums"),
     "lyrics": QT_TRANSLATE_NOOP("Pipeline", "Transcribe the lyrics"),
     "mix-proxy": QT_TRANSLATE_NOOP("Pipeline", "Optimize the mix"),
+    "separate-others": QT_TRANSLATE_NOOP("Pipeline", "Separate the other instruments"),
 }
 
 STEP_LABELS = {
@@ -61,6 +62,9 @@ STEP_LABELS = {
     "separate-vocals": QT_TRANSLATE_NOOP("Steps", "Separate the lead and backing vocals"),
     "separate-drums": QT_TRANSLATE_NOOP("Steps", "Separate the drum kit"),
     "write-stems": QT_TRANSLATE_NOOP("Steps", "Save the stems"),
+    "download-model": QT_TRANSLATE_NOOP("Steps", "Download the model (first time only)"),
+    "separate-others": QT_TRANSLATE_NOOP("Steps", "Separate the instruments in \"other\""),
+    "write-curation": QT_TRANSLATE_NOOP("Steps", "Sort and save the found instruments"),
     "load-models": QT_TRANSLATE_NOOP("Steps", "Load the lyrics models"),
     "transcribe-vocals": QT_TRANSLATE_NOOP("Steps", "Transcribe the vocals"),
     "align-words": QT_TRANSLATE_NOOP("Steps", "Align the words and syllables"),
@@ -81,6 +85,7 @@ GROUP_LABELS = {
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("Groups", "Transcribe the separated piano"),
     "refine-stems": QT_TRANSLATE_NOOP("Groups", "Separate vocals and drums"),
     "lyrics": QT_TRANSLATE_NOOP("Groups", "Transcribe the lyrics"),
+    "separate-others": QT_TRANSLATE_NOOP("Groups", "Separate the other instruments"),
 }
 
 # Títulos de los grupos de pasos (dicen lo que hizo el usuario): se guardan en inglés y se traducen al mostrarlos, así siguen el idioma vigente.

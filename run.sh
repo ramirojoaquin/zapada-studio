@@ -17,6 +17,7 @@ zapada: sacar piezas de piano desde videos
   separate-stems <carpeta-obra>                    Separa los instrumentos en Transcripcion/stems (GPU)
   refine-stems <carpeta-obra>                      Separa voz principal/coros y las partes de la batería (GPU)
   lyrics <carpeta-obra>                            Letra de la voz principal con Whisper (GPU): versos, palabras y sílabas
+  separate-others <carpeta-obra>                   Mega de 53 cabezas sobre "otros" y curación (GPU)
   analyze <carpeta-obra>                           Espectrograma CQT para la app
   import-score <archivo> <carpeta-salida>           Partitura (PDF, imagen o notación digital) a MusicXML y MIDI
   set-tempo <carpeta-obra> <negras-por-minuto>     Cambia el tempo de una obra de partitura y vuelve a renderizar su audio
@@ -35,6 +36,7 @@ case "$cmd" in
   separate-stems)   exec "$TOOL_DIR/engines/separation/run.sh" separate-stems "$@" ;;
   refine-stems)     exec "$TOOL_DIR/engines/separation/run.sh" refine-stems "$@" ;;
   lyrics)           exec "$TOOL_DIR/engines/lyrics/run.sh" "$@" ;;
+  separate-others)  exec "$TOOL_DIR/engines/separation/run.sh" separate-others "$@" ;;
   analyze)          exec "$PY" -m zapada.analyze "$@" ;;
   import-score)     exec "$TOOL_DIR/engines/omr/run.sh" "$@" ;;
   set-tempo)        exec "$PY" -m zapada.set_tempo "$@" ;;

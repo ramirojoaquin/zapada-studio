@@ -34,10 +34,10 @@ def test_lyrics_runs_last_after_the_refinement_on_the_gpu():
     assert pipeline.STAGES_BY_ID["lyrics"].resource == pipeline.Resource.GPU
 
 
-def test_after_the_separation_lyrics_is_the_last_step(tmp_path):
+def test_after_the_separation_lyrics_goes_between_refine_stems_and_separate_others(tmp_path):
     paths = make_band_work(tmp_path)
-    assert pipeline.steps_after_separation(paths)[-1] == "lyrics"
-    assert pipeline.SEPARATION_STEPS[-1] == "lyrics"
+    assert pipeline.steps_after_separation(paths)[-3:] == ["refine-stems", "lyrics", "separate-others"]
+    assert pipeline.SEPARATION_STEPS[-3:] == ("refine-stems", "lyrics", "separate-others")
 
 
 def test_lyrics_is_missing_with_an_audible_lead_vocals_track(tmp_path):

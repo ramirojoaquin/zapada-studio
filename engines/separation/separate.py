@@ -1,6 +1,6 @@
 """Separa los instrumentos de una obra con audio-separator (corre en el entorno de <ruta local>).
 
-Tres comandos:
+Cuatro comandos:
   mix <audio> <carpeta-pistas>       BS-Roformer-SW sobre la mezcla (voz, batería, bajo, guitarra, piano, otros).
                                      Escribe las 6 pistas FLAC y stems.json (etapa separate-stems).
   refine <carpeta-pistas>            Karaoke sobre la voz (principal y coros) y DrumSep sobre la batería (bombo, caja,
@@ -9,6 +9,9 @@ Tres comandos:
   excerpt <audio> <inicio> <segundos> <salida.json>
                                      Solo BS-Roformer-SW sobre un tramo corto y la energía de cada pista (la
                                      comprobación de piano solo de la detección del modo).
+  others <carpeta-pistas>            Mega de 53 cabezas sobre "otros" (fp16, pasadas de 8, GPU vaciada entre pasadas);
+                                     escribe las cabezas que superan -30 dB, la curación y curation.json (etapa
+                                     separate-others). --extra-source es solo de desarrollo.
 
 Cada modelo se carga una sola vez y se suelta (con su memoria de GPU) antes del siguiente (la GPU de 8 GB
 se comparte, no caben dos a la vez). Antes de cargar nada se mira la memoria libre de la GPU y, si no alcanza, el
@@ -23,6 +26,7 @@ import json
 import logging
 import math
 import os
+import resource
 import shutil
 import subprocess
 import sys
@@ -36,6 +40,7 @@ from pathlib import Path
 import numpy as np
 import soundfile
 
+from zapada import curation
 from zapada.device import CPU, read_preference
 from zapada.errors import CodedError, run_cli
 from zapada.progress import PlannedStep, ProgressReporter
@@ -44,11 +49,18 @@ from zapada.stems import (
     is_stem_audible, read_manifest, write_manifest,
 )
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mega_others  # noqa: E402  (sin torch: el modelo se importa dentro de run_others)
+
 MODEL_DIR = Path(os.environ.get("ZAPADA_SEPARATOR_MODELS", "<ruta local>"))
 MIX_MODEL = "BS-Roformer-SW.ckpt"
 VOCALS_MODEL = "bs_roformer_karaoke_frazer_becruily.ckpt"
 DRUMS_MODEL = "MDX23C-DrumSep-aufr33-jarredou.ckpt"
 SAMPLE_RATE = 44100
+# Pasadas (overlap) del modelo karaoke: fijadas aquí y no heredadas del YAML del modelo (SEP-03, decisión 16).
+VOCALS_PASSES = 4
+MDXC_DEFAULT_PARAMS = {"segment_size": 256, "override_model_segment_size": False, "batch_size": None, "overlap": None,
+                       "pitch_shift": 0}
 # Nombre que da cada modelo a sus pistas (en minúsculas) y nombre con el que se guarda en la obra.
 MIX_STEM_NAMES = {name: name for name in STEMS_FROM_MIX}
 VOCALS_STEM_NAMES = {"vocals": "lead_vocals", "instrumental": "backing_vocals"}
@@ -66,6 +78,24 @@ REFINE_MODELS = (("separate-vocals", VOCALS_MODEL, "vocals", VOCALS_STEM_NAMES, 
                  ("separate-drums", DRUMS_MODEL, "drums", DRUMS_STEM_NAMES, SKIP_SILENT_DRUMS))
 REFINE_PLAN = (PlannedStep("check-memory", 1, REFINE_GROUP), PlannedStep("separate-vocals", 10, REFINE_GROUP),
                PlannedStep("separate-drums", 5, REFINE_GROUP), PlannedStep("write-stems", 1, REFINE_GROUP))
+
+
+OTHERS_GROUP = "separate-others"
+OTHERS_PLAN = (PlannedStep("download-model", 2, OTHERS_GROUP), PlannedStep("check-memory", 1, OTHERS_GROUP),
+               PlannedStep("separate-others", 20, OTHERS_GROUP), PlannedStep("write-curation", 1, OTHERS_GROUP))
+OTHERS_STEM = "other"
+MEGA_DIR = Path(os.environ.get("ZAPADA_MEGA_MODELS", str(MODEL_DIR)))
+# Cabezas que se piden a las pistas de desarrollo (fuentes extra, solo para reproducir curated.json de Tango).
+DEV_SOURCE_HEADS = ("accordion", "bowed_strings", "double-bass", "keys", "organ", "piano", "strings", "violin")
+HEADS_DIR_NAME = "heads"
+FOLDED_DIR_NAME = "folded"
+VRAM_WAIT_SECONDS = 15
+VRAM_MAX_WAIT_SECONDS = 900
+
+
+def pass_count(model_name: str) -> int | None:
+    """Pasadas explícitas de un modelo: solo el karaoke las fija; los demás usan su default."""
+    return VOCALS_PASSES if model_name == VOCALS_MODEL else None
 
 
 def free_vram_mb() -> int | None:
@@ -117,15 +147,20 @@ class VramPeak:
             time.sleep(VRAM_SAMPLE_SECONDS)
 
 
-def require_gpu_memory() -> None:
+def peak_rss_mb() -> int:
+    """Pico de memoria residente de este proceso (VmHWM), en MB."""
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
+
+
+def require_gpu_memory(needed_mb: int = NEEDED_VRAM_MB) -> None:
     """Falla con un error claro si no hay GPU, la app pidió solo CPU o la memoria libre no alcanza."""
     if read_preference() == CPU:
         raise CodedError("separation-no-gpu", "la preferencia de procesador es solo CPU")
     free = free_vram_mb()
     if free is None:
         raise CodedError("separation-no-gpu", "nvidia-smi no responde")
-    if free < NEEDED_VRAM_MB:
-        raise CodedError("separation-low-memory", f"libres {free} MB", free_mb=free, needed_mb=NEEDED_VRAM_MB)
+    if free < needed_mb:
+        raise CodedError("separation-low-memory", f"libres {free} MB", free_mb=free, needed_mb=needed_mb)
 
 
 class CountedIterable:
@@ -152,10 +187,14 @@ def route_block_progress(on_block: Callable[[int, int], None]) -> None:
     mdxc_separator.tqdm = lambda iterable: CountedIterable(iterable, on_block)
 
 
-def build_separator(output_dir: Path):
+def build_separator(output_dir: Path, passes: int | None = None):
+    """Separador de audio-separator. `passes` fija las pasadas (overlap) del modelo MDXC; None deja el default del
+    modelo (inference.num_overlap de su YAML), que es lo que se quiere evitar para el karaoke."""
     from audio_separator.separator import Separator
+    mdxc_params = dict(MDXC_DEFAULT_PARAMS, **({"overlap": passes} if passes is not None else {}))
     return Separator(model_file_dir=str(MODEL_DIR), output_dir=str(output_dir), output_format=STEM_FORMAT.upper(),
-                     sample_rate=SAMPLE_RATE, normalization_threshold=1.0, log_level=logging.WARNING)
+                     sample_rate=SAMPLE_RATE, normalization_threshold=1.0, log_level=logging.WARNING,
+                     mdxc_params=mdxc_params)
 
 
 def release_gpu_memory() -> None:
@@ -166,10 +205,11 @@ def release_gpu_memory() -> None:
         torch.cuda.empty_cache()
 
 
-def separate_with(model_name: str, audio: Path, output_dir: Path, names: dict[str, str]) -> dict[str, Path]:
+def separate_with(model_name: str, audio: Path, output_dir: Path, names: dict[str, str],
+                  passes: int | None = None) -> dict[str, Path]:
     """Corre un modelo y devuelve {nombre en la obra: archivo}; falla si el modelo no entregó alguna pista esperada.
     Suelta el separador y la memoria de GPU al terminar, también si falla."""
-    separator = build_separator(output_dir)
+    separator = build_separator(output_dir, passes)
     try:
         separator.load_model(model_filename=model_name)
         separator.separate(str(audio), custom_output_names=dict(names))
@@ -198,11 +238,11 @@ def package_version(name: str) -> str:
 
 
 def run_model(reporter: ProgressReporter, step: str, model_name: str, audio: Path, output_dir: Path,
-              names: dict[str, str], timings: dict[str, float]) -> dict[str, Path]:
+              names: dict[str, str], timings: dict[str, float], passes: int | None = None) -> dict[str, Path]:
     with reporter.step(step):
         route_block_progress(lambda done, total: reporter.update(step, done, total, "blocks"))
         started = time.perf_counter()
-        produced = separate_with(model_name, audio, output_dir, names)
+        produced = separate_with(model_name, audio, output_dir, names, passes)
         timings[step] = round(time.perf_counter() - started, 1)
     return produced
 
@@ -260,7 +300,7 @@ def run_refine(stems_dir: Path) -> int:
         with VramPeak() as vram:
             for step, model, source, names in pending:
                 produced.append((run_model(reporter, step, model, stems_dir / f"{source}.{STEM_FORMAT}", work_dir,
-                                           names, manifest.timings_seconds), model))
+                                           names, manifest.timings_seconds, pass_count(model)), model))
             peak = float(vram.peak)
         with reporter.step("write-stems"):
             replaced = {name for stems, _ in produced for name in stems}
@@ -273,6 +313,182 @@ def run_refine(stems_dir: Path) -> int:
         shutil.rmtree(work_dir, ignore_errors=True)
     print(f"Refinado: {time.perf_counter() - started:.1f} s, tiempos {manifest.timings_seconds}, omitidos "
           f"{manifest.skipped_models}, pico de GPU {peak} MB", file=sys.stderr)
+    return 0
+
+
+def wait_for_free_vram(needed_mb: int) -> None:
+    """Espera (hasta VRAM_MAX_WAIT_SECONDS) a que la GPU tenga `needed_mb` libres; si no, falla con código."""
+    waited = 0
+    while True:
+        free = free_vram_mb()
+        if free is None:
+            raise CodedError("separation-no-gpu", "nvidia-smi no responde")
+        if free >= needed_mb:
+            return
+        if waited >= VRAM_MAX_WAIT_SECONDS:
+            raise CodedError("separation-low-memory", f"libres {free} MB", free_mb=free, needed_mb=needed_mb)
+        time.sleep(VRAM_WAIT_SECONDS)
+        waited += VRAM_WAIT_SECONDS
+
+
+def chunked(items: list[str], size: int) -> list[list[str]]:
+    return [items[start:start + size] for start in range(0, len(items), size)]
+
+
+def collect_head(stem: str, head: str, signal: np.ndarray, input_db: float, stems_dir: Path,
+                 th: curation.Thresholds) -> curation.Head:
+    """Mide una cabeza. Solo sobre -30 dB respecto de la entrada se escribe a disco y se mide su envolvente (MEGA-03);
+    el resto queda como cabeza sin contenido, que la curación descarta con su motivo."""
+    level = round(curation.signal_level_db(signal) - input_db, 2)
+    key = f"{stem}/{head}"
+    if level <= mega_others.HEAD_LEVEL_FLOOR_DB:
+        return curation.Head(key, head, stem, level, input_db)
+    target = stems_dir / HEADS_DIR_NAME / stem / f"{head}.{STEM_FORMAT}"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    soundfile.write(str(target), signal.T, SAMPLE_RATE, subtype="PCM_24")
+    written, _ = soundfile.read(str(target), dtype="float32", always_2d=True)
+    rms, band = curation.frame_features(written.mean(1), SAMPLE_RATE)
+    active_seconds, active_pct = curation.active_stats(rms, input_db - th.active_floor_db)
+    return curation.Head(key, head, stem, level, input_db, band, rms, active_seconds, active_pct)
+
+
+def run_pass(model, batch: list[str], stem: str, mix: np.ndarray, input_db: float, stems_dir: Path,
+             th: curation.Thresholds) -> dict[str, curation.Head]:
+    """Una pasada del Mega: espera la GPU, separa las cabezas de `batch` y escribe y mide cada una. Las señales de la
+    pasada se sueltan al volver, antes de la siguiente (así la RAM tiene una sola pasada a la vez)."""
+    wait_for_free_vram(mega_others.PASS_FREE_VRAM_MB)
+    model.prune(batch)
+    outputs = model.separate(mix)
+    model.release_heads()
+    return {f"{stem}/{head}": collect_head(stem, head, signal, input_db, stems_dir, th)
+            for head, signal in outputs.items()}
+
+
+def sum_folds(manifest: StemsManifest, stems_dir: Path, folds: list[dict]) -> list[dict]:
+    """Suma cada pliegue a su pista SW y escribe la pista sumada (folded/<pista>.flac) con sus niveles (MEGA-07)."""
+    sums = []
+    by_target: dict[str, list[dict]] = {}
+    for fold in folds:
+        by_target.setdefault(fold["target"], []).append(fold)
+    for target, items in by_target.items():
+        entry = manifest.entry(target)
+        if entry is None:
+            raise CodedError("stems-unreadable", f"no hay pista {target} para plegar", path=str(stems_dir))
+        base, _ = soundfile.read(str(stems_dir / entry.file), dtype="float32", always_2d=True)
+        added = []
+        for fold in items:
+            stem, head = fold["key"].split("/")
+            signal, _ = soundfile.read(str(stems_dir / HEADS_DIR_NAME / stem / f"{head}.{STEM_FORMAT}"),
+                                       dtype="float32", always_2d=True)
+            added.append(signal)
+        summed, levels = curation.fold_into(base, added)
+        target_file = stems_dir / FOLDED_DIR_NAME / f"{target}.{STEM_FORMAT}"
+        target_file.parent.mkdir(parents=True, exist_ok=True)
+        soundfile.write(str(target_file), summed, SAMPLE_RATE, subtype="PCM_24")
+        sums.append({"target": target, "file": f"{FOLDED_DIR_NAME}/{target_file.name}",
+                     "heads": [fold["key"] for fold in items], **levels})
+    return sums
+
+
+def curation_payload(manifest: StemsManifest, heads: dict[str, curation.Head], result: dict, th: curation.Thresholds,
+                     other_input_db: float, sums: list[dict], sources: dict[str, Path]) -> dict:
+    """Contenido de curation.json: cabezas guardadas, unidades, pliegues, dudosas, descartadas y referencias (MEGA-13)."""
+    written = [{"key": head.key, "head": head.head, "stem": head.stem, "level_db": head.level_db,
+                "input_db": head.input_level_db, "file": f"{HEADS_DIR_NAME}/{head.stem}/{head.head}.{STEM_FORMAT}"}
+               for head in heads.values() if head.band is not None]
+    discarded_keys = {entry["key"] for entry in result["discarded"]}
+    discarded = list(result["discarded"]) + [
+        {"key": head.key, "head": head.head, "stem": head.stem, "kind": "empty", "level_db": head.level_db,
+         "reason": curation.empty_reason(head, th)}
+        for head in heads.values() if head.band is None and head.key not in discarded_keys]
+    references = [{"key": head.key, "head": head.head, "level_db": head.level_db}
+                  for head in heads.values() if head.stem == OTHERS_STEM and head.head in mega_others.GUITAR_HEADS]
+    questions = [track for track in curation.iterate_tracks(result["units"]) if track["doubtful"]]
+    return {
+        "source": {"stem": OTHERS_STEM, "file": manifest.entry(OTHERS_STEM).file, "input_db": other_input_db,
+                   "extra_stems": sorted(sources)},
+        "checkpoint": {"model": mega_others.MEGA_CHECKPOINT_NAME, "sha256": mega_others.MEGA_CHECKPOINT_SHA256},
+        "heads": written,
+        "units": result["units"],
+        "questions": questions,
+        "discarded": discarded,
+        "folds": sums,
+        "reference_heads": references,
+        "user_decisions": [],
+        "thresholds": result["thresholds"],
+    }
+
+
+def download_model(reporter: ProgressReporter) -> None:
+    """Primer uso: baja del origen oficial los archivos del Mega que falten en MEGA_DIR (OSS-06); si están, se salta."""
+    missing = mega_others.missing_model_files(MEGA_DIR)
+    if not missing:
+        reporter.skip("download-model")
+        return
+    with reporter.step("download-model"):
+        for model_file in missing:
+            mega_others.download_model_file(
+                model_file, MEGA_DIR, lambda done, total: reporter.update("download-model", done, total or None, "bytes"))
+
+
+def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) -> int:
+    """Mega de 53 cabezas sobre "otros" (y, solo en desarrollo, sobre fuentes extra), curación y curation.json.
+    Si "otros" está en silencio la etapa no aplica: no escribe nada y queda con su motivo en el manifiesto."""
+    manifest = read_manifest(stems_dir / "stems.json")
+    reporter = ProgressReporter()
+    reporter.plan(OTHERS_PLAN)
+    if not is_stem_audible(manifest, OTHERS_STEM):
+        for planned in OTHERS_PLAN:
+            reporter.skip(planned.id)
+        return 0
+    checkpoint = MEGA_DIR / mega_others.MEGA_CHECKPOINT_NAME
+    config_path = MEGA_DIR / mega_others.MEGA_CONFIG_NAME
+    download_model(reporter)
+    with reporter.step("check-memory"):
+        for model_file in mega_others.MODEL_FILES:
+            mega_others.verify_model_file(MEGA_DIR / model_file.name, model_file.sha256)
+        require_gpu_memory(mega_others.PASS_FREE_VRAM_MB)
+    from mega_model import MegaModel, read_head_names
+    head_names = read_head_names(config_path)
+    reporter.device("separate-others", "gpu")
+    sources = {OTHERS_STEM: (stems_dir / f"{OTHERS_STEM}.{STEM_FORMAT}", head_names)}
+    for stem, path in (extra_sources or {}).items():
+        sources[stem] = (path, list(DEV_SOURCE_HEADS))
+    th = curation.Thresholds()
+    heads: dict[str, curation.Head] = {}
+    other_input_db = SILENCE_DBFS
+    passes_total = sum(len(chunked(names, mega_others.PASS_SIZE)) for _, names in sources.values())
+    started = time.perf_counter()
+    with VramPeak() as vram:
+        with reporter.step("separate-others"):
+            model = MegaModel(checkpoint, config_path)
+            done = 0
+            for stem, (audio, names) in sources.items():
+                signal, _ = soundfile.read(str(audio), dtype="float32", always_2d=True)
+                mix = signal.T
+                input_db = curation.signal_level_db(mix)
+                if stem == OTHERS_STEM:
+                    other_input_db = input_db
+                for batch in chunked(names, mega_others.PASS_SIZE):
+                    heads.update(run_pass(model, batch, stem, mix, input_db, stems_dir, th))
+                    done += 1
+                    reporter.update("separate-others", done, passes_total, "blocks")
+                del signal, mix
+    separated = {entry.name: entry.rms_dbfs for entry in manifest.stems if entry.name != OTHERS_STEM}
+    covered = curation.covered_heads(separated, th.separated_floor_db)
+    result = curation.curate(heads, th, covered)
+    # Las fuentes extra solo sirven de referencia (cubren cabezas, reciben pliegues y su descarte se mide igual):
+    # no aparecen como pistas propias.
+    extra_prefixes = tuple(f"{stem}/" for stem in sources if stem != OTHERS_STEM)
+    result["units"] = [unit for unit in result["units"]
+                       if not str((unit.get("track") or unit).get("key", "")).startswith(extra_prefixes)]
+    with reporter.step("write-curation"):
+        sums = sum_folds(manifest, stems_dir, result["folds"])
+        payload = curation_payload(manifest, heads, result, th, other_input_db, sums,
+                                   {name: path for name, (path, _) in sources.items() if name != OTHERS_STEM})
+        curation.write_curation_manifest(stems_dir / curation.CURATION_FILE_NAME, payload)
+    print(f"Otros: {time.perf_counter() - started:.1f} s, cabezas {len(heads)}, pico de GPU {vram.peak} MB, "
+          f"pico de RAM {peak_rss_mb()} MB", file=sys.stderr)
     return 0
 
 
@@ -313,6 +529,17 @@ def run_excerpt(audio: Path, start: float, seconds: float, output: Path) -> int:
     return 0
 
 
+def parse_extra_sources(assignments: list[str]) -> dict[str, Path]:
+    """`STEM=ARCHIVO` de --extra-source; un valor sin "=" es un error de uso."""
+    sources = {}
+    for assignment in assignments:
+        stem, separator, path = assignment.partition("=")
+        if not separator or not stem or not path:
+            raise CodedError("separation-bad-source", assignment)
+        sources[stem] = Path(path)
+    return sources
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Separación de instrumentos")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -321,6 +548,10 @@ def main() -> int:
     mix.add_argument("stems_dir", type=Path)
     refine = commands.add_parser("refine")
     refine.add_argument("stems_dir", type=Path)
+    others = commands.add_parser("others")
+    others.add_argument("stems_dir", type=Path)
+    # Solo desarrollo: fuentes extra (STEM=ARCHIVO) para reproducir curated.json de Tango; la app no las pasa.
+    others.add_argument("--extra-source", action="append", default=[], help=argparse.SUPPRESS)
     excerpt = commands.add_parser("excerpt")
     excerpt.add_argument("audio", type=Path)
     excerpt.add_argument("start", type=float)
@@ -331,6 +562,8 @@ def main() -> int:
         return run_mix(args.audio, args.stems_dir)
     if args.command == "refine":
         return run_refine(args.stems_dir)
+    if args.command == "others":
+        return run_others(args.stems_dir, parse_extra_sources(args.extra_source))
     return run_excerpt(args.audio, args.start, args.seconds, args.output)
 
 
