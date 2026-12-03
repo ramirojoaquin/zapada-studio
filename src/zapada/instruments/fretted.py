@@ -177,17 +177,19 @@ def assign_frets(
 
 
 def hand_positions(events: Sequence[Sequence[StringPosition]]) -> list[int]:
-    """Traste del dedo 1 en cada evento (0 antes de la primera nota pisada). La mano se queda donde está mientras las
-    notas pisadas entren en sus 4 trastes; si no, se mueve lo justo (hacia abajo hasta la más grave, hacia arriba
-    hasta que la más aguda caiga en el dedo 4) y, si el acorde abarca más, se apoya en la más grave."""
+    """Traste del dedo 1 en cada evento (0 antes de la primera nota pisada). Un acorde apoya la mano en su nota pisada
+    más grave. Una nota sola deja la mano donde está si entra en sus 4 trastes; si no, la mueve lo justo: hacia abajo
+    hasta la nota (dedo 1) o hacia arriba hasta que la nota caiga en el dedo 4."""
     position = 0
     positions = []
     for event in events:
         fretted = [place.fret for place in event if not place.open]
-        if fretted:
-            low, high = min(fretted), max(fretted)
-            if not position or low < position or high > position + HAND_SPAN_FRETS:
-                position = min(low, max(1, high - HAND_SPAN_FRETS))
+        if len(fretted) > 1:
+            position = min(fretted)
+        elif fretted:
+            fret = fretted[0]
+            if not position or fret < position or fret > position + HAND_SPAN_FRETS:
+                position = min(fret, max(1, fret - HAND_SPAN_FRETS))
         positions.append(position)
     return positions
 
@@ -197,3 +199,22 @@ def finger_for(place: StringPosition, hand_position: int) -> int:
     if place.open:
         return 0
     return max(1, min(HAND_SPAN_FRETS + 1, place.fret - hand_position + 1))
+
+
+def event_fingers(places: Sequence[StringPosition], hand_position: int) -> list[int]:
+    """Dedos de un evento: un dedo por traste y, si 2 notas pisadas piden el mismo dedo, la de la cuerda más aguda
+    pasa al dedo libre siguiente (el la menor abierto: 2, 3 y 1; el re: 1, 3 y 2). Con más de 4 notas pisadas el dedo
+    1 hace cejilla en el traste más bajo (el fa: 1 en las 3 cuerdas del traste 1)."""
+    fingers = [finger_for(place, hand_position) for place in places]
+    fretted = [index for index, place in enumerate(places) if not place.open]
+    is_barre = len(fretted) > HAND_SPAN_FRETS + 1
+    lowest = min((places[index].fret for index in fretted), default=0)
+    used: set[int] = set()
+    for index in sorted(fretted, key=lambda index: (places[index].fret, places[index].string)):
+        if is_barre and places[index].fret == lowest:
+            fingers[index] = 1
+        elif fingers[index] in used:
+            fingers[index] = next((finger for finger in range(fingers[index] + 1, HAND_SPAN_FRETS + 2)
+                                   if finger not in used), fingers[index])
+        used.add(fingers[index])
+    return fingers

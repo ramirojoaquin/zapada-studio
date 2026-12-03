@@ -70,12 +70,16 @@ class TabNotes:
         return int(np.count_nonzero(self.octaves))
 
     def octave_shift(self) -> int:
-        """La corrida más común entre las notas corridas (positiva es hacia arriba), 0 si ninguna se corrió."""
-        moved = self.octaves[self.octaves != 0]
-        if not len(moved):
-            return 0
-        values, counts = np.unique(moved, return_counts=True)
-        return int(values[np.argmax(counts)])
+        return most_common_shift(self.octaves)
+
+
+def most_common_shift(octaves: np.ndarray) -> int:
+    """La corrida más común entre las notas corridas (positiva es hacia arriba), 0 si ninguna se corrió."""
+    moved = octaves[octaves != 0]
+    if not len(moved):
+        return 0
+    values, counts = np.unique(moved, return_counts=True)
+    return int(values[np.argmax(counts)])
 
 
 def group_events(starts: np.ndarray, pitches: np.ndarray) -> list[np.ndarray]:
@@ -162,8 +166,8 @@ def build_tab_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, i
     tuning = neck.tuning
     if not tuning or not len(starts):
         return TabNotes(dropped=len(starts))
-    # La cejilla sube la cuerda más grave; lo de arriba sigue siendo el rango de la ficha.
-    low = max(instrument.range_low, min(tuning) + neck.capo)
+    # Abajo manda el mástil (la afinación elegida y la cejilla); arriba, el rango de la ficha.
+    low = min(tuning) + neck.capo
     high = max(low, instrument.range_high)
     shown = np.asarray(pitches, dtype=np.int32) + transpose
     fitted = np.empty_like(shown)

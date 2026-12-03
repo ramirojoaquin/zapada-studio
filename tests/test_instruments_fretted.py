@@ -2,7 +2,7 @@
 import pytest
 
 from zapada.instruments.catalog import load_catalog
-from zapada.instruments.fretted import StringPosition, assign_frets, candidate_positions, finger_for, hand_positions
+from zapada.instruments.fretted import StringPosition, assign_frets, candidate_positions, event_fingers, finger_for, hand_positions
 from zapada.instruments.notes import parse_note
 
 STANDARD = load_catalog().get("guitar").strings  # E2 A2 D3 G3 B3 E4
@@ -81,3 +81,14 @@ def test_un_dedo_por_traste_desde_la_posicion_de_la_mano():
     # El do en el 8 deja la mano en la 5.ª (dedo 4), la sigue el 7 y el 5; al aire no la mueve; el 10 la sube al 7.
     assert positions == [5, 5, 5, 5, 7]
     assert [finger_for(event[0], position) for event, position in zip(events, positions)] == [4, 3, 1, 0, 4]
+
+
+@pytest.mark.parametrize(("shape", "fingers"), [
+    ([(1, 0), (2, 2), (3, 2), (4, 1), (5, 0)], [0, 2, 3, 1, 0]),  # la menor abierto
+    ([(2, 0), (3, 2), (4, 3), (5, 2)], [0, 1, 3, 2]),  # re mayor
+    ([(0, 1), (1, 3), (2, 3), (3, 2), (4, 1), (5, 1)], [1, 3, 4, 2, 1, 1]),  # fa con cejilla
+])
+def test_los_dedos_de_los_acordes_de_libro(shape, fingers):
+    places = [StringPosition(string, fret, fret == 0) for string, fret in shape]
+    position = hand_positions([places])[0]
+    assert event_fingers(places, position) == fingers
