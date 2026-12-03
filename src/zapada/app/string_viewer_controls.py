@@ -23,7 +23,7 @@ from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.string_notes import StringNotes, build_bowed_notes, build_fretted_notes, build_harmony, build_strums
 from zapada.app.string_viewer import (
     BASS_KIND, BOWED_KIND, FINGERS, GUITAR_KIND, INTERVALS, NOTE_LANE, NOTES, UKULELE_KIND, StringScene,
-    StringViewerWidget, position_name,
+    StringViewerScene, StringViewerWidget, position_name,
 )
 from zapada.app.tablature import instrument_neck
 from zapada.app.view_state import (
@@ -55,6 +55,42 @@ def position_zone(position: int) -> tuple[int, int] | None:
     return (position, position + 3) if position else None
 
 
+def label_modes_of(kind: str) -> tuple[str, ...]:
+    """Lo que puede decir cada punto: el grado en el acorde solo en la guitarra y el ukelele."""
+    return (FINGERS, NOTES, INTERVALS) if kind in (GUITAR_KIND, UKULELE_KIND) else (FINGERS, NOTES)
+
+
+def build_string_scene(viewer: str, instrument: Instrument, settings: StringViewerSettings, index, harmony,
+                       transpose: int) -> StringScene:
+    """Las notas de la parte (`index`, con starts, ends y pitches; None sin notas) en las cuerdas de un visor, leídas
+    con su ficha y sus opciones; `harmony` son las notas de la obra que acompañan al bajo. Lo usan el visor en
+    pantalla y la exportación de video (`video_frames`)."""
+    kind = STRING_VIEWER_KINDS[viewer]
+    if kind == BOWED_KIND:
+        notes = StringNotes() if index is None else build_bowed_notes(
+            index.starts, index.ends, index.pitches, instrument, transpose, settings.position)
+        return StringScene(notes, instrument.strings, 0, 0, True)
+    capo = settings.capo if kind in (GUITAR_KIND, UKULELE_KIND) else 0
+    neck = instrument_neck(instrument, tuning_of(instrument, settings.tuning), capo, position_zone(settings.position))
+    notes = StringNotes() if index is None else build_fretted_notes(
+        index.starts, index.ends, index.pitches, instrument, transpose, neck)
+    scene = StringScene(notes, neck.tuning, neck.capo, neck.frets, not instrument.frets)
+    if kind == BASS_KIND and harmony is not None and harmony is not index:
+        scene.harmony = build_harmony(harmony.starts, harmony.ends, harmony.pitches, transpose)
+    if kind == UKULELE_KIND:
+        scene.strums = build_strums(notes, settings.pattern)
+    return scene
+
+
+def show_string_settings(scene: StringViewerScene, viewer: str, settings: StringViewerSettings, color: QColor) -> None:
+    """Lo que no mueve las notas: qué dice cada punto, el carril, compacto y el color de la parte."""
+    kind = STRING_VIEWER_KINDS[viewer]
+    scene.set_labels(settings.labels if settings.labels in label_modes_of(kind) else FINGERS)
+    scene.set_lane(settings.lane or default_lane(kind))
+    scene.set_compact(settings.is_compact)
+    scene.set_note_color(color)
+
+
 class StringViewerOptions(QWidget):
     """Las opciones de un visor de cuerdas en su barra. Emite `changed` con las opciones nuevas."""
 
@@ -81,7 +117,7 @@ class StringViewerOptions(QWidget):
         self.position_combo = self._combo(lambda: self.tr("Where on the neck the fingering is built"))
         bind_call(self, self._fill_positions)
         self.position_combo.activated.connect(lambda index: self._emit(position=index))
-        self.label_modes = (FINGERS, NOTES, INTERVALS) if self.kind in (GUITAR_KIND, UKULELE_KIND) else (FINGERS, NOTES)
+        self.label_modes = label_modes_of(self.kind)
         self.labels_control = SegmentedControl()
         self.labels_control.add_option(FINGERS, lambda: self.tr("Fingers"), lambda: self.tr("Finger in each dot"))
         self.labels_control.add_option(NOTES, lambda: self.tr("Notes"), lambda: self.tr("Note name in each dot"))
@@ -231,33 +267,11 @@ class StringViewers(QObject):
         settings = self.settings_of(viewer)
         instrument = string_viewer_instrument(viewer, part_instrument, settings.instrument)
         widget = self.canvases[viewer]
-        kind = STRING_VIEWER_KINDS[viewer]
         key = (id(index), None if index is None else len(index.starts), id(harmony), instrument.id, settings.tuning,
                settings.capo, settings.position, settings.pattern, transpose)
         if key != self._keys.get(viewer):
             self._keys[viewer] = key
-            widget.set_string_scene(self._build(kind, instrument, settings, index, harmony, transpose))
+            widget.set_string_scene(build_string_scene(viewer, instrument, settings, index, harmony, transpose))
             self._shifts[viewer] = widget.scene.notes.octave_shift()
-        widget.set_labels(settings.labels if settings.labels in self.option_widgets[viewer].label_modes else FINGERS)
-        widget.set_lane(settings.lane or default_lane(kind))
-        widget.set_compact(settings.is_compact)
-        widget.set_note_color(color)
+        show_string_settings(widget, viewer, settings, color)
         self.option_widgets[viewer].show_settings(settings, instrument)
-
-    @staticmethod
-    def _build(kind: str, instrument: Instrument, settings: StringViewerSettings, index, harmony,
-               transpose: int) -> StringScene:
-        if kind == BOWED_KIND:
-            notes = StringNotes() if index is None else build_bowed_notes(
-                index.starts, index.ends, index.pitches, instrument, transpose, settings.position)
-            return StringScene(notes, instrument.strings, 0, 0, True)
-        capo = settings.capo if kind in (GUITAR_KIND, UKULELE_KIND) else 0
-        neck = instrument_neck(instrument, tuning_of(instrument, settings.tuning), capo, position_zone(settings.position))
-        notes = StringNotes() if index is None else build_fretted_notes(
-            index.starts, index.ends, index.pitches, instrument, transpose, neck)
-        scene = StringScene(notes, neck.tuning, neck.capo, neck.frets, not instrument.frets)
-        if kind == BASS_KIND and harmony is not None and harmony is not index:
-            scene.harmony = build_harmony(harmony.starts, harmony.ends, harmony.pitches, transpose)
-        if kind == UKULELE_KIND:
-            scene.strums = build_strums(notes, settings.pattern)
-        return scene

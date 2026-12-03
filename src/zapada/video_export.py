@@ -108,6 +108,8 @@ class FramePlan:
     lookahead_seconds: float = 4.0
     main_sources: tuple[str, ...] = ()
     tablature_instrument: str = ""
+    # Opciones de los visores de cuerdas y de digitación, las de view.json (`stage.viewer_options`).
+    viewer_options: dict[str, dict[str, str | int | bool]] = field(default_factory=dict)
     transpose: int = 0
     video_band_height: int = 0
     language: str = ""
@@ -419,7 +421,7 @@ def build_plan(request: ExportRequest) -> ExportPlan:
         lookahead_seconds=clamp_lookahead(request.lookahead_seconds if request.lookahead_seconds is not None
                                           else view.lookahead_seconds),
         main_sources=main_sources, tablature_instrument=request.tablature_instrument or view.tablature_instrument,
-        transpose=audio.pitch_semitones, video_band_height=video_band_height(height, bool(slots)) if background else 0,
+        viewer_options=view.viewer_options, transpose=audio.pitch_semitones, video_band_height=video_band_height(height, bool(slots)) if background else 0,
         language=request.language)
     output = request.output
     temporary = {"video": output.with_name(f".{output.stem}.video.mp4"),

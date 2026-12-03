@@ -2,10 +2,12 @@
 visores (`viewer_engine`), cuadro por cuadro, en un proceso propio y sin ventana.
 
 Cada visor que se puede exportar tiene su constructor en `OFFSCREEN_VIEWERS`: arma sus escenas fuera de pantalla con
-las notas de la parte, una sola vez por proceso. Un visor del catálogo (`view_state.VIEWERS`) sin constructor sale
-apagado en el diálogo con su motivo (`offscreen_block_reason`); hoy es el pentagrama, que se graba con Verovio y
-todavía no tiene escena fuera de pantalla. Punto de extensión de F9: cada visor de familia nuevo suma acá su
-constructor, que recibe las notas de la obra (`WorkNotes`) y la parte, y devuelve un `ViewerFrame`.
+las notas de la parte, una sola vez por proceso. Los de cuerdas y de digitación entran por familia
+(`view_state.STRING_VIEWERS` y `fingering_lines.FINGERING_VIEWERS`), con sus opciones de view.json y el mismo armado
+que en pantalla (`build_string_scene`, `build_fingering`). Un visor del catálogo (`view_state.VIEWERS`) sin
+constructor sale apagado en el diálogo con su motivo (`offscreen_block_reason`); hoy es el pentagrama, que se graba
+con Verovio y todavía no tiene escena fuera de pantalla. Punto de extensión de F9: cada visor de familia nuevo suma
+acá su constructor, que recibe las notas de la obra (`WorkNotes`) y la parte, y devuelve un `ViewerFrame`.
 
 `run_frame_worker` es el cuerpo de cada proceso de dibujo de `zapada.video_export`: arma el escenario una vez y
 dibuja los cuadros que le piden en el búfer compartido.
@@ -16,10 +18,13 @@ import logging
 import os
 import traceback
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 import numpy as np
 
+from zapada.app.fingering_lines import FINGERING_VIEWERS
+from zapada.app.view_state import STRING_VIEWERS
 from zapada.app.viewer_catalog import (
     PIANO_VIEWER, ROLL_VIEWER, TABLATURE_VIEWER, find_instrument, is_main_part, tablature_instrument,
 )
@@ -139,9 +144,7 @@ def build_roll_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
 
 def build_tablature_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     """La tablatura de la parte con la ficha elegida (o la de la parte), transpuesta como suena (VIS-06, TRK-13)."""
-    from zapada.app import theme
     from zapada.app.tablature import OffscreenTablature, TabNotes, build_tab_notes
-    from zapada.app.track_visuals import track_color
 
     index = notes.part_index(part)
     instrument = find_instrument(notes.plan.tablature_instrument) or tablature_instrument(part.instrument)
@@ -149,7 +152,44 @@ def build_tablature_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
                                                            notes.plan.transpose)
     scene = OffscreenTablature()
     scene.set_tab(tab, instrument.strings)
-    scene.set_note_color(theme.ACCENT if is_main_part(part) else track_color(part.track))
+    scene.set_note_color(part_color(part))
+    return QuadFrame(scene)
+
+
+def part_color(part: Part):
+    """El color de las notas de la parte, como en pantalla: el de acento en la principal, el de su pista si no."""
+    from zapada.app import theme
+    from zapada.app.track_visuals import track_color
+
+    return theme.ACCENT if is_main_part(part) else track_color(part.track)
+
+
+def build_string_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFrame:
+    """Un visor de cuerdas con la ficha y las opciones guardadas; el bajo lee el acorde de la fuente principal."""
+    from zapada.app.string_viewer import OffscreenStringViewer
+    from zapada.app.string_viewer_controls import STRING_VIEWER_KINDS, build_string_scene, show_string_settings
+    from zapada.app.view_state import string_viewer_settings
+    from zapada.app.viewer_catalog import string_viewer_instrument
+
+    settings = string_viewer_settings(viewer, notes.plan.viewer_options.get(viewer, {}))
+    instrument = string_viewer_instrument(viewer, part.instrument, settings.instrument)
+    sources = notes.main_sources()
+    harmony = sources[0][2] if sources else None
+    scene = OffscreenStringViewer(STRING_VIEWER_KINDS[viewer])
+    scene.set_string_scene(build_string_scene(viewer, instrument, settings, notes.part_index(part), harmony,
+                                              notes.plan.transpose))
+    show_string_settings(scene, viewer, settings, part_color(part))
+    return QuadFrame(scene)
+
+
+def build_fingering_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFrame:
+    """Un visor de digitación con la ficha y las opciones guardadas."""
+    from zapada.app.fingering_viewers import OffscreenFingering, build_fingering
+
+    built = build_fingering(viewer, notes.part_index(part), part.instrument, notes.plan.viewer_options.get(viewer, {}),
+                            notes.plan.transpose, part_color(part))
+    scene = OffscreenFingering(viewer)
+    scene.set_line(built.line, built.context)
     return QuadFrame(scene)
 
 
@@ -158,6 +198,8 @@ OFFSCREEN_VIEWERS: dict[str, OffscreenViewerBuilder] = {
     PIANO_VIEWER: build_piano_frame,
     ROLL_VIEWER: build_roll_frame,
     TABLATURE_VIEWER: build_tablature_frame,
+    **{viewer: partial(build_string_frame, viewer) for viewer in STRING_VIEWERS},
+    **{viewer: partial(build_fingering_frame, viewer) for viewer in FINGERING_VIEWERS},
 }
 
 

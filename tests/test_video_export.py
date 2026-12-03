@@ -171,6 +171,33 @@ def test_la_transposicion_corre_las_teclas_encendidas(work, tmp_path):
     assert plain != shifted
 
 
+def test_los_visores_de_cuerdas_y_de_digitacion_se_exportan_con_sus_opciones_guardadas(work, tmp_path):
+    """F9a y F9b en el video: cada visor de las 2 familias tiene su escena fuera de pantalla, lee la parte con las
+    opciones de view.json (`stage.viewer_options`) y su cuadro depende solo del tiempo."""
+    from zapada.app.fingering_lines import FINGERING_VIEWERS
+    from zapada.app.view_state import STRING_VIEWERS
+
+    assert all(not offscreen_block_reason(viewer) for viewer in (*STRING_VIEWERS, *FINGERING_VIEWERS))
+    view_path = work.transcription_dir / "view.json"
+    view = json.loads(view_path.read_text(encoding="utf-8"))
+    view["stage"]["viewer_options"] = {"bass-4-string": {"capo": 0, "labels": "notes"},
+                                       "valves": {"instrument": "tuba", "pitch": "concert"}}
+    view_path.write_text(json.dumps(view), encoding="utf-8")
+    plan = build_plan(request_for(work, tmp_path, viewers=[("bass-4-string", "bass"), ("valves", "bass")])).frames
+    assert plan.viewer_options["valves"] == {"instrument": "tuba", "pitch": "concert"}
+    plan = replace(plan, width=640, height=480)
+    stage = StageFrames(plan)
+    bass, valves = (frame.scene for frame in stage.frames)
+    assert bass.labels == "notes" and len(bass.scene.notes) == 12
+    assert valves.context.instrument.id == "tuba" and valves.context.pitch_mode == "concert"
+    first = stage.render(30)
+    assert first == StageFrames(plan).render(30) and first != stage.render(45)
+    for viewer in (*STRING_VIEWERS, *FINGERING_VIEWERS):
+        image = StageFrames(replace(plan, slots=(replace(plan.slots[0], viewer=viewer),))).render(30)
+        pixels = image_bytes(image).reshape(480, 640, 4)
+        assert not (pixels == pixels[0, 0]).all(axis=2).all(), viewer
+
+
 # El trabajo entero --------------------------------------------------------------------------------------------------
 
 

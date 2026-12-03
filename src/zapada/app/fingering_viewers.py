@@ -319,6 +319,49 @@ class FingeringOptions(QWidget):
 
 
 @dataclass(frozen=True)
+class FingeringBuild:
+    """Lo que sale de leer una parte en un visor de digitación: la línea, el contexto del panel, la ficha resuelta y
+    la tonalidad sugerida de la armónica (vacía en los demás)."""
+
+    line: FingeringLine
+    context: PanelContext
+    is_suggested_instrument: bool
+    suggested_key: str
+    is_auto_key: bool
+
+
+def build_fingering(viewer: str, index, part_instrument: str, options: dict[str, str], transpose: int,
+                    color: QColor) -> FingeringBuild:
+    """La línea y el contexto de un visor de digitación con las notas de la parte (`index`, un HandNoteIndex o
+    None), su ficha y sus opciones. Lo usan el visor en pantalla y la exportación de video (`video_frames`)."""
+    if index is None:
+        starts = ends = np.zeros(0)
+        pitches = np.zeros(0, dtype=np.int32)
+    else:
+        starts, ends, pitches = index.starts, index.ends, index.pitches
+    sounding = sounding_melody(starts, ends, pitches, transpose)
+    resolved = resolve_instrument(viewer, part_instrument, options.get(OPTION_INSTRUMENT, ""), sounding)
+    instrument = resolved.instrument
+    suggested_key = suggest_key(instrument, sounding) if viewer == HARMONICA_VIEWER else ""
+    key_name = options.get(OPTION_KEY, "") or suggested_key
+    if key_name not in KEY_NAMES:
+        key_name = suggested_key or KEY_NAMES[0]
+    if viewer == WOODWIND_VIEWER:
+        line = build_woodwind_line(starts, ends, pitches, instrument, transpose)
+    elif viewer in (VALVES_VIEWER, SLIDE_VIEWER):
+        line = build_brass_line(starts, ends, pitches, instrument, transpose)
+    elif viewer == HARMONICA_VIEWER:
+        line = build_harmonica_line(starts, ends, pitches, instrument, key_name, transpose)
+    else:
+        line = build_bandoneon_line(starts, ends, pitches, instrument, transpose)
+    pitch_mode = options.get(OPTION_PITCH, "")
+    pitch_mode = pitch_mode if pitch_mode in PITCH_MODES else PITCH_WRITTEN
+    context = PanelContext(viewer, instrument, pitch_mode, key_name, color.rgba())
+    is_auto_key = viewer == HARMONICA_VIEWER and not options.get(OPTION_KEY) and len(sounding) > 0
+    return FingeringBuild(line, context, resolved.is_suggested, suggested_key, is_auto_key)
+
+
+@dataclass(frozen=True)
 class NoticeFacts:
     """Lo que dice la barra de un visor, guardado como datos para armar el texto en el idioma vigente."""
 
@@ -374,35 +417,14 @@ class FingeringViewers(QObject):
         if self._applied.get(viewer) == key:
             return
         self._applied[viewer] = key
-        if index is None:
-            starts = ends = np.zeros(0)
-            pitches = np.zeros(0, dtype=np.int32)
-        else:
-            starts, ends, pitches = index.starts, index.ends, index.pitches
-        sounding = sounding_melody(starts, ends, pitches, transpose)
-        resolved = resolve_instrument(viewer, part_instrument, options.get(OPTION_INSTRUMENT, ""), sounding)
-        instrument = resolved.instrument
-        suggested_key = suggest_key(instrument, sounding) if viewer == HARMONICA_VIEWER else ""
-        key_name = options.get(OPTION_KEY, "") or suggested_key
-        if key_name not in KEY_NAMES:
-            key_name = suggested_key or KEY_NAMES[0]
-        if viewer == WOODWIND_VIEWER:
-            line = build_woodwind_line(starts, ends, pitches, instrument, transpose)
-        elif viewer in (VALVES_VIEWER, SLIDE_VIEWER):
-            line = build_brass_line(starts, ends, pitches, instrument, transpose)
-        elif viewer == HARMONICA_VIEWER:
-            line = build_harmonica_line(starts, ends, pitches, instrument, key_name, transpose)
-        else:
-            line = build_bandoneon_line(starts, ends, pitches, instrument, transpose)
-        pitch_mode = options.get(OPTION_PITCH, "")
-        pitch_mode = pitch_mode if pitch_mode in PITCH_MODES else PITCH_WRITTEN
-        context = PanelContext(viewer, instrument, pitch_mode, key_name, color.rgba())
+        built = build_fingering(viewer, index, part_instrument, options, transpose, color)
+        context, line = built.context, built.line
         self.canvases[viewer].set_line(line, context)
-        self.option_widgets[viewer].show_state(instrument.id, pitch_mode, options.get(OPTION_KEY, ""),
-                                               suggested_key or KEY_NAMES[0])
-        is_auto_key = viewer == HARMONICA_VIEWER and not options.get(OPTION_KEY) and len(sounding) > 0
-        self._notices[viewer] = NoticeFacts(instrument.name if resolved.is_suggested else "",
-                                            key_name if is_auto_key else "", line.octave_shift, line.uncovered)
+        self.option_widgets[viewer].show_state(context.instrument.id, context.pitch_mode, options.get(OPTION_KEY, ""),
+                                               built.suggested_key or KEY_NAMES[0])
+        self._notices[viewer] = NoticeFacts(context.instrument.name if built.is_suggested_instrument else "",
+                                            context.key_name if built.is_auto_key else "", line.octave_shift,
+                                            line.uncovered)
 
     def line(self, viewer: str) -> FingeringLine:
         return self.canvases[viewer].line
