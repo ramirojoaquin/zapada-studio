@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass, field
-from functools import lru_cache
+from functools import cache, lru_cache
 
 import numpy as np
 
@@ -26,7 +26,7 @@ from zapada.curated_tracks import HEAD_INSTRUMENTS
 from zapada.instruments import bandoneon, brass, harmonica, woodwind
 from zapada.instruments.bandoneon import BandoneonChoice
 from zapada.instruments.brass import BrassFingering
-from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog, load_fingering_table
+from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.fingering_tables import WoodwindFingering
 from zapada.instruments.harmonica import HarmonicaOption
 from zapada.instruments.model import Instrument
@@ -188,6 +188,7 @@ def is_bandoneon(instrument: Instrument) -> bool:
     return instrument.layout == BANDONEON_LAYOUT
 
 
+@cache
 def viewer_instruments(viewer: str) -> tuple[Instrument, ...]:
     """Las fichas con las que puede leer cada visor (las de su familia: agregar una ficha la suma sin código)."""
     catalog = load_catalog()
@@ -434,10 +435,3 @@ def sounding_melody(starts, ends, pitches, transpose: int = 0) -> np.ndarray:
     """Las alturas que suenan de la melodía de la parte (para sugerir el saxo o la tonalidad de la armónica)."""
     return melody_notes(starts, ends, pitches)[2] + transpose
 
-
-def table_range_note(instrument: Instrument) -> tuple[int, int] | None:
-    """El rango escrito que cubre la tabla de digitación de una madera (None sin tabla)."""
-    if instrument.fingering_table is None:
-        return None
-    table = load_fingering_table(instrument.fingering_table)
-    return table.low, table.high
