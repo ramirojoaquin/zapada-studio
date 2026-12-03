@@ -1,7 +1,7 @@
 """Árbol de pistas del mezclador y reglas de Yo toco, sin Qt."""
 from __future__ import annotations
 
-from zapada.mix_state import MixPreset, MixState, PartMode, TrackSettings, YourPart
+from zapada.mix_state import MixPreset, MixState, PartMode, TrackSettings, YourPart, meter_gains, source_gains
 from zapada.stems import ALL_STEMS, StemEntry, StemsManifest
 from zapada.track_tree import (
     NUMBERED_PART_KEYS, OTHER, CatalogInstrument, PartChoice, TrackNode, active_preset, audible_tracks,
@@ -112,18 +112,37 @@ def test_active_preset_describes_the_state():
     assert active_preset(MixState(tracks={"drums": TrackSettings(is_soloed=True)}, your_part=part)) is None
 
 
+def audible(state: MixState, tree) -> frozenset[str]:
+    """Las pistas que suenan según las ganancias reales de la mezcla (la única regla)."""
+    names = [node.id for node in tree_nodes(tree) if node.unit is None]
+    return audible_tracks(tree, source_gains(state, names), meter_gains(state, names))
+
+
+def tree_nodes(tree):
+    for node in tree:
+        yield node
+        yield from tree_nodes(node.children)
+
+
 def test_audible_tracks_follow_mute_solo_and_play_along():
     tree = full_tree()
     everything = set(track_ids(tree))
-    assert audible_tracks(MixState(), tree) == everything
-    muted = audible_tracks(MixState(tracks={"drums": TrackSettings(is_muted=True)}), tree)
+    assert audible(MixState(), tree) == everything
+    muted = audible(MixState(tracks={"drums": TrackSettings(is_muted=True)}), tree)
     assert muted == everything - {"drums", "kick", "snare", "toms", "hi_hat", "ride", "crash"}
     # Con un S suena la pista, su madre (por ella) y nada más; un S en la madre hace sonar a sus hijas.
-    assert audible_tracks(MixState(tracks={"lead_vocals": TrackSettings(is_soloed=True)}), tree) == {
+    assert audible(MixState(tracks={"lead_vocals": TrackSettings(is_soloed=True)}), tree) == {
         "vocals", "lead_vocals"}
-    assert audible_tracks(MixState(tracks={"vocals": TrackSettings(is_soloed=True)}), tree) == {
+    assert audible(MixState(tracks={"vocals": TrackSettings(is_soloed=True)}), tree) == {
         "vocals", "lead_vocals", "backing_vocals"}
     playing = MixState(your_part=YourPart("bass", PartMode.MUTED), is_your_part_enabled=True)
-    assert audible_tracks(playing, tree) == everything - {"bass"}
+    assert audible(playing, tree) == everything - {"bass"}
     guided = MixState(your_part=YourPart("bass", PartMode.GUIDE), is_your_part_enabled=True)
-    assert audible_tracks(guided, tree) == everything
+    assert audible(guided, tree) == everything
+
+
+def test_a_track_at_volume_0_is_not_audible():
+    tree = full_tree()
+    assert "guitar" not in audible(MixState(tracks={"guitar": TrackSettings(volume_percent=0)}), tree)
+    guided_at_0 = MixState(your_part=YourPart("bass", PartMode.GUIDE, guide_percent=0), is_your_part_enabled=True)
+    assert "bass" not in audible(guided_at_0, tree)

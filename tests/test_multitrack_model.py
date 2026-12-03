@@ -1,5 +1,6 @@
 """Vista multipista sin interfaz: carriles, dibujo por familia, regla de 1 instrumento, fila de acordes, picos de la
 onda y estado de las notas de cada carril según la cola."""
+import json
 import os
 from pathlib import Path
 
@@ -204,3 +205,26 @@ def test_loop_ends_snap_to_a_close_measure():
     assert snap_to_measure(2.1, measures) == 2.0
     assert snap_to_measure(2.5, measures) == 2.5
     assert snap_to_measure(1.0, np.zeros(0)) == 1.0
+
+
+def test_a_broken_curve_or_lyrics_file_only_costs_that_lane_its_layer(tmp_path, caplog):
+    from zapada.app.multitrack_section import load_lanes_notes
+    from zapada.notes_io import write_notes_file
+
+    paths = make_work(tmp_path, BAND)
+    notes = [{"pitch": 60, "start": 0.0, "end": 0.5, "velocity": 80, "hand": None}]
+    for track in ("lead_vocals", "backing_vocals", "bass"):
+        write_notes_file(paths.notes_file(f"track-{track}"), f"track-{track}", notes, [])
+    document = json.loads(paths.notes_file("track-lead_vocals").read_text(encoding="utf-8"))
+    document["pitch_curve"] = {"times": "mal", "pitches": 3}
+    paths.notes_file("track-lead_vocals").write_text(json.dumps(document), encoding="utf-8")
+    paths.lyrics_file.parent.mkdir(parents=True, exist_ok=True)
+    paths.lyrics_file.write_text("[1, 2]", encoding="utf-8")
+    lanes = [lane for lane in build_lanes(tmp_path) if lane.track in ("lead_vocals", "backing_vocals", "bass")]
+    with caplog.at_level("ERROR"):
+        loaded = load_lanes_notes(paths, lanes)
+    assert set(loaded) == {"lead_vocals", "backing_vocals", "bass"}
+    assert loaded["lead_vocals"].notes is not None and loaded["lead_vocals"].pitch_curve is None
+    assert loaded["backing_vocals"].notes is not None and loaded["bass"].notes is not None
+    assert loaded["lead_vocals"].syllables == []
+    assert "la letra" in caplog.text and "la curva de afinación" in caplog.text

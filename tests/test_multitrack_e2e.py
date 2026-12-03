@@ -9,7 +9,9 @@ import stat
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
+import soundfile
 from PySide6.QtCore import QPoint, QPointF, QSettings, Qt
 from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
@@ -29,6 +31,7 @@ from zapada.app.settings import AppSettings
 from zapada.app.view_state import VIEW_FILE_NAME, read_view_file
 from zapada.app.viewer_engine import OffscreenImages
 from zapada.notes_io import write_notes_file
+from zapada.pipeline import TRACKS_TRANSCRIPTION_STAGE
 
 SECONDS = 20.0
 TONES = {name: 110.0 + 40.0 * index for index, name in enumerate(
@@ -406,3 +409,67 @@ def test_los_nombres_de_los_carriles_y_de_la_parte_cambian_al_idioma(qtbot, wind
     rows = {track: (row.name_label.text(), row.instrument_label.text())
             for track, row in stage_slots.part_menu.rows.items() if track in expected}
     assert rows == expected
+
+
+def test_a_part_finished_by_transcribe_tracks_shows_its_notes_while_the_job_still_runs(qtbot, window, band_work):
+    """transcribe-tracks termina parte por parte: el carril del bajo pasa a tener notas en cuanto sus pasos terminan
+    y su archivo aparece, sin esperar a que acabe el trabajo; el de la guitarra muestra su avance y no ofrece
+    transcribir (no se encola un duplicado)."""
+    root = band_work
+    open_band_work(qtbot, window, root)
+    section = window.work_view.multitrack
+    canvas = multitrack(window).canvas
+    qtbot.waitUntil(lambda: section.contents["bass"].peaks is not None, timeout=15000)
+    job = jobs_module.Job(900, "Transcribe the notes", [], root, TRACKS_TRANSCRIPTION_STAGE,
+                          status=JobStatus.RUNNING)
+    job.steps = [jobs_module.StepProgress("bass:transcribe", 1.0, "track:bass", jobs_module.StepStatus.DONE),
+                 jobs_module.StepProgress("guitar:transcribe", 1.0, "track:guitar", jobs_module.StepStatus.RUNNING,
+                                          done=1, total=4)]
+    window.queue.jobs.append(job)
+    window.queue.job_changed.emit(job)
+    assert section.contents["bass"].transcription.state == LaneNotes.MISSING
+    write_notes_file(root / "Transcripcion" / "midi" / "track-bass.notes.json", "track-bass", BASS_NOTES, [])
+    window.queue.job_changed.emit(job)
+    assert section.contents["bass"].transcription.state == LaneNotes.HAS_NOTES
+    qtbot.waitUntil(lambda: section.contents["bass"].notes is not None, timeout=10000)
+    assert section.contents["guitar"].transcription.state == LaneNotes.RUNNING
+    assert lane_state_text(section.contents["guitar"].transcription) == "Transcribing... 25 %"
+    paint(window)
+    assert "guitar" not in [track for _rect, track in canvas.button_rects()]
+    jobs_before = len(window.queue.jobs)
+    window.work_view.stage_slots.transcribe("guitar")
+    assert len(window.queue.jobs) == jobs_before
+    window.queue.jobs.remove(job)
+
+
+def test_an_open_part_keeps_its_track_when_play_along_changes(qtbot, window, band_work):
+    """Abrir la parte que es "mi parte" la guarda con su pista: cambiar Yo toco después no mueve ni el visor, ni la
+    franja, ni lo guardado en view.json."""
+    root = band_work
+    open_band_work(qtbot, window, root)
+    view = window.work_view
+    click(header(window, "bass").mine_switch)
+    assert state(window).your_part.track == "bass"
+    click(header(window, "bass").open_button)
+    assert view.open_part_track == "bass" and view.stage.slots[0].part == "bass"
+    view.multitrack.set_mine("guitar", True)
+    assert state(window).your_part.track == "guitar"
+    QApplication.processEvents()
+    assert view.open_part_track == "bass" and view.stage.slots[0].part == "bass"
+    assert bar(window).part_button.text() == "Bass"
+    assert view.stage_slots.part_of(view.stage.slots[0].viewer).track == "bass"
+    qtbot.waitUntil(lambda: saved_open_part(root) == "bass", timeout=3000)
+
+
+def test_the_waveform_is_recalculated_when_the_separation_is_redone(qtbot, window, band_work):
+    """La onda en memoria se identifica por ruta, tamaño y fecha: al rehacer la separación se vuelve a leer."""
+    open_band_work(qtbot, window, band_work)
+    section = window.work_view.multitrack
+    qtbot.waitUntil(lambda: section.contents["bass"].peaks is not None, timeout=15000)
+    before = section.contents["bass"].peaks
+    stem = next(lane.audio_file for lane in section.lanes if lane.track == "bass")
+    soundfile.write(str(stem), np.zeros((4000, 2), dtype=np.float32) + 0.25, 8000)
+    section.refresh_work()
+    qtbot.waitUntil(lambda: section.contents["bass"].peaks is not None and section.contents["bass"].peaks is not before,
+                    timeout=15000)
+    assert section.contents["bass"].peaks.duration < before.duration

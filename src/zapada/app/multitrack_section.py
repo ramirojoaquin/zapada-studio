@@ -6,6 +6,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import numpy as np
 from PySide6.QtCore import QObject, Signal
@@ -14,7 +15,7 @@ from zapada.app.drum_viewer import DrumHits
 from zapada.app.jobs import JobQueue
 from zapada.app.key_names import key_display_name
 from zapada.app.keyboard import HandNoteIndex
-from zapada.app.lane_transcription import LaneNotes, LaneTranscription, read_lane_transcription
+from zapada.app.lane_transcription import LaneNotes, LaneTranscription
 from zapada.app.lyrics_timeline import read_lyric_lines
 from zapada.app.mix_view import MixSection
 from zapada.app.multitrack_canvas import LaneContent, LyricSyllable, build_lyric_syllables
@@ -31,7 +32,6 @@ from zapada.harmony import Key
 from zapada.mix_state import MixState
 from zapada.multitrack import (DRAWING_DRUMS, DRAWING_GUITAR, DRAWING_VOICE, ChordSpan, Lane, Strums, build_lanes,
                                chord_moments, find_strums, is_multitrack, read_chord_spans, read_work_chords)
-from zapada.pipeline import TRACKS_TRANSCRIPTION_STAGE
 from zapada.stems import LEAD_VOCALS_STEM
 from zapada.track_peaks import TrackPeaks, load_track_peaks
 from zapada.track_tree import audible_tracks, find_node, part_choice, track_ids, track_settings, walk
@@ -60,6 +60,18 @@ class WorkChords:
     lane_chords: dict[str, list[ChordSpan]]
 
 
+def audio_stamp(audio_file: Path | None) -> tuple | None:
+    """La identidad de la pista en disco (ruta, tamaño y fecha): si se rehace la separación cambia y la onda en
+    memoria se vuelve a calcular, como la caché del disco."""
+    if audio_file is None:
+        return None
+    try:
+        status = audio_file.stat()
+    except OSError:
+        return None
+    return audio_file, status.st_size, status.st_mtime_ns
+
+
 def lyrics_track(lanes: Sequence[Lane]) -> str:
     """El carril que lleva la letra: la voz principal, si no las voces, si no el primer carril de voz."""
     voices = [lane.track for lane in lanes if lane.drawing == DRAWING_VOICE]
@@ -67,6 +79,15 @@ def lyrics_track(lanes: Sequence[Lane]) -> str:
         if track in voices:
             return track
     return voices[0] if voices else ""
+
+
+def _read_layer(paths: WorkPaths, lane: Lane, layer: str, read, *arguments):
+    """Lee una capa del carril (curva, letra); si su archivo está roto, el carril solo pierde esa capa y se registra."""
+    try:
+        return read(*arguments)
+    except (CodedError, OSError) as error:
+        logger.error("Obra %s: no se pudo leer %s del carril %s: %s", paths.root, layer, lane.track, error)
+        return None
 
 
 def load_lanes_notes(paths: WorkPaths, lanes: Sequence[Lane]) -> dict[str, LaneNotesData]:
@@ -88,12 +109,12 @@ def load_lanes_notes(paths: WorkPaths, lanes: Sequence[Lane]) -> dict[str, LaneN
                 if lane.drawing == DRAWING_DRUMS:
                     data.drum_hits = build_part_drum_hits(data.notes)
                 elif lane.drawing == DRAWING_VOICE:
-                    data.pitch_curve = read_pitch_curve(notes_path)
+                    data.pitch_curve = _read_layer(paths, lane, "la curva de afinación", read_pitch_curve, notes_path)
                 elif lane.drawing == DRAWING_GUITAR:
                     data.strums = find_strums(data.notes.starts, data.notes.ends, data.notes.pitches)
         if lane.track == lyrics_lane:
-            data.syllables = build_lyric_syllables([syllable for line in read_lyric_lines(paths.lyrics_file)
-                                                    for syllable in line.syllables])
+            lines = _read_layer(paths, lane, "la letra", read_lyric_lines, paths.lyrics_file)
+            data.syllables = build_lyric_syllables([syllable for line in lines or [] for syllable in line.syllables])
         loaded[lane.track] = data
     return loaded
 
@@ -185,11 +206,12 @@ class MultitrackSection(QObject):
         self._apply_timeline()
         self.refresh_transcriptions()
         for lane in self.lanes:
+            stamp = audio_stamp(lane.audio_file)
             cached = self._peaks.get(lane.track)
-            if cached is not None and cached[0] == lane.audio_file:
+            if cached is not None and cached[0] == stamp:
                 self.contents[lane.track].peaks = cached[1]
             elif lane.audio_file is not None:
-                self.peaks_tasks.submit((lane.track, lane.audio_file), load_track_peaks, self.paths, lane.track,
+                self.peaks_tasks.submit((lane.track, stamp), load_track_peaks, self.paths, lane.track,
                                         lane.audio_file)
         self.notes_task.start(load_lanes_notes, self.paths, list(self.lanes))
         if self.mix.is_available():
@@ -238,8 +260,8 @@ class MultitrackSection(QObject):
     # Datos en segundo plano ------------------------------------------------------------------------------------
 
     def _on_peaks_loaded(self, key: tuple, peaks: TrackPeaks) -> None:
-        track, audio_file = key
-        self._peaks[track] = (audio_file, peaks)
+        track, stamp = key
+        self._peaks[track] = (stamp, peaks)
         content = self.contents.get(track)
         if content is not None:
             content.peaks = peaks
@@ -287,13 +309,12 @@ class MultitrackSection(QObject):
         """El estado de cada carril sin notas sigue a la cola: en cola, transcribiendo con su avance, falló o falta."""
         if self.paths is None:
             return
-        tracks_job = self.queue.last_job(self.paths.root, TRACKS_TRANSCRIPTION_STAGE)
         is_changed = False
         for part in self.stage_slots.parts:
             content = self.contents.get(part.track)
             if content is None:
                 continue
-            state = read_lane_transcription(part, self.stage_slots.last_job(part), tracks_job)
+            state = self.stage_slots.lane_transcription(part)
             if state != content.transcription:
                 content.transcription = state
                 is_changed = True
@@ -326,7 +347,9 @@ class MultitrackSection(QObject):
             if header is not None:
                 for widget in (header.mute_button, header.solo_button, header.volume, header.mine_switch):
                     widget.setEnabled(track in present)
-        self.view.set_audible(set(audible_tracks(state, self.mix.tree)), mine or "")
+        player = self.mix.player
+        self.view.set_audible(set(audible_tracks(self.mix.tree, player.current_source_gains(),
+                                                 player.current_meter_gains())), mine or "")
 
     def _on_levels_changed(self, levels: dict) -> None:
         """El vúmetro de cada cabecera: una madre muestra el mayor entre el suyo y el de sus hijas, como el panel."""

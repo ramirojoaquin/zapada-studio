@@ -988,6 +988,10 @@ class PlayerController(QObject):
         """Las ganancias de cada archivo de la mezcla de hoy (las que usa Optimizar y la exportación de video)."""
         return self._source_gains()
 
+    def current_meter_gains(self) -> dict[str, float]:
+        """Con qué ganancia se oye cada unidad curada de la mezcla de hoy."""
+        return self._meter_gains()
+
     def _meter_gains(self) -> dict[str, float]:
         return meter_gains(self._mix_state, self._stem_names, self._curated_mix)
 

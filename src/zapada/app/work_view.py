@@ -1926,6 +1926,10 @@ class WorkView(QWidget):
         """El botón de notas de cada fila del panel Pistas sigue a la cola: avance, error o notas listas (TRN-06)."""
         if self.paths is None or (job is not None and job.work_root != self.paths.root):
             return
+        if self.stage_slots.refresh_parts_with_new_notes():
+            self.stage_slots.refresh_bars()
+            self.reload_sources(force=True)
+            self.multitrack.refresh_work()
         self.mix.panel.set_transcriptions(self.stage_slots.transcriptions())
         self.multitrack.refresh_transcriptions()
 
