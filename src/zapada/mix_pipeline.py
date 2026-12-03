@@ -137,7 +137,7 @@ class MixPipeline:
 
     def __init__(self, sources: dict[str, StemSource], sample_rate: int, total_frames: int,
                  speed: float = 1.0, pitch_semitones: int = 0, is_coupled: bool = False,
-                 gains: dict[str, float] | None = None) -> None:
+                 gains: dict[str, float] | None = None, meter_gains: dict[str, float] | None = None) -> None:
         self.sources = sources
         self.sample_rate = sample_rate
         self.total_frames = total_frames
@@ -146,6 +146,7 @@ class MixPipeline:
         self.is_coupled = is_coupled
         # Las ganancias iniciales valen desde la primera muestra, sin rampa.
         self.gains = {name: 1.0 if gains is None else float(gains.get(name, 0.0)) for name in sources}
+        self.meter_gains = dict(meter_gains or {})
         self._previous_gains: dict[str, float] | None = None
         self._ramp_frames = max(1, int(GAIN_RAMP_SECONDS * sample_rate))
         self._fade_frames = max(1, int(SEEK_FADE_SECONDS * sample_rate))
@@ -175,10 +176,12 @@ class MixPipeline:
         for source in self.sources.values():
             source.close()
 
-    def set_gains(self, gains: dict[str, float]) -> None:
-        """Ganancias efectivas de cada pista (de mix_state.source_gains). Se rampan en el próximo bloque."""
+    def set_gains(self, gains: dict[str, float], meter_gains: dict[str, float] | None = None) -> None:
+        """Ganancias efectivas de cada pista (de mix_state.source_gains) y, para los vúmetros de las unidades curadas,
+        la ganancia con que se oyen (mix_state.meter_gains). Se rampan en el próximo bloque."""
         self._previous_gains = dict(self.gains)
         self.gains = {name: float(gains.get(name, 0.0)) for name in self.sources}
+        self.meter_gains = dict(meter_gains or {})
 
     def set_audio(self, speed: float, pitch_semitones: int, is_coupled: bool) -> None:
         """Velocidad, transposición y modo. En el independiente el R3 cambia en vivo; pasar de un modo al otro, o cambiar
@@ -249,7 +252,8 @@ class MixPipeline:
         end = self._loop[1] if self._is_loop_armed else self.total_frames
         count = min(self._stage.wanted_input(), end - self._input_frame)
         block = render_block(self.sources, self.gains, self._input_frame, count,
-                             previous_gains=self._previous_gains, ramp_frames=self._ramp_frames, peaks=self._peaks)
+                             previous_gains=self._previous_gains, ramp_frames=self._ramp_frames, peaks=self._peaks,
+                             meter_gains=self.meter_gains)
         self._previous_gains = None
         self._stage.feed(block)
         self._input_frame += count

@@ -2,8 +2,9 @@
 en un proceso propio, con su propio GIL (como el piano en vivo: en el proceso de la interfaz el callback de audio
 esperaba el GIL detrás del repintado de Qt y vaciaba el buffer). Sin Qt.
 
-La app manda órdenes por un Pipe de multiprocessing (tuplas: cargar las pistas de una obra, ganancias, velocidad y
-altura, loop, volumen, saltar, retener, reproducir, cambiar al proxy de Optimizar, abrir y cerrar la salida) y recibe
+La app manda órdenes por un Pipe de multiprocessing (tuplas: cargar las pistas de una obra, cambiar el juego de pistas
+sin cortar (una unidad curada recuperada o sacada), ganancias, velocidad y altura, loop, volumen, saltar, retener,
+reproducir, cambiar al proxy de Optimizar, abrir y cerrar la salida) y recibe
 respuestas: cargada, falló, salida abierta o cerrada, y unas 30 veces por segundo mientras suena la posición que se
 oye (en segundos de la obra, con su instante monotónico, que es el mismo en los dos procesos) y el nivel de cada pista.
 Si la app muere, el proceso lo nota por el Pipe cerrado o por os.getppid()."""
@@ -41,6 +42,7 @@ class MixHost:
         self._sample_rate = 0
         self._total_frames = 0
         self._gains: dict[str, float] = {}
+        self._meter_gains: dict[str, float] = {}
         self._audio = (1.0, 0, False)
         self._loop: tuple[float | None, float | None] = (None, None)
         self._proxy: tuple[str, float] | None = None
@@ -49,7 +51,8 @@ class MixHost:
     def handle(self, command: tuple) -> tuple | None:
         name, *arguments = command
         handlers = {
-            "load": self._load, "unload": self._unload, "gains": self._set_gains, "audio": self._set_audio,
+            "load": self._load, "unload": self._unload, "sources": self._set_sources, "gains": self._set_gains,
+            "audio": self._set_audio,
             "loop": self._set_loop, "master": self._set_master, "seek": self._seek, "hold": self._hold,
             "play": self._play, "proxy": self._set_proxy, "open": self._open_output, "close": self._close_output,
         }
@@ -66,16 +69,17 @@ class MixHost:
         speed, pitch, is_coupled = self._audio
         sources = open_sources(self._stem_paths, self._sample_rate)
         total = max((source.frames for source in sources.values()), default=0)
-        pipeline = MixPipeline(sources, self._sample_rate, total, speed, pitch, is_coupled, self._gains)
+        pipeline = MixPipeline(sources, self._sample_rate, total, speed, pitch, is_coupled, self._gains,
+                               self._meter_gains)
         pipeline.set_loop(*(self._frame(seconds) for seconds in self._loop))
         return pipeline
 
     def _load(self, stem_paths: dict[str, str], sample_rate: int, gains: dict[str, float],
-              audio: tuple[float, int, bool]) -> tuple:
+              audio: tuple[float, int, bool], meter_gains: dict[str, float] | None = None) -> tuple:
         self._unload()
         self._stem_paths, self._sample_rate = dict(stem_paths), sample_rate
         self._children_of = present_children(stem_paths)
-        self._gains, self._audio = dict(gains), audio
+        self._gains, self._meter_gains, self._audio = dict(gains), dict(meter_gains or {}), audio
         self._loop, self._proxy = (None, None), None
         try:
             pipeline = self._build_live()
@@ -98,10 +102,27 @@ class MixHost:
         for pipeline in output.collect_retired():
             pipeline.close()
 
-    def _set_gains(self, gains: dict[str, float]) -> None:
-        self._gains = dict(gains)
+    def _set_gains(self, gains: dict[str, float], meter_gains: dict[str, float] | None = None) -> None:
+        self._gains, self._meter_gains = dict(gains), dict(meter_gains or {})
         if self._proxy is None:
-            self.output.call(lambda pipeline: pipeline.set_gains(self._gains))
+            self.output.call(lambda pipeline: pipeline.set_gains(self._gains, self._meter_gains))
+
+    def _set_sources(self, stem_paths: dict[str, str], gains: dict[str, float],
+                     meter_gains: dict[str, float]) -> tuple | None:
+        """Otro juego de pistas de la misma obra (se recuperó o se sacó una unidad curada): la mezcla en vivo se rearma
+        con las pistas nuevas desde la posición que suena, sin cerrar la salida."""
+        self._stem_paths = dict(stem_paths)
+        self._gains, self._meter_gains = dict(gains), dict(meter_gains)
+        if self._proxy is not None:
+            return None
+        position = round(self.output.media_frame())
+        try:
+            pipeline = self._build_live()
+        except CodedError as error:
+            return ("failed", error.info)
+        pipeline.seek(position)
+        self.output.set_pipeline(pipeline)
+        return None
 
     def _set_audio(self, speed: float, pitch_semitones: int, is_coupled: bool) -> None:
         self._audio = (speed, pitch_semitones, is_coupled)

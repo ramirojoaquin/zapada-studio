@@ -91,11 +91,12 @@ def open_sources(stem_paths: dict[str, str], sample_rate: int) -> dict[str, Stem
 
 def render_block(sources: dict[str, StemSource], gains: dict[str, float], start_frame: int, frame_count: int,
                  previous_gains: dict[str, float] | None = None, ramp_frames: int = 0,
-                 peaks: dict[str, float] | None = None) -> np.ndarray:
+                 peaks: dict[str, float] | None = None, meter_gains: dict[str, float] | None = None) -> np.ndarray:
     """Suma de las pistas en [start_frame, start_frame + frame_count). Si hay ganancias anteriores, cada pista se
-    rampa de la anterior a la nueva en ramp_frames muestras y el resto del bloque queda en la ganancia nueva. Con
-    `peaks`, guarda ahí el pico de cada pista que suena (ya con su ganancia), el máximo entre lo que tenía y este
-    bloque."""
+    rampa de la anterior a la nueva en ramp_frames muestras y el resto del bloque queda en la ganancia nueva. Una
+    ganancia negativa resta la pista (una unidad curada que se calla dentro de Otros). Con `peaks`, guarda ahí el pico
+    de cada pista que se lee, el máximo entre lo que tenía y este bloque, con su ganancia o, si está en `meter_gains`,
+    con la ganancia con que se oye (la de una unidad curada, que suena por diferencia)."""
     mix = np.zeros((2, frame_count), dtype=np.float32)
     ramp = np.ones(frame_count, dtype=np.float32)
     if previous_gains is None or ramp_frames <= 0:
@@ -114,8 +115,8 @@ def render_block(sources: dict[str, StemSource], gains: dict[str, float], start_
             envelope = np.concatenate([curve, np.full(frame_count - ramp_length, target, dtype=np.float32)])
             mix += block * envelope
         if peaks is not None and frame_count > 0:
-            peak = float(np.max(np.abs(block))) * max(before, target)
-            peaks[name] = max(peaks.get(name, 0.0), peak)
+            scale = abs(meter_gains[name]) if meter_gains and name in meter_gains else max(abs(before), abs(target))
+            peaks[name] = max(peaks.get(name, 0.0), float(np.max(np.abs(block))) * scale)
     return mix
 
 

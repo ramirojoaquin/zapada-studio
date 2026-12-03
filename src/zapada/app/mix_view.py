@@ -16,11 +16,14 @@ from zapada.app import theme
 from zapada.app.icons import icon
 from zapada.app.live_text import bind_call
 from zapada.app.play_along import PlayAlongControl, PlayAlongPopover
-from zapada.app.track_visuals import load_catalog, track_label
+from zapada.app.track_visuals import load_catalog, node_icon, part_label, track_label
 from zapada.app.tracks_panel import TracksPanel
+from zapada.curated_tracks import CuratedTracks, instrument_for_name
 from zapada.mix_state import MixPreset, MixState, PartMode
 from zapada.stems import read_manifest_or_none
-from zapada.track_tree import TOP_LEVEL_ORDER, PartChoice, TrackNode, active_preset, build_track_tree, has_mixer
+from zapada.track_tree import (
+    TOP_LEVEL_ORDER, PartChoice, TrackNode, active_preset, build_track_tree, find_node, has_mixer, track_ids,
+)
 from zapada.work import WorkPaths
 
 OPTIMIZE_IDLE = "idle"
@@ -38,6 +41,7 @@ class MixPlayer(Protocol):
 
     mix_state_changed: SignalInstance
     track_levels_changed: SignalInstance
+    curation_changed: SignalInstance
     optimize_invalidated: SignalInstance
     optimize_ready: SignalInstance
     optimize_stopped: SignalInstance
@@ -55,6 +59,10 @@ class MixPlayer(Protocol):
     def set_part_mode(self, mode: PartMode) -> None: ...
     def set_guide_level(self, level: float) -> None: ...
     def set_expanded_tracks(self, track_ids: list[str]) -> None: ...
+    def set_subdivided(self, family: str, is_subdivided: bool) -> None: ...
+    def curated_tracks(self) -> CuratedTracks | None: ...
+    def record_curation(self, key: str, action: str, choice: str | None = None,
+                        instrument: str | None = None) -> None: ...
     def is_original_active(self) -> bool: ...
     def is_optimized(self) -> bool: ...
     def mix_state(self) -> MixState: ...
@@ -132,6 +140,8 @@ class MixSection(QObject):
         self.player = player
         self.paths: WorkPaths | None = None
         self.tree: tuple[TrackNode, ...] = ()
+        self._parts_with_notes: frozenset[str] = frozenset()
+        self._has_score = False
         self._is_available = False
         self.panel = TracksPanel()
         self.control = PlayAlongControl()
@@ -157,6 +167,9 @@ class MixSection(QObject):
         panel.mute_requested.connect(player.set_track_muted)
         panel.solo_requested.connect(player.set_track_solo)
         panel.volume_requested.connect(lambda track, percent: player.set_track_gain(track, percent / 100))
+        panel.subdivided_requested.connect(player.set_subdivided)
+        panel.curation_requested.connect(self.decide_curation)
+        player.curation_changed.connect(self._on_curation_changed)
         self.control.enabled_toggled.connect(self.set_enabled)
         self.control.panel_requested.connect(self.show_panel)
         self.popover.part_chosen.connect(self.choose_part)
@@ -194,7 +207,8 @@ class MixSection(QObject):
         if manifest is not None:
             loaded = set(self.player.track_names())
             manifest = dataclasses.replace(manifest, stems=[stem for stem in manifest.stems if stem.name in loaded])
-        self.tree = build_track_tree(manifest, parts_with_notes)
+        self._parts_with_notes, self._has_score = parts_with_notes, has_score
+        self.tree = build_track_tree(manifest, parts_with_notes, self.player.curated_tracks())
         notes = tuple(part for part in TOP_LEVEL_ORDER if part in parts_with_notes)
         self.chips.set_work(tuple(node.id for node in self.tree), notes, has_score)
         self._set_available(has_mixer(self.tree))
@@ -202,11 +216,10 @@ class MixSection(QObject):
         if not self.is_available():
             return
         state = self.player.mix_state()
-        self.panel.set_tree(self.tree, tuple(state.expanded))
+        self.panel.set_tree(self.tree, tuple(state.expanded), self.player.curated_tracks())
         self.panel.set_optimize_state(OPTIMIZE_READY if self.player.is_optimized() else OPTIMIZE_IDLE)
         self.popover.set_contents(self.tree, load_catalog())
-        present = {track for node in self.tree for track in node.ids()}
-        if state.your_part.track is not None and state.your_part.track not in present:
+        if state.your_part.track is not None and state.your_part.track not in track_ids(self.tree):
             self.player.set_my_part(None)
             return
         self._on_mix_state_changed(state)
@@ -244,20 +257,37 @@ class MixSection(QObject):
             return
         self.panel.apply_state(state)
         self.panel.set_original_active(self.player.is_original_active())
-        self.control.apply(state, self.part_name(state))
+        node = find_node(self.tree, state.your_part.track) if state.your_part.track is not None else None
+        self.control.apply(state, self.part_name(state),
+                           node_icon(node) if node is not None and node.unit is not None else None)
         self.popover.apply(state)
         self.state_changed.emit()
 
-    @staticmethod
-    def part_name(state: MixState) -> str:
-        """El nombre de la parte en el encabezado: el instrumento elegido si no tiene pista propia."""
+    def part_name(self, state: MixState) -> str:
+        """El nombre de la parte en el encabezado: el instrumento elegido si no tiene pista propia; una unidad curada,
+        con su nombre aunque lleve su instrumento sugerido."""
         track = state.your_part.track
         if track is None:
             return ""
         instrument = state.your_part.instrument
-        if instrument is not None and instrument != track:
+        node = find_node(self.tree, track)
+        if instrument is not None and instrument != track and (node is None or node.unit is None):
             return next((item.name for item in load_catalog() if item.id == instrument), track_label(track))
-        return track_label(track)
+        return part_label(self.tree, track)
+
+    # Curación de Otros (MEGA-10, MEGA-11, MEGA-14)
+
+    def decide_curation(self, key: str, action: str, choice: str | None = None) -> None:
+        """Una decisión del panel Pistas sobre lo encontrado en Otros. Una respuesta lleva la ficha del catálogo con
+        ese nombre, si existe."""
+        instrument = instrument_for_name(choice) if action == "answer" and choice else None
+        self.player.record_curation(key, action, choice, instrument)
+
+    def _on_curation_changed(self) -> None:
+        """La curación cambió: las pistas del panel y de Yo toco se rearman con las unidades nuevas."""
+        if self.paths is None or not self.is_available():
+            return
+        self._show_work(self.paths, self._parts_with_notes, self._has_score)
 
     # Acciones (botones, atajos y paleta)
 

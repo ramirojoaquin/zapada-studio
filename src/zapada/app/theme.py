@@ -479,7 +479,15 @@ QToolButton#MuteButton:hover, QToolButton#SoloButton:hover {{ color: {text}; }}
 QToolButton#MuteButton:checked {{ background: {danger_soft}; border-color: {danger}; color: {danger}; }}
 QToolButton#SoloButton:checked {{ background: {accent_soft}; border-color: {accent}; color: {accent}; }}
 QToolButton#MuteButton[inherited="true"] {{ border-style: dashed; color: {danger}; }}
-QToolButton#ExpandButton {{ border: none; padding: 0; }}
+QToolButton#ExpandButton, QToolButton#TrackOptions {{ border: none; padding: 0; }}
+QFrame#QuestionCard {{
+    background: {accent_faint}; border: 1px solid {accent_line}; border-radius: {radius_small}px;
+}}
+QPushButton[size="small"] {{ padding: 3px 10px; font-size: {small}px; }}
+QToolButton#DiscardedToggle {{
+    border: none; padding: 0 4px; color: {muted}; font-size: {small}px; font-weight: 600; text-align: left;
+}}
+QToolButton#DiscardedToggle:hover {{ color: {text}; }}
 QLabel#MixStatus {{ color: {muted}; font-size: {caption}px; }}
 QLabel#MixNotice, QLabel#PartNotice {{
     color: {text}; background: {accent_faint}; border: 1px solid {accent_line}; border-radius: {radius_small}px;

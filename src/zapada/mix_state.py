@@ -1,6 +1,7 @@
-"""Estado del mezclador de una obra (clave `mix` de obra.json): volúmenes, M, S, familias expandidas, Yo toco y su
-modo y nivel de guía. Contrato en docs/formats.md. Acá vive también la regla de qué suena: la ganancia de cada pista
-separada, los presets y cuándo vale el audio original. Sin Qt.
+"""Estado del mezclador de una obra (clave `mix` de obra.json): volúmenes, M, S, familias expandidas y subdivididas,
+Yo toco y su modo y nivel de guía. Contrato en docs/formats.md. Acá vive también la regla de qué suena: la ganancia de
+cada archivo de pista (las separadas y las unidades curadas de Otros), los presets y cuándo vale el audio original.
+Sin Qt.
 
 Un valor fuera de rango o un modo desconocido es un error explícito: no se corrige en silencio."""
 from __future__ import annotations
@@ -11,7 +12,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 from zapada.errors import CodedError
-from zapada.stems import present_children
+from zapada.stems import OTHERS_STEM, present_children
 from zapada.work import WorkPaths
 
 MIX_VERSION = 1
@@ -19,6 +20,8 @@ DEFAULT_GUIDE_PERCENT = 20
 MIN_GUIDE_PERCENT = 5
 MAX_GUIDE_PERCENT = 50
 FULL_VOLUME_PERCENT = 100
+# Diferencia de ganancia por debajo de la cual una fuente curada no suma nada.
+GAIN_EPSILON = 1e-9
 
 
 class PartMode(StrEnum):
@@ -66,6 +69,8 @@ class MixState:
     expanded: list[str] = field(default_factory=list)
     your_part: YourPart = field(default_factory=YourPart)
     is_your_part_enabled: bool = False
+    # Familias curadas que el usuario abrió (True) o cerró (False) contra la propuesta de la curación (MEGA-09).
+    subdivided: dict[str, bool] = field(default_factory=dict)
 
     def settings(self, name: str) -> TrackSettings:
         return self.tracks.get(name, TrackSettings())
@@ -82,6 +87,7 @@ class MixState:
             "your_part": {"enabled": self.is_your_part_enabled, "track": self.your_part.track,
                           "mode": self.your_part.mode.value, "guide_percent": self.your_part.guide_percent,
                           "instrument": self.your_part.instrument},
+            "subdivided": dict(self.subdivided),
         }
 
 
@@ -116,8 +122,12 @@ def read_mix_state(document: dict) -> MixState:
                          guide_percent=_checked_percent(part.get("guide_percent", DEFAULT_GUIDE_PERCENT),
                                                         MIN_GUIDE_PERCENT, MAX_GUIDE_PERCENT, "your_part.guide_percent"),
                          instrument=instrument)
+    subdivided = raw.get("subdivided", {})
+    if not isinstance(subdivided, dict) or not all(isinstance(value, bool) for value in subdivided.values()):
+        raise CodedError("mix-state-invalid", f"familias subdivididas: {subdivided!r}")
     return MixState(tracks=tracks, expanded=[str(name) for name in raw.get("expanded", [])], your_part=your_part,
-                    is_your_part_enabled=bool(part.get("enabled", False)))
+                    is_your_part_enabled=bool(part.get("enabled", False)),
+                    subdivided={str(key): value for key, value in subdivided.items()})
 
 
 def save_mix_state(paths: WorkPaths, state: MixState) -> None:
@@ -149,6 +159,30 @@ def apply_preset(state: MixState, preset: MixPreset) -> MixState:
     return result
 
 
+@dataclass(frozen=True)
+class CuratedMix:
+    """Lo que el mezclador necesita de la curación de Otros (zapada.curated_tracks): la madre de cada unidad (`other` o
+    la familia curada que la contiene), la pista SW de cada cabeza plegada y las familias que la curación propone
+    mostrar subdivididas. Las unidades suenan por diferencia con su madre (docs/formats.md)."""
+
+    parents: dict[str, str] = field(default_factory=dict)
+    folds: dict[str, str] = field(default_factory=dict)
+    subdivided_by_default: frozenset[str] = frozenset()
+
+    def is_subdivided(self, state: MixState, family: str) -> bool:
+        return state.subdivided.get(family, family in self.subdivided_by_default)
+
+    def chain(self, unit: str) -> list[str]:
+        """La unidad y sus madres hasta Otros incluida."""
+        chain = [unit]
+        while chain[-1] in self.parents:
+            chain.append(self.parents[chain[-1]])
+        return chain
+
+
+NO_CURATION = CuratedMix()
+
+
 def _part_factor(state: MixState, name: str) -> float:
     """Lo que Yo toco le hace a la pista elegida: callarla o dejarla de guía a su nivel."""
     if not state.is_your_part_enabled or state.your_part.track != name:
@@ -156,26 +190,61 @@ def _part_factor(state: MixState, name: str) -> float:
     return 0.0 if state.your_part.mode == PartMode.MUTED else state.your_part.guide_percent / 100.0
 
 
-def source_gains(state: MixState, stem_names: list[str] | tuple[str, ...]) -> dict[str, float]:
+class _MixRules:
+    """M, S, volumen y Yo toco de cada pista, con las reglas de madres e hijas. Una hija de una familia curada que se
+    muestra como una sola pista toma los valores por omisión: suena con su familia."""
+
+    def __init__(self, state: MixState, stem_names, curated: CuratedMix) -> None:
+        self.state = state
+        self.curated = curated
+        self.stem_names = tuple(stem_names)
+        self.units = tuple(unit for unit in curated.parents if OTHERS_STEM in self.stem_names)
+        self.any_solo = any(self.settings(name).is_soloed for name in (*self.stem_names, *self.units))
+
+    def settings(self, name: str) -> TrackSettings:
+        parent = self.curated.parents.get(name)
+        if parent is not None and parent in self.curated.parents and not self.curated.is_subdivided(self.state, parent):
+            return TrackSettings()
+        return self.state.settings(name)
+
+    def level(self, name: str) -> float:
+        return self.settings(name).volume_percent / 100.0 * _part_factor(self.state, name)
+
+    def is_audible(self, name: str, *related: str) -> bool:
+        if any(self.settings(other).is_muted for other in (name, *related)):
+            return False
+        return not self.any_solo or any(self.settings(other).is_soloed for other in (name, *related))
+
+    def unit_gain(self, unit: str) -> float:
+        """Ganancia con que se oye una unidad curada: su volumen por el de cada madre, si ella y sus madres suenan."""
+        chain = self.curated.chain(unit)
+        if not self.is_audible(*chain):
+            return 0.0
+        gain = 1.0
+        for name in chain:
+            gain *= self.level(name)
+        return gain
+
+    def own_gain(self, name: str) -> float:
+        """Ganancia de una pista separada por sí misma (sin mirar si suena por sus hijas)."""
+        return self.level(name) if self.is_audible(name) else 0.0
+
+
+def source_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
+                 curated: CuratedMix = NO_CURATION) -> dict[str, float]:
     """Ganancia de cada archivo de pista en la mezcla.
 
     M calla la pista; si hay algún S, solo suenan las pistas con S (una hija suena si ella o su madre lo tiene). Una
     madre (voces, batería) suena con su propio archivo mientras todas sus hijas siguen en su valor por omisión; si
     alguna hija cambia (o es la parte de Yo toco), suenan las hijas con el volumen de la madre multiplicado y la madre
-    calla. Silenciar la madre calla a las hijas."""
-    names = set(stem_names)
+    calla. Silenciar la madre calla a las hijas.
+
+    Las unidades curadas de Otros suman su archivo con la diferencia entre su ganancia y la de su madre (puede ser
+    negativa: silenciar el saxo lo resta de Otros); una cabeza plegada suma la diferencia entre la pista SW donde se
+    pliega y Otros. Con todo en su valor esas diferencias son 0."""
+    rules = _MixRules(state, stem_names, curated)
     children_of = present_children(stem_names)
     parent_of = {child: parent for parent, children in children_of.items() for child in children}
-    any_solo = any(state.settings(name).is_soloed for name in names)
-
-    def level(name: str) -> float:
-        return state.settings(name).volume_percent / 100.0 * _part_factor(state, name)
-
-    def is_audible(name: str, *related: str) -> bool:
-        if any(state.settings(other).is_muted for other in (name, *related)):
-            return False
-        return not any_solo or any(state.settings(other).is_soloed for other in (name, *related))
-
     gains: dict[str, float] = {}
     for name in stem_names:
         if name in parent_of:
@@ -183,12 +252,37 @@ def source_gains(state: MixState, stem_names: list[str] | tuple[str, ...]) -> di
         children = children_of.get(name, [])
         uses_children = any(not state.settings(child).is_default() or _part_factor(state, child) != 1.0
                             for child in children)
-        gains[name] = 0.0 if uses_children or not is_audible(name) else level(name)
+        gains[name] = 0.0 if uses_children or not rules.is_audible(name) else rules.level(name)
         for child in children:
-            gains[child] = level(name) * level(child) if uses_children and is_audible(child, name) else 0.0
+            gains[child] = rules.level(name) * rules.level(child) if uses_children and rules.is_audible(child, name) \
+                else 0.0
+    if not rules.units:
+        return gains
+    for unit in rules.units:
+        parent = curated.parents[unit]
+        parent_gain = gains[OTHERS_STEM] if parent == OTHERS_STEM else rules.unit_gain(parent)
+        gains[unit] = _difference(rules.unit_gain(unit), parent_gain)
+    for head, target in curated.folds.items():
+        if target in stem_names:
+            gains[head] = _difference(rules.own_gain(target), gains[OTHERS_STEM])
     return gains
 
 
-def is_original_mix(state: MixState, stem_names: list[str] | tuple[str, ...]) -> bool:
+def _difference(gain: float, base: float) -> float:
+    """Lo que una fuente curada suma sobre su base; un resto de redondeo cuenta como 0 (la fuente no se lee)."""
+    difference = gain - base
+    return 0.0 if abs(difference) < GAIN_EPSILON else difference
+
+
+def meter_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
+                curated: CuratedMix = NO_CURATION) -> dict[str, float]:
+    """Ganancia con que se oye cada unidad curada (su volumen por el de sus madres), para su vúmetro: su archivo suena
+    con la diferencia respecto de la madre (`source_gains`), que no dice cuánto se oye."""
+    rules = _MixRules(state, stem_names, curated)
+    return {unit: rules.unit_gain(unit) for unit in rules.units}
+
+
+def is_original_mix(state: MixState, stem_names: list[str] | tuple[str, ...],
+                    curated: CuratedMix = NO_CURATION) -> bool:
     """Todo suena como en la grabación: entonces se reproduce el audio original, no la suma de pistas (TRK-05)."""
-    return not stem_names or source_gains(state, stem_names) == source_gains(MixState(), stem_names)
+    return not stem_names or source_gains(state, stem_names, curated) == source_gains(MixState(), stem_names, curated)
