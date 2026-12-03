@@ -385,8 +385,10 @@ class PianoRollScene:
         label_step = 2.0 if step == 1.0 and self.window_seconds > 8 else step
         second = int(start // label_step) * label_step
         while second <= end:
-            if second >= 0:
-                x = plot.left() + (second - start) * seconds_to_x
+            x = plot.left() + (second - start) * seconds_to_x
+            # Un tiempo cuya línea ya pasó el borde del teclado no se rotula: su etiqueta quedaría cortada al lado del
+            # nombre de la fuente ("piano-stem 36") y se leería como el primer tiempo.
+            if second >= 0 and x >= plot.left():
                 self._labels.add_text(batch, format_time(second), x + 3, HEADER_HEIGHT - 5, theme.TEXT_MUTED, ratio)
             second += label_step
         # Las fuentes van sobre la columna del teclado, donde no hay etiquetas de tiempo.

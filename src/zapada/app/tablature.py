@@ -275,12 +275,15 @@ class TablatureScene:
         now = self.clock.now()
         start, end = window_bounds(now, self.window_seconds)
         seconds_to_x = plot.width() / (end - start)
-        batch.add_rect(0.0, 0.0, LABEL_COLUMN_WIDTH, height, theme.SURFACE)
-        for string, midi in enumerate(self.tuning):
+        for string in range(len(self.tuning)):
             y = self.lane_y(string)
             batch.add_rect(plot.left(), y - 0.5, plot.width(), 1.0, theme.BORDER_STRONG)
-            self._frets.add_text(batch, string_label(midi), 12.0, y + 4.0, theme.TEXT_MUTED, ratio)
         self._add_notes(batch, plot, now, start, end, seconds_to_x, ratio)
+        # La columna de los nombres de las cuerdas va encima de las notas: una nota que entra o sale por el borde
+        # izquierdo pasa por debajo, como en una ventana, en vez de pisar el nombre ("E12").
+        batch.add_rect(0.0, 0.0, LABEL_COLUMN_WIDTH, height, theme.SURFACE)
+        for string, midi in enumerate(self.tuning):
+            self._frets.add_text(batch, string_label(midi), 12.0, self.lane_y(string) + 4.0, theme.TEXT_MUTED, ratio)
         playhead_x = plot.left() + (now - start) * seconds_to_x
         batch.add_rect(playhead_x - 1.0, 0.0, 2.0, height, theme.DANGER)
         batch.add_rect(0.0, height - 1.0, width, 1.0, QColor(255, 255, 255, 34))
