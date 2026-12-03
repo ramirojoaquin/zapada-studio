@@ -17,6 +17,7 @@ from PySide6.QtWidgets import QComboBox, QHBoxLayout, QWidget
 
 from zapada.app import theme
 from zapada.app.clock import PlaybackClock
+from zapada.app.data_names import instrument_name, relabel_combo, tuning_name
 from zapada.app.controls import IconButton, SegmentedControl
 from zapada.app.live_text import bind_call, bind_tooltip
 from zapada.app.reset_default import enable_reset_on_right_click
@@ -105,11 +106,13 @@ class StringViewerOptions(QWidget):
         self.instrument_combo = self._combo(lambda: self.tr("Instrument the part is read on"))
         for instrument in string_viewer_instruments(viewer):
             self.instrument_combo.addItem(instrument.name, instrument.id)
+        relabel_combo(self, self.instrument_combo, instrument_name)
         self.instrument_combo.activated.connect(
             lambda index: self._emit(instrument=self.instrument_combo.itemData(index), tuning=""))
         self.tuning_combo = self._combo(lambda: self.tr("Tuning"))
         self.tuning_combo.activated.connect(lambda index: self._emit(tuning=self.tuning_combo.itemData(index)))
         self.tuning_combo.setVisible(is_fretted)
+        relabel_combo(self, self.tuning_combo, tuning_name)
         self.capo_combo = self._combo(lambda: self.tr("Capo: moves the whole neck"))
         bind_call(self, self._fill_capo)
         self.capo_combo.activated.connect(lambda index: self._emit(capo=index))
@@ -192,7 +195,7 @@ class StringViewerOptions(QWidget):
         self.instrument_combo.setCurrentIndex(max(0, self.instrument_combo.findData(instrument.id)))
         self.tuning_combo.clear()
         for tuning in instrument.tunings:
-            self.tuning_combo.addItem(tuning.name, tuning.name)
+            self.tuning_combo.addItem(tuning_name(tuning.name), tuning.name)
         self.tuning_combo.setCurrentIndex(max(0, self.tuning_combo.findData(settings.tuning)))
         self.tuning_combo.setEnabled(len(instrument.tunings) > 1)
         self.capo_combo.setCurrentIndex(settings.capo)

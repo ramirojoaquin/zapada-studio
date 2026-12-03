@@ -174,7 +174,7 @@ def test_sin_nota_el_panel_anticipa_la_que_viene():
     assert scene.panel_state(1.0) == (line.steps[0], True)
     assert scene.panel_state(0.0) == (None, False)
     assert scene.panel_state(2.2) == (line.steps[0], False)
-    assert info_lines(scene.context, line.steps[0], True).caption == "Next: Trompeta en Sib"
+    assert info_lines(scene.context, line.steps[0], True).caption == "Next: Trumpet in B flat"
 
 
 def test_los_visores_arman_la_linea_con_las_opciones_y_avisan():

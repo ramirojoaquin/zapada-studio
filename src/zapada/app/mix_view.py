@@ -14,6 +14,7 @@ from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
 
 from zapada.app import theme
 from zapada.app.command_palette import PaletteCommand
+from zapada.app.data_names import instrument_name
 from zapada.app.icons import icon
 from zapada.app.live_text import bind_call
 from zapada.app.play_along import PlayAlongControl, PlayAlongPopover
@@ -276,7 +277,8 @@ class MixSection(QObject):
         instrument = state.your_part.instrument
         node = find_node(self.tree, track)
         if instrument is not None and instrument != track and (node is None or node.unit is None):
-            return next((item.name for item in load_catalog() if item.id == instrument), track_label(track))
+            return next((instrument_name(item.id, item.name) for item in load_catalog() if item.id == instrument),
+                        track_label(track))
         return part_label(self.tree, track)
 
     # Curación de Otros (MEGA-10, MEGA-11, MEGA-14)

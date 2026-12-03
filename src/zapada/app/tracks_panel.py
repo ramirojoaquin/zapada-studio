@@ -23,6 +23,7 @@ from zapada.app.icons import icon
 from zapada.app.live_text import Text, bind_call, bind_text, translate
 from zapada.app.panels import make_button, make_caption, panel_layout
 from zapada.app.reset_default import enable_reset_on_right_click
+from zapada.app.data_names import candidate_name, discarded_name, unit_name
 from zapada.app.track_visuals import node_color, node_icon, node_label, part_label, track_label
 from zapada.curated_tracks import CuratedTracks
 from zapada.mix_state import MixPreset, MixState, PartMode, TrackSettings
@@ -445,7 +446,7 @@ class TracksPanel(QWidget):
         node = self.rows[track].node
         commands = []
         if node.unit is not None:
-            name = node.unit.name
+            name = unit_name(node.unit)
             if not node.unit.is_confirmed and not node.unit.is_doubtful:
                 commands.append(CurationCommand(
                     track, "confirm", None, self.tr("Confirm: it is {name}").format(name=name),
@@ -457,10 +458,10 @@ class TracksPanel(QWidget):
         fold = self.curation.fold_of(track) if self.curation is not None else None
         for head in fold.heads if fold is not None else ():
             if head.is_folded:
-                text = self.tr("Return {name} to Other").format(name=head.name)
+                text = self.tr("Return {name} to Other").format(name=discarded_name(head))
                 commands.append(CurationCommand(head.key, "unfold", None, text, text))
             else:
-                text = self.tr("Add {name} back to {track}").format(name=head.name, track=node_label(node))
+                text = self.tr("Add {name} back to {track}").format(name=discarded_name(head), track=node_label(node))
                 commands.append(CurationCommand(head.key, "fold", None, text, text))
         return commands
 
@@ -474,9 +475,9 @@ class TracksPanel(QWidget):
         for unit in self.curation.questions():
             commands.extend(CurationCommand(
                 unit.key, "answer", candidate, "",
-                self.tr("{name}: it is {candidate}").format(name=unit.name, candidate=candidate))
+                self.tr("{name}: it is {candidate}").format(name=unit_name(unit), candidate=candidate_name(candidate)))
                 for candidate in unit.candidates)
-        commands.extend(CurationCommand(head.key, "recover", None, "", self.tr("Recover {name}").format(name=head.name))
+        commands.extend(CurationCommand(head.key, "recover", None, "", self.tr("Recover {name}").format(name=discarded_name(head)))
                         for head in self.curation.discarded if head.is_recoverable)
         return commands
 

@@ -15,6 +15,7 @@ from PySide6.QtCore import QCoreApplication, QT_TRANSLATE_NOOP
 from PySide6.QtGui import QColor, QIcon
 
 from zapada.app import theme
+from zapada.app.data_names import unit_name
 from zapada.app.icons import solid_icon
 from zapada.track_tree import TRACK_INSTRUMENTS, CatalogInstrument, TrackNode, find_node
 
@@ -106,7 +107,7 @@ def load_catalog() -> tuple[CatalogInstrument, ...]:
 def node_label(node: TrackNode) -> str:
     """Nombre de una pista del árbol: el de la unidad curada (dato de la curación o la respuesta del usuario) o el de
     la pista separada."""
-    return node.unit.name if node.unit is not None else track_label(node.id)
+    return unit_name(node.unit) if node.unit is not None else track_label(node.id)
 
 
 def node_color(node: TrackNode) -> QColor:

@@ -60,7 +60,7 @@ def test_el_saxo_se_lee_en_llaves_y_en_los_otros_visores_de_digitacion(qtbot, wi
     open_work(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
     menu = open_part_menu(qtbot, window, "piano")
-    assert menu.rows["other"].instrument_label.text() == "Saxo alto"
+    assert menu.rows["other"].instrument_label.text() == "Alto saxophone"
     click_in_popup(menu.rows["other"])
     assert stage.slots == (StageSlot("piano", "other"),)
     click(bar(window, "piano").viewer_button)

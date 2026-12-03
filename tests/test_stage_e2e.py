@@ -232,7 +232,7 @@ def test_transcribir_una_parte_desde_el_menu_parte_se_ve_en_el_panel_de_trabajos
     view = window.work_view
     menu = open_part_menu(qtbot, window, "piano")
     row = menu.rows["bass"]
-    assert row.status_label.text() == "No notes yet" and row.instrument_label.text() == "Bajo de 4"
+    assert row.status_label.text() == "No notes yet" and row.instrument_label.text() == "4-string bass"
     click_in_popup(row.transcribe_button)
     job = window.queue.active_track_job(root, "bass")
     assert job is not None and job.arguments == ["transcribe-track", str(root), "--track", "bass",

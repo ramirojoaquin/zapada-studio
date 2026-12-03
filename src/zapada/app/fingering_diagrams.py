@@ -22,6 +22,7 @@ from zapada.app.fingering_lines import (
     BrassStep, HarmonicaStep, WoodwindStep,
 )
 from zapada.app.live_text import translate
+from zapada.app.data_names import instrument_name
 from zapada.instruments import bandoneon
 from zapada.instruments.bandoneon import DIRECTION_OPEN
 from zapada.instruments.brass import BrassFingering
@@ -152,7 +153,7 @@ def _octave_warning(octaves: int) -> tuple[str, int] | None:
 
 
 def info_lines(context: PanelContext, step, is_next: bool) -> InfoLines:
-    caption = context.instrument.name
+    caption = instrument_name(context.instrument.id, context.instrument.name)
     if is_next:
         caption = translate("FingeringViewers", "Next: {instrument}").format(instrument=caption)
     if step is None:
