@@ -19,9 +19,6 @@ Ninguno de estos se sacó: quedan listados para que se decida qué hacer antes d
 | BS-RoFormer Karaoke (frazer, becruily) | Sin licencia declarada: el repositorio no tiene README ni campo de licencia. | https://huggingface.co/api/models/becruily/bs-roformer-karaoke | `refine-stems` (voz principal y coros) |
 | MDX23C DrumSep (aufr33, jarredou) | Sin licencia declarada. La cuenta de GitHub `jarredou` ya no existe (404), así que no hay origen oficial. | `gh api users/jarredou` (404) | `refine-stems` (6 piezas de batería) |
 | Los 3 de arriba | Se bajan de la release `model-configs` de python-audio-separator, que es un depósito de terceros y no el origen de los autores (choca con OSS-06 y con la regla de bajar pesos solo del origen). | https://github.com/nomadkaraoke/python-audio-separator/releases/tag/model-configs | audio-separator 0.47.1 |
-| VoxPopuli ASR base 10k (torchaudio) | **CC BY-NC 4.0, no comercial.** Es el modelo de alineación de WhisperX para español, francés, alemán e italiano: está activo por defecto para la letra en español, lo que choca con OSS-07 ("ningún modelo con licencia no comercial por defecto"). | https://docs.pytorch.org/audio/stable/generated/torchaudio.pipelines.VOXPOPULI_ASR_BASE_10K_ES.html ("under CC BY-NC 4.0 and redistributed with the same license"); https://github.com/facebookresearch/voxpopuli (README: "Pre-trained Models: CC BY-NC 4.0") | `lyrics` |
-| Alineación en hebreo, hindi y croata | Sin licencia declarada en la model card. | Hugging Face: `imvladikon/wav2vec2-xls-r-300m-hebrew`, `theainerd/Wav2Vec2-large-xlsr-hindi`, `classla/wav2vec2-xls-r-parlaspeech-hr` | `lyrics` con esos idiomas |
-| Alineación en danés | `license: other`: condiciones de uso del Parlamento danés. | https://huggingface.co/saattrupdan/wav2vec2-xls-r-300m-ftspeech | `lyrics` en danés |
 | MAESTRO v3 (datos de entrenamiento) | CC BY-NC-SA 4.0. Transkun (MIT) y Basic Pitch (Apache-2.0) se entrenaron con él. La licencia de los pesos es libre; si la del dataset alcanza a los pesos es una cuestión legal abierta. | https://magenta.tensorflow.org/datasets/maestro; https://github.com/Yujia-Yan/Transkun (README: entrenado en Maestro V3); model card de `spotify/basic-pitch` | `transcribe-audio`, `transcribe-track` |
 | MedleyDB Pitch, iKala (datos de entrenamiento de Basic Pitch) | MedleyDB Pitch es de acceso restringido en Zenodo, sin licencia en el registro; la página de iKala no responde. Sin confirmar. | https://zenodo.org/records/2620624; http://mac.citi.sinica.edu.tw/ikala/ | `transcribe-track` |
 
@@ -99,20 +96,52 @@ usa bajo la GPL, que permite el uso comercial.
 | Beat This! `final0` | MIT | README de CPJKU/beat_this |
 | Tesseract `eng.traineddata` | Apache-2.0 | API de GitHub de tesseract-ocr/tessdata |
 
-### Modelos de alineación de la letra (WhisperX 3.8.6, uno por idioma)
+### Modelos de alineación de la letra (uno por idioma)
 
 | Modelo | Idiomas | Licencia |
 | --- | --- | --- |
-| wav2vec 2.0 base 960h (torchaudio) | en | MIT (documentación de torchaudio) |
-| VoxPopuli ASR base 10k (torchaudio) | es, fr, de, it | CC-BY-NC-4.0 |
-| `jonatasgrosman/wav2vec2-large-xlsr-53-*` | ja, zh, nl, pt, ar, ru, pl, hu, fi, fa, el | Apache-2.0 (cada model card) |
+| `facebook/wav2vec2-base-960h` | en | Apache-2.0 |
+| `jonatasgrosman/wav2vec2-large-xlsr-53-spanish` | es | Apache-2.0 |
+| `jonatasgrosman/wav2vec2-large-xlsr-53-french` | fr | Apache-2.0 |
+| `jonatasgrosman/wav2vec2-large-xlsr-53-german` | de | Apache-2.0 |
+| `jonatasgrosman/wav2vec2-large-xlsr-53-italian` | it | Apache-2.0 |
+| `jonatasgrosman/wav2vec2-large-xlsr-53-portuguese` | pt | Apache-2.0 |
+| `jonatasgrosman/wav2vec2-large-xlsr-53-dutch` | nl | Apache-2.0 |
+| `jonatasgrosman/wav2vec2-large-xlsr-53-japanese` | ja | Apache-2.0 |
+| `jonatasgrosman/wav2vec2-large-xlsr-53-chinese-zh-cn` | zh | Apache-2.0 |
+| `jonatasgrosman/wav2vec2-large-xlsr-53-arabic` | ar | Apache-2.0 |
+| `jonatasgrosman/wav2vec2-large-xlsr-53-russian` | ru | Apache-2.0 |
+| `jonatasgrosman/wav2vec2-large-xlsr-53-polish` | pl | Apache-2.0 |
+| `jonatasgrosman/wav2vec2-large-xlsr-53-hungarian` | hu | Apache-2.0 |
+| `jonatasgrosman/wav2vec2-large-xlsr-53-finnish` | fi | Apache-2.0 |
+| `jonatasgrosman/wav2vec2-large-xlsr-53-persian` | fa | Apache-2.0 |
+| `jonatasgrosman/wav2vec2-large-xlsr-53-greek` | el | Apache-2.0 |
+| `Yehor/w2v-xls-r-uk` | uk | Apache-2.0 |
+| `comodoro/wav2vec2-xls-r-300m-cs-250` | cs | Apache-2.0 |
 | `mpoyraz/wav2vec2-xls-r-300m-cv7-turkish` | tr | CC-BY-4.0 |
+| `saattrupdan/wav2vec2-xls-r-300m-cv8-da` | da | Apache-2.0 |
+| `imvladikon/wav2vec2-large-xlsr-53-hebrew` | he | Apache-2.0 |
+| `anuragshas/wav2vec2-large-xlsr-53-vietnamese` | vi | Apache-2.0 |
+| `kresnik/wav2vec2-large-xlsr-korean` | ko | Apache-2.0 |
+| `kingabzpro/wav2vec2-large-xls-r-300m-Urdu` | ur | Apache-2.0 |
+| `anuragshas/wav2vec2-large-xlsr-53-telugu` | te | Apache-2.0 |
+| `infinitejoy/wav2vec2-large-xls-r-300m-hindi` | hi | Apache-2.0 |
+| `softcatala/wav2vec2-large-xlsr-catala` | ca | Apache-2.0 |
+| `gvs/wav2vec2-large-xlsr-malayalam` | ml | Apache-2.0 |
+| `NbAiLab/nb-wav2vec2-1b-bokmaal-v2` | no | Apache-2.0 |
+| `NbAiLab/nb-wav2vec2-1b-nynorsk` | nn | Apache-2.0 |
+| `comodoro/wav2vec2-xls-r-300m-sk-cv8` | sk | Apache-2.0 |
+| `anton-l/wav2vec2-large-xlsr-53-slovenian` | sl | Apache-2.0 |
+| `gigant/romanian-wav2vec2` | ro | Apache-2.0 |
+| `stefan-it/wav2vec2-large-xlsr-53-basque` | eu | Apache-2.0 |
+| `ifrz/wav2vec2-large-xlsr-galician` | gl | Apache-2.0 |
+| `xsway/wav2vec2-large-xlsr-georgian` | ka | Apache-2.0 |
+| `jimregan/wav2vec2-large-xlsr-latvian-cv` | lv | Apache-2.0 |
+| `Khalsuu/filipino-wav2vec2-l-xls-r-300m-official` | tl | Apache-2.0 |
 | `KBLab/wav2vec2-large-voxrex-swedish` | sv | CC0-1.0 |
-| `saattrupdan/wav2vec2-xls-r-300m-ftspeech` | da | Condiciones del Parlamento danés |
-| `imvladikon/wav2vec2-xls-r-300m-hebrew`, `theainerd/Wav2Vec2-large-xlsr-hindi`, `classla/wav2vec2-xls-r-parlaspeech-hr` | he, hi, hr | Sin licencia declarada |
-| Los demás (uk, cs, ko, ur, te, ca, ml, no, nn, sk, sl, ro, eu, gl, ka, lv, tl, id) | uno cada uno | Apache-2.0 (cada model card) |
+| `cahya/wav2vec2-large-xlsr-indonesian` | id | Apache-2.0 |
 
-La lista sale de `DEFAULT_ALIGN_MODELS_TORCH` y `DEFAULT_ALIGN_MODELS_HF` en `whisperx/alignment.py` 3.8.6.
+La lista es `ALIGN_MODELS` en `src/zapada/lyrics/align_models.py`: es la misma que usa la etapa de alineación y de la que salen los créditos de Acerca de. Desde el 2026-12-03 la letra usa solo modelos con licencia libre (ver [app.md](app.md)): el croata no tiene ninguno y sale por versos, con los tiempos de Whisper.
 
 ### Datos de entrenamiento
 
@@ -124,7 +153,6 @@ La lista sale de `DEFAULT_ALIGN_MODELS_TORCH` y `DEFAULT_ALIGN_MODELS_HF` en `wh
 | Slakh2100 | CC-BY-4.0 | Zenodo, registro 4599666 | Basic Pitch |
 | iKala | Sin confirmar (la página no responde) | http://mac.citi.sinica.edu.tw/ikala/ | Basic Pitch |
 | LibriSpeech | CC-BY-4.0 | https://www.openslr.org/12/ | wav2vec 2.0 (en) |
-| VoxPopuli (datos) | CC0-1.0 | README de facebookresearch/voxpopuli | VoxPopuli ASR |
 | Common Voice | CC0-1.0 (sin confirmar: la página de datasets no lo muestra sin JavaScript) | https://commonvoice.mozilla.org/datasets | wav2vec2 xlsr |
 
 Los datos de entrenamiento de BS-Roformer-SW, el karaoke, DrumSep, el Mega 53, Whisper y CLAP no están publicados por

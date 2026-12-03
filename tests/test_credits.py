@@ -10,8 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from zapada.app.credits import CREDITS, NO_LICENSE, SECTIONS
+from zapada.app.credits import CREDITS, NO_LICENSE, SECTION_ALIGNMENT, SECTIONS, credits_in
 from zapada.instruments.catalog import load_catalog
+from zapada.lyrics.align_models import ALIGN_MODELS
 
 ENGINES_DIRECTORY = Path(__file__).resolve().parents[1] / "engines"
 # Herramientas de desarrollo de los motores: no se distribuyen con la app.
@@ -126,6 +127,17 @@ def test_cada_credito_tiene_seccion_licencia_y_enlace_https():
         assert credit.url == "" or credit.url.startswith(("https://", "http://")), credit.name
         assert not any(character in credit.name + credit.note for character in "—–"), credit.name
     assert len({credit.name for credit in CREDITS}) == len(CREDITS)
+
+
+def test_cada_repositorio_de_alineacion_figura_en_los_creditos():
+    credited = {identifier for credit in credits_in(SECTION_ALIGNMENT) for identifier in credit.identifiers}
+    assert {model.repository for model in ALIGN_MODELS} <= credited
+
+
+def test_ningun_credito_de_alineacion_nombra_un_repositorio_fuera_de_la_tabla():
+    repositories = {model.repository for model in ALIGN_MODELS}
+    credited = {identifier for credit in credits_in(SECTION_ALIGNMENT) for identifier in credit.identifiers}
+    assert credited <= repositories
 
 
 def test_los_modelos_sin_licencia_declarada_quedan_a_la_vista():

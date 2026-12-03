@@ -131,9 +131,9 @@ confirmar" lo que no se pudo verificar. El detalle de cada verificación, con la
 ![El diálogo Acerca de Zapada con la licencia, las donaciones y los créditos](docs/images/acerca-de.png)
 
 Importante si pensás redistribuir Zapada o usarla con fines comerciales: algunos modelos que usa hoy no declaran
-licencia (BS-Roformer-SW, el karaoke de frazer y becruily, DrumSep) y el modelo de alineación de la letra en español,
-francés, alemán e italiano (VoxPopuli) es CC BY-NC 4.0, de uso no comercial. Los pesos no vienen en el repositorio: se
-bajan aparte. Ver [docs/licencias.md](docs/licencias.md).
+licencia (BS-Roformer-SW, el karaoke de frazer y becruily, DrumSep). Desde el 2026-12-03 la letra usa solo modelos de
+alineación con licencia libre (el croata sale por versos). Los pesos no vienen en el repositorio: se bajan aparte. Ver
+[docs/licencias.md](docs/licencias.md).
 
 ## Donaciones
 

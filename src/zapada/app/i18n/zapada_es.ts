@@ -284,137 +284,132 @@
 <context>
     <name>Credits</name>
     <message>
-        <location filename="../credits.py" line="17"/>
+        <location filename="../credits.py" line="19"/>
         <source>Application</source>
         <translation>Aplicación</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="18"/>
+        <location filename="../credits.py" line="20"/>
         <source>Engines</source>
         <translation>Motores</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="19"/>
+        <location filename="../credits.py" line="21"/>
         <source>Models</source>
         <translation>Modelos</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="20"/>
+        <location filename="../credits.py" line="22"/>
         <source>Lyrics alignment models (one per language)</source>
         <translation>Modelos de alineación de la letra (uno por idioma)</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="21"/>
+        <location filename="../credits.py" line="23"/>
         <source>Training data of the models</source>
         <translation>Datos de entrenamiento de los modelos</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="22"/>
+        <location filename="../credits.py" line="24"/>
         <source>Sounds, fonts and icons</source>
         <translation>Sonidos, tipografías e íconos</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="23"/>
+        <location filename="../credits.py" line="25"/>
         <source>Instrument data</source>
         <translation>Datos de los instrumentos</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="28"/>
+        <location filename="../credits.py" line="30"/>
         <source>No license declared</source>
         <translation>Sin licencia declarada</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="29"/>
+        <location filename="../credits.py" line="31"/>
         <source>Restricted access</source>
         <translation>Acceso restringido</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="30"/>
+        <location filename="../credits.py" line="32"/>
         <source>Facts only, nothing copied</source>
         <translation>Solo hechos, nada copiado</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="31"/>
-        <source>Danish Parliament terms</source>
-        <translation>Condiciones del Parlamento danés</translation>
-    </message>
-    <message>
-        <location filename="../credits.py" line="83"/>
+        <location filename="../credits.py" line="98"/>
         <source>Piano transcription, code and the included 2.0 weights</source>
         <translation>Transcripción de piano, código y pesos 2.0 incluidos</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="89"/>
+        <location filename="../credits.py" line="104"/>
         <source>Notes of a separated track, code and the included ONNX model</source>
         <translation>Notas de una pista separada, código y modelo ONNX incluido</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="96"/>
+        <location filename="../credits.py" line="111"/>
         <source>BS-RoFormer code included in the separation engine</source>
         <translation>Código de BS-RoFormer incluido en el motor de separación</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="116"/>
+        <location filename="../credits.py" line="131"/>
         <source>Beat tracking, code and published weights</source>
         <translation>Detección de pulsos, código y pesos publicados</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="121"/>
+        <location filename="../credits.py" line="136"/>
         <source>6 stem separation; the original repository is no longer online</source>
         <translation>Separación en 6 pistas; el repositorio original ya no está en línea</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="124"/>
+        <location filename="../credits.py" line="139"/>
         <source>Lead and backing vocals</source>
         <translation>Voz principal y coros</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="128"/>
+        <location filename="../credits.py" line="143"/>
         <source>6 drum pieces; the original repository is no longer online</source>
         <translation>6 piezas de batería; el repositorio original ya no está en línea</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="132"/>
+        <location filename="../credits.py" line="147"/>
         <source>Instruments inside &quot;other&quot;</source>
         <translation>Instrumentos dentro de &quot;otros&quot;</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="135"/>
+        <location filename="../credits.py" line="150"/>
         <source>Mode detection</source>
         <translation>Detección del modo</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="137"/>
+        <location filename="../credits.py" line="152"/>
         <source>Lyrics</source>
         <translation>Letra</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="141"/>
+        <location filename="../credits.py" line="156"/>
         <source>Voice activity in WhisperX</source>
         <translation>Actividad de voz en WhisperX</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="205"/>
+        <location filename="../credits.py" line="179"/>
         <source>System soundfont, used if the piano is not installed</source>
         <translation>Soundfont del sistema, si el piano no está instalado</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="209"/>
+        <location filename="../credits.py" line="183"/>
         <source>Drawn for Zapada</source>
         <translation>Dibujados para Zapada</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="215"/>
+        <location filename="../credits.py" line="189"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>Consultados para comprobar la disposición del bandoneón</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="217"/>
+        <location filename="../credits.py" line="191"/>
         <source>Drum note numbers</source>
         <translation>Números de nota de la batería</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="220"/>
+        <location filename="../credits.py" line="194"/>
         <source>Written for Zapada, to be reviewed by a musician</source>
         <translation>Escritos para Zapada, a revisar con un músico</translation>
     </message>
