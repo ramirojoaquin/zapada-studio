@@ -16,7 +16,7 @@ from PySide6.QtGui import QColor, QIcon
 
 from zapada.app import theme
 from zapada.app.icons import solid_icon
-from zapada.track_tree import TRACK_INSTRUMENTS, CatalogInstrument
+from zapada.track_tree import TRACK_INSTRUMENTS, CatalogInstrument, TrackNode, find_node
 
 logger = logging.getLogger(__name__)
 
@@ -96,3 +96,30 @@ def load_catalog() -> tuple[CatalogInstrument, ...]:
 
     return tuple(CatalogInstrument(instrument.id, instrument.name, instrument.family)
                  for instrument in load_instrument_catalog().instruments)
+
+
+def node_label(node: TrackNode) -> str:
+    """Nombre de una pista del árbol: el de la unidad curada (dato de la curación o la respuesta del usuario) o el de
+    la pista separada."""
+    return node.unit.name if node.unit is not None else track_label(node.id)
+
+
+def node_color(node: TrackNode) -> QColor:
+    """Color de una pista: una unidad curada lleva el de su familia del catálogo."""
+    if node.unit is not None:
+        return theme.FAMILY_COLORS.get(node.unit.family, theme.TEXT_MUTED)
+    return track_color(node.id)
+
+
+def node_icon(node: TrackNode) -> QIcon:
+    """Ícono de una pista: una unidad curada usa la ficha del instrumento sugerido o, sin ficha, el de su familia."""
+    if node.unit is not None:
+        family = node.unit.family if node.unit.family in FAMILY_LABELS else "generic"
+        return instrument_icon(node.unit.instrument or family, family, node_color(node))
+    return track_icon(node.id)
+
+
+def part_label(tree: tuple[TrackNode, ...], track: str) -> str:
+    """Nombre de una pista del árbol por su id (una parte de Yo toco puede ser una unidad curada)."""
+    node = find_node(tree, track)
+    return node_label(node) if node is not None else track_label(track)

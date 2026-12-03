@@ -7,6 +7,7 @@ import copy
 
 from PySide6.QtCore import QObject, Signal
 
+from zapada.curated_tracks import CuratedTracks, read_curated_tracks, record_curation_decision
 from zapada.errors import CodedError
 from zapada.mix_state import MixPreset, MixState, PartMode, TrackSettings, apply_preset, load_mix_state, save_mix_state
 from zapada.stems import read_manifest_or_none
@@ -17,6 +18,7 @@ from zapada.work import WorkPaths
 class FakeMixPlayer(QObject):
     mix_state_changed = Signal(object)
     track_levels_changed = Signal(dict)
+    curation_changed = Signal()
     optimize_invalidated = Signal()
     optimize_ready = Signal()
     optimize_stopped = Signal()
@@ -26,6 +28,7 @@ class FakeMixPlayer(QObject):
         self.state = MixState()
         self.paths: WorkPaths | None = None
         self.names: tuple[str, ...] = ()
+        self.curation: CuratedTracks | None = None
         self.calls: list[tuple] = []
         self.optimize_count = 0
         self.is_optimize_possible = True
@@ -35,6 +38,7 @@ class FakeMixPlayer(QObject):
         self.paths = paths
         manifest = read_manifest_or_none(paths.stems_manifest_file)
         self.names = () if manifest is None else tuple(stem.name for stem in manifest.stems)
+        self.curation = read_curated_tracks(paths.curation_file) if "other" in self.names else None
         try:
             self.state = load_mix_state(paths)
         except CodedError:
@@ -46,7 +50,21 @@ class FakeMixPlayer(QObject):
         self.calls.append(("reload_mix_if_stems_changed",))
 
     def close_mix(self) -> None:
-        self.paths, self.names, self.state = None, (), MixState()
+        self.paths, self.names, self.state, self.curation = None, (), MixState(), None
+
+    def curated_tracks(self) -> CuratedTracks | None:
+        return self.curation
+
+    def record_curation(self, key: str, action: str, choice: str | None = None, instrument: str | None = None) -> None:
+        record_curation_decision(self.paths.curation_file, key, action, choice, instrument)
+        self.curation = read_curated_tracks(self.paths.curation_file)
+        self.calls.append(("record_curation", key, action, choice, instrument))
+        self.curation_changed.emit()
+        self.mix_state_changed.emit(self.mix_state())
+
+    def set_subdivided(self, family: str, is_subdivided: bool) -> None:
+        self.state.subdivided[family] = is_subdivided
+        self._changed("set_subdivided", family, is_subdivided)
 
     def track_names(self) -> tuple[str, ...]:
         return self.names

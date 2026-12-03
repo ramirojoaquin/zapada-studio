@@ -8,7 +8,7 @@ deshabilitado hasta que exista el motor de visores.
 from __future__ import annotations
 
 from PySide6.QtCore import QPoint, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QKeyEvent, QPainter
+from PySide6.QtGui import QIcon, QKeyEvent, QPainter
 from PySide6.QtWidgets import (
     QAbstractButton, QCheckBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea, QSlider,
     QToolButton, QVBoxLayout, QWidget,
@@ -20,14 +20,14 @@ from zapada.app.icons import icon, solid_icon
 from zapada.app.live_text import bind_call, bind_text
 from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.track_visuals import (
-    FAMILIES, family_label, instrument_icon, track_color, track_icon, track_label,
+    FAMILIES, family_label, instrument_icon, node_color, node_icon, node_label, part_label, track_icon, track_label,
 )
 from zapada.mix_state import (
     DEFAULT_GUIDE_PERCENT, MAX_GUIDE_PERCENT, MIN_GUIDE_PERCENT, MixState, PartMode,
 )
 from zapada.track_tree import (
     NUMBERED_PART_KEYS, CatalogInstrument, PartChoice, TrackNode, choose_instrument, family_counts, find_node,
-    search_instruments, selectable_parts,
+    part_choice, search_instruments, selectable_parts,
 )
 
 POPOVER_WIDTH = 340
@@ -101,7 +101,9 @@ class PlayAlongControl(QWidget):
         enable_reset_on_right_click(self.switch, lambda: self.switch.setChecked(False) if self.switch.isChecked()
                                     else None, lambda: self.tr("off"))
 
-    def apply(self, state: MixState, part_name: str) -> None:
+    def apply(self, state: MixState, part_name: str, part_icon: QIcon | None = None) -> None:
+        """El estado de Yo toco con el nombre de la parte y su ícono (el de una unidad curada; si no, el de la
+        pista)."""
         self._state = state
         self._part_name = part_name
         self.switch.blockSignals(True)
@@ -109,7 +111,7 @@ class PlayAlongControl(QWidget):
         self.switch.blockSignals(False)
         self.switch.update()
         track = state.your_part.track
-        self.part_button.setIcon(track_icon(track) if track else icon("ph.headphones"))
+        self.part_button.setIcon(part_icon or (track_icon(track) if track else icon("ph.headphones")))
         self.part_button.setProperty("active", state.is_your_part_enabled)
         self.part_button.style().polish(self.part_button)
         self._retranslate()
@@ -283,7 +285,7 @@ class PlayAlongPopover(QFrame):
     def choose_numbered(self, number: int) -> None:
         parts = selectable_parts(self.tree)
         if 1 <= number <= min(NUMBERED_PART_KEYS, len(parts)):
-            self._choose(PartChoice(parts[number - 1]))
+            self._choose(part_choice(find_node(self.tree, parts[number - 1])))
 
     def option(self, key: str) -> QPushButton:
         """El botón de una opción: "none", "track:<id>", "family:<id>" o "instrument:<id>"."""
@@ -321,10 +323,14 @@ class PlayAlongPopover(QFrame):
         self._add_option("none", self.tr("Nothing, I just listen"), solid_icon("ph.headphones", theme.TEXT_FAINT),
                          self.tr("Everything sounds"), PartChoice(None))
         for number, track in enumerate(selectable_parts(self.tree), start=1):
-            text = track_label(track)
+            node = find_node(self.tree, track)
+            text = node_label(node)
             if number <= NUMBERED_PART_KEYS:
                 text = f"{text}    {number}"
-            self._add_option(f"track:{track}", text, track_icon(track), self._track_tooltip(track), PartChoice(track))
+            button = self._add_option(f"track:{track}", text, node_icon(node), self._track_tooltip(track),
+                                      part_choice(node))
+            if node.unit is not None:
+                button.setStyleSheet(f"padding-left: {theme.SPACE_3 * node.depth()}px;")
 
     def _add_families(self) -> None:
         if not self.catalog:
@@ -344,10 +350,10 @@ class PlayAlongPopover(QFrame):
 
     def _add_search_results(self, query: str) -> None:
         results = search_instruments(self.catalog, query)
-        tracks = [track for track in selectable_parts(self.tree) if query.casefold() in track_label(track).casefold()]
-        for track in tracks:
-            self._add_option(f"track:{track}", track_label(track), track_icon(track), self._track_tooltip(track),
-                             PartChoice(track))
+        nodes = [find_node(self.tree, track) for track in selectable_parts(self.tree)]
+        for node in (node for node in nodes if query.casefold() in node_label(node).casefold()):
+            self._add_option(f"track:{node.id}", node_label(node), node_icon(node), self._track_tooltip(node.id),
+                             part_choice(node))
         self.list_layout.addWidget(make_group_label(self.tr("{count} instruments").format(count=len(results))))
         for instrument in results:
             self._add_instrument(instrument)
@@ -359,8 +365,9 @@ class PlayAlongPopover(QFrame):
         elif choice.sounds_inside is not None:
             where = self.tr("Sounds inside {track}").format(track=track_label(choice.sounds_inside))
         else:
-            where = self.tr("Its own track: {track}").format(track=track_label(choice.track))
-        color = track_color(choice.track) if choice.track else theme.TEXT_FAINT
+            where = self.tr("Its own track: {track}").format(track=part_label(self.tree, choice.track))
+        node = find_node(self.tree, choice.track) if choice.track else None
+        color = node_color(node) if node is not None else theme.TEXT_FAINT
         button = self._add_option(f"instrument:{instrument.id}", f"{instrument.name}\n{where}",
                                   instrument_icon(instrument.id, instrument.family, color), where,
                                   choice if choice.track is not None else None)
@@ -383,9 +390,11 @@ class PlayAlongPopover(QFrame):
 
     def _refresh_checked(self) -> None:
         part = self.state.your_part
+        node = find_node(self.tree, part.track) if part.track is not None else None
+        is_unit_suggestion = node is not None and node.unit is not None and part.instrument == node.unit.instrument
         if part.track is None:
             current = "none"
-        elif part.instrument is not None and part.instrument != part.track:
+        elif part.instrument is not None and part.instrument != part.track and not is_unit_suggestion:
             current = f"instrument:{part.instrument}"
         else:
             current = f"track:{part.track}"

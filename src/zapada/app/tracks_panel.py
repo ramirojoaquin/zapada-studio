@@ -2,28 +2,34 @@
 
 Arriba los atajos Todo, Sin mi parte y Solo mi parte, y qué suena (el original o la mezcla de pistas). Una fila por
 pista con color, ícono, nombre, M, S, volumen con su vúmetro y el botón de notas; Batería y Voces se abren en sus
-piezas. Abajo, Optimizar. El panel solo muestra y pide: quien lo usa (MixSection) habla con el reproductor.
+piezas y Otros en las unidades curadas (una familia curada, como Vientos, se muestra en sus instrumentos o como una
+sola pista). Debajo de las filas, las preguntas de las dudosas y las descartadas (curation_widgets). Abajo, Optimizar.
+El panel solo muestra y pide: quien lo usa (MixSection) habla con el reproductor.
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QRectF, QSize, Qt, Signal
+from PySide6.QtCore import QPoint, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import (
-    QFrame, QHBoxLayout, QLabel, QScrollArea, QSizePolicy, QSlider, QToolButton, QVBoxLayout, QWidget,
+    QFrame, QHBoxLayout, QLabel, QMenu, QScrollArea, QSizePolicy, QSlider, QToolButton, QVBoxLayout, QWidget,
 )
 
 from zapada.app import theme
 from zapada.app.controls import ElidedLabel, IconButton, SegmentedControl
+from zapada.app.curation_widgets import CurationSection
 from zapada.app.icons import icon
 from zapada.app.live_text import Text, bind_call, bind_text
 from zapada.app.panels import make_button, make_caption, panel_layout
 from zapada.app.reset_default import enable_reset_on_right_click
-from zapada.app.track_visuals import track_color, track_icon, track_label
+from zapada.app.track_visuals import node_color, node_icon, node_label, part_label, track_label
+from zapada.curated_tracks import CuratedTracks
 from zapada.mix_state import MixPreset, MixState, PartMode, TrackSettings
-from zapada.track_tree import TrackNode, active_preset, is_inherited_mute, track_settings
+from zapada.stems import OTHERS_STEM
+from zapada.track_tree import TrackNode, active_preset, is_inherited_mute, track_settings, walk
 
 DEFAULT_VOLUME_PERCENT = TrackSettings().volume_percent
 ROW_ICON_SIZE = 18
+UNIT_ICON_SIZE = 14
 CHILD_DOT_SIZE = 8
 MUTE_SOLO_SIZE = QSize(22, 22)
 VOLUME_WIDTH = 56
@@ -115,23 +121,26 @@ class TrackRow(QFrame):
     volume_changed = Signal(str, int)
     expand_toggled = Signal(str, bool)
     notes_requested = Signal(str)
+    options_requested = Signal(str)
 
-    def __init__(self, node: TrackNode, parent: QWidget | None = None) -> None:
+    def __init__(self, node: TrackNode, has_options: bool = False, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.node = node
         self.setObjectName("TrackRow")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
-        color = track_color(node.id)
+        color = node_color(node)
         self.expand_button: IconButton | None = None
         if node.children:
-            self.expand_button = IconButton("ph.caret-right", lambda: self.tr("Show or hide its pieces"),
-                                            is_checkable=True, size=20)
+            self.expand_button = IconButton("ph.caret-right", self._expand_tooltip, is_checkable=True, size=20)
             self.expand_button.setObjectName("ExpandButton")
             self.expand_button.toggled.connect(self._on_expand_toggled)
         self.icon_label = QLabel()
         if node.parent is None:
-            self.icon_label.setPixmap(track_icon(node.id).pixmap(QSize(ROW_ICON_SIZE, ROW_ICON_SIZE)))
+            self.icon_label.setPixmap(node_icon(node).pixmap(QSize(ROW_ICON_SIZE, ROW_ICON_SIZE)))
             self.icon_label.setFixedSize(ROW_ICON_SIZE + 4, ROW_ICON_SIZE + 4)
+        elif node.unit is not None:
+            self.icon_label.setPixmap(node_icon(node).pixmap(QSize(UNIT_ICON_SIZE, UNIT_ICON_SIZE)))
+            self.icon_label.setFixedSize(UNIT_ICON_SIZE + 2, UNIT_ICON_SIZE + 2)
         else:
             self.icon_label.setFixedSize(CHILD_DOT_SIZE, CHILD_DOT_SIZE)
             self.icon_label.setStyleSheet(f"background: {color.name()}; border-radius: {CHILD_DOT_SIZE // 2}px;")
@@ -151,6 +160,14 @@ class TrackRow(QFrame):
         self.volume = TrackVolume(color)
         self.notes_button = IconButton("ph.music-notes", self._notes_tooltip, size=24)
         self.notes_button.setEnabled(node.has_notes)
+        # Opciones de la curación (confirmar, sacar, devolver un pliegue): solo en las unidades curadas y en las pistas
+        # SW con algo plegado de Otros.
+        self.options_button: IconButton | None = None
+        if has_options:
+            self.options_button = IconButton("ph.dots-three-vertical", lambda: self.tr("What was found in Other"),
+                                             size=20)
+            self.options_button.setObjectName("TrackOptions")
+            self.options_button.clicked.connect(lambda: self.options_requested.emit(self.node.id))
         texts = QVBoxLayout()
         texts.setContentsMargins(0, 0, 0, 0)
         texts.setSpacing(0)
@@ -161,7 +178,8 @@ class TrackRow(QFrame):
         texts.addLayout(name_row)
         texts.addWidget(self.detail_label)
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(theme.SPACE_1 if node.parent is None else theme.SPACE_5, 3, theme.SPACE_1, 3)
+        indent = theme.SPACE_1 if node.parent is None else theme.SPACE_5 + (node.depth() - 1) * theme.SPACE_3
+        layout.setContentsMargins(indent, 3, theme.SPACE_1, 3)
         layout.setSpacing(theme.SPACE_1)
         if self.expand_button is not None:
             layout.addWidget(self.expand_button)
@@ -174,6 +192,8 @@ class TrackRow(QFrame):
         layout.addWidget(self.solo_button)
         layout.addWidget(self.volume)
         layout.addWidget(self.notes_button)
+        if self.options_button is not None:
+            layout.addWidget(self.options_button)
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.mute_button.toggled.connect(lambda checked: self.mute_toggled.emit(self.node.id, checked))
         self.solo_button.toggled.connect(lambda checked: self.solo_toggled.emit(self.node.id, checked))
@@ -186,13 +206,20 @@ class TrackRow(QFrame):
         self._detail: Text = ""
         bind_call(self, self._retranslate)
 
+    def _expand_tooltip(self) -> str:
+        if self.node.unit is not None:
+            return self.tr("Show it as its instruments or as a single track")
+        if self.node.id == OTHERS_STEM:
+            return self.tr("Show or hide the instruments found in Other")
+        return self.tr("Show or hide its pieces")
+
     def _notes_tooltip(self) -> str:
         if self.node.has_notes:
             return self.tr("Show the notes of this track")
         return self.tr("No notes yet: this track has not been transcribed")
 
     def _retranslate(self) -> None:
-        self.name_label.setText(track_label(self.node.id))
+        self.name_label.setText(node_label(self.node))
         self.mine_badge.setText(self.tr("I play"))
         self._refresh_detail()
 
@@ -252,11 +279,17 @@ class TracksPanel(QWidget):
     notes_requested = Signal(str)
     expanded_changed = Signal(tuple)
     optimize_requested = Signal()
+    # Una familia curada en sus instrumentos (True) o como una sola pista (MEGA-09).
+    subdivided_requested = Signal(str, bool)
+    # Una decisión sobre la curación de Otros: cabeza, acción de user_decisions y el candidato de una respuesta.
+    curation_requested = Signal(str, str, object)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.tree: tuple[TrackNode, ...] = ()
         self.rows: dict[str, TrackRow] = {}
+        self.curation: CuratedTracks | None = None
+        self.options_menu: QMenu | None = None
         self._state = MixState()
         self.presets = SegmentedControl()
         self.presets.setProperty("size", "large")
@@ -274,6 +307,12 @@ class TracksPanel(QWidget):
         self.rows_layout = QVBoxLayout(self.rows_widget)
         self.rows_layout.setContentsMargins(0, 0, 0, 0)
         self.rows_layout.setSpacing(2)
+        self.curation_section = CurationSection()
+        self.curation_section.answer_requested.connect(
+            lambda key, choice: self.curation_requested.emit(key, "answer", choice))
+        self.curation_section.recover_requested.connect(
+            lambda key: self.curation_requested.emit(key, "recover", None))
+        self.rows_layout.addWidget(self.curation_section)
         self.rows_layout.addStretch(1)
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
@@ -299,26 +338,30 @@ class TracksPanel(QWidget):
 
     # Árbol y estado
 
-    def set_tree(self, tree: tuple[TrackNode, ...], expanded: tuple[str, ...] = ()) -> None:
+    def set_tree(self, tree: tuple[TrackNode, ...], expanded: tuple[str, ...] = (),
+                 curation: CuratedTracks | None = None) -> None:
+        """Las filas de la obra. `expanded` son las pistas de primer nivel abiertas; una familia curada se abre según
+        esté subdividida (`apply_state`). `curation` trae las preguntas, las descartadas y los pliegues."""
         for row in self.rows.values():
             self.rows_layout.removeWidget(row)
             row.deleteLater()
         self.rows = {}
         self.tree = tree
-        position = 0
+        self.curation = curation
+        for position, node in enumerate(walk(tree)):
+            has_options = node.unit is not None or (curation is not None and curation.fold_of(node.id) is not None)
+            row = TrackRow(node, has_options)
+            row.mute_toggled.connect(self.mute_requested)
+            row.solo_toggled.connect(self.solo_requested)
+            row.volume_changed.connect(self.volume_requested)
+            row.notes_requested.connect(self.notes_requested)
+            row.expand_toggled.connect(self._on_expand_toggled)
+            row.options_requested.connect(self.show_options)
+            self.rows_layout.insertWidget(position, row)
+            self.rows[node.id] = row
         for node in tree:
-            for track in (node, *node.children):
-                row = TrackRow(track)
-                row.mute_toggled.connect(self.mute_requested)
-                row.solo_toggled.connect(self.solo_requested)
-                row.volume_changed.connect(self.volume_requested)
-                row.notes_requested.connect(self.notes_requested)
-                row.expand_toggled.connect(self._on_expand_toggled)
-                self.rows_layout.insertWidget(position, row)
-                position += 1
-                self.rows[track.id] = row
             self.rows[node.id].set_expanded(node.id in expanded)
-        self._refresh_children_visibility()
+        self.curation_section.set_curation(curation)
         self.set_optimize_state("idle")
         self.apply_state(self._state)
 
@@ -328,11 +371,14 @@ class TracksPanel(QWidget):
     def apply_state(self, state: MixState) -> None:
         self._state = state
         mine = state.your_part.track
-        for node in self.tree:
-            for track in (node, *node.children):
-                is_mine = track.id == mine
-                self.rows[track.id].apply(track_settings(state, track.id), is_inherited_mute(state, track),
-                                          is_mine, self._detail_for(track, state, is_mine))
+        mix = self.curation.mix() if self.curation is not None else None
+        for node in walk(self.tree):
+            is_mine = node.id == mine
+            self.rows[node.id].apply(track_settings(state, node.id), is_inherited_mute(state, node), is_mine,
+                                     self._detail_for(node, state, is_mine))
+            if node.unit is not None and node.children and mix is not None:
+                self.rows[node.id].set_expanded(mix.is_subdivided(state, node.id))
+        self._refresh_children_visibility()
         preset = active_preset(state)
         if preset is None:
             self.presets.clear_selection()
@@ -343,15 +389,44 @@ class TracksPanel(QWidget):
         """Niveles de 0 a 1 por pista (30 veces por segundo). Una madre muestra el mayor entre el suyo y el de sus
         hijas: cuando suenan las hijas, el archivo de la madre calla y su nivel llega en 0."""
         for node in self.tree:
-            children_levels = [float(levels.get(child.id, 0.0)) for child in node.children]
-            for track, level in zip(node.children, children_levels):
-                self.rows[track.id].volume.meter.set_level(level)
-            own = max([float(levels.get(node.id, 0.0)), *children_levels])
-            self.rows[node.id].volume.meter.set_level(own)
+            self._show_level(node, levels)
+
+    def _show_level(self, node: TrackNode, levels: dict) -> float:
+        level = max([float(levels.get(node.id, 0.0)), *(self._show_level(child, levels) for child in node.children)])
+        self.rows[node.id].volume.meter.set_level(level)
+        return level
 
     def set_original_active(self, is_active: bool) -> None:
         self._is_original_active = is_active
         self._retranslate()
+
+    # Curación de Otros: confirmar, sacar y devolver pliegues desde el menú de la fila
+
+    def show_options(self, track: str) -> None:
+        """Menú de la fila de una unidad curada o de una pista SW con algo plegado de Otros."""
+        row = self.rows[track]
+        node = row.node
+        menu = QMenu(self)
+        menu.setObjectName("TrackOptionsMenu")
+        if node.unit is not None:
+            if not node.unit.is_confirmed and not node.unit.is_doubtful:
+                menu.addAction(self.tr("Confirm: it is {name}").format(name=node.unit.name),
+                               lambda: self.curation_requested.emit(track, "confirm", None))
+            menu.addAction(self.tr("Remove: leave it inside {track}").format(track=part_label(self.tree, node.parent)),
+                           lambda: self.curation_requested.emit(track, "remove", None))
+        fold = self.curation.fold_of(track) if self.curation is not None else None
+        for head in fold.heads if fold is not None else ():
+            if head.is_folded:
+                menu.addAction(self.tr("Return {name} to Other").format(name=head.name),
+                               lambda key=head.key: self.curation_requested.emit(key, "unfold", None))
+            else:
+                menu.addAction(self.tr("Add {name} back to {track}").format(name=head.name, track=node_label(node)),
+                               lambda key=head.key: self.curation_requested.emit(key, "fold", None))
+        if self.options_menu is not None:
+            self.options_menu.deleteLater()
+        self.options_menu = menu
+        button = row.options_button
+        menu.popup(button.mapToGlobal(QPoint(0, button.height())))
 
     # Optimizar
 
@@ -380,14 +455,39 @@ class TracksPanel(QWidget):
             if state.your_part.mode == PartMode.GUIDE:
                 return lambda: self.tr("Low guide, {percent} %").format(percent=state.your_part.guide_percent)
             return lambda: self.tr("Muted: you play it")
+        if node.unit is not None:
+            return self._unit_detail(node)
         if node.id == "drums" and node.children:
             return lambda: self.tr("{count} pieces").format(count=len(node.children))
         if node.id == "vocals" and node.children:
             return lambda: self.tr("Lead and backing")
+        if node.id == OTHERS_STEM and node.children:
+            count = len(node.ids()) - 1
+            return lambda: self.tr("1 instrument found") if count == 1 \
+                else self.tr("{count} instruments found").format(count=count)
+        fold = self.curation.fold_of(node.id) if self.curation is not None else None
+        if fold is not None and any(head.is_folded for head in fold.heads):
+            return lambda: self.tr("{gain} dB from Other").format(gain=f"{fold.delta_db:+.1f}")
         if node.parent is not None:
             return ""
         if node.has_notes:
             return lambda: self.tr("Notes ready")
+        return ""
+
+    def _unit_detail(self, node: TrackNode) -> Text:
+        """MEGA-11: lo encontrado lleva el aviso hasta que el usuario lo confirma; una dudosa remite a su pregunta."""
+        unit = node.unit
+        if unit.is_doubtful:
+            return lambda: self.tr("Doubtful: answer the question below")
+        if not unit.is_confirmed:
+            return lambda: self.tr("Found: calculated, may be wrong")
+        if node.children:
+            return lambda: self.tr("{count} instruments").format(count=len(node.children))
+        if unit.is_recovered:
+            return lambda: self.tr("Recovered by you")
+        if unit.also_in:
+            return lambda: self.tr("Also in {tracks}").format(
+                tracks=", ".join(track_label(track) for track in unit.also_in))
         return ""
 
     def _retranslate(self) -> None:
@@ -405,12 +505,15 @@ class TracksPanel(QWidget):
         self.optimize_notice.setText(self.tr("The mix, the speed or the pitch changed: the optimized file no "
                                              "longer matches and the tracks are mixed live again."))
 
-    def _on_expand_toggled(self, _track: str, _is_expanded: bool) -> None:
+    def _on_expand_toggled(self, track: str, is_expanded: bool) -> None:
+        if self.rows[track].node.unit is not None:
+            self._refresh_children_visibility()
+            self.subdivided_requested.emit(track, is_expanded)
+            return
         self._refresh_children_visibility()
         self.expanded_changed.emit(self.expanded())
 
     def _refresh_children_visibility(self) -> None:
-        for node in self.tree:
-            is_expanded = self.rows[node.id].is_expanded()
-            for child in node.children:
-                self.rows[child.id].setVisible(is_expanded)
+        """Una hija se ve si todas sus madres están abiertas (una familia curada, si está subdividida)."""
+        for node in walk(self.tree):
+            self.rows[node.id].setVisible(all(self.rows[ancestor].is_expanded() for ancestor in node.ancestors))
