@@ -207,7 +207,7 @@ class WorkView(QWidget):
         self.song_viewers = SongViewers(self.stage, self.settings, self)
         self.multitrack = MultitrackSection(self.controller, self.mix, self.stage_slots, queue, self)
         # La parte abierta desde la multipista (vacío: todas las partes en sus carriles).
-        self.open_lane = ""
+        self.open_part_track = ""
         self.split_save_timer = QTimer(self)
         self.split_save_timer.setSingleShot(True)
         self.split_save_timer.setInterval(SPLIT_SAVE_DELAY_MS)
@@ -401,6 +401,7 @@ class WorkView(QWidget):
         self.mix.state_changed.connect(self.state_changed)
         self.mix.state_changed.connect(self._on_my_part_maybe_changed)
         self.multitrack.open_requested.connect(self.open_part)
+        self.stage.all_parts_requested.connect(self.show_all_parts)
         self.multitrack.transcribe_requested.connect(self.stage_slots.transcribe)
 
     def callbacks(self) -> dict:
@@ -442,8 +443,8 @@ class WorkView(QWidget):
             "toggle_compare": self.compare_check.toggle,
             "toggle_notes": self.notes_check.toggle,
             "toggle_spectrogram": self.spectrogram_check.toggle,
-            "zoom_in": lambda: self.roll.zoom(1),
-            "zoom_out": lambda: self.roll.zoom(-1),
+            "zoom_in": lambda: self.zoom(1),
+            "zoom_out": lambda: self.zoom(-1),
             "reload_sources": lambda: self.reload_sources(force=True),
             "toggle_sidebar": self.sidebar.toggle,
             "toggle_roll_view": self.cycle_roll_mode,
@@ -490,9 +491,20 @@ class WorkView(QWidget):
             "mix_without_my_part": lambda: self.mix.request_preset(MixPreset.WITHOUT_MY_PART),
             "mix_only_my_part": lambda: self.mix.request_preset(MixPreset.ONLY_MY_PART),
             "optimize_mix": self.mix.optimize,
+            "show_all_parts": self.show_all_parts,
+            "toggle_follow_playhead": lambda: self.multitrack.view.set_following(
+                not self.multitrack.view.is_following()),
+            "show_whole_work": self.multitrack.view.show_whole_work,
             "export_video": self.open_export_dialog,
         })
         return actions
+
+    def zoom(self, direction: int) -> None:
+        """+ y -: en la multipista (sin una parte abierta) acercan o alejan los carriles; si no, el rollo."""
+        if self.multitrack.view.isVisible() and not self.is_part_open():
+            self.multitrack.view.zoom(direction)
+        else:
+            self.roll.zoom(direction)
 
     def toggle_tracks_panel(self) -> None:
         """Atajo T: abre o cierra el panel Pistas; en una obra de una sola pista explica por qué no está."""
@@ -548,7 +560,7 @@ class WorkView(QWidget):
         """Esc limpia la selección de notas; sin selección, sale de pantalla completa."""
         if self.hand_editor.has_selection():
             self.hand_editor.clear()
-        elif self.open_lane and not self.is_fullscreen:
+        elif self.is_part_open() and not self.is_fullscreen:
             self.show_all_parts()
         else:
             self.fullscreen_requested.emit(False)
@@ -617,6 +629,7 @@ class WorkView(QWidget):
             "toggle_roll": self._is_piano_part_on_stage("roll"),
             "toggle_score": STAFF_VIEWER in self.stage.shown_viewers(),
             "toggle_split": len(self.stage.slots) > 1,
+            "toggle_follow_playhead": self.multitrack.view.is_following(),
             "toggle_karaoke": KARAOKE_VIEWER in self.stage.shown_viewers(),
             "toggle_sidebar": not self.sidebar.is_collapsed(),
             "toggle_fullscreen": self.is_fullscreen,
@@ -691,6 +704,7 @@ class WorkView(QWidget):
         self._refresh_score_sources()
         self.mix.open_work(paths, library.work_id_of(paths.root), *self._mix_work_parts())
         self.multitrack.open_work(paths)
+        self.open_part_track = self.view_settings.open_part_track
         self._update_measures()
         self._apply_work_layout()
         self._refresh_transcriptions()
@@ -774,6 +788,7 @@ class WorkView(QWidget):
             return
         self.view_settings.panels = {part: self.stage.visible_parts[part] for part in STAGE_PARTS}
         self.view_settings.stage_slots = self.stage.slots
+        self.view_settings.open_part_track = self.open_part_track
         self.view_settings.split_sizes = self.stage.split_sizes() or self.view_settings.split_sizes
         self.view_settings.tablature_instrument = self.tablature_instrument_id
         self.view_settings.viewer_options = {**self.strings.options(), **self.fingering.options(),
@@ -1056,6 +1071,7 @@ class WorkView(QWidget):
         """Cambió qué visor o qué parte se ve en el escenario: alturas, notas de cada visor y view.json."""
         self.stage.apply_sizes(self.settings.splitter_sizes(self.stage.roll_mode))
         self.stage.apply_split_sizes(self.view_settings.split_sizes)
+        self._sync_open_part()
         self._rebuild_layers()
         self._repaint_visuals()
         self._save_view_settings()
@@ -1264,14 +1280,15 @@ class WorkView(QWidget):
 
     def _apply_work_layout(self) -> None:
         """Con más de 1 instrumento la obra se ve en la multipista y el escenario aparece al abrir una parte; con 1
-        (o sin mezclador) se ve el escenario solo."""
+        (o sin mezclador) se ve el escenario solo. La parte abierta se conserva aunque sus carriles todavía no estén
+        (el mezclador llega después de abrir la obra)."""
         section = self.multitrack
         is_multitrack = section.is_multitrack()
-        if self.open_lane and (not is_multitrack or self.open_lane not in section.contents):
-            self.open_lane = ""
-        is_open = bool(self.open_lane)
+        is_open = is_multitrack and self.open_part_track in section.contents
+        self.stage_slots.open_part_track = self.open_part_track if is_open else ""
+        self.stage_slots.refresh_bars()
         view = section.view
-        view.set_strip(is_open, self.open_lane)
+        view.set_strip(is_open, self.open_part_track if is_open else "")
         if is_open:
             view.setFixedHeight(view.strip_height())
         else:
@@ -1288,17 +1305,36 @@ class WorkView(QWidget):
         con la parte resaltada."""
         if not self.multitrack.is_multitrack() or track not in self.multitrack.contents:
             return
-        if not self.stage_slots.show_part_in_its_viewer(track):
+        if track == self.open_part_track and self.stage.isVisible():
             return
-        self.open_lane = track
+        if not self.stage_slots.open_part(track):
+            return
+        self.open_part_track = track
         self._apply_work_layout()
+        self._save_view_settings()
+        self.state_changed.emit()
 
     def show_all_parts(self) -> None:
-        """Vuelve a todas las partes (Escape o la ruta)."""
-        if not self.open_lane:
+        """Vuelve a todas las partes (Escape, la ruta o la X de la parte)."""
+        if not self.open_part_track:
             return
-        self.open_lane = ""
+        self.open_part_track = ""
+        self.stage_slots.close_part()
         self._apply_work_layout()
+        self._save_view_settings()
+        self.state_changed.emit()
+
+    def is_part_open(self) -> bool:
+        return bool(self.stage_slots.open_part_track)
+
+    def _sync_open_part(self) -> None:
+        """Si la parte del visor de arriba cambió por el menú Parte (Ctrl+8), la franja resalta la nueva."""
+        if not self.is_part_open() or not self.stage.slots:
+            return
+        part = self.stage_slots.part_of(self.stage.slots[0].viewer)
+        if part is not None and part.track != self.open_part_track and part.track in self.multitrack.contents:
+            self.open_part_track = part.track
+            self._apply_work_layout()
 
     # Fuentes de notas.
 

@@ -441,6 +441,10 @@ class MultitrackView(QWidget):
         self.canvas.lane_height = height
         self._relayout()
 
+    def zoom(self, direction: int) -> None:
+        """Acerca (1) o aleja (-1) como los botones de lupa."""
+        self.canvas.zoom(ZOOM_BUTTON_FACTOR if direction > 0 else 1 / ZOOM_BUTTON_FACTOR)
+
     def show_whole_work(self) -> None:
         self.canvas.time_view.set_seconds(0.0)
         self.canvas.time_view.start = 0.0

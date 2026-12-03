@@ -13,7 +13,8 @@ from zapada.errors import ErrorInfo
 from zapada.harmony import find_key
 from zapada.multitrack import (DEFAULT_RANGE, DRAWING_DRUMS, DRAWING_GUITAR, DRAWING_KEYS, DRAWING_MELODIC,
                                DRAWING_VOICE, MIN_VIEW_SECONDS, TimeView, build_lanes, chord_moments, find_strums,
-                               instrument_drawing, is_multitrack, read_chord_spans, snap_to_measure)
+                               instrument_drawing, is_multitrack, read_chord_spans, read_work_chords,
+                               snap_to_measure)
 from zapada.parts import Part
 from zapada.stems import StemEntry, StemsManifest, write_manifest
 from zapada.track_peaks import PEAKS_PER_SECOND, load_track_peaks, peaks_file, read_valid_peaks
@@ -87,6 +88,15 @@ def test_the_chord_row_reads_each_half_measure_and_joins_repeats():
     assert moments == [0.0, 1.0, 2.0, 3.0, 4.0, 6.0]
     spans = read_chord_spans(starts, ends, pitches, moments, find_key("C major"))
     assert [(span.start, span.end, span.symbol) for span in spans] == [(0.0, 2.0, "C"), (2.0, 4.0, "Am")]
+
+
+def test_the_work_chords_join_the_harmonic_lanes_and_estimate_the_key():
+    piano = (np.array([0.0, 0.0, 2.0, 2.0]), np.array([2.0, 2.0, 4.0, 4.0]), np.array([64, 67, 60, 64]))
+    bass = (np.array([0.0, 2.0]), np.array([2.0, 4.0]), np.array([48, 45]))
+    spans, key = read_work_chords([piano, bass], [0.0, 2.0], 4.0)
+    assert [(span.start, span.end, span.symbol) for span in spans] == [(0.0, 2.0, "C"), (2.0, 4.0, "Am")]
+    assert key is not None and key.sharps == 0
+    assert read_work_chords([], [0.0, 2.0], 4.0) == ([], None)
 
 
 def test_without_measures_the_chord_row_reads_every_half_second():

@@ -68,6 +68,8 @@ class StageSlots(QObject):
         self.work_title = weak_callable(work_title, "")
         self.work_root: Path | None = None
         self.parts: list[Part] = []
+        # La parte abierta desde la multipista (MTK-05): el visor de arriba lleva la ruta "Todas las partes › Parte".
+        self.open_part_track = ""
         self.part_menu = PartMenu(stage)
         self.viewer_menu = ViewerMenu(stage)
         self._menu_viewer: str | None = None
@@ -201,6 +203,25 @@ class StageSlots(QObject):
         else:
             self.show_viewer(viewer)
 
+    def open_part(self, track: str) -> bool:
+        """Abre una parte de la multipista: arriba en su visor nativo y, si el escenario estaba dividido, abajo en el
+        visor que suma Dividir, las 2 con esa parte. False si la obra no tiene esa parte."""
+        part = next((part for part in self.parts if part.track == track), None)
+        if part is None:
+            return False
+        stored = "" if track == self.my_track() else track
+        slots = [StageSlot(native_viewer(part.instrument), stored)]
+        if len(self.slots) > 1:
+            slots.append(StageSlot(split_viewer(tuple(slots), part.instrument), stored))
+        self.open_part_track = track
+        self.set_slots(slots)
+        self.refresh_bars()
+        return True
+
+    def close_part(self) -> None:
+        self.open_part_track = ""
+        self.refresh_bars()
+
     def show_part_in_its_viewer(self, track: str) -> bool:
         """"Abrir mis notas en su visor" (Yo toco, TRK-09): la parte arriba, en su visor nativo. False si la obra no
         tiene esa parte."""
@@ -304,10 +325,12 @@ class StageSlots(QObject):
 
     def refresh_bars(self) -> None:
         """Parte, visor y "Volver a mi parte" en la barra de cada visor."""
-        for slot in self.slots:
+        for index, slot in enumerate(self.slots):
             bar = self.stage.panes[slot.viewer].bar
             part = resolve_part(self.parts, slot, self.play_along_track())
             if part is not None:
                 bar.set_part(part_name(part), part_icon(part))
             bar.set_viewer(viewer_label(slot.viewer), viewer_icon(slot.viewer))
-            bar.set_back_visible(bool(slot.part) and slot.part != self.my_track())
+            is_crumbs = bool(self.open_part_track) and index == 0
+            bar.set_crumbs(is_crumbs)
+            bar.set_back_visible(not is_crumbs and bool(slot.part) and slot.part != self.my_track())
