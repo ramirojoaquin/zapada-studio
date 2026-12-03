@@ -93,6 +93,8 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
     _spec("choose_part", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Choose the part to see"), ("Ctrl+8",),
           "ph.music-notes"),
     _spec("back_to_my_part", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Back to my part"), (), "ph.user-focus"),
+    _spec("toggle_compact_strings", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Compact string viewers: only the neck"),
+          (), "ph.arrows-in"),
     _spec("toggle_sidebar", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the sidebar"), ("Ctrl+4",),
           "painted.sidebar", True),
     _spec("toggle_roll_view", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Switch notes view: scroll or falling"), ("V",),

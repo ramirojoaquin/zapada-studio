@@ -30,6 +30,7 @@ from zapada.app.player import MpvVideoWidget
 from zapada.app.transport import shortcut_tip as tip
 from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.score_view import ScoreView
+from zapada.app.string_viewer_controls import StringViewers
 from zapada.app.tablature import TablatureWidget
 from zapada.app.view_state import (
     DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_NOTES_VISIBLE, DEFAULT_PARTS_VISIBLE, DEFAULT_ROLL_MODE,
@@ -691,14 +692,16 @@ class Stage(QWidget):
             self.piano_splitter.addWidget(self._piano_widgets[name])
         self.roll_options = ZoomOptions()
         self.tablature_options = TablatureOptions()
-        # Visores de digitación (F9b): llaves, pistones, vara, armónica y bandoneón, con sus opciones en la barra.
+        # Visores de familia, cada uno con sus opciones en la barra: los de cuerdas (F9a: guitarra, bajo, ukelele y
+        # frotadas) y los de digitación (F9b: llaves, pistones, vara, armónica y bandoneón).
+        self.strings = StringViewers(clock, self)
         self.fingering = FingeringViewers(clock, self)
         bodies = {PIANO_VIEWER: self.piano_splitter, STAFF_VIEWER: self.score_view, ROLL_VIEWER: self.generic_roll,
-                  TABLATURE_VIEWER: self.tablature, **self.fingering.canvases}
+                  TABLATURE_VIEWER: self.tablature, **self.strings.canvases, **self.fingering.canvases}
         self.panes = {viewer: ViewerPane(viewer, bodies[viewer]) for viewer in VIEWERS}
         self.panes[ROLL_VIEWER].bar.options_layout.addWidget(self.roll_options)
         self.panes[TABLATURE_VIEWER].bar.options_layout.addWidget(self.tablature_options)
-        for viewer, options in self.fingering.option_widgets.items():
+        for viewer, options in {**self.strings.option_widgets, **self.fingering.option_widgets}.items():
             self.panes[viewer].bar.options_layout.addWidget(options)
         for viewer, pane in self.panes.items():
             pane.bar.part_requested.connect(lambda name=viewer: self.part_menu_requested.emit(name))

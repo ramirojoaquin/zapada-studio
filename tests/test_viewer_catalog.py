@@ -3,7 +3,8 @@ sirve, la parte del usuario y el visor que se suma al dividir."""
 from zapada.app.view_state import StageSlot
 from zapada.app.viewer_catalog import (
     REASON_ALREADY_SHOWN, REASON_NEEDS_PITCHES, is_main_part, native_viewer, resolve_part, split_viewer,
-    tablature_instrument, user_track, viewer_block_reason, viewer_choices,
+    find_instrument, string_viewer_instrument, string_viewer_instruments, string_viewer_of, tablature_instrument,
+    user_track, viewer_block_reason, viewer_choices,
 )
 from zapada.parts import Part
 
@@ -18,7 +19,7 @@ PARTS = [part("piano", "piano"), part("bass", "bass-4-string"), part("drums", "d
 
 def test_cada_familia_tiene_su_visor_nativo():
     assert native_viewer("piano") == "piano"
-    assert native_viewer("guitar") == "tablature" and native_viewer("bass-4-string") == "tablature"
+    assert native_viewer("guitar") == "guitar" and native_viewer("bass-4-string") == "bass-4-string"
     assert native_viewer("tenor") == "staff"
     assert native_viewer("drum-kit") == "roll"
     assert native_viewer("roll") == "roll" and native_viewer("instrumento-que-no-existe") == "roll"
@@ -38,12 +39,13 @@ def test_la_melodia_del_saxo_se_lee_en_tablatura_y_la_bateria_no():
     """La aceptación de VIS-04: el saxo en la tablatura de guitarra; la batería, gris con su motivo."""
     saxo = viewer_choices("alto-sax")
     assert saxo[0].viewer == "woodwind" and saxo[0].is_native
-    assert [choice.viewer for choice in saxo[1:]] == ["piano", "staff", "roll", "tablature", "valves", "slide",
-                                                      "harmonica", "bandoneon"]
+    assert [choice.viewer for choice in saxo[1:]] == ["piano", "staff", "roll", "tablature", "guitar", "bass-4-string",
+                                                      "ukulele", "violin", "valves", "slide", "harmonica", "bandoneon"]
     assert all(choice.is_available for choice in saxo)
     bateria = {choice.viewer: choice for choice in viewer_choices("drum-kit")}
     assert bateria["roll"].is_native and bateria["roll"].is_available
-    for viewer in ("piano", "staff", "tablature", "woodwind", "valves", "slide", "harmonica", "bandoneon"):
+    for viewer in ("piano", "staff", "tablature", "guitar", "bass-4-string", "ukulele", "violin", "woodwind", "valves",
+                   "slide", "harmonica", "bandoneon"):
         assert bateria[viewer].reason == REASON_NEEDS_PITCHES and not bateria[viewer].is_available
     assert viewer_block_reason("roll", "drum-kit") == ""
 
@@ -82,3 +84,25 @@ def test_la_tablatura_lee_con_la_ficha_de_la_parte_o_con_la_guitarra():
     assert tablature_instrument("ukulele").id == "ukulele"
     assert tablature_instrument("alto-sax").id == "guitar"
     assert tablature_instrument("violin").id == "guitar"
+
+
+def test_cada_ficha_de_cuerdas_va_a_su_visor():
+    """VIS-10, VIS-13, VIS-19, VIS-21 y VIS-24: el grupo sale de la ficha, sin una lista de ids."""
+    groups = {viewer: [instrument.id for instrument in string_viewer_instruments(viewer)]
+              for viewer in ("guitar", "bass-4-string", "ukulele", "violin")}
+    assert groups["guitar"] == ["guitar", "guitar-7-string", "guitar-12-string"]
+    assert groups["bass-4-string"] == ["bass-4-string", "bass-5-string", "bass-6-string", "fretless-bass"]
+    assert set(groups["ukulele"]) >= {"ukulele", "baritone-ukulele", "mandolin", "banjo-5-string", "charango",
+                                      "cuatro", "irish-bouzouki", "cavaquinho"}
+    assert groups["violin"] == ["violin", "viola", "cello", "double-bass"]
+    for viewer, instruments in groups.items():
+        assert all(native_viewer(instrument) == viewer for instrument in instruments)
+    assert string_viewer_of(find_instrument("alto-sax")) == ""
+
+
+def test_la_ficha_de_un_visor_de_cuerdas():
+    assert string_viewer_instrument("bass-4-string", "bass-5-string").id == "bass-5-string"
+    assert string_viewer_instrument("bass-4-string", "alto-sax").id == "bass-4-string"
+    assert string_viewer_instrument("violin", "violin", "cello").id == "cello"
+    # Una elegida de otro grupo no vale: queda la de la parte.
+    assert string_viewer_instrument("ukulele", "charango", "guitar").id == "charango"

@@ -23,8 +23,8 @@ from zapada.app.fingering_lines import (
     BANDONEON_VIEWER, HARMONICA_VIEWER, SLIDE_VIEWER, VALVES_VIEWER, WOODWIND_VIEWER,
 )
 from zapada.app.viewer_catalog import (
-    PIANO_VIEWER, REASON_ALREADY_SHOWN, REASON_NEEDS_PITCHES, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER,
-    ViewerChoice, find_instrument, instrument_family,
+    BASS_VIEWER, BOWED_VIEWER, GUITAR_VIEWER, PIANO_VIEWER, REASON_ALREADY_SHOWN, REASON_NEEDS_PITCHES, ROLL_VIEWER,
+    STAFF_VIEWER, TABLATURE_VIEWER, UKULELE_VIEWER, ViewerChoice, find_instrument, instrument_family,
 )
 from zapada.errors import ErrorInfo
 from zapada.parts import MIX_PART, Part
@@ -34,6 +34,10 @@ VIEWER_LABELS = {
     STAFF_VIEWER: lambda: QCoreApplication.translate("Viewers", "Staff"),
     ROLL_VIEWER: lambda: QCoreApplication.translate("Viewers", "Roll"),
     TABLATURE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Tablature"),
+    GUITAR_VIEWER: lambda: QCoreApplication.translate("Viewers", "Guitar"),
+    BASS_VIEWER: lambda: QCoreApplication.translate("Viewers", "Bass"),
+    UKULELE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Ukulele"),
+    BOWED_VIEWER: lambda: QCoreApplication.translate("Viewers", "Bowed strings"),
     WOODWIND_VIEWER: lambda: QCoreApplication.translate("Viewers", "Keys"),
     VALVES_VIEWER: lambda: QCoreApplication.translate("Viewers", "Valves"),
     SLIDE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Slide"),
@@ -42,6 +46,8 @@ VIEWER_LABELS = {
 }
 VIEWER_INSTRUMENTS = {PIANO_VIEWER: ("piano", "keyboard"), STAFF_VIEWER: ("staff", "generic"),
                       ROLL_VIEWER: ("roll", "generic"), TABLATURE_VIEWER: ("tablature", "generic"),
+                      GUITAR_VIEWER: (GUITAR_VIEWER, "fretted"), BASS_VIEWER: (BASS_VIEWER, "fretted"),
+                      UKULELE_VIEWER: (UKULELE_VIEWER, "fretted"), BOWED_VIEWER: (BOWED_VIEWER, "bowed"),
                       WOODWIND_VIEWER: ("alto-sax", "woodwind"), VALVES_VIEWER: ("trumpet-bb", "brass"),
                       SLIDE_VIEWER: ("trombone-tenor", "brass"), HARMONICA_VIEWER: ("diatonic-harmonica", "harmonica"),
                       BANDONEON_VIEWER: ("bandoneon", "keyboard")}

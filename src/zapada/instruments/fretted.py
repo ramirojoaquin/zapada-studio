@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from itertools import product
+from typing import Sequence
 
 from zapada.instruments.viterbi import cheapest_path
 
@@ -19,6 +20,7 @@ POSITION_CHANGE_COST = 0.8  # por traste de cambio del centro de la mano entre e
 FREE_POSITION_CHANGE = 2  # los cambios de hasta estos trastes no cuestan
 BEAM_WIDTH = 64  # estados por evento que sobreviven (poda por costo propio del evento)
 SUGGESTION_ALTERNATIVES = 3
+HAND_SPAN_FRETS = 3  # un dedo por traste: del dedo 1 al 4 hay 3 trastes
 
 
 @dataclass(frozen=True)
@@ -51,6 +53,15 @@ def candidate_positions(midi: int, tuning: tuple[int, ...], max_fret: int, capo:
         elif capo + relative <= max_fret:
             positions.append(StringPosition(string=string_index, fret=capo + relative, open=False))
     return tuple(positions)
+
+
+def prefer_zone(positions: tuple[StringPosition, ...], zone: tuple[int, int] | None) -> tuple[StringPosition, ...]:
+    """Las posiciones dentro de la zona del mástil elegida (trastes de `zone`, con las cuerdas al aire), o todas si
+    ninguna entra o no hay zona."""
+    if zone is None:
+        return positions
+    inside = tuple(position for position in positions if position.open or zone[0] <= position.fret <= zone[1])
+    return inside or positions
 
 
 def _event_cost(positions: tuple[StringPosition, ...]) -> float:
@@ -128,10 +139,12 @@ def assign_frets(
     tuning: tuple[int, ...],
     max_fret: int,
     capo: int = 0,
+    zone: tuple[int, int] | None = None,
 ) -> tuple[tuple[NoteFingering, ...], ...]:
     """Asigna cuerda y traste a cada nota de cada evento (lista de MIDI que suenan juntas) con el camino de menor costo.
 
     tuning: notas sonoras de las cuerdas, en el orden de la ficha. max_fret: último traste. capo: traste de la cejilla.
+    zone: trastes (desde, hasta) donde se prefiere armar la digitación (Posición del visor), None es automática.
     Lanza ValueError si una nota no se puede tocar en ese instrumento.
     """
     if not groups:
@@ -140,7 +153,7 @@ def assign_frets(
     for group in groups:
         candidates = []
         for midi in group:
-            options = candidate_positions(midi, tuning, max_fret, capo)
+            options = prefer_zone(candidate_positions(midi, tuning, max_fret, capo), zone)
             if not options:
                 raise ValueError(f"nota {midi} fuera del mástil de este instrumento")
             candidates.append(options)
@@ -161,3 +174,47 @@ def assign_frets(
             notes.append(NoteFingering(midi=midi, position=chosen[event_index][note_index], alternatives=alternatives))
         result.append(tuple(notes))
     return tuple(result)
+
+
+def hand_positions(events: Sequence[Sequence[StringPosition]]) -> list[int]:
+    """Traste del dedo 1 en cada evento (0 antes de la primera nota pisada). Un acorde apoya la mano en su nota pisada
+    más grave. Una nota sola deja la mano donde está si entra en sus 4 trastes; si no, la mueve lo justo: hacia abajo
+    hasta la nota (dedo 1) o hacia arriba hasta que la nota caiga en el dedo 4."""
+    position = 0
+    positions = []
+    for event in events:
+        fretted = [place.fret for place in event if not place.open]
+        if len(fretted) > 1:
+            position = min(fretted)
+        elif fretted:
+            fret = fretted[0]
+            if not position or fret < position or fret > position + HAND_SPAN_FRETS:
+                position = min(fret, max(1, fret - HAND_SPAN_FRETS))
+        positions.append(position)
+    return positions
+
+
+def finger_for(place: StringPosition, hand_position: int) -> int:
+    """Dedo de la mano izquierda (1 a 4, un dedo por traste desde la posición de la mano); 0 al aire."""
+    if place.open:
+        return 0
+    return max(1, min(HAND_SPAN_FRETS + 1, place.fret - hand_position + 1))
+
+
+def event_fingers(places: Sequence[StringPosition], hand_position: int) -> list[int]:
+    """Dedos de un evento: un dedo por traste y, si 2 notas pisadas piden el mismo dedo, la de la cuerda más aguda
+    pasa al dedo libre siguiente (el la menor abierto: 2, 3 y 1; el re: 1, 3 y 2). Con más de 4 notas pisadas el dedo
+    1 hace cejilla en el traste más bajo (el fa: 1 en las 3 cuerdas del traste 1)."""
+    fingers = [finger_for(place, hand_position) for place in places]
+    fretted = [index for index, place in enumerate(places) if not place.open]
+    is_barre = len(fretted) > HAND_SPAN_FRETS + 1
+    lowest = min((places[index].fret for index in fretted), default=0)
+    used: set[int] = set()
+    for index in sorted(fretted, key=lambda index: (places[index].fret, places[index].string)):
+        if is_barre and places[index].fret == lowest:
+            fingers[index] = 1
+        elif fingers[index] in used:
+            fingers[index] = next((finger for finger in range(fingers[index] + 1, HAND_SPAN_FRETS + 2)
+                                   if finger not in used), fingers[index])
+        used.add(fingers[index])
+    return fingers

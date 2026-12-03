@@ -50,8 +50,8 @@ from zapada.app.score_actions import ScoreActions, ScoreFormat
 from zapada.app.track_visuals import track_color
 from zapada.app.transport import TransportBar, format_precise_time
 from zapada.app.view_state import (
-    DEFAULT_PARTS_VISIBLE, ROLL_MODES, VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead, read_view_file,
-    write_view_file,
+    DEFAULT_PARTS_VISIBLE, ROLL_MODES, STRING_VIEWERS, VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead,
+    read_view_file, write_view_file,
 )
 from zapada.app.viewer_catalog import (
     PIANO_VIEWER, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, find_instrument, is_main_part, tablature_instrument,
@@ -154,6 +154,7 @@ class WorkView(QWidget):
         self.score_view = self.stage.score_view
         self.generic_roll = self.stage.generic_roll
         self.tablature = self.stage.tablature
+        self.strings = self.stage.strings
         self.fingering = self.stage.fingering
         # Instrumento con el que la tablatura lee la parte; vacío, el de la parte (o la guitarra si no es de cuerdas).
         self.tablature_instrument_id = ""
@@ -335,9 +336,10 @@ class WorkView(QWidget):
         slots.message_posted.connect(self.message_posted)
         self.generic_roll.seek_requested.connect(controller.seek)
         self.tablature.seek_requested.connect(controller.seek)
-        for canvas in self.fingering.canvases.values():
-            canvas.seek_requested.connect(controller.seek)
-        self.fingering.options_changed.connect(self._on_fingering_options_changed)
+        for family in (self.strings, self.fingering):
+            for canvas in family.canvases.values():
+                canvas.seek_requested.connect(controller.seek)
+            family.options_changed.connect(self._on_viewer_options_changed)
         self.stage.roll_options.zoom_in_button.clicked.connect(lambda: self.generic_roll.zoom(1))
         self.stage.roll_options.zoom_out_button.clicked.connect(lambda: self.generic_roll.zoom(-1))
         tablature_zoom = self.stage.tablature_options.zoom
@@ -440,6 +442,7 @@ class WorkView(QWidget):
             "toggle_split": self.stage_slots.toggle_split,
             "choose_part": lambda: self.stage_slots.show_part_menu(),
             "back_to_my_part": lambda: self.stage_slots.back_to_my_part(),
+            "toggle_compact_strings": lambda: self.strings.toggle_compact(self._shown_string_viewers()),
         })
         for key, _icon, action_id in SIDEBAR_PAGES:
             actions[action_id] = lambda name=key: self.sidebar.show_page(name)
@@ -532,7 +535,7 @@ class WorkView(QWidget):
         for widget in (*self.stage.visual_widgets(), self.stage.floating_keyboard.keyboard):
             widget.set_transpose(semitones)
         self._apply_tablature()
-        self._apply_fingering()
+        self._apply_family_viewers()
         if not self.statistics_bar.shows_message():
             self.refresh_statistics()
 
@@ -664,6 +667,7 @@ class WorkView(QWidget):
             self.stage.visible_parts.update({part: True for part in PIANO_PARTS})
         self.tablature_instrument_id = view.tablature_instrument if find_instrument(view.tablature_instrument) else ""
         self._tab_key = None
+        self.strings.set_options(view.viewer_options)
         self.fingering.set_options(view.viewer_options)
         self.stage_slots.open_work(self.paths.root, view.stage_slots)
         self.notes_check.blockSignals(True)
@@ -704,7 +708,7 @@ class WorkView(QWidget):
         self.view_settings.stage_slots = self.stage.slots
         self.view_settings.split_sizes = self.stage.split_sizes() or self.view_settings.split_sizes
         self.view_settings.tablature_instrument = self.tablature_instrument_id
-        self.view_settings.viewer_options = self.fingering.options()
+        self.view_settings.viewer_options = {**self.strings.options(), **self.fingering.options()}
         self.view_settings.roll_mode = self.stage.roll_mode
         self.view_settings.is_notes_visible = self.notes_check.isChecked()
         self.view_settings.is_statistics_visible = self.stage.roll_toolbar.statistics_action.isChecked()
@@ -814,6 +818,7 @@ class WorkView(QWidget):
             self.generic_roll.update()
         if self.stage.is_viewer_shown(TABLATURE_VIEWER):
             self.tablature.update()
+        self.strings.repaint(self.stage.is_viewer_shown)
         self.fingering.repaint(self.stage.is_viewer_shown)
         if self.stage.is_part_shown("keyboard"):
             self.keyboard.update()
@@ -1350,7 +1355,7 @@ class WorkView(QWidget):
         roll_part = self.stage_slots.part_of(ROLL_VIEWER)
         self.generic_roll.set_layers(layers if is_main_part(roll_part) else self._track_layers(roll_part))
         self._apply_tablature()
-        self._apply_fingering()
+        self._apply_family_viewers()
         self._update_live_notes()
         self.wait_session.set_notes(first)
         self.refresh_statistics()
@@ -1388,21 +1393,32 @@ class WorkView(QWidget):
         self.stage.tablature_options.set_instrument(instrument.id)
         self._update_notices()
 
-    def _apply_fingering(self) -> None:
-        """Los visores de digitación del escenario (llaves, pistones, vara, armónica y bandoneón) con las notas de su
-        parte, la ficha y las opciones elegidas y la transposición de la app; cada uno se rearma solo si algo cambió."""
+    def _shown_string_viewers(self) -> tuple[str, ...]:
+        return tuple(viewer for viewer in STRING_VIEWERS if self.stage.is_viewer_shown(viewer))
+
+    def _apply_family_viewers(self) -> None:
+        """Los visores de cuerdas (VIS-10, VIS-13, VIS-19, VIS-21, VIS-24) y de digitación (llaves, pistones, vara,
+        armónica y bandoneón) del escenario con las notas de su parte, la ficha y las opciones elegidas y la
+        transposición de la app; cada uno se rearma solo si algo cambió. El bajo lee el acorde de la fuente principal
+        de la obra."""
         transpose = self.controller.transpose_semitones
-        for viewer in FINGERING_VIEWERS:
+        for viewer in self.stage.shown_viewers():
+            if viewer not in STRING_VIEWERS and viewer not in FINGERING_VIEWERS:
+                continue
             if viewer not in self.stage.shown_viewers():
                 continue
             part = self.stage_slots.part_of(viewer)
             index = self._first_index if is_main_part(part) else self._track_index(part)
             color = theme.ACCENT if is_main_part(part) else track_color(part.track)
-            self.fingering.apply(viewer, index, part.instrument if part is not None else "piano", transpose, color)
+            instrument_id = part.instrument if part is not None else "piano"
+            if viewer in STRING_VIEWERS:
+                self.strings.apply(viewer, index, instrument_id, transpose, color, self._first_index)
+            else:
+                self.fingering.apply(viewer, index, instrument_id, transpose, color)
         self._update_notices()
 
-    def _on_fingering_options_changed(self) -> None:
-        self._apply_fingering()
+    def _on_viewer_options_changed(self) -> None:
+        self._apply_family_viewers()
         self._save_view_settings()
 
     def _update_notices(self) -> None:
@@ -1415,6 +1431,9 @@ class WorkView(QWidget):
             elif viewer == TABLATURE_VIEWER and self._tab_shift:
                 text = self.tr("Octave shift {octaves:+d}: some notes do not fit this instrument").format(
                     octaves=self._tab_shift)
+            elif viewer in STRING_VIEWERS and self.strings.octave_shift(viewer):
+                text = self.tr("Octave shift {octaves:+d}: some notes do not fit this instrument").format(
+                    octaves=self.strings.octave_shift(viewer))
             elif viewer in FINGERING_VIEWERS:
                 text = self.fingering.notice(viewer)
             self.stage.panes[viewer].bar.set_notice(text)
