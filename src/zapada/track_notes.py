@@ -1,0 +1,119 @@
+"""Notas por pista (docs/formats.md, "Notas por pista"): nombres, manifiesto tracks.json y qué ficha se transcribe
+cómo. Liviano a propósito (sin audio ni modelos): lo usan la etapa transcribe-track, el menú Parte (zapada.parts) y la
+cola de trabajos de la app para encolarla.
+"""
+from __future__ import annotations
+
+import json
+import shutil
+from datetime import datetime
+from pathlib import Path
+
+from zapada import stems
+from zapada.errors import CodedError
+from zapada.instruments.model import Instrument
+from zapada.notes_io import note_entry, sort_notes, write_text_atomically
+from zapada.pipeline import BACKUP_DIR_NAME, TRACK_TRANSCRIPTION_STAGE
+from zapada.work import WorkPaths
+
+STAGE_ID = TRACK_TRANSCRIPTION_STAGE
+SOURCE_PREFIX = "track-"
+MANIFEST_NAME = "tracks.json"
+MANIFEST_VERSION = 1
+DRUM_TRACK = "drums"
+DRUM_KIT = "drum-kit"
+MONOPHONIC = "monophonic"
+POLYPHONIC = "polyphonic"
+DRUM_HITS = "drum-hits"
+# Familias y fichas que tocan una nota a la vez (el resto de las que tienen altura se transcribe polifónico).
+MONOPHONIC_FAMILIES = frozenset({"bowed", "woodwind", "brass", "harmonica", "voice"})
+MONOPHONIC_INSTRUMENTS = frozenset({"bass-4-string", "bass-5-string", "bass-6-string", "fretless-bass", "timpani"})
+POLYPHONIC_INSTRUMENTS = frozenset({"choir"})
+
+
+def track_source(track: str) -> str:
+    return f"{SOURCE_PREFIX}{track}"
+
+
+def track_notes_file(paths: WorkPaths, track: str) -> Path:
+    return paths.notes_file(track_source(track))
+
+
+def manifest_file(paths: WorkPaths) -> Path:
+    return paths.midi_dir / MANIFEST_NAME
+
+
+def transcription_mode(instrument: Instrument) -> str | None:
+    """Cómo se transcribe una ficha: monophonic, polyphonic, drum-hits, o None si no tiene cómo (percusión sin altura
+    que no es la batería)."""
+    if instrument.id == DRUM_KIT:
+        return DRUM_HITS
+    if instrument.range_low is None and instrument.family == "percussion":
+        return None
+    if instrument.id in POLYPHONIC_INSTRUMENTS:
+        return POLYPHONIC
+    if instrument.family in MONOPHONIC_FAMILIES or instrument.id in MONOPHONIC_INSTRUMENTS:
+        return MONOPHONIC
+    return POLYPHONIC
+
+
+def is_drum_track(track: str) -> bool:
+    return track == DRUM_TRACK or track in stems.STEMS_FROM_DRUMS
+
+
+def read_tracks_manifest(paths: WorkPaths) -> dict:
+    """tracks.json como diccionario; uno vacío si la obra todavía no transcribió pistas."""
+    path = manifest_file(paths)
+    if not path.is_file():
+        return {"version": MANIFEST_VERSION, "tracks": {}}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise CodedError("tracks-manifest-unreadable", str(error), path=str(path)) from error
+    if not isinstance(payload, dict) or payload.get("version") != MANIFEST_VERSION or not isinstance(
+            payload.get("tracks"), dict):
+        raise CodedError("tracks-manifest-unreadable", "versión o forma inesperada", path=str(path))
+    return payload
+
+
+def record_track(paths: WorkPaths, track: str, entry: dict) -> None:
+    """Agrega o reemplaza la entrada de una pista en tracks.json (escritura atómica; las demás quedan igual)."""
+    manifest = read_tracks_manifest(paths)
+    manifest["tracks"][track] = entry
+    write_text_atomically(manifest_file(paths), json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
+
+
+def write_track_notes(path: Path, source: str, notes: list[dict], pitch_curve: dict | None) -> None:
+    """notes.json de una pista: el formato de siempre, sin pedal, más la curva de altura si es una voz."""
+    payload = {"version": 1, "source": source, "notes": [note_entry(note) for note in sort_notes(notes)], "pedal": []}
+    if pitch_curve is not None:
+        payload["pitch_curve"] = pitch_curve
+    write_text_atomically(path, json.dumps(payload, ensure_ascii=False, indent=1))
+
+
+def build_arguments(work_root: Path, track: str, instrument_id: str) -> list[str]:
+    """Argumentos de run.sh para encolar la etapa (los usa la cola de trabajos de la app)."""
+    return [STAGE_ID, str(work_root), "--track", track, "--instrument", instrument_id]
+
+
+def track_argument(arguments: list[str]) -> str | None:
+    """La pista de unos argumentos de run.sh armados con build_arguments (None si no la tienen)."""
+    if "--track" not in arguments:
+        return None
+    index = arguments.index("--track") + 1
+    return arguments[index] if index < len(arguments) else None
+
+
+def backup_track_outputs(paths: WorkPaths, track: str, now: datetime | None = None) -> Path | None:
+    """Antes de rehacer una pista: copia sus notas y tracks.json a backups/<fecha>-transcribe-track-<pista>/, con sus
+    rutas relativas a la obra. Devuelve la carpeta, o None si no había nada. Lanza OSError si la copia falla."""
+    if not track_notes_file(paths, track).is_file():
+        return None
+    files = [path for path in (track_notes_file(paths, track), manifest_file(paths)) if path.is_file()]
+    stamp = (now or datetime.now()).strftime("%Y%m%d-%H%M%S")
+    target = paths.transcription_dir / BACKUP_DIR_NAME / f"{stamp}-{STAGE_ID}-{track}"
+    for path in files:
+        destination = target / path.relative_to(paths.root)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, destination)
+    return target

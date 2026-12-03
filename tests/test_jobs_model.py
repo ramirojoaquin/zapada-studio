@@ -340,3 +340,55 @@ def test_el_evento_device_queda_en_el_paso_y_se_muestra(qapp):
     assert job.step("transcribe").status == StepStatus.RUNNING
     assert "on CPU (slower)" in step_detail(job.step("transcribe"), 3.0)
     assert "on CPU (slower)" in group_detail(job_groups(job)[0], 3.0)
+
+
+# --- Transcripción de una pista a pedido (TRN-06) -------------------------------------------------------------------
+
+def test_transcribir_una_pista_se_encola_con_sus_argumentos_y_se_encuentra_por_pista(cola_sin_procesos, tmp_path):
+    cola = cola_sin_procesos
+    bajo = cola.enqueue_track_transcription(tmp_path, "bass", "bass-4-string", "Bass")
+    assert bajo.arguments == ["transcribe-track", str(tmp_path), "--track", "bass", "--instrument", "bass-4-string"]
+    assert bajo.stage == "transcribe-track" and bajo.label == "Transcribe the part: Bass"
+    assert bajo.before_start is not None
+    assert cola.active_track_job(tmp_path, "bass") is bajo
+    assert cola.active_track_job(tmp_path, "guitar") is None
+    cola._finish(bajo, JobStatus.DONE, 0)
+    assert cola.active_track_job(tmp_path, "bass") is None
+
+
+def test_las_pistas_de_una_obra_se_transcriben_de_a_una_y_en_cpu(cola_sin_procesos, tmp_path):
+    cola = cola_sin_procesos
+    separacion = encolar(cola, tmp_path / "otra", "separate-stems")
+    bajo = cola.enqueue_track_transcription(tmp_path, "bass", "bass-4-string", "Bass")
+    guitarra = cola.enqueue_track_transcription(tmp_path, "guitar", "guitar", "Guitar")
+    assert estados(separacion, bajo, guitarra) == [JobStatus.RUNNING, JobStatus.RUNNING, JobStatus.QUEUED]
+    cola._finish(bajo, JobStatus.DONE, 0)
+    assert guitarra.status == JobStatus.RUNNING
+
+
+def test_transcribir_una_pista_espera_a_la_separacion_de_su_obra(cola_sin_procesos, tmp_path):
+    cola = cola_sin_procesos
+    refinado = encolar(cola, tmp_path, "refine-stems")
+    bateria = cola.enqueue_track_transcription(tmp_path, "drums", "drum-kit", "Drums")
+    assert bateria.status == JobStatus.QUEUED
+    cola._finish(refinado, JobStatus.DONE, 0)
+    assert bateria.status == JobStatus.RUNNING
+
+
+def test_antes_de_transcribir_de_nuevo_se_respaldan_las_notas_de_la_pista(cola_sin_procesos, tmp_path):
+    from zapada.work import WorkPaths
+
+    paths = WorkPaths(tmp_path)
+    paths.midi_dir.mkdir(parents=True)
+    paths.notes_file("track-bass").write_text("{}", encoding="utf-8")
+    job = cola_sin_procesos.enqueue_track_transcription(tmp_path, "bass", "bass-4-string", "Bass")
+    job.before_start(job)
+    copies = list((paths.transcription_dir / "backups").glob("*-transcribe-track-bass/Transcripcion/midi/*"))
+    assert [copy.name for copy in copies] == ["track-bass.notes.json"]
+
+
+def test_el_avance_por_pistas_se_lee_como_pista_de_total(qapp):
+    from zapada.app.step_labels import format_progress_detail, step_label
+
+    assert format_progress_detail(2, 6, "tracks", None, True) == "Track 2 of 6"
+    assert step_label("detect-hits") == "Detect the drum hits"

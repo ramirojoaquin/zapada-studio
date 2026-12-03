@@ -73,6 +73,18 @@ STAGES: tuple[Stage, ...] = (
     Stage("import-score", requires=("fetch",), is_in_remaining=False, weight=3),
 )
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
+# Pasos a pedido: no son filas del pipeline ni entran en "correr lo que falta", pero la cola de trabajos necesita
+# saber qué esperan. La transcripción de una pista (docs/formats.md, "Notas por pista") lee las pistas separadas.
+TRACK_TRANSCRIPTION_STAGE = "transcribe-track"
+ON_DEMAND_STAGES: tuple[Stage, ...] = (
+    Stage(TRACK_TRANSCRIPTION_STAGE, requires=("refine-stems",), is_in_remaining=False, weight=2),
+)
+ON_DEMAND_STAGES_BY_ID = {stage.id: stage for stage in ON_DEMAND_STAGES}
+
+
+def find_stage(stage: str) -> Stage | None:
+    """La definición de un paso del pipeline o a pedido; None si no es ninguno (por ejemplo mix-proxy)."""
+    return STAGES_BY_ID.get(stage) or ON_DEMAND_STAGES_BY_ID.get(stage)
 
 
 def prerequisite_stages(stage: str) -> set[str]:
@@ -80,8 +92,8 @@ def prerequisite_stages(stage: str) -> set[str]:
     found: set[str] = set()
     frontier = {stage}
     while frontier:
-        frontier = {required for current in frontier if current in STAGES_BY_ID
-                    for required in (*STAGES_BY_ID[current].requires, *STAGES_BY_ID[current].requires_any)
+        frontier = {required for current in frontier if (definition := find_stage(current)) is not None
+                    for required in (*definition.requires, *definition.requires_any)
                     if required not in found}
         found |= frontier
     return found
