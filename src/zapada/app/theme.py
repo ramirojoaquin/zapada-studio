@@ -8,7 +8,7 @@ from __future__ import annotations
 from PySide6.QtGui import QColor, QFont, QPalette
 from PySide6.QtWidgets import QApplication
 
-from zapada.app.spin_arrows import write_spin_arrows
+from zapada.app.theme_images import write_indicator_marks, write_spin_arrows
 
 # Superficies, de la más profunda a la más elevada.
 BACKGROUND = QColor("#0e1014")
@@ -171,6 +171,8 @@ def style_label(label, font: QFont, color: QColor, extra_rules: str = "") -> Non
 
 def build_style_sheet() -> str:
     arrows = write_spin_arrows(TEXT_MUTED)
+    marks = write_indicator_marks(TEXT)
+    faint_marks = write_indicator_marks(TEXT_FAINT)
     tokens = {
         "bg": BACKGROUND.name(), "surface": SURFACE.name(), "raised": SURFACE_RAISED.name(),
         "hover": SURFACE_HOVER.name(), "pressed": SURFACE_PRESSED.name(), "border": BORDER.name(),
@@ -184,6 +186,8 @@ def build_style_sheet() -> str:
         "font": FONT_FAMILY, "size": FONT_SIZE, "small": FONT_SIZE_SMALL, "caption": FONT_SIZE_CAPTION,
         "title": FONT_SIZE_TITLE, "display": FONT_SIZE_DISPLAY,
         "spin_up": arrows["up"], "spin_down": arrows["down"],
+        "check": marks["check"], "dot": marks["dot"],
+        "check_disabled": faint_marks["check"], "dot_disabled": faint_marks["dot"],
     }
     return STYLE_TEMPLATE.format(**tokens)
 
@@ -400,6 +404,21 @@ QProgressBar {{ background: {pressed}; border: none; border-radius: 3px; max-hei
 QProgressBar::chunk {{ background: {accent}; border-radius: 3px; }}
 QCheckBox, QRadioButton {{ spacing: 8px; }}
 QCheckBox:focus, QRadioButton:focus {{ color: {accent}; }}
+/* El indicador lleva su borde en todos los estados (sin tildar se ve sobre el fondo oscuro); tildado conserva la
+   tilde o el punto claro de siempre, sin relleno. */
+QCheckBox::indicator, QRadioButton::indicator {{
+    width: 14px; height: 14px; background: {bg}; border: 1px solid {faint};
+}}
+QCheckBox::indicator {{ border-radius: 4px; }}
+QRadioButton::indicator {{ border-radius: 8px; }}
+QCheckBox::indicator:unchecked, QRadioButton::indicator:unchecked {{ image: none; }}
+QCheckBox::indicator:hover, QRadioButton::indicator:hover {{ border-color: {muted}; }}
+QCheckBox::indicator:focus, QRadioButton::indicator:focus {{ border-color: {accent}; }}
+QCheckBox::indicator:checked {{ image: url({check}); }}
+QRadioButton::indicator:checked {{ image: url({dot}); }}
+QCheckBox::indicator:disabled, QRadioButton::indicator:disabled {{ background: transparent; border-color: {border_strong}; }}
+QCheckBox::indicator:checked:disabled {{ image: url({check_disabled}); }}
+QRadioButton::indicator:checked:disabled {{ image: url({dot_disabled}); }}
 #PanelTitleBar {{ background: {surface}; border-top: 1px solid {border}; }}
 QStatusBar {{ background: {bg}; color: {muted}; }}
 
