@@ -164,8 +164,8 @@ class WorkView(QWidget):
         self.practice_panel.add_section(self.wait_panel)
         self.audio_panel = AudioPanel()
         self.actions_panel = WorkActionsPanel()
-        # El reproductor de la mezcla (F5a) llega por mix_player_factory; sin él no hay Pistas ni Yo toco.
-        self.mix = MixSection(None if mix_player_factory is None else mix_player_factory(self), self)
+        # El reproductor de la mezcla es el de la obra; las pruebas de la interfaz pasan un doble por mix_player_factory.
+        self.mix = MixSection(self.controller if mix_player_factory is None else mix_player_factory(self), self)
         self.sidebar = Sidebar()
         self._build_layout()
         self._build_hand_editing()
@@ -526,7 +526,6 @@ class WorkView(QWidget):
         self.controller.set_coupled(self.settings.work_is_coupled(paths.root))
         self.controller.set_listening_mode(ListeningMode.ORIGINAL)
         self.transport.set_listening(ListeningMode.ORIGINAL)
-        self.controller.open_mix(paths, library.work_id_of(paths.root))
         self.controller.clock.duration = float(document.get("duration") or 0.0)
         self._rendered_source = None
         self._pending_mode = None
@@ -555,14 +554,15 @@ class WorkView(QWidget):
         self.reload_sources(force=True)
         self._on_markers_changed()
         self._refresh_score_sources()
-        self._open_mix()
+        self.mix.open_work(paths, library.work_id_of(paths.root), *self._mix_work_parts())
         self.transport.update_time()
         self.poll_timer.start()
 
-    def _open_mix(self) -> None:
-        """Pistas y Yo toco de la obra: las partes con notas son las de las fuentes transcriptas (hoy, el piano)."""
+    def _mix_work_parts(self) -> tuple[frozenset[str], bool]:
+        """Lo que el mezclador muestra de la obra: las partes con notas (las de las fuentes transcriptas, hoy el piano)
+        y si tiene partitura."""
         parts_with_notes = frozenset({"piano"}) if TRANSCRIBED_SOURCES & set(self.available_sources) else frozenset()
-        self.mix.open_work(self.paths, parts_with_notes, self.score_view.sources is not None)
+        return parts_with_notes, self.score_view.sources is not None
 
     def _load_view_settings(self) -> None:
         """Lee view.json (modo del teclado, alineación, anticipación, vista de notas y partes visibles)."""
@@ -697,8 +697,6 @@ class WorkView(QWidget):
                                          self.controller.independent_speed_percent, self.controller.is_coupled)
         self.controller.pause()
         self.mix.close_work()
-        if not self.controller.is_terminated:
-            self.controller.close_mix()
 
     def _explain_missing_audio(self) -> None:
         self.message_posted.emit(self.tr("This work has no rendered audio: the notes are shown but there is no "
@@ -1346,8 +1344,7 @@ class WorkView(QWidget):
         if self.paths is not None and job.work_root == self.paths.root and job.status == JobStatus.DONE:
             self.reload_sources(force=True)
             self._refresh_separate_action()
-            self._open_mix()
-            self.controller.reload_mix_if_stems_changed()
+            self.mix.refresh_work(self.paths, *self._mix_work_parts())
 
     def view_score(self) -> None:
         if self.paths is not None:

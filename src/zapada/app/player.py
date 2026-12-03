@@ -206,11 +206,13 @@ class PlayerController(QObject):
     error_occurred = Signal(str)
     listening_changed = Signal()
     # Mezclador de pistas (API para la interfaz, docs/app.md): el estado nuevo tras cada cambio, el nivel de cada pista
-    # de 0 a 1 unas 30 veces por segundo mientras suena la mezcla, y el proxy de Optimizar listo o invalidado.
+    # de 0 a 1 unas 30 veces por segundo mientras suena la mezcla, y el proxy de Optimizar listo, invalidado o detenido
+    # sin proxy (el trabajo falló o se canceló).
     mix_state_changed = Signal(object)
     track_levels_changed = Signal(dict)
     optimize_ready = Signal()
     optimize_invalidated = Signal()
+    optimize_stopped = Signal()
 
     _time_observed = Signal(float)
     _pause_observed = Signal(bool)
@@ -774,11 +776,14 @@ class PlayerController(QObject):
         state.is_your_part_enabled = is_enabled
         self._change_mix(state)
 
-    def set_my_part(self, track_id: str | None) -> None:
+    def set_my_part(self, track_id: str | None, instrument: str | None = None) -> None:
+        """La parte de Yo toco. `instrument` es el instrumento del catálogo elegido cuando no es la pista misma (un
+        saxo que suena dentro de `other`); no cambia el sonido, se guarda para nombrar la parte."""
         if track_id is not None:
             self._check_track(track_id)
         state = self._mix_state.copy()
         state.your_part.track = track_id
+        state.your_part.instrument = instrument if track_id is not None else None
         self._change_mix(state)
 
     def set_part_mode(self, mode: PartMode) -> None:
@@ -983,10 +988,11 @@ class PlayerController(QObject):
         key, self._optimize_job, self._optimize_key = self._optimize_key, None, None
         if job.status == JobStatus.FAILED:
             self._report_error(job.error)
-            return
         path = mix_proxy_path(self._work_id, key)
         if job.status == JobStatus.DONE and key == self.current_proxy_key() and path.is_file():
             self._activate_proxy(key, path)
+        else:
+            self.optimize_stopped.emit()
 
     def _activate_proxy(self, key: str, path: Path) -> None:
         speed, pitch, is_coupled = self._proxy_audio()

@@ -229,11 +229,23 @@ def test_optimize_renders_plays_the_proxy_and_is_invalidated_by_a_change(mix_pla
     assert queue.jobs[-1] is pending
 
 
+def test_an_optimize_job_that_ends_without_a_proxy_says_it_stopped(mix_player, qtbot):
+    controller, queue = mix_player.controller, mix_player.queue
+    controller.set_track_gain("vocals", 0.3)
+    for status in (JobStatus.CANCELLED, JobStatus.FAILED):
+        assert controller.start_optimize() is True
+        job = queue.jobs[-1]
+        job.status, job.is_active = status, False
+        with qtbot.waitSignal(controller.optimize_stopped, timeout=1000):
+            queue.job_finished.emit(job)
+        assert not controller.is_optimized()
+
+
 def test_the_mix_state_is_saved_with_the_work_and_restored(mix_player, qtbot):
     controller, paths = mix_player.controller, mix_player.paths
     controller.set_track_muted("guitar", True)
     controller.set_track_solo("vocals", True)
-    controller.set_my_part("bass")
+    controller.set_my_part("bass", "fretless-bass")
     controller.set_guide_level(0.35)
     controller.set_expanded_tracks(["vocals"])
     qtbot.waitUntil(lambda: "mix" in json.loads(paths.work_file.read_text()), timeout=2000)
@@ -244,6 +256,9 @@ def test_the_mix_state_is_saved_with_the_work_and_restored(mix_player, qtbot):
         controller.open_mix(paths, WORK_ID)
     assert restored.args[0] == saved
     assert restored.args[0].your_part.guide_percent == 35
+    assert restored.args[0].your_part.instrument == "fretless-bass"
+    controller.set_my_part(None, "fretless-bass")
+    assert controller.mix_state().your_part.instrument is None
     document = json.loads(paths.work_file.read_text())
     assert document["title"] == "Prueba" and document["mix"]["tracks"]["guitar"]["muted"] is True
 

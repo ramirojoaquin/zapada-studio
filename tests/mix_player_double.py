@@ -1,13 +1,17 @@
-"""Doble del reproductor de la mezcla (fase F5a) con su misma API: guarda el estado en memoria y avisa cada cambio.
-No abre ningún dispositivo de sonido: las pruebas de la interfaz nunca reproducen audio real."""
+"""Doble del reproductor de la mezcla (`PlayerController`) con su misma API: lee y guarda el estado en obra.json como
+él y avisa cada cambio. No abre ningún dispositivo de sonido ni carga pistas: las pruebas de la interfaz con este
+doble no necesitan archivos de audio."""
 from __future__ import annotations
 
 import copy
 
 from PySide6.QtCore import QObject, Signal
 
-from zapada.mix_state import MixPreset, MixState, PartMode, TrackSettings
+from zapada.errors import CodedError
+from zapada.mix_state import MixPreset, MixState, PartMode, TrackSettings, apply_preset, load_mix_state, save_mix_state
+from zapada.stems import read_manifest_or_none
 from zapada.track_tree import active_preset
+from zapada.work import WorkPaths
 
 
 class FakeMixPlayer(QObject):
@@ -15,15 +19,42 @@ class FakeMixPlayer(QObject):
     track_levels_changed = Signal(dict)
     optimize_invalidated = Signal()
     optimize_ready = Signal()
+    optimize_stopped = Signal()
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.state = MixState()
+        self.paths: WorkPaths | None = None
+        self.names: tuple[str, ...] = ()
         self.calls: list[tuple] = []
         self.optimize_count = 0
+        self.is_optimize_possible = True
+
+    def open_mix(self, paths: WorkPaths, work_id: str) -> None:
+        self.close_mix()
+        self.paths = paths
+        manifest = read_manifest_or_none(paths.stems_manifest_file)
+        self.names = () if manifest is None else tuple(stem.name for stem in manifest.stems)
+        try:
+            self.state = load_mix_state(paths)
+        except CodedError:
+            self.state = MixState()
+        self.calls.append(("open_mix", work_id))
+        self.mix_state_changed.emit(self.mix_state())
+
+    def reload_mix_if_stems_changed(self) -> None:
+        self.calls.append(("reload_mix_if_stems_changed",))
+
+    def close_mix(self) -> None:
+        self.paths, self.names, self.state = None, (), MixState()
+
+    def track_names(self) -> tuple[str, ...]:
+        return self.names
 
     def _changed(self, *call) -> None:
         self.calls.append(call)
+        if self.paths is not None:
+            save_mix_state(self.paths, self.state)
         self.mix_state_changed.emit(self.mix_state())
 
     def _track(self, track_id: str) -> TrackSettings:
@@ -42,19 +73,16 @@ class FakeMixPlayer(QObject):
         self._changed("set_track_solo", track_id, is_solo)
 
     def apply_preset(self, preset: MixPreset) -> None:
-        part = self.state.your_part.track
-        self.state.tracks = {}
-        self.state.is_your_part_enabled = preset == MixPreset.WITHOUT_MY_PART and part is not None
-        if preset == MixPreset.ONLY_MY_PART and part is not None:
-            self.state.tracks[part] = TrackSettings(is_soloed=True)
+        self.state = apply_preset(self.state, preset)
         self._changed("apply_preset", preset)
 
     def set_play_along(self, is_enabled: bool) -> None:
         self.state.is_your_part_enabled = is_enabled
         self._changed("set_play_along", is_enabled)
 
-    def set_my_part(self, track_id: str | None) -> None:
+    def set_my_part(self, track_id: str | None, instrument: str | None = None) -> None:
         self.state.your_part.track = track_id
+        self.state.your_part.instrument = instrument if track_id is not None else None
         self._changed("set_my_part", track_id)
 
     def set_part_mode(self, mode: PartMode) -> None:
@@ -65,11 +93,19 @@ class FakeMixPlayer(QObject):
         self.state.your_part.guide_percent = round(level * 100)
         self._changed("set_guide_level", level)
 
+    def set_expanded_tracks(self, track_ids: list[str]) -> None:
+        self.state.expanded = list(track_ids)
+        self._changed("set_expanded_tracks", tuple(track_ids))
+
     def is_original_active(self) -> bool:
         return active_preset(self.state) == MixPreset.ALL
+
+    def is_optimized(self) -> bool:
+        return False
 
     def mix_state(self) -> MixState:
         return copy.deepcopy(self.state)
 
-    def start_optimize(self) -> None:
+    def start_optimize(self) -> bool:
         self.optimize_count += 1
+        return self.is_optimize_possible

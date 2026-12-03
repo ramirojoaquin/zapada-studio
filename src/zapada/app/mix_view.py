@@ -1,36 +1,30 @@
 """Mezclador de pistas y Yo toco en la vista de obra: une el panel Pistas, el switch y el panel de Yo toco y los
 chips del encabezado con el reproductor de la mezcla.
 
-El reproductor (fase F5a) es dueño del estado del sonido: la interfaz le pide cambios por su API y se redibuja con
-cada `mix_state_changed`. Lo que es solo de la interfaz (familias abiertas y el instrumento elegido sin pista propia)
-se suma al guardar el bloque `mix` de obra.json (decisión 15: el mezclador se guarda por obra).
+El reproductor (`PlayerController`, fase F5a) es dueño del estado del mezclador y de guardarlo en el bloque `mix` de
+obra.json (decisión 15): la interfaz le pide cada cambio por su API y se redibuja con cada `mix_state_changed`.
 """
 from __future__ import annotations
 
-import copy
-import logging
+import dataclasses
 from typing import Protocol
 
-from PySide6.QtCore import QObject, QSize, Qt, QTimer, Signal, SignalInstance
+from PySide6.QtCore import QObject, QSize, Qt, Signal, SignalInstance
 from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
 
 from zapada.app import theme
-from zapada.app.error_messages import exception_text
 from zapada.app.icons import icon
 from zapada.app.live_text import bind_call
 from zapada.app.play_along import PlayAlongControl, PlayAlongPopover
 from zapada.app.track_visuals import load_catalog, track_label
 from zapada.app.tracks_panel import TracksPanel
-from zapada.errors import CodedError
-from zapada.mix_state import MixPreset, MixState, PartMode, load_mix_state, save_mix_state
+from zapada.mix_state import MixPreset, MixState, PartMode
 from zapada.stems import read_manifest_or_none
 from zapada.track_tree import TOP_LEVEL_ORDER, PartChoice, TrackNode, active_preset, build_track_tree, has_mixer
 from zapada.work import WorkPaths
 
-logger = logging.getLogger(__name__)
-
-SAVE_DELAY_MS = 400
 OPTIMIZE_IDLE = "idle"
+OPTIMIZE_RUNNING = "running"
 OPTIMIZE_READY = "ready"
 OPTIMIZE_INVALIDATED = "invalidated"
 # Acciones de la paleta que se marcan según el estado del mezclador.
@@ -39,24 +33,32 @@ MIX_CHECKED_ACTIONS = {"toggle_play_along": None, "mix_all": MixPreset.ALL,
 
 
 class MixPlayer(Protocol):
-    """Contrato con el reproductor de la mezcla (fase F5a). Ganancia y nivel de guía van de 0 a 1."""
+    """Contrato con el reproductor de la mezcla (`PlayerController`). Ganancia y nivel de guía van de 0 a 1; los ids
+    de pista son los nombres de `stems.json`."""
 
     mix_state_changed: SignalInstance
     track_levels_changed: SignalInstance
     optimize_invalidated: SignalInstance
     optimize_ready: SignalInstance
+    optimize_stopped: SignalInstance
 
+    def open_mix(self, paths: WorkPaths, work_id: str) -> None: ...
+    def reload_mix_if_stems_changed(self) -> None: ...
+    def close_mix(self) -> None: ...
+    def track_names(self) -> tuple[str, ...]: ...
     def set_track_gain(self, track_id: str, gain: float) -> None: ...
     def set_track_muted(self, track_id: str, is_muted: bool) -> None: ...
     def set_track_solo(self, track_id: str, is_solo: bool) -> None: ...
     def apply_preset(self, preset: MixPreset) -> None: ...
     def set_play_along(self, is_enabled: bool) -> None: ...
-    def set_my_part(self, track_id: str | None) -> None: ...
+    def set_my_part(self, track_id: str | None, instrument: str | None = None) -> None: ...
     def set_part_mode(self, mode: PartMode) -> None: ...
     def set_guide_level(self, level: float) -> None: ...
+    def set_expanded_tracks(self, track_ids: list[str]) -> None: ...
     def is_original_active(self) -> bool: ...
+    def is_optimized(self) -> bool: ...
     def mix_state(self) -> MixState: ...
-    def start_optimize(self) -> None: ...
+    def start_optimize(self) -> bool: ...
 
 
 class WorkChips(QWidget):
@@ -115,8 +117,8 @@ class WorkChips(QWidget):
 
 
 class MixSection(QObject):
-    """Todo lo del mezclador en la vista de obra. `player` None es una app sin reproductor de mezcla: sin Pistas
-    ni Yo toco, como una obra Piano solo."""
+    """Todo lo del mezclador en la vista de obra. Sin más de una pista separada (una obra Piano solo o sin separar) no
+    hay Pistas ni Yo toco."""
 
     notes_requested = Signal(str)
     page_requested = Signal(str)
@@ -125,13 +127,11 @@ class MixSection(QObject):
     availability_changed = Signal(bool)
     state_changed = Signal()
 
-    def __init__(self, player: MixPlayer | None, parent: QObject | None = None) -> None:
+    def __init__(self, player: MixPlayer, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.player = player
         self.paths: WorkPaths | None = None
         self.tree: tuple[TrackNode, ...] = ()
-        self.instrument: str | None = None
-        self._last_saved: dict | None = None
         self._is_available = False
         self.panel = TracksPanel()
         self.control = PlayAlongControl()
@@ -144,73 +144,77 @@ class MixSection(QObject):
         extras_layout.addWidget(self.chips)
         extras_layout.addStretch(1)
         extras_layout.addWidget(self.control)
-        self.save_timer = QTimer(self)
-        self.save_timer.setSingleShot(True)
-        self.save_timer.setInterval(SAVE_DELAY_MS)
-        self.save_timer.timeout.connect(self.save)
         self._connect_signals()
         self._set_available(False)
 
     def _connect_signals(self) -> None:
         panel = self.panel
+        player = self.player
         panel.preset_requested.connect(self.request_preset)
         panel.notes_requested.connect(self.notes_requested)
-        panel.expanded_changed.connect(lambda _expanded: self.save_timer.start())
+        panel.expanded_changed.connect(lambda expanded: player.set_expanded_tracks(list(expanded)))
         panel.optimize_requested.connect(self.optimize)
+        panel.mute_requested.connect(player.set_track_muted)
+        panel.solo_requested.connect(player.set_track_solo)
+        panel.volume_requested.connect(lambda track, percent: player.set_track_gain(track, percent / 100))
         self.control.enabled_toggled.connect(self.set_enabled)
         self.control.panel_requested.connect(self.show_panel)
         self.popover.part_chosen.connect(self.choose_part)
         self.popover.enabled_toggle_requested.connect(self.toggle_enabled)
+        self.popover.mode_chosen.connect(player.set_part_mode)
+        self.popover.guide_level_changed.connect(lambda percent: player.set_guide_level(percent / 100))
         self.chips.tracks_clicked.connect(lambda: self.page_requested.emit("tracks" if self.is_available() else "work"))
         self.chips.notes_clicked.connect(lambda: self.notes_requested.emit("piano"))
         self.chips.score_clicked.connect(self.score_requested)
-        if self.player is None:
-            return
-        player = self.player
-        panel.mute_requested.connect(player.set_track_muted)
-        panel.solo_requested.connect(player.set_track_solo)
-        panel.volume_requested.connect(lambda track, percent: player.set_track_gain(track, percent / 100))
-        self.popover.mode_chosen.connect(player.set_part_mode)
-        self.popover.guide_level_changed.connect(lambda percent: player.set_guide_level(percent / 100))
         player.mix_state_changed.connect(self._on_mix_state_changed)
         player.track_levels_changed.connect(panel.set_levels)
         player.optimize_invalidated.connect(self._on_optimize_invalidated)
         player.optimize_ready.connect(lambda: panel.set_optimize_state(OPTIMIZE_READY))
+        player.optimize_stopped.connect(lambda: panel.set_optimize_state(OPTIMIZE_IDLE))
 
     # Obra
 
-    def open_work(self, paths: WorkPaths, parts_with_notes: frozenset[str], has_score: bool) -> None:
-        """Arma las pistas de la obra, recupera el estado guardado y se lo pasa al reproductor. Mientras lo pasa no
-        hay obra abierta para la interfaz: los avisos intermedios del reproductor no se dibujan ni se guardan."""
-        self.flush()
+    def open_work(self, paths: WorkPaths, work_id: str, parts_with_notes: frozenset[str], has_score: bool) -> None:
+        """El reproductor carga las pistas y el estado guardado de la obra, y la interfaz se arma con eso."""
         self.paths = None
-        self.tree = build_track_tree(read_manifest_or_none(paths.stems_manifest_file), parts_with_notes)
+        self.player.open_mix(paths, work_id)
+        self._show_work(paths, parts_with_notes, has_score)
+
+    def refresh_work(self, paths: WorkPaths, parts_with_notes: frozenset[str], has_score: bool) -> None:
+        """Tras un trabajo terminado en la obra abierta (una separación nueva, notas transcriptas): el reproductor
+        recarga las pistas si cambiaron y la interfaz se rearma."""
+        self.paths = None
+        self.player.reload_mix_if_stems_changed()
+        self._show_work(paths, parts_with_notes, has_score)
+
+    def _show_work(self, paths: WorkPaths, parts_with_notes: frozenset[str], has_score: bool) -> None:
+        """Mientras se arma no hay obra para la interfaz: los avisos intermedios del reproductor no se dibujan. Las
+        pistas son las del manifiesto que el reproductor pudo cargar."""
+        manifest = read_manifest_or_none(paths.stems_manifest_file)
+        if manifest is not None:
+            loaded = set(self.player.track_names())
+            manifest = dataclasses.replace(manifest, stems=[stem for stem in manifest.stems if stem.name in loaded])
+        self.tree = build_track_tree(manifest, parts_with_notes)
         notes = tuple(part for part in TOP_LEVEL_ORDER if part in parts_with_notes)
         self.chips.set_work(tuple(node.id for node in self.tree), notes, has_score)
-        self._set_available(has_mixer(self.tree) and self.player is not None)
-        if not self.is_available():
-            self.paths = paths
-            return
-        saved = self._read_saved_state(paths)
-        self.panel.set_tree(self.tree, tuple(saved.expanded))
-        self.popover.set_contents(self.tree, load_catalog())
-        self._restore(saved)
+        self._set_available(has_mixer(self.tree))
         self.paths = paths
-        self.instrument = saved.your_part.instrument
+        if not self.is_available():
+            return
         state = self.player.mix_state()
-        self._last_saved = self._payload(state)
+        self.panel.set_tree(self.tree, tuple(state.expanded))
+        self.panel.set_optimize_state(OPTIMIZE_READY if self.player.is_optimized() else OPTIMIZE_IDLE)
+        self.popover.set_contents(self.tree, load_catalog())
+        present = {track for node in self.tree for track in node.ids()}
+        if state.your_part.track is not None and state.your_part.track not in present:
+            self.player.set_my_part(None)
+            return
         self._on_mix_state_changed(state)
 
     def close_work(self) -> None:
-        self.flush()
         self.popover.hide()
         self.paths = None
-
-    def flush(self) -> None:
-        """Guarda ya un cambio que esperaba su turno (al cerrar la obra o rearmar sus pistas)."""
-        if self.save_timer.isActive():
-            self.save_timer.stop()
-            self.save()
+        self.player.close_mix()
 
     def is_available(self) -> bool:
         return self._is_available
@@ -224,89 +228,36 @@ class MixSection(QObject):
 
     def checked_state(self, action_id: str) -> bool | None:
         """Estado de las acciones del mezclador que se marcan (paleta); None si la acción no es de acá o no se marca."""
-        if self.player is None or not self.is_available():
-            return None if action_id not in MIX_CHECKED_ACTIONS else False
+        if action_id not in MIX_CHECKED_ACTIONS:
+            return None
+        if not self.is_available():
+            return False
         state = self.player.mix_state()
         if action_id == "toggle_play_along":
             return state.is_your_part_enabled
-        if action_id in MIX_CHECKED_ACTIONS:
-            return active_preset(state) == MIX_CHECKED_ACTIONS[action_id]
-        return None
-
-    def _read_saved_state(self, paths: WorkPaths) -> MixState:
-        try:
-            return load_mix_state(paths)
-        except (CodedError, ValueError) as error:
-            logger.warning("Estado del mezclador ilegible en %s (%s): se usa el de omisión", paths.work_file, error)
-            self.message_posted.emit(self.tr("The saved mix of this work could not be read: it starts with "
-                                             "everything sounding."))
-            return MixState()
-
-    def _restore(self, saved: MixState) -> None:
-        """Lleva al reproductor al estado guardado: Todo, y encima lo que se había cambiado."""
-        player = self.player
-        player.apply_preset(MixPreset.ALL)
-        present = {track for node in self.tree for track in node.ids()}
-        for track, settings in saved.tracks.items():
-            if track not in present:
-                continue
-            player.set_track_gain(track, settings.volume_percent / 100)
-            player.set_track_muted(track, settings.is_muted)
-            player.set_track_solo(track, settings.is_soloed)
-        part = saved.your_part.track if saved.your_part.track in present else None
-        player.set_my_part(part)
-        player.set_part_mode(PartMode(saved.your_part.mode))
-        player.set_guide_level(saved.your_part.guide_percent / 100)
-        player.set_play_along(saved.is_your_part_enabled and part is not None)
+        return active_preset(state) == MIX_CHECKED_ACTIONS[action_id]
 
     # Estado
 
     def _on_mix_state_changed(self, state: MixState) -> None:
-        if self.paths is None:
+        if self.paths is None or not self.is_available():
             return
-        if state.your_part.track is None:
-            self.instrument = None
         self.panel.apply_state(state)
         self.panel.set_original_active(self.player.is_original_active())
         self.control.apply(state, self.part_name(state))
-        self.popover.apply(self._with_interface_fields(state))
-        if self._payload(state) != self._last_saved:
-            self.save_timer.start()
+        self.popover.apply(state)
         self.state_changed.emit()
 
-    def part_name(self, state: MixState) -> str:
+    @staticmethod
+    def part_name(state: MixState) -> str:
         """El nombre de la parte en el encabezado: el instrumento elegido si no tiene pista propia."""
         track = state.your_part.track
         if track is None:
             return ""
-        if self.instrument is not None and self.instrument != track:
-            return next((item.name for item in load_catalog() if item.id == self.instrument), track_label(track))
+        instrument = state.your_part.instrument
+        if instrument is not None and instrument != track:
+            return next((item.name for item in load_catalog() if item.id == instrument), track_label(track))
         return track_label(track)
-
-    def _with_interface_fields(self, state: MixState) -> MixState:
-        merged = copy.deepcopy(state)
-        merged.expanded = list(self.panel.expanded())
-        merged.your_part.instrument = self.instrument if state.your_part.track is not None else None
-        return merged
-
-    def _payload(self, state: MixState) -> dict:
-        return self._with_interface_fields(state).to_payload()
-
-    def save(self) -> None:
-        if self.paths is None or self.player is None or not self.is_available():
-            return
-        state = self._with_interface_fields(self.player.mix_state())
-        payload = state.to_payload()
-        if payload == self._last_saved:
-            return
-        try:
-            save_mix_state(self.paths, state)
-        except (CodedError, OSError) as error:
-            logger.error("No se pudo guardar el mezclador en %s: %s", self.paths.work_file, error)
-            self.message_posted.emit(self.tr("Could not save the mix of this work: {error}").format(
-                error=exception_text(error)))
-            return
-        self._last_saved = payload
 
     # Acciones (botones, atajos y paleta)
 
@@ -351,10 +302,9 @@ class MixSection(QObject):
     def choose_part(self, choice: PartChoice) -> None:
         if self._is_blocked():
             return
-        self.instrument = choice.instrument
         if choice.track is None:
             self.player.set_play_along(False)
-        self.player.set_my_part(choice.track)
+        self.player.set_my_part(choice.track, choice.instrument)
 
     def show_panel(self) -> None:
         if self._is_blocked():
@@ -366,10 +316,18 @@ class MixSection(QObject):
         self.popover.popup_below(anchor)
 
     def optimize(self) -> None:
+        """Renderiza la mezcla actual (TRK-07): el trabajo se ve en el panel de trabajos y al terminar suena el
+        archivo optimizado."""
         if self._is_blocked():
             return
-        self.panel.set_optimize_state("running")
-        self.player.start_optimize()
+        self.panel.set_optimize_state(OPTIMIZE_RUNNING)
+        if not self.player.start_optimize():
+            self.panel.set_optimize_state(OPTIMIZE_IDLE)
+            self.message_posted.emit(self.tr("Nothing to optimize: the original recording is playing.")
+                                     if self.player.is_original_active()
+                                     else self.tr("The tracks are still loading: try Optimize again in a moment."))
+        elif self.player.is_optimized():
+            self.panel.set_optimize_state(OPTIMIZE_READY)
 
     def _on_optimize_invalidated(self) -> None:
         self.panel.set_optimize_state(OPTIMIZE_INVALIDATED)

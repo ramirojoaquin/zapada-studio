@@ -184,7 +184,7 @@ def test_band_work_shows_its_chips_rail_section_and_play_along(qtbot, window, tm
     assert control.part_button.text() == "Choose my part"
     # TRK-08: recién abierta suena todo, con Yo toco apagado.
     assert player(window).state.is_your_part_enabled is False
-    assert ("apply_preset", MixPreset.ALL) in player(window).calls
+    assert player(window).calls == [("open_mix", "banda")]
 
 
 def test_chips_open_the_tracks_panel_the_roll_and_the_score(qtbot, window, tmp_path):
@@ -396,6 +396,18 @@ def test_optimize_runs_and_says_when_the_file_no_longer_matches(qtbot, window, t
     assert tracks_panel.optimize_notice.isVisible() and tracks_panel.optimize_button.text() == "Optimize again"
     window.actions_by_id["optimize_mix"].trigger()
     assert player(window).optimize_count == 2 and tracks_panel.optimize_button.text() == "Optimizing..."
+    player(window).optimize_stopped.emit()
+    assert tracks_panel.optimize_button.text() == "Optimize" and tracks_panel.optimize_button.isEnabled()
+
+
+def test_optimize_with_nothing_to_render_says_why_and_stays_idle(qtbot, window, tmp_path):
+    open_work(qtbot, window, make_band_work(tmp_path / "banda"))
+    open_tracks_panel(window)
+    player(window).is_optimize_possible = False
+    with qtbot.waitSignal(window.work_view.message_posted) as message:
+        click(panel(window).optimize_button)
+    assert "original recording is playing" in message.args[0]
+    assert panel(window).optimize_button.text() == "Optimize" and panel(window).optimize_button.isEnabled()
 
 
 # Yo toco: switch, panel, modo, guía y teclas (TRK-08 a TRK-10, TRK-15)
@@ -545,7 +557,6 @@ def test_saved_mix_is_restored_on_the_player_when_the_work_opens(qtbot, window, 
     assert state.tracks["drums"] == TrackSettings(60, True, False) and state.tracks["kick"].is_soloed
     assert state.your_part.track == "other" and state.your_part.mode == PartMode.GUIDE
     assert state.your_part.guide_percent == 30 and state.is_your_part_enabled
-    assert ("set_guide_level", 0.3) in player(window).calls
     open_tracks_panel(window)
     rows = panel(window).rows
     assert rows["drums"].is_expanded() and rows["kick"].isVisible()
@@ -553,16 +564,6 @@ def test_saved_mix_is_restored_on_the_player_when_the_work_opens(qtbot, window, 
     assert mix(window).control.part_button.text() == "Saxo alto: guide 30 %"
     click(mix(window).control.part_button)
     assert mix(window).popover.mode.current() == PartMode.GUIDE and mix(window).popover.guide_slider.value() == 30
-
-
-def test_an_unreadable_saved_mix_starts_with_everything_sounding(qtbot, window, tmp_path):
-    root = make_band_work(tmp_path / "banda")
-    document = json.loads(WorkPaths(root).work_file.read_text(encoding="utf-8"))
-    document["mix"] = {"version": 1, "your_part": {"guide_percent": 90}}
-    WorkPaths(root).work_file.write_text(json.dumps(document), encoding="utf-8")
-    with qtbot.waitSignal(window.work_view.message_posted, check_params_cb=lambda text: "could not be read" in text):
-        open_work(qtbot, window, root)
-    assert player(window).state == MixState()
 
 
 def test_closing_the_work_saves_a_pending_change(qtbot, window, tmp_path):

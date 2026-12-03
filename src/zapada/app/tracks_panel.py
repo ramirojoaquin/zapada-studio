@@ -340,14 +340,14 @@ class TracksPanel(QWidget):
             self.presets.set_current(preset)
 
     def set_levels(self, levels: dict) -> None:
-        """Niveles de 0 a 1 por pista (30 veces por segundo). Una madre sin nivel propio toma el de sus hijas."""
+        """Niveles de 0 a 1 por pista (30 veces por segundo). Una madre muestra el mayor entre el suyo y el de sus
+        hijas: cuando suenan las hijas, el archivo de la madre calla y su nivel llega en 0."""
         for node in self.tree:
-            for track in node.children:
-                self.rows[track.id].volume.meter.set_level(float(levels.get(track.id, 0.0)))
-            own = levels.get(node.id)
-            if own is None:
-                own = max((float(levels.get(child.id, 0.0)) for child in node.children), default=0.0)
-            self.rows[node.id].volume.meter.set_level(float(own))
+            children_levels = [float(levels.get(child.id, 0.0)) for child in node.children]
+            for track, level in zip(node.children, children_levels):
+                self.rows[track.id].volume.meter.set_level(level)
+            own = max([float(levels.get(node.id, 0.0)), *children_levels])
+            self.rows[node.id].volume.meter.set_level(own)
 
     def set_original_active(self, is_active: bool) -> None:
         self._is_original_active = is_active
