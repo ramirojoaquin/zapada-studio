@@ -3,10 +3,11 @@
 
 Los visores de hoy son los del escenario (`view_state.VIEWERS`): piano, pentagrama, rollo, tablatura y los de
 digitación de F9b (llaves, pistones, vara, armónica y bandoneón, `fingering_lines`). El nativo sale de la familia del
-instrumento de la parte (`NATIVE_VIEWER_BY_FAMILY`), salvo los de digitación, que salen de la ficha. Punto de extensión de F9: cada visor de
-familia nuevo (guitarra, bajo, saxo, batería, ...) suma su id a `view_state.VIEWERS`, su entrada acá en
-`NATIVE_VIEWER_BY_FAMILY` (o por instrumento en `NATIVE_VIEWER_BY_INSTRUMENT`) y su regla en `viewer_block_reason`,
-y su panel en `stage.Stage`; el menú, el guardado por obra y la exportación lo toman de acá.
+instrumento de la parte (`NATIVE_VIEWER_BY_FAMILY`), salvo los de digitación, que salen de la ficha. Punto de
+extensión de F9: cada visor de familia nuevo (guitarra, bajo, saxo, batería, ...) suma su id a
+`view_state.VIEWERS`, su entrada acá en `NATIVE_VIEWER_BY_FAMILY` (o por instrumento en
+`NATIVE_VIEWER_BY_INSTRUMENT`) y su regla en `viewer_block_reason`, y su panel en `stage.Stage`; el menú, el
+guardado por obra y la exportación lo toman de acá.
 """
 from __future__ import annotations
 

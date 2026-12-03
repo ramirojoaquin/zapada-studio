@@ -240,7 +240,8 @@ def resolve_instrument(viewer: str, part_instrument: str, chosen: str, sounding:
     return ResolvedInstrument(candidates[DEFAULT_INSTRUMENT[viewer]])
 
 
-def melody_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def melody_notes(starts: np.ndarray, ends: np.ndarray,
+                 pitches: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Una nota por ataque, la más aguda (los ataques a menos de 30 ms del anterior van juntos), cortada donde
     empieza la siguiente: lo que toca un instrumento de una sola voz."""
     starts = np.asarray(starts, dtype=np.float64)
