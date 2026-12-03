@@ -2,7 +2,7 @@
 loop A-B, qué se escucha y volumen. En pantalla completa flota sobre el video."""
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QEvent, Qt, Signal
 from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
@@ -271,6 +271,21 @@ class TransportBar(QFrame):
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
         self._fit_controls(event.size().width())
+
+    def event(self, event) -> bool:
+        """Un hijo cambió de tamaño sin que cambie el ancho de la barra (el estilo que reciben los controles al mostrarse
+        la obra por primera vez, el texto del loop, otro idioma): si la fila ya no entra, se compacta otra vez. Sin
+        esto los controles se pisan (la velocidad tapaba el tiempo). Solo se recompacta cuando no entra, así el aviso
+        de reacomodo que genera la propia compactación no vuelve a disparar nada."""
+        is_handled = super().event(event)
+        if event.type() == QEvent.Type.LayoutRequest and self.isVisible() and self._is_crowded():
+            self._fit_controls(self.width())
+        return is_handled
+
+    def _is_crowded(self) -> bool:
+        margins = self.layout().contentsMargins()
+        available = self.width() - margins.left() - margins.right()
+        return self.compact_level < COMPACT_LEVELS - 1 and self.controls_row.minimumSize().width() > available
 
     def showEvent(self, event) -> None:
         super().showEvent(event)
