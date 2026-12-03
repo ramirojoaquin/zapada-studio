@@ -28,6 +28,7 @@ from zapada.app.jobs import JobStatus
 from zapada.app.lane_transcription import LaneNotes
 from zapada.app.multitrack_canvas import DEFAULT_LANE_HEIGHT, RULER_BARS_HEIGHT, lane_state_text, mine_badge_text
 from zapada.app.view_state import StageSlot
+from zapada.multitrack import ChordSpan
 from zapada.mix_state import PartMode
 from zapada.app.settings import AppSettings
 from zapada.app.view_state import VIEW_FILE_NAME, read_view_file
@@ -568,3 +569,84 @@ def test_the_source_combos_show_the_open_part_in_the_piano_viewer_and_recover_th
     view.stage_slots.set_slots([StageSlot("piano", "piano")])
     qtbot.waitUntil(lambda: view.source_combo.currentText() == chosen, timeout=3000)
     assert view.source_combo.isEnabled() and view.source_combo.count() == len(view.available_sources)
+
+
+def test_loop_handles_chords_row_drag_scroll_scrollbar_strip_header_and_the_part_chip_with_real_clicks(
+        qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    view = window.work_view
+    lanes = multitrack(window)
+    canvas = lanes.canvas
+    lanes.set_following(False)
+
+    # Loop nuevo en la regla; la manija A se arrastra hacia atrás, la B hacia adelante y el cuerpo mueve el loop.
+    QTest.mousePress(canvas, LEFT, NO_MODIFIER, ruler_point(window, 8.0))
+    QTest.mouseMove(canvas, ruler_point(window, 12.0))
+    QTest.mouseRelease(canvas, LEFT, NO_MODIFIER, ruler_point(window, 16.0))
+    qtbot.waitUntil(lambda: canvas.loop is not None, timeout=3000)
+    start, end = canvas.loop
+    y = RULER_BARS_HEIGHT // 2
+    x_start = int(round(canvas.x_of(start))) + 2
+    QTest.mousePress(canvas, LEFT, NO_MODIFIER, QPoint(x_start, y))
+    QTest.mouseMove(canvas, QPoint(x_start - 60, y))
+    QTest.mouseRelease(canvas, LEFT, NO_MODIFIER, QPoint(x_start - 60, y))
+    qtbot.waitUntil(lambda: canvas.loop is not None and canvas.loop[0] < start - 0.5, timeout=3000)
+    assert abs(canvas.loop[1] - end) < 0.3
+    start, end = canvas.loop
+    x_end = int(round(canvas.x_of(end))) - 2
+    QTest.mousePress(canvas, LEFT, NO_MODIFIER, QPoint(x_end, y))
+    QTest.mouseMove(canvas, QPoint(x_end + 60, y))
+    QTest.mouseRelease(canvas, LEFT, NO_MODIFIER, QPoint(x_end + 60, y))
+    qtbot.waitUntil(lambda: canvas.loop is not None and canvas.loop[1] > end + 0.5, timeout=3000)
+    assert abs(canvas.loop[0] - start) < 0.3
+    start, end = canvas.loop
+    middle = int(round(canvas.x_of((start + end) / 2)))
+    QTest.mousePress(canvas, LEFT, NO_MODIFIER, QPoint(middle, y))
+    QTest.mouseMove(canvas, QPoint(middle + 80, y))
+    QTest.mouseRelease(canvas, LEFT, NO_MODIFIER, QPoint(middle + 80, y))
+    qtbot.waitUntil(lambda: canvas.loop is not None and canvas.loop[0] > start + 0.5, timeout=3000)
+    assert abs((canvas.loop[1] - canvas.loop[0]) - (end - start)) < 0.3
+
+    view.controller.clear_loop()
+    qtbot.waitUntil(lambda: canvas.loop is None, timeout=3000)
+
+    # Clic en la fila de acordes lleva el cabezal al inicio del acorde.
+    lanes.set_chords([ChordSpan(8.0, 12.0, "Am7"), ChordSpan(12.0, 16.0, "C")], "A minor")
+    QApplication.processEvents()
+    QTest.mouseClick(canvas, LEFT, NO_MODIFIER, QPoint(int(round(canvas.x_of(14.0))), RULER_BARS_HEIGHT + 4))
+    assert abs(view.controller.clock.now() - 12.0) < 0.3
+
+    # Arrastrar el canvas corre la ventana de tiempo.
+    press_shortcut(window, Qt.Key.Key_Plus, NO_MODIFIER)
+    press_shortcut(window, Qt.Key.Key_Plus, NO_MODIFIER)
+    canvas.time_view.start = 6.0
+    before = canvas.time_view.start
+    point = lane_point(window, "bass", 10.0)
+    QTest.mousePress(canvas, LEFT, NO_MODIFIER, point)
+    QTest.mouseMove(canvas, point + QPoint(120, 0))
+    QTest.mouseRelease(canvas, LEFT, NO_MODIFIER, point + QPoint(120, 0))
+    assert canvas.time_view.start < before - 0.1
+
+    # La barra vertical mueve los carriles cuando no entran.
+    lanes.set_lane_height(140)
+    QApplication.processEvents()
+    assert lanes.scroll_bar.maximum() > 0 and canvas.scroll_y == 0
+    bar_rect = lanes.scroll_bar.rect()
+    QTest.mouseClick(lanes.scroll_bar, LEFT, NO_MODIFIER, QPoint(bar_rect.center().x(), bar_rect.bottom() - 3))
+    assert lanes.scroll_bar.value() > 0 and canvas.scroll_y == lanes.scroll_bar.value()
+    lanes.set_lane_height(DEFAULT_LANE_HEIGHT)
+
+    # Con una parte abierta, un clic en la cabecera de la franja abre esa parte.
+    click(header(window, "piano").open_button)
+    assert view.open_part_track == "piano" and canvas.is_strip
+    QTest.mouseClick(header(window, "bass"), LEFT, NO_MODIFIER, QPoint(20, 4))
+    assert view.open_part_track == "bass" and bar(window).part_button.text() == "Bass"
+
+    # El chip Parte de la ruta cambia la parte con un clic en su fila del menú.
+    click(bar(window).part_button)
+    menu = view.stage_slots.part_menu
+    assert menu.isVisible()
+    row = menu.rows["guitar"]
+    QTest.mouseClick(row, LEFT, NO_MODIFIER, row.rect().center())
+    qtbot.waitUntil(lambda: view.open_part_track == "guitar", timeout=3000)
+    assert bar(window).part_button.text() == "Guitar"
