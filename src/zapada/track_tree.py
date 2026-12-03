@@ -1,14 +1,17 @@
 """Árbol de pistas del mezclador y reglas de Yo toco, sin Qt.
 
 `build_track_tree` es el único lugar que arma las pistas de una obra a partir de `stems.json`: Batería con sus
-piezas, Voces con principal y coros, y el resto de las pistas de la mezcla. F7 suma acá las unidades curadas
-(instrumentos aislados de `other`). Lo demás son reglas puras que usan el panel Pistas y el de Yo toco.
+piezas, Voces con principal y coros, el resto de las pistas de la mezcla y, dentro de Otros, las unidades curadas de
+`curation.json` (instrumentos aislados de `other`, con sus familias). Lo demás son reglas puras que usan el panel
+Pistas y el de Yo toco.
 """
 from __future__ import annotations
 
 import unicodedata
+from collections.abc import Iterator
 from dataclasses import dataclass
 
+from zapada.curated_tracks import CuratedTracks, CuratedUnit
 from zapada.mix_state import MixPreset, MixState, TrackSettings
 from zapada.stems import STEMS_FROM_DRUMS, STEMS_FROM_VOCALS, StemsManifest
 
@@ -40,15 +43,32 @@ NUMBERED_PART_KEYS = 6
 
 @dataclass(frozen=True)
 class TrackNode:
-    """Una pista del panel: su id (el nombre del stem), si tiene notas transcriptas y sus hijas."""
+    """Una pista del panel: su id (el nombre del stem, o la clave de una unidad curada como "other/saxophone"), si
+    tiene notas transcriptas, sus hijas, su madre y todas sus madres (de la más cercana a la de primer nivel). Una
+    unidad curada lleva `unit`."""
 
     id: str
     has_notes: bool = False
     children: tuple["TrackNode", ...] = ()
     parent: str | None = None
+    ancestors: tuple[str, ...] = ()
+    unit: CuratedUnit | None = None
+
+    def __post_init__(self) -> None:
+        if self.parent is not None and not self.ancestors:
+            object.__setattr__(self, "ancestors", (self.parent,))
+
+    def nodes(self) -> Iterator["TrackNode"]:
+        """La pista y todas sus descendientes, cada madre antes que sus hijas."""
+        yield self
+        for child in self.children:
+            yield from child.nodes()
 
     def ids(self) -> tuple[str, ...]:
-        return (self.id, *(child.id for child in self.children))
+        return tuple(node.id for node in self.nodes())
+
+    def depth(self) -> int:
+        return len(self.ancestors)
 
 
 @dataclass(frozen=True)
@@ -69,9 +89,11 @@ class PartChoice:
     sounds_inside: str | None = None
 
 
-def build_track_tree(manifest: StemsManifest | None, parts_with_notes: frozenset[str] = frozenset()) -> tuple[TrackNode, ...]:
+def build_track_tree(manifest: StemsManifest | None, parts_with_notes: frozenset[str] = frozenset(),
+                     curated: CuratedTracks | None = None) -> tuple[TrackNode, ...]:
     """Pistas de la obra en el orden del panel; vacío si la obra no se separó. Una pista madre lleva como hijas las
-    piezas que el manifiesto trae (Batería en sus 6 piezas, Voces en principal y coros)."""
+    piezas que el manifiesto trae (Batería en sus 6 piezas, Voces en principal y coros) y Otros las unidades curadas
+    (una familia curada, como Vientos, con sus instrumentos)."""
     if manifest is None:
         return ()
     present = {stem.name for stem in manifest.stems}
@@ -79,11 +101,25 @@ def build_track_tree(manifest: StemsManifest | None, parts_with_notes: frozenset
     for name in TOP_LEVEL_ORDER:
         if name not in present:
             continue
-        children = tuple(TrackNode(child, child in parts_with_notes, parent=name)
-                         for child in CHILDREN_OF.get(name, ()) if child in present)
+        if name == OTHER and curated is not None:
+            children = tuple(_unit_node(unit, (OTHER,), parts_with_notes) for unit in curated.units)
+        else:
+            children = tuple(TrackNode(child, child in parts_with_notes, parent=name)
+                             for child in CHILDREN_OF.get(name, ()) if child in present)
         has_notes = name in parts_with_notes or any(child.has_notes for child in children)
         tree.append(TrackNode(name, has_notes, children))
     return tuple(tree)
+
+
+def _unit_node(unit: CuratedUnit, ancestors: tuple[str, ...], parts_with_notes: frozenset[str]) -> TrackNode:
+    children = tuple(_unit_node(child, (unit.key, *ancestors), parts_with_notes) for child in unit.children)
+    return TrackNode(unit.key, unit.key in parts_with_notes, children, ancestors[0], ancestors, unit)
+
+
+def walk(tree: tuple[TrackNode, ...]) -> Iterator[TrackNode]:
+    """Todas las pistas del árbol, cada madre antes que sus hijas."""
+    for node in tree:
+        yield from node.nodes()
 
 
 def has_mixer(tree: tuple[TrackNode, ...]) -> bool:
@@ -92,11 +128,14 @@ def has_mixer(tree: tuple[TrackNode, ...]) -> bool:
 
 
 def selectable_parts(tree: tuple[TrackNode, ...]) -> tuple[str, ...]:
-    """Pistas que se eligen como "mi parte": Voces se elige por principal o coros si están separadas; Batería entera."""
+    """Pistas que se eligen como "mi parte": Voces se elige por principal o coros si están separadas; Batería entera;
+    Otros y, después, cada unidad curada (una familia y sus instrumentos)."""
     parts = []
     for node in tree:
         if node.id == VOCALS and node.children:
             parts.extend(child.id for child in node.children)
+        elif node.id == OTHER:
+            parts.extend(node.ids())
         else:
             parts.append(node.id)
     return tuple(parts)
@@ -112,12 +151,17 @@ def numbered_part(tree: tuple[TrackNode, ...], number: int) -> str | None:
 
 def find_node(tree: tuple[TrackNode, ...], track: str) -> TrackNode | None:
     """La pista `track` del árbol, madre o hija; None si la obra no la tiene."""
-    return next((node for parent in tree for node in (parent, *parent.children) if node.id == track), None)
+    return next((node for node in walk(tree) if node.id == track), None)
 
 
 def track_ids(tree: tuple[TrackNode, ...]) -> frozenset[str]:
     """Ids de todas las pistas del árbol, madres e hijas."""
-    return frozenset(track for node in tree for track in node.ids())
+    return frozenset(node.id for node in walk(tree))
+
+
+def part_choice(node: TrackNode) -> PartChoice:
+    """Elegir una pista como mi parte: una unidad curada lleva el instrumento sugerido por su cabeza."""
+    return PartChoice(node.id, node.unit.instrument if node.unit is not None else None)
 
 
 def choose_instrument(instrument: CatalogInstrument, tree: tuple[TrackNode, ...]) -> PartChoice:
@@ -127,6 +171,10 @@ def choose_instrument(instrument: CatalogInstrument, tree: tuple[TrackNode, ...]
     present = track_ids(tree)
     if instrument.id in present:
         return PartChoice(instrument.id, instrument.id)
+    unit = next((node for node in walk(tree) if node.unit is not None and instrument.id in node.unit.instruments),
+                None)
+    if unit is not None:
+        return PartChoice(unit.id, instrument.id)
     for track, natives in NATIVE_INSTRUMENTS.items():
         if instrument.id in natives and track in present:
             return PartChoice(track, instrument.id)
@@ -169,8 +217,8 @@ def track_settings(state: MixState, track: str) -> TrackSettings:
 
 
 def is_inherited_mute(state: MixState, node: TrackNode) -> bool:
-    """Una hija calla porque su madre está en M (silenciar la madre silencia las hijas)."""
-    return node.parent is not None and track_settings(state, node.parent).is_muted
+    """Una hija calla porque su madre (o una madre de su madre) está en M: silenciar la madre silencia las hijas."""
+    return any(track_settings(state, ancestor).is_muted for ancestor in node.ancestors)
 
 
 def active_preset(state: MixState) -> MixPreset | None:
