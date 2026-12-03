@@ -7,7 +7,7 @@ import logging
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QFile, Qt, QTimer
+from PySide6.QtCore import QFile, QPoint, QRect, Qt, QTimer
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (
     QApplication, QDockWidget, QFileDialog, QFrame, QHBoxLayout, QMainWindow, QMessageBox, QStackedWidget,
@@ -168,11 +168,21 @@ class MainWindow(QMainWindow):
         self.jobs_dock.setFeatures(QDockWidget.DockWidgetFeature.DockWidgetClosable)
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, self.jobs_dock)
         self.jobs_dock.setVisible(self.settings.jobs_visible)
-        self.toasts = ToastHost(self)
+        self.toasts = ToastHost(self, area=self._toast_area)
+        for widget in (self.stack, self.work_view.stage, self.work_view.transport):
+            self.toasts.follow(widget)
+        self.stack.currentChanged.connect(self.toasts.reposition)
         self._connect_signals()
         self.show_library()
         if self.settings.jobs_height:
             QTimer.singleShot(0, self._restore_jobs_height)
+
+    def _toast_area(self) -> QRect:
+        """Los avisos van en el escenario de la obra abierta; en la biblioteca, abajo a la derecha de ella (nunca sobre
+        el panel de trabajos)."""
+        if self.stack.currentWidget() is self.work_view:
+            return self.work_view.toast_area(self)
+        return QRect(self.stack.mapTo(self, QPoint(0, 0)), self.stack.size())
 
     def _build_actions(self) -> None:
         callbacks = {
