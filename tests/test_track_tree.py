@@ -1,0 +1,111 @@
+"""Árbol de pistas del mezclador y reglas de Yo toco, sin Qt."""
+from __future__ import annotations
+
+from zapada.mix_state import MixPreset, MixState, TrackSettings, YourPart
+from zapada.stems import ALL_STEMS, StemEntry, StemsManifest
+from zapada.track_tree import (
+    NUMBERED_PART_KEYS, OTHER, CatalogInstrument, PartChoice, TrackNode, active_preset, build_track_tree, choose_instrument,
+    family_counts, find_node, has_mixer, is_inherited_mute, normalized, numbered_part, search_instruments,
+    selectable_parts, track_ids,
+)
+
+ALTO_SAX = CatalogInstrument("alto-sax", "Saxo alto", "woodwind")
+VIOLIN = CatalogInstrument("violin", "Violín", "bowed")
+TWELVE_STRING = CatalogInstrument("guitar-12-string", "Guitarra de 12 cuerdas", "fretted")
+SOPRANO = CatalogInstrument("soprano", "Soprano", "voice")
+CHOIR = CatalogInstrument("choir", "Coro", "voice")
+CATALOG = (ALTO_SAX, VIOLIN, TWELVE_STRING, SOPRANO, CHOIR)
+
+
+def manifest(*names: str) -> StemsManifest:
+    return StemsManifest(44100, [StemEntry(name, f"{name}.flac", "modelo", -20.0) for name in names])
+
+
+def full_tree():
+    return build_track_tree(manifest(*ALL_STEMS), frozenset({"piano"}))
+
+
+def test_a_work_without_separation_has_no_tracks_and_no_mixer():
+    assert build_track_tree(None) == ()
+    assert not has_mixer(build_track_tree(None))
+    assert not has_mixer(build_track_tree(manifest("piano")))
+
+
+def test_tracks_follow_the_panel_order_with_drum_pieces_and_voices_as_children():
+    tree = full_tree()
+    assert [node.id for node in tree] == ["vocals", "drums", "bass", "guitar", "piano", "other"]
+    drums = find_node(tree, "drums")
+    assert [child.id for child in drums.children] == ["kick", "snare", "toms", "hi_hat", "ride", "crash"]
+    assert all(child.parent == "drums" for child in drums.children)
+    assert [child.id for child in find_node(tree, "vocals").children] == ["lead_vocals", "backing_vocals"]
+    assert has_mixer(tree) and len(track_ids(tree)) == 14
+
+
+def test_only_the_stems_in_the_manifest_become_tracks_and_notes_mark_the_part():
+    tree = build_track_tree(manifest("vocals", "piano", "kick"), frozenset({"piano"}))
+    assert [node.id for node in tree] == ["vocals", "piano"]
+    assert find_node(tree, "vocals").children == ()
+    assert find_node(tree, "piano").has_notes and not find_node(tree, "vocals").has_notes
+    assert find_node(tree, "kick") is None
+
+
+def test_numbered_parts_choose_lead_and_backing_instead_of_vocals():
+    tree = full_tree()
+    assert selectable_parts(tree) == ("lead_vocals", "backing_vocals", "drums", "bass", "guitar", "piano", "other")
+    assert numbered_part(tree, 1) == "lead_vocals" and numbered_part(tree, 3) == "drums"
+    assert numbered_part(tree, NUMBERED_PART_KEYS) == "piano"
+    assert numbered_part(tree, 7) is None and numbered_part(tree, 0) is None
+    assert selectable_parts(build_track_tree(manifest("vocals", "bass"))) == ("vocals", "bass")
+
+
+def test_an_instrument_without_its_own_track_sounds_inside_other():
+    assert choose_instrument(ALTO_SAX, full_tree()) == PartChoice(OTHER, "alto-sax", OTHER)
+    assert choose_instrument(ALTO_SAX, build_track_tree(manifest("piano", "bass"))) == PartChoice(None, "alto-sax")
+
+
+def test_an_instrument_of_a_track_the_song_has_uses_that_track_without_notice():
+    assert choose_instrument(TWELVE_STRING, full_tree()) == PartChoice("guitar", "guitar-12-string")
+    assert choose_instrument(SOPRANO, full_tree()) == PartChoice("lead_vocals", "soprano")
+    assert choose_instrument(SOPRANO, build_track_tree(manifest("vocals", "bass"))) == PartChoice("vocals", "soprano")
+    assert choose_instrument(CHOIR, full_tree()) == PartChoice("backing_vocals", "choir")
+
+
+def test_a_curated_unit_with_the_instrument_id_wins():
+    """F7 suma las unidades curadas al árbol: un saxo aislado se apaga solo, sin tocar Otros."""
+    curated = (*build_track_tree(manifest("other", "piano")), TrackNode("alto-sax"))
+    assert choose_instrument(ALTO_SAX, curated) == PartChoice("alto-sax", "alto-sax")
+
+
+def test_search_ignores_accents_and_case_and_needs_every_word():
+    assert normalized("Violín") == "violin"
+    assert search_instruments(CATALOG, "violin") == (VIOLIN,)
+    assert search_instruments(CATALOG, "SAXO") == (ALTO_SAX,)
+    assert search_instruments(CATALOG, "guitarra 12") == (TWELVE_STRING,)
+    assert search_instruments(CATALOG, "guitarra 7") == ()
+    assert search_instruments(CATALOG, "   ") == ()
+
+
+def test_family_counts_keep_the_given_order_and_zeroes():
+    counts = family_counts(CATALOG, ("keyboard", "voice", "woodwind"))
+    assert list(counts.items()) == [("keyboard", 0), ("voice", 2), ("woodwind", 1)]
+
+
+def test_muting_a_parent_mutes_its_children_but_not_the_other_way():
+    tree = full_tree()
+    kick, snare = find_node(tree, "kick"), find_node(tree, "snare")
+    state = MixState(tracks={"drums": TrackSettings(is_muted=True)})
+    assert is_inherited_mute(state, kick) and is_inherited_mute(state, snare)
+    state = MixState(tracks={"kick": TrackSettings(is_muted=True)})
+    assert not is_inherited_mute(state, snare) and not is_inherited_mute(state, find_node(tree, "drums"))
+
+
+def test_active_preset_describes_the_state():
+    assert active_preset(MixState()) is MixPreset.ALL
+    assert active_preset(MixState(tracks={"bass": TrackSettings()})) is MixPreset.ALL
+    part = YourPart("bass")
+    assert active_preset(MixState(your_part=part, is_your_part_enabled=True)) is MixPreset.WITHOUT_MY_PART
+    assert active_preset(MixState(tracks={"bass": TrackSettings(is_soloed=True)}, your_part=part)) \
+        is MixPreset.ONLY_MY_PART
+    assert active_preset(MixState(tracks={"bass": TrackSettings(volume_percent=60)})) is None
+    assert active_preset(MixState(tracks={"drums": TrackSettings(is_muted=True)})) is None
+    assert active_preset(MixState(tracks={"drums": TrackSettings(is_soloed=True)}, your_part=part)) is None

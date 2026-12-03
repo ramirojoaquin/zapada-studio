@@ -54,6 +54,22 @@ DOWNBEAT_COLOR = QColor(167, 139, 250, 190)
 LOOP_FILL = QColor(245, 165, 36, 46)
 SAVED_LOOP_FILL = QColor(74, 222, 128, 40)
 
+# Pistas del mezclador: un color por pista, el mismo en el panel Pistas, Yo toco y el encabezado. Las piezas de la
+# batería van en violetas y los coros en el rosa claro de la voz.
+TRACK_COLORS = {
+    "vocals": QColor("#f472b6"), "lead_vocals": QColor("#f472b6"), "backing_vocals": QColor("#f9a8d4"),
+    "drums": QColor("#a78bfa"), "kick": QColor("#7c3aed"), "snare": QColor("#a78bfa"), "toms": QColor("#8b5cf6"),
+    "hi_hat": QColor("#ddd6fe"), "ride": QColor("#c4b5fd"), "crash": QColor("#ede9fe"),
+    "bass": QColor("#2dd4bf"), "guitar": QColor("#a3e635"), "piano": QColor("#e8eaef"), "other": QColor("#94a3b8"),
+}
+# Familias del catálogo de instrumentos en Yo toco.
+FAMILY_COLORS = {
+    "keyboard": QColor("#e8eaef"), "fretted": QColor("#a3e635"), "bowed": QColor("#f87171"),
+    "woodwind": QColor("#fb923c"), "brass": QColor("#fde047"), "harmonica": QColor("#93c5fd"),
+    "percussion": QColor("#a78bfa"), "voice": QColor("#f472b6"), "generic": QColor("#94a3b8"),
+}
+TRACK_METER_HEIGHT = 3
+
 # Piano roll y teclado.
 ROLL_WHITE_ROW = QColor("#13161b")
 ROLL_BLACK_ROW = QColor("#0f1115")
@@ -443,6 +459,53 @@ QLabel#TaskBadge[state="pending"], QLabel#TaskBadge[state="skipped"], QLabel#Tas
 QLabel#TaskStatus[tone="danger"] {{ color: {danger}; }}
 QLabel#TaskStatus[tone="success"] {{ color: {success}; }}
 QFormLayout QLabel {{ color: {muted}; }}
+
+/* Panel Pistas (mezclador) y Yo toco */
+#TrackRow {{ border: 1px solid transparent; border-radius: {radius_small}px; }}
+#TrackRow:hover {{ background: {raised}; }}
+#TrackRow[mine="true"] {{ background: {accent_faint}; border-color: {accent_line}; }}
+QLabel#TrackName {{ font-weight: 600; }}
+QLabel#TrackName[dimmed="true"] {{ color: {faint}; }}
+QLabel#TrackDetail {{ color: {muted}; font-size: {caption}px; }}
+QLabel#MineBadge {{
+    color: {accent}; background: {accent_soft}; font-size: {caption}px; font-weight: 600; padding: 0 6px;
+    border-radius: 7px;
+}}
+QToolButton#MuteButton, QToolButton#SoloButton {{
+    background: {bg}; border: 1px solid {border_strong}; border-radius: 5px; padding: 0; color: {muted};
+    font-size: {caption}px; font-weight: 700;
+}}
+QToolButton#MuteButton:hover, QToolButton#SoloButton:hover {{ color: {text}; }}
+QToolButton#MuteButton:checked {{ background: {danger_soft}; border-color: {danger}; color: {danger}; }}
+QToolButton#SoloButton:checked {{ background: {accent_soft}; border-color: {accent}; color: {accent}; }}
+QToolButton#MuteButton[inherited="true"] {{ border-style: dashed; color: {danger}; }}
+QToolButton#ExpandButton {{ border: none; padding: 0; }}
+QLabel#MixStatus {{ color: {muted}; font-size: {caption}px; }}
+QLabel#MixNotice, QLabel#PartNotice {{
+    color: {text}; background: {accent_faint}; border: 1px solid {accent_line}; border-radius: {radius_small}px;
+    padding: 6px 8px; font-size: {small}px;
+}}
+QToolButton#WorkChip {{
+    background: {raised}; border: 1px solid {border}; border-radius: 11px; padding: 2px 9px; color: {muted};
+    font-size: {small}px; font-weight: 500;
+}}
+QToolButton#WorkChip:hover {{ background: {hover}; color: {text}; }}
+QToolButton#PlayAlongButton {{
+    background: {raised}; border: 1px solid {border_strong}; border-radius: {radius}px; padding: 3px 8px;
+    color: {text}; font-weight: 600;
+}}
+QToolButton#PlayAlongButton:hover {{ background: {hover}; }}
+QToolButton#PlayAlongButton[active="true"] {{ border-color: {accent}; }}
+QLabel#PlayAlongLabel {{ color: {muted}; font-size: {small}px; font-weight: 600; }}
+QLineEdit#PartSearch {{ background: {bg}; }}
+QLabel#PartGroup {{ color: {faint}; font-size: {caption}px; font-weight: 600; padding-top: 4px; }}
+QPushButton#PartOption {{
+    background: transparent; border: 1px solid transparent; border-radius: {radius_small}px; padding: 5px 8px;
+    text-align: left; font-weight: 500; color: {text};
+}}
+QPushButton#PartOption:hover {{ background: {hover}; }}
+QPushButton#PartOption:checked {{ background: {accent_soft}; border-color: {accent_line}; }}
+QPushButton#PartOption:disabled {{ color: {faint}; }}
 """
 
 

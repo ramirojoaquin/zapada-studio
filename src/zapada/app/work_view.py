@@ -24,6 +24,7 @@ from zapada.app.clock import PlaybackClock
 from zapada.app.live_piano import LivePiano
 from zapada.app.markers_store import MarkersDocument
 from zapada.app.midi_render import MidiRenderer
+from zapada.app.mix_view import MixPlayer, MixSection
 from zapada.app.wait_panel import WaitPanel
 from zapada.app.wait_session import MidiService, WaitSession
 from zapada.app.panels import AudioPanel, LoopsPanel, MarkersPanel, PracticePanel, WorkActionsPanel
@@ -42,11 +43,13 @@ from zapada.app.sounding_notes import TRANSCRIBED_SOURCES
 from zapada.app.spectrogram import SpectrogramTiles
 from zapada.app.stage import KEYBOARD_MODES, Stage
 from zapada.app.score_actions import ScoreActions, ScoreFormat
+from zapada.app.track_visuals import track_label
 from zapada.app.transport import TransportBar, format_precise_time
 from zapada.app.view_state import DEFAULT_PARTS_VISIBLE, PARTS, ROLL_MODES, VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead, read_view_file, write_view_file
 from zapada.app.work_loader import WorkSources, load_work_sources
 from zapada.app.workers import LatestTask
 from zapada.media import MediaKind
+from zapada.mix_state import MixPreset
 from zapada.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report, tempo_bpm
 from zapada.hand_overrides import HandOverrideSet
 from zapada.harmony import Key, find_key
@@ -59,6 +62,7 @@ logger = logging.getLogger(__name__)
 REFRESH_INTERVAL_MS = 16
 POLL_INTERVAL_MS = 2000
 SIDEBAR_PAGES = (
+    ("tracks", "ph.faders", "show_tracks"),
     ("markers", "ph.bookmarks", "show_markers"),
     ("loops", "ph.repeat", "show_loops"),
     ("practice", "ph.barbell", "show_practice"),
@@ -95,7 +99,8 @@ class WorkView(QWidget):
 
     def __init__(self, queue: JobQueue, settings: AppSettings | None = None, runner: PipelineRunner | None = None,
                  parent: QWidget | None = None,
-                 live_piano_factory: Callable[[PlaybackClock, QObject], LivePiano] = LivePiano) -> None:
+                 live_piano_factory: Callable[[PlaybackClock, QObject], LivePiano] = LivePiano,
+                 mix_player_factory: Callable[[QObject], MixPlayer] | None = None) -> None:
         super().__init__(parent)
         self.queue = queue
         self.settings = settings or AppSettings()
@@ -159,6 +164,8 @@ class WorkView(QWidget):
         self.practice_panel.add_section(self.wait_panel)
         self.audio_panel = AudioPanel()
         self.actions_panel = WorkActionsPanel()
+        # El reproductor de la mezcla es el de la obra; las pruebas de la interfaz pasan un doble por mix_player_factory.
+        self.mix = MixSection(self.controller if mix_player_factory is None else mix_player_factory(self), self)
         self.sidebar = Sidebar()
         self._build_layout()
         self._build_hand_editing()
@@ -186,7 +193,8 @@ class WorkView(QWidget):
         self.stage.apply_sizes(self.settings.splitter_sizes(self.stage.roll_mode))
 
     def _build_layout(self) -> None:
-        panels = {"markers": (self.markers_panel, lambda: self.tr("Markers")),
+        panels = {"tracks": (self.mix.panel, lambda: self.tr("Tracks")),
+                  "markers": (self.markers_panel, lambda: self.tr("Markers")),
                   "loops": (self.loops_panel, lambda: self.tr("Loops")),
                   "practice": (self.practice_panel, lambda: self.tr("Practice")),
                   "audio": (self.audio_panel, lambda: self.tr("Audio")),
@@ -198,6 +206,7 @@ class WorkView(QWidget):
         self.sidebar.show_page(self.settings.sidebar_page if self.settings.sidebar_page in self.sidebar.pages()
                                else "markers")
         self.sidebar.set_collapsed(self.settings.sidebar_collapsed, is_animated=False)
+        self.sidebar.set_page_available("tracks", self.mix.is_available())
         self.center = QWidget()
         self.center.setObjectName("Center")
         self.center_layout = QVBoxLayout(self.center)
@@ -301,6 +310,13 @@ class WorkView(QWidget):
         toolbar_score.score_export_requested.connect(self.export_score)
         self.actions_panel.convert_requested.connect(self.convert_to_project)
         self.queue.job_finished.connect(self._on_job_finished)
+        self.mix.availability_changed.connect(lambda is_available: self.sidebar.set_page_available("tracks",
+                                                                                                   is_available))
+        self.mix.page_requested.connect(self.sidebar.show_page)
+        self.mix.notes_requested.connect(self.show_track_notes)
+        self.mix.score_requested.connect(lambda: self.show_part("score"))
+        self.mix.message_posted.connect(self.message_posted)
+        self.mix.state_changed.connect(self.state_changed)
 
     def callbacks(self) -> dict:
         """Acciones de la vista de obra por identificador (ver shortcuts.SHORTCUTS)."""
@@ -367,7 +383,33 @@ class WorkView(QWidget):
             actions[f"toggle_{part}"] = lambda name=part: self.toggle_part(name)
         for key, _icon, action_id in SIDEBAR_PAGES:
             actions[action_id] = lambda name=key: self.sidebar.show_page(name)
+        actions.update({
+            "show_tracks": self.toggle_tracks_panel,
+            "toggle_play_along": self.mix.toggle_enabled,
+            "show_play_along": self.mix.show_panel,
+            "mix_all": lambda: self.mix.request_preset(MixPreset.ALL),
+            "mix_without_my_part": lambda: self.mix.request_preset(MixPreset.WITHOUT_MY_PART),
+            "mix_only_my_part": lambda: self.mix.request_preset(MixPreset.ONLY_MY_PART),
+            "optimize_mix": self.mix.optimize,
+        })
         return actions
+
+    def toggle_tracks_panel(self) -> None:
+        """Atajo T: abre o cierra el panel Pistas; en una obra de una sola pista explica por qué no está."""
+        if self.mix.is_available():
+            self.sidebar.toggle_page("tracks")
+        else:
+            self.mix.explain_unavailable()
+
+    def show_part(self, part: str) -> None:
+        """Muestra una parte del escenario (notas, partitura) si estaba oculta."""
+        if not self.stage.visible_parts[part]:
+            self.toggle_part(part)
+
+    def show_track_notes(self, track: str) -> None:
+        """El botón de notas de una pista: hoy las notas transcriptas son del piano y se ven en el rollo."""
+        self.show_part("roll")
+        self.message_posted.emit(self.tr("Notes of {track} in the roll").format(track=track_label(track)))
 
     def _build_hand_editing(self) -> None:
         """Selección de notas y corrección de manos: el editor es de esta vista y lo comparten el rollo, la cascada
@@ -457,7 +499,9 @@ class WorkView(QWidget):
             "toggle_notes": self.notes_check.isChecked(),
             "toggle_spectrogram": self.spectrogram_check.isChecked(),
         }
-        return states.get(action_id)
+        if action_id in states:
+            return states[action_id]
+        return self.mix.checked_state(action_id)
 
     def open_work(self, root: Path) -> None:
         """Carga una obra: video (proxy), marcadores, fuentes de notas y la vista guardada."""
@@ -482,7 +526,6 @@ class WorkView(QWidget):
         self.controller.set_coupled(self.settings.work_is_coupled(paths.root))
         self.controller.set_listening_mode(ListeningMode.ORIGINAL)
         self.transport.set_listening(ListeningMode.ORIGINAL)
-        self.controller.open_mix(paths, library.work_id_of(paths.root))
         self.controller.clock.duration = float(document.get("duration") or 0.0)
         self._rendered_source = None
         self._pending_mode = None
@@ -511,8 +554,15 @@ class WorkView(QWidget):
         self.reload_sources(force=True)
         self._on_markers_changed()
         self._refresh_score_sources()
+        self.mix.open_work(paths, library.work_id_of(paths.root), *self._mix_work_parts())
         self.transport.update_time()
         self.poll_timer.start()
+
+    def _mix_work_parts(self) -> tuple[frozenset[str], bool]:
+        """Lo que el mezclador muestra de la obra: las partes con notas (las de las fuentes transcriptas, hoy el piano)
+        y si tiene partitura."""
+        parts_with_notes = frozenset({"piano"}) if TRANSCRIBED_SOURCES & set(self.available_sources) else frozenset()
+        return parts_with_notes, self.score_view.sources is not None
 
     def _load_view_settings(self) -> None:
         """Lee view.json (modo del teclado, alineación, anticipación, vista de notas y partes visibles)."""
@@ -646,8 +696,7 @@ class WorkView(QWidget):
             self.settings.set_work_state(self.paths.root, self.controller.current_time(),
                                          self.controller.independent_speed_percent, self.controller.is_coupled)
         self.controller.pause()
-        if not self.controller.is_terminated:
-            self.controller.close_mix()
+        self.mix.close_work()
 
     def _explain_missing_audio(self) -> None:
         self.message_posted.emit(self.tr("This work has no rendered audio: the notes are shown but there is no "
@@ -1295,7 +1344,7 @@ class WorkView(QWidget):
         if self.paths is not None and job.work_root == self.paths.root and job.status == JobStatus.DONE:
             self.reload_sources(force=True)
             self._refresh_separate_action()
-            self.controller.reload_mix_if_stems_changed()
+            self.mix.refresh_work(self.paths, *self._mix_work_parts())
 
     def view_score(self) -> None:
         if self.paths is not None:
