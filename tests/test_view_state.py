@@ -5,7 +5,7 @@ import pytest
 
 from zapada.app.key_geometry import ManualAlignment
 from zapada.app.view_state import (
-    ViewSettings, ViewStateError, build_view_document, read_view_file, write_view_file,
+    StageSlot, ViewSettings, ViewStateError, build_view_document, read_view_file, write_view_file,
 )
 
 
@@ -100,3 +100,41 @@ def test_invalid_score_layout_or_staff_key_is_an_explicit_error(tmp_path, field,
     path.write_text(json.dumps({"version": 1, field: value}), encoding="utf-8")
     with pytest.raises(ViewStateError):
         read_view_file(path)
+
+
+def test_los_visores_del_escenario_y_su_proporcion_van_y_vuelven(tmp_path):
+    path = tmp_path / "view.json"
+    settings = ViewSettings(stage_slots=(StageSlot("tablature", "bass"), StageSlot("piano")), split_sizes=(420, 300))
+    write_view_file(path, settings)
+    document = json.loads(path.read_text(encoding="utf-8"))
+    assert document["stage"] == {"slots": [{"viewer": "tablature", "part": "bass"}, {"viewer": "piano", "part": ""}],
+                                 "split_sizes": [420, 300]}
+    assert read_view_file(path) == settings
+
+
+def test_sin_escenario_guardado_se_arma_con_los_paneles_de_antes(tmp_path):
+    path = tmp_path / "view.json"
+    path.write_text(json.dumps({"version": 1, "panels": {"score": True, "keyboard": False, "roll": True}}),
+                    encoding="utf-8")
+    assert read_view_file(path).stage_slots == (StageSlot("staff"), StageSlot("piano"))
+    path.write_text(json.dumps({"version": 1, "panels": {"keyboard": False, "roll": False}}), encoding="utf-8")
+    assert read_view_file(path).stage_slots == ()
+    assert ViewSettings().stage_slots == (StageSlot("piano"),)
+
+
+@pytest.mark.parametrize("stage", [
+    {"slots": [{"viewer": "guitar"}]},
+    {"slots": [{"viewer": "piano"}, {"viewer": "piano"}]},
+    {"slots": [{"viewer": "piano"}, {"viewer": "staff"}, {"viewer": "roll"}]},
+    {"slots": [{"viewer": "roll", "part": 3}]},
+    {"split_sizes": [0, 0]},
+    {"split_sizes": [1, -2]},
+    {"split_sizes": [1]},
+    "piano",
+])
+def test_un_escenario_invalido_es_un_error_explicito(tmp_path, stage):
+    path = tmp_path / "view.json"
+    path.write_text(json.dumps({"version": 1, "stage": stage}), encoding="utf-8")
+    with pytest.raises(ViewStateError) as raised:
+        read_view_file(path)
+    assert raised.value.info.code == "view-field-invalid"

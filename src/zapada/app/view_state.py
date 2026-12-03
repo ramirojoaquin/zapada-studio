@@ -28,6 +28,15 @@ DEFAULT_STATISTICS_VISIBLE = True
 MIN_LOOKAHEAD_SECONDS = 1.0
 MAX_LOOKAHEAD_SECONDS = 12.0
 DEFAULT_LOOKAHEAD_SECONDS = 4.0
+# Visores del escenario (VIS-03, VIS-04, VIS-25): el id es el de su ficha en el catálogo de instrumentos. "piano" es
+# el teclado con el rollo o la cascada; "staff", "roll" y "tablature" son los visores genéricos.
+VIEWERS = ("piano", "staff", "roll", "tablature")
+MAX_STAGE_SLOTS = 2
+# Proporción entre el visor de arriba y el de abajo cuando el escenario está dividido (VIS-07).
+DEFAULT_SPLIT_SIZES = (1, 1)
+# Alturas que se recuerdan en los ajustes de la app por modo del rollo: video, visores y, dentro del visor de piano,
+# las dos partes en el orden del modo (scroll: teclado y notas; falling: notas y teclado).
+STAGE_SIZE_COUNT = 4
 
 
 class ViewStateError(CodedError):
@@ -41,6 +50,51 @@ def clamp_lookahead(seconds: float) -> float:
 LEGACY_ALIGNED_MODE = "aligned"
 
 
+@dataclass(frozen=True)
+class StageSlot:
+    """Un lugar del escenario: qué visor muestra y de qué parte (la pista de `parts.Part.track`; vacío es la parte
+    del usuario, la de Yo toco o, sin ella, la de piano)."""
+
+    viewer: str
+    part: str = ""
+
+
+DEFAULT_STAGE_SLOTS = (StageSlot("piano"),)
+
+
+def legacy_stage_slots(panels: dict[str, bool]) -> tuple[StageSlot, ...]:
+    """Los visores de un view.json sin `stage`: la partitura arriba si se veía y el piano si se veía el teclado o
+    las notas, como el escenario de antes."""
+    slots = []
+    if panels.get("score", DEFAULT_PARTS_VISIBLE["score"]):
+        slots.append(StageSlot("staff"))
+    if panels.get("keyboard", True) or panels.get("roll", True):
+        slots.append(StageSlot("piano"))
+    return tuple(slots)
+
+
+def _parse_stage(document: dict) -> tuple[tuple[StageSlot, ...], tuple[int, int]]:
+    stage = document.get("stage", {})
+    if not isinstance(stage, dict):
+        raise ViewStateError("view-field-invalid", field="stage", value=repr(stage))
+    raw_slots = stage.get("slots", [])
+    if not isinstance(raw_slots, list) or len(raw_slots) > MAX_STAGE_SLOTS:
+        raise ViewStateError("view-field-invalid", field="stage.slots", value=repr(raw_slots))
+    slots = []
+    for raw in raw_slots:
+        viewer = raw.get("viewer") if isinstance(raw, dict) else None
+        part = raw.get("part", "") if isinstance(raw, dict) else None
+        if viewer not in VIEWERS or not isinstance(part, str) or viewer in (slot.viewer for slot in slots):
+            raise ViewStateError("view-field-invalid", field="stage.slots", value=repr(raw))
+        slots.append(StageSlot(viewer, part))
+    split_sizes = stage.get("split_sizes", list(DEFAULT_SPLIT_SIZES))
+    if (not isinstance(split_sizes, list) or len(split_sizes) != 2
+            or not all(isinstance(size, int) and not isinstance(size, bool) and size >= 0 for size in split_sizes)
+            or sum(split_sizes) == 0):
+        raise ViewStateError("view-field-invalid", field="stage.split_sizes", value=repr(split_sizes))
+    return tuple(slots), (split_sizes[0], split_sizes[1])
+
+
 @dataclass
 class ViewSettings:
     keyboard_mode: str = "full"
@@ -52,6 +106,8 @@ class ViewSettings:
     panels: dict[str, bool] = field(default_factory=dict)
     score_layout: str = DEFAULT_SCORE_LAYOUT
     staff_key: str = ""  # Key.label() de la tonalidad del pentagrama fijo; vacío es sin tonalidad
+    stage_slots: tuple[StageSlot, ...] = DEFAULT_STAGE_SLOTS
+    split_sizes: tuple[int, int] = DEFAULT_SPLIT_SIZES
 
 
 def parse_view_document(document: dict) -> ViewSettings:
@@ -92,10 +148,14 @@ def parse_view_document(document: dict) -> ViewSettings:
     staff_key = document.get("staff_key", defaults.staff_key)
     if not isinstance(staff_key, str) or (staff_key and find_key(staff_key) is None):
         raise ViewStateError("view-field-invalid", field="staff_key", value=repr(staff_key))
+    if "stage" in document:
+        stage_slots, split_sizes = _parse_stage(document)
+    else:
+        stage_slots, split_sizes = legacy_stage_slots(panels), DEFAULT_SPLIT_SIZES
     return ViewSettings(keyboard_mode=mode, manual_alignment=manual, lookahead_seconds=lookahead,
                         roll_mode=roll_mode, is_notes_visible=is_notes_visible,
                         is_statistics_visible=is_statistics_visible, panels=panels, score_layout=score_layout,
-                        staff_key=staff_key)
+                        staff_key=staff_key, stage_slots=stage_slots, split_sizes=split_sizes)
 
 
 def build_view_document(settings: ViewSettings) -> dict:
@@ -111,6 +171,8 @@ def build_view_document(settings: ViewSettings) -> dict:
         "panels": dict(settings.panels),
         "score_layout": settings.score_layout,
         "staff_key": settings.staff_key,
+        "stage": {"slots": [{"viewer": slot.viewer, "part": slot.part} for slot in settings.stage_slots],
+                  "split_sizes": list(settings.split_sizes)},
     }
 
 
