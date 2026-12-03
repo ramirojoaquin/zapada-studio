@@ -1,0 +1,198 @@
+"""Escenas de los visores de digitación (F9b): un cuadro fuera de pantalla con tiempo dado y notas conocidas,
+determinista, y qué se marca en cada diagrama (llaves, pistones, posición de vara, agujero, botón y fuelle)."""
+import numpy as np
+import pytest
+from PySide6.QtCore import QPointF, QRectF
+from PySide6.QtGui import QColor, QImage
+from PySide6.QtWidgets import QApplication
+
+from zapada.app import theme
+from zapada.app.clock import PlaybackClock
+from zapada.app.fingering_diagrams import (
+    OPENING_COLOR, PanelContext, bandoneon_geometry, harmonica_geometry, info_lines, panel_rects, slide_geometry,
+    valve_geometry, woodwind_geometry,
+)
+from zapada.app.fingering_lines import (
+    BANDONEON_VIEWER, HARMONICA_VIEWER, OPTION_INSTRUMENT, OPTION_KEY, PITCH_CONCERT, PITCH_WRITTEN, SLIDE_VIEWER,
+    VALVES_VIEWER, WOODWIND_VIEWER, build_bandoneon_line, build_brass_line, build_harmonica_line, build_woodwind_line,
+)
+from zapada.app.fingering_viewers import (
+    LANE_FRACTION, LANE_MAX_HEIGHT, LANE_MIN_HEIGHT, FingeringViewers, OffscreenFingering,
+)
+from zapada.app.keyboard import HandNoteIndex
+from zapada.app.viewer_engine import QuadFrame, render_frame
+from zapada.instruments.catalog import load_catalog
+from zapada.instruments.notes import parse_note
+
+WIDTH, HEIGHT = 1280, 330
+CATALOG = load_catalog()
+
+
+@pytest.fixture(scope="module", autouse=True)
+def application():
+    return QApplication.instance() or QApplication([])
+
+
+def melody(*names: str, first: float = 1.0, step: float = 0.5):
+    starts = first + np.arange(len(names)) * step
+    return starts, starts + step * 0.9, np.array([parse_note(name) for name in names])
+
+
+def scene_for(viewer: str, instrument_id: str, line, pitch_mode: str = PITCH_WRITTEN, key_name: str = "C"):
+    scene = OffscreenFingering(viewer)
+    scene.set_line(line, PanelContext(viewer, CATALOG.get(instrument_id), pitch_mode, key_name, theme.ACCENT.rgba()))
+    return scene
+
+
+def diagram_rect() -> QRectF:
+    """El rectángulo del diagrama dentro del cuadro de WIDTH x HEIGHT (el panel queda arriba del carril)."""
+    lane = min(LANE_MAX_HEIGHT, max(LANE_MIN_HEIGHT, HEIGHT * LANE_FRACTION))
+    return panel_rects(QRectF(0, 0, WIDTH, round(HEIGHT - lane)))[1]
+
+
+def is_tinted(color: QColor, target: QColor) -> bool:
+    return abs(color.hue() - target.hue()) < 12 and color.saturation() > 120
+
+
+def pixel(image: QImage, point: QPointF) -> QColor:
+    return image.pixelColor(round(point.x()), round(point.y()))
+
+
+def test_el_cuadro_depende_solo_del_tiempo_y_no_mueve_el_reloj():
+    clock = PlaybackClock()
+    clock.jump(9.0)
+    line = build_woodwind_line(*melody("C#4", "E4", "G4"), CATALOG.get("alto-sax"))
+    frame = QuadFrame(scene_for(WOODWIND_VIEWER, "alto-sax", line))
+    first = render_frame(frame, WIDTH, HEIGHT, 1.2)
+    assert render_frame(frame, WIDTH, HEIGHT, 1.2) == first
+    assert render_frame(QuadFrame(scene_for(WOODWIND_VIEWER, "alto-sax", line)), WIDTH, HEIGHT, 1.2) == first
+    assert render_frame(frame, WIDTH, HEIGHT, 1.7) != first
+    assert clock.now() == 9.0
+
+
+def test_el_saxo_alto_marca_las_llaves_de_la_digitacion():
+    """C#4 real en el saxo alto es Bb4 escrito: primer dedo y bis apretados, el resto no."""
+    instrument = CATALOG.get("alto-sax")
+    line = build_woodwind_line(*melody("C#4"), instrument)
+    pressed = line.steps[0].fingering.keys
+    assert pressed == {"lh1", "bis"}
+    scene = scene_for(WOODWIND_VIEWER, "alto-sax", line)
+    image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, 1.2)
+    _, places = woodwind_geometry(diagram_rect(), instrument.fingering_table)
+    for key_id, (center, _) in places.items():
+        assert is_tinted(pixel(image, center), theme.ACCENT) == (key_id in pressed), key_id
+    lines = info_lines(scene.context, line.steps[0], False)
+    assert lines.note == "Bb4" and lines.other_pitch == "Concert C#4"
+    concert = info_lines(PanelContext(WOODWIND_VIEWER, instrument, PITCH_CONCERT, "C", 0), line.steps[0], False)
+    assert concert.note == "C#4" and concert.other_pitch == "Written Bb4"
+
+
+def test_lo_que_la_tabla_no_cubre_no_inventa_llaves():
+    """El D6 del oboe está fuera de la tabla: ninguna llave marcada y el aviso en rojo."""
+    instrument = CATALOG.get("oboe")
+    line = build_woodwind_line(*melody("D6"), instrument)
+    assert line.steps[0].fingering is None and line.uncovered == 1
+    scene = scene_for(WOODWIND_VIEWER, "oboe", line)
+    image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, 1.2)
+    _, places = woodwind_geometry(diagram_rect(), instrument.fingering_table)
+    assert not any(is_tinted(pixel(image, center), theme.ACCENT) for center, _ in places.values())
+    warnings = info_lines(scene.context, line.steps[0], False).warnings
+    assert warnings[0][0] == "Not in the fingering table: no fingering shown"
+
+
+def test_una_nota_en_duda_lo_dice():
+    line = build_woodwind_line(*melody("C7"), CATALOG.get("flute"))
+    assert line.steps[0].fingering.is_doubtful
+    warnings = info_lines(scene_for(WOODWIND_VIEWER, "flute", line).context, line.steps[0], False).warnings
+    assert warnings[0][0].startswith("In doubt: ")
+
+
+def test_la_trompeta_baja_los_pistones_1_y_3():
+    """C4 real en la trompeta en Sib es D4 escrito: pistones 1 y 3 abajo, el 2 arriba."""
+    instrument = CATALOG.get("trumpet-bb")
+    line = build_brass_line(*melody("C4"), instrument)
+    assert line.steps[0].fingering.valves == (1, 3)
+    scene = scene_for(VALVES_VIEWER, "trumpet-bb", line)
+    image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, 1.2)
+    geometry = valve_geometry(diagram_rect(), instrument)
+    for valve, center in geometry.centers.items():
+        is_down = valve in (1, 3)
+        cap = QPointF(center.x() - geometry.radius * 0.6, center.y() + (geometry.press_offset if is_down else 0))
+        assert is_tinted(pixel(image, cap), theme.ACCENT) == is_down, valve
+
+
+def test_el_trombon_marca_la_posicion_de_la_vara():
+    instrument = CATALOG.get("trombone-tenor")
+    line = build_brass_line(*melody("A2"), instrument)
+    assert line.steps[0].fingering.slide_position == 2
+    scene = scene_for(SLIDE_VIEWER, "trombone-tenor", line)
+    image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, 1.2)
+    geometry = slide_geometry(diagram_rect(), instrument)
+    for position, center in geometry.marks.items():
+        inside = QPointF(center.x() - geometry.radius * 0.6, center.y())
+        assert is_tinted(pixel(image, inside), theme.ACCENT) == (position == 2), position
+
+
+def test_la_armonica_marca_el_agujero_y_el_sentido():
+    """G4 en la diatónica en C es -2 (aspirar el agujero 2)."""
+    instrument = CATALOG.get("diatonic-harmonica")
+    line = build_harmonica_line(*melody("G4"), instrument, "C")
+    option = line.steps[0].option
+    assert (option.hole, option.blow) == (2, False)
+    scene = scene_for(HARMONICA_VIEWER, "diatonic-harmonica", line)
+    image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, 1.2)
+    geometry = harmonica_geometry(diagram_rect(), instrument.layout)
+    for hole, rect in geometry.holes.items():
+        corner = QPointF(rect.left() + 6, rect.top() + 6)
+        assert is_tinted(pixel(image, corner), theme.ACCENT) == (hole == 2), hole
+    assert info_lines(scene.context, line.steps[0], False).fingering == "-2  Draw"
+
+
+def test_el_bandoneon_enciende_los_botones_del_acorde_con_el_color_del_fuelle():
+    instrument = CATALOG.get("bandoneon")
+    starts = np.array([1.0, 1.0, 1.0])
+    pitches = np.array([parse_note(name) for name in ("C3", "E4", "G4")])
+    line = build_bandoneon_line(starts, starts + 1.0, pitches, instrument)
+    scene = scene_for(BANDONEON_VIEWER, "bandoneon", line)
+    step, is_next = scene.panel_state(1.5)
+    assert not is_next and len(step.notes) == 3
+    lit = {(note.choice.chosen.hand, note.choice.chosen.number) for note in step.notes}
+    color = OPENING_COLOR if step.direction == "open" else theme.VIOLET
+    image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, 1.5)
+    geometry = bandoneon_geometry(diagram_rect())
+    for place, (center, radius) in geometry.buttons.items():
+        top = QPointF(center.x(), center.y() - radius * 0.75)
+        if place in lit:
+            assert is_tinted(pixel(image, top), color), place
+    others = [center for place, (center, _) in geometry.buttons.items() if place not in lit]
+    assert sum(is_tinted(pixel(image, center), color) for center in others) <= 2 * len(step.notes)
+
+
+def test_sin_nota_el_panel_anticipa_la_que_viene():
+    line = build_brass_line(*melody("C4", first=2.0), CATALOG.get("trumpet-bb"))
+    scene = scene_for(VALVES_VIEWER, "trumpet-bb", line)
+    assert scene.panel_state(1.0) == (line.steps[0], True)
+    assert scene.panel_state(0.0) == (None, False)
+    assert scene.panel_state(2.2) == (line.steps[0], False)
+    assert info_lines(scene.context, line.steps[0], True).caption == "Next: Trompeta en Sib"
+
+
+def test_los_visores_arman_la_linea_con_las_opciones_y_avisan():
+    viewers = FingeringViewers(PlaybackClock())
+    notes = HandNoteIndex([{"pitch": parse_note(name), "start": index * 0.5, "end": index * 0.5 + 0.4,
+                            "velocity": 90, "hand": "R"} for index, name in enumerate(("C#4", "E4", "G4", "D6"))])
+    viewers.apply(WOODWIND_VIEWER, notes, "oboe", 0, theme.ACCENT)
+    assert viewers.context(WOODWIND_VIEWER).instrument.id == "oboe"
+    assert viewers.notice(WOODWIND_VIEWER) == "1 notes without a fingering"
+    viewers.set_option(WOODWIND_VIEWER, OPTION_INSTRUMENT, "tenor-sax")
+    viewers.apply(WOODWIND_VIEWER, notes, "oboe", 0, theme.ACCENT)
+    assert viewers.context(WOODWIND_VIEWER).instrument.id == "tenor-sax"
+    assert viewers.options() == {WOODWIND_VIEWER: {OPTION_INSTRUMENT: "tenor-sax"}}
+    viewers.apply(HARMONICA_VIEWER, notes, "oboe", 0, theme.ACCENT)
+    assert "suggested (calculated, may have errors)" in viewers.notice(HARMONICA_VIEWER)
+    viewers.set_option(HARMONICA_VIEWER, OPTION_KEY, "G")
+    viewers.apply(HARMONICA_VIEWER, notes, "oboe", 0, theme.ACCENT)
+    assert viewers.context(HARMONICA_VIEWER).key_name == "G"
+    assert "suggested" not in viewers.notice(HARMONICA_VIEWER)
+    viewers.set_option(HARMONICA_VIEWER, OPTION_KEY, "")
+    assert viewers.options() == {WOODWIND_VIEWER: {OPTION_INSTRUMENT: "tenor-sax"}}

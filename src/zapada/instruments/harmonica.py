@@ -11,6 +11,7 @@ defecto. Cromática: la corredera sube un semitono cualquier agujero; no tiene b
 """
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -168,12 +169,16 @@ def harmonica_options(
 
 
 def suggest_harmonica_key(midis: list[int] | tuple[int, ...], layout_name: str = RICHTER_LAYOUT) -> tuple[str, float]:
-    """Tonalidad que toca más notas de la melodía sin bendas, y la fracción cubierta. Empate: el orden de KEY_NAMES."""
+    """Tonalidad que toca más notas de la melodía sin bendas, y la fracción cubierta. Empate: el orden de KEY_NAMES.
+
+    Cada altura distinta se prueba una vez y pesa lo que se repite (una melodía larga tiene pocas alturas)."""
     if not midis:
         raise ValueError("una melodía vacía no tiene tonalidad sugerida")
+    counts = Counter(midis)
     best_key, best_fraction = KEY_NAMES[0], -1.0
     for key_name in KEY_NAMES:
-        covered = sum(1 for midi in midis if harmonica_options(midi, key_name, layout_name, include_bends=False))
+        covered = sum(count for midi, count in counts.items()
+                      if harmonica_options(midi, key_name, layout_name, include_bends=False))
         fraction = covered / len(midis)
         if fraction > best_fraction:
             best_key, best_fraction = key_name, fraction

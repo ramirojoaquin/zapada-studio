@@ -1,40 +1,45 @@
 """Qué visor muestra cada parte (VIS-04), sin interfaz: el nativo de su instrumento primero y después los demás para
 "leer en otro instrumento", con el motivo de los que no sirven para esa parte.
 
-Los visores de hoy son los del escenario (`view_state.VIEWERS`): piano, pentagrama, rollo y tablatura. El nativo sale
-de la familia del instrumento de la parte (`NATIVE_VIEWER_BY_FAMILY`). Punto de extensión de F9: cada visor de
-familia nuevo (guitarra, bajo, saxo, batería, ...) suma su id a `view_state.VIEWERS`, su entrada acá en
-`NATIVE_VIEWER_BY_FAMILY` (o por instrumento en `NATIVE_VIEWER_BY_INSTRUMENT`) y su regla en `viewer_block_reason`,
-y su panel en `stage.Stage`; el menú, el guardado por obra y la exportación lo toman de acá.
+Los visores de hoy son los del escenario (`view_state.VIEWERS`): piano, pentagrama, rollo, tablatura y los de
+digitación de F9b (llaves, pistones, vara, armónica y bandoneón, `fingering_lines`). El nativo sale de la familia del
+instrumento de la parte (`NATIVE_VIEWER_BY_FAMILY`), salvo los de digitación, que salen de la ficha. Punto de
+extensión de F9: cada visor de familia nuevo (guitarra, bajo, saxo, batería, ...) suma su id a
+`view_state.VIEWERS`, su entrada acá en `NATIVE_VIEWER_BY_FAMILY` (o por instrumento en
+`NATIVE_VIEWER_BY_INSTRUMENT`) y su regla en `viewer_block_reason`, y su panel en `stage.Stage`; el menú, el
+guardado por obra y la exportación lo toman de acá.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import cache
 
+from zapada.app.fingering_lines import (
+    FINGERING_VIEWERS, HARMONICA_VIEWER, VALVES_VIEWER, WOODWIND_VIEWER, fingering_viewer_for,
+)
 from zapada.app.view_state import StageSlot, VIEWERS
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
 from zapada.parts import MIX_PART, Part
 from zapada.stems import PIANO_STEM
 
-PIANO_VIEWER, STAFF_VIEWER, ROLL_VIEWER, TABLATURE_VIEWER = VIEWERS
+PIANO_VIEWER, STAFF_VIEWER, ROLL_VIEWER, TABLATURE_VIEWER = VIEWERS[:4]
 NATIVE_VIEWER_BY_FAMILY = {
     "keyboard": PIANO_VIEWER,
     "fretted": TABLATURE_VIEWER,
     "percussion": ROLL_VIEWER,
     "generic": ROLL_VIEWER,
     "voice": STAFF_VIEWER,
-    "woodwind": STAFF_VIEWER,
-    "brass": STAFF_VIEWER,
+    "woodwind": WOODWIND_VIEWER,
+    "brass": VALVES_VIEWER,
     "bowed": STAFF_VIEWER,
-    "harmonica": STAFF_VIEWER,
+    "harmonica": HARMONICA_VIEWER,
 }
 NATIVE_VIEWER_BY_INSTRUMENT = {"staff": STAFF_VIEWER, "tablature": TABLATURE_VIEWER, "roll": ROLL_VIEWER}
 # Instrumento con el que la tablatura lee una parte que no es de cuerdas con trastes.
 DEFAULT_TABLATURE_INSTRUMENT = "guitar"
 # Visores que necesitan alturas: una parte sin altura (batería) solo se ve en el rollo, que la muestra por pieza.
-PITCHED_VIEWERS = (PIANO_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER)
+PITCHED_VIEWERS = (PIANO_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, *FINGERING_VIEWERS)
 REASON_NEEDS_PITCHES = "viewer-needs-pitches"
 REASON_ALREADY_SHOWN = "viewer-already-shown"
 GENERIC_FAMILY = "generic"
@@ -77,6 +82,11 @@ def is_pitched_instrument(instrument_id: str) -> bool:
 def native_viewer(instrument_id: str) -> str:
     if instrument_id in NATIVE_VIEWER_BY_INSTRUMENT:
         return NATIVE_VIEWER_BY_INSTRUMENT[instrument_id]
+    instrument = find_instrument(instrument_id)
+    # Los metales de vara y el bandoneón tienen su visor de digitación aunque su familia tenga otro.
+    fingering_viewer = fingering_viewer_for(instrument) if instrument is not None else None
+    if fingering_viewer is not None:
+        return fingering_viewer
     viewer = NATIVE_VIEWER_BY_FAMILY.get(instrument_family(instrument_id), ROLL_VIEWER)
     return viewer if not viewer_block_reason(viewer, instrument_id) else ROLL_VIEWER
 

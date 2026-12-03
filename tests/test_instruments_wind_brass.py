@@ -92,3 +92,10 @@ def test_corno_doble_usa_el_gatillo_para_la_serie_de_sib():
 def test_corno_doble_sin_gatillo_no_ofrece_la_serie_de_sib():
     options = piston_fingerings(parse_note("Bb3"), parse_note("F3"), 3)
     assert options and all(not option.trigger for option in options)
+
+
+def test_la_trompeta_toca_1_2_y_deja_el_3_solo_de_alterna():
+    """La escrita La4 en la trompeta en Sib (suena Sol4): 1-2 primero, el 3 solo como alterna."""
+    options = piston_fingerings(parse_note("G4"), parse_note("Bb3"), 3)
+    assert options[0].valves == (1, 2) and options[0].partial == 4
+    assert (3,) in [option.valves for option in options[1:]]

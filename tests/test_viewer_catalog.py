@@ -19,21 +19,31 @@ PARTS = [part("piano", "piano"), part("bass", "bass-4-string"), part("drums", "d
 def test_cada_familia_tiene_su_visor_nativo():
     assert native_viewer("piano") == "piano"
     assert native_viewer("guitar") == "tablature" and native_viewer("bass-4-string") == "tablature"
-    assert native_viewer("alto-sax") == "staff" and native_viewer("tenor") == "staff"
+    assert native_viewer("tenor") == "staff"
     assert native_viewer("drum-kit") == "roll"
     assert native_viewer("roll") == "roll" and native_viewer("instrumento-que-no-existe") == "roll"
     assert native_viewer("synthesizer") == "piano"
 
 
+def test_vientos_y_fuelle_tienen_su_visor_de_digitacion():
+    """F9b: las maderas en Llaves, los metales en Pistones o Vara, la armónica y el bandoneón en el suyo."""
+    assert native_viewer("alto-sax") == "woodwind" and native_viewer("oboe") == "woodwind"
+    assert native_viewer("trumpet-bb") == "valves" and native_viewer("tuba") == "valves"
+    assert native_viewer("trombone-tenor") == "slide" and native_viewer("bass-trombone") == "slide"
+    assert native_viewer("diatonic-harmonica") == "harmonica"
+    assert native_viewer("bandoneon") == "bandoneon" and native_viewer("piano-accordion") == "piano"
+
+
 def test_la_melodia_del_saxo_se_lee_en_tablatura_y_la_bateria_no():
     """La aceptación de VIS-04: el saxo en la tablatura de guitarra; la batería, gris con su motivo."""
     saxo = viewer_choices("alto-sax")
-    assert saxo[0].viewer == "staff" and saxo[0].is_native
-    assert [choice.viewer for choice in saxo[1:]] == ["piano", "roll", "tablature"]
+    assert saxo[0].viewer == "woodwind" and saxo[0].is_native
+    assert [choice.viewer for choice in saxo[1:]] == ["piano", "staff", "roll", "tablature", "valves", "slide",
+                                                      "harmonica", "bandoneon"]
     assert all(choice.is_available for choice in saxo)
     bateria = {choice.viewer: choice for choice in viewer_choices("drum-kit")}
     assert bateria["roll"].is_native and bateria["roll"].is_available
-    for viewer in ("piano", "staff", "tablature"):
+    for viewer in ("piano", "staff", "tablature", "woodwind", "valves", "slide", "harmonica", "bandoneon"):
         assert bateria[viewer].reason == REASON_NEEDS_PITCHES and not bateria[viewer].is_available
     assert viewer_block_reason("roll", "drum-kit") == ""
 
