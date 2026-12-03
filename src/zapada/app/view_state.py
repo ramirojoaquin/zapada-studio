@@ -309,10 +309,11 @@ def parse_view_document(document: dict) -> ViewSettings:
     else:
         stage_slots, split_sizes, tablature_instrument = legacy_stage_slots(panels), DEFAULT_SPLIT_SIZES, ""
         viewer_options = {}
-    multitrack = document.get("multitrack", {})
+    stage = document.get("stage", {})
+    multitrack = stage.get("multitrack", {}) if isinstance(stage, dict) else {}
     open_part_track = multitrack.get("open_part", "") if isinstance(multitrack, dict) else None
     if not isinstance(open_part_track, str):
-        raise ViewStateError("view-field-invalid", field="multitrack.open_part", value=repr(open_part_track))
+        raise ViewStateError("view-field-invalid", field="stage.multitrack.open_part", value=repr(open_part_track))
     return ViewSettings(keyboard_mode=mode, manual_alignment=manual, lookahead_seconds=lookahead,
                         roll_mode=roll_mode, is_notes_visible=is_notes_visible,
                         is_statistics_visible=is_statistics_visible, panels=panels, score_layout=score_layout,
@@ -338,8 +339,8 @@ def build_view_document(settings: ViewSettings) -> dict:
                   "split_sizes": list(settings.split_sizes),
                   "tablature_instrument": settings.tablature_instrument,
                   "viewer_options": {viewer: dict(values) for viewer, values in settings.viewer_options.items()
-                                     if values}},
-        "multitrack": {"open_part": settings.open_part_track},
+                                     if values},
+                  "multitrack": {"open_part": settings.open_part_track}},
     }
 
 

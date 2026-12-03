@@ -229,7 +229,7 @@ class MainWindow(QMainWindow):
                 self.library_view.refresh()
                 return
             if action_id == "exit_fullscreen" and not self.work_view.is_fullscreen \
-                    and not self.work_view.hand_editor.has_selection():
+                    and not self.work_view.hand_editor.has_selection() and not self.work_view.is_part_open():
                 return
             callback()
             self.sync_checked_actions()

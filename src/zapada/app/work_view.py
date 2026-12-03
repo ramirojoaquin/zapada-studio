@@ -402,6 +402,7 @@ class WorkView(QWidget):
         self.mix.state_changed.connect(self._on_my_part_maybe_changed)
         self.multitrack.open_requested.connect(self.open_part)
         self.stage.all_parts_requested.connect(self.show_all_parts)
+        self.multitrack.view.follow_chip.toggled.connect(lambda _checked: self.state_changed.emit())
         self.multitrack.transcribe_requested.connect(self.stage_slots.transcribe)
 
     def callbacks(self) -> dict:
