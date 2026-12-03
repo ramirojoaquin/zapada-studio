@@ -12,6 +12,8 @@ Motores (`--engine`):
 - `swift-f0`: solo para comparar (no lo usa la app). SwiftF0 (MIT) con su segmentación en notas
   (`segment_notes`), en un entorno aparte que tenga `swift-f0`, `soundfile` y `soxr`. Busca la altura dentro del
   rango de la ficha; como no da intensidad, cada nota lleva la confianza media de sus cuadros.
+- `transkun`: solo para comparar en la guitarra (la línea base de TRN-03). El modelo de piano de la app, en el
+  entorno de engines/transkun (con engines/transkun en el PYTHONPATH), en la GPU si hay.
 """
 from __future__ import annotations
 
@@ -82,7 +84,33 @@ def load_swift_f0(threads: int) -> EngineRun:
     return run
 
 
-ENGINES = {"basic-pitch": load_basic_pitch, "swift-f0": load_swift_f0}
+def load_transkun(threads: int) -> EngineRun:
+    """Transkun (el modelo de piano de la app) con las funciones de engines/transkun/transcribe_audio.py, en su
+    entorno y en la GPU si hay (quien lo lanza toma el candado de la GPU). `threads` no se usa."""
+    import soxr
+    import torch
+    import transcribe_audio
+
+    from zapada.device import select_device
+
+    device = select_device(torch)
+    torch.set_grad_enabled(False)
+    model = transcribe_audio.load_model(device)
+
+    def run(request: dict) -> tuple[list[dict], float]:
+        sample_rate, audio = transcribe_audio.read_stereo_audio(Path(request["audio"]))
+        seconds = len(audio) / sample_rate
+        if sample_rate != model.fs:
+            audio = soxr.resample(audio, sample_rate, model.fs)
+        events = model.transcribe(torch.from_numpy(audio).to(device), discardSecondHalf=False)
+        notes, _ = transcribe_audio.split_notes_and_pedal(events)
+        return [{"pitch": note["pitch"], "start": note["start"], "end": note["end"],
+                 "amplitude": note["velocity"] / 127} for note in notes], seconds
+
+    return run
+
+
+ENGINES = {"basic-pitch": load_basic_pitch, "swift-f0": load_swift_f0, "transkun": load_transkun}
 
 
 def main(arguments: list[str]) -> int:

@@ -14,9 +14,11 @@ En la guitarra mide además la cuerda y el traste que elige el visor Tablatura (
 notas anotadas, contra la cuerda en la que se tocaron (Guitar-TECHS anota cada cuerda en su canal MIDI).
 
 Corre sin GPU: `--jobs` procesos del motor con 1 hilo cada uno, cada uno con el modelo cargado una sola vez.
+Para comparar (no cambia la app): `--engine swift-f0` (solo monofónicos, en un entorno con swift-f0) y
+`--engine transkun` (solo guitarra, 1 proceso en la GPU: correrlo dentro de `flock` con el candado de la GPU).
 
 Uso: PYTHONPATH=src .venv/bin/python scripts/bench-transcription.py <carpeta-de-sets> <salida.json>
-     [--jobs N] [--limit N] [--datasets urmp,vocadito,...]
+     [--jobs N] [--limit N] [--datasets urmp,vocadito,...] [--match texto] [--engine ...] [--engine-python ...]
 Los sets van en <carpeta-de-sets>/<set>/ como los deja la descarga (docs/app.md, "Calidad de la transcripción").
 """
 from __future__ import annotations
@@ -47,7 +49,8 @@ from zapada.track_notes import MONOPHONIC, transcription_mode
 from zapada.track_transcription import events_to_notes, filter_range, reduce_to_one_voice
 
 REPOSITORY = Path(__file__).resolve().parents[1]
-PITCH_PYTHON = REPOSITORY / "engines" / "pitch" / ".venv" / "bin" / "python"
+ENGINE_PYTHONS = {"basic-pitch": REPOSITORY / "engines" / "pitch" / ".venv" / "bin" / "python",
+                  "transkun": REPOSITORY / "engines" / "transkun" / ".venv" / "bin" / "python"}
 WORKER = REPOSITORY / "scripts" / "bench-pitch-worker.py"
 FAMILY_NAMES = {"bass": "Bajo", "voice": "Voz", "woodwind": "Maderas", "brass": "Metales", "harmonica": "Armónica",
                 "bowed": "Cuerdas frotadas", "guitar": "Guitarra"}
@@ -359,7 +362,7 @@ def run_engine(prepared: list[Prepared], jobs: int, engine: str, python: Path) -
     answers: dict[str, dict] = {}
     lock = threading.Lock()
     environment = {**os.environ, "PYTHONWARNINGS": "ignore", "PYTHONPATH": os.pathsep.join(
-        (str(REPOSITORY / "src"), str(REPOSITORY / "engines" / "pitch")))}
+        (str(REPOSITORY / "src"), str(REPOSITORY / "engines" / "pitch"), str(REPOSITORY / "engines" / "transkun")))}
     errors: list[str] = []
 
     def serve() -> None:
@@ -453,21 +456,26 @@ def main(arguments: list[str]) -> int:
     parser.add_argument("--jobs", type=int, default=12, help="procesos del motor (1 hilo cada uno)")
     parser.add_argument("--datasets", default=",".join(DATASET_FINDERS), help="sets a medir, separados por coma")
     parser.add_argument("--limit", type=int, default=0, help="como mucho tantas pistas por set (0: todas)")
-    parser.add_argument("--engine", choices=("basic-pitch", "swift-f0"), default="basic-pitch",
-                        help="basic-pitch es el de la app; swift-f0 solo compara, y solo en monofónicos")
-    parser.add_argument("--engine-python", type=Path, default=PITCH_PYTHON,
+    parser.add_argument("--match", default="", help="solo las pistas cuya clave contiene este texto")
+    parser.add_argument("--engine", choices=("basic-pitch", "swift-f0", "transkun"), default="basic-pitch",
+                        help="basic-pitch es el de la app; swift-f0 (monofónicos) y transkun (guitarra) comparan")
+    parser.add_argument("--engine-python", type=Path,
                         help="Python del entorno del motor (para swift-f0, uno con swift-f0, soundfile y soxr)")
     options = parser.parse_args(arguments)
     tracks: list[Track] = []
     for name in options.datasets.split(","):
         found = list(DATASET_FINDERS[name](options.datasets_dir / name))
+        found = [track for track in found if options.match in track.key]
         tracks += found[:options.limit] if options.limit else found
     prepared = prepare(tracks)
-    if options.engine != "basic-pitch":
+    if options.engine == "swift-f0":
         prepared = [item for item in prepared if transcription_mode(item.instrument) == MONOPHONIC]
+    elif options.engine == "transkun":
+        prepared = [item for item in prepared if item.track.family == "guitar"]
+    python = options.engine_python or ENGINE_PYTHONS[options.engine]
     print(f"{len(prepared)} pistas, {options.jobs} procesos de {options.engine}", file=sys.stderr, flush=True)
     started, cpu_before = time.monotonic(), os.times()
-    answers = run_engine(prepared, options.jobs, options.engine, options.engine_python)
+    answers = run_engine(prepared, options.jobs, options.engine, python)
     wall_seconds, cpu_after = time.monotonic() - started, os.times()
     cpu_seconds = (cpu_after.children_user - cpu_before.children_user
                    + cpu_after.children_system - cpu_before.children_system)
