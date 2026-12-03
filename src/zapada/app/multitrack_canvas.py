@@ -246,6 +246,8 @@ class MultitrackCanvas(RhiCanvas):
         self.is_strip = False
         self.lane_height = DEFAULT_LANE_HEIGHT
         self.scroll_y = 0.0
+        # Seguir cabezal: mientras suena, la ventana de tiempo corre para que el cabezal no salga de la vista.
+        self.is_following = True
         self._loop_drag: _LoopDrag | None = None
         self._pan_drag: _PanDrag | None = None
         self._buttons: list[tuple[QRectF, str]] = []
@@ -321,6 +323,9 @@ class MultitrackCanvas(RhiCanvas):
         ratio = self.devicePixelRatioF()
         width, height = float(self.width()), float(self.height())
         now = self.clock.now()
+        is_dragging = self._pan_drag is not None and self._pan_drag.is_moved
+        if self.is_following and self.clock.is_playing and not is_dragging and self.time_view.follow(now):
+            self.view_changed.emit()
         self._texts = []
         self._buttons = []
         lanes_batch = QuadBatch()
@@ -916,6 +921,7 @@ class MultitrackCanvas(RhiCanvas):
         point = event.position()
         loop_drag, self._loop_drag = self._loop_drag, None
         if loop_drag is not None:
+            self._drag_loop(loop_drag, point.x(), event.modifiers())
             if loop_drag.is_moved and loop_drag.loop_end - loop_drag.loop_start >= MIN_LOOP_SECONDS:
                 self.loop_requested.emit(loop_drag.loop_start, loop_drag.loop_end)
             elif not loop_drag.is_moved and loop_drag.kind in ("new", "move"):

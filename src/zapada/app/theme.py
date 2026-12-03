@@ -503,6 +503,23 @@ QToolButton#MuteButton:checked {{ background: {danger_soft}; border-color: {dang
 QToolButton#SoloButton:checked {{ background: {accent_soft}; border-color: {accent}; color: {accent}; }}
 QToolButton#MuteButton[inherited="true"] {{ border-style: dashed; color: {danger}; }}
 QToolButton#ExpandButton, QToolButton#TrackOptions {{ border: none; padding: 0; }}
+
+/* Vista multipista: cabeceras de los carriles */
+#LaneHeader {{ background: {surface}; border-bottom: 1px solid {border}; border-right: 1px solid {border}; }}
+#LaneHeader[selected="true"] {{ background: {raised}; }}
+#LaneHeader[mine="true"] {{ background: {accent_faint}; }}
+#LaneHeader[open="true"] {{ background: {accent_soft}; }}
+QLabel#LaneName {{ font-weight: 600; }}
+#LaneHeader[strip="true"] QLabel#LaneName {{ font-size: {caption}px; }}
+#MultitrackBar {{ background: {surface}; border-bottom: 1px solid {border}; }}
+#MultitrackHeaders {{ background: {surface}; }}
+QLabel#LaneName[dimmed="true"] {{ color: {faint}; }}
+QLabel#LaneInstrument {{ color: {muted}; font-size: {caption}px; }}
+QLabel#LaneMine {{ color: {muted}; font-size: {caption}px; }}
+QToolButton#LaneOpen {{ padding: 0 6px; font-size: {caption}px; }}
+#MultitrackCorner {{ background: {surface}; border-bottom: 1px solid {border}; border-right: 1px solid {border}; }}
+QLabel#CornerLabel {{ color: {faint}; font-size: {caption}px; }}
+QLabel#CornerTitle {{ color: {muted}; font-size: {caption}px; font-weight: 600; }}
 QFrame#QuestionCard {{
     background: {accent_faint}; border: 1px solid {accent_line}; border-radius: {radius_small}px;
 }}

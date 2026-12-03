@@ -1,0 +1,536 @@
+"""Vista multipista (VIS-30 a VIS-35): la barra de arriba, la columna de cabeceras y el lienzo de los carriles.
+
+- **Barra**: "Todas las partes" con la cantidad de pistas, la ayuda del doble clic, "Alto de carriles" (40 a 140 px,
+  clic derecho vuelve a 56), el zoom de tiempo con los segundos que se ven y "Seguir cabezal".
+- **Cabecera de cada carril** (290 px, 2 líneas): color, ícono, nombre, instrumento y Abrir; debajo M, S, volumen con
+  su vúmetro y el switch "Yo toco" (exclusivo entre carriles). Con menos de 50 px de alto pasa a 1 línea sin volumen.
+  La multipista es el mezclador: M, S y volumen salen de acá, sobre el mismo estado de la mezcla.
+- **Franja**: con una parte abierta la vista se achica a una fila fina por carril (sin barra ni controles) y un clic
+  en una fila cambia de parte.
+
+La vista solo muestra y pide: quien la usa pone los carriles, la mezcla, el loop y la parte abierta.
+"""
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+import numpy as np
+from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtGui import QMouseEvent
+from PySide6.QtWidgets import (
+    QBoxLayout, QFrame, QHBoxLayout, QLabel, QScrollBar, QSlider, QSizePolicy, QToolButton, QVBoxLayout, QWidget,
+)
+
+from zapada.app import theme
+from zapada.app.clock import PlaybackClock
+from zapada.app.controls import ChipButton, ElidedLabel, IconButton
+from zapada.app.icons import icon
+from zapada.app.live_text import bind_call, bind_text, bind_tooltip, translate
+from zapada.app.multitrack_canvas import (
+    DEFAULT_LANE_HEIGHT, FITTED_MIN_LANE_HEIGHT, MAX_LANE_HEIGHT, MIN_LANE_HEIGHT, RULER_BARS_HEIGHT,
+    STRIP_LANE_HEIGHT, ZOOM_BUTTON_FACTOR, LaneContent, MultitrackCanvas,
+)
+from zapada.app.panels import make_caption
+from zapada.app.play_along import ToggleSwitch
+from zapada.app.reset_default import enable_reset_on_right_click
+from zapada.app.tracks_panel import TrackVolume, make_toggle_letter
+from zapada.multitrack import ChordSpan
+
+HEADER_WIDTH = 290
+COMPACT_LANE_HEIGHT = 50
+LANE_ICON_SIZE = 18
+STRIP_ICON_SIZE = 12
+COLOR_BAR_WIDTH = 3
+LANE_HEIGHT_SLIDER_WIDTH = 110
+OPEN_BUTTON_HEIGHT = 20
+
+
+class LaneHeader(QFrame):
+    """Cabecera de un carril. Emite lo que pide la persona; `apply` la pone al día con la mezcla."""
+
+    mute_toggled = Signal(str, bool)
+    solo_toggled = Signal(str, bool)
+    volume_changed = Signal(str, int)
+    mine_toggled = Signal(str, bool)
+    open_requested = Signal(str)
+    clicked = Signal(str)
+
+    def __init__(self, lane: LaneContent, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.lane = lane
+        self.track = lane.track
+        self.is_strip = False
+        self.setObjectName("LaneHeader")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.color_bar = QFrame()
+        self.color_bar.setFixedWidth(COLOR_BAR_WIDTH)
+        self.color_bar.setStyleSheet(f"background: {lane.color.name()}; border: none;")
+        self.icon_label = QLabel()
+        self.icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.name_label = ElidedLabel(lane.title)
+        self.name_label.setObjectName("LaneName")
+        self.instrument_label = ElidedLabel(lane.subtitle)
+        self.instrument_label.setObjectName("LaneInstrument")
+        self.open_button = QToolButton()
+        self.open_button.setObjectName("LaneOpen")
+        self.open_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.open_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.open_button.setIcon(icon("ph.arrow-square-out"))
+        self.open_button.setIconSize(QSize(14, 14))
+        self.open_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.open_button.setFixedHeight(OPEN_BUTTON_HEIGHT)
+        bind_text(self.open_button, lambda: translate("Multitrack", "Open"))
+        self.mute_button = make_toggle_letter(lambda: translate("TracksPanel", "M", "mute"), "MuteButton",
+                                              lambda: translate("TracksPanel", "Mute this track"))
+        self.solo_button = make_toggle_letter(lambda: translate("TracksPanel", "S", "solo"), "SoloButton",
+                                              lambda: translate("TracksPanel", "Solo: hear only the soloed tracks"))
+        self.volume = TrackVolume(lane.color)
+        self.mine_switch = ToggleSwitch()
+        self.mine_label = QLabel()
+        self.mine_label.setObjectName("LaneMine")
+        first_line = QHBoxLayout()
+        first_line.setContentsMargins(0, 0, 0, 0)
+        first_line.setSpacing(theme.SPACE_1)
+        first_line.addWidget(self.name_label, 1)
+        first_line.addWidget(self.instrument_label, 1)
+        first_line.addWidget(self.open_button)
+        second_line = QHBoxLayout()
+        second_line.setContentsMargins(0, 0, 0, 0)
+        second_line.setSpacing(theme.SPACE_1)
+        second_line.addWidget(self.mute_button)
+        second_line.addWidget(self.solo_button)
+        second_line.addWidget(self.volume)
+        second_line.addStretch(1)
+        second_line.addWidget(self.mine_switch)
+        second_line.addWidget(self.mine_label)
+        self.lines = QBoxLayout(QBoxLayout.Direction.TopToBottom)
+        self.lines.setContentsMargins(0, 0, 0, 0)
+        self.lines.setSpacing(4)
+        self.lines.addLayout(first_line)
+        self.lines.addLayout(second_line)
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, theme.SPACE_2, 0)
+        layout.setSpacing(theme.SPACE_2)
+        layout.addWidget(self.color_bar)
+        layout.addWidget(self.icon_label)
+        layout.addLayout(self.lines, 1)
+        layout.setAlignment(self.lines, Qt.AlignmentFlag.AlignVCenter)
+        self.mute_button.toggled.connect(lambda checked: self.mute_toggled.emit(self.track, checked))
+        self.solo_button.toggled.connect(lambda checked: self.solo_toggled.emit(self.track, checked))
+        self.volume.volume_changed.connect(lambda value: self.volume_changed.emit(self.track, value))
+        self.mine_switch.toggled.connect(lambda checked: self.mine_toggled.emit(self.track, checked))
+        self.open_button.clicked.connect(lambda: self.open_requested.emit(self.track))
+        self.set_layout_mode(DEFAULT_LANE_HEIGHT, False)
+        # Primero los textos y después el reinicio con clic derecho, que agrega su línea al final del tooltip.
+        bind_call(self, self.refresh_texts)
+        enable_reset_on_right_click(self.mute_button, lambda: self.mute_button.setChecked(False),
+                                    lambda: translate("TracksPanel", "off"))
+        enable_reset_on_right_click(self.solo_button, lambda: self.solo_button.setChecked(False),
+                                    lambda: translate("TracksPanel", "off"))
+        enable_reset_on_right_click(self.mine_switch, lambda: self.mine_switch.setChecked(False),
+                                    lambda: translate("TracksPanel", "off"))
+
+    def refresh_texts(self) -> None:
+        self.name_label.setText(self.lane.title)
+        self.instrument_label.setText(self.lane.subtitle)
+        self.name_label.setToolTip("\n".join(text for text in (self.lane.title, self.lane.subtitle) if text))
+        self.mine_label.setText(translate("Multitrack", "I play"))
+        mine_tooltip = (translate("Multitrack", "I play this part") if self.lane.has_drawing()
+                        else translate("Multitrack", "I play this part (its notes are not here yet)"))
+        self.mine_switch.setToolTip(mine_tooltip + self._reset_hint(self.mine_switch))
+        self.mine_label.setToolTip(mine_tooltip)
+        self.open_button.setToolTip(translate("Multitrack", "Open in its viewer (double-click the lane)"))
+
+    @staticmethod
+    def _reset_hint(widget: QWidget) -> str:
+        """La línea de "clic derecho" que deja enable_reset_on_right_click en el tooltip, para no pisarla."""
+        lines = widget.toolTip().split("\n")
+        return "\n" + "\n".join(lines[1:]) if len(lines) > 1 else ""
+
+    def set_layout_mode(self, height: int, is_strip: bool) -> None:
+        """2 líneas; 1 sin volumen bajo COMPACT_LANE_HEIGHT; en la franja solo color, ícono y nombre."""
+        self.is_strip = is_strip
+        is_compact = height < COMPACT_LANE_HEIGHT
+        size = STRIP_ICON_SIZE if is_strip else LANE_ICON_SIZE
+        self.icon_label.setPixmap(self.lane.icon.pixmap(QSize(size, size)))
+        self.icon_label.setFixedSize(size + 4, size + 4)
+        self.lines.setDirection(QBoxLayout.Direction.LeftToRight if is_compact or is_strip
+                                else QBoxLayout.Direction.TopToBottom)
+        self.instrument_label.setVisible(not is_strip and not is_compact)
+        self.open_button.setVisible(not is_strip)
+        for widget in (self.mute_button, self.solo_button, self.mine_switch, self.mine_label):
+            widget.setVisible(not is_strip)
+        self.volume.setVisible(not is_strip and not is_compact)
+        self._set_flag("strip", is_strip)
+
+    def apply(self, is_muted: bool, is_soloed: bool, volume_percent: int, is_mine: bool) -> None:
+        for button, value in ((self.mute_button, is_muted), (self.solo_button, is_soloed),
+                              (self.mine_switch, is_mine)):
+            button.blockSignals(True)
+            button.setChecked(value)
+            button.blockSignals(False)
+        self.mine_switch.update()
+        self.volume.set_volume(volume_percent)
+        self.volume.slider.setEnabled(not is_muted)
+        self.name_label.setProperty("dimmed", is_muted)
+        self.name_label.style().polish(self.name_label)
+        self._set_flag("mine", is_mine)
+
+    def set_highlight(self, is_selected: bool, is_open: bool) -> None:
+        self._set_flag("selected", is_selected)
+        self._set_flag("open", is_open)
+
+    def _set_flag(self, name: str, value: bool) -> None:
+        if self.property(name) != value:
+            self.setProperty(name, value)
+            self.style().polish(self)
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.clicked.emit(self.track)
+            return
+        super().mousePressEvent(event)
+
+    def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
+        if event.button() == Qt.MouseButton.LeftButton and not self.is_strip:
+            self.open_requested.emit(self.track)
+            return
+        super().mouseDoubleClickEvent(event)
+
+
+class _HeaderColumn(QWidget):
+    """Donde van las cabeceras, cada una a la altura de su carril (se mueven con el desplazamiento del lienzo)."""
+
+    def __init__(self, view: MultitrackView) -> None:
+        super().__init__()
+        self._view = view
+        self.setObjectName("MultitrackHeaders")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._view.place_headers()
+
+
+class MultitrackView(QWidget):
+    """Barra, cabeceras y lienzo de la multipista. Emite lo que pide la persona."""
+
+    mute_toggled = Signal(str, bool)
+    solo_toggled = Signal(str, bool)
+    volume_changed = Signal(str, int)
+    mine_toggled = Signal(str, bool)
+    open_requested = Signal(str)
+    transcribe_requested = Signal(str)
+    seek_requested = Signal(float)
+    loop_requested = Signal(float, float)
+
+    def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("MultitrackView")
+        self.canvas = MultitrackCanvas(clock)
+        self.headers: dict[str, LaneHeader] = {}
+        self._is_height_fitted = True
+        self._key_text = ""
+        self.top_bar = self._build_top_bar()
+        self.corner = QFrame()
+        self.corner.setObjectName("MultitrackCorner")
+        self.corner.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.corner_bars = self._corner_row(lambda: translate("Multitrack", "Bars"),
+                                            lambda: translate("Multitrack", "A-B loop: drag"), "CornerLabel")
+        self.corner_chords = self._corner_row(lambda: translate("Multitrack", "Chords"), lambda: self._key_text,
+                                              "CornerTitle")
+        corner_layout = QVBoxLayout(self.corner)
+        corner_layout.setContentsMargins(theme.SPACE_2, 0, theme.SPACE_2, 0)
+        corner_layout.setSpacing(0)
+        corner_layout.addWidget(self.corner_bars)
+        corner_layout.addWidget(self.corner_chords)
+        self.header_column = _HeaderColumn(self)
+        column = QWidget()
+        column.setFixedWidth(HEADER_WIDTH)
+        column_layout = QVBoxLayout(column)
+        column_layout.setContentsMargins(0, 0, 0, 0)
+        column_layout.setSpacing(0)
+        column_layout.addWidget(self.corner)
+        column_layout.addWidget(self.header_column, 1)
+        self.scroll_bar = QScrollBar(Qt.Orientation.Vertical)
+        self.scroll_bar.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        body = QHBoxLayout()
+        body.setContentsMargins(0, 0, 0, 0)
+        body.setSpacing(0)
+        body.addWidget(column)
+        body.addWidget(self.canvas, 1)
+        body.addWidget(self.scroll_bar)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        layout.addWidget(self.top_bar)
+        layout.addLayout(body, 1)
+        self.canvas.view_changed.connect(self._on_view_changed)
+        self.canvas.seek_requested.connect(self.seek_requested)
+        self.canvas.loop_requested.connect(self.loop_requested)
+        self.canvas.open_requested.connect(self.open_requested)
+        self.canvas.transcribe_requested.connect(self.transcribe_requested)
+        self.canvas.selection_changed.connect(self._refresh_highlights)
+        self.scroll_bar.valueChanged.connect(lambda value: self.canvas.set_scroll(float(value)))
+        self._refresh_corner()
+        bind_call(self, self._retranslate)
+
+    # Construcción ----------------------------------------------------------------------------------------------
+
+    def _build_top_bar(self) -> QWidget:
+        bar = QFrame()
+        bar.setObjectName("MultitrackBar")
+        bar.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.title_label = QLabel()
+        self.title_label.setObjectName("TrackName")
+        self.count_label = make_caption("")
+        self.hint_label = make_caption(lambda: translate(
+            "Multitrack", 'Double-click a lane or "Open" to see it in its viewer'))
+        self.hint_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        height_caption = make_caption(lambda: translate("Multitrack", "Lane height"))
+        self.height_slider = QSlider(Qt.Orientation.Horizontal)
+        self.height_slider.setRange(MIN_LANE_HEIGHT, MAX_LANE_HEIGHT)
+        self.height_slider.setValue(DEFAULT_LANE_HEIGHT)
+        self.height_slider.setFixedWidth(LANE_HEIGHT_SLIDER_WIDTH)
+        self.height_slider.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        bind_tooltip(self.height_slider, lambda: translate("Multitrack", "Height of the lanes"))
+        self.height_label = make_caption("")
+        self.zoom_out_button = IconButton("ph.magnifying-glass-minus",
+                                          lambda: translate("Multitrack", "Zoom out (Ctrl+wheel)"))
+        self.zoom_label = make_caption("")
+        self.zoom_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.zoom_label.setMinimumWidth(44)
+        self.zoom_in_button = IconButton("ph.magnifying-glass-plus",
+                                         lambda: translate("Multitrack", "Zoom in (Ctrl+wheel)"))
+        self.follow_chip = ChipButton(lambda: translate("Multitrack", "Follow playhead"), is_checkable=True,
+                                      tooltip=lambda: translate("Multitrack",
+                                                                "The lanes follow the playhead while it plays"))
+        self.follow_chip.setChecked(True)
+        layout = QHBoxLayout(bar)
+        layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_2, theme.SPACE_1)
+        layout.setSpacing(theme.SPACE_2)
+        layout.addWidget(self.title_label)
+        layout.addWidget(self.count_label)
+        layout.addWidget(self.hint_label, 1)
+        layout.addWidget(height_caption)
+        layout.addWidget(self.height_slider)
+        layout.addWidget(self.height_label)
+        layout.addSpacing(theme.SPACE_2)
+        layout.addWidget(self.zoom_out_button)
+        layout.addWidget(self.zoom_label)
+        layout.addWidget(self.zoom_in_button)
+        layout.addWidget(self.follow_chip)
+        self.height_slider.valueChanged.connect(self._on_height_slider)
+        self.zoom_in_button.clicked.connect(lambda: self.canvas.zoom(ZOOM_BUTTON_FACTOR))
+        self.zoom_out_button.clicked.connect(lambda: self.canvas.zoom(1 / ZOOM_BUTTON_FACTOR))
+        self.follow_chip.toggled.connect(self._on_follow_toggled)
+        enable_reset_on_right_click(self.height_slider, lambda: self.set_lane_height(DEFAULT_LANE_HEIGHT),
+                                    f"{DEFAULT_LANE_HEIGHT} px")
+        enable_reset_on_right_click(self.zoom_in_button, self.show_whole_work,
+                                    lambda: translate("Multitrack", "the whole work"))
+        enable_reset_on_right_click(self.zoom_out_button, self.show_whole_work,
+                                    lambda: translate("Multitrack", "the whole work"))
+        enable_reset_on_right_click(self.follow_chip, lambda: self.follow_chip.setChecked(True),
+                                    lambda: translate("Multitrack", "on"))
+        return bar
+
+    def _corner_row(self, title, detail, title_name: str) -> QWidget:
+        row = QWidget()
+        title_label = make_caption(title, title_name)
+        detail_label = make_caption(detail, "CornerLabel")
+        layout = QHBoxLayout(row)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(title_label)
+        layout.addStretch(1)
+        layout.addWidget(detail_label)
+        row.detail_label = detail_label
+        return row
+
+    def _retranslate(self) -> None:
+        self.title_label.setText(translate("Multitrack", "All parts"))
+        self.count_label.setText(translate("Multitrack", "{count} tracks").format(count=len(self.canvas.lanes)))
+        self._refresh_labels()
+
+    # Datos -----------------------------------------------------------------------------------------------------
+
+    def set_lanes(self, lanes: Sequence[LaneContent]) -> None:
+        for header in self.headers.values():
+            header.hide()
+            header.deleteLater()
+        self.headers = {}
+        self.canvas.lanes = list(lanes)
+        for lane in lanes:
+            header = LaneHeader(lane, self.header_column)
+            header.mute_toggled.connect(self.mute_toggled)
+            header.solo_toggled.connect(self.solo_toggled)
+            header.volume_changed.connect(self.volume_changed)
+            header.mine_toggled.connect(self.mine_toggled)
+            header.open_requested.connect(self.open_requested)
+            header.clicked.connect(self._on_header_clicked)
+            header.show()
+            self.headers[lane.track] = header
+        self._is_height_fitted = True
+        self._retranslate()
+        self._relayout()
+
+    def set_timeline(self, duration: float, measure_times: np.ndarray, measure_numbers: np.ndarray) -> None:
+        self.canvas.time_view.duration = duration
+        self.canvas.time_view.set_seconds(self.canvas.time_view.seconds)
+        self.canvas.measure_times = np.asarray(measure_times, dtype=np.float64)
+        self.canvas.measure_numbers = np.asarray(measure_numbers, dtype=np.int32)
+        self._on_view_changed()
+
+    def set_chords(self, chords: Sequence[ChordSpan], key_text: str) -> None:
+        """La fila global de acordes; sin acordes la fila no se muestra."""
+        self.canvas.chords = list(chords)
+        self._key_text = key_text
+        self.corner_chords.detail_label.setText(key_text)
+        self._refresh_corner()
+        self._relayout()
+
+    def set_loop(self, loop: tuple[float, float] | None) -> None:
+        self.canvas.loop = loop
+        self.canvas.update()
+
+    def set_lane_mix(self, track: str, is_muted: bool, is_soloed: bool, volume_percent: int, is_mine: bool) -> None:
+        header = self.headers.get(track)
+        if header is not None:
+            header.apply(is_muted, is_soloed, volume_percent, is_mine)
+
+    def set_audible(self, tracks: set[str], mine_track: str) -> None:
+        """Qué carriles suenan (los otros se atenúan) y cuál toca la persona (tinte y rótulo)."""
+        self.canvas.audible_tracks = set(tracks)
+        self.canvas.mine_track = mine_track
+        self.canvas.update()
+
+    def set_levels(self, levels: dict[str, float]) -> None:
+        for track, header in self.headers.items():
+            header.volume.meter.set_level(levels.get(track, 0.0))
+
+    def set_strip(self, is_strip: bool, open_track: str = "") -> None:
+        """Con una parte abierta, la franja: una fila fina por carril con la abierta resaltada."""
+        self.canvas.is_strip = is_strip
+        self.canvas.open_track = open_track if is_strip else ""
+        self.top_bar.setVisible(not is_strip)
+        self._refresh_corner()
+        self._relayout()
+
+    def strip_height(self) -> int:
+        """Alto que necesita la franja para mostrar todos los carriles."""
+        return self.canvas.ruler_height() + len(self.canvas.lanes) * STRIP_LANE_HEIGHT
+
+    def refresh_lanes(self) -> None:
+        """Los datos de algún carril cambiaron (onda, notas, estado): redibuja y actualiza los tooltips."""
+        self.canvas.clear_render_error()
+        for header in self.headers.values():
+            header.refresh_texts()
+        self.canvas.update()
+
+    # Vista -----------------------------------------------------------------------------------------------------
+
+    def lane_height(self) -> int:
+        return self.canvas.lane_height
+
+    def set_lane_height(self, height: int, is_fitted: bool = False) -> None:
+        height = int(min(max(height, MIN_LANE_HEIGHT), MAX_LANE_HEIGHT))
+        self._is_height_fitted = is_fitted
+        self.height_slider.blockSignals(True)
+        self.height_slider.setValue(height)
+        self.height_slider.blockSignals(False)
+        self.canvas.lane_height = height
+        self._relayout()
+
+    def show_whole_work(self) -> None:
+        self.canvas.time_view.set_seconds(0.0)
+        self.canvas.time_view.start = 0.0
+        self._on_view_changed()
+        self.canvas.update()
+
+    def is_following(self) -> bool:
+        return self.follow_chip.isChecked()
+
+    def set_following(self, is_following: bool) -> None:
+        self.follow_chip.setChecked(is_following)
+
+    def _on_height_slider(self, value: int) -> None:
+        self.set_lane_height(value)
+
+    def _on_follow_toggled(self, is_following: bool) -> None:
+        self.canvas.is_following = is_following
+
+    def _fit_lane_height(self) -> None:
+        """Al abrir, los carriles se reparten el alto disponible (56 a 140 px)."""
+        lanes = len(self.canvas.lanes)
+        available = self.canvas.height() - self.canvas.ruler_height()
+        if not lanes or available <= 0:
+            return
+        fitted = int(min(max(available // lanes, FITTED_MIN_LANE_HEIGHT), MAX_LANE_HEIGHT))
+        self.height_slider.blockSignals(True)
+        self.height_slider.setValue(fitted)
+        self.height_slider.blockSignals(False)
+        self.canvas.lane_height = fitted
+
+    def _refresh_corner(self) -> None:
+        has_chords = bool(self.canvas.chords) and not self.canvas.is_strip
+        self.corner_bars.setFixedHeight(self.canvas.ruler_height() if self.canvas.is_strip else RULER_BARS_HEIGHT)
+        self.corner_chords.setVisible(has_chords)
+        self.corner_chords.setFixedHeight(self.canvas.ruler_height() - RULER_BARS_HEIGHT if has_chords else 0)
+        self.corner_bars.detail_label.setVisible(not self.canvas.is_strip)
+        self.corner.setFixedHeight(self.canvas.ruler_height())
+
+    def _relayout(self) -> None:
+        if self._is_height_fitted and not self.canvas.is_strip:
+            self._fit_lane_height()
+        height = self.canvas.row_height()
+        for header in self.headers.values():
+            header.set_layout_mode(height, self.canvas.is_strip)
+        self.canvas.set_scroll(self.canvas.scroll_y)
+        self._on_view_changed()
+        self.canvas.update()
+
+    def _on_view_changed(self) -> None:
+        self._refresh_scroll_bar()
+        self.place_headers()
+        self._refresh_labels()
+
+    def _refresh_scroll_bar(self) -> None:
+        maximum = int(np.ceil(self.canvas.max_scroll()))
+        self.scroll_bar.blockSignals(True)
+        self.scroll_bar.setRange(0, maximum)
+        self.scroll_bar.setPageStep(max(1, self.canvas.height() - self.canvas.ruler_height()))
+        self.scroll_bar.setSingleStep(max(1, self.canvas.row_height() // 2))
+        self.scroll_bar.setValue(int(round(self.canvas.scroll_y)))
+        self.scroll_bar.blockSignals(False)
+        self.scroll_bar.setVisible(maximum > 0)
+
+    def place_headers(self) -> None:
+        height = self.canvas.row_height()
+        for position, lane in enumerate(self.canvas.lanes):
+            header = self.headers.get(lane.track)
+            if header is not None:
+                header.setGeometry(0, int(position * height - self.canvas.scroll_y), self.header_column.width(),
+                                   height)
+        self._refresh_highlights()
+
+    def _refresh_labels(self) -> None:
+        self.height_label.setText(f"{self.canvas.lane_height} px")
+        self.zoom_label.setText(translate("Multitrack", "{seconds} s").format(
+            seconds=int(round(self.canvas.time_view.shown_seconds()))))
+
+    def _refresh_highlights(self, _track: str = "") -> None:
+        for track, header in self.headers.items():
+            header.set_highlight(track == self.canvas.selected_track and not self.canvas.is_strip,
+                                 track == self.canvas.open_track)
+
+    def _on_header_clicked(self, track: str) -> None:
+        if self.canvas.is_strip:
+            self.open_requested.emit(track)
+            return
+        self.canvas.selected_track = track
+        self._refresh_highlights()
+        self.canvas.update()
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._relayout()
