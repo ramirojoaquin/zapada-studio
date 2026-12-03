@@ -24,7 +24,8 @@ ICON_PATH = PROJECT_ROOT / "assets" / "zapada.svg"
 ICON_SIZE = 72
 SPONSORS_URL = "https://github.com/sponsors/ramirojoaquin"
 LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
-CREDITS_HEIGHT = 300
+# Alto mínimo de la lista de créditos: si la pantalla es baja, se achica la lista y no se pisa con el resto.
+CREDITS_MINIMUM_HEIGHT = 160
 
 
 def read_version() -> str:
@@ -135,7 +136,7 @@ class AboutDialog(QDialog):
         self.credits_scroll.setWidgetResizable(True)
         self.credits_scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.credits_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.credits_scroll.setFixedHeight(CREDITS_HEIGHT)
+        self.credits_scroll.setMinimumHeight(CREDITS_MINIMUM_HEIGHT)
         self.credits_scroll.setStyleSheet(
             "QScrollArea#AboutCredits, QWidget#AboutCreditRows { background: transparent; border: none; }")
         self.credits_scroll.setWidget(self._build_credit_rows())
@@ -154,7 +155,7 @@ class AboutDialog(QDialog):
         layout.addWidget(divider)
         layout.addWidget(credits_heading)
         layout.addWidget(self.unconfirmed_hint_label)
-        layout.addWidget(self.credits_scroll)
+        layout.addWidget(self.credits_scroll, 1)
         layout.addWidget(buttons)
 
     @property

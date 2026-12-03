@@ -1,0 +1,142 @@
+# Zapada
+
+App de escritorio para sacar temas de oído: abrís un video, un audio, un MIDI o una partitura y Zapada te muestra las
+notas, separa los instrumentos y te deja practicar con la obra a la velocidad y en el tono que quieras.
+
+![Una obra abierta en Zapada: notas que caen sobre el teclado, con las dos manos en colores distintos](docs/images/obra.png)
+
+## Qué hace
+
+- **Biblioteca de obras.** Cada obra es una carpeta con su video, su audio y todo lo que Zapada saca de ella. Se crea
+  desde una URL (yt-dlp), un archivo de video o audio, un MIDI o una partitura (PDF, imagen, MusicXML, MuseScore, MEI,
+  ABC, Humdrum).
+- **Reproductor de práctica.** Velocidad y altura independientes (Rubber Band R3), loops A y B, marcadores, cuadro a
+  cuadro instantáneo, pantalla completa y atajos de teclado para todo (`Ctrl+K` abre la paleta de comandos).
+- **Notas en pantalla.** Piano roll que se desplaza o notas que caen sobre el teclado, con mano izquierda y derecha en
+  colores distintos, espectrograma por debajo y partitura sincronizada.
+- **Transcripción.** Audio de piano a MIDI con Transkun (en GPU o en CPU), notas de cualquier pista separada con
+  Basic Pitch y golpes de cada pieza de la batería.
+- **Separación de instrumentos.** Voz, bajo, batería, guitarra, piano y otros (BS-Roformer-SW), voz principal y coros,
+  las 6 piezas de la batería (DrumSep) y hasta 53 instrumentos dentro de "otros" (Mega 53), con un mezclador por pista
+  y el modo "Yo toco" para practicar sobre la banda sin tu parte.
+- **Letra.** Versos, palabras y sílabas de la voz principal con WhisperX.
+- **Partituras.** Lectura óptica de PDF e imágenes con Audiveris y una partitura borrador desde las notas transcriptas
+  (music21 y MuseScore).
+- **Teclado MIDI.** Modo de espera: la obra avanza cuando tocás la nota que sigue.
+- **Interfaz en español y en inglés**, con el cambio de idioma al instante.
+
+![La biblioteca de obras](docs/images/biblioteca.png)
+
+## Requisitos
+
+- **Linux.** Se desarrolla y se prueba en Ubuntu 26.04 con Python 3.12. No hay versión para Windows ni macOS.
+- **GPU NVIDIA para separar instrumentos y sacar la letra.** Los modelos de separación y WhisperX corren en CUDA; se
+  probaron con una RTX 3070 de 8 GB. Sin GPU NVIDIA la app funciona igual para todo lo demás: la transcripción de piano
+  y el seguimiento de pulsos corren en CPU (unas 2 veces más rápido que el tiempo real, con 8 hilos).
+- **Espacio en disco.** El entorno de Transkun con CUDA pesa unos 5,7 GB; los pesos de los modelos de separación,
+  unos 2,6 GB más.
+- [uv](https://docs.astral.sh/uv/) para los entornos de Python.
+
+## Instalación paso a paso
+
+Los comandos son para Ubuntu; en otra distribución los paquetes tienen nombres parecidos.
+
+1. **Paquetes del sistema** (reproductor, estiramiento de audio, audio y MIDI):
+
+   ```bash
+   sudo apt install libmpv2 librubberband3 ffmpeg libportaudio2 fluidsynth fluid-soundfont-gm
+   ```
+
+2. **El código y la app:**
+
+   ```bash
+   git clone https://github.com/ramirojoaquin/zapada.git
+   cd zapada
+   uv sync
+   ./run.sh app
+   ```
+
+   Con esto ya se abre la app, se crean obras desde un video, un audio o un MIDI y se practica con ellas.
+
+3. **Sonido del piano** (opcional, recomendado): baja el piano abierto Salamander Grand Piano V3 y compila sfizz.
+   Necesita `aria2`, `cmake`, `ninja-build` y `g++`. Sin esto, los MIDI suenan con el soundfont del sistema.
+
+   ```bash
+   scripts/install-piano-sound.sh
+   ```
+
+4. **Motores**, cada uno en su entorno aislado. Instalá solo los que vayas a usar:
+
+   | Motor | Para qué | Cómo se instala |
+   | --- | --- | --- |
+   | `engines/transkun` | Audio de piano a MIDI | `cd engines/transkun && uv sync` (sin GPU NVIDIA: `scripts/build-transkun-cpu.sh`) |
+   | `engines/pitch` | Notas de una pista separada (Basic Pitch) | `cd engines/pitch && uv sync` |
+   | `engines/omr` | Partituras: lectura óptica y partitura borrador | `cd engines/omr && uv sync`, Audiveris 5.11 en `engines/omr/vendor/audiveris` y `engines/omr/install-tessdata.sh` (ver [docs/omr.md](docs/omr.md)); MuseScore 4 para el PDF |
+   | `engines/separation` | Separación de instrumentos y detección del modo | Entorno propio con `audio-separator[gpu]==0.47.1`, `einops`, `beartype`, `rotary-embedding-torch` y `PoPE-pytorch`, otro con `transformers` para CLAP; ver abajo |
+   | `engines/lyrics` | Letra de la voz principal | Entorno propio con `whisperx==3.8.6`; ver abajo |
+
+   La separación y la letra todavía usan entornos externos al repo. Se indican con variables de entorno:
+
+   | Variable | Qué apunta |
+   | --- | --- |
+   | `ZAPADA_SEPARATION_PYTHON` | Python del entorno con audio-separator |
+   | `ZAPADA_TAGGING_PYTHON` | Python del entorno con transformers (CLAP) |
+   | `ZAPADA_LYRICS_PYTHON` | Python del entorno con WhisperX |
+   | `ZAPADA_SEPARATOR_MODELS` | Carpeta de los pesos de separación (el Mega 53 se baja solo de su origen y se verifica por sha256) |
+   | `HF_HOME`, `TORCH_HOME` | Cachés de Hugging Face y de PyTorch |
+
+5. **Acceso desde el menú de aplicaciones** (opcional): `scripts/install-desktop.sh`.
+
+## Uso desde la terminal
+
+Todo lo que hace la app también se puede correr a mano con `./run.sh`:
+
+| Comando | Qué hace |
+| --- | --- |
+| `./run.sh app` | Abre la app |
+| `./run.sh fetch <url o archivo> <carpeta-obra>` | Crea una obra: baja el video, arma el proxy y el audio |
+| `./run.sh transcribe-audio <carpeta-obra>` | Audio de piano a MIDI (Transkun) |
+| `./run.sh separate-stems <carpeta-obra>` | Separa los instrumentos |
+| `./run.sh lyrics <carpeta-obra>` | Saca la letra de la voz principal |
+| `./run.sh import-score <archivo> <carpeta>` | Partitura a MusicXML, MIDI y PDF |
+
+`./run.sh` sin argumentos lista todos. La guía completa de la app y sus atajos está en [docs/app.md](docs/app.md) y el
+formato de las carpetas de obra en [docs/formats.md](docs/formats.md).
+
+## Pruebas
+
+```bash
+PYTHONPATH=src QT_QPA_PLATFORM=offscreen uv run pytest -q
+```
+
+Las pruebas corren sin ventana y sin GPU.
+
+## Licencia
+
+Zapada es software libre bajo la [GNU General Public License](LICENSE), versión 3 o (a tu elección) cualquier versión
+posterior (GPL-3.0-or-later).
+
+**Sin garantía y sin obligación de soporte.** Zapada se ofrece "tal cual", sin ninguna garantía, en la medida en que lo
+permita la ley (secciones 15 y 16 de la GPL). Es un proyecto personal: no hay obligación de dar soporte, responder
+consultas, arreglar errores ni sacar actualizaciones. Los issues y los pull requests son bienvenidos, pero se atienden
+cuando se puede.
+
+## Créditos y licencias de terceros
+
+Zapada se apoya en software, modelos y datos de otras personas. El diálogo **Acerca de Zapada** (botón ⓘ arriba a la
+derecha) lista cada componente, motor, modelo, dataset y fuente de datos con su licencia y su enlace, y marca "sin
+confirmar" lo que no se pudo verificar. El detalle de cada verificación, con la fuente consultada, está en
+[docs/licencias.md](docs/licencias.md).
+
+![El diálogo Acerca de Zapada con la licencia, las donaciones y los créditos](docs/images/acerca-de.png)
+
+Importante si pensás redistribuir Zapada o usarla con fines comerciales: algunos modelos que usa hoy no declaran
+licencia (BS-Roformer-SW, el karaoke de frazer y becruily, DrumSep) y el modelo de alineación de la letra en español,
+francés, alemán e italiano (VoxPopuli) es CC BY-NC 4.0, de uso no comercial. Los pesos no vienen en el repositorio: se
+bajan aparte. Ver [docs/licencias.md](docs/licencias.md).
+
+## Donaciones
+
+Si Zapada te sirve y querés apoyar el proyecto, podés hacerlo en
+[GitHub Sponsors](https://github.com/sponsors/ramirojoaquin). Las donaciones son voluntarias y no compran soporte:
+ayudan a que el proyecto siga.
