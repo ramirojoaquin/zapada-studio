@@ -1,0 +1,140 @@
+"""Notas de una pista separada con Basic Pitch (Spotify, Apache 2.0) sobre ONNX Runtime en CPU.
+
+Corre dentro del entorno aislado de engines/pitch. Lee la pista, la pasa a mono a 22050 Hz, la corta en las ventanas
+de 2 s con solapamiento que espera el modelo y las procesa por tandas (el modelo se carga una sola vez). De las
+salidas del modelo (inicio de nota, nota y contorno) arma los eventos con la función de Basic Pitch y, para la voz,
+la curva de altura continua (zapada.pitch_curve). Escribe los eventos crudos en JSON: el filtro de rango, la voz única
+y la intensidad los aplica zapada.track_transcription en el entorno raíz (docs/formats.md, "Notas por pista").
+
+El avance sale por el protocolo de zapada.progress (el que lanza el motor pone src/ en el PYTHONPATH). El plan lo
+anuncia quien lanza el motor; acá solo se informan los pasos load-model, read-audio, transcribe y find-notes.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from importlib import metadata
+import logging
+import sys
+from pathlib import Path
+
+import numpy as np
+import onnxruntime
+import soundfile
+import soxr
+
+from zapada.errors import CodedError, run_cli
+from zapada.pitch_curve import build_pitch_curve
+from zapada.progress import ProgressReporter
+
+# El paquete avisa al importarse que faltan TensorFlow, CoreML y TFLite: acá se usa solo su modelo ONNX.
+logging.getLogger().setLevel(logging.ERROR)
+from basic_pitch import FilenameSuffix, build_icassp_2022_model_path  # noqa: E402
+from basic_pitch.constants import ANNOTATIONS_FPS, AUDIO_N_SAMPLES, AUDIO_SAMPLE_RATE, FFT_HOP  # noqa: E402
+from basic_pitch.inference import unwrap_output  # noqa: E402
+from basic_pitch.note_creation import model_frames_to_time, model_output_to_notes  # noqa: E402
+
+# El modelo nmp.onnx de la rueda oficial de basic-pitch 0.4.0 en PyPI.
+MODEL_SHA256 = "2c3c1d144bfa61ad236e92e169c13535c880469a12a047d4e73451f2c059a0ec"
+INPUT_NAME = "serving_default_input_2:0"
+OUTPUT_NAMES = {"note": "StatefulPartitionedCall:1", "onset": "StatefulPartitionedCall:2",
+                "contour": "StatefulPartitionedCall:0"}
+# Cuadros de solapamiento entre ventanas, los mismos que usa basic_pitch.inference.predict.
+OVERLAP_FRAMES = 30
+# Ventanas por tanda: 16 midió lo mismo que 32 con menos memoria (306 s de audio en 1,1 s con 8 hilos).
+BATCH_WINDOWS = 16
+# Umbrales y largo mínimo de nota (los de Basic Pitch por omisión salvo el largo: 80 ms en lugar de 128 ms, para no
+# perder las corcheas rápidas del bajo).
+ONSET_THRESHOLD = 0.5
+FRAME_THRESHOLD = 0.3
+MIN_NOTE_SECONDS = 0.08
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as model_file:
+        for block in iter(lambda: model_file.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def load_model() -> onnxruntime.InferenceSession:
+    path = Path(build_icassp_2022_model_path(FilenameSuffix.onnx))
+    if not path.is_file() or file_sha256(path) != MODEL_SHA256:
+        raise CodedError("pitch-model-invalid", path=str(path))
+    return onnxruntime.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+
+
+def read_audio(path: Path) -> np.ndarray:
+    samples, sample_rate = soundfile.read(str(path), dtype="float32", always_2d=True)
+    return soxr.resample(samples.mean(axis=1), sample_rate, AUDIO_SAMPLE_RATE).astype(np.float32)
+
+
+def cut_windows(audio: np.ndarray) -> np.ndarray:
+    """Ventanas de AUDIO_N_SAMPLES con el mismo relleno y salto que basic_pitch.inference.get_audio_input."""
+    overlap = OVERLAP_FRAMES * FFT_HOP
+    hop = AUDIO_N_SAMPLES - overlap
+    padded = np.concatenate([np.zeros(overlap // 2, dtype=np.float32), audio])
+    starts = range(0, len(padded), hop)
+    windows = np.zeros((len(starts), AUDIO_N_SAMPLES, 1), dtype=np.float32)
+    for index, start in enumerate(starts):
+        window = padded[start:start + AUDIO_N_SAMPLES]
+        windows[index, :len(window), 0] = window
+    return windows
+
+
+def run_model(session: onnxruntime.InferenceSession, windows: np.ndarray, sample_count: int,
+              reporter: ProgressReporter) -> dict[str, np.ndarray]:
+    """Salidas del modelo para toda la pista, ya unidas como las devuelve basic_pitch.inference.run_inference."""
+    names = list(OUTPUT_NAMES)
+    outputs: dict[str, list[np.ndarray]] = {name: [] for name in names}
+    total = len(windows)
+    for first in range(0, total, BATCH_WINDOWS):
+        results = session.run([OUTPUT_NAMES[name] for name in names], {INPUT_NAME: windows[first:first + BATCH_WINDOWS]})
+        for name, result in zip(names, results):
+            outputs[name].append(result)
+        reporter.update("transcribe", min(total, first + BATCH_WINDOWS), total, "segments")
+    return {name: unwrap_output(np.concatenate(parts), sample_count, OVERLAP_FRAMES) for name, parts in outputs.items()}
+
+
+def find_events(model_output: dict[str, np.ndarray]) -> list[dict]:
+    _, events = model_output_to_notes(model_output, onset_thresh=ONSET_THRESHOLD, frame_thresh=FRAME_THRESHOLD,
+                                      min_note_len=max(1, round(MIN_NOTE_SECONDS * ANNOTATIONS_FPS)),
+                                      include_pitch_bends=False, melodia_trick=True)
+    return [{"pitch": int(pitch), "start": round(float(start), 4), "end": round(float(end), 4),
+             "amplitude": round(float(amplitude), 4)} for start, end, pitch, amplitude, _ in events]
+
+
+def transcribe(audio_path: Path, output_path: Path, has_curve: bool, reporter: ProgressReporter) -> None:
+    with reporter.step("load-model"):
+        session = load_model()
+    with reporter.step("read-audio"):
+        audio = read_audio(audio_path)
+    with reporter.step("transcribe"):
+        windows = cut_windows(audio)
+        reporter.update("transcribe", 0, len(windows), "segments")
+        model_output = run_model(session, windows, len(audio), reporter)
+    with reporter.step("find-notes"):
+        payload = {"engine": "basic-pitch", "engine_version": metadata.version("basic-pitch"),
+                   "events": find_events(model_output)}
+        if has_curve:
+            contour = model_output["contour"]
+            payload["pitch_curve"] = build_pitch_curve(contour, model_frames_to_time(contour.shape[0]))
+        temporary = output_path.with_name(output_path.name + ".tmp")
+        temporary.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        temporary.replace(output_path)
+
+
+def main(arguments: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="transcribe_pitch", description="Notas de una pista con Basic Pitch")
+    parser.add_argument("audio", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--curve", action="store_true", help="también la curva de altura continua (voces)")
+    options = parser.parse_args(arguments)
+    transcribe(options.audio, options.output, options.curve, ProgressReporter())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(run_cli(lambda: main(sys.argv[1:])))

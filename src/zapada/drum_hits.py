@@ -18,6 +18,7 @@ las de `instruments/data/percussion_pieces.toml`.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -295,13 +296,19 @@ def name_hits(samples: np.ndarray, sample_rate: int, stem: str, found: Candidate
             for onset, note, level in zip(found.onsets, gm_notes, found.levels)]
 
 
-def detect_kit_hits(stems: dict[str, tuple[np.ndarray, int]]) -> dict[str, tuple[list[DrumHit], float]]:
+def detect_kit_hits(stems: dict[str, tuple[np.ndarray, int]],
+                    on_stem_read: Callable[[int, int], None] | None = None) -> dict[str, tuple[list[DrumHit], float]]:
     """Golpes de cada pista de DrumSep (nombre a muestras mono y frecuencia), sin el eco de las otras piezas. Devuelve
-    por pista sus golpes y su nivel de referencia en dBFS (para la intensidad)."""
+    por pista sus golpes y su nivel de referencia en dBFS (para la intensidad). `on_stem_read(hechas, total)` avisa
+    cada pista analizada (lo que más tarda)."""
     unknown = sorted(set(stems) - set(LANE_BY_STEM))
     if unknown:
         raise ValueError(f"pistas de batería desconocidas: {unknown}")
-    candidates = {stem: find_candidates(samples, sample_rate) for stem, (samples, sample_rate) in stems.items()}
+    candidates = {}
+    for stem, (samples, sample_rate) in stems.items():
+        candidates[stem] = find_candidates(samples, sample_rate)
+        if on_stem_read is not None:
+            on_stem_read(len(candidates), len(stems))
     results = {}
     for stem, found in suppress_bleed(candidates).items():
         samples, sample_rate = stems[stem]

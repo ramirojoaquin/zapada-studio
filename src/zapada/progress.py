@@ -25,7 +25,7 @@ from zapada.errors import ErrorInfo
 PREFIX = "@@zapada-progress "
 EVENTS = ("plan", "start", "progress", "done", "skip", "fail", "ready", "device")
 DEVICES = ("gpu", "cpu")
-UNITS = ("bytes", "seconds", "frames", "segments", "blocks", "tiles", "sheets")
+UNITS = ("bytes", "seconds", "frames", "segments", "blocks", "tiles", "sheets", "tracks")
 MIN_INTERVAL_SECONDS = 0.2
 RATE_SMOOTHING = 0.3
 

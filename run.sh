@@ -22,6 +22,7 @@ zapada: sacar piezas de piano desde videos
   set-tempo <carpeta-obra> <negras-por-minuto>     Cambia el tempo de una obra de partitura y vuelve a renderizar su audio
   score <carpeta-obra> [fuente]                    MIDI a MusicXML y PDF (borrador)
   mix-proxy <carpeta-obra> --output <archivo> ...  Renderiza la mezcla de pistas actual a un proxy (Optimizar)
+  transcribe-track <carpeta-obra> --track <pista> --instrument <id>  Notas de una pista separada según su instrumento
 USAGE
 }
 
@@ -40,6 +41,7 @@ case "$cmd" in
   set-tempo)        exec "$PY" -m zapada.set_tempo "$@" ;;
   score)            exec "$TOOL_DIR/engines/omr/score.sh" "$@" ;;
   mix-proxy)        exec "$PY" -m zapada.mix_proxy "$@" ;;
+  transcribe-track) exec "$PY" -m zapada.track_transcription "$@" ;;
   -h|--help|help)   usage ;;
   *) echo "Comando desconocido: $cmd" >&2; usage; exit 1 ;;
 esac

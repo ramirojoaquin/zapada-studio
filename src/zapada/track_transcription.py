@@ -1,0 +1,299 @@
+"""Etapa transcribe-track (TRN-06): las notas de una pista separada, a pedido, según la ficha de su instrumento.
+
+`./run.sh transcribe-track <obra> --track <pista> --instrument <id-de-ficha>` escribe
+`Transcripcion/midi/track-<pista>.notes.json` y su entrada en `Transcripcion/midi/tracks.json` (docs/formats.md, "Notas
+por pista"). Según la ficha:
+
+- Batería (`drum-kit`): golpes por pieza sobre las 6 pistas de DrumSep, en este proceso (zapada.drum_hits).
+- Con altura: Basic Pitch en su propio entorno (engines/pitch, un subproceso cuyos eventos de progreso se reenvían);
+  acá se descartan las notas fuera del rango de la ficha, se deja una sola voz en los monofónicos y la amplitud pasa a
+  intensidad MIDI. Las voces suman la curva de altura continua (TRN-05).
+
+No es parte del pipeline: la encola la app desde la fila de la pista o el menú Parte (zapada.parts).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from collections import deque
+from collections.abc import Callable
+from datetime import datetime
+from pathlib import Path
+
+from zapada import drum_hits, stems
+from zapada.errors import CodedError, run_cli
+from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
+from zapada.instruments.model import Instrument
+from zapada.notes_io import MAX_PITCH, MIN_PITCH, note_entry, sort_notes, write_text_atomically
+from zapada.pitch_curve import limit_curve
+from zapada.progress import PlannedStep, ProgressReporter, parse_line
+from zapada.work import WorkPaths, load_work
+
+STAGE_ID = "transcribe-track"
+SOURCE_PREFIX = "track-"
+MANIFEST_NAME = "tracks.json"
+MANIFEST_VERSION = 1
+DRUM_TRACK = "drums"
+DRUM_KIT = "drum-kit"
+MONOPHONIC = "monophonic"
+POLYPHONIC = "polyphonic"
+DRUM_HITS = "drum-hits"
+# Versión de la regla de golpes de zapada.drum_hits: cambia si cambia lo que detecta.
+DRUM_ENGINE_VERSION = "1"
+PITCH_ENGINE = "basic-pitch"
+# Familias y fichas que tocan una nota a la vez (el resto de las que tienen altura se transcribe polifónico).
+MONOPHONIC_FAMILIES = frozenset({"bowed", "woodwind", "brass", "harmonica", "voice"})
+MONOPHONIC_INSTRUMENTS = frozenset({"bass-4-string", "bass-5-string", "bass-6-string", "fretless-bass", "timpani"})
+POLYPHONIC_INSTRUMENTS = frozenset({"choir"})
+# Una sola voz: dos notas que arrancan a menos de 30 ms son la misma (queda la más fuerte); una nota que arranca
+# corta a la anterior, salvo que caiga entera adentro y tenga menos de la mitad de su intensidad (un armónico).
+SIMULTANEOUS_SECONDS = 0.03
+OVERTONE_VELOCITY_RATIO = 0.5
+MIN_NOTE_SECONDS = 0.05
+MAX_VELOCITY = 127
+PITCH_ENGINE_DIR = Path(__file__).resolve().parents[2] / "engines" / "pitch"
+SOURCE_DIR = Path(__file__).resolve().parents[1]
+ENGINE_DETAIL_LINES = 20
+
+PitchEngine = Callable[[Path, Path, bool, ProgressReporter], dict]
+
+
+def track_source(track: str) -> str:
+    return f"{SOURCE_PREFIX}{track}"
+
+
+def track_notes_file(paths: WorkPaths, track: str) -> Path:
+    return paths.notes_file(track_source(track))
+
+
+def manifest_file(paths: WorkPaths) -> Path:
+    return paths.midi_dir / MANIFEST_NAME
+
+
+def transcription_mode(instrument: Instrument) -> str | None:
+    """Cómo se transcribe una ficha: monophonic, polyphonic, drum-hits, o None si no tiene cómo (percusión sin altura
+    que no es la batería)."""
+    if instrument.id == DRUM_KIT:
+        return DRUM_HITS
+    if instrument.range_low is None and instrument.family == "percussion":
+        return None
+    if instrument.id in POLYPHONIC_INSTRUMENTS:
+        return POLYPHONIC
+    if instrument.family in MONOPHONIC_FAMILIES or instrument.id in MONOPHONIC_INSTRUMENTS:
+        return MONOPHONIC
+    return POLYPHONIC
+
+
+def is_drum_track(track: str) -> bool:
+    return track == DRUM_TRACK or track in stems.STEMS_FROM_DRUMS
+
+
+def read_tracks_manifest(paths: WorkPaths) -> dict:
+    """tracks.json como diccionario; uno vacío si la obra todavía no transcribió pistas."""
+    path = manifest_file(paths)
+    if not path.is_file():
+        return {"version": MANIFEST_VERSION, "tracks": {}}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise CodedError("tracks-manifest-unreadable", str(error), path=str(path)) from error
+    if not isinstance(payload, dict) or payload.get("version") != MANIFEST_VERSION or not isinstance(
+            payload.get("tracks"), dict):
+        raise CodedError("tracks-manifest-unreadable", "versión o forma inesperada", path=str(path))
+    return payload
+
+
+def record_track(paths: WorkPaths, track: str, entry: dict) -> None:
+    """Agrega o reemplaza la entrada de una pista en tracks.json (escritura atómica; las demás quedan igual)."""
+    manifest = read_tracks_manifest(paths)
+    manifest["tracks"][track] = entry
+    write_text_atomically(manifest_file(paths), json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
+
+
+def filter_range(notes: list[dict], low: int | None, high: int | None) -> tuple[list[dict], int]:
+    """Las notas dentro del rango (en altura real) y cuántas se descartaron; sin rango, el del formato (21 a 108)."""
+    floor = MIN_PITCH if low is None else max(MIN_PITCH, low)
+    ceiling = MAX_PITCH if high is None else min(MAX_PITCH, high)
+    kept = [note for note in notes if floor <= note["pitch"] <= ceiling]
+    return kept, len(notes) - len(kept)
+
+
+def reduce_to_one_voice(notes: list[dict]) -> list[dict]:
+    """Una nota a la vez (ver SIMULTANEOUS_SECONDS y OVERTONE_VELOCITY_RATIO); las que quedan muy cortas se van."""
+    kept: list[dict] = []
+    for note in sorted(notes, key=lambda note: (note["start"], -note["velocity"])):
+        if kept:
+            previous = kept[-1]
+            if note["start"] - previous["start"] < SIMULTANEOUS_SECONDS:
+                if note["velocity"] > previous["velocity"]:
+                    kept[-1] = note
+                continue
+            if note["start"] < previous["end"]:
+                is_overtone = (note["end"] <= previous["end"]
+                               and note["velocity"] < OVERTONE_VELOCITY_RATIO * previous["velocity"])
+                if is_overtone:
+                    continue
+                kept[-1] = {**previous, "end": note["start"]}
+        kept.append(note)
+    return [note for note in kept if note["end"] - note["start"] >= MIN_NOTE_SECONDS]
+
+
+def velocity_from_amplitude(amplitude: float) -> int:
+    """Intensidad MIDI de la amplitud de Basic Pitch (0 a 1), la misma cuenta que usa Basic Pitch al escribir MIDI."""
+    return int(min(MAX_VELOCITY, max(1, round(MAX_VELOCITY * amplitude))))
+
+
+def events_to_notes(events: list[dict]) -> list[dict]:
+    return [{"pitch": int(event["pitch"]), "start": float(event["start"]), "end": float(event["end"]),
+             "velocity": velocity_from_amplitude(float(event["amplitude"])), "hand": None}
+            for event in events if event["end"] > event["start"]]
+
+
+def write_track_notes(path: Path, source: str, notes: list[dict], pitch_curve: dict | None) -> None:
+    """notes.json de una pista: el formato de siempre, sin pedal, más la curva de altura si es una voz."""
+    payload = {"version": 1, "source": source, "notes": [note_entry(note) for note in sort_notes(notes)], "pedal": []}
+    if pitch_curve is not None:
+        payload["pitch_curve"] = pitch_curve
+    write_text_atomically(path, json.dumps(payload, ensure_ascii=False, indent=1))
+
+
+def run_pitch_engine(audio: Path, output: Path, has_curve: bool, reporter: ProgressReporter) -> dict:
+    """Corre engines/pitch/transcribe_pitch.py y devuelve lo que escribió. Sus eventos de progreso se reenvían; el
+    resto de su salida va al log. Si sale mal sin haber informado la falla, la informa acá sobre el paso en curso."""
+    python = PITCH_ENGINE_DIR / ".venv" / "bin" / "python"
+    if not python.is_file():
+        raise CodedError("command-not-run", str(python), tool="engines/pitch")
+    environment = {**os.environ, "PYTHONWARNINGS": "ignore",
+                   "PYTHONPATH": os.pathsep.join(filter(None, (str(SOURCE_DIR), os.environ.get("PYTHONPATH"))))}
+    command = [str(python), str(PITCH_ENGINE_DIR / "transcribe_pitch.py"), str(audio), str(output)]
+    command += ["--curve"] if has_curve else []
+    current_step, has_failed = "load-model", False
+    last_lines: deque[str] = deque(maxlen=ENGINE_DETAIL_LINES)
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                          env=environment) as engine:
+        for line in engine.stdout:
+            event = parse_line(line)
+            if event is None:
+                sys.stdout.write(line)
+                last_lines.append(line.rstrip())
+                continue
+            reporter.forward(event)
+            if event.get("event") == "start":
+                current_step = event["step"]
+            has_failed = has_failed or event.get("event") == "fail"
+    if engine.returncode != 0:
+        if not has_failed:
+            reporter.fail(current_step, CodedError("pitch-engine-failed", "\n".join(last_lines),
+                                                   exit_code=engine.returncode).info)
+        raise CodedError("pitch-engine-failed", exit_code=engine.returncode)
+    return json.loads(output.read_text(encoding="utf-8"))
+
+
+def find_instrument(instrument_id: str) -> Instrument:
+    try:
+        return load_catalog().get(instrument_id)
+    except InstrumentNotFoundError as error:
+        raise CodedError("instrument-unknown", str(error), instrument=instrument_id) from error
+
+
+def check_track(paths: WorkPaths, track: str, instrument: Instrument) -> tuple[str, dict[str, Path]]:
+    """El modo de transcripción y los archivos de las pistas que hay que leer (nombre a ruta); CodedError si la pista
+    o la ficha no sirven."""
+    manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
+    mode = transcription_mode(instrument)
+    if manifest is None or (manifest.entry(track) is None and track != DRUM_TRACK):
+        raise CodedError("track-missing", track=track)
+    if mode is None or (mode == DRUM_HITS) != is_drum_track(track):
+        raise CodedError("instrument-not-transcribable", instrument=instrument.id, track=track)
+    if mode != DRUM_HITS:
+        if not stems.is_stem_audible(manifest, track):
+            raise CodedError("track-silent", track=track)
+        return mode, {track: paths.stems_dir / manifest.entry(track).file}
+    if track == DRUM_TRACK and manifest.entry(DRUM_TRACK) is not None and not stems.is_stem_audible(manifest, track):
+        raise CodedError("track-silent", track=track)
+    if any(manifest.entry(piece) is None for piece in stems.STEMS_FROM_DRUMS):
+        raise CodedError("drums-not-separated")
+    return mode, {piece: paths.stems_dir / manifest.entry(piece).file for piece in stems.STEMS_FROM_DRUMS}
+
+
+def transcribe_drums(stem_files: dict[str, Path], track: str, reporter: ProgressReporter) -> list[dict]:
+    """Golpes de la batería entera o de una pieza; se leen siempre las 6 pistas para descartar el eco entre ellas."""
+    pieces = stems.STEMS_FROM_DRUMS
+    with reporter.step("read-audio"):
+        loaded = {}
+        for piece in pieces:
+            loaded[piece] = drum_hits.read_mono(stem_files[piece])
+            reporter.update("read-audio", len(loaded), len(pieces), "tracks")
+    with reporter.step("detect-hits"):
+        results = drum_hits.detect_kit_hits(
+            loaded, lambda done, total: reporter.update("detect-hits", done, total, "tracks"))
+    wanted = pieces if track == DRUM_TRACK else (track,)
+    return [note for piece in wanted for note in drum_hits.hits_to_notes(*results[piece])]
+
+
+def build_plan(is_drum_kit: bool) -> list[PlannedStep]:
+    """Los pasos dependen solo de si la ficha es la batería, así el plan sale antes de revisar la pista."""
+    if is_drum_kit:
+        steps = (("check-track", 1), ("read-audio", 2), ("detect-hits", 10), ("write-notes", 1))
+    else:
+        steps = (("check-track", 1), ("load-model", 1), ("read-audio", 1), ("transcribe", 10), ("find-notes", 3),
+                 ("write-notes", 1))
+    return [PlannedStep(step, weight, STAGE_ID) for step, weight in steps]
+
+
+def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: ProgressReporter,
+                     pitch_engine: PitchEngine = run_pitch_engine) -> dict:
+    """Transcribe la pista, escribe sus notas y su entrada en tracks.json, y devuelve esa entrada."""
+    started = time.monotonic()
+    reporter.plan(build_plan(instrument_id == DRUM_KIT))
+    with reporter.step("check-track"):
+        paths, _ = load_work(work_root)
+        instrument = find_instrument(instrument_id)
+        mode, stem_files = check_track(paths, track, instrument)
+    pitch_curve, dropped = None, 0
+    if mode == DRUM_HITS:
+        notes, engine, engine_version = transcribe_drums(stem_files, track, reporter), DRUM_HITS, DRUM_ENGINE_VERSION
+    else:
+        has_curve = instrument.family == "voice" and mode == MONOPHONIC
+        with tempfile.TemporaryDirectory(prefix="zapada-pitch-") as scratch:
+            raw = pitch_engine(stem_files[track], Path(scratch) / "events.json", has_curve, reporter)
+        notes, dropped = filter_range(events_to_notes(raw["events"]), instrument.range_low, instrument.range_high)
+        notes = reduce_to_one_voice(notes) if mode == MONOPHONIC else notes
+        if has_curve and raw.get("pitch_curve") is not None:
+            pitch_curve = limit_curve(raw["pitch_curve"], instrument.range_low, instrument.range_high)
+        engine, engine_version = PITCH_ENGINE, str(raw.get("engine_version", ""))
+    notes_path = track_notes_file(paths, track)
+    with reporter.step("write-notes"):
+        write_track_notes(notes_path, track_source(track), notes, pitch_curve)
+        entry = {"source": track_source(track), "file": str(notes_path.relative_to(paths.root)),
+                 "instrument": instrument.id, "mode": mode, "engine": engine, "engine_version": engine_version,
+                 "stems": list(stem_files), "notes": len(notes), "dropped_out_of_range": dropped,
+                 "seconds": round(time.monotonic() - started, 1),
+                 "created": datetime.now().replace(microsecond=0).isoformat()}
+        record_track(paths, track, entry)
+    return entry
+
+
+def build_arguments(work_root: Path, track: str, instrument_id: str) -> list[str]:
+    """Argumentos de run.sh para encolar la etapa (los usa la cola de trabajos de la app)."""
+    return [STAGE_ID, str(work_root), "--track", track, "--instrument", instrument_id]
+
+
+def main(arguments: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog=STAGE_ID, description="Transcribe una pista separada según su instrumento")
+    parser.add_argument("work", type=Path, help="carpeta de la obra")
+    parser.add_argument("--track", required=True, help="pista de stems.json (bass, lead_vocals, snare...) o drums")
+    parser.add_argument("--instrument", required=True, help="id de la ficha de instrumento")
+    options = parser.parse_args(arguments)
+    entry = transcribe_track(options.work, options.track, options.instrument, ProgressReporter())
+    print(f"Listo: {entry['file']} ({entry['notes']} notas, {entry['seconds']} s)", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_cli(lambda: main(sys.argv[1:])))
