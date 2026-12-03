@@ -11,13 +11,13 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QComboBox, QHBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QWidget
 
 from zapada.app import theme
 from zapada.app.clock import PlaybackClock
-from zapada.app.controls import IconButton, SegmentedControl
+from zapada.app.controls import FittedComboBox, IconButton, SegmentedControl
 from zapada.app.live_text import bind_call, bind_tooltip
 from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.string_notes import StringNotes, build_bowed_notes, build_fretted_notes, build_harmony, build_strums
@@ -38,7 +38,6 @@ from zapada.instruments.model import Instrument
 
 STRING_VIEWER_KINDS = {GUITAR_VIEWER: GUITAR_KIND, BASS_VIEWER: BASS_KIND, UKULELE_VIEWER: UKULELE_KIND,
                        BOWED_VIEWER: BOWED_KIND}
-COMBO_WIDTH = 150
 
 
 def default_lane(kind: str) -> str:
@@ -152,10 +151,8 @@ class StringViewerOptions(QWidget):
         for widget, values in resets:
             enable_reset_on_right_click(widget, lambda values=values: self._emit(**values))
 
-    def _combo(self, tooltip) -> QComboBox:
-        combo = QComboBox()
-        combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        combo.setMaximumWidth(COMBO_WIDTH)
+    def _combo(self, tooltip) -> FittedComboBox:
+        combo = FittedComboBox()
         bind_tooltip(combo, tooltip)
         return combo
 

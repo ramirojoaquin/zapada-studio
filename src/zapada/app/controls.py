@@ -1,11 +1,12 @@
-"""Controles propios del diseño: botones de icono, play redondo, segmentado, stepper, velocidad en línea,
-volumen, indicador de trabajos con contador y etiqueta con elipsis."""
+"""Controles propios del diseño: botones de icono, chips, combos que no se recortan, play redondo, segmentado,
+stepper, velocidad en línea, volumen, indicador de trabajos con contador y etiqueta con elipsis."""
 from __future__ import annotations
 
-from PySide6.QtCore import QRectF, QSize, Qt, Signal
+from PySide6.QtCore import QEvent, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
-    QAbstractButton, QButtonGroup, QFrame, QHBoxLayout, QLabel, QSizePolicy, QSlider, QToolButton, QWidget,
+    QAbstractButton, QButtonGroup, QComboBox, QFrame, QHBoxLayout, QLabel, QSizePolicy, QSlider, QToolButton,
+    QToolTip, QWidget,
 )
 
 from zapada.app import theme
@@ -70,7 +71,53 @@ class PanelTitleBar(QFrame):
         layout.addWidget(close_button)
 
 
-class ChipButton(QToolButton):
+class CompactToolButton(QToolButton):
+    """Botón de herramienta que en una barra compacta puede mostrar solo su ícono: el texto que deja de verse pasa
+    a la primera línea de su tooltip."""
+
+    _full_style: Qt.ToolButtonStyle | None = None
+
+    def set_icon_only(self, is_icon_only: bool) -> None:
+        """Solo el ícono, o vuelve a como estaba; un botón sin ícono conserva su texto."""
+        if is_icon_only and not self.icon().isNull() and self._full_style is None:
+            self._full_style = self.toolButtonStyle()
+            self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
+        elif not is_icon_only and self._full_style is not None:
+            self.setToolButtonStyle(self._full_style)
+            self._full_style = None
+
+    def is_icon_only(self) -> bool:
+        return self._full_style is not None
+
+    def shown_tooltip(self) -> str:
+        """El tooltip que ve la persona: con el texto del botón arriba cuando solo se ve el ícono."""
+        if self.is_icon_only() and self.text():
+            return "\n".join(text for text in (self.text(), self.toolTip()) if text)
+        return self.toolTip()
+
+    def event(self, event) -> bool:
+        if event.type() == QEvent.Type.ToolTip and self.is_icon_only():
+            QToolTip.showText(event.globalPos(), self.shown_tooltip(), self)
+            return True
+        return super().event(event)
+
+
+class FittedComboBox(QComboBox):
+    """Combo tan ancho como su opción más larga que nunca se angosta: la opción elegida se lee entera siempre (en una
+    barra que no entra, la barra se compacta o manda el combo al menú Más). Sin foco de teclado, como los botones."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
+
+    def minimumSizeHint(self) -> QSize:
+        # El mínimo de QComboBox no se recalcula al cambiar la fuente (el tema la cambia al pulir el widget) y queda
+        # más angosto que el texto: el mínimo es el tamaño que pide.
+        return self.sizeHint()
+
+
+class ChipButton(CompactToolButton):
     """Botón con texto (y opcionalmente icono) con aspecto de chip; checked se pinta en acento."""
 
     def __init__(self, text: Text = "", icon_name: str = "", tooltip: Text = "", is_checkable: bool = False,
@@ -156,7 +203,7 @@ class SegmentedControl(QFrame):
         self._group.buttonClicked.connect(self._on_clicked)
 
     def add_option(self, key: str, text: Text, tooltip: Text = "", icon_name: str = "") -> QToolButton:
-        button = QToolButton()
+        button = CompactToolButton()
         button.setCheckable(True)
         button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         button.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -177,6 +224,11 @@ class SegmentedControl(QFrame):
 
     def button(self, key: str) -> QToolButton:
         return self._buttons[key]
+
+    def set_icon_only(self, is_icon_only: bool) -> None:
+        """En una barra compacta, las opciones con ícono muestran solo el ícono (el texto pasa al tooltip)."""
+        for button in self._buttons.values():
+            button.set_icon_only(is_icon_only)
 
     def current(self) -> str:
         checked = self._group.checkedButton()
