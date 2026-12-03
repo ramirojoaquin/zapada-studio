@@ -19,6 +19,9 @@ from zapada.app.icons import icon
 from zapada.app.job_widgets import small_button
 from zapada.app.live_text import bind_text, bind_tooltip
 from zapada.app.track_visuals import instrument_icon, track_color, track_label
+from zapada.app.fingering_lines import (
+    BANDONEON_VIEWER, HARMONICA_VIEWER, SLIDE_VIEWER, VALVES_VIEWER, WOODWIND_VIEWER,
+)
 from zapada.app.viewer_catalog import (
     PIANO_VIEWER, REASON_ALREADY_SHOWN, REASON_NEEDS_PITCHES, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER,
     ViewerChoice, find_instrument, instrument_family,
@@ -31,9 +34,17 @@ VIEWER_LABELS = {
     STAFF_VIEWER: lambda: QCoreApplication.translate("Viewers", "Staff"),
     ROLL_VIEWER: lambda: QCoreApplication.translate("Viewers", "Roll"),
     TABLATURE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Tablature"),
+    WOODWIND_VIEWER: lambda: QCoreApplication.translate("Viewers", "Keys"),
+    VALVES_VIEWER: lambda: QCoreApplication.translate("Viewers", "Valves"),
+    SLIDE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Slide"),
+    HARMONICA_VIEWER: lambda: QCoreApplication.translate("Viewers", "Harmonica"),
+    BANDONEON_VIEWER: lambda: QCoreApplication.translate("Viewers", "Bandoneon"),
 }
 VIEWER_INSTRUMENTS = {PIANO_VIEWER: ("piano", "keyboard"), STAFF_VIEWER: ("staff", "generic"),
-                      ROLL_VIEWER: ("roll", "generic"), TABLATURE_VIEWER: ("tablature", "generic")}
+                      ROLL_VIEWER: ("roll", "generic"), TABLATURE_VIEWER: ("tablature", "generic"),
+                      WOODWIND_VIEWER: ("alto-sax", "woodwind"), VALVES_VIEWER: ("trumpet-bb", "brass"),
+                      SLIDE_VIEWER: ("trombone-tenor", "brass"), HARMONICA_VIEWER: ("diatonic-harmonica", "harmonica"),
+                      BANDONEON_VIEWER: ("bandoneon", "keyboard")}
 PART_ICON_SIZE = 22
 PART_MENU_WIDTH = 420
 

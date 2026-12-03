@@ -108,7 +108,16 @@ def test_los_visores_del_escenario_y_su_proporcion_van_y_vuelven(tmp_path):
     write_view_file(path, settings)
     document = json.loads(path.read_text(encoding="utf-8"))
     assert document["stage"] == {"slots": [{"viewer": "tablature", "part": "bass"}, {"viewer": "piano", "part": ""}],
-                                 "split_sizes": [420, 300], "tablature_instrument": ""}
+                                 "split_sizes": [420, 300], "tablature_instrument": "", "viewer_options": {}}
+    assert read_view_file(path) == settings
+
+
+def test_las_opciones_de_los_visores_de_digitacion_van_y_vuelven(tmp_path):
+    path = tmp_path / "view.json"
+    options = {"woodwind": {"instrument": "tenor-sax", "pitch": "concert"}, "harmonica": {"key": "G"}}
+    settings = ViewSettings(stage_slots=(StageSlot("woodwind", "other"),), viewer_options=options)
+    write_view_file(path, settings)
+    assert json.loads(path.read_text(encoding="utf-8"))["stage"]["viewer_options"] == options
     assert read_view_file(path) == settings
 
 
@@ -130,6 +139,9 @@ def test_sin_escenario_guardado_se_arma_con_los_paneles_de_antes(tmp_path):
     {"split_sizes": [0, 0]},
     {"split_sizes": [1, -2]},
     {"split_sizes": [1]},
+    {"viewer_options": {"guitar": {"instrument": "guitar"}}},
+    {"viewer_options": {"woodwind": {"instrument": 3}}},
+    {"viewer_options": ["woodwind"]},
     "piano",
 ])
 def test_un_escenario_invalido_es_un_error_explicito(tmp_path, stage):

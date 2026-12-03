@@ -28,9 +28,11 @@ DEFAULT_STATISTICS_VISIBLE = True
 MIN_LOOKAHEAD_SECONDS = 1.0
 MAX_LOOKAHEAD_SECONDS = 12.0
 DEFAULT_LOOKAHEAD_SECONDS = 4.0
-# Visores del escenario (VIS-03, VIS-04, VIS-25): el id es el de su ficha en el catálogo de instrumentos. "piano" es
-# el teclado con el rollo o la cascada; "staff", "roll" y "tablature" son los visores genéricos.
-VIEWERS = ("piano", "staff", "roll", "tablature")
+# Visores del escenario (VIS-03, VIS-04, VIS-25): "piano" es el teclado con el rollo o la cascada; "staff", "roll" y
+# "tablature" son los visores genéricos (sus fichas en el catálogo). Los de digitación (F9b, fingering_lines) leen la
+# parte en una ficha de su familia: "woodwind" (llaves), "valves" (pistones), "slide" (vara), "harmonica" y
+# "bandoneon".
+VIEWERS = ("piano", "staff", "roll", "tablature", "woodwind", "valves", "slide", "harmonica", "bandoneon")
 MAX_STAGE_SLOTS = 2
 # Proporción entre el visor de arriba y el de abajo cuando el escenario está dividido (VIS-07).
 DEFAULT_SPLIT_SIZES = (1, 1)
@@ -73,7 +75,7 @@ def legacy_stage_slots(panels: dict[str, bool]) -> tuple[StageSlot, ...]:
     return tuple(slots)
 
 
-def _parse_stage(document: dict) -> tuple[tuple[StageSlot, ...], tuple[int, int], str]:
+def _parse_stage(document: dict) -> tuple[tuple[StageSlot, ...], tuple[int, int], str, dict[str, dict[str, str]]]:
     stage = document.get("stage", {})
     if not isinstance(stage, dict):
         raise ViewStateError("view-field-invalid", field="stage", value=repr(stage))
@@ -95,7 +97,13 @@ def _parse_stage(document: dict) -> tuple[tuple[StageSlot, ...], tuple[int, int]
     tablature_instrument = stage.get("tablature_instrument", "")
     if not isinstance(tablature_instrument, str):
         raise ViewStateError("view-field-invalid", field="stage.tablature_instrument", value=repr(tablature_instrument))
-    return tuple(slots), (split_sizes[0], split_sizes[1]), tablature_instrument
+    viewer_options = stage.get("viewer_options", {})
+    if not isinstance(viewer_options, dict) or not all(
+            viewer in VIEWERS and isinstance(values, dict)
+            and all(isinstance(name, str) and isinstance(value, str) for name, value in values.items())
+            for viewer, values in viewer_options.items()):
+        raise ViewStateError("view-field-invalid", field="stage.viewer_options", value=repr(viewer_options))
+    return tuple(slots), (split_sizes[0], split_sizes[1]), tablature_instrument, viewer_options
 
 
 @dataclass
@@ -112,6 +120,8 @@ class ViewSettings:
     stage_slots: tuple[StageSlot, ...] = DEFAULT_STAGE_SLOTS
     split_sizes: tuple[int, int] = DEFAULT_SPLIT_SIZES
     tablature_instrument: str = ""  # ficha con la que lee la tablatura; vacío, la de la parte (o la guitarra)
+    # Opciones de cada visor de digitación (ficha, Escrita o Altura real, tonalidad); sin entrada, las de omisión.
+    viewer_options: dict[str, dict[str, str]] = field(default_factory=dict)
 
 
 def parse_view_document(document: dict) -> ViewSettings:
@@ -153,14 +163,15 @@ def parse_view_document(document: dict) -> ViewSettings:
     if not isinstance(staff_key, str) or (staff_key and find_key(staff_key) is None):
         raise ViewStateError("view-field-invalid", field="staff_key", value=repr(staff_key))
     if "stage" in document:
-        stage_slots, split_sizes, tablature_instrument = _parse_stage(document)
+        stage_slots, split_sizes, tablature_instrument, viewer_options = _parse_stage(document)
     else:
         stage_slots, split_sizes, tablature_instrument = legacy_stage_slots(panels), DEFAULT_SPLIT_SIZES, ""
+        viewer_options = {}
     return ViewSettings(keyboard_mode=mode, manual_alignment=manual, lookahead_seconds=lookahead,
                         roll_mode=roll_mode, is_notes_visible=is_notes_visible,
                         is_statistics_visible=is_statistics_visible, panels=panels, score_layout=score_layout,
                         staff_key=staff_key, stage_slots=stage_slots, split_sizes=split_sizes,
-                        tablature_instrument=tablature_instrument)
+                        tablature_instrument=tablature_instrument, viewer_options=viewer_options)
 
 
 def build_view_document(settings: ViewSettings) -> dict:
@@ -178,7 +189,9 @@ def build_view_document(settings: ViewSettings) -> dict:
         "staff_key": settings.staff_key,
         "stage": {"slots": [{"viewer": slot.viewer, "part": slot.part} for slot in settings.stage_slots],
                   "split_sizes": list(settings.split_sizes),
-                  "tablature_instrument": settings.tablature_instrument},
+                  "tablature_instrument": settings.tablature_instrument,
+                  "viewer_options": {viewer: dict(values) for viewer, values in settings.viewer_options.items()
+                                     if values}},
     }
 
 

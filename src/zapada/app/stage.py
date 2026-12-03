@@ -18,6 +18,7 @@ from zapada.app.controls import ChipButton, IconButton, PanelCloseButton, Segmen
 from zapada.app.icons import icon
 from zapada.app.live_text import bind_call, bind_text, bind_tooltip
 from zapada.app.falling_roll import FallingRollWidget
+from zapada.app.fingering_viewers import FingeringViewers
 from zapada.app.floating_keyboard import (
     FloatingKeyboard, PanelRect, default_rect, denormalize_rect,
 )
@@ -690,11 +691,15 @@ class Stage(QWidget):
             self.piano_splitter.addWidget(self._piano_widgets[name])
         self.roll_options = ZoomOptions()
         self.tablature_options = TablatureOptions()
+        # Visores de digitación (F9b): llaves, pistones, vara, armónica y bandoneón, con sus opciones en la barra.
+        self.fingering = FingeringViewers(clock, self)
         bodies = {PIANO_VIEWER: self.piano_splitter, STAFF_VIEWER: self.score_view, ROLL_VIEWER: self.generic_roll,
-                  TABLATURE_VIEWER: self.tablature}
+                  TABLATURE_VIEWER: self.tablature, **self.fingering.canvases}
         self.panes = {viewer: ViewerPane(viewer, bodies[viewer]) for viewer in VIEWERS}
         self.panes[ROLL_VIEWER].bar.options_layout.addWidget(self.roll_options)
         self.panes[TABLATURE_VIEWER].bar.options_layout.addWidget(self.tablature_options)
+        for viewer, options in self.fingering.option_widgets.items():
+            self.panes[viewer].bar.options_layout.addWidget(options)
         for viewer, pane in self.panes.items():
             pane.bar.part_requested.connect(lambda name=viewer: self.part_menu_requested.emit(name))
             pane.bar.viewer_requested.connect(lambda name=viewer: self.viewer_menu_requested.emit(name))
