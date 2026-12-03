@@ -1,0 +1,243 @@
+"""Cuadros de la exportación de video (VID-03): los visores del escenario dibujados fuera de pantalla con el motor de
+visores (`viewer_engine`), cuadro por cuadro, en un proceso propio y sin ventana.
+
+Cada visor que se puede exportar tiene su constructor en `OFFSCREEN_VIEWERS`: arma sus escenas fuera de pantalla con
+las notas de la parte, una sola vez por proceso. Un visor del catálogo (`view_state.VIEWERS`) sin constructor sale
+apagado en el diálogo con su motivo (`offscreen_block_reason`); hoy es el pentagrama, que se graba con Verovio y
+todavía no tiene escena fuera de pantalla. Punto de extensión de F9: cada visor de familia nuevo suma acá su
+constructor, que recibe las notas de la obra (`WorkNotes`) y la parte, y devuelve un `ViewerFrame`.
+
+`run_frame_worker` es el cuerpo de cada proceso de dibujo de `zapada.video_export`: arma el escenario una vez y
+dibuja los cuadros que le piden en el búfer compartido.
+"""
+from __future__ import annotations
+
+import logging
+import os
+import traceback
+from collections.abc import Callable
+from pathlib import Path
+
+import numpy as np
+
+from zapada.app.viewer_catalog import (
+    PIANO_VIEWER, ROLL_VIEWER, TABLATURE_VIEWER, find_instrument, is_main_part, tablature_instrument,
+)
+from zapada.app.viewer_engine import QuadFrame, StackedFrame, ViewerFrame
+from zapada.app.work_loader import NoteSourceData, read_note_source
+from zapada.errors import CodedError
+from zapada.parts import Part, available_parts
+from zapada.work import WorkPaths
+
+logger = logging.getLogger(__name__)
+
+REASON_NO_OFFSCREEN = "viewer-no-offscreen"
+PIANO_PART_ORDER = {"scroll": ("keyboard", "roll"), "falling": ("roll", "keyboard")}
+
+
+class WorkNotes:
+    """Las notas de la obra que necesitan los visores del video, leídas una vez por proceso y por fuente."""
+
+    def __init__(self, plan) -> None:
+        from zapada.app.keyboard import HandNoteIndex
+
+        self.plan = plan
+        self.paths = WorkPaths(Path(plan.work_root))
+        self.parts = {part.track: part for part in available_parts(self.paths.root)}
+        self._index_type = HandNoteIndex
+        self._sources: dict[str, tuple[NoteSourceData, object] | None] = {}
+
+    def part(self, track: str) -> Part:
+        part = self.parts.get(track)
+        if part is None:
+            raise CodedError("export-part-missing", part=track)
+        return part
+
+    def source(self, name: str) -> tuple[NoteSourceData, object] | None:
+        """Una fuente de notas (datos y su índice para dibujar); None si la obra no la tiene."""
+        if name not in self._sources:
+            notes_path = self.paths.notes_file(name)
+            if not notes_path.is_file():
+                self._sources[name] = None
+            else:
+                data = read_note_source(name, notes_path, self.paths.score_dir / f"{name}.tempo.json")
+                self._sources[name] = (data, self._index_type.from_arrays(data.arrays))
+        return self._sources[name]
+
+    def main_sources(self) -> list[tuple[str, NoteSourceData, object]]:
+        """Las fuentes de la parte principal (Fuente y Comparar del piano) que la obra tiene."""
+        loaded = [(name, self.source(name)) for name in self.plan.main_sources]
+        return [(name, *source) for name, source in loaded if source is not None]
+
+    def part_index(self, part: Part):
+        """El índice de notas de la parte (la principal: la primera fuente); None si todavía no tiene notas."""
+        if is_main_part(part):
+            sources = self.main_sources()
+            return sources[0][2] if sources else None
+        source = self.source(part.notes_source) if part.has_notes else None
+        return None if source is None else source[1]
+
+    def roll_layers(self, part: Part) -> list:
+        """Las capas del rollo: las fuentes de la obra pintadas por manos (la parte principal) o la pista en su color."""
+        from zapada.app.piano_roll import RollLayer
+        from zapada.app.track_visuals import source_color, track_color
+        from zapada.app.viewer_menus import part_label
+
+        if is_main_part(part):
+            return [RollLayer(name, index, source_color(name, is_second=position == 1), is_hand_colored=position == 0)
+                    for position, (name, _data, index) in enumerate(self.main_sources())]
+        index = self.part_index(part)
+        return [] if index is None else [RollLayer(part_label(part.track), index, track_color(part.track),
+                                                   is_hand_colored=False)]
+
+
+def build_piano_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
+    """El visor de piano: el teclado y el rollo (Scroll) o la cascada (Falling) en el orden y la proporción del modo."""
+    from zapada.app.falling_roll import OffscreenFallingRoll
+    from zapada.app.keyboard import OffscreenKeyboard
+    from zapada.app.piano_roll import OffscreenPianoRoll
+    from zapada.app.stage import visual_palette
+
+    plan = notes.plan
+    if is_main_part(part):
+        sources = notes.main_sources()
+        first = sources[0][2] if sources else None
+        second = sources[1][2] if len(sources) > 1 else None
+        pedal = sources[0][1].pedal if sources else []
+        measures = (sources[0][1].measure_times, sources[0][1].measure_numbers) if sources else None
+    else:
+        first, second, pedal, measures = notes.part_index(part), None, [], None
+    keyboard = OffscreenKeyboard()
+    keyboard.set_palette(visual_palette())
+    keyboard.set_notes(first, second)
+    keyboard.set_pedal(pedal)
+    keyboard.set_transpose(plan.transpose)
+    if plan.roll_mode == "falling":
+        roll = OffscreenFallingRoll()
+        roll.set_palette(visual_palette())
+        roll.set_notes(first, second)
+        roll.set_lookahead(plan.lookahead_seconds)
+        if measures is not None:
+            roll.set_measures(*measures)
+    else:
+        roll = OffscreenPianoRoll()
+        roll.set_layers(notes.roll_layers(part))
+    roll.set_transpose(plan.transpose)
+    scenes = {"keyboard": QuadFrame(keyboard), "roll": QuadFrame(roll)}
+    order = PIANO_PART_ORDER[plan.roll_mode]
+    return StackedFrame([scenes[name] for name in order], [float(size) for size in plan.piano_sizes])
+
+
+def build_roll_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
+    from zapada.app.piano_roll import OffscreenPianoRoll
+
+    roll = OffscreenPianoRoll()
+    roll.set_layers(notes.roll_layers(part))
+    roll.set_transpose(notes.plan.transpose)
+    return QuadFrame(roll)
+
+
+def build_tablature_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
+    """La tablatura de la parte con la ficha elegida (o la de la parte), transpuesta como suena (VIS-06, TRK-13)."""
+    from zapada.app import theme
+    from zapada.app.tablature import OffscreenTablature, TabNotes, build_tab_notes
+    from zapada.app.track_visuals import track_color
+
+    index = notes.part_index(part)
+    instrument = find_instrument(notes.plan.tablature_instrument) or tablature_instrument(part.instrument)
+    tab = TabNotes() if index is None else build_tab_notes(index.starts, index.ends, index.pitches, instrument,
+                                                           notes.plan.transpose)
+    scene = OffscreenTablature()
+    scene.set_tab(tab, instrument.strings)
+    scene.set_note_color(theme.ACCENT if is_main_part(part) else track_color(part.track))
+    return QuadFrame(scene)
+
+
+OffscreenViewerBuilder = Callable[[WorkNotes, Part], ViewerFrame]
+OFFSCREEN_VIEWERS: dict[str, OffscreenViewerBuilder] = {
+    PIANO_VIEWER: build_piano_frame,
+    ROLL_VIEWER: build_roll_frame,
+    TABLATURE_VIEWER: build_tablature_frame,
+}
+
+
+def offscreen_block_reason(viewer: str) -> str:
+    """Por qué un visor no se puede exportar todavía (vacío si se puede): no tiene escena fuera de pantalla."""
+    return "" if viewer in OFFSCREEN_VIEWERS else REASON_NO_OFFSCREEN
+
+
+class StageFrames:
+    """El escenario del video: los visores apilados con la proporción del divisor, debajo de la franja del video
+    original (que pone ffmpeg) si la hay. Arma las escenas una vez; cada cuadro solo cambia el tiempo."""
+
+    def __init__(self, plan) -> None:
+        from zapada.app import theme
+
+        self.plan = plan
+        self.background = theme.BACKGROUND
+        notes = WorkNotes(plan)
+        self.frames = [OFFSCREEN_VIEWERS[slot.viewer](notes, notes.part(slot.part)) for slot in plan.slots]
+        self.weights = [float(size) for size in plan.split_sizes[:len(self.frames)]] or [1.0]
+        if sum(self.weights) <= 0:
+            self.weights = [1.0] * len(self.frames)
+
+    def render(self, frame_index: int):
+        """El cuadro `frame_index` como QImage BGRA del tamaño del video."""
+        from PySide6.QtCore import QRectF
+        from PySide6.QtGui import QPainter
+
+        from zapada.app.viewer_engine import new_frame_image
+
+        plan = self.plan
+        image = new_frame_image(plan.width, plan.height, 1.0, self.background)
+        top = plan.stage_top()
+        if self.frames and top < plan.height:
+            painter = QPainter(image)
+            StackedFrame(self.frames, self.weights).paint_frame(
+                painter, QRectF(0, top, plan.width, plan.height - top), plan.media_seconds(frame_index))
+            painter.end()
+        return image
+
+
+def image_bytes(image) -> np.ndarray:
+    """Los píxeles BGRA de un QImage ARGB32 (el orden en memoria de un procesador little endian), sin relleno. Es una
+    vista sobre la memoria de la imagen: no sirve después de que la imagen se libera."""
+    width, height = image.width(), image.height()
+    raw = np.frombuffer(image.constBits(), dtype=np.uint8, count=image.bytesPerLine() * height)
+    return raw.reshape(height, image.bytesPerLine())[:, :width * 4]
+
+
+def start_offscreen_application():
+    """Una aplicación Qt sin ventana para dibujar (fuentes y QPainter); el idioma de la app si se pidió."""
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtGui import QGuiApplication
+
+    return QGuiApplication.instance() or QGuiApplication(["zapada-video"])
+
+
+def run_frame_worker(plan, buffer, tasks, results) -> None:
+    """Proceso de dibujo: arma el escenario una vez y dibuja los cuadros que llegan por `tasks` (índice y lugar del
+    búfer); avisa cada uno por `results`. Un error se avisa con su traza y termina el proceso."""
+    from zapada.app.work_loader import _exit_with_parent
+
+    _exit_with_parent(os.getppid())
+    application = start_offscreen_application()
+    if plan.language:
+        from zapada.app.i18n import install_language
+
+        install_language(plan.language)
+    memory = np.frombuffer(buffer, dtype=np.uint8)
+    size = plan.frame_bytes
+    try:
+        stage = StageFrames(plan)
+        while (task := tasks.get()) is not None:
+            frame_index, slot = task
+            # La vista de los píxeles vale mientras viva la imagen: se guarda en una variable hasta copiarla.
+            image = stage.render(frame_index)
+            memory[slot * size:(slot + 1) * size].reshape(plan.height, plan.width * 4)[:] = image_bytes(image)
+            results.put((frame_index, slot, ""))
+    except (CodedError, OSError, ValueError, KeyError, RuntimeError) as error:
+        logger.error("El proceso de dibujo del video falló: %s", error)
+        results.put((-1, -1, "".join(traceback.format_exception(error))))
+    finally:
+        application.quit()

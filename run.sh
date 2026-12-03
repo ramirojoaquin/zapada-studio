@@ -24,6 +24,7 @@ zapada: sacar piezas de piano desde videos
   score <carpeta-obra> [fuente]                    MIDI a MusicXML y PDF (borrador)
   mix-proxy <carpeta-obra> --output <archivo> ...  Renderiza la mezcla de pistas actual a un proxy (Optimizar)
   transcribe-track <carpeta-obra> --track <pista> --instrument <id>  Notas de una pista separada según su instrumento
+  export-video <carpeta-obra> --output <archivo.mp4> ...  Video MP4 de los visores con la mezcla actual (docs/formats.md)
 USAGE
 }
 
@@ -44,6 +45,7 @@ case "$cmd" in
   score)            exec "$TOOL_DIR/engines/omr/score.sh" "$@" ;;
   mix-proxy)        exec "$PY" -m zapada.mix_proxy "$@" ;;
   transcribe-track) exec "$PY" -m zapada.track_transcription "$@" ;;
+  export-video)     exec "$PY" -m zapada.video_export "$@" ;;
   -h|--help|help)   usage ;;
   *) echo "Comando desconocido: $cmd" >&2; usage; exit 1 ;;
 esac

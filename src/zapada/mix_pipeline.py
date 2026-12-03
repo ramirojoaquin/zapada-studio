@@ -34,6 +34,11 @@ def pitch_scale(semitones: int) -> float:
     return 2.0 ** (semitones / 12.0)
 
 
+def mix_speed(user_speed: float, pitch_semitones: int, is_coupled: bool) -> float:
+    """Velocidad real de la mezcla: la del usuario, o la que sale de la transposición en el modo acoplado."""
+    return pitch_scale(pitch_semitones) if is_coupled else clamp_speed(user_speed)
+
+
 def apply_fade_in(block: np.ndarray, frames_left: int, fade_frames: int) -> int:
     """Rampa de entrada tras un salto: aplica lo que queda de la rampa al bloque y devuelve lo que sigue quedando."""
     if frames_left <= 0:
@@ -164,7 +169,7 @@ class MixPipeline:
     @property
     def speed(self) -> float:
         """Velocidad real de la mezcla: la del usuario, o la que sale de la transposición en el modo acoplado."""
-        return pitch_scale(self.pitch_semitones) if self.is_coupled else self.user_speed
+        return mix_speed(self.user_speed, self.pitch_semitones, self.is_coupled)
 
     def _build_stage(self) -> StretchStage | ResampleStage:
         if self.is_coupled:

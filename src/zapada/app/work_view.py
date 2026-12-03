@@ -46,7 +46,7 @@ from zapada.app.stage import KEYBOARD_MODES, PIANO_PARTS, STAGE_PARTS, Stage
 from zapada.app.stage_slots import StageSlots
 from zapada.app.tablature import TabNotes, build_tab_notes
 from zapada.app.score_actions import ScoreActions, ScoreFormat
-from zapada.app.track_visuals import track_color
+from zapada.app.track_visuals import source_color, track_color
 from zapada.app.transport import TransportBar, format_precise_time
 from zapada.app.view_state import (
     DEFAULT_PARTS_VISIBLE, ROLL_MODES, VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead, read_view_file,
@@ -83,10 +83,6 @@ SIDEBAR_PAGES = (
     ("audio", "ph.headphones", "show_audio"),
     ("work", "ph.sliders-horizontal", "show_work"),
 )
-
-
-def source_color(name: str, is_second: bool):
-    return theme.COMPARE_SECOND_COLOR if is_second else theme.SOURCE_COLORS.get(name, theme.ACCENT)
 
 
 @dataclass(frozen=True)
