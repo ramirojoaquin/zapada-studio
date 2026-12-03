@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 from zapada import library, pipeline
 from zapada.app import theme
 from zapada.app.error_messages import error_text, exception_text
+from zapada.app.export_dialog import ExportContext, ExportDialog, video_job_label
 from zapada.errors import ErrorInfo
 from zapada.app.hand_editing import HandEditor
 from zapada.app.import_quality import read_quality
@@ -67,6 +68,8 @@ from zapada.hand_overrides import HandOverrideSet
 from zapada.harmony import Key, find_key
 from zapada.score_reliability import REASON_TRANSCRIBED_AUDIO, find_unreliable_reason
 from zapada.live_piano import PianoEvents, build_piano_events
+from zapada.video_export import build_arguments as export_arguments
+from zapada.pipeline import EXPORT_VIDEO_STAGE
 from zapada.work import WorkPaths, load_work
 
 logger = logging.getLogger(__name__)
@@ -151,6 +154,7 @@ class WorkView(QWidget):
         self.tablature = self.stage.tablature
         # Instrumento con el que la tablatura lee la parte; vacío, el de la parte (o la guitarra si no es de cuerdas).
         self.tablature_instrument_id = ""
+        self.export_dialog: ExportDialog | None = None
         self._tab_key: tuple | None = None
         self._tab_shift = 0
         self._my_track = ""
@@ -352,6 +356,7 @@ class WorkView(QWidget):
         toolbar_score.score_view_requested.connect(self.view_score)
         toolbar_score.score_export_requested.connect(self.export_score)
         self.actions_panel.convert_requested.connect(self.convert_to_project)
+        self.actions_panel.export_video_requested.connect(self.open_export_dialog)
         self.queue.job_finished.connect(self._on_job_finished)
         self.mix.availability_changed.connect(lambda is_available: self.sidebar.set_page_available("tracks",
                                                                                                    is_available))
@@ -442,6 +447,7 @@ class WorkView(QWidget):
             "mix_without_my_part": lambda: self.mix.request_preset(MixPreset.WITHOUT_MY_PART),
             "mix_only_my_part": lambda: self.mix.request_preset(MixPreset.ONLY_MY_PART),
             "optimize_mix": self.mix.optimize,
+            "export_video": self.open_export_dialog,
         })
         return actions
 
@@ -1524,6 +1530,39 @@ class WorkView(QWidget):
         self.message_posted.emit(message)
 
     # Trabajos y partitura.
+
+    def open_export_dialog(self) -> None:
+        """Exportar video (VID-01): el diálogo con lo que hoy muestra el escenario; al aceptar, el trabajo export-video
+        en el panel de trabajos (VID-04)."""
+        if self.paths is None:
+            return
+        self.export_dialog = ExportDialog(self._export_context(), self)
+        self.export_dialog.accepted.connect(self._enqueue_export)
+        self.export_dialog.open()
+
+    def _export_context(self) -> ExportContext:
+        controller = self.controller
+        has_loop = controller.loop_start is not None and controller.loop_end is not None
+        sizes = self.settings.splitter_sizes(self.stage.roll_mode)
+        return ExportContext(
+            work_root=self.paths.root, title=self.work_title(), parts=tuple(self.stage_slots.parts),
+            slots=self.stage.slots, my_track=self.stage_slots.my_track(),
+            has_video=self.runner.work_kind(self.paths.root) == MediaKind.VIDEO,
+            loop=(controller.loop_start, controller.loop_end) if has_loop else None,
+            speed_percent=controller.independent_speed_percent, transpose=controller.transpose_semitones,
+            is_coupled=controller.is_coupled,
+            gains=None if controller.is_original_active() else controller.current_source_gains(),
+            roll_mode=self.stage.roll_mode, lookahead_seconds=self.falling.lookahead(),
+            piano_sizes=(sizes[2], sizes[3]) if sizes else None, split_sizes=self.view_settings.split_sizes,
+            tablature_instrument=self.tablature_instrument_id, sources=tuple(self._shown_sources()),
+            language=self.settings.language)
+
+    def _enqueue_export(self) -> None:
+        request = self.export_dialog.request()
+        self.queue.enqueue(video_job_label(self.work_title()), export_arguments(request), self.paths.root,
+                           EXPORT_VIDEO_STAGE, work_title=self.work_title())
+        self.message_posted.emit(self.tr("Exporting the video to {path}: follow it in the Jobs panel").format(
+            path=request.output))
 
     def work_title(self) -> str:
         return str(self.work_document.get("title") or self.paths.root.name) if self.paths is not None else ""

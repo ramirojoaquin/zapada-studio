@@ -1198,6 +1198,56 @@
         <source>The step failed</source>
         <translation>El paso falló</translation>
     </message>
+    <message>
+        <location filename="../error_messages.py" line="102"/>
+        <source>This work has no audio to put in the video</source>
+        <translation>Esta obra no tiene audio para poner en el video</translation>
+    </message>
+    <message>
+        <location filename="../error_messages.py" line="103"/>
+        <source>This work has no original video to show above the viewers</source>
+        <translation>Esta obra no tiene video original para mostrar arriba de los visores</translation>
+    </message>
+    <message>
+        <location filename="../error_messages.py" line="104"/>
+        <source>The range from {start} s to {end} s is not inside the work</source>
+        <translation>El rango de {start} s a {end} s no está dentro de la obra</translation>
+    </message>
+    <message>
+        <location filename="../error_messages.py" line="105"/>
+        <source>Choose at least one viewer or the original video for the video</source>
+        <translation>Elegí al menos un visor o el video original para el video</translation>
+    </message>
+    <message>
+        <location filename="../error_messages.py" line="107"/>
+        <source>The {viewer} viewer cannot be drawn into a video yet</source>
+        <translation>El visor {viewer} todavía no se puede dibujar en un video</translation>
+    </message>
+    <message>
+        <location filename="../error_messages.py" line="108"/>
+        <source>The {viewer} viewer cannot show the part {part}</source>
+        <translation>El visor {viewer} no puede mostrar la parte {part}</translation>
+    </message>
+    <message>
+        <location filename="../error_messages.py" line="109"/>
+        <source>This work has no part {part}</source>
+        <translation>Esta obra no tiene la parte {part}</translation>
+    </message>
+    <message>
+        <location filename="../error_messages.py" line="110"/>
+        <source>The video encoder ({encoder}) failed</source>
+        <translation>Falló el codificador de video ({encoder})</translation>
+    </message>
+    <message>
+        <location filename="../error_messages.py" line="111"/>
+        <source>Drawing the video frames failed</source>
+        <translation>Falló el dibujo de los cuadros del video</translation>
+    </message>
+    <message>
+        <location filename="../error_messages.py" line="112"/>
+        <source>Could not save the video in {path}</source>
+        <translation>No se pudo guardar el video en {path}</translation>
+    </message>
 </context>
 <context>
     <name>FileFilters</name>
@@ -2497,6 +2547,11 @@ Detalle: {error}</translation>
         <location filename="../step_labels.py" line="22"/>
         <source>Transcribe a part</source>
         <translation>Transcribir una parte</translation>
+    </message>
+    <message>
+        <location filename="../step_labels.py" line="23"/>
+        <source>Export video</source>
+        <translation>Exportar video</translation>
     </message>
 </context>
 <context>
@@ -3994,6 +4049,11 @@ Detalle: {error}</translation>
         <source> or </source>
         <translation> o </translation>
     </message>
+    <message>
+        <location filename="../shortcuts.py" line="152"/>
+        <source>Export video</source>
+        <translation>Exportar video</translation>
+    </message>
 </context>
 <context>
     <name>Sidebar</name>
@@ -4343,6 +4403,26 @@ Detalle: {error}</translation>
         <location filename="../step_labels.py" line="76"/>
         <source>Detect the drum hits</source>
         <translation>Detectar los golpes de batería</translation>
+    </message>
+    <message>
+        <location filename="../step_labels.py" line="78"/>
+        <source>Prepare the viewers and the encoder</source>
+        <translation>Preparar los visores y el codificador</translation>
+    </message>
+    <message>
+        <location filename="../step_labels.py" line="79"/>
+        <source>Render the audio of the video</source>
+        <translation>Renderizar el audio del video</translation>
+    </message>
+    <message>
+        <location filename="../step_labels.py" line="80"/>
+        <source>Draw and encode the frames</source>
+        <translation>Dibujar y codificar los cuadros</translation>
+    </message>
+    <message>
+        <location filename="../step_labels.py" line="81"/>
+        <source>Join the image and the audio</source>
+        <translation>Unir la imagen y el audio</translation>
     </message>
 </context>
 <context>
@@ -5192,6 +5272,21 @@ Detalle: {error}</translation>
         <source>Convert to project...</source>
         <translation>Convertir en proyecto...</translation>
     </message>
+    <message>
+        <location filename="../panels.py" line="448"/>
+        <source>VIDEO</source>
+        <translation>VIDEO</translation>
+    </message>
+    <message>
+        <location filename="../panels.py" line="450"/>
+        <source>Export video...</source>
+        <translation>Exportar video...</translation>
+    </message>
+    <message>
+        <location filename="../panels.py" line="451"/>
+        <source>Makes an MP4 video with the viewers and the current mix, speed and transposition, for example a karaoke without your instrument</source>
+        <translation>Arma un video MP4 con los visores y la mezcla, la velocidad y la transposición actuales, por ejemplo un karaoke sin tu instrumento</translation>
+    </message>
 </context>
 <context>
     <name>WorkChips</name>
@@ -5492,6 +5587,222 @@ Detalle: {detail}</translation>
         <location filename="../work_view.py" line="1619"/>
         <source>Work converted to a project: {path}</source>
         <translation>Obra convertida en proyecto: {path}</translation>
+    </message>
+    <message>
+        <location filename="../work_view.py" line="1564"/>
+        <source>Exporting the video to {path}: follow it in the Jobs panel</source>
+        <translation>Exportando el video a {path}: seguilo en el panel de trabajos</translation>
+    </message>
+</context>
+<context>
+    <name>ExportDialog</name>
+    <message>
+        <location filename="../export_dialog.py" line="121"/>
+        <source>The part this viewer shows</source>
+        <translation>La parte que muestra este visor</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="141"/>
+        <source>None</source>
+        <translation>Ninguno</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="145"/>
+        <source>{viewer} (not available for video yet)</source>
+        <translation>{viewer} (todavía no disponible para video)</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="147"/>
+        <source>This viewer cannot be drawn into a video yet</source>
+        <translation>Este visor todavía no se puede dibujar en un video</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="166"/>
+        <location filename="../export_dialog.py" line="169"/>
+        <source>Export video</source>
+        <translation>Exportar video</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="171"/>
+        <location filename="../export_dialog.py" line="258"/>
+        <source>Landscape</source>
+        <translation>Horizontal</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="172"/>
+        <source>1920 x 1080, for screens and video sites</source>
+        <translation>1920 x 1080, para pantallas y sitios de video</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="174"/>
+        <source>Portrait</source>
+        <translation>Vertical</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="175"/>
+        <source>1080 x 1920, for phones</source>
+        <translation>1080 x 1920, para teléfonos</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="178"/>
+        <source>{fps} fps</source>
+        <translation>{fps} fps</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="182"/>
+        <source>Show the original video above the viewers</source>
+        <translation>Mostrar el video original arriba de los visores</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="184"/>
+        <source>This work has no video</source>
+        <translation>Esta obra no tiene video</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="187"/>
+        <location filename="../export_dialog.py" line="266"/>
+        <source>Whole work</source>
+        <translation>Obra entera</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="188"/>
+        <source>Mark a loop (L) to export only that part</source>
+        <translation>Marcá un loop (L) para exportar solo esa parte</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="197"/>
+        <source>Choose...</source>
+        <translation>Elegir...</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="211"/>
+        <source>Orientation</source>
+        <translation>Orientación</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="212"/>
+        <source>Frame rate</source>
+        <translation>Cuadros por segundo</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="213"/>
+        <source>Top viewer</source>
+        <translation>Visor de arriba</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="214"/>
+        <source>Bottom viewer</source>
+        <translation>Visor de abajo</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="215"/>
+        <source>Video</source>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="216"/>
+        <source>Range</source>
+        <translation>Rango</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="217"/>
+        <source>Save to</source>
+        <translation>Guardar en</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="226"/>
+        <source>Export</source>
+        <translation>Exportar</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="262"/>
+        <source>the viewers on the stage</source>
+        <translation>los visores del escenario</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="264"/>
+        <source>off</source>
+        <translation>apagado</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="274"/>
+        <source>Loop A-B</source>
+        <translation>Loop A-B</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="276"/>
+        <source>Loop {start} to {end}</source>
+        <translation>Loop de {start} a {end}</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="282"/>
+        <source>Audio: the original recording</source>
+        <translation>Audio: la grabación original</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="284"/>
+        <source>Audio: the current track mix (Play along, volumes and mutes)</source>
+        <translation>Audio: la mezcla de pistas actual (Yo toco, volúmenes y silencios)</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="285"/>
+        <source>at {percent}% speed</source>
+        <translation>a {percent} % de velocidad</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="287"/>
+        <source>transposed {semitones:+d} semitones</source>
+        <translation>transportado {semitones:+d} semitonos</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="290"/>
+        <source>pitch and tempo coupled</source>
+        <translation>altura y tempo acoplados</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="297"/>
+        <source>Save the video</source>
+        <translation>Guardar el video</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="298"/>
+        <source>MP4 video (*.mp4)</source>
+        <translation>Video MP4 (*.mp4)</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="314"/>
+        <source>Choose 2 different viewers</source>
+        <translation>Elegí 2 visores distintos</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="318"/>
+        <source>The {viewer} viewer cannot be drawn into a video yet</source>
+        <translation>El visor {viewer} todavía no se puede dibujar en un video</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="321"/>
+        <source>The {viewer} viewer cannot show the part {part}</source>
+        <translation>El visor {viewer} no puede mostrar la parte {part}</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="324"/>
+        <source>Choose at least one viewer or the original video</source>
+        <translation>Elegí al menos un visor o el video original</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="327"/>
+        <source>Choose where to save the video</source>
+        <translation>Elegí dónde guardar el video</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="329"/>
+        <source>Choose a folder inside your home folder (for example videos), not the home folder itself</source>
+        <translation>Elegí una carpeta dentro de tu carpeta personal (por ejemplo videos), no la carpeta personal misma</translation>
+    </message>
+    <message>
+        <location filename="../export_dialog.py" line="361"/>
+        <source>Export video: {work}</source>
+        <translation>Exportar video: {work}</translation>
     </message>
 </context>
 </TS>
