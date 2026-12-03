@@ -2,14 +2,14 @@
 
 La recolección automática de Python corre en el hilo que hace la asignación que supera el umbral, y en la app hay
 varios hilos de Python que asignan todo el tiempo: el de eventos de mpv, los que leen las respuestas del mezclador y
-del piano en vivo, el QThreadPool de fondo. Los widgets quedan en ciclos de referencias por diseño (cada lambda o
-closure conectada a una señal que menciona a su dueño, los observadores de mpv, los textos traducidos que se rehacen al
-cambiar de idioma), así que un diálogo o una vista cerrados son basura cíclica con objetos Qt adentro. Si ese ciclo lo
-libera un hilo de fondo, PySide difiere el borrado del objeto Qt al hilo principal sobre objetos que Qt ya destruyó y
-el proceso termina con segfault en Shiboken::BindingManager::runDeletionInMainThread.
+del piano en vivo, el QThreadPool de fondo. Un widget cerrado que quede en un ciclo de referencias (un hijo que guarda
+algo que menciona a su dueño) es basura cíclica con objetos Qt adentro. Si ese ciclo lo libera un hilo de fondo, PySide
+difiere el borrado del objeto Qt al hilo principal sobre objetos que Qt ya destruyó y el proceso termina con segfault
+en Shiboken::BindingManager::runDeletionInMainThread.
 
-Por eso la app apaga la recolección automática y recolecta en el hilo principal con un QTimer, por generaciones y con
-los mismos umbrales de Python: el costo es el mismo que el de la recolección automática, solo cambia el hilo."""
+La vista de obra y la ventana principal ya no dejan ciclos (docs/app.md); esto es la red para el próximo: la app apaga
+la recolección automática y recolecta en el hilo principal con un QTimer, por generaciones y con los mismos umbrales
+de Python. El costo es el mismo que el de la recolección automática, solo cambia el hilo."""
 from __future__ import annotations
 
 import gc
