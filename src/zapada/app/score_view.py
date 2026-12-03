@@ -34,8 +34,10 @@ from zapada.app.score_engraving import (
 )
 from zapada.score_reliability import REASON_LIVE_MIDI, REASON_TRANSCRIBED_AUDIO
 from zapada.app.score_timing import (
-    QuarterClock, ScoreTiming, grid_clock, interpolate_anchor, midi_clock, strip_repeat_suffix,
+    QuarterClock, ScoreTiming, ScoreTimingError, grid_clock, interpolate_anchor, midi_clock, read_tempo_grid,
+    strip_repeat_suffix,
 )
+from zapada.app.sounding_notes import DEFAULT_MINIMUM_FIGURE_SECONDS, minimum_figure_seconds
 from zapada.app.workers import LatestTask
 from zapada.errors import CodedError, ErrorInfo
 from zapada.notes_io import read_notes_file
@@ -86,6 +88,18 @@ def build_clock(timemap, sources: ScoreSources) -> QuarterClock:
     if sources.midi is not None and sources.midi.is_file():
         return midi_clock(sources.midi, end_quarter)
     return QuarterClock([0.0, end_quarter], [0.0, end_quarter / DEFAULT_TEMPO_QUARTERS_PER_SECOND])
+
+
+def read_minimum_figure(sources: ScoreSources | None) -> float:
+    """La figura mínima del pentagrama fijo (una semicorchea) al tempo del mapa de la partitura; sin mapa, o con uno
+    que no se puede leer (se registra), a 120 negras por minuto."""
+    if sources is None or sources.tempo is None or not sources.tempo.is_file():
+        return DEFAULT_MINIMUM_FIGURE_SECONDS
+    try:
+        return minimum_figure_seconds(read_tempo_grid(sources.tempo).beats)
+    except ScoreTimingError as error:
+        logger.warning("No se pudo leer el tempo de %s para el pentagrama fijo: %s", sources.tempo, error)
+        return DEFAULT_MINIMUM_FIGURE_SECONDS
 
 
 def read_score_notes(path: Path | None, timemap) -> list[dict] | None:
@@ -395,6 +409,7 @@ class ScoreView(QWidget):
         """Una obra nueva (o su partitura recién creada); si el visor se ve, la carga en el momento."""
         self.sources = sources
         self.is_generating_possible = can_generate
+        self.notes_view.set_minimum_figure(read_minimum_figure(sources))
         self._loaded.clear()
         self._requested_key = None
         self._current = None
