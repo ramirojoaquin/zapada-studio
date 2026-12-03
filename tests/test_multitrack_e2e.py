@@ -551,3 +551,20 @@ def test_open_the_selected_part_and_go_back_to_all_from_shortcuts_and_the_palett
     assert not view.is_part_open()
     run_from_palette(window, "open the selected", "Multitrack: open the selected part")
     assert view.open_part_track == "bass"
+
+
+def test_the_source_combos_show_the_open_part_in_the_piano_viewer_and_recover_the_choice(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    view = window.work_view
+    click(header(window, "piano").open_button)
+    assert view.stage.shown_viewers() == ("piano",)
+    chosen = view.source_combo.currentText()
+    assert chosen and view.source_combo.isEnabled()
+    view.stage_slots.set_slots([StageSlot("piano", "guitar")])
+    qtbot.waitUntil(lambda: view.source_combo.currentText() == "Guitar", timeout=3000)
+    assert view.compare_combo.currentText() == "Guitar"
+    assert not view.source_combo.isEnabled() and not view.compare_check.isEnabled()
+    assert view.chosen_source() == chosen
+    view.stage_slots.set_slots([StageSlot("piano", "piano")])
+    qtbot.waitUntil(lambda: view.source_combo.currentText() == chosen, timeout=3000)
+    assert view.source_combo.isEnabled() and view.source_combo.count() == len(view.available_sources)

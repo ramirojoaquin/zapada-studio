@@ -175,6 +175,7 @@ class WorkView(QWidget):
         self._tab_shift = 0
         self._first_index: HandNoteIndex | None = None
         self._my_track = ""
+        self._saved_source_choice: tuple[str, str] | None = None
         self._loop_range: tuple[float, float] | None = None
         self.keyboard = self.stage.keyboard
         toolbar = self.stage.roll_toolbar
@@ -705,6 +706,7 @@ class WorkView(QWidget):
         self._failed_sources.clear()
         self._is_sources_load_failed = False
         self._signature = ()
+        self._saved_source_choice = None
         self.source_combo.clear()
         self._score_unreliable_reason = find_unreliable_reason(kind, paths.find_original())
         self._load_view_settings()
@@ -995,7 +997,7 @@ class WorkView(QWidget):
             self.stage.drums.set_measure_times(np.array(downbeats, dtype=np.float64))
             self.multitrack.set_measures(downbeats)
             return
-        loaded = self._note_cache.get(self.source_combo.currentText())
+        loaded = self._note_cache.get(self.chosen_source())
         if loaded is None:
             self.falling.set_measures([])
             self.stage.drums.set_measure_times(np.zeros(0))
@@ -1397,8 +1399,9 @@ class WorkView(QWidget):
         self._signature = state
         self.available_sources = library.list_available_sources(self.paths)
         default = library.pick_default_source(self.available_sources, self.settings.default_source)
-        current = self.source_combo.currentText() or default
-        compare = self.compare_combo.currentText()
+        saved = self._saved_source_choice
+        current = (saved[0] if saved else self.source_combo.currentText()) or default
+        compare = saved[1] if saved else self.compare_combo.currentText()
         for combo in (self.source_combo, self.compare_combo):
             combo.blockSignals(True)
             combo.clear()
@@ -1416,6 +1419,9 @@ class WorkView(QWidget):
         self.compare_check.setEnabled(len(self.available_sources) > 1)
         if len(self.available_sources) < 2:
             self.compare_check.setChecked(False)
+        if saved:
+            self._saved_source_choice = (self.source_combo.currentText(), self.compare_combo.currentText())
+            self._show_part_in_source_combos(self.stage_slots.part_of(PIANO_VIEWER))
         tiles = SpectrogramTiles.load(self.paths.analysis_dir)
         self.roll.set_spectrogram(tiles)
         self.falling.set_spectrogram(tiles)
@@ -1424,9 +1430,9 @@ class WorkView(QWidget):
 
     def _shown_sources(self) -> list[str]:
         """Las fuentes de la obra elegidas en el visor de piano (Fuente y, si está encendido, Comparar)."""
-        names = [self.source_combo.currentText()]
+        names = [self.chosen_source()]
         if self.compare_check.isChecked():
-            names.append(self.compare_combo.currentText())
+            names.append(self.chosen_compare())
         return [name for name in names if name]
 
     def _shown_track_parts(self) -> list[Part]:
@@ -1454,10 +1460,51 @@ class WorkView(QWidget):
         cached = self._note_cache.get(name)
         return (cached is not None and cached.modified_ns == modified_ns) or self._failed_sources.get(name) == modified_ns
 
+    def chosen_source(self) -> str:
+        """La fuente de notas elegida en Fuente, aunque el combo muestre el nombre de la parte abierta."""
+        return self._saved_source_choice[0] if self._saved_source_choice else self.source_combo.currentText()
+
+    def chosen_compare(self) -> str:
+        return self._saved_source_choice[1] if self._saved_source_choice else self.compare_combo.currentText()
+
+    def _sync_source_combos(self) -> None:
+        """Con una parte que no es la de piano en el visor de piano, el rollo dibuja las notas de esa parte: Fuente
+        muestra su nombre y Fuente, Comparar y su casilla quedan quietos; al volver al piano recuperan lo elegido."""
+        part = self.stage_slots.part_of(PIANO_VIEWER)
+        if is_main_part(part):
+            if self._saved_source_choice is None:
+                return
+            source, compare = self._saved_source_choice
+            self._saved_source_choice = None
+            for combo in (self.source_combo, self.compare_combo):
+                combo.blockSignals(True)
+                combo.clear()
+                combo.addItems(list(self.available_sources))
+                combo.blockSignals(False)
+            self.source_combo.setCurrentText(source)
+            self.compare_combo.setCurrentText(compare)
+            self.compare_check.setEnabled(len(self.available_sources) > 1)
+            self.compare_combo.setEnabled(self.compare_check.isChecked())
+            self.source_combo.setEnabled(True)
+            return
+        if self._saved_source_choice is None:
+            self._saved_source_choice = (self.source_combo.currentText(), self.compare_combo.currentText())
+        self._show_part_in_source_combos(part)
+
+    def _show_part_in_source_combos(self, part: Part) -> None:
+        for combo in (self.source_combo, self.compare_combo):
+            combo.blockSignals(True)
+            combo.clear()
+            combo.addItem(part_name(part))
+            combo.blockSignals(False)
+            combo.setEnabled(False)
+        self.compare_check.setEnabled(False)
+
     def _rebuild_layers(self) -> None:
         """Las fuentes que faltan se leen en segundo plano; mientras, la barra del piano roll dice que se cargan."""
         if self.paths is None:
             return
+        self._sync_source_combos()
         missing = [name for name in self._wanted_sources() if not self._is_source_current(name)]
         if not missing:
             self._apply_layers()
@@ -1679,7 +1726,7 @@ class WorkView(QWidget):
 
     def _update_live_notes(self) -> None:
         """El piano en vivo toca la fuente principal; sus eventos se arman una vez por lectura de la fuente."""
-        loaded = self._note_cache.get(self.source_combo.currentText())
+        loaded = self._note_cache.get(self.chosen_source())
         if loaded is None:
             self._live_events = None
             self.live_piano.set_events(None)
@@ -1725,7 +1772,7 @@ class WorkView(QWidget):
 
     def cycle_source(self) -> None:
         sources = list(self.available_sources)
-        if len(sources) < 2:
+        if len(sources) < 2 or self._saved_source_choice is not None:
             return
         position = sources.index(self.source_combo.currentText()) if self.source_combo.currentText() in sources else -1
         self.source_combo.setCurrentText(sources[(position + 1) % len(sources)])
@@ -1751,7 +1798,7 @@ class WorkView(QWidget):
         self.message_posted.emit(self.tr("Listening: {mode}").format(mode=listening_label(following)))
 
     def _start_render(self) -> None:
-        source = self.source_combo.currentText()
+        source = self.chosen_source()
         if self.paths is None or not source:
             self.audio_panel.set_status(
                 lambda: translate("WorkView", "There is no note source to listen to: run a transcription first."))
