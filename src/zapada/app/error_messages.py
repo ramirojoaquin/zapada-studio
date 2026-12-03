@@ -99,6 +99,8 @@ MESSAGES: dict[str, Callable[[], str]] = {
         "Errors", "The saved track mix of this work is invalid: starting from the default mix"),
     "mix-proxy-write-failed": lambda: translate(
         "Errors", "Could not save the optimized mix in {path}"),
+    "curation-unreadable": lambda: translate(
+        "Errors", "Could not read the instruments found in Other ({path}): showing the separated tracks only"),
     "tempo-out-of-range": lambda: translate("Errors", "The tempo must be between {minimum} and {maximum} beats per minute"),
     "score-musicxml-missing": lambda: translate("Errors", "The score has no MusicXML file yet: {path}"),
     "score-unreadable": lambda: translate("Errors", "Could not read the score {name}"),
