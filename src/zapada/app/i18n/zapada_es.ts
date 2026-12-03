@@ -4,19 +4,54 @@
 <context>
     <name>AboutDialog</name>
     <message>
-        <location filename="../about_dialog.py" line="65"/>
+        <location filename="../about_dialog.py" line="83"/>
         <source>Version %1</source>
         <translation>Versión %1</translation>
     </message>
     <message>
-        <location filename="../about_dialog.py" line="67"/>
+        <location filename="../about_dialog.py" line="85"/>
         <source>Created by %1</source>
         <translation>Creado por %1</translation>
     </message>
     <message>
-        <location filename="../about_dialog.py" line="87"/>
-        <source>Built with open source software</source>
-        <translation>Hecho con software de código abierto</translation>
+        <location filename="../about_dialog.py" line="103"/>
+        <source>Zapada is free software under the %1, version 3 or (at your option) any later version.</source>
+        <translation>Zapada es software libre bajo la %1, versión 3 o (a tu elección) cualquier versión posterior.</translation>
+    </message>
+    <message>
+        <location filename="../about_dialog.py" line="104"/>
+        <source>GNU General Public License</source>
+        <translation>Licencia Pública General de GNU</translation>
+    </message>
+    <message>
+        <location filename="../about_dialog.py" line="109"/>
+        <source>It comes with absolutely no warranty, to the extent permitted by law (GPL section 15). It is a personal project: there is no obligation to provide support, fixes or updates.</source>
+        <translation>Se ofrece sin ninguna garantía, en la medida en que lo permita la ley (sección 15 de la GPL). Es un proyecto personal: no hay obligación de dar soporte, arreglos ni actualizaciones.</translation>
+    </message>
+    <message>
+        <location filename="../about_dialog.py" line="112"/>
+        <source>Support Zapada on GitHub Sponsors</source>
+        <translation>Apoyá a Zapada en GitHub Sponsors</translation>
+    </message>
+    <message>
+        <location filename="../about_dialog.py" line="117"/>
+        <source>Donations are voluntary and do not buy support. They help keep the project going.</source>
+        <translation>Las donaciones son voluntarias y no compran soporte. Ayudan a que el proyecto siga.</translation>
+    </message>
+    <message>
+        <location filename="../about_dialog.py" line="124"/>
+        <source>Built with open source software, models and data</source>
+        <translation>Hecho con software, modelos y datos abiertos</translation>
+    </message>
+    <message>
+        <location filename="../about_dialog.py" line="129"/>
+        <source>Each license was checked against its official source. &quot;Unconfirmed&quot; marks what could not be checked.</source>
+        <translation>Cada licencia se verificó en su fuente oficial. &quot;Sin confirmar&quot; marca lo que no se pudo verificar.</translation>
+    </message>
+    <message>
+        <location filename="../about_dialog.py" line="212"/>
+        <source>%1 (unconfirmed)</source>
+        <translation>%1 (sin confirmar)</translation>
     </message>
 </context>
 <context>
@@ -244,6 +279,144 @@
         <location filename="../command_palette.py" line="164"/>
         <source>Enter runs  ·  Esc closes  ·  Up and Down move</source>
         <translation>Enter ejecuta  ·  Esc cierra  ·  Arriba y Abajo recorren</translation>
+    </message>
+</context>
+<context>
+    <name>Credits</name>
+    <message>
+        <location filename="../credits.py" line="17"/>
+        <source>Application</source>
+        <translation>Aplicación</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="18"/>
+        <source>Engines</source>
+        <translation>Motores</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="19"/>
+        <source>Models</source>
+        <translation>Modelos</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="20"/>
+        <source>Lyrics alignment models (one per language)</source>
+        <translation>Modelos de alineación de la letra (uno por idioma)</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="21"/>
+        <source>Training data of the models</source>
+        <translation>Datos de entrenamiento de los modelos</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="22"/>
+        <source>Sounds, fonts and icons</source>
+        <translation>Sonidos, tipografías e íconos</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="23"/>
+        <source>Instrument data</source>
+        <translation>Datos de los instrumentos</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="28"/>
+        <source>No license declared</source>
+        <translation>Sin licencia declarada</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="29"/>
+        <source>Restricted access</source>
+        <translation>Acceso restringido</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="30"/>
+        <source>Facts only, nothing copied</source>
+        <translation>Solo hechos, nada copiado</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="31"/>
+        <source>Danish Parliament terms</source>
+        <translation>Condiciones del Parlamento danés</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="83"/>
+        <source>Piano transcription, code and the included 2.0 weights</source>
+        <translation>Transcripción de piano, código y pesos 2.0 incluidos</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="89"/>
+        <source>Notes of a separated track, code and the included ONNX model</source>
+        <translation>Notas de una pista separada, código y modelo ONNX incluido</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="96"/>
+        <source>BS-RoFormer code included in the separation engine</source>
+        <translation>Código de BS-RoFormer incluido en el motor de separación</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="116"/>
+        <source>Beat tracking, code and published weights</source>
+        <translation>Detección de pulsos, código y pesos publicados</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="121"/>
+        <source>6 stem separation; the original repository is no longer online</source>
+        <translation>Separación en 6 pistas; el repositorio original ya no está en línea</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="124"/>
+        <source>Lead and backing vocals</source>
+        <translation>Voz principal y coros</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="128"/>
+        <source>6 drum pieces; the original repository is no longer online</source>
+        <translation>6 piezas de batería; el repositorio original ya no está en línea</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="132"/>
+        <source>Instruments inside &quot;other&quot;</source>
+        <translation>Instrumentos dentro de &quot;otros&quot;</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="135"/>
+        <source>Mode detection</source>
+        <translation>Detección del modo</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="137"/>
+        <source>Lyrics</source>
+        <translation>Letra</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="141"/>
+        <source>Voice activity in WhisperX</source>
+        <translation>Actividad de voz en WhisperX</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="205"/>
+        <source>System soundfont, used if the piano is not installed</source>
+        <translation>Soundfont del sistema, si el piano no está instalado</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="209"/>
+        <source>Drawn for Zapada</source>
+        <translation>Dibujados para Zapada</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="215"/>
+        <source>Consulted to check the bandoneon layout</source>
+        <translation>Consultados para comprobar la disposición del bandoneón</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="217"/>
+        <source>Drum note numbers</source>
+        <translation>Números de nota de la batería</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="220"/>
+        <source>Written for Zapada, to be reviewed by a musician</source>
+        <translation>Escritos para Zapada, a revisar con un músico</translation>
     </message>
 </context>
 <context>
