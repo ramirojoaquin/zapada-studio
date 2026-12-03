@@ -13,6 +13,7 @@ SEPARATE_PATH = Path(__file__).resolve().parent.parent / "engines" / "separation
 def separate_module(monkeypatch):
     spec = importlib.util.spec_from_file_location("separate_under_test", SEPARATE_PATH)
     module = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, spec.name, module)
     spec.loader.exec_module(module)
     created = []
 
