@@ -15,7 +15,7 @@ from PySide6.QtWidgets import QApplication, QDialogButtonBox, QFileDialog, QMess
 
 from zapada import library, pipeline
 from zapada.app import main_window, work_loader
-from zapada.app.import_session import AUTO_CONTINUE_SECONDS, ModeQuestion
+from zapada.app.import_session import ModeQuestion
 from zapada.app.jobs import JobQueue, JobStatus
 from zapada.app.library_view import NewWorkDialog
 from zapada.app.settings import AppSettings
@@ -98,12 +98,13 @@ def queued_stages(window, session) -> list[str]:
     return [job.stage for job in session.jobs if job.stage != "fetch"]
 
 
-def run_out_the_countdown(qtbot, window, monkeypatch, session) -> None:
-    """Una detección segura sigue sola a los 10 s: se adelanta el reloj de la cola y se espera el tick de la cuenta."""
-    assert session.mode_question == ModeQuestion.COUNTDOWN
-    later = window.queue.clock() + AUTO_CONTINUE_SECONDS
-    monkeypatch.setattr(window.queue, "clock", lambda: later)
-    qtbot.waitUntil(lambda: session.mode_question == ModeQuestion.NONE, timeout=2000)
+def follow_the_detected_mode(window, session) -> None:
+    """La detección espera al usuario: "Seguir con <modo>" en el cuadro de decisión, con un clic real."""
+    assert session.mode_question == ModeQuestion.DETECTED
+    button = window.task_dialogs[session].mode_panel.dialog.continue_button
+    assert button.isVisible()
+    QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+    assert session.mode_question == ModeQuestion.NONE
 
 
 @pytest.mark.parametrize("is_url", [True, False], ids=["url", "archivo-local"])
@@ -145,7 +146,7 @@ def test_detected_band_queues_the_whole_separation_then_the_notes_of_all_tracks(
     detect_job.status = JobStatus.DONE
     window._on_job_finished(detect_job)
     assert "separate-stems" not in queued_stages(window, session)
-    run_out_the_countdown(qtbot, window, monkeypatch, session)
+    follow_the_detected_mode(window, session)
     assert "separate-stems" in queued_stages(window, session)
     assert session.has_follow_up
     separate_job = next(job for job in session.jobs if job.stage == "separate-stems")
@@ -170,7 +171,7 @@ def test_detected_piano_solo_queues_the_usual_transcription(qtbot, window, monke
     pipeline.record_mode(WorkPaths(session.root), ModeChoice(MODE_PIANO_SOLO, CHOSEN_BY_DETECTION))
     detect_job.status = JobStatus.DONE
     window._on_job_finished(detect_job)
-    run_out_the_countdown(qtbot, window, monkeypatch, session)
+    follow_the_detected_mode(window, session)
     stages = queued_stages(window, session)
     assert "transcribe-audio" in stages and "score" in stages
     assert "separate-stems" not in stages

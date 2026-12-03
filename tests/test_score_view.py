@@ -137,3 +137,36 @@ def test_segmento_apagado_se_ve_mucho_mas_tenue_que_uno_activo(qtbot) -> None:
     peak = lambda image: max(image.pixelColor(x, y).alpha() for x in range(16) for y in range(16))
     assert peak(alpha(disabled, QIcon.Mode.Disabled)) <= theme.TEXT_DISABLED.alpha() + 2
     assert peak(alpha(enabled, QIcon.Mode.Normal)) > 200
+
+
+def test_part_selector_filters_the_engraved_parts_with_real_clicks(application, tmp_path):
+    """Con clics reales: elegir una parte en el combo la graba sola; el clic derecho vuelve a todas."""
+    import json
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QContextMenuEvent
+    rows = [{"track": "right", "name": "Mano derecha", "parts": [0]},
+            {"track": "left", "name": "Mano izquierda", "parts": [1]}]
+    parts = tmp_path / "x.parts.json"
+    parts.write_text(json.dumps({"version": 1, "parts": rows}), encoding="utf-8")
+    score_view = ScoreView(PlaybackClock())
+    score_view.resize(1000, 700)
+    score_view.show()
+    score_view.set_layout("pages")
+    score_view.set_sources(ScoreSources(FIXTURE, None, None, None, parts))
+    wait_for(application, lambda: is_ready(score_view, "pages"))
+    selector = score_view.part_selector
+    assert selector.isVisible() and selector.count() == 3
+    full = score_view._current.engraved
+    assert full.part_indices is None
+    QTest.mouseClick(selector, Qt.MouseButton.LeftButton)
+    selector.hidePopup()
+    QTest.keyClick(selector, Qt.Key.Key_Down)
+    QTest.keyClick(selector, Qt.Key.Key_Down)
+    selector.activated.emit(2)
+    wait_for(application, lambda: is_ready(score_view, "pages") and score_view._current.engraved.part_indices == (1,))
+    assert len(score_view._current.engraved.pages[0].svg) < len(full.pages[0].svg)
+    application.sendEvent(selector, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(5, 5)))
+    wait_for(application, lambda: is_ready(score_view, "pages") and score_view._current.engraved.part_indices is None)
+    assert selector.currentIndex() == 0 and score_view.part_index is None
+    score_view.task.cancel()
+    score_view.close()

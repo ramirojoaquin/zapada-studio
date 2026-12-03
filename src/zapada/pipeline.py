@@ -219,6 +219,13 @@ def imported_score_source(paths: WorkPaths) -> str:
                 SCORE_NOTE_SOURCES[-1])
 
 
+def score_track_inputs(paths: WorkPaths) -> list[Path]:
+    """Las notas y las manos de las pistas transcritas (`track-*`): la partitura lleva una parte por cada una, así
+    que se rehace si alguna se vuelve a transcribir. Los archivos que no existen no cuentan."""
+    midi = paths.midi_dir
+    return [*sorted(midi.glob("track-*.notes.json")), *sorted(midi.glob("track-*.hands.json"))]
+
+
 def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
     """(salidas, entradas) de un paso; la primera salida es la que dice si el paso está hecho."""
     midi = paths.midi_dir
@@ -231,7 +238,8 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
     if stage == "score":
         source = score_source(paths) or NOTE_SOURCE_ORDER[0]
         outputs = [paths.score_dir / f"{source}.{suffix}" for suffix in ("musicxml", "pdf", "tempo.json")]
-        return outputs, [paths.notes_file(source), paths.hands_file(source)]
+        return outputs, [paths.notes_file(source), paths.hands_file(source), *score_track_inputs(paths),
+                         paths.lyrics_file]
     if stage == "detect-mode":
         return [paths.work_file], []
     if stage == "separate-stems":
