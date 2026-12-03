@@ -42,6 +42,7 @@ import mido
 import mir_eval
 import numpy as np
 
+from zapada.device import physical_core_count
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.fretted import candidate_positions
 from zapada.instruments.model import Instrument
@@ -453,7 +454,9 @@ def main(arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="bench-transcription", description=__doc__.splitlines()[0])
     parser.add_argument("datasets_dir", type=Path, help="carpeta con un directorio por set")
     parser.add_argument("output", type=Path, help="JSON con el resultado por pista y los resúmenes")
-    parser.add_argument("--jobs", type=int, default=12, help="procesos del motor (1 hilo cada uno)")
+    parser.add_argument("--jobs", type=int, default=physical_core_count(),
+                        help="procesos del motor, 1 hilo cada uno (por omisión, los núcleos físicos: los hilos SMT "
+                             "no suman, medido en docs/app.md)")
     parser.add_argument("--datasets", default=",".join(DATASET_FINDERS), help="sets a medir, separados por coma")
     parser.add_argument("--limit", type=int, default=0, help="como mucho tantas pistas por set (0: todas)")
     parser.add_argument("--match", default="", help="solo las pistas cuya clave contiene este texto")
