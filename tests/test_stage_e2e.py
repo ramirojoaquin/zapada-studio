@@ -328,21 +328,31 @@ def test_la_tablatura_lee_el_bajo_y_los_visores_vuelven_al_reabrir(qtbot, window
     assert stage.panes["tablature"].isVisible() and view.tablature.tuning == load_catalog().get("ukulele").strings
 
 
-def test_un_aviso_largo_se_recorta_en_la_barra_sin_ensancharla(qtbot):
+def test_un_aviso_largo_pasa_a_su_linea_entero_sin_ensanchar_la_barra(qtbot):
     """El aviso de un visor (el saxo sugerido, la octava corrida) no puede pedir más ancho: antes una barra de Keys con
-    su aviso pedía 1549 px y la ventana con la barra lateral abierta no bajaba de 1918 px."""
-    from zapada.app.stage import ViewerBar
-    bar = ViewerBar()
-    qtbot.addWidget(bar)
+    su aviso pedía 1549 px y la ventana con la barra lateral abierta no bajaba de 1918 px. Después se recortaba con
+    elipsis; ahora va en la fila si entra y, si no, en su propia línea debajo de los controles, entero."""
+    from layout_checks import find_cut_texts
+    from zapada.app.stage import ViewerPane
+    pane = ViewerPane("roll", QWidget())
+    qtbot.addWidget(pane)
+    bar = pane.bar
     bar.set_part("Saxo", QIcon())
     bar.set_viewer("Keys", QIcon())
-    width_without_notice = bar.minimumSizeHint().width()
+    pane.resize(500, 300)
+    pane.show()
+    qtbot.waitExposed(pane)
+    width_without_notice = bar.minimumWidth()
     notice = "Suggested: alto saxophone (calculated, may have errors) · Octave shift +1: the part does not fit " * 3
     bar.set_notice(notice)
-    bar.resize(500, 40)
-    bar.show()
-    assert bar.notice_label.isVisible()
-    assert bar.minimumSizeHint().width() <= width_without_notice + 60
-    assert bar.notice_label.toolTip() == notice and bar.notice_label.text() == notice
+    qtbot.waitUntil(lambda: bar.notice_label.wordWrap(), timeout=2000)
+    QApplication.processEvents()
+    assert bar.notice_label.isVisible() and bar.notice_label.text() == notice
+    assert bar.minimumWidth() <= width_without_notice + 60
+    assert bar.notice_label.geometry().top() >= bar.part_button.geometry().bottom()
+    assert not find_cut_texts(pane)
+    bar.set_notice("Octave shift +1")
+    qtbot.waitUntil(lambda: not bar.notice_label.wordWrap(), timeout=2000)
+    assert bar.notice_label.geometry().left() > bar.viewer_button.geometry().right()
     bar.set_notice("")
     assert not bar.notice_label.isVisible()

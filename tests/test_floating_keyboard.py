@@ -189,7 +189,7 @@ def test_control_del_teclado_en_la_barra_tiene_rotulo_y_no_se_compacta(qtbot):
     barra.set_keyboard_placement("floating")
     assert "Piano" in barra.keyboard_button.text()
     for nivel in range(COMPACT_LEVELS):
-        barra._apply_compact_level(nivel)
+        barra.apply_compact_level(nivel)
         assert not barra.keyboard_button.isHidden()
 
 
@@ -234,10 +234,10 @@ def test_transporte_en_pantalla_completa_nunca_oculta_el_deslizador_de_velocidad
     qtbot.addWidget(barra)
     barra.set_overlay(True)
     for nivel in range(COMPACT_LEVELS):
-        barra._apply_compact_level(nivel)
+        barra.apply_compact_level(nivel)
         assert not barra.speed_control.slider.isHidden()
     barra.set_overlay(False)
-    barra._apply_compact_level(COMPACT_LEVELS - 1)
+    barra.apply_compact_level(COMPACT_LEVELS - 1)
     assert barra.speed_control.slider.isHidden()
 
 

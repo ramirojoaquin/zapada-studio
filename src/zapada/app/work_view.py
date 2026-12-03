@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import numpy as np
-from PySide6.QtCore import QEasingCurve, QObject, QPropertyAnimation, Qt, QTimer, Signal
+from PySide6.QtCore import QEasingCurve, QObject, QPoint, QPropertyAnimation, QRect, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QGraphicsOpacityEffect, QHBoxLayout, QInputDialog, QMenu, QMessageBox, QVBoxLayout, QWidget,
 )
@@ -1135,6 +1135,15 @@ class WorkView(QWidget):
         frame.place_overlays()
         self._on_overlay_activity()
         self.state_changed.emit()
+
+    def toast_area(self, window: QWidget) -> QRect:
+        """Dónde van los avisos, en coordenadas de `window`: el escenario, que abajo a la derecha solo tiene el
+        contenido de los visores. Afuera quedan el transporte y la barra lateral (abajo del panel Pistas están
+        Optimizar y su estado); en pantalla completa, el transporte que flota sobre el video."""
+        area = QRect(self.stage.mapTo(window, QPoint(0, 0)), self.stage.size())
+        if self.is_fullscreen:
+            area.setBottom(self.transport.mapTo(window, QPoint(0, 0)).y() - 1)
+        return area
 
     def _on_overlay_activity(self) -> None:
         if not self.is_fullscreen:

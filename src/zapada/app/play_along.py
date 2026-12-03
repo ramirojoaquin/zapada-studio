@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from PySide6.QtCore import QPoint, QRectF, QSize, Qt, Signal
+from PySide6.QtCore import QEvent, QPoint, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QIcon, QKeyEvent, QPainter
 from PySide6.QtWidgets import (
     QAbstractButton, QCheckBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea, QSlider,
@@ -20,7 +20,7 @@ from zapada.app import theme
 from zapada.app.controls import SegmentedControl
 from zapada.app.data_names import instrument_name
 from zapada.app.icons import icon, solid_icon
-from zapada.app.live_text import bind_call, bind_text
+from zapada.app.live_text import bind_call
 from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.track_visuals import (
     FAMILIES, family_label, instrument_icon, node_color, node_icon, node_label, part_label, track_icon, track_label,
@@ -267,10 +267,28 @@ class PlayAlongPopover(QFrame):
 
     def popup_below(self, anchor: QWidget) -> None:
         self.notice.hide()
+        self.fit_height()
         position = anchor.mapToGlobal(QPoint(anchor.width() - self.width(), anchor.height() + theme.SPACE_1))
         self.move(position)
         self.show()
         self.setFocus()
+
+    def fit_height(self) -> None:
+        """El alto que pide el contenido con el ancho fijo del panel. Una ventana solo respeta el mínimo de su layout,
+        que no cuenta los textos que saltan de línea: con el subtítulo en 2 líneas (en castellano, o al cambiar de
+        idioma) el layout apretaba la lista y "Cualquier instrumento (75)" asomaba debajo de "MI PARTE SUENA"."""
+        layout = self.layout()
+        layout.activate()
+        height = layout.heightForWidth(self.width()) if layout.hasHeightForWidth() else self.sizeHint().height()
+        if height != self.height():
+            self.resize(self.width(), max(height, self.minimumHeight()))
+
+    def event(self, event) -> bool:
+        """Si el contenido cambia de alto con el panel abierto (un aviso, otro idioma), el panel se reacomoda."""
+        is_handled = super().event(event)
+        if event.type() == QEvent.Type.LayoutRequest and self.isVisible():
+            self.fit_height()
+        return is_handled
 
     # Teclado: 1 a 6 eligen pista, Y prende o apaga, Esc cierra (con el buscador enfocado, las teclas son texto).
 

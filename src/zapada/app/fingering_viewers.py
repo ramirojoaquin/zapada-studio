@@ -17,14 +17,14 @@ from collections import OrderedDict
 from dataclasses import dataclass
 
 import numpy as np
-from PySide6.QtCore import QLocale, QObject, QRectF, QSize, Qt, Signal
+from PySide6.QtCore import QLocale, QObject, QRectF, QSize, Signal
 from PySide6.QtGui import QColor, QFont, QImage, QMouseEvent, QPainter, QWheelEvent
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QSizePolicy, QWidget
 
 from zapada.app import theme
 from zapada.app.clock import PlaybackClock
 from zapada.app.data_names import instrument_name, relabel_combo
-from zapada.app.controls import SegmentedControl
+from zapada.app.controls import FittedComboBox, SegmentedControl
 from zapada.app.fingering_diagrams import (
     PanelContext, direction_color, harmonica_text, paint_panel, valves_text,
 )
@@ -265,8 +265,7 @@ class FingeringOptions(QWidget):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(theme.SPACE_2)
-        self.instrument_combo = QComboBox()
-        self.instrument_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.instrument_combo = FittedComboBox()
         bind_tooltip(self.instrument_combo, lambda: translate("FingeringViewers", "Instrument the part is read on"))
         for instrument in viewer_instruments(viewer):
             self.instrument_combo.addItem(instrument.name, instrument.id)
@@ -291,8 +290,7 @@ class FingeringOptions(QWidget):
             layout.addWidget(self.pitch_mode)
         self.key_combo: QComboBox | None = None
         if viewer == HARMONICA_VIEWER:
-            self.key_combo = QComboBox()
-            self.key_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            self.key_combo = FittedComboBox()
             bind_tooltip(self.key_combo, lambda: translate("FingeringViewers", "Key of the harmonica"))
             self.key_combo.addItem("", "")
             for key_name in KEY_NAMES:

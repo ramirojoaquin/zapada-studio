@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from zapada.app import theme
-from zapada.app.controls import ElidedLabel, IconButton, SegmentedControl
+from zapada.app.controls import IconButton, SegmentedControl
 from zapada.app.curation_widgets import CurationSection
 from zapada.app.icons import icon
 from zapada.app.live_text import Text, bind_call, bind_text, translate
@@ -166,14 +166,17 @@ class TrackRow(QFrame):
             self.icon_label.setFixedSize(CHILD_DOT_SIZE, CHILD_DOT_SIZE)
             self.icon_label.setStyleSheet(f"background: {color.name()}; border-radius: {CHILD_DOT_SIZE // 2}px;")
         self.icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        # Nombre y detalle se recortan con elipsis: M, S, volumen y notas entran siempre en el ancho de la barra.
-        self.name_label = ElidedLabel()
+        # Nombre y detalle saltan de línea en vez de recortarse (los de hoy entran en 2): M, S, volumen y notas entran
+        # siempre en el ancho de la barra y el texto se lee entero. El tooltip de los dos repite el texto completo.
+        self.name_label = QLabel()
         self.name_label.setObjectName("TrackName")
+        self.name_label.setWordWrap(True)
         self.mine_badge = QLabel()
         self.mine_badge.setObjectName("MineBadge")
         self.mine_badge.hide()
-        self.detail_label = ElidedLabel()
+        self.detail_label = QLabel()
         self.detail_label.setObjectName("TrackDetail")
+        self.detail_label.setWordWrap(True)
         self.mute_button = make_toggle_letter(lambda: translate("TracksPanel", "M", "mute"), "MuteButton",
                                               lambda: translate("TracksPanel", "Mute this track"))
         self.solo_button = make_toggle_letter(lambda: translate("TracksPanel", "S", "solo"), "SoloButton",
@@ -192,11 +195,10 @@ class TrackRow(QFrame):
         texts = QVBoxLayout()
         texts.setContentsMargins(0, 0, 0, 0)
         texts.setSpacing(0)
-        name_row = QHBoxLayout()
-        name_row.setSpacing(theme.SPACE_1)
-        name_row.addWidget(self.name_label, 1)
-        name_row.addWidget(self.mine_badge)
-        texts.addLayout(name_row)
+        # "Yo toco" va en su línea bajo el nombre: al lado no entraba con nombres largos ni en castellano ("Toco yo")
+        # y la fila pedía más ancho que la barra, que la cortaba a la derecha.
+        texts.addWidget(self.name_label)
+        texts.addWidget(self.mine_badge, 0, Qt.AlignmentFlag.AlignLeft)
         texts.addWidget(self.detail_label)
         layout = QHBoxLayout(self)
         # Cada nivel de hijas entra un poco más (las de una familia curada quedan corridas bajo su flecha).
@@ -218,7 +220,8 @@ class TrackRow(QFrame):
             layout.addWidget(self.options_button)
         elif reserves_options:
             layout.addSpacing(CARET_SIZE + theme.SPACE_1)
-        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        # El alto lo da el ancho (nombre o detalle en 2 líneas); lo que sobra en el panel va al final de la lista.
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         self.mute_button.toggled.connect(lambda checked: self.mute_toggled.emit(self.node.id, checked))
         self.solo_button.toggled.connect(lambda checked: self.solo_toggled.emit(self.node.id, checked))
         self.volume.volume_changed.connect(lambda value: self.volume_changed.emit(self.node.id, value))
@@ -248,11 +251,13 @@ class TrackRow(QFrame):
         self._refresh_detail()
 
     def _refresh_detail(self) -> None:
-        """El detalle y, en el tooltip del nombre, el texto entero por si la elipsis lo recortó."""
+        """El detalle y, en el tooltip del nombre y del detalle, el texto entero de la fila."""
         detail = self._detail() if callable(self._detail) else self._detail
         self.detail_label.setText(detail)
         self.detail_label.setVisible(bool(detail))
-        self.name_label.setToolTip("\n".join(text for text in (self.name_label.text(), detail) if text))
+        full_text = "\n".join(text for text in (self.name_label.text(), detail) if text)
+        self.name_label.setToolTip(full_text)
+        self.detail_label.setToolTip(full_text)
 
     def apply(self, settings: TrackSettings, is_inherited_mute: bool, is_mine: bool, detail: Text) -> None:
         for button, value in ((self.mute_button, settings.is_muted or is_inherited_mute),

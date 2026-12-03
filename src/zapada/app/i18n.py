@@ -36,7 +36,23 @@ def install_language(language: str) -> bool:
     """
     is_installed = _swap_translators(language)
     notifier.changed.emit()
+    _settle_windows()
     return is_installed
+
+
+def _settle_windows() -> None:
+    """Con los textos ya en el idioma nuevo, cada ventana visible se reacomoda enseguida (compact_bar.settle_layouts).
+    Los widgets se importan acá para que el idioma se pueda instalar sin interfaz (sin QApplication no hay ventanas)."""
+    from PySide6.QtWidgets import QApplication
+
+    from zapada.app.compact_bar import settle_layouts
+
+    application = QCoreApplication.instance()
+    if not isinstance(application, QApplication):
+        return
+    for window in application.topLevelWidgets():
+        if window.isVisible():
+            settle_layouts(window)
 
 
 def _swap_translators(language: str) -> bool:

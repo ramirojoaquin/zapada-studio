@@ -8,14 +8,15 @@ from __future__ import annotations
 from PySide6.QtCore import QEasingCurve, QEvent, QPoint, QPropertyAnimation, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import (
-    QComboBox, QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QMenu, QSizePolicy, QSlider, QSplitter,
+    QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QMenu, QSlider, QSplitter,
     QStackedWidget, QToolButton, QVBoxLayout, QWidget,
 )
 
 from zapada.app import theme
 from zapada.app.clock import PlaybackClock
+from zapada.app.compact_bar import CompactBar, OverflowMenu
 from zapada.app.data_names import instrument_name, relabel_combo
-from zapada.app.controls import ChipButton, ElidedLabel, IconButton, PanelCloseButton, SegmentedControl
+from zapada.app.controls import ChipButton, FittedComboBox, IconButton, PanelCloseButton, SegmentedControl
 from zapada.app.icons import icon
 from zapada.app.live_text import bind_call, bind_text, bind_tooltip
 from zapada.app.falling_roll import FallingRollWidget
@@ -379,7 +380,15 @@ class SelectionBar(QFrame):
             self._place()
 
 
-class RollToolbar(QFrame):
+# Niveles de la barra de notas del piano: 0 entera; 1 sin los rótulos (Notas, Anticipación); 2 Comparar, Notas y
+# Espectrograma solo con su ícono; 3 también Partitura y Desplazar o Cayendo.
+ROLL_TOOLBAR_LEVELS = 4
+
+
+class RollToolbar(CompactBar):
+    """La barra de las notas del piano: fuente, comparar, notas, espectrograma, partitura, anticipación, Desplazar o
+    Cayendo, zoom y el menú. Si no entra en su ancho se compacta por niveles, como el transporte."""
+
     lookahead_requested = Signal(float)
     statistics_toggled = Signal(bool)
     close_requested = Signal()
@@ -391,12 +400,10 @@ class RollToolbar(QFrame):
         self.default_lookahead = DEFAULT_LOOKAHEAD_SECONDS
         self.setObjectName("RollToolbar")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
-        self.source_combo = QComboBox()
+        self.source_combo = FittedComboBox()
         bind_tooltip(self.source_combo, lambda: tip("cycle_source"))
-        self.source_combo.setMinimumWidth(104)
         self.compare_check = ChipButton(lambda: self.tr("Compare"), "ph.git-diff", lambda: tip("toggle_compare"), True)
-        self.compare_combo = QComboBox()
-        self.compare_combo.setMinimumWidth(104)
+        self.compare_combo = FittedComboBox()
         self.compare_combo.setEnabled(False)
         self.notes_check = ChipButton(lambda: self.tr("Notes"), "ph.music-notes", lambda: tip("toggle_notes"), True)
         self.notes_check.setChecked(DEFAULT_NOTES_VISIBLE)
@@ -487,10 +494,22 @@ class RollToolbar(QFrame):
             lambda: self.view_mode.button(DEFAULT_ROLL_MODE).text())
         self.set_view_mode(DEFAULT_ROLL_MODE)
 
+    def compact_level_count(self) -> int:
+        return ROLL_TOOLBAR_LEVELS
+
+    def apply_compact_level(self, level: int) -> None:
+        self.source_caption.setVisible(level < 1)
+        self.lookahead_caption.setVisible(level < 1 and self.view_mode.current() == "falling")
+        for chip in (self.compare_check, self.notes_check, self.spectrogram_check):
+            chip.set_icon_only(level >= 2)
+        self.score_button.set_icon_only(level >= 3)
+        self.view_mode.set_icon_only(level >= 3)
+
     def set_view_mode(self, mode: str) -> None:
         self.view_mode.set_current(mode)
         is_falling = mode == "falling"
-        for widget in (self.lookahead_caption, self.lookahead_slider, self.lookahead_label):
+        self.lookahead_caption.setVisible(is_falling and self.compact_level < 1)
+        for widget in (self.lookahead_slider, self.lookahead_label):
             widget.setVisible(is_falling)
         for widget in (self.zoom_in_button, self.zoom_out_button):
             widget.setVisible(mode == "scroll")
@@ -507,9 +526,18 @@ class RollToolbar(QFrame):
         self.lookahead_label.setText(f"{seconds:.1f} s")
 
 
-class ViewerBar(QFrame):
+# Niveles de la barra de un visor antes de mandar opciones al menú Más: 0 entera; 1 el aviso pasa a su propia línea
+# debajo de los controles; 2 sin "en" y con "Volver a mi parte" solo con su ícono; 3 el visor y los chips de las
+# opciones solo con su ícono. Después, una opción más al menú por nivel (de la última a la primera) y, al final, la
+# parte solo con su ícono.
+VIEWER_BAR_TEXT_LEVELS = 4
+
+
+class ViewerBar(CompactBar):
     """La barra de un visor del escenario (VIS-03): "Parte en Visor", el aviso del visor (octava corrida, sin notas),
-    sus opciones, "Volver a mi parte", dividir y la X."""
+    sus opciones, "Volver a mi parte", dividir y la X. Si no entra en su ancho se compacta por niveles, como el
+    transporte, y las opciones que no entran pasan al menú Más: ningún texto se recorta y la barra nunca ensancha la
+    ventana."""
 
     part_requested = Signal()
     viewer_requested = Signal()
@@ -532,16 +560,18 @@ class ViewerBar(QFrame):
         self.viewer_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self.viewer_button.setIconSize(QSize(16, 16))
         self.viewer_button.clicked.connect(self.viewer_requested)
-        # El aviso ocupa lo que sobra y se recorta con elipsis (el texto entero queda en su tooltip): un aviso largo
-        # no puede ensanchar la barra, y con ella la ventana entera.
-        self.notice_label = ElidedLabel()
-        self.notice_label.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
+        # El aviso se lee entero: en la fila si entra, si no en su propia línea debajo (con salto de línea).
+        self.notice_label = QLabel()
         self.notice_label.setObjectName("ViewerNotice")
         self.notice_label.hide()
         self.options = QWidget()
         self.options_layout = QHBoxLayout(self.options)
         self.options_layout.setContentsMargins(0, 0, 0, 0)
         self.options_layout.setSpacing(theme.SPACE_2)
+        self.overflow_menu = OverflowMenu(self)
+        self.more_button = IconButton("ph.dots-three", lambda: self.tr("More options of this viewer"), size=30)
+        self.more_button.clicked.connect(lambda: self.overflow_menu.show_below(self.more_button))
+        self.more_button.hide()
         self.back_button = ChipButton(lambda: self.tr("Back to my part"), "ph.user-focus",
                                       lambda: tip("back_to_my_part"))
         self.back_button.clicked.connect(self.back_requested)
@@ -551,16 +581,63 @@ class ViewerBar(QFrame):
         self.close_button = IconButton("ph.x", lambda: self.tr("Close this viewer"), size=PanelCloseButton.SIZE)
         self.close_button.setObjectName("PanelCloseButton")
         self.close_button.clicked.connect(self.close_requested)
-        layout = QHBoxLayout(self)
-        layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_3, theme.SPACE_1)
-        layout.setSpacing(theme.SPACE_2)
+        row = self.controls_row = QHBoxLayout()
+        row.setSpacing(theme.SPACE_2)
         for widget in (self.part_button, self.in_label, self.viewer_button, self.notice_label):
-            layout.addWidget(widget)
-        layout.addStretch(1)
-        layout.addWidget(self.options)
-        layout.addWidget(self.back_button)
-        layout.addWidget(self.split_button)
-        layout.addWidget(self.close_button)
+            row.addWidget(widget)
+        row.addStretch(1)
+        row.addWidget(self.options)
+        row.addWidget(self.more_button)
+        row.addWidget(self.back_button)
+        row.addWidget(self.split_button)
+        row.addWidget(self.close_button)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_3, theme.SPACE_1)
+        layout.setSpacing(0)
+        layout.addLayout(row)
+
+    def compact_row(self) -> QHBoxLayout:
+        return self.controls_row
+
+    def add_options(self, options: QWidget) -> None:
+        """Las opciones del visor: cada control de su fila puede pasar al menú Más si la barra no entra."""
+        self.options_layout.addWidget(options)
+        row = options.layout()
+        for index in range(row.count()):
+            control = row.itemAt(index).widget()
+            if control is not None:
+                self.overflow_menu.register(control, row)
+
+    def compact_level_count(self) -> int:
+        return VIEWER_BAR_TEXT_LEVELS + len(self.overflow_menu.slots) + 1
+
+    def apply_compact_level(self, level: int) -> None:
+        last = self.compact_level_count() - 1
+        self._place_notice(is_below=level >= 1)
+        self.in_label.setVisible(level < 2)
+        self.back_button.set_icon_only(level >= 2)
+        self.viewer_button.set_icon_only(level >= 3)
+        self.part_button.set_icon_only(level >= last)
+        in_menu = self.overflow_menu.overflow(max(0, level - VIEWER_BAR_TEXT_LEVELS + 1))
+        self.more_button.setVisible(bool(in_menu))
+        for slot in self.overflow_menu.slots:
+            for control in (slot.control, *slot.control.findChildren(QWidget)):
+                if isinstance(control, (ChipButton, SegmentedControl)):
+                    control.set_icon_only(level >= 3 and slot.control not in in_menu)
+
+    def _place_notice(self, is_below: bool) -> None:
+        """En la fila, el aviso va en una línea; debajo, ocupa todo el ancho de la barra y salta de línea."""
+        if self.notice_label.wordWrap() == is_below:
+            return
+        is_hidden = self.notice_label.isHidden()
+        if is_below:
+            self.controls_row.removeWidget(self.notice_label)
+            self.layout().addWidget(self.notice_label)
+        else:
+            self.layout().removeWidget(self.notice_label)
+            self.controls_row.insertWidget(self.controls_row.indexOf(self.viewer_button) + 1, self.notice_label)
+        self.notice_label.setWordWrap(is_below)
+        self.notice_label.setVisible(not is_hidden)
 
     def set_part(self, label: str, part_icon) -> None:
         self.part_button.setText(label)
@@ -571,9 +648,10 @@ class ViewerBar(QFrame):
         self.viewer_button.setIcon(viewer_icon)
 
     def set_notice(self, text: str) -> None:
+        """El aviso vuelve a la fila o pasa debajo según entre: debajo, su largo no cambia el ancho de la fila."""
         self.notice_label.setText(text)
-        self.notice_label.setToolTip(text)
         self.notice_label.setVisible(bool(text))
+        self.refresh_soon()
 
     def set_back_visible(self, is_visible: bool) -> None:
         self.back_button.setVisible(is_visible)
@@ -604,8 +682,7 @@ class TablatureOptions(QWidget):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.instrument_combo = QComboBox()
-        self.instrument_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.instrument_combo = FittedComboBox()
         bind_tooltip(self.instrument_combo, lambda: self.tr("Instrument the part is read on"))
         for instrument in load_instrument_catalog().by_family("fretted"):
             self.instrument_combo.addItem(instrument.name, instrument.id)
@@ -710,11 +787,11 @@ class Stage(QWidget):
                   TABLATURE_VIEWER: self.tablature, **self.strings.canvases, **self.fingering.canvases,
                   **self.song_canvases}
         self.panes = {viewer: ViewerPane(viewer, bodies[viewer]) for viewer in VIEWERS}
-        self.panes[ROLL_VIEWER].bar.options_layout.addWidget(self.roll_options)
-        self.panes[TABLATURE_VIEWER].bar.options_layout.addWidget(self.tablature_options)
+        self.panes[ROLL_VIEWER].bar.add_options(self.roll_options)
+        self.panes[TABLATURE_VIEWER].bar.add_options(self.tablature_options)
         for viewer, options in {**self.strings.option_widgets, **self.fingering.option_widgets,
                                 **song_option_widgets}.items():
-            self.panes[viewer].bar.options_layout.addWidget(options)
+            self.panes[viewer].bar.add_options(options)
         for viewer, pane in self.panes.items():
             pane.bar.part_requested.connect(lambda name=viewer: self.part_menu_requested.emit(name))
             pane.bar.viewer_requested.connect(lambda name=viewer: self.viewer_menu_requested.emit(name))

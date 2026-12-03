@@ -123,9 +123,11 @@ class JobsPanel(QWidget):
         self.pipeline_view.task_requested.connect(self.task_requested)
         self.pipeline_view.import_requested.connect(self.import_requested)
         self.other_works.work_requested.connect(self.set_work)
+        # Márgenes de arriba y abajo justos: abierto con el escenario dividido, el panel entra en una ventana de 1000 px
+        # de alto sin agrandarla (los pasos se desplazan dentro de su lista).
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(theme.SPACE_4, theme.SPACE_3, theme.SPACE_3, theme.SPACE_3)
-        layout.setSpacing(theme.SPACE_3)
+        layout.setContentsMargins(theme.SPACE_4, theme.SPACE_2, theme.SPACE_3, theme.SPACE_2)
+        layout.setSpacing(theme.SPACE_2)
         layout.addWidget(self.other_works)
         layout.addWidget(self.pipeline_view, 1)
         self.timer = QTimer(self)

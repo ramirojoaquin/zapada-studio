@@ -1,4 +1,6 @@
-"""Avisos no bloqueantes (toasts) apilados abajo a la derecha; se van solos con un fundido."""
+"""Avisos no bloqueantes (toasts) apilados abajo a la derecha de un área sin controles (la que da la ventana: el
+escenario con una obra abierta, así no tapan el transporte, la barra lateral ni el panel de trabajos); se van solos con
+un fundido."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -100,7 +102,11 @@ class Toast(QFrame):
 
 
 class ToastHost(QWidget):
-    """Capa transparente sobre la ventana que solo ocupa el lugar de los avisos."""
+    """Capa transparente sobre la ventana que solo ocupa el lugar de los avisos, apilados abajo a la derecha del área
+    que da `window.toast_area()` (en coordenadas de la ventana) o, si la ventana no la tiene, de toda la ventana. La
+    capa no guarda referencias a la ventana ni a lo que sigue (así la ventana se libera apenas se cierra)."""
+
+    REPOSITION_EVENTS = (QEvent.Type.Resize, QEvent.Type.Move, QEvent.Type.Show, QEvent.Type.Hide)
 
     def __init__(self, window: QWidget) -> None:
         super().__init__(window)
@@ -109,9 +115,12 @@ class ToastHost(QWidget):
         self._column.setContentsMargins(0, 0, 0, 0)
         self._column.setSpacing(theme.SPACE_2)
         self._column.addStretch(1)
-        window.installEventFilter(self)
-        self.bottom_offset = 0
-        self._reposition()
+        self.follow(window)
+
+    def follow(self, widget: QWidget) -> None:
+        """Reacomoda los avisos cuando `widget` cambia de tamaño, se mueve, aparece o se oculta (lo que mueve el área)."""
+        widget.installEventFilter(self)
+        self.reposition()
 
     def show_message(self, text: Text, kind: str = "info", action_text: str = "",
                      on_action: Callable[[], None] | None = None) -> Toast:
@@ -121,7 +130,7 @@ class ToastHost(QWidget):
         toast = Toast(text, kind, self, action_text, on_action)
         toast.destroyed.connect(self._reposition_later)
         self._column.addWidget(toast)
-        self._reposition()
+        self.reposition()
         self.show()
         self.raise_()
         toast.appear()
@@ -130,22 +139,20 @@ class ToastHost(QWidget):
     def toasts(self) -> list[Toast]:
         return [widget for widget in self.findChildren(Toast) if not widget._is_closing]
 
-    def set_bottom_offset(self, offset: int) -> None:
-        self.bottom_offset = offset
-        self._reposition()
-
     def _reposition_later(self, _object=None) -> None:
-        QTimer.singleShot(0, self, self._reposition)
+        QTimer.singleShot(0, self, self.reposition)
 
-    def _reposition(self) -> None:
+    def reposition(self) -> None:
         window = self.parentWidget()
+        area = window.toast_area() if hasattr(window, "toast_area") else window.rect()
         height = max(1, sum(toast.sizeHint().height() + theme.SPACE_2 for toast in self.findChildren(Toast)))
         margin = theme.SPACE_4
-        self.setGeometry(window.width() - TOAST_WIDTH - margin, window.height() - height - margin - self.bottom_offset,
+        self.setGeometry(area.x() + area.width() - TOAST_WIDTH - margin, area.y() + area.height() - height - margin,
                          TOAST_WIDTH, height)
         self.raise_()
 
     def eventFilter(self, watched, event) -> bool:
-        if watched is self.parentWidget() and event.type() == QEvent.Type.Resize:
-            self._reposition()
+        """Solo llegan eventos de los widgets que se siguen (`follow` instala el filtro)."""
+        if event.type() in self.REPOSITION_EVENTS:
+            self.reposition()
         return False

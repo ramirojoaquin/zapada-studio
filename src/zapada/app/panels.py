@@ -227,9 +227,12 @@ class LoopsPanel(QWidget):
         )
         layout.addWidget(self.list_area, 1)
         layout.addWidget(save_button)
+        # Reproducir en su fila y Renombrar con Borrar debajo, como en Marcadores: 3 botones en una fila no entran en
+        # el ancho de la barra lateral en castellano.
+        layout.addWidget(play_button)
         row = QHBoxLayout()
         row.setSpacing(theme.SPACE_2)
-        for button in (play_button, rename_button, delete_button):
+        for button in (rename_button, delete_button):
             row.addWidget(button)
         layout.addLayout(row)
         save_button.clicked.connect(self.save_requested)
