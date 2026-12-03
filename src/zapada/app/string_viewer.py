@@ -88,25 +88,31 @@ PAST_SHADE = QColor(14, 16, 20, 140)
 ORDINALS = {1: "1st", 2: "2nd", 3: "3rd"}
 
 
-def tr(text: str) -> str:
-    return QCoreApplication.translate("StringViewer", text)
+# Con el contexto escrito en cada llamada, pyside6-lupdate extrae los textos de la escena.
+translate = QCoreApplication.translate
 
 
 def note_name(midi: int) -> str:
     return f"{NOTE_NAMES[midi % 12]}{midi // 12 - 1}"
 
 
+def english_ordinal(number: int) -> str:
+    return ORDINALS.get(number, f"{number}th")
+
+
 def position_name(position: int) -> str:
     """La posición de la mano en las frotadas: "1st position", "3rd position"... (0 es al aire)."""
-    ordinal = ORDINALS.get(position, f"{position}th")
-    return tr("{ordinal} position").format(ordinal=tr(ordinal))
+    # El inglés usa el ordinal ("3rd position"); el español, el número ("3.ª posición").
+    return translate("StringViewer", "{ordinal} position").format(ordinal=english_ordinal(position), number=position)
 
 
 def role_name(role: str) -> str:
-    """La función de una nota en el acorde, para el panel del bajo."""
-    names = {"R": tr("the root"), "3": tr("the 3rd"), "b3": tr("the 3rd"), "5": tr("the 5th"), "b5": tr("the 5th"),
-             "#5": tr("the 5th"), "7": tr("the 7th"), "b7": tr("the 7th"), "bb7": tr("the 7th")}
-    return names.get(role, tr("the {degree}").format(degree=role))
+    """La función de una nota en el acorde, para el panel del bajo: "the root", "the 3rd", "the 11th"... (la
+    alteración ya está en el cifrado del acorde)."""
+    if role == "R":
+        return translate("StringViewer", "the root")
+    degree = int("".join(character for character in role if character.isdigit()))  # "b7", "maj7", "#11"...
+    return translate("StringViewer", "the {ordinal}").format(ordinal=english_ordinal(degree), number=degree)
 
 
 def fret_x(fret: float, nut: float, length: float, count: int) -> float:
@@ -471,15 +477,17 @@ class StringViewerScene:
         baseline = LEGEND_HEIGHT - 8
         x = board.nut
         batch.add_rect(x, baseline - 9, 10, 10, self.color, 5.0)
-        x += 16 + self._caption.add_text(batch, tr("Sounding now"), x + 16, baseline, theme.TEXT_MUTED, ratio)
+        sounding_text = translate("StringViewer", "Sounding now")
+        x += 16 + self._caption.add_text(batch, sounding_text, x + 16, baseline, theme.TEXT_MUTED, ratio)
         following = self._following_text(now, chord)
         if following:
             fill = QColor(self.color)
             fill.setAlpha(40)
             batch.add_rect(x + 14, baseline - 9, 10, 10, fill, 5.0)
             self._caption.add_text(batch, following, x + 30, baseline, theme.TEXT_MUTED, ratio)
-        hint = {FINGERS: tr("Number: left-hand finger"), NOTES: tr("Letter: note name"),
-                INTERVALS: tr("Degree in the chord")}[self.labels]
+        hint = {FINGERS: translate("StringViewer", "Number: left-hand finger"),
+                NOTES: translate("StringViewer", "Letter: note name"),
+                INTERVALS: translate("StringViewer", "Degree in the chord")}[self.labels]
         width = self._caption.entry(hint, theme.TEXT_FAINT, ratio).logical_width
         right = board.fret_line_x(board.first_fret + board.count)
         if right - width > x + 220:
@@ -488,24 +496,24 @@ class StringViewerScene:
     def _following_text(self, now: float, chord: ChordReading | None) -> str:
         notes = self.scene.notes
         if not len(notes):
-            return tr("No notes to show")
+            return translate("StringViewer", "No notes to show")
         if self.kind in (GUITAR_KIND, UKULELE_KIND):
             following = next_chord(notes, now, chord)
             if following is not None:
                 seconds = max(0.0, float(notes.event_starts[following[0]]) - now)
-                return tr("Next {chord}, in {seconds} s").format(chord=following[1].symbol,
+                return translate("StringViewer", "Next {chord}, in {seconds} s").format(chord=following[1].symbol,
                                                                  seconds=f"{seconds:.1f}")
         names = [self._next_note_name(notes.event_notes(event)[0])
                  for event in notes.upcoming_events(now, UPCOMING_NOTES)]
         if not names:
             return ""
-        return tr("Next {notes}").format(notes=", ".join(names))
+        return translate("StringViewer", "Next {notes}").format(notes=", ".join(names))
 
     def _next_note_name(self, index: int) -> str:
         notes = self.scene.notes
         name = note_name(int(notes.pitches[index]))
         if self.is_bowed and int(notes.fingers[index]) == 0:
-            return tr("{note} open").format(note=name)
+            return translate("StringViewer", "{note} open").format(note=name)
         return name
 
     # Panel de la derecha.
@@ -538,12 +546,14 @@ class StringViewerScene:
         self._paint_chord_box(batch, left + 12, top + 104, 100, 104, shape, True, ratio)
         following = next_chord(notes, now, chord)
         if following is not None:
-            self._title.add_text(batch, tr("Next"), left + 146, top + 96, theme.TEXT_FAINT, ratio)
+            self._title.add_text(batch, translate("StringViewer", "Next"), left + 146, top + 96, theme.TEXT_FAINT,
+                                 ratio)
             self._medium.add_text(batch, following[1].symbol, left + 146, top + 116, theme.TEXT_MUTED, ratio)
             self._paint_chord_box(batch, left + 146, top + 148, 60, 60, self._event_shape(following[0]), False, ratio)
         if self.lane == STRUM_LANE and len(self.scene.strums):
             pattern = " ".join({DOWN: "↓", UP: "↑"}.get(slot, "·") for slot in self.scene.strums.pattern)
-            self._title.add_text(batch, tr("Suggested pattern"), left, top + 236, theme.TEXT_FAINT, ratio)
+            self._title.add_text(batch, translate("StringViewer", "Suggested pattern"), left, top + 236,
+                                 theme.TEXT_FAINT, ratio)
             self._medium.add_text(batch, pattern, left, top + 258, theme.TEXT, ratio)
 
     def _paint_note_panel(self, batch: QuadBatch, left: float, top: float, sounding: np.ndarray, upcoming: list[int],
@@ -556,22 +566,24 @@ class StringViewerScene:
         self._big.add_text(batch, note_name(midi), left, top + 40, theme.TEXT, ratio)
         self._caption.add_text(batch, self._place_text(index), left, top + 64, theme.TEXT_MUTED, ratio)
         if self.kind == BASS_KIND:
-            self._title.add_text(batch, tr("CHORD"), left, top + 104, theme.TEXT_FAINT, ratio)
+            self._title.add_text(batch, translate("StringViewer", "CHORD"), left, top + 104, theme.TEXT_FAINT, ratio)
             if chord is not None:
                 role = interval_label(midi, chord)
-                text = tr("{chord}: it is {role}").format(chord=chord.symbol, role=role_name(role))
+                text = translate("StringViewer", "{chord}: it is {role}").format(chord=chord.symbol,
+                                                                                  role=role_name(role))
                 self._medium.add_text(batch, text, left, top + 128, theme.TEXT, ratio)
             else:
-                self._caption.add_text(batch, tr("No chord to compare"), left, top + 128, theme.TEXT_MUTED, ratio)
+                self._caption.add_text(batch, translate("StringViewer", "No chord to compare"), left, top + 128,
+                                       theme.TEXT_MUTED, ratio)
         else:
-            self._title.add_text(batch, tr("POSITION"), left, top + 104, theme.TEXT_FAINT, ratio)
+            self._title.add_text(batch, translate("StringViewer", "POSITION"), left, top + 104, theme.TEXT_FAINT, ratio)
             position = int(notes.hand_positions[index])
-            text = position_name(position) if position else tr("Open string")
+            text = position_name(position) if position else translate("StringViewer", "Open string")
             self._medium.add_text(batch, text, left, top + 128, theme.TEXT, ratio)
         names = [self._next_note_name(following) for following in upcoming]
         if names:
-            self._caption.add_text(batch, tr("Next {notes}").format(notes=", ".join(names)), left, top + 156,
-                                   theme.TEXT_MUTED, ratio)
+            text = translate("StringViewer", "Next {notes}").format(notes=", ".join(names))
+            self._caption.add_text(batch, text, left, top + 156, theme.TEXT_MUTED, ratio)
 
     def _place_text(self, index: int) -> str:
         """Cuerda, traste y dedo de una nota ("String E, fret 8, finger 4")."""
@@ -579,11 +591,11 @@ class StringViewerScene:
         string = NOTE_NAMES[self.scene.tuning[int(notes.strings[index])] % 12]
         finger = int(notes.fingers[index])
         if finger == 0:
-            return tr("String {string}, open").format(string=string)
+            return translate("StringViewer", "String {string}, open").format(string=string)
         if self.is_bowed:
-            return tr("String {string}, finger {finger}").format(string=string, finger=finger)
-        return tr("String {string}, fret {fret}, finger {finger}").format(string=string, fret=int(notes.frets[index]),
-                                                                         finger=finger)
+            return translate("StringViewer", "String {string}, finger {finger}").format(string=string, finger=finger)
+        return translate("StringViewer", "String {string}, fret {fret}, finger {finger}").format(
+            string=string, fret=int(notes.frets[index]), finger=finger)
 
     def _shape_of(self, indexes: list[int]) -> dict[int, tuple[int, int]]:
         """Cuerda -> (traste, dedo) de unas notas."""
@@ -635,10 +647,13 @@ class StringViewerScene:
     # Carril de abajo.
 
     def _paint_lane(self, batch: QuadBatch, lane: QRectF, now: float, ratio: float) -> None:
-        caption = {TABLATURE_LANE: tr("Tablature"), STRUM_LANE: tr("Strum"), NOTE_LANE: tr("Notes")}[self.lane]
+        caption = {TABLATURE_LANE: translate("StringViewer", "Tablature"),
+                   STRUM_LANE: translate("StringViewer", "Strum"),
+                   NOTE_LANE: translate("StringViewer", "Notes")}[self.lane]
         self._title.add_text(batch, caption, MARGIN, lane.top() - 8, theme.TEXT_MUTED, ratio)
         if self.lane == STRUM_LANE:
-            self._title.add_text(batch, tr("Arrow down: towards the floor. Arrow up: towards your face."),
+            arrows = translate("StringViewer", "Arrow down: towards the floor. Arrow up: towards your face.")
+            self._title.add_text(batch, arrows,
                                  MARGIN + 70, lane.top() - 8, theme.TEXT_FAINT, ratio)
         batch.add_rect(lane.left(), lane.top(), lane.width(), lane.height(), theme.ROLL_BLACK_ROW)
         start, end = window_bounds(now, self.window_seconds)
@@ -718,8 +733,8 @@ class StringViewerScene:
         strums = self.scene.strums
         self._paint_chord_names(batch, lane, start, end, seconds_to_x, ratio)
         if not len(strums):
-            self._caption.add_text(batch, tr("No chords to strum in this part"), lane.left() + lane.width() * 0.3,
-                                   lane.center().y() + 4, theme.TEXT_FAINT, ratio)
+            self._caption.add_text(batch, translate("StringViewer", "No chords to strum in this part"),
+                                   lane.left() + lane.width() * 0.3, lane.center().y() + 4, theme.TEXT_FAINT, ratio)
             return
         middle = lane.top() + 28 + (lane.height() - 28) / 2
         first = int(np.searchsorted(strums.times, start - strums.unit, side="left"))
