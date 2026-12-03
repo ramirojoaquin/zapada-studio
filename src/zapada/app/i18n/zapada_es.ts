@@ -4135,62 +4135,150 @@ Detalle: {error}</translation>
 <context>
     <name>ModeDecision</name>
     <message>
-        <location filename="../mode_decision_panel.py" line="30"/>
+        <location filename="../mode_decision_dialog.py" line="35"/>
         <source>Piano solo</source>
         <translation>Piano solo</translation>
     </message>
     <message>
-        <location filename="../mode_decision_panel.py" line="31"/>
+        <location filename="../mode_decision_dialog.py" line="36"/>
         <source>Band</source>
         <translation>Banda</translation>
     </message>
     <message>
-        <location filename="../mode_decision_panel.py" line="32"/>
+        <location filename="../mode_decision_dialog.py" line="37"/>
         <source>Orchestra (experimental)</source>
         <translation>Orquesta (experimental)</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="44"/>
+        <source>It transcribes the recording as it is, without separating it. The best option for one piano alone.</source>
+        <translation>Transcribe la grabación tal cual, sin separarla. Es lo mejor para un piano solo.</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="47"/>
+        <source>It separates the instruments (voice, drums, bass, guitar, piano and others) and transcribes the separated piano. It takes longer.</source>
+        <translation>Separa los instrumentos (voz, batería, bajo, guitarra, piano y otros) y transcribe el piano separado. Tarda más.</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="50"/>
+        <source>It transcribes the whole mix without separating it. Experimental: it is a stopgap until orchestras get their own treatment.</source>
+        <translation>Transcribe toda la mezcla sin separarla. Es experimental: sirve hasta que las orquestas tengan su propio tratamiento.</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="68"/>
+        <source>It sounds {band} % like a band and {orchestra} % like an orchestra: too close to be sure. Band is only a provisional guess.</source>
+        <translation>Suena {band} % a banda y {orchestra} % a orquesta: está muy parejo para estar seguro. Banda es solo una suposición provisoria.</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="72"/>
+        <source>It sounds like one piano alone ({piano} % confidence).</source>
+        <translation>Suena a un piano solo ({piano} % de confianza).</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="75"/>
+        <source>After separating a short excerpt, the piano carries {share} % of the sound.</source>
+        <translation>Al separar un fragmento corto, el piano lleva el {share} % del sonido.</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="79"/>
+        <source>It sounds more like an orchestra (strings, winds, brass) than like a band: {orchestra} % orchestra against {band} % band.</source>
+        <translation>Suena más a orquesta (cuerdas, vientos, metales) que a banda: {orchestra} % orquesta contra {band} % banda.</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="82"/>
+        <source>It sounds more like a band (voice, drums, bass, guitars) than like an orchestra: {band} % band against {orchestra} % orchestra.</source>
+        <translation>Suena más a banda (voz, batería, bajo, guitarras) que a orquesta: {band} % banda contra {orchestra} % orquesta.</translation>
+    </message>
+</context>
+<context>
+    <name>ModeDecisionDialog</name>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="115"/>
+        <source>Change the mode</source>
+        <translation>Cambiar el modo</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="128"/>
+        <source>Back</source>
+        <translation>Volver</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="191"/>
+        <source>Stop</source>
+        <translation>Detener</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="192"/>
+        <source>Listen {seconds} s</source>
+        <translation>Escuchar {seconds} s</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="196"/>
+        <source>Continue with {mode}</source>
+        <translation>Seguir con {mode}</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="207"/>
+        <source>I am not sure about the mode</source>
+        <translation>No estoy seguro del modo</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="208"/>
+        <source>It looks like {mode}, but it could be an orchestra.</source>
+        <translation>Parece {mode}, pero podría ser una orquesta.</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="210"/>
+        <source>Meanwhile, the steps that serve both are already running.</source>
+        <translation>Mientras tanto ya corren los pasos que sirven a los dos casos.</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="212"/>
+        <source>Mode detected</source>
+        <translation>Modo detectado</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="213"/>
+        <source>I detected: {mode}.</source>
+        <translation>Detecté: {mode}.</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="214"/>
+        <source>The steps that serve every mode are already running. The rest waits for your decision.</source>
+        <translation>Ya corren los pasos que sirven a todos los modos. Lo demás espera tu decisión.</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="220"/>
+        <source>If you continue: {effect}</source>
+        <translation>Si seguís: {effect}</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="222"/>
+        <source>Choose what is in the recording</source>
+        <translation>Elegí qué hay en la grabación</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_dialog.py" line="263"/>
+        <source>The recording could not be played: {detail}</source>
+        <translation>No se pudo reproducir la grabación: {detail}</translation>
     </message>
 </context>
 <context>
     <name>ModeDecisionPanel</name>
     <message>
-        <location filename="../mode_decision_panel.py" line="49"/>
-        <source>Change mode</source>
-        <translation>Cambiar modo</translation>
+        <location filename="../mode_decision_panel.py" line="29"/>
+        <source>Decide the mode</source>
+        <translation>Decidir el modo</translation>
     </message>
     <message>
-        <location filename="../mode_decision_panel.py" line="83"/>
-        <source>Stop</source>
-        <translation>Detener</translation>
+        <location filename="../mode_decision_panel.py" line="48"/>
+        <source>It is not clear whether it is a band or an orchestra. It is waiting for your decision.</source>
+        <translation>No está claro si es una banda o una orquesta. Espera tu decisión.</translation>
     </message>
     <message>
-        <location filename="../mode_decision_panel.py" line="84"/>
-        <source>Listen {seconds} s</source>
-        <translation>Escuchar {seconds} s</translation>
-    </message>
-    <message>
-        <location filename="../mode_decision_panel.py" line="95"/>
-        <source>Detected: {mode}. It continues on its own in {seconds} s.</source>
-        <translation>Detecté: {mode}. Sigue sola en {seconds} s.</translation>
-    </message>
-    <message>
-        <location filename="../mode_decision_panel.py" line="100"/>
-        <source>I am not sure whether it is a band or an orchestra. What is in the recording?</source>
-        <translation>No estoy seguro de si es una banda o una orquesta. ¿Qué hay en la grabación?</translation>
-    </message>
-    <message>
-        <location filename="../mode_decision_panel.py" line="101"/>
-        <source>Meanwhile, the steps that serve both are already running.</source>
-        <translation>Mientras tanto ya corren los pasos que sirven a los dos casos.</translation>
-    </message>
-    <message>
-        <location filename="../mode_decision_panel.py" line="103"/>
-        <source>Choose what is in the recording.</source>
-        <translation>Elegí qué hay en la grabación.</translation>
-    </message>
-    <message>
-        <location filename="../mode_decision_panel.py" line="145"/>
-        <source>The recording could not be played: {detail}</source>
-        <translation>No se pudo reproducir la grabación: {detail}</translation>
+        <location filename="../mode_decision_panel.py" line="50"/>
+        <source>Detected: {mode}. It is waiting for your decision.</source>
+        <translation>Detecté: {mode}. Espera tu decisión.</translation>
     </message>
 </context>
 <context>
