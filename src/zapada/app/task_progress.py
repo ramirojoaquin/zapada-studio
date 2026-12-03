@@ -187,12 +187,12 @@ class TaskProgressDialog(QDialog):
         layout.setSpacing(theme.SPACE_3)
         layout.addLayout(header)
         layout.addWidget(self.overall)
-        # La importación muestra el resultado de la detección de modo (IMP-04) y, si duda, se trae al frente.
+        # La importación espera la decisión del modo (IMP-04): el diálogo se trae al frente y abre el cuadro.
         self.mode_panel: ModeDecisionPanel | None = None
         if isinstance(session, ImportSession):
             self.mode_panel = ModeDecisionPanel(session)
             layout.addWidget(self.mode_panel)
-            session.mode_question_raised.connect(self._bring_to_front)
+            session.mode_question_raised.connect(self._ask_mode)
         layout.addWidget(self.scroll, 1)
         layout.addWidget(self.status_label)
         layout.addLayout(buttons)
@@ -211,10 +211,19 @@ class TaskProgressDialog(QDialog):
         self.row_keys = []
         self.refresh()
 
-    def _bring_to_front(self) -> None:
+    def _ask_mode(self) -> None:
+        """La detección terminó: el diálogo (aunque estuviera cerrado, con la importación en segundo plano) se trae al
+        frente y abre el cuadro con la decisión del modo; si estaba cerrado lo abre `showEvent`."""
+        was_visible = self.isVisible()
         self.show()
         self.raise_()
         self.activateWindow()
+        if was_visible:
+            self._open_pending_decision()
+
+    def _open_pending_decision(self) -> None:
+        if self.mode_panel is not None and self.mode_panel.isVisible():
+            self.mode_panel.ask()
 
     def retry_failed(self) -> None:
         failed = self.session.failed_row()
@@ -228,6 +237,8 @@ class TaskProgressDialog(QDialog):
     def showEvent(self, event) -> None:
         super().showEvent(event)
         self.refresh()
+        if self.mode_panel is not None:
+            QTimer.singleShot(0, self._open_pending_decision)
 
     def hideEvent(self, event) -> None:
         super().hideEvent(event)

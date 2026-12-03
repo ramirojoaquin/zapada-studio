@@ -9,8 +9,9 @@ from PySide6.QtCore import QSettings
 
 from zapada import pipeline
 from zapada.app.audio_preview import PREVIEW_SECONDS, centered_start
-from zapada.app.import_session import AUTO_CONTINUE_SECONDS, ImportSession, ModeQuestion, NewWorkRequest
+from zapada.app.import_session import ImportSession, ModeQuestion, NewWorkRequest
 from zapada.app.jobs import JobQueue, JobStatus
+from zapada.app.mode_decision_dialog import detection_reason, mode_effect
 from zapada.app.pipeline_runner import PipelineRunner
 from zapada.app.settings import AppSettings
 from zapada.modes import (
@@ -106,30 +107,40 @@ def finish_detection(session, choice: ModeChoice):
     return job
 
 
-def test_a_safe_detection_waits_10_seconds_and_then_continues_with_the_detected_mode(session, clock):
-    finish_detection(session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION))
-    assert session.mode_question == ModeQuestion.COUNTDOWN
-    assert session.seconds_until_continue == 10
+def test_a_safe_detection_waits_for_the_user_and_never_continues_on_its_own(session, clock, qtbot):
+    with qtbot.waitSignal(session.mode_question_raised, timeout=1000):
+        finish_detection(session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION))
+    assert session.mode_question == ModeQuestion.DETECTED
     assert session.is_active and session.has_follow_up
+    clock.now += 3600
+    qtbot.wait(400)
+    assert session.mode_question == ModeQuestion.DETECTED
     assert stages(session) == ["detect-mode", "analyze"]
-    clock.now += AUTO_CONTINUE_SECONDS - 0.5
-    session._on_countdown_tick()
-    assert session.seconds_until_continue == 1
-    assert stages(session) == ["detect-mode", "analyze"]
-    clock.now += 0.5
-    session._on_countdown_tick()
+
+
+def test_accepting_the_detected_mode_keeps_it_as_a_detection(session):
+    finish_detection(session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION))
+    session.accept_detected_mode()
     assert session.mode_question == ModeQuestion.NONE
     assert stages(session)[-1] == "separate-stems"
     assert read_mode(pipeline.read_work_document(WorkPaths(session.root))).chosen_by == CHOSEN_BY_DETECTION
 
 
-def test_changing_the_mode_stops_the_countdown_and_records_the_users_choice(session, clock):
+def test_accepting_a_doubtful_detection_records_the_provisional_mode_as_the_users(session):
+    finish_detection(session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION, doubtful=True))
+    session.accept_detected_mode()
+    assert session.mode_question == ModeQuestion.NONE
+    stored = read_mode(pipeline.read_work_document(WorkPaths(session.root)))
+    assert (stored.value, stored.chosen_by, stored.doubtful) == (MODE_BAND, CHOSEN_BY_USER, False)
+
+
+def test_accepting_without_a_question_does_nothing(session):
+    session.accept_detected_mode()
+    assert stages(session) == ["detect-mode", "analyze"]
+
+
+def test_changing_the_detected_mode_records_the_users_choice(session):
     finish_detection(session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION))
-    session.request_mode_change()
-    assert session.mode_question == ModeQuestion.CHOOSING
-    clock.now += 60
-    session._on_countdown_tick()
-    assert "separate-stems" not in stages(session)
     session.choose_mode(MODE_ORCHESTRA)
     assert session.mode_question == ModeQuestion.NONE
     assert stages(session)[-2:] == ["transcribe-audio", "score"]
@@ -137,12 +148,32 @@ def test_changing_the_mode_stops_the_countdown_and_records_the_users_choice(sess
     assert (stored.value, stored.chosen_by) == (MODE_ORCHESTRA, CHOSEN_BY_USER)
 
 
+@pytest.mark.parametrize(("mode", "is_doubtful", "scores", "expected"), [
+    (MODE_BAND, False, {"clap": {"piano": 0.05, "orchestra": 0.1, "many": 0.85}}, "85 % band against 10 % orchestra"),
+    (MODE_ORCHESTRA, False, {"clap": {"piano": 0.0, "orchestra": 0.9, "many": 0.1}}, "90 % orchestra against 10 % band"),
+    (MODE_PIANO_SOLO, False, {"clap": {"piano": 0.8, "orchestra": 0.1, "many": 0.1}, "stem_shares": {"piano": 0.92}},
+     "80 % confidence). After separating a short excerpt, the piano carries 92 % of the sound."),
+    (MODE_BAND, True, {"clap": {"piano": 0.0, "orchestra": 0.45, "many": 0.55}}, "55 % like a band and 45 % like an "
+                                                                                 "orchestra"),
+], ids=["banda", "orquesta", "piano-solo", "dudosa"])
+def test_the_reason_quotes_what_the_detection_measured(mode, is_doubtful, scores, expected):
+    assert expected in detection_reason(mode, is_doubtful, scores)
+
+
+def test_without_scores_there_is_no_reason_to_give():
+    assert detection_reason(MODE_BAND, False, {}) == ""
+
+
+@pytest.mark.parametrize("mode", [MODE_PIANO_SOLO, MODE_BAND, MODE_ORCHESTRA])
+def test_every_mode_says_what_it_does(mode):
+    assert mode_effect(mode)
+
+
 def test_a_doubtful_detection_asks_and_does_not_continue_on_its_own(session, clock, qtbot):
     with qtbot.waitSignal(session.mode_question_raised, timeout=1000):
         finish_detection(session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION, doubtful=True))
     assert session.mode_question == ModeQuestion.DOUBTFUL
     clock.now += 3600
-    session._on_countdown_tick()
     assert session.mode_question == ModeQuestion.DOUBTFUL
     assert stages(session) == ["detect-mode", "analyze"]
     session.choose_mode(MODE_BAND)
@@ -173,4 +204,4 @@ def test_a_retried_detection_waits_for_its_result_again(session):
     assert retried is not job
     assert session.has_follow_up
     finish_detection(session, ModeChoice(MODE_ORCHESTRA, CHOSEN_BY_DETECTION))
-    assert session.mode_question == ModeQuestion.COUNTDOWN
+    assert session.mode_question == ModeQuestion.DETECTED
