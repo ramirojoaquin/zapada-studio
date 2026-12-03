@@ -259,6 +259,8 @@ class MultitrackCanvas(RhiCanvas):
         self._bars = TextAtlas(theme.tabular_font(11), "multitrack.bars")
         self._chord = TextAtlas(theme.display_font(12, QFont.Weight.DemiBold), "multitrack.chords")
         self._atlases = (self._small, self._small_bold, self._state, self._button, self._bars, self._chord)
+        self._metrics = {atlas.key: QFontMetricsF(atlas.font) for atlas in self._atlases}
+        self._text_widths: dict[tuple[str, str], float] = {}
 
     # Geometría -------------------------------------------------------------------------------------------------
 
@@ -371,11 +373,16 @@ class MultitrackCanvas(RhiCanvas):
         self._texts.append(_PendingText(atlas, text, x, baseline, color))
 
     def _centered_baseline(self, atlas: TextAtlas, middle: float) -> float:
-        metrics = QFontMetricsF(atlas.font)
+        metrics = self._metrics[atlas.key]
         return middle + (metrics.ascent() - metrics.descent()) / 2
 
     def _text_width(self, atlas: TextAtlas, text: str) -> float:
-        return QFontMetricsF(atlas.font).horizontalAdvance(text)
+        """Ancho del texto, medido una vez por fuente y texto (sílabas, acordes y compases se repiten cada cuadro)."""
+        key = (atlas.key, text)
+        width = self._text_widths.get(key)
+        if width is None:
+            width = self._text_widths[key] = self._metrics[atlas.key].horizontalAdvance(text)
+        return width
 
     def _visible_window(self, margin: float = 0.0) -> tuple[float, float]:
         start = self.time_view.start
@@ -607,18 +614,22 @@ class MultitrackCanvas(RhiCanvas):
         start, end = self._visible_window(margin=8.0)
         baseline = self._centered_baseline(atlas, rect.y() + rect.height() / 2 + 0.5)
         last_end = -np.inf
+        view_start, scale = self.time_view.start, self.width() / self.time_view.shown_seconds()
+        cells: list[tuple[float, float, float, float]] = []
+        cell_colors: list[tuple[float, float, float, float]] = []
         for position, chord in enumerate(chords):
             if chord.end < start:
                 continue
             if chord.start > end:
                 break
-            x0, x1 = self.x_of(chord.start), self.x_of(chord.end)
+            x0, x1 = (chord.start - view_start) * scale, (chord.end - view_start) * scale
             is_current = chord.start <= now < chord.end
-            if has_cells and batch is not None:
+            if has_cells:
                 left, right = max(rect.x(), x0), min(rect.right(), x1)
                 fill = CHORD_CELL_CURRENT if is_current else (CHORD_CELL_ODD if position % 2 else CHORD_CELL)
                 if right - left > 2:
-                    batch.add_rect(left + 1.0, rect.y() + 2.0, right - left - 2.0, rect.height() - 4.0, fill)
+                    cells.append((left + 1.0, rect.y() + 2.0, right - left - 2.0, rect.height() - 4.0))
+                    cell_colors.append(premultiplied(fill))
             label = chord.symbol.replace("(no5)", "")
             width = self._text_width(atlas, label)
             x = max(rect.x() + 4.0, x0 + 5.0)
@@ -627,6 +638,8 @@ class MultitrackCanvas(RhiCanvas):
             color = theme.ACCENT if is_current else (theme.TEXT if has_cells else theme.TEXT_MUTED)
             self._text(atlas, label, x, baseline, color)
             last_end = x + width
+        if cells and batch is not None:
+            batch.add_shapes(np.array(cells), np.array(cell_colors, dtype=np.float32))
 
     def _add_drum_rows(self, batch: QuadBatch, lane: LaneContent, rect: QRectF, now: float, is_big: bool,
                        opacity: float) -> None:
@@ -767,9 +780,12 @@ class MultitrackCanvas(RhiCanvas):
         baseline = self._centered_baseline(self._bars, rect.height() / 2 - (0.0 if self.is_strip else 1.0))
         last_label = -np.inf
         visible = np.flatnonzero((self.measure_times >= start) & (self.measure_times <= end))
-        for position in visible:
-            x = round(self.x_of(float(self.measure_times[position]))) + 0.5
-            batch.add_rect(x, rect.y() + inset, 1.0, rect.height() - inset, RULER_MEASURE_LINE)
+        xs = np.round((self.measure_times[visible] - self.time_view.start) / self.time_view.shown_seconds()
+                      * self.width()) + 0.5
+        lines = np.column_stack([xs, np.full(len(xs), rect.y() + inset), np.ones(len(xs)),
+                                 np.full(len(xs), rect.height() - inset)])
+        batch.add_shapes(lines, premultiplied(RULER_MEASURE_LINE))
+        for position, x in zip(visible.tolist(), xs.tolist()):
             if x - last_label > MIN_LABEL_SPACING:
                 number = int(self.measure_numbers[position]) if position < len(self.measure_numbers) else position + 1
                 self._text(self._bars, str(number), x + 4.0, baseline, theme.TEXT_MUTED)

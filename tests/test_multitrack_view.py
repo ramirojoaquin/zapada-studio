@@ -10,9 +10,10 @@ from PySide6.QtWidgets import QApplication
 from zapada.app import theme
 from zapada.app.clock import PlaybackClock
 from zapada.app.drum_viewer import DrumHits
-from zapada.app.gpu import QuadBatch
+from zapada.app.gpu import COLOR0, RECT, QuadBatch, premultiplied
 from zapada.app.lane_transcription import LaneNotes, LaneTranscription
-from zapada.app.multitrack_canvas import (DEFAULT_LANE_HEIGHT, RULER_BARS_HEIGHT, RULER_CHORDS_HEIGHT,
+from zapada.app.multitrack_canvas import (CHORD_CELL, CHORD_CELL_CURRENT, CHORD_CELL_ODD, DEFAULT_LANE_HEIGHT,
+                                          RULER_BARS_HEIGHT, RULER_CHORDS_HEIGHT, RULER_MEASURE_LINE,
                                           STRIP_LANE_HEIGHT, LaneContent, lane_action_text, lane_state_text)
 from zapada.app.multitrack_view import MultitrackView
 from zapada.app.note_index import NoteIndex
@@ -244,3 +245,20 @@ def test_vertical_scroll_moves_headers_with_the_lanes(view, qtbot):
     assert view.scroll_bar.isVisible() and view.scroll_bar.maximum() > 0
     view.scroll_bar.setValue(150)
     assert view.canvas.scroll_y == 150.0 and view.headers["track2"].y() == 50
+
+
+def test_the_ruler_draws_one_line_per_bar_and_one_cell_per_chord(view):
+    """Las líneas de compás y las celdas de acordes salen en lote, sin perder ninguna (el cuadro entra en 60 fps)."""
+    batch = QuadBatch()
+    view.canvas.paint_scene(batch, OffscreenImages())
+    rows = batch.instances()
+    colors, rects = rows[:, COLOR0], rows[:, RECT]
+
+    def count(color: QColor, top: float, bottom: float) -> int:
+        is_color = np.all(np.isclose(colors, premultiplied(color), atol=1e-4), axis=1)
+        return int(np.sum(is_color & (rects[:, 1] >= top) & (rects[:, 1] < bottom)))
+
+    assert count(RULER_MEASURE_LINE, 0.0, RULER_BARS_HEIGHT) == 30
+    cells = sum(count(color, RULER_BARS_HEIGHT, RULER_BARS_HEIGHT + RULER_CHORDS_HEIGHT)
+                for color in (CHORD_CELL, CHORD_CELL_ODD, CHORD_CELL_CURRENT))
+    assert cells == 30
