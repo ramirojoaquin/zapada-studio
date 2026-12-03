@@ -33,6 +33,9 @@ RAM_MARGIN_MB = 2048
 CORES_PER_CPU_JOB = 4
 # Cuánto tarda un paso recién arrancado en reflejarse en la memoria libre (carga de modelo y primeras pasadas).
 RAMP_SECONDS = 45.0
+# Variable con la que el modo manual fija las cabezas por pasada del Mega a las 8 de siempre (el automático las calcula).
+MEGA_PASS_SIZE_ENV = "ZAPADA_MEGA_PASS_SIZE"
+MANUAL_MEGA_PASS_SIZE = 8
 MEMINFO = Path("/proc/meminfo")
 
 

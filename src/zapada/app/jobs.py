@@ -544,6 +544,8 @@ class JobQueue(QObject):
         environment.insert("PYTHONUNBUFFERED", "1")
         preference = self.device_preference()
         environment.insert(device.DEVICE_ENV, preference)
+        if not self.parallel_setting().is_automatic:
+            environment.insert(resource_budget.MEGA_PASS_SIZE_ENV, str(resource_budget.MANUAL_MEGA_PASS_SIZE))
         job.is_cpu_transcription = self._is_cpu_transcription(job, preference)
         process.setProcessEnvironment(environment)
         process.readyReadStandardOutput.connect(partial(self._read_output, job))

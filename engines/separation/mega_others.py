@@ -9,6 +9,7 @@ import os
 
 import numpy as np
 
+from zapada import resource_budget
 from zapada.model_downloads import load_models
 
 # Los pesos del Mega (origen, sha256, tamaño y licencia) están en zapada/separation_models.json; bajarlos y
@@ -21,14 +22,24 @@ MEGA_CHECKPOINT_SHA256 = MEGA_CHECKPOINT.sha256
 MEGA_CONFIG_NAME = next(model_file.name for model_file in load_models()[MEGA_MODEL_ID].files
                         if model_file is not MEGA_CHECKPOINT)
 PASS_SIZE = 8
-# Ajuste manual de las cabezas por pasada y de los bloques por pasada del modelo (pruebas de rendimiento).
-PASS_SIZE_ENV = "ZAPADA_MEGA_PASS_SIZE"
-CHUNK_BATCH_ENV = "ZAPADA_MEGA_CHUNK_BATCH"
+# Cabezas por pasada: cada pasada repite el tronco, así que más cabezas son menos pasadas (medido en docs/app.md: de 8 a
+# 27 cabezas, 2,0 veces más rápido con las mismas pistas). Cada ranura de más cuesta unos 170 MB de VRAM.
+PASS_SIZE_ENV = resource_budget.MEGA_PASS_SIZE_ENV
+MAX_PASS_SIZE = 27
+SLOT_VRAM_MB = 170
 
 
-def read_tuning() -> tuple[int, int]:
-    """Cabezas por pasada y bloques por pasada del modelo; los valores de siempre salvo que el entorno los cambie."""
-    return int(os.environ.get(PASS_SIZE_ENV, PASS_SIZE)), int(os.environ.get(CHUNK_BATCH_ENV, 1))
+def pick_pass_size(free_vram_mb: int | None, base_vram_mb: int) -> int:
+    """Cabezas por pasada: las 8 de siempre más las ranuras que caben en la VRAM libre sobre lo que pide la etapa con 8
+    (`base_vram_mb`, margen incluido). ZAPADA_MEGA_PASS_SIZE lo fija a mano (la app lo usa en el modo manual)."""
+    fixed = os.environ.get(PASS_SIZE_ENV)
+    if fixed:
+        return max(1, int(fixed))
+    if free_vram_mb is None:
+        return PASS_SIZE
+    return max(PASS_SIZE, min(MAX_PASS_SIZE, PASS_SIZE + (free_vram_mb - base_vram_mb) // SLOT_VRAM_MB))
+
+
 # Cabezas de guitarra: se piden solo como referencia oculta para detectar filtraciones (MEGA-12).
 GUITAR_HEADS = ("guitar", "electric-guitar", "acoustic-guitar")
 HEAD_LEVEL_FLOOR_DB = -30.0

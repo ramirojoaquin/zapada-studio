@@ -43,16 +43,15 @@ def head_weights(state: dict[str, torch.Tensor], index: int) -> dict[str, torch.
 class MegaModel:
     """Tronco BS-Roformer con las máscaras de las cabezas de la pasada actual; la pasada cambia con prune. En GPU va
     en fp16; sin GPU NVIDIA (o con ZAPADA_DEVICE=cpu) en fp32 con los hilos de zapada.device. `pass_size` son las
-    ranuras de máscara (cabezas por pasada) y `chunk_batch` los bloques que entran juntos en cada pasada del modelo."""
+    ranuras de máscara (cabezas por pasada); los bloques entran de a uno (de a varios no acelera: medido en docs/app.md)."""
 
-    def __init__(self, checkpoint: Path, config_path: Path, pass_size: int = PASS_SIZE, chunk_batch: int = 1) -> None:
+    def __init__(self, checkpoint: Path, config_path: Path, pass_size: int = PASS_SIZE) -> None:
         config = yaml.load(config_path.read_text(encoding="utf-8"), Loader=yaml.FullLoader)
         self.checkpoint = checkpoint
         self.head_names = read_head_names(config_path)
         self.inference = config["inference"]
         self.device = zapada_device.select_device(torch)
         self.is_cuda = self.device == "cuda"
-        self.chunk_batch = max(1, chunk_batch)
         with torch.device(self.device):
             self.model = BSRoformer(**dict(config["model"], num_stems=pass_size))
         if self.is_cuda:
@@ -102,22 +101,18 @@ class MegaModel:
         starts = list(range(0, padded.shape[-1], step))
         autocast = torch.autocast("cuda", dtype=torch.float16, enabled=self.is_cuda)
         with torch.inference_mode(), autocast:
-            for first in range(0, len(starts), self.chunk_batch):
-                group = starts[first:first + self.chunk_batch]
-                parts = []
-                for position in group:
-                    part = torch.from_numpy(padded[:, position:position + chunk_size]).float()
-                    parts.append(nn.functional.pad(part, (0, chunk_size - part.shape[-1])))
-                outputs = self.model(torch.stack(parts).to(self.device)).float().cpu()
-                for position, output in zip(group, outputs):
-                    chunk_len = min(chunk_size, padded.shape[-1] - position)
-                    current = window.clone()
-                    if position == 0:
-                        current[:fade_size] = 1
-                    elif position + step >= padded.shape[-1]:
-                        current[-fade_size:] = 1
-                    result[..., position:position + chunk_len] += output[..., :chunk_len] * current[..., :chunk_len]
-                    counter[position:position + chunk_len] += current[:chunk_len]
+            for position in starts:
+                part = torch.from_numpy(padded[:, position:position + chunk_size]).float()
+                chunk_len = part.shape[-1]
+                part = nn.functional.pad(part, (0, chunk_size - chunk_len))
+                output = self.model(part[None].to(self.device))[0].float().cpu()
+                current = window.clone()
+                if position == 0:
+                    current[:fade_size] = 1
+                elif position + step >= padded.shape[-1]:
+                    current[-fade_size:] = 1
+                result[..., position:position + chunk_len] += output[..., :chunk_len] * current[..., :chunk_len]
+                counter[position:position + chunk_len] += current[:chunk_len]
         result /= counter.clamp_min_(1e-8)
         result.nan_to_num_(nan=0.0)
         sources = result.numpy()

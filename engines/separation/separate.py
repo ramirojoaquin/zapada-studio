@@ -40,7 +40,7 @@ from pathlib import Path
 import numpy as np
 import soundfile
 
-from zapada import curation
+from zapada import curation, resource_budget
 from zapada.device import CPU, read_preference, select_device
 from zapada.errors import CodedError, run_cli
 from zapada.model_downloads import ensure_model_files, missing_model_files, model_files, models_directory
@@ -71,7 +71,6 @@ MDXC_DEFAULT_PARAMS = {"segment_size": 256, "override_model_segment_size": False
 MIX_STEM_NAMES = {name: name for name in STEMS_FROM_MIX}
 VOCALS_STEM_NAMES = {"vocals": "lead_vocals", "instrumental": "backing_vocals"}
 DRUMS_STEM_NAMES = {"kick": "kick", "snare": "snare", "toms": "toms", "hh": "hi_hat", "ride": "ride", "crash": "crash"}
-MDXC_BATCH_ENV = "ZAPADA_MDXC_BATCH"
 VRAM_SAMPLE_SECONDS = 0.3
 MIX_GROUP = "separate-stems"
 REFINE_GROUP = "refine-stems"
@@ -208,19 +207,11 @@ def route_block_progress(on_block: Callable[[int, int], None]) -> None:
     mdxc_separator.tqdm = lambda iterable: CountedIterable(iterable, on_block)
 
 
-def read_mdxc_batch_size() -> int | None:
-    """Bloques por pasada del modelo MDXC (DrumSep); None deja el del modelo. Solo MDXC usa el lote: los Roformer
-    (SW y karaoke) lo ignoran en audio-separator."""
-    value = os.environ.get(MDXC_BATCH_ENV)
-    return int(value) if value else None
-
-
 def build_separator(output_dir: Path, passes: int | None = None):
     """Separador de audio-separator. `passes` fija las pasadas (overlap) del modelo MDXC; None deja el default del
     modelo (inference.num_overlap de su YAML), que es lo que se quiere evitar para el karaoke."""
     from audio_separator.separator import Separator
-    mdxc_params = dict(MDXC_DEFAULT_PARAMS, batch_size=read_mdxc_batch_size(),
-                       **({"overlap": passes} if passes is not None else {}))
+    mdxc_params = dict(MDXC_DEFAULT_PARAMS, **({"overlap": passes} if passes is not None else {}))
     return Separator(model_file_dir=str(MODEL_DIR), output_dir=str(output_dir), output_format=STEM_FORMAT.upper(),
                      sample_rate=SAMPLE_RATE, normalization_threshold=1.0, log_level=logging.WARNING,
                      mdxc_params=mdxc_params)
@@ -492,12 +483,13 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
     th = curation.Thresholds()
     heads: dict[str, curation.Head] = {}
     other_input_db = SILENCE_DBFS
-    pass_size, chunk_batch = mega_others.read_tuning()
+    pass_size = mega_others.pick_pass_size(free_vram_mb() if uses_gpu() else None,
+                                           vram_needed_mb("separate-others") + resource_budget.VRAM_MARGIN_MB)
     passes_total = sum(len(chunked(names, pass_size)) for _, names in sources.values())
     started = time.perf_counter()
     with VramPeak() as vram:
         with reporter.step("separate-others"):
-            model = MegaModel(checkpoint, config_path, pass_size, chunk_batch)
+            model = MegaModel(checkpoint, config_path, pass_size)
             done = 0
             for stem, (audio, names) in sources.items():
                 signal, _ = soundfile.read(str(audio), dtype="float32", always_2d=True)
