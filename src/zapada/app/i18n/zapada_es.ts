@@ -4,52 +4,52 @@
 <context>
     <name>AboutDialog</name>
     <message>
-        <location filename="../about_dialog.py" line="83"/>
+        <location filename="../about_dialog.py" line="84"/>
         <source>Version %1</source>
         <translation>Versión %1</translation>
     </message>
     <message>
-        <location filename="../about_dialog.py" line="85"/>
+        <location filename="../about_dialog.py" line="86"/>
         <source>Created by %1</source>
         <translation>Creado por %1</translation>
     </message>
     <message>
-        <location filename="../about_dialog.py" line="103"/>
+        <location filename="../about_dialog.py" line="104"/>
         <source>Zapada is free software under the %1, version 3 or (at your option) any later version.</source>
         <translation>Zapada es software libre bajo la %1, versión 3 o (a tu elección) cualquier versión posterior.</translation>
     </message>
     <message>
-        <location filename="../about_dialog.py" line="104"/>
+        <location filename="../about_dialog.py" line="105"/>
         <source>GNU General Public License</source>
         <translation>Licencia Pública General de GNU</translation>
     </message>
     <message>
-        <location filename="../about_dialog.py" line="109"/>
+        <location filename="../about_dialog.py" line="110"/>
         <source>It comes with absolutely no warranty, to the extent permitted by law (GPL section 15). It is a personal project: there is no obligation to provide support, fixes or updates.</source>
         <translation>Se ofrece sin ninguna garantía, en la medida en que lo permita la ley (sección 15 de la GPL). Es un proyecto personal: no hay obligación de dar soporte, arreglos ni actualizaciones.</translation>
     </message>
     <message>
-        <location filename="../about_dialog.py" line="112"/>
+        <location filename="../about_dialog.py" line="113"/>
         <source>Support Zapada on GitHub Sponsors</source>
         <translation>Apoyá a Zapada en GitHub Sponsors</translation>
     </message>
     <message>
-        <location filename="../about_dialog.py" line="117"/>
+        <location filename="../about_dialog.py" line="118"/>
         <source>Donations are voluntary and do not buy support. They help keep the project going.</source>
         <translation>Las donaciones son voluntarias y no compran soporte. Ayudan a que el proyecto siga.</translation>
     </message>
     <message>
-        <location filename="../about_dialog.py" line="124"/>
+        <location filename="../about_dialog.py" line="125"/>
         <source>Built with open source software, models and data</source>
         <translation>Hecho con software, modelos y datos abiertos</translation>
     </message>
     <message>
-        <location filename="../about_dialog.py" line="129"/>
+        <location filename="../about_dialog.py" line="130"/>
         <source>Each license was checked against its official source. &quot;Unconfirmed&quot; marks what could not be checked.</source>
         <translation>Cada licencia se verificó en su fuente oficial. &quot;Sin confirmar&quot; marca lo que no se pudo verificar.</translation>
     </message>
     <message>
-        <location filename="../about_dialog.py" line="212"/>
+        <location filename="../about_dialog.py" line="213"/>
         <source>%1 (unconfirmed)</source>
         <translation>%1 (sin confirmar)</translation>
     </message>
