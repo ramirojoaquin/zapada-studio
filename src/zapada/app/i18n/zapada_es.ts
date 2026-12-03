@@ -2549,8 +2549,18 @@
     </message>
     <message>
         <location filename="../step_labels.py" line="95"/>
-        <source>Separate vocals and drums</source>
-        <translation>Separar voces y batería</translation>
+        <source>Separate the lead and backing vocals</source>
+        <translation>Separar la voz principal y los coros</translation>
+    </message>
+    <message>
+        <location filename="../step_labels.py" line="95"/>
+        <source>Separate the drum kit</source>
+        <translation>Separar la batería</translation>
+    </message>
+    <message>
+        <location filename="../step_labels.py" line="95"/>
+        <source>Transcribe the notes</source>
+        <translation>Transcribir las notas</translation>
     </message>
     <message>
         <location filename="../step_labels.py" line="96"/>
@@ -2599,6 +2609,16 @@
 </context>
 <context>
     <name>Jobs</name>
+    <message>
+        <location filename="../step_labels.py" line="160"/>
+        <source>{names} (pass {pass_number} of {passes})</source>
+        <translation>{names} (pasada {pass_number} de {passes})</translation>
+    </message>
+    <message>
+        <location filename="../step_labels.py" line="170"/>
+        <source>drum hits</source>
+        <translation>golpes de batería</translation>
+    </message>
     <message>
         <location filename="../step_labels.py" line="196"/>
         <source>Frame {done} of {total}</source>
@@ -4338,8 +4358,18 @@ Detalle: {error}</translation>
     </message>
     <message>
         <location filename="../step_labels.py" line="18"/>
-        <source>Separate vocals and drums</source>
-        <translation>Separar voces y batería</translation>
+        <source>Separate the lead and backing vocals</source>
+        <translation>Separar la voz principal y los coros</translation>
+    </message>
+    <message>
+        <location filename="../step_labels.py" line="18"/>
+        <source>Separate the drum kit</source>
+        <translation>Separar la batería</translation>
+    </message>
+    <message>
+        <location filename="../step_labels.py" line="18"/>
+        <source>Transcribe the notes</source>
+        <translation>Transcribir las notas</translation>
     </message>
     <message>
         <location filename="../step_labels.py" line="19"/>
@@ -4499,8 +4529,18 @@ Detalle: {error}</translation>
     </message>
     <message>
         <location filename="../pipeline_view.py" line="98"/>
-        <source>Separate vocals and drums first to get the lead vocals</source>
-        <translation>Primero separá voces y batería para obtener la voz principal</translation>
+        <source>Separate the lead and backing vocals first to get the lead vocals</source>
+        <translation>Primero separá la voz principal y los coros para obtener la voz principal</translation>
+    </message>
+    <message>
+        <location filename="../pipeline_view.py" line="101"/>
+        <source>No separated track has sound</source>
+        <translation>Ninguna pista separada tiene sonido</translation>
+    </message>
+    <message>
+        <location filename="../pipeline_view.py" line="102"/>
+        <source>There are no notes to read in the separated tracks of this recording</source>
+        <translation>No hay notas para leer en las pistas separadas de esta grabación</translation>
     </message>
     <message>
         <location filename="../pipeline_view.py" line="100"/>
