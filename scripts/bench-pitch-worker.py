@@ -9,11 +9,13 @@ Motores (`--engine`):
   las funciones de `transcribe_pitch` en el mismo orden que `transcribe_pitch.transcribe` (read_audio, cut_windows,
   run_model y find_events). La única diferencia es la sesión de ONNX Runtime: acá con `--threads` hilos (1 por
   omisión, para correr un proceso por núcleo); el modelo y su control de sha256 son los mismos.
-- `swift-f0`: solo para comparar (no lo usa la app). SwiftF0 (MIT) con su segmentación en notas
-  (`segment_notes`), en un entorno aparte que tenga `swift-f0`, `soundfile` y `soxr`. Busca la altura dentro del
-  rango de la ficha; como no da intensidad, cada nota lleva la confianza media de sus cuadros.
-- `transkun`: solo para comparar en la guitarra (la línea base de TRN-03). El modelo de piano de la app, en el
-  entorno de engines/transkun (con engines/transkun en el PYTHONPATH), en la GPU si hay.
+- `swift-f0`: el de la voz, el bajo, los metales y las cuerdas frotadas. SwiftF0 (MIT) con su segmentación en
+  notas, en el entorno de engines/pitch, con las funciones de `swift_f0_notes` en el mismo orden que
+  `transcribe_pitch.transcribe_swift_f0` (load_detector, read_audio, track_pitch y find_events): busca la altura
+  dentro del rango de la ficha. La única diferencia es `--threads` hilos de ONNX Runtime.
+- `transkun`: el de la guitarra. El modelo de la app en el entorno de engines/transkun (con engines/transkun en el
+  PYTHONPATH), con las funciones de `transcribe_events` (read_audio, run_model y find_events), en la GPU si hay
+  (quien lo lanza toma el candado de la GPU).
 """
 from __future__ import annotations
 
@@ -29,22 +31,28 @@ from pathlib import Path
 EngineRun = Callable[[dict], tuple[list[dict], float]]
 
 
+def silent_reporter():
+    from zapada.progress import ProgressReporter
+
+    return ProgressReporter(stream=open(os.devnull, "w", encoding="utf-8"))
+
+
 def load_basic_pitch(threads: int) -> EngineRun:
     import onnxruntime
     import transcribe_pitch
     from basic_pitch import FilenameSuffix, build_icassp_2022_model_path
 
     from zapada.errors import CodedError
-    from zapada.progress import ProgressReporter
+    from zapada.model_downloads import file_sha256
 
     path = Path(build_icassp_2022_model_path(FilenameSuffix.onnx))
-    if not path.is_file() or transcribe_pitch.file_sha256(path) != transcribe_pitch.MODEL_SHA256:
+    if not path.is_file() or file_sha256(path) != transcribe_pitch.MODEL_SHA256:
         raise CodedError("pitch-model-invalid", path=str(path))
     options = onnxruntime.SessionOptions()
     options.intra_op_num_threads = threads
     options.inter_op_num_threads = 1
     session = onnxruntime.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
-    reporter = ProgressReporter(stream=open(os.devnull, "w", encoding="utf-8"))
+    reporter = silent_reporter()
 
     def run(request: dict) -> tuple[list[dict], float]:
         audio = transcribe_pitch.read_audio(Path(request["audio"]))
@@ -57,39 +65,26 @@ def load_basic_pitch(threads: int) -> EngineRun:
 
 
 def load_swift_f0(threads: int) -> EngineRun:
-    import numpy as np
-    import soundfile
-    from swift_f0 import FMAX, FMIN, SwiftF0, segment_notes
+    import swift_f0_notes
 
-    detector = SwiftF0(threads=threads, spin=False)
-
-    def to_hz(midi: int | None, default: float) -> float:
-        return default if midi is None else 440.0 * 2.0 ** ((midi - 69) / 12)
+    detector = swift_f0_notes.load_detector(threads)
+    reporter = silent_reporter()
 
     def run(request: dict) -> tuple[list[dict], float]:
-        samples, sample_rate = soundfile.read(request["audio"], dtype="float32", always_2d=True)
-        # Medio semitono de margen a cada lado del rango de la ficha, dentro del rango del modelo.
-        low = max(FMIN, to_hz(request.get("low"), FMIN) * 2 ** (-1 / 24))
-        high = min(FMAX, to_hz(request.get("high"), FMAX) * 2 ** (1 / 24))
-        result = detector.detect(samples.mean(axis=1), sample_rate, fmin=low, fmax=high)
-        events = []
-        for note in segment_notes(result):
-            inside = (result.timestamps >= note.start) & (result.timestamps < note.end)
-            confidence = float(np.mean(result.confidence[inside])) if np.any(inside) else 0.5
-            events.append({"pitch": int(round(69 + 12 * np.log2(note.pitch_hz / 440.0))),
-                           "start": round(float(note.start), 4), "end": round(float(note.end), 4),
-                           "amplitude": round(confidence, 4)})
-        return events, len(samples) / sample_rate
+        audio = swift_f0_notes.read_audio(Path(request["audio"]))
+        with reporter.step("transcribe"):
+            frames = swift_f0_notes.track_pitch(detector, audio, request.get("low"), request.get("high"), reporter)
+        return swift_f0_notes.find_events(frames), len(audio) / swift_f0_notes.SAMPLE_RATE
 
     return run
 
 
 def load_transkun(threads: int) -> EngineRun:
-    """Transkun (el modelo de piano de la app) con las funciones de engines/transkun/transcribe_audio.py, en su
-    entorno y en la GPU si hay (quien lo lanza toma el candado de la GPU). `threads` no se usa."""
-    import soxr
+    """Transkun con las funciones de engines/transkun/transcribe_events.py, en su entorno y en la GPU si hay (quien
+    lo lanza toma el candado de la GPU). `threads` no se usa."""
     import torch
     import transcribe_audio
+    import transcribe_events
 
     from zapada.device import select_device
 
@@ -98,14 +93,9 @@ def load_transkun(threads: int) -> EngineRun:
     model = transcribe_audio.load_model(device)
 
     def run(request: dict) -> tuple[list[dict], float]:
-        sample_rate, audio = transcribe_audio.read_stereo_audio(Path(request["audio"]))
-        seconds = len(audio) / sample_rate
-        if sample_rate != model.fs:
-            audio = soxr.resample(audio, sample_rate, model.fs)
-        events = model.transcribe(torch.from_numpy(audio).to(device), discardSecondHalf=False)
-        notes, _ = transcribe_audio.split_notes_and_pedal(events)
-        return [{"pitch": note["pitch"], "start": note["start"], "end": note["end"],
-                 "amplitude": note["velocity"] / 127} for note in notes], seconds
+        audio = transcribe_events.read_audio(model, Path(request["audio"]))
+        events = transcribe_events.find_events(transcribe_events.run_model(model, device, audio))
+        return events, len(audio) / model.fs
 
     return run
 

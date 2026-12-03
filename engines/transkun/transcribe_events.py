@@ -14,9 +14,11 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from importlib import metadata
 from pathlib import Path
 
+import numpy as np
 import soxr
 import torch
 
@@ -30,7 +32,19 @@ ENGINE = "transkun"
 MAX_VELOCITY = 127
 
 
-def notes_to_events(notes: list[dict]) -> list[dict]:
+def read_audio(model, audio_path: Path) -> np.ndarray:
+    """La pista a la frecuencia de muestreo del modelo, con sus canales."""
+    sample_rate, audio = read_stereo_audio(audio_path)
+    return audio if sample_rate == model.fs else soxr.resample(audio, sample_rate, model.fs)
+
+
+def run_model(model, device: str, audio: np.ndarray) -> list:
+    return model.transcribe(torch.from_numpy(audio).to(device), discardSecondHalf=False)
+
+
+def find_events(model_events) -> list[dict]:
+    """Las notas de Transkun como eventos crudos; el pedal no se usa."""
+    notes, _ = split_notes_and_pedal(model_events)
     return [{"pitch": note["pitch"], "start": note["start"], "end": note["end"],
              "amplitude": round(note["velocity"] / MAX_VELOCITY, 4)} for note in notes]
 
@@ -39,23 +53,29 @@ def transcribe(audio_path: Path, output_path: Path, reporter: ProgressReporter) 
     device = select_device(torch)
     reporter.device("transcribe", "gpu" if device == "cuda" else "cpu")
     torch.set_grad_enabled(False)
+    started = time.perf_counter()
     with reporter.step("load-model"):
         model = load_model(device)
+    load_seconds = time.perf_counter() - started
     with reporter.step("read-audio"):
-        sample_rate, audio = read_stereo_audio(audio_path)
-        if sample_rate != model.fs:
-            audio = soxr.resample(audio, sample_rate, model.fs)
+        audio = read_audio(model, audio_path)
+    started = time.perf_counter()
     with reporter.step("transcribe"):
         total = count_segments(model, len(audio))
         count_processed_segments(model, total, reporter)
         reporter.update("transcribe", 0, total, "segments")
-        events = model.transcribe(torch.from_numpy(audio).to(device), discardSecondHalf=False)
+        model_events = run_model(model, device, audio)
+    infer_seconds = time.perf_counter() - started
     with reporter.step("find-notes"):
-        notes, _ = split_notes_and_pedal(events)
-        payload = {"engine": ENGINE, "engine_version": metadata.version("transkun"), "events": notes_to_events(notes)}
+        events = find_events(model_events)
+        payload = {"engine": ENGINE, "engine_version": metadata.version("transkun"), "events": events}
         temporary = output_path.with_name(output_path.name + ".tmp")
         temporary.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
         temporary.replace(output_path)
+    # La medición de cada corrida queda en el log del trabajo, como en transcribe_audio.py.
+    peak_gpu_mb = torch.cuda.max_memory_allocated() / 2**20 if device == "cuda" else 0.0
+    print(f"Transkun en {device}: modelo {load_seconds:.1f} s, inferencia {infer_seconds:.1f} s para "
+          f"{len(audio) / model.fs:.1f} s de audio, {len(events)} notas, pico GPU {peak_gpu_mb:.0f} MB", file=sys.stderr)
 
 
 def main(arguments: list[str]) -> int:

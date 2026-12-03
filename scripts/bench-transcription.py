@@ -1,10 +1,10 @@
 """Mide la transcripción por pista de la app (TRN-02, TRN-03) contra sets públicos con notas anotadas a mano.
 
-Cada pista pasa por lo mismo que en `./run.sh transcribe-track`: el motor de engines/pitch (Basic Pitch en ONNX, por
-scripts/bench-pitch-worker.py, que usa las funciones del motor) y después, en este proceso, las reglas de
-zapada.track_transcription (notas desde los eventos, rango de la ficha y una sola voz en los monofónicos). La ficha
-es la que elegiría el usuario: la del instrumento grabado o, si hay varias candidatas (voz, saxo), la que cubre más
-notas de la anotación.
+Cada pista pasa por lo mismo que en `./run.sh transcribe-track`: el motor de su ficha según la tabla de la app
+(`track_notes.transcription_engine`: SwiftF0, Basic Pitch o Transkun), por scripts/bench-pitch-worker.py, que usa las
+funciones de cada motor, y después, en este proceso, las reglas de zapada.track_transcription (notas desde los
+eventos, rango de la ficha y una sola voz en los monofónicos). La ficha es la que elegiría el usuario: la del
+instrumento grabado o, si hay varias candidatas (voz, saxo), la que cubre más notas de la anotación.
 
 Métricas de mir_eval (tolerancia de inicio 50 ms, altura 50 cents), promedio por pista:
 - inicio: F1 de inicios de nota sin mirar la altura;
@@ -13,12 +13,13 @@ Métricas de mir_eval (tolerancia de inicio 50 ms, altura 50 cents), promedio po
 En la guitarra mide además la cuerda y el traste que elige el visor Tablatura (VIS-11, `build_tab_notes`) sobre las
 notas anotadas, contra la cuerda en la que se tocaron (Guitar-TECHS anota cada cuerda en su canal MIDI).
 
-Corre sin GPU: `--jobs` procesos del motor con 1 hilo cada uno, cada uno con el modelo cargado una sola vez.
-Para comparar (no cambia la app): `--engine swift-f0` (solo monofónicos, en un entorno con swift-f0) y
-`--engine transkun` (solo guitarra, 1 proceso en la GPU: correrlo dentro de `flock` con el candado de la GPU).
+Los motores de CPU (SwiftF0 y Basic Pitch) corren en `--jobs` procesos con 1 hilo cada uno; Transkun (la guitarra)
+en 1 solo proceso en la GPU, que toma el candado de `--gpu-lock` con `flock` si se lo da. Cada proceso carga su
+modelo una sola vez. Para comparar (no cambia la app): `--engine basic-pitch`, `swift-f0` (solo monofónicos) o
+`transkun` (solo guitarra) pasan todas las pistas por ese motor.
 
 Uso: PYTHONPATH=src .venv/bin/python scripts/bench-transcription.py <carpeta-de-sets> <salida.json>
-     [--jobs N] [--limit N] [--datasets urmp,vocadito,...] [--match texto] [--engine ...] [--engine-python ...]
+     [--jobs N] [--limit N] [--datasets urmp,vocadito,...] [--match texto] [--engine app|...] [--gpu-lock archivo]
 Los sets van en <carpeta-de-sets>/<set>/ como los deja la descarga (docs/app.md, "Calidad de la transcripción").
 """
 from __future__ import annotations
@@ -46,12 +47,16 @@ from zapada.device import physical_core_count
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.fretted import candidate_positions
 from zapada.instruments.model import Instrument
-from zapada.track_notes import MONOPHONIC, transcription_mode
+from zapada.track_notes import (BASIC_PITCH, ENGINE_RESOURCES, MONOPHONIC, SWIFT_F0, TRANSKUN, transcription_engine,
+                                transcription_mode)
+from zapada.pipeline import Resource
 from zapada.track_transcription import events_to_notes, filter_range, reduce_to_one_voice
 
 REPOSITORY = Path(__file__).resolve().parents[1]
-ENGINE_PYTHONS = {"basic-pitch": REPOSITORY / "engines" / "pitch" / ".venv" / "bin" / "python",
-                  "transkun": REPOSITORY / "engines" / "transkun" / ".venv" / "bin" / "python"}
+APP_ENGINES = "app"
+ENGINE_PYTHONS = {BASIC_PITCH: REPOSITORY / "engines" / "pitch" / ".venv" / "bin" / "python",
+                  SWIFT_F0: REPOSITORY / "engines" / "pitch" / ".venv" / "bin" / "python",
+                  TRANSKUN: REPOSITORY / "engines" / "transkun" / ".venv" / "bin" / "python"}
 WORKER = REPOSITORY / "scripts" / "bench-pitch-worker.py"
 FAMILY_NAMES = {"bass": "Bajo", "voice": "Voz", "woodwind": "Maderas", "brass": "Metales", "harmonica": "Armónica",
                 "bowed": "Cuerdas frotadas", "guitar": "Guitarra"}
@@ -83,6 +88,7 @@ class Track:
 class TrackResult:
     track: Track
     instrument_id: str
+    engine: str
     audio_seconds: float
     engine_seconds: float
     scores: dict[str, float]
@@ -338,11 +344,12 @@ def place_strings(tab, tuning: tuple[int, ...]) -> dict[tuple[float, int], int]:
 
 @dataclass
 class Prepared:
-    """Una pista lista para el motor: su referencia y la ficha elegida."""
+    """Una pista lista para el motor: su referencia, la ficha elegida y el motor que la transcribe."""
 
     track: Track
     reference: Reference
     instrument: Instrument
+    engine: str = ""
 
 
 def prepare(tracks: list[Track]) -> list[Prepared]:
@@ -355,8 +362,9 @@ def prepare(tracks: list[Track]) -> list[Prepared]:
     return prepared
 
 
-def run_engine(prepared: list[Prepared], jobs: int, engine: str, python: Path) -> dict[str, dict]:
-    """Los eventos del motor de cada pista, con `jobs` procesos de 1 hilo que cargan el modelo una vez cada uno."""
+def run_engine(prepared: list[Prepared], jobs: int, engine: str, gpu_lock: Path | None) -> dict[str, dict]:
+    """Los eventos del motor de cada pista, con `jobs` procesos de 1 hilo que cargan el modelo una vez cada uno; un
+    motor de GPU corre en 1 proceso, dentro de `flock` con `gpu_lock` si se lo da."""
     pending: queue.Queue[Prepared] = queue.Queue()
     for item in sorted(prepared, key=lambda item: -item.track.audio.stat().st_size):
         pending.put(item)
@@ -366,8 +374,12 @@ def run_engine(prepared: list[Prepared], jobs: int, engine: str, python: Path) -
         (str(REPOSITORY / "src"), str(REPOSITORY / "engines" / "pitch"), str(REPOSITORY / "engines" / "transkun")))}
     errors: list[str] = []
 
+    is_gpu = ENGINE_RESOURCES.get(engine) == Resource.GPU
+    command = [str(ENGINE_PYTHONS[engine]), str(WORKER), "--engine", engine, "--threads", "1"]
+    if is_gpu and gpu_lock is not None:
+        command = ["flock", str(gpu_lock), *command]
+
     def serve() -> None:
-        command = [str(python), str(WORKER), "--engine", engine, "--threads", "1"]
         with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
                               env=environment) as worker:
             while not errors:
@@ -390,7 +402,8 @@ def run_engine(prepared: list[Prepared], jobs: int, engine: str, python: Path) -
                     print(f"motor: {done} de {len(prepared)} pistas", file=sys.stderr, flush=True)
             worker.stdin.close()
 
-    threads = [threading.Thread(target=serve) for _ in range(max(1, min(jobs, len(prepared))))]
+    workers = 1 if is_gpu else max(1, min(jobs, len(prepared)))
+    threads = [threading.Thread(target=serve) for _ in range(workers)]
     for thread in threads:
         thread.start()
     for thread in threads:
@@ -405,7 +418,7 @@ def evaluate(prepared: list[Prepared], answers: dict[str, dict]) -> list[TrackRe
     for item in prepared:
         answer = answers[item.track.key]
         notes = apply_app_rules(answer["events"], item.instrument)
-        result = TrackResult(item.track, item.instrument.id, answer["audio_seconds"], answer["seconds"],
+        result = TrackResult(item.track, item.instrument.id, item.engine, answer["audio_seconds"], answer["seconds"],
                              score_notes(item.reference, notes),
                              score_notes(item.reference, events_to_notes(answer["events"])))
         if item.reference.strings is not None and item.instrument.strings:
@@ -417,13 +430,15 @@ def evaluate(prepared: list[Prepared], answers: dict[str, dict]) -> list[TrackRe
 # --- Resumen ---
 
 def summarize(results: list[TrackResult], group: Callable[[TrackResult], tuple]) -> list[dict]:
+    """Promedios por grupo; `engines` dice qué motores transcribieron las pistas del grupo."""
     groups: dict[tuple, list[TrackResult]] = defaultdict(list)
     for result in results:
         groups[group(result)].append(result)
     rows = []
     for name, members in sorted(groups.items()):
         audio_minutes = sum(member.audio_seconds for member in members) / 60
-        row = {"group": list(name), "tracks": len(members), "audio_minutes": round(audio_minutes, 1),
+        row = {"group": list(name), "engines": sorted({member.engine for member in members}),
+               "tracks": len(members), "audio_minutes": round(audio_minutes, 1),
                "reference_notes": sum(member.scores["reference_notes"] for member in members),
                "engine_seconds_per_minute": round(sum(member.engine_seconds for member in members) / audio_minutes, 2)}
         for metric in ("onset_f1", "note_precision", "note_recall", "note_f1", "note_offset_f1"):
@@ -436,18 +451,58 @@ def summarize(results: list[TrackResult], group: Callable[[TrackResult], tuple])
     return rows
 
 
-def build_report(results: list[TrackResult], run: dict) -> dict:
+def build_report(results: list[TrackResult], runs: list[dict]) -> dict:
     return {
-        "run": run,
+        "runs": runs,
         "families": summarize(results, lambda result: (result.track.family, result.track.dataset)),
         "instruments": summarize(results, lambda result: (result.track.family, result.track.instrument,
                                                           result.track.dataset)),
         "categories": summarize(results, lambda result: (result.track.dataset, result.track.category)),
         "tracks": [{"key": result.track.key, "category": result.track.category, "instrument_id": result.instrument_id,
+                    "engine": result.engine,
                     "audio_seconds": round(result.audio_seconds, 2), "engine_seconds": round(result.engine_seconds, 2),
                     **{name: round(value, 4) for name, value in result.scores.items()},
                     "raw_note_f1": round(result.raw_scores["note_f1"], 4), **result.tab} for result in results],
     }
+
+
+def choose_engines(prepared: list[Prepared], engine: str) -> list[Prepared]:
+    """El motor de cada pista: el de la app según su ficha o, para comparar, uno solo (con las pistas que admite)."""
+    if engine == APP_ENGINES:
+        return [Prepared(item.track, item.reference, item.instrument, transcription_engine(item.instrument))
+                for item in prepared]
+    if engine == SWIFT_F0:
+        prepared = [item for item in prepared if transcription_mode(item.instrument) == MONOPHONIC]
+    elif engine == TRANSKUN:
+        prepared = [item for item in prepared if item.track.family == "guitar"]
+    return [Prepared(item.track, item.reference, item.instrument, engine) for item in prepared]
+
+
+def run_engines(prepared: list[Prepared], jobs: int, gpu_lock: Path | None) -> tuple[dict[str, dict], list[dict]]:
+    """Corre cada motor sobre sus pistas, uno después del otro, y mide cada corrida."""
+    answers: dict[str, dict] = {}
+    runs = []
+    for engine in sorted({item.engine for item in prepared}):
+        group = [item for item in prepared if item.engine == engine]
+        workers = 1 if ENGINE_RESOURCES.get(engine) == Resource.GPU else jobs
+        print(f"{len(group)} pistas, {workers} procesos de {engine}", file=sys.stderr, flush=True)
+        started, cpu_before = time.monotonic(), os.times()
+        found = run_engine(group, jobs, engine, gpu_lock)
+        wall_seconds, cpu_after = time.monotonic() - started, os.times()
+        cpu_seconds = (cpu_after.children_user - cpu_before.children_user
+                       + cpu_after.children_system - cpu_before.children_system)
+        audio_minutes = sum(answer["audio_seconds"] for answer in found.values()) / 60
+        runs.append({"engine": engine, "tracks": len(group), "audio_minutes": round(audio_minutes, 1),
+                     "jobs": workers, "wall_seconds": round(wall_seconds, 1), "cpu_seconds": round(cpu_seconds, 1),
+                     "busy_cores": round(cpu_seconds / wall_seconds, 1),
+                     "wall_seconds_per_audio_minute": round(wall_seconds / audio_minutes, 3),
+                     "engine_seconds_per_audio_minute": round(
+                         sum(answer["seconds"] for answer in found.values()) / audio_minutes, 3),
+                     "peak_rss_mb_per_worker": round(max(answer["peak_rss_mb"] for answer in found.values())),
+                     "model_load_seconds": round(max(answer["load_seconds"] for answer in found.values()), 3)})
+        print(json.dumps(runs[-1], ensure_ascii=False), file=sys.stderr, flush=True)
+        answers.update(found)
+    return answers, runs
 
 
 def main(arguments: list[str]) -> int:
@@ -455,50 +510,30 @@ def main(arguments: list[str]) -> int:
     parser.add_argument("datasets_dir", type=Path, help="carpeta con un directorio por set")
     parser.add_argument("output", type=Path, help="JSON con el resultado por pista y los resúmenes")
     parser.add_argument("--jobs", type=int, default=physical_core_count(),
-                        help="procesos del motor, 1 hilo cada uno (por omisión, los núcleos físicos: los hilos SMT "
-                             "no suman, medido en docs/app.md)")
+                        help="procesos de los motores de CPU, 1 hilo cada uno (por omisión, los núcleos físicos: los "
+                             "hilos SMT no suman, medido en docs/app.md)")
     parser.add_argument("--datasets", default=",".join(DATASET_FINDERS), help="sets a medir, separados por coma")
     parser.add_argument("--limit", type=int, default=0, help="como mucho tantas pistas por set (0: todas)")
     parser.add_argument("--match", default="", help="solo las pistas cuya clave contiene este texto")
-    parser.add_argument("--engine", choices=("basic-pitch", "swift-f0", "transkun"), default="basic-pitch",
-                        help="basic-pitch es el de la app; swift-f0 (monofónicos) y transkun (guitarra) comparan")
-    parser.add_argument("--engine-python", type=Path,
-                        help="Python del entorno del motor (para swift-f0, uno con swift-f0, soundfile y soxr)")
+    parser.add_argument("--engine", choices=(APP_ENGINES, BASIC_PITCH, SWIFT_F0, TRANSKUN), default=APP_ENGINES,
+                        help="app: el motor de cada ficha, como en la app; los otros pasan todo por un solo motor")
+    parser.add_argument("--gpu-lock", type=Path, help="candado de la GPU que toma el proceso de Transkun con flock")
     options = parser.parse_args(arguments)
     tracks: list[Track] = []
     for name in options.datasets.split(","):
         found = list(DATASET_FINDERS[name](options.datasets_dir / name))
         found = [track for track in found if options.match in track.key]
         tracks += found[:options.limit] if options.limit else found
-    prepared = prepare(tracks)
-    if options.engine == "swift-f0":
-        prepared = [item for item in prepared if transcription_mode(item.instrument) == MONOPHONIC]
-    elif options.engine == "transkun":
-        prepared = [item for item in prepared if item.track.family == "guitar"]
-    python = options.engine_python or ENGINE_PYTHONS[options.engine]
-    print(f"{len(prepared)} pistas, {options.jobs} procesos de {options.engine}", file=sys.stderr, flush=True)
-    started, cpu_before = time.monotonic(), os.times()
-    answers = run_engine(prepared, options.jobs, options.engine, python)
-    wall_seconds, cpu_after = time.monotonic() - started, os.times()
-    cpu_seconds = (cpu_after.children_user - cpu_before.children_user
-                   + cpu_after.children_system - cpu_before.children_system)
+    prepared = choose_engines(prepare(tracks), options.engine)
+    answers, runs = run_engines(prepared, options.jobs, options.gpu_lock)
     results = evaluate(prepared, answers)
-    audio_minutes = sum(result.audio_seconds for result in results) / 60
-    run = {"engine": options.engine, "tracks": len(results), "audio_minutes": round(audio_minutes, 1),
-           "jobs": options.jobs, "wall_seconds": round(wall_seconds, 1), "cpu_seconds": round(cpu_seconds, 1),
-           "busy_cores": round(cpu_seconds / wall_seconds, 1),
-           "wall_seconds_per_audio_minute": round(wall_seconds / audio_minutes, 3),
-           "engine_seconds_per_audio_minute": round(sum(r.engine_seconds for r in results) / audio_minutes, 3),
-           "peak_rss_mb_per_worker": round(max(answer["peak_rss_mb"] for answer in answers.values())),
-           "model_load_seconds": round(max(answer["load_seconds"] for answer in answers.values()), 3)}
-    report = build_report(results, run)
+    report = build_report(results, runs)
     if "vocadito" in options.datasets.split(","):
         report["vocadito_annotator_agreement"] = measure_annotator_agreement(options.datasets_dir / "vocadito")
     options.output.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps(run, ensure_ascii=False), file=sys.stderr)
     for row in report["families"]:
-        print(f"{FAMILY_NAMES.get(row['group'][0], row['group'][0])} ({row['group'][1]}): {row['tracks']} pistas, "
-              f"{row['audio_minutes']} min, inicio {row['onset_f1']}, nota {row['note_f1']}, "
+        print(f"{FAMILY_NAMES.get(row['group'][0], row['group'][0])} ({row['group'][1]}, {', '.join(row['engines'])}): "
+              f"{row['tracks']} pistas, {row['audio_minutes']} min, inicio {row['onset_f1']}, nota {row['note_f1']}, "
               f"con final {row['note_offset_f1']}", file=sys.stderr)
     return 0
 
