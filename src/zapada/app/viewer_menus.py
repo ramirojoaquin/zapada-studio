@@ -23,8 +23,9 @@ from zapada.app.fingering_lines import (
     BANDONEON_VIEWER, HARMONICA_VIEWER, SLIDE_VIEWER, VALVES_VIEWER, WOODWIND_VIEWER,
 )
 from zapada.app.viewer_catalog import (
-    BASS_VIEWER, BOWED_VIEWER, GUITAR_VIEWER, PIANO_VIEWER, REASON_ALREADY_SHOWN, REASON_NEEDS_PITCHES, ROLL_VIEWER,
-    STAFF_VIEWER, TABLATURE_VIEWER, UKULELE_VIEWER, ViewerChoice, find_instrument, instrument_family,
+    BASS_VIEWER, BOWED_VIEWER, DRUM_VIEWER, GUITAR_VIEWER, KARAOKE_VIEWER, PIANO_VIEWER, REASON_ALREADY_SHOWN,
+    REASON_NEEDS_HITS, REASON_NEEDS_PITCHES, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, UKULELE_VIEWER, VOICE_VIEWER,
+    ViewerChoice, find_instrument, instrument_family,
 )
 from zapada.errors import ErrorInfo
 from zapada.parts import MIX_PART, Part
@@ -43,6 +44,9 @@ VIEWER_LABELS = {
     SLIDE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Slide"),
     HARMONICA_VIEWER: lambda: QCoreApplication.translate("Viewers", "Harmonica"),
     BANDONEON_VIEWER: lambda: QCoreApplication.translate("Viewers", "Bandoneon"),
+    DRUM_VIEWER: lambda: QCoreApplication.translate("Viewers", "Drums"),
+    VOICE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Voice"),
+    KARAOKE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Karaoke"),
 }
 VIEWER_INSTRUMENTS = {PIANO_VIEWER: ("piano", "keyboard"), STAFF_VIEWER: ("staff", "generic"),
                       ROLL_VIEWER: ("roll", "generic"), TABLATURE_VIEWER: ("tablature", "generic"),
@@ -50,7 +54,10 @@ VIEWER_INSTRUMENTS = {PIANO_VIEWER: ("piano", "keyboard"), STAFF_VIEWER: ("staff
                       UKULELE_VIEWER: (UKULELE_VIEWER, "fretted"), BOWED_VIEWER: (BOWED_VIEWER, "bowed"),
                       WOODWIND_VIEWER: ("alto-sax", "woodwind"), VALVES_VIEWER: ("trumpet-bb", "brass"),
                       SLIDE_VIEWER: ("trombone-tenor", "brass"), HARMONICA_VIEWER: ("diatonic-harmonica", "harmonica"),
-                      BANDONEON_VIEWER: ("bandoneon", "keyboard")}
+                      BANDONEON_VIEWER: ("bandoneon", "keyboard"), DRUM_VIEWER: ("drum-kit", "percussion"),
+                      VOICE_VIEWER: ("voice", "voice")}
+# Visores sin ficha de instrumento: su ícono es uno de la interfaz.
+VIEWER_ICON_NAMES = {KARAOKE_VIEWER: "ph.text-aa"}
 PART_ICON_SIZE = 22
 PART_MENU_WIDTH = 420
 
@@ -60,6 +67,8 @@ def viewer_label(viewer: str) -> str:
 
 
 def viewer_icon(viewer: str) -> QIcon:
+    if viewer in VIEWER_ICON_NAMES:
+        return icon(VIEWER_ICON_NAMES[viewer], theme.TEXT)
     instrument_id, family = VIEWER_INSTRUMENTS[viewer]
     return instrument_icon(instrument_id, family, theme.TEXT)
 
@@ -67,6 +76,7 @@ def viewer_icon(viewer: str) -> QIcon:
 def viewer_reason_text(reason: str) -> str:
     texts = {
         REASON_NEEDS_PITCHES: lambda: QCoreApplication.translate("Viewers", "this part has no pitches to read here"),
+        REASON_NEEDS_HITS: lambda: QCoreApplication.translate("Viewers", "this part has no drum hits to read here"),
         REASON_ALREADY_SHOWN: lambda: QCoreApplication.translate("Viewers", "already on the stage"),
     }
     return texts[reason]()

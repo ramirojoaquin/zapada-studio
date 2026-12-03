@@ -79,6 +79,8 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "lyrics-lead-vocals-silent": lambda: translate("Errors", "The lead vocals track is silent, so there are no lyrics to transcribe"),
     "lyrics-align-model-download": lambda: translate("Errors", "Could not download the model that times the words of the lyrics from {url}: check the internet connection and try again"),
     "lyrics-align-model-hash": lambda: translate("Errors", "The model file {path} is not the official one (its checksum does not match the model at {origin})"),
+    "lyrics-unreadable": lambda: translate("Errors", "Could not read the lyrics file {path}"),
+    "notes-curve-unreadable": lambda: translate("Errors", "Could not read the pitch of the voice in {path}"),
     "separation-failed": lambda: translate("Errors", "The separation did not produce all the instrument tracks"),
     "separation-bad-source": lambda: translate("Errors", "An extra separation source is not written as track=file"),
     "mega-checkpoint-missing": lambda: translate("Errors", "The model that separates the other instruments is missing: {path} (official origin: {origin})"),

@@ -32,10 +32,11 @@ DEFAULT_LOOKAHEAD_SECONDS = 4.0
 # "tablature" son los visores genéricos (sus fichas en el catálogo). Los de cuerdas (F9a, string_viewer) tienen el
 # id de su ficha: guitarra, bajo, ukelele (y cuerdas pulsadas chicas) y cuerdas frotadas. Los de digitación (F9b,
 # fingering_lines) leen la parte en una ficha de su familia: "woodwind" (llaves), "valves" (pistones), "slide"
-# (vara), "harmonica" y "bandoneon".
+# (vara), "harmonica" y "bandoneon". "drum-kit" es la batería (VIS-16), "voice" la voz (VIS-17) y "karaoke" la letra
+# de la obra (LYR-06), de F9c.
 STRING_VIEWERS = ("guitar", "bass-4-string", "ukulele", "violin")
 VIEWERS = ("piano", "staff", "roll", "tablature", *STRING_VIEWERS, "woodwind", "valves", "slide", "harmonica",
-           "bandoneon")
+           "bandoneon", "drum-kit", "voice", "karaoke")
 MAX_STAGE_SLOTS = 2
 # Proporción entre el visor de arriba y el de abajo cuando el escenario está dividido (VIS-07).
 DEFAULT_SPLIT_SIZES = (1, 1)
@@ -77,10 +78,23 @@ DEFAULT_STAGE_SLOTS = (StageSlot("piano"),)
 
 # Opciones por visor (`stage.viewer_options` de view.json): un objeto por visor con solo las opciones que difieren
 # de su valor por omisión. Las de los visores de digitación son textos (`fingering_lines.OPTION_*`); las de los de
-# cuerdas, las de `StringViewerSettings` con el tipo de cada una. F9a las guardaba aparte, en `stage.string_viewers`
-# con el mismo formato: se siguen leyendo de ahí y se vuelven a guardar en `viewer_options`.
-ViewerOptions = dict[str, dict[str, str | int | bool]]
+# cuerdas, las de `StringViewerSettings` con el tipo de cada una; las de la batería, la voz y el pentagrama, las de
+# `SONG_VIEWER_OPTIONS`. F9a las guardaba aparte, en `stage.string_viewers`, y F9c en `stage.options`, con el mismo
+# formato de un objeto por visor: se siguen leyendo de ahí y se vuelven a guardar en `viewer_options`.
+ViewerOptions = dict[str, dict[str, str | int | bool | list[str]]]
 LEGACY_STRING_VIEWERS_KEY = "string_viewers"
+LEGACY_SONG_OPTIONS_KEY = "options"
+# Opciones de los visores de batería y voz y del pentagrama (F9c), con su valor por omisión: la batería en carriles
+# (`lanes`) o pentagrama (`staff`) y los carriles que no se muestran; la letra y la curva de la voz original en el
+# visor de voz; el pentagrama en altura escrita (`written`) o real (`concert`).
+DRUM_LAYOUTS = ("lanes", "staff")
+STAFF_PITCHES = ("written", "concert")
+SONG_VIEWER_OPTIONS: dict[str, dict[str, str | bool | tuple[str, ...]]] = {
+    "drum-kit": {"layout": DRUM_LAYOUTS[0], "hidden_lanes": ()},
+    "voice": {"lyrics": True, "original_curve": True},
+    "staff": {"pitch": STAFF_PITCHES[0]},
+}
+SONG_OPTION_CHOICES = {("drum-kit", "layout"): DRUM_LAYOUTS, ("staff", "pitch"): STAFF_PITCHES}
 
 
 @dataclass(frozen=True)
@@ -133,6 +147,37 @@ def string_viewer_options(settings: StringViewerSettings) -> dict[str, str | int
             if getattr(settings, field_name) != getattr(defaults, field_name)}
 
 
+def song_viewer_option(options: ViewerOptions, viewer: str, name: str) -> str | bool | tuple[str, ...]:
+    """Una opción de la batería, la voz o el pentagrama: la guardada o, si no hay, la de omisión."""
+    value = options.get(viewer, {}).get(name, SONG_VIEWER_OPTIONS[viewer][name])
+    return tuple(value) if isinstance(value, list) else value
+
+
+def song_viewer_options(viewer: str, options: dict, field_path: str = "stage.viewer_options"
+                        ) -> dict[str, str | bool | list[str]]:
+    """Valida las opciones de la batería, la voz o el pentagrama y deja solo las que difieren de la de omisión. Un
+    nombre desconocido se ignora, como en los de cuerdas."""
+    defaults = SONG_VIEWER_OPTIONS[viewer]
+    kept: dict[str, str | bool | list[str]] = {}
+    for name, value in options.items():
+        if name not in defaults:
+            continue
+        default = defaults[name]
+        if isinstance(default, tuple):
+            is_valid = isinstance(value, (list, tuple)) and all(isinstance(entry, str) for entry in value)
+        else:
+            is_valid = (type(value) is type(default)
+                        and value in SONG_OPTION_CHOICES.get((viewer, name), (value,)))
+        if not is_valid:
+            raise ViewStateError("view-field-invalid", field=f"{field_path}.{viewer}.{name}", value=repr(value))
+        if isinstance(default, tuple):
+            if value:
+                kept[name] = list(value)
+        elif value != default:
+            kept[name] = value
+    return kept
+
+
 def _parse_viewer_options(raw: object, field_path: str, viewers: tuple[str, ...]) -> ViewerOptions:
     """Valida las opciones por visor de `field_path` y las deja sin las de omisión."""
     if not isinstance(raw, dict):
@@ -144,6 +189,8 @@ def _parse_viewer_options(raw: object, field_path: str, viewers: tuple[str, ...]
             raise ViewStateError("view-field-invalid", field=field_path, value=repr({viewer: options}))
         if viewer in STRING_VIEWERS:
             options = string_viewer_options(string_viewer_settings(viewer, options, field_path))
+        elif viewer in SONG_VIEWER_OPTIONS:
+            options = song_viewer_options(viewer, options, field_path)
         elif not all(isinstance(value, str) for value in options.values()):
             raise ViewStateError("view-field-invalid", field=f"{field_path}.{viewer}", value=repr(options))
         else:
@@ -189,8 +236,14 @@ def _parse_stage(document: dict) -> tuple[tuple[StageSlot, ...], tuple[int, int]
         raise ViewStateError("view-field-invalid", field="stage.tablature_instrument", value=repr(tablature_instrument))
     legacy_options = _parse_viewer_options(stage.get(LEGACY_STRING_VIEWERS_KEY, {}),
                                            f"stage.{LEGACY_STRING_VIEWERS_KEY}", STRING_VIEWERS)
-    viewer_options = _parse_viewer_options(stage.get("viewer_options", {}), "stage.viewer_options", VIEWERS)
-    return tuple(slots), (split_sizes[0], split_sizes[1]), tablature_instrument, {**legacy_options, **viewer_options}
+    legacy_song_options = _parse_viewer_options(stage.get(LEGACY_SONG_OPTIONS_KEY, {}),
+                                                f"stage.{LEGACY_SONG_OPTIONS_KEY}", tuple(SONG_VIEWER_OPTIONS))
+    raw_options = stage.get("viewer_options", {})
+    viewer_options = _parse_viewer_options(raw_options, "stage.viewer_options", VIEWERS)
+    # Un visor que está en `viewer_options` gana aunque ahí tenga solo las de omisión.
+    legacy = {viewer: options for viewer, options in {**legacy_options, **legacy_song_options}.items()
+              if viewer not in raw_options}
+    return tuple(slots), (split_sizes[0], split_sizes[1]), tablature_instrument, {**legacy, **viewer_options}
 
 
 @dataclass
@@ -207,7 +260,7 @@ class ViewSettings:
     stage_slots: tuple[StageSlot, ...] = DEFAULT_STAGE_SLOTS
     split_sizes: tuple[int, int] = DEFAULT_SPLIT_SIZES
     tablature_instrument: str = ""  # ficha con la que lee la tablatura; vacío, la de la parte (o la guitarra)
-    # Opciones de cada visor (las de digitación y las de cuerdas); sin entrada, las de omisión.
+    # Opciones de cada visor (las de cuerdas, digitación, batería, voz y pentagrama); sin entrada, las de omisión.
     viewer_options: ViewerOptions = field(default_factory=dict)
 
 

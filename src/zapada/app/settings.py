@@ -14,6 +14,7 @@ from zapada import device, library
 from zapada.app import theme
 from zapada.app.error_messages import error_text
 from zapada.app.i18n import DEFAULT_LANGUAGE, LANGUAGES
+from zapada.app.karaoke_style import COLOR_FIELDS, KaraokeStyle, style_field_names, style_with
 from zapada.app.live_text import bind_text, bind_tooltip, on_language_change
 from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.view_state import (
@@ -212,6 +213,29 @@ class AppSettings:
     @jobs_height.setter
     def jobs_height(self, value: int) -> None:
         self.store.setValue("view/jobs_height", int(value))
+
+    @property
+    def karaoke_style(self) -> KaraokeStyle:
+        """El aspecto del karaoke (LYR-07); un valor fuera de rango se lleva al rango y uno inválido vuelve al de
+        fábrica."""
+        style = KaraokeStyle()
+        for name in style_field_names():
+            stored = self.store.value(f"karaoke/{name}")
+            if stored is None:
+                continue
+            if name in COLOR_FIELDS:
+                style = style_with(style, name, str(stored))
+            else:
+                try:
+                    style = style_with(style, name, int(float(stored)))
+                except (TypeError, ValueError):
+                    continue
+        return style
+
+    @karaoke_style.setter
+    def karaoke_style(self, style: KaraokeStyle) -> None:
+        for name in style_field_names():
+            self.store.setValue(f"karaoke/{name}", getattr(style, name))
 
 
 class SettingsDialog(QDialog):

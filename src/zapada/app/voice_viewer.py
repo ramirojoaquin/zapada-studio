@@ -1,0 +1,359 @@
+"""Visor de voz (VIS-17): las notas de la voz como barras objetivo sobre una grilla de altura (un renglón por
+semitono), la curva de la voz original (`pitch_curve` de `track-<pista>.notes.json`), la letra de la obra con la
+sílaba actual marcada sobre su barra y el rango de la ficha.
+
+- **Rango y octava** (VIS-06): la ficha de la parte da el rango (los renglones de afuera van más oscuros). Si la
+  parte no entra, se corre entera las octavas que más notas dejan adentro (`fit_voice_octave`; una melodía no se
+  corta nota por nota) y la barra lo avisa. La curva se corre igual.
+- **Transposición** (TRK-13): notas y curva se corren igual que el audio.
+- **Letra**: cada sílaba va en su tiempo, arriba de la barra que suena cuando empieza o, si no cae en ninguna, en la
+  franja de abajo. La que se canta ahora va en el color de acento y su barra se enciende.
+- **Opciones**: Letra y Curva original se prenden y apagan; Mi voz (el micrófono) llega más adelante.
+
+Es una escena de la GPU como la tablatura (PERF-06), en su widget QRhi y fuera de pantalla (F10).
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+from PySide6.QtCore import QRectF
+from PySide6.QtGui import QColor, QFont
+from PySide6.QtWidgets import QWidget
+
+from zapada.app import theme
+from zapada.app.clock import PlaybackClock
+from zapada.app.gpu import QuadBatch, TextAtlas, premultiplied
+from zapada.app.keyboard import pitch_name
+from zapada.app.lyrics_timeline import LyricLine, TimedSyllable
+from zapada.app.scrolling_scene import ScrollingCanvas, ScrollingScene
+from zapada.app.viewer_engine import OffscreenSurface
+from zapada.errors import CodedError
+from zapada.instruments.model import Instrument
+
+OCTAVE = 12
+MAX_OCTAVE_SHIFT = 3
+GRID_MARGIN_SEMITONES = 2
+EMPTY_GRID = (48, 72)  # sin notas ni rango, de C3 a C5
+DEFAULT_VOICE_WINDOW_SECONDS = 8.0
+LABEL_COLUMN_WIDTH = 52
+LYRICS_STRIP_HEIGHT = 24
+BAR_FILL = 0.7
+MIN_BAR_HEIGHT = 4.0
+CURVE_THICKNESS = 2.0
+# Una sílaba se pone sobre la barra que suena cuando empieza (con este margen antes del inicio de la nota).
+SYLLABLE_ONSET_TOLERANCE = 0.15
+SYLLABLE_GAP = 3.0
+BLACK_KEYS = frozenset({1, 3, 6, 8, 10})
+OUT_OF_RANGE_SHADE = QColor(0, 0, 0, 90)
+CURVE_COLOR = QColor(232, 234, 239, 200)
+
+
+@dataclass(frozen=True)
+class PitchCurve:
+    """La altura continua de la voz: un valor MIDI con decimales cada `step` segundos desde `start` (NaN sin voz)."""
+
+    start: float
+    step: float
+    midi: np.ndarray
+
+    def __len__(self) -> int:
+        return len(self.midi)
+
+    def window(self, begin: float, end: float) -> tuple[np.ndarray, np.ndarray]:
+        """Los puntos entre `begin` y `end` (uno más a cada lado para que la línea llegue al borde)."""
+        if not len(self.midi) or self.step <= 0:
+            return np.zeros(0), np.zeros(0)
+        first = max(0, int(np.floor((begin - self.start) / self.step)) - 1)
+        last = min(len(self.midi), int(np.ceil((end - self.start) / self.step)) + 2)
+        if first >= last:
+            return np.zeros(0), np.zeros(0)
+        indexes = np.arange(first, last)
+        return self.start + indexes * self.step, self.midi[first:last]
+
+
+def parse_pitch_curve(raw) -> PitchCurve | None:
+    if raw is None:
+        return None
+    if not isinstance(raw, dict) or not isinstance(raw.get("midi"), list):
+        raise ValueError("pitch_curve no tiene la lista midi")
+    values = np.array([np.nan if value is None else float(value) for value in raw["midi"]], dtype=np.float64)
+    return PitchCurve(float(raw.get("start", 0.0)), float(raw["step"]), values)
+
+
+def read_pitch_curve(path: Path) -> PitchCurve | None:
+    """La curva de un archivo de notas de pista (None si no la tiene, como en las pistas que no son voces)."""
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+        return parse_pitch_curve(document.get("pitch_curve") if isinstance(document, dict) else None)
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        raise CodedError("notes-curve-unreadable", str(error), path=str(path)) from error
+
+
+def fit_voice_octave(pitches: np.ndarray, low: int | None, high: int | None) -> int:
+    """Las octavas que se corre la parte entera para que entre en el rango: la que deja más notas adentro y, si
+    empatan, la más cercana a 0."""
+    if low is None or high is None or not len(pitches):
+        return 0
+    values = np.asarray(pitches, dtype=np.int32)
+    best, best_count = 0, int(np.count_nonzero((values >= low) & (values <= high)))
+    for shift in sorted(range(-MAX_OCTAVE_SHIFT, MAX_OCTAVE_SHIFT + 1), key=abs):
+        shifted = values + shift * OCTAVE
+        count = int(np.count_nonzero((shifted >= low) & (shifted <= high)))
+        if count > best_count:
+            best, best_count = shift, count
+    return best
+
+
+@dataclass(frozen=True)
+class VoiceNotes:
+    """Las notas como se ven (transpuestas y corridas de octava), el corrimiento total de la curva en semitonos y
+    los renglones de la grilla (de `grid_low` a `grid_high`)."""
+
+    starts: np.ndarray = field(default_factory=lambda: np.zeros(0))
+    ends: np.ndarray = field(default_factory=lambda: np.zeros(0))
+    pitches: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int32))
+    octave_shift: int = 0
+    curve_shift: int = 0
+    range_low: int | None = None
+    range_high: int | None = None
+    grid_low: int = EMPTY_GRID[0]
+    grid_high: int = EMPTY_GRID[1]
+
+    def __len__(self) -> int:
+        return len(self.starts)
+
+
+def build_voice_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, instrument: Instrument | None,
+                      transpose: int = 0) -> VoiceNotes:
+    low = instrument.range_low if instrument is not None else None
+    high = instrument.range_high if instrument is not None else None
+    shown = np.asarray(pitches, dtype=np.int32) + transpose
+    octave = fit_voice_octave(shown, low, high)
+    shown = shown + octave * OCTAVE
+    order = np.argsort(np.asarray(starts, dtype=np.float64), kind="stable")
+    bounds = [value for value in (low, high) if value is not None]
+    if len(shown):
+        bounds += [int(shown.min()), int(shown.max())]
+    grid_low, grid_high = (min(bounds) - GRID_MARGIN_SEMITONES, max(bounds) + GRID_MARGIN_SEMITONES) if bounds \
+        else EMPTY_GRID
+    return VoiceNotes(np.asarray(starts, dtype=np.float64)[order], np.asarray(ends, dtype=np.float64)[order],
+                      shown[order], octave, transpose + octave * OCTAVE, low, high, grid_low, grid_high)
+
+
+def flatten_syllables(lines: list[LyricLine]) -> list[TimedSyllable]:
+    return sorted((syllable for line in lines for syllable in line.syllables), key=lambda syllable: syllable.start)
+
+
+class VoiceScene(ScrollingScene):
+    """Grilla de altura con las barras, la curva y la letra que pasan por el cabezal. No es un widget."""
+
+    label_column_width = LABEL_COLUMN_WIDTH
+    min_window_seconds = 2.0
+    max_window_seconds = 30.0
+
+    def _init_voice(self, clock: PlaybackClock) -> None:
+        self._init_scrolling(clock, DEFAULT_VOICE_WINDOW_SECONDS)
+        self.voice_notes = VoiceNotes()
+        self.curve: PitchCurve | None = None
+        self.syllables: list[TimedSyllable] = []
+        self._syllable_starts = np.zeros(0)
+        self.is_lyrics_visible = True
+        self.is_curve_visible = True
+        self.note_color = QColor(theme.ACCENT)
+        label_font = QFont()
+        label_font.setPixelSize(11)
+        self._labels = TextAtlas(label_font, "voice.labels")
+        lyric_font = QFont()
+        lyric_font.setPixelSize(14)
+        lyric_font.setBold(True)
+        self._lyrics = TextAtlas(lyric_font, "voice.lyrics")
+
+    def set_voice(self, voice_notes: VoiceNotes, curve: PitchCurve | None) -> None:
+        self.voice_notes = voice_notes
+        self.curve = curve
+        self.update()
+
+    def set_lyrics(self, lines: list[LyricLine]) -> None:
+        self.syllables = flatten_syllables(lines)
+        self._syllable_starts = np.array([syllable.start for syllable in self.syllables], dtype=np.float64)
+        self.update()
+
+    def set_lyrics_visible(self, is_visible: bool) -> None:
+        self.is_lyrics_visible = is_visible
+        self.update()
+
+    def set_curve_visible(self, is_visible: bool) -> None:
+        self.is_curve_visible = is_visible
+        self.update()
+
+    def set_note_color(self, color: QColor) -> None:
+        self.note_color = QColor(color)
+        self.update()
+
+    def clear_color(self) -> QColor:
+        return QColor(theme.BACKGROUND)
+
+    def grid_rect(self) -> QRectF:
+        """Lo que ocupa la grilla: el plano sin la franja de la letra de abajo (si se ve)."""
+        plot = self.plot_rect()
+        strip = LYRICS_STRIP_HEIGHT if self.is_lyrics_visible and self.syllables else 0.0
+        return QRectF(plot.left(), plot.top() + 4.0, plot.width(), max(1.0, plot.height() - strip - 4.0))
+
+    def row_height(self) -> float:
+        notes = self.voice_notes
+        return self.grid_rect().height() / (notes.grid_high - notes.grid_low + 1)
+
+    def pitch_y(self, pitch: float) -> float:
+        """El centro del renglón de una altura (con decimales para la curva)."""
+        grid = self.grid_rect()
+        return grid.bottom() - (pitch - self.voice_notes.grid_low + 0.5) * self.row_height()
+
+    def paint_scene(self, batch: QuadBatch, renderer) -> None:
+        ratio = self.devicePixelRatioF()
+        width, height = float(self.width()), float(self.height())
+        plot = self.plot_rect()
+        now = self.clock.now()
+        start, end = self.visible_window()
+        seconds_to_x = plot.width() / (end - start)
+        self._add_grid(batch, plot)
+        current_bar = self._current_bar(now)
+        self._add_bars(batch, plot, now, start, end, seconds_to_x, current_bar)
+        if self.is_curve_visible and self.curve is not None:
+            self._add_curve(batch, plot, start, end, seconds_to_x)
+        if self.is_lyrics_visible and self.syllables:
+            self._add_lyrics(batch, plot, now, start, end, seconds_to_x, ratio)
+        playhead_x = plot.left() + (now - start) * seconds_to_x
+        batch.add_rect(playhead_x - 1.0, 0.0, 2.0, height, theme.DANGER)
+        # La columna de las alturas va encima: lo que ya pasó se esconde debajo.
+        batch.add_rect(0.0, 0.0, LABEL_COLUMN_WIDTH, height, theme.SURFACE)
+        self._add_pitch_labels(batch, ratio)
+        batch.add_rect(0.0, height - 1.0, width, 1.0, QColor(255, 255, 255, 34))
+        self._labels.register(renderer)
+        self._lyrics.register(renderer)
+
+    def _add_grid(self, batch: QuadBatch, plot: QRectF) -> None:
+        notes = self.voice_notes
+        row = self.row_height()
+        for pitch in range(notes.grid_low, notes.grid_high + 1):
+            y = self.pitch_y(pitch) - row / 2
+            is_black = pitch % OCTAVE in BLACK_KEYS
+            batch.add_rect(plot.left(), y, plot.width(), row, theme.ROLL_BLACK_ROW if is_black else theme.ROLL_WHITE_ROW)
+            if pitch % OCTAVE == 0:
+                batch.add_rect(plot.left(), y + row - 0.5, plot.width(), 1.0, theme.ROLL_OCTAVE_LINE)
+            is_in_range = notes.range_low is None or notes.range_low <= pitch <= notes.range_high
+            if not is_in_range:
+                batch.add_rect(plot.left(), y, plot.width(), row, OUT_OF_RANGE_SHADE)
+
+    def _add_pitch_labels(self, batch: QuadBatch, ratio: float) -> None:
+        """Los nombres de las alturas (los do, o todas las naturales si el renglón es alto) y la franja del rango."""
+        notes = self.voice_notes
+        row = self.row_height()
+        is_every_natural = row >= 13.0
+        for pitch in range(notes.grid_low, notes.grid_high + 1):
+            for color in (theme.TEXT_MUTED, theme.TEXT_FAINT):
+                self._labels.entry(pitch_name(pitch), color, ratio)
+        for pitch in range(notes.grid_low, notes.grid_high + 1):
+            is_black = pitch % OCTAVE in BLACK_KEYS
+            if pitch % OCTAVE == 0 or (is_every_natural and not is_black):
+                color = theme.TEXT_MUTED if pitch % OCTAVE == 0 else theme.TEXT_FAINT
+                self._labels.add_text(batch, pitch_name(pitch), 8.0, self.pitch_y(pitch) + 4.0, color, ratio)
+        if notes.range_low is not None:
+            top = self.pitch_y(notes.range_high) - row / 2
+            bottom = self.pitch_y(notes.range_low) + row / 2
+            batch.add_rect(LABEL_COLUMN_WIDTH - 4.0, top, 3.0, bottom - top, theme.SKY, 1.5)
+
+    def _current_bar(self, now: float) -> int:
+        """La barra que suena ahora (-1 si ninguna)."""
+        notes = self.voice_notes
+        position = int(np.searchsorted(notes.starts, now, side="right")) - 1
+        return position if position >= 0 and now < notes.ends[position] else -1
+
+    def _add_bars(self, batch: QuadBatch, plot: QRectF, now: float, start: float, end: float, seconds_to_x: float,
+                  current_bar: int) -> None:
+        notes = self.voice_notes
+        if not len(notes):
+            return
+        visible = np.flatnonzero((notes.ends >= start) & (notes.starts <= end))
+        if not len(visible):
+            return
+        bar_height = max(MIN_BAR_HEIGHT, self.row_height() * BAR_FILL)
+        lefts = plot.left() + (notes.starts[visible] - start) * seconds_to_x
+        rights = plot.left() + (notes.ends[visible] - start) * seconds_to_x
+        centers = np.array([self.pitch_y(int(pitch)) for pitch in notes.pitches[visible]])
+        rects = np.column_stack([lefts, centers - bar_height / 2, np.maximum(rights - lefts, 2.0),
+                                 np.full(len(visible), bar_height)])
+        waiting = QColor(self.note_color)
+        waiting.setAlpha(140)
+        batch.add_shapes(rects, premultiplied(waiting), radius=min(4.0, bar_height / 2))
+        if current_bar in visible:
+            row = int(np.flatnonzero(visible == current_bar)[0])
+            glow = rects[row].copy()
+            glow[0] -= 2.0
+            glow[1] -= 2.0
+            glow[2] += 4.0
+            glow[3] += 4.0
+            batch.add_shapes(glow[None, :], premultiplied(theme.PLAYHEAD), radius=min(6.0, glow[3] / 2))
+            batch.add_shapes(rects[row][None, :], premultiplied(self.note_color), radius=min(4.0, bar_height / 2))
+
+    def _add_curve(self, batch: QuadBatch, plot: QRectF, start: float, end: float, seconds_to_x: float) -> None:
+        """La curva como tramos: entre 2 puntos con voz, un rectángulo fino que va de uno al otro."""
+        times, values = self.curve.window(start, end)
+        if len(times) < 2:
+            return
+        shifted = values + self.voice_notes.curve_shift
+        xs = plot.left() + (times - start) * seconds_to_x
+        ys = np.array([self.pitch_y(value) if np.isfinite(value) else np.nan for value in shifted])
+        is_drawn = np.isfinite(ys[:-1]) & np.isfinite(ys[1:])
+        if not is_drawn.any():
+            return
+        x0, x1 = xs[:-1][is_drawn], xs[1:][is_drawn]
+        y0, y1 = ys[:-1][is_drawn], ys[1:][is_drawn]
+        tops = np.minimum(y0, y1) - CURVE_THICKNESS / 2
+        heights = np.abs(y1 - y0) + CURVE_THICKNESS
+        rects = np.column_stack([x0, tops, np.maximum(x1 - x0, 1.0), heights])
+        batch.add_shapes(rects, premultiplied(CURVE_COLOR), radius=CURVE_THICKNESS / 2)
+
+    def _add_lyrics(self, batch: QuadBatch, plot: QRectF, now: float, start: float, end: float, seconds_to_x: float,
+                    ratio: float) -> None:
+        """Primero se eligen las sílabas que entran (y se pasan al atlas) y después se dibujan: el atlas puede crecer
+        con las nuevas y las coordenadas se toman con su tamaño final."""
+        notes = self.voice_notes
+        first = max(0, int(np.searchsorted(self._syllable_starts, start, side="left")) - 1)
+        last = int(np.searchsorted(self._syllable_starts, end, side="right"))
+        strip_baseline = plot.bottom() - 7.0
+        bar_height = max(MIN_BAR_HEIGHT, self.row_height() * BAR_FILL)
+        right_edges: dict[float, float] = {}
+        placed: list[tuple[str, float, float, QColor]] = []
+        for syllable in self.syllables[first:last]:
+            x = plot.left() + (syllable.start - start) * seconds_to_x
+            is_current = syllable.start <= now < syllable.end
+            color = theme.ACCENT if is_current else theme.TEXT_MUTED
+            position = int(np.searchsorted(notes.starts, syllable.start + SYLLABLE_ONSET_TOLERANCE, side="right")) - 1
+            is_on_bar = position >= 0 and syllable.start < notes.ends[position]
+            baseline = (self.pitch_y(int(notes.pitches[position])) - bar_height / 2 - 4.0) if is_on_bar \
+                else strip_baseline
+            if not is_current and x < right_edges.get(baseline, -np.inf) + SYLLABLE_GAP:
+                continue
+            right_edges[baseline] = x + self._lyrics.entry(syllable.text, color, ratio).logical_width
+            placed.append((syllable.text, x, baseline, color))
+        for syllable_text, x, baseline, color in placed:
+            self._lyrics.add_text(batch, syllable_text, x, baseline, color, ratio)
+
+
+class VoiceWidget(VoiceScene, ScrollingCanvas):
+    """La voz en su widget QRhi."""
+
+    def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
+        ScrollingCanvas.__init__(self, parent)
+        self._init_voice(clock)
+
+
+class OffscreenVoice(VoiceScene, OffscreenSurface):
+    """La voz fuera de pantalla (motor de visores)."""
+
+    def __init__(self) -> None:
+        self._init_offscreen()
+        self._init_voice(self.offscreen_clock)

@@ -2,12 +2,15 @@
 "leer en otro instrumento", con el motivo de los que no sirven para esa parte.
 
 Los visores de hoy son los del escenario (`view_state.VIEWERS`): piano, pentagrama, rollo, tablatura, los de
-cuerdas de F9a (guitarra, bajo, ukelele y frotadas, `string_viewer`) y los de digitación de F9b (llaves, pistones,
-vara, armónica y bandoneón, `fingering_lines`). El nativo sale de la familia del instrumento de la parte
-(`NATIVE_VIEWER_BY_FAMILY`), salvo los de cuerdas y los de digitación, que salen de la ficha (`string_viewer_of` y
-`fingering_viewer_for`). Punto de extensión de F9: cada visor de familia nuevo (batería, ...) suma su id a
-`view_state.VIEWERS`, su entrada acá en `NATIVE_VIEWER_BY_FAMILY` (o por ficha en `family_viewer_of`) y su regla en
-`viewer_block_reason`, y su panel en `stage.Stage`; el menú, el guardado por obra y la exportación lo toman de acá.
+cuerdas de F9a (guitarra, bajo, ukelele y frotadas, `string_viewer`), los de digitación de F9b (llaves, pistones,
+vara, armónica y bandoneón, `fingering_lines`) y los de F9c: batería, voz y karaoke. El karaoke muestra la letra de
+la obra y sirve para cualquier parte; la batería, solo para las partes sin altura (sus golpes), y los demás, solo
+para las partes con altura. El nativo sale de la familia del instrumento de la parte (`NATIVE_VIEWER_BY_FAMILY`),
+salvo los de cuerdas y los de digitación, que salen de la ficha (`string_viewer_of` y `fingering_viewer_for`), y los
+que van por ficha (`NATIVE_VIEWER_BY_INSTRUMENT`: los genéricos y la batería). Un nativo que no sirve para la parte
+(la percusión sin altura en el piano) pasa al rollo. Punto de extensión de F9: cada visor de familia nuevo suma su id
+a `view_state.VIEWERS`, su entrada acá en `NATIVE_VIEWER_BY_FAMILY` (o por ficha en `family_viewer_of`) y su regla
+en `viewer_block_reason`, y su panel en `stage.Stage`; el menú, el guardado por obra y la exportación lo toman de acá.
 """
 from __future__ import annotations
 
@@ -25,6 +28,7 @@ from zapada.stems import PIANO_STEM
 
 PIANO_VIEWER, STAFF_VIEWER, ROLL_VIEWER, TABLATURE_VIEWER = VIEWERS[:4]
 GUITAR_VIEWER, BASS_VIEWER, UKULELE_VIEWER, BOWED_VIEWER = STRING_VIEWERS
+DRUM_VIEWER, VOICE_VIEWER, KARAOKE_VIEWER = VIEWERS[-3:]
 # Grupos de los visores de cuerdas, por la ficha (agregar un instrumento es agregar una ficha, VIS-01): con trastes,
 # es bajo si su cuerda más grave está en E1 o más abajo, guitarra si tiene 6 cuerdas o más y si no ukelele (el visor
 # de las cuerdas pulsadas chicas: mandolina, charango, cuatro, banjo, cavaquinho, bouzouki); frotadas, el violín.
@@ -33,20 +37,26 @@ GUITAR_MIN_STRINGS = 6
 NATIVE_VIEWER_BY_FAMILY = {
     "keyboard": PIANO_VIEWER,
     "fretted": TABLATURE_VIEWER,
-    "percussion": ROLL_VIEWER,
+    # Las láminas (marimba, xilófono, vibráfono, glockenspiel) y los timbales sinfónicos en el teclado (VIS-24); la
+    # percusión sin altura no sirve en el piano y pasa al rollo, salvo la batería, que tiene su visor por ficha.
+    "percussion": PIANO_VIEWER,
     "generic": ROLL_VIEWER,
-    "voice": STAFF_VIEWER,
+    "voice": VOICE_VIEWER,
     "woodwind": WOODWIND_VIEWER,
     "brass": VALVES_VIEWER,
     "bowed": STAFF_VIEWER,
     "harmonica": HARMONICA_VIEWER,
 }
-NATIVE_VIEWER_BY_INSTRUMENT = {"staff": STAFF_VIEWER, "tablature": TABLATURE_VIEWER, "roll": ROLL_VIEWER}
+NATIVE_VIEWER_BY_INSTRUMENT = {"staff": STAFF_VIEWER, "tablature": TABLATURE_VIEWER, "roll": ROLL_VIEWER,
+                               "drum-kit": DRUM_VIEWER}
 # Instrumento con el que la tablatura lee una parte que no es de cuerdas con trastes.
 DEFAULT_TABLATURE_INSTRUMENT = "guitar"
-# Visores que necesitan alturas: una parte sin altura (batería) solo se ve en el rollo, que la muestra por pieza.
-PITCHED_VIEWERS = (PIANO_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, *STRING_VIEWERS, *FINGERING_VIEWERS)
+# Visores que necesitan alturas: una parte sin altura (batería) se ve en el rollo, que la muestra por pieza, y en el
+# visor de batería, que solo sirve para esas partes.
+PITCHED_VIEWERS = (PIANO_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, *STRING_VIEWERS, *FINGERING_VIEWERS, VOICE_VIEWER)
+UNPITCHED_VIEWERS = (DRUM_VIEWER,)
 REASON_NEEDS_PITCHES = "viewer-needs-pitches"
+REASON_NEEDS_HITS = "viewer-needs-hits"
 REASON_ALREADY_SHOWN = "viewer-already-shown"
 GENERIC_FAMILY = "generic"
 PERCUSSION_FAMILY = "percussion"
@@ -132,8 +142,11 @@ def native_viewer(instrument_id: str) -> str:
 
 def viewer_block_reason(viewer: str, instrument_id: str) -> str:
     """Por qué un visor no sirve para una parte con ese instrumento (vacío si sirve)."""
-    if viewer in PITCHED_VIEWERS and not is_pitched_instrument(instrument_id):
+    is_pitched = is_pitched_instrument(instrument_id)
+    if viewer in PITCHED_VIEWERS and not is_pitched:
         return REASON_NEEDS_PITCHES
+    if viewer in UNPITCHED_VIEWERS and is_pitched:
+        return REASON_NEEDS_HITS
     return ""
 
 
@@ -182,8 +195,10 @@ def is_main_part(part: Part | None) -> bool:
     return part is None or part.track in (PIANO_STEM, MIX_PART)
 
 
-def split_viewer(slots: tuple[StageSlot, ...]) -> str:
-    """El visor que se suma al dividir: el pentagrama junto al piano, y si no el primero libre."""
+def split_viewer(slots: tuple[StageSlot, ...], instrument_id: str = "piano") -> str:
+    """El visor que se suma al dividir: el pentagrama junto al piano, y si no el primero libre que sirva para la parte
+    (la batería suma el rollo)."""
     used = {slot.viewer for slot in slots}
     preferred = (STAFF_VIEWER,) if PIANO_VIEWER in used else (PIANO_VIEWER, STAFF_VIEWER)
-    return next(viewer for viewer in (*preferred, *VIEWERS) if viewer not in used)
+    candidates = [viewer for viewer in (*preferred, *VIEWERS) if viewer not in used]
+    return next((viewer for viewer in candidates if not viewer_block_reason(viewer, instrument_id)), candidates[0])

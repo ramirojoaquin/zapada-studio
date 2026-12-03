@@ -20,6 +20,8 @@ SUSTAIN_CONTROLLER = 64
 DEFAULT_VELOCITY = 80
 MIN_PITCH = 21
 MAX_PITCH = 108
+# Canal de percusión de General MIDI (el 10, contando desde 1).
+PERCUSSION_CHANNEL = 9
 
 
 def sort_notes(notes: list[dict]) -> list[dict]:
@@ -109,14 +111,15 @@ def ticks_to_seconds(ticks: int) -> float:
     return ticks / TICKS_PER_SECOND
 
 
-def build_note_track(notes: list[dict], pedal: list[dict], tempo_map: TempoMap | None = None) -> mido.MidiTrack:
+def build_note_track(notes: list[dict], pedal: list[dict], tempo_map: TempoMap | None = None,
+                     channel: int = 0) -> mido.MidiTrack:
     events: list[tuple[int, int, mido.Message]] = []
     for note in notes:
         start_tick = seconds_to_ticks(note["start"], tempo_map)
         end_tick = max(seconds_to_ticks(note["end"], tempo_map), start_tick + 1)
         velocity = note.get("velocity") or DEFAULT_VELOCITY
-        events.append((start_tick, 1, mido.Message("note_on", note=note["pitch"], velocity=velocity)))
-        events.append((end_tick, 0, mido.Message("note_off", note=note["pitch"], velocity=0)))
+        events.append((start_tick, 1, mido.Message("note_on", channel=channel, note=note["pitch"], velocity=velocity)))
+        events.append((end_tick, 0, mido.Message("note_off", channel=channel, note=note["pitch"], velocity=0)))
     for span in pedal:
         start_tick = seconds_to_ticks(span["start"], tempo_map)
         end_tick = max(seconds_to_ticks(span["end"], tempo_map), start_tick + 1)
@@ -144,17 +147,19 @@ def build_tempo_track(tempo_map: TempoMap | None) -> mido.MidiTrack:
     return track
 
 
-def write_midi_file(path: Path, notes: list[dict], pedal: list[dict], tempo_map: TempoMap | None = None) -> None:
+def write_midi_file(path: Path, notes: list[dict], pedal: list[dict], tempo_map: TempoMap | None = None,
+                    channel: int = 0) -> None:
     """MIDI tipo 1, PPQ 480, 120 BPM salvo que se pida un mapa de tempo (las partituras llevan el suyo). Pista 1:
-    derecha o todo; pista 2: izquierda si existe."""
+    derecha o todo; pista 2: izquierda si existe. `channel` es el canal de las notas (PERCUSSION_CHANNEL para la
+    batería)."""
     midi = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_BEAT)
     tempo_track = build_tempo_track(tempo_map)
     left_notes = [note for note in notes if note.get("hand") == "L"]
     main_notes = [note for note in notes if note.get("hand") != "L"]
     midi.tracks.append(tempo_track)
-    midi.tracks.append(build_note_track(main_notes, pedal, tempo_map))
+    midi.tracks.append(build_note_track(main_notes, pedal, tempo_map, channel))
     if left_notes:
-        midi.tracks.append(build_note_track(left_notes, [], tempo_map))
+        midi.tracks.append(build_note_track(left_notes, [], tempo_map, channel))
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
     midi.save(str(temporary))

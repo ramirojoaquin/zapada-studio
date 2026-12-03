@@ -30,14 +30,20 @@ from zapada.app.player import MpvVideoWidget
 from zapada.app.transport import shortcut_tip as tip
 from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.score_view import ScoreView
+from zapada.app.drum_viewer import DrumWidget
+from zapada.app.karaoke import KaraokeWidget
+from zapada.app.song_viewer_options import DrumOptions, KaraokeOptions, StaffPitchOptions, VoiceOptions, ZoomOptions
 from zapada.app.string_viewer_controls import StringViewers
 from zapada.app.tablature import TablatureWidget
+from zapada.app.voice_viewer import VoiceWidget
 from zapada.app.view_state import (
     DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_NOTES_VISIBLE, DEFAULT_PARTS_VISIBLE, DEFAULT_ROLL_MODE,
     DEFAULT_SPECTROGRAM_OPACITY_PERCENT, DEFAULT_STAGE_SLOTS, DEFAULT_STATISTICS_VISIBLE, MAX_LOOKAHEAD_SECONDS,
     MIN_LOOKAHEAD_SECONDS, STAGE_SIZE_COUNT, VIEWERS, StageSlot,
 )
-from zapada.app.viewer_catalog import PIANO_VIEWER, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER
+from zapada.app.viewer_catalog import (
+    DRUM_VIEWER, KARAOKE_VIEWER, PIANO_VIEWER, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, VOICE_VIEWER,
+)
 from zapada.instruments.catalog import load_catalog as load_instrument_catalog
 
 # Partes del escenario que se muestran u ocultan: el video y, dentro del visor de piano, el teclado y las notas.
@@ -586,20 +592,6 @@ class ViewerPane(QFrame):
         layout.addWidget(body, 1)
 
 
-class ZoomOptions(QWidget):
-    """Zoom del tiempo (menos y más) de los visores Rollo y Tablatura, en la barra del visor."""
-
-    def __init__(self, parent: QWidget | None = None) -> None:
-        super().__init__(parent)
-        self.zoom_out_button = IconButton("ph.magnifying-glass-minus", lambda: tip("zoom_out"), size=30)
-        self.zoom_in_button = IconButton("ph.magnifying-glass-plus", lambda: tip("zoom_in"), size=30)
-        layout = QHBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(theme.SPACE_1)
-        layout.addWidget(self.zoom_out_button)
-        layout.addWidget(self.zoom_in_button)
-
-
 class TablatureOptions(QWidget):
     """Opciones de la tablatura: el instrumento con el que se lee (las fichas de cuerdas con trastes) y el zoom."""
 
@@ -629,8 +621,9 @@ class TablatureOptions(QWidget):
 
 class Stage(QWidget):
     """El escenario (VIS-03, VIS-07): el video arriba y debajo hasta 2 visores, cada uno con su barra. Los visores
-    son piano (teclado con el rollo o la cascada, VIS-09), pentagrama (VIS-18), rollo y tablatura (VIS-25); cada uno
-    tiene un solo panel, que se ordena y se muestra según los lugares (`slots`). Dentro del piano, el teclado y las
+    son piano (teclado con el rollo o la cascada, VIS-09), pentagrama (VIS-18), rollo, tablatura (VIS-25), los de
+    cuerdas y de digitación, batería (VIS-16), voz (VIS-17) y karaoke (LYR-06); cada uno tiene un solo panel, que
+    se ordena y se muestra según los lugares (`slots`). Dentro del piano, el teclado y las
     notas se siguen mostrando u ocultando por separado (`visible_parts`). La lógica de qué parte ve cada lugar es de
     la vista de obra; el escenario solo la muestra y avisa lo que pide la persona."""
 
@@ -658,6 +651,9 @@ class Stage(QWidget):
         self.score_view = ScoreView(clock)
         self.generic_roll = PianoRollWidget(clock)
         self.tablature = TablatureWidget(clock)
+        self.drums = DrumWidget(clock)
+        self.voice = VoiceWidget(clock)
+        self.karaoke = KaraokeWidget(clock)
         self.roll_widgets = {"scroll": self.roll, "falling": self.falling}
         self.statistics_bar = NotesStatisticsBar()
         self.roll_stack = QStackedWidget()
@@ -692,16 +688,26 @@ class Stage(QWidget):
             self.piano_splitter.addWidget(self._piano_widgets[name])
         self.roll_options = ZoomOptions()
         self.tablature_options = TablatureOptions()
+        self.drum_options = DrumOptions()
+        self.voice_options = VoiceOptions()
+        self.karaoke_options = KaraokeOptions()
+        self.staff_pitch_options = StaffPitchOptions()
         # Visores de familia, cada uno con sus opciones en la barra: los de cuerdas (F9a: guitarra, bajo, ukelele y
-        # frotadas) y los de digitación (F9b: llaves, pistones, vara, armónica y bandoneón).
+        # frotadas), los de digitación (F9b: llaves, pistones, vara, armónica y bandoneón) y los de F9c (batería, voz y
+        # karaoke, y Escrita o Altura real en el pentagrama).
         self.strings = StringViewers(clock, self)
         self.fingering = FingeringViewers(clock, self)
+        self.song_canvases = {DRUM_VIEWER: self.drums, VOICE_VIEWER: self.voice, KARAOKE_VIEWER: self.karaoke}
+        song_option_widgets = {DRUM_VIEWER: self.drum_options, VOICE_VIEWER: self.voice_options,
+                               KARAOKE_VIEWER: self.karaoke_options, STAFF_VIEWER: self.staff_pitch_options}
         bodies = {PIANO_VIEWER: self.piano_splitter, STAFF_VIEWER: self.score_view, ROLL_VIEWER: self.generic_roll,
-                  TABLATURE_VIEWER: self.tablature, **self.strings.canvases, **self.fingering.canvases}
+                  TABLATURE_VIEWER: self.tablature, **self.strings.canvases, **self.fingering.canvases,
+                  **self.song_canvases}
         self.panes = {viewer: ViewerPane(viewer, bodies[viewer]) for viewer in VIEWERS}
         self.panes[ROLL_VIEWER].bar.options_layout.addWidget(self.roll_options)
         self.panes[TABLATURE_VIEWER].bar.options_layout.addWidget(self.tablature_options)
-        for viewer, options in {**self.strings.option_widgets, **self.fingering.option_widgets}.items():
+        for viewer, options in {**self.strings.option_widgets, **self.fingering.option_widgets,
+                                **song_option_widgets}.items():
             self.panes[viewer].bar.options_layout.addWidget(options)
         for viewer, pane in self.panes.items():
             pane.bar.part_requested.connect(lambda name=viewer: self.part_menu_requested.emit(name))

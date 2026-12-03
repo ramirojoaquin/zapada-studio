@@ -175,21 +175,22 @@ def test_el_menu_visor_del_encabezado_cambia_el_visor_de_arriba(qtbot, window, t
     assert window.actions_by_id["toggle_keyboard"].isChecked() is False
 
 
-def test_la_bateria_se_ve_en_el_rollo_y_los_visores_con_altura_salen_apagados(qtbot, window, tmp_path):
+def test_la_bateria_va_a_su_visor_y_los_visores_con_altura_salen_apagados(qtbot, window, tmp_path):
     open_work(qtbot, window, make_band_work(tmp_path / "banda"))
     view = window.work_view
     menu = open_part_menu(qtbot, window, "piano")
     assert set(menu.rows) >= {"drums", "bass", "guitar", "piano"}
     assert menu.rows["piano"].status_label.text() == "Has notes"
     click_in_popup(menu.rows["drums"])
-    assert view.stage.shown_viewers() == ("roll",)
-    assert bar(window, "roll").part_button.text() == "Drums"
-    assert bar(window, "roll").notice_label.text() == "No notes yet: Transcribe it from the Part menu"
-    click(bar(window, "roll").viewer_button)
+    assert view.stage.shown_viewers() == ("drum-kit",)
+    assert bar(window, "drum-kit").part_button.text() == "Drums"
+    assert bar(window, "drum-kit").notice_label.text() == "No notes yet: Transcribe it from the Part menu"
+    click(bar(window, "drum-kit").viewer_button)
     viewer_menu = view.stage_slots.viewer_menu
     qtbot.waitUntil(viewer_menu.isVisible)
-    assert viewer_menu.action_for("roll").isEnabled()
-    for viewer in ("piano", "staff", "tablature"):
+    assert viewer_menu.action_for("drum-kit").isChecked()
+    assert viewer_menu.action_for("roll").isEnabled() and viewer_menu.action_for("karaoke").isEnabled()
+    for viewer in ("piano", "staff", "tablature", "voice"):
         action = viewer_menu.action_for(viewer)
         assert not action.isEnabled() and "no pitches" in action.text()
     viewer_menu.close()

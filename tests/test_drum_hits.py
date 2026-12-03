@@ -94,6 +94,49 @@ def test_group_toms_keeps_one_group_when_the_pitches_are_close():
     assert drum_hits.tom_notes(2) == [45, 50]
 
 
+def test_three_close_toms_with_spread_pitches_are_still_three():
+    """Los toms de un kit General MIDI quedan a menos de un cuarto de octava y cada golpe varía unos Hz (antes se
+    leían como un solo tom); unos pocos golpes sueltos (eco) se suman al tom más cercano."""
+    low = [86.0, 88.0, 90.0, 92.0, 95.0] * 4
+    middle = [104.0, 106.0, 108.0, 110.0] * 4
+    high = [122.0, 125.0, 128.0, 131.0] * 4
+    stray = [62.0, 300.0]
+    groups = drum_hits.group_toms(low + middle + high + stray)
+    assert groups[:20] == [0] * 20 and groups[20:36] == [1] * 16 and groups[36:52] == [2] * 16
+    assert groups[52:] == [0, 2]
+
+
+def test_the_tom_pitch_is_its_fundamental_even_when_an_overtone_is_louder():
+    toms = silence()
+    t = np.arange(int(0.3 * RATE)) / RATE
+    hit = (0.5 * np.sin(2 * np.pi * 110.0 * t) + np.sin(2 * np.pi * 176.0 * t)) * np.exp(-t / 0.1)
+    add_hit(toms, 1.0, hit.astype(np.float32))
+    assert drum_hits.tom_fundamental(toms, RATE, 1.0) == pytest.approx(110.0, abs=3.0)
+
+
+def test_open_and_closed_hi_hat_are_told_apart_by_how_long_they_ring():
+    hi_hat = silence()
+    closed_times = [0.3, 0.8, 1.3, 2.3, 2.8, 3.3]
+    open_times = [1.8]
+    for start in closed_times:
+        add_hit(hi_hat, start, noise_hit(decay=0.015, seconds=0.4, seed=int(start * 10)), 0.6)
+    for start in open_times:
+        add_hit(hi_hat, start, noise_hit(decay=0.3, seconds=0.45, seed=3), 0.6)
+    hits, _ = drum_hits.detect_kit_hits({"hi_hat": (hi_hat, RATE)})["hi_hat"]
+    found = {round(hit.start, 1): hit.gm_note for hit in hits}
+    assert found == {**{start: 42 for start in closed_times}, **{start: 46 for start in open_times}}
+
+
+def test_a_closed_hit_measured_early_is_scaled_to_the_full_window():
+    """Si el golpe siguiente llega antes de los 150 ms, la caída medida se lleva a 150 ms: un cerrado seguido de
+    cerca no pasa por abierto."""
+    hi_hat = silence()
+    for start in (1.0, 1.07):
+        add_hit(hi_hat, start, noise_hit(decay=0.015, seconds=0.2, seed=5), 0.6)
+    envelope, frames_per_second = drum_hits.high_band_envelope(hi_hat, RATE)
+    assert not drum_hits.is_open_hat(drum_hits.hat_sustain_db(envelope, frames_per_second, 1.0, 1.07))
+
+
 def test_a_track_without_loud_hits_has_no_piece():
     crash = silence()
     for start in (0.5, 1.5, 2.5):

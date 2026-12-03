@@ -6,7 +6,7 @@ import pytest
 from zapada.app.key_geometry import ManualAlignment
 from zapada.app.view_state import (
     StageSlot, StringViewerSettings, ViewSettings, ViewStateError, build_view_document, read_view_file,
-    string_viewer_options, string_viewer_settings, write_view_file,
+    song_viewer_option, string_viewer_options, string_viewer_settings, write_view_file,
 )
 
 
@@ -209,3 +209,53 @@ def test_sin_opciones_de_cuerdas_son_las_de_omision(tmp_path):
     path.write_text(json.dumps({"version": 1, "stage": {"slots": [{"viewer": "guitar"}]}}), encoding="utf-8")
     settings = read_view_file(path)
     assert settings.stage_slots == (StageSlot("guitar"),) and settings.viewer_options == {}
+
+
+def test_las_opciones_de_bateria_voz_y_pentagrama_van_y_vuelven(tmp_path):
+    """F9c: un objeto por visor en `viewer_options`, como los de cuerdas y digitación, sin las de omisión."""
+    path = tmp_path / "view.json"
+    stage = {"viewer_options": {"drum-kit": {"layout": "staff", "hidden_lanes": ["ride"]},
+                                "voice": {"lyrics": True, "original_curve": False},
+                                "staff": {"pitch": "written"}}}
+    path.write_text(json.dumps({"version": 1, "stage": stage}), encoding="utf-8")
+    options = read_view_file(path).viewer_options
+    assert options == {"drum-kit": {"layout": "staff", "hidden_lanes": ["ride"]}, "voice": {"original_curve": False}}
+    assert song_viewer_option(options, "drum-kit", "hidden_lanes") == ("ride",)
+    assert song_viewer_option(options, "voice", "lyrics") is True
+    assert song_viewer_option(options, "staff", "pitch") == "written"
+    write_view_file(path, ViewSettings(viewer_options=options))
+    assert json.loads(path.read_text(encoding="utf-8"))["stage"]["viewer_options"] == options
+
+
+def test_las_opciones_de_f9c_guardadas_en_options_se_siguen_leyendo(tmp_path):
+    """F9c guardaba en `stage.options` todas las opciones de batería, voz y pentagrama: se leen como `viewer_options`,
+    que gana si las dos tienen el mismo visor, y se vuelven a guardar solo ahí."""
+    path = tmp_path / "view.json"
+    stage = {"options": {"drum-kit": {"layout": "lanes", "hidden_lanes": ["crash", "ride"]},
+                         "voice": {"lyrics": False, "original_curve": True}, "staff": {"pitch": "concert"}},
+             "viewer_options": {"staff": {"pitch": "written"}, "woodwind": {"pitch": "concert"}}}
+    path.write_text(json.dumps({"version": 1, "stage": stage}), encoding="utf-8")
+    settings = read_view_file(path)
+    assert settings.viewer_options == {"drum-kit": {"hidden_lanes": ["crash", "ride"]}, "voice": {"lyrics": False},
+                                       "woodwind": {"pitch": "concert"}}
+    write_view_file(path, settings)
+    saved = json.loads(path.read_text(encoding="utf-8"))["stage"]
+    assert "options" not in saved and saved["viewer_options"] == settings.viewer_options
+
+
+@pytest.mark.parametrize("stage", [
+    {"viewer_options": {"drum-kit": {"layout": "grid"}}},
+    {"viewer_options": {"drum-kit": {"hidden_lanes": "ride"}}},
+    {"viewer_options": {"drum-kit": {"hidden_lanes": [3]}}},
+    {"viewer_options": {"voice": {"lyrics": "yes"}}},
+    {"viewer_options": {"staff": {"pitch": "sounding"}}},
+    {"options": {"voice": {"original_curve": 1}}},
+    {"options": {"guitar": {"capo": 2}}},
+    {"options": "drum-kit"},
+])
+def test_una_opcion_invalida_de_bateria_voz_o_pentagrama_es_un_error_explicito(tmp_path, stage):
+    path = tmp_path / "view.json"
+    path.write_text(json.dumps({"version": 1, "stage": stage}), encoding="utf-8")
+    with pytest.raises(ViewStateError) as raised:
+        read_view_file(path)
+    assert raised.value.info.code == "view-field-invalid"
