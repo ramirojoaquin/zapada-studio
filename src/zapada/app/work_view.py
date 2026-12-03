@@ -1,4 +1,4 @@
-"""Vista de obra: escenario (video, teclado y notas), transporte y barra lateral plegable con los paneles."""
+"""Vista de obra: escenario (video y hasta 2 visores), transporte y barra lateral plegable con los paneles."""
 from __future__ import annotations
 
 import logging
@@ -41,14 +41,23 @@ from zapada.app.notes_statistics import compute_statistics
 from zapada.app.sidebar import Sidebar
 from zapada.app.sounding_notes import TRANSCRIBED_SOURCES
 from zapada.app.spectrogram import SpectrogramTiles
-from zapada.app.stage import KEYBOARD_MODES, Stage
+from zapada.app.stage import KEYBOARD_MODES, STAGE_PARTS, Stage
+from zapada.app.stage_slots import StageSlots
+from zapada.app.tablature import TabNotes, build_tab_notes
 from zapada.app.score_actions import ScoreActions, ScoreFormat
-from zapada.app.track_visuals import track_label
+from zapada.app.track_visuals import track_color
 from zapada.app.transport import TransportBar, format_precise_time
-from zapada.app.view_state import DEFAULT_PARTS_VISIBLE, PARTS, ROLL_MODES, VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead, read_view_file, write_view_file
+from zapada.app.view_state import (
+    DEFAULT_PARTS_VISIBLE, ROLL_MODES, VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead, read_view_file,
+    write_view_file,
+)
+from zapada.app.viewer_catalog import PIANO_VIEWER, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, tablature_instrument
+from zapada.app.viewer_menus import part_label
 from zapada.app.work_loader import WorkSources, load_work_sources
 from zapada.app.workers import LatestTask
 from zapada.media import MediaKind
+from zapada.parts import Part
+from zapada.pipeline import TRACK_TRANSCRIPTION_STAGE
 from zapada.mix_state import MixPreset
 from zapada.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report, tempo_bpm
 from zapada.hand_overrides import HandOverrideSet
@@ -137,6 +146,11 @@ class WorkView(QWidget):
         self.roll = self.stage.roll
         self.falling = self.stage.falling
         self.score_view = self.stage.score_view
+        self.generic_roll = self.stage.generic_roll
+        self.tablature = self.stage.tablature
+        # Instrumento con el que la tablatura lee la parte; vacío, el de la parte (o la guitarra si no es de cuerdas).
+        self.tablature_instrument_id = ""
+        self._tab_key: tuple | None = None
         self._loop_range: tuple[float, float] | None = None
         self.keyboard = self.stage.keyboard
         toolbar = self.stage.roll_toolbar
@@ -166,6 +180,7 @@ class WorkView(QWidget):
         self.actions_panel = WorkActionsPanel()
         # El reproductor de la mezcla es el de la obra; las pruebas de la interfaz pasan un doble por mix_player_factory.
         self.mix = MixSection(self.controller if mix_player_factory is None else mix_player_factory(self), self)
+        self.stage_slots = StageSlots(self.stage, queue, self._play_along_track, self.work_title, self)
         self.sidebar = Sidebar()
         self._build_layout()
         self._build_hand_editing()

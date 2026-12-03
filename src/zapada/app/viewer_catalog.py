@@ -1,0 +1,138 @@
+"""Qué visor muestra cada parte (VIS-04), sin interfaz: el nativo de su instrumento primero y después los demás para
+"leer en otro instrumento", con el motivo de los que no sirven para esa parte.
+
+Los visores de hoy son los del escenario (`view_state.VIEWERS`): piano, pentagrama, rollo y tablatura. El nativo sale
+de la familia del instrumento de la parte (`NATIVE_VIEWER_BY_FAMILY`). Punto de extensión de F9: cada visor de
+familia nuevo (guitarra, bajo, saxo, batería, ...) suma su id a `view_state.VIEWERS`, su entrada acá en
+`NATIVE_VIEWER_BY_FAMILY` (o por instrumento en `NATIVE_VIEWER_BY_INSTRUMENT`) y su regla en `viewer_block_reason`,
+y su panel en `stage.Stage`; el menú, el guardado por obra y la exportación lo toman de acá.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from functools import cache
+
+from zapada.app.view_state import StageSlot, VIEWERS
+from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
+from zapada.instruments.model import Instrument
+from zapada.parts import MIX_PART, Part
+from zapada.stems import PIANO_STEM
+
+PIANO_VIEWER, STAFF_VIEWER, ROLL_VIEWER, TABLATURE_VIEWER = VIEWERS
+NATIVE_VIEWER_BY_FAMILY = {
+    "keyboard": PIANO_VIEWER,
+    "fretted": TABLATURE_VIEWER,
+    "percussion": ROLL_VIEWER,
+    "generic": ROLL_VIEWER,
+    "voice": STAFF_VIEWER,
+    "woodwind": STAFF_VIEWER,
+    "brass": STAFF_VIEWER,
+    "bowed": STAFF_VIEWER,
+    "harmonica": STAFF_VIEWER,
+}
+NATIVE_VIEWER_BY_INSTRUMENT = {"staff": STAFF_VIEWER, "tablature": TABLATURE_VIEWER, "roll": ROLL_VIEWER}
+# Instrumento con el que la tablatura lee una parte que no es de cuerdas con trastes.
+DEFAULT_TABLATURE_INSTRUMENT = "guitar"
+# Visores que necesitan alturas: una parte sin altura (batería) solo se ve en el rollo, que la muestra por pieza.
+PITCHED_VIEWERS = (PIANO_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER)
+REASON_NEEDS_PITCHES = "viewer-needs-pitches"
+REASON_ALREADY_SHOWN = "viewer-already-shown"
+GENERIC_FAMILY = "generic"
+
+
+@dataclass(frozen=True)
+class ViewerChoice:
+    """Una opción del menú Visor: `reason` es por qué no se puede elegir (vacío si se puede)."""
+
+    viewer: str
+    is_native: bool
+    reason: str = ""
+
+    @property
+    def is_available(self) -> bool:
+        return not self.reason
+
+
+@cache
+def find_instrument(instrument_id: str) -> Instrument | None:
+    try:
+        return load_catalog().get(instrument_id)
+    except InstrumentNotFoundError:
+        return None
+
+
+def instrument_family(instrument_id: str) -> str:
+    instrument = find_instrument(instrument_id)
+    return instrument.family if instrument is not None else GENERIC_FAMILY
+
+
+def is_pitched_instrument(instrument_id: str) -> bool:
+    """La batería y la percusión sin altura no tienen notas que leer en un teclado o un pentagrama."""
+    instrument = find_instrument(instrument_id)
+    return instrument is None or instrument.is_pitched
+
+
+def native_viewer(instrument_id: str) -> str:
+    if instrument_id in NATIVE_VIEWER_BY_INSTRUMENT:
+        return NATIVE_VIEWER_BY_INSTRUMENT[instrument_id]
+    viewer = NATIVE_VIEWER_BY_FAMILY.get(instrument_family(instrument_id), ROLL_VIEWER)
+    return viewer if not viewer_block_reason(viewer, instrument_id) else ROLL_VIEWER
+
+
+def viewer_block_reason(viewer: str, instrument_id: str) -> str:
+    """Por qué un visor no sirve para una parte con ese instrumento (vacío si sirve)."""
+    if viewer in PITCHED_VIEWERS and not is_pitched_instrument(instrument_id):
+        return REASON_NEEDS_PITCHES
+    return ""
+
+
+def viewer_choices(instrument_id: str, shown_elsewhere: tuple[str, ...] = ()) -> list[ViewerChoice]:
+    """Las opciones del menú Visor para una parte: la nativa primero y las demás en el orden de VIEWERS. Un visor
+    que ya está en el otro lugar del escenario no se repite."""
+    native = native_viewer(instrument_id)
+    ordered = [native] + [viewer for viewer in VIEWERS if viewer != native]
+    choices = []
+    for viewer in ordered:
+        reason = viewer_block_reason(viewer, instrument_id)
+        if not reason and viewer in shown_elsewhere:
+            reason = REASON_ALREADY_SHOWN
+        choices.append(ViewerChoice(viewer, viewer == native, reason))
+    return choices
+
+
+def tablature_instrument(instrument_id: str) -> Instrument:
+    """La ficha con la que la tablatura lee la parte: la suya si es de cuerdas con trastes, si no la guitarra."""
+    instrument = find_instrument(instrument_id)
+    if instrument is not None and instrument.family == "fretted" and instrument.strings:
+        return instrument
+    return load_catalog().get(DEFAULT_TABLATURE_INSTRUMENT)
+
+
+def user_track(parts: list[Part], play_along_track: str | None) -> str:
+    """La parte del usuario: la de Yo toco si la obra la tiene; si no, la de piano; si no, la primera."""
+    tracks = [part.track for part in parts]
+    if play_along_track in tracks:
+        return play_along_track
+    for track in (PIANO_STEM, MIX_PART):
+        if track in tracks:
+            return track
+    return tracks[0] if tracks else MIX_PART
+
+
+def resolve_part(parts: list[Part], slot: StageSlot, play_along_track: str | None) -> Part | None:
+    """La parte que muestra un lugar del escenario (vacío es la del usuario); None si la obra ya no la tiene."""
+    track = slot.part or user_track(parts, play_along_track)
+    return next((part for part in parts if part.track == track), None)
+
+
+def is_main_part(part: Part | None) -> bool:
+    """La parte de piano o de la mezcla se lee de las fuentes de notas de la obra (Fuente y Comparar del piano); las
+    demás, de su transcripción por pista."""
+    return part is None or part.track in (PIANO_STEM, MIX_PART)
+
+
+def split_viewer(slots: tuple[StageSlot, ...]) -> str:
+    """El visor que se suma al dividir: el pentagrama junto al piano, y si no el primero libre."""
+    used = {slot.viewer for slot in slots}
+    preferred = (STAFF_VIEWER,) if PIANO_VIEWER in used else (PIANO_VIEWER, STAFF_VIEWER)
+    return next(viewer for viewer in (*preferred, *VIEWERS) if viewer not in used)

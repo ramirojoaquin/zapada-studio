@@ -132,7 +132,7 @@ class AppSettings:
             self.store.setValue("view/floating_keyboard_geometry", [round(float(part), 5) for part in value])
 
     def splitter_sizes(self, roll_mode: str) -> list[int]:
-        raw = self.store.value(f"layout/splitter_{roll_mode}", [])
+        raw = self.store.value(f"layout/stage_{roll_mode}", [])
         try:
             sizes = [int(value) for value in (raw if isinstance(raw, list) else [raw])]
         except (TypeError, ValueError):
@@ -140,7 +140,7 @@ class AppSettings:
         return sizes if len(sizes) == STAGE_SIZE_COUNT and all(size >= 0 for size in sizes) else []
 
     def set_splitter_sizes(self, roll_mode: str, sizes: list[int]) -> None:
-        self.store.setValue(f"layout/splitter_{roll_mode}", [int(size) for size in sizes])
+        self.store.setValue(f"layout/stage_{roll_mode}", [int(size) for size in sizes])
 
     @property
     def sidebar_collapsed(self) -> bool:

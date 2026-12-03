@@ -210,6 +210,8 @@ QToolTip {{
 #SidebarContent {{ background: {surface}; }}
 #SelectionBar {{ background: {raised}; border: 1px solid {border}; border-radius: {radius}px; }}
 #RollToolbar {{ background: {surface}; border-top: 1px solid {border}; border-bottom: 1px solid {border}; }}
+#ViewerBar {{ background: {bg}; border-top: 1px solid {border}; }}
+QLabel#ViewerNotice {{ color: {accent}; font-size: {caption}px; }}
 #NotesStatistics {{ background: {surface}; border-top: 1px solid {border}; }}
 #StatisticsSeparator {{ background: {border_strong}; border: none; }}
 QLabel#StatisticsMessage {{ color: {muted}; font-size: {caption}px; }}
