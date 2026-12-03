@@ -13,9 +13,11 @@ from PySide6.QtCore import QObject, QSize, Qt, Signal, SignalInstance
 from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
 
 from zapada.app import theme
+from zapada.app.command_palette import PaletteCommand
 from zapada.app.icons import icon
 from zapada.app.live_text import bind_call
 from zapada.app.play_along import PlayAlongControl, PlayAlongPopover
+from zapada.app.shortcuts import TRACKS, translated
 from zapada.app.track_visuals import load_catalog, node_icon, part_label, track_label
 from zapada.app.tracks_panel import TracksPanel
 from zapada.curated_tracks import CuratedTracks, instrument_for_name
@@ -282,6 +284,17 @@ class MixSection(QObject):
         ese nombre, si existe."""
         instrument = instrument_for_name(choice) if action == "answer" and choice else None
         self.player.record_curation(key, action, choice, instrument)
+
+    def palette_commands(self) -> list[PaletteCommand]:
+        """Las decisiones de la curación que se pueden tomar ahora, para la paleta de comandos: las mismas que el menú
+        de cada fila, las preguntas y las descartadas del panel Pistas."""
+        if self.paths is None or not self.is_available():
+            return []
+        return [PaletteCommand(f"curation:{command.action}:{command.key}:{command.choice or ''}", command.palette_text,
+                               translated(TRACKS),
+                               lambda command=command: self.decide_curation(command.key, command.action,
+                                                                            command.choice))
+                for command in self.panel.curation_commands()]
 
     def _on_curation_changed(self) -> None:
         """La curación cambió: las pistas del panel y de Yo toco se rearman con las unidades nuevas."""

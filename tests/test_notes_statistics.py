@@ -212,5 +212,5 @@ def test_los_spin_boxes_tienen_las_mismas_reglas_entre_si(qtbot):
 
 
 def test_las_flechas_de_los_spin_boxes_existen_en_disco(qtbot):
-    paths = re.findall(r"url\(([^)]+)\)", theme.build_style_sheet())
+    paths = [path for path in re.findall(r"url\(([^)]+)\)", theme.build_style_sheet()) if "/spin-arrows/" in path]
     assert len(paths) == 2 and all(Path(path).is_file() for path in paths)

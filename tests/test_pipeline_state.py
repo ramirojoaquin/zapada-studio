@@ -112,3 +112,46 @@ def test_sin_audio_no_hay_hito_y_todo_espera_al_fetch(tmp_path):
     estados = pipeline.derive_stage_states(WorkPaths(tmp_path))
     assert not pipeline.fetch_audio_is_ready(estados)
     assert pipeline.missing_requirements("analyze", estados, set()) == ["fetch"]
+
+
+def obra_con_letra(root, idioma: str, origen: str) -> WorkPaths:
+    """Obra con la voz principal y una letra hecha en `idioma` (fijado o detectado), más nueva que la voz."""
+    paths = obra_importada(root)
+    escribir(paths.stem_file("lead_vocals"), "voz", 1500)
+    escribir(paths.lyrics_file, json.dumps({"language": idioma, "language_source": origen,
+                                            "language_confidence": 0.8 if origen == "detected" else None}), 2000)
+    return paths
+
+
+def test_cambiar_el_idioma_de_la_letra_la_deja_desactualizada(tmp_path):
+    paths = obra_con_letra(tmp_path, "es", "detected")
+    assert pipeline.derive_stage_state(paths, "lyrics").status == StageStatus.DONE
+    pipeline.record_lyrics_language(paths, "en")
+    assert json.loads(paths.work_file.read_text())["lyrics_language"] == "en"
+    estado = pipeline.derive_stage_state(paths, "lyrics")
+    assert estado.status == StageStatus.OUTDATED
+    assert estado.outdated_reason == pipeline.OUTDATED_LYRICS_LANGUAGE
+    assert estado.newer_input == paths.work_file
+    # El mismo idioma que se detectó no obliga a rehacer; el resto de obra.json queda igual.
+    pipeline.record_lyrics_language(paths, "es")
+    assert pipeline.derive_stage_state(paths, "lyrics").status == StageStatus.DONE
+    assert json.loads(paths.work_file.read_text())["title"] == "Obra"
+    pipeline.record_lyrics_language(paths, None)
+    assert "lyrics_language" not in json.loads(paths.work_file.read_text())
+    assert pipeline.derive_stage_state(paths, "lyrics").status == StageStatus.DONE
+
+
+def test_pedir_deteccion_para_una_letra_fijada_la_deja_desactualizada(tmp_path):
+    paths = obra_con_letra(tmp_path, "hr", "fixed")
+    pipeline.record_lyrics_language(paths, "hr")
+    assert pipeline.derive_stage_state(paths, "lyrics").status == StageStatus.DONE
+    pipeline.record_lyrics_language(paths, None)
+    assert pipeline.derive_stage_state(paths, "lyrics").outdated_reason == pipeline.OUTDATED_LYRICS_LANGUAGE
+
+
+def test_un_idioma_invalido_en_obra_json_no_rompe_el_estado(tmp_path, caplog):
+    paths = obra_con_letra(tmp_path, "es", "detected")
+    documento = json.loads(paths.work_file.read_text())
+    escribir(paths.work_file, json.dumps({**documento, "lyrics_language": 3}), 1000)
+    assert pipeline.derive_stage_state(paths, "lyrics").status == StageStatus.DONE
+    assert "Idioma de la letra inválido" in caplog.text

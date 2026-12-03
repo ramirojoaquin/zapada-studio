@@ -7,7 +7,9 @@ salidas existen y sus fechas), nunca de lo que la app recuerda; "corriendo" y "f
 from __future__ import annotations
 
 import json
+import logging
 import shutil
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
@@ -16,9 +18,12 @@ from urllib.parse import unquote, urlparse
 
 from zapada import stems
 from zapada.errors import CodedError
+from zapada.lyrics.document import LYRICS_LANGUAGE_KEY, read_fixed_language, read_lyrics_language
 from zapada.media import MediaKind
 from zapada.modes import MODE_BAND, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice, mode_value
 from zapada.work import WorkPaths
+
+LOGGER = logging.getLogger(__name__)
 
 # Hito que fetch avisa (evento "ready") cuando audio.wav está completo: los pasos que solo leen el audio ya pueden correr.
 AUDIO_MILESTONE = "audio"
@@ -35,6 +40,11 @@ class StageStatus(Enum):
     MISSING = "missing"
     OUTDATED = "outdated"
     NOT_APPLICABLE = "not-applicable"
+
+
+# Por qué un paso hecho quedó desactualizado sin que cambie un archivo de entrada: la letra se hizo en otro idioma que
+# el que pide obra.json.
+OUTDATED_LYRICS_LANGUAGE = "lyrics-language-changed"
 
 
 class Resource(Enum):
@@ -174,6 +184,7 @@ class StageState:
     note_source: str = ""
     is_provided: bool = False
     reason: str = ""
+    outdated_reason: str = ""
 
 
 def score_source(paths: WorkPaths) -> str:
@@ -295,9 +306,26 @@ def derive_stage_state(paths: WorkPaths, stage: str, kind: MediaKind = MediaKind
                           outputs=existing, note_source=source, is_provided=is_provided, reason=reason)
     produced = outputs[0].stat().st_mtime
     newer = next((path for path in inputs if path.is_file() and path.stat().st_mtime > produced), None)
+    outdated_reason = ""
+    if newer is None and stage == "lyrics" and is_lyrics_language_changed(paths):
+        newer, outdated_reason = paths.work_file, OUTDATED_LYRICS_LANGUAGE
     return StageState(stage, StageStatus.OUTDATED if newer else StageStatus.DONE,
                       produced_at=datetime.fromtimestamp(produced), outputs=existing, newer_input=newer,
-                      note_source=source)
+                      note_source=source, outdated_reason=outdated_reason)
+
+
+def is_lyrics_language_changed(paths: WorkPaths) -> bool:
+    """Si la letra escrita no corresponde al idioma que pide obra.json (`lyrics_language`). Un valor inválido en
+    obra.json se informa en el log y no marca nada: la etapa misma lo rechaza con su error al correr."""
+    lyrics = read_lyrics_language(paths.lyrics_file)
+    if lyrics is None:
+        return False
+    try:
+        fixed_language = read_fixed_language(read_work_document(paths))
+    except CodedError as error:
+        LOGGER.warning("Idioma de la letra inválido en %s: %s", paths.work_file, error)
+        return False
+    return lyrics.needs_redo(fixed_language)
 
 
 def derive_stage_states(paths: WorkPaths, kind: MediaKind = MediaKind.VIDEO) -> dict[str, StageState]:
@@ -423,11 +451,28 @@ def read_work_document(paths: WorkPaths) -> dict:
 
 
 def record_mode(paths: WorkPaths, choice: ModeChoice) -> None:
-    """Guarda el modo en obra.json (a un temporal que se renombra). Lanza CodedError si la obra no tiene obra.json."""
+    """Guarda el modo en obra.json. Lanza CodedError si la obra no tiene obra.json."""
+    update_work_document(paths, lambda document: document.update(mode=choice.to_payload()))
+
+
+def record_lyrics_language(paths: WorkPaths, language: str | None) -> None:
+    """Fija el idioma de la letra en obra.json (`lyrics_language`), o lo quita con None para que Whisper lo detecte.
+    Lanza CodedError si la obra no tiene obra.json."""
+    def apply(document: dict) -> None:
+        if language:
+            document[LYRICS_LANGUAGE_KEY] = language
+        else:
+            document.pop(LYRICS_LANGUAGE_KEY, None)
+    update_work_document(paths, apply)
+
+
+def update_work_document(paths: WorkPaths, change: Callable[[dict], None]) -> None:
+    """Lee obra.json del disco, le aplica `change` y lo guarda (a un temporal que se renombra), sin pisar lo que otro
+    escribió antes. Lanza CodedError si la obra no tiene obra.json."""
     if not paths.work_file.is_file():
         raise CodedError("work-file-missing", path=str(paths.work_file))
     document = read_work_document(paths)
-    document["mode"] = choice.to_payload()
+    change(document)
     temporary = paths.work_file.with_suffix(".json.tmp")
     temporary.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     temporary.replace(paths.work_file)

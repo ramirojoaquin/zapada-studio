@@ -249,6 +249,7 @@ class MainWindow(QMainWindow):
         self.work_view.title_changed.connect(self._on_title_changed)
         self.work_view.fullscreen_requested.connect(self.set_fullscreen)
         self.work_view.state_changed.connect(self.sync_checked_actions)
+        self.work_view.stages_changed.connect(self.jobs_panel.pipeline_view.refresh)
         self.queue.job_finished.connect(self._on_job_finished)
         self.queue.job_milestone.connect(self._on_job_milestone)
         self.queue.job_added.connect(lambda _job: self._update_activity())
@@ -327,10 +328,15 @@ class MainWindow(QMainWindow):
         self.resizeDocks([self.jobs_dock], [self.settings.jobs_height], Qt.Orientation.Vertical)
 
     def show_palette(self) -> None:
-        palette = CommandPalette(self.actions_by_id, self)
+        """La paleta con las acciones fijas y, con una obra abierta, las que dependen de ella (la curación de Otros).
+        Se borra al cerrarse: sus acciones propias viven con ella."""
+        is_work_shown = self.stack.currentWidget() is self.work_view
+        commands = self.work_view.mix.palette_commands() if is_work_shown else []
+        palette = CommandPalette(self.actions_by_id, self, commands)
         palette.place_over(self)
         if palette.exec() == CommandPalette.DialogCode.Accepted and palette.chosen is not None:
             palette.chosen.trigger()
+        palette.deleteLater()
 
     def show_help(self) -> None:
         dialog = HelpDialog(self)

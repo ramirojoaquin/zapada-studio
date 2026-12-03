@@ -389,6 +389,8 @@ class StageRow(QFrame):
                 note, help_text = lyrics_by_verse_texts()
                 text += f"  ·  {note}"
                 self.status.setToolTip(help_text)
+        elif state.outdated_reason == pipeline.OUTDATED_LYRICS_LANGUAGE:
+            text = translate("PipelineView", "Outdated: the lyrics language changed")
         elif state.status == StageStatus.OUTDATED:
             name = state.newer_input.name if state.newer_input else ""
             text = translate("PipelineView", "Outdated: {file} changed after it").format(file=name)

@@ -27,7 +27,7 @@ def make_band_work_with_lyrics(tmp_path, language: str) -> WorkPaths:
     write_manifest(paths.stems_manifest_file, StemsManifest(
         44100, [StemEntry("lead_vocals", "lead_vocals.flac", "karaoke.ckpt", -20.0)], is_refined_marked=True))
     paths.stem_file("lead_vocals").write_bytes(b"voz")
-    header = LyricsHeader(language, "fixed", None, "large-v3", "int8_float16", 10.0)
+    header = LyricsHeader(language, "detected", 0.9, "large-v3", "int8_float16", 10.0)
     if language == "hr":
         document = build_verse_lyrics_document([{"text": "Dobar dan.", "start": 1.0, "end": 2.0}], header)
     else:
