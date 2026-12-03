@@ -48,7 +48,8 @@ REASON_TRACK_MISSING = "track-missing"
 class Part:
     """Una fila del menú Parte. `reason` es el código de error de por qué no se puede transcribir (vacío si se puede);
     `stage` es la etapa que la transcribe y `notes_source` la fuente de sus notas (docs/formats.md). Una unidad curada
-    lleva su nombre (`name`) y su familia del catálogo (`family`); las pistas de stems.json los dejan vacíos."""
+    lleva su nombre (`name`), su familia del catálogo (`family`) y la unidad misma (`unit`), con la que se muestra su
+    nombre en el idioma vigente; las pistas de stems.json los dejan vacíos."""
 
     track: str
     suggested_instrument: str
@@ -60,6 +61,7 @@ class Part:
     stage: str
     name: str = ""
     family: str = ""
+    unit: CuratedUnit | None = None
 
 
 def mix_part(paths: WorkPaths) -> Part:
@@ -108,7 +110,7 @@ def unit_part(paths: WorkPaths, transcribed: dict, unit: CuratedUnit) -> Part:
     instrument = str(transcribed.get(unit.key, {}).get("instrument") or suggested)
     reason = "" if (paths.stems_dir / unit.file).is_file() else REASON_TRACK_MISSING
     return Part(unit.key, suggested, instrument, track_source(unit.key), track_notes_file(paths, unit.key).is_file(),
-                not reason, reason, STAGE_ID, unit.name, unit.family)
+                not reason, reason, STAGE_ID, unit.name, unit.family, unit)
 
 
 def available_parts(work_root: Path) -> list[Part]:

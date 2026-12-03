@@ -19,7 +19,7 @@ crece a mitad de cuadro, los textos ya puestos quedarían con coordenadas viejas
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -118,12 +118,13 @@ class LyricSyllable:
 
 @dataclass
 class LaneContent:
-    """Lo que dibuja un carril: la pista, sus nombres para la cabecera, color, dibujo y rango, y los datos que vayan
-    llegando (onda, notas, golpes, curva, letra, acordes y rasgueos de la guitarra, estado de la transcripción)."""
+    """Lo que dibuja un carril: la pista, sus nombres para la cabecera (funciones que los arman en el idioma vigente,
+    para que cambien al cambiar el idioma), color, dibujo y rango, y los datos que vayan llegando (onda, notas, golpes,
+    curva, letra, acordes y rasgueos de la guitarra, estado de la transcripción)."""
 
     track: str
-    title: str
-    subtitle: str
+    title: Callable[[], str]
+    subtitle: Callable[[], str]
     color: QColor
     icon: QIcon
     drawing: str

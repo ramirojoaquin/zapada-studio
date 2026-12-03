@@ -34,8 +34,9 @@ def make_lane(track: str, drawing: str = "melodic", state: LaneNotes = LaneNotes
         notes = None
         drum_hits = DrumHits(starts=np.arange(0.0, 60.0, 1.0), velocities=np.full(60, 90),
                              lanes=np.arange(60) % 6)
-    return LaneContent(track, track.title(), "Instrument", QColor(theme.ACCENT), QIcon(), drawing, 40, 84,
-                       peaks=peaks, notes=notes, drum_hits=drum_hits, transcription=LaneTranscription(state, fraction))
+    return LaneContent(track, lambda: track.title(), lambda: "Instrument", QColor(theme.ACCENT), QIcon(), drawing,
+                       40, 84, peaks=peaks, notes=notes, drum_hits=drum_hits,
+                       transcription=LaneTranscription(state, fraction))
 
 
 @pytest.fixture

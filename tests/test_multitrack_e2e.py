@@ -381,3 +381,28 @@ def test_a_work_with_1_instrument_opens_in_its_viewer(qtbot, window, tmp_path):
     QApplication.processEvents()
     assert not multitrack(window).isVisible() and view.stage.isVisible()
     assert not view.is_part_open()
+
+
+def test_los_nombres_de_los_carriles_y_de_la_parte_cambian_al_idioma(qtbot, window, band_work):
+    """Una obra abierta en inglés: al cambiar a español, la cabecera de cada carril y las filas del menú Parte se
+    vuelven a armar (título e instrumento), como el panel Pistas."""
+    open_band_work(qtbot, window, band_work)
+    lane_names = ("lead_vocals", "backing_vocals", "drums", "bass", "guitar")
+    assert header(window, "drums").name_label.text() == "Drums"
+    install_language("es")
+    QApplication.processEvents()
+    expected = {
+        "lead_vocals": ("Voz principal", "Tenor"),
+        "backing_vocals": ("Coros", "Coros"),
+        "drums": ("Batería", "Batería"),
+        "bass": ("Bajo", "Bajo de 4"),
+        "guitar": ("Guitarra", "Guitarra"),
+    }
+    lanes = {track: (header(window, track).name_label.text(), header(window, track).instrument_label.text())
+             for track in lane_names}
+    assert lanes == expected
+    stage_slots = window.work_view.stage_slots
+    stage_slots.part_menu.set_rows(stage_slots.part_rows(None))
+    rows = {track: (row.name_label.text(), row.instrument_label.text())
+            for track, row in stage_slots.part_menu.rows.items() if track in expected}
+    assert rows == expected

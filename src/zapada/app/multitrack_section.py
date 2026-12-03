@@ -209,7 +209,8 @@ class MultitrackSection(QObject):
 
     def _build_content(self, lane: Lane) -> LaneContent:
         part = next(part for part in self.stage_slots.parts if part.track == lane.track)
-        return LaneContent(lane.track, part_name(part), instrument_name(lane.instrument), part_color(part),
+        instrument = lane.instrument
+        return LaneContent(lane.track, lambda: part_name(part), lambda: instrument_name(instrument), part_color(part),
                            part_icon(part), lane.drawing, lane.range_low, lane.range_high, lane.can_transcribe,
                            transcription=LaneTranscription(LaneNotes.HAS_NOTES if lane.has_notes
                                                            else LaneNotes.MISSING))

@@ -72,11 +72,11 @@ class LaneHeader(QFrame):
         self.color_bar.setStyleSheet(f"background: {lane.color.name()}; border: none;")
         self.icon_label = QLabel()
         self.icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.name_label = ElidedLabel(lane.title)
+        self.name_label = ElidedLabel()
         self.name_label.setObjectName("LaneName")
         # El nombre pide su ancho entero antes que el instrumento (la columna se ensancha para que entren los 2).
         self.name_label.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
-        self.instrument_label = ElidedLabel(lane.subtitle)
+        self.instrument_label = ElidedLabel()
         self.instrument_label.setObjectName("LaneInstrument")
         self.open_button = QToolButton()
         self.open_button.setObjectName("LaneOpen")
@@ -138,9 +138,11 @@ class LaneHeader(QFrame):
                                     lambda: translate("TracksPanel", "off"))
 
     def refresh_texts(self) -> None:
-        self.name_label.setText(self.lane.title)
-        self.instrument_label.setText(self.lane.subtitle)
-        self.name_label.setToolTip("\n".join(text for text in (self.lane.title, self.lane.subtitle) if text))
+        title = self.lane.title()
+        subtitle = self.lane.subtitle()
+        self.name_label.setText(title)
+        self.instrument_label.setText(subtitle)
+        self.name_label.setToolTip("\n".join(text for text in (title, subtitle) if text))
         self.mine_label.setText(translate("Multitrack", "I play"))
         mine_tooltip = (translate("Multitrack", "I play this part") if self.lane.has_drawing()
                         else translate("Multitrack", "I play this part (its notes are not here yet)"))
