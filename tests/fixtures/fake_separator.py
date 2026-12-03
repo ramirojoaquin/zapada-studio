@@ -29,8 +29,8 @@ REFINE_GROUP = "refine-stems"
 MIX_PLAN = (PlannedStep("check-memory", 1, MIX_GROUP), PlannedStep("separate-mix", 8, MIX_GROUP),
             PlannedStep("write-stems", 1, MIX_GROUP))
 OTHERS_GROUP = "separate-others"
-OTHERS_PLAN = (PlannedStep("check-memory", 1, OTHERS_GROUP), PlannedStep("separate-others", 20, OTHERS_GROUP),
-               PlannedStep("write-curation", 1, OTHERS_GROUP))
+OTHERS_PLAN = (PlannedStep("download-model", 2, OTHERS_GROUP), PlannedStep("check-memory", 1, OTHERS_GROUP),
+               PlannedStep("separate-others", 20, OTHERS_GROUP), PlannedStep("write-curation", 1, OTHERS_GROUP))
 REFINE_PLAN = (PlannedStep("check-memory", 1, REFINE_GROUP), PlannedStep("separate-vocals", 10, REFINE_GROUP),
                PlannedStep("separate-drums", 5, REFINE_GROUP), PlannedStep("write-stems", 1, REFINE_GROUP))
 # Pasos de refine: paso, modelo, pista que separa, pistas que da, motivo si se salta.
@@ -103,12 +103,13 @@ def run_others(stems_dir: Path) -> int:
     reporter.plan(OTHERS_PLAN)
     manifest = read_manifest(stems_dir / "stems.json")
     if not is_stem_audible(manifest, OTHERS_STEM):
-        for step, _, _ in OTHERS_PLAN:
-            reporter.skip(step)
+        for planned in OTHERS_PLAN:
+            reporter.skip(planned.id)
         return 0
+    reporter.skip("download-model")
     check_memory(reporter)
     with reporter.step("separate-others"):
-        reporter.update("separate-others", 1, 1, "passes")
+        reporter.update("separate-others", 1, 1, "blocks")
     with reporter.step("write-curation"):
         curation.write_curation_manifest(stems_dir / curation.CURATION_FILE_NAME,
                                          {"units": [], "discarded": [], "folds": [], "questions": []})
