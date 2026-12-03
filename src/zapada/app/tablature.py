@@ -41,6 +41,7 @@ CROWDED_CHORD_NOTES = 3
 DEFAULT_TAB_WINDOW_SECONDS = 6.0
 MIN_TAB_WINDOW_SECONDS = 2.0
 MAX_TAB_WINDOW_SECONDS = 20.0
+TAB_ZOOM_FACTOR = 0.85
 LABEL_COLUMN_WIDTH = 34
 LANE_MARGIN = 22
 NOTE_HEIGHT = 18
@@ -216,6 +217,10 @@ class TablatureScene:
         self.window_seconds = max(MIN_TAB_WINDOW_SECONDS, min(MAX_TAB_WINDOW_SECONDS, seconds))
         self.update()
 
+    def zoom(self, steps: int) -> None:
+        """Más pasos, menos segundos en la ventana (más cerca)."""
+        self.set_window_seconds(self.window_seconds * (TAB_ZOOM_FACTOR ** steps))
+
     def clear_color(self) -> QColor:
         return QColor(theme.BACKGROUND)
 
@@ -305,7 +310,7 @@ class TablatureWidget(TablatureScene, RhiCanvas):
     def wheelEvent(self, event: QWheelEvent) -> None:
         steps = event.angleDelta().y() / 120
         if steps:
-            self.set_window_seconds(self.window_seconds * (0.85 ** steps))
+            self.zoom(steps)
 
 
 class OffscreenTablature(TablatureScene, OffscreenSurface):

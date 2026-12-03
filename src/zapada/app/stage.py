@@ -40,11 +40,14 @@ from zapada.instruments.catalog import load_catalog as load_instrument_catalog
 
 # Partes del escenario que se muestran u ocultan: el video y, dentro del visor de piano, el teclado y las notas.
 STAGE_PARTS = ("video", "keyboard", "roll")
+# Las partes del visor de piano, que se muestran u ocultan por separado.
+PIANO_PARTS = ("keyboard", "roll")
 PIANO_PART_ORDER = {"scroll": ("keyboard", "roll"), "falling": ("roll", "keyboard")}
 # Alturas relativas [video, visores, primera y segunda parte del piano]: las mismas proporciones de antes de los
 # visores (video arriba; teclado de 104 y notas de 300 debajo).
 DEFAULT_SIZES = {"scroll": [270, 404, 104, 300], "falling": [260, 404, 300, 104]}
 KEYBOARD_MODES = ("full", "manual")
+SPLIT_REFERENCE_HEIGHT = 1000
 OVERLAY_KEYBOARD_FALLBACK = 0.18
 DEFAULT_FRAME_SIZE = (1920, 1080)
 TRANSPORT_OVERLAY_MARGIN = 16
@@ -780,6 +783,9 @@ class Stage(QWidget):
     def set_slots(self, slots: tuple[StageSlot, ...]) -> None:
         """Los visores del escenario de arriba abajo (0, 1 o 2)."""
         self.slots = tuple(slots)
+        if PIANO_VIEWER in self.shown_viewers() and not any(self.visible_parts[part] for part in PIANO_PARTS):
+            # El piano vuelve al escenario con el teclado y las notas (salió al ocultarse los 2).
+            self.visible_parts.update({part: True for part in PIANO_PARTS})
         for position, slot in enumerate(self.slots):
             self.viewer_splitter.insertWidget(position, self.panes[slot.viewer])
         is_split = len(self.slots) > 1
@@ -808,7 +814,8 @@ class Stage(QWidget):
     def apply_split_sizes(self, split: tuple[int, int]) -> None:
         if len(self.slots) < 2:
             return
-        total = max(1, sum(self._viewer_sizes()))
+        # Antes de mostrarse el divisor no tiene alturas: se reparte una de referencia y Qt la escala al mostrarse.
+        total = sum(self._viewer_sizes()) or SPLIT_REFERENCE_HEIGHT
         first = round(total * split[0] / max(1, sum(split)))
         sizes = {self.slots[0].viewer: first, self.slots[1].viewer: total - first}
         self.viewer_splitter.setSizes([sizes.get(self.viewer_splitter.widget(index).viewer, 0)

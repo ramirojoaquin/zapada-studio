@@ -178,15 +178,17 @@ class StageSlots(QObject):
         else:
             self.show_viewer(viewer)
 
-    def show_part_in_its_viewer(self, track: str) -> None:
-        """"Abrir mis notas en su visor" (Yo toco, TRK-09): la parte arriba, en su visor nativo."""
+    def show_part_in_its_viewer(self, track: str) -> bool:
+        """"Abrir mis notas en su visor" (Yo toco, TRK-09): la parte arriba, en su visor nativo. False si la obra no
+        tiene esa parte."""
         part = next((part for part in self.parts if part.track == track), None)
         if part is None:
-            return
+            return False
         viewer = native_viewer(part.instrument)
         stored = "" if track == self.my_track() else track
         others = [slot for slot in self.slots if slot.viewer != viewer]
         self.set_slots([StageSlot(viewer, stored), *others][:MAX_STAGE_SLOTS])
+        return True
 
     # Menús.
 

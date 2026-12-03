@@ -197,9 +197,9 @@ def test_chips_open_the_tracks_panel_the_roll_and_the_score(qtbot, window, tmp_p
     assert not view.stage.visible_parts["roll"]
     click(mix(window).chips.notes_chip)
     assert view.stage.visible_parts["roll"]
-    assert not view.stage.visible_parts["score"]
+    assert "staff" not in view.stage.shown_viewers()
     click(mix(window).chips.score_chip)
-    assert view.stage.visible_parts["score"]
+    assert "staff" in view.stage.shown_viewers()
 
 
 def test_piano_solo_work_has_no_mixer_and_no_play_along(qtbot, window, tmp_path):
