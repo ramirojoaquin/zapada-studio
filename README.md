@@ -82,7 +82,7 @@ Los comandos son para Ubuntu; en otra distribución los paquetes tienen nombres 
    | `ZAPADA_SEPARATION_PYTHON` | Python del entorno con audio-separator |
    | `ZAPADA_TAGGING_PYTHON` | Python del entorno con transformers (CLAP) |
    | `ZAPADA_LYRICS_PYTHON` | Python del entorno con WhisperX |
-   | `ZAPADA_SEPARATOR_MODELS` | Carpeta de los pesos de separación (el Mega 53 se baja solo de su origen y se verifica por sha256) |
+   | `ZAPADA_SEPARATOR_MODELS` | Carpeta de los pesos de separación (por omisión `~/.cache/zapada/models`; los pesos se bajan solos de su origen la primera vez y se verifican por sha256) |
    | `HF_HOME`, `TORCH_HOME` | Cachés de Hugging Face y de PyTorch |
 
 5. **Acceso desde el menú de aplicaciones** (opcional): `scripts/install-desktop.sh`.

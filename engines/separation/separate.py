@@ -43,6 +43,7 @@ import soundfile
 from zapada import curation
 from zapada.device import CPU, read_preference
 from zapada.errors import CodedError, run_cli
+from zapada.model_downloads import ensure_model_files, missing_model_files, model_files, models_directory
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.stems import (
     SILENCE_DBFS, SKIP_SILENT_DRUMS, SKIP_SILENT_VOCALS, STEM_FORMAT, STEMS_FROM_MIX, StemEntry, StemsManifest,
@@ -52,10 +53,14 @@ from zapada.stems import (
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mega_others  # noqa: E402  (sin torch: el modelo se importa dentro de run_others)
 
-MODEL_DIR = Path(os.environ.get("ZAPADA_SEPARATOR_MODELS", "<ruta local>"))
+# Carpeta de los pesos: la caché XDG de Zapada o ZAPADA_SEPARATOR_MODELS; faltan hasta el primer uso (OSS-06).
+MODEL_DIR = models_directory()
 MIX_MODEL = "BS-Roformer-SW.ckpt"
 VOCALS_MODEL = "bs_roformer_karaoke_frazer_becruily.ckpt"
 DRUMS_MODEL = "MDX23C-DrumSep-aufr33-jarredou.ckpt"
+# Id en el manifiesto de pesos (zapada/separation_models.json) de cada modelo.
+MODEL_IDS = {MIX_MODEL: "bs-roformer-sw", VOCALS_MODEL: "bs-roformer-karaoke", DRUMS_MODEL: "mdx23c-drumsep"}
+MEGA_MODEL_ID = mega_others.MEGA_MODEL_ID
 SAMPLE_RATE = 44100
 # Pasadas (overlap) del modelo karaoke: fijadas aquí y no heredadas del YAML del modelo (SEP-03, decisión 16).
 VOCALS_PASSES = 4
@@ -71,13 +76,14 @@ NEEDED_VRAM_MB = 5000
 VRAM_SAMPLE_SECONDS = 0.3
 MIX_GROUP = "separate-stems"
 REFINE_GROUP = "refine-stems"
-MIX_PLAN = (PlannedStep("check-memory", 1, MIX_GROUP), PlannedStep("separate-mix", 8, MIX_GROUP),
-            PlannedStep("write-stems", 1, MIX_GROUP))
+MIX_PLAN = (PlannedStep("download-model", 2, MIX_GROUP), PlannedStep("check-memory", 1, MIX_GROUP),
+            PlannedStep("separate-mix", 8, MIX_GROUP), PlannedStep("write-stems", 1, MIX_GROUP))
 # Modelos de refine-stems: paso, modelo, pista que separa, nombres de sus pistas y motivo si se salta.
 REFINE_MODELS = (("separate-vocals", VOCALS_MODEL, "vocals", VOCALS_STEM_NAMES, SKIP_SILENT_VOCALS),
                  ("separate-drums", DRUMS_MODEL, "drums", DRUMS_STEM_NAMES, SKIP_SILENT_DRUMS))
-REFINE_PLAN = (PlannedStep("check-memory", 1, REFINE_GROUP), PlannedStep("separate-vocals", 10, REFINE_GROUP),
-               PlannedStep("separate-drums", 5, REFINE_GROUP), PlannedStep("write-stems", 1, REFINE_GROUP))
+REFINE_PLAN = (PlannedStep("download-model", 2, REFINE_GROUP), PlannedStep("check-memory", 1, REFINE_GROUP),
+               PlannedStep("separate-vocals", 10, REFINE_GROUP), PlannedStep("separate-drums", 5, REFINE_GROUP),
+               PlannedStep("write-stems", 1, REFINE_GROUP))
 
 
 OTHERS_GROUP = "separate-others"
@@ -251,6 +257,7 @@ def run_mix(audio: Path, stems_dir: Path) -> int:
     """BS-Roformer-SW sobre la mezcla: escribe las 6 pistas y stems.json (todavía sin refinar)."""
     reporter = ProgressReporter()
     reporter.plan(MIX_PLAN)
+    download_models(reporter, [MODEL_IDS[MIX_MODEL]])
     reporter.device("separate-mix", "gpu")
     with reporter.step("check-memory"):
         require_gpu_memory()
@@ -287,6 +294,7 @@ def run_refine(stems_dir: Path) -> int:
         else:
             manifest.skipped_models[model] = reason
             reporter.skip(step)
+    download_models(reporter, [MODEL_IDS[model] for _, model, _, _ in pending])
     if pending:
         reporter.device(pending[0][0], "gpu")
     with reporter.step("check-memory"):
@@ -419,16 +427,20 @@ def curation_payload(manifest: StemsManifest, heads: dict[str, curation.Head], r
     }
 
 
-def download_model(reporter: ProgressReporter) -> None:
-    """Primer uso: baja del origen oficial los archivos del Mega que falten en MEGA_DIR (OSS-06); si están, se salta."""
-    missing = mega_others.missing_model_files(MEGA_DIR)
-    if not missing:
+def download_models(reporter: ProgressReporter | None, model_ids: list[str], directory: Path = MODEL_DIR) -> None:
+    """Primer uso (OSS-06): baja del origen los pesos que falten en `directory` y verifica por sha256 los demás. Con
+    `reporter`, el paso `download-model` muestra el avance en bytes y se salta si no había nada que bajar."""
+    files = model_files(*model_ids)
+    if reporter is None:
+        ensure_model_files(files, directory)
+        return
+    if not missing_model_files(directory, files):
+        ensure_model_files(files, directory)
         reporter.skip("download-model")
         return
     with reporter.step("download-model"):
-        for model_file in missing:
-            mega_others.download_model_file(
-                model_file, MEGA_DIR, lambda done, total: reporter.update("download-model", done, total or None, "bytes"))
+        ensure_model_files(files, directory,
+                           lambda done, total: reporter.update("download-model", done, total or None, "bytes"))
 
 
 def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) -> int:
@@ -443,10 +455,8 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
         return 0
     checkpoint = MEGA_DIR / mega_others.MEGA_CHECKPOINT_NAME
     config_path = MEGA_DIR / mega_others.MEGA_CONFIG_NAME
-    download_model(reporter)
+    download_models(reporter, [MEGA_MODEL_ID], MEGA_DIR)
     with reporter.step("check-memory"):
-        for model_file in mega_others.MODEL_FILES:
-            mega_others.verify_model_file(MEGA_DIR / model_file.name, model_file.sha256)
         require_gpu_memory(mega_others.PASS_FREE_VRAM_MB)
     from mega_model import MegaModel, read_head_names
     head_names = read_head_names(config_path)
@@ -507,6 +517,7 @@ def run_excerpt(audio: Path, start: float, seconds: float, output: Path) -> int:
     Si falta GPU o memoria avisa el error con el protocolo: quien lo llamó (detect_mode) lo conserva."""
     try:
         require_gpu_memory()
+        download_models(None, [MODEL_IDS[MIX_MODEL]])
     except CodedError as error:
         ProgressReporter().fail("check-stems", error.info)
         raise

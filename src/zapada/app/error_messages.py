@@ -83,9 +83,10 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "notes-curve-unreadable": lambda: translate("Errors", "Could not read the pitch of the voice in {path}"),
     "separation-failed": lambda: translate("Errors", "The separation did not produce all the instrument tracks"),
     "separation-bad-source": lambda: translate("Errors", "An extra separation source is not written as track=file"),
-    "mega-checkpoint-missing": lambda: translate("Errors", "The model that separates the other instruments is missing: {path} (official origin: {origin})"),
-    "mega-checkpoint-hash": lambda: translate("Errors", "The model file {path} is not the official one (its checksum does not match the release at {origin})"),
-    "mega-checkpoint-download": lambda: translate("Errors", "Could not download the model that separates the other instruments from {url}: check the internet connection and try again"),
+    "model-missing": lambda: translate("Errors", "The model file {path} is missing (official origin: {origin})"),
+    "model-hash": lambda: translate("Errors", "The model file {path} is not the official one (its checksum does not match the published one at {origin})"),
+    "model-download": lambda: translate("Errors", "Could not download the model file {name} from {url}: check the internet connection and try again"),
+    "model-no-space": lambda: translate("Errors", "There is not enough disk space in {path} for the models: {needed_mb} MB needed, {free_mb} MB free"),
     "detection-failed": lambda: translate("Errors", "Could not detect the kind of music of the work"),
     "stems-unreadable": lambda: translate("Errors", "Could not read the separated instrument tracks: {path}"),
     "mix-stem-unreadable": lambda: translate(

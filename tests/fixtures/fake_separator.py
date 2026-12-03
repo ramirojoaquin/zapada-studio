@@ -26,13 +26,14 @@ SECONDS = 1.0
 BLOCKS = 3
 MIX_GROUP = "separate-stems"
 REFINE_GROUP = "refine-stems"
-MIX_PLAN = (PlannedStep("check-memory", 1, MIX_GROUP), PlannedStep("separate-mix", 8, MIX_GROUP),
-            PlannedStep("write-stems", 1, MIX_GROUP))
+MIX_PLAN = (PlannedStep("download-model", 2, MIX_GROUP), PlannedStep("check-memory", 1, MIX_GROUP),
+            PlannedStep("separate-mix", 8, MIX_GROUP), PlannedStep("write-stems", 1, MIX_GROUP))
 OTHERS_GROUP = "separate-others"
 OTHERS_PLAN = (PlannedStep("download-model", 2, OTHERS_GROUP), PlannedStep("check-memory", 1, OTHERS_GROUP),
                PlannedStep("separate-others", 20, OTHERS_GROUP), PlannedStep("write-curation", 1, OTHERS_GROUP))
-REFINE_PLAN = (PlannedStep("check-memory", 1, REFINE_GROUP), PlannedStep("separate-vocals", 10, REFINE_GROUP),
-               PlannedStep("separate-drums", 5, REFINE_GROUP), PlannedStep("write-stems", 1, REFINE_GROUP))
+REFINE_PLAN = (PlannedStep("download-model", 2, REFINE_GROUP), PlannedStep("check-memory", 1, REFINE_GROUP),
+               PlannedStep("separate-vocals", 10, REFINE_GROUP), PlannedStep("separate-drums", 5, REFINE_GROUP),
+               PlannedStep("write-stems", 1, REFINE_GROUP))
 # Pasos de refine: paso, modelo, pista que separa, pistas que da, motivo si se salta.
 REFINE_MODELS = (("separate-vocals", "fake-karaoke.ckpt", "vocals", STEMS_FROM_VOCALS, SKIP_SILENT_VOCALS),
                  ("separate-drums", "fake-drumsep.ckpt", "drums", STEMS_FROM_DRUMS, SKIP_SILENT_DRUMS))
@@ -59,6 +60,7 @@ def level_of(name: str) -> float:
 def run_mix(stems_dir: Path) -> int:
     reporter = ProgressReporter()
     reporter.plan(MIX_PLAN)
+    reporter.skip("download-model")
     check_memory(reporter)
     stems_dir.mkdir(parents=True, exist_ok=True)
     with reporter.step("separate-mix"):
@@ -76,6 +78,7 @@ def run_mix(stems_dir: Path) -> int:
 def run_refine(stems_dir: Path) -> int:
     reporter = ProgressReporter()
     reporter.plan(REFINE_PLAN)
+    reporter.skip("download-model")
     check_memory(reporter)
     manifest = read_manifest(stems_dir / "stems.json")
     manifest.skipped_models = {}
