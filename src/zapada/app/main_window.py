@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
     QToolButton, QVBoxLayout, QWidget,
 )
 
-from zapada import library, pipeline
+from zapada import library, pipeline, resource_budget
 from zapada.errors import CodedError
 from zapada.app import theme
 from zapada.app.about_dialog import AboutDialog
@@ -47,7 +47,8 @@ from zapada.app.work_view import WorkView
 from zapada.app.workers import wait_for_background_work
 
 GLOBAL_ACTIONS = {"toggle_jobs", "show_help", "quit", "reload_sources", "show_library", "new_from_url",
-                  "open_local", "command_palette", "show_settings", "show_about"}
+                  "open_local", "command_palette", "show_settings", "show_about",
+                  "toggle_automatic_parallelism"}
 # VIS-08: Teclado, Notas y Partitura pasaron a Visor y Dividir (siguen en la paleta y con sus atajos).
 HEADER_PART_ACTIONS = ("toggle_video", "choose_viewer", "toggle_split", "toggle_sidebar")
 
@@ -134,7 +135,8 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("Zapada")
         self.resize(1500, 900)
         settings = self.settings
-        self.queue = JobQueue(self, device_preference=lambda: settings.transcription_device)
+        self.queue = JobQueue(self, device_preference=lambda: settings.transcription_device,
+                              parallel_setting=lambda: settings.parallel_setting)
         self.runner = PipelineRunner(self.queue, self.settings, self)
         self.library_view = LibraryView()
         self.work_view = WorkView(self.queue, self.settings, self.runner)
@@ -194,6 +196,7 @@ class MainWindow(QMainWindow):
             "open_local": self.start_open_local,
             "command_palette": self.show_palette,
             "show_settings": self.show_settings,
+            "toggle_automatic_parallelism": self.toggle_automatic_parallelism,
             "show_help": self.show_help,
             "show_about": self.show_about,
             "quit": self.close,
@@ -266,9 +269,18 @@ class MainWindow(QMainWindow):
         self.queue.job_changed.connect(lambda _job: self._update_activity())
         self.queue.jobs_removed.connect(lambda _jobs: self._update_activity())
 
+    def toggle_automatic_parallelism(self) -> None:
+        """Paleta: alterna entre trabajos en paralelo automáticos y manuales (los cupos manuales se editan en Settings)."""
+        is_automatic = self.settings.parallel_mode == resource_budget.AUTOMATIC
+        self.settings.parallel_mode = resource_budget.MANUAL if is_automatic else resource_budget.AUTOMATIC
+        self.queue.reschedule()
+        message = self.tr("Parallel jobs: manual.") if is_automatic else self.tr("Parallel jobs: automatic.")
+        self.toasts.show_message(message, "success")
+
     def sync_checked_actions(self) -> None:
         for action_id, action in self.actions_by_id.items():
-            state = self.work_view.checked_state(action_id)
+            state = self.settings.parallel_mode == resource_budget.AUTOMATIC \
+                if action_id == "toggle_automatic_parallelism" else self.work_view.checked_state(action_id)
             if state is not None and action.isCheckable():
                 action.blockSignals(True)
                 action.setChecked(state)
@@ -361,6 +373,8 @@ class MainWindow(QMainWindow):
         if dialog.exec() != SettingsDialog.DialogCode.Accepted:
             return
         has_language_changed = dialog.save()
+        self.queue.reschedule()
+        self.sync_checked_actions()
         if has_language_changed:
             install_language(self.settings.language)
         self.work_view.set_keyboard_placement(self.settings.fullscreen_keyboard)

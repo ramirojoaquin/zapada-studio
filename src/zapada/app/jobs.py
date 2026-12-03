@@ -20,7 +20,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QObject, QProcess, QProcessEnvironment, Signal
 
-from zapada import device
+from zapada import device, resource_budget
 from zapada.errors import NO_ERROR, ErrorInfo
 from zapada.pipeline import AUDIO_MILESTONE, STAGES_BY_ID, Resource, find_stage, prerequisite_stages
 from zapada.progress import ProtocolError, parse_line
@@ -35,12 +35,11 @@ RUN_SCRIPT = Path(__file__).resolve().parents[3] / "run.sh"
 LOG_LIMIT_CHARACTERS = 200_000
 THROUGHPUT_WINDOW_SECONDS = 30.0
 MIN_THROUGHPUT_SPAN_SECONDS = 3.0
-# Recursos: la GPU (Transkun, ~1,3 GiB medidos) corre de a un trabajo; la CPU admite varios a la vez. El tope de CPU
-# deja aire a los pasos que ya usan muchos hilos (proxy de ffmpeg) en 24 núcleos. Si Transkun corre en CPU (sin GPU
-# NVIDIA o con "solo CPU"), ocupa el cupo de IA igual (de a uno) y además usa varios hilos de la máquina: mientras
-# corre, el resto de los pasos de CPU baja a este tope para no dejar sin aire a la interfaz.
-MAX_GPU_JOBS = 1
-MAX_CPU_JOBS = 3
+# Recursos (zapada.resource_budget): en automático la cola arranca pasos mientras entren en la VRAM, la RAM y los núcleos
+# libres de la máquina; en manual, a lo sumo MANUAL_GPU_JOBS de IA y MANUAL_CPU_JOBS de CPU (por omisión 1 y 3). Si un
+# paso de IA corre en CPU (sin GPU NVIDIA o con "solo CPU") ocupa el cupo de IA igual y usa varios hilos de la máquina:
+# mientras corre, en manual el resto de los pasos de CPU baja a este tope para no dejar sin aire a la interfaz (en
+# automático lo resuelve la cuenta de núcleos).
 MAX_CPU_JOBS_BESIDE_CPU_TRANSCRIPTION = 1
 
 
@@ -305,11 +304,6 @@ def settle_steps(job: Job, now: float) -> None:
         step.finished_at = now
 
 
-def max_cpu_jobs(is_cpu_transcription_running: bool) -> int:
-    """Pasos de CPU a la vez: menos mientras una transcripción corre en CPU y ocupa varios hilos."""
-    return MAX_CPU_JOBS_BESIDE_CPU_TRANSCRIPTION if is_cpu_transcription_running else MAX_CPU_JOBS
-
-
 def dependent_stages(stage: str) -> set[str]:
     """Pasos que necesitan (directa o indirectamente, por `requires` o `requires_any`) a `stage`: si `stage` falla,
     la partitura no tiene de dónde sacar las notas y no debe correr."""
@@ -352,8 +346,8 @@ def jobs_conflict(earlier: Job, later: Job) -> bool:
 class JobQueue(QObject):
     """Ejecuta los trabajos en orden de llegada, varios a la vez según el recurso que usa cada paso.
 
-    Reglas (docs/app.md): a lo sumo MAX_GPU_JOBS trabajos de GPU (Transkun) y MAX_CPU_JOBS de CPU a la vez; un paso
-    espera a los activos de su misma obra que son el mismo paso o sus prerrequisitos (ver `jobs_conflict`). Los
+    Reglas (docs/app.md): arranca los pasos que entran en el presupuesto de recursos (zapada.resource_budget; en
+    manual, cupos fijos de IA y de CPU); un paso espera a los activos de su misma obra que son el mismo paso o sus prerrequisitos (ver `jobs_conflict`). Los
     trabajos sin obra corren de a uno. `job_changed` se emite a lo sumo una vez por lectura del proceso aunque
     lleguen varios eventos juntos; `job_milestone` avisa un hito del protocolo (el audio listo de un fetch).
     """
@@ -367,9 +361,13 @@ class JobQueue(QObject):
 
     def __init__(self, parent: QObject | None = None, clock: Callable[[], float] = time.monotonic,
                  device_preference: Callable[[], str] = lambda: device.AUTO,
-                 has_gpu: Callable[[], bool] = device.has_nvidia_driver) -> None:
+                 has_gpu: Callable[[], bool] = device.has_nvidia_driver,
+                 parallel_setting: Callable[[], resource_budget.ParallelSetting] = lambda: resource_budget.MANUAL_DEFAULT,
+                 read_machine: Callable[[], resource_budget.Machine] = resource_budget.read_machine) -> None:
         super().__init__(parent)
         self.clock = clock
+        self.parallel_setting = parallel_setting
+        self.read_machine = read_machine
         self.device_preference = device_preference
         self.has_gpu = has_gpu
         self.jobs: list[Job] = []
@@ -482,12 +480,23 @@ class JobQueue(QObject):
         """Un paso de IA (el del recurso GPU) que va a correr en CPU: sin GPU NVIDIA o con "solo CPU"."""
         return self._resource_of(job) == Resource.GPU and device.resolves_to_cpu(preference, self.has_gpu())
 
+    def _cost_of(self, job: Job) -> tuple[resource_budget.StepCost, bool]:
+        """Lo que pide el paso a la máquina y si es de IA (el recurso GPU de la cola)."""
+        is_gpu_resource = self._resource_of(job) == Resource.GPU
+        is_on_cpu = self._is_cpu_transcription(job, self.device_preference())
+        return resource_budget.step_cost(job.stage, is_gpu_resource, is_on_cpu), is_gpu_resource
+
     def _has_free_slot(self, job: Job, running: list[Job]) -> bool:
-        resource = self._resource_of(job)
-        in_use = sum(1 for other in running if self._resource_of(other) == resource)
-        if resource == Resource.GPU:
-            return in_use < MAX_GPU_JOBS
-        return in_use < max_cpu_jobs(any(other.is_cpu_transcription for other in running))
+        cost, is_gpu_resource = self._cost_of(job)
+        now = self.clock()
+        steps = [resource_budget.RunningStep(*self._cost_of(other), now - (other.started_at or now))
+                 for other in running]
+        return resource_budget.has_room(cost, is_gpu_resource, steps, self.read_machine, self.parallel_setting(),
+                                        any(other.is_cpu_transcription for other in running))
+
+    def reschedule(self) -> None:
+        """Vuelve a mirar la cola (cambió el ajuste de trabajos en paralelo)."""
+        self._schedule()
 
     def _is_blocked(self, job: Job) -> bool:
         """Espera a un trabajo activo anterior: los de una misma obra según `jobs_conflict`; los sin obra, siempre."""

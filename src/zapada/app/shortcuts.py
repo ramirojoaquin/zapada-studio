@@ -160,6 +160,8 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
     _spec("export_video", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Export video"), ("Ctrl+E",), "ph.film-strip"),
     _spec("command_palette", APP, QT_TRANSLATE_NOOP("Shortcuts", "Command palette"), ("Ctrl+K",), "ph.command"),
     _spec("show_settings", APP, QT_TRANSLATE_NOOP("Shortcuts", "Settings"), ("Ctrl+,",), "ph.gear-six"),
+    _spec("toggle_automatic_parallelism", APP, QT_TRANSLATE_NOOP("Shortcuts", "Automatic parallel jobs"), (),
+          "ph.stack", is_checkable=True),
     _spec("show_help", APP, QT_TRANSLATE_NOOP("Shortcuts", "Keyboard shortcuts"), ("F1",), "ph.keyboard"),
     _spec("show_about", APP, QT_TRANSLATE_NOOP("Shortcuts", "About Zapada"), (), "ph.info"),
     _spec("quit", APP, QT_TRANSLATE_NOOP("Shortcuts", "Quit"), ("Ctrl+Q",), "ph.sign-out"),
