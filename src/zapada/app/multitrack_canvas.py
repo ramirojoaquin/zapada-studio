@@ -187,8 +187,11 @@ def lane_action_text(transcription: LaneTranscription) -> str:
     return ""
 
 
-def mine_badge_text() -> str:
-    return translate("Multitrack", "Muted: you play it")
+def mine_badge_text(guide_percent: int | None) -> str:
+    """"Silenciada" solo con la parte en MUTED; en GUIDE, la guía con su porcentaje."""
+    if guide_percent is None:
+        return translate("Multitrack", "Muted: you play it")
+    return translate("Multitrack", "Guide, {percent} %").format(percent=guide_percent)
 
 
 @dataclass
@@ -242,6 +245,7 @@ class MultitrackCanvas(RhiCanvas):
         self.loop: tuple[float, float] | None = None
         self.audible_tracks: set[str] = set()
         self.mine_track = ""
+        self.mine_guide_percent: int | None = None
         self.selected_track = ""
         self.open_track = ""
         self.is_strip = False
@@ -700,7 +704,7 @@ class MultitrackCanvas(RhiCanvas):
         self._buttons.append((button, lane.track))
 
     def _add_mine_badge(self, batch: QuadBatch, rect: QRectF) -> None:
-        label = mine_badge_text()
+        label = mine_badge_text(self.mine_guide_percent)
         width = self._text_width(self._small_bold, label) + 12.0
         left = rect.right() - width - 8.0
         batch.add_rect(left, rect.y() + 5.0, width, 16.0, BADGE_FILL, radius=8.0)

@@ -424,10 +424,12 @@ class MultitrackView(QWidget):
         if header is not None:
             header.apply(is_muted, is_soloed, volume_percent, is_mine)
 
-    def set_audible(self, tracks: set[str], mine_track: str) -> None:
-        """Qué carriles suenan (los otros se atenúan) y cuál toca la persona (tinte y rótulo)."""
+    def set_audible(self, tracks: set[str], mine_track: str, guide_percent: int | None = None) -> None:
+        """Qué carriles suenan (los otros se atenúan) y cuál toca la persona (tinte y rótulo). `guide_percent` es
+        None con la parte silenciada y el nivel de la guía si suena como guía."""
         self.canvas.audible_tracks = set(tracks)
         self.canvas.mine_track = mine_track
+        self.canvas.mine_guide_percent = guide_percent
         self.canvas.update()
 
     def set_levels(self, levels: dict[str, float]) -> None:

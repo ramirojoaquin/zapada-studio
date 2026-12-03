@@ -26,7 +26,8 @@ from zapada.app.gpu import QuadBatch
 from zapada.app.i18n import install_language
 from zapada.app.jobs import JobStatus
 from zapada.app.lane_transcription import LaneNotes
-from zapada.app.multitrack_canvas import DEFAULT_LANE_HEIGHT, RULER_BARS_HEIGHT, lane_state_text
+from zapada.app.multitrack_canvas import DEFAULT_LANE_HEIGHT, RULER_BARS_HEIGHT, lane_state_text, mine_badge_text
+from zapada.mix_state import PartMode
 from zapada.app.settings import AppSettings
 from zapada.app.view_state import VIEW_FILE_NAME, read_view_file
 from zapada.app.viewer_engine import OffscreenImages
@@ -473,3 +474,19 @@ def test_the_waveform_is_recalculated_when_the_separation_is_redone(qtbot, windo
     qtbot.waitUntil(lambda: section.contents["bass"].peaks is not None and section.contents["bass"].peaks is not before,
                     timeout=15000)
     assert section.contents["bass"].peaks.duration < before.duration
+
+
+def test_the_badge_of_my_part_says_silenced_only_when_muted_and_the_guide_level_when_guide(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    lanes = multitrack(window)
+    window.work_view.multitrack.set_mine("guitar", True)
+    qtbot.waitUntil(lambda: lanes.canvas.mine_track == "guitar", timeout=3000)
+    assert lanes.canvas.mine_guide_percent is None
+    assert mine_badge_text(lanes.canvas.mine_guide_percent) == "Muted: you play it"
+    window.work_view.controller.set_part_mode(PartMode.GUIDE)
+    window.work_view.controller.set_guide_level(0.3)
+    qtbot.waitUntil(lambda: lanes.canvas.mine_guide_percent == 30, timeout=3000)
+    assert mine_badge_text(30) == "Guide, 30 %"
+    paint(window)
+    window.work_view.controller.set_part_mode(PartMode.MUTED)
+    qtbot.waitUntil(lambda: lanes.canvas.mine_guide_percent is None, timeout=3000)

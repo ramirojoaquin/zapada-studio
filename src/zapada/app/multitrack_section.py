@@ -29,7 +29,7 @@ from zapada.app.work_loader import read_note_source
 from zapada.app.workers import KeyedTasks, LatestTask
 from zapada.errors import CodedError
 from zapada.harmony import Key
-from zapada.mix_state import MixState
+from zapada.mix_state import MixState, PartMode
 from zapada.multitrack import (DRAWING_DRUMS, DRAWING_GUITAR, DRAWING_VOICE, ChordSpan, Lane, Strums, build_lanes,
                                chord_moments, find_strums, is_multitrack, read_chord_spans, read_work_chords)
 from zapada.stems import LEAD_VOCALS_STEM
@@ -349,7 +349,8 @@ class MultitrackSection(QObject):
                     widget.setEnabled(track in present)
         player = self.mix.player
         self.view.set_audible(set(audible_tracks(self.mix.tree, player.current_source_gains(),
-                                                 player.current_meter_gains())), mine or "")
+                                                 player.current_meter_gains())), mine or "",
+                               state.your_part.guide_percent if state.your_part.mode == PartMode.GUIDE else None)
 
     def _on_levels_changed(self, levels: dict) -> None:
         """El vúmetro de cada cabecera: una madre muestra el mayor entre el suyo y el de sus hijas, como el panel."""
