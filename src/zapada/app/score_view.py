@@ -7,6 +7,7 @@ larga pesa varios MB.
 """
 from __future__ import annotations
 
+import json
 import logging
 import math
 from bisect import bisect_right
@@ -18,7 +19,7 @@ from PySide6.QtCore import QByteArray, QPoint, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QPixmap, QWheelEvent
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (
-    QFrame, QGraphicsItem, QGraphicsRectItem, QGraphicsScene, QGraphicsView, QHBoxLayout, QLabel, QPushButton,
+    QComboBox, QFrame, QGraphicsItem, QGraphicsRectItem, QGraphicsScene, QGraphicsView, QHBoxLayout, QLabel, QPushButton,
     QStackedWidget, QVBoxLayout, QWidget,
 )
 
@@ -27,6 +28,7 @@ from zapada.app.clock import PlaybackClock
 from zapada.app.controls import IconButton, PanelCloseButton, SegmentedControl
 from zapada.app.error_messages import error_text
 from zapada.app.live_text import bind_call, bind_text
+from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.piano_roll import PLAYHEAD_FRACTION
 from zapada.app.notes_view import NotesView
 from zapada.app.score_engraving import (
@@ -71,6 +73,7 @@ class ScoreSources:
     tempo: Path | None = None
     midi: Path | None = None
     notes: Path | None = None  # notes.json de una partitura importada: sus notas traen el id de Verovio (`score_id`)
+    parts: Path | None = None  # <fuente>.parts.json: las partes de la partitura completa
 
 
 @dataclass(frozen=True)
@@ -115,10 +118,21 @@ def read_score_notes(path: Path | None, timemap) -> list[dict] | None:
     return notes
 
 
-def load_score(sources: ScoreSources, layout: str, transpose: int, ink: str) -> LoadedScore | ErrorInfo:
+def read_part_rows(path: Path | None) -> list[dict]:
+    """Las filas de parts.json (una por instrumento); vacío si no hay archivo o no se puede leer (se registra)."""
+    if path is None or not path.is_file():
+        return []
+    try:
+        return list(json.loads(path.read_text(encoding="utf-8")).get("parts", []))
+    except (OSError, ValueError, AttributeError) as error:
+        logger.warning("No se pudo leer %s: %s", path, error)
+        return []
+
+
+def load_score(sources: ScoreSources, layout: str, transpose: int, ink: str, part_indices=None) -> LoadedScore | ErrorInfo:
     """Corre en un hilo de fondo: un error con código vuelve como valor para mostrarlo traducido."""
     try:
-        engraved = engrave(sources.musicxml, layout, transpose, ink)
+        engraved = engrave(sources.musicxml, layout, transpose, ink, part_indices)
         notes = read_score_notes(sources.notes, engraved.timemap)
         return LoadedScore(engraved, ScoreTiming(engraved.timemap, build_clock(engraved.timemap, sources), notes))
     except CodedError as error:
@@ -262,8 +276,10 @@ class ScoreView(QWidget):
         self.is_generating_possible = True
         self._state = "empty"
         self._error = ErrorInfo()
-        self._loaded: dict[tuple[str, int], LoadedScore] = {}
-        self._requested_key: tuple[str, int] | None = None
+        self._loaded: dict[tuple, LoadedScore] = {}
+        self._requested_key: tuple | None = None
+        self.part_rows: list[dict] = []
+        self.part_index: int | None = None  # fila de parts.json elegida; None es toda la partitura
         self._current: LoadedScore | None = None
         self._geometry: dict[int, _PageGeometry] = {}
         self._note_pages: dict[str, int] = {}
@@ -305,6 +321,10 @@ class ScoreView(QWidget):
         self.zoom_out_button.clicked.connect(lambda: self.change_zoom(-1))
         self.zoom_in_button.clicked.connect(lambda: self.change_zoom(1))
         self.layout_control.setProperty("size", "large")
+        self.part_selector = QComboBox()
+        self.part_selector.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.part_selector.activated.connect(self._on_part_chosen)
+        self.part_selector.hide()
         self.notes_view = NotesView()
         self.notes_view.key_changed.connect(self.key_changed)
         self.bar_separator = QFrame()
@@ -313,7 +333,7 @@ class ScoreView(QWidget):
         bar = QWidget()
         self.bar_layout = QHBoxLayout(bar)
         self.bar_layout.setSpacing(theme.SPACE_2)
-        for widget in (self.layout_control, self.previous_button, self.page_label, self.next_button):
+        for widget in (self.layout_control, self.part_selector, self.previous_button, self.page_label, self.next_button):
             self.bar_layout.addWidget(widget)
         self.bar_layout.addStretch(1)
         self.bar_layout.addWidget(self.zoom_out_button)
@@ -325,6 +345,7 @@ class ScoreView(QWidget):
         self.close_button = PanelCloseButton(lambda: self.tr("Hide the staff"), "toggle_score")
         self.close_button.clicked.connect(self.close_requested)
         self.bar_layout.addWidget(self.close_button)
+        enable_reset_on_right_click(self.part_selector, lambda: self.set_part(None), lambda: self.tr("All instruments"))
         self.scene = QGraphicsScene(self)
         self.view = ScoreGraphicsView(self.scene)
         self.view.clicked.connect(self._on_clicked)
@@ -383,6 +404,7 @@ class ScoreView(QWidget):
         for widget in (self.zoom_in_button, self.zoom_out_button):
             widget.setVisible(not is_notes)
             widget.setEnabled(is_ready)
+        self.part_selector.setVisible(len(self.part_rows) > 1 and not is_notes)
         self._arrange_bar(is_notes)
 
     def _arrange_bar(self, is_notes: bool) -> None:
@@ -409,6 +431,9 @@ class ScoreView(QWidget):
         """Una obra nueva (o su partitura recién creada); si el visor se ve, la carga en el momento."""
         self.sources = sources
         self.is_generating_possible = can_generate
+        self.part_rows = read_part_rows(sources.parts if sources else None)
+        self.part_index = None
+        self._fill_part_selector()
         self.notes_view.set_minimum_figure(read_minimum_figure(sources))
         self._loaded.clear()
         self._requested_key = None
@@ -418,6 +443,35 @@ class ScoreView(QWidget):
         self._show_state("empty" if sources is None else "loading")
         if self.isVisible() and sources is not None:
             self._request()
+
+    def _fill_part_selector(self) -> None:
+        self.part_selector.clear()
+        self.part_selector.addItem(self.tr("All instruments"))
+        for row in self.part_rows:
+            self.part_selector.addItem(str(row.get("name") or row.get("track")))
+        self.part_selector.setToolTip(self.tr("Choose which instrument's part to show"))
+        self.part_selector.setVisible(len(self.part_rows) > 1 and self.layout_name != LAYOUT_NOTES)
+
+    def set_part(self, index: int | None) -> None:
+        """Muestra todas las partes (None) o la de esa fila de parts.json."""
+        if index is not None and not 0 <= index < len(self.part_rows):
+            index = None
+        self.part_selector.setCurrentIndex(0 if index is None else index + 1)
+        if index == self.part_index:
+            return
+        self.part_index = index
+        self._request_if_visible()
+
+    def _on_part_chosen(self, position: int) -> None:
+        self.set_part(None if position == 0 else position - 1)
+
+    def _selected_indices(self) -> tuple[int, ...] | None:
+        if self.part_index is None:
+            return None
+        return tuple(self.part_rows[self.part_index].get("parts", ()))
+
+    def _cache_key(self) -> tuple:
+        return (self.layout_name, self.transpose, self.part_index)
 
     def activate(self) -> None:
         """El visor pasó a verse: carga la partitura si todavía no está pedida."""
@@ -502,7 +556,7 @@ class ScoreView(QWidget):
     def _request(self) -> None:
         if self.sources is None or self.layout_name == LAYOUT_NOTES:
             return
-        key = (self.layout_name, self.transpose)
+        key = self._cache_key()
         self._requested_key = key
         cached = self._loaded.get(key)
         if cached is not None:
@@ -510,7 +564,8 @@ class ScoreView(QWidget):
             return
         if self._current is None:
             self._show_state("loading")
-        self.task.start(load_score, self.sources, self.layout_name, self.transpose, theme.TEXT.name())
+        self.task.start(load_score, self.sources, self.layout_name, self.transpose, theme.TEXT.name(),
+                        self._selected_indices())
 
     def _on_loaded(self, result) -> None:
         if isinstance(result, ErrorInfo):
@@ -518,9 +573,18 @@ class ScoreView(QWidget):
             self._clear_scene()
             self._show_state("error")
             return
-        self._loaded[(result.engraved.layout, result.engraved.transpose)] = result
-        if self._requested_key == (result.engraved.layout, result.engraved.transpose):
+        key = (result.engraved.layout, result.engraved.transpose, self._index_of(result.engraved.part_indices))
+        self._loaded[key] = result
+        if self._requested_key == key:
             self._adopt(result)
+
+    def _index_of(self, part_indices) -> int | None:
+        if part_indices is None:
+            return None
+        for position, row in enumerate(self.part_rows):
+            if tuple(row.get("parts", ())) == tuple(part_indices):
+                return position
+        return None
 
     def _on_failed(self, message: str) -> None:
         self._error = ErrorInfo(detail=message)

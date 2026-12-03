@@ -12,9 +12,16 @@ from pathlib import Path
 
 from omr_tools.align import ONSET_GROUP_SECONDS, align_performance, group_onsets
 from omr_tools.beats import load_or_track_beats
-from omr_tools.build_score import build_score
+from omr_tools.build_score import detect_key
 from omr_tools.engrave import engrave_pdf
+from omr_tools.full_score import PartInput, build_full_score
 from omr_tools.grid import estimate_fixed_beats, quantize_notes
+from omr_tools.lyric_notes import attach_lyrics
+from music21 import key
+from zapada.lyrics.document import read_lyrics_document
+from zapada.score_parts import (PIANO_TRACK, STAFF_GRAND, STAFF_PERCUSSION, ScorePart, build_score_part,
+                                known_instrument, select_score_parts)
+from zapada.work import WorkPaths
 from zapada.hands import split_hands
 from zapada.notes_io import apply_saved_hands
 from zapada.errors import CodedError, run_cli
@@ -25,6 +32,7 @@ from omr_tools.tempo_map import (SOURCE_ALIGNMENT, SOURCE_ALIGNMENT_DOWNBEATS, S
                                  tempo_map_from_alignment, tempo_map_from_beat_tracker, tempo_map_from_downbeats)
 
 SOURCE_ORDER = ("piano-stem", "audio", "midi")
+PARTS_VERSION = 1
 PLAN = (PlannedStep("read-notes", 1), PlannedStep("tempo-map", 10), PlannedStep("quantize", 1),
         PlannedStep("build-score", 3), PlannedStep("write-musicxml", 1), PlannedStep("engrave", 6))
 MIN_MATCHED_RATIO = 0.3  # con menos eventos de partitura anclados, la alineación no es confiable
@@ -99,38 +107,92 @@ def assign_hands(notes_path: Path, notes: list[dict]) -> list[dict]:
     return [dict(note, hand=hand) for note, hand in zip(corrected, split_hands(corrected))]
 
 
-def draft_score(transcription_dir: Path, source: str, title: str,
+def load_part_notes(transcription_dir: Path, part: ScorePart, lyrics: dict | None) -> list[dict]:
+    """Las notas de una parte, ordenadas, con su mano (los teclados) o su sílaba (la voz con letra)."""
+    notes_path = transcription_dir / "midi" / f"{part.source}.notes.json"
+    if not notes_path.is_file():
+        return []
+    notes = sorted(json.loads(notes_path.read_text(encoding="utf-8"))["notes"], key=lambda item: (item["start"], item["pitch"]))
+    if part.staff == STAFF_GRAND and notes:
+        notes = assign_hands(notes_path, notes)
+    if part.has_lyrics and lyrics is not None:
+        notes, unplaced = attach_lyrics(notes, lyrics)
+        if unplaced:
+            print(f"Aviso: {unplaced} sílabas de la letra no cayeron en ninguna nota de {part.name}", file=sys.stderr)
+    return notes
+
+
+def output_name(transcription_dir: Path, requested: str | None) -> str:
+    """El nombre de los archivos de la partitura: la fuente que se pidió, o la primera que exista (la de siempre),
+    o la del piano si la obra solo tiene pistas de una banda."""
+    if requested:
+        return find_source(transcription_dir, requested)
+    return next((source for source in SOURCE_ORDER if (transcription_dir / "midi" / f"{source}.notes.json").is_file()),
+                SOURCE_ORDER[0])
+
+
+def parts_for(work_root: Path, name: str, requested: str | None) -> list[ScorePart]:
+    """Las partes de la partitura: una fuente pedida a mano da la partitura de siempre, de piano; si no, una parte por
+    pista transcrita (zapada.score_parts)."""
+    if requested:
+        piano = known_instrument(PIANO_TRACK)
+        return [build_score_part(PIANO_TRACK, name, piano.name, piano)]
+    return select_score_parts(WorkPaths(work_root))
+
+
+def draft_score(transcription_dir: Path, name: str, parts: list[ScorePart], title: str,
                 reporter: ProgressReporter) -> tuple[Path, Path, dict]:
     with reporter.step("read-notes"):
-        notes_path = transcription_dir / "midi" / f"{source}.notes.json"
-        notes_document = json.loads(notes_path.read_text(encoding="utf-8"))
-        notes = sorted(notes_document["notes"], key=lambda item: (item["start"], item["pitch"]))
-        if not notes:
-            raise CodedError("notes-empty", source=source)
-        notes = assign_hands(notes_path, notes)
+        lyrics = read_lyrics_document(transcription_dir / "lyrics" / "lyrics.json")
+        loaded = [(part, load_part_notes(transcription_dir, part, lyrics)) for part in parts]
+        for part, notes in loaded:
+            if not notes:
+                print(f"Aviso: {part.name} no tiene notas y no entra en la partitura", file=sys.stderr)
+        loaded = [(part, notes) for part, notes in loaded if notes]
+        if not loaded:
+            raise CodedError("notes-empty", source=name)
+        primary = next((notes for part, notes in loaded if part.source == name), None)
+        tempo_notes = primary or sorted((note for part, notes in loaded if part.staff != STAFF_PERCUSSION for note in notes),
+                                        key=lambda item: (item["start"], item["pitch"])) or loaded[0][1]
     with reporter.step("tempo-map"):
-        tempo_map = build_tempo_map(transcription_dir, source, notes)
+        tempo_map = build_tempo_map(transcription_dir, name, tempo_notes)
     with reporter.step("quantize"):
-        kept_notes, span_warnings = filter_notes_to_span(notes, tempo_map.span)
-        for warning in tempo_map.warnings + span_warnings:
+        for warning in tempo_map.warnings:
             print(f"Aviso: {warning}", file=sys.stderr)
-        if not kept_notes:
+        inputs = []
+        for part, notes in loaded:
+            kept_notes, span_warnings = filter_notes_to_span(notes, tempo_map.span)
+            for warning in span_warnings:
+                print(f"Aviso: {part.name}: {warning}", file=sys.stderr)
+            if kept_notes:
+                inputs.append(PartInput(part, quantize_notes(kept_notes, tempo_map.beats)))
+            else:
+                print(f"Aviso: {part.name} no tiene notas dentro del tramo del tempo y no entra en la partitura",
+                      file=sys.stderr)
+        if not inputs:
             raise CodedError("notes-outside-tempo-span")
-        quantized = quantize_notes(kept_notes, tempo_map.beats)
     with reporter.step("build-score"):
-        score = build_score(quantized, tempo_map.measures, tempo_map.beats, title)
+        pitched = [note for entry in inputs if entry.part.staff != STAFF_PERCUSSION for note in entry.notes]
+        tonality = detect_key(pitched) if pitched else key.Key("C")
+        score, rows = build_full_score(inputs, tempo_map.measures, tempo_map.beats, title, tonality)
+        for row, entry in zip(rows, inputs):
+            row["notes"] = len(entry.notes)
 
     score_dir = transcription_dir / "score"
-    musicxml_path = score_dir / f"{source}.musicxml"
-    pdf_path = score_dir / f"{source}.pdf"
+    musicxml_path = score_dir / f"{name}.musicxml"
+    pdf_path = score_dir / f"{name}.pdf"
     with reporter.step("write-musicxml"):
         score_dir.mkdir(parents=True, exist_ok=True)
-        save_tempo_map(tempo_map, score_dir / f"{source}.tempo.json")
+        save_tempo_map(tempo_map, score_dir / f"{name}.tempo.json")
+        (score_dir / f"{name}.parts.json").write_text(
+            json.dumps({"version": PARTS_VERSION, "source": name, "parts": rows}, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8")
         score.write("musicxml", fp=str(musicxml_path))
     with reporter.step("engrave"):
         engrave_pdf(musicxml_path, pdf_path)
-    summary = {"notes": len(kept_notes), "measures": len(tempo_map.measures), "key": str(score.analyze("key")),
-               "tempo_source": tempo_map.source, "span": tempo_map.span, "details": tempo_map.details}
+    summary = {"notes": sum(len(entry.notes) for entry in inputs), "measures": len(tempo_map.measures),
+               "key": str(tonality), "parts": len(rows), "tempo_source": tempo_map.source, "span": tempo_map.span,
+               "details": tempo_map.details}
     return musicxml_path, pdf_path, summary
 
 
@@ -154,13 +216,14 @@ def main() -> int:
     arguments = parser.parse_args()
     root = arguments.work_dir.expanduser().resolve()
     transcription_dir = root / "Transcripcion" if (root / "Transcripcion").is_dir() else root
-    source = find_source(transcription_dir, arguments.source)
+    name = output_name(transcription_dir, arguments.source)
     work_file = transcription_dir / "obra.json"
     title = json.loads(work_file.read_text(encoding="utf-8")).get("title", root.name) if work_file.is_file() else root.name
     reporter = ProgressReporter()
     reporter.plan(PLAN)
-    musicxml_path, pdf_path, summary = draft_score(transcription_dir, source, title, reporter)
-    print(f"Borrador listo desde {source}: {summary['measures']} compases, {summary['notes']} notas, "
+    parts = parts_for(transcription_dir.parent, name, arguments.source)
+    musicxml_path, pdf_path, summary = draft_score(transcription_dir, name, parts, title, reporter)
+    print(f"Borrador listo ({name}): {summary['parts']} partes, {summary['measures']} compases, {summary['notes']} notas, "
           f"tonalidad {summary['key']}", file=sys.stderr)
     print(f"  {describe_tempo_map(summary)}", file=sys.stderr)
     print(f"  MusicXML: {musicxml_path}", file=sys.stderr)

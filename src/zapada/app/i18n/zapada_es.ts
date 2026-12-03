@@ -4193,72 +4193,72 @@ Detalle: {error}</translation>
 <context>
     <name>ModeDecisionDialog</name>
     <message>
-        <location filename="../mode_decision_dialog.py" line="115"/>
+        <location filename="../mode_decision_dialog.py" line="116"/>
         <source>Change the mode</source>
         <translation>Cambiar el modo</translation>
     </message>
     <message>
-        <location filename="../mode_decision_dialog.py" line="128"/>
+        <location filename="../mode_decision_dialog.py" line="129"/>
         <source>Back</source>
         <translation>Volver</translation>
     </message>
     <message>
-        <location filename="../mode_decision_dialog.py" line="191"/>
+        <location filename="../mode_decision_dialog.py" line="192"/>
         <source>Stop</source>
         <translation>Detener</translation>
     </message>
     <message>
-        <location filename="../mode_decision_dialog.py" line="192"/>
+        <location filename="../mode_decision_dialog.py" line="193"/>
         <source>Listen {seconds} s</source>
         <translation>Escuchar {seconds} s</translation>
     </message>
     <message>
-        <location filename="../mode_decision_dialog.py" line="196"/>
+        <location filename="../mode_decision_dialog.py" line="197"/>
         <source>Continue with {mode}</source>
         <translation>Seguir con {mode}</translation>
     </message>
     <message>
-        <location filename="../mode_decision_dialog.py" line="207"/>
+        <location filename="../mode_decision_dialog.py" line="208"/>
         <source>I am not sure about the mode</source>
         <translation>No estoy seguro del modo</translation>
     </message>
     <message>
-        <location filename="../mode_decision_dialog.py" line="208"/>
+        <location filename="../mode_decision_dialog.py" line="209"/>
         <source>It looks like {mode}, but it could be an orchestra.</source>
         <translation>Parece {mode}, pero podría ser una orquesta.</translation>
     </message>
     <message>
-        <location filename="../mode_decision_dialog.py" line="210"/>
+        <location filename="../mode_decision_dialog.py" line="211"/>
         <source>Meanwhile, the steps that serve both are already running.</source>
         <translation>Mientras tanto ya corren los pasos que sirven a los dos casos.</translation>
     </message>
     <message>
-        <location filename="../mode_decision_dialog.py" line="212"/>
+        <location filename="../mode_decision_dialog.py" line="213"/>
         <source>Mode detected</source>
         <translation>Modo detectado</translation>
     </message>
     <message>
-        <location filename="../mode_decision_dialog.py" line="213"/>
+        <location filename="../mode_decision_dialog.py" line="214"/>
         <source>I detected: {mode}.</source>
         <translation>Detecté: {mode}.</translation>
     </message>
     <message>
-        <location filename="../mode_decision_dialog.py" line="214"/>
+        <location filename="../mode_decision_dialog.py" line="215"/>
         <source>The steps that serve every mode are already running. The rest waits for your decision.</source>
         <translation>Ya corren los pasos que sirven a todos los modos. Lo demás espera tu decisión.</translation>
     </message>
     <message>
-        <location filename="../mode_decision_dialog.py" line="220"/>
+        <location filename="../mode_decision_dialog.py" line="221"/>
         <source>If you continue: {effect}</source>
         <translation>Si seguís: {effect}</translation>
     </message>
     <message>
-        <location filename="../mode_decision_dialog.py" line="222"/>
+        <location filename="../mode_decision_dialog.py" line="223"/>
         <source>Choose what is in the recording</source>
         <translation>Elegí qué hay en la grabación</translation>
     </message>
     <message>
-        <location filename="../mode_decision_dialog.py" line="263"/>
+        <location filename="../mode_decision_dialog.py" line="264"/>
         <source>The recording could not be played: {detail}</source>
         <translation>No se pudo reproducir la grabación: {detail}</translation>
     </message>
@@ -5205,42 +5205,42 @@ Detalle: {error}</translation>
         <translation>Mostrar la partitura</translation>
     </message>
     <message>
-        <location filename="../score_actions.py" line="117"/>
+        <location filename="../score_actions.py" line="118"/>
         <source>This work cannot make a score.</source>
         <translation>Esta obra no puede tener partitura.</translation>
     </message>
     <message>
-        <location filename="../score_actions.py" line="135"/>
+        <location filename="../score_actions.py" line="136"/>
         <source>The score has no PDF yet.</source>
         <translation>La partitura todavía no tiene PDF.</translation>
     </message>
     <message>
-        <location filename="../score_actions.py" line="138"/>
+        <location filename="../score_actions.py" line="139"/>
         <source>The system could not open {path}</source>
         <translation>El sistema no pudo abrir {path}</translation>
     </message>
     <message>
-        <location filename="../score_actions.py" line="147"/>
+        <location filename="../score_actions.py" line="148"/>
         <source>The score has no {format} file yet.</source>
         <translation>La partitura todavía no tiene archivo {format}.</translation>
     </message>
     <message>
-        <location filename="../score_actions.py" line="156"/>
+        <location filename="../score_actions.py" line="157"/>
         <source>There are no transcribed notes to export yet.</source>
         <translation>Todavía no hay notas transcriptas para exportar.</translation>
     </message>
     <message>
-        <location filename="../score_actions.py" line="163"/>
+        <location filename="../score_actions.py" line="164"/>
         <source>Export score</source>
         <translation>Exportar partitura</translation>
     </message>
     <message>
-        <location filename="../score_actions.py" line="171"/>
+        <location filename="../score_actions.py" line="172"/>
         <source>Could not export the score: {error}</source>
         <translation>No se pudo exportar la partitura: {error}</translation>
     </message>
     <message>
-        <location filename="../score_actions.py" line="174"/>
+        <location filename="../score_actions.py" line="175"/>
         <source>Score exported to {path}.</source>
         <translation>Partitura exportada a {path}.</translation>
     </message>
@@ -5248,87 +5248,98 @@ Detalle: {error}</translation>
 <context>
     <name>ScoreView</name>
     <message>
-        <location filename="../score_view.py" line="292"/>
+        <location filename="../score_view.py" line="348"/>
+        <location filename="../score_view.py" line="449"/>
+        <source>All instruments</source>
+        <translation>Todos los instrumentos</translation>
+    </message>
+    <message>
+        <location filename="../score_view.py" line="452"/>
+        <source>Choose which instrument&apos;s part to show</source>
+        <translation>Elegí la parte de qué instrumento mostrar</translation>
+    </message>
+    <message>
+        <location filename="../score_view.py" line="308"/>
         <source>Pages</source>
         <translation>Páginas</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="469"/>
+        <location filename="../score_view.py" line="523"/>
         <source>Audio transcription does not give reliable measures, meter or key.</source>
         <translation>La transcripción de audio no da compases, métrica ni tonalidad confiables.</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="471"/>
+        <location filename="../score_view.py" line="525"/>
         <source>This MIDI was played live, not exported from notation software, so its measures and meter are not reliable.</source>
         <translation>Este MIDI se tocó en vivo, no se exportó de un programa de notación, así que sus compases y su métrica no son confiables.</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="474"/>
+        <location filename="../score_view.py" line="528"/>
         <source>Show the score as pages</source>
         <translation>Mostrar la partitura en páginas</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="294"/>
+        <location filename="../score_view.py" line="310"/>
         <source>Strip</source>
         <translation>Tira</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="476"/>
+        <location filename="../score_view.py" line="530"/>
         <source>Show the score as one continuous strip</source>
         <translation>Mostrar la partitura en una tira continua</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="297"/>
+        <location filename="../score_view.py" line="313"/>
         <source>Previous page</source>
         <translation>Página anterior</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="290"/>
+        <location filename="../score_view.py" line="306"/>
         <source>Notes</source>
         <translation>Notas</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="298"/>
+        <location filename="../score_view.py" line="314"/>
         <source>Next page</source>
         <translation>Página siguiente</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="303"/>
+        <location filename="../score_view.py" line="319"/>
         <source>Zoom out the score</source>
         <translation>Alejar la partitura</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="304"/>
+        <location filename="../score_view.py" line="320"/>
         <source>Zoom in the score</source>
         <translation>Acercar la partitura</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="325"/>
+        <location filename="../score_view.py" line="345"/>
         <source>Hide the staff</source>
         <translation>Ocultar el pentagrama</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="356"/>
+        <location filename="../score_view.py" line="377"/>
         <source>Create score</source>
         <translation>Crear partitura</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="361"/>
+        <location filename="../score_view.py" line="382"/>
         <source>Page {page} of {total}</source>
         <translation>Página {page} de {total}</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="367"/>
+        <location filename="../score_view.py" line="388"/>
         <source>This work has no score yet. Create it from the notes to read along while it plays.</source>
         <translation>Esta obra todavía no tiene partitura. Creala desde las notas para leerla mientras suena.</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="368"/>
+        <location filename="../score_view.py" line="389"/>
         <source>Drawing the score...</source>
         <translation>Dibujando la partitura...</translation>
     </message>
     <message>
-        <location filename="../score_view.py" line="477"/>
+        <location filename="../score_view.py" line="531"/>
         <source>Show the notes sounding now on a fixed staff</source>
         <translation>Muestra en un pentagrama fijo las notas que suenan ahora</translation>
     </message>
@@ -6702,12 +6713,12 @@ Detalle: {error}</translation>
 <context>
     <name>TaskProgress</name>
     <message>
-        <location filename="../import_session.py" line="72"/>
+        <location filename="../import_session.py" line="65"/>
         <source>Importing work</source>
         <translation>Importando la obra</translation>
     </message>
     <message>
-        <location filename="../import_session.py" line="79"/>
+        <location filename="../import_session.py" line="72"/>
         <source>Open work</source>
         <translation>Abrir obra</translation>
     </message>
@@ -6795,32 +6806,32 @@ Detalle: {error}</translation>
         <translation>Reintentar</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="273"/>
+        <location filename="../task_progress.py" line="284"/>
         <source>{done} of {total} steps</source>
         <translation>{done} de {total} pasos</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="295"/>
+        <location filename="../task_progress.py" line="306"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>Algo falló. Reintentá el paso o cerrá esta ventana.</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="297"/>
+        <location filename="../task_progress.py" line="308"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>Algo falló. Reintentá el paso o abrí la obra como está.</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="299"/>
+        <location filename="../task_progress.py" line="310"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>Trabajando. Podés seguir usando la aplicación: los trabajos corren en segundo plano.</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="301"/>
+        <location filename="../task_progress.py" line="312"/>
         <source>The task was cancelled.</source>
         <translation>La tarea se canceló.</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="303"/>
+        <location filename="../task_progress.py" line="314"/>
         <source>Ready.</source>
         <translation>Listo.</translation>
     </message>

@@ -95,7 +95,8 @@ class ScoreActions(QObject):
         if not musicxml.is_file():
             return None
         notes = paths.notes_file(musicxml.stem) if self.is_score_work(paths) else None
-        return ScoreSources(musicxml, paths.score_dir / f"{musicxml.stem}.tempo.json", paths.midi_file(musicxml.stem), notes)
+        return ScoreSources(musicxml, paths.score_dir / f"{musicxml.stem}.tempo.json", paths.midi_file(musicxml.stem), notes,
+                            paths.score_dir / f"{musicxml.stem}.parts.json")
 
     def score_file(self, paths: WorkPaths, score_format: ScoreFormat) -> Path:
         """El archivo de la partitura: la que se importó (obra de partitura) o la que se arma de las notas."""
