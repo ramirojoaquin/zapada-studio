@@ -8,7 +8,7 @@ from __future__ import annotations
 import copy
 import json
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 
 from zapada.errors import CodedError
 from zapada.stems import present_children
@@ -21,19 +21,21 @@ MAX_GUIDE_PERCENT = 50
 FULL_VOLUME_PERCENT = 100
 
 
-class PartMode(Enum):
-    """Cómo suena la parte del músico con Yo toco prendido (el valor es el que se guarda en obra.json)."""
+class PartMode(StrEnum):
+    """Cómo suena la parte del músico con Yo toco prendido: Silenciada o Guía a `guide_percent` (el valor es el que se
+    guarda en obra.json)."""
 
     MUTED = "silenced"
     GUIDE = "guide"
 
 
-class MixPreset(Enum):
-    """Los 3 atajos del mezclador (decisión 1 del plan)."""
+class MixPreset(StrEnum):
+    """Los 3 atajos del mezclador (decisión 1 del plan): Todo vuelve al original y apaga Yo toco, Sin mi parte prende
+    Yo toco con el modo guardado, Solo mi parte deja sonar solo la parte sin prender el switch. No se guardan."""
 
     ALL = "all"
-    WITHOUT_MY_PART = "without-my-part"
-    ONLY_MY_PART = "only-my-part"
+    WITHOUT_MY_PART = "without_my_part"
+    ONLY_MY_PART = "only_my_part"
 
 
 @dataclass
@@ -48,11 +50,14 @@ class TrackSettings:
 
 @dataclass
 class YourPart:
-    """Yo toco: la pista del músico, cómo suena (Silenciada o Guía) y el nivel de la guía."""
+    """Yo toco: la pista del músico, cómo suena (Silenciada o Guía) y el nivel de la guía. `instrument` es el
+    instrumento del catálogo que eligió si no tiene pista propia (un saxo suena dentro de `other`); None si eligió
+    la pista misma."""
 
     track: str | None = None
     mode: PartMode = PartMode.MUTED
     guide_percent: int = DEFAULT_GUIDE_PERCENT
+    instrument: str | None = None
 
 
 @dataclass
@@ -75,7 +80,8 @@ class MixState:
                        for name, settings in self.tracks.items()},
             "expanded": list(self.expanded),
             "your_part": {"enabled": self.is_your_part_enabled, "track": self.your_part.track,
-                          "mode": self.your_part.mode.value, "guide_percent": self.your_part.guide_percent},
+                          "mode": self.your_part.mode.value, "guide_percent": self.your_part.guide_percent,
+                          "instrument": self.your_part.instrument},
         }
 
 
@@ -103,9 +109,13 @@ def read_mix_state(document: dict) -> MixState:
         mode = PartMode(part.get("mode", PartMode.MUTED.value))
     except ValueError as error:
         raise CodedError("mix-state-invalid", f"modo de Yo toco desconocido: {part.get('mode')!r}") from error
+    instrument = part.get("instrument")
+    if instrument is not None and not isinstance(instrument, str):
+        raise CodedError("mix-state-invalid", f"instrumento de Yo toco: {instrument!r}")
     your_part = YourPart(track=part.get("track"), mode=mode,
                          guide_percent=_checked_percent(part.get("guide_percent", DEFAULT_GUIDE_PERCENT),
-                                                        MIN_GUIDE_PERCENT, MAX_GUIDE_PERCENT, "your_part.guide_percent"))
+                                                        MIN_GUIDE_PERCENT, MAX_GUIDE_PERCENT, "your_part.guide_percent"),
+                         instrument=instrument)
     return MixState(tracks=tracks, expanded=[str(name) for name in raw.get("expanded", [])], your_part=your_part,
                     is_your_part_enabled=bool(part.get("enabled", False)))
 

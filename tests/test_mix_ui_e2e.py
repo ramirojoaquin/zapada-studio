@@ -1,0 +1,588 @@
+"""Panel Pistas, Yo toco y chips de la obra con clics y teclas reales sobre la ventana entera.
+
+El reproductor de la mezcla es un doble (tests/mix_player_double.py) con la API de F5a: ninguna prueba abre un
+dispositivo de sonido, y mpv corre con ao=null por la plataforma offscreen."""
+from __future__ import annotations
+
+import functools
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+from PySide6.QtCore import QPoint, QSettings, Qt
+from PySide6.QtGui import QContextMenuEvent
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionSlider, QWidget
+
+from mix_player_double import FakeMixPlayer
+from zapada.app import main_window, mix_view, work_loader, work_view as work_view_module
+from zapada.app.i18n import install_language
+from zapada.app.settings import AppSettings
+from zapada.app.work_view import WorkView
+from zapada.mix_state import MixPreset, MixState, PartMode, TrackSettings, YourPart, load_mix_state, save_mix_state
+from zapada.notes_io import write_notes_file
+from zapada.track_tree import CatalogInstrument
+from zapada.work import WorkPaths
+
+FIXTURES = Path(__file__).parent / "fixtures"
+LEFT = Qt.MouseButton.LeftButton
+NOTES = [{"pitch": 60, "start": 1.0, "end": 1.8, "velocity": 80, "hand": "R"}]
+# Fichas del catálogo de instrumentos (F3) con sus ids y nombres reales; F3 todavía no está en esta rama.
+CATALOG = (
+    CatalogInstrument("piano", "Piano", "keyboard"),
+    CatalogInstrument("guitar-12-string", "Guitarra de 12 cuerdas", "fretted"),
+    CatalogInstrument("violin", "Violín", "bowed"),
+    CatalogInstrument("alto-sax", "Saxo alto", "woodwind"),
+    CatalogInstrument("flute", "Flauta", "woodwind"),
+    CatalogInstrument("trumpet", "Trompeta", "brass"),
+    CatalogInstrument("harmonica", "Armónica", "harmonica"),
+    CatalogInstrument("drum-kit", "Batería", "percussion"),
+    CatalogInstrument("soprano", "Soprano", "voice"),
+    CatalogInstrument("staff", "Pentagrama", "generic"),
+)
+TRACKS = ("vocals", "lead_vocals", "backing_vocals", "drums", "kick", "snare", "toms", "hi_hat", "ride", "crash",
+          "bass", "guitar", "piano", "other")
+
+
+@pytest.fixture(scope="module", autouse=True)
+def process_pool():
+    yield
+    work_loader.shutdown_process_pool()
+
+
+@pytest.fixture(autouse=True)
+def english():
+    install_language("en")
+    yield
+    install_language("en")
+
+
+@pytest.fixture(autouse=True)
+def catalog(monkeypatch):
+    monkeypatch.setattr(mix_view, "load_catalog", lambda: CATALOG)
+    monkeypatch.setattr(work_view_module, "find_unreliable_reason", lambda kind, original_midi: None)
+
+
+@pytest.fixture
+def window(qtbot, tmp_path, monkeypatch):
+    monkeypatch.setattr(main_window, "WorkView",
+                        functools.partial(WorkView, mix_player_factory=lambda parent: FakeMixPlayer(parent)))
+    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
+    window = main_window.MainWindow(settings)
+    qtbot.addWidget(window)
+    window.resize(1600, 1000)
+    window.show()
+    yield window
+    window.work_view.mix.popover.hide()
+    window.work_view.shutdown()
+
+
+def make_band_work(root: Path, has_score: bool = True, mix: MixState | None = None) -> Path:
+    """Copia de la obra de prueba de F5 sin los flac: obra.json, stems.json, notas del piano separado y partitura."""
+    transcription = root / "Transcripcion"
+    (transcription / "midi").mkdir(parents=True)
+    (transcription / "stems").mkdir()
+    (transcription / "obra.json").write_text(json.dumps({"title": "Banda de prueba", "duration": 10.0}),
+                                             encoding="utf-8")
+    shutil.copy(FIXTURES / "band-stems.json", transcription / "stems" / "stems.json")
+    write_notes_file(transcription / "midi" / "piano-stem.notes.json", "piano-stem", NOTES, [])
+    if has_score:
+        (transcription / "score").mkdir()
+        shutil.copy(FIXTURES / "two-hands.musicxml", transcription / "score" / "piano-stem.musicxml")
+    if mix is not None:
+        save_mix_state(WorkPaths(root), mix)
+    return root
+
+
+def make_piano_solo_work(root: Path) -> Path:
+    transcription = root / "Transcripcion"
+    (transcription / "midi").mkdir(parents=True)
+    (transcription / "obra.json").write_text(json.dumps({"title": "Piano solo", "duration": 10.0}), encoding="utf-8")
+    write_notes_file(transcription / "midi" / "audio.notes.json", "audio", NOTES, [])
+    return root
+
+
+def open_work(qtbot, window, root: Path) -> None:
+    window.open_work(root)
+    qtbot.waitUntil(lambda: not window.work_view.sources_task.is_running, timeout=15000)
+
+
+def click(widget: QWidget, position: QPoint | None = None) -> None:
+    """Clic real. Las opciones recién armadas se muestran en el siguiente turno del bucle de eventos (como en la app)."""
+    QApplication.processEvents()
+    assert widget.isVisible() and widget.isEnabled(), widget
+    QTest.mouseClick(widget, LEFT, Qt.KeyboardModifier.NoModifier, position or widget.rect().center())
+
+
+def right_click(widget: QWidget) -> None:
+    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
+
+
+def drag_slider(slider, value: int) -> None:
+    """Arrastra la manija del deslizador hasta `value` con el mouse, como una persona."""
+    option = QStyleOptionSlider()
+    slider.initStyleOption(option)
+    style = slider.style()
+    handle = style.subControlRect(QStyle.ComplexControl.CC_Slider, option, QStyle.SubControl.SC_SliderHandle, slider)
+    groove = style.subControlRect(QStyle.ComplexControl.CC_Slider, option, QStyle.SubControl.SC_SliderGroove, slider)
+    span = groove.width() - handle.width()
+    fraction = (value - slider.minimum()) / (slider.maximum() - slider.minimum())
+    target = QPoint(int(groove.x() + handle.width() / 2 + span * fraction), handle.center().y())
+    QTest.mousePress(slider, LEFT, Qt.KeyboardModifier.NoModifier, handle.center())
+    QTest.mouseMove(slider, target)
+    QTest.mouseRelease(slider, LEFT, Qt.KeyboardModifier.NoModifier, target)
+
+
+def mix(window):
+    return window.work_view.mix
+
+
+def player(window) -> FakeMixPlayer:
+    return window.work_view.mix.player
+
+
+def panel(window):
+    return window.work_view.mix.panel
+
+
+def open_tracks_panel(window) -> None:
+    rail_button = window.work_view.sidebar._buttons["tracks"]
+    if window.work_view.sidebar.current_page() != "tracks" or window.work_view.sidebar.is_collapsed():
+        click(rail_button)
+    assert window.work_view.sidebar.current_page() == "tracks" and not window.work_view.sidebar.is_collapsed()
+
+
+def expand_all(window) -> None:
+    for parent in ("drums", "vocals"):
+        button = panel(window).rows[parent].expand_button
+        if not button.isChecked():
+            click(button)
+
+
+def saved_mix(root: Path) -> MixState:
+    return load_mix_state(WorkPaths(root))
+
+
+def press_key(widget: QWidget, key: Qt.Key) -> None:
+    QTest.keyClick(widget, key)
+
+
+# Chips del encabezado y obra Piano solo (IMP-09, IMP-10)
+
+
+def test_band_work_shows_its_chips_rail_section_and_play_along(qtbot, window, tmp_path):
+    open_work(qtbot, window, make_band_work(tmp_path / "banda"))
+    chips = mix(window).chips
+    assert chips.tracks_chip.isVisible() and chips.tracks_chip.text() == "6 tracks"
+    assert "Lead vocals" not in chips.tracks_chip.toolTip() and "Drums" in chips.tracks_chip.toolTip()
+    assert chips.notes_chip.isVisible() and chips.notes_chip.text() == "Notes: piano"
+    assert chips.score_chip.isVisible() and chips.score_chip.text() == "Score"
+    assert window.work_view.sidebar._buttons["tracks"].isVisible()
+    control = mix(window).control
+    assert control.isVisible() and not control.switch.isChecked()
+    assert control.part_button.text() == "Choose my part"
+    # TRK-08: recién abierta suena todo, con Yo toco apagado.
+    assert player(window).state.is_your_part_enabled is False
+    assert ("apply_preset", MixPreset.ALL) in player(window).calls
+
+
+def test_chips_open_the_tracks_panel_the_roll_and_the_score(qtbot, window, tmp_path):
+    open_work(qtbot, window, make_band_work(tmp_path / "banda"))
+    view = window.work_view
+    view.sidebar.show_page("markers")
+    click(mix(window).chips.tracks_chip)
+    assert view.sidebar.current_page() == "tracks" and not view.sidebar.is_collapsed()
+    view.toggle_part("roll")
+    assert not view.stage.visible_parts["roll"]
+    click(mix(window).chips.notes_chip)
+    assert view.stage.visible_parts["roll"]
+    assert not view.stage.visible_parts["score"]
+    click(mix(window).chips.score_chip)
+    assert view.stage.visible_parts["score"]
+
+
+def test_piano_solo_work_has_no_mixer_and_no_play_along(qtbot, window, tmp_path):
+    open_work(qtbot, window, make_piano_solo_work(tmp_path / "solo"))
+    view = window.work_view
+    chips = mix(window).chips
+    assert chips.tracks_chip.text() == "1 track" and "Separate instruments" in chips.tracks_chip.toolTip()
+    assert chips.notes_chip.text() == "Notes: piano" and not chips.score_chip.isVisible()
+    assert not mix(window).control.isVisible()
+    assert not view.sidebar._buttons["tracks"].isVisible()
+    assert view.sidebar.current_page() != "tracks"
+    view.sidebar.show_page("tracks")
+    assert view.sidebar.current_page() != "tracks"
+    calls_before = list(player(window).calls)
+    for action_id in ("show_tracks", "toggle_play_along", "show_play_along", "mix_without_my_part", "optimize_mix"):
+        with qtbot.waitSignal(view.message_posted) as message:
+            window.actions_by_id[action_id].trigger()
+        assert "single track" in message.args[0]
+    assert player(window).calls == calls_before
+    assert not mix(window).popover.isVisible()
+    click(chips.tracks_chip)
+    assert view.sidebar.current_page() == "work"
+
+
+def test_a_band_work_after_a_piano_solo_brings_the_mixer_back(qtbot, window, tmp_path):
+    open_work(qtbot, window, make_piano_solo_work(tmp_path / "solo"))
+    open_work(qtbot, window, make_band_work(tmp_path / "banda"))
+    assert mix(window).control.isVisible() and window.work_view.sidebar._buttons["tracks"].isVisible()
+    open_tracks_panel(window)
+    assert len(panel(window).rows) == 14
+
+
+# Panel Pistas: filas, hijas, atajos y optimizar (TRK-01 a TRK-04, TRK-07, TRK-14)
+
+
+def test_t_opens_and_closes_the_tracks_panel(qtbot, window, tmp_path):
+    open_work(qtbot, window, make_band_work(tmp_path / "banda"))
+    sidebar = window.work_view.sidebar
+    sidebar.show_page("markers")
+    window.activateWindow()
+    press_key(window.work_view, Qt.Key.Key_T)
+    assert sidebar.current_page() == "tracks" and not sidebar.is_collapsed()
+    press_key(window.work_view, Qt.Key.Key_T)
+    assert sidebar.is_collapsed()
+    press_key(window.work_view, Qt.Key.Key_T)
+    assert not sidebar.is_collapsed()
+    assert list(sidebar.pages()) == ["tracks", "markers", "loops", "practice", "audio", "work"]
+
+
+def test_every_row_mutes_solos_and_sets_its_volume_with_real_clicks(qtbot, window, tmp_path):
+    root = make_band_work(tmp_path / "banda")
+    open_work(qtbot, window, root)
+    open_tracks_panel(window)
+    expand_all(window)
+    rows = panel(window).rows
+    assert tuple(rows) == ("vocals", "lead_vocals", "backing_vocals", "drums", "kick", "snare", "toms", "hi_hat",
+                           "ride", "crash", "bass", "guitar", "piano", "other")
+    for track, row in rows.items():
+        panel(window).scroll.ensureWidgetVisible(row)
+        # Todos los controles de la fila entran en el ancho de la barra lateral (nada queda recortado).
+        for control in (row.mute_button, row.solo_button, row.volume.slider, row.notes_button):
+            assert not control.visibleRegion().isEmpty() and control.visibleRegion().boundingRect() == control.rect()
+        click(row.mute_button)
+        assert player(window).state.tracks[track].is_muted and row.mute_button.isChecked()
+        click(row.mute_button)
+        assert not player(window).state.tracks[track].is_muted and not row.mute_button.isChecked()
+        click(row.solo_button)
+        assert player(window).state.tracks[track].is_soloed and row.solo_button.isChecked()
+        assert panel(window).presets.current() == ""
+        right_click(row.solo_button)
+        assert not player(window).state.tracks[track].is_soloed
+        drag_slider(row.volume.slider, 40)
+        assert abs(player(window).state.tracks[track].volume_percent - 40) <= 2
+        assert ("set_track_gain", track, row.volume.slider.value() / 100) in player(window).calls
+        right_click(row.volume.slider)
+        assert player(window).state.tracks[track].volume_percent == 100 and row.volume.slider.value() == 100
+        click(row.mute_button)
+        right_click(row.mute_button)
+        assert not player(window).state.tracks[track].is_muted
+    qtbot.waitUntil(lambda: saved_mix(root).expanded == ["vocals", "drums"], timeout=3000)
+
+
+def test_level_meters_follow_the_player(qtbot, window, tmp_path):
+    open_work(qtbot, window, make_band_work(tmp_path / "banda"))
+    open_tracks_panel(window)
+    player(window).track_levels_changed.emit({"kick": 0.8, "snare": 0.3, "bass": 0.5})
+    rows = panel(window).rows
+    assert rows["kick"].volume.meter.level == pytest.approx(0.8)
+    assert rows["drums"].volume.meter.level == pytest.approx(0.8)
+    assert rows["bass"].volume.meter.level == pytest.approx(0.5)
+    assert rows["piano"].volume.meter.level == 0.0
+
+
+def test_drums_and_vocals_expand_and_muting_the_parent_mutes_the_children(qtbot, window, tmp_path):
+    open_work(qtbot, window, make_band_work(tmp_path / "banda"))
+    open_tracks_panel(window)
+    rows = panel(window).rows
+    assert rows["drums"].detail_label.text() == "6 pieces" and rows["vocals"].detail_label.text() == "Lead and backing"
+    assert not rows["kick"].isVisible() and not rows["lead_vocals"].isVisible()
+    assert rows["bass"].expand_button is None
+    click(rows["drums"].expand_button)
+    assert all(rows[piece].isVisible() for piece in ("kick", "snare", "toms", "hi_hat", "ride", "crash"))
+    click(rows["vocals"].expand_button)
+    assert rows["lead_vocals"].isVisible() and rows["backing_vocals"].isVisible()
+    click(rows["drums"].mute_button)
+    for piece in ("kick", "snare", "toms", "hi_hat", "ride", "crash"):
+        assert rows[piece].mute_button.isChecked() and not rows[piece].mute_button.isEnabled()
+        assert rows[piece].mute_button.property("inherited")
+        assert not player(window).state.tracks.get(piece, TrackSettings()).is_muted
+    click(rows["drums"].mute_button)
+    click(rows["kick"].mute_button)
+    assert rows["kick"].mute_button.isChecked() and not rows["snare"].mute_button.isChecked()
+    assert not rows["drums"].mute_button.isChecked()
+    click(rows["drums"].expand_button)
+    assert not rows["kick"].isVisible()
+
+
+def test_notes_button_shows_the_roll_and_is_disabled_with_a_reason_without_notes(qtbot, window, tmp_path):
+    open_work(qtbot, window, make_band_work(tmp_path / "banda"))
+    open_tracks_panel(window)
+    view = window.work_view
+    rows = panel(window).rows
+    assert rows["piano"].notes_button.isEnabled() and rows["piano"].detail_label.text() == "Notes ready"
+    for track in ("vocals", "drums", "bass", "guitar", "other"):
+        assert not rows[track].notes_button.isEnabled()
+        assert "No notes yet" in rows[track].notes_button.toolTip()
+    view.toggle_part("roll")
+    with qtbot.waitSignal(view.message_posted):
+        click(rows["piano"].notes_button)
+    assert view.stage.visible_parts["roll"]
+
+
+def test_presets_without_a_part_open_play_along_and_then_set_the_mix(qtbot, window, tmp_path):
+    root = make_band_work(tmp_path / "banda")
+    open_work(qtbot, window, root)
+    open_tracks_panel(window)
+    presets = panel(window).presets
+    assert presets.current() == MixPreset.ALL
+    assert panel(window).source_label.text() == "Playing the original recording"
+    with qtbot.waitSignal(window.work_view.message_posted) as message:
+        click(presets.button(MixPreset.WITHOUT_MY_PART))
+    assert message.args[0] == "Choose your part first."
+    popover = mix(window).popover
+    assert popover.isVisible() and presets.current() == MixPreset.ALL
+    click(popover.option("track:bass"))
+    popover.hide()
+    click(presets.button(MixPreset.ONLY_MY_PART))
+    assert player(window).state.tracks == {"bass": TrackSettings(is_soloed=True)}
+    assert presets.current() == MixPreset.ONLY_MY_PART
+    assert panel(window).source_label.text() == "Playing the mix of the tracks"
+    click(presets.button(MixPreset.WITHOUT_MY_PART))
+    assert player(window).state.is_your_part_enabled and presets.current() == MixPreset.WITHOUT_MY_PART
+    assert mix(window).control.switch.isChecked()
+    assert panel(window).rows["bass"].mine_badge.isVisible()
+    assert panel(window).rows["bass"].detail_label.text() == "Muted: you play it"
+    click(presets.button(MixPreset.ALL))
+    assert not player(window).state.is_your_part_enabled and presets.current() == MixPreset.ALL
+    click(presets.button(MixPreset.ONLY_MY_PART))
+    right_click(presets)
+    assert player(window).state.tracks == {} and presets.current() == MixPreset.ALL
+    qtbot.waitUntil(lambda: saved_mix(root).your_part.track == "bass", timeout=3000)
+
+
+def test_preset_actions_are_in_the_palette_and_marked(qtbot, window, tmp_path):
+    open_work(qtbot, window, make_band_work(tmp_path / "banda"))
+    actions = window.actions_by_id
+    for action_id in ("show_tracks", "toggle_play_along", "show_play_along", "mix_all", "mix_without_my_part",
+                      "mix_only_my_part", "optimize_mix"):
+        assert action_id in actions
+    mix(window).choose_part(mix_view.PartChoice("guitar"))
+    actions["mix_only_my_part"].trigger()
+    assert player(window).state.tracks == {"guitar": TrackSettings(is_soloed=True)}
+    assert actions["mix_only_my_part"].isChecked() and not actions["mix_all"].isChecked()
+    actions["mix_without_my_part"].trigger()
+    assert actions["toggle_play_along"].isChecked() and actions["mix_without_my_part"].isChecked()
+    actions["mix_all"].trigger()
+    assert actions["mix_all"].isChecked() and not actions["toggle_play_along"].isChecked()
+
+
+def test_optimize_runs_and_says_when_the_file_no_longer_matches(qtbot, window, tmp_path):
+    open_work(qtbot, window, make_band_work(tmp_path / "banda"))
+    open_tracks_panel(window)
+    tracks_panel = panel(window)
+    assert tracks_panel.optimize_button.text() == "Optimize"
+    click(tracks_panel.optimize_button)
+    assert player(window).optimize_count == 1
+    assert tracks_panel.optimize_button.text() == "Optimizing..." and not tracks_panel.optimize_button.isEnabled()
+    player(window).optimize_ready.emit()
+    assert tracks_panel.optimize_button.text() == "Optimized" and tracks_panel.optimize_button.isEnabled()
+    assert "rendered file" in tracks_panel.optimize_status.text()
+    with qtbot.waitSignal(window.work_view.message_posted) as message:
+        player(window).optimize_invalidated.emit()
+    assert "no longer matches" in message.args[0]
+    assert tracks_panel.optimize_notice.isVisible() and tracks_panel.optimize_button.text() == "Optimize again"
+    window.actions_by_id["optimize_mix"].trigger()
+    assert player(window).optimize_count == 2 and tracks_panel.optimize_button.text() == "Optimizing..."
+
+
+# Yo toco: switch, panel, modo, guía y teclas (TRK-08 a TRK-10, TRK-15)
+
+
+def test_switch_without_a_part_opens_the_panel_and_turns_on_after_choosing(qtbot, window, tmp_path):
+    root = make_band_work(tmp_path / "banda")
+    open_work(qtbot, window, root)
+    control = mix(window).control
+    popover = mix(window).popover
+    click(control.switch)
+    assert popover.isVisible() and not control.switch.isChecked()
+    assert player(window).state.is_your_part_enabled is False
+    click(popover.option("track:piano"))
+    assert player(window).state.your_part.track == "piano" and popover.option("track:piano").isChecked()
+    assert control.part_button.text() == "Piano: muted"
+    popover.hide()
+    click(control.switch)
+    assert control.switch.isChecked() and player(window).state.is_your_part_enabled
+    right_click(control.switch)
+    assert not control.switch.isChecked() and not player(window).state.is_your_part_enabled
+    click(control.switch)
+    click(control.part_button)
+    assert popover.isVisible()
+    click(popover.option("none"))
+    assert player(window).state.your_part.track is None and not player(window).state.is_your_part_enabled
+    assert control.part_button.text() == "Choose my part" and not control.switch.isChecked()
+    qtbot.waitUntil(lambda: saved_mix(root).your_part.track is None, timeout=3000)
+
+
+def test_mode_and_guide_level_with_real_clicks_and_right_click_defaults(qtbot, window, tmp_path):
+    root = make_band_work(tmp_path / "banda")
+    open_work(qtbot, window, root)
+    control = mix(window).control
+    popover = mix(window).popover
+    click(control.part_button)
+    click(popover.option("track:guitar"))
+    assert popover.mode.current() == PartMode.MUTED
+    click(popover.mode.button(PartMode.GUIDE))
+    assert player(window).state.your_part.mode == PartMode.GUIDE
+    assert popover.guide_option.text() == "Low guide 20 %" and control.part_button.text() == "Guitar: guide 20 %"
+    drag_slider(popover.guide_slider, 35)
+    percent = player(window).state.your_part.guide_percent
+    assert abs(percent - 35) <= 2 and popover.guide_value.text() == f"{percent} %"
+    drag_slider(popover.guide_slider, 0)
+    assert player(window).state.your_part.guide_percent == 5
+    drag_slider(popover.guide_slider, 80)
+    assert player(window).state.your_part.guide_percent == 50
+    right_click(popover.guide_slider)
+    assert player(window).state.your_part.guide_percent == 20 and popover.guide_slider.value() == 20
+    right_click(popover.mode)
+    assert player(window).state.your_part.mode == PartMode.MUTED
+    click(popover.mode.button(PartMode.GUIDE))
+    assert not popover.open_viewer_check.isEnabled()
+    assert "viewer engine" in popover.open_viewer_check.toolTip()
+    qtbot.waitUntil(lambda: saved_mix(root).your_part.mode == PartMode.GUIDE, timeout=3000)
+    popover.hide()
+    click(control.switch)
+    open_tracks_panel(window)
+    assert panel(window).rows["guitar"].detail_label.text() == "Low guide, 20 %"
+
+
+def test_keys_1_to_6_choose_a_track_and_y_toggles_inside_the_panel(qtbot, window, tmp_path):
+    open_work(qtbot, window, make_band_work(tmp_path / "banda"))
+    popover = mix(window).popover
+    click(mix(window).control.part_button)
+    numbered = ("lead_vocals", "backing_vocals", "drums", "bass", "guitar", "piano")
+    for number, track in enumerate(numbered, start=1):
+        assert popover.option(f"track:{track}").text().endswith(str(number))
+        press_key(popover, Qt.Key(Qt.Key.Key_0 + number))
+        assert player(window).state.your_part.track == track
+        assert popover.option(f"track:{track}").isChecked()
+    assert not popover.option("track:other").text().endswith("7")
+    press_key(popover, Qt.Key.Key_7)
+    assert player(window).state.your_part.track == "piano"
+    press_key(popover, Qt.Key.Key_3)
+    press_key(popover, Qt.Key.Key_Y)
+    assert player(window).state.is_your_part_enabled and mix(window).control.switch.isChecked()
+    press_key(popover, Qt.Key.Key_Y)
+    assert not player(window).state.is_your_part_enabled
+    # Con el buscador enfocado, las teclas son texto.
+    popover.search.setFocus()
+    press_key(popover.search, Qt.Key.Key_2)
+    assert popover.search.text() == "2" and player(window).state.your_part.track == "drums"
+
+
+def test_y_toggles_play_along_from_the_window(qtbot, window, tmp_path):
+    open_work(qtbot, window, make_band_work(tmp_path / "banda"))
+    window.activateWindow()
+    press_key(window.work_view, Qt.Key.Key_Y)
+    assert mix(window).popover.isVisible() and not player(window).state.is_your_part_enabled
+    press_key(mix(window).popover, Qt.Key.Key_4)
+    mix(window).popover.hide()
+    window.activateWindow()
+    press_key(window.work_view, Qt.Key.Key_Y)
+    assert player(window).state.is_your_part_enabled and mix(window).control.switch.isChecked()
+    assert window.actions_by_id["toggle_play_along"].isChecked()
+    press_key(window.work_view, Qt.Key.Key_Y)
+    assert not player(window).state.is_your_part_enabled
+
+
+def test_families_search_and_an_instrument_inside_other(qtbot, window, tmp_path):
+    root = make_band_work(tmp_path / "banda")
+    open_work(qtbot, window, root)
+    popover = mix(window).popover
+    click(mix(window).control.part_button)
+    families = [key for key in popover.options if key.startswith("family:")]
+    assert len(families) == 9
+    assert popover.option("family:woodwind").text().endswith("2")
+    assert popover.option("family:bowed").text().endswith("1")
+    assert popover.option("family:voice").text().endswith("1")
+    assert "instrument:flute" not in popover.options
+    click(popover.option("family:woodwind"))
+    assert "instrument:flute" in popover.options and "instrument:alto-sax" in popover.options
+    click(popover.option("family:woodwind"))
+    assert "instrument:flute" not in popover.options
+    popover.search.setFocus()
+    QTest.keyClicks(popover.search, "VIOLIN")
+    assert "instrument:violin" in popover.options and "instrument:flute" not in popover.options
+    popover.search.clear()
+    QTest.keyClicks(popover.search, "saxo")
+    sax = popover.option("instrument:alto-sax")
+    assert "Sounds inside Other" in sax.text()
+    click(sax)
+    assert player(window).state.your_part.track == "other"
+    assert popover.notice.isVisible() and "it sounds inside Other" in popover.notice.text()
+    assert mix(window).control.part_button.text() == "Saxo alto: muted"
+    popover.search.clear()
+    qtbot.waitUntil(lambda: saved_mix(root).your_part.instrument == "alto-sax", timeout=3000)
+    QTest.keyClicks(popover.search, "guitarra 12")
+    twelve = popover.option("instrument:guitar-12-string")
+    assert "Its own track: Guitar" in twelve.text()
+    click(twelve)
+    assert player(window).state.your_part.track == "guitar" and not popover.notice.isVisible()
+    popover.search.clear()
+    QTest.keyClicks(popover.search, "bass")
+    assert "track:bass" in popover.options
+
+
+def test_saved_mix_is_restored_on_the_player_when_the_work_opens(qtbot, window, tmp_path):
+    saved = MixState(tracks={"drums": TrackSettings(volume_percent=60, is_muted=True), "kick": TrackSettings(is_soloed=True)},
+                     expanded=["drums"], your_part=YourPart("other", PartMode.GUIDE, 30, "alto-sax"),
+                     is_your_part_enabled=True)
+    root = make_band_work(tmp_path / "banda", mix=saved)
+    open_work(qtbot, window, root)
+    state = player(window).state
+    assert state.tracks["drums"] == TrackSettings(60, True, False) and state.tracks["kick"].is_soloed
+    assert state.your_part.track == "other" and state.your_part.mode == PartMode.GUIDE
+    assert state.your_part.guide_percent == 30 and state.is_your_part_enabled
+    assert ("set_guide_level", 0.3) in player(window).calls
+    open_tracks_panel(window)
+    rows = panel(window).rows
+    assert rows["drums"].is_expanded() and rows["kick"].isVisible()
+    assert rows["drums"].volume.slider.value() == 60 and rows["drums"].mute_button.isChecked()
+    assert mix(window).control.part_button.text() == "Saxo alto: guide 30 %"
+    click(mix(window).control.part_button)
+    assert mix(window).popover.mode.current() == PartMode.GUIDE and mix(window).popover.guide_slider.value() == 30
+
+
+def test_an_unreadable_saved_mix_starts_with_everything_sounding(qtbot, window, tmp_path):
+    root = make_band_work(tmp_path / "banda")
+    document = json.loads(WorkPaths(root).work_file.read_text(encoding="utf-8"))
+    document["mix"] = {"version": 1, "your_part": {"guide_percent": 90}}
+    WorkPaths(root).work_file.write_text(json.dumps(document), encoding="utf-8")
+    with qtbot.waitSignal(window.work_view.message_posted, check_params_cb=lambda text: "could not be read" in text):
+        open_work(qtbot, window, root)
+    assert player(window).state == MixState()
+
+
+def test_closing_the_work_saves_a_pending_change(qtbot, window, tmp_path):
+    root = make_band_work(tmp_path / "banda")
+    open_work(qtbot, window, root)
+    open_tracks_panel(window)
+    click(panel(window).rows["bass"].mute_button)
+    window.show_library()
+    assert saved_mix(root).tracks["bass"].is_muted
+
+
+def test_spanish_texts(qtbot, window, tmp_path):
+    open_work(qtbot, window, make_band_work(tmp_path / "banda"))
+    install_language("es")
+    assert mix(window).chips.tracks_chip.text() == "6 pistas"
+    assert mix(window).chips.notes_chip.text() == "Notas: piano"
+    assert mix(window).chips.score_chip.text() == "Partitura"
+    assert mix(window).control.label.text() == "Yo toco"
+    assert mix(window).control.part_button.text() == "Elegir mi parte"
+    open_tracks_panel(window)
+    assert panel(window).presets.button(MixPreset.WITHOUT_MY_PART).text() == "Sin mi parte"
+    assert panel(window).rows["drums"].name_label.text() == "Batería"
+    assert panel(window).rows["drums"].detail_label.text() == "6 piezas"

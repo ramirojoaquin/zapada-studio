@@ -150,3 +150,21 @@ def test_preset_only_my_part_solos_the_part_without_play_along():
     assert not result.is_your_part_enabled
     gains = source_gains(result, BAND)
     assert gains["guitar"] == 1.0 and sum(gains.values()) == 1.0
+
+
+def test_preset_and_part_mode_values_are_the_saved_ones():
+    assert MixPreset("all") is MixPreset.ALL and MixPreset("without_my_part") is MixPreset.WITHOUT_MY_PART
+    assert MixPreset("only_my_part") is MixPreset.ONLY_MY_PART
+    assert PartMode.MUTED == "silenced" and PartMode.GUIDE == "guide"
+
+
+def test_chosen_instrument_round_trips_and_defaults_to_none():
+    state = MixState(your_part=YourPart("other", instrument="alto-sax"))
+    assert read_mix_state({"mix": state.to_payload()}).your_part.instrument == "alto-sax"
+    assert read_mix_state({"mix": {"version": 1, "your_part": {"track": "piano"}}}).your_part.instrument is None
+
+
+def test_instrument_that_is_not_text_is_an_error():
+    with pytest.raises(CodedError) as error:
+        read_mix_state({"mix": {"version": 1, "your_part": {"instrument": 7}}})
+    assert error.value.info.code == "mix-state-invalid"

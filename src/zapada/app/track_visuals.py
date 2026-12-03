@@ -1,0 +1,98 @@
+"""Nombre, color e ícono de cada pista y de cada familia del catálogo, y el catálogo de instrumentos para Yo toco.
+
+Los íconos propios de instrumentos (`instrument_icons`, fase F4) y el catálogo (`zapada.instruments`, fase F3)
+llegan en otras ramas: mientras no estén, `instrument_icon` usa un ícono Phosphor de respaldo y `load_catalog`
+devuelve un catálogo vacío (el panel de Yo toco muestra solo las pistas de la canción). Son los únicos dos puntos
+de enganche.
+"""
+from __future__ import annotations
+
+import logging
+from functools import cache
+from importlib.util import find_spec
+
+from PySide6.QtCore import QCoreApplication, QT_TRANSLATE_NOOP
+from PySide6.QtGui import QColor, QIcon
+
+from zapada.app import theme
+from zapada.app.icons import solid_icon
+from zapada.track_tree import TRACK_INSTRUMENTS, CatalogInstrument
+
+logger = logging.getLogger(__name__)
+
+TRACK_LABELS = {
+    "vocals": QT_TRANSLATE_NOOP("Tracks", "Vocals"),
+    "lead_vocals": QT_TRANSLATE_NOOP("Tracks", "Lead vocals"),
+    "backing_vocals": QT_TRANSLATE_NOOP("Tracks", "Backing vocals"),
+    "drums": QT_TRANSLATE_NOOP("Tracks", "Drums"),
+    "kick": QT_TRANSLATE_NOOP("Tracks", "Kick"),
+    "snare": QT_TRANSLATE_NOOP("Tracks", "Snare"),
+    "toms": QT_TRANSLATE_NOOP("Tracks", "Toms"),
+    "hi_hat": QT_TRANSLATE_NOOP("Tracks", "Hi-hat"),
+    "ride": QT_TRANSLATE_NOOP("Tracks", "Ride cymbal"),
+    "crash": QT_TRANSLATE_NOOP("Tracks", "Crash cymbal"),
+    "bass": QT_TRANSLATE_NOOP("Tracks", "Bass"),
+    "guitar": QT_TRANSLATE_NOOP("Tracks", "Guitar"),
+    "piano": QT_TRANSLATE_NOOP("Tracks", "Piano"),
+    "other": QT_TRANSLATE_NOOP("Tracks", "Other"),
+}
+FAMILY_LABELS = {
+    "keyboard": QT_TRANSLATE_NOOP("Tracks", "Keyboards"),
+    "fretted": QT_TRANSLATE_NOOP("Tracks", "Fretted strings"),
+    "bowed": QT_TRANSLATE_NOOP("Tracks", "Bowed strings"),
+    "woodwind": QT_TRANSLATE_NOOP("Tracks", "Woodwinds"),
+    "brass": QT_TRANSLATE_NOOP("Tracks", "Brass"),
+    "harmonica": QT_TRANSLATE_NOOP("Tracks", "Harmonicas"),
+    "percussion": QT_TRANSLATE_NOOP("Tracks", "Percussion"),
+    "voice": QT_TRANSLATE_NOOP("Tracks", "Voices"),
+    "generic": QT_TRANSLATE_NOOP("Tracks", "For any part"),
+}
+# Las 9 familias del catálogo, en su orden (el de zapada.instruments.model.FAMILIES).
+FAMILIES = tuple(FAMILY_LABELS)
+# Íconos Phosphor de respaldo mientras no estén los íconos propios de instrumentos.
+FALLBACK_ICONS = {
+    "voice": "ph.microphone", "choir": "ph.users", "percussion": "ph.disc", "keyboard": "painted.keyboard",
+    "fretted": "ph.music-note", "bowed": "ph.music-note-simple", "woodwind": "ph.music-note", "brass": "ph.megaphone",
+    "harmonica": "ph.rows", "generic": "ph.music-notes",
+}
+HAS_INSTRUMENT_ICONS = find_spec("zapada.app.instrument_icons") is not None
+HAS_CATALOG = find_spec("zapada.instruments") is not None
+
+
+def track_label(track: str) -> str:
+    return QCoreApplication.translate("Tracks", TRACK_LABELS.get(track, track))
+
+
+def family_label(family: str) -> str:
+    return QCoreApplication.translate("Tracks", FAMILY_LABELS[family])
+
+
+def track_color(track: str) -> QColor:
+    return theme.TRACK_COLORS.get(track, theme.TEXT_MUTED)
+
+
+def instrument_icon(instrument_id: str, family: str, color: QColor) -> QIcon:
+    """Ícono de un instrumento del catálogo en un color: el propio (F4) si está, si no un Phosphor de respaldo."""
+    if HAS_INSTRUMENT_ICONS:
+        from zapada.app.instrument_icons import instrument_icon as own_icon
+
+        return own_icon(instrument_id, family, color)
+    return solid_icon(FALLBACK_ICONS.get(instrument_id, FALLBACK_ICONS[family]), color)
+
+
+def track_icon(track: str) -> QIcon:
+    """Ícono de una pista en su color, con la ficha del catálogo que la representa."""
+    instrument_id, family = TRACK_INSTRUMENTS.get(track, ("staff", "generic"))
+    return instrument_icon(instrument_id, family, track_color(track))
+
+
+@cache
+def load_catalog() -> tuple[CatalogInstrument, ...]:
+    """Los instrumentos del catálogo (F3) para buscar en Yo toco; vacío mientras el catálogo no esté en la app."""
+    if not HAS_CATALOG:
+        logger.info("Sin catálogo de instrumentos: Yo toco ofrece solo las pistas de la canción")
+        return ()
+    from zapada.instruments.catalog import load_catalog as load_instrument_catalog
+
+    return tuple(CatalogInstrument(instrument.id, instrument.name, instrument.family)
+                 for instrument in load_instrument_catalog().instruments)

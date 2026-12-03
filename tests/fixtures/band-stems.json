@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "sample_rate": 44100,
+  "stems": [
+    {
+      "name": "vocals",
+      "file": "vocals.flac",
+      "model": "BS-Roformer-SW.ckpt",
+      "rms_dbfs": -20.64
+    },
+    {
+      "name": "drums",
+      "file": "drums.flac",
+      "model": "BS-Roformer-SW.ckpt",
+      "rms_dbfs": -19.91
+    },
+    {
+      "name": "bass",
+      "file": "bass.flac",
+      "model": "BS-Roformer-SW.ckpt",
+      "rms_dbfs": -16.94
+    },
+    {
+      "name": "guitar",
+      "file": "guitar.flac",
+      "model": "BS-Roformer-SW.ckpt",
+      "rms_dbfs": -28.8
+    },
+    {
+      "name": "piano",
+      "file": "piano.flac",
+      "model": "BS-Roformer-SW.ckpt",
+      "rms_dbfs": -34.59
+    },
+    {
+      "name": "other",
+      "file": "other.flac",
+      "model": "BS-Roformer-SW.ckpt",
+      "rms_dbfs": -25.86
+    },
+    {
+      "name": "lead_vocals",
+      "file": "lead_vocals.flac",
+      "model": "bs_roformer_karaoke_frazer_becruily.ckpt",
+      "rms_dbfs": -22.47
+    },
+    {
+      "name": "backing_vocals",
+      "file": "backing_vocals.flac",
+      "model": "bs_roformer_karaoke_frazer_becruily.ckpt",
+      "rms_dbfs": -26.13
+    },
+    {
+      "name": "kick",
+      "file": "kick.flac",
+      "model": "MDX23C-DrumSep-aufr33-jarredou.ckpt",
+      "rms_dbfs": -20.59
+    },
+    {
+      "name": "snare",
+      "file": "snare.flac",
+      "model": "MDX23C-DrumSep-aufr33-jarredou.ckpt",
+      "rms_dbfs": -36.11
+    },
+    {
+      "name": "toms",
+      "file": "toms.flac",
+      "model": "MDX23C-DrumSep-aufr33-jarredou.ckpt",
+      "rms_dbfs": -31.85
+    },
+    {
+      "name": "hi_hat",
+      "file": "hi_hat.flac",
+      "model": "MDX23C-DrumSep-aufr33-jarredou.ckpt",
+      "rms_dbfs": -37.73
+    },
+    {
+      "name": "ride",
+      "file": "ride.flac",
+      "model": "MDX23C-DrumSep-aufr33-jarredou.ckpt",
+      "rms_dbfs": -50.63
+    },
+    {
+      "name": "crash",
+      "file": "crash.flac",
+      "model": "MDX23C-DrumSep-aufr33-jarredou.ckpt",
+      "rms_dbfs": -59.36
+    }
+  ],
+  "models": {
+    "BS-Roformer-SW.ckpt": "vocals,drums,bass,guitar,piano,other",
+    "bs_roformer_karaoke_frazer_becruily.ckpt": "vocals",
+    "MDX23C-DrumSep-aufr33-jarredou.ckpt": "kick,snare,toms,hi_hat,ride,crash"
+  },
+  "timings_seconds": {},
+  "versions": {},
+  "peak_vram_mb": 0.0,
+  "refined": true,
+  "skipped_models": {}
+}
