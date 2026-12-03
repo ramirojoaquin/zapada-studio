@@ -20,6 +20,7 @@ import torch
 import whisperx
 
 from zapada import stems
+from zapada.device import cpu_thread_count, select_device
 from zapada.errors import CodedError, run_cli
 from zapada.lyrics import align_models
 from zapada.lyrics.alignment import words_from_alignment
@@ -27,18 +28,18 @@ from zapada.lyrics.language import pick_language
 from zapada.lyrics.document import (LANGUAGE_DETECTED, LANGUAGE_FIXED, LyricsHeader, build_lyrics_document,
                                     build_verse_lyrics_document, read_fixed_language, write_lyrics_document)
 from zapada.progress import PlannedStep, ProgressReporter
+from zapada.resource_budget import vram_needed_mb
 from zapada.work import load_work
 
 MODEL_NAME = "large-v3"
 COMPUTE_TYPE = "int8_float16"
-DEVICE = "cuda"
+# Sin GPU NVIDIA (o con "solo CPU") Whisper corre en CPU con pesos int8: float16 no existe allí.
+CPU_COMPUTE_TYPE = "int8"
 BATCH_SIZE = 4
 SAMPLE_RATE = 16000
 # Ventanas de 30 s repartidas en la canción para detectar el idioma (una sola puede ser la intro instrumental).
 LANGUAGE_WINDOWS = 8
 LANGUAGE_WINDOW_SECONDS = 30
-# Memoria de GPU libre que pide la etapa: pico medido de unos 3,7 GB (docs/app.md) más margen; con menos no se arranca.
-NEEDED_VRAM_MB = 4000
 # La alineación corre con Whisper ya liberado: pide los pesos de su modelo más este margen para el cómputo (en BAND,
 # 1204 MB de pesos y un pico de 2768 MB del proceso al alinear; docs/app.md).
 ALIGN_WORKSPACE_MB = 1600
@@ -96,7 +97,8 @@ def ensure_align_model(model: align_models.AlignModel, reporter: ProgressReporte
 def free_gpu_memory() -> None:
     """Devuelve a la GPU la memoria de los modelos ya soltados (Whisper, antes de cargar el de alineación)."""
     gc.collect()
-    torch.cuda.empty_cache()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
 
 
 def run_lyrics(work_dir: Path) -> int:
@@ -110,12 +112,17 @@ def run_lyrics(work_dir: Path) -> int:
     fixed_language = read_fixed_language(document)
     reporter = ProgressReporter()
     reporter.plan(LYRICS_PLAN)
+    device = select_device(torch)
+    is_gpu = device == "cuda"
+    compute_type = COMPUTE_TYPE if is_gpu else CPU_COMPUTE_TYPE
     with reporter.step("check-memory"):
-        require_gpu_memory(NEEDED_VRAM_MB)
-    reporter.device("load-models", "gpu")
+        if is_gpu:
+            require_gpu_memory(vram_needed_mb("lyrics"))
+    reporter.device("load-models", "gpu" if is_gpu else "cpu")
     started = time.perf_counter()
     with reporter.step("load-models"):
-        model = whisperx.load_model(MODEL_NAME, device=DEVICE, compute_type=COMPUTE_TYPE, language=fixed_language)
+        model = whisperx.load_model(MODEL_NAME, device=device, compute_type=compute_type, language=fixed_language,
+                                    threads=cpu_thread_count() if not is_gpu else 4)
     loaded = time.perf_counter()
     audio = whisperx.load_audio(str(stem_file))
     with reporter.step("transcribe-vocals"):
@@ -128,7 +135,7 @@ def run_lyrics(work_dir: Path) -> int:
     free_gpu_memory()
     transcribed = time.perf_counter()
     header = LyricsHeader(language, LANGUAGE_FIXED if fixed_language else LANGUAGE_DETECTED, confidence, MODEL_NAME,
-                          COMPUTE_TYPE, len(audio) / SAMPLE_RATE)
+                          compute_type, len(audio) / SAMPLE_RATE)
     align_model = align_models.align_model_for(language)
     if align_model is None:
         reporter.skip("download-model")
@@ -137,9 +144,10 @@ def run_lyrics(work_dir: Path) -> int:
     else:
         model_dir = ensure_align_model(align_model, reporter)
         with reporter.step("align-words"):
-            require_gpu_memory(align_model.weights_bytes // (1 << 20) + ALIGN_WORKSPACE_MB)
-            loaded_align_model, metadata = whisperx.load_align_model(language, DEVICE, model_name=str(model_dir))
-            aligned = whisperx.align(transcription["segments"], loaded_align_model, metadata, audio, DEVICE,
+            if is_gpu:
+                require_gpu_memory(align_model.weights_bytes // (1 << 20) + ALIGN_WORKSPACE_MB)
+            loaded_align_model, metadata = whisperx.load_align_model(language, device, model_name=str(model_dir))
+            aligned = whisperx.align(transcription["segments"], loaded_align_model, metadata, audio, device,
                                      return_char_alignments=True)
         lyrics = build_lyrics_document(words_from_alignment(aligned), header, align_model.repository)
     aligned_at = time.perf_counter()

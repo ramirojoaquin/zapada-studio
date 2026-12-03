@@ -41,9 +41,10 @@ import numpy as np
 import soundfile
 
 from zapada import curation
-from zapada.device import CPU, read_preference
+from zapada.device import CPU, read_preference, select_device
 from zapada.errors import CodedError, run_cli
 from zapada.model_downloads import ensure_model_files, missing_model_files, model_files, models_directory
+from zapada.resource_budget import vram_needed_mb
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.stems import (
     SILENCE_DBFS, SKIP_SILENT_DRUMS, SKIP_SILENT_VOCALS, STEM_FORMAT, STEMS_FROM_MIX, StemEntry, StemsManifest,
@@ -70,9 +71,7 @@ MDXC_DEFAULT_PARAMS = {"segment_size": 256, "override_model_segment_size": False
 MIX_STEM_NAMES = {name: name for name in STEMS_FROM_MIX}
 VOCALS_STEM_NAMES = {"vocals": "lead_vocals", "instrumental": "backing_vocals"}
 DRUMS_STEM_NAMES = {"kick": "kick", "snare": "snare", "toms": "toms", "hh": "hi_hat", "ride": "ride", "crash": "crash"}
-# Memoria de GPU que necesita la separación: pico medido de 4,1 GB sobre lo que ya usaban otros procesos (Se te
-# olvida, 229,9 s), más un margen del 20 %; con menos libre no se arranca.
-NEEDED_VRAM_MB = 5000
+MDXC_BATCH_ENV = "ZAPADA_MDXC_BATCH"
 VRAM_SAMPLE_SECONDS = 0.3
 MIX_GROUP = "separate-stems"
 REFINE_GROUP = "refine-stems"
@@ -158,13 +157,29 @@ def peak_rss_mb() -> int:
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
 
 
-def require_gpu_memory(needed_mb: int = NEEDED_VRAM_MB) -> None:
-    """Falla con un error claro si no hay GPU, la app pidió solo CPU o la memoria libre no alcanza."""
-    if read_preference() == CPU:
-        raise CodedError("separation-no-gpu", "la preferencia de procesador es solo CPU")
+def uses_gpu() -> bool:
+    """Si la separación corre en la GPU: no, con la preferencia "solo CPU" o sin GPU NVIDIA que responda."""
+    return read_preference() != CPU and free_vram_mb() is not None
+
+
+def device_label() -> str:
+    return "gpu" if uses_gpu() else "cpu"
+
+
+def prepare_device() -> None:
+    """En CPU esconde la GPU a torch (antes de que lo cargue audio-separator), fija los hilos y baja la prioridad."""
+    if uses_gpu():
+        return
+    os.environ["CUDA_VISIBLE_DEVICES"] = ""
+    import torch
+    select_device(torch)
+
+
+def require_gpu_memory(needed_mb: int) -> None:
+    """En GPU falla con un error claro si la memoria libre no alcanza; en CPU no pide VRAM."""
+    if not uses_gpu():
+        return
     free = free_vram_mb()
-    if free is None:
-        raise CodedError("separation-no-gpu", "nvidia-smi no responde")
     if free < needed_mb:
         raise CodedError("separation-low-memory", f"libres {free} MB", free_mb=free, needed_mb=needed_mb)
 
@@ -193,11 +208,19 @@ def route_block_progress(on_block: Callable[[int, int], None]) -> None:
     mdxc_separator.tqdm = lambda iterable: CountedIterable(iterable, on_block)
 
 
+def read_mdxc_batch_size() -> int | None:
+    """Bloques por pasada del modelo MDXC (DrumSep); None deja el del modelo. Solo MDXC usa el lote: los Roformer
+    (SW y karaoke) lo ignoran en audio-separator."""
+    value = os.environ.get(MDXC_BATCH_ENV)
+    return int(value) if value else None
+
+
 def build_separator(output_dir: Path, passes: int | None = None):
     """Separador de audio-separator. `passes` fija las pasadas (overlap) del modelo MDXC; None deja el default del
     modelo (inference.num_overlap de su YAML), que es lo que se quiere evitar para el karaoke."""
     from audio_separator.separator import Separator
-    mdxc_params = dict(MDXC_DEFAULT_PARAMS, **({"overlap": passes} if passes is not None else {}))
+    mdxc_params = dict(MDXC_DEFAULT_PARAMS, batch_size=read_mdxc_batch_size(),
+                       **({"overlap": passes} if passes is not None else {}))
     return Separator(model_file_dir=str(MODEL_DIR), output_dir=str(output_dir), output_format=STEM_FORMAT.upper(),
                      sample_rate=SAMPLE_RATE, normalization_threshold=1.0, log_level=logging.WARNING,
                      mdxc_params=mdxc_params)
@@ -258,9 +281,9 @@ def run_mix(audio: Path, stems_dir: Path) -> int:
     reporter = ProgressReporter()
     reporter.plan(MIX_PLAN)
     download_models(reporter, [MODEL_IDS[MIX_MODEL]])
-    reporter.device("separate-mix", "gpu")
+    reporter.device("separate-mix", device_label())
     with reporter.step("check-memory"):
-        require_gpu_memory()
+        require_gpu_memory(vram_needed_mb("separate-stems"))
     stems_dir.mkdir(parents=True, exist_ok=True)
     work_dir = Path(tempfile.mkdtemp(prefix=".separating-", dir=stems_dir))
     timings: dict[str, float] = {}
@@ -296,10 +319,10 @@ def run_refine(stems_dir: Path) -> int:
             reporter.skip(step)
     download_models(reporter, [MODEL_IDS[model] for _, model, _, _ in pending])
     if pending:
-        reporter.device(pending[0][0], "gpu")
+        reporter.device(pending[0][0], device_label())
     with reporter.step("check-memory"):
         if pending:
-            require_gpu_memory()
+            require_gpu_memory(vram_needed_mb("refine-stems"))
     work_dir = Path(tempfile.mkdtemp(prefix=".refining-", dir=stems_dir))
     started = time.perf_counter()
     peak = 0.0
@@ -326,6 +349,8 @@ def run_refine(stems_dir: Path) -> int:
 
 def wait_for_free_vram(needed_mb: int) -> None:
     """Espera (hasta VRAM_MAX_WAIT_SECONDS) a que la GPU tenga `needed_mb` libres; si no, falla con código."""
+    if not uses_gpu():
+        return
     waited = 0
     while True:
         free = free_vram_mb()
@@ -364,7 +389,7 @@ def run_pass(model, batch: list[str], stem: str, mix: np.ndarray, input_db: floa
              th: curation.Thresholds) -> dict[str, curation.Head]:
     """Una pasada del Mega: espera la GPU, separa las cabezas de `batch` y escribe y mide cada una. Las señales de la
     pasada se sueltan al volver, antes de la siguiente (así la RAM tiene una sola pasada a la vez)."""
-    wait_for_free_vram(mega_others.PASS_FREE_VRAM_MB)
+    wait_for_free_vram(vram_needed_mb("separate-others"))
     model.prune(batch)
     outputs = model.separate(mix)
     model.release_heads()
@@ -457,21 +482,22 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
     config_path = MEGA_DIR / mega_others.MEGA_CONFIG_NAME
     download_models(reporter, [MEGA_MODEL_ID], MEGA_DIR)
     with reporter.step("check-memory"):
-        require_gpu_memory(mega_others.PASS_FREE_VRAM_MB)
+        require_gpu_memory(vram_needed_mb("separate-others"))
     from mega_model import MegaModel, read_head_names
     head_names = read_head_names(config_path)
-    reporter.device("separate-others", "gpu")
+    reporter.device("separate-others", device_label())
     sources = {OTHERS_STEM: (stems_dir / f"{OTHERS_STEM}.{STEM_FORMAT}", head_names)}
     for stem, path in (extra_sources or {}).items():
         sources[stem] = (path, list(DEV_SOURCE_HEADS))
     th = curation.Thresholds()
     heads: dict[str, curation.Head] = {}
     other_input_db = SILENCE_DBFS
-    passes_total = sum(len(chunked(names, mega_others.PASS_SIZE)) for _, names in sources.values())
+    pass_size, chunk_batch = mega_others.read_tuning()
+    passes_total = sum(len(chunked(names, pass_size)) for _, names in sources.values())
     started = time.perf_counter()
     with VramPeak() as vram:
         with reporter.step("separate-others"):
-            model = MegaModel(checkpoint, config_path)
+            model = MegaModel(checkpoint, config_path, pass_size, chunk_batch)
             done = 0
             for stem, (audio, names) in sources.items():
                 signal, _ = soundfile.read(str(audio), dtype="float32", always_2d=True)
@@ -479,7 +505,7 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
                 input_db = curation.signal_level_db(mix)
                 if stem == OTHERS_STEM:
                     other_input_db = input_db
-                for batch in chunked(names, mega_others.PASS_SIZE):
+                for batch in chunked(names, pass_size):
                     heads.update(run_pass(model, batch, stem, mix, input_db, stems_dir, th))
                     done += 1
                     reporter.update("separate-others", done, passes_total, "blocks")
@@ -516,7 +542,7 @@ def run_excerpt(audio: Path, start: float, seconds: float, output: Path) -> int:
     """BS-Roformer-SW sobre un tramo y la energía (suma de cuadrados) de cada pista, para decidir piano solo.
     Si falta GPU o memoria avisa el error con el protocolo: quien lo llamó (detect_mode) lo conserva."""
     try:
-        require_gpu_memory()
+        require_gpu_memory(vram_needed_mb("separate-stems"))
         download_models(None, [MODEL_IDS[MIX_MODEL]])
     except CodedError as error:
         ProgressReporter().fail("check-stems", error.info)
@@ -569,6 +595,7 @@ def main() -> int:
     excerpt.add_argument("seconds", type=float)
     excerpt.add_argument("output", type=Path)
     args = parser.parse_args()
+    prepare_device()
     if args.command == "mix":
         return run_mix(args.audio, args.stems_dir)
     if args.command == "refine":

@@ -5,6 +5,8 @@ etapa y las pruebas del entorno de la app.
 """
 from __future__ import annotations
 
+import os
+
 import numpy as np
 
 from zapada.model_downloads import load_models
@@ -18,9 +20,15 @@ MEGA_CHECKPOINT_NAME = MEGA_CHECKPOINT.name
 MEGA_CHECKPOINT_SHA256 = MEGA_CHECKPOINT.sha256
 MEGA_CONFIG_NAME = next(model_file.name for model_file in load_models()[MEGA_MODEL_ID].files
                         if model_file is not MEGA_CHECKPOINT)
-# Memoria libre de GPU que pide la etapa al empezar y cada pasada antes de cargar sus cabezas (MEGA-01).
-PASS_FREE_VRAM_MB = 3500
 PASS_SIZE = 8
+# Ajuste manual de las cabezas por pasada y de los bloques por pasada del modelo (pruebas de rendimiento).
+PASS_SIZE_ENV = "ZAPADA_MEGA_PASS_SIZE"
+CHUNK_BATCH_ENV = "ZAPADA_MEGA_CHUNK_BATCH"
+
+
+def read_tuning() -> tuple[int, int]:
+    """Cabezas por pasada y bloques por pasada del modelo; los valores de siempre salvo que el entorno los cambie."""
+    return int(os.environ.get(PASS_SIZE_ENV, PASS_SIZE)), int(os.environ.get(CHUNK_BATCH_ENV, 1))
 # Cabezas de guitarra: se piden solo como referencia oculta para detectar filtraciones (MEGA-12).
 GUITAR_HEADS = ("guitar", "electric-guitar", "acoustic-guitar")
 HEAD_LEVEL_FLOOR_DB = -30.0
