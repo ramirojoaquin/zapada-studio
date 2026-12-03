@@ -5,8 +5,9 @@ import pytest
 
 from zapada.errors import CodedError
 from zapada.mix_state import (
-    DEFAULT_GUIDE_PERCENT, MixPreset, MixState, PartMode, TrackSettings, YourPart, apply_preset, is_original_mix,
-    load_mix_state, read_mix_state, save_mix_state, source_gains,
+    DEFAULT_GUIDE_PERCENT, MIX_HISTORY_LIMIT, MIX_HISTORY_MERGE_SECONDS, MixHistory, MixPreset, MixState, PartMode,
+    TrackSettings, YourPart, apply_preset, is_original_mix, load_mix_state, read_mix_state, save_mix_state,
+    source_gains, volume_slider,
 )
 from zapada.work import WorkPaths
 
@@ -168,3 +169,97 @@ def test_instrument_that_is_not_text_is_an_error():
     with pytest.raises(CodedError) as error:
         read_mix_state({"mix": {"version": 1, "your_part": {"instrument": 7}}})
     assert error.value.info.code == "mix-state-invalid"
+
+
+
+# Deshacer del mezclador (TRK-04)
+
+
+class FakeClock:
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def edited(state: MixState, **tracks: TrackSettings) -> MixState:
+    result = state.copy()
+    result.tracks.update(tracks)
+    return result
+
+
+def test_a_preset_right_after_dragging_a_volume_is_its_own_step():
+    clock = FakeClock()
+    history = MixHistory(clock=clock)
+    base = MixState()
+    dragged = edited(base, bass=TrackSettings(60))
+    assert history.record(base, dragged, volume_slider("bass"))
+    clock.now += 0.2
+    assert history.record(dragged, apply_preset(dragged, MixPreset.ALL))
+    assert history.undo(MixState()).tracks == dragged.tracks
+
+
+def test_history_undoes_and_redoes_whole_states_and_a_new_edit_drops_the_redo():
+    history = MixHistory(clock=FakeClock())
+    first = MixState()
+    second = edited(first, guitar=TrackSettings(is_muted=True))
+    third = apply_preset(MixState(your_part=YourPart("bass")), MixPreset.ONLY_MY_PART)
+    assert not history.can_undo() and history.undo(first) is None
+    assert history.record(first, second) and history.record(second, third)
+    assert history.undo(third).tracks == second.tracks
+    assert history.undo(second).tracks == {} and not history.can_undo()
+    assert history.redo(first).tracks == second.tracks
+    assert history.can_redo()
+    assert history.record(second, edited(second, piano=TrackSettings(50)))
+    assert not history.can_redo() and history.redo(second) is None
+
+
+def test_history_keeps_the_open_families_of_the_current_state():
+    history = MixHistory(clock=FakeClock())
+    before = MixState()
+    after = edited(before, drums=TrackSettings(is_muted=True))
+    history.record(before, after)
+    current = after.copy()
+    current.expanded = ["drums"]
+    restored = history.undo(current)
+    assert restored.tracks == {} and restored.expanded == ["drums"]
+
+
+def test_dragging_one_slider_is_one_step_but_a_pause_or_another_slider_is_not():
+    clock = FakeClock()
+    history = MixHistory(clock=clock)
+    state = MixState()
+    steps = []
+    for volume in (90, 80, 70):
+        clock.now += 0.1
+        after = edited(state, piano=TrackSettings(volume))
+        steps.append(history.record(state, after, volume_slider("piano")))
+        state = after
+    assert steps == [True, False, False]
+    clock.now += MIX_HISTORY_MERGE_SECONDS + 0.5
+    after = edited(state, piano=TrackSettings(60))
+    assert history.record(state, after, volume_slider("piano"))
+    state = after
+    clock.now += 0.1
+    assert history.record(state, edited(state, bass=TrackSettings(50)), volume_slider("bass"))
+    assert history.undo(edited(state, bass=TrackSettings(50))).tracks == {"piano": TrackSettings(60)}
+    assert history.undo(state).tracks == {"piano": TrackSettings(70)}
+    assert history.undo(MixState(tracks={"piano": TrackSettings(70)})).tracks == {}
+
+
+def test_view_only_changes_are_not_steps_and_the_history_has_a_limit():
+    history = MixHistory(limit=3, clock=FakeClock())
+    state = MixState()
+    folded = state.copy()
+    folded.expanded = ["vocals"]
+    assert not history.record(state, folded)
+    assert MIX_HISTORY_LIMIT == 100
+    for index in range(5):
+        after = edited(state, **{f"track{index}": TrackSettings(is_muted=True)})
+        history.record(state, after)
+        state = after
+    undone = 0
+    while history.undo(state) is not None:
+        undone += 1
+    assert undone == 3

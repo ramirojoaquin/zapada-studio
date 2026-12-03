@@ -51,6 +51,7 @@ from zapada.app.tablature import TabNotes, build_tab_notes
 from zapada.app.score_actions import ScoreActions, ScoreFormat
 from zapada.app.track_visuals import source_color, track_color
 from zapada.app.transport import TransportBar, format_precise_time
+from zapada.app.undo_order import UndoOrder
 from zapada.app.view_state import (
     DEFAULT_PARTS_VISIBLE, ROLL_MODES, STRING_VIEWERS, VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead,
     read_view_file, write_view_file,
@@ -82,6 +83,9 @@ REFRESH_INTERVAL_MS = 16
 POLL_INTERVAL_MS = 2000
 # La proporción del divisor de los 2 visores se guarda en view.json al soltarlo, no en cada paso del arrastre.
 SPLIT_SAVE_DELAY_MS = 400
+# Las historias que comparten Ctrl+Z: las manos de las notas y el mezclador.
+HANDS_HISTORY = "hands"
+MIX_HISTORY = "mix"
 SIDEBAR_PAGES = (
     ("tracks", "ph.faders", "show_tracks"),
     ("markers", "ph.bookmarks", "show_markers"),
@@ -434,8 +438,12 @@ class WorkView(QWidget):
             "hand_left": lambda: self.move_selection_to_hand(HAND_LEFT),
             "hand_right": lambda: self.move_selection_to_hand(HAND_RIGHT),
             "hand_swap": self.swap_selection_hands,
-            "undo_hands": self.hand_editor.undo,
-            "redo_hands": self.hand_editor.redo,
+            "undo": self.undo,
+            "redo": self.redo,
+            "undo_hands": lambda: self.undo(HANDS_HISTORY),
+            "redo_hands": lambda: self.redo(HANDS_HISTORY),
+            "undo_mix": lambda: self.undo(MIX_HISTORY),
+            "redo_mix": lambda: self.redo(MIX_HISTORY),
             "clear_selection": self.hand_editor.clear,
             "cycle_keyboard_placement": self.cycle_keyboard_placement,
             "keyboard_placement_hidden": lambda: self.set_keyboard_placement("hidden", is_announced=True),
@@ -509,6 +517,8 @@ class WorkView(QWidget):
         self.hand_editor.hands_changed.connect(self._on_hands_changed)
         self.hand_editor.save_failed.connect(lambda error: self.message_posted.emit(
             self.tr("Could not save the hand changes: {error}").format(error=error)))
+        self.undo_order = UndoOrder({HANDS_HISTORY: self.hand_editor, MIX_HISTORY: self.mix})
+        self.mix.edited.connect(self._note_mix_edit)
         self.hand_menu = QMenu(self)
         for text, handler in ((lambda: self.tr("Move to left hand"), lambda: self.move_selection_to_hand(HAND_LEFT)),
                               (lambda: self.tr("Move to right hand"), lambda: self.move_selection_to_hand(HAND_RIGHT)),
@@ -527,10 +537,25 @@ class WorkView(QWidget):
             self.fullscreen_requested.emit(False)
 
     def move_selection_to_hand(self, code: int) -> None:
-        self.hand_editor.move_selection(code)
+        if self.hand_editor.move_selection(code):
+            self.undo_order.note_edit(HANDS_HISTORY)
 
     def swap_selection_hands(self) -> None:
-        self.hand_editor.swap_selection()
+        if self.hand_editor.swap_selection():
+            self.undo_order.note_edit(HANDS_HISTORY)
+
+    def _note_mix_edit(self) -> None:
+        self.undo_order.note_edit(MIX_HISTORY)
+
+    def undo(self, history: str | None = None) -> None:
+        """Ctrl+Z: deshace el último cambio de la sesión, de las manos o del mezclador (o el de la historia pedida desde
+        la paleta)."""
+        if self.undo_order.undo(history) is None:
+            self.message_posted.emit(self.tr("Nothing to undo"))
+
+    def redo(self, history: str | None = None) -> None:
+        if self.undo_order.redo(history) is None:
+            self.message_posted.emit(self.tr("Nothing to redo"))
 
     def hand_counts(self) -> tuple[int, int]:
         """Notas de la izquierda y de la derecha en la fuente que se puede corregir (0, 0 si no hay)."""
@@ -600,6 +625,7 @@ class WorkView(QWidget):
             self.close_work()
         paths, document = load_work(root)
         self.paths, self.work_document = paths, document
+        self.undo_order.clear()
         self.is_quick = paths.root.parent == library.QUICK_ROOT
         self.title_changed.emit(str(document.get("title") or paths.root.name))
         self.stage.set_frame_size(self._frame_size())

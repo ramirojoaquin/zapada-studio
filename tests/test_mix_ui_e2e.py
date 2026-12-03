@@ -16,6 +16,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionSlider, QWidget
 
 from mix_player_double import FakeMixPlayer
+from test_curation_palette_e2e import run_from_palette
 from zapada.app import main_window, mix_view, work_loader, work_view as work_view_module
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
@@ -598,3 +599,82 @@ def test_spanish_texts(qtbot, window, tmp_path):
     assert panel(window).presets.button(MixPreset.WITHOUT_MY_PART).text() == "Sin mi parte"
     assert panel(window).rows["drums"].name_label.text() == "Batería"
     assert panel(window).rows["drums"].detail_label.text() == "6 piezas"
+
+
+# Deshacer y rehacer del mezclador (TRK-04)
+
+
+def press_shortcut(window, key: Qt.Key, modifiers: Qt.KeyboardModifier) -> str | None:
+    """Un atajo real sobre la ventana; devuelve lo que avisó la barra de estado, si avisó algo."""
+    messages: list[str] = []
+    window.work_view.message_posted.connect(messages.append)
+    window.activateWindow()
+    assert QTest.qWaitForWindowActive(window)
+    QTest.keyClick(window.work_view, key, modifiers)
+    window.work_view.message_posted.disconnect(messages.append)
+    return messages[-1] if messages else None
+
+
+CONTROL = Qt.KeyboardModifier.ControlModifier
+CONTROL_SHIFT = Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier
+
+
+def test_ctrl_z_undoes_presets_and_mixer_changes_and_ctrl_shift_z_redoes_them(qtbot, window, tmp_path):
+    root = make_band_work(tmp_path / "banda", mix=MixState(your_part=YourPart("bass")))
+    open_work(qtbot, window, root)
+    open_tracks_panel(window)
+    rows, presets = panel(window).rows, panel(window).presets
+    click(rows["guitar"].mute_button)
+    drag_slider(rows["piano"].volume.slider, 40)
+    piano = player(window).state.tracks["piano"]
+    assert abs(piano.volume_percent - 40) <= 2
+    edited = {"guitar": TrackSettings(is_muted=True), "piano": piano}
+    assert player(window).state.tracks == edited
+    click(presets.button(MixPreset.ONLY_MY_PART))
+    assert player(window).state.tracks == {"bass": TrackSettings(is_soloed=True)}
+
+    assert press_shortcut(window, Qt.Key.Key_Z, CONTROL) == "Mixer change undone"
+    assert player(window).state.tracks == edited and presets.current() == ""
+    assert rows["guitar"].mute_button.isChecked() and not rows["bass"].solo_button.isChecked()
+    assert rows["piano"].volume.slider.value() == piano.volume_percent
+    # El arrastre entero del volumen es un solo paso.
+    assert press_shortcut(window, Qt.Key.Key_Z, CONTROL) == "Mixer change undone"
+    assert player(window).state.tracks == {"guitar": TrackSettings(is_muted=True)}
+    assert rows["piano"].volume.slider.value() == 100
+    assert press_shortcut(window, Qt.Key.Key_Z, CONTROL) == "Mixer change undone"
+    assert player(window).state.tracks == {} and not rows["guitar"].mute_button.isChecked()
+    assert presets.current() == MixPreset.ALL
+    assert press_shortcut(window, Qt.Key.Key_Z, CONTROL) == "Nothing to undo"
+
+    assert press_shortcut(window, Qt.Key.Key_Z, CONTROL_SHIFT) == "Mixer change redone"
+    assert player(window).state.tracks == {"guitar": TrackSettings(is_muted=True)}
+    assert press_shortcut(window, Qt.Key.Key_Y, CONTROL) == "Mixer change redone"
+    assert player(window).state.tracks == edited
+    assert press_shortcut(window, Qt.Key.Key_Z, CONTROL_SHIFT) == "Mixer change redone"
+    assert presets.current() == MixPreset.ONLY_MY_PART
+    assert press_shortcut(window, Qt.Key.Key_Z, CONTROL_SHIFT) == "Nothing to redo"
+    qtbot.waitUntil(lambda: saved_mix(root).tracks == {"bass": TrackSettings(is_soloed=True)}, timeout=3000)
+
+
+def test_mixer_undo_is_in_the_palette_and_a_new_work_starts_without_history(qtbot, window, tmp_path):
+    root = make_band_work(tmp_path / "banda")
+    open_work(qtbot, window, root)
+    open_tracks_panel(window)
+    click(panel(window).rows["drums"].mute_button)
+    click(panel(window).rows["bass"].solo_button)
+    shown = run_from_palette(window, "undo", "Undo the last mixer change")
+    assert {"Undo", "Undo the last mixer change", "Undo the last hand change"} <= set(shown)
+    assert player(window).state.tracks == {"drums": TrackSettings(is_muted=True)}
+    run_from_palette(window, "undo", "Undo")
+    assert player(window).state.tracks == {}
+    run_from_palette(window, "redo", "Redo the mixer change")
+    assert player(window).state.tracks == {"drums": TrackSettings(is_muted=True)}
+
+    open_work(qtbot, window, make_band_work(tmp_path / "otra"))
+    assert not mix(window).can_undo() and not mix(window).can_redo()
+    assert press_shortcut(window, Qt.Key.Key_Z, CONTROL) == "Nothing to undo"
+    install_language("es")
+    assert press_shortcut(window, Qt.Key.Key_Z, CONTROL) == "No hay nada para deshacer"
+    open_tracks_panel(window)
+    click(panel(window).rows["drums"].mute_button)
+    assert press_shortcut(window, Qt.Key.Key_Z, CONTROL) == "Se deshizo el cambio del mezclador"

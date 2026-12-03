@@ -183,6 +183,11 @@ def test_atajos_barra_estadisticas_y_persistencia(qtbot, view, tmp_path):
     assert view.statistics_bar.primary.left.label.text() == "Left 2"
     callbacks["redo_hands"]()
     assert hands(view) == [HAND_LEFT, HAND_RIGHT, HAND_RIGHT]
+    # Ctrl+Z de la obra (Edit > Undo) deshace la última corrección de mano si fue lo último que se hizo.
+    callbacks["undo"]()
+    assert hands(view) == [HAND_LEFT, HAND_LEFT, HAND_RIGHT]
+    callbacks["redo"]()
+    assert hands(view) == [HAND_LEFT, HAND_RIGHT, HAND_RIGHT]
     callbacks["clear_selection"]()
     assert not editor.has_selection() and not view.stage.selection_bar.isVisible()
     saved = root / "Transcripcion" / "midi" / "audio.hands.json"

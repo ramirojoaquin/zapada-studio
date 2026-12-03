@@ -9,7 +9,10 @@ from PySide6.QtCore import QObject, Signal
 
 from zapada.curated_tracks import CuratedTracks, read_curated_tracks, record_curation_decision
 from zapada.errors import CodedError
-from zapada.mix_state import MixPreset, MixState, PartMode, TrackSettings, apply_preset, load_mix_state, save_mix_state
+from zapada.mix_state import (
+    GUIDE_SLIDER, MixHistory, MixPreset, MixState, PartMode, TrackSettings, apply_preset, load_mix_state,
+    save_mix_state, volume_slider,
+)
 from zapada.stems import read_manifest_or_none
 from zapada.track_tree import active_preset
 from zapada.work import WorkPaths
@@ -19,6 +22,7 @@ class FakeMixPlayer(QObject):
     mix_state_changed = Signal(object)
     track_levels_changed = Signal(dict)
     curation_changed = Signal()
+    mix_edited = Signal()
     optimize_invalidated = Signal()
     optimize_ready = Signal()
     optimize_stopped = Signal()
@@ -26,6 +30,8 @@ class FakeMixPlayer(QObject):
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.state = MixState()
+        self.history = MixHistory()
+        self._recorded = MixState()
         self.paths: WorkPaths | None = None
         self.names: tuple[str, ...] = ()
         self.curation: CuratedTracks | None = None
@@ -44,6 +50,8 @@ class FakeMixPlayer(QObject):
         except CodedError:
             self.state = MixState()
         self.calls.append(("open_mix", work_id))
+        self.history.clear()
+        self._recorded = self.mix_state()
         self.mix_state_changed.emit(self.mix_state())
 
     def reload_mix_if_stems_changed(self) -> None:
@@ -69,18 +77,44 @@ class FakeMixPlayer(QObject):
     def track_names(self) -> tuple[str, ...]:
         return self.names
 
-    def _changed(self, *call) -> None:
+    def _changed(self, *call, is_user_edit: bool = True, slider: str = "") -> None:
+        """Como el reproductor: un cambio del usuario queda en la historia de deshacer (la misma MixHistory)."""
         self.calls.append(call)
+        if is_user_edit and self.history.record(self._recorded, self.state, slider):
+            self.mix_edited.emit()
+        self._recorded = self.mix_state()
         if self.paths is not None:
             save_mix_state(self.paths, self.state)
         self.mix_state_changed.emit(self.mix_state())
+
+    def can_undo_mix(self) -> bool:
+        return self.history.can_undo()
+
+    def can_redo_mix(self) -> bool:
+        return self.history.can_redo()
+
+    def undo_mix(self) -> bool:
+        state = self.history.undo(self.mix_state())
+        if state is None:
+            return False
+        self.state = state
+        self._changed("undo_mix", is_user_edit=False)
+        return True
+
+    def redo_mix(self) -> bool:
+        state = self.history.redo(self.mix_state())
+        if state is None:
+            return False
+        self.state = state
+        self._changed("redo_mix", is_user_edit=False)
+        return True
 
     def _track(self, track_id: str) -> TrackSettings:
         return self.state.tracks.setdefault(track_id, TrackSettings())
 
     def set_track_gain(self, track_id: str, gain: float) -> None:
         self._track(track_id).volume_percent = round(gain * 100)
-        self._changed("set_track_gain", track_id, gain)
+        self._changed("set_track_gain", track_id, gain, slider=volume_slider(track_id))
 
     def set_track_muted(self, track_id: str, is_muted: bool) -> None:
         self._track(track_id).is_muted = is_muted
@@ -109,7 +143,7 @@ class FakeMixPlayer(QObject):
 
     def set_guide_level(self, level: float) -> None:
         self.state.your_part.guide_percent = round(level * 100)
-        self._changed("set_guide_level", level)
+        self._changed("set_guide_level", level, slider=GUIDE_SLIDER)
 
     def set_expanded_tracks(self, track_ids: list[str]) -> None:
         self.state.expanded = list(track_ids)

@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import copy
 import json
+import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
 
@@ -22,6 +24,10 @@ MAX_GUIDE_PERCENT = 50
 FULL_VOLUME_PERCENT = 100
 # Diferencia de ganancia por debajo de la cual una fuente curada no suma nada.
 GAIN_EPSILON = 1e-9
+# Deshacer del mezclador (TRK-04): cuántos cambios guarda la sesión, y en cuánto tiempo los pasos seguidos de un mismo
+# deslizador (el volumen de una pista, el nivel de la guía) cuentan como un solo cambio.
+MIX_HISTORY_LIMIT = 100
+MIX_HISTORY_MERGE_SECONDS = 1.0
 
 
 class PartMode(StrEnum):
@@ -128,6 +134,92 @@ def read_mix_state(document: dict) -> MixState:
     return MixState(tracks=tracks, expanded=[str(name) for name in raw.get("expanded", [])], your_part=your_part,
                     is_your_part_enabled=bool(part.get("enabled", False)),
                     subdivided={str(key): value for key, value in subdivided.items()})
+
+
+def sound_of(state: MixState) -> tuple:
+    """Lo que deshacer devuelve: M, S y volumen de cada pista y Yo toco (switch, parte, modo y nivel de la guía). Las
+    familias abiertas o subdivididas son de la vista y no cuentan."""
+    tracks = {name: (settings.volume_percent, settings.is_muted, settings.is_soloed)
+              for name, settings in state.tracks.items() if not settings.is_default()}
+    part = state.your_part
+    return (tracks, state.is_your_part_enabled, part.track, part.mode, part.guide_percent, part.instrument)
+
+
+def with_sound_of(state: MixState, source: MixState) -> MixState:
+    """`state` con M, S, volúmenes y Yo toco de `source` (y sus familias abiertas o subdivididas)."""
+    result = state.copy()
+    result.tracks = copy.deepcopy(source.tracks)
+    result.your_part = copy.deepcopy(source.your_part)
+    result.is_your_part_enabled = source.is_your_part_enabled
+    return result
+
+
+# Los deslizadores cuyos pasos seguidos se juntan en uno de la historia: el volumen de cada pista y el nivel de la guía.
+GUIDE_SLIDER = "guide"
+
+
+def volume_slider(track_id: str) -> str:
+    return f"volume:{track_id}"
+
+
+class MixHistory:
+    """Deshacer y rehacer del mezclador en la sesión (no se guarda en obra.json). Cada cambio que mueve M, S, un volumen
+    o Yo toco es un paso; los pasos seguidos del mismo deslizador en menos de MIX_HISTORY_MERGE_SECONDS se juntan en
+    uno (arrastrar el volumen se deshace de una vez). Guarda los últimos MIX_HISTORY_LIMIT."""
+
+    def __init__(self, limit: int = MIX_HISTORY_LIMIT, merge_seconds: float = MIX_HISTORY_MERGE_SECONDS,
+                 clock: Callable[[], float] = time.monotonic) -> None:
+        self.limit = limit
+        self.merge_seconds = merge_seconds
+        self.clock = clock
+        self._undo: list[MixState] = []
+        self._redo: list[MixState] = []
+        self._last_key = ""
+        self._last_at = 0.0
+
+    def can_undo(self) -> bool:
+        return bool(self._undo)
+
+    def can_redo(self) -> bool:
+        return bool(self._redo)
+
+    def clear(self) -> None:
+        self._undo.clear()
+        self._redo.clear()
+        self._last_key = ""
+
+    def record(self, before: MixState, after: MixState, slider: str = "") -> bool:
+        """Anota un cambio del usuario. `slider` nombra el deslizador que lo hizo (volume_slider, GUIDE_SLIDER); vacío
+        para un M, un S, un atajo o la parte, que siempre abren un paso. Devuelve True si abrió un paso nuevo (False si
+        no cambió el sonido o se juntó con el paso anterior del mismo deslizador)."""
+        if sound_of(before) == sound_of(after):
+            return False
+        now = self.clock()
+        self._redo.clear()
+        is_merged = (bool(slider) and slider == self._last_key and now - self._last_at < self.merge_seconds
+                     and bool(self._undo))
+        self._last_key, self._last_at = slider, now
+        if is_merged:
+            return False
+        self._undo.append(before.copy())
+        del self._undo[:-self.limit]
+        return True
+
+    def undo(self, current: MixState) -> MixState | None:
+        """El estado de antes del último paso (con las familias abiertas de `current`), o None si no hay pasos."""
+        if not self._undo:
+            return None
+        self._redo.append(current.copy())
+        self._last_key = ""
+        return with_sound_of(current, self._undo.pop())
+
+    def redo(self, current: MixState) -> MixState | None:
+        """El estado que deshizo el último deshacer, o None si no hay nada para rehacer."""
+        if not self._redo:
+            return None
+        self._undo.append(current.copy())
+        self._last_key = ""
+        return with_sound_of(current, self._redo.pop())
 
 
 def save_mix_state(paths: WorkPaths, state: MixState) -> None:

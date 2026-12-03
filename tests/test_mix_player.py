@@ -22,7 +22,7 @@ from zapada.app.track_mixer import TrackMixer
 from zapada.errors import NO_ERROR
 from zapada.mix_host import MixHost, serve_mix
 from zapada.mix_proxy import render_proxy
-from zapada.mix_state import MixPreset, PartMode, TrackSettings
+from zapada.mix_state import MixPreset, PartMode, TrackSettings, load_mix_state
 from zapada.progress import ProgressReporter
 from zapada.rubberband import open_stretcher_count
 
@@ -136,6 +136,30 @@ def test_presets_follow_play_along(mix_player):
     assert controller.is_original_active()
     with pytest.raises(ValueError):
         controller.set_track_muted("tuba", True)
+
+
+def test_undo_and_redo_bring_back_the_mix_through_the_player(mix_player, qtbot):
+    controller = mix_player.controller
+    edits = []
+    controller.mix_edited.connect(lambda: edits.append(True))
+    controller.set_track_muted("vocals", True)
+    for gain in (0.8, 0.6, 0.4):
+        controller.set_track_gain("bass", gain)
+    controller.apply_preset(MixPreset.ALL)
+    assert len(edits) == 3 and controller.is_original_active()
+    assert controller.undo_mix()
+    assert controller.mix_state().tracks == {"vocals": TrackSettings(is_muted=True), "bass": TrackSettings(40)}
+    assert controller.is_mix_sounding
+    assert controller.undo_mix() and controller.mix_state().tracks == {"vocals": TrackSettings(is_muted=True)}
+    assert controller.undo_mix() and controller.mix_state().tracks == {}
+    assert not controller.can_undo_mix() and not controller.undo_mix()
+    assert controller.redo_mix() and controller.redo_mix() and controller.redo_mix()
+    assert controller.is_original_active() and not controller.redo_mix()
+    assert len(edits) == 3
+    controller.undo_mix()
+    qtbot.waitUntil(lambda: load_mix_state(mix_player.paths).tracks == controller.mix_state().tracks, timeout=3000)
+    controller.open_mix(mix_player.paths, WORK_ID)
+    assert not controller.can_undo_mix() and not controller.can_redo_mix()
 
 
 def test_the_video_follows_the_mix_after_seeks(mix_player, qtbot):
