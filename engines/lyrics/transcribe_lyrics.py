@@ -24,8 +24,8 @@ from zapada.errors import CodedError, run_cli
 from zapada.lyrics import align_models
 from zapada.lyrics.alignment import words_from_alignment
 from zapada.lyrics.language import pick_language
-from zapada.lyrics.document import (LyricsHeader, build_lyrics_document, build_verse_lyrics_document,
-                                    read_fixed_language, write_lyrics_document)
+from zapada.lyrics.document import (LANGUAGE_DETECTED, LANGUAGE_FIXED, LyricsHeader, build_lyrics_document,
+                                    build_verse_lyrics_document, read_fixed_language, write_lyrics_document)
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.work import load_work
 
@@ -127,8 +127,8 @@ def run_lyrics(work_dir: Path) -> int:
     del model
     free_gpu_memory()
     transcribed = time.perf_counter()
-    header = LyricsHeader(language, "fixed" if fixed_language else "detected", confidence, MODEL_NAME, COMPUTE_TYPE,
-                          len(audio) / SAMPLE_RATE)
+    header = LyricsHeader(language, LANGUAGE_FIXED if fixed_language else LANGUAGE_DETECTED, confidence, MODEL_NAME,
+                          COMPUTE_TYPE, len(audio) / SAMPLE_RATE)
     align_model = align_models.align_model_for(language)
     if align_model is None:
         reporter.skip("download-model")

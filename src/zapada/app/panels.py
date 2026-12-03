@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
 from zapada.app import theme
 from zapada.app.icons import icon
 from zapada.app.live_text import Text, bind_call, bind_text, bind_tooltip, on_language_change
+from zapada.app.lyrics_language import LyricsLanguageSection
 from zapada.app.markers_store import MarkersDocument
 from zapada.app.player import DEFAULT_MIX_BALANCE, PlayerController
 from zapada.app.practice import DEFAULT_REPETITIONS, DEFAULT_START_PERCENT, DEFAULT_STEP_PERCENT, PracticeSession
@@ -428,6 +429,9 @@ class WorkActionsPanel(QWidget):
             "ph.faders")
         self.separate_button.hide()
         layout.addWidget(self.separate_button)
+        self.lyrics_language = LyricsLanguageSection()
+        self.lyrics_language.hide()
+        layout.addWidget(self.lyrics_language)
         layout.addSpacing(theme.SPACE_2)
         layout.addWidget(make_caption(lambda: self.tr("SCORE"), "SectionTitle"))
         self.import_button = make_button(lambda: self.tr("Import score..."),

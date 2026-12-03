@@ -249,6 +249,7 @@ class MainWindow(QMainWindow):
         self.work_view.title_changed.connect(self._on_title_changed)
         self.work_view.fullscreen_requested.connect(self.set_fullscreen)
         self.work_view.state_changed.connect(self.sync_checked_actions)
+        self.work_view.stages_changed.connect(self.jobs_panel.pipeline_view.refresh)
         self.queue.job_finished.connect(self._on_job_finished)
         self.queue.job_milestone.connect(self._on_job_milestone)
         self.queue.job_added.connect(lambda _job: self._update_activity())

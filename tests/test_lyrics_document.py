@@ -3,8 +3,9 @@ import json
 import pytest
 
 from zapada.lyrics.document import (
-    ALIGNMENT_VERSE, ALIGNMENT_WORD, LyricsHeader, build_lyrics_document, build_verse_lyrics_document,
-    build_word_syllables, fill_verse_syllables, read_alignment, write_lyrics_document,
+    ALIGNMENT_VERSE, ALIGNMENT_WORD, LANGUAGE_DETECTED, LANGUAGE_FIXED, LyricsHeader, LyricsLanguage,
+    build_lyrics_document, build_verse_lyrics_document, build_word_syllables, fill_verse_syllables, read_alignment,
+    read_lyrics_language, write_lyrics_document,
 )
 
 SPANISH_MODEL = "jonatasgrosman/wav2vec2-large-xlsr-53-spanish"
@@ -129,3 +130,26 @@ def test_read_alignment_tells_word_from_verse_and_defaults_to_word(tmp_path):
     assert read_alignment(target) == ALIGNMENT_WORD
     target.write_text("{roto", encoding="utf-8")
     assert read_alignment(target) == ALIGNMENT_WORD
+
+
+def test_read_lyrics_language_from_the_header(tmp_path):
+    path = tmp_path / "lyrics.json"
+    assert read_lyrics_language(path) is None
+    write_lyrics_document(path, build_verse_lyrics_document([], header("hr", "fixed", None)))
+    assert read_lyrics_language(path) == LyricsLanguage("hr", LANGUAGE_FIXED, None)
+    write_lyrics_document(path, build_verse_lyrics_document([], header("es", "detected", 0.577)))
+    assert read_lyrics_language(path) == LyricsLanguage("es", LANGUAGE_DETECTED, 0.577)
+    path.write_text("[]", encoding="utf-8")
+    assert read_lyrics_language(path) is None
+
+
+@pytest.mark.parametrize("lyrics, fixed, needs_redo", [
+    (LyricsLanguage("es", LANGUAGE_DETECTED, 0.9), None, False),
+    (LyricsLanguage("es", LANGUAGE_DETECTED, 0.9), "es", False),
+    (LyricsLanguage("es", LANGUAGE_DETECTED, 0.9), "en", True),
+    (LyricsLanguage("en", LANGUAGE_FIXED, None), "en", False),
+    (LyricsLanguage("en", LANGUAGE_FIXED, None), "es", True),
+    (LyricsLanguage("en", LANGUAGE_FIXED, None), None, True),
+])
+def test_lyrics_need_redo_only_when_the_language_changes(lyrics, fixed, needs_redo):
+    assert lyrics.needs_redo(fixed) is needs_redo

@@ -16,7 +16,7 @@ from zapada import library, pipeline
 from zapada.app import theme
 from zapada.app.error_messages import error_text, exception_text
 from zapada.app.export_dialog import ExportContext, ExportDialog, video_job_label
-from zapada.errors import ErrorInfo
+from zapada.errors import CodedError, ErrorInfo
 from zapada.app.hand_editing import HandEditor
 from zapada.app.import_quality import read_quality
 from zapada.app.jobs import JobQueue, JobStatus
@@ -61,6 +61,7 @@ from zapada.app.viewer_menus import part_label
 from zapada.app.live_text import on_language_change
 from zapada.app.work_loader import WorkSources, load_work_sources
 from zapada.app.workers import LatestTask
+from zapada.lyrics.document import read_fixed_language, read_lyrics_language
 from zapada.media import MediaKind
 from zapada.parts import MIX_PART, Part
 from zapada.mix_state import MixPreset
@@ -110,6 +111,7 @@ class WorkView(QWidget):
     fullscreen_requested = Signal(bool)
     state_changed = Signal()
     hands_changed = Signal()
+    stages_changed = Signal()
 
     def __init__(self, queue: JobQueue, settings: AppSettings | None = None, runner: PipelineRunner | None = None,
                  parent: QWidget | None = None,
@@ -356,6 +358,7 @@ class WorkView(QWidget):
         self.actions_panel.import_score_requested.connect(self.import_score)
         self.actions_panel.tempo_requested.connect(self.change_tempo)
         self.actions_panel.separate_requested.connect(self.separate_instruments)
+        self.actions_panel.lyrics_language.language_chosen.connect(self.set_lyrics_language)
         self.score_actions = ScoreActions(self.runner, self.settings, self)
         self.score_actions.task_requested.connect(self.task_requested)
         self.score_actions.message_posted.connect(lambda text, _kind: self.message_posted.emit(text))
@@ -1640,6 +1643,35 @@ class WorkView(QWidget):
         kind = self.runner.work_kind(self.paths.root)
         has_recording = kind in (MediaKind.VIDEO, MediaKind.AUDIO)
         self.actions_panel.set_can_separate(has_recording and not self.paths.stems_manifest_file.is_file())
+        self._refresh_lyrics_language()
+
+    def _refresh_lyrics_language(self) -> None:
+        """El idioma de la letra se ofrece donde puede haber letra: obras con grabación que se separan o se pueden
+        separar (no en piano solo ni orquesta). Muestra lo fijado en obra.json y con qué idioma se hizo la letra."""
+        section = self.actions_panel.lyrics_language
+        state = pipeline.derive_stage_state(self.paths, "lyrics", self.runner.work_kind(self.paths.root))
+        section.setVisible(state.reason not in (pipeline.REASON_NOT_AUDIO, pipeline.REASON_MODE_NO_SEPARATION))
+        try:
+            fixed_language = read_fixed_language(pipeline.read_work_document(self.paths))
+        except CodedError as error:
+            logger.warning("Idioma de la letra inválido en %s: %s", self.paths.work_file, error)
+            fixed_language = None
+        section.show_language(fixed_language, read_lyrics_language(self.paths.lyrics_file),
+                              state.outdated_reason == pipeline.OUTDATED_LYRICS_LANGUAGE)
+
+    def set_lyrics_language(self, language: str) -> None:
+        """Fija el idioma de la letra en obra.json ("" vuelve a detectarlo): la etapa lyrics queda desactualizada si su
+        letra se hizo en otro idioma, para rehacerla desde el panel de trabajos."""
+        if self.paths is None:
+            return
+        try:
+            pipeline.record_lyrics_language(self.paths, language or None)
+        except (CodedError, OSError) as error:
+            logger.error("No se pudo guardar el idioma de la letra de %s: %s", self.paths.root, error)
+            self.message_posted.emit(self.tr("Could not save the lyrics language: {error}")
+                                     .format(error=exception_text(error)))
+        self._refresh_lyrics_language()
+        self.stages_changed.emit()
 
     def _on_job_finished(self, job) -> None:
         if self.paths is not None and job.work_root == self.paths.root and job.status == JobStatus.DONE:

@@ -20,6 +20,9 @@ LYRICS_LANGUAGE_KEY = "lyrics_language"
 # Palabra por palabra con un modelo de alineación, o por versos con los tiempos de Whisper (idioma sin modelo libre).
 ALIGNMENT_WORD = "word"
 ALIGNMENT_VERSE = "verse"
+# De dónde salió el idioma: fijado en obra.json o detectado por Whisper.
+LANGUAGE_FIXED = "fixed"
+LANGUAGE_DETECTED = "detected"
 # Una sílaba se pinta hasta la siguiente, pero como mucho este tiempo (lo que pide el visor de karaoke).
 FILL_MAX_SECONDS = 1.5
 MIN_FILL_SECONDS = 0.05
@@ -163,18 +166,52 @@ def build_verse_lyrics_document(segments: list[dict], header: LyricsHeader) -> d
     return {**header.to_payload(ALIGNMENT_VERSE, None), "verses": verses}
 
 
-def read_alignment(path: Path) -> str:
-    """Cómo se alineó la letra escrita (`word` o `verse`); un archivo anterior a este campo es por palabra. Un
-    archivo ilegible se informa en el log y se toma como por palabra: el aviso de "por versos" no aparece."""
+def read_lyrics_document(path: Path) -> dict | None:
+    """El archivo de letra como diccionario; None si no se puede leer o no es un objeto JSON (se informa en el log)."""
     try:
         document = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         LOGGER.warning("No se pudo leer la letra %s: %s", path, error)
-        return ALIGNMENT_WORD
+        return None
     if not isinstance(document, dict):
         LOGGER.warning("La letra %s no es un objeto JSON", path)
-        return ALIGNMENT_WORD
-    return ALIGNMENT_VERSE if document.get("alignment") == ALIGNMENT_VERSE else ALIGNMENT_WORD
+        return None
+    return document
+
+
+def read_alignment(path: Path) -> str:
+    """Cómo se alineó la letra escrita (`word` o `verse`); un archivo anterior a este campo es por palabra. Un
+    archivo ilegible se toma como por palabra: el aviso de "por versos" no aparece."""
+    document = read_lyrics_document(path)
+    return ALIGNMENT_VERSE if document is not None and document.get("alignment") == ALIGNMENT_VERSE else ALIGNMENT_WORD
+
+
+@dataclass(frozen=True)
+class LyricsLanguage:
+    """El idioma con que se hizo una letra: código, si estaba fijado o se detectó, y la confianza de la detección."""
+
+    code: str
+    source: str
+    confidence: float | None
+
+    def needs_redo(self, fixed_language: str | None) -> bool:
+        """Si la letra ya no corresponde al idioma pedido en obra.json: otro idioma fijado, o detección pedida para
+        una letra hecha con el idioma fijado. Fijar el mismo idioma que se detectó no cambia nada."""
+        if fixed_language is None:
+            return self.source == LANGUAGE_FIXED
+        return self.code != fixed_language
+
+
+def read_lyrics_language(path: Path) -> LyricsLanguage | None:
+    """El idioma de la letra escrita; None si no hay letra o no se puede leer."""
+    if not path.is_file():
+        return None
+    document = read_lyrics_document(path)
+    if document is None or not isinstance(document.get("language"), str):
+        return None
+    confidence = document.get("language_confidence")
+    return LyricsLanguage(document["language"], str(document.get("language_source") or LANGUAGE_DETECTED),
+                          confidence if isinstance(confidence, (int, float)) else None)
 
 
 def read_fixed_language(work_document: dict) -> str | None:
