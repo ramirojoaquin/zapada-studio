@@ -150,6 +150,17 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "midi-output-missing": lambda: translate("Errors", "The MIDI output \"{port}\" is not connected"),
     "midi-output-open-failed": lambda: translate("Errors", "Could not open the MIDI output \"{port}\""),
     "backup-failed": lambda: translate("Errors", "Could not back up the previous results"),
+    "track-missing": lambda: translate("Errors", "The work has no separated track \"{track}\""),
+    "track-silent": lambda: translate("Errors", "The track \"{track}\" is silent: there is nothing to transcribe"),
+    "instrument-unknown": lambda: translate("Errors", "There is no instrument \"{instrument}\""),
+    "instrument-not-transcribable": lambda: translate(
+        "Errors", "The instrument \"{instrument}\" cannot be transcribed from the track \"{track}\""),
+    "drums-not-separated": lambda: translate(
+        "Errors", "The drum kit is not separated into its pieces yet: separate vocals and drums first"),
+    "pitch-engine-failed": lambda: translate("Errors", "The note transcription failed (exit code {exit_code})"),
+    "pitch-model-invalid": lambda: translate(
+        "Errors", "The note transcription model {path} is damaged or is not the expected one"),
+    "tracks-manifest-unreadable": lambda: translate("Errors", "Could not read the list of transcribed parts {path}"),
 }
 
 # Una orden externa que falló dice qué hacía; los ids son los pasos de fetch y las consultas previas.

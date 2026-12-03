@@ -18,6 +18,7 @@ STAGE_LABELS = {
     "refine-stems": QT_TRANSLATE_NOOP("Pipeline", "Separate vocals and drums"),
     "lyrics": QT_TRANSLATE_NOOP("Pipeline", "Transcribe the lyrics"),
     "mix-proxy": QT_TRANSLATE_NOOP("Pipeline", "Optimize the mix"),
+    "transcribe-track": QT_TRANSLATE_NOOP("Pipeline", "Transcribe a part"),
 }
 
 STEP_LABELS = {
@@ -66,6 +67,9 @@ STEP_LABELS = {
     "align-words": QT_TRANSLATE_NOOP("Steps", "Align the words and syllables"),
     "write-lyrics": QT_TRANSLATE_NOOP("Steps", "Write the lyrics file"),
     "render-mix": QT_TRANSLATE_NOOP("Steps", "Render the mix"),
+    "check-track": QT_TRANSLATE_NOOP("Steps", "Check the track and the instrument"),
+    "find-notes": QT_TRANSLATE_NOOP("Steps", "Find the notes"),
+    "detect-hits": QT_TRANSLATE_NOOP("Steps", "Detect the drum hits"),
 }
 
 # Filas que ve el usuario: los grupos de pasos que declara cada CLI en su plan (docs/formats.md, campo `group`).
@@ -81,6 +85,7 @@ GROUP_LABELS = {
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("Groups", "Transcribe the separated piano"),
     "refine-stems": QT_TRANSLATE_NOOP("Groups", "Separate vocals and drums"),
     "lyrics": QT_TRANSLATE_NOOP("Groups", "Transcribe the lyrics"),
+    "transcribe-track": QT_TRANSLATE_NOOP("Groups", "Transcribe a part"),
 }
 
 # Títulos de los grupos de pasos (dicen lo que hizo el usuario): se guardan en inglés y se traducen al mostrarlos, así siguen el idioma vigente.
@@ -121,10 +126,14 @@ def task_heading(stage: str, is_redo: bool) -> str:
     return translate("TaskProgress", "Running: {step}").format(step=stage_label(stage))
 
 
+# Pasos cuyo trabajo conserva el título con que se encoló: la importación lleva el nombre del video y la
+# transcripción de una pista, el de la parte.
+LABELED_STAGES = frozenset({"fetch", "transcribe-track"})
+
+
 def job_title(stage: str, label: str) -> str:
-    """Título de un trabajo: el de su paso en el idioma vigente; la importación, que lleva el nombre del video,
-    conserva el que se le puso al encolarla."""
-    return stage_label(stage) if stage in STAGE_LABELS and stage != "fetch" else label
+    """Título de un trabajo: el de su paso en el idioma vigente, salvo los de LABELED_STAGES."""
+    return stage_label(stage) if stage in STAGE_LABELS and stage not in LABELED_STAGES else label
 
 
 def step_label(step: str) -> str:
@@ -180,6 +189,7 @@ def format_progress_detail(done: float | None, total: float | None, unit: str, r
         "blocks": (QT_TRANSLATE_NOOP("Jobs", "Block {done} of {total}"), QT_TRANSLATE_NOOP("Jobs", "Block {done}")),
         "tiles": (QT_TRANSLATE_NOOP("Jobs", "Tile {done} of {total}"), QT_TRANSLATE_NOOP("Jobs", "Tile {done}")),
         "sheets": (QT_TRANSLATE_NOOP("Jobs", "Sheet {done} of {total}"), QT_TRANSLATE_NOOP("Jobs", "Sheet {done}")),
+        "tracks": (QT_TRANSLATE_NOOP("Jobs", "Track {done} of {total}"), QT_TRANSLATE_NOOP("Jobs", "Track {done}")),
     }
     with_total, without_total = templates.get(unit, ("{done} / {total}", "{done}"))
     text = translate("Jobs", with_total if total is not None else without_total).format(done=counted, total=totals)

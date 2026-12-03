@@ -22,8 +22,11 @@ from PySide6.QtCore import QCoreApplication, QObject, QProcess, QProcessEnvironm
 
 from zapada import device
 from zapada.errors import NO_ERROR, ErrorInfo
-from zapada.pipeline import AUDIO_MILESTONE, STAGES_BY_ID, Resource, prerequisite_stages
+from zapada.pipeline import AUDIO_MILESTONE, STAGES_BY_ID, Resource, find_stage, prerequisite_stages
 from zapada.progress import ProtocolError, parse_line
+from zapada.track_notes import STAGE_ID as TRACK_TRANSCRIPTION_STAGE, backup_track_outputs, track_argument
+from zapada.track_notes import build_arguments as track_arguments
+from zapada.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
@@ -338,7 +341,7 @@ def jobs_conflict(earlier: Job, later: Job) -> bool:
     audio está listo (hito "audio"), porque corre sobre audio.wav y no necesita nada del resto de la importación."""
     if earlier.stage == later.stage:
         return True
-    later_stage = STAGES_BY_ID.get(later.stage)
+    later_stage = find_stage(later.stage)
     if later_stage is not None and earlier.stage in prerequisite_stages(later.stage):
         is_audio_only = later_stage.needs_only_audio and earlier.stage == "fetch"
         return not (is_audio_only and AUDIO_MILESTONE in earlier.milestones)
@@ -412,6 +415,20 @@ class JobQueue(QObject):
 
     def last_job(self, work_root: Path, stage: str) -> Job | None:
         return next((job for job in reversed(self.jobs) if job.work_root == work_root and job.stage == stage), None)
+
+    def enqueue_track_transcription(self, work_root: Path, track: str, instrument_id: str, part_name: str,
+                                    work_title: str = "") -> Job:
+        """Encola la transcripción de una pista (TRN-06, menú Parte) con la ficha elegida; antes de arrancar copia a
+        backups/ las notas que va a reemplazar. `part_name` es el nombre de la parte que ve el usuario."""
+        label = translate("Jobs", "Transcribe the part: {part}").format(part=part_name)
+        return self.enqueue(label, track_arguments(work_root, track, instrument_id), work_root,
+                            TRACK_TRANSCRIPTION_STAGE, lambda _job: backup_track_outputs(WorkPaths(work_root), track),
+                            work_title)
+
+    def active_track_job(self, work_root: Path, track: str) -> Job | None:
+        """El trabajo en cola o corriendo que transcribe esa pista de la obra, si hay."""
+        return next((job for job in self.jobs if job.is_active and job.work_root == work_root
+                     and job.stage == TRACK_TRANSCRIPTION_STAGE and track_argument(job.arguments) == track), None)
 
     def active_stages(self, work_root: Path) -> set[str]:
         return {job.stage for job in self.jobs if job.is_active and job.work_root == work_root}
