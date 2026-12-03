@@ -73,17 +73,21 @@ STAGES: tuple[Stage, ...] = (
     Stage("import-score", requires=("fetch",), is_in_remaining=False, weight=3),
 )
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
-# Pasos a pedido: no son filas del pipeline ni entran en "correr lo que falta", pero la cola de trabajos necesita
-# saber qué esperan. La transcripción de una pista (docs/formats.md, "Notas por pista") lee las pistas separadas.
+# Pasos a pedido: se piden desde la obra abierta (Optimizar del mezclador, Transcribir del menú Parte), no entran
+# en "correr lo que falta" y el panel de trabajos les da una fila al final que aparece cuando la cola tuvo uno de
+# la obra. La cola necesita saber qué esperan: la transcripción de una pista (docs/formats.md, "Notas por pista")
+# lee las pistas separadas; el proxy de la mezcla no espera nada.
+MIX_PROXY_STAGE = "mix-proxy"
 TRACK_TRANSCRIPTION_STAGE = "transcribe-track"
 ON_DEMAND_STAGES: tuple[Stage, ...] = (
+    Stage(MIX_PROXY_STAGE, is_in_remaining=False),
     Stage(TRACK_TRANSCRIPTION_STAGE, requires=("refine-stems",), is_in_remaining=False, weight=2),
 )
 ON_DEMAND_STAGES_BY_ID = {stage.id: stage for stage in ON_DEMAND_STAGES}
 
 
 def find_stage(stage: str) -> Stage | None:
-    """La definición de un paso del pipeline o a pedido; None si no es ninguno (por ejemplo mix-proxy)."""
+    """La definición de un paso del pipeline o a pedido; None si no es ninguno."""
     return STAGES_BY_ID.get(stage) or ON_DEMAND_STAGES_BY_ID.get(stage)
 
 

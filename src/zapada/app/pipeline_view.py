@@ -26,13 +26,8 @@ from zapada.app.jobs import Job, JobQueue, JobStatus
 from zapada.app.pipeline_runner import PipelineRunner
 from zapada.app.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.step_labels import REMAINING_STEPS_LABEL, format_clock, format_device, format_remaining, stage_label
-from zapada.mix_proxy import STAGE_ID as MIX_PROXY_STAGE
-from zapada.pipeline import STAGES, StageState, StageStatus
+from zapada.pipeline import ON_DEMAND_STAGES, STAGES, StageState, StageStatus
 from zapada.work import WorkPaths
-
-# Trabajos que se piden desde la obra abierta y no son pasos del pipeline (Optimizar del mezclador): su fila aparece
-# cuando la cola tiene uno de esta obra, con su progreso, su log y Cancelar; no se corren ni se rehacen desde acá.
-ON_DEMAND_STAGES = (MIX_PROXY_STAGE,)
 
 MAX_LISTED_FILES = 4
 STAGE_ICONS = {
@@ -489,7 +484,8 @@ class PipelineView(QWidget):
         header_layout.addWidget(self.progress_button, 0, Qt.AlignmentFlag.AlignVCenter)
         header_layout.addWidget(self.remaining_button, 0, Qt.AlignmentFlag.AlignVCenter)
         self.rows = {stage.id: StageRow(stage.id) for stage in STAGES}
-        self.rows.update({stage: StageRow(stage, is_on_demand=True) for stage in ON_DEMAND_STAGES})
+        # Los pasos a pedido muestran su progreso, su log y Cancelar; no se corren ni se rehacen desde acá.
+        self.rows.update({stage.id: StageRow(stage.id, is_on_demand=True) for stage in ON_DEMAND_STAGES})
         rows_box = QWidget()
         rows_layout = QVBoxLayout(rows_box)
         rows_layout.setContentsMargins(0, 0, theme.SPACE_2, 0)
@@ -552,8 +548,8 @@ class PipelineView(QWidget):
         states = self.runner.states(self.root)
         scheduled = self.queue.active_stages(self.root)
         now = self.clock()
-        for stage_id in ON_DEMAND_STAGES:
-            self._show_on_demand(paths, stage_id, now)
+        for stage in ON_DEMAND_STAGES:
+            self._show_on_demand(paths, stage.id, now)
         for stage_id, state in states.items():
             row = self.rows[stage_id]
             job = self.queue.active_job(self.root, stage_id)
