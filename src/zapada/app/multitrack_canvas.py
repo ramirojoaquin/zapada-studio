@@ -340,7 +340,7 @@ class MultitrackCanvas(RhiCanvas):
             top = self.lane_top(position)
             if top + self.row_height() <= self.ruler_height() or top >= height:
                 continue
-            self._add_lane(lanes_batch, lane, QRectF(0.0, top, width, self.row_height() - 1), now)
+            self._add_lane(lanes_batch, lane, position, QRectF(0.0, top, width, self.row_height() - 1), now)
         lane_texts = self._texts
         self._texts = []
         overlay = QuadBatch()
@@ -393,8 +393,7 @@ class MultitrackCanvas(RhiCanvas):
         start = self.time_view.start
         return start - margin, start + self.time_view.shown_seconds()
 
-    def _add_lane(self, batch: QuadBatch, lane: LaneContent, rect: QRectF, now: float) -> None:
-        position = self.lanes.index(lane)
+    def _add_lane(self, batch: QuadBatch, lane: LaneContent, position: int, rect: QRectF, now: float) -> None:
         is_mine = lane.track == self.mine_track and not self.is_strip
         is_open = self.is_strip and lane.track == self.open_track
         if is_open:
@@ -451,8 +450,10 @@ class MultitrackCanvas(RhiCanvas):
         columns, firsts = columns[valid], firsts[valid]
         last = min(len(peaks), int(np.floor((self.time_view.start + (columns[-1] + WAVE_COLUMN) * seconds_per_pixel)
                                             * rate)) + 1)
-        padded = np.append(peaks, np.float32(0.0))
-        values = np.maximum.reduceat(padded, np.append(firsts, max(last, int(firsts[-1]) + 1)))[:-1]
+        first = int(firsts[0])
+        end = min(len(peaks), max(last, int(firsts[-1]) + 1))
+        visible = np.append(peaks[first:end], np.float32(0.0))
+        values = np.maximum.reduceat(visible, np.append(firsts - first, end - first))[:-1]
         amplitude = np.maximum(0.5, values * (rect.height() / 2 - 3))
         middle = rect.y() + rect.height() / 2
         rects = np.column_stack([columns, middle - amplitude, np.full(len(columns), WAVE_COLUMN - 0.5),
