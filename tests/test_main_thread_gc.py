@@ -1,4 +1,5 @@
-"""La basura cíclica con objetos Qt se recolecta solo en el hilo principal (app/main_thread_gc.py).
+"""La basura cíclica con objetos Qt se recolecta solo en el hilo principal (app/main_thread_gc.py), y la vista de obra
+y la ventana principal cerradas no dejan ciclos: se liberan en el acto, en el hilo principal.
 
 El escenario que tiraba la suite con segfault: una vista de obra con el mezclador (su proceso y el hilo que lee sus
 respuestas) y el piano en vivo (en un hilo, con el sintetizador y la salida falsos) se abre y se cierra varias veces,
@@ -15,8 +16,9 @@ from PySide6.QtCore import QCoreApplication, QEvent, QSettings
 
 from mix_work import make_mix_work
 from test_live_piano_e2e import SilentSynth, start_in_thread
+from test_mix_ui_e2e import click
 from zapada import work
-from zapada.app import main_thread_gc, work_loader
+from zapada.app import main_thread_gc, main_window, work_loader
 from zapada.app.jobs import JobQueue
 from zapada.app.live_piano import LivePiano
 from zapada.app.settings import AppSettings
@@ -25,6 +27,7 @@ from zapada.app.work_view import WorkView
 OPEN_CLOSE_ROUNDS = 3
 ALLOCATIONS_PER_ROUND = 200_000
 COLLECT_TIMEOUT_MS = 5000
+LOAD_TIMEOUT_MS = 15000
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -60,24 +63,54 @@ def allocate_in_thread(count: int) -> list[list]:
     return allocated
 
 
-def open_and_close_work_view(qtbot, tmp_path, root) -> weakref.ref:
-    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
+def settings_in(tmp_path) -> AppSettings:
+    return AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
+
+
+def open_work_view(qtbot, tmp_path, root) -> WorkView:
     synth = SilentSynth()
-    view = WorkView(JobQueue(), settings,
+    view = WorkView(JobQueue(), settings_in(tmp_path),
                     live_piano_factory=lambda clock, parent: LivePiano(clock, parent, start_in_thread(lambda: synth)))
     view.resize(1280, 800)
     view.show()
     view.live_piano.start_loading()
     view.open_work(root)
     qtbot.waitUntil(view.live_piano.is_ready, timeout=COLLECT_TIMEOUT_MS)
-    qtbot.waitUntil(view.controller.is_mix_loaded, timeout=15000)
-    view.shutdown()
-    view.close()
-    # Como al cerrar una ventana en la app o al terminar una prueba con qtbot: Qt borra el widget y quedan los
-    # envoltorios de Python en sus ciclos, a la espera de una recolección.
-    view.deleteLater()
+    qtbot.waitUntil(view.controller.is_mix_loaded, timeout=LOAD_TIMEOUT_MS)
+    return view
+
+
+def delete_widget(widget) -> weakref.ref:
+    """Como al cerrar una ventana en la app o al terminar una prueba con qtbot: Qt borra el widget; lo que quede del
+    envoltorio de Python lo dice la referencia débil."""
+    widget.close()
+    widget.deleteLater()
     QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
-    return weakref.ref(view)
+    return weakref.ref(widget)
+
+
+def open_and_close_work_view(qtbot, tmp_path, root) -> weakref.ref:
+    view = open_work_view(qtbot, tmp_path, root)
+    view.shutdown()
+    return delete_widget(view)
+
+
+class CollectionCounter:
+    """Cuenta las recolecciones de basura mientras está activo (cualquier hilo, cualquier generación)."""
+
+    def __init__(self) -> None:
+        self.count = 0
+
+    def __enter__(self) -> CollectionCounter:
+        gc.callbacks.append(self._note)
+        return self
+
+    def __exit__(self, *_exception) -> None:
+        gc.callbacks.remove(self._note)
+
+    def _note(self, phase: str, _info: dict) -> None:
+        if phase == "start":
+            self.count += 1
 
 
 def test_the_automatic_collection_is_off_and_the_main_thread_collects_on_a_timer(qapp):
@@ -133,3 +166,39 @@ def test_closed_work_views_are_collected_only_in_the_main_thread(qtbot, tmp_path
         gc.callbacks.remove(note_thread)
     assert collecting_threads
     assert set(collecting_threads) == {threading.main_thread().name}
+
+
+def test_a_closed_work_view_is_freed_at_once_without_a_collection(qtbot, tmp_path, monkeypatch):
+    """Sin ciclos (lambdas que mencionan a su dueño guardadas en un hijo, observadores de mpv, la escena del teclado
+    sobre el video): la vista con el mezclador y el piano en vivo se libera al borrarla, en el hilo principal."""
+    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    root = make_mix_work(tmp_path / "obra", seconds=4.0, work_id="obra-gc").root
+    view = open_work_view(qtbot, tmp_path, root)
+    with CollectionCounter() as collections:
+        view.shutdown()
+        view_ref = delete_widget(view)
+        del view
+        assert view_ref() is None
+    assert collections.count == 0
+
+
+def test_a_closed_main_window_with_the_mixer_is_freed_at_once_without_a_collection(qtbot, tmp_path, monkeypatch):
+    """La ventana principal con una obra de banda con video, el panel Pistas abierto y el reproductor real: al
+    cerrarla y borrarla no queda nada esperando al recolector."""
+    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    root = make_mix_work(tmp_path / "banda", seconds=4.0, work_id="banda-gc", with_video=True).root
+    window = main_window.MainWindow(settings_in(tmp_path))
+    window.resize(1600, 1000)
+    window.show()
+    window.open_work(root)
+    qtbot.waitUntil(lambda: not window.work_view.sources_task.is_running, timeout=LOAD_TIMEOUT_MS)
+    qtbot.waitUntil(window.work_view.controller.is_mix_loaded, timeout=LOAD_TIMEOUT_MS)
+    sidebar = window.work_view.sidebar
+    if sidebar.current_page() != "tracks" or sidebar.is_collapsed():
+        click(sidebar._buttons["tracks"])
+    assert window.work_view.mix.panel.rows
+    with CollectionCounter() as collections:
+        window_ref = delete_widget(window)
+        del window, sidebar
+        assert window_ref() is None
+    assert collections.count == 0
