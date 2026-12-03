@@ -2043,37 +2043,37 @@ Detalle: {error}</translation>
         <translation>Cambiar modo</translation>
     </message>
     <message>
-        <location filename="../mode_decision_panel.py" line="82"/>
+        <location filename="../mode_decision_panel.py" line="83"/>
         <source>Stop</source>
         <translation>Detener</translation>
     </message>
     <message>
-        <location filename="../mode_decision_panel.py" line="83"/>
+        <location filename="../mode_decision_panel.py" line="84"/>
         <source>Listen {seconds} s</source>
         <translation>Escuchar {seconds} s</translation>
     </message>
     <message>
-        <location filename="../mode_decision_panel.py" line="94"/>
+        <location filename="../mode_decision_panel.py" line="95"/>
         <source>Detected: {mode}. It continues on its own in {seconds} s.</source>
         <translation>Detecté: {mode}. Sigue sola en {seconds} s.</translation>
     </message>
     <message>
-        <location filename="../mode_decision_panel.py" line="99"/>
+        <location filename="../mode_decision_panel.py" line="100"/>
         <source>I am not sure whether it is a band or an orchestra. What is in the recording?</source>
         <translation>No estoy seguro de si es una banda o una orquesta. ¿Qué hay en la grabación?</translation>
     </message>
     <message>
-        <location filename="../mode_decision_panel.py" line="100"/>
+        <location filename="../mode_decision_panel.py" line="101"/>
         <source>Meanwhile, the steps that serve both are already running.</source>
         <translation>Mientras tanto ya corren los pasos que sirven a los dos casos.</translation>
     </message>
     <message>
-        <location filename="../mode_decision_panel.py" line="102"/>
+        <location filename="../mode_decision_panel.py" line="103"/>
         <source>Choose what is in the recording.</source>
         <translation>Elegí qué hay en la grabación.</translation>
     </message>
     <message>
-        <location filename="../mode_decision_panel.py" line="130"/>
+        <location filename="../mode_decision_panel.py" line="145"/>
         <source>The recording could not be played: {detail}</source>
         <translation>No se pudo reproducir la grabación: {detail}</translation>
     </message>
