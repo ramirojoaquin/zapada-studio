@@ -68,8 +68,8 @@ from zapada.hand_overrides import HandOverrideSet
 from zapada.harmony import Key, find_key
 from zapada.score_reliability import REASON_TRANSCRIBED_AUDIO, find_unreliable_reason
 from zapada.live_piano import PianoEvents, build_piano_events
-from zapada.video_export import build_arguments as export_arguments
-from zapada.pipeline import EXPORT_VIDEO_STAGE
+from zapada.video_export import background_video_path, build_arguments as export_arguments
+from zapada.pipeline import EXPORT_VIDEO_STAGE, read_work_document
 from zapada.work import WorkPaths, load_work
 
 logger = logging.getLogger(__name__)
@@ -651,7 +651,10 @@ class WorkView(QWidget):
         self.stage.set_manual_alignment(view.manual_alignment)
         self.set_keyboard_mode(view.keyboard_mode, is_saved=False)
         self.stage.roll_toolbar.set_default_lookahead(self.settings.default_lookahead)
+        # Sin señal: guardar en medio de la carga escribiría en view.json el escenario anterior (visores y modo).
+        self.falling.blockSignals(True)
         self.falling.set_lookahead(view.lookahead_seconds)
+        self.falling.blockSignals(False)
         self.stage.roll_toolbar.set_lookahead(self.falling.lookahead())
         for part in STAGE_PARTS:
             self.stage.visible_parts[part] = bool(view.panels.get(part, DEFAULT_PARTS_VISIBLE[part]))
@@ -1547,7 +1550,7 @@ class WorkView(QWidget):
         return ExportContext(
             work_root=self.paths.root, title=self.work_title(), parts=tuple(self.stage_slots.parts),
             slots=self.stage.slots, my_track=self.stage_slots.my_track(),
-            has_video=self.runner.work_kind(self.paths.root) == MediaKind.VIDEO,
+            has_video=background_video_path(self.paths, read_work_document(self.paths)) is not None,
             loop=(controller.loop_start, controller.loop_end) if has_loop else None,
             speed_percent=controller.independent_speed_percent, transpose=controller.transpose_semitones,
             is_coupled=controller.is_coupled,

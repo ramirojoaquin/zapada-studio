@@ -299,8 +299,13 @@ class ExportDialog(QDialog):
         if path:
             self.output_edit.setText(path)
 
-    def output_path(self) -> Path:
-        path = Path(self.output_edit.text().strip()).expanduser()
+    def output_path(self) -> Path | None:
+        """El archivo de destino con su .mp4; None mientras lo escrito no es la ruta completa de un archivo (vacío,
+        relativo, una carpeta o la raíz)."""
+        text = self.output_edit.text().strip()
+        path = Path(text).expanduser()
+        if not text or text.endswith(("/", "\\")) or not path.is_absolute() or not path.name or path.is_dir():
+            return None
         return path if path.suffix.lower() == ".mp4" else path.with_name(f"{path.name}.mp4")
 
     def viewers(self) -> list[tuple[str, str]]:
@@ -322,10 +327,10 @@ class ExportDialog(QDialog):
                     viewer=viewer_label(viewer), part=part_label(track))
         if not viewers and not self.video_check.isChecked():
             return translate("ExportDialog", "Choose at least one viewer or the original video")
-        text = self.output_edit.text().strip()
-        if not text:
+        output = self.output_path()
+        if output is None:
             return translate("ExportDialog", "Choose where to save the video")
-        if self.output_path().parent == Path.home():
+        if output.parent == Path.home():
             return translate("ExportDialog", "Choose a folder inside your home folder (for example videos), "
                                              "not the home folder itself")
         return ""
