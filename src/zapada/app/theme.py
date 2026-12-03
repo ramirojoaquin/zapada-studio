@@ -395,6 +395,7 @@ QMenu {{ background: {raised}; border: 1px solid {border_strong}; border-radius:
 QMenu::item {{ padding: 7px 14px; border-radius: {radius_small}px; }}
 QMenu::item:selected {{ background: {hover}; }}
 QMenu::separator {{ height: 1px; background: {border}; margin: 4px 8px; }}
+QMenu#ViewerMenu::item:disabled {{ color: {faint}; }}
 QProgressBar {{ background: {pressed}; border: none; border-radius: 3px; max-height: 6px; text-align: center; color: transparent; }}
 QProgressBar::chunk {{ background: {accent}; border-radius: 3px; }}
 QCheckBox, QRadioButton {{ spacing: 8px; }}

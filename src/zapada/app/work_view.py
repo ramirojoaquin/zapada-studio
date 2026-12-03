@@ -1355,7 +1355,7 @@ class WorkView(QWidget):
         index = self._track_index(part)
         if index is None:
             return []
-        return [RollLayer(part.notes_source, index, track_color(part.track), is_hand_colored=False)]
+        return [RollLayer(part_label(part.track), index, track_color(part.track), is_hand_colored=False)]
 
     def _apply_tablature(self) -> None:
         """La tablatura de su parte con la ficha elegida (o la de la parte), transpuesta como suena. Se arma solo

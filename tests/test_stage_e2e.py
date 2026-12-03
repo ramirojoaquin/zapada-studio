@@ -252,7 +252,7 @@ def test_transcribir_una_parte_desde_el_menu_parte_se_ve_en_el_panel_de_trabajos
     click_in_popup(menu.rows["bass"])
     assert view.stage.slots == (StageSlot("piano", "bass"),)
     assert bar(window, "piano").part_button.text() == "Bass"
-    qtbot.waitUntil(lambda: view.roll.layers and view.roll.layers[0].name == "track-bass", timeout=15000)
+    qtbot.waitUntil(lambda: view.roll.layers and view.roll.layers[0].name == "Bass", timeout=15000)
     click(bar(window, "piano").back_button)
     assert view.stage.slots == (StageSlot("piano"),)
     assert not bar(window, "piano").back_button.isVisible()

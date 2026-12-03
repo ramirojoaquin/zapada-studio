@@ -96,11 +96,17 @@ class ViewerMenu(QMenu):
 
     viewer_chosen = Signal(str)
 
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("ViewerMenu")
+
     def set_choices(self, choices: list[ViewerChoice], current: str | None) -> None:
         self.clear()
         for position, choice in enumerate(choices):
             if position == 1:
-                self.addSection(QCoreApplication.translate("Viewers", "Read in another instrument"))
+                # Fusion dibuja las secciones de QMenu sin su texto: el título va como una opción apagada.
+                self.addSeparator()
+                self.addAction(QCoreApplication.translate("Viewers", "Read in another instrument")).setEnabled(False)
             text = viewer_label(choice.viewer)
             if choice.is_native:
                 text = QCoreApplication.translate("Viewers", "{viewer} (its own viewer)").format(viewer=text)
@@ -109,6 +115,10 @@ class ViewerMenu(QMenu):
             action = self.addAction(viewer_icon(choice.viewer), text)
             action.setCheckable(True)
             action.setChecked(choice.viewer == current)
+            if choice.viewer == current:
+                font = action.font()
+                font.setBold(True)
+                action.setFont(font)
             action.setEnabled(choice.is_available)
             action.setData(choice.viewer)
             action.triggered.connect(lambda _checked=False, viewer=choice.viewer: self.viewer_chosen.emit(viewer))
