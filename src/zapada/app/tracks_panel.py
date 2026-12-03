@@ -8,6 +8,8 @@ El panel solo muestra y pide: quien lo usa (MixSection) habla con el reproductor
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from PySide6.QtCore import QPoint, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import (
@@ -34,6 +36,19 @@ CHILD_DOT_SIZE = 8
 CARET_SIZE = 20
 MUTE_SOLO_SIZE = QSize(22, 22)
 VOLUME_WIDTH = 56
+
+
+@dataclass(frozen=True)
+class CurationCommand:
+    """Una decisión sobre la curación de Otros que el usuario puede tomar ahora: la cabeza, la acción de
+    user_decisions, el candidato de una respuesta y su texto en el menú de la fila (vacío si no está en ninguna fila)
+    y en la paleta de comandos, donde dice además de qué pista se trata."""
+
+    key: str
+    action: str
+    choice: str | None
+    menu_text: str
+    palette_text: str
 
 
 class TrackMeter(QWidget):
@@ -414,28 +429,59 @@ class TracksPanel(QWidget):
     def show_options(self, track: str) -> None:
         """Menú de la fila de una unidad curada o de una pista SW con algo plegado de Otros."""
         row = self.rows[track]
-        node = row.node
         menu = QMenu(self)
         menu.setObjectName("TrackOptionsMenu")
-        if node.unit is not None:
-            if not node.unit.is_confirmed and not node.unit.is_doubtful:
-                menu.addAction(self.tr("Confirm: it is {name}").format(name=node.unit.name),
-                               lambda: self.curation_requested.emit(track, "confirm", None))
-            menu.addAction(self.tr("Remove: leave it inside {track}").format(track=part_label(self.tree, node.parent)),
-                           lambda: self.curation_requested.emit(track, "remove", None))
-        fold = self.curation.fold_of(track) if self.curation is not None else None
-        for head in fold.heads if fold is not None else ():
-            if head.is_folded:
-                menu.addAction(self.tr("Return {name} to Other").format(name=head.name),
-                               lambda key=head.key: self.curation_requested.emit(key, "unfold", None))
-            else:
-                menu.addAction(self.tr("Add {name} back to {track}").format(name=head.name, track=node_label(node)),
-                               lambda key=head.key: self.curation_requested.emit(key, "fold", None))
+        for command in self.row_commands(track):
+            menu.addAction(command.menu_text, lambda command=command: self.request_curation(command))
         if self.options_menu is not None:
             self.options_menu.deleteLater()
         self.options_menu = menu
         button = row.options_button
         menu.popup(button.mapToGlobal(QPoint(0, button.height())))
+
+    def row_commands(self, track: str) -> list[CurationCommand]:
+        """Lo que se puede decidir desde el menú de una fila: confirmar o sacar una unidad, y devolver a Otros (o
+        volver a plegar) lo que una pista SW tiene plegado."""
+        node = self.rows[track].node
+        commands = []
+        if node.unit is not None:
+            name = node.unit.name
+            if not node.unit.is_confirmed and not node.unit.is_doubtful:
+                commands.append(CurationCommand(
+                    track, "confirm", None, self.tr("Confirm: it is {name}").format(name=name),
+                    self.tr("Confirm: it is {name}").format(name=name)))
+            parent = part_label(self.tree, node.parent)
+            commands.append(CurationCommand(
+                track, "remove", None, self.tr("Remove: leave it inside {track}").format(track=parent),
+                self.tr("Remove {name}: leave it inside {track}").format(name=name, track=parent)))
+        fold = self.curation.fold_of(track) if self.curation is not None else None
+        for head in fold.heads if fold is not None else ():
+            if head.is_folded:
+                text = self.tr("Return {name} to Other").format(name=head.name)
+                commands.append(CurationCommand(head.key, "unfold", None, text, text))
+            else:
+                text = self.tr("Add {name} back to {track}").format(name=head.name, track=node_label(node))
+                commands.append(CurationCommand(head.key, "fold", None, text, text))
+        return commands
+
+    def curation_commands(self) -> list[CurationCommand]:
+        """Todas las decisiones de la curación que se pueden tomar ahora (para la paleta de comandos): las de cada
+        fila, contestar cada pregunta con cada candidato y recuperar cada descartada que guardó audio."""
+        if self.curation is None:
+            return []
+        commands = [command for node in walk(self.tree) if self.rows[node.id].options_button is not None
+                    for command in self.row_commands(node.id)]
+        for unit in self.curation.questions():
+            commands.extend(CurationCommand(
+                unit.key, "answer", candidate, "",
+                self.tr("{name}: it is {candidate}").format(name=unit.name, candidate=candidate))
+                for candidate in unit.candidates)
+        commands.extend(CurationCommand(head.key, "recover", None, "", self.tr("Recover {name}").format(name=head.name))
+                        for head in self.curation.discarded if head.is_recoverable)
+        return commands
+
+    def request_curation(self, command: CurationCommand) -> None:
+        self.curation_requested.emit(command.key, command.action, command.choice)
 
     # Optimizar
 

@@ -1,6 +1,9 @@
-"""Paleta de comandos (Ctrl+K): todas las acciones habilitadas, con su grupo y su atajo, filtradas al escribir."""
+"""Paleta de comandos (Ctrl+K): todas las acciones habilitadas, con su grupo y su atajo, filtradas al escribir. Además
+de las acciones fijas de la ventana (shortcuts.SHORTCUTS), la obra abierta suma las que dependen de lo que tiene, como
+cada decisión sobre la curación de Otros (`PaletteCommand`)."""
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from PySide6.QtCore import QAbstractListModel, QModelIndex, QRectF, QSize, Qt
@@ -23,6 +26,17 @@ class PaletteEntry:
     group: str
     keys: str
     action: QAction
+
+
+@dataclass(frozen=True)
+class PaletteCommand:
+    """Una acción de la obra abierta que no es fija (no está en SHORTCUTS): su id, texto y grupo ya traducidos, y lo
+    que hace."""
+
+    command_id: str
+    label: str
+    group: str
+    run: Callable[[], None]
 
 
 def matches(query: str, text: str) -> bool:
@@ -131,7 +145,8 @@ class PaletteDelegate(QStyledItemDelegate):
 class CommandPalette(QDialog):
     """Diálogo sin marco; Enter ejecuta, Esc cierra, flechas recorren."""
 
-    def __init__(self, actions: dict[str, QAction], parent: QWidget | None = None) -> None:
+    def __init__(self, actions: dict[str, QAction], parent: QWidget | None = None,
+                 commands: Sequence[PaletteCommand] = ()) -> None:
         super().__init__(parent, Qt.WindowType.FramelessWindowHint | Qt.WindowType.Dialog)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setModal(True)
@@ -143,6 +158,10 @@ class CommandPalette(QDialog):
                 continue
             keys = "  ".join(spec.keys)
             entries.append(PaletteEntry(spec.action_id, translated(spec.label), translated(spec.menu), keys, action))
+        for command in commands:
+            action = QAction(command.label, self)
+            action.triggered.connect(lambda _checked=False, run=command.run: run())
+            entries.append(PaletteEntry(command.command_id, command.label, command.group, "", action))
         self.model = PaletteModel(entries, self)
         frame = QFrame()
         frame.setObjectName("Palette")
