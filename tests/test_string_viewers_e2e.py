@@ -1,0 +1,189 @@
+"""Visores de cuerdas con clics reales sobre la ventana entera (F9a: VIS-10, VIS-13, VIS-19, VIS-21, VIS-24): elegir
+la parte en el menú Parte, el visor en el menú Visor (el nativo primero), ver las notas puestas en las cuerdas y
+cambiar sus opciones desde la barra (con clic derecho para volver a la de omisión); las opciones vuelven al reabrir
+la obra.
+
+Usa la ventana y la obra de banda de test_stage_e2e (reproductor de la mezcla simulado: nada abre un dispositivo de
+sonido)."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from PySide6.QtCore import QPoint, Qt
+from PySide6.QtGui import QContextMenuEvent
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QComboBox
+
+from test_stage_e2e import (  # noqa: F401 (fixtures de la ventana)
+    BASS_NOTES, HEADER, bar, click, click_in_popup, click_menu_action, english, make_band_work, open_part_menu,
+    open_work, process_pool, window,
+)
+from zapada.app.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
+from zapada.instruments.catalog import load_catalog
+from zapada.notes_io import write_notes_file
+
+# La menor y do mayor abiertos, rasgueados 2 veces cada uno.
+GUITAR_CHORDS = [[45, 52, 57, 60, 64], [48, 52, 55, 60, 64]]
+GUITAR_NOTES = [{"pitch": pitch, "start": 0.5 + 0.5 * stroke, "end": 0.9 + 0.5 * stroke, "velocity": 90, "hand": None}
+                for stroke, chord in enumerate([GUITAR_CHORDS[0]] * 2 + [GUITAR_CHORDS[1]] * 2) for pitch in chord]
+
+
+def make_strings_work(root: Path) -> Path:
+    make_band_work(root, has_bass_notes=True)
+    write_notes_file(root / "Transcripcion" / "midi" / "track-guitar.notes.json", "track-guitar", GUITAR_NOTES, [])
+    return root
+
+
+def choose_viewer(qtbot, window, viewer: str, current: str) -> None:
+    click(bar(window, current).viewer_button)
+    menu = window.work_view.stage_slots.viewer_menu
+    click_menu_action(qtbot, menu, menu.action_for(viewer))
+
+
+def choose_in_combo(combo: QComboBox, data: str) -> None:
+    """Abre la lista con un clic y baja con las flechas hasta la opción (como en la tablatura de test_stage_e2e)."""
+    click(combo)
+    popup = combo.view()
+    assert popup.isVisible()
+    steps = combo.findData(data) - combo.currentIndex() if combo.findData(data) >= 0 else 0
+    key = Qt.Key.Key_Down if steps > 0 else Qt.Key.Key_Up
+    for _ in range(abs(steps)):
+        QTest.keyClick(popup, key)
+    QTest.keyClick(popup, Qt.Key.Key_Return)
+
+
+def choose_index(combo: QComboBox, index: int) -> None:
+    click(combo)
+    popup = combo.view()
+    steps = index - combo.currentIndex()
+    key = Qt.Key.Key_Down if steps > 0 else Qt.Key.Key_Up
+    for _ in range(abs(steps)):
+        QTest.keyClick(popup, key)
+    QTest.keyClick(popup, Qt.Key.Key_Return)
+
+
+def right_click(widget) -> None:
+    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
+
+
+def sounding_pitches(widget) -> list[int]:
+    notes = widget.scene.notes
+    return [widget.scene.tuning[string] + fret - 12 * octaves
+            for string, fret, octaves in zip(notes.strings, notes.frets, notes.octaves)]
+
+
+def test_el_bajo_se_ve_en_su_visor_con_nota_dedo_y_acorde(qtbot, window, tmp_path):
+    root = make_strings_work(tmp_path / "banda")
+    open_work(qtbot, window, root)
+    view, stage = window.work_view, window.work_view.stage
+    click_in_popup(open_part_menu(qtbot, window, "piano").rows["bass"])
+    click(window.header.part_buttons[HEADER["viewer"]])
+    menu = view.stage_slots.viewer_menu
+    qtbot.waitUntil(menu.isVisible)
+    assert menu.actions()[0].data() == "bass-4-string"
+    assert menu.actions()[0].text() == "Bass (its own viewer)"
+    click_menu_action(qtbot, menu, menu.action_for("bass-4-string"))
+    assert stage.shown_viewers() == ("bass-4-string",)
+    assert bar(window, "bass-4-string").viewer_button.text() == "Bass"
+    widget = stage.string_viewers["bass-4-string"]
+    qtbot.waitUntil(lambda: len(widget.scene.notes) == len(BASS_NOTES), timeout=15000)
+    assert widget.isVisible() and widget.scene.tuning == (28, 33, 38, 43)
+    assert sounding_pitches(widget) == [note["pitch"] for note in BASS_NOTES]
+    # La armonía del bajo es la fuente principal de la obra (el piano separado).
+    assert len(widget.scene.harmony) == 2
+    view.controller.set_transpose(2)
+    assert sounding_pitches(widget) == [note["pitch"] + 2 for note in BASS_NOTES]
+    view.controller.set_transpose(0)
+    options = stage.string_options["bass-4-string"]
+    assert not options.capo_combo.isVisible() and options.tuning_combo.isVisible()
+    click(options.labels_control.button("notes"))
+    assert widget.labels == "notes"
+    assert read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).string_viewers["bass-4-string"].labels == "notes"
+    right_click(options.labels_control)
+    assert widget.labels == "fingers" and options.labels_control.current() == "fingers"
+
+
+def test_la_guitarra_con_cejilla_y_compacta_vuelve_al_reabrir(qtbot, window, tmp_path):
+    root = make_strings_work(tmp_path / "banda")
+    open_work(qtbot, window, root)
+    view, stage = window.work_view, window.work_view.stage
+    click_in_popup(open_part_menu(qtbot, window, "piano").rows["guitar"])
+    click(window.header.part_buttons[HEADER["viewer"]])
+    menu = view.stage_slots.viewer_menu
+    qtbot.waitUntil(menu.isVisible)
+    assert menu.actions()[0].text() == "Guitar (its own viewer)"
+    click_menu_action(qtbot, menu, menu.action_for("guitar"))
+    widget = stage.string_viewers["guitar"]
+    qtbot.waitUntil(lambda: len(widget.scene.notes) == len(GUITAR_NOTES), timeout=15000)
+    notes = widget.scene.notes
+    # El la menor abierto: x02210 con los dedos 2, 3 y 1.
+    first = list(notes.event_notes(0))
+    assert [(int(notes.strings[i]), int(notes.frets[i]), int(notes.fingers[i])) for i in first] == [
+        (1, 0, 0), (2, 2, 2), (3, 2, 3), (4, 1, 1), (5, 0, 0)]
+    options = stage.string_options["guitar"]
+    assert options.instrument_combo.currentData() == "guitar"
+    choose_index(options.capo_combo, 2)
+    assert widget.scene.capo == 2
+    # Con cejilla en el 2 las cuerdas al aire suenan en el traste 2: nada queda por debajo.
+    assert int(widget.scene.notes.frets.min()) >= 2
+    assert sounding_pitches(widget) == [note["pitch"] for note in GUITAR_NOTES]
+    choose_in_combo(options.tuning_combo, "Drop D")
+    assert widget.scene.tuning[0] == 38
+    click(options.compact_button)
+    assert widget.is_compact and widget.lane_rect() is None
+    view.close_work()
+    open_work(qtbot, window, root)
+    assert stage.slots == (StageSlot("guitar", "guitar"),)
+    qtbot.waitUntil(lambda: len(widget.scene.notes) == len(GUITAR_NOTES), timeout=15000)
+    assert widget.scene.capo == 2 and widget.is_compact and options.compact_button.isChecked()
+    assert options.capo_combo.currentIndex() == 2 and options.tuning_combo.currentData() == "Drop D"
+    window.actions_by_id["toggle_compact_strings"].trigger()
+    assert not widget.is_compact and not options.compact_button.isChecked()
+    right_click(options.capo_combo)
+    assert widget.scene.capo == 0 and options.capo_combo.currentIndex() == 0
+
+
+def test_el_ukelele_rasguea_los_acordes_y_lee_en_otra_ficha(qtbot, window, tmp_path):
+    root = make_strings_work(tmp_path / "banda")
+    open_work(qtbot, window, root)
+    view, stage = window.work_view, window.work_view.stage
+    click_in_popup(open_part_menu(qtbot, window, "piano").rows["guitar"])
+    choose_viewer(qtbot, window, "ukulele", "piano")
+    widget = stage.string_viewers["ukulele"]
+    qtbot.waitUntil(lambda: len(widget.scene.notes) > 0, timeout=15000)
+    assert widget.lane == "strum" and len(widget.scene.strums) == 4
+    assert widget.scene.strums.is_down[0]
+    options = stage.string_options["ukulele"]
+    assert options.lane_control.isVisible() and options.pattern_combo.isEnabled()
+    choose_index(options.pattern_combo, 1)
+    assert widget.scene.strums.is_down.all()
+    click(options.lane_control.button("tablature"))
+    assert widget.lane == "tablature" and not options.pattern_combo.isEnabled()
+    # VIS-24: la mandolina y el charango usan este visor con su ficha.
+    choose_in_combo(options.instrument_combo, "charango")
+    assert widget.scene.tuning == load_catalog().get("charango").strings
+    assert all(widget.scene.tuning[string] + fret == pitch for string, fret, pitch in
+               zip(widget.scene.notes.strings, widget.scene.notes.frets, widget.scene.notes.pitches))
+    right_click(options.instrument_combo)
+    assert widget.scene.tuning == load_catalog().get("ukulele").strings
+
+
+def test_el_violin_lee_el_bajo_con_posicion_y_dedo_y_avisa_la_octava(qtbot, window, tmp_path):
+    root = make_strings_work(tmp_path / "banda")
+    open_work(qtbot, window, root)
+    view, stage = window.work_view, window.work_view.stage
+    click_in_popup(open_part_menu(qtbot, window, "piano").rows["bass"])
+    choose_viewer(qtbot, window, "violin", "piano")
+    assert bar(window, "violin").viewer_button.text() == "Bowed strings"
+    widget = stage.string_viewers["violin"]
+    qtbot.waitUntil(lambda: len(widget.scene.notes) == len(BASS_NOTES), timeout=15000)
+    assert "Octave shift +" in bar(window, "violin").notice_label.text()
+    assert set(widget.scene.notes.fingers.tolist()) <= {0, 1, 2, 3, 4}
+    options = stage.string_options["violin"]
+    assert not options.tuning_combo.isVisible() and not options.capo_combo.isVisible()
+    choose_in_combo(options.instrument_combo, "cello")
+    assert widget.scene.tuning == load_catalog().get("cello").strings
+    choose_index(options.position_combo, 3)
+    assert view.string_viewers.settings_of("violin").position == 3
+    assert options.position_combo.currentIndex() == 3 and options.position_combo.currentText() == "3rd position"
+    assert read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).string_viewers["violin"].instrument == "cello"

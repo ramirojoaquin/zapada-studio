@@ -644,13 +644,14 @@ class StringViewerScene:
         start, end = window_bounds(now, self.window_seconds)
         seconds_to_x = lane.width() / (end - start)
         playhead = lane.left() + (now - start) * seconds_to_x
+        # Lo ya tocado queda en una franja apagada; lo que suena se dibuja encima con su color.
+        batch.add_rect(lane.left(), lane.top(), playhead - lane.left(), lane.height(), PAST_SHADE)
         if self.lane == TABLATURE_LANE:
             self._paint_tab_lane(batch, lane, now, start, end, seconds_to_x, ratio)
         elif self.lane == STRUM_LANE:
             self._paint_strum_lane(batch, lane, now, start, end, seconds_to_x, ratio)
         else:
             self._paint_note_lane(batch, lane, now, start, end, seconds_to_x, ratio)
-        batch.add_rect(lane.left(), lane.top(), playhead - lane.left(), lane.height(), PAST_SHADE)
         batch.add_rect(playhead - 1.0, lane.top(), 2.0, lane.height(), theme.DANGER)
 
     def _visible_notes(self, start: float, end: float) -> np.ndarray:

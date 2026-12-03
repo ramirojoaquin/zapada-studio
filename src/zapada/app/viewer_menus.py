@@ -20,8 +20,8 @@ from zapada.app.job_widgets import small_button
 from zapada.app.live_text import bind_text, bind_tooltip
 from zapada.app.track_visuals import instrument_icon, track_color, track_label
 from zapada.app.viewer_catalog import (
-    PIANO_VIEWER, REASON_ALREADY_SHOWN, REASON_NEEDS_PITCHES, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER,
-    ViewerChoice, find_instrument, instrument_family,
+    BASS_VIEWER, BOWED_VIEWER, GUITAR_VIEWER, PIANO_VIEWER, REASON_ALREADY_SHOWN, REASON_NEEDS_PITCHES, ROLL_VIEWER,
+    STAFF_VIEWER, TABLATURE_VIEWER, UKULELE_VIEWER, ViewerChoice, find_instrument, instrument_family,
 )
 from zapada.errors import ErrorInfo
 from zapada.parts import MIX_PART, Part
@@ -31,9 +31,15 @@ VIEWER_LABELS = {
     STAFF_VIEWER: lambda: QCoreApplication.translate("Viewers", "Staff"),
     ROLL_VIEWER: lambda: QCoreApplication.translate("Viewers", "Roll"),
     TABLATURE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Tablature"),
+    GUITAR_VIEWER: lambda: QCoreApplication.translate("Viewers", "Guitar"),
+    BASS_VIEWER: lambda: QCoreApplication.translate("Viewers", "Bass"),
+    UKULELE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Ukulele"),
+    BOWED_VIEWER: lambda: QCoreApplication.translate("Viewers", "Bowed strings"),
 }
 VIEWER_INSTRUMENTS = {PIANO_VIEWER: ("piano", "keyboard"), STAFF_VIEWER: ("staff", "generic"),
-                      ROLL_VIEWER: ("roll", "generic"), TABLATURE_VIEWER: ("tablature", "generic")}
+                      ROLL_VIEWER: ("roll", "generic"), TABLATURE_VIEWER: ("tablature", "generic"),
+                      GUITAR_VIEWER: (GUITAR_VIEWER, "fretted"), BASS_VIEWER: (BASS_VIEWER, "fretted"),
+                      UKULELE_VIEWER: (UKULELE_VIEWER, "fretted"), BOWED_VIEWER: (BOWED_VIEWER, "bowed")}
 PART_ICON_SIZE = 22
 PART_MENU_WIDTH = 420
 
