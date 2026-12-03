@@ -545,10 +545,10 @@ def test_families_search_and_an_instrument_inside_other(qtbot, window, tmp_path)
     click(sax)
     assert player(window).state.your_part.track == "other"
     assert popover.notice.isVisible() and "it sounds inside Other" in popover.notice.text()
-    assert mix(window).control.part_button.text() == "Saxo alto: muted"
+    assert mix(window).control.part_button.text() == "Alto saxophone: muted"
     popover.search.clear()
     qtbot.waitUntil(lambda: saved_mix(root).your_part.instrument == "alto-sax", timeout=3000)
-    QTest.keyClicks(popover.search, "guitarra 12")
+    QTest.keyClicks(popover.search, "12-string")
     twelve = popover.option("instrument:guitar-12-string")
     assert "Its own track: Guitar" in twelve.text()
     click(twelve)
@@ -572,7 +572,7 @@ def test_saved_mix_is_restored_on_the_player_when_the_work_opens(qtbot, window, 
     rows = panel(window).rows
     assert rows["drums"].is_expanded() and rows["kick"].isVisible()
     assert rows["drums"].volume.slider.value() == 60 and rows["drums"].mute_button.isChecked()
-    assert mix(window).control.part_button.text() == "Saxo alto: guide 30 %"
+    assert mix(window).control.part_button.text() == "Alto saxophone: guide 30 %"
     click(mix(window).control.part_button)
     assert mix(window).popover.mode.current() == PartMode.GUIDE and mix(window).popover.guide_slider.value() == 30
 
