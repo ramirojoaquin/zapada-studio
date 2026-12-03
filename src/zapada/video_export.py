@@ -40,7 +40,7 @@ from zapada.errors import CodedError, ErrorInfo, tail_lines
 from zapada.mix_pipeline import MixPipeline, mix_speed
 from zapada.mix_proxy import mix_source_paths, parse_gain, write_mix_range
 from zapada.mix_state import NO_CURATION, is_original_mix, load_mix_state, source_gains
-from zapada.parts import MIX_PART, Part, available_parts
+from zapada.parts import Part, available_parts
 from zapada.pipeline import EXPORT_VIDEO_STAGE
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.stems import OTHERS_STEM, read_manifest_or_none
