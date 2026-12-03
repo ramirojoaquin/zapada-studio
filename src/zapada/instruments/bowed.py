@@ -1,7 +1,8 @@
 """Cuerdas frotadas (VIS-19): posición de la mano y dedo para cada nota. Lógica pura.
 
 Modelo por semitonos: en la 1.ª posición el 1.º, 2.º, 3.º y 4.º dedo caen a 2, 4, 5 y 7 semitonos de la cuerda al aire
-(la escala de sol en la cuerda de sol). Cada posición sube la mano dos semitonos. Es una aproximación de tocabilidad;
+(la escala de sol en la cuerda de sol, las cintas guía), y cada dedo también medio tono más abajo o más arriba
+(`FINGER_REACH`), como el do natural en la cuerda de la. Cada posición sube la mano dos semitonos. Es una aproximación de tocabilidad;
 a revisar con un músico.
 
 La elección es un camino de menor costo sobre toda la melodía (programación dinámica, igual que las cuerdas con
@@ -16,6 +17,9 @@ from typing import Sequence
 from zapada.instruments.viterbi import cheapest_path
 
 FINGER_SEMITONES = {1: 2, 2: 4, 3: 5, 4: 7}
+# Cada dedo también se apoya medio tono más abajo o más arriba de su cinta (el 2.º "bajo" del do en la cuerda de la,
+# el 3.º "alto" del sol# en la de re): semitonos que alcanza cada dedo en la 1.ª posición.
+FINGER_REACH = {1: (1, 2), 2: (3, 4), 3: (5, 6), 4: (7,)}
 POSITIONS = (1, 2, 3, 4, 5, 6, 7)
 POSITION_SHIFT_SEMITONES = 2
 STRING_CHANGE_COST = 0.5
@@ -47,8 +51,8 @@ def bowed_options(midi: int, open_strings: Sequence[int]) -> tuple[BowedPosition
         if offset < 0:
             continue
         for position in POSITIONS:
-            for finger, semitones in FINGER_SEMITONES.items():
-                if semitones + POSITION_SHIFT_SEMITONES * (position - 1) == offset:
+            for finger, reach in FINGER_REACH.items():
+                if offset - POSITION_SHIFT_SEMITONES * (position - 1) in reach:
                     options.append(BowedPosition(string=string_index, position=position, finger=finger))
     return tuple(options)
 

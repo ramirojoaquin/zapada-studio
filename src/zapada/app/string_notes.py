@@ -168,6 +168,33 @@ def build_bowed_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray,
                    columns["hand"], octaves[order], len(shown) - len(order))
 
 
+@dataclass(frozen=True)
+class HarmonyNotes:
+    """Las notas de la obra que dan la armonía (la fuente principal: el piano o la mezcla), ordenadas por inicio y
+    ya transpuestas, para leer el acorde que acompaña al bajo (VIS-13)."""
+
+    starts: np.ndarray = field(default_factory=lambda: np.zeros(0))
+    ends: np.ndarray = field(default_factory=lambda: np.zeros(0))
+    pitches: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int16))
+    longest: float = 0.0
+
+    def __len__(self) -> int:
+        return len(self.starts)
+
+    def sounding_pitches(self, seconds: float) -> tuple[int, ...]:
+        last = int(np.searchsorted(self.starts, seconds, side="right"))
+        first = int(np.searchsorted(self.starts, seconds - self.longest, side="left"))
+        return tuple(int(pitch) for pitch in self.pitches[first:last][self.ends[first:last] > seconds])
+
+
+def build_harmony(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, transpose: int) -> HarmonyNotes:
+    order = np.argsort(starts, kind="stable")
+    starts = np.asarray(starts, dtype=np.float64)[order]
+    ends = np.asarray(ends, dtype=np.float64)[order]
+    return HarmonyNotes(starts, ends, (np.asarray(pitches, dtype=np.int16) + transpose)[order],
+                        float((ends - starts).max()) if len(starts) else 0.0)
+
+
 @lru_cache(maxsize=512)
 def read_chord_of(pitches: tuple[int, ...]) -> ChordReading | None:
     """El acorde de un conjunto de alturas (None si tiene menos de 3 clases de altura)."""
@@ -190,10 +217,17 @@ def chord_at(notes: StringNotes, seconds: float) -> ChordReading | None:
     return None
 
 
+def chord_at_event(notes: StringNotes, event: int) -> ChordReading | None:
+    """El acorde que suena apenas empieza un ataque: sus notas y las que siguen sonando (en un arpeggio, el acorde
+    se arma con las notas anteriores que quedan sonando)."""
+    moment = float(notes.event_starts[event]) + ONSET_TOLERANCE_SECONDS
+    return read_chord_of(tuple(sorted(int(pitch) for pitch in notes.pitches[notes.sounding(moment)])))
+
+
 def next_chord(notes: StringNotes, seconds: float, current: ChordReading | None) -> tuple[int, ChordReading] | None:
     """El próximo ataque con un acorde distinto del actual (en los próximos CHORD_LOOKAHEAD_EVENTS), o None."""
     for event in notes.upcoming_events(seconds, CHORD_LOOKAHEAD_EVENTS):
-        reading = read_chord_of(notes.event_pitches(event))
+        reading = chord_at_event(notes, event)
         if reading is not None and (current is None or reading.symbol != current.symbol):
             return event, reading
     return None
