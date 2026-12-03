@@ -45,7 +45,7 @@ COLOR_BAR_WIDTH = 3
 LANE_HEIGHT_SLIDER_WIDTH = 110
 OPEN_BUTTON_HEIGHT = 20
 # Con poco alto (el panel de trabajos abierto) la franja se achica hasta estos carriles y se desplaza.
-STRIP_MIN_LANES = 3
+STRIP_MIN_LANES = 1
 
 
 class LaneHeader(QFrame):
@@ -447,6 +447,11 @@ class MultitrackView(QWidget):
         if self.canvas.is_strip:
             hint.setHeight(self.strip_height())
         return hint
+
+    def hasHeightForWidth(self) -> bool:
+        """El alto lo deciden la franja (sizeHint) o el stretch; sin esto, el alto por ancho de algún hijo le gana al
+        sizeHint y la franja queda más baja que sus carriles aunque sobre lugar."""
+        return False
 
     def strip_minimum_height(self) -> int:
         return self.canvas.ruler_height() + min(len(self.canvas.lanes), STRIP_MIN_LANES) * STRIP_LANE_HEIGHT

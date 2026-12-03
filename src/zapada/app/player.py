@@ -1256,7 +1256,8 @@ class MpvVideoWidget(RhiCanvas):
         self._proc_address_function = mpv.MpvGlGetProcAddressFn(resolve_gl_symbol)
         self._get_integer = None
         self.frame_requested.connect(self.update)
-        self.setMinimumSize(160, 90)
+        # 16:9 chico: con la franja de la multipista, el visor dividido y el panel de trabajos la ventana no crece.
+        self.setMinimumSize(96, 54)
         self.setMouseTracking(True)
         self._click_timer = QTimer(self)
         self._click_timer.setSingleShot(True)

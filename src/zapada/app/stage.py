@@ -862,6 +862,13 @@ class Stage(QWidget):
         self.apply_sizes(DEFAULT_SIZES["scroll"])
         self._apply_visibility()
 
+
+    def sizeHint(self) -> QSize:
+        """El escenario pide solo su mínimo de alto: el resto lo toma por stretch, así la franja de la multipista
+        (que pide el alto de todos sus carriles) no se achica cuando hay lugar."""
+        hint = super().sizeHint()
+        hint.setHeight(self.minimumSizeHint().height())
+        return hint
     def visual_widgets(self) -> tuple:
         return (self.keyboard, self.falling, self.overlay_keyboard)
 
