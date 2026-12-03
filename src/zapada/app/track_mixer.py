@@ -12,7 +12,6 @@ from multiprocessing.connection import Connection
 
 from PySide6.QtCore import QObject, Signal
 
-from zapada.errors import ErrorInfo
 from zapada.mix_host import run_mix_process
 
 logger = logging.getLogger(__name__)
@@ -96,7 +95,17 @@ class TrackMixer(QObject):
                         blocks, underflows, max_busy * 1000)
         elif name == "ended" and not self.is_closed:
             logger.error("El proceso del mezclador terminó solo")
+            self._forget_process()
             self.ended.emit()
+
+    def _forget_process(self) -> None:
+        """El proceso murió: se lo recoge y se suelta el Pipe, así la próxima orden arranca uno nuevo."""
+        if self._finish is not None:
+            self._finish(SHUTDOWN_WAIT_SECONDS)
+            self._finish = None
+        if self._connection is not None:
+            self._connection.close()
+            self._connection = None
 
     def send(self, *command) -> None:
         """Manda una orden (ver zapada.mix_host); arranca el proceso la primera vez."""
@@ -106,7 +115,6 @@ class TrackMixer(QObject):
             self._connection.send(command)
         except (BrokenPipeError, OSError) as error:
             logger.error("No se pudo hablar con el proceso del mezclador (%s): %s", command[0], error)
-            self.failed.emit(ErrorInfo("mix-process-ended", detail=str(error)))
 
     def is_started(self) -> bool:
         return self._connection is not None

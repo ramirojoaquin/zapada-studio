@@ -15,13 +15,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from PySide6.QtCore import QPointF, QRectF, QSize
+from PySide6.QtCore import QCoreApplication, QPointF, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import (
     QColor, QFont, QFontMetricsF, QGuiApplication, QImage, QPainter, QRhi, QRhiBuffer, QRhiCommandBuffer, QRhiDepthStencilClearValue,
     QRhiGraphicsPipeline, QRhiSampler, QRhiShaderResourceBinding, QRhiShaderStage, QRhiTexture,
     QRhiVertexInputAttribute, QRhiVertexInputBinding, QRhiVertexInputLayout, QRhiViewport, QShader,
 )
-from PySide6.QtWidgets import QRhiWidget, QWidget
+from PySide6.QtWidgets import QLabel, QRhiWidget, QWidget
 
 logger = logging.getLogger(__name__)
 
@@ -496,6 +496,8 @@ class RhiCanvas(QRhiWidget):
         super().__init__(parent)
         self.setApi(canvas_api())
         self.renderer = QuadRenderer()
+        self._render_error = ""
+        self._error_label: QLabel | None = None
 
     def clear_color(self) -> QColor:
         return QColor(0, 0, 0, 0)
@@ -503,12 +505,72 @@ class RhiCanvas(QRhiWidget):
     def paint_scene(self, batch: QuadBatch, renderer: QuadRenderer) -> None:
         raise NotImplementedError
 
+    def describe_state(self) -> str:
+        """Los datos que explican un error de dibujo en el log (la subclase suma los suyos)."""
+        return ""
+
+    @property
+    def render_error(self) -> str:
+        """El error que dejó al visor sin dibujar, vacío si dibuja bien."""
+        return self._render_error
+
+    def paint_guarded(self, batch: QuadBatch) -> bool:
+        """Llena el cuadro con `paint_scene`. Si falla, lo registra una sola vez con su contexto y deja el visor en
+        estado de error (sin volver a dibujar ni a registrar) hasta `clear_render_error`: un fallo de datos no se
+        repite 30 veces por segundo ni tumba la app."""
+        if self._render_error:
+            return False
+        try:
+            self.paint_scene(batch, self.renderer)
+        except Exception as error:
+            self._render_error = f"{type(error).__name__}: {error}"
+            logger.error("No se pudo dibujar %s (%dx%d, %s): %s", type(self).__name__, self.width(), self.height(),
+                         self.describe_state(), self._render_error, exc_info=True)
+            QTimer.singleShot(0, self._show_render_error)
+            return False
+        return True
+
+    def clear_render_error(self) -> None:
+        """Los datos cambiaron: el visor vuelve a intentar dibujar."""
+        if not self._render_error:
+            return
+        self._render_error = ""
+        if self._error_label is not None:
+            self._error_label.hide()
+        self.update()
+
+    def _show_render_error(self) -> None:
+        if not self._render_error:
+            return
+        if self._error_label is None:
+            message = QCoreApplication.translate(
+                "RhiCanvas", "This viewer could not be drawn. Change the part or the viewer to try again.")
+            label = QLabel(message, self)
+            label.setWordWrap(True)
+            label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            label.setStyleSheet("color: #f87171; background: rgba(0, 0, 0, 170); padding: 12px;")
+            label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+            self._error_label = label
+        self._error_label.setGeometry(self.rect())
+        self._error_label.show()
+        self._error_label.raise_()
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        if self._error_label is not None:
+            self._error_label.setGeometry(self.rect())
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        self.clear_render_error()
+
     def initialize(self, command_buffer: QRhiCommandBuffer) -> None:
         self.renderer.ensure(self.rhi(), self.renderTarget().renderPassDescriptor())
 
     def render(self, command_buffer: QRhiCommandBuffer) -> None:
         batch = QuadBatch()
-        self.paint_scene(batch, self.renderer)
+        if not self.paint_guarded(batch):
+            batch = QuadBatch()
         self.render_batch(command_buffer, batch)
 
     def render_batch(self, command_buffer: QRhiCommandBuffer, batch: QuadBatch, before_draw=None) -> None:
