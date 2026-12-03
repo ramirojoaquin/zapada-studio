@@ -121,6 +121,22 @@ class CompactBar(QFrame):
         return is_handled
 
 
+def settle_layouts(top: QWidget) -> None:
+    """Reacomoda ya, de adentro hacia afuera, los layouts visibles de `top` y sus barras compactas. Cuando cambian
+    muchos textos a la vez (otro idioma), Qt los reacomoda de a un nivel por vuelta del bucle de eventos: mientras
+    tanto los textos nuevos quedan cortados ("Izquierda '", "De...ar") y las barras en el nivel del idioma anterior."""
+    for widget in reversed(top.findChildren(QWidget)):
+        if widget.isWindow() or not widget.isVisible():
+            continue
+        if isinstance(widget, CompactBar):
+            widget.refresh_compact_minimum()
+        elif widget.layout() is not None:
+            widget.layout().invalidate()
+            widget.layout().activate()
+    if top.layout() is not None:
+        top.layout().activate()
+
+
 @dataclass
 class OverflowSlot:
     """Un control que puede pasar al menú Más: el layout de la barra donde vive y su lugar en él."""
