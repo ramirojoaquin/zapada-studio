@@ -181,6 +181,8 @@ DOUBT_QUESTIONS = {
     "oboe": QT_TRANSLATE_NOOP("DataNames", "Is it an oboe or an English horn?"),
     "harmonica": QT_TRANSLATE_NOOP("DataNames", "Is it a harmonica or a melodica?"),
 }
+# El nombre de una cabeza que el modelo no distingue de otras (la ambigua tiene el suyo en DOUBT_NAMES).
+DOUBTFUL_NAME = QT_TRANSLATE_NOOP("DataNames", "{name} (doubtful)")
 # Las frases de las preguntas que se arman con datos: la cabeza que el modelo no distingue y las que oyeron lo mismo.
 INDISTINGUISHABLE_QUESTION = QT_TRANSLATE_NOOP("DataNames", "The model cannot tell {name} from other instruments. "
                                                             "Which one is it?")
@@ -233,6 +235,8 @@ def unit_name(unit: CuratedUnit) -> str:
     entry = TAXONOMY.get(unit.head)
     if entry is not None and unit.name == entry.name:
         return head_name(unit.head, unit.name)
+    if entry is not None and unit.name == f"{entry.name} (dudoso)":
+        return _translate(DOUBTFUL_NAME).format(name=head_name(unit.head))
     return candidate_name(unit.name)
 
 

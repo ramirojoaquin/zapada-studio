@@ -1113,16 +1113,21 @@
     </message>
     <message>
         <location filename="../data_names.py" line="185"/>
+        <source>{name} (doubtful)</source>
+        <translation>{name} (dudoso)</translation>
+    </message>
+    <message>
+        <location filename="../data_names.py" line="187"/>
         <source>The model cannot tell {name} from other instruments. Which one is it?</source>
         <translation>El modelo no distingue {name} de otros instrumentos. ¿Cuál es?</translation>
     </message>
     <message>
-        <location filename="../data_names.py" line="187"/>
+        <location filename="../data_names.py" line="189"/>
         <source>The same sound was detected by heads of other families: {names}.</source>
         <translation>El mismo sonido lo detectaron cabezas de otras familias: {names}.</translation>
     </message>
     <message>
-        <location filename="../data_names.py" line="190"/>
+        <location filename="../data_names.py" line="192"/>
         <source>Concertina</source>
         <translation>Concertina</translation>
     </message>
