@@ -218,13 +218,33 @@ def score_tablature(reference: Reference, instrument: Instrument) -> dict[str, i
             "tab_lowest_fret_right": lowest_right}
 
 
+
 # --- Motor en procesos paralelos ---
 
-def run_engine(tracks: list[Track], jobs: int) -> dict[str, dict]:
-    """Los eventos del motor de cada pista, con `jobs` procesos de 1 hilo que cargan el modelo una vez."""
-    pending: queue.Queue[Track] = queue.Queue()
-    for track in sorted(tracks, key=lambda track: -track.audio.stat().st_size):
-        pending.put(track)
+@dataclass
+class Prepared:
+    """Una pista lista para el motor: su referencia y la ficha elegida."""
+
+    track: Track
+    reference: Reference
+    instrument: Instrument
+
+
+def prepare(tracks: list[Track]) -> list[Prepared]:
+    catalog = load_catalog()
+    prepared = []
+    for track in tracks:
+        reference = track.load_reference()
+        if len(reference.pitches):
+            prepared.append(Prepared(track, reference, choose_instrument(track, reference, catalog)))
+    return prepared
+
+
+def run_engine(prepared: list[Prepared], jobs: int, engine: str, python: Path) -> dict[str, dict]:
+    """Los eventos del motor de cada pista, con `jobs` procesos de 1 hilo que cargan el modelo una vez cada uno."""
+    pending: queue.Queue[Prepared] = queue.Queue()
+    for item in sorted(prepared, key=lambda item: -item.track.audio.stat().st_size):
+        pending.put(item)
     answers: dict[str, dict] = {}
     lock = threading.Lock()
     environment = {**os.environ, "PYTHONWARNINGS": "ignore", "PYTHONPATH": os.pathsep.join(
@@ -232,27 +252,30 @@ def run_engine(tracks: list[Track], jobs: int) -> dict[str, dict]:
     errors: list[str] = []
 
     def serve() -> None:
-        with subprocess.Popen([str(PITCH_PYTHON), str(WORKER), "--threads", "1"], stdin=subprocess.PIPE,
-                              stdout=subprocess.PIPE, text=True, env=environment) as worker:
-            while True:
+        command = [str(python), str(WORKER), "--engine", engine, "--threads", "1"]
+        with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+                              env=environment) as worker:
+            while not errors:
                 try:
-                    track = pending.get_nowait()
+                    item = pending.get_nowait()
                 except queue.Empty:
                     break
-                worker.stdin.write(json.dumps({"key": track.key, "audio": str(track.audio)}) + "\n")
+                request = {"key": item.track.key, "audio": str(item.track.audio),
+                           "low": item.instrument.range_low, "high": item.instrument.range_high}
+                worker.stdin.write(json.dumps(request) + "\n")
                 worker.stdin.flush()
                 line = worker.stdout.readline()
                 if not line:
-                    errors.append(f"{track.key}: el proceso del motor terminó (código {worker.poll()})")
+                    errors.append(f"{item.track.key}: el proceso del motor terminó (código {worker.poll()})")
                     break
                 with lock:
-                    answers[track.key] = json.loads(line)
+                    answers[item.track.key] = json.loads(line)
                     done = len(answers)
-                if done % 25 == 0:
-                    print(f"motor: {done} de {len(tracks)} pistas", file=sys.stderr, flush=True)
+                if done % 50 == 0:
+                    print(f"motor: {done} de {len(prepared)} pistas", file=sys.stderr, flush=True)
             worker.stdin.close()
 
-    threads = [threading.Thread(target=serve) for _ in range(max(1, min(jobs, len(tracks))))]
+    threads = [threading.Thread(target=serve) for _ in range(max(1, min(jobs, len(prepared))))]
     for thread in threads:
         thread.start()
     for thread in threads:
@@ -260,6 +283,20 @@ def run_engine(tracks: list[Track], jobs: int) -> dict[str, dict]:
     if errors:
         raise RuntimeError("; ".join(errors))
     return answers
+
+
+def evaluate(prepared: list[Prepared], answers: dict[str, dict]) -> list[TrackResult]:
+    results = []
+    for item in prepared:
+        answer = answers[item.track.key]
+        notes = apply_app_rules(answer["events"], item.instrument)
+        result = TrackResult(item.track, item.instrument.id, answer["audio_seconds"], answer["seconds"],
+                             score_notes(item.reference, notes),
+                             score_notes(item.reference, events_to_notes(answer["events"])))
+        if item.reference.strings is not None and item.instrument.strings:
+            result.tab = score_tablature(item.reference, item.instrument)
+        results.append(result)
+    return results
 
 
 # --- Resumen ---
@@ -284,22 +321,18 @@ def summarize(results: list[TrackResult], group: Callable[[TrackResult], tuple])
     return rows
 
 
-def evaluate(tracks: list[Track], answers: dict[str, dict]) -> list[TrackResult]:
-    catalog = load_catalog()
-    results = []
-    for track in tracks:
-        reference = track.load_reference()
-        if not len(reference.pitches):
-            continue
-        answer = answers[track.key]
-        instrument = choose_instrument(track, reference, catalog)
-        notes = apply_app_rules(answer["events"], instrument)
-        result = TrackResult(track, instrument.id, answer["audio_seconds"], answer["seconds"],
-                             score_notes(reference, notes), score_notes(reference, events_to_notes(answer["events"])))
-        if reference.strings is not None and instrument.strings:
-            result.tab = score_tablature(reference, instrument)
-        results.append(result)
-    return results
+def build_report(results: list[TrackResult], run: dict) -> dict:
+    return {
+        "run": run,
+        "families": summarize(results, lambda result: (result.track.family, result.track.dataset)),
+        "instruments": summarize(results, lambda result: (result.track.family, result.track.instrument,
+                                                          result.track.dataset)),
+        "categories": summarize(results, lambda result: (result.track.dataset, result.track.category)),
+        "tracks": [{"key": result.track.key, "category": result.track.category, "instrument_id": result.instrument_id,
+                    "audio_seconds": round(result.audio_seconds, 2), "engine_seconds": round(result.engine_seconds, 2),
+                    **{name: round(value, 4) for name, value in result.scores.items()},
+                    "raw_note_f1": round(result.raw_scores["note_f1"], 4), **result.tab} for result in results],
+    }
 
 
 def main(arguments: list[str]) -> int:
@@ -309,36 +342,34 @@ def main(arguments: list[str]) -> int:
     parser.add_argument("--jobs", type=int, default=12, help="procesos del motor (1 hilo cada uno)")
     parser.add_argument("--datasets", default=",".join(DATASET_FINDERS), help="sets a medir, separados por coma")
     parser.add_argument("--limit", type=int, default=0, help="como mucho tantas pistas por set (0: todas)")
+    parser.add_argument("--engine", choices=("basic-pitch", "swift-f0"), default="basic-pitch",
+                        help="basic-pitch es el de la app; swift-f0 solo compara, y solo en monofónicos")
+    parser.add_argument("--engine-python", type=Path, default=PITCH_PYTHON,
+                        help="Python del entorno del motor (para swift-f0, uno con swift-f0, soundfile y soxr)")
     options = parser.parse_args(arguments)
     tracks: list[Track] = []
     for name in options.datasets.split(","):
         found = list(DATASET_FINDERS[name](options.datasets_dir / name))
         tracks += found[:options.limit] if options.limit else found
-    print(f"{len(tracks)} pistas, {options.jobs} procesos del motor", file=sys.stderr, flush=True)
+    prepared = prepare(tracks)
+    if options.engine != "basic-pitch":
+        prepared = [item for item in prepared if transcription_mode(item.instrument) == MONOPHONIC]
+    print(f"{len(prepared)} pistas, {options.jobs} procesos de {options.engine}", file=sys.stderr, flush=True)
     started, cpu_before = time.monotonic(), os.times()
-    answers = run_engine(tracks, options.jobs)
+    answers = run_engine(prepared, options.jobs, options.engine, options.engine_python)
     wall_seconds, cpu_after = time.monotonic() - started, os.times()
     cpu_seconds = (cpu_after.children_user - cpu_before.children_user
                    + cpu_after.children_system - cpu_before.children_system)
-    results = evaluate(tracks, answers)
+    results = evaluate(prepared, answers)
     audio_minutes = sum(result.audio_seconds for result in results) / 60
-    run = {"tracks": len(results), "audio_minutes": round(audio_minutes, 1), "jobs": options.jobs,
-           "wall_seconds": round(wall_seconds, 1), "cpu_seconds": round(cpu_seconds, 1),
+    run = {"engine": options.engine, "tracks": len(results), "audio_minutes": round(audio_minutes, 1),
+           "jobs": options.jobs, "wall_seconds": round(wall_seconds, 1), "cpu_seconds": round(cpu_seconds, 1),
            "busy_cores": round(cpu_seconds / wall_seconds, 1),
            "wall_seconds_per_audio_minute": round(wall_seconds / audio_minutes, 3),
+           "engine_seconds_per_audio_minute": round(sum(r.engine_seconds for r in results) / audio_minutes, 3),
            "peak_rss_mb_per_worker": round(max(answer["peak_rss_mb"] for answer in answers.values())),
            "model_load_seconds": round(max(answer["load_seconds"] for answer in answers.values()), 3)}
-    report = {
-        "run": run,
-        "families": summarize(results, lambda result: (result.track.family, result.track.dataset)),
-        "instruments": summarize(results, lambda result: (result.track.family, result.track.instrument,
-                                                          result.track.dataset)),
-        "categories": summarize(results, lambda result: (result.track.dataset, result.track.category)),
-        "tracks": [{"key": result.track.key, "instrument_id": result.instrument_id,
-                    "audio_seconds": round(result.audio_seconds, 2), "engine_seconds": round(result.engine_seconds, 2),
-                    **{name: round(value, 4) for name, value in result.scores.items()},
-                    "raw_note_f1": round(result.raw_scores["note_f1"], 4), **result.tab} for result in results],
-    }
+    report = build_report(results, run)
     options.output.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(run, ensure_ascii=False), file=sys.stderr)
     for row in report["families"]:
