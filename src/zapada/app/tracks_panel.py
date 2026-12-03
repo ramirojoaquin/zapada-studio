@@ -31,6 +31,7 @@ DEFAULT_VOLUME_PERCENT = TrackSettings().volume_percent
 ROW_ICON_SIZE = 18
 UNIT_ICON_SIZE = 14
 CHILD_DOT_SIZE = 8
+CARET_SIZE = 20
 MUTE_SOLO_SIZE = QSize(22, 22)
 VOLUME_WIDTH = 56
 
@@ -123,7 +124,10 @@ class TrackRow(QFrame):
     notes_requested = Signal(str)
     options_requested = Signal(str)
 
-    def __init__(self, node: TrackNode, has_options: bool = False, parent: QWidget | None = None) -> None:
+    def __init__(self, node: TrackNode, has_options: bool = False, reserves_options: bool = False,
+                 parent: QWidget | None = None) -> None:
+        """`reserves_options`: la fila deja el lugar del menú de opciones aunque no lo tenga, para que M, S y volumen
+        queden en columna con las filas que sí lo tienen."""
         super().__init__(parent)
         self.node = node
         self.setObjectName("TrackRow")
@@ -131,7 +135,8 @@ class TrackRow(QFrame):
         color = node_color(node)
         self.expand_button: IconButton | None = None
         if node.children:
-            self.expand_button = IconButton("ph.caret-right", self._expand_tooltip, is_checkable=True, size=20)
+            self.expand_button = IconButton("ph.caret-right", self._expand_tooltip, is_checkable=True,
+                                            size=CARET_SIZE)
             self.expand_button.setObjectName("ExpandButton")
             self.expand_button.toggled.connect(self._on_expand_toggled)
         self.icon_label = QLabel()
@@ -165,7 +170,7 @@ class TrackRow(QFrame):
         self.options_button: IconButton | None = None
         if has_options:
             self.options_button = IconButton("ph.dots-three-vertical", lambda: self.tr("What was found in Other"),
-                                             size=20)
+                                             size=CARET_SIZE)
             self.options_button.setObjectName("TrackOptions")
             self.options_button.clicked.connect(lambda: self.options_requested.emit(self.node.id))
         texts = QVBoxLayout()
@@ -178,13 +183,14 @@ class TrackRow(QFrame):
         texts.addLayout(name_row)
         texts.addWidget(self.detail_label)
         layout = QHBoxLayout(self)
+        # Cada nivel de hijas entra un poco más (las de una familia curada quedan corridas bajo su flecha).
         indent = theme.SPACE_1 if node.parent is None else theme.SPACE_5 + (node.depth() - 1) * theme.SPACE_3
         layout.setContentsMargins(indent, 3, theme.SPACE_1, 3)
         layout.setSpacing(theme.SPACE_1)
         if self.expand_button is not None:
             layout.addWidget(self.expand_button)
         elif node.parent is None:
-            layout.addSpacing(20 + theme.SPACE_1)
+            layout.addSpacing(CARET_SIZE + theme.SPACE_1)
         layout.addWidget(self.icon_label)
         layout.addSpacing(2)
         layout.addLayout(texts, 1)
@@ -194,6 +200,8 @@ class TrackRow(QFrame):
         layout.addWidget(self.notes_button)
         if self.options_button is not None:
             layout.addWidget(self.options_button)
+        elif reserves_options:
+            layout.addSpacing(CARET_SIZE + theme.SPACE_1)
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.mute_button.toggled.connect(lambda checked: self.mute_toggled.emit(self.node.id, checked))
         self.solo_button.toggled.connect(lambda checked: self.solo_toggled.emit(self.node.id, checked))
@@ -348,9 +356,10 @@ class TracksPanel(QWidget):
         self.rows = {}
         self.tree = tree
         self.curation = curation
+        with_options = {node.id for node in walk(tree)
+                        if node.unit is not None or (curation is not None and curation.fold_of(node.id) is not None)}
         for position, node in enumerate(walk(tree)):
-            has_options = node.unit is not None or (curation is not None and curation.fold_of(node.id) is not None)
-            row = TrackRow(node, has_options)
+            row = TrackRow(node, node.id in with_options, bool(with_options))
             row.mute_toggled.connect(self.mute_requested)
             row.solo_toggled.connect(self.solo_requested)
             row.volume_changed.connect(self.volume_requested)
@@ -480,7 +489,7 @@ class TracksPanel(QWidget):
         if unit.is_doubtful:
             return lambda: self.tr("Doubtful: answer the question below")
         if not unit.is_confirmed:
-            return lambda: self.tr("Found: calculated, may be wrong")
+            return lambda: self.tr("Calculated, may be wrong")
         if node.children:
             return lambda: self.tr("{count} instruments").format(count=len(node.children))
         if unit.is_recovered:
