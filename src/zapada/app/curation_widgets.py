@@ -40,18 +40,18 @@ class QuestionCard(QFrame):
         self.unit = unit
         self.setObjectName("QuestionCard")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
-        title = QLabel()
-        bind_text(title, lambda: unit_name(unit))
-        title.setObjectName("TrackName")
-        question = QLabel()
-        bind_text(question, lambda: unit_question(unit))
-        question.setObjectName("TrackDetail")
-        question.setWordWrap(True)
+        self.title_label = QLabel()
+        bind_text(self.title_label, lambda: unit_name(unit))
+        self.title_label.setObjectName("TrackName")
+        self.question_label = QLabel()
+        bind_text(self.question_label, lambda: unit_question(unit))
+        self.question_label.setObjectName("TrackDetail")
+        self.question_label.setWordWrap(True)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_2, theme.SPACE_2, theme.SPACE_2, theme.SPACE_2)
         layout.setSpacing(theme.SPACE_1)
-        layout.addWidget(title)
-        layout.addWidget(question)
+        layout.addWidget(self.title_label)
+        layout.addWidget(self.question_label)
         self.buttons: dict[str, QPushButton] = {}
         for candidate in unit.candidates:
             button = make_button(lambda name=candidate: candidate_name(name),

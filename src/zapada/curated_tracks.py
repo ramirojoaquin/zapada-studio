@@ -12,7 +12,8 @@ from datetime import datetime
 from functools import cache
 from pathlib import Path
 
-from zapada.curation import AMBIGUOUS, CURATION_VERSION, TAXONOMY
+from zapada.curation import (AMBIGUOUS, CURATION_VERSION, QUESTION_AMBIGUOUS, TAXONOMY, DoubtQuestion,
+                             parse_question)
 from zapada.errors import CodedError
 from zapada.mix_state import CuratedMix
 from zapada.stems import OTHERS_STEM
@@ -52,7 +53,7 @@ class CuratedUnit:
     instrument: str | None = None
     instruments: tuple[str, ...] = ()
     is_doubtful: bool = False
-    question: str = ""
+    question: DoubtQuestion | None = None
     candidates: tuple[str, ...] = ()
     is_confirmed: bool = False
     is_recovered: bool = False
@@ -195,7 +196,7 @@ def _make_unit(track: dict, file: str, parent: str, decisions: _Decisions, is_re
     return CuratedUnit(
         key=key, name=name, head=head, family=str(track["family"]), file=file, parent=parent,
         level_db=float(track["level_db"]), instrument=instruments[0] if instruments else None, instruments=instruments,
-        is_doubtful=is_doubtful, question=str(track.get("question") or "") if is_doubtful else "",
+        is_doubtful=is_doubtful, question=parse_question(track.get("question")) if is_doubtful else None,
         candidates=tuple(track.get("candidates") or ()) if is_doubtful else (),
         is_confirmed=key in decisions.confirmed or (is_recovered and not is_doubtful), is_recovered=is_recovered,
         also_in=tuple(track.get("also_in") or ()), children=children, is_subdivided_by_default=is_subdivided_by_default)
@@ -209,7 +210,7 @@ def _recovered_track(discarded: dict) -> dict:
     ambiguity = AMBIGUOUS.get(head)
     return {"key": discarded["key"], "head": head, "name": ambiguity["name"] if ambiguity else _head_name(head),
             "family": entry.family if entry is not None else "generic", "level_db": discarded["level_db"],
-            "doubtful": ambiguity is not None, "question": ambiguity["question"] if ambiguity else None,
+            "doubtful": ambiguity is not None, "question": DoubtQuestion(QUESTION_AMBIGUOUS, head).to_dict() if ambiguity else None,
             "candidates": ambiguity["candidates"] if ambiguity else []}
 
 

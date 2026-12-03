@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -286,8 +287,70 @@ def name_cluster(members: list[str], heads: dict[str, Head], matrix: dict[tuple[
     return max(members, key=lambda key: (depth(heads[key].head), heads[key].level_db))
 
 
+QUESTION_AMBIGUOUS = "ambiguous-head"
+QUESTION_INDISTINGUISHABLE = "indistinguishable-head"
+QUESTION_TEXT = "text"
+
+# Frases que escribían las curaciones anteriores (la pregunta guardada como oración en español): solo sirven para
+# reconocerlas al leer un curation.json viejo y pasarlas a datos.
+_LEGACY_MIXED_SUFFIX = re.compile(r" El mismo sonido lo detectaron cabezas de otras familias: (.+)\.$")
+_LEGACY_INDISTINGUISHABLE = re.compile(r"^El modelo no distingue (.+) de otros instrumentos\. ¿Cuál es\?$")
+
+
+@dataclass(frozen=True)
+class DoubtQuestion:
+    """La pregunta de una pista dudosa como dato, no como oración: la interfaz arma la frase en su idioma.
+
+    `kind` es QUESTION_AMBIGUOUS (la cabeza `head` está en AMBIGUOUS y su pregunta es la de la tabla),
+    QUESTION_INDISTINGUISHABLE (el modelo no distingue `head` de otros instrumentos) o QUESTION_TEXT (una oración
+    guardada que no se reconoció: se muestra tal cual en `text`). `mixed_with` son las cabezas de otras familias que
+    detectaron el mismo sonido."""
+
+    kind: str
+    head: str = ""
+    mixed_with: tuple[str, ...] = ()
+    text: str = ""
+
+    def to_dict(self) -> dict:
+        if self.kind == QUESTION_TEXT:
+            return {"type": self.kind, "text": self.text}
+        return {"type": self.kind, "head": self.head, "mixed_with": list(self.mixed_with)}
+
+
+def parse_question(raw: dict | str | None) -> DoubtQuestion | None:
+    """La pregunta de un curation.json: el formato de datos, o la oración en español de los archivos anteriores (se
+    reconoce por sus frases conocidas; si no se reconoce queda como texto). None si no hay pregunta."""
+    if not raw:
+        return None
+    if isinstance(raw, dict):
+        kind = raw["type"]
+        if kind == QUESTION_TEXT:
+            return DoubtQuestion(kind, text=str(raw["text"]))
+        if kind not in (QUESTION_AMBIGUOUS, QUESTION_INDISTINGUISHABLE):
+            raise ValueError(f"tipo de pregunta desconocido {kind!r}")
+        return DoubtQuestion(kind, str(raw["head"]), tuple(str(head) for head in raw.get("mixed_with") or ()))
+    sentence = str(raw)
+    heads_by_name = {entry.name: head for head, entry in TAXONOMY.items()}
+    mixed: list[str] = []
+    base = sentence
+    suffix = _LEGACY_MIXED_SUFFIX.search(sentence)
+    if suffix:
+        mixed = [heads_by_name.get(name) for name in suffix.group(1).split(", ")]
+        base = sentence[:suffix.start()]
+    if None not in mixed:
+        for head, ambiguity in AMBIGUOUS.items():
+            if base == ambiguity["question"]:
+                return DoubtQuestion(QUESTION_AMBIGUOUS, head, tuple(mixed))
+        generic = _LEGACY_INDISTINGUISHABLE.match(base)
+        head = next((key for key, entry in TAXONOMY.items() if generic and entry.name.lower() == generic.group(1)), None)
+        if head is not None:
+            return DoubtQuestion(QUESTION_INDISTINGUISHABLE, head, tuple(mixed))
+    return DoubtQuestion(QUESTION_TEXT, text=sentence)
+
+
 def assess_doubt(members: list[str], name_key: str, heads: dict[str, Head]) -> dict | None:
-    """Pregunta al usuario si la cabeza es ambigua o si el grupo mezcla instrumentos de familias distintas."""
+    """Pregunta al usuario si la cabeza es ambigua o si el grupo mezcla instrumentos de familias distintas. La
+    pregunta es un DoubtQuestion; los candidatos y el nombre guardado siguen en español."""
     name_head = heads[name_key].head
     others = [heads[key].head for key in members if key != name_key]
     mixed = [head for head in others if not is_related(head, name_head) and TAXONOMY[head].group != TAXONOMY[name_head].group
@@ -295,20 +358,19 @@ def assess_doubt(members: list[str], name_key: str, heads: dict[str, Head]) -> d
     ambiguity = AMBIGUOUS.get(name_head)
     if ambiguity is None and not mixed:
         return None
+    mixed = list(dict.fromkeys(mixed))
     if ambiguity:
         candidates = list(ambiguity["candidates"])
-        question, name = ambiguity["question"], ambiguity["name"]
+        kind, name = QUESTION_AMBIGUOUS, ambiguity["name"]
     else:
         candidates = [TAXONOMY[name_head].name]
-        question = f"El modelo no distingue {TAXONOMY[name_head].name.lower()} de otros instrumentos. ¿Cuál es?"
-        name = f"{TAXONOMY[name_head].name} (dudoso)"
+        kind, name = QUESTION_INDISTINGUISHABLE, f"{TAXONOMY[name_head].name} (dudoso)"
     for head in mixed:
         label = TAXONOMY[head].name
         if label not in candidates:
             candidates.append(label)
-    if mixed:
-        question += " El mismo sonido lo detectaron cabezas de otras familias: " + ", ".join(TAXONOMY[h].name for h in dict.fromkeys(mixed)) + "."
-    return {"name": name, "question": question, "candidates": candidates, "mixed_with": list(dict.fromkeys(mixed))}
+    return {"name": name, "question": DoubtQuestion(kind, name_head, tuple(mixed)), "candidates": candidates,
+            "mixed_with": mixed}
 
 
 # ---------------------------------------------------------------- subdivisión
@@ -401,7 +463,7 @@ def track_dict(cluster: Cluster, heads: dict[str, Head], doubt: dict | None) -> 
         "active_seconds": head.active_seconds,
         "active_pct": head.active_pct,
         "doubtful": doubt is not None,
-        "question": doubt["question"] if doubt else None,
+        "question": doubt["question"].to_dict() if doubt else None,
         "candidates": doubt["candidates"] if doubt else [],
         "aliases": cluster.aliases,
     }
