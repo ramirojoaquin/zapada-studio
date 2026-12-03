@@ -22,6 +22,7 @@ from zapada.app.settings import AppSettings
 from zapada.app.work_view import WorkView
 from zapada.mix_state import MixPreset, MixState, PartMode, TrackSettings, YourPart, load_mix_state, save_mix_state
 from zapada.notes_io import write_notes_file
+from zapada.track_notes import record_track, track_notes_file, write_track_notes
 from zapada.track_tree import CatalogInstrument
 from zapada.work import WorkPaths
 
@@ -185,6 +186,16 @@ def test_band_work_shows_its_chips_rail_section_and_play_along(qtbot, window, tm
     # TRK-08: recién abierta suena todo, con Yo toco apagado.
     assert player(window).state.is_your_part_enabled is False
     assert player(window).calls == [("open_mix", "banda")]
+
+
+def test_the_notes_chip_names_vocals_when_the_lead_vocals_have_notes(qtbot, window, tmp_path):
+    """La voz se transcribe en la voz principal (lead_vocals): el chip nombra a Voces, como hace con el piano."""
+    root = make_band_work(tmp_path / "banda")
+    paths = WorkPaths(root)
+    write_track_notes(track_notes_file(paths, "lead_vocals"), "track-lead_vocals", NOTES, None)
+    record_track(paths, "lead_vocals", {"instrument": "tenor", "notes": len(NOTES)})
+    open_work(qtbot, window, root)
+    assert mix(window).chips.notes_chip.text() == "Notes: vocals, piano"
 
 
 def test_chips_open_the_tracks_panel_the_roll_and_the_score(qtbot, window, tmp_path):

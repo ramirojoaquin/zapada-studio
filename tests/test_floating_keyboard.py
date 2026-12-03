@@ -122,6 +122,26 @@ def test_transporte_se_compacta_en_pantallas_angostas(qtbot):
     assert barra.controls_row.minimumSize().width() <= 900 or barra.compact_level == 3
 
 
+def test_transporte_se_compacta_si_un_rotulo_crece_sin_cambiar_el_ancho(qtbot):
+    """El texto del loop agranda la fila sin un cambio de tamaño de la barra: igual se compacta y nada se pisa."""
+    from zapada.app.transport import TransportBar
+    barra = TransportBar(PlaybackClock())
+    qtbot.addWidget(barra)
+    barra.resize(2400, 64)
+    barra.show()
+    qtbot.waitExposed(barra)
+    qtbot.wait(50)
+    margenes = barra.layout().contentsMargins()
+    barra.resize(barra._row_minimum_width() + margenes.left() + margenes.right() + 20, 64)
+    qtbot.waitUntil(lambda: barra.width() < 2400)
+    assert barra.compact_level == 0
+    barra.set_loop(30.0, 38.0)
+    disponible = barra.width() - margenes.left() - margenes.right()
+    qtbot.waitUntil(lambda: barra.compact_level > 0, timeout=2000)
+    assert barra._row_minimum_width() <= disponible
+    assert barra.time_label.geometry().right() < barra.speed_control.geometry().left()
+
+
 def test_teclado_flotante_solo_en_pantalla_completa_separada(qtbot):
     from zapada.app.stage import Stage
     escenario = Stage(video_stand_in(), PlaybackClock())

@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QPoint, QSettings, Qt
-from PySide6.QtGui import QContextMenuEvent
+from PySide6.QtGui import QContextMenuEvent, QIcon
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 
@@ -326,3 +326,23 @@ def test_la_tablatura_lee_el_bajo_y_los_visores_vuelven_al_reabrir(qtbot, window
     open_work(qtbot, window, root)
     assert view.tablature_instrument_id == "ukulele" and combo.currentData() == "ukulele"
     assert stage.panes["tablature"].isVisible() and view.tablature.tuning == load_catalog().get("ukulele").strings
+
+
+def test_un_aviso_largo_se_recorta_en_la_barra_sin_ensancharla(qtbot):
+    """El aviso de un visor (el saxo sugerido, la octava corrida) no puede pedir más ancho: antes una barra de Keys con
+    su aviso pedía 1549 px y la ventana con la barra lateral abierta no bajaba de 1918 px."""
+    from zapada.app.stage import ViewerBar
+    bar = ViewerBar()
+    qtbot.addWidget(bar)
+    bar.set_part("Saxo", QIcon())
+    bar.set_viewer("Keys", QIcon())
+    width_without_notice = bar.minimumSizeHint().width()
+    notice = "Suggested: alto saxophone (calculated, may have errors) · Octave shift +1: the part does not fit " * 3
+    bar.set_notice(notice)
+    bar.resize(500, 40)
+    bar.show()
+    assert bar.notice_label.isVisible()
+    assert bar.minimumSizeHint().width() <= width_without_notice + 60
+    assert bar.notice_label.toolTip() == notice and bar.notice_label.text() == notice
+    bar.set_notice("")
+    assert not bar.notice_label.isVisible()
