@@ -2,8 +2,8 @@
 sirve, la parte del usuario y el visor que se suma al dividir."""
 from zapada.app.view_state import StageSlot
 from zapada.app.viewer_catalog import (
-    REASON_ALREADY_SHOWN, REASON_NEEDS_PITCHES, is_main_part, native_viewer, resolve_part, split_viewer,
-    tablature_instrument, user_track, viewer_block_reason, viewer_choices,
+    REASON_ALREADY_SHOWN, REASON_NEEDS_HITS, REASON_NEEDS_PITCHES, is_main_part, native_viewer, resolve_part,
+    split_viewer, tablature_instrument, user_track, viewer_block_reason, viewer_choices,
 )
 from zapada.parts import Part
 
@@ -19,21 +19,24 @@ PARTS = [part("piano", "piano"), part("bass", "bass-4-string"), part("drums", "d
 def test_cada_familia_tiene_su_visor_nativo():
     assert native_viewer("piano") == "piano"
     assert native_viewer("guitar") == "tablature" and native_viewer("bass-4-string") == "tablature"
-    assert native_viewer("alto-sax") == "staff" and native_viewer("tenor") == "staff"
-    assert native_viewer("drum-kit") == "roll"
+    assert native_viewer("alto-sax") == "staff" and native_viewer("tenor") == "voice"
+    assert native_viewer("drum-kit") == "drum-kit"
     assert native_viewer("roll") == "roll" and native_viewer("instrumento-que-no-existe") == "roll"
     assert native_viewer("synthesizer") == "piano"
 
 
 def test_la_melodia_del_saxo_se_lee_en_tablatura_y_la_bateria_no():
-    """La aceptación de VIS-04: el saxo en la tablatura de guitarra; la batería, gris con su motivo."""
+    """La aceptación de VIS-04: el saxo en la tablatura de guitarra; el visor de batería, gris con su motivo; la
+    batería, en su visor y en el rollo, y los visores con altura grises para ella."""
     saxo = viewer_choices("alto-sax")
     assert saxo[0].viewer == "staff" and saxo[0].is_native
-    assert [choice.viewer for choice in saxo[1:]] == ["piano", "roll", "tablature"]
-    assert all(choice.is_available for choice in saxo)
+    assert [choice.viewer for choice in saxo[1:]] == ["piano", "roll", "tablature", "drum-kit", "voice", "karaoke"]
+    assert {choice.viewer for choice in saxo if not choice.is_available} == {"drum-kit"}
+    assert {choice.viewer: choice for choice in saxo}["drum-kit"].reason == REASON_NEEDS_HITS
     bateria = {choice.viewer: choice for choice in viewer_choices("drum-kit")}
-    assert bateria["roll"].is_native and bateria["roll"].is_available
-    for viewer in ("piano", "staff", "tablature"):
+    assert bateria["drum-kit"].is_native and bateria["drum-kit"].is_available
+    assert bateria["roll"].is_available and bateria["karaoke"].is_available
+    for viewer in ("piano", "staff", "tablature", "voice"):
         assert bateria[viewer].reason == REASON_NEEDS_PITCHES and not bateria[viewer].is_available
     assert viewer_block_reason("roll", "drum-kit") == ""
 

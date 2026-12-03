@@ -40,6 +40,7 @@ from zapada.app.shortcuts import SHORTCUTS_BY_ID, translated
 from zapada.app.live_text import Text, bind_text, translate
 from zapada.app.notes_statistics import compute_statistics
 from zapada.app.sidebar import Sidebar
+from zapada.app.song_viewers import SongViewers
 from zapada.app.sounding_notes import TRANSCRIBED_SOURCES
 from zapada.app.spectrogram import SpectrogramTiles
 from zapada.app.stage import KEYBOARD_MODES, PIANO_PARTS, STAGE_PARTS, Stage
@@ -53,7 +54,8 @@ from zapada.app.view_state import (
     write_view_file,
 )
 from zapada.app.viewer_catalog import (
-    PIANO_VIEWER, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, find_instrument, is_main_part, tablature_instrument,
+    DRUM_VIEWER, KARAOKE_VIEWER, PIANO_VIEWER, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, VOICE_VIEWER,
+    find_instrument, is_main_part, tablature_instrument,
 )
 from zapada.app.viewer_menus import part_label
 from zapada.app.live_text import on_language_change
@@ -157,6 +159,7 @@ class WorkView(QWidget):
         self.tablature_instrument_id = ""
         self._tab_key: tuple | None = None
         self._tab_shift = 0
+        self._first_index: HandNoteIndex | None = None
         self._my_track = ""
         self._loop_range: tuple[float, float] | None = None
         self.keyboard = self.stage.keyboard
@@ -187,6 +190,7 @@ class WorkView(QWidget):
         # El reproductor de la mezcla es el de la obra; las pruebas de la interfaz pasan un doble por mix_player_factory.
         self.mix = MixSection(self.controller if mix_player_factory is None else mix_player_factory(self), self)
         self.stage_slots = StageSlots(self.stage, queue, self._play_along_track, self.work_title, self)
+        self.song_viewers = SongViewers(self.stage, self.settings, self)
         self.split_save_timer = QTimer(self)
         self.split_save_timer.setSingleShot(True)
         self.split_save_timer.setInterval(SPLIT_SAVE_DELAY_MS)
@@ -333,6 +337,11 @@ class WorkView(QWidget):
         slots.message_posted.connect(self.message_posted)
         self.generic_roll.seek_requested.connect(controller.seek)
         self.tablature.seek_requested.connect(controller.seek)
+        self.stage.drums.seek_requested.connect(controller.seek)
+        self.stage.voice.seek_requested.connect(controller.seek)
+        self.song_viewers.options_changed.connect(self._save_view_settings)
+        self.song_viewers.staff_offset_changed.connect(self._apply_staff_transpose)
+        self.song_viewers.message_posted.connect(self.message_posted)
         self.stage.roll_options.zoom_in_button.clicked.connect(lambda: self.generic_roll.zoom(1))
         self.stage.roll_options.zoom_out_button.clicked.connect(lambda: self.generic_roll.zoom(-1))
         tablature_zoom = self.stage.tablature_options.zoom
@@ -435,6 +444,8 @@ class WorkView(QWidget):
             "toggle_split": self.stage_slots.toggle_split,
             "choose_part": lambda: self.stage_slots.show_part_menu(),
             "back_to_my_part": lambda: self.stage_slots.back_to_my_part(),
+            "toggle_karaoke": lambda: self.stage_slots.toggle_viewer(KARAOKE_VIEWER),
+            "karaoke_settings": self.song_viewers.show_karaoke_settings,
         })
         for key, _icon, action_id in SIDEBAR_PAGES:
             actions[action_id] = lambda name=key: self.sidebar.show_page(name)
@@ -523,10 +534,11 @@ class WorkView(QWidget):
         """Todo lo que se ve sigue al audio: rollo, cascada, teclados y rango de la barra de estadísticas."""
         self.roll.set_transpose(semitones)
         self.generic_roll.set_transpose(semitones)
-        self.score_view.set_transpose(semitones)
+        self._apply_staff_transpose()
         for widget in (*self.stage.visual_widgets(), self.stage.floating_keyboard.keyboard):
             widget.set_transpose(semitones)
         self._apply_tablature()
+        self._apply_song_viewers()
         if not self.statistics_bar.shows_message():
             self.refresh_statistics()
 
@@ -551,6 +563,7 @@ class WorkView(QWidget):
             "toggle_roll": self._is_piano_part_on_stage("roll"),
             "toggle_score": STAFF_VIEWER in self.stage.shown_viewers(),
             "toggle_split": len(self.stage.slots) > 1,
+            "toggle_karaoke": KARAOKE_VIEWER in self.stage.shown_viewers(),
             "toggle_sidebar": not self.sidebar.is_collapsed(),
             "toggle_fullscreen": self.is_fullscreen,
             "keyboard_placement_hidden": self.settings.fullscreen_keyboard == "hidden",
@@ -659,6 +672,7 @@ class WorkView(QWidget):
         self.tablature_instrument_id = view.tablature_instrument if find_instrument(view.tablature_instrument) else ""
         self._tab_key = None
         self.stage_slots.open_work(self.paths.root, view.stage_slots)
+        self.song_viewers.set_options(view.viewer_options)
         self.notes_check.blockSignals(True)
         self.notes_check.setChecked(view.is_notes_visible)
         self.notes_check.blockSignals(False)
@@ -697,6 +711,7 @@ class WorkView(QWidget):
         self.view_settings.stage_slots = self.stage.slots
         self.view_settings.split_sizes = self.stage.split_sizes() or self.view_settings.split_sizes
         self.view_settings.tablature_instrument = self.tablature_instrument_id
+        self.view_settings.viewer_options = self.song_viewers.options
         self.view_settings.roll_mode = self.stage.roll_mode
         self.view_settings.is_notes_visible = self.notes_check.isChecked()
         self.view_settings.is_statistics_visible = self.stage.roll_toolbar.statistics_action.isChecked()
@@ -806,6 +821,7 @@ class WorkView(QWidget):
             self.generic_roll.update()
         if self.stage.is_viewer_shown(TABLATURE_VIEWER):
             self.tablature.update()
+        self.song_viewers.repaint()
         if self.stage.is_part_shown("keyboard"):
             self.keyboard.update()
         if self.stage.overlay_keyboard.isVisible():
@@ -875,16 +891,20 @@ class WorkView(QWidget):
         self.set_roll_mode(modes[(modes.index(self.stage.roll_mode) + 1) % len(modes)])
 
     def _update_measures(self) -> None:
-        """Líneas de compás en las notas que caen: los compases marcados a mano o, si no hay, el mapa de tempo."""
+        """Líneas de compás en las notas que caen y regla de la batería: los compases marcados a mano o, si no hay,
+        el mapa de tempo."""
         downbeats = [] if self.markers is None else [beat.time for beat in self.markers.data.downbeats]
         if downbeats or self.paths is None:
             self.falling.set_measures(downbeats)
+            self.stage.drums.set_measure_times(np.array(downbeats, dtype=np.float64))
             return
         loaded = self._note_cache.get(self.source_combo.currentText())
         if loaded is None:
             self.falling.set_measures([])
+            self.stage.drums.set_measure_times(np.zeros(0))
             return
         self.falling.set_measures(loaded.measure_times, loaded.measure_numbers)
+        self.stage.drums.set_measure_times(loaded.measure_times)
 
     def add_marker_here(self, ask_label: bool = False) -> None:
         if self.markers is None:
@@ -1340,7 +1360,10 @@ class WorkView(QWidget):
             self.score_view.set_notes_source(self._track_index(staff_part), True, [])
         roll_part = self.stage_slots.part_of(ROLL_VIEWER)
         self.generic_roll.set_layers(layers if is_main_part(roll_part) else self._track_layers(roll_part))
+        if self.song_viewers.set_staff_part(staff_part):
+            self._apply_staff_transpose()
         self._apply_tablature()
+        self._apply_song_viewers()
         self._update_live_notes()
         self.wait_session.set_notes(first)
         self.refresh_statistics()
@@ -1378,6 +1401,18 @@ class WorkView(QWidget):
         self.stage.tablature_options.set_instrument(instrument.id)
         self._update_notices()
 
+    def _apply_staff_transpose(self) -> None:
+        """El pentagrama se corre como el audio y, con altura escrita, lo que pide la ficha de su parte (VIS-18)."""
+        self.score_view.set_transpose(self.controller.transpose_semitones + self.song_viewers.staff_offset())
+
+    def _apply_song_viewers(self) -> None:
+        """Batería, voz y karaoke con la parte de su lugar (la del piano o la mezcla se lee de la fuente elegida)."""
+        parts = {viewer: self.stage_slots.part_of(viewer) for viewer in (DRUM_VIEWER, VOICE_VIEWER)}
+        indexes = {viewer: self._first_index if is_main_part(part) else self._track_index(part)
+                   for viewer, part in parts.items()}
+        self.song_viewers.apply(self.paths, parts, indexes, self.controller.transpose_semitones)
+        self._update_notices()
+
     def _update_notices(self) -> None:
         """El aviso de cada visor en su barra: la octava corrida de la tablatura (VIS-06) o una parte sin notas."""
         for viewer in self.stage.shown_viewers():
@@ -1388,6 +1423,8 @@ class WorkView(QWidget):
             elif viewer == TABLATURE_VIEWER and self._tab_shift:
                 text = self.tr("Octave shift {octaves:+d}: some notes do not fit this instrument").format(
                     octaves=self._tab_shift)
+            else:
+                text = self.song_viewers.notice(viewer)
             self.stage.panes[viewer].bar.set_notice(text)
 
     def _update_live_notes(self) -> None:

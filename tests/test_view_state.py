@@ -108,7 +108,10 @@ def test_los_visores_del_escenario_y_su_proporcion_van_y_vuelven(tmp_path):
     write_view_file(path, settings)
     document = json.loads(path.read_text(encoding="utf-8"))
     assert document["stage"] == {"slots": [{"viewer": "tablature", "part": "bass"}, {"viewer": "piano", "part": ""}],
-                                 "split_sizes": [420, 300], "tablature_instrument": ""}
+                                 "split_sizes": [420, 300], "tablature_instrument": "",
+                                 "options": {"drum-kit": {"layout": "lanes", "hidden_lanes": []},
+                                             "voice": {"lyrics": True, "original_curve": True},
+                                             "staff": {"pitch": "written"}}}
     assert read_view_file(path) == settings
 
 

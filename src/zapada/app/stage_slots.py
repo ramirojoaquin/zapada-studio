@@ -173,7 +173,9 @@ class StageSlots(QObject):
         if len(slots) >= MAX_STAGE_SLOTS:
             self.set_slots(slots[:1])
         elif slots:
-            self.set_slots(slots + [StageSlot(split_viewer(self.slots), slots[0].part)])
+            part = self.part_of(slots[0].viewer)
+            instrument = part.instrument if part is not None else "piano"
+            self.set_slots(slots + [StageSlot(split_viewer(self.slots, instrument), slots[0].part)])
         else:
             self.set_slots([StageSlot(split_viewer(()))])
 

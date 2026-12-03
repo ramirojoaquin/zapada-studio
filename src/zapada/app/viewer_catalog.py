@@ -1,7 +1,9 @@
 """Qué visor muestra cada parte (VIS-04), sin interfaz: el nativo de su instrumento primero y después los demás para
 "leer en otro instrumento", con el motivo de los que no sirven para esa parte.
 
-Los visores de hoy son los del escenario (`view_state.VIEWERS`): piano, pentagrama, rollo y tablatura. El nativo sale
+Los visores de hoy son los del escenario (`view_state.VIEWERS`): piano, pentagrama, rollo, tablatura, batería, voz y
+karaoke. El karaoke muestra la letra de la obra y sirve para cualquier parte; la batería, solo para las partes sin
+altura (sus golpes), y los demás, solo para las partes con altura. El nativo sale
 de la familia del instrumento de la parte (`NATIVE_VIEWER_BY_FAMILY`). Punto de extensión de F9: cada visor de
 familia nuevo (guitarra, bajo, saxo, batería, ...) suma su id a `view_state.VIEWERS`, su entrada acá en
 `NATIVE_VIEWER_BY_FAMILY` (o por instrumento en `NATIVE_VIEWER_BY_INSTRUMENT`) y su regla en `viewer_block_reason`,
@@ -18,24 +20,34 @@ from zapada.instruments.model import Instrument
 from zapada.parts import MIX_PART, Part
 from zapada.stems import PIANO_STEM
 
-PIANO_VIEWER, STAFF_VIEWER, ROLL_VIEWER, TABLATURE_VIEWER = VIEWERS
+PIANO_VIEWER = "piano"
+STAFF_VIEWER = "staff"
+ROLL_VIEWER = "roll"
+TABLATURE_VIEWER = "tablature"
+DRUM_VIEWER = "drum-kit"
+VOICE_VIEWER = "voice"
+KARAOKE_VIEWER = "karaoke"
 NATIVE_VIEWER_BY_FAMILY = {
     "keyboard": PIANO_VIEWER,
     "fretted": TABLATURE_VIEWER,
     "percussion": ROLL_VIEWER,
     "generic": ROLL_VIEWER,
-    "voice": STAFF_VIEWER,
+    "voice": VOICE_VIEWER,
     "woodwind": STAFF_VIEWER,
     "brass": STAFF_VIEWER,
     "bowed": STAFF_VIEWER,
     "harmonica": STAFF_VIEWER,
 }
-NATIVE_VIEWER_BY_INSTRUMENT = {"staff": STAFF_VIEWER, "tablature": TABLATURE_VIEWER, "roll": ROLL_VIEWER}
+NATIVE_VIEWER_BY_INSTRUMENT = {"staff": STAFF_VIEWER, "tablature": TABLATURE_VIEWER, "roll": ROLL_VIEWER,
+                               "drum-kit": DRUM_VIEWER}
 # Instrumento con el que la tablatura lee una parte que no es de cuerdas con trastes.
 DEFAULT_TABLATURE_INSTRUMENT = "guitar"
-# Visores que necesitan alturas: una parte sin altura (batería) solo se ve en el rollo, que la muestra por pieza.
-PITCHED_VIEWERS = (PIANO_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER)
+# Visores que necesitan alturas: una parte sin altura (batería) se ve en el rollo, que la muestra por pieza, y en el
+# visor de batería, que solo sirve para esas partes.
+PITCHED_VIEWERS = (PIANO_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, VOICE_VIEWER)
+UNPITCHED_VIEWERS = (DRUM_VIEWER,)
 REASON_NEEDS_PITCHES = "viewer-needs-pitches"
+REASON_NEEDS_HITS = "viewer-needs-hits"
 REASON_ALREADY_SHOWN = "viewer-already-shown"
 GENERIC_FAMILY = "generic"
 PERCUSSION_FAMILY = "percussion"
@@ -83,8 +95,11 @@ def native_viewer(instrument_id: str) -> str:
 
 def viewer_block_reason(viewer: str, instrument_id: str) -> str:
     """Por qué un visor no sirve para una parte con ese instrumento (vacío si sirve)."""
-    if viewer in PITCHED_VIEWERS and not is_pitched_instrument(instrument_id):
+    is_pitched = is_pitched_instrument(instrument_id)
+    if viewer in PITCHED_VIEWERS and not is_pitched:
         return REASON_NEEDS_PITCHES
+    if viewer in UNPITCHED_VIEWERS and is_pitched:
+        return REASON_NEEDS_HITS
     return ""
 
 
@@ -133,8 +148,10 @@ def is_main_part(part: Part | None) -> bool:
     return part is None or part.track in (PIANO_STEM, MIX_PART)
 
 
-def split_viewer(slots: tuple[StageSlot, ...]) -> str:
-    """El visor que se suma al dividir: el pentagrama junto al piano, y si no el primero libre."""
+def split_viewer(slots: tuple[StageSlot, ...], instrument_id: str = "piano") -> str:
+    """El visor que se suma al dividir: el pentagrama junto al piano, y si no el primero libre que sirva para la parte
+    (la batería suma el rollo)."""
     used = {slot.viewer for slot in slots}
     preferred = (STAFF_VIEWER,) if PIANO_VIEWER in used else (PIANO_VIEWER, STAFF_VIEWER)
-    return next(viewer for viewer in (*preferred, *VIEWERS) if viewer not in used)
+    candidates = [viewer for viewer in (*preferred, *VIEWERS) if viewer not in used]
+    return next((viewer for viewer in candidates if not viewer_block_reason(viewer, instrument_id)), candidates[0])

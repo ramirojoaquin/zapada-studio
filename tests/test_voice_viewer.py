@@ -1,0 +1,143 @@
+"""Visor de voz (VIS-17) y pentagrama (VIS-18): barras sobre la grilla de altura, la curva original, la sílaba actual
+marcada sobre su barra, la parte entera corrida de octava para entrar en la voz, la altura escrita de un instrumento
+transpositor y el pentagrama fijo fuera de pantalla."""
+import json
+
+import numpy as np
+import pytest
+from PySide6.QtGui import QColor, QImage
+from PySide6.QtWidgets import QApplication
+
+from zapada.app import theme
+from zapada.app.keyboard import HandNoteIndex
+from zapada.app.lyrics_timeline import build_lyric_lines
+from zapada.app.piano_roll import window_bounds
+from zapada.app.song_viewers import staff_pitch_offset
+from zapada.app.staff_frame import OffscreenStaff
+from zapada.app.viewer_catalog import find_instrument
+from zapada.app.viewer_engine import QuadFrame, render_frame
+from zapada.app.voice_viewer import (
+    OffscreenVoice, build_voice_notes, fit_voice_octave, parse_pitch_curve, read_pitch_curve,
+)
+from zapada.errors import CodedError
+from zapada.parts import Part
+
+WIDTH, HEIGHT = 1000, 400
+NOW = 2.2
+STARTS = np.array([1.0, 2.0, 3.0])
+ENDS = np.array([1.8, 2.8, 3.8])
+PITCHES = np.array([60, 64, 67])
+LYRICS = {"verses": [{"start": 1.0, "end": 3.8, "words": [
+    {"text": "la", "syllables": [{"text": "la", "start": 1.0, "end": 1.8, "interpolated": False}]},
+    {"text": "luna", "syllables": [{"text": "lu", "start": 2.0, "end": 2.8, "interpolated": False},
+                                   {"text": "na", "start": 3.0, "end": 3.8, "interpolated": False}]},
+]}]}
+
+
+@pytest.fixture(scope="module", autouse=True)
+def application():
+    return QApplication.instance() or QApplication([])
+
+
+def test_la_parte_entera_se_corre_las_octavas_que_mas_notas_dejan_en_el_rango():
+    assert fit_voice_octave(np.array([40, 43, 45]), 48, 72) == 1
+    assert fit_voice_octave(np.array([76, 79]), 48, 72) == -1
+    assert fit_voice_octave(np.array([84, 86]), 48, 72) == -2
+    assert fit_voice_octave(np.array([60, 62]), 48, 72) == 0
+    assert fit_voice_octave(np.array([60]), None, None) == 0
+    notes = build_voice_notes(STARTS, ENDS, PITCHES - 24, find_instrument("tenor"), transpose=0)
+    assert notes.octave_shift == 1 and notes.pitches.tolist() == [48, 52, 55] and notes.curve_shift == 12
+    transposed = build_voice_notes(STARTS, ENDS, PITCHES, find_instrument("tenor"), transpose=2)
+    assert transposed.pitches.tolist() == [62, 66, 69] and transposed.curve_shift == 2
+    assert (transposed.grid_low, transposed.grid_high) == (46, 74)
+
+
+def test_la_curva_se_lee_con_sus_huecos(tmp_path):
+    curve = parse_pitch_curve({"start": 1.0, "step": 0.5, "midi": [60.0, None, 61.5, 62.0]})
+    assert np.isnan(curve.midi[1]) and curve.midi[2] == 61.5
+    times, values = curve.window(1.4, 2.1)
+    assert times.tolist() == [1.0, 1.5, 2.0, 2.5] and len(values) == 4
+    path = tmp_path / "track-lead_vocals.notes.json"
+    path.write_text(json.dumps({"version": 1, "notes": [], "pedal": []}), encoding="utf-8")
+    assert read_pitch_curve(path) is None
+    path.write_text(json.dumps({"version": 1, "notes": [], "pitch_curve": {"step": 1}}), encoding="utf-8")
+    with pytest.raises(CodedError) as caught:
+        read_pitch_curve(path)
+    assert caught.value.info.code == "notes-curve-unreadable"
+
+
+def voice_scene() -> OffscreenVoice:
+    scene = OffscreenVoice()
+    curve = parse_pitch_curve({"start": 0.0, "step": 0.05, "midi": [64.3] * 100})
+    scene.set_voice(build_voice_notes(STARTS, ENDS, PITCHES, find_instrument("tenor")), curve)
+    scene.set_lyrics(build_lyric_lines(LYRICS))
+    scene.set_note_color(QColor(theme.ACCENT))
+    scene.place_offscreen(WIDTH, HEIGHT, 1.0, NOW)
+    return scene
+
+
+def x_of(scene: OffscreenVoice, seconds: float) -> int:
+    plot = scene.plot_rect()
+    start, end = window_bounds(NOW, scene.window_seconds)
+    return round(plot.left() + (seconds - start) / (end - start) * plot.width())
+
+
+def is_accent(color: QColor) -> bool:
+    return color.red() > 200 and 120 < color.green() < 190 and color.blue() < 90
+
+
+def test_la_silaba_actual_se_marca_sobre_su_barra():
+    scene = voice_scene()
+    image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, NOW)
+    bar_y = round(scene.pitch_y(64))
+    bar_x = x_of(scene, 2.6)
+    assert is_accent(image.pixelColor(bar_x, bar_y))
+    above = [image.pixelColor(x, y) for x in range(x_of(scene, 2.0), x_of(scene, 2.0) + 20)
+             for y in range(bar_y - 24, bar_y - 6)]
+    assert any(is_accent(color) for color in above)
+    waiting = image.pixelColor(x_of(scene, 3.4), round(scene.pitch_y(67)))
+    assert not is_accent(waiting) and waiting.red() > 60
+    assert render_frame(QuadFrame(voice_scene()), WIDTH, HEIGHT, NOW) == image
+
+
+def test_la_curva_original_y_la_letra_se_apagan():
+    scene = voice_scene()
+    curve_x, curve_y = x_of(scene, 0.9), round(scene.pitch_y(64.3))
+    with_curve = render_frame(QuadFrame(scene), WIDTH, HEIGHT, NOW)
+    assert with_curve.pixelColor(curve_x, curve_y).red() > 150
+    scene.set_curve_visible(False)
+    scene.set_lyrics_visible(False)
+    without = render_frame(QuadFrame(scene), WIDTH, HEIGHT, NOW)
+    assert without.pixelColor(curve_x, curve_y).red() < 60
+    bar_y = round(scene.pitch_y(64))
+    above = [without.pixelColor(x, y) for x in range(x_of(scene, 2.0), x_of(scene, 2.0) + 20)
+             for y in range(bar_y - 24, bar_y - 6)]
+    assert not any(is_accent(color) for color in above)
+
+
+def part(instrument: str) -> Part:
+    return Part("sax", instrument, instrument, "track-sax", True, True, "", "transcribe-track")
+
+
+def test_la_altura_escrita_corre_el_pentagrama_lo_que_pide_la_ficha():
+    assert staff_pitch_offset(part("alto-sax"), "written") == 9
+    assert staff_pitch_offset(part("alto-sax"), "concert") == 0
+    assert staff_pitch_offset(part("flute"), "written") == 0
+    assert staff_pitch_offset(None, "written") == 0
+
+
+def staff_pixels(image: QImage) -> int:
+    background = image.pixelColor(2, image.height() - 2)
+    return sum(1 for y in range(0, image.height(), 3) for x in range(0, image.width(), 3)
+               if image.pixelColor(x, y) != background)
+
+
+def test_el_pentagrama_fijo_se_dibuja_fuera_de_pantalla_dado_un_tiempo():
+    notes = HandNoteIndex([{"pitch": pitch, "start": 1.0, "end": 2.0, "velocity": 80, "hand": "R"}
+                           for pitch in (60, 64, 67)])
+    frame = OffscreenStaff()
+    frame.set_source(notes, False)
+    sounding = render_frame(frame, 1200, 340, 1.5)
+    silent = render_frame(frame, 1200, 340, 3.0)
+    assert staff_pixels(sounding) > staff_pixels(silent)
+    assert render_frame(frame, 1200, 340, 1.5) == sounding
