@@ -3,7 +3,8 @@
 Un texto está recortado cuando el ancho que pide su fuente es mayor que el que el widget le da: una QLabel de una línea
 más angosta que su texto (Qt la corta o, en `ElidedLabel`, le pone elipsis), una QLabel con salto de línea más baja
 que el alto que pide su ancho, un combo más angosto que lo que pide su texto actual, y un botón con texto más angosto
-que su tamaño sugerido (Qt lo elide al medio, "Altu...real")."""
+que su tamaño sugerido (Qt lo elide al medio, "Altu...real"). Además, el contenido de una lista con desplazamiento
+solo vertical no puede ser más ancho que su vista: lo que sobra queda cortado a la derecha sin barra para verlo."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -11,7 +12,7 @@ from dataclasses import dataclass
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QFontMetrics
 from PySide6.QtWidgets import (
-    QAbstractButton, QComboBox, QLabel, QStyle, QStyleOptionComboBox, QToolButton, QWidget,
+    QAbstractButton, QComboBox, QLabel, QScrollArea, QStyle, QStyleOptionComboBox, QToolButton, QWidget,
 )
 
 
@@ -89,4 +90,18 @@ def find_cut_texts(top: QWidget) -> list[CutText]:
             continue
         if cut is not None:
             found.append(cut)
+    return found
+
+
+def find_clipped_scroll_contents(top: QWidget) -> list[CutText]:
+    """Las listas visibles sin barra horizontal cuyo contenido es más ancho que su vista (se corta a la derecha)."""
+    found = []
+    for area in top.findChildren(QScrollArea):
+        content = area.widget()
+        if (content is None or not area.isVisible()
+                or area.horizontalScrollBarPolicy() != Qt.ScrollBarPolicy.ScrollBarAlwaysOff):
+            continue
+        if content.width() > area.viewport().width():
+            found.append(CutText(content, area.objectName() or type(area.parentWidget()).__name__, content.width(),
+                                 area.viewport().width()))
     return found

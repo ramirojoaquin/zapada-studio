@@ -194,11 +194,10 @@ class TrackRow(QFrame):
         texts = QVBoxLayout()
         texts.setContentsMargins(0, 0, 0, 0)
         texts.setSpacing(0)
-        name_row = QHBoxLayout()
-        name_row.setSpacing(theme.SPACE_1)
-        name_row.addWidget(self.name_label, 1)
-        name_row.addWidget(self.mine_badge)
-        texts.addLayout(name_row)
+        # "Yo toco" va en su línea bajo el nombre: al lado no entraba con nombres largos ni en castellano ("Toco yo")
+        # y la fila pedía más ancho que la barra, que la cortaba a la derecha.
+        texts.addWidget(self.name_label)
+        texts.addWidget(self.mine_badge, 0, Qt.AlignmentFlag.AlignLeft)
         texts.addWidget(self.detail_label)
         layout = QHBoxLayout(self)
         # Cada nivel de hijas entra un poco más (las de una familia curada quedan corridas bajo su flecha).
