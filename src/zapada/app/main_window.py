@@ -168,7 +168,7 @@ class MainWindow(QMainWindow):
         self.jobs_dock.setFeatures(QDockWidget.DockWidgetFeature.DockWidgetClosable)
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, self.jobs_dock)
         self.jobs_dock.setVisible(self.settings.jobs_visible)
-        self.toasts = ToastHost(self, area=self._toast_area)
+        self.toasts = ToastHost(self)
         for widget in (self.stack, self.work_view.stage, self.work_view.transport):
             self.toasts.follow(widget)
         self.stack.currentChanged.connect(self.toasts.reposition)
@@ -177,7 +177,7 @@ class MainWindow(QMainWindow):
         if self.settings.jobs_height:
             QTimer.singleShot(0, self._restore_jobs_height)
 
-    def _toast_area(self) -> QRect:
+    def toast_area(self) -> QRect:
         """Los avisos van en el escenario de la obra abierta; en la biblioteca, abajo a la derecha de ella (nunca sobre
         el panel de trabajos)."""
         if self.stack.currentWidget() is self.work_view:

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from PySide6.QtCore import QEasingCurve, QEvent, QPropertyAnimation, QRect, QSize, Qt, QTimer
+from PySide6.QtCore import QEasingCurve, QEvent, QPropertyAnimation, QSize, Qt, QTimer
 from PySide6.QtWidgets import (
     QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget,
 )
@@ -102,25 +102,23 @@ class Toast(QFrame):
 
 
 class ToastHost(QWidget):
-    """Capa transparente sobre la ventana que solo ocupa el lugar de los avisos. `area` da, en coordenadas de la
-    ventana, dónde pueden ir (por omisión, toda la ventana); los avisos se apilan en su esquina de abajo a la derecha."""
+    """Capa transparente sobre la ventana que solo ocupa el lugar de los avisos, apilados abajo a la derecha del área
+    que da `window.toast_area()` (en coordenadas de la ventana) o, si la ventana no la tiene, de toda la ventana. La
+    capa no guarda referencias a la ventana ni a lo que sigue (así la ventana se libera apenas se cierra)."""
 
     REPOSITION_EVENTS = (QEvent.Type.Resize, QEvent.Type.Move, QEvent.Type.Show, QEvent.Type.Hide)
 
-    def __init__(self, window: QWidget, area: Callable[[], QRect] | None = None) -> None:
+    def __init__(self, window: QWidget) -> None:
         super().__init__(window)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self._column = QVBoxLayout(self)
         self._column.setContentsMargins(0, 0, 0, 0)
         self._column.setSpacing(theme.SPACE_2)
         self._column.addStretch(1)
-        self._area = area if area is not None else window.rect
-        self._followed: list[QWidget] = []
         self.follow(window)
 
     def follow(self, widget: QWidget) -> None:
         """Reacomoda los avisos cuando `widget` cambia de tamaño, se mueve, aparece o se oculta (lo que mueve el área)."""
-        self._followed.append(widget)
         widget.installEventFilter(self)
         self.reposition()
 
@@ -145,7 +143,8 @@ class ToastHost(QWidget):
         QTimer.singleShot(0, self, self.reposition)
 
     def reposition(self) -> None:
-        area = self._area()
+        window = self.parentWidget()
+        area = window.toast_area() if hasattr(window, "toast_area") else window.rect()
         height = max(1, sum(toast.sizeHint().height() + theme.SPACE_2 for toast in self.findChildren(Toast)))
         margin = theme.SPACE_4
         self.setGeometry(area.x() + area.width() - TOAST_WIDTH - margin, area.y() + area.height() - height - margin,
@@ -153,6 +152,7 @@ class ToastHost(QWidget):
         self.raise_()
 
     def eventFilter(self, watched, event) -> bool:
-        if watched in self._followed and event.type() in self.REPOSITION_EVENTS:
+        """Solo llegan eventos de los widgets que se siguen (`follow` instala el filtro)."""
+        if event.type() in self.REPOSITION_EVENTS:
             self.reposition()
         return False
