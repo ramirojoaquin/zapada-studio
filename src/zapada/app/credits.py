@@ -1,0 +1,225 @@
+"""Créditos de Acerca de (OSS-10): cada componente, motor, modelo, dataset y fuente de datos con su licencia y enlace.
+
+Cada licencia se verificó el 2026-12-03 contra la fuente primaria (metadatos en PyPI, licencia del repositorio en la
+API de GitHub, model card de Hugging Face, página oficial del dataset o el texto del propio archivo); el detalle de
+cada consulta está en docs/licencias.md. Lo que no se pudo verificar va con is_verified=False y la app lo marca
+"sin confirmar". `identifiers` son los nombres con que el componente aparece en engines/ (paquete, módulo importado,
+archivo de pesos o id del modelo): tests/test_credits.py falla si un motor o modelo de engines/ no está acá.
+
+Sin Qt: los textos que se traducen se marcan con QT_TRANSLATE_NOOP (contexto "Credits") y se traducen al mostrarlos.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from PySide6.QtCore import QT_TRANSLATE_NOOP
+
+SECTION_APPLICATION = QT_TRANSLATE_NOOP("Credits", "Application")
+SECTION_ENGINES = QT_TRANSLATE_NOOP("Credits", "Engines")
+SECTION_MODELS = QT_TRANSLATE_NOOP("Credits", "Models")
+SECTION_ALIGNMENT = QT_TRANSLATE_NOOP("Credits", "Lyrics alignment models (one per language)")
+SECTION_DATASETS = QT_TRANSLATE_NOOP("Credits", "Training data of the models")
+SECTION_SOUNDS = QT_TRANSLATE_NOOP("Credits", "Sounds, fonts and icons")
+SECTION_INSTRUMENT_DATA = QT_TRANSLATE_NOOP("Credits", "Instrument data")
+SECTIONS = (SECTION_APPLICATION, SECTION_ENGINES, SECTION_MODELS, SECTION_ALIGNMENT, SECTION_DATASETS, SECTION_SOUNDS,
+            SECTION_INSTRUMENT_DATA)
+
+# Licencias que no son un identificador SPDX: se traducen al mostrarlas.
+NO_LICENSE = QT_TRANSLATE_NOOP("Credits", "No license declared")
+RESTRICTED_ACCESS = QT_TRANSLATE_NOOP("Credits", "Restricted access")
+FACTS_ONLY = QT_TRANSLATE_NOOP("Credits", "Facts only, nothing copied")
+DANISH_PARLIAMENT_TERMS = QT_TRANSLATE_NOOP("Credits", "Danish Parliament terms")
+
+
+@dataclass(frozen=True)
+class Credit:
+    name: str
+    url: str
+    license: str
+    section: str
+    is_verified: bool = True
+    note: str = ""
+    identifiers: tuple[str, ...] = ()
+
+
+def _app(name: str, url: str, license_name: str, *identifiers: str, note: str = "") -> Credit:
+    return Credit(name, url, license_name, SECTION_APPLICATION, note=note, identifiers=identifiers)
+
+
+def _engine(name: str, url: str, license_name: str, *identifiers: str, note: str = "") -> Credit:
+    return Credit(name, url, license_name, SECTION_ENGINES, note=note, identifiers=identifiers)
+
+
+def _alignment(name: str, repo: str, license_name: str, language: str) -> Credit:
+    return Credit(name, f"https://huggingface.co/{repo}", license_name, SECTION_ALIGNMENT, note=language,
+                  identifiers=(repo,))
+
+
+CREDITS: tuple[Credit, ...] = (
+    # Aplicación
+    _app("Qt / PySide6", "https://www.qt.io/qt-for-python", "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+         "pyside6", "shiboken6"),
+    _app("mpv (libmpv)", "https://mpv.io", "GPL-2.0-or-later / LGPL-2.1-or-later", "libmpv"),
+    _app("python-mpv", "https://github.com/jaseg/python-mpv", "GPL-2.0-or-later OR LGPL-2.1-or-later", "mpv"),
+    _app("Rubber Band Library", "https://breakfastquay.com/rubberband/", "GPL-2.0-or-later", "rubberband"),
+    _app("FFmpeg", "https://ffmpeg.org", "LGPL-2.1-or-later / GPL-2.0-or-later", "ffmpeg"),
+    _app("yt-dlp", "https://github.com/yt-dlp/yt-dlp", "Unlicense", "yt-dlp"),
+    _app("NumPy", "https://numpy.org", "BSD-3-Clause", "numpy"),
+    _app("OpenCV", "https://opencv.org", "Apache-2.0", "opencv-python-headless", "cv2"),
+    _app("librosa", "https://librosa.org", "ISC", "librosa"),
+    _app("Mido", "https://github.com/mido/mido", "MIT", "mido"),
+    _app("python-rtmidi", "https://github.com/SpotlightKid/python-rtmidi", "MIT", "python-rtmidi", "rtmidi"),
+    _app("python-sounddevice", "https://github.com/spatialaudio/python-sounddevice", "MIT", "sounddevice"),
+    _app("PortAudio", "https://www.portaudio.com", "MIT", "portaudio"),
+    _app("python-soundfile", "https://github.com/bastibe/python-soundfile", "BSD-3-Clause", "soundfile"),
+    _app("libsndfile", "https://github.com/libsndfile/libsndfile", "LGPL-2.1", "libsndfile"),
+    _app("Verovio", "https://www.verovio.org", "LGPL-3.0-only", "verovio"),
+    _app("QtAwesome", "https://github.com/spyder-ide/qtawesome", "MIT", "qtawesome"),
+    _app("FluidSynth", "https://www.fluidsynth.org", "LGPL-2.1-or-later", "fluidsynth"),
+    _app("sfizz", "https://sfz.tools/sfizz", "BSD-2-Clause", "sfizz"),
+    _app("MuseScore Studio 4", "https://musescore.org", "GPL-3.0-only", "musescore"),
+    # Motores
+    _engine("Transkun", "https://github.com/Yujia-Yan/Transkun", "MIT", "transkun",
+            note=QT_TRANSLATE_NOOP("Credits", "Piano transcription, code and the included 2.0 weights")),
+    _engine("moduleconf", "https://pypi.org/project/moduleconf/", "MIT", "moduleconf"),
+    _engine("PyTorch", "https://pytorch.org", "BSD-3-Clause", "torch"),
+    _engine("torchaudio", "https://github.com/pytorch/audio", "BSD-2-Clause", "torchaudio"),
+    _engine("python-soxr", "https://github.com/dofuuz/python-soxr", "LGPL-2.1-or-later", "soxr"),
+    _engine("Basic Pitch", "https://github.com/spotify/basic-pitch", "Apache-2.0", "basic-pitch",
+            note=QT_TRANSLATE_NOOP("Credits", "Notes of a separated track, code and the included ONNX model")),
+    _engine("ONNX Runtime", "https://onnxruntime.ai", "MIT", "onnxruntime"),
+    _engine("resampy", "https://github.com/bmcfee/resampy", "ISC", "resampy"),
+    _engine("setuptools", "https://github.com/pypa/setuptools", "MIT", "setuptools"),
+    _engine("audio-separator", "https://github.com/nomadkaraoke/python-audio-separator", "MIT", "audio-separator"),
+    _engine("Music Source Separation Training (ZFTurbo)", "https://github.com/ZFTurbo/Music-Source-Separation-Training",
+            "MIT", "music-source-separation-training",
+            note=QT_TRANSLATE_NOOP("Credits", "BS-RoFormer code included in the separation engine")),
+    _engine("BS-RoFormer (Phil Wang)", "https://github.com/lucidrains/BS-RoFormer", "MIT", "bs-roformer"),
+    _engine("rotary-embedding-torch", "https://github.com/lucidrains/rotary-embedding-torch", "MIT",
+            "rotary-embedding-torch"),
+    _engine("PoPE-pytorch", "https://github.com/lucidrains/PoPE-pytorch", "MIT", "pope-pytorch"),
+    _engine("einops", "https://github.com/arogozhnikov/einops", "MIT", "einops"),
+    _engine("beartype", "https://github.com/beartype/beartype", "MIT", "beartype"),
+    _engine("PyYAML", "https://pyyaml.org", "MIT", "pyyaml", "yaml"),
+    _engine("packaging", "https://github.com/pypa/packaging", "Apache-2.0 OR BSD-2-Clause", "packaging"),
+    _engine("Transformers (Hugging Face)", "https://github.com/huggingface/transformers", "Apache-2.0", "transformers"),
+    _engine("WhisperX", "https://github.com/m-bain/whisperX", "BSD-2-Clause", "whisperx"),
+    _engine("faster-whisper", "https://github.com/SYSTRAN/faster-whisper", "MIT", "faster-whisper"),
+    _engine("CTranslate2", "https://github.com/OpenNMT/CTranslate2", "MIT", "ctranslate2"),
+    _engine("pyannote.audio", "https://github.com/pyannote/pyannote-audio", "MIT", "pyannote.audio"),
+    _engine("Audiveris", "https://github.com/Audiveris/audiveris", "AGPL-3.0", "audiveris"),
+    _engine("OpenJDK (runtime included with Audiveris)", "https://openjdk.org/legal/gplv2+ce.html",
+            "GPL-2.0-only WITH Classpath-exception-2.0", "openjdk"),
+    _engine("Tesseract OCR", "https://github.com/tesseract-ocr/tesseract", "Apache-2.0", "tesseract"),
+    _engine("music21", "https://github.com/cuthbertLab/music21", "BSD-3-Clause", "music21"),
+    _engine("Beat This!", "https://github.com/CPJKU/beat_this", "MIT", "beat-this",
+            note=QT_TRANSLATE_NOOP("Credits", "Beat tracking, code and published weights")),
+    # Modelos
+    Credit("BS-Roformer-SW (jarredou)",
+           "https://github.com/nomadkaraoke/python-audio-separator/releases/tag/model-configs", NO_LICENSE,
+           SECTION_MODELS, is_verified=False, identifiers=("BS-Roformer-SW.ckpt",),
+           note=QT_TRANSLATE_NOOP("Credits", "6 stem separation; the original repository is no longer online")),
+    Credit("BS-RoFormer Karaoke (frazer, becruily)", "https://huggingface.co/becruily/bs-roformer-karaoke", NO_LICENSE,
+           SECTION_MODELS, identifiers=("bs_roformer_karaoke_frazer_becruily.ckpt",),
+           note=QT_TRANSLATE_NOOP("Credits", "Lead and backing vocals")),
+    Credit("MDX23C DrumSep (aufr33, jarredou)",
+           "https://github.com/nomadkaraoke/python-audio-separator/releases/tag/model-configs", NO_LICENSE,
+           SECTION_MODELS, is_verified=False, identifiers=("MDX23C-DrumSep-aufr33-jarredou.ckpt",),
+           note=QT_TRANSLATE_NOOP("Credits", "6 drum pieces; the original repository is no longer online")),
+    Credit("MVSep Mega 53 stems (ZFTurbo)",
+           "https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/tag/v1.0.21", "MIT", SECTION_MODELS,
+           identifiers=("mvsep_mega_model_bs_roformer_53_stems_v1.ckpt",),
+           note=QT_TRANSLATE_NOOP("Credits", "Instruments inside \"other\"")),
+    Credit("CLAP larger_clap_general (LAION)", "https://huggingface.co/laion/larger_clap_general", "Apache-2.0",
+           SECTION_MODELS, identifiers=("laion/larger_clap_general",),
+           note=QT_TRANSLATE_NOOP("Credits", "Mode detection")),
+    Credit("Whisper large-v3 (OpenAI)", "https://github.com/openai/whisper", "MIT", SECTION_MODELS,
+           identifiers=("large-v3",), note=QT_TRANSLATE_NOOP("Credits", "Lyrics")),
+    Credit("faster-whisper-large-v3 (Systran)", "https://huggingface.co/Systran/faster-whisper-large-v3", "MIT",
+           SECTION_MODELS, identifiers=("Systran/faster-whisper-large-v3",)),
+    Credit("pyannote segmentation", "https://huggingface.co/pyannote/segmentation", "MIT", SECTION_MODELS,
+           identifiers=("pyannote/segmentation",), note=QT_TRANSLATE_NOOP("Credits", "Voice activity in WhisperX")),
+    Credit("Beat This! final0", "https://github.com/CPJKU/beat_this", "MIT", SECTION_MODELS,
+           identifiers=("final0.ckpt",)),
+    Credit("Tesseract eng.traineddata", "https://github.com/tesseract-ocr/tessdata", "Apache-2.0", SECTION_MODELS,
+           identifiers=("eng.traineddata",)),
+    # Modelos de alineación de WhisperX (whisperx/alignment.py, versión 3.8.6): uno por idioma.
+    Credit("wav2vec 2.0 base 960h (torchaudio)",
+           "https://docs.pytorch.org/audio/stable/generated/torchaudio.pipelines.WAV2VEC2_ASR_BASE_960H.html", "MIT",
+           SECTION_ALIGNMENT, note="en", identifiers=("WAV2VEC2_ASR_BASE_960H",)),
+    Credit("VoxPopuli ASR base 10k (torchaudio)",
+           "https://docs.pytorch.org/audio/stable/generated/torchaudio.pipelines.VOXPOPULI_ASR_BASE_10K_ES.html",
+           "CC-BY-NC-4.0", SECTION_ALIGNMENT, note="es, fr, de, it",
+           identifiers=("VOXPOPULI_ASR_BASE_10K_ES", "VOXPOPULI_ASR_BASE_10K_FR", "VOXPOPULI_ASR_BASE_10K_DE",
+                        "VOXPOPULI_ASR_BASE_10K_IT")),
+    Credit("wav2vec2-large-xlsr-53 (Jonatas Grosman)", "https://huggingface.co/jonatasgrosman", "Apache-2.0",
+           SECTION_ALIGNMENT, note="ja, zh, nl, pt, ar, ru, pl, hu, fi, fa, el",
+           identifiers=tuple(f"jonatasgrosman/wav2vec2-large-xlsr-53-{language}" for language in (
+               "japanese", "chinese-zh-cn", "dutch", "portuguese", "arabic", "russian", "polish", "hungarian",
+               "finnish", "persian", "greek"))),
+    _alignment("wav2vec2-xls-r-300m-uk-with-small-lm", "Yehor/wav2vec2-xls-r-300m-uk-with-small-lm", "Apache-2.0",
+               "uk"),
+    _alignment("wav2vec2-xls-r-300m-cs-250", "comodoro/wav2vec2-xls-r-300m-cs-250", "Apache-2.0", "cs"),
+    _alignment("wav2vec2-xls-r-300m-cv7-turkish", "mpoyraz/wav2vec2-xls-r-300m-cv7-turkish", "CC-BY-4.0", "tr"),
+    _alignment("wav2vec2-xls-r-300m-ftspeech", "saattrupdan/wav2vec2-xls-r-300m-ftspeech", DANISH_PARLIAMENT_TERMS,
+               "da"),
+    _alignment("wav2vec2-xls-r-300m-hebrew", "imvladikon/wav2vec2-xls-r-300m-hebrew", NO_LICENSE, "he"),
+    _alignment("wav2vec2-large-xlsr-korean", "kresnik/wav2vec2-large-xlsr-korean", "Apache-2.0", "ko"),
+    _alignment("wav2vec2-large-xls-r-300m-Urdu", "kingabzpro/wav2vec2-large-xls-r-300m-Urdu", "Apache-2.0", "ur"),
+    _alignment("wav2vec2-large-xlsr-53-telugu", "anuragshas/wav2vec2-large-xlsr-53-telugu", "Apache-2.0", "te"),
+    _alignment("Wav2Vec2-large-xlsr-hindi", "theainerd/Wav2Vec2-large-xlsr-hindi", NO_LICENSE, "hi"),
+    _alignment("wav2vec2-large-xlsr-catala", "softcatala/wav2vec2-large-xlsr-catala", "Apache-2.0", "ca"),
+    _alignment("wav2vec2-large-xlsr-malayalam", "gvs/wav2vec2-large-xlsr-malayalam", "Apache-2.0", "ml"),
+    _alignment("nb-wav2vec2-1b-bokmaal-v2", "NbAiLab/nb-wav2vec2-1b-bokmaal-v2", "Apache-2.0", "no"),
+    _alignment("nb-wav2vec2-1b-nynorsk", "NbAiLab/nb-wav2vec2-1b-nynorsk", "Apache-2.0", "nn"),
+    _alignment("wav2vec2-xls-r-300m-sk-cv8", "comodoro/wav2vec2-xls-r-300m-sk-cv8", "Apache-2.0", "sk"),
+    _alignment("wav2vec2-large-xlsr-53-slovenian", "anton-l/wav2vec2-large-xlsr-53-slovenian", "Apache-2.0", "sl"),
+    _alignment("wav2vec2-xls-r-parlaspeech-hr", "classla/wav2vec2-xls-r-parlaspeech-hr", NO_LICENSE, "hr"),
+    _alignment("romanian-wav2vec2", "gigant/romanian-wav2vec2", "Apache-2.0", "ro"),
+    _alignment("wav2vec2-large-xlsr-53-basque", "stefan-it/wav2vec2-large-xlsr-53-basque", "Apache-2.0", "eu"),
+    _alignment("wav2vec2-large-xlsr-galician", "ifrz/wav2vec2-large-xlsr-galician", "Apache-2.0", "gl"),
+    _alignment("wav2vec2-large-xlsr-georgian", "xsway/wav2vec2-large-xlsr-georgian", "Apache-2.0", "ka"),
+    _alignment("wav2vec2-large-xlsr-latvian-cv", "jimregan/wav2vec2-large-xlsr-latvian-cv", "Apache-2.0", "lv"),
+    _alignment("filipino-wav2vec2-l-xls-r-300m-official", "Khalsuu/filipino-wav2vec2-l-xls-r-300m-official",
+               "Apache-2.0", "tl"),
+    _alignment("wav2vec2-large-voxrex-swedish", "KBLab/wav2vec2-large-voxrex-swedish", "CC0-1.0", "sv"),
+    _alignment("wav2vec2-large-xlsr-indonesian", "cahya/wav2vec2-large-xlsr-indonesian", "Apache-2.0", "id"),
+    # Datos de entrenamiento que declaran las fuentes de los modelos de arriba
+    Credit("MAESTRO v3 (Google Magenta)", "https://magenta.tensorflow.org/datasets/maestro", "CC-BY-NC-SA-4.0",
+           SECTION_DATASETS, note="Transkun, Basic Pitch"),
+    Credit("GuitarSet", "https://zenodo.org/records/3371780", "CC-BY-4.0", SECTION_DATASETS, note="Basic Pitch"),
+    Credit("MedleyDB Pitch", "https://zenodo.org/records/2620624", RESTRICTED_ACCESS, SECTION_DATASETS,
+           is_verified=False, note="Basic Pitch"),
+    Credit("Slakh2100", "https://zenodo.org/records/4599666", "CC-BY-4.0", SECTION_DATASETS, note="Basic Pitch"),
+    Credit("iKala", "http://mac.citi.sinica.edu.tw/ikala/", NO_LICENSE, SECTION_DATASETS, is_verified=False,
+           note="Basic Pitch"),
+    Credit("LibriSpeech", "https://www.openslr.org/12/", "CC-BY-4.0", SECTION_DATASETS, note="wav2vec 2.0 (en)"),
+    Credit("VoxPopuli", "https://github.com/facebookresearch/voxpopuli", "CC0-1.0", SECTION_DATASETS,
+           note="VoxPopuli ASR (es, fr, de, it)"),
+    Credit("Common Voice (Mozilla)", "https://commonvoice.mozilla.org/datasets", "CC0-1.0", SECTION_DATASETS,
+           is_verified=False, note="wav2vec2 xlsr"),
+    # Sonidos, fuentes tipográficas e íconos
+    Credit("Salamander Grand Piano V3 (Alexander Holm)", "https://archive.org/details/SalamanderGrandPianoV3",
+           "CC-BY-3.0", SECTION_SOUNDS, identifiers=("salamander",)),
+    Credit("FluidR3_GM (Frank Wen)", "https://packages.debian.org/fluid-soundfont-gm", "MIT", SECTION_SOUNDS,
+           note=QT_TRANSLATE_NOOP("Credits", "System soundfont, used if the piano is not installed")),
+    Credit("Inter (Rasmus Andersson)", "https://rsms.me/inter/", "OFL-1.1", SECTION_SOUNDS),
+    Credit("Phosphor Icons", "https://phosphoricons.com", "MIT", SECTION_SOUNDS),
+    Credit("Zapada instrument icons", "https://github.com/ramirojoaquin/zapada", "GPL-3.0-or-later", SECTION_SOUNDS,
+           note=QT_TRANSLATE_NOOP("Credits", "Drawn for Zapada")),
+    # Datos de las fichas de instrumentos
+    Credit("Omar Caccia, 142 voice bandoneon layout",
+           "https://omarcaccia.com/wp-content/uploads/2024/08/142-bisonoric-bandoneon-keyboard-layout.pdf",
+           "CC-BY-4.0", SECTION_INSTRUMENT_DATA),
+    Credit("Krapovickas (2012), Heveling", "", FACTS_ONLY, SECTION_INSTRUMENT_DATA,
+           note=QT_TRANSLATE_NOOP("Credits", "Consulted to check the bandoneon layout")),
+    Credit("General MIDI Level 1 (MIDI Association)", "https://midi.org/general-midi", FACTS_ONLY,
+           SECTION_INSTRUMENT_DATA, note=QT_TRANSLATE_NOOP("Credits", "Drum note numbers")),
+    Credit("Zapada instrument catalog and fingering tables", "https://github.com/ramirojoaquin/zapada",
+           "GPL-3.0-or-later", SECTION_INSTRUMENT_DATA,
+           note=QT_TRANSLATE_NOOP("Credits", "Written for Zapada, to be reviewed by a musician")),
+)
+
+
+def credits_in(section: str) -> tuple[Credit, ...]:
+    return tuple(credit for credit in CREDITS if credit.section == section)

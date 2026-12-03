@@ -1,13 +1,16 @@
-"""Diálogo "About Zapada": autoría, versión, accesos (encabezado, paleta, ayuda) y cambio de idioma en vivo."""
+"""Diálogo "About Zapada": autoría, versión, licencia, garantía, donaciones, créditos, accesos (encabezado, paleta,
+ayuda) y cambio de idioma en vivo."""
 from __future__ import annotations
 
 import pytest
-from PySide6.QtCore import QSettings, QTimer
+from PySide6.QtCore import QSettings, Qt, QTimer
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from zapada.app import work_loader
-from zapada.app.about_dialog import COMPONENTS, AboutDialog, read_version
+from zapada.app.about_dialog import SPONSORS_URL, AboutDialog, read_version
 from zapada.app.command_palette import CommandPalette
+from zapada.app.credits import CREDITS
 from zapada.app.help_dialog import HelpDialog
 from zapada.app.i18n import install_language
 from zapada.app.main_window import MainWindow
@@ -51,8 +54,9 @@ def test_el_dialogo_muestra_autor_version_y_componentes(qtbot):
     assert dialog.version_label.text() == f"Version {read_version()}"
     assert read_version() == "0.1.0"
     assert dialog.copyright_label.text() == "© 2026 Ramiro Gómez Massetti"
-    assert len(dialog.link_labels) == len(COMPONENTS)
-    assert all(link.openExternalLinks() and "https://" in link.text() for link in dialog.link_labels)
+    assert len(dialog.credit_rows) == len(CREDITS)
+    assert len(dialog.link_labels) == sum(1 for credit in CREDITS if credit.url)
+    assert all(link.openExternalLinks() and "http" in link.text() for link in dialog.link_labels)
     assert "@" not in " ".join(label.text() for label in dialog.findChildren(type(dialog.author_label)))
 
 
@@ -93,3 +97,41 @@ def test_se_abre_desde_la_ayuda(qtbot, tmp_path):
     help_dialog.about_requested.connect(window.show_about)
     dialog = run_and_capture_about(help_dialog.about_button.click)
     assert dialog.author_label.text() == "Created by Ramiro Gómez Massetti"
+
+
+def test_muestra_licencia_garantia_y_donaciones(qtbot):
+    dialog = AboutDialog()
+    qtbot.addWidget(dialog)
+    assert "GNU General Public License" in dialog.license_label.text()
+    assert "no warranty" in dialog.warranty_label.text() and "section 15" in dialog.warranty_label.text()
+    assert "no obligation to provide support" in dialog.warranty_label.text()
+    assert SPONSORS_URL in dialog.donate_label.text() and dialog.donate_label.openExternalLinks()
+    assert install_language("es")
+    assert "sin ninguna garantía" in dialog.warranty_label.text()
+    assert "GitHub Sponsors" in dialog.donate_label.text()
+
+
+def test_los_creditos_sin_confirmar_y_sin_licencia_se_marcan_y_se_traducen(qtbot):
+    dialog = AboutDialog()
+    qtbot.addWidget(dialog)
+    rows = {row.credit.name: row for row in dialog.credit_rows}
+    assert rows["MVSep Mega 53 stems (ZFTurbo)"].license_label.text() == "MIT"
+    assert rows["BS-Roformer-SW (jarredou)"].license_label.text() == "No license declared (unconfirmed)"
+    assert rows["VoxPopuli ASR base 10k (torchaudio)"].license_label.text() == "CC-BY-NC-4.0"
+    assert install_language("es")
+    assert rows["BS-Roformer-SW (jarredou)"].license_label.text() == "Sin licencia declarada (sin confirmar)"
+    assert rows["Whisper large-v3 (OpenAI)"].note_label.text() == "Letra"
+    assert dialog.section_labels[0].text() == "Aplicación"
+
+
+def test_clic_real_en_el_encabezado_abre_acerca_de_con_donaciones_y_creditos(qtbot, tmp_path):
+    window = make_window(qtbot, tmp_path)
+    window.show()
+    qtbot.waitExposed(window)
+    button = window.header.about_button
+    dialog = run_and_capture_about(lambda: QTest.mouseClick(button, Qt.MouseButton.LeftButton))
+    assert SPONSORS_URL in dialog.donate_label.text()
+    names = {row.credit.name for row in dialog.credit_rows}
+    assert {"Transkun", "WhisperX", "Basic Pitch", "MVSep Mega 53 stems (ZFTurbo)",
+            "Omar Caccia, 142 voice bandoneon layout"} <= names
+    assert dialog.credits_scroll.widget().isVisibleTo(dialog)
