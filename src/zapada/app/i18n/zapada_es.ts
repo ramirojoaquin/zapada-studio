@@ -7963,4 +7963,12 @@ Detalle: {detail}</translation>
         <translation>Exportando el video a {path}: seguilo en el panel de trabajos</translation>
     </message>
 </context>
+<context>
+    <name>RhiCanvas</name>
+    <message>
+        <location filename="../gpu.py" line="547"/>
+        <source>This viewer could not be drawn. Change the part or the viewer to try again.</source>
+        <translation>No se pudo dibujar este visor. Cambiá de parte o de visor para volver a intentarlo.</translation>
+    </message>
+</context>
 </TS>

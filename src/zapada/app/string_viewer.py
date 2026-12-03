@@ -148,6 +148,10 @@ class Board:
         return (self.fret_line_x(fret - 1) + self.fret_line_x(fret)) / 2
 
 
+class StringSceneError(ValueError):
+    """Las notas de la escena no coinciden con su afinación."""
+
+
 @dataclass
 class StringScene:
     """Lo que la vista de obra le da a la escena para una parte (ver `StringViewerScene.set_string_scene`)."""
@@ -319,7 +323,22 @@ class StringViewerScene:
 
     # Dibujo.
 
+    def describe_state(self) -> str:
+        notes = self.scene.notes
+        top = int(notes.strings.max()) if len(notes) else -1
+        return f"visor {self.kind}, afinación {self.scene.tuning}, {len(notes)} notas, cuerda máxima {top}"
+
+    def _check_scene(self) -> None:
+        """Las notas tienen que caer en las cuerdas de la afinación de la escena; si no, es un error de datos."""
+        notes = self.scene.notes
+        if len(notes) and int(notes.strings.max()) >= len(self.scene.tuning):
+            raise StringSceneError(f"las notas usan la cuerda {int(notes.strings.max())} y la afinación tiene "
+                                   f"{len(self.scene.tuning)} cuerdas")
+
     def paint_scene(self, batch: QuadBatch, renderer) -> None:
+        if not self.scene.tuning:
+            return
+        self._check_scene()
         ratio = self.devicePixelRatioF()
         now = self.clock.now()
         notes = self.scene.notes
@@ -848,6 +867,10 @@ class StringViewerWidget(StringViewerScene, RhiCanvas):
 
     def sizeHint(self) -> QSize:
         return QSize(1100, 420)
+
+    def set_string_scene(self, scene: StringScene) -> None:
+        StringViewerScene.set_string_scene(self, scene)
+        self.clear_render_error()
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
         lane = self.lane_rect()
