@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QComboBox
 
 from zapada.app.live_text import on_language_change
 from zapada.curated_tracks import CuratedUnit, DiscardedHead, FoldedHead, instrument_for_name
-from zapada.curation import AMBIGUOUS, TAXONOMY
+from zapada.curation import AMBIGUOUS, QUESTION_AMBIGUOUS, QUESTION_TEXT, TAXONOMY
 
 CONTEXT = "DataNames"
 
@@ -181,6 +181,10 @@ DOUBT_QUESTIONS = {
     "oboe": QT_TRANSLATE_NOOP("DataNames", "Is it an oboe or an English horn?"),
     "harmonica": QT_TRANSLATE_NOOP("DataNames", "Is it a harmonica or a melodica?"),
 }
+# Las frases de las preguntas que se arman con datos: la cabeza que el modelo no distingue y las que oyeron lo mismo.
+INDISTINGUISHABLE_QUESTION = QT_TRANSLATE_NOOP("DataNames", "The model cannot tell {name} from other instruments. "
+                                                            "Which one is it?")
+MIXED_HEADS_SENTENCE = QT_TRANSLATE_NOOP("DataNames", "The same sound was detected by heads of other families: {names}.")
 # Candidatos de las preguntas que no son una ficha del catálogo (su nombre guardado).
 EXTRA_CANDIDATE_NAMES = {
     "Concertina": QT_TRANSLATE_NOOP("DataNames", "Concertina"),
@@ -213,6 +217,9 @@ def candidate_name(stored_name: str) -> str:
     instrument_id = instrument_for_name(stored_name)
     if instrument_id is not None:
         return instrument_name(instrument_id, stored_name)
+    head = next((key for key, entry in TAXONOMY.items() if entry.name == stored_name), None)
+    if head is not None:
+        return head_name(head, stored_name)
     source = EXTRA_CANDIDATE_NAMES.get(stored_name)
     return _translate(source) if source else stored_name
 
@@ -230,11 +237,21 @@ def unit_name(unit: CuratedUnit) -> str:
 
 
 def unit_question(unit: CuratedUnit) -> str:
-    """La pregunta de una pista dudosa en el idioma vigente (la guardada si la cabeza no tiene una conocida)."""
-    ambiguity = AMBIGUOUS.get(unit.head)
-    if ambiguity is not None and unit.question == ambiguity["question"]:
-        return _translate(DOUBT_QUESTIONS[unit.head])
-    return unit.question
+    """La pregunta de una pista dudosa en el idioma vigente, armada con los datos de la pregunta y los nombres
+    traducidos de sus cabezas; una oración guardada que no se reconoció se muestra tal cual."""
+    question = unit.question
+    if question is None:
+        return ""
+    if question.kind == QUESTION_TEXT:
+        return question.text
+    if question.kind == QUESTION_AMBIGUOUS:
+        text = _translate(DOUBT_QUESTIONS[question.head])
+    else:
+        text = _translate(INDISTINGUISHABLE_QUESTION).format(name=head_name(question.head).lower())
+    if question.mixed_with:
+        names = ", ".join(head_name(head) for head in question.mixed_with)
+        text += " " + _translate(MIXED_HEADS_SENTENCE).format(names=names)
+    return text
 
 
 def discarded_name(head: DiscardedHead | FoldedHead) -> str:

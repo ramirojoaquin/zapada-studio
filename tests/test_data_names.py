@@ -6,7 +6,8 @@ import pytest
 
 from zapada.app import data_names
 from zapada.app.i18n import install_language
-from zapada.curation import AMBIGUOUS, TAXONOMY
+from zapada.curated_tracks import CuratedUnit
+from zapada.curation import AMBIGUOUS, TAXONOMY, DoubtQuestion
 from zapada.instruments.catalog import load_catalog
 
 
@@ -68,3 +69,35 @@ def test_cada_duda_y_cada_candidato_tienen_nombre_en_ingles_y_traduccion():
         assert translate(data_names.DOUBT_NAMES[head]) == entry["name"]
         assert translate(data_names.DOUBT_QUESTIONS[head]) == entry["question"]
     assert all(data_names.candidate_name(name) == name for name in candidates)
+
+
+def test_la_pregunta_se_arma_con_datos_en_el_idioma_vigente():
+    def unit(question):
+        return CuratedUnit(key="other/x", name="x", head=question.head, family="generic", file="x.flac", parent="other",
+                           level_db=-5.0, is_doubtful=True, question=question)
+
+    ambiguous = unit(DoubtQuestion("ambiguous-head", "bass"))
+    mixed = unit(DoubtQuestion("ambiguous-head", "accordion", ("organ", "harpsichord")))
+    indistinguishable = unit(DoubtQuestion("indistinguishable-head", "saxophone", ("organ",)))
+    stored = unit(DoubtQuestion("text", text="¿Qué es esto?"))
+    install_language("en")
+    assert data_names.unit_question(ambiguous) == "Is it an electric bass or a double bass?"
+    assert data_names.unit_question(mixed).endswith(
+        "The same sound was detected by heads of other families: Organ, Harpsichord.")
+    assert data_names.unit_question(indistinguishable) == (
+        "The model cannot tell saxophone from other instruments. Which one is it? "
+        "The same sound was detected by heads of other families: Organ.")
+    assert data_names.unit_question(stored) == "¿Qué es esto?"
+    install_language("es")
+    assert data_names.unit_question(ambiguous) == AMBIGUOUS["bass"]["question"]
+    assert data_names.unit_question(indistinguishable) == (
+        "El modelo no distingue saxo de otros instrumentos. ¿Cuál es? "
+        "El mismo sonido lo detectaron cabezas de otras familias: Órgano.")
+    assert data_names.unit_question(mixed).endswith("cabezas de otras familias: Órgano, Clave.")
+
+
+def test_los_candidatos_que_son_nombres_de_cabezas_se_traducen():
+    install_language("en")
+    assert data_names.candidate_name("Órgano") == "Organ"
+    install_language("es")
+    assert data_names.candidate_name("Órgano") == "Órgano"
