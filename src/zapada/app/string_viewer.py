@@ -15,7 +15,6 @@ En modo compacto (VIS-07) queda solo el diapasón. Es una escena de la GPU como 
 """
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -26,7 +25,7 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 from zapada.app import theme
 from zapada.app.chord_panel import QUALITY_LABELS
 from zapada.app.clock import PlaybackClock
-from zapada.app.gpu import QuadBatch, RhiCanvas, TextAtlas
+from zapada.app.gpu import QuadBatch, RhiCanvas, TextAtlas, premultiplied
 from zapada.app.keyboard import NOTE_NAMES
 from zapada.app.piano_roll import window_bounds
 from zapada.app.string_notes import (
@@ -62,7 +61,7 @@ MIN_FULL_HEIGHT = 250  # más bajo, el visor pasa solo a compacto
 MAX_STRING_GAP = 40
 LANE_CAPTION_HEIGHT = 24
 MIN_LANE_HEIGHT = 84
-MAX_LANE_HEIGHT = 240
+TAB_MAX_STRING_GAP = 40.0
 # Alto que pide el panel de la derecha debajo del borde de arriba del diapasón: acorde con su forma y el patrón de
 # rasgueo (guitarra y ukelele) o nota grande con sus 3 renglones (bajo y frotadas).
 CHORD_PANEL_HEIGHT = 270
@@ -85,6 +84,9 @@ FRETLESS_LINE_COLOR = QColor(61, 67, 80, 90)
 BOARD_COLOR = QColor("#171a20")
 INLAY_COLOR = theme.SURFACE_PRESSED
 PAST_SHADE = QColor(14, 16, 20, 140)
+TAB_LINE = QColor("#4a5160")
+BEAD_ANGLES = 2 * np.pi * np.arange(NEXT_DOT_BEADS) / NEXT_DOT_BEADS
+BEAD_COS, BEAD_SIN = np.cos(BEAD_ANGLES), np.sin(BEAD_ANGLES)
 ORDINALS = {1: "1st", 2: "2nd", 3: "3rd"}
 
 
@@ -157,6 +159,41 @@ class StringScene:
     is_fretless: bool = False
     harmony: HarmonyNotes = field(default_factory=HarmonyNotes)
     strums: StrumStrokes = field(default_factory=StrumStrokes)
+
+
+class LaneBoxes:
+    """Las notas de un carril juntadas para dibujarlas en 2 llamadas (estelas y cajas) con su texto encima: dibujar
+    caja por caja costaba unos 5 ms por cuadro en una parte densa."""
+
+    def __init__(self, color: QColor, fill: QColor, radius: float) -> None:
+        trail = QColor(color)
+        trail.setAlpha(70)
+        self._trail = premultiplied(trail)
+        self._sounding = premultiplied(color)
+        self._fill = premultiplied(fill)
+        self._radius = radius
+        self._trails: list[tuple[float, float, float, float]] = []
+        self._boxes: list[tuple[float, float, float, float]] = []
+        self._box_colors: list[tuple[float, float, float, float]] = []
+        self._labels: list[tuple[str, float, float, QColor]] = []
+
+    def add_trail(self, x: float, y: float, width: float, height: float) -> None:
+        self._trails.append((x, y, width, height))
+
+    def add_box(self, x: float, y: float, width: float, height: float, is_sounding: bool) -> None:
+        self._boxes.append((x, y, width, height))
+        self._box_colors.append(self._sounding if is_sounding else self._fill)
+
+    def add_label(self, text: str, x: float, baseline: float, ink: QColor) -> None:
+        self._labels.append((text, x, baseline, ink))
+
+    def paint(self, batch: QuadBatch, atlas: TextAtlas, ratio: float) -> None:
+        if self._trails:
+            batch.add_shapes(np.array(self._trails), self._trail, radius=2.0)
+        if self._boxes:
+            batch.add_shapes(np.array(self._boxes), np.array(self._box_colors), radius=self._radius)
+        for text, x, baseline, ink in self._labels:
+            atlas.add_text(batch, text, x, baseline, ink, ratio)
 
 
 class StringViewerScene:
@@ -241,7 +278,7 @@ class StringViewerScene:
         if self.panel_width():
             panel_height = CHORD_PANEL_HEIGHT if self.kind in (GUITAR_KIND, UKULELE_KIND) else NOTE_PANEL_HEIGHT
         above = LEGEND_HEIGHT + 6 + max(board_height, panel_height) + LANE_CAPTION_HEIGHT
-        height = max(MIN_LANE_HEIGHT, min(MAX_LANE_HEIGHT, self.height() - above))
+        height = max(MIN_LANE_HEIGHT, self.height() - above)
         return QRectF(0.0, self.height() - height, float(self.width()), height)
 
     def board(self, first_fret: int) -> Board:
@@ -367,16 +404,21 @@ class StringViewerScene:
         middle = (board.top + board.bottom) / 2
         height = board.bottom - board.top
         last = board.first_fret + board.count
+        inlays, lines = [], []
         for fret in range(board.first_fret + 1, last + 1):
             x = board.fret_line_x(fret)
             center = (board.fret_line_x(fret - 1) + x) / 2
             if fret in INLAY_FRETS:
-                batch.add_rect(center - 6, middle - 6, 12, 12, INLAY_COLOR, 6.0)
+                inlays.append((center - 6, middle - 6, 12, 12))
             elif fret in DOUBLE_INLAY_FRETS:
-                for share in (0.27, 0.73):
-                    batch.add_rect(center - 6, board.top + height * share - 6, 12, 12, INLAY_COLOR, 6.0)
-            color = FRETLESS_LINE_COLOR if self.scene.is_fretless else FRET_COLOR
-            batch.add_rect(x - 1.25, board.top, 2.5, height, color)
+                inlays += [(center - 6, board.top + height * share - 6, 12, 12) for share in (0.27, 0.73)]
+            lines.append((x - 1.25, board.top, 2.5, height))
+        if inlays:
+            batch.add_shapes(np.array(inlays), premultiplied(INLAY_COLOR), radius=6.0)
+        color = FRETLESS_LINE_COLOR if self.scene.is_fretless else FRET_COLOR
+        batch.add_shapes(np.array(lines), premultiplied(color))
+        for fret in range(board.first_fret + 1, last + 1):
+            center = (board.fret_line_x(fret - 1) + board.fret_line_x(fret)) / 2
             if fret in NUMBERED_FRETS:
                 self._centered(self._title, batch, str(fret), center, board.bottom + 17, theme.TEXT_FAINT, ratio)
         if board.first_fret:
@@ -390,9 +432,12 @@ class StringViewerScene:
     def _paint_bowed_guides(self, batch: QuadBatch, board: Board, ratio: float, now: float,
                             sounding: np.ndarray) -> None:
         """Sin trastes: las cintas guía de la 1.ª posición (líneas punteadas con su dedo) y la banda de la posición
-        de la mano de lo que suena."""
+        de la mano de lo que suena. Los textos van en la fila de abajo del mástil, donde no los tapa ningún punto: el
+        nombre de la banda reemplaza a los dedos de la 1.ª posición y a las posiciones fijas que caen en ella."""
         notes = self.scene.notes
+        baseline = board.bottom + 17
         positions = [int(notes.hand_positions[index]) for index in sounding if notes.hand_positions[index]]
+        band_span = None
         if positions:
             position = positions[0]
             first = FINGER_SEMITONES[1] + POSITION_SHIFT_SEMITONES * (position - 1)
@@ -402,15 +447,25 @@ class StringViewerScene:
             band = QColor(self.color)
             band.setAlpha(22)
             batch.add_rect(left, board.top - 4, right - left, board.bottom - board.top + 8, band)
-            self._title.add_text(batch, position_name(position), left + 6, board.top + 12, self.color, ratio)
+            name = position_name(position)
+            width = self._title.entry(name, self.color, ratio).logical_width
+            self._title.add_text(batch, name, left + 6, baseline, self.color, ratio)
+            band_span = (left, max(right, left + 6 + width))
+        dash_ys = np.arange(board.top + 2, board.bottom, 7.0)
         for finger, semitones in FINGER_SEMITONES.items():
             x = board.fret_line_x(semitones)
-            for y in np.arange(board.top + 2, board.bottom, 7.0):
-                batch.add_rect(x - 0.75, float(y), 1.5, 2.5, theme.BORDER_STRONG)
-            self._centered(self._title, batch, str(finger), x, board.bottom + 17, theme.TEXT_FAINT, ratio)
+            dashes = np.column_stack([np.full(len(dash_ys), x - 0.75), dash_ys, np.full(len(dash_ys), 1.5),
+                                      np.full(len(dash_ys), 2.5)])
+            batch.add_shapes(dashes, premultiplied(theme.BORDER_STRONG))
+            if band_span is None or positions[0] == 1:
+                self._centered(self._title, batch, str(finger), x, baseline, theme.TEXT_FAINT, ratio)
         for position in BOWED_POSITION_LABELS:
             x = board.fret_line_x(FINGER_SEMITONES[1] + POSITION_SHIFT_SEMITONES * (position - 1))
-            self._centered(self._title, batch, position_name(position), x, board.bottom - 6, theme.TEXT_FAINT, ratio)
+            name = position_name(position)
+            half = self._title.entry(name, theme.TEXT_FAINT, ratio).logical_width / 2
+            if band_span is not None and x + half > band_span[0] - 8 and x - half < band_span[1] + 8:
+                continue
+            self._centered(self._title, batch, name, x, baseline, theme.TEXT_FAINT, ratio)
 
     def _note_point(self, board: Board, index: int) -> tuple[float, float]:
         notes = self.scene.notes
@@ -446,10 +501,9 @@ class StringViewerScene:
                        NEXT_DOT_RADIUS)
         bead = QColor(self.color)
         bead.setAlpha(170)
-        for step in range(NEXT_DOT_BEADS):
-            angle = 2 * math.pi * step / NEXT_DOT_BEADS
-            batch.add_rect(x + NEXT_DOT_RADIUS * math.cos(angle) - 1.5, y + NEXT_DOT_RADIUS * math.sin(angle) - 1.5,
-                           3.0, 3.0, bead, 1.5)
+        beads = np.column_stack([x + NEXT_DOT_RADIUS * BEAD_COS - 1.5, y + NEXT_DOT_RADIUS * BEAD_SIN - 1.5,
+                                 np.full(NEXT_DOT_BEADS, 3.0), np.full(NEXT_DOT_BEADS, 3.0)])
+        batch.add_shapes(beads, premultiplied(bead), radius=1.5)
         label = self._label(index, chord)
         if label:
             self._centered(self._title, batch, label, x, y + 4, bead, ratio)
@@ -704,14 +758,13 @@ class StringViewerScene:
         if not strings:
             return
         top, bottom = lane.top() + 34, lane.bottom() - 14
-        gap = (bottom - top) / max(1, strings - 1)
-        ys = [bottom - string * gap for string in range(strings)]
-        for y in ys:
-            batch.add_rect(lane.left(), y - 0.5, lane.width(), 1.0, QColor("#4a5160"))
+        gap = min(TAB_MAX_STRING_GAP, (bottom - top) / max(1, strings - 1))
+        top += ((bottom - top) - gap * (strings - 1)) / 2  # en un carril alto, las líneas quedan al medio
+        ys = [top + (strings - 1 - string) * gap for string in range(strings)]
+        batch.add_shapes(np.array([[lane.left(), y - 0.5, lane.width(), 1.0] for y in ys]), premultiplied(TAB_LINE))
         self._paint_chord_names(batch, lane, start, end, seconds_to_x, ratio)
         notes = self.scene.notes
-        trail = QColor(self.color)
-        trail.setAlpha(70)
+        boxes = LaneBoxes(self.color, theme.ROLL_BLACK_ROW, 4.0)
         for index in self._visible_notes(start, end):
             note_start, note_end = float(notes.starts[index]), float(notes.ends[index])
             x0 = lane.left() + (note_start - start) * seconds_to_x
@@ -723,10 +776,10 @@ class StringViewerScene:
             ink = DOT_INK if is_sounding else theme.TEXT_FAINT if is_past else theme.TEXT
             box = self._dot.entry(label, ink, ratio).logical_width + 2 * TAB_NOTE_PADDING
             if x1 > x0 + box / 2 and not is_past:
-                batch.add_rect(x0 + box / 2, y - 2, x1 - x0 - box / 2, 4, trail, 2.0)
-            fill = self.color if is_sounding else theme.ROLL_BLACK_ROW
-            batch.add_rect(x0 - box / 2, y - TAB_NOTE_HEIGHT / 2, box, TAB_NOTE_HEIGHT, fill, 4.0)
-            self._centered(self._dot, batch, label, x0, y + 4.5, ink, ratio)
+                boxes.add_trail(x0 + box / 2, y - 2, x1 - x0 - box / 2, 4)
+            boxes.add_box(x0 - box / 2, y - TAB_NOTE_HEIGHT / 2, box, TAB_NOTE_HEIGHT, is_sounding)
+            boxes.add_label(label, x0 - box / 2 + TAB_NOTE_PADDING, y + 4.5, ink)
+        boxes.paint(batch, self._dot, ratio)
 
     def _paint_strum_lane(self, batch: QuadBatch, lane: QRectF, now: float, start: float, end: float,
                           seconds_to_x: float, ratio: float) -> None:
@@ -755,8 +808,7 @@ class StringViewerScene:
                          seconds_to_x: float, ratio: float) -> None:
         notes = self.scene.notes
         y = lane.top() + 22 + (lane.height() - 22) / 2
-        trail = QColor(self.color)
-        trail.setAlpha(70)
+        boxes = LaneBoxes(self.color, theme.SURFACE_RAISED, 6.0)
         for index in self._visible_notes(start, end):
             note_start, note_end = float(notes.starts[index]), float(notes.ends[index])
             x0 = lane.left() + (note_start - start) * seconds_to_x
@@ -771,10 +823,10 @@ class StringViewerScene:
             ink = DOT_INK if is_sounding else theme.TEXT_FAINT if is_past else theme.TEXT
             box = self._dot.entry(label, ink, ratio).logical_width + 2 * TAB_NOTE_PADDING
             if x1 > x0 + box and not is_past:
-                batch.add_rect(x0 + box, y - 2, x1 - x0 - box, 4, trail, 2.0)
-            fill = self.color if is_sounding else theme.SURFACE_RAISED
-            batch.add_rect(x0, y - 13, box, 26, fill, 6.0)
-            self._dot.add_text(batch, label, x0 + TAB_NOTE_PADDING, y + 4.5, ink, ratio)
+                boxes.add_trail(x0 + box, y - 2, x1 - x0 - box, 4)
+            boxes.add_box(x0, y - 13, box, 26, is_sounding)
+            boxes.add_label(label, x0 + TAB_NOTE_PADDING, y + 4.5, ink)
+        boxes.paint(batch, self._dot, ratio)
 
     @staticmethod
     def _centered(atlas: TextAtlas, batch: QuadBatch, text: str, x: float, baseline: float, color: QColor,
