@@ -12,7 +12,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 
 from zapada.curated_tracks import CuratedTracks, CuratedUnit
-from zapada.mix_state import MixPreset, MixState, PartMode, TrackSettings
+from zapada.mix_state import MixPreset, MixState, TrackSettings
 from zapada.stems import STEMS_FROM_DRUMS, STEMS_FROM_VOCALS, StemsManifest
 
 VOCALS = "vocals"
