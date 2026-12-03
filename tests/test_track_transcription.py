@@ -22,7 +22,8 @@ from zapada.progress import PREFIX, ProgressReporter
 from zapada.stems import StemEntry, StemsManifest, write_manifest
 from zapada.track_notes import (backup_track_outputs, build_arguments, read_tracks_manifest, record_track,
                                 track_argument, transcription_mode)
-from zapada.track_transcription import filter_range, reduce_to_one_voice, transcribe_track, velocity_from_amplitude
+from zapada.track_transcription import (EngineRequest, filter_range, reduce_to_one_voice, transcribe_track,
+                                        velocity_from_amplitude)
 from zapada.work import WorkPaths
 
 RATE = 44100
@@ -50,21 +51,26 @@ def events_of(stream: io.StringIO) -> list[dict]:
     return [json.loads(line.removeprefix(PREFIX)) for line in stream.getvalue().splitlines() if line.startswith(PREFIX)]
 
 
+ENGINE_VERSIONS = {"basic-pitch": "0.4.0", "swift-f0": "0.3.0", "transkun": "2.0.1"}
+
+
 class FakeEngine:
-    """Hace de engines/pitch: informa sus pasos y devuelve eventos fijos."""
+    """Hace de motor de notas: informa sus pasos y devuelve eventos fijos."""
 
     def __init__(self, events: list[dict], curve: dict | None = None) -> None:
         self.events = events
         self.curve = curve
         self.calls: list[tuple[Path, bool]] = []
+        self.requests: list[EngineRequest] = []
 
-    def __call__(self, audio: Path, output: Path, has_curve: bool, reporter: ProgressReporter) -> dict:
-        self.calls.append((audio, has_curve))
+    def __call__(self, request: EngineRequest, reporter: ProgressReporter) -> dict:
+        self.calls.append((request.audio, request.has_curve))
+        self.requests.append(request)
         for step in ("load-model", "read-audio", "transcribe", "find-notes"):
             reporter.start(step)
             reporter.done(step)
-        payload = {"engine": "basic-pitch", "engine_version": "0.4.0", "events": self.events}
-        if has_curve:
+        payload = {"engine": request.engine, "engine_version": ENGINE_VERSIONS[request.engine], "events": self.events}
+        if request.has_curve:
             payload["pitch_curve"] = self.curve
         return payload
 
@@ -189,7 +195,8 @@ def test_a_bass_track_keeps_one_voice_in_range_and_records_where_it_came_from(tm
     assert document["source"] == "track-bass" and document["pedal"] == [] and "pitch_curve" not in document
     assert [(entry_["pitch"], entry_["velocity"]) for entry_ in document["notes"]] == [(40, 102), (43, 76)]
     assert entry["mode"] == "monophonic" and entry["dropped_out_of_range"] == 1 and entry["notes"] == 2
-    assert entry["engine"] == "basic-pitch" and entry["engine_version"] == "0.4.0" and entry["stems"] == ["bass"]
+    assert entry["engine"] == "swift-f0" and entry["engine_version"] == "0.3.0" and entry["stems"] == ["bass"]
+    assert (engine.requests[0].range_low, engine.requests[0].range_high) == (28, 63)
     assert read_tracks_manifest(paths)["tracks"]["bass"] == entry
     assert entry["file"] == "Transcripcion/midi/track-bass.notes.json"
     midi_notes, _ = read_midi_file(paths.midi_file("track-bass"))
@@ -219,6 +226,7 @@ def test_a_guitar_track_keeps_its_chords(tmp_path):
     engine = FakeEngine([raw(52, 0.0, 1.0), raw(56, 0.0, 1.0), raw(59, 0.0, 1.0)])
     entry = transcribe_track(paths.root, "guitar", "guitar", ProgressReporter(io.StringIO()), engine)
     assert entry["mode"] == "polyphonic" and entry["notes"] == 3
+    assert entry["engine"] == "transkun" and entry["engine_version"] == "2.0.1"
 
 
 @pytest.mark.parametrize("tracks, track, instrument, code", [
@@ -273,6 +281,10 @@ def test_drums_come_from_the_six_pieces_and_a_piece_alone_gives_only_its_notes(t
 
 # --- El subproceso del motor ----------------------------------------------------------------------------------------
 
+def pitch_request(folder: Path, engine: str = "basic-pitch") -> EngineRequest:
+    return EngineRequest(engine, folder / "a.flac", folder / "out.json", None, None, False)
+
+
 def write_fake_engine(engine_dir: Path, body: str) -> None:
     python = engine_dir / ".venv" / "bin" / "python"
     python.parent.mkdir(parents=True)
@@ -286,8 +298,7 @@ def test_an_engine_that_dies_without_reporting_fails_its_current_step(tmp_path, 
     monkeypatch.setattr(track_transcription, "PITCH_ENGINE_DIR", tmp_path)
     stream = io.StringIO()
     with pytest.raises(CodedError) as caught:
-        track_transcription.run_pitch_engine(tmp_path / "a.flac", tmp_path / "out.json", False,
-                                             ProgressReporter(stream))
+        track_transcription.run_note_engine(pitch_request(tmp_path), ProgressReporter(stream))
     assert caught.value.info.code == "pitch-engine-failed"
     events = events_of(stream)
     assert events[0] == {"event": "start", "step": "transcribe"}
@@ -303,8 +314,7 @@ def test_an_engine_that_reports_its_own_failure_is_not_reported_twice(tmp_path, 
     monkeypatch.setattr(track_transcription, "PITCH_ENGINE_DIR", tmp_path)
     stream = io.StringIO()
     with pytest.raises(CodedError):
-        track_transcription.run_pitch_engine(tmp_path / "a.flac", tmp_path / "out.json", False,
-                                             ProgressReporter(stream))
+        track_transcription.run_note_engine(pitch_request(tmp_path), ProgressReporter(stream))
     assert [event["error"]["code"] for event in events_of(stream) if event["event"] == "fail"] == [
         "pitch-model-invalid"]
 
@@ -312,14 +322,14 @@ def test_an_engine_that_reports_its_own_failure_is_not_reported_twice(tmp_path, 
 def test_a_missing_engine_environment_is_reported(tmp_path, monkeypatch):
     monkeypatch.setattr(track_transcription, "PITCH_ENGINE_DIR", tmp_path)
     with pytest.raises(CodedError) as caught:
-        track_transcription.run_pitch_engine(tmp_path / "a.flac", tmp_path / "out.json", False,
-                                             ProgressReporter(io.StringIO()))
+        track_transcription.run_note_engine(pitch_request(tmp_path), ProgressReporter(io.StringIO()))
     assert caught.value.info.code == "command-not-run"
 
 
 @pytest.mark.skipif(not (track_transcription.PITCH_ENGINE_DIR / ".venv" / "bin" / "python").is_file(),
                     reason="engines/pitch no está instalado")
-def test_the_real_engine_finds_a_held_tone(tmp_path):
+@pytest.mark.parametrize("engine", ["basic-pitch", "swift-f0"])
+def test_the_real_engine_finds_a_held_tone(tmp_path, engine):
     seconds = 2.0
     t = np.arange(int(seconds * RATE)) / RATE
     tone = 0.3 * np.sin(2 * np.pi * 220.0 * t)
@@ -327,7 +337,9 @@ def test_the_real_engine_finds_a_held_tone(tmp_path):
     audio = tmp_path / "tono.flac"
     soundfile.write(str(audio), tone.astype(np.float32), RATE)
     stream = io.StringIO()
-    payload = track_transcription.run_pitch_engine(audio, tmp_path / "out.json", True, ProgressReporter(stream))
+    request = EngineRequest(engine, audio, tmp_path / "out.json", 45, 69, True)
+    payload = track_transcription.run_note_engine(request, ProgressReporter(stream))
+    assert payload["engine"] == engine and payload["engine_version"]
     assert any(event["pitch"] == 57 and event["start"] == pytest.approx(0.5, abs=0.1) for event in payload["events"])
     voiced = [value for value in payload["pitch_curve"]["midi"] if value is not None]
     assert voiced and np.median(voiced) == pytest.approx(57.0, abs=0.1)
@@ -381,3 +393,34 @@ def test_a_unit_backup_folder_uses_a_dash_instead_of_the_slash(tmp_path):
     target = backup_track_outputs(paths, "other/organ", datetime(2026, 12, 3, 10, 0, 0))
     assert target.name == "20261203-100000-transcribe-track-other-organ"
     assert (target / "Transcripcion" / "midi" / "track-other-organ.notes.json").is_file()
+
+
+def plucked_string(frequency: float, seconds: float) -> np.ndarray:
+    """Una cuerda pulsada (Karplus-Strong), para que Transkun encuentre la nota como en una guitarra."""
+    generator = np.random.default_rng(1)
+    period = round(RATE / frequency)
+    buffer = generator.uniform(-1.0, 1.0, period)
+    output = np.zeros(int(seconds * RATE))
+    for index in range(len(output)):
+        output[index] = buffer[index % period]
+        buffer[index % period] = 0.996 * 0.5 * (buffer[index % period] + buffer[(index + 1) % period])
+    return 0.3 * output
+
+
+@pytest.mark.skipif(not (track_transcription.TRANSKUN_ENGINE_DIR / ".venv" / "bin" / "python").is_file(),
+                    reason="engines/transkun no está instalado")
+def test_the_real_transkun_engine_finds_a_plucked_string(tmp_path, monkeypatch):
+    monkeypatch.setenv("ZAPADA_DEVICE", "cpu")
+    audio = tmp_path / "cuerda.flac"
+    signal = np.concatenate([np.zeros(RATE // 4), plucked_string(110.0, 1.0), plucked_string(164.81, 1.0),
+                             np.zeros(RATE // 4)])
+    soundfile.write(str(audio), signal.astype(np.float32), RATE)
+    stream = io.StringIO()
+    request = EngineRequest("transkun", audio, tmp_path / "out.json", 40, 83, False)
+    payload = track_transcription.run_note_engine(request, ProgressReporter(stream))
+    assert payload["engine"] == "transkun" and payload["engine_version"] == "2.0.1"
+    assert (45, 0.2) in [(event["pitch"], round(event["start"], 1)) for event in payload["events"]]
+    assert all(0 < event["amplitude"] <= 1 for event in payload["events"])
+    assert {"event": "device", "step": "transcribe", "device": "cpu"} in events_of(stream)
+    assert [event["step"] for event in events_of(stream) if event["event"] == "done"] == [
+        "load-model", "read-audio", "transcribe", "find-notes"]

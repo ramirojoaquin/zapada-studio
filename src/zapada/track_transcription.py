@@ -6,9 +6,10 @@ por pista"), con su origen: la pista de stems.json, las piezas de la batería o 
 (`--track other/saxophone`, su archivo de curation.json). Según la ficha:
 
 - Batería (`drum-kit`): golpes por pieza sobre las 6 pistas de DrumSep, en este proceso (zapada.drum_hits).
-- Con altura: Basic Pitch en su propio entorno (engines/pitch, un subproceso cuyos eventos de progreso se reenvían);
-  acá se descartan las notas fuera del rango de la ficha, se deja una sola voz en los monofónicos y la amplitud pasa a
-  intensidad MIDI. Las voces suman la curva de altura continua (TRN-05).
+- Con altura: el motor de la familia de la ficha (`track_notes.transcription_engine`: SwiftF0 más su segmentación,
+  Basic Pitch o Transkun), cada uno en su propio entorno (engines/pitch o engines/transkun, un subproceso cuyos
+  eventos de progreso se reenvían); acá se descartan las notas fuera del rango de la ficha, se deja una sola voz en
+  los monofónicos y la amplitud pasa a intensidad MIDI. Las voces suman la curva de altura continua (TRN-05).
 
 No es parte del pipeline: la encola la app desde la fila de la pista o el menú Parte (zapada.parts).
 """
@@ -23,6 +24,7 @@ import tempfile
 import time
 from collections import deque
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
@@ -35,13 +37,13 @@ from zapada.notes_io import MAX_PITCH, MIN_PITCH
 from zapada.pitch_curve import limit_curve
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.track_notes import (DRUM_HITS, DRUM_KIT, DRUM_TRACK, MONOPHONIC, ORIGIN_CURATED_UNIT, ORIGIN_DRUM_PIECES,
-                                ORIGIN_STEM, STAGE_ID, is_curated_unit, is_drum_track, record_track, track_midi_file,
-                                track_notes_file, track_source, transcription_mode, write_track_midi, write_track_notes)
+                                ORIGIN_STEM, STAGE_ID, TRANSKUN, is_curated_unit, is_drum_track, record_track,
+                                track_midi_file, track_notes_file, track_source, transcription_engine,
+                                transcription_mode, write_track_midi, write_track_notes)
 from zapada.work import WorkPaths, load_work
 
 # Versión de la regla de golpes de zapada.drum_hits: cambia si cambia lo que detecta.
 DRUM_ENGINE_VERSION = "2"
-PITCH_ENGINE = "basic-pitch"
 # Una sola voz: dos notas que arrancan a menos de 30 ms son la misma (queda la más fuerte); una nota que arranca
 # corta a la anterior, salvo que caiga entera adentro y tenga menos de la mitad de su intensidad (un armónico).
 SIMULTANEOUS_SECONDS = 0.03
@@ -49,10 +51,25 @@ OVERTONE_VELOCITY_RATIO = 0.5
 MIN_NOTE_SECONDS = 0.05
 MAX_VELOCITY = 127
 PITCH_ENGINE_DIR = Path(__file__).resolve().parents[2] / "engines" / "pitch"
+TRANSKUN_ENGINE_DIR = Path(__file__).resolve().parents[2] / "engines" / "transkun"
 SOURCE_DIR = Path(__file__).resolve().parents[1]
 ENGINE_DETAIL_LINES = 20
 
-PitchEngine = Callable[[Path, Path, bool, ProgressReporter], dict]
+
+@dataclass(frozen=True)
+class EngineRequest:
+    """Lo que necesita un motor de notas: cuál (`track_notes.transcription_engine`), la pista, el JSON de salida, el
+    rango de la ficha (SwiftF0 busca la altura solo ahí) y si se pide la curva de altura (voces)."""
+
+    engine: str
+    audio: Path
+    output: Path
+    range_low: int | None
+    range_high: int | None
+    has_curve: bool
+
+
+NoteEngine = Callable[[EngineRequest, ProgressReporter], dict]
 
 
 def filter_range(notes: list[dict], low: int | None, high: int | None) -> tuple[list[dict], int]:
@@ -94,16 +111,28 @@ def events_to_notes(events: list[dict]) -> list[dict]:
             for event in events if event["end"] > event["start"]]
 
 
-def run_pitch_engine(audio: Path, output: Path, has_curve: bool, reporter: ProgressReporter) -> dict:
-    """Corre engines/pitch/transcribe_pitch.py y devuelve lo que escribió. Sus eventos de progreso se reenvían; el
-    resto de su salida va al log. Si sale mal sin haber informado la falla, la informa acá sobre el paso en curso."""
-    python = PITCH_ENGINE_DIR / ".venv" / "bin" / "python"
-    if not python.is_file():
-        raise CodedError("command-not-run", str(python), tool="engines/pitch")
+def engine_command(request: EngineRequest) -> tuple[Path, list[str]]:
+    """La carpeta del motor y la orden que lo corre: Transkun con engines/transkun/transcribe_events.py; Basic Pitch
+    y SwiftF0 con engines/pitch/transcribe_pitch.py, que recibe el motor, el rango y si va la curva."""
+    if request.engine == TRANSKUN:
+        directory, script, options = TRANSKUN_ENGINE_DIR, "transcribe_events.py", []
+    else:
+        directory, script = PITCH_ENGINE_DIR, "transcribe_pitch.py"
+        options = ["--engine", request.engine] + (["--curve"] if request.has_curve else [])
+        options += ["--low", str(request.range_low)] if request.range_low is not None else []
+        options += ["--high", str(request.range_high)] if request.range_high is not None else []
+    python = directory / ".venv" / "bin" / "python"
+    return directory, [str(python), str(directory / script), str(request.audio), str(request.output), *options]
+
+
+def run_note_engine(request: EngineRequest, reporter: ProgressReporter) -> dict:
+    """Corre el motor de notas en su entorno y devuelve lo que escribió. Sus eventos de progreso se reenvían; el resto
+    de su salida va al log. Si sale mal sin haber informado la falla, la informa acá sobre el paso en curso."""
+    directory, command = engine_command(request)
+    if not Path(command[0]).is_file():
+        raise CodedError("command-not-run", command[0], tool=f"engines/{directory.name}")
     environment = {**os.environ, "PYTHONWARNINGS": "ignore",
                    "PYTHONPATH": os.pathsep.join(filter(None, (str(SOURCE_DIR), os.environ.get("PYTHONPATH"))))}
-    command = [str(python), str(PITCH_ENGINE_DIR / "transcribe_pitch.py"), str(audio), str(output)]
-    command += ["--curve"] if has_curve else []
     current_step, has_failed = "load-model", False
     last_lines: deque[str] = deque(maxlen=ENGINE_DETAIL_LINES)
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
@@ -123,7 +152,7 @@ def run_pitch_engine(audio: Path, output: Path, has_curve: bool, reporter: Progr
             reporter.fail(current_step, CodedError("pitch-engine-failed", "\n".join(last_lines),
                                                    exit_code=engine.returncode).info)
         raise CodedError("pitch-engine-failed", exit_code=engine.returncode)
-    return json.loads(output.read_text(encoding="utf-8"))
+    return json.loads(request.output.read_text(encoding="utf-8"))
 
 
 def find_instrument(instrument_id: str) -> Instrument:
@@ -204,7 +233,7 @@ def build_plan(is_drum_kit: bool) -> list[PlannedStep]:
 
 
 def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: ProgressReporter,
-                     pitch_engine: PitchEngine = run_pitch_engine) -> dict:
+                     note_engine: NoteEngine = run_note_engine) -> dict:
     """Transcribe la pista, escribe sus notas y su entrada en tracks.json, y devuelve esa entrada."""
     started = time.monotonic()
     reporter.plan(build_plan(instrument_id == DRUM_KIT))
@@ -212,18 +241,19 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
         paths, _ = load_work(work_root)
         instrument = find_instrument(instrument_id)
         mode, stem_files, origin = check_track(paths, track, instrument)
-    pitch_curve, dropped = None, 0
+    pitch_curve, dropped, engine = None, 0, transcription_engine(instrument)
     if mode == DRUM_HITS:
-        notes, engine, engine_version = transcribe_drums(stem_files, track, reporter), DRUM_HITS, DRUM_ENGINE_VERSION
+        notes, engine_version = transcribe_drums(stem_files, track, reporter), DRUM_ENGINE_VERSION
     else:
         has_curve = instrument.family == "voice" and mode == MONOPHONIC
-        with tempfile.TemporaryDirectory(prefix="zapada-pitch-") as scratch:
-            raw = pitch_engine(stem_files[track], Path(scratch) / "events.json", has_curve, reporter)
+        with tempfile.TemporaryDirectory(prefix="zapada-notes-") as scratch:
+            raw = note_engine(EngineRequest(engine, stem_files[track], Path(scratch) / "events.json",
+                                            instrument.range_low, instrument.range_high, has_curve), reporter)
         notes, dropped = filter_range(events_to_notes(raw["events"]), instrument.range_low, instrument.range_high)
         notes = reduce_to_one_voice(notes) if mode == MONOPHONIC else notes
         if has_curve and raw.get("pitch_curve") is not None:
             pitch_curve = limit_curve(raw["pitch_curve"], instrument.range_low, instrument.range_high)
-        engine, engine_version = PITCH_ENGINE, str(raw.get("engine_version", ""))
+        engine_version = str(raw.get("engine_version", ""))
     notes_path = track_notes_file(paths, track)
     with reporter.step("write-notes"):
         write_track_notes(notes_path, track_source(track), notes, pitch_curve)
