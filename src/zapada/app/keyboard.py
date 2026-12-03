@@ -20,6 +20,7 @@ from zapada.app import theme
 from zapada.app.clock import PlaybackClock
 from zapada.app.gpu import QuadBatch, RhiCanvas, new_layer, premultiplied
 from zapada.app.live_text import on_language_change
+from zapada.app.viewer_engine import OffscreenSurface
 from zapada.app.key_geometry import (
     KeyGeometry, KeyRect, ManualAlignment, VideoRect, build_geometry,
     KEYBOARD_MODES, GeometryError,
@@ -512,6 +513,9 @@ class KeyboardScene(VisualScene):
         body = _mix(base, color, (0.5 + 0.5 * intensity) if is_black else 0.35 + 0.65 * intensity)
         return body.darker(112), body, body.lighter(112), 0.75
 
+    def clear_color(self) -> QColor:
+        return QColor(self._palette.background) if self._style == "normal" else QColor(0, 0, 0, 0)
+
     def paint_scene(self, batch: QuadBatch, renderer) -> None:
         width, height = float(self.width()), float(self.height())
         self._static_layers(renderer)
@@ -657,9 +661,6 @@ class KeyboardWidget(KeyboardScene, VisualWidget):
     def sizeHint(self) -> QSize:
         return QSize(880, 96)
 
-    def clear_color(self) -> QColor:
-        return QColor(self._palette.background) if self._style == "normal" else QColor(0, 0, 0, 0)
-
     def set_alignment_editing(self, is_editing: bool) -> None:
         self._is_editing = is_editing
         self._drag_side = None
@@ -740,3 +741,15 @@ class OverlayKeyboard(KeyboardScene, DetachedSurface):
         self._init_visual(clock)
         self._init_keyboard("overlay-keyboard")
         self.set_style("overlay")
+
+
+class OffscreenKeyboard(KeyboardScene, OffscreenSurface):
+    """El teclado fuera de pantalla (motor de visores), con su propio reloj detenido en el tiempo de cada cuadro."""
+
+    def __init__(self) -> None:
+        self._init_offscreen()
+        self._init_visual(self.offscreen_clock)
+        self._init_keyboard("offscreen-keyboard")
+
+    def offscreen_resized(self) -> None:
+        self._invalidate_geometry()

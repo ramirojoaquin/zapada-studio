@@ -16,6 +16,7 @@ from zapada.app.hand_editing import (
     rect_at_point, rects_in_box,
 )
 from zapada.app.keyboard import HAND_UNKNOWN, VisualScene, VisualWidget, tr
+from zapada.app.viewer_engine import OffscreenSurface
 from zapada.app.live_text import bind_tooltip
 from zapada.app.note_index import HIGHEST_PITCH, LOWEST_PITCH, VisibleNotes, transposed_key_index
 from zapada.app.spectrogram import SpectrogramTiles, bin_columns, falling_tiles, key_centers
@@ -394,6 +395,17 @@ class FallingRollScene(VisualScene):
                           (band.x(), band.y(), 1.0, band.height()), (band.right() - 1, band.y(), 1.0, band.height())])
         batch.add_shapes(edges, np.full(4, BAND_BORDER_ALPHA, dtype=np.float32))
 
+
+class OffscreenFallingRoll(FallingRollScene, OffscreenSurface):
+    """La cascada fuera de pantalla (motor de visores), con su propio reloj detenido en el tiempo de cada cuadro."""
+
+    def __init__(self) -> None:
+        self._init_offscreen()
+        self._init_visual(self.offscreen_clock)
+        self._init_falling_roll()
+
+    def offscreen_resized(self) -> None:
+        self._invalidate_geometry()
 
 
 class FallingRollWidget(FallingRollScene, VisualWidget):

@@ -21,6 +21,7 @@ from zapada.app.keyboard import HAND_LEFT, HAND_RIGHT
 from zapada.app.note_index import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, NoteIndex, VisibleNotes, is_black_key
 from zapada.app.spectrogram import SpectrogramTiles
 from zapada.app.view_state import DEFAULT_NOTES_VISIBLE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT
+from zapada.app.viewer_engine import OffscreenSurface
 
 KEYBOARD_WIDTH = 62
 HEADER_HEIGHT = 18
@@ -397,6 +398,13 @@ class PianoRollScene:
             self._labels.add_text(batch, elided, 4.0, baseline, theme.TEXT, ratio)
         self._labels.register(renderer)
 
+
+class OffscreenPianoRoll(PianoRollScene, OffscreenSurface):
+    """El rollo fuera de pantalla (motor de visores), con su propio reloj detenido en el tiempo de cada cuadro."""
+
+    def __init__(self) -> None:
+        self._init_offscreen()
+        self._init_piano_roll(self.offscreen_clock)
 
 
 class PianoRollWidget(PianoRollScene, RhiCanvas):
