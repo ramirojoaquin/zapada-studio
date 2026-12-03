@@ -184,3 +184,10 @@ def test_el_panel_de_trabajos_muestra_el_error_traducido_y_cambia_de_idioma(qtbo
         assert any("Falló la descarga del video (código de salida 1)" in texto for texto in textos())
     finally:
         install_language("en")
+
+
+def test_cada_codigo_del_catalogo_esta_documentado_en_formats():
+    root = error_messages.__file__.rsplit("/src/", 1)[0]
+    with open(f"{root}/docs/formats.md", encoding="utf-8") as document:
+        documented = set(re.findall(r"^\| `([a-z0-9-]+)` \|", document.read(), re.M))
+    assert set(MESSAGES) - documented == set()
