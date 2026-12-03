@@ -33,6 +33,7 @@ UNKNOWN_VELOCITY_ALPHA = 215
 MIN_ALPHA = 70
 MAX_ALPHA = 255
 ZOOM_FACTOR = 1.2
+ROLL_MINIMUM_HEIGHT = 120
 DASH_LENGTH = 4.0
 DASH_GAP = 2.0
 
@@ -418,7 +419,9 @@ class PianoRollWidget(PianoRollScene, RhiCanvas):
         RhiCanvas.__init__(self, parent)
         self._init_piano_roll(clock)
         self._gesture = PointerGesture()
-        self.setMinimumHeight(160)
+        # El mismo mínimo que la cascada y los demás visores: con el escenario dividido y el panel de trabajos abierto
+        # la ventana de 1000 px de alto no tiene que crecer.
+        self.setMinimumHeight(ROLL_MINIMUM_HEIGHT)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
 
