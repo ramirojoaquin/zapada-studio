@@ -7,10 +7,13 @@ sección de curación de otros).
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
+
+from zapada.stems import SILENCE_DBFS
 
 HOP_SECONDS = 0.1
 BAND_COUNT = 40
@@ -532,6 +535,36 @@ def _family_unit(cluster, clusters, absorbed, kept, matrix, specific_track, disc
     if not children:
         return {"kind": "track", "track": family_track}
     return {"kind": "family", "track": family_track, "children": children, "suggested": verdict["suggested"], "subdivision": subdivision}
+
+
+# Techo de la pista plegada: si la suma pasa de este pico se baja entera (gain_db) para no recortar.
+FOLD_CEILING = 0.98
+
+
+def signal_level_db(signal: np.ndarray) -> float:
+    """Nivel RMS de una señal (todas las muestras y canales) en dBFS; SILENCE_DBFS si es silencio del todo."""
+    energy = float(np.mean(np.square(signal, dtype=np.float64)))
+    return round(10 * math.log10(energy), 2) if energy > 0 else SILENCE_DBFS
+
+
+def fold_into(base: np.ndarray, added: list[np.ndarray]) -> tuple[np.ndarray, dict]:
+    """Suma a una pista SW las cabezas plegadas (MEGA-07); señales con forma (muestras, canales).
+
+    Devuelve la pista sumada, lista para escribir, y sus niveles: `before_db` y `after_db` son el nivel de la pista antes
+    y después de sumar, `delta_db` la ganancia sumada que muestra la app (lo que aporta "otros", la misma medida que
+    results/curated.json) y `gain_db` la baja aplicada después a toda la pista para no recortar (0 si no hizo falta).
+    La baja no entra en `delta_db`: es volumen de la pista escrita, no contenido."""
+    summed = base.copy()
+    for signal in added:
+        length = min(len(summed), len(signal))
+        summed[:length] += signal[:length]
+    before_db, after_db = signal_level_db(base), signal_level_db(summed)
+    peak = float(np.abs(summed).max()) if summed.size else 0.0
+    gain_db = round(20 * math.log10(FOLD_CEILING / peak), 2) if peak > FOLD_CEILING else 0.0
+    if gain_db:
+        summed *= np.float32(10 ** (gain_db / 20))
+    return summed, {"before_db": before_db, "after_db": after_db, "delta_db": round(after_db - before_db, 2),
+                    "gain_db": gain_db}
 
 
 CURATION_VERSION = 2
