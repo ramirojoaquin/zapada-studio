@@ -76,12 +76,15 @@ STAGES_BY_ID = {stage.id: stage for stage in STAGES}
 # Pasos a pedido: se piden desde la obra abierta (Optimizar del mezclador, Transcribir del menú Parte), no entran
 # en "correr lo que falta" y el panel de trabajos les da una fila al final que aparece cuando la cola tuvo uno de
 # la obra. La cola necesita saber qué esperan: la transcripción de una pista (docs/formats.md, "Notas por pista")
-# lee las pistas separadas; el proxy de la mezcla no espera nada.
+# lee las pistas separadas; el proxy de la mezcla y la exportación de video no esperan nada (usan lo que la obra ya
+# tiene).
 MIX_PROXY_STAGE = "mix-proxy"
 TRACK_TRANSCRIPTION_STAGE = "transcribe-track"
+EXPORT_VIDEO_STAGE = "export-video"
 ON_DEMAND_STAGES: tuple[Stage, ...] = (
     Stage(MIX_PROXY_STAGE, is_in_remaining=False),
     Stage(TRACK_TRANSCRIPTION_STAGE, requires=("refine-stems",), is_in_remaining=False, weight=2),
+    Stage(EXPORT_VIDEO_STAGE, is_in_remaining=False),
 )
 ON_DEMAND_STAGES_BY_ID = {stage.id: stage for stage in ON_DEMAND_STAGES}
 
