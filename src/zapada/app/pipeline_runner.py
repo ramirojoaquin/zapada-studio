@@ -15,7 +15,7 @@ from zapada.app.jobs import Job, JobGroup, JobQueue, JobRequest
 from zapada.app.settings import AppSettings
 from zapada.app.task_session import TaskRequest
 from zapada.app.step_labels import (
-    GENERATE_SCORE_LABEL, IMPORT_WORK_LABEL, REMAINING_STEPS_LABEL, SEPARATE_STEMS_LABEL, stage_label,
+    IMPORT_WORK_LABEL, REMAINING_STEPS_LABEL, SEPARATE_STEMS_LABEL, stage_label,
     task_heading,
 )
 from zapada.errors import CodedError

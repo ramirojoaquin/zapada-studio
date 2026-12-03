@@ -26,7 +26,7 @@ from zapada.app import theme
 from zapada.app.clock import PlaybackClock
 from zapada.app.controls import IconButton, PanelCloseButton, SegmentedControl
 from zapada.app.error_messages import error_text
-from zapada.app.live_text import bind_call, bind_text, bind_tooltip
+from zapada.app.live_text import bind_call, bind_text
 from zapada.app.piano_roll import PLAYHEAD_FRACTION
 from zapada.app.notes_view import NotesView
 from zapada.app.score_engraving import (

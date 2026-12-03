@@ -12,7 +12,7 @@ from enum import Enum
 
 import numpy as np
 
-from zapada.app.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
+from zapada.app.note_index import HAND_LEFT, HAND_RIGHT
 from zapada.midi_io import NoteEvent
 
 CHORD_WINDOW_SECONDS = 0.05
