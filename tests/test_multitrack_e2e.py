@@ -26,7 +26,8 @@ from zapada.app.gpu import QuadBatch
 from zapada.app.i18n import install_language
 from zapada.app.jobs import JobStatus
 from zapada.app.lane_transcription import LaneNotes
-from zapada.app.multitrack_canvas import DEFAULT_LANE_HEIGHT, RULER_BARS_HEIGHT, lane_state_text, mine_badge_text
+from zapada.app.multitrack_canvas import (DEFAULT_LANE_HEIGHT, RULER_BARS_HEIGHT, STRIP_LANE_HEIGHT, lane_state_text,
+                                                 mine_badge_text)
 from zapada.app.view_state import StageSlot
 from zapada.multitrack import ChordSpan
 from zapada.mix_state import PartMode
@@ -650,3 +651,47 @@ def test_loop_handles_chords_row_drag_scroll_scrollbar_strip_header_and_the_part
     QTest.mouseClick(row, LEFT, NO_MODIFIER, row.rect().center())
     qtbot.waitUntil(lambda: view.open_part_track == "guitar", timeout=3000)
     assert bar(window).part_button.text() == "Guitar"
+
+
+def test_the_strip_keeps_mute_solo_and_volume_on_every_lane_with_the_same_mix_as_the_full_lanes(
+        qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    view = window.work_view
+    lanes = multitrack(window)
+    QTest.mouseDClick(lanes.canvas, LEFT, NO_MODIFIER, lane_point(window, "piano", 5.0))
+    assert view.open_part_track == "piano" and lanes.canvas.is_strip
+    bass = header(window, "bass")
+
+    # Cada carril de la franja muestra M, S y un volumen chico dentro de la fila fina, sin vúmetro.
+    for track in ("drums", "bass", "guitar", "piano"):
+        strip_header = header(window, track)
+        assert strip_header.mute_button.isVisible() and strip_header.solo_button.isVisible()
+        assert strip_header.volume.isVisible() and not strip_header.volume.meter.isVisible()
+        assert strip_header.height() == STRIP_LANE_HEIGHT
+        assert strip_header.mute_button.height() < STRIP_LANE_HEIGHT
+        assert strip_header.volume.slider.height() < STRIP_LANE_HEIGHT
+    assert bass.mute_button.toolTip().startswith("Mute this track")
+
+    # Los clics y el arrastre en la franja cambian la mezcla sin cambiar de parte.
+    click(bass.mute_button)
+    assert is_muted(window, "bass") and view.open_part_track == "piano"
+    click(header(window, "drums").solo_button)
+    assert is_soloed(window, "drums") and view.open_part_track == "piano"
+    drag_slider(header(window, "guitar").volume.slider, 40)
+    assert abs(state(window).tracks["guitar"].volume_percent - 40) <= 2 and view.open_part_track == "piano"
+
+    # Al cerrar la parte, los carriles completos muestran esa misma mezcla.
+    press_shortcut(window, Qt.Key.Key_Escape, NO_MODIFIER)
+    assert not lanes.canvas.is_strip
+    assert header(window, "bass").mute_button.isChecked() and header(window, "drums").solo_button.isChecked()
+    assert abs(header(window, "guitar").volume.slider.value() - 40) <= 2
+    assert header(window, "guitar").volume.meter.isVisible()
+
+    # Y el clic derecho de cada control los reinicia también en la franja.
+    QTest.mouseDClick(lanes.canvas, LEFT, NO_MODIFIER, lane_point(window, "piano", 5.0))
+    right_click(header(window, "bass").mute_button)
+    right_click(header(window, "drums").solo_button)
+    right_click(header(window, "guitar").volume.slider)
+    assert not is_muted(window, "bass") and not is_soloed(window, "drums")
+    assert "guitar" not in state(window).tracks or state(window).tracks["guitar"].volume_percent == 100
+    assert header(window, "guitar").volume.slider.value() == 100

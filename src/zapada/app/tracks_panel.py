@@ -38,6 +38,8 @@ CHILD_DOT_SIZE = 8
 CARET_SIZE = 20
 MUTE_SOLO_SIZE = QSize(22, 22)
 VOLUME_WIDTH = 56
+COMPACT_SLIDER_HEIGHT = 13
+QWIDGETSIZE_MAX = 16777215
 
 
 @dataclass(frozen=True)
@@ -102,6 +104,11 @@ class TrackVolume(QWidget):
         bind_call(self, self._refresh_tooltip)
         enable_reset_on_right_click(self.slider, lambda: self.slider.setValue(DEFAULT_VOLUME_PERCENT),
                                     f"{DEFAULT_VOLUME_PERCENT} %")
+
+    def set_compact(self, is_compact: bool) -> None:
+        """Compacto (la franja de carriles): solo el deslizador, sin vúmetro y bajo, para entrar en una fila fina."""
+        self.meter.setVisible(not is_compact)
+        self.slider.setFixedHeight(COMPACT_SLIDER_HEIGHT if is_compact else QWIDGETSIZE_MAX)
 
     def set_volume(self, percent: int) -> None:
         self.slider.blockSignals(True)

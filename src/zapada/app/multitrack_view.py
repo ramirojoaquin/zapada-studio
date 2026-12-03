@@ -33,7 +33,7 @@ from zapada.app.multitrack_canvas import (
 from zapada.app.panels import make_caption
 from zapada.app.play_along import ToggleSwitch
 from zapada.app.reset_default import enable_reset_on_right_click
-from zapada.app.tracks_panel import TrackVolume, make_toggle_letter
+from zapada.app.tracks_panel import MUTE_SOLO_SIZE, TrackVolume, make_toggle_letter
 from zapada.multitrack import ChordSpan
 
 # Ancho mínimo de las cabeceras (el del mockup); crece si un nombre con su instrumento no entra en la primera línea.
@@ -41,6 +41,7 @@ HEADER_WIDTH = 290
 COMPACT_LANE_HEIGHT = 50
 LANE_ICON_SIZE = 18
 STRIP_ICON_SIZE = 12
+STRIP_BUTTON_SIZE = QSize(14, 13)
 COLOR_BAR_WIDTH = 3
 LANE_HEIGHT_SLIDER_WIDTH = 110
 OPEN_BUTTON_HEIGHT = 20
@@ -181,9 +182,14 @@ class LaneHeader(QFrame):
                                 else QBoxLayout.Direction.TopToBottom)
         self.instrument_label.setVisible(not is_strip and not is_compact)
         self.open_button.setVisible(not is_strip)
-        for widget in (self.mute_button, self.solo_button, self.mine_switch, self.mine_label):
+        for widget in (self.mine_switch, self.mine_label):
             widget.setVisible(not is_strip)
-        self.volume.setVisible(not is_strip and not is_compact)
+        # La franja conserva M, S y un volumen chico: son los mismos controles y la misma mezcla que los del carril.
+        button_size = STRIP_BUTTON_SIZE if is_strip else MUTE_SOLO_SIZE
+        for button in (self.mute_button, self.solo_button):
+            button.setFixedSize(button_size)
+        self.volume.set_compact(is_strip)
+        self.volume.setVisible(is_strip or not is_compact)
         self._set_flag("strip", is_strip)
 
     def apply(self, is_muted: bool, is_soloed: bool, volume_percent: int, is_mine: bool) -> None:
