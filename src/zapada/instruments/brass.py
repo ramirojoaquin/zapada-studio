@@ -17,6 +17,7 @@ SLIDE_POSITIONS = 7
 MIN_PARTIAL = 1  # el primer armónico es la nota de pedal
 MAX_PARTIAL = 16
 TOLERANCE_SEMITONES = 0.5
+THIRD_VALVE_ALONE = (3,)
 
 
 @dataclass(frozen=True)
@@ -94,12 +95,15 @@ def piston_fingerings(
                     )
                 )
     found = _fingerings_for_settings(sounding_midi, settings)
-    return tuple(
-        sorted(
-            found,
-            key=lambda fingering: (len(fingering.valves), fingering.partial, abs(fingering.error_semitones)),
-        )
-    )
+    return tuple(sorted(found, key=_piston_simplicity))
+
+
+def _piston_simplicity(fingering: BrassFingering) -> tuple:
+    """Menos pistones y armónico más bajo primero. El 3 solo suena bajo: la práctica toca 1-2 y deja el 3 de
+    alterna, así que cuenta como 2 pistones y pierde el empate con 1-2."""
+    is_third_alone = fingering.valves == THIRD_VALVE_ALONE
+    return (len(fingering.valves) + int(is_third_alone), is_third_alone, fingering.partial,
+            abs(fingering.error_semitones))
 
 
 def slide_fingerings(sounding_midi: int, harmonic_base: int) -> tuple[BrassFingering, ...]:
