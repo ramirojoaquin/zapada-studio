@@ -471,9 +471,9 @@ class TracksPanel(QWidget):
         if node.id == "vocals" and node.children:
             return lambda: self.tr("Lead and backing")
         if node.id == OTHERS_STEM and node.children:
-            count = len(node.ids()) - 1
-            return lambda: self.tr("1 instrument found") if count == 1 \
-                else self.tr("{count} instruments found").format(count=count)
+            count = sum(1 for unit in node.nodes() if unit is not node and not unit.children)
+            return lambda: self.tr("1 instrument") if count == 1 \
+                else self.tr("{count} instruments").format(count=count)
         fold = self.curation.fold_of(node.id) if self.curation is not None else None
         if fold is not None and any(head.is_folded for head in fold.heads):
             return lambda: self.tr("{gain} dB from Other").format(gain=f"{fold.delta_db:+.1f}")
@@ -487,9 +487,9 @@ class TracksPanel(QWidget):
         """MEGA-11: lo encontrado lleva el aviso hasta que el usuario lo confirma; una dudosa remite a su pregunta."""
         unit = node.unit
         if unit.is_doubtful:
-            return lambda: self.tr("Doubtful: answer the question below")
+            return lambda: self.tr("Doubtful: see below")
         if not unit.is_confirmed:
-            return lambda: self.tr("Calculated, may be wrong")
+            return lambda: self.tr("Not confirmed")
         if node.children:
             return lambda: self.tr("{count} instruments").format(count=len(node.children))
         if unit.is_recovered:

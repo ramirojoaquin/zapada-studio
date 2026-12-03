@@ -277,17 +277,17 @@
 <context>
     <name>CurationSection</name>
     <message>
-        <location filename="../curation_widgets.py" line="184"/>
+        <location filename="../curation_widgets.py" line="187"/>
         <source>What the separation found in Other but did not keep as a track, and why</source>
         <translation>Lo que la separación encontró en Otros pero no dejó como pista, y por qué</translation>
     </message>
     <message>
-        <location filename="../curation_widgets.py" line="188"/>
+        <location filename="../curation_widgets.py" line="191"/>
         <source>QUESTIONS ({count})</source>
         <translation>PREGUNTAS ({count})</translation>
     </message>
     <message>
-        <location filename="../curation_widgets.py" line="190"/>
+        <location filename="../curation_widgets.py" line="193"/>
         <source>Discarded ({count})</source>
         <translation>Descartadas ({count})</translation>
     </message>
@@ -300,17 +300,22 @@
         <translation>Recuperar</translation>
     </message>
     <message>
-        <location filename="../curation_widgets.py" line="93"/>
+        <location filename="../curation_widgets.py" line="94"/>
         <source>You removed it: it sounds inside Other</source>
         <translation>La sacaste vos: suena dentro de Otros</translation>
     </message>
     <message>
-        <location filename="../curation_widgets.py" line="98"/>
+        <location filename="../curation_widgets.py" line="95"/>
+        <source>{kind}, {level} dB</source>
+        <translation>{kind}, {level} dB</translation>
+    </message>
+    <message>
+        <location filename="../curation_widgets.py" line="100"/>
         <source>Bring it back as a track of its own inside Other</source>
         <translation>Traerla de vuelta como pista propia dentro de Otros</translation>
     </message>
     <message>
-        <location filename="../curation_widgets.py" line="99"/>
+        <location filename="../curation_widgets.py" line="101"/>
         <source>Its audio was not kept (more than 30 dB below Other): it cannot be recovered</source>
         <translation>No se guardó su audio (más de 30 dB por debajo de Otros): no se puede recuperar</translation>
     </message>
@@ -4480,13 +4485,8 @@ Detalle: {error}</translation>
     </message>
     <message>
         <location filename="../tracks_panel.py" line="475"/>
-        <source>1 instrument found</source>
-        <translation>1 instrumento encontrado</translation>
-    </message>
-    <message>
-        <location filename="../tracks_panel.py" line="476"/>
-        <source>{count} instruments found</source>
-        <translation>{count} instrumentos encontrados</translation>
+        <source>1 instrument</source>
+        <translation>1 instrumento</translation>
     </message>
     <message>
         <location filename="../tracks_panel.py" line="479"/>
@@ -4499,19 +4499,20 @@ Detalle: {error}</translation>
         <translation>Notas listas</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="490"/>
-        <source>Doubtful: answer the question below</source>
-        <translation>Dudosa: contestá la pregunta de abajo</translation>
-    </message>
-    <message>
-        <location filename="../tracks_panel.py" line="492"/>
-        <source>Calculated, may be wrong</source>
-        <translation>Calculado, puede tener errores</translation>
-    </message>
-    <message>
+        <location filename="../tracks_panel.py" line="476"/>
         <location filename="../tracks_panel.py" line="494"/>
         <source>{count} instruments</source>
         <translation>{count} instrumentos</translation>
+    </message>
+    <message>
+        <location filename="../tracks_panel.py" line="490"/>
+        <source>Doubtful: see below</source>
+        <translation>Dudosa: mirá abajo</translation>
+    </message>
+    <message>
+        <location filename="../tracks_panel.py" line="492"/>
+        <source>Not confirmed</source>
+        <translation>Sin confirmar</translation>
     </message>
     <message>
         <location filename="../tracks_panel.py" line="496"/>

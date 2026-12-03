@@ -89,9 +89,11 @@ class DiscardedRow(QFrame):
         bind_call(self, self._retranslate)
 
     def _detail(self) -> str:
+        """El tipo traducido y su nivel; el motivo de la curación (en el idioma en que la escribió) va al tooltip."""
         if self.head.kind == REMOVED_KIND:
             return self.tr("You removed it: it sounds inside Other")
-        return f"{discard_kind_label(self.head.kind)}: {self.head.reason}"
+        return self.tr("{kind}, {level} dB").format(kind=discard_kind_label(self.head.kind),
+                                                    level=f"{self.head.level_db:.1f}")
 
     def _recover_tooltip(self) -> str:
         if self.head.is_recoverable:
@@ -100,9 +102,10 @@ class DiscardedRow(QFrame):
 
     def _retranslate(self) -> None:
         detail = self._detail()
+        tooltip = "\n".join(text for text in (self.head.name, detail, self.head.reason) if text)
         self.detail_label.setText(detail)
-        self.name_label.setToolTip(f"{self.head.name}\n{detail}")
-        self.detail_label.setToolTip(detail)
+        self.name_label.setToolTip(tooltip)
+        self.detail_label.setToolTip(tooltip)
 
 
 class CurationSection(QWidget):
