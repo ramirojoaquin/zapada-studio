@@ -2,12 +2,13 @@
 loop A-B, qué se escucha y volumen. En pantalla completa flota sobre el video."""
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, Qt, Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QAction, QActionGroup
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QSizePolicy, QToolButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QLayout, QMenu, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
 from zapada.app import theme
 from zapada.app.clock import PlaybackClock
+from zapada.app.compact_bar import CompactBar
 from zapada.app.controls import ChipButton, IconButton, PlayButton, SegmentedControl, SpeedControl, Stepper, VolumeControl
 from zapada.app.live_text import bind_text, bind_tooltip, on_language_change, translate
 from zapada.app.player import (
@@ -40,7 +41,7 @@ def format_transpose(semitones: int) -> str:
     return f"+{semitones}" if semitones > 0 else str(semitones)
 
 
-class TransportBar(QFrame):
+class TransportBar(CompactBar):
     seek_relative_requested = Signal(float)
     frame_step_requested = Signal(int)
     play_toggled = Signal()
@@ -107,11 +108,10 @@ class TransportBar(QFrame):
         bind_text(self.loop_caption, lambda: self.tr("Loop"))
         self.loop_caption.setObjectName("Caption")
         self.keyboard_placement = ""
-        self.compact_level = 0
         self._build_layout()
         self._connect()
         self.set_loop(None, None)
-        self._set_compact_minimum_width()
+        self.refresh_compact_minimum()
         on_language_change(self, self._retranslate)
 
     def _retranslate(self) -> None:
@@ -119,7 +119,7 @@ class TransportBar(QFrame):
         if self.keyboard_placement:
             self.set_keyboard_placement(self.keyboard_placement)
         else:
-            self._set_compact_minimum_width()
+            self.refresh_compact_minimum()
 
     def _transpose_tooltip(self) -> str:
         if self.is_coupled:
@@ -258,7 +258,7 @@ class TransportBar(QFrame):
             placement=fullscreen_keyboard_label(code)))
         self.keyboard_button.setToolTip(self.tr("Keyboard in fullscreen: {placement}  ({keys})").format(
             placement=fullscreen_keyboard_label(code), keys=keys))
-        self._set_compact_minimum_width()
+        self.refresh_compact_minimum()
 
     def set_overlay(self, is_overlay: bool) -> None:
         """En pantalla completa aparece el control del teclado (con rótulo, nunca se compacta); la barra se reacomoda a su nuevo ancho."""
@@ -266,62 +266,17 @@ class TransportBar(QFrame):
         self.keyboard_button.setVisible(is_overlay)
         self.style().unpolish(self)
         self.style().polish(self)
-        self._set_compact_minimum_width()
+        self.refresh_compact_minimum()
 
-    def resizeEvent(self, event) -> None:
-        super().resizeEvent(event)
-        self._fit_controls(event.size().width())
+    def compact_level_count(self) -> int:
+        return COMPACT_LEVELS
 
-    def event(self, event) -> bool:
-        """Un hijo cambió de tamaño sin que cambie el ancho de la barra (el estilo que reciben los controles al mostrarse
-        la obra por primera vez, el texto del loop, otro idioma): si la fila ya no entra, se compacta otra vez. Sin
-        esto los controles se pisan (la velocidad tapaba el tiempo). Solo se recompacta cuando no entra, así el aviso
-        de reacomodo que genera la propia compactación no vuelve a disparar nada."""
-        is_handled = super().event(event)
-        if event.type() == QEvent.Type.LayoutRequest and self.isVisible() and self._is_crowded():
-            self._fit_controls(self.width())
-        return is_handled
+    def compact_row(self) -> QLayout:
+        return self.controls_row
 
-    def _is_crowded(self) -> bool:
-        margins = self.layout().contentsMargins()
-        available = self.width() - margins.left() - margins.right()
-        return self.compact_level < COMPACT_LEVELS - 1 and self.controls_row.minimumSize().width() > available
-
-    def showEvent(self, event) -> None:
-        super().showEvent(event)
-        self._fit_controls(self.width())
-
-    def _set_compact_minimum_width(self) -> None:
-        """El mínimo de la barra es el de su nivel más compacto, para no imponerle ancho a la ventana."""
-        margins = self.layout().contentsMargins()
-        self._apply_compact_level(COMPACT_LEVELS - 1)
-        self.setMinimumWidth(self._row_minimum_width() + margins.left() + margins.right())
-        self.compact_level_for(self.width())
-
-    def _row_minimum_width(self) -> int:
-        """Mínimo actual de la fila; los layouts internos se recalculan ya, sin esperar al bucle de eventos."""
-        for widget in (self.speed_control, self.transpose_stepper, self.volume):
-            widget.layout().activate()
-        self.loop_row.invalidate()
-        self.transpose_row.invalidate()
-        self.controls_row.invalidate()
-        return self.controls_row.minimumSize().width()
-
-    def compact_level_for(self, width: int) -> int:
-        margins = self.layout().contentsMargins()
-        available = width - margins.left() - margins.right()
-        for level in range(COMPACT_LEVELS):
-            self._apply_compact_level(level)
-            if self._row_minimum_width() <= available:
-                return level
-        return COMPACT_LEVELS - 1
-
-    def _fit_controls(self, width: int) -> None:
-        """Compacta por niveles (rótulos, volumen, deslizador corto, saltos de cuadro, sin deslizador, sin saltos de 5 s) hasta que la fila entre."""
-        self.compact_level_for(width)
-
-    def _apply_compact_level(self, level: int) -> None:
-        self.compact_level = level
+    def apply_compact_level(self, level: int) -> None:
+        """Compacta por niveles: rótulos, volumen, deslizador corto, saltos de cuadro, sin deslizador, sin saltos
+        de 5 s."""
         self.loop_caption.setVisible(level < 1)
         self.transpose_stepper.caption_label.setVisible(level < 1)
         self.loop_label.setVisible(level < 1)
