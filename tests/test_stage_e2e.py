@@ -343,7 +343,7 @@ def test_la_tablatura_lee_el_bajo_y_los_visores_vuelven_al_reabrir(qtbot, window
     assert "Octave shift +" in bar(window, "tablature").notice_label.text()
     view.close_work()
     open_work(qtbot, window, root)
-    assert stage.slots == (StageSlot("piano"), StageSlot("tablature", "bass"))
+    assert stage.slots == (StageSlot("piano", "piano"), StageSlot("tablature", "bass"))
     assert view.tablature_instrument_id == "ukulele" and combo.currentData() == "ukulele"
     QApplication.sendEvent(combo, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
     assert view.tablature_instrument_id == "" and combo.currentData() == "bass-4-string"

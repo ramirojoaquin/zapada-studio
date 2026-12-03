@@ -221,7 +221,7 @@ def test_the_strip_shows_one_thin_row_per_lane_and_a_click_switches_part(view, q
     assert view.canvas.row_height() == STRIP_LANE_HEIGHT
     assert view.strip_height() == view.canvas.ruler_height() + 3 * STRIP_LANE_HEIGHT
     assert view.headers["drums"].property("open") is True
-    assert not view.headers["drums"].mute_button.isVisible()
+    assert view.headers["drums"].mute_button.isVisible()
     canvas = view.canvas
     with qtbot.waitSignal(view.open_requested) as switched:
         QTest.mouseClick(canvas, Qt.MouseButton.LeftButton,
