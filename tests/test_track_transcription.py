@@ -1,0 +1,323 @@
+"""Etapa transcribe-track (TRN-06): rango por ficha, una sola voz, curva de altura, manifiesto, errores y el motor de
+alturas simulado (el real solo si engines/pitch está instalado)."""
+import io
+import json
+import os
+import stat
+from datetime import datetime
+from pathlib import Path
+
+import numpy as np
+import pytest
+import soundfile
+
+from zapada import track_transcription
+from zapada.errors import CodedError
+from zapada.instruments.catalog import load_catalog
+from zapada.pitch_curve import build_pitch_curve, frame_pitches, limit_curve
+from zapada.progress import PREFIX, ProgressReporter
+from zapada.stems import StemEntry, StemsManifest, write_manifest
+from zapada.track_notes import (backup_track_outputs, build_arguments, read_tracks_manifest, record_track,
+                                track_argument, transcription_mode)
+from zapada.track_transcription import filter_range, reduce_to_one_voice, transcribe_track, velocity_from_amplitude
+from zapada.work import WorkPaths
+
+RATE = 44100
+DRUM_PIECES = ("kick", "snare", "toms", "hi_hat", "ride", "crash")
+
+
+def note(pitch: int, start: float, end: float, velocity: int = 80) -> dict:
+    return {"pitch": pitch, "start": start, "end": end, "velocity": velocity, "hand": None}
+
+
+def make_work(root: Path, tracks: dict[str, float], seconds: float = 1.0) -> WorkPaths:
+    """Obra con obra.json y pistas silenciosas con el nivel RMS de manifiesto que pide cada una."""
+    paths = WorkPaths(root)
+    paths.stems_dir.mkdir(parents=True)
+    paths.work_file.write_text(json.dumps({"version": 1, "id": root.name, "title": "Prueba"}), encoding="utf-8")
+    entries = []
+    for name, rms_dbfs in tracks.items():
+        soundfile.write(str(paths.stems_dir / f"{name}.flac"), np.zeros((int(seconds * RATE), 2), np.float32), RATE)
+        entries.append(StemEntry(name, f"{name}.flac", "prueba", rms_dbfs))
+    write_manifest(paths.stems_manifest_file, StemsManifest(sample_rate=RATE, stems=entries))
+    return paths
+
+
+def events_of(stream: io.StringIO) -> list[dict]:
+    return [json.loads(line.removeprefix(PREFIX)) for line in stream.getvalue().splitlines() if line.startswith(PREFIX)]
+
+
+class FakeEngine:
+    """Hace de engines/pitch: informa sus pasos y devuelve eventos fijos."""
+
+    def __init__(self, events: list[dict], curve: dict | None = None) -> None:
+        self.events = events
+        self.curve = curve
+        self.calls: list[tuple[Path, bool]] = []
+
+    def __call__(self, audio: Path, output: Path, has_curve: bool, reporter: ProgressReporter) -> dict:
+        self.calls.append((audio, has_curve))
+        for step in ("load-model", "read-audio", "transcribe", "find-notes"):
+            reporter.start(step)
+            reporter.done(step)
+        payload = {"engine": "basic-pitch", "engine_version": "0.4.0", "events": self.events}
+        if has_curve:
+            payload["pitch_curve"] = self.curve
+        return payload
+
+
+def raw(pitch: int, start: float, end: float, amplitude: float = 0.6) -> dict:
+    return {"pitch": pitch, "start": start, "end": end, "amplitude": amplitude}
+
+
+# --- Reglas puras ---------------------------------------------------------------------------------------------------
+
+def test_notes_outside_the_instrument_range_are_dropped_and_counted():
+    notes = [note(27, 0, 1), note(28, 1, 2), note(63, 2, 3), note(64, 3, 4)]
+    kept, dropped = filter_range(notes, 28, 63)
+    assert [entry["pitch"] for entry in kept] == [28, 63] and dropped == 2
+
+
+def test_without_a_range_only_the_format_limits_apply():
+    kept, dropped = filter_range([note(20, 0, 1), note(21, 0, 1), note(108, 0, 1), note(109, 0, 1)], None, None)
+    assert [entry["pitch"] for entry in kept] == [21, 108] and dropped == 2
+
+
+def test_one_voice_keeps_the_louder_of_two_simultaneous_notes():
+    voice = reduce_to_one_voice([note(40, 1.0, 1.5, 60), note(52, 1.01, 1.5, 90)])
+    assert [(entry["pitch"], entry["velocity"]) for entry in voice] == [(52, 90)]
+
+
+def test_one_voice_cuts_the_previous_note_when_the_next_one_starts():
+    voice = reduce_to_one_voice([note(40, 1.0, 2.0, 80), note(43, 1.5, 2.5, 70)])
+    assert [(entry["pitch"], entry["start"], entry["end"]) for entry in voice] == [(40, 1.0, 1.5), (43, 1.5, 2.5)]
+
+
+def test_one_voice_drops_a_weak_note_inside_a_louder_one():
+    voice = reduce_to_one_voice([note(40, 1.0, 2.0, 100), note(52, 1.3, 1.6, 30)])
+    assert [entry["pitch"] for entry in voice] == [40] and voice[0]["end"] == 2.0
+
+
+def test_one_voice_drops_notes_left_too_short():
+    voice = reduce_to_one_voice([note(40, 1.0, 2.0, 80), note(43, 1.04, 1.2, 70), note(45, 1.2, 1.5, 80)])
+    assert [(entry["pitch"], entry["start"], entry["end"]) for entry in voice] == [(43, 1.04, 1.2), (45, 1.2, 1.5)]
+
+
+def test_velocity_follows_the_amplitude_and_stays_in_midi_range():
+    assert velocity_from_amplitude(0.5) == 64
+    assert velocity_from_amplitude(0.0) == 1
+    assert velocity_from_amplitude(1.4) == 127
+
+
+@pytest.mark.parametrize("instrument_id, mode", [
+    ("bass-4-string", "monophonic"), ("fretless-bass", "monophonic"), ("tenor", "monophonic"),
+    ("trumpet-bb", "monophonic"), ("violin", "monophonic"), ("diatonic-harmonica", "monophonic"),
+    ("timpani", "monophonic"), ("guitar", "polyphonic"), ("piano", "polyphonic"), ("choir", "polyphonic"),
+    ("marimba", "polyphonic"), ("roll", "polyphonic"), ("drum-kit", "drum-hits"), ("congas", None),
+])
+def test_each_instrument_sheet_has_its_transcription_mode(instrument_id, mode):
+    assert transcription_mode(load_catalog().get(instrument_id)) == mode
+
+
+def test_pitch_curve_reads_the_contour_in_fractions_of_a_semitone():
+    contour = np.zeros((4, 264), dtype=np.float32)
+    contour[0, 118] = 0.9
+    contour[1, 118], contour[1, 119] = 0.6, 0.6
+    contour[2, 118] = 0.1
+    pitches = frame_pitches(contour)
+    assert pitches[0] == pytest.approx(60.0)
+    assert pitches[1] == pytest.approx(60 + 0.5 / 3)
+    assert np.isnan(pitches[2]) and np.isnan(pitches[3])
+    curve = build_pitch_curve(contour, np.array([0.0, 0.0116, 0.0232, 0.0348]), step=0.0232)
+    assert curve["midi"] == [60.0, None]
+    assert limit_curve({"start": 0.0, "step": 0.1, "midi": [47.0, 48.4, 72.6, None]}, 48, 72)["midi"] == [
+        None, 48.4, None, None]
+
+
+# --- Manifiesto y respaldo ------------------------------------------------------------------------------------------
+
+def test_recording_a_track_keeps_the_other_entries(tmp_path):
+    paths = WorkPaths(tmp_path)
+    record_track(paths, "bass", {"notes": 1})
+    record_track(paths, "guitar", {"notes": 2})
+    record_track(paths, "bass", {"notes": 3})
+    assert read_tracks_manifest(paths)["tracks"] == {"bass": {"notes": 3}, "guitar": {"notes": 2}}
+
+
+def test_a_broken_manifest_is_a_coded_error(tmp_path):
+    paths = WorkPaths(tmp_path)
+    paths.midi_dir.mkdir(parents=True)
+    (paths.midi_dir / "tracks.json").write_text("{", encoding="utf-8")
+    with pytest.raises(CodedError) as caught:
+        read_tracks_manifest(paths)
+    assert caught.value.info.code == "tracks-manifest-unreadable"
+
+
+def test_backup_copies_the_track_notes_and_the_manifest(tmp_path):
+    paths = WorkPaths(tmp_path)
+    assert backup_track_outputs(paths, "bass") is None
+    paths.midi_dir.mkdir(parents=True)
+    paths.notes_file("track-bass").write_text("{}", encoding="utf-8")
+    record_track(paths, "bass", {"notes": 0})
+    target = backup_track_outputs(paths, "bass", datetime(2026, 12, 2, 10, 0, 0))
+    assert target == paths.transcription_dir / "backups" / "20261202-100000-transcribe-track-bass"
+    assert (target / "Transcripcion" / "midi" / "track-bass.notes.json").is_file()
+    assert (target / "Transcripcion" / "midi" / "tracks.json").is_file()
+
+
+def test_arguments_name_the_track_for_the_queue(tmp_path):
+    arguments = build_arguments(tmp_path, "lead_vocals", "tenor")
+    assert arguments == ["transcribe-track", str(tmp_path), "--track", "lead_vocals", "--instrument", "tenor"]
+    assert track_argument(arguments) == "lead_vocals"
+    assert track_argument(["analyze", str(tmp_path)]) is None
+
+
+# --- La etapa con el motor simulado ---------------------------------------------------------------------------------
+
+def test_a_bass_track_keeps_one_voice_in_range_and_records_where_it_came_from(tmp_path):
+    paths = make_work(tmp_path / "obra", {"bass": -20.0})
+    engine = FakeEngine([raw(40, 1.0, 1.5, 0.8), raw(52, 1.0, 1.4, 0.3), raw(90, 2.0, 2.5), raw(43, 1.5, 2.0)])
+    stream = io.StringIO()
+    entry = transcribe_track(paths.root, "bass", "bass-4-string", ProgressReporter(stream), engine)
+    assert engine.calls == [(paths.stems_dir / "bass.flac", False)]
+    document = json.loads(paths.notes_file("track-bass").read_text(encoding="utf-8"))
+    assert document["source"] == "track-bass" and document["pedal"] == [] and "pitch_curve" not in document
+    assert [(entry_["pitch"], entry_["velocity"]) for entry_ in document["notes"]] == [(40, 102), (43, 76)]
+    assert entry["mode"] == "monophonic" and entry["dropped_out_of_range"] == 1 and entry["notes"] == 2
+    assert entry["engine"] == "basic-pitch" and entry["engine_version"] == "0.4.0" and entry["stems"] == ["bass"]
+    assert read_tracks_manifest(paths)["tracks"]["bass"] == entry
+    assert entry["file"] == "Transcripcion/midi/track-bass.notes.json"
+    events = events_of(stream)
+    assert events[0]["event"] == "plan"
+    assert [step["id"] for step in events[0]["steps"]] == [
+        "check-track", "load-model", "read-audio", "transcribe", "find-notes", "write-notes"]
+    assert {step["group"] for step in events[0]["steps"]} == {"transcribe-track"}
+    assert events[-1] == {"event": "done", "step": "write-notes"}
+
+
+def test_a_voice_track_also_saves_its_pitch_curve_inside_the_range(tmp_path):
+    paths = make_work(tmp_path / "obra", {"lead_vocals": -22.0})
+    curve = {"start": 0.0, "step": 0.0232, "midi": [None, 60.2, 90.0]}
+    engine = FakeEngine([raw(60, 0.0, 0.5)], curve)
+    transcribe_track(paths.root, "lead_vocals", "tenor", ProgressReporter(io.StringIO()), engine)
+    assert engine.calls[0][1] is True
+    document = json.loads(paths.notes_file("track-lead_vocals").read_text(encoding="utf-8"))
+    assert document["pitch_curve"] == {"start": 0.0, "step": 0.0232, "midi": [None, 60.2, None]}
+
+
+def test_a_guitar_track_keeps_its_chords(tmp_path):
+    paths = make_work(tmp_path / "obra", {"guitar": -25.0})
+    engine = FakeEngine([raw(52, 0.0, 1.0), raw(56, 0.0, 1.0), raw(59, 0.0, 1.0)])
+    entry = transcribe_track(paths.root, "guitar", "guitar", ProgressReporter(io.StringIO()), engine)
+    assert entry["mode"] == "polyphonic" and entry["notes"] == 3
+
+
+@pytest.mark.parametrize("tracks, track, instrument, code", [
+    ({"bass": -20.0}, "bass", "kazoo", "instrument-unknown"),
+    ({"bass": -20.0}, "guitar", "guitar", "track-missing"),
+    ({"bass": -70.0}, "bass", "bass-4-string", "track-silent"),
+    ({"bass": -20.0}, "bass", "drum-kit", "instrument-not-transcribable"),
+    ({"bass": -20.0}, "bass", "congas", "instrument-not-transcribable"),
+    ({"drums": -20.0, "kick": -25.0}, "kick", "guitar", "instrument-not-transcribable"),
+    ({"drums": -20.0}, "drums", "drum-kit", "drums-not-separated"),
+    ({"drums": -80.0}, "drums", "drum-kit", "track-silent"),
+])
+def test_a_track_that_cannot_be_transcribed_fails_the_check_step_with_its_code(tmp_path, tracks, track, instrument,
+                                                                               code):
+    paths = make_work(tmp_path / "obra", tracks)
+    stream = io.StringIO()
+    with pytest.raises(CodedError) as caught:
+        transcribe_track(paths.root, track, instrument, ProgressReporter(stream), FakeEngine([]))
+    assert caught.value.info.code == code
+    failed = [event for event in events_of(stream) if event["event"] == "fail"]
+    assert [(event["step"], event["error"]["code"]) for event in failed] == [("check-track", code)]
+    assert not paths.notes_file(f"track-{track}").exists()
+
+
+def test_drums_come_from_the_six_pieces_and_a_piece_alone_gives_only_its_notes(tmp_path):
+    paths = make_work(tmp_path / "obra", {"drums": -20.0, **{piece: -30.0 for piece in DRUM_PIECES}}, seconds=3.0)
+    t = np.arange(int(0.3 * RATE)) / RATE
+    for piece, frequency, times in (("kick", 60.0, (0.5, 1.5, 2.5)), ("snare", 200.0, (1.0, 2.0))):
+        signal = np.zeros(3 * RATE, dtype=np.float32)
+        for start in times:
+            first = int(start * RATE)
+            signal[first:first + len(t)] += np.sin(2 * np.pi * frequency * t) * np.exp(-t / 0.05)
+        soundfile.write(str(paths.stem_file(piece)), np.stack([signal, signal], axis=1), RATE)
+    stream = io.StringIO()
+    entry = transcribe_track(paths.root, "drums", "drum-kit", ProgressReporter(stream))
+    document = json.loads(paths.notes_file("track-drums").read_text(encoding="utf-8"))
+    assert [(round(entry_["start"], 1), entry_["pitch"]) for entry_ in document["notes"]] == [
+        (0.5, 36), (1.0, 38), (1.5, 36), (2.0, 38), (2.5, 36)]
+    assert entry["mode"] == "drum-hits" and entry["engine"] == "drum-hits" and entry["stems"] == list(DRUM_PIECES)
+    steps = [event["id"] for event in events_of(stream)[0]["steps"]]
+    assert steps == ["check-track", "read-audio", "detect-hits", "write-notes"]
+    units = {event["unit"] for event in events_of(stream) if event["event"] == "progress"}
+    assert units == {"tracks"}
+    snare = transcribe_track(paths.root, "snare", "drum-kit", ProgressReporter(io.StringIO()))
+    assert snare["notes"] == 2 and snare["source"] == "track-snare"
+    assert set(read_tracks_manifest(paths)["tracks"]) == {"drums", "snare"}
+
+
+# --- El subproceso del motor ----------------------------------------------------------------------------------------
+
+def write_fake_engine(engine_dir: Path, body: str) -> None:
+    python = engine_dir / ".venv" / "bin" / "python"
+    python.parent.mkdir(parents=True)
+    python.write_text("#!/bin/sh\n" + body, encoding="utf-8")
+    python.chmod(python.stat().st_mode | stat.S_IEXEC)
+
+
+def test_an_engine_that_dies_without_reporting_fails_its_current_step(tmp_path, monkeypatch):
+    write_fake_engine(tmp_path, f"echo '{PREFIX}{{\"event\": \"start\", \"step\": \"transcribe\"}}'\n"
+                                "echo 'sin memoria'\nexit 3\n")
+    monkeypatch.setattr(track_transcription, "PITCH_ENGINE_DIR", tmp_path)
+    stream = io.StringIO()
+    with pytest.raises(CodedError) as caught:
+        track_transcription.run_pitch_engine(tmp_path / "a.flac", tmp_path / "out.json", False,
+                                             ProgressReporter(stream))
+    assert caught.value.info.code == "pitch-engine-failed"
+    events = events_of(stream)
+    assert events[0] == {"event": "start", "step": "transcribe"}
+    assert events[1]["event"] == "fail" and events[1]["step"] == "transcribe"
+    assert events[1]["error"]["code"] == "pitch-engine-failed" and events[1]["error"]["params"] == {"exit_code": 3}
+    assert "sin memoria" in events[1]["error"]["detail"]
+
+
+def test_an_engine_that_reports_its_own_failure_is_not_reported_twice(tmp_path, monkeypatch):
+    failure = {"event": "fail", "step": "load-model",
+               "error": {"code": "pitch-model-invalid", "params": {"path": "x"}, "detail": ""}}
+    write_fake_engine(tmp_path, f"echo '{PREFIX}{json.dumps(failure)}'\nexit 1\n")
+    monkeypatch.setattr(track_transcription, "PITCH_ENGINE_DIR", tmp_path)
+    stream = io.StringIO()
+    with pytest.raises(CodedError):
+        track_transcription.run_pitch_engine(tmp_path / "a.flac", tmp_path / "out.json", False,
+                                             ProgressReporter(stream))
+    assert [event["error"]["code"] for event in events_of(stream) if event["event"] == "fail"] == [
+        "pitch-model-invalid"]
+
+
+def test_a_missing_engine_environment_is_reported(tmp_path, monkeypatch):
+    monkeypatch.setattr(track_transcription, "PITCH_ENGINE_DIR", tmp_path)
+    with pytest.raises(CodedError) as caught:
+        track_transcription.run_pitch_engine(tmp_path / "a.flac", tmp_path / "out.json", False,
+                                             ProgressReporter(io.StringIO()))
+    assert caught.value.info.code == "command-not-run"
+
+
+@pytest.mark.skipif(not (track_transcription.PITCH_ENGINE_DIR / ".venv" / "bin" / "python").is_file(),
+                    reason="engines/pitch no está instalado")
+def test_the_real_engine_finds_a_held_tone(tmp_path):
+    seconds = 2.0
+    t = np.arange(int(seconds * RATE)) / RATE
+    tone = 0.3 * np.sin(2 * np.pi * 220.0 * t)
+    tone[: int(0.5 * RATE)] = 0.0
+    audio = tmp_path / "tono.flac"
+    soundfile.write(str(audio), tone.astype(np.float32), RATE)
+    stream = io.StringIO()
+    payload = track_transcription.run_pitch_engine(audio, tmp_path / "out.json", True, ProgressReporter(stream))
+    assert any(event["pitch"] == 57 and event["start"] == pytest.approx(0.5, abs=0.1) for event in payload["events"])
+    voiced = [value for value in payload["pitch_curve"]["midi"] if value is not None]
+    assert voiced and np.median(voiced) == pytest.approx(57.0, abs=0.1)
+    assert [event["step"] for event in events_of(stream) if event["event"] == "done"] == [
+        "load-model", "read-audio", "transcribe", "find-notes"]
+    assert not os.path.exists(tmp_path / "out.json.tmp")
