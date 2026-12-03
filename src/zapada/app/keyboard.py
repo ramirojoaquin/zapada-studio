@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 import time
+import weakref
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -232,10 +233,12 @@ class VisualWidget(VisualScene, RhiCanvas):
 class DetachedSurface:
     """Lugar dentro de otro widget (el anfitrión) donde se dibuja una escena sin widget propio.
 
-    Imita la parte de QWidget que usan la escena y el escenario: geometría, visibilidad y update()."""
+    Imita la parte de QWidget que usan la escena y el escenario: geometría, visibilidad y update(). El anfitrión
+    guarda la escena para dibujarla, así que la escena lo mira por una referencia débil: una fuerte cerraría un
+    ciclo y el anfitrión cerrado quedaría esperando al recolector de basura."""
 
     def _init_surface(self, host: QWidget) -> None:
-        self._host = host
+        self._host = weakref.proxy(host)
         self._rect = QRect()
         self._is_visible = False
 

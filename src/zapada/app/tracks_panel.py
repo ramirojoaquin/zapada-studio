@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 from zapada.app import theme
 from zapada.app.controls import ElidedLabel, IconButton, SegmentedControl
 from zapada.app.icons import icon
-from zapada.app.live_text import Text, bind_call, bind_text
+from zapada.app.live_text import Text, bind_call, bind_text, translate
 from zapada.app.panels import make_button, make_caption, panel_layout
 from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.track_visuals import track_color, track_icon, track_label
@@ -378,16 +378,17 @@ class TracksPanel(QWidget):
     def _detail_for(self, node: TrackNode, state: MixState, is_mine: bool) -> Text:
         if is_mine and state.is_your_part_enabled:
             if state.your_part.mode == PartMode.GUIDE:
-                return lambda: self.tr("Low guide, {percent} %").format(percent=state.your_part.guide_percent)
-            return lambda: self.tr("Muted: you play it")
+                return lambda: translate("TracksPanel", "Low guide, {percent} %").format(
+                    percent=state.your_part.guide_percent)
+            return lambda: translate("TracksPanel", "Muted: you play it")
         if node.id == "drums" and node.children:
-            return lambda: self.tr("{count} pieces").format(count=len(node.children))
+            return lambda: translate("TracksPanel", "{count} pieces").format(count=len(node.children))
         if node.id == "vocals" and node.children:
-            return lambda: self.tr("Lead and backing")
+            return lambda: translate("TracksPanel", "Lead and backing")
         if node.parent is not None:
             return ""
         if node.has_notes:
-            return lambda: self.tr("Notes ready")
+            return lambda: translate("TracksPanel", "Notes ready")
         return ""
 
     def _retranslate(self) -> None:

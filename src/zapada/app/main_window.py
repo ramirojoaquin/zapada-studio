@@ -132,7 +132,8 @@ class MainWindow(QMainWindow):
         self.settings = settings or AppSettings()
         self.setWindowTitle("Zapada")
         self.resize(1500, 900)
-        self.queue = JobQueue(self, device_preference=lambda: self.settings.transcription_device)
+        settings = self.settings
+        self.queue = JobQueue(self, device_preference=lambda: settings.transcription_device)
         self.runner = PipelineRunner(self.queue, self.settings, self)
         self.library_view = LibraryView()
         self.work_view = WorkView(self.queue, self.settings, self.runner)

@@ -130,12 +130,11 @@ class WaitSession(QObject):
     feedback_changed = Signal(object, object)
     pass_completed = Signal(object)
 
-    def __init__(self, controller: PlayerController, midi: MidiService,
-                 index_provider: Callable[[], HandNoteIndex | None], parent: QObject | None = None) -> None:
+    def __init__(self, controller: PlayerController, midi: MidiService, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.controller = controller
         self.midi = midi
-        self._index_provider = index_provider
+        self._index: HandNoteIndex | None = None
         self.tracker = WaitTracker()
         self.hand_choice = HandChoice.BOTH
         self.is_enabled = False
@@ -183,12 +182,17 @@ class WaitSession(QObject):
             self.rebuild()
         self.state_changed.emit()
 
+    def set_notes(self, index: HandNoteIndex | None) -> None:
+        """Las notas de la fuente que se practica (la primera que se ve); rehace los acordes."""
+        self._index = index
+        self.rebuild()
+
     def rebuild(self) -> None:
         """Rehace los acordes y el acompañamiento con las notas y manos de hoy (también tras corregir manos)."""
         if not self.is_enabled:
             return
         self._send_all(self._scheduler.silence() if self._scheduler else [])
-        index = self._index_provider()
+        index = self._index
         if index is None or len(index) == 0:
             self.tracker.set_chords([])
             self._scheduler = None

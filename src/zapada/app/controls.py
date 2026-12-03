@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
 
 from zapada.app import theme
 from zapada.app.icons import icon
-from zapada.app.live_text import Text, bind_call, bind_text, bind_tooltip, resolve_text
+from zapada.app.live_text import Text, bind_call, bind_text, bind_tooltip, resolve_text, translate
 from zapada.app.player import (
     DEFAULT_SPEED_PERCENT, DEFAULT_VOLUME_PERCENT, MAX_SPEED_PERCENT, MIN_SPEED_PERCENT, SPEED_STEP_PERCENT,
 )
@@ -248,8 +248,10 @@ class SpeedControl(QFrame):
         self.setObjectName("Stepper")
         self.locked_tooltip: Text = ""
         self.is_locked = False
+        # Las partes del control con su tooltip; el propio control no va en la lista (se mencionaría a sí mismo).
+        self._tooltip = tooltip
         self._tooltips: list[tuple[QWidget, Text]] = []
-        self._bind_tooltip(self, tooltip)
+        bind_call(self, lambda: self._show_tooltip(self, self._tooltip))
         self.icon_label = QLabel()
         self.icon_label.setPixmap(icon("ph.gauge", theme.TEXT_MUTED).pixmap(16, 16))
         self.minus_button = IconButton("ph.minus", size=28)
@@ -271,7 +273,7 @@ class SpeedControl(QFrame):
         self.value_button.setFont(theme.tabular_font(theme.FONT_SIZE))
         self.value_button.setFixedWidth(52)
         self.value_button.setText(f"{DEFAULT_SPEED_PERCENT}%")
-        self._bind_tooltip(self.value_button, lambda: self.tr("Back to 100%  (\\)"))
+        self._bind_tooltip(self.value_button, lambda: translate("SpeedControl", "Back to 100%  (\\)"))
         layout = QHBoxLayout(self)
         layout.setContentsMargins(6, 2, 4, 2)
         layout.setSpacing(2)
@@ -298,6 +300,7 @@ class SpeedControl(QFrame):
         self.is_locked = is_locked
         self.locked_tooltip = tooltip
         self.setEnabled(not is_locked)
+        self._show_tooltip(self, self._tooltip)
         for widget, text in self._tooltips:
             self._show_tooltip(widget, text)
 

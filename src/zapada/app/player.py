@@ -58,6 +58,15 @@ SEEK_HOLD_LIMIT_SECONDS = 1.0
 VIDEO_SYNC_TOLERANCE_SECONDS = 0.08
 SYNC_CORRECTION_INTERVAL_SECONDS = 1.0
 MIX_SAVE_DELAY_MILLISECONDS = 300
+# Propiedades de mpv que observa el controlador, con el nombre del método que las recibe. Van por nombre y no como
+# métodos guardados: un método guardado en el controlador lo mencionaría a él mismo (un ciclo de referencias).
+MPV_PROPERTY_OBSERVERS = (
+    ("time-pos", "_observe_time"),
+    ("pause", "_observe_pause"),
+    ("duration", "_observe_duration"),
+    ("ab-loop-a", "_observe_loop"),
+    ("ab-loop-b", "_observe_loop"),
+)
 
 
 class ListeningMode(Enum):
@@ -285,13 +294,9 @@ class PlayerController(QObject):
         self._loop_observed.connect(self._on_loop_observed)
         self._file_loaded_event.connect(self.file_loaded)
         self._command_failed.connect(self._report_failure)
-        player.observe_property("time-pos", self._observe_time)
-        player.observe_property("pause", self._observe_pause)
-        player.observe_property("duration", self._observe_duration)
-        player.observe_property("ab-loop-a", self._observe_loop)
-        player.observe_property("ab-loop-b", self._observe_loop)
-        player.event_callback("file-loaded")(self._observe_file_loaded)
-        player.event_callback("playback-restart")(self._observe_restart)
+        for name, method_name in MPV_PROPERTY_OBSERVERS:
+            player.observe_property(name, getattr(self, method_name))
+        player.register_event_callback(self._observe_event)
 
     def _observe_time(self, _name: str, value: float | None) -> None:
         if value is not None:
@@ -308,11 +313,19 @@ class PlayerController(QObject):
     def _observe_loop(self, _name: str, _value: float | str | None) -> None:
         self._loop_observed.emit()
 
-    def _observe_file_loaded(self, _event: object) -> None:
-        self._file_loaded_event.emit()
+    def _observe_event(self, event: mpv.MpvEvent) -> None:
+        event_id = event.event_id.value
+        if event_id == mpv.MpvEventID.FILE_LOADED:
+            self._file_loaded_event.emit()
+        elif event_id == mpv.MpvEventID.PLAYBACK_RESTART:
+            self._restart_observed.emit()
 
-    def _observe_restart(self, _event: object) -> None:
-        self._restart_observed.emit()
+    def _forget_mpv_observers(self) -> None:
+        """mpv guarda los métodos que lo observan y el controlador guarda a mpv: soltarlos al cerrar corta ese ciclo,
+        y el controlador se libera en el acto, en el hilo principal (no cuando pase el recolector de basura)."""
+        for name, method_name in MPV_PROPERTY_OBSERVERS:
+            self.player.unobserve_property(name, getattr(self, method_name))
+        self.player.unregister_event_callback(self._observe_event)
 
     def _on_time_observed(self, position: float) -> None:
         self._mpv_time = (position, time.monotonic())
@@ -1032,12 +1045,23 @@ class PlayerController(QObject):
         if self.live_piano is not None:
             self.live_piano.shutdown()
         try:
+            self._forget_mpv_observers()
             self.player.terminate()
         except (mpv.ShutdownError, SystemError) as error:
             logger.error("mpv: falló al cerrar: %s", error)
 
 
 GL_FRAMEBUFFER_BINDING = 0x8CA6
+
+
+def resolve_gl_symbol(_context: object, name: bytes) -> int:
+    """La dirección de una función de OpenGL en el contexto actual, para mpv. Es una función suelta y no un método:
+    el puntero que la envuelve vive en el widget, y un método cerraría un ciclo widget, puntero, método, widget."""
+    gl_context = QOpenGLContext.currentContext()
+    if gl_context is None:
+        return 0
+    address = gl_context.getProcAddress(name)
+    return int(address) if address else 0
 
 
 class MpvVideoWidget(RhiCanvas):
@@ -1058,7 +1082,7 @@ class MpvVideoWidget(RhiCanvas):
         self.player = create_mpv(self.is_headless)
         self.overlays: list = []
         self._render_context: mpv.MpvRenderContext | None = None
-        self._proc_address_function = mpv.MpvGlGetProcAddressFn(self._resolve_symbol)
+        self._proc_address_function = mpv.MpvGlGetProcAddressFn(resolve_gl_symbol)
         self._get_integer = None
         self.frame_requested.connect(self.update)
         self.setMinimumSize(160, 90)
@@ -1067,13 +1091,6 @@ class MpvVideoWidget(RhiCanvas):
         self._click_timer.setSingleShot(True)
         self._click_timer.setInterval(QGuiApplication.styleHints().mouseDoubleClickInterval())
         self._click_timer.timeout.connect(self.clicked)
-
-    def _resolve_symbol(self, _context: object, name: bytes) -> int:
-        gl_context = QOpenGLContext.currentContext()
-        if gl_context is None:
-            return 0
-        address = gl_context.getProcAddress(name)
-        return int(address) if address else 0
 
     def is_ready_for_playback(self) -> bool:
         """mpv solo puede abrir el vo libmpv cuando ya existe el contexto de render."""
@@ -1090,7 +1107,7 @@ class MpvVideoWidget(RhiCanvas):
             self.player, "opengl", opengl_init_params={"get_proc_address": self._proc_address_function}
         )
         self._render_context.update_cb = self.frame_requested.emit
-        address = self._resolve_symbol(None, b"glGetIntegerv")
+        address = resolve_gl_symbol(None, b"glGetIntegerv")
         self._get_integer = GL_GET_INTEGER(address) if address else None
         if self._get_integer is None:
             logger.error("OpenGL sin glGetIntegerv: el video no se puede dibujar")

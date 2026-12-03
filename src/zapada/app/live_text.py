@@ -8,12 +8,21 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TypeAlias
 
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QCoreApplication, QObject
 
 from zapada.app.i18n import notifier
 
 
 Text: TypeAlias = "str | Callable[[], str]"
+
+
+def translate(context: str, text: str) -> str:
+    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto").
+
+    Un texto que se guarda en un atributo (el título de una página, el estado de un panel) se arma con esto y no con
+    `lambda: self.tr(...)`: la lambda que menciona a su dueño cierra un ciclo de referencias, y el widget cerrado
+    queda esperando al recolector de basura en vez de liberarse en el acto."""
+    return QCoreApplication.translate(context, text)
 
 
 class _Binding(QObject):
