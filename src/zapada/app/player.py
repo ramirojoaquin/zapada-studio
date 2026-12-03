@@ -136,9 +136,29 @@ def build_mpv_options(headless: bool) -> dict:
     return options
 
 
+def raise_mpv_error(error_code: int, _function, *arguments) -> None:
+    """Chequeo de errores de las funciones de libmpv, con las mismas excepciones que python-mpv pero sin su ciclo:
+    `ErrorCode.raise_for_ec` guarda la excepción en una variable local antes de lanzarla, y la excepción, su
+    traceback y ese cuadro quedan en un ciclo que retiene a toda la pila que llamó (cuadros terminados con sus
+    variables locales, `self` incluido) hasta que pase el recolector. python-mpv falla así varias veces al crear
+    cada `MPV` (sus atributos de Python pasan primero por una propiedad de mpv que no existe) y cada vez que se lee
+    una propiedad no disponible: la vista de obra que creó el reproductor quedaba viva después de borrarla."""
+    if error_code < 0:
+        raise mpv.ErrorCode.exception_for_ec(error_code, *arguments)
+
+
+def install_cycle_free_mpv_errors() -> None:
+    """Reemplaza el chequeo de errores de python-mpv por `raise_mpv_error` en las funciones de libmpv que lo usan
+    (idempotente). python-mpv 1.0.8, la última versión, sigue con el ciclo."""
+    for function in vars(mpv.backend).values():
+        if getattr(function, "errcheck", None) is mpv.ec_errcheck:
+            function.errcheck = raise_mpv_error
+
+
 def create_mpv(headless: bool) -> mpv.MPV:
     """Crea el mpv de la app; libmpv exige el locale numérico C o termina el proceso."""
     locale.setlocale(locale.LC_NUMERIC, "C")
+    install_cycle_free_mpv_errors()
     return mpv.MPV(**build_mpv_options(headless))
 
 

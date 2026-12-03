@@ -15,7 +15,7 @@ import mpv
 from PySide6.QtCore import QObject, QTimer, Signal
 
 from zapada.app.mix_output import AUDIO_DEVICE_ENV, NULL_AUDIO_DEVICE
-from zapada.app.player import is_headless, log_mpv_message
+from zapada.app.player import install_cycle_free_mpv_errors, is_headless, log_mpv_message
 
 logger = logging.getLogger(__name__)
 
@@ -60,6 +60,7 @@ class AudioPreview(QObject):
             options["ao"] = "null"
         # libmpv exige el locale numérico C o termina el proceso.
         locale.setlocale(locale.LC_NUMERIC, "C")
+        install_cycle_free_mpv_errors()
         try:
             player = mpv.MPV(**options)
             player.play(str(audio_file))

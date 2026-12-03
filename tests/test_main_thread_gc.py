@@ -18,7 +18,7 @@ from mix_work import make_mix_work
 from test_live_piano_e2e import SilentSynth, start_in_thread
 from test_mix_ui_e2e import click
 from zapada import work
-from zapada.app import main_thread_gc, main_window, work_loader
+from zapada.app import main_thread_gc, main_window, player, work_loader
 from zapada.app.jobs import JobQueue
 from zapada.app.live_piano import LivePiano
 from zapada.app.settings import AppSettings
@@ -144,6 +144,30 @@ def test_a_burst_between_two_rounds_reaches_the_full_collection(eager_collection
     finally:
         gc.callbacks.pop()
     assert collected == [2]
+
+
+class MpvOwner:
+    """Como PlayerController: crea su mpv headless (sin video ni audio) y lee una propiedad no disponible."""
+
+    def __init__(self) -> None:
+        self.player = player.create_mpv(headless=True)
+
+    def read_duration(self) -> float | None:
+        return self.player.duration
+
+
+def test_mpv_errors_leave_no_cycle_holding_the_caller():
+    """Crear un mpv (python-mpv falla varias veces adentro) y leer una propiedad no disponible no deja un ciclo de
+    excepción que retenga los cuadros de quien llamó, con su `self`."""
+    with CollectionCounter() as collections:
+        owner = MpvOwner()
+        mpv_player = owner.player
+        assert owner.read_duration() is None
+        owner_ref = weakref.ref(owner)
+        del owner
+        assert owner_ref() is None
+    mpv_player.terminate()
+    assert collections.count == 0
 
 
 def test_closed_work_views_are_collected_only_in_the_main_thread(qtbot, tmp_path, monkeypatch, eager_collection):
