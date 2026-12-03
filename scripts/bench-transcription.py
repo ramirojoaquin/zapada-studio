@@ -124,11 +124,11 @@ URMP_INSTRUMENTS = {
 }
 
 
-def read_urmp_notes(path: Path) -> Reference:
-    """Notes_*.txt de URMP: inicio (s), altura (Hz) y duración (s) separados por tabuladores."""
+def read_onset_hz_duration(path: Path, separator: str | None = None) -> Reference:
+    """Notas en filas inicio (s), altura (Hz) y duración (s): URMP (tabuladores) y vocadito (comas)."""
     rows = []
     for line in path.read_text(encoding="utf-8").splitlines():
-        values = line.split()
+        values = line.split(separator)
         if len(values) == 3:
             onset, hz, duration = map(float, values)
             rows.append((onset, onset + duration, float(hz_to_midi(hz))))
@@ -143,11 +143,108 @@ def find_urmp(root: Path) -> Iterator[Track]:
         family, label, candidates = URMP_INSTRUMENTS[match.group(2)]
         notes = audio.with_name(f"Notes_{match.group(1)}_{match.group(2)}_{match.group(3)}.txt")
         yield Track(f"urmp/{audio.parent.name}/{match.group(1)}", "urmp", family, label, candidates, audio,
-                    lambda notes=notes: read_urmp_notes(notes))
+                    lambda notes=notes: read_onset_hz_duration(notes))
+
+
+# --- Guitar-TECHS: guitarra eléctrica con una pista MIDI por cuerda (pastilla Fishman Triple Play) ---
+
+# Nombre de la pista MIDI a índice de cuerda en la afinación de la ficha `guitar` (0 la sexta, Mi grave).
+GUITAR_TECHS_STRINGS = {"E": 0, "A": 1, "D": 2, "G": 3, "B": 4, "e": 5}
+# Las 2 señales de audio de cada toma: micrófono frente al amplificador y la línea directa.
+GUITAR_TECHS_SIGNALS = ("micamp", "directinput")
+
+
+def read_string_midi(path: Path) -> Reference:
+    """Las notas de cada pista por cuerda. Cada archivo tiene un solo tempo (comprobado en los 5 tipos de toma)."""
+    midi = mido.MidiFile(str(path))
+    tempo = next((message.tempo for track in midi.tracks for message in track if message.type == "set_tempo"),
+                 500000)
+    rows, strings = [], []
+    for track in midi.tracks:
+        string = GUITAR_TECHS_STRINGS.get(track.name)
+        if string is None:
+            continue
+        tick, sounding = 0, defaultdict(list)
+        for message in track:
+            tick += message.time
+            if message.type not in ("note_on", "note_off"):
+                continue
+            seconds = mido.tick2second(tick, midi.ticks_per_beat, tempo)
+            if message.type == "note_on" and message.velocity > 0:
+                sounding[message.note].append(seconds)
+            elif sounding[message.note]:
+                rows.append((sounding[message.note].pop(0), seconds, float(message.note)))
+                strings.append(string)
+    return reference_from_rows(rows, strings)
+
+
+def find_guitar_techs(root: Path) -> Iterator[Track]:
+    for midi_path in sorted(root.glob("extracted/*/midi/midi_*.mid")):
+        take = midi_path.parents[1].name  # P1_scales, P3_music...
+        name = midi_path.stem.removeprefix("midi_")
+        for signal in GUITAR_TECHS_SIGNALS:
+            audio = midi_path.parents[1] / "audio" / signal / f"{signal}_{name}.wav"
+            if audio.is_file():
+                yield Track(f"guitar-techs/{take}/{name}/{signal}", "guitar-techs", "guitar", "Guitarra eléctrica",
+                            ("guitar",), audio, lambda midi_path=midi_path: read_string_midi(midi_path),
+                            category=f"{take.split('_', 1)[1]} {signal}")
+
+
+# --- vocadito: voz sola, 2 anotadores (se mide contra el 1; el 2 contra el 1 da el techo humano) ---
+
+VOICE_CANDIDATES = ("soprano", "mezzo-soprano", "contralto", "tenor", "baritone", "bass")
+
+
+def vocadito_notes(root: Path, number: str, annotator: int) -> Path:
+    return root / "Annotations" / "Notes" / f"vocadito_{number}_notesA{annotator}.csv"
+
+
+def find_vocadito(root: Path) -> Iterator[Track]:
+    for audio in sorted(root.glob("Audio/vocadito_*.wav"), key=lambda path: int(path.stem.split("_")[1])):
+        number = audio.stem.split("_")[1]
+        notes = vocadito_notes(root, number, 1)
+        yield Track(f"vocadito/{number}", "vocadito", "voice", "Voz", VOICE_CANDIDATES, audio,
+                    lambda notes=notes: read_onset_hz_duration(notes, ","))
+
+
+def measure_annotator_agreement(root: Path) -> dict[str, float]:
+    """El anotador 2 de vocadito medido contra el 1, con las mismas métricas: lo mejor que puede esperarse."""
+    scores = []
+    for track in find_vocadito(root):
+        first = track.load_reference()
+        second = read_onset_hz_duration(vocadito_notes(root, track.key.split("/")[1], 2), ",")
+        notes = [{"start": start, "end": end, "pitch": pitch}
+                 for (start, end), pitch in zip(second.intervals, second.pitches)]
+        scores.append(score_notes(first, notes))
+    return {metric: round(float(np.mean([score[metric] for score in scores])), 3)
+            for metric in ("onset_f1", "note_f1", "note_offset_f1")}
+
+
+# --- IDMT-SMT-Bass-Single-Track: bajo eléctrico de 4 cuerdas con cuerda y traste anotados ---
+
+def read_idmt_bass_notes(path: Path) -> Reference:
+    """misc/notes_csv/*_note_parameters.csv: inicio, final, altura MIDI, cuerda (1 la más grave), traste y estilo."""
+    rows, strings = [], []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        values = line.split(",")
+        if len(values) >= 5:
+            rows.append((float(values[0]), float(values[1]), float(values[2])))
+            strings.append(int(values[3]) - 1)
+    return reference_from_rows(rows, strings)
+
+
+def find_idmt_bass(root: Path) -> Iterator[Track]:
+    for audio in sorted(root.glob("audio/*.wav")):
+        notes = root / "misc" / "notes_csv" / f"{audio.stem}_note_parameters.csv"
+        yield Track(f"idmt-bass/{audio.stem}", "idmt-smt-bass-single-track", "bass", "Bajo eléctrico",
+                    ("bass-4-string",), audio, lambda notes=notes: read_idmt_bass_notes(notes))
 
 
 DATASET_FINDERS: dict[str, Callable[[Path], Iterator[Track]]] = {
     "urmp": find_urmp,
+    "vocadito": find_vocadito,
+    "idmt-smt-bass-single-track": find_idmt_bass,
+    "guitar-techs": find_guitar_techs,
 }
 
 
@@ -190,33 +287,47 @@ def score_notes(reference: Reference, notes: list[dict]) -> dict[str, float]:
 # --- Cuerda y traste (VIS-11) contra la cuerda anotada ---
 
 def score_tablature(reference: Reference, instrument: Instrument) -> dict[str, int]:
-    """Cuántas notas anotadas (con cuerda) pone `build_tab_notes` en la cuerda en que se tocaron, y lo mismo con la
-    regla ingenua del traste más bajo, para dar contexto."""
-    from zapada.app.tablature import build_tab_notes  # importa Qt: solo cuando hay guitarra
+    """Cuántas notas anotadas pone `build_tab_notes` en la cuerda en que se tocaron, y lo mismo con la regla ingenua
+    del traste más bajo, para dar contexto. Solo cuentan las notas cuya cuerda anotada da un traste posible en la
+    ficha (la pastilla a veces marca una nota más grave que la cuerda al aire: un error de seguimiento)."""
+    # Importan Qt: solo cuando hay guitarra.
+    from zapada.app.string_viewer_controls import position_zone
+    from zapada.app.tablature import build_tab_notes, instrument_neck
 
-    has_string = reference.strings >= 0
-    starts = reference.intervals[has_string, 0]
-    ends = reference.intervals[has_string, 1]
-    pitches = np.round(reference.pitches[has_string]).astype(int)
-    strings = reference.strings[has_string]
-    tab = build_tab_notes(starts, ends, pitches, instrument)
     tuning = instrument.strings
-    placed = {}
-    for start, string, fret in zip(tab.starts, tab.strings, tab.frets):
-        placed[(round(float(start), 4), int(tuning[string]) + int(fret))] = int(string)
-    right, lowest_right, compared = 0, 0, 0
+    all_pitches = np.round(reference.pitches).astype(int)
+    frets = all_pitches - np.asarray(tuning)[np.maximum(reference.strings, 0)]
+    is_valid = (reference.strings >= 0) & (frets >= 0) & (frets <= instrument.frets)
+    starts = reference.intervals[is_valid, 0]
+    ends = reference.intervals[is_valid, 1]
+    pitches = all_pitches[is_valid]
+    strings = reference.strings[is_valid]
+    automatic = place_strings(build_tab_notes(starts, ends, pitches, instrument), tuning)
+    fretted = frets[is_valid][frets[is_valid] > 0]
+    # La Posición que elegiría el usuario: la zona de 4 trastes (dedo 1 a 4) con más notas pisadas de la toma.
+    best_position = max(range(1, instrument.frets - 2),
+                        key=lambda position: int(np.sum((fretted >= position) & (fretted <= position + 3))))
+    neck = instrument_neck(instrument, zone=position_zone(best_position))
+    with_zone = place_strings(build_tab_notes(starts, ends, pitches, instrument, neck=neck), tuning)
+    counts = {"tab_notes": int(len(pitches)), "tab_compared": 0, "tab_right": 0, "tab_zone_right": 0,
+              "tab_lowest_fret_right": 0}
     for start, pitch, string in zip(starts, pitches, strings):
-        chosen = placed.get((round(float(start), 4), int(pitch)))
-        if chosen is None:
+        key = (round(float(start), 4), int(pitch))
+        if key not in automatic or key not in with_zone:
             continue
-        compared += 1
-        right += int(chosen == string)
+        counts["tab_compared"] += 1
+        counts["tab_right"] += int(automatic[key] == string)
+        counts["tab_zone_right"] += int(with_zone[key] == string)
         positions = candidate_positions(int(pitch), tuning, instrument.frets)
         lowest = min(positions, key=lambda position: (position.fret, -position.string))
-        lowest_right += int(lowest.string == string)
-    return {"tab_notes": int(len(pitches)), "tab_compared": compared, "tab_right": right,
-            "tab_lowest_fret_right": lowest_right}
+        counts["tab_lowest_fret_right"] += int(lowest.string == string)
+    return counts
 
+
+def place_strings(tab, tuning: tuple[int, ...]) -> dict[tuple[float, int], int]:
+    """(inicio, altura) de cada nota puesta en el mástil a su cuerda."""
+    return {(round(float(start), 4), int(tuning[string]) + int(fret)): int(string)
+            for start, string, fret in zip(tab.starts, tab.strings, tab.frets)}
 
 
 # --- Motor en procesos paralelos ---
@@ -315,7 +426,7 @@ def summarize(results: list[TrackResult], group: Callable[[TrackResult], tuple])
             row[metric] = round(float(np.mean([member.scores[metric] for member in members])), 3)
         row["raw_note_f1"] = round(float(np.mean([member.raw_scores["note_f1"] for member in members])), 3)
         if any(member.tab for member in members):
-            for metric in ("tab_notes", "tab_compared", "tab_right", "tab_lowest_fret_right"):
+            for metric in ("tab_notes", "tab_compared", "tab_right", "tab_zone_right", "tab_lowest_fret_right"):
                 row[metric] = sum(member.tab.get(metric, 0) for member in members)
         rows.append(row)
     return rows
@@ -370,6 +481,8 @@ def main(arguments: list[str]) -> int:
            "peak_rss_mb_per_worker": round(max(answer["peak_rss_mb"] for answer in answers.values())),
            "model_load_seconds": round(max(answer["load_seconds"] for answer in answers.values()), 3)}
     report = build_report(results, run)
+    if "vocadito" in options.datasets.split(","):
+        report["vocadito_annotator_agreement"] = measure_annotator_agreement(options.datasets_dir / "vocadito")
     options.output.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(run, ensure_ascii=False), file=sys.stderr)
     for row in report["families"]:
