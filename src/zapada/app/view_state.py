@@ -30,13 +30,23 @@ MAX_LOOKAHEAD_SECONDS = 12.0
 DEFAULT_LOOKAHEAD_SECONDS = 4.0
 # Visores del escenario (VIS-03, VIS-04, VIS-25): el id es el de su ficha en el catálogo de instrumentos. "piano" es
 # el teclado con el rollo o la cascada; "staff", "roll" y "tablature" son los visores genéricos.
-VIEWERS = ("piano", "staff", "roll", "tablature")
+# Visores de cuerdas (F9a): guitarra, bajo, ukelele (y cuerdas pulsadas chicas) y cuerdas frotadas.
+STRING_VIEWERS = ("guitar", "bass-4-string", "ukulele", "violin")
+VIEWERS = ("piano", "staff", "roll", "tablature", *STRING_VIEWERS)
 MAX_STAGE_SLOTS = 2
 # Proporción entre el visor de arriba y el de abajo cuando el escenario está dividido (VIS-07).
 DEFAULT_SPLIT_SIZES = (1, 1)
 # Alturas que se recuerdan en los ajustes de la app por modo del rollo: video, visores y, dentro del visor de piano,
 # las dos partes en el orden del modo (scroll: teclado y notas; falling: notas y teclado).
 STAGE_SIZE_COUNT = 4
+
+
+STRING_LABEL_MODES = ("fingers", "notes", "intervals")
+STRUM_LANE, TABLATURE_LANE = "strum", "tablature"
+STRING_LANES = (STRUM_LANE, TABLATURE_LANE)
+STRUM_PATTERNS = ("suggested", "down", "alternate")
+MAX_CAPO_FRET = 12
+MAX_POSITION = 12
 
 
 class ViewStateError(CodedError):
@@ -62,6 +72,64 @@ class StageSlot:
 DEFAULT_STAGE_SLOTS = (StageSlot("piano"),)
 
 
+@dataclass(frozen=True)
+class StringViewerSettings:
+    """Opciones de un visor de cuerdas (docs/formats.md, `stage.string_viewers`). `instrument` y `tuning` vacíos son
+    la ficha de la parte y su primera afinación; `position` 0 es automática; `lane` vacío es el de omisión del visor
+    (rasgueo en el ukelele, tablatura en los demás)."""
+
+    instrument: str = ""
+    tuning: str = ""
+    capo: int = 0
+    position: int = 0
+    labels: str = "fingers"
+    lane: str = ""
+    pattern: str = "suggested"
+    is_compact: bool = False
+
+
+def _string_field(raw: dict, key: str, kind: type, viewer: str, default):
+    value = raw.get(key, default)
+    if not isinstance(value, kind) or (kind is int and isinstance(value, bool)):
+        raise ViewStateError("view-field-invalid", field=f"stage.string_viewers.{viewer}.{key}", value=repr(value))
+    return value
+
+
+def parse_string_viewers(raw: object) -> dict[str, StringViewerSettings]:
+    if not isinstance(raw, dict):
+        raise ViewStateError("view-field-invalid", field="stage.string_viewers", value=repr(raw))
+    parsed = {}
+    for viewer, options in raw.items():
+        if viewer not in STRING_VIEWERS or not isinstance(options, dict):
+            raise ViewStateError("view-field-invalid", field="stage.string_viewers", value=repr(viewer))
+        defaults = StringViewerSettings()
+        settings = StringViewerSettings(
+            instrument=_string_field(options, "instrument", str, viewer, defaults.instrument),
+            tuning=_string_field(options, "tuning", str, viewer, defaults.tuning),
+            capo=_string_field(options, "capo", int, viewer, defaults.capo),
+            position=_string_field(options, "position", int, viewer, defaults.position),
+            labels=_string_field(options, "labels", str, viewer, defaults.labels),
+            lane=_string_field(options, "lane", str, viewer, defaults.lane),
+            pattern=_string_field(options, "pattern", str, viewer, defaults.pattern),
+            is_compact=_string_field(options, "compact", bool, viewer, defaults.is_compact))
+        checks = {"capo": 0 <= settings.capo <= MAX_CAPO_FRET, "position": 0 <= settings.position <= MAX_POSITION,
+                  "labels": settings.labels in STRING_LABEL_MODES, "lane": settings.lane in ("", *STRING_LANES),
+                  "pattern": settings.pattern in STRUM_PATTERNS}
+        for key, is_valid in checks.items():
+            if not is_valid:
+                raise ViewStateError("view-field-invalid", field=f"stage.string_viewers.{viewer}.{key}",
+                                     value=repr(options.get(key)))
+        parsed[viewer] = settings
+    return parsed
+
+
+def build_string_viewers(string_viewers: dict[str, StringViewerSettings]) -> dict:
+    return {viewer: {"instrument": settings.instrument, "tuning": settings.tuning, "capo": settings.capo,
+                     "position": settings.position, "labels": settings.labels, "lane": settings.lane,
+                     "pattern": settings.pattern, "compact": settings.is_compact}
+            for viewer, settings in string_viewers.items() if settings != StringViewerSettings()}
+
+
 def legacy_stage_slots(panels: dict[str, bool]) -> tuple[StageSlot, ...]:
     """Los visores de un view.json sin `stage`: la partitura arriba si se veía y el piano si se veía el teclado o
     las notas, como el escenario de antes."""
@@ -73,7 +141,8 @@ def legacy_stage_slots(panels: dict[str, bool]) -> tuple[StageSlot, ...]:
     return tuple(slots)
 
 
-def _parse_stage(document: dict) -> tuple[tuple[StageSlot, ...], tuple[int, int], str]:
+def _parse_stage(document: dict) -> tuple[tuple[StageSlot, ...], tuple[int, int], str,
+                                         dict[str, StringViewerSettings]]:
     stage = document.get("stage", {})
     if not isinstance(stage, dict):
         raise ViewStateError("view-field-invalid", field="stage", value=repr(stage))
@@ -95,7 +164,8 @@ def _parse_stage(document: dict) -> tuple[tuple[StageSlot, ...], tuple[int, int]
     tablature_instrument = stage.get("tablature_instrument", "")
     if not isinstance(tablature_instrument, str):
         raise ViewStateError("view-field-invalid", field="stage.tablature_instrument", value=repr(tablature_instrument))
-    return tuple(slots), (split_sizes[0], split_sizes[1]), tablature_instrument
+    return tuple(slots), (split_sizes[0], split_sizes[1]), tablature_instrument, parse_string_viewers(
+        stage.get("string_viewers", {}))
 
 
 @dataclass
@@ -112,6 +182,7 @@ class ViewSettings:
     stage_slots: tuple[StageSlot, ...] = DEFAULT_STAGE_SLOTS
     split_sizes: tuple[int, int] = DEFAULT_SPLIT_SIZES
     tablature_instrument: str = ""  # ficha con la que lee la tablatura; vacío, la de la parte (o la guitarra)
+    string_viewers: dict[str, StringViewerSettings] = field(default_factory=dict)
 
 
 def parse_view_document(document: dict) -> ViewSettings:
@@ -153,14 +224,15 @@ def parse_view_document(document: dict) -> ViewSettings:
     if not isinstance(staff_key, str) or (staff_key and find_key(staff_key) is None):
         raise ViewStateError("view-field-invalid", field="staff_key", value=repr(staff_key))
     if "stage" in document:
-        stage_slots, split_sizes, tablature_instrument = _parse_stage(document)
+        stage_slots, split_sizes, tablature_instrument, string_viewers = _parse_stage(document)
     else:
         stage_slots, split_sizes, tablature_instrument = legacy_stage_slots(panels), DEFAULT_SPLIT_SIZES, ""
+        string_viewers = {}
     return ViewSettings(keyboard_mode=mode, manual_alignment=manual, lookahead_seconds=lookahead,
                         roll_mode=roll_mode, is_notes_visible=is_notes_visible,
                         is_statistics_visible=is_statistics_visible, panels=panels, score_layout=score_layout,
                         staff_key=staff_key, stage_slots=stage_slots, split_sizes=split_sizes,
-                        tablature_instrument=tablature_instrument)
+                        tablature_instrument=tablature_instrument, string_viewers=string_viewers)
 
 
 def build_view_document(settings: ViewSettings) -> dict:
@@ -178,7 +250,8 @@ def build_view_document(settings: ViewSettings) -> dict:
         "staff_key": settings.staff_key,
         "stage": {"slots": [{"viewer": slot.viewer, "part": slot.part} for slot in settings.stage_slots],
                   "split_sizes": list(settings.split_sizes),
-                  "tablature_instrument": settings.tablature_instrument},
+                  "tablature_instrument": settings.tablature_instrument,
+                  "string_viewers": build_string_viewers(settings.string_viewers)},
     }
 
 

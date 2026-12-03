@@ -5,7 +5,8 @@ import pytest
 
 from zapada.app.key_geometry import ManualAlignment
 from zapada.app.view_state import (
-    StageSlot, ViewSettings, ViewStateError, build_view_document, read_view_file, write_view_file,
+    StageSlot, StringViewerSettings, ViewSettings, ViewStateError, build_view_document, read_view_file,
+    write_view_file,
 )
 
 
@@ -108,7 +109,7 @@ def test_los_visores_del_escenario_y_su_proporcion_van_y_vuelven(tmp_path):
     write_view_file(path, settings)
     document = json.loads(path.read_text(encoding="utf-8"))
     assert document["stage"] == {"slots": [{"viewer": "tablature", "part": "bass"}, {"viewer": "piano", "part": ""}],
-                                 "split_sizes": [420, 300], "tablature_instrument": ""}
+                                 "split_sizes": [420, 300], "tablature_instrument": "", "string_viewers": {}}
     assert read_view_file(path) == settings
 
 
@@ -123,8 +124,12 @@ def test_sin_escenario_guardado_se_arma_con_los_paneles_de_antes(tmp_path):
 
 
 @pytest.mark.parametrize("stage", [
-    {"slots": [{"viewer": "guitar"}]},
+    {"slots": [{"viewer": "banjo"}]},
     {"slots": [{"viewer": "piano"}, {"viewer": "piano"}]},
+    {"string_viewers": {"guitar": {"capo": 13}}},
+    {"string_viewers": {"guitar": {"labels": "colors"}}},
+    {"string_viewers": {"violin": {"compact": "yes"}}},
+    {"string_viewers": {"piano": {}}},
     {"slots": [{"viewer": "piano"}, {"viewer": "staff"}, {"viewer": "roll"}]},
     {"slots": [{"viewer": "roll", "part": 3}]},
     {"split_sizes": [0, 0]},
@@ -138,3 +143,23 @@ def test_un_escenario_invalido_es_un_error_explicito(tmp_path, stage):
     with pytest.raises(ViewStateError) as raised:
         read_view_file(path)
     assert raised.value.info.code == "view-field-invalid"
+
+
+def test_las_opciones_de_los_visores_de_cuerdas_van_y_vuelven(tmp_path):
+    path = tmp_path / "view.json"
+    guitar = StringViewerSettings(tuning="Drop D", capo=2, position=5, labels="intervals", is_compact=True)
+    violin = StringViewerSettings(instrument="cello", position=3, labels="notes")
+    settings = ViewSettings(string_viewers={"guitar": guitar, "violin": violin, "ukulele": StringViewerSettings()})
+    write_view_file(path, settings)
+    document = json.loads(path.read_text(encoding="utf-8"))
+    # Las de omisión no se escriben.
+    assert set(document["stage"]["string_viewers"]) == {"guitar", "violin"}
+    assert document["stage"]["string_viewers"]["guitar"]["compact"] is True
+    assert read_view_file(path).string_viewers == {"guitar": guitar, "violin": violin}
+
+
+def test_sin_opciones_de_cuerdas_son_las_de_omision(tmp_path):
+    path = tmp_path / "view.json"
+    path.write_text(json.dumps({"version": 1, "stage": {"slots": [{"viewer": "guitar"}]}}), encoding="utf-8")
+    settings = read_view_file(path)
+    assert settings.stage_slots == (StageSlot("guitar"),) and settings.string_viewers == {}

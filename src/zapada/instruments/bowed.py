@@ -53,6 +53,11 @@ def bowed_options(midi: int, open_strings: Sequence[int]) -> tuple[BowedPosition
     return tuple(options)
 
 
+def highest_bowed_note(open_strings: Sequence[int]) -> int:
+    """La nota más aguda que da el modelo: el dedo 4 en la última posición de la cuerda más aguda."""
+    return max(open_strings) + FINGER_SEMITONES[4] + POSITION_SHIFT_SEMITONES * (POSITIONS[-1] - 1)
+
+
 def _event_cost(option: BowedPosition) -> float:
     return 0.0 if option.open else POSITION_USE_COST * option.position
 
@@ -66,15 +71,20 @@ def _transition_cost(previous: BowedPosition, current: BowedPosition) -> float:
     return cost
 
 
-def assign_bowed(midis: Sequence[int], open_strings: Sequence[int]) -> tuple[tuple[BowedPosition, ...], ...]:
+def assign_bowed(midis: Sequence[int], open_strings: Sequence[int],
+                 fixed_position: int = 0) -> tuple[tuple[BowedPosition, ...], ...]:
     """Para cada nota, las posiciones posibles ordenadas: la primera es la elegida por el camino de menor costo.
 
-    El resto son alternativas, ordenadas por lo que cuestan desde la nota anterior elegida. Lanza ValueError si una nota
-    no se puede tocar en esas cuerdas.
+    El resto son alternativas, ordenadas por lo que cuestan desde la nota anterior elegida. Con `fixed_position`
+    (Posición del visor) solo se eligen esa posición y las cuerdas al aire, salvo en las notas que no entran ahí.
+    Lanza ValueError si una nota no se puede tocar en esas cuerdas.
     """
     states = []
     for midi in midis:
         options = bowed_options(midi, open_strings)
+        if fixed_position:
+            options = tuple(option for option in options
+                            if option.open or option.position == fixed_position) or options
         if not options:
             raise ValueError(f"la nota {midi} no se puede tocar en estas cuerdas al aire {tuple(open_strings)}")
         states.append(options)

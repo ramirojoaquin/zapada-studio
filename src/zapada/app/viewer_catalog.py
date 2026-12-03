@@ -5,20 +5,27 @@ Los visores de hoy son los del escenario (`view_state.VIEWERS`): piano, pentagra
 de la familia del instrumento de la parte (`NATIVE_VIEWER_BY_FAMILY`). Punto de extensión de F9: cada visor de
 familia nuevo (guitarra, bajo, saxo, batería, ...) suma su id a `view_state.VIEWERS`, su entrada acá en
 `NATIVE_VIEWER_BY_FAMILY` (o por instrumento en `NATIVE_VIEWER_BY_INSTRUMENT`) y su regla en `viewer_block_reason`,
-y su panel en `stage.Stage`; el menú, el guardado por obra y la exportación lo toman de acá.
+y su panel en `stage.Stage`; el menú, el guardado por obra y la exportación lo toman de acá. Los visores de
+cuerdas de F9a (guitarra, bajo, ukelele y frotadas) son los nativos de las fichas de su grupo (`string_viewer_of`).
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import cache
 
-from zapada.app.view_state import StageSlot, VIEWERS
+from zapada.app.view_state import STRING_VIEWERS, StageSlot, VIEWERS
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
 from zapada.parts import MIX_PART, Part
 from zapada.stems import PIANO_STEM
 
-PIANO_VIEWER, STAFF_VIEWER, ROLL_VIEWER, TABLATURE_VIEWER = VIEWERS
+PIANO_VIEWER, STAFF_VIEWER, ROLL_VIEWER, TABLATURE_VIEWER = VIEWERS[:4]
+GUITAR_VIEWER, BASS_VIEWER, UKULELE_VIEWER, BOWED_VIEWER = STRING_VIEWERS
+# Grupos de los visores de cuerdas, por la ficha (agregar un instrumento es agregar una ficha, VIS-01): con trastes,
+# es bajo si su cuerda más grave está en E1 o más abajo, guitarra si tiene 6 cuerdas o más y si no ukelele (el visor
+# de las cuerdas pulsadas chicas: mandolina, charango, cuatro, banjo, cavaquinho, bouzouki); frotadas, el violín.
+BASS_LOWEST_STRING = 28
+GUITAR_MIN_STRINGS = 6
 NATIVE_VIEWER_BY_FAMILY = {
     "keyboard": PIANO_VIEWER,
     "fretted": TABLATURE_VIEWER,
@@ -34,7 +41,7 @@ NATIVE_VIEWER_BY_INSTRUMENT = {"staff": STAFF_VIEWER, "tablature": TABLATURE_VIE
 # Instrumento con el que la tablatura lee una parte que no es de cuerdas con trastes.
 DEFAULT_TABLATURE_INSTRUMENT = "guitar"
 # Visores que necesitan alturas: una parte sin altura (batería) solo se ve en el rollo, que la muestra por pieza.
-PITCHED_VIEWERS = (PIANO_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER)
+PITCHED_VIEWERS = (PIANO_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, *STRING_VIEWERS)
 REASON_NEEDS_PITCHES = "viewer-needs-pitches"
 REASON_ALREADY_SHOWN = "viewer-already-shown"
 GENERIC_FAMILY = "generic"
@@ -74,9 +81,40 @@ def is_pitched_instrument(instrument_id: str) -> bool:
     return instrument is None or instrument.family != PERCUSSION_FAMILY or instrument.is_pitched
 
 
+def string_viewer_of(instrument: Instrument | None) -> str:
+    """El visor de cuerdas de una ficha (vacío si no es de cuerdas)."""
+    if instrument is None or not instrument.strings:
+        return ""
+    if instrument.family == "bowed":
+        return BOWED_VIEWER
+    if instrument.family != "fretted":
+        return ""
+    if min(instrument.strings) <= BASS_LOWEST_STRING:
+        return BASS_VIEWER
+    return GUITAR_VIEWER if len(instrument.strings) >= GUITAR_MIN_STRINGS else UKULELE_VIEWER
+
+
+def string_viewer_instruments(viewer: str) -> list[Instrument]:
+    """Las fichas que lee un visor de cuerdas, en el orden del catálogo."""
+    return [instrument for instrument in load_catalog().instruments if string_viewer_of(instrument) == viewer]
+
+
+def string_viewer_instrument(viewer: str, part_instrument_id: str, chosen_id: str = "") -> Instrument:
+    """La ficha con la que un visor de cuerdas lee la parte: la elegida si es de su grupo, si no la de la parte si
+    es de su grupo y, si no, la del id del visor (guitarra, bajo de 4, ukelele o violín)."""
+    for instrument_id in (chosen_id, part_instrument_id):
+        instrument = find_instrument(instrument_id) if instrument_id else None
+        if string_viewer_of(instrument) == viewer:
+            return instrument
+    return find_instrument(viewer)
+
+
 def native_viewer(instrument_id: str) -> str:
     if instrument_id in NATIVE_VIEWER_BY_INSTRUMENT:
         return NATIVE_VIEWER_BY_INSTRUMENT[instrument_id]
+    string_viewer = string_viewer_of(find_instrument(instrument_id))
+    if string_viewer:
+        return string_viewer
     viewer = NATIVE_VIEWER_BY_FAMILY.get(instrument_family(instrument_id), ROLL_VIEWER)
     return viewer if not viewer_block_reason(viewer, instrument_id) else ROLL_VIEWER
 

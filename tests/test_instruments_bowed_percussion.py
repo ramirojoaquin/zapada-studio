@@ -3,7 +3,7 @@ from itertools import product
 
 import pytest
 
-from zapada.instruments.bowed import _event_cost, _transition_cost, assign_bowed, bowed_options
+from zapada.instruments.bowed import _event_cost, _transition_cost, assign_bowed, bowed_options, highest_bowed_note
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.families import ALGORITHM_BY_FAMILY, play_events
 from zapada.instruments.model import FAMILIES
@@ -132,3 +132,14 @@ def test_la_primera_opcion_es_la_elegida_y_las_demas_son_alternativas():
     for midi, options in zip(midis, ranked):
         assert set(options) == set(bowed_options(midi, violin.strings))
         assert len(options) == len(set(options))
+
+
+def test_la_posicion_fija_del_violin_elige_esa_posicion_si_la_nota_entra():
+    violin = CATALOG.get("violin").strings
+    melody = [parse_note(name) for name in ("A4", "B4", "C#5")]
+    free = assign_bowed(melody, violin)
+    fixed = assign_bowed(melody, violin, fixed_position=3)
+    assert all(options[0].position in (0, 1) for options in free)
+    assert all(options[0].position in (0, 3) for options in fixed)
+    assert any(options[0].position == 3 for options in fixed)
+    assert highest_bowed_note(violin) == parse_note("B6")
