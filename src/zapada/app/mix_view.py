@@ -45,6 +45,7 @@ class MixPlayer(Protocol):
     mix_state_changed: SignalInstance
     track_levels_changed: SignalInstance
     curation_changed: SignalInstance
+    mix_edited: SignalInstance
     optimize_invalidated: SignalInstance
     optimize_ready: SignalInstance
     optimize_stopped: SignalInstance
@@ -70,6 +71,10 @@ class MixPlayer(Protocol):
     def is_optimized(self) -> bool: ...
     def mix_state(self) -> MixState: ...
     def start_optimize(self) -> bool: ...
+    def can_undo_mix(self) -> bool: ...
+    def can_redo_mix(self) -> bool: ...
+    def undo_mix(self) -> bool: ...
+    def redo_mix(self) -> bool: ...
 
 
 class WorkChips(QWidget):
@@ -132,11 +137,14 @@ class MixSection(QObject):
     hay Pistas ni Yo toco."""
 
     notes_requested = Signal(str)
+    transcribe_requested = Signal(str)
     page_requested = Signal(str)
     score_requested = Signal()
     message_posted = Signal(str)
     availability_changed = Signal(bool)
     state_changed = Signal()
+    # Un cambio nuevo del usuario en el mezclador: un paso más para deshacer (TRK-04).
+    edited = Signal()
 
     def __init__(self, player: MixPlayer, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -165,6 +173,7 @@ class MixSection(QObject):
         player = self.player
         panel.preset_requested.connect(self.request_preset)
         panel.notes_requested.connect(self.notes_requested)
+        panel.transcribe_requested.connect(self.transcribe_requested)
         panel.expanded_changed.connect(lambda expanded: player.set_expanded_tracks(list(expanded)))
         panel.optimize_requested.connect(self.optimize)
         panel.mute_requested.connect(player.set_track_muted)
@@ -173,6 +182,7 @@ class MixSection(QObject):
         panel.subdivided_requested.connect(player.set_subdivided)
         panel.curation_requested.connect(self.decide_curation)
         player.curation_changed.connect(self._on_curation_changed)
+        player.mix_edited.connect(self.edited)
         self.control.enabled_toggled.connect(self.set_enabled)
         self.control.panel_requested.connect(self.show_panel)
         self.popover.part_chosen.connect(self.choose_part)
@@ -361,6 +371,27 @@ class MixSection(QObject):
             self.page_requested.emit("tracks")
             anchor = self.panel.presets
         self.popover.popup_below(anchor)
+
+    # Deshacer y rehacer (TRK-04): M, S, volúmenes, atajos y Yo toco, solo en la sesión.
+
+    def can_undo(self) -> bool:
+        return self.is_available() and self.player.can_undo_mix()
+
+    def can_redo(self) -> bool:
+        return self.is_available() and self.player.can_redo_mix()
+
+    def undo(self) -> bool:
+        """Vuelve al estado del mezclador de antes del último cambio y lo avisa (el panel puede estar cerrado)."""
+        if not self.can_undo() or not self.player.undo_mix():
+            return False
+        self.message_posted.emit(self.tr("Mixer change undone"))
+        return True
+
+    def redo(self) -> bool:
+        if not self.can_redo() or not self.player.redo_mix():
+            return False
+        self.message_posted.emit(self.tr("Mixer change redone"))
+        return True
 
     def optimize(self) -> None:
         """Renderiza la mezcla actual (TRK-07): el trabajo se ve en el panel de trabajos y al terminar suena el

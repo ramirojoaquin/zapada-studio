@@ -1,0 +1,111 @@
+"""Panel Obra: "Completar lo que falta" con clics reales. Se ofrece mientras falte algo que se pueda correr; con todo
+hecho, o con lo que faltaba ya en la cola, queda apagado y el tooltip dice por qué."""
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+from PySide6.QtCore import QSettings, Qt
+from PySide6.QtTest import QTest
+
+from zapada import pipeline
+from zapada.app.i18n import install_language
+from zapada.app.jobs import JobQueue, JobStatus
+from zapada.app.settings import AppSettings
+from zapada.work import WorkPaths
+
+needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
+NOTES = [{"start": index * 0.25, "end": index * 0.25 + 0.2, "pitch": 50 + index, "velocity": 64, "hand": None}
+         for index in range(6)]
+MISSING_TOOLTIP = "Runs in order: Analyze spectrogram, Generate score"
+
+
+@pytest.fixture(autouse=True)
+def english():
+    install_language("en")
+    yield
+    install_language("en")
+
+
+def make_piano_work(root: Path) -> Path:
+    """Una obra de audio en modo Piano con la transcripción hecha: le faltan el análisis y la partitura."""
+    transcription = root / "Transcripcion"
+    (transcription / "midi").mkdir(parents=True)
+    (root / "Video").mkdir()
+    document = {"title": "Obra", "duration": 2.0, "kind": "audio", "proxy": "", "original": "Video/original.wav",
+                "mode": {"value": "piano", "chosen_by": "user"}}
+    (transcription / "obra.json").write_text(json.dumps(document), encoding="utf-8")
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=2",
+                    str(transcription / "audio.wav")], check=True)
+    shutil.copy(transcription / "audio.wav", root / "Video" / "original.wav")
+    (transcription / "midi" / "audio.notes.json").write_text(
+        json.dumps({"version": 1, "source": "audio", "notes": NOTES, "pedal": []}), encoding="utf-8")
+    (transcription / "midi" / "audio.mid").write_bytes(b"")
+    return root
+
+
+@pytest.fixture
+def opened(qtbot, tmp_path):
+    """La vista de obra con la obra abierta, el panel Obra a la vista y una cola que no arranca procesos."""
+    from zapada.app.work_view import WorkView
+
+    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
+    queue = JobQueue()
+    queue._schedule = lambda: None
+    view = WorkView(queue, settings)
+    qtbot.addWidget(view)
+    view.resize(1280, 800)
+    view.show()
+    requests = []
+    view.task_requested.connect(requests.append)
+    root = make_piano_work(tmp_path / "obra")
+    view.open_work(root)
+    qtbot.waitUntil(lambda: not view.sources_task.is_running, timeout=15000)
+    view.sidebar.show_page("work")
+    yield view, queue, requests, root
+    view.shutdown()
+
+
+@needs_ffmpeg
+def test_complete_missing_steps_is_off_with_its_reason_when_nothing_is_missing(opened):
+    view, queue, requests, root = opened
+    button = view.actions_panel.pipeline_button
+    assert button.isVisible() and button.isEnabled()
+    assert button.toolTip() == MISSING_TOOLTIP
+
+    QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+    assert len(requests) == 1
+    jobs = requests[0].enqueue()
+    assert [job.stage for job in jobs] == ["analyze", "score"]
+    assert not button.isEnabled()
+    assert button.toolTip() == "Nothing else to run: the missing steps are already in the Jobs panel"
+
+    paths = WorkPaths(root)
+    for job in jobs:
+        output = pipeline.stage_files(paths, job.stage)[0][0]
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text("{}", encoding="utf-8")
+        job.status = JobStatus.DONE
+        queue.job_finished.emit(job)
+    assert not button.isEnabled()
+    assert button.toolTip() == "Nothing is missing: every step of this work is done"
+    QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+    assert len(requests) == 1
+
+    install_language("es")
+    assert button.toolTip() == "No falta nada: todos los pasos de esta obra están hechos"
+
+
+@needs_ffmpeg
+def test_a_cancelled_missing_step_turns_complete_missing_steps_back_on(opened):
+    view, queue, requests, _root = opened
+    button = view.actions_panel.pipeline_button
+    QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+    requests[0].enqueue()
+    assert not button.isEnabled()
+    queue.cancel_all()
+    assert button.isEnabled()
+    assert button.toolTip() == MISSING_TOOLTIP

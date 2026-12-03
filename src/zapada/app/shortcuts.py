@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from PySide6.QtCore import QCoreApplication, QT_TRANSLATE_NOOP
 
+EDIT = QT_TRANSLATE_NOOP("Shortcuts", "Edit")
 PLAYBACK = QT_TRANSLATE_NOOP("Shortcuts", "Playback")
 MARKERS = QT_TRANSLATE_NOOP("Shortcuts", "Markers and loops")
 TRACKS = QT_TRANSLATE_NOOP("Shortcuts", "Tracks and Play along")
@@ -31,6 +32,8 @@ def _spec(action_id: str, menu: str, label: str, keys: tuple[str, ...], icon: st
 
 
 SHORTCUTS: tuple[ShortcutSpec, ...] = (
+    _spec("undo", EDIT, QT_TRANSLATE_NOOP("Shortcuts", "Undo"), ("Ctrl+Z",), "ph.arrow-u-up-left"),
+    _spec("redo", EDIT, QT_TRANSLATE_NOOP("Shortcuts", "Redo"), ("Ctrl+Shift+Z", "Ctrl+Y"), "ph.arrow-u-up-right"),
     _spec("play_pause", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Play / pause"), ("Space",), "ph.play-fill"),
     _spec("seek_back_5", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Back 5 s"), ("Left",), "ph.arrow-counter-clockwise"),
     _spec("seek_forward_5", PLAYBACK, QT_TRANSLATE_NOOP("Shortcuts", "Forward 5 s"), ("Right",), "ph.arrow-clockwise"),
@@ -79,6 +82,8 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
     _spec("mix_only_my_part", TRACKS, QT_TRANSLATE_NOOP("Shortcuts", "Mix: only my part"), (),
           "ph.speaker-simple-high", True),
     _spec("optimize_mix", TRACKS, QT_TRANSLATE_NOOP("Shortcuts", "Optimize the mix"), (), "ph.lightning"),
+    _spec("undo_mix", TRACKS, QT_TRANSLATE_NOOP("Shortcuts", "Undo the last mixer change"), (), "ph.arrow-u-up-left"),
+    _spec("redo_mix", TRACKS, QT_TRANSLATE_NOOP("Shortcuts", "Redo the mixer change"), (), "ph.arrow-u-up-right"),
     _spec("toggle_video", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the video"), ("Ctrl+1",),
           "ph.monitor-play", True),
     _spec("toggle_keyboard", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the keyboard"), ("Ctrl+2",),
@@ -145,10 +150,8 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
           "ph.arrow-fat-right"),
     _spec("hand_swap", HANDS, QT_TRANSLATE_NOOP("Shortcuts", "Swap the hands of the selected notes"), ("X",),
           "ph.arrows-left-right"),
-    _spec("undo_hands", HANDS, QT_TRANSLATE_NOOP("Shortcuts", "Undo the last hand change"), ("Ctrl+Z",),
-          "ph.arrow-u-up-left"),
-    _spec("redo_hands", HANDS, QT_TRANSLATE_NOOP("Shortcuts", "Redo the hand change"), ("Ctrl+Shift+Z", "Ctrl+Y"),
-          "ph.arrow-u-up-right"),
+    _spec("undo_hands", HANDS, QT_TRANSLATE_NOOP("Shortcuts", "Undo the last hand change"), (), "ph.arrow-u-up-left"),
+    _spec("redo_hands", HANDS, QT_TRANSLATE_NOOP("Shortcuts", "Redo the hand change"), (), "ph.arrow-u-up-right"),
     _spec("clear_selection", HANDS, QT_TRANSLATE_NOOP("Shortcuts", "Clear the note selection"), (), "ph.x"),
     _spec("reload_sources", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Reload note sources"), ("F5",), "ph.arrows-clockwise"),
     _spec("show_library", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Back to the library"), ("Ctrl+B",), "ph.arrow-left"),

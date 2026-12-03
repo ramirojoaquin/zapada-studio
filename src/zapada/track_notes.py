@@ -31,8 +31,23 @@ MONOPHONIC_INSTRUMENTS = frozenset({"bass-4-string", "bass-5-string", "bass-6-st
 POLYPHONIC_INSTRUMENTS = frozenset({"choir"})
 
 
+# De dónde sale el audio de una pista transcripta (`origin.kind` en tracks.json): una pista de stems.json, las 6 piezas
+# de la batería o una unidad curada de Otros (MEGA-09), cuya clave lleva barra ("other/saxophone").
+ORIGIN_STEM = "stem"
+ORIGIN_DRUM_PIECES = "drum-pieces"
+ORIGIN_CURATED_UNIT = "curated-unit"
+UNIT_SEPARATOR = "/"
+
+
+def is_curated_unit(track: str) -> bool:
+    """Una unidad curada de Otros se nombra por su clave ("other/saxophone"); las pistas de stems.json no llevan barra."""
+    return UNIT_SEPARATOR in track
+
+
 def track_source(track: str) -> str:
-    return f"{SOURCE_PREFIX}{track}"
+    """La fuente de notas de una pista: `track-<pista>`, con la barra de una unidad curada como guion
+    (`track-other-saxophone`), porque la fuente es también el nombre de su archivo."""
+    return f"{SOURCE_PREFIX}{track.replace(UNIT_SEPARATOR, '-')}"
 
 
 def track_notes_file(paths: WorkPaths, track: str) -> Path:
@@ -115,14 +130,14 @@ def track_argument(arguments: list[str]) -> str | None:
 
 
 def backup_track_outputs(paths: WorkPaths, track: str, now: datetime | None = None) -> Path | None:
-    """Antes de rehacer una pista: copia sus notas, su .mid y tracks.json a backups/<fecha>-transcribe-track-<pista>/, con sus
-    rutas relativas a la obra. Devuelve la carpeta, o None si no había nada. Lanza OSError si la copia falla."""
+    """Antes de rehacer una pista: copia sus notas, su .mid y tracks.json a backups/<fecha>-transcribe-track-<pista>/ (la
+    barra de una unidad curada como guion), con sus rutas relativas a la obra. Devuelve la carpeta, o None si no había nada. Lanza OSError si la copia falla."""
     if not track_notes_file(paths, track).is_file():
         return None
     files = [path for path in (track_notes_file(paths, track), track_midi_file(paths, track), manifest_file(paths))
              if path.is_file()]
     stamp = (now or datetime.now()).strftime("%Y%m%d-%H%M%S")
-    target = paths.transcription_dir / BACKUP_DIR_NAME / f"{stamp}-{STAGE_ID}-{track}"
+    target = paths.transcription_dir / BACKUP_DIR_NAME / f"{stamp}-{STAGE_ID}-{track.replace(UNIT_SEPARATOR, '-')}"
     for path in files:
         destination = target / path.relative_to(paths.root)
         destination.parent.mkdir(parents=True, exist_ok=True)

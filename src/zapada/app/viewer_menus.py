@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from PySide6.QtCore import QCoreApplication, QPoint, QSize, Qt, Signal
-from PySide6.QtGui import QIcon, QMouseEvent
+from PySide6.QtGui import QColor, QIcon, QMouseEvent
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QVBoxLayout, QWidget
 
 from zapada.app import theme
@@ -90,13 +90,23 @@ def part_label(track: str) -> str:
     return track_label(track)
 
 
+def part_name(part: Part) -> str:
+    """El nombre de una parte: el de su unidad curada ("Saxo") o el de su pista."""
+    return part.name or part_label(part.track)
+
+
 def instrument_name(instrument_id: str) -> str:
     instrument = find_instrument(instrument_id)
     return translated_instrument_name(instrument_id, instrument.name) if instrument is not None else instrument_id
 
 
+def part_color(part: Part) -> QColor:
+    """El color de una parte: el de su pista, o el de su familia del catálogo si es una unidad curada."""
+    return theme.FAMILY_COLORS.get(part.family, theme.TEXT_MUTED) if part.family else track_color(part.track)
+
+
 def part_icon(part: Part) -> QIcon:
-    return instrument_icon(part.instrument, instrument_family(part.instrument), track_color(part.track))
+    return instrument_icon(part.instrument, instrument_family(part.instrument), part_color(part))
 
 
 @dataclass(frozen=True)
@@ -115,7 +125,7 @@ def part_status_text(state: PartRowState) -> str:
     if part.has_notes:
         return QCoreApplication.translate("Viewers", "Has notes")
     if part.reason:
-        return error_text(ErrorInfo(part.reason, {"track": part_label(part.track)}))
+        return error_text(ErrorInfo(part.reason, {"track": part_name(part)}))
     return QCoreApplication.translate("Viewers", "No notes yet")
 
 
@@ -171,7 +181,7 @@ class PartRow(QFrame):
         self.track = part.track
         self.icon_label = QLabel()
         self.icon_label.setPixmap(part_icon(part).pixmap(QSize(PART_ICON_SIZE, PART_ICON_SIZE)))
-        self.name_label = QLabel(part_label(part.track))
+        self.name_label = QLabel(part_name(part))
         self.name_label.setObjectName("PartName")
         self.instrument_label = QLabel(instrument_name(part.instrument))
         self.instrument_label.setObjectName("Caption")

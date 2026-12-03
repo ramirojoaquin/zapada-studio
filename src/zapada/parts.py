@@ -11,6 +11,9 @@ Una parte es una pista separada que se puede ver con notas. Reglas:
 - Una pista silenciosa (stems.is_stem_audible) se lista pero no se transcribe (`track-silent`).
 - El instrumento es el de tracks.json si la pista ya se transcribió; si no, el sugerido por el nombre de la pista
   (la voz principal sugiere tenor, que el usuario cambia en el menú).
+- Las unidades curadas de Otros (curation.json, MEGA-09: un saxo, un órgano, una familia como Vientos) son partes
+  después de Otros, con su clave como pista ("other/saxophone"), su nombre y la ficha que sugirió la curación (sin
+  ficha, la genérica). Se transcriben desde su archivo; si falta, `track-missing`.
 """
 from __future__ import annotations
 
@@ -18,6 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from zapada import stems
+from zapada.curated_tracks import CuratedUnit, read_curated_tracks
 from zapada.pipeline import NOTE_SOURCE_ORDER, PIANO_STEM_SOURCE
 from zapada.track_notes import DRUM_TRACK, STAGE_ID, read_tracks_manifest, track_notes_file, track_source
 from zapada.work import WorkPaths
@@ -37,12 +41,14 @@ SUGGESTED_INSTRUMENTS = {
 }
 REASON_SILENT = "track-silent"
 REASON_DRUMS_NOT_SEPARATED = "drums-not-separated"
+REASON_TRACK_MISSING = "track-missing"
 
 
 @dataclass(frozen=True)
 class Part:
     """Una fila del menú Parte. `reason` es el código de error de por qué no se puede transcribir (vacío si se puede);
-    `stage` es la etapa que la transcribe y `notes_source` la fuente de sus notas (docs/formats.md)."""
+    `stage` es la etapa que la transcribe y `notes_source` la fuente de sus notas (docs/formats.md). Una unidad curada
+    lleva su nombre (`name`) y su familia del catálogo (`family`); las pistas de stems.json los dejan vacíos."""
 
     track: str
     suggested_instrument: str
@@ -52,6 +58,8 @@ class Part:
     can_transcribe: bool
     reason: str
     stage: str
+    name: str = ""
+    family: str = ""
 
 
 def mix_part(paths: WorkPaths) -> Part:
@@ -95,11 +103,25 @@ def track_part(paths: WorkPaths, manifest: stems.StemsManifest, transcribed: dic
                 not reason, reason, STAGE_ID)
 
 
+def unit_part(paths: WorkPaths, transcribed: dict, unit: CuratedUnit) -> Part:
+    suggested = unit.instrument or FALLBACK_INSTRUMENT
+    instrument = str(transcribed.get(unit.key, {}).get("instrument") or suggested)
+    reason = "" if (paths.stems_dir / unit.file).is_file() else REASON_TRACK_MISSING
+    return Part(unit.key, suggested, instrument, track_source(unit.key), track_notes_file(paths, unit.key).is_file(),
+                not reason, reason, STAGE_ID, unit.name, unit.family)
+
+
 def available_parts(work_root: Path) -> list[Part]:
-    """Las partes de la obra para el menú Parte. Lanza CodedError si tracks.json está roto."""
+    """Las partes de la obra para el menú Parte. Lanza CodedError si tracks.json o curation.json están rotos."""
     paths = WorkPaths(Path(work_root))
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
     if manifest is None:
         return [mix_part(paths)]
     transcribed = read_tracks_manifest(paths)["tracks"]
-    return [track_part(paths, manifest, transcribed, track) for track in listed_tracks(manifest)]
+    parts = [track_part(paths, manifest, transcribed, track) for track in listed_tracks(manifest)]
+    curated = read_curated_tracks(paths.curation_file)
+    if curated is None:
+        return parts
+    units = [unit_part(paths, transcribed, unit) for unit in curated.all_units()]
+    after = next((index + 1 for index, part in enumerate(parts) if part.track == stems.OTHERS_STEM), len(parts))
+    return parts[:after] + units + parts[after:]

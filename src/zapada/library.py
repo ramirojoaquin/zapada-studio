@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 
 from zapada.errors import CodedError
 from zapada.media import MediaKind, work_kind
-from zapada.work import PROXY_ROOT, WORK_FILE_NAME, WorkPaths, mix_proxies
+from zapada.work import PROXY_ROOT, WORK_FILE_NAME, WorkPaths, legacy_mix_proxies, mix_proxies
 
 logger = logging.getLogger(__name__)
 
@@ -223,8 +223,8 @@ def proxy_of(root: Path) -> Path | None:
 
 
 def work_id_of(root: Path) -> str:
-    """El id de la obra (obra.json) o, sin id, el nombre de su carpeta: el mismo con el que la app nombra los proxies
-    de Optimizar."""
+    """El id de la obra (obra.json) o, sin id, el nombre de su carpeta: con la ruta de la obra, nombra sus proxies de
+    Optimizar (zapada.work.mix_proxy_owner)."""
     try:
         document = json.loads(WorkPaths(root).work_file.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
@@ -251,7 +251,9 @@ def trash_work(root: Path, move_to_trash: Callable[[Path], bool]) -> None:
     root = Path(root)
     if not WorkPaths(root).work_file.is_file():
         raise LibraryError("work-file-missing", path=str(root))
-    proxies = [proxy for proxy in [proxy_of(root)] if proxy is not None] + mix_proxies(work_id_of(root))
+    work_id = work_id_of(root)
+    proxies = ([proxy for proxy in [proxy_of(root)] if proxy is not None] + mix_proxies(root, work_id)
+               + legacy_mix_proxies(work_id))
     for path in owned_paths(root):
         if not move_to_trash(path):
             raise LibraryError("trash-failed", path=str(path))

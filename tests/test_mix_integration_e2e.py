@@ -221,7 +221,7 @@ def test_the_whole_mixer_works_on_the_real_player_and_survives_reopening(qtbot, 
     assert job.status == JobStatus.DONE, job.error
     assert controller(window).is_optimized() and optimize_button.text() == "Optimized"
     assert row.status.text().startswith("Done") and not row.action.isVisible()
-    assert work.mix_proxy_path(WORK_ID, controller(window).current_proxy_key()).is_file()
+    assert work.mix_proxy_path(root, WORK_ID, controller(window).current_proxy_key()).is_file()
     assert_restored(qtbot, window, root, assert_saved(qtbot, window, root))
 
 

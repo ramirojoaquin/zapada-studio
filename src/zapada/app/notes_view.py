@@ -19,7 +19,9 @@ from zapada.app.key_names import key_display_name, transpose_key
 from zapada.app.key_picker import KeySelect
 from zapada.app.keyboard import HAND_UNKNOWN, HandNoteIndex
 from zapada.app.live_text import bind_call
-from zapada.app.sounding_notes import find_held_notes, find_pedal_start, find_sounding_notes, sort_pedal_spans
+from zapada.app.sounding_notes import (
+    DEFAULT_MINIMUM_FIGURE_SECONDS, find_held_notes, find_pedal_start, find_sounding_notes, sort_pedal_spans,
+)
 from zapada.app.static_staff import StaffChord, StaticStaff
 from zapada.app.wait_session import MidiService
 from zapada.harmony import Key, estimate_key
@@ -71,6 +73,7 @@ class NotesView(QWidget):
         self._index: HandNoteIndex | None = None
         self._is_transcribed = False
         self._pedal_spans: tuple[tuple[float, float], ...] = ()
+        self._minimum_seconds = DEFAULT_MINIMUM_FIGURE_SECONDS
         self._key: Key | None = None
         self._suggested: Key | None = None
         self._transpose = 0
@@ -142,6 +145,12 @@ class NotesView(QWidget):
             self._refresh_suggestion()
         self._refresh_notes()
 
+    def set_minimum_figure(self, seconds: float) -> None:
+        """Cuánto dura como mínimo una nota en el pentagrama: la semicorchea al tempo de la obra."""
+        if seconds != self._minimum_seconds:
+            self._minimum_seconds = seconds
+            self._refresh_notes()
+
     def set_key(self, key: Key | None) -> None:
         """La tonalidad guardada de la obra; no avisa (solo la elección de la persona avisa)."""
         if key == self._key:
@@ -173,9 +182,11 @@ class NotesView(QWidget):
         held: dict[int, int] = {}
         is_pedal_down = False
         if self._index is not None:
-            for pitch, hand in find_sounding_notes(self._index, self._seconds, self._is_transcribed):
+            for pitch, hand in find_sounding_notes(self._index, self._seconds, self._is_transcribed,
+                                                   self._minimum_seconds):
                 sounding[pitch + self._transpose] = hand
-            for pitch, hand in find_held_notes(self._index, self._pedal_spans, self._seconds, self._is_transcribed):
+            for pitch, hand in find_held_notes(self._index, self._pedal_spans, self._seconds, self._is_transcribed,
+                                               self._minimum_seconds):
                 held[pitch + self._transpose] = hand
             is_pedal_down = find_pedal_start(self._pedal_spans, self._seconds) is not None
         for pitch in self._live_pitches:

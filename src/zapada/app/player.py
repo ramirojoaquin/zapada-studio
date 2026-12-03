@@ -28,12 +28,13 @@ from zapada.mix_pipeline import pitch_scale
 from zapada.curated_tracks import CuratedTracks, read_curated_tracks, record_curation_decision
 from zapada.mix_proxy import STAGE_ID as MIX_PROXY_STAGE, build_arguments, mix_source_paths, proxy_key
 from zapada.mix_state import (
-    MAX_GUIDE_PERCENT, MIN_GUIDE_PERCENT, NO_CURATION, MixPreset, MixState, PartMode, TrackSettings, apply_preset,
-    is_original_mix, load_mix_state, meter_gains, save_mix_state, source_gains,
+    GUIDE_SLIDER, MAX_GUIDE_PERCENT, MIN_GUIDE_PERCENT, NO_CURATION, MixHistory, MixPreset, MixState, PartMode,
+    TrackSettings, apply_preset, is_original_mix, load_mix_state, meter_gains, save_mix_state, source_gains,
+    volume_slider,
 )
 from zapada.stems import OTHERS_STEM
 from zapada.stems import read_manifest_or_none
-from zapada.work import WorkPaths, mix_proxies, mix_proxy_path
+from zapada.work import WorkPaths, legacy_mix_proxies, mix_proxies, mix_proxy_path
 
 logger = logging.getLogger(__name__)
 
@@ -244,6 +245,8 @@ class PlayerController(QObject):
     # Cambió la curación de Otros de la obra abierta (se recuperó, sacó, contestó o confirmó una unidad): las pistas
     # del panel se rearman con `curated_tracks()`.
     curation_changed = Signal()
+    # El usuario hizo un cambio nuevo en el mezclador (un paso nuevo para deshacer, TRK-04).
+    mix_edited = Signal()
     optimize_ready = Signal()
     optimize_invalidated = Signal()
     optimize_stopped = Signal()
@@ -288,6 +291,7 @@ class PlayerController(QObject):
         self._curated_mix = NO_CURATION
         self._manifest_stamp = 0
         self._mix_state = MixState()
+        self._mix_history = MixHistory()
         self._is_mix_loaded = False
         self.is_mix_sounding = False
         self._is_switching_to_original = False
@@ -735,6 +739,7 @@ class PlayerController(QObject):
         proceso del mezclador. Sin pistas, el mezclador no tiene nada y suena siempre el original."""
         self.close_mix()
         self._mix_paths, self._work_id = paths, work_id
+        self._mix_history.clear()
         try:
             self._mix_state = load_mix_state(paths)
         except CodedError as error:
@@ -799,6 +804,7 @@ class PlayerController(QObject):
         self._mix_paths, self._work_id, self._stem_names = None, "", ()
         self._curated, self._curated_mix = None, NO_CURATION
         self._mix_state = MixState()
+        self._mix_history.clear()
 
     def is_mix_loaded(self) -> bool:
         """El proceso del mezclador ya tiene las pistas de la obra abierta (puede sonar la mezcla)."""
@@ -827,7 +833,8 @@ class PlayerController(QObject):
     def set_track_gain(self, track_id: str, gain: float) -> None:
         """Volumen de una pista, de 0 a 1."""
         percent = round(max(0.0, min(1.0, gain)) * 100)
-        self._change_track(track_id, lambda settings: TrackSettings(percent, settings.is_muted, settings.is_soloed))
+        self._change_track(track_id, lambda settings: TrackSettings(percent, settings.is_muted, settings.is_soloed),
+                           slider=volume_slider(track_id))
 
     def set_track_muted(self, track_id: str, is_muted: bool) -> None:
         self._change_track(track_id, lambda settings: TrackSettings(settings.volume_percent, is_muted,
@@ -865,7 +872,7 @@ class PlayerController(QObject):
         """Nivel de la guía, de 0,05 a 0,5 (5 a 50 %)."""
         state = self._mix_state.copy()
         state.your_part.guide_percent = max(MIN_GUIDE_PERCENT, min(MAX_GUIDE_PERCENT, round(level * 100)))
-        self._change_mix(state)
+        self._change_mix(state, slider=GUIDE_SLIDER)
 
     def set_expanded_tracks(self, track_ids: list[str]) -> None:
         """Las familias expandidas en la lista de pistas (se guardan por obra, no cambian el sonido)."""
@@ -910,13 +917,13 @@ class PlayerController(QObject):
                 self._invalidate_stale_proxy()
             self.mix_state_changed.emit(changed.copy())
             return
-        self._change_mix(changed)
+        self._change_mix(changed, is_user_edit=False)
 
     def _check_track(self, track_id: str) -> None:
         if track_id not in self.mix_track_ids():
             raise ValueError(f"La obra no tiene la pista {track_id!r}")
 
-    def _change_track(self, track_id: str, change) -> None:
+    def _change_track(self, track_id: str, change, slider: str = "") -> None:
         self._check_track(track_id)
         state = self._mix_state.copy()
         settings = change(state.settings(track_id))
@@ -924,11 +931,40 @@ class PlayerController(QObject):
             state.tracks.pop(track_id, None)
         else:
             state.tracks[track_id] = settings
-        self._change_mix(state)
+        self._change_mix(state, slider=slider)
 
-    def _change_mix(self, state: MixState) -> None:
+    def can_undo_mix(self) -> bool:
+        return self._mix_history.can_undo()
+
+    def can_redo_mix(self) -> bool:
+        return self._mix_history.can_redo()
+
+    def undo_mix(self) -> bool:
+        """Deshace el último cambio del mezclador (M, S, volúmenes, atajos, Yo toco). False sin nada que deshacer."""
+        return self._restore_mix(self._mix_history.undo(self._mix_state))
+
+    def redo_mix(self) -> bool:
+        return self._restore_mix(self._mix_history.redo(self._mix_state))
+
+    def _restore_mix(self, state: MixState | None) -> bool:
+        """Vuelve a un estado de la historia. Las pistas que la obra ya no tiene (una unidad curada que el usuario sacó
+        después) se olvidan, y la parte de Yo toco también si era una de ellas."""
+        if state is None:
+            return False
+        present = set(self.mix_track_ids())
+        state.tracks = {name: settings for name, settings in state.tracks.items() if name in present}
+        if state.your_part.track not in (None, *present):
+            state.your_part.track, state.your_part.instrument = None, None
+        self._change_mix(state, is_user_edit=False)
+        return True
+
+    def _change_mix(self, state: MixState, is_user_edit: bool = True, slider: str = "") -> None:
+        """Aplica un estado nuevo del mezclador. Un cambio del usuario (no un deshacer ni lo que arrastra una decisión
+        de la curación) queda en la historia de deshacer; los de un mismo `slider` seguidos, en un solo paso."""
         if state == self._mix_state:
             return
+        if is_user_edit and self._mix_history.record(self._mix_state, state, slider):
+            self.mix_edited.emit()
         self._mix_state = state
         if self._mix_paths is not None:
             self._save_timer.start()
@@ -1084,7 +1120,7 @@ class PlayerController(QObject):
         key = self.current_proxy_key()
         if self._active_proxy is not None and self._active_proxy[0] == key:
             return True
-        path = mix_proxy_path(self._work_id, key)
+        path = mix_proxy_path(self._mix_paths.root, self._work_id, key)
         if path.is_file():
             self._activate_proxy(key, path)
             return True
@@ -1104,7 +1140,7 @@ class PlayerController(QObject):
         key, self._optimize_job, self._optimize_key = self._optimize_key, None, None
         if job.status == JobStatus.FAILED:
             self._report_error(job.error)
-        path = mix_proxy_path(self._work_id, key)
+        path = mix_proxy_path(self._mix_paths.root, self._work_id, key)
         if job.status == JobStatus.DONE and key == self.current_proxy_key() and path.is_file():
             self._activate_proxy(key, path)
         else:
@@ -1114,7 +1150,7 @@ class PlayerController(QObject):
         speed, pitch, is_coupled = self._proxy_audio()
         self._active_proxy = (key, path)
         self.track_mixer.send("proxy", str(path), pitch_scale(pitch) if is_coupled else speed)
-        for other in mix_proxies(self._work_id):
+        for other in (*mix_proxies(self._mix_paths.root, self._work_id), *legacy_mix_proxies(self._work_id)):
             if other != path:
                 other.unlink(missing_ok=True)
         self.optimize_ready.emit()
