@@ -124,6 +124,25 @@ def import_steps(kind: MediaKind, mode: str) -> list[str]:
     return ["detect-mode", "analyze"] if mode == "detect" else ["separate-stems", "analyze"]
 
 
+def mode_steps(mode: str) -> tuple[str, ...]:
+    """Todo lo que corre una obra con grabación en ese modo, sin contar el fetch ni la detección."""
+    if mode == MODE_BAND:
+        return ("analyze", *SEPARATION_STEPS)
+    return tuple(pipeline_steps(MediaKind.VIDEO))
+
+
+def shared_steps(modes: tuple[str, ...]) -> list[str]:
+    """Lo que sirve a todos los modos de `modes` y puede correr antes de elegir uno: los pasos que corren todos y cuyas
+    dependencias también son comunes (o son el fetch y la detección), en el orden de STAGES. Entre banda y orquesta
+    es solo `analyze`: la partitura también es común, pero sale de notas que cada modo saca distinto."""
+    common = set.intersection(*(set(mode_steps(mode)) for mode in modes))
+    shared: list[str] = []
+    for stage in STAGES:
+        if stage.id in common and prerequisite_stages(stage.id) <= {"fetch", "detect-mode", *shared}:
+            shared.append(stage.id)
+    return shared
+
+
 def steps_after_detection(mode: str) -> list[str]:
     """Lo que sigue a la detección: el pipeline de siempre, o la separación si salió banda."""
     return ["separate-stems"] if mode == MODE_BAND else ["transcribe-audio", "score"]

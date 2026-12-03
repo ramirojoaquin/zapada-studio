@@ -38,7 +38,8 @@ PIANO_MIN_PROBABILITY = 0.6
 # parte de la energía y las demás pistas (voz, bajo, batería, guitarra) juntas menos de OTHER_STEMS_MAX_SHARE.
 PIANO_MIN_STEM_SHARE = 0.5
 OTHER_STEMS_MAX_SHARE = 0.15
-# Si orquesta y banda se llevan menos que esto de diferencia, la detección es dudosa y se cae a banda.
+# Si orquesta y banda se llevan menos que esto de diferencia, la detección es dudosa: queda banda como valor
+# provisorio y la importación le pregunta al usuario (candidate_modes).
 DOUBTFUL_MARGIN = 0.2
 # Pistas que cuentan como "otros instrumentos" en la comprobación de piano solo.
 OTHER_INSTRUMENT_STEMS = ("vocals", "bass", "drums", "guitar")
@@ -98,8 +99,8 @@ def decide_mode(clap: dict[str, float], shares: dict[str, float] | None) -> Mode
     """Elige el modo con la probabilidad media de cada grupo de CLAP y, si el piano es candidato, la energía por pista.
 
     Piano solo exige CLAP de piano >= 0.6 y la comprobación por pistas (`shares` es None si no se corrió). Si no, se
-    compara orquesta contra banda; con menos de DOUBTFUL_MARGIN de diferencia la detección es dudosa y queda banda,
-    que no pierde nada (separa y transcribe el piano que haya)."""
+    compara orquesta contra banda; con menos de DOUBTFUL_MARGIN de diferencia la detección es dudosa y queda banda
+    como valor provisorio (no pierde nada: separa y transcribe el piano que haya) hasta que el usuario conteste."""
     scores = {group: round(float(clap.get(group, 0.0)), 4) for group in CLAP_GROUPS}
     report: dict = {"clap": scores}
     if shares is not None:
@@ -110,3 +111,11 @@ def decide_mode(clap: dict[str, float], shares: dict[str, float] | None) -> Mode
     if abs(orchestra - band) < DOUBTFUL_MARGIN:
         return ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION, True, report)
     return ModeChoice(MODE_ORCHESTRA if orchestra > band else MODE_BAND, CHOSEN_BY_DETECTION, False, report)
+
+
+def candidate_modes(choice: ModeChoice) -> tuple[str, ...]:
+    """Los modos posibles según la detección: el elegido si es segura; banda y orquesta si es dudosa (la regla solo
+    duda entre esos dos: piano solo exige su comprobación por pistas y, si no la pasa, no es candidato)."""
+    if choice.doubtful:
+        return (MODE_BAND, MODE_ORCHESTRA)
+    return (choice.value,)

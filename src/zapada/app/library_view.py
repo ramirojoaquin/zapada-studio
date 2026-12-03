@@ -684,13 +684,17 @@ class NewWorkDialog(QDialog):
             MODE_DETECT: QRadioButton(self.tr("Detect it for me")),
             MODE_PIANO_SOLO: QRadioButton(self.tr("Piano solo")),
             MODE_BAND: QRadioButton(self.tr("Band")),
-            MODE_ORCHESTRA: QRadioButton(self.tr("Orchestra (provisional)")),
+            MODE_ORCHESTRA: QRadioButton(self.tr("Orchestra (experimental)")),
         }
         self.mode_radios[MODE_DETECT].setChecked(True)
         self.mode_radios[MODE_BAND].setToolTip(self.tr(
             "The instruments are separated first and only the piano is transcribed"))
         self.mode_radios[MODE_ORCHESTRA].setToolTip(self.tr(
-            "Provisional: the whole audio is transcribed as it is, with no separation"))
+            "Experimental: the whole audio is transcribed as it is, with no separation"))
+        self.mode_hint = QLabel(self.tr(
+            "You can change the mode later: \"Separate instruments\" in the Work panel turns a work into a band."))
+        self.mode_hint.setWordWrap(True)
+        self.mode_hint.setObjectName("Caption")
         form = QFormLayout()
         form.setSpacing(theme.SPACE_3)
         form.addRow(self.tr("URL") if is_url else self.tr("File"), self.source_edit)
@@ -715,6 +719,7 @@ class NewWorkDialog(QDialog):
         mode_layout = QVBoxLayout(mode_box)
         for radio in self.mode_radios.values():
             mode_layout.addWidget(radio)
+        mode_layout.addWidget(self.mode_hint)
         layout.addWidget(mode_box)
         layout.addWidget(buttons)
         self.setMinimumWidth(520)

@@ -249,12 +249,12 @@
 <context>
     <name>EditWorkDialog</name>
     <message>
-        <location filename="../library_view.py" line="738"/>
+        <location filename="../library_view.py" line="743"/>
         <source>Edit work</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="742"/>
+        <location filename="../library_view.py" line="747"/>
         <source>Title</source>
         <translation>Título</translation>
     </message>
@@ -1620,22 +1620,22 @@
         <translation>Sus medios, notas, marcadores y análisis van a la papelera del sistema, así que podés recuperarlos desde ahí.</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="766"/>
+        <location filename="../library_view.py" line="771"/>
         <source>Recreate work</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="767"/>
+        <location filename="../library_view.py" line="772"/>
         <source>Recreate &quot;{title}&quot; from its source?</source>
         <translation>¿Recrear &quot;{title}&quot; desde su fuente?</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="769"/>
+        <location filename="../library_view.py" line="774"/>
         <source>The source is imported again and every step runs again. A copy of the previous results goes to Transcripcion/backups first.</source>
         <translation>La fuente se importa de nuevo y corren todos los pasos otra vez. Antes se guarda una copia de los resultados anteriores en Transcripcion/backups.</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="772"/>
+        <location filename="../library_view.py" line="777"/>
         <source>Recreate</source>
         <translation>Recrear</translation>
     </message>
@@ -2018,6 +2018,67 @@ Detalle: {error}</translation>
     </message>
 </context>
 <context>
+    <name>ModeDecision</name>
+    <message>
+        <location filename="../mode_decision_panel.py" line="30"/>
+        <source>Piano solo</source>
+        <translation>Piano solo</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_panel.py" line="31"/>
+        <source>Band</source>
+        <translation>Banda</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_panel.py" line="32"/>
+        <source>Orchestra (experimental)</source>
+        <translation>Orquesta (experimental)</translation>
+    </message>
+</context>
+<context>
+    <name>ModeDecisionPanel</name>
+    <message>
+        <location filename="../mode_decision_panel.py" line="49"/>
+        <source>Change mode</source>
+        <translation>Cambiar modo</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_panel.py" line="82"/>
+        <source>Stop</source>
+        <translation>Detener</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_panel.py" line="83"/>
+        <source>Listen {seconds} s</source>
+        <translation>Escuchar {seconds} s</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_panel.py" line="94"/>
+        <source>Detected: {mode}. It continues on its own in {seconds} s.</source>
+        <translation>Detecté: {mode}. Sigue sola en {seconds} s.</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_panel.py" line="99"/>
+        <source>I am not sure whether it is a band or an orchestra. What is in the recording?</source>
+        <translation>No estoy seguro de si es una banda o una orquesta. ¿Qué hay en la grabación?</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_panel.py" line="100"/>
+        <source>Meanwhile, the steps that serve both are already running.</source>
+        <translation>Mientras tanto ya corren los pasos que sirven a los dos casos.</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_panel.py" line="102"/>
+        <source>Choose what is in the recording.</source>
+        <translation>Elegí qué hay en la grabación.</translation>
+    </message>
+    <message>
+        <location filename="../mode_decision_panel.py" line="130"/>
+        <source>The recording could not be played: {detail}</source>
+        <translation>No se pudo reproducir la grabación: {detail}</translation>
+    </message>
+</context>
+<context>
     <name>NewWorkDialog</name>
     <message>
         <location filename="../library_view.py" line="675"/>
@@ -2061,8 +2122,18 @@ Detalle: {error}</translation>
     </message>
     <message>
         <location filename="../library_view.py" line="687"/>
-        <source>Orchestra (provisional)</source>
-        <translation>Orquesta (provisional)</translation>
+        <source>Orchestra (experimental)</source>
+        <translation>Orquesta (experimental)</translation>
+    </message>
+    <message>
+        <location filename="../library_view.py" line="693"/>
+        <source>Experimental: the whole audio is transcribed as it is, with no separation</source>
+        <translation>Experimental: se transcribe todo el audio tal cual, sin separar</translation>
+    </message>
+    <message>
+        <location filename="../library_view.py" line="695"/>
+        <source>You can change the mode later: &quot;Separate instruments&quot; in the Work panel turns a work into a band.</source>
+        <translation>El modo se puede cambiar más tarde: &quot;Separar instrumentos&quot;, en el panel Obra, pasa la obra a banda.</translation>
     </message>
     <message>
         <location filename="../library_view.py" line="691"/>
@@ -2070,32 +2141,27 @@ Detalle: {error}</translation>
         <translation>Primero se separan los instrumentos y solo se transcribe el piano</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="693"/>
-        <source>Provisional: the whole audio is transcribed as it is, with no separation</source>
-        <translation>Provisional: se transcribe todo el audio tal cual, sin separar</translation>
-    </message>
-    <message>
-        <location filename="../library_view.py" line="696"/>
+        <location filename="../library_view.py" line="700"/>
         <source>URL</source>
         <translation>URL</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="696"/>
+        <location filename="../library_view.py" line="700"/>
         <source>File</source>
         <translation>Archivo</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="697"/>
+        <location filename="../library_view.py" line="701"/>
         <source>Name</source>
         <translation>Nombre</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="707"/>
+        <location filename="../library_view.py" line="711"/>
         <source>MusicXML and MuseScore files are exact; PDFs and images are read optically and may have mistakes.</source>
         <translation>Los archivos MusicXML y MuseScore son exactos; los PDF y las imágenes se leen ópticamente y pueden tener errores.</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="714"/>
+        <location filename="../library_view.py" line="718"/>
         <source>What is in the recording</source>
         <translation>Qué hay en la grabación</translation>
     </message>
@@ -3989,12 +4055,12 @@ Detalle: {error}</translation>
 <context>
     <name>TaskProgress</name>
     <message>
-        <location filename="../import_session.py" line="47"/>
+        <location filename="../import_session.py" line="72"/>
         <source>Importing work</source>
         <translation>Importando la obra</translation>
     </message>
     <message>
-        <location filename="../import_session.py" line="54"/>
+        <location filename="../import_session.py" line="79"/>
         <source>Open work</source>
         <translation>Abrir obra</translation>
     </message>
@@ -4019,32 +4085,32 @@ Detalle: {error}</translation>
         <translation>En curso: {step}</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="52"/>
+        <location filename="../task_progress.py" line="54"/>
         <source>Running</source>
         <translation>En curso</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="54"/>
+        <location filename="../task_progress.py" line="56"/>
         <source>Pending</source>
         <translation>Pendiente</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="55"/>
+        <location filename="../task_progress.py" line="57"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="56"/>
+        <location filename="../task_progress.py" line="58"/>
         <source>Skipped</source>
         <translation>Omitido</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="57"/>
+        <location filename="../task_progress.py" line="59"/>
         <source>Failed</source>
         <translation>Falló</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="58"/>
+        <location filename="../task_progress.py" line="60"/>
         <source>Not run</source>
         <translation>Sin correr</translation>
     </message>
@@ -4067,47 +4133,47 @@ Detalle: {error}</translation>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../task_progress.py" line="161"/>
+        <location filename="../task_progress.py" line="163"/>
         <source>Run in background</source>
         <translation>Seguir en segundo plano</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="163"/>
+        <location filename="../task_progress.py" line="165"/>
         <source>Close</source>
         <translation>Cerrar</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="165"/>
+        <location filename="../task_progress.py" line="167"/>
         <source>Retry</source>
         <translation>Reintentar</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="260"/>
+        <location filename="../task_progress.py" line="273"/>
         <source>{done} of {total} steps</source>
         <translation>{done} de {total} pasos</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="282"/>
+        <location filename="../task_progress.py" line="295"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>Algo falló. Reintentá el paso o cerrá esta ventana.</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="284"/>
+        <location filename="../task_progress.py" line="297"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>Algo falló. Reintentá el paso o abrí la obra como está.</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="286"/>
+        <location filename="../task_progress.py" line="299"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>Trabajando. Podés seguir usando la aplicación: los trabajos corren en segundo plano.</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="288"/>
+        <location filename="../task_progress.py" line="301"/>
         <source>The task was cancelled.</source>
         <translation>La tarea se canceló.</translation>
     </message>
     <message>
-        <location filename="../task_progress.py" line="290"/>
+        <location filename="../task_progress.py" line="303"/>
         <source>Ready.</source>
         <translation>Listo.</translation>
     </message>
@@ -4115,7 +4181,7 @@ Detalle: {error}</translation>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../task_progress.py" line="78"/>
+        <location filename="../task_progress.py" line="80"/>
         <source>Retry</source>
         <translation>Reintentar</translation>
     </message>

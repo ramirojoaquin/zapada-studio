@@ -18,9 +18,11 @@ from PySide6.QtWidgets import (
 from zapada.app import theme
 from zapada.app.controls import ElidedLabel
 from zapada.app.error_messages import error_html
+from zapada.app.import_session import ImportSession
 from zapada.app.job_widgets import make_label, set_property, set_text, small_button, group_detail
 from zapada.app.jobs import StepStatus
 from zapada.app.live_text import bind_text, on_language_change
+from zapada.app.mode_decision_panel import ModeDecisionPanel
 from zapada.app.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.step_labels import format_clock, format_remaining
 from zapada.app.task_session import TaskRow, TaskSession
@@ -185,6 +187,12 @@ class TaskProgressDialog(QDialog):
         layout.setSpacing(theme.SPACE_3)
         layout.addLayout(header)
         layout.addWidget(self.overall)
+        # La importación muestra el resultado de la detección de modo (IMP-04) y, si duda, se trae al frente.
+        self.mode_panel: ModeDecisionPanel | None = None
+        if isinstance(session, ImportSession):
+            self.mode_panel = ModeDecisionPanel(session)
+            layout.addWidget(self.mode_panel)
+            session.mode_question_raised.connect(self._bring_to_front)
         layout.addWidget(self.scroll, 1)
         layout.addWidget(self.status_label)
         layout.addLayout(buttons)
@@ -202,6 +210,11 @@ class TaskProgressDialog(QDialog):
         """Al cambiar el idioma se rearman las filas (nombres de pasos y botones de reintento) con los textos nuevos."""
         self.row_keys = []
         self.refresh()
+
+    def _bring_to_front(self) -> None:
+        self.show()
+        self.raise_()
+        self.activateWindow()
 
     def retry_failed(self) -> None:
         failed = self.session.failed_row()

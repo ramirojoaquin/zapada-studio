@@ -1,0 +1,176 @@
+"""Decisión segura o dudosa de la detección de modo y la espera de la importación (IMP-04), sin procesos: la cola no
+arranca nada y su reloj es una lista que el test adelanta."""
+from __future__ import annotations
+
+import json
+
+import pytest
+from PySide6.QtCore import QSettings
+
+from zapada import pipeline
+from zapada.app.audio_preview import PREVIEW_SECONDS, centered_start
+from zapada.app.import_session import AUTO_CONTINUE_SECONDS, ImportSession, ModeQuestion, NewWorkRequest
+from zapada.app.jobs import JobQueue, JobStatus
+from zapada.app.pipeline_runner import PipelineRunner
+from zapada.app.settings import AppSettings
+from zapada.modes import (
+    CHOSEN_BY_DETECTION, CHOSEN_BY_USER, DOUBTFUL_MARGIN, GROUP_BAND, GROUP_ORCHESTRA, GROUP_PIANO, MODE_BAND,
+    MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice, candidate_modes, decide_mode, read_mode,
+)
+from zapada.work import WorkPaths
+
+
+def clap(piano: float = 0.0, orchestra: float = 0.0, band: float = 0.0) -> dict[str, float]:
+    return {GROUP_PIANO: piano, GROUP_ORCHESTRA: orchestra, GROUP_BAND: band}
+
+
+@pytest.mark.parametrize(("orchestra", "band", "is_doubtful"), [
+    (0.39, 0.61, False),
+    (0.41, 0.60, True),
+    (0.61, 0.39, False),
+    (0.50, 0.50, True),
+], ids=["banda-fuera-del-margen", "banda-dentro-del-margen", "orquesta-fuera-del-margen", "empate"])
+def test_the_margin_between_band_and_orchestra_decides_safe_or_doubtful(orchestra, band, is_doubtful):
+    choice = decide_mode(clap(orchestra=orchestra, band=band), None)
+    assert choice.doubtful is is_doubtful
+    assert choice.chosen_by == CHOSEN_BY_DETECTION
+    if is_doubtful:
+        assert choice.value == MODE_BAND
+        assert abs(orchestra - band) < DOUBTFUL_MARGIN
+
+
+def test_a_confirmed_piano_solo_is_safe():
+    shares = {"piano": 0.9, "vocals": 0.02, "bass": 0.02, "drums": 0.01, "guitar": 0.01}
+    choice = decide_mode(clap(piano=0.8, orchestra=0.1, band=0.1), shares)
+    assert (choice.value, choice.doubtful) == (MODE_PIANO_SOLO, False)
+    assert candidate_modes(choice) == (MODE_PIANO_SOLO,)
+
+
+def test_a_safe_detection_has_only_its_mode_and_a_doubtful_one_offers_band_and_orchestra():
+    assert candidate_modes(decide_mode(clap(orchestra=0.9, band=0.1), None)) == (MODE_ORCHESTRA,)
+    assert candidate_modes(decide_mode(clap(orchestra=0.45, band=0.55), None)) == (MODE_BAND, MODE_ORCHESTRA)
+
+
+def test_only_the_analysis_serves_both_band_and_orchestra():
+    assert pipeline.shared_steps((MODE_BAND, MODE_ORCHESTRA)) == ["analyze"]
+    assert "score" not in pipeline.shared_steps((MODE_ORCHESTRA, MODE_PIANO_SOLO))
+
+
+def test_the_preview_plays_the_center_of_the_piece():
+    assert centered_start(100.0) == pytest.approx(45.0)
+    assert centered_start(6.0) == 0.0
+    assert centered_start(0.0) == 0.0
+    assert PREVIEW_SECONDS == 10.0
+
+
+class FakeClock:
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+@pytest.fixture
+def clock():
+    return FakeClock()
+
+
+@pytest.fixture
+def session(qtbot, tmp_path, clock, monkeypatch):
+    queue = JobQueue(clock=clock)
+    monkeypatch.setattr(queue, "_schedule", lambda: None)
+    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
+    paths = WorkPaths(tmp_path / "obra")
+    paths.transcription_dir.mkdir(parents=True)
+    paths.work_file.write_text(json.dumps({"version": 1, "title": "Obra", "kind": "audio"}), encoding="utf-8")
+    fetch = queue.enqueue("Import: Obra", ["fetch", "https://example.com/v", str(paths.root)], paths.root, "fetch",
+                          work_title="Obra")
+    import_session = ImportSession(queue, PipelineRunner(queue, settings),
+                                   NewWorkRequest("https://example.com/v", "Obra", False, mode=MODE_DETECT), "Obra",
+                                   paths.root, fetch)
+    fetch.status = JobStatus.DONE
+    import_session.start_pipeline()
+    return import_session
+
+
+def stages(session) -> list[str]:
+    return [job.stage for job in session.jobs if job.stage != "fetch"]
+
+
+def finish_detection(session, choice: ModeChoice):
+    pipeline.record_mode(WorkPaths(session.root), choice)
+    job = next(job for job in session.jobs if job.stage == "detect-mode")
+    job.status = JobStatus.DONE
+    session.continue_after(job)
+    return job
+
+
+def test_a_safe_detection_waits_10_seconds_and_then_continues_with_the_detected_mode(session, clock):
+    finish_detection(session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION))
+    assert session.mode_question == ModeQuestion.COUNTDOWN
+    assert session.seconds_until_continue == 10
+    assert session.is_active and session.has_follow_up
+    assert stages(session) == ["detect-mode", "analyze"]
+    clock.now += AUTO_CONTINUE_SECONDS - 0.5
+    session._on_countdown_tick()
+    assert session.seconds_until_continue == 1
+    assert stages(session) == ["detect-mode", "analyze"]
+    clock.now += 0.5
+    session._on_countdown_tick()
+    assert session.mode_question == ModeQuestion.NONE
+    assert stages(session)[-1] == "separate-stems"
+    assert read_mode(pipeline.read_work_document(WorkPaths(session.root))).chosen_by == CHOSEN_BY_DETECTION
+
+
+def test_changing_the_mode_stops_the_countdown_and_records_the_users_choice(session, clock):
+    finish_detection(session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION))
+    session.request_mode_change()
+    assert session.mode_question == ModeQuestion.CHOOSING
+    clock.now += 60
+    session._on_countdown_tick()
+    assert "separate-stems" not in stages(session)
+    session.choose_mode(MODE_ORCHESTRA)
+    assert session.mode_question == ModeQuestion.NONE
+    assert stages(session)[-2:] == ["transcribe-audio", "score"]
+    stored = read_mode(pipeline.read_work_document(WorkPaths(session.root)))
+    assert (stored.value, stored.chosen_by) == (MODE_ORCHESTRA, CHOSEN_BY_USER)
+
+
+def test_a_doubtful_detection_asks_and_does_not_continue_on_its_own(session, clock, qtbot):
+    with qtbot.waitSignal(session.mode_question_raised, timeout=1000):
+        finish_detection(session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION, doubtful=True))
+    assert session.mode_question == ModeQuestion.DOUBTFUL
+    clock.now += 3600
+    session._on_countdown_tick()
+    assert session.mode_question == ModeQuestion.DOUBTFUL
+    assert stages(session) == ["detect-mode", "analyze"]
+    session.choose_mode(MODE_BAND)
+    assert stages(session) == ["detect-mode", "analyze", "separate-stems"]
+    stored = read_mode(pipeline.read_work_document(WorkPaths(session.root)))
+    assert (stored.value, stored.chosen_by, stored.doubtful) == (MODE_BAND, CHOSEN_BY_USER, False)
+
+
+def test_a_doubtful_detection_queues_the_shared_steps_that_were_not_queued(session):
+    analyze = next(job for job in session.jobs if job.stage == "analyze")
+    session.jobs.remove(analyze)
+    finish_detection(session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION, doubtful=True))
+    assert stages(session) == ["detect-mode", "analyze"]
+
+
+def test_choosing_without_a_question_does_nothing(session):
+    session.choose_mode(MODE_ORCHESTRA)
+    assert "mode" not in pipeline.read_work_document(WorkPaths(session.root))
+
+
+def test_a_retried_detection_waits_for_its_result_again(session):
+    job = next(job for job in session.jobs if job.stage == "detect-mode")
+    job.status = JobStatus.FAILED
+    session.continue_after(job)
+    assert not session.has_follow_up
+    session.retry(job)
+    retried = next(job for job in session.jobs if job.stage == "detect-mode")
+    assert retried is not job
+    assert session.has_follow_up
+    finish_detection(session, ModeChoice(MODE_ORCHESTRA, CHOSEN_BY_DETECTION))
+    assert session.mode_question == ModeQuestion.COUNTDOWN
