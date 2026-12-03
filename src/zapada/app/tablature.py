@@ -313,7 +313,8 @@ class TablatureScene:
                 batch.add_rect(x0 + box_width / 2, y - DURATION_THICKNESS / 2, x1 - x0 - box_width / 2,
                                DURATION_THICKNESS, trail_color, DURATION_THICKNESS / 2)
             left = x0 - box_width / 2
-            if left + box_width < plot.left() or left > plot.right():
+            # Una ficha a medias en un borde se leería como otro traste ("2" por "12"): se dibuja solo entera.
+            if left < plot.left() or left + box_width > plot.right():
                 continue
             batch.add_shapes(np.array([[left, y - NOTE_HEIGHT / 2, box_width, NOTE_HEIGHT]]),
                              premultiplied(sounding_color if is_sounding else waiting_color), radius=4.0)
