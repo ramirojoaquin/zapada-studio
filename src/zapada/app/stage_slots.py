@@ -333,4 +333,4 @@ class StageSlots(QObject):
             bar.set_viewer(viewer_label(slot.viewer), viewer_icon(slot.viewer))
             is_crumbs = bool(self.open_part_track) and index == 0
             bar.set_crumbs(is_crumbs)
-            bar.set_back_visible(not is_crumbs and bool(slot.part) and slot.part != self.my_track())
+            bar.set_back_visible(bool(slot.part) and slot.part != self.my_track())

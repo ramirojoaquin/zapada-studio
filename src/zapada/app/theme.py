@@ -280,7 +280,6 @@ QToolButton[chip="true"]:checked {{ background: {accent_soft}; border-color: {ac
 QToolButton::menu-indicator {{ image: none; width: 0; }}
 QToolButton#CrumbLink {{ background: transparent; border: 1px solid transparent; color: {muted}; padding: 4px 8px; }}
 QToolButton#CrumbLink:hover {{ background: {hover}; color: {text}; }}
-QToolButton#CrumbCurrent {{ background: transparent; border: none; color: {text}; padding: 4px; font-weight: 600; }}
 #ActivityRail QToolButton {{ border-radius: {radius}px; padding: 8px; }}
 #ActivityRail QToolButton:checked {{ background: {accent_soft}; }}
 

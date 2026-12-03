@@ -550,7 +550,8 @@ class ViewerBar(CompactBar):
         super().__init__(parent)
         self.setObjectName("ViewerBar")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
-        # Ruta de la parte abierta desde la multipista (MTK-05): "Todas las partes › Parte" en lugar del chip Parte.
+        # Ruta de la parte abierta desde la multipista (MTK-05): "Todas las partes ›" antes del chip Parte, que sigue
+        # abriendo el menú Parte.
         self.is_crumbs = False
         self.all_parts_button = ChipButton(lambda: self.tr("All parts"), "ph.stack",
                                            lambda: self.tr("Back to all the parts (Escape)"))
@@ -559,13 +560,7 @@ class ViewerBar(CompactBar):
         self.crumb_separator = QLabel()
         self.crumb_separator.setObjectName("Caption")
         self.crumb_separator.setPixmap(icon("ph.caret-right").pixmap(QSize(12, 12)))
-        self.crumb_part = ChipButton()
-        self.crumb_part.setObjectName("CrumbCurrent")
-        self.crumb_part.setIconSize(QSize(16, 16))
-        self.crumb_part.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        self.crumb_part.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        self.crumb_part.setCursor(Qt.CursorShape.ArrowCursor)
-        for widget in (self.all_parts_button, self.crumb_separator, self.crumb_part):
+        for widget in (self.all_parts_button, self.crumb_separator):
             widget.hide()
         self.part_button = ChipButton("", "", lambda: tip("choose_part"))
         self.part_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
@@ -602,7 +597,7 @@ class ViewerBar(CompactBar):
         self.close_button.clicked.connect(self._on_close_clicked)
         row = self.controls_row = QHBoxLayout()
         row.setSpacing(theme.SPACE_2)
-        for widget in (self.all_parts_button, self.crumb_separator, self.crumb_part, self.part_button, self.in_label,
+        for widget in (self.all_parts_button, self.crumb_separator, self.part_button, self.in_label,
                        self.viewer_button, self.notice_label):
             row.addWidget(widget)
         row.addStretch(1)
@@ -638,7 +633,6 @@ class ViewerBar(CompactBar):
         self.back_button.set_icon_only(level >= 2)
         self.viewer_button.set_icon_only(level >= 3)
         self.part_button.set_icon_only(level >= last)
-        self.crumb_part.set_icon_only(level >= last)
         self.all_parts_button.set_icon_only(level >= 3)
         in_menu = self.overflow_menu.overflow(max(0, level - VIEWER_BAR_TEXT_LEVELS + 1))
         self.more_button.setVisible(bool(in_menu))
@@ -662,18 +656,16 @@ class ViewerBar(CompactBar):
         self.notice_label.setVisible(not is_hidden)
 
     def set_part(self, label: str, part_icon) -> None:
-        for button in (self.part_button, self.crumb_part):
-            button.setText(label)
-            button.setIcon(part_icon)
+        self.part_button.setText(label)
+        self.part_button.setIcon(part_icon)
 
     def set_crumbs(self, is_crumbs: bool) -> None:
-        """Con la ruta, la barra empieza con "Todas las partes › Parte" y la X vuelve a todas las partes."""
+        """Con la ruta, la barra empieza con "Todas las partes ›" y la X vuelve a todas las partes."""
         if is_crumbs == self.is_crumbs:
             return
         self.is_crumbs = is_crumbs
-        for widget in (self.all_parts_button, self.crumb_separator, self.crumb_part):
+        for widget in (self.all_parts_button, self.crumb_separator):
             widget.setVisible(is_crumbs)
-        self.part_button.setVisible(not is_crumbs)
         self._refresh_close_tooltip()
         self.refresh_soon()
 

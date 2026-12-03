@@ -128,6 +128,15 @@ def open_work(qtbot, window, root: Path) -> None:
     qtbot.wait(100)
 
 
+def open_lane_part(qtbot, window, track: str) -> None:
+    """Una obra de banda abre en la multipista (MTK-01): el escenario aparece al tocar Abrir en el carril."""
+    view = window.work_view
+    qtbot.waitUntil(lambda: track in view.multitrack.view.headers, timeout=15000)
+    assert view.multitrack.view.isVisible() and not view.stage.isVisible()
+    click(view.multitrack.view.headers[track].open_button)
+    assert view.stage.isVisible() and view.open_part_track == track
+
+
 def click(widget: QWidget, position: QPoint | None = None) -> None:
     QApplication.processEvents()
     assert widget.isVisible() and widget.isEnabled(), widget
@@ -160,6 +169,7 @@ def click_in_popup(widget: QWidget) -> None:
 
 def test_el_menu_visor_del_encabezado_cambia_el_visor_de_arriba(qtbot, window, tmp_path):
     open_work(qtbot, window, make_band_work(tmp_path / "banda"))
+    open_lane_part(qtbot, window, "piano")
     view = window.work_view
     assert view.stage.shown_viewers() == ("piano",)
     assert bar(window, "piano").part_button.text() == "Piano"
@@ -177,6 +187,7 @@ def test_el_menu_visor_del_encabezado_cambia_el_visor_de_arriba(qtbot, window, t
 
 def test_la_bateria_va_a_su_visor_y_los_visores_con_altura_salen_apagados(qtbot, window, tmp_path):
     open_work(qtbot, window, make_band_work(tmp_path / "banda"))
+    open_lane_part(qtbot, window, "piano")
     view = window.work_view
     menu = open_part_menu(qtbot, window, "piano")
     assert set(menu.rows) >= {"drums", "bass", "guitar", "piano"}
@@ -199,6 +210,7 @@ def test_la_bateria_va_a_su_visor_y_los_visores_con_altura_salen_apagados(qtbot,
 def test_dividir_guarda_la_proporcion_por_obra_aunque_se_cierre_un_visor(qtbot, window, tmp_path):
     root = make_band_work(tmp_path / "banda")
     open_work(qtbot, window, root)
+    open_lane_part(qtbot, window, "piano")
     view, stage = window.work_view, window.work_view.stage
     click(window.header.part_buttons[HEADER["split"]])
     assert stage.shown_viewers() == ("piano", "staff")
@@ -219,6 +231,7 @@ def test_dividir_guarda_la_proporcion_por_obra_aunque_se_cierre_un_visor(qtbot, 
     assert read_view_file(view_file).split_sizes == (top, bottom)
     view.close_work()
     open_work(qtbot, window, root)
+    assert view.open_part_track == "piano" and stage.isVisible()
     assert stage.shown_viewers() == ("piano",)
     click(bar(window, "piano").split_button)
     QApplication.processEvents()
@@ -229,6 +242,7 @@ def test_dividir_guarda_la_proporcion_por_obra_aunque_se_cierre_un_visor(qtbot, 
 def test_transcribir_una_parte_desde_el_menu_parte_se_ve_en_el_panel_de_trabajos(qtbot, window, tmp_path, engine):
     root = make_band_work(tmp_path / "banda")
     open_work(qtbot, window, root)
+    open_lane_part(qtbot, window, "piano")
     view = window.work_view
     menu = open_part_menu(qtbot, window, "piano")
     row = menu.rows["bass"]
@@ -262,6 +276,7 @@ def test_transcribir_una_parte_desde_el_menu_parte_se_ve_en_el_panel_de_trabajos
 def test_cancelar_la_transcripcion_desde_el_panel_de_trabajos(qtbot, window, tmp_path, engine):
     root = make_band_work(tmp_path / "banda")
     open_work(qtbot, window, root)
+    open_lane_part(qtbot, window, "piano")
     click_in_popup(open_part_menu(qtbot, window, "piano").rows["guitar"].transcribe_button)
     job = window.queue.active_track_job(root, "guitar")
     pipeline_row = window.jobs_panel.pipeline_view.rows["transcribe-track"]
@@ -278,6 +293,7 @@ def test_cancelar_la_transcripcion_desde_el_panel_de_trabajos(qtbot, window, tmp
 def test_la_tablatura_lee_el_bajo_y_los_visores_vuelven_al_reabrir(qtbot, window, tmp_path):
     root = make_band_work(tmp_path / "banda", has_bass_notes=True)
     open_work(qtbot, window, root)
+    open_lane_part(qtbot, window, "piano")
     view, stage = window.work_view, window.work_view.stage
     click(window.header.part_buttons[HEADER["split"]])
     click(bar(window, "staff").viewer_button)
