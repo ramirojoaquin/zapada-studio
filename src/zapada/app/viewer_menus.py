@@ -14,6 +14,7 @@ from PySide6.QtGui import QIcon, QMouseEvent
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QVBoxLayout, QWidget
 
 from zapada.app import theme
+from zapada.app.data_names import instrument_name as translated_instrument_name
 from zapada.app.error_messages import error_text
 from zapada.app.icons import icon
 from zapada.app.job_widgets import small_button
@@ -91,7 +92,7 @@ def part_label(track: str) -> str:
 
 def instrument_name(instrument_id: str) -> str:
     instrument = find_instrument(instrument_id)
-    return instrument.name if instrument is not None else instrument_id
+    return translated_instrument_name(instrument_id, instrument.name) if instrument is not None else instrument_id
 
 
 def part_icon(part: Part) -> QIcon:

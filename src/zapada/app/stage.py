@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 
 from zapada.app import theme
 from zapada.app.clock import PlaybackClock
+from zapada.app.data_names import instrument_name, relabel_combo
 from zapada.app.controls import ChipButton, ElidedLabel, IconButton, PanelCloseButton, SegmentedControl
 from zapada.app.icons import icon
 from zapada.app.live_text import bind_call, bind_text, bind_tooltip
@@ -608,6 +609,7 @@ class TablatureOptions(QWidget):
         bind_tooltip(self.instrument_combo, lambda: self.tr("Instrument the part is read on"))
         for instrument in load_instrument_catalog().by_family("fretted"):
             self.instrument_combo.addItem(instrument.name, instrument.id)
+        relabel_combo(self, self.instrument_combo, instrument_name)
         self.instrument_combo.activated.connect(
             lambda index: self.instrument_chosen.emit(self.instrument_combo.itemData(index)))
         self.zoom = ZoomOptions()

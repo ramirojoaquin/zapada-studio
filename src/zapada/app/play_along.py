@@ -7,6 +7,8 @@ deshabilitado hasta que exista el motor de visores.
 """
 from __future__ import annotations
 
+from dataclasses import replace
+
 from PySide6.QtCore import QPoint, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QIcon, QKeyEvent, QPainter
 from PySide6.QtWidgets import (
@@ -16,6 +18,7 @@ from PySide6.QtWidgets import (
 
 from zapada.app import theme
 from zapada.app.controls import SegmentedControl
+from zapada.app.data_names import instrument_name
 from zapada.app.icons import icon, solid_icon
 from zapada.app.live_text import bind_call, bind_text
 from zapada.app.reset_default import enable_reset_on_right_click
@@ -349,7 +352,8 @@ class PlayAlongPopover(QFrame):
                     self._add_instrument(instrument, is_indented=True)
 
     def _add_search_results(self, query: str) -> None:
-        results = search_instruments(self.catalog, query)
+        results = search_instruments(tuple(replace(item, name=instrument_name(item.id, item.name)) for item in self.catalog),
+                                     query)
         nodes = [find_node(self.tree, track) for track in selectable_parts(self.tree)]
         for node in (node for node in nodes if query.casefold() in node_label(node).casefold()):
             self._add_option(f"track:{node.id}", node_label(node), node_icon(node), self._track_tooltip(node.id),
@@ -368,7 +372,7 @@ class PlayAlongPopover(QFrame):
             where = self.tr("Its own track: {track}").format(track=part_label(self.tree, choice.track))
         node = find_node(self.tree, choice.track) if choice.track else None
         color = node_color(node) if node is not None else theme.TEXT_FAINT
-        button = self._add_option(f"instrument:{instrument.id}", f"{instrument.name}\n{where}",
+        button = self._add_option(f"instrument:{instrument.id}", f"{instrument_name(instrument.id, instrument.name)}\n{where}",
                                   instrument_icon(instrument.id, instrument.family, color), where,
                                   choice if choice.track is not None else None)
         button.setEnabled(choice.track is not None)
@@ -386,7 +390,7 @@ class PlayAlongPopover(QFrame):
         return self.tr("No notes yet")
 
     def _instrument_name(self, instrument_id: str) -> str:
-        return next((item.name for item in self.catalog if item.id == instrument_id), instrument_id)
+        return next((instrument_name(item.id, item.name) for item in self.catalog if item.id == instrument_id), instrument_id)
 
     def _refresh_checked(self) -> None:
         part = self.state.your_part

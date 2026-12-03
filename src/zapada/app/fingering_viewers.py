@@ -23,6 +23,7 @@ from PySide6.QtWidgets import QComboBox, QHBoxLayout, QSizePolicy, QWidget
 
 from zapada.app import theme
 from zapada.app.clock import PlaybackClock
+from zapada.app.data_names import instrument_name, relabel_combo
 from zapada.app.controls import SegmentedControl
 from zapada.app.fingering_diagrams import (
     PanelContext, direction_color, harmonica_text, paint_panel, valves_text,
@@ -269,6 +270,7 @@ class FingeringOptions(QWidget):
         bind_tooltip(self.instrument_combo, lambda: translate("FingeringViewers", "Instrument the part is read on"))
         for instrument in viewer_instruments(viewer):
             self.instrument_combo.addItem(instrument.name, instrument.id)
+        relabel_combo(self, self.instrument_combo, instrument_name)
         self.instrument_combo.activated.connect(
             lambda index: self.option_chosen.emit(OPTION_INSTRUMENT, self.instrument_combo.itemData(index)))
         enable_reset_on_right_click(self.instrument_combo, lambda: self.option_chosen.emit(OPTION_INSTRUMENT, ""),
@@ -422,7 +424,7 @@ class FingeringViewers(QObject):
         self.canvases[viewer].set_line(line, context)
         self.option_widgets[viewer].show_state(context.instrument.id, context.pitch_mode, options.get(OPTION_KEY, ""),
                                                built.suggested_key or KEY_NAMES[0])
-        self._notices[viewer] = NoticeFacts(context.instrument.name if built.is_suggested_instrument else "",
+        self._notices[viewer] = NoticeFacts(instrument_name(context.instrument.id, context.instrument.name) if built.is_suggested_instrument else "",
                                             context.key_name if built.is_auto_key else "", line.octave_shift,
                                             line.uncovered)
 

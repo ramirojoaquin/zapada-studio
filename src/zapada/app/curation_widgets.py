@@ -10,8 +10,9 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QSizePol
 
 from zapada.app import theme
 from zapada.app.controls import ElidedLabel, IconButton
+from zapada.app.data_names import candidate_name, discarded_name, unit_name, unit_question
 from zapada.app.icons import icon
-from zapada.app.live_text import bind_call
+from zapada.app.live_text import bind_call, bind_text
 from zapada.app.panels import make_button
 from zapada.curated_tracks import REMOVED_KIND, CuratedTracks, CuratedUnit, DiscardedHead
 
@@ -39,9 +40,11 @@ class QuestionCard(QFrame):
         self.unit = unit
         self.setObjectName("QuestionCard")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
-        title = QLabel(unit.name)
+        title = QLabel()
+        bind_text(title, lambda: unit_name(unit))
         title.setObjectName("TrackName")
-        question = QLabel(unit.question)
+        question = QLabel()
+        bind_text(question, lambda: unit_question(unit))
         question.setObjectName("TrackDetail")
         question.setWordWrap(True)
         layout = QVBoxLayout(self)
@@ -51,7 +54,8 @@ class QuestionCard(QFrame):
         layout.addWidget(question)
         self.buttons: dict[str, QPushButton] = {}
         for candidate in unit.candidates:
-            button = make_button(candidate, lambda name=candidate: self.tr("It is {name}").format(name=name))
+            button = make_button(lambda name=candidate: candidate_name(name),
+                                 lambda name=candidate: self.tr("It is {name}").format(name=candidate_name(name)))
             button.setProperty("size", "small")
             button.clicked.connect(lambda _checked=False, name=candidate: self.answered.emit(self.unit.key, name))
             layout.addWidget(button)
@@ -67,7 +71,7 @@ class DiscardedRow(QFrame):
         super().__init__(parent)
         self.head = head
         self.setObjectName("DiscardedRow")
-        self.name_label = ElidedLabel(head.name)
+        self.name_label = ElidedLabel(discarded_name(head))
         self.name_label.setObjectName("TrackName")
         self.detail_label = ElidedLabel()
         self.detail_label.setObjectName("TrackDetail")
@@ -102,7 +106,9 @@ class DiscardedRow(QFrame):
 
     def _retranslate(self) -> None:
         detail = self._detail()
-        tooltip = "\n".join(text for text in (self.head.name, detail, self.head.reason) if text)
+        name = discarded_name(self.head)
+        tooltip = "\n".join(text for text in (name, detail, self.head.reason) if text)
+        self.name_label.setText(name)
         self.detail_label.setText(detail)
         self.name_label.setToolTip(tooltip)
         self.detail_label.setToolTip(tooltip)
