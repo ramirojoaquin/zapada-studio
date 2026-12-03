@@ -24,7 +24,8 @@ import numpy as np
 from zapada.errors import CodedError, ErrorInfo
 from zapada.mix_pipeline import MixPipeline
 from zapada.progress import PlannedStep, ProgressReporter
-from zapada.stems import read_manifest
+from zapada.curated_tracks import CuratedTracks, read_curated_tracks
+from zapada.stems import OTHERS_STEM, StemsManifest, read_manifest
 from zapada.track_mix import open_sources
 from zapada.work import WorkPaths
 
@@ -58,6 +59,17 @@ def build_arguments(work_root: Path, output: Path, speed: float, pitch_semitones
     return arguments
 
 
+def mix_source_paths(paths: WorkPaths, manifest: StemsManifest, curated: CuratedTracks | None) -> dict[str, str]:
+    """Archivo de cada fuente de la mezcla: las pistas del manifiesto que están en disco y, si la obra tiene curación de
+    Otros, sus unidades y cabezas plegadas (las que suenan por diferencia, docs/formats.md). Lo usan la mezcla en vivo
+    y el render del proxy."""
+    files = {stem.name: paths.stems_dir / stem.file for stem in manifest.stems}
+    files = {name: path for name, path in files.items() if path.is_file()}
+    if curated is not None and OTHERS_STEM in files:
+        files.update({name: paths.stems_dir / file for name, file in curated.source_files().items()})
+    return {name: str(path) for name, path in files.items()}
+
+
 def parse_gain(text: str) -> tuple[str, float]:
     name, separator, value = text.partition("=")
     if not separator or not name:
@@ -76,7 +88,7 @@ def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: i
 
     paths = WorkPaths(work_root)
     manifest = read_manifest(paths.stems_manifest_file)
-    sources = open_sources({stem.name: str(paths.stems_dir / stem.file) for stem in manifest.stems},
+    sources = open_sources(mix_source_paths(paths, manifest, read_curated_tracks(paths.curation_file)),
                            manifest.sample_rate)
     total = max((source.frames for source in sources.values()), default=0)
     pipeline = MixPipeline(sources, manifest.sample_rate, total, speed, pitch_semitones, is_coupled, gains)

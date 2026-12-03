@@ -25,11 +25,13 @@ from zapada.app.pitch_speed import (
 )
 from zapada.app.practice import LoopBounds, PracticeSession, has_loop_wrapped
 from zapada.mix_pipeline import pitch_scale
-from zapada.mix_proxy import STAGE_ID as MIX_PROXY_STAGE, build_arguments, proxy_key
+from zapada.curated_tracks import CuratedTracks, read_curated_tracks, record_curation_decision
+from zapada.mix_proxy import STAGE_ID as MIX_PROXY_STAGE, build_arguments, mix_source_paths, proxy_key
 from zapada.mix_state import (
-    MAX_GUIDE_PERCENT, MIN_GUIDE_PERCENT, MixPreset, MixState, PartMode, TrackSettings, apply_preset, is_original_mix,
-    load_mix_state, save_mix_state, source_gains,
+    MAX_GUIDE_PERCENT, MIN_GUIDE_PERCENT, NO_CURATION, MixPreset, MixState, PartMode, TrackSettings, apply_preset,
+    is_original_mix, load_mix_state, meter_gains, save_mix_state, source_gains,
 )
+from zapada.stems import OTHERS_STEM
 from zapada.stems import read_manifest_or_none
 from zapada.work import WorkPaths, mix_proxies, mix_proxy_path
 
@@ -210,6 +212,9 @@ class PlayerController(QObject):
     # sin proxy (el trabajo falló o se canceló).
     mix_state_changed = Signal(object)
     track_levels_changed = Signal(dict)
+    # Cambió la curación de Otros de la obra abierta (se recuperó, sacó, contestó o confirmó una unidad): las pistas
+    # del panel se rearman con `curated_tracks()`.
+    curation_changed = Signal()
     optimize_ready = Signal()
     optimize_invalidated = Signal()
     optimize_stopped = Signal()
@@ -250,6 +255,8 @@ class PlayerController(QObject):
         self._mix_paths: WorkPaths | None = None
         self._work_id = ""
         self._stem_names: tuple[str, ...] = ()
+        self._curated: CuratedTracks | None = None
+        self._curated_mix = NO_CURATION
         self._manifest_stamp = 0
         self._mix_state = MixState()
         self._is_mix_loaded = False
@@ -329,7 +336,7 @@ class PlayerController(QObject):
         if self.is_mix_sounding:
             if is_paused:
                 self.track_mixer.send("play", False)
-                self.track_levels_changed.emit({name: 0.0 for name in self._stem_names})
+                self.track_levels_changed.emit({name: 0.0 for name in self.mix_track_ids()})
             else:
                 # La mezcla arranca donde quedó el reloj en la pausa (mpv lo llevó, cuadro a cuadro incluido).
                 self.track_mixer.send("seek", self.clock.now(), False)
@@ -704,13 +711,34 @@ class PlayerController(QObject):
         manifest = read_manifest_or_none(paths.stems_manifest_file)
         stems = [] if manifest is None else [stem for stem in manifest.stems if (paths.stems_dir / stem.file).is_file()]
         self._stem_names = tuple(stem.name for stem in stems)
+        self._read_curation()
         self.mix_state_changed.emit(self._mix_state.copy())
         if not stems:
             return
         self._manifest_stamp = paths.stems_manifest_file.stat().st_mtime_ns
-        stem_paths = {stem.name: str(paths.stems_dir / stem.file) for stem in stems}
-        self.track_mixer.send("load", stem_paths, manifest.sample_rate, self._source_gains(),
-                              (self.independent_speed_percent / 100, self.transpose_semitones, self.is_coupled))
+        self.track_mixer.send("load", mix_source_paths(paths, manifest, self._curated), manifest.sample_rate,
+                              self._source_gains(),
+                              (self.independent_speed_percent / 100, self.transpose_semitones, self.is_coupled),
+                              self._meter_gains())
+
+    def _read_curation(self) -> None:
+        """Lee la curación de Otros de la obra abierta (si tiene) y olvida el estado de las unidades que ya no existen.
+        Un curation.json ilegible se avisa y el mezclador sigue con las pistas de stems.json."""
+        self._curated, self._curated_mix = None, NO_CURATION
+        if OTHERS_STEM in self._stem_names:
+            try:
+                self._curated = read_curated_tracks(self._mix_paths.curation_file)
+            except CodedError as error:
+                logger.error("No se pudo leer la curación de %s: %s", self._mix_paths.root, error.info)
+                self._report_error(error.info)
+        if self._curated is not None:
+            self._curated_mix = self._curated.mix()
+        present = set(self.mix_track_ids())
+        self._mix_state.tracks = {name: settings for name, settings in self._mix_state.tracks.items()
+                                  if name in present}
+        if self._mix_state.your_part.track not in (None, *present):
+            self._mix_state.your_part.track = None
+            self._mix_state.your_part.instrument = None
 
     def reload_mix_if_stems_changed(self) -> None:
         """Tras una separación nueva (o rehecha) de la obra abierta, vuelve a cargar las pistas."""
@@ -736,6 +764,7 @@ class PlayerController(QObject):
         self._is_mix_loaded = False
         self._active_proxy = None
         self._mix_paths, self._work_id, self._stem_names = None, "", ()
+        self._curated, self._curated_mix = None, NO_CURATION
         self._mix_state = MixState()
 
     def is_mix_loaded(self) -> bool:
@@ -746,13 +775,21 @@ class PlayerController(QObject):
         """Las pistas separadas de la obra abierta, en el orden del manifiesto."""
         return self._stem_names
 
+    def mix_track_ids(self) -> tuple[str, ...]:
+        """Las pistas del mezclador: las separadas y las unidades curadas de Otros."""
+        return (*self._stem_names, *self._curated_mix.parents)
+
+    def curated_tracks(self) -> CuratedTracks | None:
+        """La curación de Otros de la obra abierta, con las decisiones del usuario; None si no tiene."""
+        return self._curated
+
     def mix_state(self) -> MixState:
         return self._mix_state.copy()
 
     def is_original_active(self) -> bool:
         """Suena el audio original: no hay pistas separadas o el estado del mezclador deja todo como en la grabación
         (TRK-05). No depende de qué se escucha (Original, MIDI o Ambos)."""
-        return is_original_mix(self._mix_state, self._stem_names)
+        return is_original_mix(self._mix_state, self._stem_names, self._curated_mix)
 
     def set_track_gain(self, track_id: str, gain: float) -> None:
         """Volumen de una pista, de 0 a 1."""
@@ -803,8 +840,47 @@ class PlayerController(QObject):
         state.expanded = list(track_ids)
         self._change_mix(state)
 
+    def set_subdivided(self, family: str, is_subdivided: bool) -> None:
+        """Una familia curada (Vientos) en sus instrumentos o como una sola pista (MEGA-09). Se guarda solo si difiere
+        de lo que propuso la curación."""
+        if family == OTHERS_STEM or family not in self._curated_mix.parents.values():
+            raise ValueError(f"La obra no tiene la familia curada {family!r}")
+        state = self._mix_state.copy()
+        state.subdivided.pop(family, None)
+        if is_subdivided != (family in self._curated_mix.subdivided_by_default):
+            state.subdivided[family] = is_subdivided
+        self._change_mix(state)
+
+    def record_curation(self, key: str, action: str, choice: str | None = None, instrument: str | None = None) -> None:
+        """Lo que el usuario decide sobre la curación de Otros (MEGA-10, MEGA-11, MEGA-14): recuperar, sacar, plegar,
+        devolver, contestar o confirmar. Se guarda en curation.json y la mezcla sigue sonando con las pistas nuevas."""
+        if self._mix_paths is None or self._curated is None:
+            raise ValueError("La obra abierta no tiene curación de Otros")
+        try:
+            record_curation_decision(self._mix_paths.curation_file, key, action, choice, instrument)
+        except CodedError as error:
+            logger.error("No se pudo guardar la decisión %s sobre %s: %s", action, key, error.info)
+            self._report_error(error.info)
+            return
+        previous_sources = self._curated.source_files()
+        previous_state = self._mix_state.copy()
+        self._read_curation()
+        changed, self._mix_state = self._mix_state, previous_state
+        if self._is_mix_loaded and self._curated is not None and self._curated.source_files() != previous_sources:
+            manifest = read_manifest_or_none(self._mix_paths.stems_manifest_file)
+            self.track_mixer.send("sources", mix_source_paths(self._mix_paths, manifest, self._curated),
+                                  source_gains(changed, self._stem_names, self._curated_mix),
+                                  meter_gains(changed, self._stem_names, self._curated_mix))
+        self.curation_changed.emit()
+        if changed == self._mix_state:
+            if self._is_mix_loaded:
+                self._invalidate_stale_proxy()
+            self.mix_state_changed.emit(changed.copy())
+            return
+        self._change_mix(changed)
+
     def _check_track(self, track_id: str) -> None:
-        if track_id not in self._stem_names:
+        if track_id not in self.mix_track_ids():
             raise ValueError(f"La obra no tiene la pista {track_id!r}")
 
     def _change_track(self, track_id: str, change) -> None:
@@ -824,13 +900,16 @@ class PlayerController(QObject):
         if self._mix_paths is not None:
             self._save_timer.start()
         if self._is_mix_loaded:
-            self.track_mixer.send("gains", self._source_gains())
+            self.track_mixer.send("gains", self._source_gains(), self._meter_gains())
             self._invalidate_stale_proxy()
         self._update_mix_engine()
         self.mix_state_changed.emit(state.copy())
 
     def _source_gains(self) -> dict[str, float]:
-        return source_gains(self._mix_state, self._stem_names)
+        return source_gains(self._mix_state, self._stem_names, self._curated_mix)
+
+    def _meter_gains(self) -> dict[str, float]:
+        return meter_gains(self._mix_state, self._stem_names, self._curated_mix)
 
     def _save_mix_state(self) -> None:
         if self._mix_paths is None:
@@ -910,7 +989,7 @@ class PlayerController(QObject):
         if not self.is_mix_sounding:
             self.track_mixer.send("play", False)
             self.track_mixer.send("close")
-            self.track_levels_changed.emit({name: 0.0 for name in self._stem_names})
+            self.track_levels_changed.emit({name: 0.0 for name in self.mix_track_ids()})
 
     def _release_mix_hold(self) -> None:
         self._hold_timer.stop()
@@ -924,7 +1003,7 @@ class PlayerController(QObject):
         if not self.is_mix_sounding or not self.clock.is_playing or self._is_waiting_for_restart:
             return
         self.clock.observe(seconds, stamp)
-        self.track_levels_changed.emit({name: float(levels.get(name, 0.0)) for name in self._stem_names})
+        self.track_levels_changed.emit({name: float(levels.get(name, 0.0)) for name in self.mix_track_ids()})
         self._correct_video_drift(seconds, stamp)
 
     def video_drift(self, mix_seconds: float, stamp: float) -> float | None:
