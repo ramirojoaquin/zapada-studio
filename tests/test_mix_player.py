@@ -202,7 +202,7 @@ def test_optimize_renders_plays_the_proxy_and_is_invalidated_by_a_change(mix_pla
     assert controller.start_optimize() is True
     job = queue.jobs[-1]
     assert job.stage == "mix-proxy" and job.arguments[0] == "mix-proxy"
-    output = work.mix_proxy_path(WORK_ID, controller.current_proxy_key())
+    output = work.mix_proxy_path(paths.root, WORK_ID, controller.current_proxy_key())
     assert job.arguments[job.arguments.index("--output") + 1] == str(output)
     reporter = ProgressReporter(open(os.devnull, "w"))
     reporter.start("render-mix")

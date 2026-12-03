@@ -31,11 +31,37 @@ def test_the_key_changes_with_anything_that_changes_the_sound():
     assert len({base, *others}) == 6
 
 
-def test_proxy_path_lives_in_the_proxy_folder_with_the_work_id(tmp_path, monkeypatch):
+def test_proxy_path_lives_in_the_proxy_folder_with_the_work_id_and_a_hash_of_its_folder(tmp_path, monkeypatch):
     from zapada import work
 
-    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path)
-    assert mix_proxy_path("abc", "0123456789ab") == tmp_path / "abc-mix-0123456789ab.flac"
+    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    path = mix_proxy_path(tmp_path / "obra", "abc", "0123456789ab")
+    assert path.parent == tmp_path / "proxies"
+    assert path.name.startswith("abc-") and path.name.endswith("-mix-0123456789ab.flac")
+    assert mix_proxy_path(tmp_path / "obra", "abc", "0123456789ab") == path
+    assert mix_proxy_path(tmp_path / "x" / ".." / "obra", "abc", "0123456789ab") == path
+
+
+def test_two_works_with_the_same_id_keep_their_own_proxies(tmp_path, monkeypatch):
+    """Dos obras importadas del mismo archivo en carpetas distintas: cada una lista y borra solo lo suyo; los proxies
+    con el nombre anterior (solo el id) cuentan como restos de cualquiera de las dos."""
+    from zapada import work
+
+    proxies = tmp_path / "proxies"
+    proxies.mkdir()
+    monkeypatch.setattr(work, "PROXY_ROOT", proxies)
+    first, second = tmp_path / "a" / "cancion", tmp_path / "b" / "cancion"
+    first_proxy = work.mix_proxy_path(first, "cancion", "111111111111")
+    second_proxy = work.mix_proxy_path(second, "cancion", "222222222222")
+    legacy = proxies / "cancion-mix-333333333333.flac"
+    unrelated = [proxies / "cancion-mix-x.flac", proxies / "otra-mix-444444444444.flac"]
+    for path in (first_proxy, second_proxy, legacy, *unrelated):
+        path.write_text("mezcla")
+    assert first_proxy != second_proxy
+    assert work.mix_proxies(first, "cancion") == [first_proxy]
+    assert work.mix_proxies(second, "cancion") == [second_proxy]
+    assert work.legacy_mix_proxies("cancion") == [legacy]
+    assert work.legacy_mix_proxies("otra") == [proxies / "otra-mix-444444444444.flac"]
 
 
 def test_render_writes_the_stretched_mix_and_reports_progress(tmp_path):

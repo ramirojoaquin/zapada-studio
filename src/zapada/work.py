@@ -1,7 +1,9 @@
 """Rutas y lectura de una carpeta de obra. Contrato en docs/formats.md."""
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -9,16 +11,40 @@ from zapada.errors import CodedError
 
 PROXY_ROOT = Path("<carpeta de proxies>")
 WORK_FILE_NAME = "obra.json"
+# Caracteres hexadecimales del hash de la ruta de la obra en el nombre de sus proxies de Optimizar.
+WORK_PATH_HASH_LENGTH = 10
+# La clave de configuración de zapada.mix_proxy.proxy_key: 12 caracteres hexadecimales.
+MIX_PROXY_KEY_PATTERN = "[0-9a-f]{12}"
 
 
-def mix_proxy_path(work_id: str, key: str) -> Path:
+def mix_proxy_owner(root: Path, work_id: str) -> str:
+    """Prefijo de los proxies de Optimizar de una obra: su id y un hash estable de la ruta absoluta de su carpeta. Dos
+    obras con el mismo id (el mismo nombre de archivo importado en carpetas distintas) no comparten proxies."""
+    digest = hashlib.sha1(str(Path(root).resolve()).encode("utf-8")).hexdigest()[:WORK_PATH_HASH_LENGTH]
+    return f"{work_id}-{digest}"
+
+
+def mix_proxy_path(root: Path, work_id: str, key: str) -> Path:
     """Proxy de Optimizar de una obra para una configuración del mezclador (clave de zapada.mix_proxy.proxy_key)."""
-    return PROXY_ROOT / f"{work_id}-mix-{key}.flac"
+    return PROXY_ROOT / f"{mix_proxy_owner(root, work_id)}-mix-{key}.flac"
 
 
-def mix_proxies(work_id: str) -> list[Path]:
+def mix_proxies(root: Path, work_id: str) -> list[Path]:
     """Los proxies de Optimizar de una obra, de cualquier configuración."""
-    return sorted(PROXY_ROOT.glob(f"{work_id}-mix-*.flac")) if PROXY_ROOT.is_dir() else []
+    pattern = re.compile(rf"{re.escape(mix_proxy_owner(root, work_id))}-mix-{MIX_PROXY_KEY_PATTERN}\.flac")
+    return _proxies_matching(pattern)
+
+
+def legacy_mix_proxies(work_id: str) -> list[Path]:
+    """Proxies de Optimizar con el nombre anterior, solo con el id (`<id>-mix-<clave>.flac`). La app ya no los lee: son
+    archivos muertos de cualquier obra con ese id, que se borran junto con los proxies nuevos."""
+    return _proxies_matching(re.compile(rf"{re.escape(work_id)}-mix-{MIX_PROXY_KEY_PATTERN}\.flac"))
+
+
+def _proxies_matching(pattern: re.Pattern) -> list[Path]:
+    if not PROXY_ROOT.is_dir():
+        return []
+    return sorted(path for path in PROXY_ROOT.iterdir() if pattern.fullmatch(path.name))
 
 
 @dataclass(frozen=True)

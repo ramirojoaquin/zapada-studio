@@ -226,11 +226,12 @@ def test_manda_a_la_papelera_los_proxies_de_optimizar_de_la_obra(tmp_path, proxi
     documento = json.loads((root / "Transcripcion" / "obra.json").read_text())
     (root / "Transcripcion" / "obra.json").write_text(json.dumps({**documento, "id": "abc"}))
     proxies.mkdir()
-    propios = [proxies / "abc-mix-111111111111.flac", proxies / "abc-mix-222222222222.flac"]
-    ajeno = proxies / "otra-mix-333333333333.flac"
-    for path in [*propios, ajeno]:
+    propios = [work.mix_proxy_path(root, "abc", "111111111111"), work.mix_proxy_path(root, "abc", "222222222222")]
+    viejo = proxies / "abc-mix-333333333333.flac"
+    ajenos = [proxies / "otra-mix-444444444444.flac", work.mix_proxy_path(tmp_path / "otra" / "q1", "abc", "555555555555")]
+    for path in [*propios, viejo, *ajenos]:
         path.write_text("mezcla")
     papelera = Papelera(tmp_path / "trash")
     library.trash_work(root, papelera)
-    assert papelera.movidos == [root.resolve(), *propios]
-    assert ajeno.is_file()
+    assert papelera.movidos == [root.resolve(), *sorted(propios), viejo]
+    assert all(path.is_file() for path in ajenos)

@@ -33,7 +33,7 @@ from zapada.mix_state import (
 )
 from zapada.stems import OTHERS_STEM
 from zapada.stems import read_manifest_or_none
-from zapada.work import WorkPaths, mix_proxies, mix_proxy_path
+from zapada.work import WorkPaths, legacy_mix_proxies, mix_proxies, mix_proxy_path
 
 logger = logging.getLogger(__name__)
 
@@ -1084,7 +1084,7 @@ class PlayerController(QObject):
         key = self.current_proxy_key()
         if self._active_proxy is not None and self._active_proxy[0] == key:
             return True
-        path = mix_proxy_path(self._work_id, key)
+        path = mix_proxy_path(self._mix_paths.root, self._work_id, key)
         if path.is_file():
             self._activate_proxy(key, path)
             return True
@@ -1104,7 +1104,7 @@ class PlayerController(QObject):
         key, self._optimize_job, self._optimize_key = self._optimize_key, None, None
         if job.status == JobStatus.FAILED:
             self._report_error(job.error)
-        path = mix_proxy_path(self._work_id, key)
+        path = mix_proxy_path(self._mix_paths.root, self._work_id, key)
         if job.status == JobStatus.DONE and key == self.current_proxy_key() and path.is_file():
             self._activate_proxy(key, path)
         else:
@@ -1114,7 +1114,7 @@ class PlayerController(QObject):
         speed, pitch, is_coupled = self._proxy_audio()
         self._active_proxy = (key, path)
         self.track_mixer.send("proxy", str(path), pitch_scale(pitch) if is_coupled else speed)
-        for other in mix_proxies(self._work_id):
+        for other in (*mix_proxies(self._mix_paths.root, self._work_id), *legacy_mix_proxies(self._work_id)):
             if other != path:
                 other.unlink(missing_ok=True)
         self.optimize_ready.emit()
