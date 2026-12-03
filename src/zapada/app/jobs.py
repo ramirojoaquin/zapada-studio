@@ -83,6 +83,8 @@ class StepProgress:
     started_at: float | None = None
     finished_at: float | None = None
     device: str = ""
+    # Último evento `subject` del paso sin `event` ni `step`: qué instrumentos o cabezas saca, o qué instrumento lee.
+    subject: dict = field(default_factory=dict)
 
     @property
     def fraction(self) -> float | None:
@@ -261,6 +263,9 @@ def apply_event(job: Job, event: dict, now: float) -> None:
         job.steps.append(step)
     if kind == "device":
         step.device = str(event["device"])
+        return
+    if kind == "subject":
+        step.subject = {key: value for key, value in event.items() if key not in ("event", "step")}
         return
     if kind == "start":
         step.status, step.started_at, step.finished_at = StepStatus.RUNNING, now, None

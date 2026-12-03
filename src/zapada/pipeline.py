@@ -68,18 +68,31 @@ class Stage:
     needs_only_audio: bool = False
 
 
+# Toda la separación de una banda: las 6 pistas, la voz, la batería y "otros" con su curación. Ningún paso que lea
+# notas de una pista separada arranca antes de que terminen todos (docs/app.md, "Orden del pipeline en banda"): una
+# pista puede cambiar hasta el final (la curación pliega cabezas de "otros" en las pistas de SW) y las notas leídas
+# antes quedarían viejas.
+SEPARATION_STAGES = ("separate-stems", "separate-vocals", "separate-drums", "separate-others")
+TRACKS_TRANSCRIPTION_STAGE = "transcribe-tracks"
+
 STAGES: tuple[Stage, ...] = (
     Stage("fetch", is_in_remaining=False, weight=4),
     Stage("detect-mode", requires=("fetch",), is_in_remaining=False, weight=1, resource=Resource.GPU),
     Stage("separate-stems", requires=("detect-mode",), weight=8, resource=Resource.GPU),
     Stage("transcribe-audio", requires=("fetch",), weight=4, resource=Resource.GPU, needs_only_audio=True),
-    Stage("transcribe-piano-stem", requires=("separate-stems",), weight=4, resource=Resource.GPU),
     Stage("analyze", requires=("fetch",), weight=1, needs_only_audio=True),
-    Stage("score", requires_any=("transcribe-audio", "transcribe-piano-stem"), weight=3),
-    Stage("refine-stems", requires=("separate-stems",), weight=15, resource=Resource.GPU),
-    Stage("lyrics", requires=("refine-stems",), weight=2, resource=Resource.GPU),
-    # Va al final de la separación, después de la letra: la letra llega antes y otros es lo más largo.
+    Stage("separate-vocals", requires=("separate-stems",), weight=10, resource=Resource.GPU),
+    # La letra solo necesita la voz principal: corre apenas existe, mientras sigue la separación.
+    Stage("lyrics", requires=("separate-vocals",), weight=2, resource=Resource.GPU),
+    Stage("separate-drums", requires=("separate-stems",), weight=5, resource=Resource.GPU),
+    # Lo más largo de la separación va al final: la letra llega antes.
     Stage("separate-others", requires=("separate-stems",), weight=20, resource=Resource.GPU),
+    Stage(TRACKS_TRANSCRIPTION_STAGE, requires=SEPARATION_STAGES, weight=6, resource=Resource.GPU),
+    # El piano separado solo, para rehacerlo o para obras viejas: el pipeline lo transcribe dentro de
+    # transcribe-tracks, con el mismo motor y los mismos archivos.
+    Stage("transcribe-piano-stem", requires=SEPARATION_STAGES, is_in_remaining=False, weight=4,
+          resource=Resource.GPU),
+    Stage("score", requires_any=("transcribe-audio", TRACKS_TRANSCRIPTION_STAGE), weight=3),
     Stage("import-score", requires=("fetch",), is_in_remaining=False, weight=3),
 )
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
@@ -93,7 +106,7 @@ TRACK_TRANSCRIPTION_STAGE = "transcribe-track"
 EXPORT_VIDEO_STAGE = "export-video"
 ON_DEMAND_STAGES: tuple[Stage, ...] = (
     Stage(MIX_PROXY_STAGE, is_in_remaining=False),
-    Stage(TRACK_TRANSCRIPTION_STAGE, requires=("refine-stems",), is_in_remaining=False, weight=2),
+    Stage(TRACK_TRANSCRIPTION_STAGE, requires=SEPARATION_STAGES, is_in_remaining=False, weight=2),
     Stage(EXPORT_VIDEO_STAGE, is_in_remaining=False),
 )
 ON_DEMAND_STAGES_BY_ID = {stage.id: stage for stage in ON_DEMAND_STAGES}
@@ -127,8 +140,9 @@ def pipeline_steps(kind: MediaKind = MediaKind.VIDEO) -> list[str]:
     return ["transcribe-audio", "analyze", "score"]
 
 
-# Lo que corre la acción "Separar instrumentos" sobre una obra que ya existe.
-SEPARATION_STEPS = ("separate-stems", "transcribe-piano-stem", "score", "refine-stems", "lyrics", "separate-others")
+# Lo que corre la acción "Separar instrumentos" sobre una obra que ya existe, en el orden de la importación en banda.
+SEPARATION_STEPS = ("separate-stems", "separate-vocals", "lyrics", "separate-drums", "separate-others",
+                    TRACKS_TRANSCRIPTION_STAGE, "score")
 
 
 def import_steps(kind: MediaKind, mode: str) -> list[str]:
@@ -166,12 +180,18 @@ def steps_after_detection(mode: str) -> list[str]:
 
 
 def steps_after_separation(paths: WorkPaths) -> list[str]:
-    """Lo que sigue a la separación: transcribir el piano y la partitura primero (las notas llegan sin esperar a las
-    voces ni a la batería), refinar las pistas y, al final, la letra de la voz principal. Si el piano quedó vacío no
-    hay notas de dónde sacar la partitura: solo se refina y se hace la letra."""
-    if derive_stage_state(paths, "transcribe-piano-stem").status == StageStatus.NOT_APPLICABLE:
-        return ["refine-stems", "lyrics", "separate-others"]
-    return ["transcribe-piano-stem", "score", "refine-stems", "lyrics", "separate-others"]
+    """Lo que sigue a separate-stems: separar la voz (y enseguida su letra), la batería y "otros" con su curación;
+    recién después transcribir las notas de todas las pistas y, al final, la partitura. Sin voz no hay letra, sin
+    "otros" no hay nada que curar y, si el piano quedó vacío, no hay notas de dónde sacar la partitura."""
+    manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
+    has_vocals = manifest is None or any(stems.is_stem_audible(manifest, name) for name in ("vocals", "lead_vocals"))
+    steps = ["separate-vocals", *(["lyrics"] if has_vocals else []), "separate-drums"]
+    if derive_stage_state(paths, "separate-others").status != StageStatus.NOT_APPLICABLE:
+        steps.append("separate-others")
+    steps.append(TRACKS_TRANSCRIPTION_STAGE)
+    if derive_stage_state(paths, "transcribe-piano-stem").status != StageStatus.NOT_APPLICABLE:
+        steps.append("score")
+    return steps
 
 
 @dataclass(frozen=True)
@@ -224,8 +244,11 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
         return [paths.work_file], []
     if stage == "separate-stems":
         return [paths.stems_manifest_file], [paths.audio_file]
-    if stage == "refine-stems":
+    if stage in SPLIT_STAGES:
         return [paths.stems_manifest_file], [paths.audio_file]
+    if stage == TRACKS_TRANSCRIPTION_STAGE:
+        from zapada.tracks_transcription import expected_notes_files
+        return expected_notes_files(paths), [paths.stems_manifest_file, paths.curation_file]
     if stage == "lyrics":
         return [paths.lyrics_file], [paths.stem_file(stems.LEAD_VOCALS_STEM)]
     if stage == "separate-others":
@@ -251,10 +274,12 @@ REASON_OTHER_STEM_SILENT = "other-stem-silent"
 REASON_NO_MODE = "no-mode"
 REASON_NO_LEAD_VOCALS = "no-lead-vocals"
 REASON_LEAD_VOCALS_SILENT = "lead-vocals-silent"
+REASON_NO_AUDIBLE_TRACKS = "no-audible-tracks"
 
-
+# Etapa que separa cada pista madre en sus hijas (stems.SPLIT_SOURCES).
+SPLIT_STAGES = {"separate-vocals": "vocals", "separate-drums": "drums"}
 # Pasos que solo existen en una obra separada (banda con separación hecha o pedida).
-SEPARATED_STAGES = ("separate-stems", "refine-stems", "transcribe-piano-stem", "lyrics", "separate-others")
+SEPARATED_STAGES = (*SEPARATION_STAGES, TRACKS_TRANSCRIPTION_STAGE, "transcribe-piano-stem", "lyrics")
 
 
 def not_applicable_reason(paths: WorkPaths, stage: str, kind: MediaKind) -> str:
@@ -271,11 +296,9 @@ def not_applicable_reason(paths: WorkPaths, stage: str, kind: MediaKind) -> str:
     if stage in SEPARATED_STAGES and not mode:
         return REASON_NO_MODE
     if stage == "lyrics":
-        manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
-        if manifest is None or manifest.entry(stems.LEAD_VOCALS_STEM) is None:
-            return REASON_NO_LEAD_VOCALS
-        if not stems.is_stem_audible(manifest, stems.LEAD_VOCALS_STEM):
-            return REASON_LEAD_VOCALS_SILENT
+        reason = lyrics_block_reason(stems.read_manifest_or_none(paths.stems_manifest_file))
+        if reason:
+            return reason
     if stage == "transcribe-audio" and mode == MODE_BAND:
         return REASON_BAND_USES_STEM
     if stage == "transcribe-piano-stem":
@@ -286,6 +309,8 @@ def not_applicable_reason(paths: WorkPaths, stage: str, kind: MediaKind) -> str:
         manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
         if manifest is not None and not stems.is_stem_audible(manifest, stems.OTHERS_STEM):
             return REASON_OTHER_STEM_SILENT
+    if stage == TRACKS_TRANSCRIPTION_STAGE and paths.stems_manifest_file.is_file() and not stage_files(paths, stage)[0]:
+        return REASON_NO_AUDIBLE_TRACKS
     if kind == MediaKind.MIDI and stage == "transcribe-audio":
         return REASON_MIDI_NOTES
     if kind == MediaKind.SCORE and stage in ("transcribe-audio", "score"):
@@ -297,14 +322,30 @@ def not_applicable_reason(paths: WorkPaths, stage: str, kind: MediaKind) -> str:
     return ""
 
 
+def lyrics_block_reason(manifest: stems.StemsManifest | None) -> str:
+    """Por qué no hay letra que transcribir ("" si la puede haber): la voz quedó en silencio, o ya se separó y no dio
+    voz principal. Antes de separar la voz la letra está pendiente, no "n.a.": espera a separate-vocals."""
+    if manifest is None:
+        return ""
+    if manifest.entry("vocals") is not None and not stems.is_stem_audible(manifest, "vocals"):
+        return REASON_LEAD_VOCALS_SILENT
+    if manifest.entry(stems.LEAD_VOCALS_STEM) is None:
+        return REASON_NO_LEAD_VOCALS if manifest.is_split("vocals") else ""
+    if not stems.is_stem_audible(manifest, stems.LEAD_VOCALS_STEM):
+        return REASON_LEAD_VOCALS_SILENT
+    return ""
+
+
 def derive_stage_state(paths: WorkPaths, stage: str, kind: MediaKind = MediaKind.VIDEO) -> StageState:
     outputs, inputs = stage_files(paths, stage)
     existing = tuple(path for path in outputs if path.is_file())
     source = score_source(paths) if stage == "score" else ""
-    has_output = outputs[0].is_file() and (stage != "detect-mode" or bool(mode_value(read_work_document(paths))))
-    if has_output and stage == "refine-stems":
+    required_outputs = outputs[:expected_output_count(stage, outputs)]
+    has_output = bool(required_outputs) and all(path.is_file() for path in required_outputs)
+    has_output = has_output and (stage != "detect-mode" or bool(mode_value(read_work_document(paths))))
+    if has_output and stage in SPLIT_STAGES:
         manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
-        has_output = manifest is not None and manifest.is_refined()
+        has_output = manifest is not None and manifest.is_split(SPLIT_STAGES[stage])
     if not has_output:
         reason = not_applicable_reason(paths, stage, kind)
         has_score_notes = any(paths.notes_file(name).is_file() for name in SCORE_NOTE_SOURCES)
@@ -312,7 +353,7 @@ def derive_stage_state(paths: WorkPaths, stage: str, kind: MediaKind = MediaKind
                        or (reason == REASON_SCORE_NOTES and has_score_notes))
         return StageState(stage, StageStatus.NOT_APPLICABLE if reason else StageStatus.MISSING,
                           outputs=existing, note_source=source, is_provided=is_provided, reason=reason)
-    produced = outputs[0].stat().st_mtime
+    produced = min(path.stat().st_mtime for path in required_outputs)
     newer = next((path for path in inputs if path.is_file() and path.stat().st_mtime > produced), None)
     outdated_reason = ""
     if newer is None and stage == "lyrics" and is_lyrics_language_changed(paths):
@@ -320,6 +361,12 @@ def derive_stage_state(paths: WorkPaths, stage: str, kind: MediaKind = MediaKind
     return StageState(stage, StageStatus.OUTDATED if newer else StageStatus.DONE,
                       produced_at=datetime.fromtimestamp(produced), outputs=existing, newer_input=newer,
                       note_source=source, outdated_reason=outdated_reason)
+
+
+def expected_output_count(stage: str, outputs: list[Path]) -> int:
+    """Cuántas de las primeras salidas tienen que existir para dar el paso por hecho: la primera, salvo en
+    transcribe-tracks, que necesita las notas de todas sus partes (y su fecha es la de la más vieja)."""
+    return len(outputs) if stage == TRACKS_TRANSCRIPTION_STAGE else 1
 
 
 def is_lyrics_language_changed(paths: WorkPaths) -> bool:
@@ -353,9 +400,11 @@ def fetch_audio_is_ready(states: dict[str, StageState]) -> bool:
 
 
 def missing_requirements(stage: str, states: dict[str, StageState], scheduled: set[str]) -> list[str]:
-    """Pasos que faltan para poder correr `stage`; con requires_any, todos sus candidatos si no hay ninguno."""
+    """Pasos que faltan para poder correr `stage`; con requires_any, todos sus candidatos si no hay ninguno. Un paso
+    requerido que en esta obra no aplica (separate-others con "otros" en silencio) no falta: no hay nada que esperar."""
     definition = STAGES_BY_ID[stage]
     missing = [required for required in definition.requires if not is_satisfied(required, states, scheduled)
+               and states[required].status != StageStatus.NOT_APPLICABLE
                and not (required == "fetch" and definition.needs_only_audio and fetch_audio_is_ready(states))]
     if definition.requires_any and not any(is_satisfied(option, states, scheduled)
                                            for option in definition.requires_any):
@@ -407,10 +456,14 @@ def redo_impact(paths: WorkPaths, stage: str) -> RedoImpact:
     if stage == "separate-stems":
         audio = tuple(sorted(path for path in paths.stems_dir.glob(f"*.{stems.STEM_FORMAT}")))
         return RedoImpact(tuple(path for path in existing), audio)
-    if stage == "refine-stems":
-        refined = tuple(path for name in (*stems.STEMS_FROM_VOCALS, *stems.STEMS_FROM_DRUMS)
-                        if (path := paths.stem_file(name)).is_file())
-        return RedoImpact(tuple(existing), refined)
+    if stage in SPLIT_STAGES:
+        children = tuple(path for name in stems.STEM_CHILDREN[SPLIT_STAGES[stage]]
+                         if (path := paths.stem_file(name)).is_file())
+        return RedoImpact(tuple(existing), children)
+    if stage == TRACKS_TRANSCRIPTION_STAGE:
+        from zapada.tracks_transcription import expected_midi_files
+        written = [path for path in (*expected_midi_files(paths), paths.midi_dir / "tracks.json") if path.is_file()]
+        return RedoImpact(tuple(existing + written), ())
     if stage == "separate-others":
         generated = tuple(sorted((paths.stems_dir / "heads").rglob("*.flac"))) + tuple(
             sorted((paths.stems_dir / "folded").glob("*.flac")))
@@ -448,6 +501,8 @@ def stage_arguments(stage: str, paths: WorkPaths, document: dict, is_redo: bool)
         return arguments + (["--force"] if is_redo else [])
     if stage == "import-score":
         raise CodedError("score-file-required")
+    if stage == TRACKS_TRANSCRIPTION_STAGE and is_redo:
+        return [stage, str(paths.root), "--redo"]
     return [stage, str(paths.root)]
 
 

@@ -6,6 +6,10 @@ import math
 
 from PySide6.QtCore import QCoreApplication, QT_TRANSLATE_NOOP
 
+from zapada.app.data_names import head_name, instrument_name
+from zapada.app.track_visuals import track_label
+from zapada.track_notes import UNIT_SEPARATOR, is_curated_unit
+
 STAGE_LABELS = {
     "fetch": QT_TRANSLATE_NOOP("Pipeline", "Import"),
     "detect-mode": QT_TRANSLATE_NOOP("Pipeline", "Detect the kind of work"),
@@ -15,11 +19,13 @@ STAGE_LABELS = {
     "analyze": QT_TRANSLATE_NOOP("Pipeline", "Analyze spectrogram"),
     "score": QT_TRANSLATE_NOOP("Pipeline", "Generate score"),
     "import-score": QT_TRANSLATE_NOOP("Pipeline", "Import score"),
-    "refine-stems": QT_TRANSLATE_NOOP("Pipeline", "Separate vocals and drums"),
+    "separate-vocals": QT_TRANSLATE_NOOP("Pipeline", "Separate the lead and backing vocals"),
     "lyrics": QT_TRANSLATE_NOOP("Pipeline", "Transcribe the lyrics"),
+    "separate-drums": QT_TRANSLATE_NOOP("Pipeline", "Separate the drum kit"),
     "mix-proxy": QT_TRANSLATE_NOOP("Pipeline", "Optimize the mix"),
     "separate-others": QT_TRANSLATE_NOOP("Pipeline", "Separate the other instruments"),
     "transcribe-track": QT_TRANSLATE_NOOP("Pipeline", "Transcribe a part"),
+    "transcribe-tracks": QT_TRANSLATE_NOOP("Pipeline", "Transcribe the notes"),
     "export-video": QT_TRANSLATE_NOOP("Pipeline", "Export video"),
 }
 
@@ -92,11 +98,19 @@ GROUP_LABELS = {
     "detect-mode": QT_TRANSLATE_NOOP("Groups", "Detect the kind of work"),
     "separate-stems": QT_TRANSLATE_NOOP("Groups", "Separate instruments"),
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("Groups", "Transcribe the separated piano"),
-    "refine-stems": QT_TRANSLATE_NOOP("Groups", "Separate vocals and drums"),
+    "separate-vocals": QT_TRANSLATE_NOOP("Groups", "Separate the lead and backing vocals"),
     "lyrics": QT_TRANSLATE_NOOP("Groups", "Transcribe the lyrics"),
+    "separate-drums": QT_TRANSLATE_NOOP("Groups", "Separate the drum kit"),
     "separate-others": QT_TRANSLATE_NOOP("Groups", "Separate the other instruments"),
     "transcribe-track": QT_TRANSLATE_NOOP("Groups", "Transcribe a part"),
+    "transcribe-tracks": QT_TRANSLATE_NOOP("Groups", "Transcribe the notes"),
 }
+# Grupos de transcribe-tracks: uno por parte (`track:bass`), con sus pasos prefijados por la parte (`bass:transcribe`).
+PART_GROUP_PREFIX = "track:"
+PART_STEP_SEPARATOR = ":"
+# Motores de notas que nombra el evento subject (docs/formats.md): nombres propios, salvo los golpes de batería.
+ENGINE_NAMES = {"transkun": "Transkun", "swift-f0": "SwiftF0", "basic-pitch": "Basic Pitch"}
+DRUM_HITS_ENGINE = "drum-hits"
 
 # Títulos de los grupos de pasos (dicen lo que hizo el usuario): se guardan en inglés y se traducen al mostrarlos, así siguen el idioma vigente.
 REMAINING_STEPS_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Complete missing steps")
@@ -111,9 +125,47 @@ def stage_label(stage: str) -> str:
     return QCoreApplication.translate("Pipeline", STAGE_LABELS[stage]) if stage in STAGE_LABELS else stage
 
 
-def group_label(group: str) -> str:
-    """Fila de un grupo de pasos; un paso sin grupo (es su propio grupo) lleva su etiqueta de paso."""
+def group_label(group: str, subject: dict | None = None) -> str:
+    """Fila de un grupo de pasos; un paso sin grupo (es su propio grupo) lleva su etiqueta de paso, y el grupo de una
+    parte de transcribe-tracks, el nombre de la parte (con `subject`, el evento que dice qué instrumento lee)."""
+    if group.startswith(PART_GROUP_PREFIX):
+        return part_label(group.removeprefix(PART_GROUP_PREFIX), subject or {})
     return QCoreApplication.translate("Groups", GROUP_LABELS[group]) if group in GROUP_LABELS else step_label(group)
+
+
+def part_label(key: str, subject: dict) -> str:
+    """Una pista de stems.json por su nombre ("Bajo"); una unidad curada ("other/saxophone"), por el instrumento que
+    lee según su subject, o por su cabeza si todavía no llegó."""
+    if not is_curated_unit(key):
+        return track_label(key)
+    items = subject.get("items") or []
+    if subject.get("kind") == "instrument" and items:
+        return instrument_name(items[0])
+    return head_name(key.rsplit(UNIT_SEPARATOR, 1)[1])
+
+
+def format_subject(subject: dict) -> str:
+    """El evento subject de un paso en palabras: las pistas que saca ("Voz principal, Coros"), las cabezas de la
+    pasada ("Órgano, Violín (pasada 2 de 7)") o el instrumento y el motor que lo lee ("Bajo de 4 cuerdas · SwiftF0")."""
+    kind, items = subject.get("kind"), subject.get("items") or []
+    if kind == "tracks":
+        return ", ".join(track_label(item) for item in items)
+    if kind == "heads":
+        names = ", ".join(head_name(item) for item in items)
+        if subject.get("pass") is None or subject.get("passes") is None:
+            return names
+        return translate("Jobs", "{names} (pass {pass_number} of {passes})").format(
+            names=names, pass_number=subject["pass"], passes=subject["passes"])
+    if kind == "instrument" and items:
+        engine = engine_name(subject.get("engine", ""))
+        return "  ·  ".join(part for part in (instrument_name(items[0]), engine) if part)
+    return ""
+
+
+def engine_name(engine: str) -> str:
+    if engine == DRUM_HITS_ENGINE:
+        return translate("Jobs", "drum hits")
+    return ENGINE_NAMES.get(engine, engine)
 
 
 def stage_row_label(stage: str) -> str:
@@ -147,7 +199,10 @@ def job_title(stage: str, label: str) -> str:
 
 
 def step_label(step: str) -> str:
-    """Etiqueta traducida de un paso del protocolo; un id que la app no conoce se muestra tal cual."""
+    """Etiqueta traducida de un paso del protocolo; el de una parte (`bass:transcribe`) lleva la de su paso, y un id
+    que la app no conoce se muestra tal cual."""
+    if step not in STEP_LABELS and PART_STEP_SEPARATOR in step:
+        step = step.rsplit(PART_STEP_SEPARATOR, 1)[1]
     return QCoreApplication.translate("Steps", STEP_LABELS[step]) if step in STEP_LABELS else step
 
 

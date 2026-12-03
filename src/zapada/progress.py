@@ -23,8 +23,11 @@ from typing import TextIO
 from zapada.errors import ErrorInfo
 
 PREFIX = "@@zapada-progress "
-EVENTS = ("plan", "start", "progress", "done", "skip", "fail", "ready", "device")
+EVENTS = ("plan", "start", "progress", "done", "skip", "fail", "ready", "device", "subject")
 DEVICES = ("gpu", "cpu")
+# Qué nombra un evento `subject`: pistas (ids de stems.json), cabezas de la curación (ids de mega_model) o el
+# instrumento que se transcribe (id de track_notes), junto al motor que lo lee.
+SUBJECT_KINDS = ("tracks", "heads", "instrument")
 UNITS = ("bytes", "seconds", "frames", "segments", "blocks", "tiles", "sheets", "tracks")
 MIN_INTERVAL_SECONDS = 0.2
 RATE_SMOOTHING = 0.3
@@ -133,6 +136,19 @@ class ProgressReporter:
             raise ProtocolError(f"Procesador desconocido: {device}")
         self._write({"event": "device", "step": step, "device": device})
 
+    def subject(self, step: str, kind: str, items: Sequence[str], pass_number: int | None = None,
+                passes: int | None = None, engine: str = "") -> None:
+        """Qué saca o lee el paso (los instrumentos que separa, las cabezas de una pasada, el instrumento que
+        transcribe y con qué motor): la interfaz lo muestra en la fila del paso."""
+        if kind not in SUBJECT_KINDS:
+            raise ProtocolError(f"Tipo de sujeto desconocido: {kind}")
+        event = {"event": "subject", "step": step, "kind": kind, "items": list(items)}
+        if pass_number is not None and passes is not None:
+            event.update({"pass": pass_number, "passes": passes})
+        if engine:
+            event["engine"] = engine
+        self._write(event)
+
     def forward(self, event: dict) -> None:
         """Reenvía tal cual un evento que emitió otro proceso (por ejemplo el motor OMR): fetch lo anuncia en su plan."""
         self._write(event)
@@ -168,6 +184,10 @@ def describe_event(event: dict) -> str:
         return f"ready: {event['milestone']}"
     if kind == "device":
         return f"[{event['step']}] device: {event['device']}"
+    if kind == "subject":
+        passes = f" ({event['pass']}/{event['passes']})" if "pass" in event else ""
+        engine = f" [{event['engine']}]" if event.get("engine") else ""
+        return f"[{event['step']}] {event['kind']}: {', '.join(event['items'])}{passes}{engine}"
     if kind != "progress":
         suffix = f": {ErrorInfo.from_payload(event.get('error'))}" if kind == "fail" else ""
         return f"[{event['step']}] {kind}{suffix}"
@@ -203,6 +223,12 @@ def parse_line(line: str) -> dict | None:
         return event
     if not isinstance(event.get("step"), str):
         raise ProtocolError(f"El evento {event['event']} necesita el id del paso")
+    if event["event"] == "subject":
+        items = event.get("items")
+        if event.get("kind") not in SUBJECT_KINDS or not isinstance(items, list) or not all(
+                isinstance(item, str) for item in items):
+            raise ProtocolError(f"Sujeto inválido: {line[len(PREFIX):][:80]}")
+        return event
     if event["event"] == "device" and event.get("device") not in DEVICES:
         raise ProtocolError(f"Procesador inválido: {line[len(PREFIX):][:80]}")
     if event["event"] == "progress":

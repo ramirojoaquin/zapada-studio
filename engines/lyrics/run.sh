@@ -16,5 +16,5 @@ LYRICS_PY="${ZAPADA_LYRICS_PYTHON:-<ruta local>"
 [ $# -eq 1 ] || { echo "Uso: lyrics <carpeta-obra>" >&2; exit 1; }
 WORK_DIR="$(readlink -f "$1")"
 STEM="$WORK_DIR/Transcripcion/stems/lead_vocals.flac"
-[ -f "$STEM" ] || { echo "No existe $STEM: corré primero ./run.sh refine-stems" >&2; exit 1; }
+[ -f "$STEM" ] || { echo "No existe $STEM: corré primero ./run.sh separate-vocals" >&2; exit 1; }
 exec "$LYRICS_PY" "$ENGINE_DIR/transcribe_lyrics.py" "$WORK_DIR"

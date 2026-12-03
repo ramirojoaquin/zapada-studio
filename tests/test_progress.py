@@ -125,3 +125,19 @@ def test_bash_emitter_cli(capsys):
     assert parse_line(capsys.readouterr().out.strip()) == {"event": "fail", "step": "write-midi",
                                                               "error": {"code": "write-midi-failed", "params": {}, "detail": "no pudo"}}
     assert progress.main(["progress", "x"]) == 2
+
+
+def test_subject_names_what_a_step_separates_or_reads():
+    stream = io.StringIO()
+    reporter = ProgressReporter(stream)
+    reporter.subject("separate-others", "heads", ["organ", "violin"], 2, 7)
+    reporter.subject("bass:check-track", "instrument", ["bass-4-string"], engine="swift-f0")
+    events = read_events(stream)
+    assert events[0] == {"event": "subject", "step": "separate-others", "kind": "heads", "items": ["organ", "violin"],
+                         "pass": 2, "passes": 7}
+    assert events[1]["engine"] == "swift-f0" and "pass" not in events[1]
+    with pytest.raises(ProtocolError):
+        reporter.subject("x", "colors", ["red"])
+    with pytest.raises(ProtocolError):
+        parse_line(PREFIX + json.dumps({"event": "subject", "step": "x", "kind": "tracks", "items": "bass"}))
+    assert progress.describe_event(events[0]) == "[separate-others] heads: organ, violin (2/7)"

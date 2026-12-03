@@ -24,7 +24,7 @@ from zapada.app.step_groups import StepGroup, job_groups
 from zapada.errors import ErrorInfo
 from zapada.app.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.step_labels import (
-    byte_scale, format_bytes, format_clock, format_device, format_progress_detail, format_remaining, group_label, step_label,
+    byte_scale, format_bytes, format_clock, format_device, format_progress_detail, format_remaining, format_subject, step_label,
 )
 
 logger = logging.getLogger(__name__)
@@ -92,7 +92,13 @@ def step_detail(step: StepProgress, now: float) -> str:
 
 
 def group_detail(group: StepGroup, now: float) -> str:
-    """Detalle de una fila de grupo: los bytes de las descargas juntas, o el avance del paso que corre."""
+    """Detalle de una fila de grupo: lo que separa o lee (su subject), y los bytes de las descargas juntas o el avance
+    del paso que corre."""
+    subject = format_subject(group.subject)
+    return "  ·  ".join(part for part in (subject, group_progress_detail(group, now)) if part)
+
+
+def group_progress_detail(group: StepGroup, now: float) -> str:
     status = group.status
     if status == StepStatus.RUNNING:
         pooled = group.pooled_bytes()
@@ -163,7 +169,7 @@ class StepRow(QFrame):
                     step.duration(now), step.error)
 
     def refresh_group(self, group: StepGroup, now: float) -> None:
-        self._apply(group.status, group.fraction, group_label(group.id), group_detail(group, now),
+        self._apply(group.status, group.fraction, group.label, group_detail(group, now),
                     group.duration(now), group.error)
 
     def _apply(self, status: StepStatus, fraction: float | None, label: str, detail: str, duration: float | None,
@@ -195,7 +201,7 @@ class GroupRow(QFrame):
         self.setObjectName("GroupRow")
         self.group_id = group.id
         self.step_ids = [step.id for step in group.visible_steps]
-        self.header = StepRow(group.id, self, label=group_label(group.id))
+        self.header = StepRow(group.id, self, label=group.label)
         self.header.setObjectName("StepRow")
         self.expand_button = IconButton("ph.caret-down", size=22)
         self.expand_button.clicked.connect(self.toggle_expanded)
