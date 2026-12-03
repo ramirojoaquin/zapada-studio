@@ -71,9 +71,10 @@ FFMPEG_LOG_LINES = 20
 RESULT_POLL_SECONDS = 0.5
 # Búfer compartido: cuadros en vuelo por proceso de dibujo (uno dibujándose y otro esperando turno para el pipe).
 SLOTS_PER_WORKER = 3
-# Procesos de dibujo: medido en docs/app.md (un cuadro de 1080p cuesta de 3 a 6 ms por visor y el encoder pide de
-# 150 a 190 cuadros por segundo), más procesos no aceleran porque el cuello es el encoder.
-MAX_FRAME_WORKERS = 3
+# Procesos de dibujo: medido en docs/app.md ("Exportar video"). Un cuadro de 1080p cuesta de 3 a 6 ms por visor y el
+# pipe al encoder llega a unos 185 cuadros por segundo; con 2 procesos BAND sale igual de rápido que con 3 o 4 y con
+# 360 MB menos de RAM, porque el cuello es el pipe y el encoder.
+MAX_FRAME_WORKERS = 2
 
 
 class ExportCancelled(Exception):
