@@ -503,3 +503,17 @@ def test_refreshing_the_work_keeps_the_lane_height_and_the_headers(qtbot, window
     assert lanes.lane_height() == 97 and lanes.height_slider.value() == 97
     assert lanes.headers == before and all(lanes.headers[track] is before[track] for track in before)
     assert all(lanes.headers[lane.track].lane is lane for lane in lanes.canvas.lanes)
+
+
+def test_opening_another_work_resets_the_time_view_the_height_and_follow(qtbot, window, band_work, tmp_path):
+    open_band_work(qtbot, window, band_work)
+    lanes = multitrack(window)
+    lanes.set_following(False)
+    lanes.set_lane_height(120)
+    lanes.canvas.zoom(4.0)
+    assert lanes.canvas.time_view.shown_seconds() < SECONDS - 1
+    window.work_view.multitrack.open_work(window.work_view.paths)
+    QApplication.processEvents()
+    assert lanes.is_following()
+    assert lanes.canvas.time_view.seconds == 0.0 and lanes.canvas.time_view.start == 0.0
+    assert lanes.lane_height() != 120

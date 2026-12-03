@@ -188,6 +188,7 @@ class MultitrackSection(QObject):
 
     def open_work(self, paths: WorkPaths) -> None:
         self.close_work()
+        self.view.reset_view()
         self.paths = paths
         self.refresh_work()
 

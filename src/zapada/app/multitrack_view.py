@@ -508,6 +508,14 @@ class MultitrackView(QWidget):
         self._on_view_changed()
         self.canvas.update()
 
+    def reset_view(self) -> None:
+        """Una obra abre con toda la obra a lo ancho, el alto repartido y siguiendo al cabezal (no se guardan)."""
+        self._is_height_fitted = True
+        self.set_following(True)
+        self.canvas.set_scroll(0)
+        self.show_whole_work()
+        self._relayout()
+
     def is_following(self) -> bool:
         return self.follow_chip.isChecked()
 
