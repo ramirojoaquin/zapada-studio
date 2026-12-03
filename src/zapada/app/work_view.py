@@ -205,6 +205,7 @@ class WorkView(QWidget):
         self.split_save_timer.setInterval(SPLIT_SAVE_DELAY_MS)
         self.split_save_timer.timeout.connect(self._save_view_settings)
         self.sidebar = Sidebar()
+        self._is_sidebar_adjusting = False
         self._build_layout()
         self._build_hand_editing()
         self._connect_signals()
@@ -247,7 +248,7 @@ class WorkView(QWidget):
             self.sidebar.add_page(key, icon_name, title, page,
                                   lambda action_id=action_id: translated(SHORTCUTS_BY_ID[action_id].label))
         self.sidebar.show_page(self.settings.sidebar_page if self.settings.sidebar_page in self.sidebar.pages()
-                               else "markers")
+                               else "tracks")
         self.sidebar.set_collapsed(self.settings.sidebar_collapsed, is_animated=False)
         self.sidebar.set_page_available("tracks", self.mix.is_available())
         self.center = QWidget()
@@ -382,8 +383,7 @@ class WorkView(QWidget):
         self.queue.job_added.connect(self._refresh_missing_steps)
         self.queue.job_added.connect(self._refresh_transcriptions)
         self.queue.job_changed.connect(self._refresh_transcriptions)
-        self.mix.availability_changed.connect(lambda is_available: self.sidebar.set_page_available("tracks",
-                                                                                                   is_available))
+        self.mix.availability_changed.connect(self._on_tracks_availability_changed)
         self.mix.page_requested.connect(self.sidebar.show_page)
         self.mix.notes_requested.connect(self.show_track_notes)
         self.mix.transcribe_requested.connect(self.stage_slots.transcribe)
@@ -1220,7 +1220,19 @@ class WorkView(QWidget):
         self.state_changed.emit()
 
     def _on_sidebar_page(self, page: str) -> None:
-        self.settings.sidebar_page = page
+        if not self._is_sidebar_adjusting:
+            self.settings.sidebar_page = page
+
+    def _on_tracks_availability_changed(self, is_available: bool) -> None:
+        """La obra pasó a tener (o dejó de tener) varias pistas. Con Pistas disponible y sin una sección elegida a mano
+        queda abierto Pistas (la de omisión); lo que el sistema mueve solo no cuenta como elección de la persona."""
+        self._is_sidebar_adjusting = True
+        try:
+            self.sidebar.set_page_available("tracks", is_available)
+            if is_available and not self.settings.has_sidebar_page:
+                self.sidebar.show_page("tracks")
+        finally:
+            self._is_sidebar_adjusting = False
 
     # Fuentes de notas.
 
