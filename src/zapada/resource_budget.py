@@ -36,6 +36,13 @@ RAMP_SECONDS = 45.0
 # Variable con la que el modo manual fija las cabezas por pasada del Mega a las 8 de siempre (el automático las calcula).
 MEGA_PASS_SIZE_ENV = "ZAPADA_MEGA_PASS_SIZE"
 MANUAL_MEGA_PASS_SIZE = 8
+# Partes de CPU de transcribe-tracks a la vez: el modo manual fija las 3 de siempre (tracks_transcription.
+# CPU_PARALLEL_PARTS); el automático las calcula con pick_track_parts y las pasa en esta variable.
+TRACK_PARTS_ENV = "ZAPADA_TRACK_PARTS"
+MANUAL_TRACK_PARTS = 3
+MAX_TRACK_PARTS = 6
+# RAM que suma cada parte de CPU en marcha (SwiftF0, Basic Pitch, golpes) sobre la base del paso.
+TRACK_PART_RAM_MB = 600
 MEMINFO = Path("/proc/meminfo")
 
 
@@ -53,7 +60,9 @@ GPU_STEP_COSTS: dict[str, StepCost] = {
     # En el peor caso (el tramo dudoso se separa con BS-Roformer-SW); con CLAP claro no pasa de unos MB.
     "detect-mode": StepCost(vram_mb=3100, ram_mb=2400),
     "separate-stems": StepCost(vram_mb=3100, ram_mb=2400),
-    "refine-stems": StepCost(vram_mb=4000, ram_mb=2500),
+    "separate-vocals": StepCost(vram_mb=4000, ram_mb=1800),
+    "separate-drums": StepCost(vram_mb=1600, ram_mb=1800),
+    "transcribe-tracks": StepCost(vram_mb=1600, ram_mb=2200),
     "separate-others": StepCost(vram_mb=3000, ram_mb=2200),
     "lyrics": StepCost(vram_mb=3800, ram_mb=4500),
     "transcribe-audio": StepCost(vram_mb=1600, ram_mb=2200),
@@ -67,7 +76,7 @@ CPU_STEP_COST = StepCost(ram_mb=1500, cores=CORES_PER_CPU_JOB)
 # Un paso de IA que corre en CPU: sus hilos (device.cpu_thread_count) y la RAM medida en CPU (docs/app.md).
 # RAM pico medida de cada paso de IA con ZAPADA_DEVICE=cpu (excerpt de 60 s)
 CPU_AI_STEP_RAM_MB: dict[str, int] = {
-    "detect-mode": 1400, "separate-stems": 2700, "refine-stems": 3300, "separate-others": 3200,
+    "detect-mode": 1400, "separate-stems": 2700, "separate-vocals": 3300, "separate-drums": 3300, "transcribe-tracks": 1800, "separate-others": 3200,
     "lyrics": 5800, "transcribe-audio": 1800, "transcribe-piano-stem": 1800, "transcribe-track": 1800,
 }
 DEFAULT_CPU_AI_RAM_MB = 4000
@@ -140,6 +149,14 @@ def step_cost(stage: str, is_gpu_resource: bool, is_on_cpu: bool) -> StepCost:
         return gpu_cost
     return StepCost(ram_mb=CPU_AI_STEP_RAM_MB.get(stage, DEFAULT_CPU_AI_RAM_MB), cores=device.cpu_thread_count())
 
+
+
+def pick_track_parts(machine: Machine, base_ram_mb: int) -> int:
+    """Cuántas partes de CPU de transcribe-tracks corren a la par: las que caben en los núcleos físicos (un motor de
+    CPU ya usa varios hilos) y en la RAM disponible, entre 1 y MAX_TRACK_PARTS."""
+    by_cores = machine.physical_cores // CORES_PER_CPU_JOB
+    by_ram = (machine.free_ram_mb - RAM_MARGIN_MB - base_ram_mb) // TRACK_PART_RAM_MB
+    return max(1, min(MAX_TRACK_PARTS, by_cores, by_ram))
 
 
 def vram_needed_mb(stage: str) -> int:

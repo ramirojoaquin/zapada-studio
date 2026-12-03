@@ -369,10 +369,14 @@ def test_las_pistas_de_una_obra_se_transcriben_de_a_una_y_en_cpu(cola_sin_proces
 
 def test_transcribir_una_pista_espera_a_la_separacion_de_su_obra(cola_sin_procesos, tmp_path):
     cola = cola_sin_procesos
-    refinado = encolar(cola, tmp_path, "refine-stems")
+    # Ninguna lectura de notas arranca hasta que termina toda la separación, curación de Otros incluida.
+    bateria_separada = encolar(cola, tmp_path, "separate-drums")
+    otros = encolar(cola, tmp_path, "separate-others")
     bateria = cola.enqueue_track_transcription(tmp_path, "drums", "drum-kit", "Drums")
     assert bateria.status == JobStatus.QUEUED
-    cola._finish(refinado, JobStatus.DONE, 0)
+    cola._finish(bateria_separada, JobStatus.DONE, 0)
+    assert bateria.status == JobStatus.QUEUED
+    cola._finish(otros, JobStatus.DONE, 0)
     assert bateria.status == JobStatus.RUNNING
 
 
@@ -403,3 +407,13 @@ def test_la_guitarra_va_con_transkun_y_ocupa_la_gpu_y_el_bajo_no(cola_sin_proces
     assert estados(piano, guitarra, bajo) == [JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.RUNNING]
     cola._finish(piano, JobStatus.DONE, 0)
     assert guitarra.status == JobStatus.RUNNING
+
+
+def test_el_sujeto_de_un_paso_queda_en_el_modelo_sin_cambiar_su_estado():
+    job = Job(1, "Separar", ["separate-others"], status=JobStatus.RUNNING)
+    plan(job, ("separate-others", 1))
+    apply_event(job, evento(event="subject", step="separate-others", kind="heads", items=["organ"],
+                            **{"pass": 1, "passes": 7}), 1.0)
+    paso = job.step("separate-others")
+    assert paso.subject == {"kind": "heads", "items": ["organ"], "pass": 1, "passes": 7}
+    assert paso.status == StepStatus.PENDING

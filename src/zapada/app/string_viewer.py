@@ -148,6 +148,13 @@ class Board:
         return (self.fret_line_x(fret - 1) + self.fret_line_x(fret)) / 2
 
 
+LOADING_STATUS, FAILED_STATUS, NO_NOTES_STATUS = "loading", "failed", "no-notes"
+
+
+class StringSceneError(ValueError):
+    """Las notas de la escena no coinciden con su afinación."""
+
+
 @dataclass
 class StringScene:
     """Lo que la vista de obra le da a la escena para una parte (ver `StringViewerScene.set_string_scene`)."""
@@ -204,6 +211,7 @@ class StringViewerScene:
         self.clock = clock
         self.kind = kind
         self.scene = StringScene()
+        self.status = ""
         self.labels = FINGERS
         self.lane = STRUM_LANE if kind == UKULELE_KIND else NOTE_LANE if kind == BOWED_KIND else TABLATURE_LANE
         self.is_compact = False
@@ -319,7 +327,56 @@ class StringViewerScene:
 
     # Dibujo.
 
+    def describe_state(self) -> str:
+        notes = self.scene.notes
+        top = int(notes.strings.max()) if len(notes) else -1
+        return f"visor {self.kind}, afinación {self.scene.tuning}, {len(notes)} notas, cuerda máxima {top}"
+
+    def _check_scene(self) -> None:
+        """Las notas tienen que caer en las cuerdas de la afinación de la escena; si no, es un error de datos."""
+        notes = self.scene.notes
+        if len(notes) and int(notes.strings.max()) >= len(self.scene.tuning):
+            raise StringSceneError(f"las notas usan la cuerda {int(notes.strings.max())} y la afinación tiene "
+                                   f"{len(self.scene.tuning)} cuerdas")
+
+    def set_status(self, status: str) -> None:
+        """Por qué el visor no tiene notas que mostrar: leyéndose (`LOADING_STATUS`), no se pudieron leer
+        (`FAILED_STATUS`) o la parte no tiene (`NO_NOTES_STATUS`); vacío dibuja el diapasón."""
+        if status != self.status:
+            self.status = status
+            self.update()
+
+    def _status_lines(self) -> tuple[tuple[str, str], ...]:
+        """Los renglones del estado vacío: el primero en el título, el siguiente (qué hacer) más tenue."""
+        if self.status == LOADING_STATUS:
+            return ((translate("WorkView", "Loading notes..."), "title"),)
+        if self.status == FAILED_STATUS:
+            return ((translate("WorkView", "Could not load the notes."), "title"),)
+        instrument = {GUITAR_KIND: translate("StringViewer", "guitar"), BASS_KIND: translate("StringViewer", "bass"),
+                      UKULELE_KIND: translate("StringViewer", "ukulele"),
+                      BOWED_KIND: translate("StringViewer", "violin")}[self.kind]
+        return ((translate("StringViewer", "This part has no {instrument} notes.").format(instrument=instrument),
+                 "title"),
+                (translate("StringViewer", "Choose the {instrument} part or transcribe it from the Part menu.").format(
+                    instrument=instrument), "caption"))
+
+    def _paint_empty(self, batch: QuadBatch, renderer) -> None:
+        """El estado vacío, centrado: dice qué falta y qué hacer, en vez de un lienzo vacío o un error por cuadro."""
+        ratio = self.devicePixelRatioF()
+        top = self.height() / 2 - 20
+        for text, style in self._status_lines():
+            atlas, color = (self._title, theme.TEXT_MUTED) if style == "title" else (self._caption, theme.TEXT_FAINT)
+            width = atlas.entry(text, color, ratio).logical_width
+            atlas.add_text(batch, text, max(8.0, (self.width() - width) / 2), top, color, ratio)
+            top += 24
+        for atlas in self._atlases():
+            atlas.register(renderer)
+
     def paint_scene(self, batch: QuadBatch, renderer) -> None:
+        if self.status or not self.scene.tuning:
+            self._paint_empty(batch, renderer)
+            return
+        self._check_scene()
         ratio = self.devicePixelRatioF()
         now = self.clock.now()
         notes = self.scene.notes
@@ -848,6 +905,10 @@ class StringViewerWidget(StringViewerScene, RhiCanvas):
 
     def sizeHint(self) -> QSize:
         return QSize(1100, 420)
+
+    def set_string_scene(self, scene: StringScene) -> None:
+        StringViewerScene.set_string_scene(self, scene)
+        self.clear_render_error()
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
         lane = self.lane_rect()

@@ -27,17 +27,17 @@ def make_band_work(tmp_path, lead_vocals_dbfs=-20.0, with_lead_vocals=True, mode
     return paths
 
 
-def test_lyrics_runs_last_after_the_refinement_on_the_gpu():
+def test_lyrics_runs_as_soon_as_the_lead_vocals_exist_on_the_gpu():
     order = [stage.id for stage in pipeline.STAGES]
-    assert order.index("lyrics") > order.index("refine-stems")
-    assert pipeline.STAGES_BY_ID["lyrics"].requires == ("refine-stems",)
+    assert order.index("lyrics") == order.index("separate-vocals") + 1
+    assert pipeline.STAGES_BY_ID["lyrics"].requires == ("separate-vocals",)
     assert pipeline.STAGES_BY_ID["lyrics"].resource == pipeline.Resource.GPU
 
 
-def test_after_the_separation_lyrics_goes_between_refine_stems_and_separate_others(tmp_path):
+def test_after_the_separation_lyrics_goes_right_after_the_vocals(tmp_path):
     paths = make_band_work(tmp_path)
-    assert pipeline.steps_after_separation(paths)[-3:] == ["refine-stems", "lyrics", "separate-others"]
-    assert pipeline.SEPARATION_STEPS[-3:] == ("refine-stems", "lyrics", "separate-others")
+    assert pipeline.steps_after_separation(paths)[:3] == ["separate-vocals", "lyrics", "separate-drums"]
+    assert pipeline.SEPARATION_STEPS[1:4] == ("separate-vocals", "lyrics", "separate-drums")
 
 
 def test_lyrics_is_missing_with_an_audible_lead_vocals_track(tmp_path):
@@ -69,14 +69,14 @@ def test_lyrics_is_not_applicable_without_separation(tmp_path):
     assert pipeline.derive_stage_state(paths, "lyrics").reason == pipeline.REASON_MODE_NO_SEPARATION
 
 
-def test_lyrics_waits_for_the_refinement_in_the_plan(tmp_path):
+def test_lyrics_waits_for_the_vocals_split_in_the_plan(tmp_path):
     paths = make_band_work(tmp_path)
     states = pipeline.derive_stage_states(paths)
     assert pipeline.missing_requirements("lyrics", states, set()) == []
     unrefined = make_band_work(tmp_path / "again", with_lead_vocals=False)
     write_manifest(unrefined.stems_manifest_file, StemsManifest(44100, [StemEntry("piano", "piano.flac", "m", -28.0)]))
     states = pipeline.derive_stage_states(unrefined)
-    assert pipeline.missing_requirements("lyrics", states, set()) == ["refine-stems"]
+    assert pipeline.missing_requirements("lyrics", states, set()) == ["separate-vocals"]
 
 
 def test_lyrics_output_is_backed_up_when_redone(tmp_path):

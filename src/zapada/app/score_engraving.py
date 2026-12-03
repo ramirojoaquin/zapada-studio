@@ -6,6 +6,8 @@ admite, así que se lo reemplaza por un grupo escalado; el color de la tinta se 
 from __future__ import annotations
 
 import re
+import tempfile
+import xml.etree.ElementTree as ElementTree
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -71,6 +73,7 @@ class EngravedScore:
     timemap: tuple[dict, ...]
     layout: str
     transpose: int
+    part_indices: tuple[int, ...] | None = None
 
 
 def build_options(layout: str, transpose: int, header: str = "none") -> dict:
@@ -184,9 +187,36 @@ def engrave_cover(musicxml: Path, ink: str) -> PageLayout:
     return _parse_page(toolkit.renderToSVG(1), ink, Path(musicxml).name)
 
 
-def engrave(musicxml: Path, layout: str, transpose: int, ink: str) -> EngravedScore:
-    """Carga la partitura y la dibuja entera: todas las páginas (o la tira) y el mapa de tiempos."""
-    toolkit, page_count = _load_toolkit(musicxml, build_options(layout, transpose))
+def select_parts(musicxml: Path, indices: tuple[int, ...]) -> bytes:
+    """El MusicXML con solo las partes de esos índices (0 es la primera `<part>`). Una llave de piano se conserva
+    solo si quedan sus dos pentagramas."""
+    tree = ElementTree.parse(musicxml)
+    root = tree.getroot()
+    parts = root.findall("part")
+    keep = {parts[index].get("id") for index in indices if index < len(parts)}
+    part_list = root.find("part-list")
+    for part in parts:
+        if part.get("id") not in keep:
+            root.remove(part)
+    for entry in list(part_list):
+        if entry.tag == "score-part" and entry.get("id") not in keep:
+            part_list.remove(entry)
+        elif entry.tag == "part-group" and len(keep) < 2:
+            part_list.remove(entry)
+    return ElementTree.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
+def engrave(musicxml: Path, layout: str, transpose: int, ink: str, part_indices: tuple[int, ...] | None = None
+            ) -> EngravedScore:
+    """Carga la partitura y la dibuja entera: todas las páginas (o la tira) y el mapa de tiempos. Con
+    `part_indices` dibuja solo esas partes."""
+    if part_indices is None:
+        toolkit, page_count = _load_toolkit(musicxml, build_options(layout, transpose))
+    else:
+        with tempfile.TemporaryDirectory() as folder:
+            filtered = Path(folder) / Path(musicxml).name
+            filtered.write_bytes(select_parts(musicxml, part_indices))
+            toolkit, page_count = _load_toolkit(filtered, build_options(layout, transpose))
     pages = tuple(_parse_page(toolkit.renderToSVG(number), ink, Path(musicxml).name) for number in range(1, page_count + 1))
     timemap = toolkit.renderToTimemap({"includeMeasures": True, "includeRests": False})
-    return EngravedScore(pages, tuple(timemap), layout, transpose)
+    return EngravedScore(pages, tuple(timemap), layout, transpose, part_indices)

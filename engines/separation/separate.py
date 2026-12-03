@@ -1,11 +1,12 @@
 """Separa los instrumentos de una obra con audio-separator (corre en el entorno de <ruta local>).
 
-Cuatro comandos:
+Cinco comandos:
   mix <audio> <carpeta-pistas>       BS-Roformer-SW sobre la mezcla (voz, batería, bajo, guitarra, piano, otros).
                                      Escribe las 6 pistas FLAC y stems.json (etapa separate-stems).
-  refine <carpeta-pistas>            Karaoke sobre la voz (principal y coros) y DrumSep sobre la batería (bombo, caja,
-                                     toms, hi-hat, ride, crash); suma sus pistas a stems.json (etapa refine-stems).
-                                     Un modelo no corre si su pista de entrada es silenciosa.
+  vocals <carpeta-pistas>            Karaoke sobre la voz (principal y coros); suma sus pistas a stems.json (etapa
+                                     separate-vocals). No corre si la voz es silenciosa.
+  drums <carpeta-pistas>             DrumSep sobre la batería (bombo, caja, toms, hi-hat, ride, crash); suma sus
+                                     pistas a stems.json (etapa separate-drums). No corre si la batería es silenciosa.
   excerpt <audio> <inicio> <segundos> <salida.json>
                                      Solo BS-Roformer-SW sobre un tramo corto y la energía de cada pista (la
                                      comprobación de piano solo de la detección del modo).
@@ -34,6 +35,7 @@ import tempfile
 import threading
 import time
 from collections.abc import Callable, Iterable, Iterator
+from dataclasses import dataclass
 from importlib import metadata
 from pathlib import Path
 
@@ -47,8 +49,8 @@ from zapada.model_downloads import ensure_model_files, missing_model_files, mode
 from zapada.resource_budget import vram_needed_mb
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.stems import (
-    SILENCE_DBFS, SKIP_SILENT_DRUMS, SKIP_SILENT_VOCALS, STEM_FORMAT, STEMS_FROM_MIX, StemEntry, StemsManifest,
-    is_stem_audible, read_manifest, write_manifest,
+    SILENCE_DBFS, SKIP_SILENT_DRUMS, SKIP_SILENT_VOCALS, STEM_CHILDREN, STEM_FORMAT, STEMS_FROM_MIX, StemEntry,
+    StemsManifest, is_stem_audible, read_manifest, write_manifest,
 )
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -73,15 +75,32 @@ VOCALS_STEM_NAMES = {"vocals": "lead_vocals", "instrumental": "backing_vocals"}
 DRUMS_STEM_NAMES = {"kick": "kick", "snare": "snare", "toms": "toms", "hh": "hi_hat", "ride": "ride", "crash": "crash"}
 VRAM_SAMPLE_SECONDS = 0.3
 MIX_GROUP = "separate-stems"
-REFINE_GROUP = "refine-stems"
 MIX_PLAN = (PlannedStep("download-model", 2, MIX_GROUP), PlannedStep("check-memory", 1, MIX_GROUP),
             PlannedStep("separate-mix", 8, MIX_GROUP), PlannedStep("write-stems", 1, MIX_GROUP))
-# Modelos de refine-stems: paso, modelo, pista que separa, nombres de sus pistas y motivo si se salta.
-REFINE_MODELS = (("separate-vocals", VOCALS_MODEL, "vocals", VOCALS_STEM_NAMES, SKIP_SILENT_VOCALS),
-                 ("separate-drums", DRUMS_MODEL, "drums", DRUMS_STEM_NAMES, SKIP_SILENT_DRUMS))
-REFINE_PLAN = (PlannedStep("download-model", 2, REFINE_GROUP), PlannedStep("check-memory", 1, REFINE_GROUP),
-               PlannedStep("separate-vocals", 10, REFINE_GROUP), PlannedStep("separate-drums", 5, REFINE_GROUP),
-               PlannedStep("write-stems", 1, REFINE_GROUP))
+
+
+@dataclass(frozen=True)
+class SplitModel:
+    """Una separación de una pista madre en sus hijas: su etapa (que es también el id del grupo y de su paso del
+    modelo), el modelo, la pista que separa, el nombre de sus pistas y el motivo con que se salta si está en silencio."""
+
+    stage: str
+    model: str
+    source: str
+    names: dict[str, str]
+    skip_reason: str
+    weight: float
+
+    @property
+    def plan(self) -> tuple[PlannedStep, ...]:
+        return (PlannedStep("download-model", 2, self.stage), PlannedStep("check-memory", 1, self.stage),
+                PlannedStep(self.stage, self.weight, self.stage), PlannedStep("write-stems", 1, self.stage))
+
+
+SPLIT_MODELS = {
+    "vocals": SplitModel("separate-vocals", VOCALS_MODEL, "vocals", VOCALS_STEM_NAMES, SKIP_SILENT_VOCALS, 10),
+    "drums": SplitModel("separate-drums", DRUMS_MODEL, "drums", DRUMS_STEM_NAMES, SKIP_SILENT_DRUMS, 5),
+}
 
 
 OTHERS_GROUP = "separate-others"
@@ -273,6 +292,7 @@ def run_mix(audio: Path, stems_dir: Path) -> int:
     reporter.plan(MIX_PLAN)
     download_models(reporter, [MODEL_IDS[MIX_MODEL]])
     reporter.device("separate-mix", device_label())
+    reporter.subject("separate-mix", "tracks", STEMS_FROM_MIX)
     with reporter.step("check-memory"):
         require_gpu_memory(vram_needed_mb("separate-stems"))
     stems_dir.mkdir(parents=True, exist_ok=True)
@@ -294,47 +314,53 @@ def run_mix(audio: Path, stems_dir: Path) -> int:
     return 0
 
 
-def run_refine(stems_dir: Path) -> int:
-    """Karaoke sobre la voz y DrumSep sobre la batería de una obra ya separada, y los suma a stems.json. Un modelo
-    cuya pista de entrada es silenciosa no corre: queda anotado en `skipped_models` con el motivo."""
-    manifest = read_manifest(stems_dir / "stems.json")
+def run_split(stems_dir: Path, source: str) -> int:
+    """Karaoke sobre la voz o DrumSep sobre la batería de una obra ya separada, y suma sus pistas a stems.json. Si
+    la pista madre es silenciosa el modelo no corre: queda anotado en `skipped_models` con el motivo. En los dos
+    casos la madre queda en `split` (el paso está hecho)."""
+    split = SPLIT_MODELS[source]
+    manifest_path = stems_dir / "stems.json"
+    manifest = read_manifest(manifest_path)
     reporter = ProgressReporter()
-    reporter.plan(REFINE_PLAN)
-    pending = []
-    manifest.skipped_models = {}
-    for step, model, source, names, reason in REFINE_MODELS:
-        if is_stem_audible(manifest, source):
-            pending.append((step, model, source, names))
-        else:
-            manifest.skipped_models[model] = reason
-            reporter.skip(step)
-    download_models(reporter, [MODEL_IDS[model] for _, model, _, _ in pending])
-    if pending:
-        reporter.device(pending[0][0], device_label())
-    with reporter.step("check-memory"):
-        if pending:
-            require_gpu_memory(vram_needed_mb("refine-stems"))
-    work_dir = Path(tempfile.mkdtemp(prefix=".refining-", dir=stems_dir))
-    started = time.perf_counter()
+    reporter.plan(split.plan)
+    reporter.subject(split.stage, "tracks", STEM_CHILDREN[source])
+    is_audible = is_stem_audible(manifest, source)
+    produced: list[tuple[dict[str, Path], str]] = []
     peak = 0.0
+    started = time.perf_counter()
+    work_dir = Path(tempfile.mkdtemp(prefix=f".{split.stage}-", dir=stems_dir))
     try:
-        produced = []
-        with VramPeak() as vram:
-            for step, model, source, names in pending:
-                produced.append((run_model(reporter, step, model, stems_dir / f"{source}.{STEM_FORMAT}", work_dir,
-                                           names, manifest.timings_seconds, pass_count(model)), model))
-            peak = float(vram.peak)
+        if is_audible:
+            download_models(reporter, [MODEL_IDS[split.model]])
+            reporter.device(split.stage, device_label())
+            with reporter.step("check-memory"):
+                require_gpu_memory(vram_needed_mb(split.stage))
+            with VramPeak() as vram:
+                timings: dict[str, float] = {}
+                produced.append((run_model(reporter, split.stage, split.model, stems_dir / f"{source}.{STEM_FORMAT}",
+                                           work_dir, split.names, timings, pass_count(split.model)), split.model))
+                peak = float(vram.peak)
+        else:
+            for planned in split.plan[:-1]:
+                reporter.skip(planned.id)
         with reporter.step("write-stems"):
-            replaced = {name for stems, _ in produced for name in stems}
+            # Se relee: la otra separación (voz o batería) pudo escribir el manifiesto mientras este modelo corría.
+            manifest = read_manifest(manifest_path)
+            replaced = set(STEM_CHILDREN[source])
             manifest.stems = [stem for stem in manifest.stems if stem.name not in replaced]
-            manifest.peak_vram_mb = max(manifest.peak_vram_mb, peak)
-            add_stems(manifest, stems_dir, produced)
-            manifest.is_refined_marked = True
-            write_manifest(stems_dir / "stems.json", manifest)
+            if is_audible:
+                manifest.skipped_models.pop(split.model, None)
+                manifest.timings_seconds.update(timings)
+                manifest.peak_vram_mb = max(manifest.peak_vram_mb, peak)
+                add_stems(manifest, stems_dir, produced)
+            else:
+                manifest.skipped_models[split.model] = split.skip_reason
+            manifest.mark_split(source)
+            write_manifest(manifest_path, manifest)
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
-    print(f"Refinado: {time.perf_counter() - started:.1f} s, tiempos {manifest.timings_seconds}, omitidos "
-          f"{manifest.skipped_models}, pico de GPU {peak} MB", file=sys.stderr)
+    print(f"{split.stage}: {time.perf_counter() - started:.1f} s, omitidos {manifest.skipped_models}, "
+          f"pico de GPU {peak} MB, pico de RAM {peak_rss_mb()} MB", file=sys.stderr)
     return 0
 
 
@@ -498,6 +524,7 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
                 if stem == OTHERS_STEM:
                     other_input_db = input_db
                 for batch in chunked(names, pass_size):
+                    reporter.subject("separate-others", "heads", batch, done + 1, passes_total)
                     heads.update(run_pass(model, batch, stem, mix, input_db, stems_dir, th))
                     done += 1
                     reporter.update("separate-others", done, passes_total, "blocks")
@@ -575,8 +602,8 @@ def main() -> int:
     mix = commands.add_parser("mix")
     mix.add_argument("audio", type=Path)
     mix.add_argument("stems_dir", type=Path)
-    refine = commands.add_parser("refine")
-    refine.add_argument("stems_dir", type=Path)
+    for source in SPLIT_MODELS:
+        commands.add_parser(source).add_argument("stems_dir", type=Path)
     others = commands.add_parser("others")
     others.add_argument("stems_dir", type=Path)
     # Solo desarrollo: fuentes extra (STEM=ARCHIVO) para reproducir curated.json de Tango; la app no las pasa.
@@ -590,8 +617,8 @@ def main() -> int:
     prepare_device()
     if args.command == "mix":
         return run_mix(args.audio, args.stems_dir)
-    if args.command == "refine":
-        return run_refine(args.stems_dir)
+    if args.command in SPLIT_MODELS:
+        return run_split(args.stems_dir, args.command)
     if args.command == "others":
         return run_others(args.stems_dir, parse_extra_sources(args.extra_source))
     return run_excerpt(args.audio, args.start, args.seconds, args.output)

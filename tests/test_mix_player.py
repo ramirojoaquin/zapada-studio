@@ -310,3 +310,96 @@ def test_the_real_mixer_process_starts_loads_and_shuts_down(tmp_path, qtbot):
     assert loaded.args[0] == pytest.approx(2.0)
     mixer.shutdown()
     assert not mixer.is_started()
+
+
+class KillableHosts:
+    """Arranca el mezclador en un hilo como `start_thread_host` y deja matarlo: el hilo termina y cierra su extremo del
+    Pipe, como cuando muere el proceso."""
+
+    def __init__(self) -> None:
+        self.app_ends = []
+
+    def __call__(self):
+        app_end, mixer_end = multiprocessing.Pipe()
+
+        def run() -> None:
+            try:
+                serve_mix(mixer_end, os.getppid(), MixHost())
+            finally:
+                mixer_end.close()
+
+        thread = threading.Thread(target=run, daemon=True)
+        thread.start()
+        self.app_ends.append(app_end)
+        return app_end, thread.join
+
+    def kill_last(self) -> None:
+        self.app_ends[-1].send(("shutdown",))
+
+
+@pytest.fixture
+def killable_player(tmp_path, monkeypatch, qtbot):
+    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    paths = make_mix_work(tmp_path / "obra", seconds=8.0, work_id=WORK_ID, with_video=True)
+    hosts = KillableHosts()
+    controller = PlayerController(create_mpv(headless=True), track_mixer=TrackMixer(host_starter=hosts))
+    controller.attach_job_queue(FakeQueue())
+    controller.load(paths.root / "Video" / "proxy.mkv")
+    qtbot.waitUntil(lambda: controller.clock.duration > 7.0, timeout=10000)
+    controller.open_mix(paths, WORK_ID)
+    qtbot.waitUntil(controller.is_mix_loaded, timeout=10000)
+    yield SimpleNamespace(controller=controller, hosts=hosts)
+    controller.shutdown()
+
+
+def test_pause_and_play_repeated_keep_the_mixer_working(mix_player, qtbot):
+    controller = mix_player.controller
+    controller.set_track_gain("bass", 0.5)
+    for _ in range(5):
+        controller.resume()
+        with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=3000):
+            pass
+        controller.pause()
+        qtbot.wait(100)
+    controller.set_track_solo("guitar", True)
+    controller.resume()
+    with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=3000):
+        pass
+    assert controller.is_mix_sounding and controller.is_mix_loaded()
+
+
+def test_a_dead_mixer_process_restarts_with_the_current_state(killable_player, qtbot):
+    controller, hosts = killable_player.controller, killable_player.hosts
+    controller.set_track_gain("bass", 0.4)
+    controller.set_track_muted("vocals", True)
+    controller.set_track_solo("guitar", True)
+    controller.set_speed_percent(80)
+    controller.resume()
+    with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=3000):
+        pass
+    state_before = controller.mix_state()
+    hosts.kill_last()
+    qtbot.waitUntil(lambda: len(hosts.app_ends) == 2, timeout=5000)
+    qtbot.waitUntil(lambda: controller.is_mix_loaded() and controller.is_mix_sounding, timeout=10000)
+    assert controller.mix_state() == state_before
+    assert controller.independent_speed_percent == 80
+    with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=3000):
+        pass
+    assert controller.player.mute is True
+
+
+def test_a_mixer_that_keeps_dying_is_given_up_and_the_interface_says_so(killable_player, qtbot):
+    controller, hosts = killable_player.controller, killable_player.hosts
+    controller.set_track_gain("bass", 0.4)
+    messages = []
+    controller.error_occurred.connect(messages.append)
+    for attempt in range(1, 4):
+        hosts.kill_last()
+        qtbot.waitUntil(lambda: len(hosts.app_ends) == attempt + 1, timeout=5000)
+        qtbot.waitUntil(controller.is_mix_loaded, timeout=10000)
+    assert not messages
+    hosts.kill_last()
+    qtbot.waitUntil(lambda: bool(messages), timeout=5000)
+    assert "mixer stopped" in messages[0]
+    assert not controller.is_mix_sounding and not controller.is_mix_loaded()
+    assert controller.player.mute is False

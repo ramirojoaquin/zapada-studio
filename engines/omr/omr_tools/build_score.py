@@ -3,8 +3,9 @@ from __future__ import annotations
 
 from fractions import Fraction
 from statistics import median
+from typing import Callable
 
-from music21 import clef, duration, key, layout, metadata, meter, note, pitch, stream, tempo, chord, tie
+from music21 import chord, clef, duration, instrument, key, layout, metadata, meter, note, pitch, stream, tempo, tie
 
 from omr_tools.grid import QuantizedNote, notatable_length
 
@@ -134,12 +135,21 @@ def chords_for_hand(hand_notes: list[QuantizedNote]) -> list[tuple[Fraction, Fra
 
 
 def build_part(hand_notes: list[QuantizedNote], measures: list[tuple[int, int]], tonality: key.Key,
-               clef_object: clef.Clef, part_name: str) -> stream.Part:
+               clef_object: clef.Clef, part_name: str, *, events: list[tuple[Fraction, Fraction, list[int]]] | None = None,
+               make_factory: Callable[[list[int]], Callable] | None = None, lyrics: dict[Fraction, str] | None = None,
+               with_key: bool = True, instruments: list[instrument.Instrument] | None = None) -> stream.Part:
+    """Una voz de la partitura. `events` (inicio, largo, alturas) y `make_factory` (qué se escribe por evento) los
+    cambia la batería; `lyrics` pone una sílaba en el inicio de cada evento que la tenga."""
     part = stream.Part()
     part.partName = part_name
+    for each in instruments or []:
+        part.insert(0, each)
+    if make_factory is None:
+        def make_factory(pitches: list[int]) -> Callable:
+            return _chord_factory(pitches, tonality)
     chords_by_measure: dict[int, list[tuple[Fraction, Fraction, list[int], bool, bool]]] = {}
     boundaries = [(start, start + length) for start, length in measures]
-    for start, length, pitches in chords_for_hand(hand_notes):
+    for start, length, pitches in events if events is not None else chords_for_hand(hand_notes):
         for number, (measure_start, measure_end) in enumerate(boundaries):
             piece_start = max(start, Fraction(measure_start))
             piece_end = min(start + length, Fraction(measure_end))
@@ -156,7 +166,8 @@ def build_part(hand_notes: list[QuantizedNote], measures: list[tuple[int, int]],
         numerator = typical if is_pickup else measure_length
         if number == 0:
             measure.insert(0, clef_object)
-            measure.insert(0, key.KeySignature(tonality.sharps))
+            if with_key:
+                measure.insert(0, key.KeySignature(tonality.sharps))
         if numerator != previous_numerator:
             measure.insert(0, meter.TimeSignature(f"{numerator}/4"))
             previous_numerator = numerator
@@ -171,7 +182,10 @@ def build_part(hand_notes: list[QuantizedNote], measures: list[tuple[int, int]],
                 _emit(measure, cursor, offset - cursor, note.Rest)
             elif offset < cursor:
                 continue
-            _emit(measure, offset, piece_length, _chord_factory(pitches, tonality), tie_in, tie_out)
+            factory = make_factory(pitches)
+            if lyrics and not tie_in and piece_start in lyrics:
+                factory = with_lyric(factory, lyrics[piece_start])
+            _emit(measure, offset, piece_length, factory, tie_in, tie_out)
             cursor = offset + piece_length
         if cursor < measure_length:
             _emit(measure, cursor, Fraction(measure_length) - cursor, note.Rest)
@@ -179,6 +193,25 @@ def build_part(hand_notes: list[QuantizedNote], measures: list[tuple[int, int]],
     part.makeBeams(inPlace=True)
     part.makeAccidentals(inPlace=True)
     return part
+
+
+def with_lyric(factory: Callable, text: str) -> Callable:
+    """La sílaba va solo en la primera figura del evento (las ligaduras de una nota partida no la repiten)."""
+    pending = [text]
+    continues_before, continues_after = text.startswith("-") and len(text) > 1, text.endswith("-") and len(text) > 1
+    syllabic = {(False, False): "single", (False, True): "begin", (True, True): "middle", (True, False): "end"}[
+        (continues_before, continues_after)]
+    plain = text[1:] if continues_before else text
+    plain = plain[:-1] if continues_after else plain
+
+    def make():
+        element = factory()
+        if pending:
+            pending.pop()
+            element.lyrics = [note.Lyric(text=plain, syllabic=syllabic)]
+        return element
+
+    return make
 
 
 def _chord_factory(pitches: list[int], tonality: key.Key):

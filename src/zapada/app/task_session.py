@@ -21,7 +21,7 @@ from zapada.app.jobs import (
 )
 from zapada.app.live_text import Text, resolve_text
 from zapada.app.step_groups import StepGroup, job_groups
-from zapada.app.step_labels import REMAINING_STEPS_LABEL, group_label, stage_row_label
+from zapada.app.step_labels import REMAINING_STEPS_LABEL, stage_row_label
 from zapada.errors import NO_ERROR, CodedError, ErrorInfo
 
 if TYPE_CHECKING:
@@ -196,7 +196,7 @@ class TaskSession(QObject):
         if not job.steps:
             return [TaskRow(key, stage_row_label(job.stage), JOB_STATUS_TO_STEP[job.status], job=job,
                             error=job.error if job.status in (JobStatus.FAILED, JobStatus.CANCELLED) else NO_ERROR)]
-        return [TaskRow(f"{key}:{group.id}", group_label(group.id), group.status, job=job, group=group,
+        return [TaskRow(f"{key}:{group.id}", group.label, group.status, job=job, group=group,
                         error=group.error)
                 for group in job_groups(job) if group.visible_steps]
 

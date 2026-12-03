@@ -22,7 +22,9 @@ from PySide6.QtCore import QCoreApplication, QObject, QProcess, QProcessEnvironm
 
 from zapada import device, resource_budget
 from zapada.errors import NO_ERROR, ErrorInfo
-from zapada.pipeline import AUDIO_MILESTONE, STAGES_BY_ID, Resource, find_stage, prerequisite_stages
+from zapada.pipeline import (
+    AUDIO_MILESTONE, STAGES_BY_ID, TRACKS_TRANSCRIPTION_STAGE, Resource, find_stage, prerequisite_stages,
+)
 from zapada.progress import ProtocolError, parse_line
 from zapada.track_notes import STAGE_ID as TRACK_TRANSCRIPTION_STAGE, backup_track_outputs, track_argument
 from zapada.track_notes import transcription_resource
@@ -82,6 +84,8 @@ class StepProgress:
     started_at: float | None = None
     finished_at: float | None = None
     device: str = ""
+    # Último evento `subject` del paso sin `event` ni `step`: qué instrumentos o cabezas saca, o qué instrumento lee.
+    subject: dict = field(default_factory=dict)
 
     @property
     def fraction(self) -> float | None:
@@ -260,6 +264,9 @@ def apply_event(job: Job, event: dict, now: float) -> None:
         job.steps.append(step)
     if kind == "device":
         step.device = str(event["device"])
+        return
+    if kind == "subject":
+        step.subject = {key: value for key, value in event.items() if key not in ("event", "step")}
         return
     if kind == "start":
         step.status, step.started_at, step.finished_at = StepStatus.RUNNING, now, None
@@ -494,6 +501,11 @@ class JobQueue(QObject):
         return resource_budget.has_room(cost, is_gpu_resource, steps, self.read_machine, self.parallel_setting(),
                                         any(other.is_cpu_transcription for other in running))
 
+    def _track_parts(self) -> int:
+        """Partes de CPU de transcribe-tracks a la vez según los núcleos y la RAM libres ahora."""
+        base_ram_mb = resource_budget.step_cost(TRACKS_TRANSCRIPTION_STAGE, True, False).ram_mb
+        return resource_budget.pick_track_parts(self.read_machine(), base_ram_mb)
+
     def reschedule(self) -> None:
         """Vuelve a mirar la cola (cambió el ajuste de trabajos en paralelo)."""
         self._schedule()
@@ -546,6 +558,9 @@ class JobQueue(QObject):
         environment.insert(device.DEVICE_ENV, preference)
         if not self.parallel_setting().is_automatic:
             environment.insert(resource_budget.MEGA_PASS_SIZE_ENV, str(resource_budget.MANUAL_MEGA_PASS_SIZE))
+            environment.insert(resource_budget.TRACK_PARTS_ENV, str(resource_budget.MANUAL_TRACK_PARTS))
+        elif job.stage == TRACKS_TRANSCRIPTION_STAGE:
+            environment.insert(resource_budget.TRACK_PARTS_ENV, str(self._track_parts()))
         job.is_cpu_transcription = self._is_cpu_transcription(job, preference)
         process.setProcessEnvironment(environment)
         process.readyReadStandardOutput.connect(partial(self._read_output, job))

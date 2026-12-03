@@ -22,6 +22,7 @@ class QuantizedNote:
     end: Fraction
     velocity: int | None
     hand: str | None
+    lyric: str | None = None
 
 
 def extend_beats(beats: list[float], count_before: int = 0, count_after: int = 0) -> list[float]:
@@ -83,7 +84,8 @@ def quantize_notes(notes: list[dict], beats: list[float]) -> list[QuantizedNote]
         end = quantize_position(end_position, divisions_by_beat.get(int(end_position // 1), DUPLE_DIVISIONS))
         if end - start < MIN_DURATION:
             end = start + MIN_DURATION
-        quantized.append(QuantizedNote(note["pitch"], start, end, note.get("velocity"), note.get("hand")))
+        quantized.append(QuantizedNote(note["pitch"], start, end, note.get("velocity"), note.get("hand"),
+                                   note.get("lyric")))
     return sorted(quantized, key=lambda quantized_note: (quantized_note.start, quantized_note.pitch))
 
 

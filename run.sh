@@ -15,7 +15,8 @@ zapada: sacar piezas de piano desde videos
   transcribe-piano-stem <carpeta-obra>             Transkun sobre la pista de piano separada (GPU)
   detect-mode <carpeta-obra>                       Detecta el modo (piano solo, banda u orquesta) y lo guarda en obra.json
   separate-stems <carpeta-obra>                    Separa los instrumentos en Transcripcion/stems (GPU)
-  refine-stems <carpeta-obra>                      Separa voz principal/coros y las partes de la batería (GPU)
+  separate-vocals <carpeta-obra>                   Separa la voz en voz principal y coros (GPU)
+  separate-drums <carpeta-obra>                    Separa la batería en sus 6 piezas (GPU)
   lyrics <carpeta-obra>                            Letra de la voz principal con Whisper (GPU): versos, palabras y sílabas
   separate-others <carpeta-obra>                   Mega de 53 cabezas sobre "otros" y curación (GPU)
   analyze <carpeta-obra>                           Espectrograma CQT para la app
@@ -24,6 +25,7 @@ zapada: sacar piezas de piano desde videos
   score <carpeta-obra> [fuente]                    MIDI a MusicXML y PDF (borrador)
   mix-proxy <carpeta-obra> --output <archivo> ...  Renderiza la mezcla de pistas actual a un proxy (Optimizar)
   transcribe-track <carpeta-obra> --track <pista> --instrument <id>  Notas de una pista separada según su instrumento
+  transcribe-tracks <carpeta-obra> [--redo]        Notas de todas las pistas separadas, después de toda la separación
   export-video <carpeta-obra> --output <archivo.mp4> ...  Video MP4 de los visores con la mezcla actual (docs/formats.md)
 USAGE
 }
@@ -36,7 +38,8 @@ case "$cmd" in
   transcribe-piano-stem) exec "$TOOL_DIR/engines/transkun/run.sh" "$1" piano-stem ;;
   detect-mode)      exec "$PY" -m zapada.detect_mode "$@" ;;
   separate-stems)   exec "$TOOL_DIR/engines/separation/run.sh" separate-stems "$@" ;;
-  refine-stems)     exec "$TOOL_DIR/engines/separation/run.sh" refine-stems "$@" ;;
+  separate-vocals)  exec "$TOOL_DIR/engines/separation/run.sh" separate-vocals "$@" ;;
+  separate-drums)   exec "$TOOL_DIR/engines/separation/run.sh" separate-drums "$@" ;;
   lyrics)           exec "$TOOL_DIR/engines/lyrics/run.sh" "$@" ;;
   separate-others)  exec "$TOOL_DIR/engines/separation/run.sh" separate-others "$@" ;;
   analyze)          exec "$PY" -m zapada.analyze "$@" ;;
@@ -45,6 +48,7 @@ case "$cmd" in
   score)            exec "$TOOL_DIR/engines/omr/score.sh" "$@" ;;
   mix-proxy)        exec "$PY" -m zapada.mix_proxy "$@" ;;
   transcribe-track) exec "$PY" -m zapada.track_transcription "$@" ;;
+  transcribe-tracks) exec "$PY" -m zapada.tracks_transcription "$@" ;;
   export-video)     exec "$PY" -m zapada.video_export "$@" ;;
   -h|--help|help)   usage ;;
   *) echo "Comando desconocido: $cmd" >&2; usage; exit 1 ;;

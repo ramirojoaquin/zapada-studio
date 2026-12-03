@@ -1,5 +1,5 @@
 """Trabajos en paralelo: la cola en modo automático (máquina simulada) y el control de Settings con eventos reales."""
-from PySide6.QtCore import QPoint, QRect, QSettings, Qt
+from PySide6.QtCore import QPoint, QProcess, QRect, QSettings, Qt
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionSpinBox
 
@@ -42,7 +42,7 @@ def test_automatico_espera_si_la_vram_libre_no_alcanza_y_arranca_al_liberarse(qa
 def test_automatico_respeta_las_dependencias_aunque_sobre_memoria(qapp, monkeypatch, tmp_path):
     queue = make_queue(monkeypatch, budget.Machine(16000, 32000, 12), budget.ParallelSetting(budget.AUTOMATIC))
     separation = enqueue(queue, tmp_path / "a", "separate-stems")
-    refinement = enqueue(queue, tmp_path / "a", "refine-stems")
+    refinement = enqueue(queue, tmp_path / "a", "separate-vocals")
     assert [separation.status, refinement.status] == [JobStatus.RUNNING, JobStatus.QUEUED]
 
 
@@ -109,3 +109,35 @@ def test_clic_derecho_devuelve_el_modo_y_los_cupos_a_su_valor_por_omision(qtbot,
 
 def test_la_paleta_tiene_la_accion_de_trabajos_en_paralelo():
     assert "toggle_automatic_parallelism" in SHORTCUTS_BY_ID
+
+
+def started_environment(monkeypatch, queue: JobQueue, root, stage: str) -> dict[str, str]:
+    """El entorno con el que la cola lanzaría el paso (un QProcess que no arranca nada)."""
+    captured: dict[str, str] = {}
+
+    class RecordingProcess(QProcess):
+        def setProcessEnvironment(self, environment):
+            captured.update({key: environment.value(key) for key in environment.keys()})
+
+        def start(self, *_arguments):
+            ...
+
+    monkeypatch.setattr("zapada.app.jobs.QProcess", RecordingProcess)
+    job = enqueue(queue, root, stage)
+    assert job.status == JobStatus.RUNNING
+    return captured
+
+
+def test_la_cola_pasa_las_partes_de_cpu_calculadas_a_transcribe_tracks(qapp, monkeypatch, tmp_path):
+    queue = JobQueue(parallel_setting=lambda: budget.ParallelSetting(budget.AUTOMATIC),
+                     read_machine=lambda: budget.Machine(8000, 32000, 24))
+    environment = started_environment(monkeypatch, queue, tmp_path / "a", "transcribe-tracks")
+    assert environment[budget.TRACK_PARTS_ENV] == str(budget.MAX_TRACK_PARTS)
+
+
+def test_en_manual_la_cola_fija_las_partes_de_cpu_y_las_cabezas_del_mega(qapp, monkeypatch, tmp_path):
+    queue = JobQueue(parallel_setting=lambda: budget.ParallelSetting(budget.MANUAL),
+                     read_machine=lambda: budget.Machine(8000, 32000, 24))
+    environment = started_environment(monkeypatch, queue, tmp_path / "a", "transcribe-tracks")
+    assert environment[budget.TRACK_PARTS_ENV] == str(budget.MANUAL_TRACK_PARTS)
+    assert environment[budget.MEGA_PASS_SIZE_ENV] == str(budget.MANUAL_MEGA_PASS_SIZE)

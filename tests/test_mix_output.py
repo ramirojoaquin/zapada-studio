@@ -161,3 +161,73 @@ def test_null_device_never_opens_the_sound_card(monkeypatch):
     time.sleep(0.1)
     stream.close()
     assert 4 <= len(calls) <= 12
+
+
+class ThreadedDeviceStream:
+    """Como un flujo de PortAudio: cada start corre el callback en un hilo nuevo (con otro id nativo)."""
+
+    is_device = True
+    latency = 0.0
+    thread_ids: list[int] = []
+
+    def __init__(self, callback, **_options) -> None:
+        self.callback = callback
+        self._thread = None
+        self._stop = False
+
+    def start(self):
+        import threading
+        self._stop = False
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+
+    def _run(self):
+        import threading
+        outdata = np.zeros((BLOCK, 2), dtype=np.float32)
+        self.thread_ids.append(threading.get_native_id())
+        while not self._stop:
+            self.callback(outdata, BLOCK, None, FakeStatus())
+            time.sleep(0.002)
+
+    def stop(self):
+        self._stop = True
+        if self._thread is not None:
+            self._thread.join()
+
+    def close(self):
+        self.stop()
+
+
+def test_every_start_raises_the_priority_of_the_current_callback_thread(tmp_path, monkeypatch):
+    """Pausa y play repetidos (cerrar y volver a abrir la salida): cada arranque pasa a tiempo real el hilo del callback
+    de ese flujo, no el del anterior, que ya no existe (ProcessLookupError que mató al mezclador)."""
+    import zapada.app.mix_output as mix_output
+
+    requested: list[int] = []
+
+    def fake_make_realtime(thread_id: int) -> str:
+        requested.append(thread_id)
+        return "SCHED_FIFO 70"
+
+    monkeypatch.setattr(mix_output, "make_thread_realtime", fake_make_realtime)
+    ThreadedDeviceStream.thread_ids = []
+    output = MixOutput(make_pipeline(tmp_path), block_frames=BLOCK, stream_factory=ThreadedDeviceStream)
+    for _ in range(4):
+        output.start()
+        output.stop()
+    output.pipeline.close()
+    assert requested == ThreadedDeviceStream.thread_ids and len(requested) == 4
+
+
+def test_a_thread_that_is_gone_does_not_kill_the_process(monkeypatch, caplog):
+    import os
+
+    from zapada.audio_output import NORMAL_SCHEDULING, make_thread_realtime
+
+    def gone(*_arguments):
+        raise ProcessLookupError(3, "No such process")
+
+    monkeypatch.setattr(os, "sched_setscheduler", gone)
+    with caplog.at_level("WARNING"):
+        assert make_thread_realtime(999999) == NORMAL_SCHEDULING
+    assert "ya no existe" in caplog.text

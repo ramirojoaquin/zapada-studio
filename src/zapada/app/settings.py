@@ -194,7 +194,12 @@ class AppSettings:
 
     @property
     def sidebar_page(self) -> str:
-        return str(self.store.value("layout/sidebar_page", "markers"))
+        return str(self.store.value("layout/sidebar_page", "tracks"))
+
+    @property
+    def has_sidebar_page(self) -> bool:
+        """Si la persona ya eligió a mano una sección de la barra (si no, manda la de omisión: Pistas)."""
+        return self.store.contains("layout/sidebar_page")
 
     @sidebar_page.setter
     def sidebar_page(self, value: str) -> None:

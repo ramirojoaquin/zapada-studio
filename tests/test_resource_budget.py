@@ -22,7 +22,7 @@ def gpu_step(name: str, age: float = 100.0) -> RunningStep:
 
 
 def test_el_primer_paso_de_su_recurso_siempre_arranca_aunque_no_haya_memoria():
-    cost = budget.step_cost("refine-stems", True, False)
+    cost = budget.step_cost("separate-vocals", True, False)
     assert has_room(cost, True, [], machine(free_vram_mb=100, free_ram_mb=100), AUTO, False)
 
 
@@ -99,6 +99,16 @@ def test_lee_la_ram_disponible_de_meminfo(tmp_path: Path):
 
 
 def test_todo_paso_de_ia_de_la_cola_tiene_costo_medido():
-    for stage in ("detect-mode", "separate-stems", "refine-stems", "separate-others", "lyrics",
-                  "transcribe-audio", "transcribe-piano-stem", "transcribe-track"):
+    for stage in ("detect-mode", "separate-stems", "separate-vocals", "separate-drums", "separate-others", "lyrics",
+                  "transcribe-audio", "transcribe-piano-stem", "transcribe-tracks", "transcribe-track"):
         assert budget.vram_needed_mb(stage) > 0
+
+
+def test_las_partes_de_cpu_siguen_a_los_nucleos_y_a_la_ram_libre():
+    base = budget.step_cost("transcribe-tracks", True, False).ram_mb
+    assert budget.pick_track_parts(budget.Machine(8000, 32000, 24), base) == budget.MAX_TRACK_PARTS
+    assert budget.pick_track_parts(budget.Machine(8000, 32000, 12), base) == 3
+    assert budget.pick_track_parts(budget.Machine(8000, 32000, 2), base) == 1
+    tight = base + budget.RAM_MARGIN_MB + 2 * budget.TRACK_PART_RAM_MB
+    assert budget.pick_track_parts(budget.Machine(8000, tight, 24), base) == 2
+    assert budget.pick_track_parts(budget.Machine(8000, 100, 24), base) == 1

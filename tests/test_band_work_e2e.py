@@ -29,7 +29,8 @@ needs_band_work = pytest.mark.skipif(not (BAND_WORK / "Transcripcion" / "obra.js
                                      reason="hace falta una obra de banda procesada (ZAPADA_E2E_BAND_WORK)")
 
 
-@pytest.mark.parametrize("plan", [separate.MIX_PLAN, separate.REFINE_PLAN, separate.OTHERS_PLAN])
+@pytest.mark.parametrize("plan", [separate.MIX_PLAN, *(split.plan for split in separate.SPLIT_MODELS.values()),
+                                  separate.OTHERS_PLAN])
 def test_every_separation_step_and_group_has_its_label(plan):
     for planned in plan:
         assert planned.id in STEP_LABELS

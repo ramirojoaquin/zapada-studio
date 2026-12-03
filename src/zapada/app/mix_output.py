@@ -132,6 +132,9 @@ class MixOutput:
     def start(self) -> None:
         """Abre la salida y arranca el callback, con el hilo de audio en tiempo real si el sistema lo permite; lanza
         CodedError si el dispositivo no se puede abrir."""
+        # Cada flujo nuevo corre su callback en un hilo nuevo: el id del anterior ya no existe.
+        self._callback_thread_id = 0
+        self._callback_started.clear()
         try:
             stream = self._stream_factory(
                 samplerate=self._pipeline.sample_rate, channels=OUTPUT_CHANNELS, blocksize=self._block_frames,

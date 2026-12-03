@@ -182,7 +182,7 @@ def test_paso_que_fallo_muestra_el_error_y_reintentar(panel, obra):
     assert fila.is_expanded and fila.log.is_open
 
 
-def test_descargar_el_log_lo_guarda_en_el_archivo_elegido(panel, obra, tmp_path, monkeypatch):
+def test_descargar_el_log_lo_guarda_en_el_archivo_elegido(qtbot, panel, obra, tmp_path, monkeypatch):
     panel.set_work(obra.root, "Nocturno")
     job = panel.pipeline_view.runner.run_stage(obra.root, "analyze")
     panel.queue._consume(job, "linea uno\nlinea dos\n", is_final=False)
@@ -190,6 +190,8 @@ def test_descargar_el_log_lo_guarda_en_el_archivo_elegido(panel, obra, tmp_path,
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args, **kwargs: (str(destino), ""))
     fila = panel.pipeline_view.rows["analyze"]
     fila.set_expanded(True)
+    # La lista de pasos ya no entra en el panel: el log desplegado toma su alto cuando se procesa el layout.
+    qtbot.waitUntil(lambda: fila.log.download_button.height() > 0)
     QTest.mouseClick(fila.log.download_button, Qt.MouseButton.LeftButton)
     assert destino.read_text() == job.log and "linea dos" in job.log
 

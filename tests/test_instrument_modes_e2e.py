@@ -15,7 +15,7 @@ from PySide6.QtWidgets import QApplication, QDialogButtonBox, QFileDialog, QMess
 
 from zapada import library, pipeline
 from zapada.app import main_window, work_loader
-from zapada.app.import_session import AUTO_CONTINUE_SECONDS, ModeQuestion
+from zapada.app.import_session import ModeQuestion
 from zapada.app.jobs import JobQueue, JobStatus
 from zapada.app.library_view import NewWorkDialog
 from zapada.app.settings import AppSettings
@@ -98,12 +98,13 @@ def queued_stages(window, session) -> list[str]:
     return [job.stage for job in session.jobs if job.stage != "fetch"]
 
 
-def run_out_the_countdown(qtbot, window, monkeypatch, session) -> None:
-    """Una detección segura sigue sola a los 10 s: se adelanta el reloj de la cola y se espera el tick de la cuenta."""
-    assert session.mode_question == ModeQuestion.COUNTDOWN
-    later = window.queue.clock() + AUTO_CONTINUE_SECONDS
-    monkeypatch.setattr(window.queue, "clock", lambda: later)
-    qtbot.waitUntil(lambda: session.mode_question == ModeQuestion.NONE, timeout=2000)
+def follow_the_detected_mode(window, session) -> None:
+    """La detección espera al usuario: "Seguir con <modo>" en el cuadro de decisión, con un clic real."""
+    assert session.mode_question == ModeQuestion.DETECTED
+    button = window.task_dialogs[session].mode_panel.dialog.continue_button
+    assert button.isVisible()
+    QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+    assert session.mode_question == ModeQuestion.NONE
 
 
 @pytest.mark.parametrize("is_url", [True, False], ids=["url", "archivo-local"])
@@ -137,7 +138,7 @@ def test_each_mode_chosen_with_clicks_reaches_the_import(window, monkeypatch, is
         assert document["mode"]["chosen_by"] == CHOSEN_BY_USER
 
 
-def test_detected_band_queues_the_separation_then_the_piano_transcription(qtbot, window, monkeypatch):
+def test_detected_band_queues_the_whole_separation_then_the_notes_of_all_tracks(qtbot, window, monkeypatch):
     session = import_with_mode(window, monkeypatch, True, MODE_DETECT)
     finish_fetch(window, session)
     detect_job = next(job for job in session.jobs if job.stage == "detect-mode")
@@ -145,7 +146,7 @@ def test_detected_band_queues_the_separation_then_the_piano_transcription(qtbot,
     detect_job.status = JobStatus.DONE
     window._on_job_finished(detect_job)
     assert "separate-stems" not in queued_stages(window, session)
-    run_out_the_countdown(qtbot, window, monkeypatch, session)
+    follow_the_detected_mode(window, session)
     assert "separate-stems" in queued_stages(window, session)
     assert session.has_follow_up
     separate_job = next(job for job in session.jobs if job.stage == "separate-stems")
@@ -155,7 +156,12 @@ def test_detected_band_queues_the_separation_then_the_piano_transcription(qtbot,
     separate_job.status = JobStatus.DONE
     window._on_job_finished(separate_job)
     assert not session.has_follow_up
-    assert queued_stages(window, session)[-5:] == ["transcribe-piano-stem", "score", "refine-stems", "lyrics", "separate-others"]
+    assert queued_stages(window, session)[-6:] == ["separate-vocals", "lyrics", "separate-drums", "separate-others",
+                                                   "transcribe-tracks", "score"]
+    stages = queued_stages(window, session)
+    last_separation = max(stages.index(stage) for stage in pipeline.SEPARATION_STAGES)
+    assert all(stages.index(stage) > last_separation for stage in ("transcribe-tracks", "score"))
+    assert "transcribe-piano-stem" not in stages
 
 
 def test_detected_piano_solo_queues_the_usual_transcription(qtbot, window, monkeypatch):
@@ -165,7 +171,7 @@ def test_detected_piano_solo_queues_the_usual_transcription(qtbot, window, monke
     pipeline.record_mode(WorkPaths(session.root), ModeChoice(MODE_PIANO_SOLO, CHOSEN_BY_DETECTION))
     detect_job.status = JobStatus.DONE
     window._on_job_finished(detect_job)
-    run_out_the_countdown(qtbot, window, monkeypatch, session)
+    follow_the_detected_mode(window, session)
     stages = queued_stages(window, session)
     assert "transcribe-audio" in stages and "score" in stages
     assert "separate-stems" not in stages

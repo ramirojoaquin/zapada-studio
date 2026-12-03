@@ -32,8 +32,7 @@ from zapada.mix_state import (
     TrackSettings, apply_preset, is_original_mix, load_mix_state, meter_gains, save_mix_state, source_gains,
     volume_slider,
 )
-from zapada.stems import OTHERS_STEM
-from zapada.stems import read_manifest_or_none
+from zapada.stems import OTHERS_STEM, StemsManifest, read_manifest_or_none
 from zapada.work import WorkPaths, legacy_mix_proxies, mix_proxies, mix_proxy_path
 
 logger = logging.getLogger(__name__)
@@ -61,6 +60,9 @@ SEEK_HOLD_LIMIT_SECONDS = 1.0
 VIDEO_SYNC_TOLERANCE_SECONDS = 0.08
 SYNC_CORRECTION_INTERVAL_SECONDS = 1.0
 MIX_SAVE_DELAY_MILLISECONDS = 300
+# Reinicios del proceso del mezclador que se aceptan en la ventana antes de rendirse y avisar.
+MIX_RESTART_LIMIT = 3
+MIX_RESTART_WINDOW_SECONDS = 60.0
 # Propiedades de mpv que observa el controlador, con el nombre del método que las recibe. Van por nombre y no como
 # métodos guardados: un método guardado en el controlador lo mencionaría a él mismo (un ciclo de referencias).
 MPV_PROPERTY_OBSERVERS = (
@@ -293,6 +295,7 @@ class PlayerController(QObject):
         self._mix_state = MixState()
         self._mix_history = MixHistory()
         self._is_mix_loaded = False
+        self._mix_restarts: list[float] = []
         self.is_mix_sounding = False
         self._is_switching_to_original = False
         self._is_waiting_for_restart = False
@@ -316,7 +319,7 @@ class PlayerController(QObject):
         self._hold_timer.timeout.connect(self._release_mix_hold)
         self.track_mixer.loaded.connect(self._on_mix_loaded)
         self.track_mixer.failed.connect(self._on_mix_failed)
-        self.track_mixer.ended.connect(lambda: self._on_mix_failed(ErrorInfo("mix-process-ended")))
+        self.track_mixer.ended.connect(self._on_mix_process_ended)
         self.track_mixer.position_reported.connect(self._on_mix_position)
         self._restart_observed.connect(self._release_mix_hold)
         self._time_observed.connect(self._on_time_observed)
@@ -754,8 +757,12 @@ class PlayerController(QObject):
         if not stems:
             return
         self._manifest_stamp = paths.stems_manifest_file.stat().st_mtime_ns
-        self.track_mixer.send("load", mix_source_paths(paths, manifest, self._curated), manifest.sample_rate,
-                              self._source_gains(),
+        self._send_mix_load(manifest)
+
+    def _send_mix_load(self, manifest: StemsManifest) -> None:
+        """Manda al mezclador las pistas de la obra abierta con la mezcla y la velocidad de ahora."""
+        self.track_mixer.send("load", mix_source_paths(self._mix_paths, manifest, self._curated),
+                              manifest.sample_rate, self._source_gains(),
                               (self.independent_speed_percent / 100, self.transpose_semitones, self.is_coupled),
                               self._meter_gains())
 
@@ -1014,6 +1021,31 @@ class PlayerController(QObject):
             self._finish_switch_to_original()
         self._is_mix_loaded = False
         self._report_error(info)
+
+    def _on_mix_process_ended(self) -> None:
+        """El proceso del mezclador murió: se vuelve a levantar con el estado de ahora (ganancias, solo, silencio,
+        velocidad, loop y la posición del reloj; el mezclador nuevo retoma al cargar). Mientras tanto suena el original.
+        Si ya se reinició MIX_RESTART_LIMIT veces en MIX_RESTART_WINDOW_SECONDS, o no se puede cargar, se avisa en la
+        interfaz y sigue el original."""
+        if self.is_terminated or self._mix_paths is None:
+            return
+        now = time.monotonic()
+        self._mix_restarts = [moment for moment in self._mix_restarts if now - moment < MIX_RESTART_WINDOW_SECONDS]
+        manifest = read_manifest_or_none(self._mix_paths.stems_manifest_file)
+        if len(self._mix_restarts) >= MIX_RESTART_LIMIT or manifest is None:
+            self._on_mix_failed(ErrorInfo("mix-process-ended"))
+            return
+        self._mix_restarts.append(now)
+        logger.warning("Se reinicia el proceso del mezclador de %s (reinicio %d de %d)", self._mix_paths.root,
+                       len(self._mix_restarts), MIX_RESTART_LIMIT)
+        self._is_mix_loaded = False
+        self._is_waiting_for_restart = False
+        self._hold_timer.stop()
+        self.is_mix_sounding = False
+        self._is_switching_to_original = False
+        self._apply_mute()
+        self._apply_mpv_audio()
+        self._send_mix_load(manifest)
 
     def _wants_mix(self) -> bool:
         """Suena la mezcla cuando hay pistas cargadas, el estado no es "todo sonando" y lo que se escucha incluye la
