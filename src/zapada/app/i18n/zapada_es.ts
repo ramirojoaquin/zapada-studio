@@ -5160,6 +5160,16 @@ Detalle: {error}</translation>
 <context>
     <name>ScoreView</name>
     <message>
+        <location filename="../score_view.py" line="1"/>
+        <source>All instruments</source>
+        <translation>Todos los instrumentos</translation>
+    </message>
+    <message>
+        <location filename="../score_view.py" line="1"/>
+        <source>Choose which instrument's part to show</source>
+        <translation>Elegí la parte de qué instrumento mostrar</translation>
+    </message>
+    <message>
         <location filename="../score_view.py" line="292"/>
         <source>Pages</source>
         <translation>Páginas</translation>
