@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import shutil
+import weakref
 from pathlib import Path
 
 from PySide6.QtCore import (
@@ -304,7 +305,8 @@ class ThumbnailMaker:
 
     def __init__(self, model: LibraryModel, parent) -> None:
         self.model = model
-        self.parent = parent
+        # La biblioteca guarda a este objeto: él la mira por una referencia débil para no cerrar un ciclo.
+        self._parent = weakref.ref(parent)
         self.ffmpeg = shutil.which("ffmpeg")
         self.pending: list[library.WorkEntry] = []
         self.process: QProcess | None = None
@@ -360,7 +362,7 @@ class ThumbnailMaker:
         target.parent.mkdir(parents=True, exist_ok=True)
         command = library.build_thumbnail_command(self.ffmpeg, self.current.video, target,
                                                   library.thumbnail_seconds(self.current.duration))
-        self.process = QProcess(self.parent)
+        self.process = QProcess(self._parent())
         self.process.finished.connect(self._on_finished)
         self.process.errorOccurred.connect(self._on_error)
         self.process.start(command[0], command[1:])

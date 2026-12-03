@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QSizePolicy, Q
 from zapada.app import theme
 from zapada.app.clock import PlaybackClock
 from zapada.app.controls import ChipButton, IconButton, PlayButton, SegmentedControl, SpeedControl, Stepper, VolumeControl
-from zapada.app.live_text import bind_text, bind_tooltip, on_language_change
+from zapada.app.live_text import bind_text, bind_tooltip, on_language_change, translate
 from zapada.app.player import (
     DEFAULT_LISTENING_MODE, DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, DEFAULT_VOLUME_PERCENT, ListeningMode,
     listening_label,
@@ -70,7 +70,7 @@ class TransportBar(QFrame):
         self.time_label.setObjectName("Time")
         self.time_label.setFont(theme.tabular_font(theme.FONT_SIZE))
         self.time_label.setMinimumWidth(124)
-        self.speed_control = SpeedControl(lambda: self.tr("Playback speed  ([ and ], \\ resets)"))
+        self.speed_control = SpeedControl(lambda: translate("TransportBar", "Playback speed  ([ and ], \\ resets)"))
         self.transpose_stepper = Stepper(lambda: shortcut_tip("transpose_down"), lambda: shortcut_tip("transpose_up"))
         self.transpose_stepper.set_caption(lambda: self.tr("Transpose"))
         self.is_coupled = False

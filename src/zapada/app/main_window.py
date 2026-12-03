@@ -2,6 +2,7 @@
 shortcuts.py (atajos, botones del encabezado, paleta de comandos y ayuda)."""
 from __future__ import annotations
 
+import gc
 import logging
 import sys
 from pathlib import Path
@@ -30,6 +31,7 @@ from zapada.app.import_session import ImportSession, NewWorkRequest
 from zapada.media import UrlKind, classify_url, work_kind
 from zapada.work import WorkPaths
 from zapada.app.live_text import bind_call
+from zapada.app.main_thread_gc import install_main_thread_collector
 from zapada.app.library_view import (
     EditWorkDialog, LibraryView, NewWorkDialog, confirm_work_deletion, confirm_work_recreation,
 )
@@ -130,7 +132,8 @@ class MainWindow(QMainWindow):
         self.settings = settings or AppSettings()
         self.setWindowTitle("Zapada")
         self.resize(1500, 900)
-        self.queue = JobQueue(self, device_preference=lambda: self.settings.transcription_device)
+        settings = self.settings
+        self.queue = JobQueue(self, device_preference=lambda: settings.transcription_device)
         self.runner = PipelineRunner(self.queue, self.settings, self)
         self.library_view = LibraryView()
         self.work_view = WorkView(self.queue, self.settings, self.runner)
@@ -645,6 +648,7 @@ def run() -> int:
     application.setApplicationDisplayName("Zapada")
     application.setDesktopFileName("zapada")
     application.aboutToQuit.connect(shutdown_process_pool)
+    install_main_thread_collector(application)
     settings = AppSettings()
     install_language(settings.language)
     theme.apply_dark_theme(application)
@@ -652,4 +656,8 @@ def run() -> int:
     window = MainWindow(settings)
     window.show()
     window.work_view.live_piano.start_loading()
+    # Lo que existe al arrancar (módulos, la ventana y sus vistas) vive toda la ejecución: congelado, la recolección
+    # completa solo recorre lo creado después.
+    gc.collect()
+    gc.freeze()
     return application.exec()

@@ -372,7 +372,8 @@ class AudioPanel(QWidget):
         self.balance_slider.setRange(0, 100)
         self.balance_slider.setValue(round(DEFAULT_MIX_BALANCE * 100))
         enable_reset_on_right_click(self.balance_slider, lambda: self.balance_slider.setValue(round(DEFAULT_MIX_BALANCE * 100)))
-        self._status: Text = lambda: self.tr("Choose MIDI or Both in the bar below to hear the selected source.")
+        self._status: Text = lambda: translate(
+            "AudioPanel", "Choose MIDI or Both in the bar below to hear the selected source.")
         self.status_label = make_caption("")
         bind_call(self, self._apply_status)
         balance_labels = QHBoxLayout()

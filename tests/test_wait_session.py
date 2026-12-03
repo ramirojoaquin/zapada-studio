@@ -91,7 +91,8 @@ class Scene:
         self.midi = MidiService(lambda: self.backend)
         self.midi.configure(AUTO_PORT, output)
         self.index = HandNoteIndex(NOTES)
-        self.session = WaitSession(self.controller, self.midi, lambda: self.index)
+        self.session = WaitSession(self.controller, self.midi)
+        self.session.set_notes(self.index)
         self.pressed_log = []
         self.session.feedback_changed.connect(lambda pressed, expected: self.pressed_log.append((pressed, expected)))
         self.passes = []
@@ -276,7 +277,8 @@ def test_con_dos_teclados_el_panel_avisa_que_no_hay_ninguno_elegido(qtbot):
     backend = FakeBackend(["A:A 20:0", "B:B 21:0"])
     controller = FakeController()
     midi = MidiService(lambda: backend)
-    session = WaitSession(controller, midi, lambda: HandNoteIndex(NOTES))
+    session = WaitSession(controller, midi)
+    session.set_notes(HandNoteIndex(NOTES))
     wait_panel = WaitPanel(session)
     qtbot.addWidget(wait_panel)
     session.set_enabled(True)

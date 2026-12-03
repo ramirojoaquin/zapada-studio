@@ -52,8 +52,8 @@ class FakeMpv:
     def command_async(self, *_command, callback=None) -> None:
         return None
 
-    def event_callback(self, *_names):
-        return lambda function: function
+    def register_event_callback(self, _callback) -> None:
+        return None
 
     def __setattr__(self, name: str, value) -> None:
         self.assigned.append((name, value))

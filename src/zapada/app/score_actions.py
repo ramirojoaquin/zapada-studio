@@ -68,7 +68,6 @@ class ScoreActions(QObject):
         super().__init__(parent_widget)
         self.runner = runner
         self.settings = settings
-        self.parent_widget = parent_widget
 
     def view(self, root: Path, title: str) -> None:
         """Abre el PDF de la partitura con el sistema, generándolo antes si hace falta."""
@@ -161,7 +160,7 @@ class ScoreActions(QObject):
                              ScoreFormat.MIDI)
 
     def _copy_to_chosen(self, source: Path, suggested: str, score_format: ScoreFormat) -> None:
-        target, _filter = QFileDialog.getSaveFileName(self.parent_widget, translate("ScoreActions", "Export score"),
+        target, _filter = QFileDialog.getSaveFileName(self.parent(), translate("ScoreActions", "Export score"),
                                                       suggested, format_filter(score_format))
         if not target:
             return
