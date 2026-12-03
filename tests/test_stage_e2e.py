@@ -137,6 +137,18 @@ def open_lane_part(qtbot, window, track: str) -> None:
     assert view.stage.isVisible() and view.open_part_track == track
 
 
+def open_work_in_part(qtbot, window, root: Path, track: str | None = None) -> None:
+    """Abre la obra y llega al escenario como la persona: una obra de banda abre en la multipista y se toca Abrir en
+    el carril `track` (por omisión el piano, que abre en el visor de piano como el escenario de antes, o el primer
+    carril si no hay piano). Una obra de 1 instrumento o con una parte abierta guardada ya muestra el escenario."""
+    open_work(qtbot, window, root)
+    view = window.work_view
+    if view.multitrack.is_multitrack() and not view.is_part_open():
+        qtbot.waitUntil(lambda: bool(view.multitrack.view.headers), timeout=15000)
+        headers = view.multitrack.view.headers
+        open_lane_part(qtbot, window, track or ("piano" if "piano" in headers else next(iter(headers))))
+
+
 def click(widget: QWidget, position: QPoint | None = None) -> None:
     QApplication.processEvents()
     assert widget.isVisible() and widget.isEnabled(), widget

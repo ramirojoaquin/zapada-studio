@@ -400,6 +400,7 @@ class WorkView(QWidget):
         self.mix.message_posted.connect(self.message_posted)
         self.mix.state_changed.connect(self.state_changed)
         self.mix.state_changed.connect(self._on_my_part_maybe_changed)
+        self.mix.curation_changed.connect(self._on_curation_changed)
         self.multitrack.open_requested.connect(self.open_part)
         self.stage.all_parts_requested.connect(self.show_all_parts)
         self.multitrack.view.follow_chip.toggled.connect(lambda _checked: self.state_changed.emit())
@@ -523,8 +524,14 @@ class WorkView(QWidget):
             self.toggle_part(part)
 
     def show_track_notes(self, track: str) -> None:
-        """El botón de notas de una pista: la parte arriba, en su visor nativo (el bajo en la tablatura)."""
-        if self.stage_slots.show_part_in_its_viewer(track):
+        """El botón de notas de una pista: la parte arriba, en su visor nativo (el bajo en la tablatura). En la
+        multipista, la pista que tiene carril se abre como parte (franja arriba y su visor abajo)."""
+        if self.multitrack.is_multitrack() and track in self.multitrack.contents:
+            self.open_part(track)
+            is_shown = self.open_part_track == track
+        else:
+            is_shown = self.stage_slots.show_part_in_its_viewer(track)
+        if is_shown:
             if self.stage.slots[0].viewer == PIANO_VIEWER and not self.stage.visible_parts["roll"]:
                 self.toggle_part("roll")
             part = next(part for part in self.stage_slots.parts if part.track == track)
@@ -1210,10 +1217,16 @@ class WorkView(QWidget):
         self.state_changed.emit()
 
     def toast_area(self, window: QWidget) -> QRect:
-        """Dónde van los avisos, en coordenadas de `window`: el escenario, que abajo a la derecha solo tiene el
-        contenido de los visores. Afuera quedan el transporte y la barra lateral (abajo del panel Pistas están
-        Optimizar y su estado); en pantalla completa, el transporte que flota sobre el video."""
-        area = QRect(self.stage.mapTo(window, QPoint(0, 0)), self.stage.size())
+        """Dónde van los avisos, en coordenadas de `window`: el escenario y la multipista (o su franja), que abajo a
+        la derecha solo tienen el contenido de los visores o de los carriles. Afuera quedan el transporte y la barra
+        lateral (abajo del panel Pistas están Optimizar y su estado); en pantalla completa, el transporte que flota
+        sobre el video."""
+        area = QRect()
+        for widget in (self.multitrack.view, self.stage):
+            if widget.isVisible():
+                area = area.united(QRect(widget.mapTo(window, QPoint(0, 0)), widget.size()))
+        if area.isNull():
+            area = QRect(self.stage.mapTo(window, QPoint(0, 0)), self.stage.size())
         if self.is_fullscreen:
             area.setBottom(self.transport.mapTo(window, QPoint(0, 0)).y() - 1)
         return area
@@ -1291,7 +1304,8 @@ class WorkView(QWidget):
         view = section.view
         view.set_strip(is_open, self.open_part_track if is_open else "")
         if is_open:
-            view.setFixedHeight(view.strip_height())
+            view.setMinimumHeight(view.strip_minimum_height())
+            view.setMaximumHeight(view.strip_height())
         else:
             view.setMinimumHeight(0)
             view.setMaximumHeight(QWIDGET_MAX_SIZE)
@@ -1900,6 +1914,13 @@ class WorkView(QWidget):
         self.multitrack.refresh_work()
         self._apply_work_layout()
         self._refresh_transcriptions()
+
+    def _on_curation_changed(self) -> None:
+        """Una unidad recuperada o quitada de Otros: el menú Parte y los carriles de la multipista se rearman."""
+        self.stage_slots.refresh_parts()
+        self.stage_slots.refresh_bars()
+        self.multitrack.refresh_work()
+        self._apply_work_layout()
 
     def _refresh_transcriptions(self, job=None) -> None:
         """El botón de notas de cada fila del panel Pistas sigue a la cola: avance, error o notas listas (TRN-06)."""

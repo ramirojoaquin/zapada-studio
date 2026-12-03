@@ -143,6 +143,7 @@ class MixSection(QObject):
     message_posted = Signal(str)
     availability_changed = Signal(bool)
     state_changed = Signal()
+    curation_changed = Signal()
     # Un cambio nuevo del usuario en el mezclador: un paso más para deshacer (TRK-04).
     edited = Signal()
 
@@ -315,6 +316,7 @@ class MixSection(QObject):
         if self.paths is None or not self.is_available():
             return
         self._show_work(self.paths, self._parts_with_notes, self._has_score)
+        self.curation_changed.emit()
 
     # Acciones (botones, atajos y paleta)
 

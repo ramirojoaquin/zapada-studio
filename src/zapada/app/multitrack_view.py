@@ -16,7 +16,7 @@ from collections.abc import Sequence
 
 import numpy as np
 from PySide6.QtCore import QSize, Qt, Signal
-from PySide6.QtGui import QMouseEvent
+from PySide6.QtGui import QFontMetrics, QMouseEvent
 from PySide6.QtWidgets import (
     QBoxLayout, QFrame, QHBoxLayout, QLabel, QScrollBar, QSlider, QSizePolicy, QToolButton, QVBoxLayout, QWidget,
 )
@@ -36,6 +36,7 @@ from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.tracks_panel import TrackVolume, make_toggle_letter
 from zapada.multitrack import ChordSpan
 
+# Ancho mínimo de las cabeceras (el del mockup); crece si un nombre con su instrumento no entra en la primera línea.
 HEADER_WIDTH = 290
 COMPACT_LANE_HEIGHT = 50
 LANE_ICON_SIZE = 18
@@ -43,6 +44,8 @@ STRIP_ICON_SIZE = 12
 COLOR_BAR_WIDTH = 3
 LANE_HEIGHT_SLIDER_WIDTH = 110
 OPEN_BUTTON_HEIGHT = 20
+# Con poco alto (el panel de trabajos abierto) la franja se achica hasta estos carriles y se desplaza.
+STRIP_MIN_LANES = 3
 
 
 class LaneHeader(QFrame):
@@ -54,6 +57,7 @@ class LaneHeader(QFrame):
     mine_toggled = Signal(str, bool)
     open_requested = Signal(str)
     clicked = Signal(str)
+    texts_changed = Signal()
 
     def __init__(self, lane: LaneContent, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -70,6 +74,8 @@ class LaneHeader(QFrame):
         self.icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.name_label = ElidedLabel(lane.title)
         self.name_label.setObjectName("LaneName")
+        # El nombre pide su ancho entero antes que el instrumento (la columna se ensancha para que entren los 2).
+        self.name_label.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         self.instrument_label = ElidedLabel(lane.subtitle)
         self.instrument_label.setObjectName("LaneInstrument")
         self.open_button = QToolButton()
@@ -92,7 +98,7 @@ class LaneHeader(QFrame):
         first_line = QHBoxLayout()
         first_line.setContentsMargins(0, 0, 0, 0)
         first_line.setSpacing(theme.SPACE_1)
-        first_line.addWidget(self.name_label, 1)
+        first_line.addWidget(self.name_label)
         first_line.addWidget(self.instrument_label, 1)
         first_line.addWidget(self.open_button)
         second_line = QHBoxLayout()
@@ -141,6 +147,15 @@ class LaneHeader(QFrame):
         self.mine_switch.setToolTip(mine_tooltip + self._reset_hint(self.mine_switch))
         self.mine_label.setToolTip(mine_tooltip)
         self.open_button.setToolTip(translate("Multitrack", "Open in its viewer (double-click the lane)"))
+        self.texts_changed.emit()
+
+    def full_width(self) -> int:
+        """El ancho que pide la cabecera en 2 líneas para que el nombre y el instrumento entren enteros al lado de
+        Abrir (sin importar si ahora está compacta o en la franja)."""
+        texts = sum(QFontMetrics(label.font()).horizontalAdvance(label.text()) + 1
+                    for label in (self.name_label, self.instrument_label))
+        first_line = texts + self.open_button.sizeHint().width() + 2 * theme.SPACE_1
+        return COLOR_BAR_WIDTH + LANE_ICON_SIZE + 4 + 3 * theme.SPACE_2 + first_line
 
     @staticmethod
     def _reset_hint(widget: QWidget) -> str:
@@ -248,6 +263,7 @@ class MultitrackView(QWidget):
         self.header_column = _HeaderColumn(self)
         column = QWidget()
         column.setFixedWidth(HEADER_WIDTH)
+        self.header_column_holder = column
         column_layout = QVBoxLayout(column)
         column_layout.setContentsMargins(0, 0, 0, 0)
         column_layout.setSpacing(0)
@@ -368,11 +384,19 @@ class MultitrackView(QWidget):
             header.mine_toggled.connect(self.mine_toggled)
             header.open_requested.connect(self.open_requested)
             header.clicked.connect(self._on_header_clicked)
+            header.texts_changed.connect(self._fit_header_width)
             header.show()
             self.headers[lane.track] = header
         self._is_height_fitted = True
         self._retranslate()
+        self._fit_header_width()
         self._relayout()
+
+    def _fit_header_width(self) -> None:
+        """Las cabeceras no recortan textos: la columna toma el ancho que pide la más larga, nunca menos que el del
+        mockup. Se recalcula al cambiar de idioma (cada cabecera avisa cuando cambia sus textos)."""
+        width = max([HEADER_WIDTH] + [header.full_width() for header in self.headers.values()])
+        self.header_column_holder.setFixedWidth(width)
 
     def set_timeline(self, duration: float, measure_times: np.ndarray, measure_numbers: np.ndarray) -> None:
         self.canvas.time_view.duration = duration
@@ -415,6 +439,17 @@ class MultitrackView(QWidget):
         self.top_bar.setVisible(not is_strip)
         self._refresh_corner()
         self._relayout()
+        self.updateGeometry()
+
+    def sizeHint(self) -> QSize:
+        """La franja pide el alto de todos sus carriles; si no hay lugar, se achica (strip_minimum_height)."""
+        hint = super().sizeHint()
+        if self.canvas.is_strip:
+            hint.setHeight(self.strip_height())
+        return hint
+
+    def strip_minimum_height(self) -> int:
+        return self.canvas.ruler_height() + min(len(self.canvas.lanes), STRIP_MIN_LANES) * STRIP_LANE_HEIGHT
 
     def strip_height(self) -> int:
         """Alto que necesita la franja para mostrar todos los carriles."""

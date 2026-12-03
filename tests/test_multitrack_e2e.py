@@ -317,11 +317,18 @@ def test_open_a_part_with_the_strip_breadcrumb_viewer_menu_split_and_escape(qtbo
     press_shortcut(window, Qt.Key.Key_Escape, NO_MODIFIER)
     assert not view.is_part_open() and not view.stage.isVisible()
 
+    # El botón de notas de la fila del panel Pistas también abre la parte (el piano, que ya tiene notas).
+    if view.sidebar.current_page() != "tracks" or view.sidebar.is_collapsed():
+        click(view.sidebar._buttons["tracks"])
+    click(view.mix.panel.rows["piano"].notes_button)
+    assert view.open_part_track == "piano" and view.stage.isVisible() and lanes.canvas.is_strip
+    press_shortcut(window, Qt.Key.Key_Escape, NO_MODIFIER)
+    assert not view.is_part_open()
+
     # Y desde la paleta.
     click(header(window, "piano").open_button)
     assert view.is_part_open()
     run_from_palette(window, "back to all", "Multitrack: back to all the parts")
-    assert not view.is_part_open()
     assert not view.is_part_open()
 
 
