@@ -27,6 +27,7 @@ from zapada.app.i18n import install_language
 from zapada.app.jobs import JobStatus
 from zapada.app.lane_transcription import LaneNotes
 from zapada.app.multitrack_canvas import DEFAULT_LANE_HEIGHT, RULER_BARS_HEIGHT, lane_state_text, mine_badge_text
+from zapada.app.view_state import StageSlot
 from zapada.mix_state import PartMode
 from zapada.app.settings import AppSettings
 from zapada.app.view_state import VIEW_FILE_NAME, read_view_file
@@ -517,3 +518,14 @@ def test_opening_another_work_resets_the_time_view_the_height_and_follow(qtbot, 
     assert lanes.is_following()
     assert lanes.canvas.time_view.seconds == 0.0 and lanes.canvas.time_view.start == 0.0
     assert lanes.lane_height() != 120
+
+
+def test_choosing_a_part_that_is_not_a_lane_closes_the_open_part(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    view = window.work_view
+    click(header(window, "bass").open_button)
+    assert view.open_part_track == "bass"
+    del view.multitrack.contents["other"]
+    view.stage_slots.set_slots([StageSlot("roll", "other")])
+    qtbot.waitUntil(lambda: not view.is_part_open(), timeout=3000)
+    assert view.open_part_track == "" and not view.stage.isVisible()

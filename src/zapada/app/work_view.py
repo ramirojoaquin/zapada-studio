@@ -1343,11 +1343,14 @@ class WorkView(QWidget):
         return bool(self.stage_slots.open_part_track)
 
     def _sync_open_part(self) -> None:
-        """Si la parte del visor de arriba cambió por el menú Parte (Ctrl+8), la franja resalta la nueva."""
+        """Si la parte del visor de arriba cambió por el menú Parte (Ctrl+8), la franja resalta la nueva; si la nueva
+        no es un carril (la mezcla), no hay a quién resaltar y se vuelve a todas las partes."""
         if not self.is_part_open() or not self.stage.slots:
             return
         part = self.stage_slots.part_of(self.stage.slots[0].viewer)
-        if part is not None and part.track != self.open_part_track and part.track in self.multitrack.contents:
+        if part is None or part.track not in self.multitrack.contents:
+            self.show_all_parts()
+        elif part.track != self.open_part_track:
             self.open_part_track = part.track
             self._apply_work_layout()
 
