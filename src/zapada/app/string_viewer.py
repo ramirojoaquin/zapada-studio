@@ -148,6 +148,9 @@ class Board:
         return (self.fret_line_x(fret - 1) + self.fret_line_x(fret)) / 2
 
 
+LOADING_STATUS, FAILED_STATUS, NO_NOTES_STATUS = "loading", "failed", "no-notes"
+
+
 class StringSceneError(ValueError):
     """Las notas de la escena no coinciden con su afinación."""
 
@@ -208,6 +211,7 @@ class StringViewerScene:
         self.clock = clock
         self.kind = kind
         self.scene = StringScene()
+        self.status = ""
         self.labels = FINGERS
         self.lane = STRUM_LANE if kind == UKULELE_KIND else NOTE_LANE if kind == BOWED_KIND else TABLATURE_LANE
         self.is_compact = False
@@ -335,18 +339,33 @@ class StringViewerScene:
             raise StringSceneError(f"las notas usan la cuerda {int(notes.strings.max())} y la afinación tiene "
                                    f"{len(self.scene.tuning)} cuerdas")
 
-    def _paint_empty(self, batch: QuadBatch, renderer) -> None:
-        """Sin afinación (la parte todavía no llegó al visor): dice qué falta y qué hacer, en vez de un lienzo vacío."""
-        ratio = self.devicePixelRatioF()
+    def set_status(self, status: str) -> None:
+        """Por qué el visor no tiene notas que mostrar: leyéndose (`LOADING_STATUS`), no se pudieron leer
+        (`FAILED_STATUS`) o la parte no tiene (`NO_NOTES_STATUS`); vacío dibuja el diapasón."""
+        if status != self.status:
+            self.status = status
+            self.update()
+
+    def _status_lines(self) -> tuple[tuple[str, str], ...]:
+        """Los renglones del estado vacío: el primero en el título, el siguiente (qué hacer) más tenue."""
+        if self.status == LOADING_STATUS:
+            return ((translate("WorkView", "Loading notes..."), "title"),)
+        if self.status == FAILED_STATUS:
+            return ((translate("WorkView", "Could not load the notes."), "title"),)
         instrument = {GUITAR_KIND: translate("StringViewer", "guitar"), BASS_KIND: translate("StringViewer", "bass"),
                       UKULELE_KIND: translate("StringViewer", "ukulele"),
                       BOWED_KIND: translate("StringViewer", "violin")}[self.kind]
-        lines = ((self._title, translate("StringViewer", "This part has no {instrument} notes.").format(
-                      instrument=instrument), theme.TEXT_MUTED),
-                 (self._caption, translate("StringViewer", "Choose the {instrument} part or transcribe it from the "
-                                           "Part menu.").format(instrument=instrument), theme.TEXT_FAINT))
+        return ((translate("StringViewer", "This part has no {instrument} notes.").format(instrument=instrument),
+                 "title"),
+                (translate("StringViewer", "Choose the {instrument} part or transcribe it from the Part menu.").format(
+                    instrument=instrument), "caption"))
+
+    def _paint_empty(self, batch: QuadBatch, renderer) -> None:
+        """El estado vacío, centrado: dice qué falta y qué hacer, en vez de un lienzo vacío o un error por cuadro."""
+        ratio = self.devicePixelRatioF()
         top = self.height() / 2 - 20
-        for atlas, text, color in lines:
+        for text, style in self._status_lines():
+            atlas, color = (self._title, theme.TEXT_MUTED) if style == "title" else (self._caption, theme.TEXT_FAINT)
             width = atlas.entry(text, color, ratio).logical_width
             atlas.add_text(batch, text, max(8.0, (self.width() - width) / 2), top, color, ratio)
             top += 24
@@ -354,7 +373,7 @@ class StringViewerScene:
             atlas.register(renderer)
 
     def paint_scene(self, batch: QuadBatch, renderer) -> None:
-        if not self.scene.tuning:
+        if self.status or not self.scene.tuning:
             self._paint_empty(batch, renderer)
             return
         self._check_scene()

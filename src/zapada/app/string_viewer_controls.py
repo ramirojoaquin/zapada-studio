@@ -261,6 +261,9 @@ class StringViewers(QObject):
     def octave_shift(self, viewer: str) -> int:
         return self._shifts.get(viewer, 0)
 
+    def set_status(self, viewer: str, status: str) -> None:
+        self.canvases[viewer].set_status(status)
+
     def apply(self, viewer: str, index, part_instrument: str, transpose: int, color: QColor, harmony) -> None:
         """Pone en el visor las notas de su parte (`index`, con starts, ends y pitches; None sin notas) leídas con su
         ficha y sus opciones; `harmony` son las notas de la obra que acompañan al bajo."""

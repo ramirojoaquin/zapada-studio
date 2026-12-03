@@ -52,6 +52,7 @@ from zapada.app.score_actions import ScoreActions, ScoreFormat
 from zapada.app.track_visuals import source_color
 from zapada.app.transport import TransportBar, format_precise_time
 from zapada.app.undo_order import UndoOrder
+from zapada.app.string_viewer import FAILED_STATUS, LOADING_STATUS, NO_NOTES_STATUS
 from zapada.app.view_state import (
     DEFAULT_PARTS_VISIBLE, ROLL_MODES, STRING_VIEWERS, VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead,
     read_view_file, write_view_file,
@@ -135,6 +136,7 @@ class WorkView(QWidget):
         self.view_settings = ViewSettings(lookahead_seconds=self.settings.default_lookahead)
         self._note_cache: dict[str, LoadedSource] = {}
         self._failed_sources: dict[str, int] = {}
+        self._is_sources_load_failed = False
         self.sources_task = LatestTask("leer las fuentes de notas", self)
         self.sources_task.finished.connect(self._on_sources_loaded)
         self.sources_task.failed.connect(self._on_sources_failed)
@@ -668,6 +670,7 @@ class WorkView(QWidget):
         self.loops_panel.set_document(self.markers)
         self._note_cache.clear()
         self._failed_sources.clear()
+        self._is_sources_load_failed = False
         self._signature = ()
         self.source_combo.clear()
         self._score_unreliable_reason = find_unreliable_reason(kind, paths.find_original())
@@ -1333,7 +1336,11 @@ class WorkView(QWidget):
         requests = [(name, self.paths.notes_file(name), self.paths.score_dir / f"{name}.tempo.json")
                     for name in missing]
         self._set_roll_status(lambda: translate("WorkView", "Loading notes..."))
+        self._is_sources_load_failed = False
         self.sources_task.start(load_work_sources, requests)
+        # Mientras se leen, los visores de familia ya mostrados toman lo que hay en memoria (o dicen que cargan):
+        # ninguno queda con la escena vacía hasta que termine la lectura.
+        self._apply_family_viewers()
 
     def _set_roll_status(self, text: Text, tone: str = "") -> None:
         """El estado de las notas, en la barra de estadísticas; una función lo rearma al cambiar el idioma."""
@@ -1377,6 +1384,8 @@ class WorkView(QWidget):
         self._rebuild_layers()
 
     def _on_sources_failed(self, error: str) -> None:
+        self._is_sources_load_failed = True
+        self._apply_family_viewers()
         self._set_roll_status(lambda: translate("WorkView", "Could not load the notes."), "danger")
         self.message_posted.emit(self.tr("Could not load the notes: {error}").format(error=error))
 
@@ -1495,6 +1504,7 @@ class WorkView(QWidget):
             instrument_id = part.instrument if part is not None else "piano"
             if viewer in STRING_VIEWERS:
                 self.strings.apply(viewer, index, instrument_id, transpose, color, self._first_index)
+                self.strings.set_status(viewer, self._notes_status(part, index))
             else:
                 self.fingering.apply(viewer, index, instrument_id, transpose, color)
         song_parts = {viewer: self.stage_slots.part_of(viewer) for viewer in (DRUM_VIEWER, VOICE_VIEWER)}
@@ -1502,6 +1512,18 @@ class WorkView(QWidget):
                         for viewer, part in song_parts.items()}
         self.song_viewers.apply(self.paths, song_parts, song_indexes, transpose)
         self._update_notices()
+
+    def _notes_status(self, part: Part | None, index: HandNoteIndex | None) -> str:
+        """Por qué un visor de cuerdas no tiene notas: la parte no tiene, se están leyendo o no se pudieron leer."""
+        if part is not None and not is_main_part(part) and not part.has_notes:
+            return NO_NOTES_STATUS
+        if index is not None:
+            return ""
+        if self.sources_task.is_running:
+            return LOADING_STATUS
+        if self._is_sources_load_failed or (part is not None and part.notes_source in self._failed_sources):
+            return FAILED_STATUS
+        return NO_NOTES_STATUS
 
     def _on_viewer_options_changed(self) -> None:
         self._apply_family_viewers()

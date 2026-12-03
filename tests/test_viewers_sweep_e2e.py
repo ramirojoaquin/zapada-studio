@@ -82,22 +82,72 @@ def test_la_obra_real_dibuja_todos_los_visores_en_cada_parte(qtbot, window, tmp_
     assert sweep(qtbot, window, caplog, VIEWERS) > 0
 
 
-def test_el_visor_de_guitarra_sin_datos_de_su_parte_muestra_el_estado_vacio(qtbot, window, tmp_path, monkeypatch):
-    """Elegir el visor de guitarra con clics cuando la parte todavía no le llegó (sin afinación): no falla en cada
-    cuadro, dibuja el estado vacío y, cuando llegan los datos, vuelve el diapasón."""
-    make_strings_work(tmp_path / "obra")
-    open_work(qtbot, window, tmp_path / "obra")
+def guitar_viewer_over_part(qtbot, window, track: str):
+    """Elige la parte y después el visor de guitarra, con clics; devuelve su lienzo."""
+    pick_part(qtbot, window, track)
     view = window.work_view
-    monkeypatch.setattr(view.strings, "apply", lambda *arguments, **options: None)
-    pick_part(qtbot, window, "other")
     choose_viewer(qtbot, window, "guitar", view.stage.shown_viewers()[0])
     canvas = view.stage.strings.canvases["guitar"]
-    assert canvas.isVisible() and canvas.scene.tuning == ()
-    empty = QuadBatch()
-    assert canvas.paint_guarded(empty) and len(empty) > 0
+    assert canvas.isVisible()
+    return canvas
+
+
+def painted_without_error(canvas, caplog, allowed: str = "No hay proxy") -> None:
+    batch = QuadBatch()
+    for _ in range(5):
+        assert canvas.paint_guarded(batch)
     assert canvas.render_error == ""
-    monkeypatch.undo()
-    view._apply_family_viewers()
+    assert not [record for record in caplog.records if record.levelno >= logging.ERROR
+                and not record.getMessage().startswith(("No hay proxy", allowed))]
+
+
+def test_la_guitarra_dice_cargando_mientras_se_leen_las_notas_de_su_parte(qtbot, window, tmp_path, monkeypatch, caplog):
+    import threading
+
+    from zapada.app import work_view as work_view_module
+
+    make_strings_work(tmp_path / "obra")
+    open_work(qtbot, window, tmp_path / "obra")
+    release = threading.Event()
+    real_loader = work_view_module.load_work_sources
+
+    def slow_loader(requests):
+        assert release.wait(20)
+        return real_loader(requests)
+
+    monkeypatch.setattr(work_view_module, "load_work_sources", slow_loader)
+    canvas = guitar_viewer_over_part(qtbot, window, "guitar")
+    assert window.work_view.sources_task.is_running
     assert canvas.scene.tuning
-    board = QuadBatch()
-    assert canvas.paint_guarded(board) and len(board) > len(empty)
+    assert canvas.status == "loading"
+    assert [text for text, _style in canvas._status_lines()] == ["Loading notes..."]
+    painted_without_error(canvas, caplog)
+    release.set()
+    qtbot.waitUntil(lambda: not window.work_view.sources_task.is_running, timeout=15000)
+    assert canvas.status == "" and len(canvas.scene.notes) > 0
+    painted_without_error(canvas, caplog)
+
+
+def test_la_guitarra_dice_que_no_se_pudo_cargar_si_la_lectura_falla(qtbot, window, tmp_path, monkeypatch, caplog):
+    from zapada.app import work_view as work_view_module
+
+    make_strings_work(tmp_path / "obra")
+    open_work(qtbot, window, tmp_path / "obra")
+
+    def failing_loader(requests):
+        raise OSError("disco ausente")
+
+    monkeypatch.setattr(work_view_module, "load_work_sources", failing_loader)
+    canvas = guitar_viewer_over_part(qtbot, window, "guitar")
+    qtbot.waitUntil(lambda: canvas.status == "failed", timeout=15000)
+    assert [text for text, _style in canvas._status_lines()] == ["Could not load the notes."]
+    painted_without_error(canvas, caplog, allowed="Falló en segundo plano")
+
+
+def test_la_guitarra_solo_dice_que_la_parte_no_tiene_notas_si_de_verdad_no_tiene(qtbot, window, tmp_path, caplog):
+    make_strings_work(tmp_path / "obra")
+    open_work(qtbot, window, tmp_path / "obra")
+    canvas = guitar_viewer_over_part(qtbot, window, "other")
+    assert canvas.status == "no-notes"
+    assert canvas._status_lines()[0][0] == "This part has no guitar notes."
+    painted_without_error(canvas, caplog)
