@@ -24,7 +24,7 @@ from zapada.curated_tracks import CuratedTracks, instrument_for_name
 from zapada.mix_state import MixPreset, MixState, PartMode
 from zapada.stems import read_manifest_or_none
 from zapada.track_tree import (
-    TOP_LEVEL_ORDER, PartChoice, TrackNode, active_preset, build_track_tree, find_node, has_mixer, track_ids,
+    CHILDREN_OF, TOP_LEVEL_ORDER, PartChoice, TrackNode, active_preset, build_track_tree, find_node, has_mixer, track_ids,
 )
 from zapada.work import WorkPaths
 
@@ -211,7 +211,9 @@ class MixSection(QObject):
             manifest = dataclasses.replace(manifest, stems=[stem for stem in manifest.stems if stem.name in loaded])
         self._parts_with_notes, self._has_score = parts_with_notes, has_score
         self.tree = build_track_tree(manifest, parts_with_notes, self.player.curated_tracks())
-        notes = tuple(part for part in TOP_LEVEL_ORDER if part in parts_with_notes)
+        # La voz y la batería se transcriben en sus hijas (voz principal, piezas): el chip nombra la pista de arriba.
+        notes = tuple(part for part in TOP_LEVEL_ORDER
+                      if part in parts_with_notes or not parts_with_notes.isdisjoint(CHILDREN_OF.get(part, ())))
         self.chips.set_work(tuple(node.id for node in self.tree), notes, has_score)
         self._set_available(has_mixer(self.tree))
         self.paths = paths
