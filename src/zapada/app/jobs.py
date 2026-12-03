@@ -25,6 +25,7 @@ from zapada.errors import NO_ERROR, ErrorInfo
 from zapada.pipeline import AUDIO_MILESTONE, STAGES_BY_ID, Resource, find_stage, prerequisite_stages
 from zapada.progress import ProtocolError, parse_line
 from zapada.track_notes import STAGE_ID as TRACK_TRANSCRIPTION_STAGE, backup_track_outputs, track_argument
+from zapada.track_notes import transcription_resource
 from zapada.track_notes import build_arguments as track_arguments
 from zapada.work import WorkPaths
 
@@ -471,6 +472,9 @@ class JobQueue(QObject):
         self.jobs_removed.emit(removed)
 
     def _resource_of(self, job: Job) -> Resource:
+        """El recurso del paso; en transcribe-track depende de la ficha (la guitarra va con Transkun, en la GPU)."""
+        if job.stage == TRACK_TRANSCRIPTION_STAGE:
+            return transcription_resource(job.arguments)
         stage = STAGES_BY_ID.get(job.stage)
         return stage.resource if stage is not None else Resource.CPU
 

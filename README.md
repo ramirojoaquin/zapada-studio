@@ -14,8 +14,9 @@ notas, separa los instrumentos y te deja practicar con la obra a la velocidad y 
   cuadro instantáneo, pantalla completa y atajos de teclado para todo (`Ctrl+K` abre la paleta de comandos).
 - **Notas en pantalla.** Piano roll que se desplaza o notas que caen sobre el teclado, con mano izquierda y derecha en
   colores distintos, espectrograma por debajo y partitura sincronizada.
-- **Transcripción.** Audio de piano a MIDI con Transkun (en GPU o en CPU), notas de cualquier pista separada con
-  Basic Pitch y golpes de cada pieza de la batería.
+- **Transcripción.** Audio de piano a MIDI con Transkun (en GPU o en CPU), notas de cualquier pista separada con el
+  motor de su familia (SwiftF0 en la voz, el bajo, los metales y las cuerdas frotadas; Transkun en la guitarra; Basic
+  Pitch en el resto) y golpes de cada pieza de la batería.
 - **Separación de instrumentos.** Voz, bajo, batería, guitarra, piano y otros (BS-Roformer-SW), voz principal y coros,
   las 6 piezas de la batería (DrumSep) y hasta 53 instrumentos dentro de "otros" (Mega 53), con un mezclador por pista
   y el modo "Yo toco" para practicar sobre la banda sin tu parte.
@@ -70,7 +71,7 @@ Los comandos son para Ubuntu; en otra distribución los paquetes tienen nombres 
    | Motor | Para qué | Cómo se instala |
    | --- | --- | --- |
    | `engines/transkun` | Audio de piano a MIDI | `cd engines/transkun && uv sync` (sin GPU NVIDIA: `scripts/build-transkun-cpu.sh`) |
-   | `engines/pitch` | Notas de una pista separada (Basic Pitch) | `cd engines/pitch && uv sync` |
+   | `engines/pitch` | Notas de una pista separada (SwiftF0 y Basic Pitch) | `cd engines/pitch && uv sync` |
    | `engines/omr` | Partituras: lectura óptica y partitura borrador | `cd engines/omr && uv sync`, Audiveris 5.11 en `engines/omr/vendor/audiveris` y `engines/omr/install-tessdata.sh` (ver [docs/omr.md](docs/omr.md)); MuseScore 4 para el PDF |
    | `engines/separation` | Separación de instrumentos y detección del modo | Entorno propio con `audio-separator[gpu]==0.47.1`, `einops`, `beartype`, `rotary-embedding-torch` y `PoPE-pytorch`, otro con `transformers` para CLAP; ver abajo |
    | `engines/lyrics` | Letra de la voz principal | Entorno propio con `whisperx==3.8.6`; ver abajo |

@@ -13,7 +13,8 @@ from zapada import stems
 from zapada.errors import CodedError
 from zapada.instruments.model import Instrument
 from zapada.notes_io import PERCUSSION_CHANNEL, note_entry, sort_notes, write_midi_file, write_text_atomically
-from zapada.pipeline import BACKUP_DIR_NAME, TRACK_TRANSCRIPTION_STAGE
+from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
+from zapada.pipeline import BACKUP_DIR_NAME, TRACK_TRANSCRIPTION_STAGE, Resource
 from zapada.work import WorkPaths
 
 STAGE_ID = TRACK_TRANSCRIPTION_STAGE
@@ -27,8 +28,23 @@ POLYPHONIC = "polyphonic"
 DRUM_HITS = "drum-hits"
 # Familias y fichas que tocan una nota a la vez (el resto de las que tienen altura se transcribe polifónico).
 MONOPHONIC_FAMILIES = frozenset({"bowed", "woodwind", "brass", "harmonica", "voice"})
-MONOPHONIC_INSTRUMENTS = frozenset({"bass-4-string", "bass-5-string", "bass-6-string", "fretless-bass", "timpani"})
+BASS_INSTRUMENTS = frozenset({"bass-4-string", "bass-5-string", "bass-6-string", "fretless-bass"})
+GUITAR_INSTRUMENTS = frozenset({"guitar", "guitar-7-string", "guitar-12-string"})
+MONOPHONIC_INSTRUMENTS = BASS_INSTRUMENTS | {"timpani"}
 POLYPHONIC_INSTRUMENTS = frozenset({"choir"})
+
+# Motores de notas (TRN-02, TRN-03). Cada uno corre en su entorno: Basic Pitch y SwiftF0 en engines/pitch (CPU),
+# Transkun en engines/transkun (GPU si hay, por eso ocupa el cupo de GPU de la cola).
+BASIC_PITCH = "basic-pitch"
+SWIFT_F0 = "swift-f0"
+TRANSKUN = "transkun"
+# El motor de cada familia de transcripción, elegido por la medición de docs/app.md ("Calidad de la transcripción
+# por familia"): SwiftF0 más su segmentación gana en la voz, el bajo, los metales y las cuerdas frotadas; Transkun
+# en la guitarra. Las maderas (la flauta sale una octava abajo con SwiftF0), la armónica (sin medir) y el resto
+# siguen con Basic Pitch.
+ENGINE_BY_FAMILY = {"voice": SWIFT_F0, "bass": SWIFT_F0, "brass": SWIFT_F0, "bowed": SWIFT_F0, "guitar": TRANSKUN}
+DEFAULT_ENGINE = BASIC_PITCH
+ENGINE_RESOURCES = {TRANSKUN: Resource.GPU}
 
 
 # De dónde sale el audio de una pista transcripta (`origin.kind` en tracks.json): una pista de stems.json, las 6 piezas
@@ -74,6 +90,46 @@ def transcription_mode(instrument: Instrument) -> str | None:
     if instrument.family in MONOPHONIC_FAMILIES or instrument.id in MONOPHONIC_INSTRUMENTS:
         return MONOPHONIC
     return POLYPHONIC
+
+
+def transcription_family(instrument: Instrument) -> str:
+    """La familia con la que se elige el motor: la de la ficha, salvo los bajos y las guitarras, que en el catálogo
+    son de la familia `fretted` y se transcriben distinto."""
+    if instrument.id in BASS_INSTRUMENTS:
+        return "bass"
+    if instrument.id in GUITAR_INSTRUMENTS:
+        return "guitar"
+    return instrument.family
+
+
+def transcription_engine(instrument: Instrument) -> str | None:
+    """El motor que transcribe una ficha (ENGINE_BY_FAMILY), `drum-hits` en la batería o None si no tiene cómo.
+    SwiftF0 sigue una sola altura: en una ficha polifónica de su familia (el coro) va Basic Pitch."""
+    mode = transcription_mode(instrument)
+    if mode is None or mode == DRUM_HITS:
+        return mode
+    engine = ENGINE_BY_FAMILY.get(transcription_family(instrument), DEFAULT_ENGINE)
+    return DEFAULT_ENGINE if engine == SWIFT_F0 and mode != MONOPHONIC else engine
+
+
+def instrument_argument(arguments: list[str]) -> str | None:
+    """La ficha de unos argumentos de run.sh armados con build_arguments (None si no la tienen)."""
+    if "--instrument" not in arguments:
+        return None
+    index = arguments.index("--instrument") + 1
+    return arguments[index] if index < len(arguments) else None
+
+
+def transcription_resource(arguments: list[str]) -> Resource:
+    """Con qué compite en la cola un trabajo de transcribe-track: la GPU si su ficha va con Transkun, si no la CPU.
+    Una ficha que no está en el catálogo es CPU (el trabajo falla enseguida con `instrument-unknown`)."""
+    instrument_id = instrument_argument(arguments)
+    try:
+        instrument = load_catalog().get(instrument_id) if instrument_id is not None else None
+    except InstrumentNotFoundError:
+        instrument = None
+    engine = transcription_engine(instrument) if instrument is not None else None
+    return ENGINE_RESOURCES.get(engine, Resource.CPU)
 
 
 def is_drum_track(track: str) -> bool:

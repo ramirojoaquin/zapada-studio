@@ -360,10 +360,10 @@ def test_las_pistas_de_una_obra_se_transcriben_de_a_una_y_en_cpu(cola_sin_proces
     cola = cola_sin_procesos
     separacion = encolar(cola, tmp_path / "otra", "separate-stems")
     bajo = cola.enqueue_track_transcription(tmp_path, "bass", "bass-4-string", "Bass")
-    guitarra = cola.enqueue_track_transcription(tmp_path, "guitar", "guitar", "Guitar")
-    assert estados(separacion, bajo, guitarra) == [JobStatus.RUNNING, JobStatus.RUNNING, JobStatus.QUEUED]
+    voz = cola.enqueue_track_transcription(tmp_path, "lead_vocals", "tenor", "Vocals")
+    assert estados(separacion, bajo, voz) == [JobStatus.RUNNING, JobStatus.RUNNING, JobStatus.QUEUED]
     cola._finish(bajo, JobStatus.DONE, 0)
-    assert guitarra.status == JobStatus.RUNNING
+    assert voz.status == JobStatus.RUNNING
 
 
 def test_transcribir_una_pista_espera_a_la_separacion_de_su_obra(cola_sin_procesos, tmp_path):
@@ -392,3 +392,13 @@ def test_el_avance_por_pistas_se_lee_como_pista_de_total(qapp):
 
     assert format_progress_detail(2, 6, "tracks", None, True) == "Track 2 of 6"
     assert step_label("detect-hits") == "Detect the drum hits"
+
+
+def test_la_guitarra_va_con_transkun_y_ocupa_la_gpu_y_el_bajo_no(cola_sin_procesos, tmp_path):
+    cola = cola_sin_procesos
+    piano = encolar(cola, tmp_path / "a", "transcribe-audio")
+    guitarra = cola.enqueue_track_transcription(tmp_path / "b", "guitar", "guitar", "Guitarra")
+    bajo = cola.enqueue_track_transcription(tmp_path / "c", "bass", "bass-4-string", "Bajo")
+    assert estados(piano, guitarra, bajo) == [JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.RUNNING]
+    cola._finish(piano, JobStatus.DONE, 0)
+    assert guitarra.status == JobStatus.RUNNING

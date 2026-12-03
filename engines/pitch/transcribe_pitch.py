@@ -1,10 +1,17 @@
-"""Notas de una pista separada con Basic Pitch (Spotify, Apache 2.0) sobre ONNX Runtime en CPU.
+"""Notas de una pista separada con Basic Pitch (Spotify, Apache 2.0) o SwiftF0 (MIT), sobre ONNX Runtime en CPU.
 
-Corre dentro del entorno aislado de engines/pitch. Lee la pista, la pasa a mono a 22050 Hz, la corta en las ventanas
-de 2 s con solapamiento que espera el modelo y las procesa por tandas (el modelo se carga una sola vez). De las
-salidas del modelo (inicio de nota, nota y contorno) arma los eventos con la función de Basic Pitch y, para la voz,
-la curva de altura continua (zapada.pitch_curve). Escribe los eventos crudos en JSON: el filtro de rango, la voz única
-y la intensidad los aplica zapada.track_transcription en el entorno raíz (docs/formats.md, "Notas por pista").
+Corre dentro del entorno aislado de engines/pitch; el motor de cada ficha lo elige zapada.track_notes
+(`transcription_engine`) y llega con `--engine`. El modelo se carga una sola vez.
+
+- `basic-pitch` (por omisión): lee la pista, la pasa a mono a 22050 Hz, la corta en las ventanas de 2 s con
+  solapamiento que espera el modelo y las procesa por tandas. De las salidas del modelo (inicio de nota, nota y
+  contorno) arma los eventos con la función de Basic Pitch y, para la voz, la curva de altura continua
+  (zapada.pitch_curve).
+- `swift-f0`: seguidor de tono más su segmentación en notas, buscando la altura dentro de `--low` y `--high` (el
+  rango de la ficha); ver swift_f0_notes.py.
+
+Escribe los eventos crudos en JSON: el filtro de rango, la voz única y la intensidad los aplica
+zapada.track_transcription en el entorno raíz (docs/formats.md, "Notas por pista").
 
 El avance sale por el protocolo de zapada.progress (el que lanza el motor pone src/ en el PYTHONPATH). El plan lo
 anuncia quien lanza el motor; acá solo se informan los pasos load-model, read-audio, transcribe y find-notes.
@@ -12,7 +19,6 @@ anuncia quien lanza el motor; acá solo se informan los pasos load-model, read-a
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from importlib import metadata
 import logging
@@ -24,7 +30,9 @@ import onnxruntime
 import soundfile
 import soxr
 
+import swift_f0_notes
 from zapada.errors import CodedError, run_cli
+from zapada.model_downloads import file_sha256
 from zapada.pitch_curve import build_pitch_curve
 from zapada.progress import ProgressReporter
 
@@ -35,6 +43,7 @@ from basic_pitch.constants import ANNOTATIONS_FPS, AUDIO_N_SAMPLES, AUDIO_SAMPLE
 from basic_pitch.inference import unwrap_output  # noqa: E402
 from basic_pitch.note_creation import model_frames_to_time, model_output_to_notes  # noqa: E402
 
+BASIC_PITCH = "basic-pitch"
 # El modelo nmp.onnx de la rueda oficial de basic-pitch 0.4.0 en PyPI.
 MODEL_SHA256 = "2c3c1d144bfa61ad236e92e169c13535c880469a12a047d4e73451f2c059a0ec"
 INPUT_NAME = "serving_default_input_2:0"
@@ -49,14 +58,6 @@ BATCH_WINDOWS = 16
 ONSET_THRESHOLD = 0.5
 FRAME_THRESHOLD = 0.3
 MIN_NOTE_SECONDS = 0.08
-
-
-def file_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as model_file:
-        for block in iter(lambda: model_file.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def load_model() -> onnxruntime.InferenceSession:
@@ -106,7 +107,7 @@ def find_events(model_output: dict[str, np.ndarray]) -> list[dict]:
              "amplitude": round(float(amplitude), 4)} for start, end, pitch, amplitude, _ in events]
 
 
-def transcribe(audio_path: Path, output_path: Path, has_curve: bool, reporter: ProgressReporter) -> None:
+def transcribe_basic_pitch(audio_path: Path, output_path: Path, has_curve: bool, reporter: ProgressReporter) -> None:
     with reporter.step("load-model"):
         session = load_model()
     with reporter.step("read-audio"):
@@ -116,23 +117,50 @@ def transcribe(audio_path: Path, output_path: Path, has_curve: bool, reporter: P
         reporter.update("transcribe", 0, len(windows), "segments")
         model_output = run_model(session, windows, len(audio), reporter)
     with reporter.step("find-notes"):
-        payload = {"engine": "basic-pitch", "engine_version": metadata.version("basic-pitch"),
+        payload = {"engine": BASIC_PITCH, "engine_version": metadata.version("basic-pitch"),
                    "events": find_events(model_output)}
         if has_curve:
             contour = model_output["contour"]
             payload["pitch_curve"] = build_pitch_curve(contour, model_frames_to_time(contour.shape[0]))
-        temporary = output_path.with_name(output_path.name + ".tmp")
-        temporary.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-        temporary.replace(output_path)
+        write_payload(output_path, payload)
+
+
+def transcribe_swift_f0(audio_path: Path, output_path: Path, has_curve: bool, low: int | None, high: int | None,
+                        reporter: ProgressReporter) -> None:
+    with reporter.step("load-model"):
+        detector = swift_f0_notes.load_detector()
+    with reporter.step("read-audio"):
+        audio = swift_f0_notes.read_audio(audio_path)
+    with reporter.step("transcribe"):
+        frames = swift_f0_notes.track_pitch(detector, audio, low, high, reporter)
+    with reporter.step("find-notes"):
+        payload = {"engine": swift_f0_notes.ENGINE, "engine_version": swift_f0_notes.engine_version(),
+                   "events": swift_f0_notes.find_events(frames)}
+        if has_curve:
+            payload["pitch_curve"] = swift_f0_notes.build_curve(frames)
+        write_payload(output_path, payload)
+
+
+def write_payload(output_path: Path, payload: dict) -> None:
+    temporary = output_path.with_name(output_path.name + ".tmp")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    temporary.replace(output_path)
 
 
 def main(arguments: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="transcribe_pitch", description="Notas de una pista con Basic Pitch")
+    parser = argparse.ArgumentParser(prog="transcribe_pitch", description="Notas de una pista con Basic Pitch o SwiftF0")
     parser.add_argument("audio", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--engine", choices=(BASIC_PITCH, swift_f0_notes.ENGINE), default=BASIC_PITCH)
     parser.add_argument("--curve", action="store_true", help="también la curva de altura continua (voces)")
+    parser.add_argument("--low", type=int, help="nota MIDI más grave de la ficha (SwiftF0 busca solo en el rango)")
+    parser.add_argument("--high", type=int, help="nota MIDI más aguda de la ficha")
     options = parser.parse_args(arguments)
-    transcribe(options.audio, options.output, options.curve, ProgressReporter())
+    reporter = ProgressReporter()
+    if options.engine == BASIC_PITCH:
+        transcribe_basic_pitch(options.audio, options.output, options.curve, reporter)
+    else:
+        transcribe_swift_f0(options.audio, options.output, options.curve, options.low, options.high, reporter)
     return 0
 
 
