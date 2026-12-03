@@ -7,6 +7,7 @@ from __future__ import annotations
 import functools
 import json
 import shutil
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -19,8 +20,11 @@ from mix_player_double import FakeMixPlayer
 from test_curation_palette_e2e import run_from_palette
 from zapada.app import main_window, mix_view, work_loader, work_view as work_view_module
 from zapada.app.i18n import install_language
+from zapada.app.jobs import JobStatus, StepProgress, StepStatus
+from zapada.app.notes_button import NotesStatus, TrackTranscription
 from zapada.app.settings import AppSettings
 from zapada.app.work_view import WorkView
+from zapada.errors import ErrorInfo
 from zapada.mix_state import MixPreset, MixState, PartMode, TrackSettings, YourPart, load_mix_state, save_mix_state
 from zapada.notes_io import write_notes_file
 from zapada.track_notes import record_track, track_notes_file, write_track_notes
@@ -329,19 +333,76 @@ def test_drums_and_vocals_expand_and_muting_the_parent_mutes_the_children(qtbot,
     assert not rows["kick"].isVisible()
 
 
-def test_notes_button_shows_the_roll_and_is_disabled_with_a_reason_without_notes(qtbot, window, tmp_path):
-    open_work(qtbot, window, make_band_work(tmp_path / "banda"))
+def test_notes_button_shows_the_roll_and_offers_to_transcribe_a_track_without_notes(qtbot, window, tmp_path):
+    root = make_band_work(tmp_path / "banda")
+    open_work(qtbot, window, root)
     open_tracks_panel(window)
     view = window.work_view
     rows = panel(window).rows
     assert rows["piano"].notes_button.isEnabled() and rows["piano"].detail_label.text() == "Notes ready"
-    for track in ("vocals", "drums", "bass", "guitar", "other"):
-        assert not rows[track].notes_button.isEnabled()
-        assert "No notes yet" in rows[track].notes_button.toolTip()
+    assert rows["piano"].notes_button.state.status == NotesStatus.HAS_NOTES
+    for track in ("lead_vocals", "drums", "bass", "guitar", "other"):
+        assert rows[track].notes_button.isEnabled()
+        assert rows[track].notes_button.state.status == NotesStatus.CAN_TRANSCRIBE
+        assert rows[track].notes_button.toolTip().startswith("Transcribe this track")
+    # Voces se transcribe por principal y coros, y la batería entera: sus piezas no son partes.
+    for track in ("vocals", "kick"):
+        assert not rows[track].notes_button.isEnabled() and "No notes yet" in rows[track].notes_button.toolTip()
     view.toggle_part("roll")
     with qtbot.waitSignal(view.message_posted):
         click(rows["piano"].notes_button)
     assert view.stage.visible_parts["roll"]
+
+    # Transcribir el bajo desde su fila: el trabajo entra a la cola y el botón muestra su avance y su final. La cola no
+    # arranca procesos: la prueba le hace decir al trabajo lo que diría el CLI.
+    window.queue._schedule = lambda: None
+    try:
+        transcribe_bass_from_its_row(qtbot, window, root)
+    finally:
+        for job in window.queue.jobs:
+            job.status = JobStatus.CANCELLED if job.is_active else job.status
+
+
+def transcribe_bass_from_its_row(qtbot, window, root: Path) -> None:
+    view = window.work_view
+    rows = panel(window).rows
+    with qtbot.waitSignal(view.message_posted) as message:
+        click(rows["bass"].notes_button)
+    assert message.args[0] == "Transcribing Bass: follow it in the Jobs panel"
+    job = window.queue.active_track_job(root, "bass")
+    assert job is not None and job.arguments[-2:] == ["--instrument", "bass-4-string"]
+    button = rows["bass"].notes_button
+    assert button.state == TrackTranscription(NotesStatus.TRANSCRIBING)
+    assert button.toolTip() == "Transcribing: waiting for its turn in the Jobs panel"
+    job.status = JobStatus.RUNNING
+    job.steps = [StepProgress("check-track", weight=1.0, status=StepStatus.DONE),
+                 StepProgress("transcribe", weight=1.0, status=StepStatus.RUNNING)]
+    window.queue.job_changed.emit(job)
+    assert button.state.fraction == pytest.approx(0.5) and button.toolTip() == "Transcribing: 50 %"
+    install_language("es")
+    assert button.toolTip() == "Transcribiendo: 50 %"
+    install_language("en")
+    job.status, job.error = JobStatus.FAILED, ErrorInfo("track-silent", {"track": "bass"})
+    job.finished_wall = datetime.now()
+    window.queue.job_finished.emit(job)
+    assert button.state.status == NotesStatus.FAILED and button.isEnabled()
+    assert button.toolTip().startswith("The transcription failed: ") and button.toolTip().endswith("Click to try again.")
+    click(button)
+    retry = window.queue.active_track_job(root, "bass")
+    assert retry is not None and retry is not job and button.state.status == NotesStatus.TRANSCRIBING
+    paths = WorkPaths(root)
+    write_track_notes(track_notes_file(paths, "bass"), "track-bass", NOTES, None)
+    retry.status, retry.finished_wall = JobStatus.DONE, datetime.now()
+    window.queue.job_finished.emit(retry)
+    assert rows_now(window)["bass"].notes_button.state.status == NotesStatus.HAS_NOTES
+    with qtbot.waitSignal(view.message_posted) as message:
+        click(rows_now(window)["bass"].notes_button)
+    assert message.args[0] == "Notes of Bass on the stage"
+
+
+def rows_now(window):
+    """Las filas de ahora: al terminar un trabajo el panel se rearma con las notas nuevas."""
+    return panel(window).rows
 
 
 def test_presets_without_a_part_open_play_along_and_then_set_the_mix(qtbot, window, tmp_path):

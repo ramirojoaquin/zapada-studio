@@ -430,6 +430,11 @@ class JobQueue(QObject):
         return next((job for job in self.jobs if job.is_active and job.work_root == work_root
                      and job.stage == TRACK_TRANSCRIPTION_STAGE and track_argument(job.arguments) == track), None)
 
+    def last_track_job(self, work_root: Path, track: str) -> Job | None:
+        """El último trabajo de la sesión que transcribió (o transcribe) esa pista de la obra, termine como termine."""
+        return next((job for job in reversed(self.jobs) if job.work_root == work_root
+                     and job.stage == TRACK_TRANSCRIPTION_STAGE and track_argument(job.arguments) == track), None)
+
     def active_stages(self, work_root: Path) -> set[str]:
         return {job.stage for job in self.jobs if job.is_active and job.work_root == work_root}
 

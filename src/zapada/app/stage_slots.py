@@ -17,15 +17,16 @@ from PySide6.QtCore import QObject, QPoint, Signal
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.error_messages import exception_text
-from zapada.app.jobs import JobQueue
+from zapada.app.jobs import Job, JobQueue, JobStatus
 from zapada.app.live_text import on_language_change
+from zapada.app.notes_button import NotesStatus, TrackTranscription
 from zapada.app.stage import Stage
 from zapada.app.view_state import MAX_STAGE_SLOTS, StageSlot
 from zapada.app.viewer_catalog import (
     is_main_part, native_viewer, resolve_part, split_viewer, user_track, viewer_block_reason, viewer_choices,
 )
-from zapada.app.viewer_menus import PartMenu, PartRowState, ViewerMenu, part_icon, part_label, viewer_icon, viewer_label
-from zapada.errors import CodedError
+from zapada.app.viewer_menus import PartMenu, PartRowState, ViewerMenu, part_icon, part_name, viewer_icon, viewer_label
+from zapada.errors import CodedError, ErrorInfo
 from zapada.parts import Part, available_parts, mix_part
 from zapada.pipeline import TRACK_TRANSCRIPTION_STAGE
 from zapada.work import WorkPaths
@@ -250,6 +251,33 @@ class StageSlots(QObject):
             return self.queue.active_track_job(self.work_root, part.track) is not None
         return self.queue.active_job(self.work_root, part.stage) is not None
 
+    def transcriptions(self) -> dict[str, TrackTranscription]:
+        """El estado del botón de notas de cada parte en el panel Pistas (TRN-06): con notas, transcribiendo con su
+        avance, el error del último intento, transcribible, o por qué no."""
+        states = {}
+        for part in self.parts:
+            job = self._last_job(part)
+            if job is not None and job.is_active:
+                states[part.track] = TrackTranscription(NotesStatus.TRANSCRIBING, job.overall_fraction()
+                                                        if job.status == JobStatus.RUNNING else None)
+            elif part.has_notes:
+                states[part.track] = TrackTranscription(NotesStatus.HAS_NOTES)
+            elif not part.can_transcribe:
+                states[part.track] = TrackTranscription(NotesStatus.BLOCKED, error=ErrorInfo(
+                    part.reason, {"track": part_name(part)}))
+            elif job is not None and job.status == JobStatus.FAILED:
+                states[part.track] = TrackTranscription(NotesStatus.FAILED, error=job.error)
+            else:
+                states[part.track] = TrackTranscription(NotesStatus.CAN_TRANSCRIBE)
+        return states
+
+    def _last_job(self, part: Part) -> Job | None:
+        if self.work_root is None:
+            return None
+        if part.stage == TRACK_TRANSCRIPTION_STAGE:
+            return self.queue.last_track_job(self.work_root, part.track)
+        return self.queue.last_job(self.work_root, part.stage)
+
     def _on_queue_changed(self, job) -> None:
         if self.work_root is not None and job.work_root == self.work_root and self.part_menu.isVisible():
             self.part_menu.set_rows(self.part_rows(self._menu_viewer))
@@ -258,15 +286,19 @@ class StageSlots(QObject):
         """"Transcribe" del menú Parte: la pista separada encola transcribe-track con su instrumento (se ve en el
         panel de trabajos con su avance, su log y Cancelar); el piano y la mezcla corren su paso del pipeline."""
         part = next((part for part in self.parts if part.track == track), None)
-        if part is None or self.work_root is None or not part.can_transcribe or self._is_transcribing(part):
+        if part is None or self.work_root is None or not part.can_transcribe:
+            return
+        if self._is_transcribing(part):
+            self.message_posted.emit(self.tr("{part} is already being transcribed: follow it in the Jobs panel").format(
+                part=part_name(part)))
             return
         if part.stage == TRACK_TRANSCRIPTION_STAGE:
-            self.queue.enqueue_track_transcription(self.work_root, track, part.instrument, part_label(track),
+            self.queue.enqueue_track_transcription(self.work_root, track, part.instrument, part_name(part),
                                                    self.work_title())
         else:
             self.stage_task_requested.emit(part.stage)
         self.message_posted.emit(self.tr("Transcribing {part}: follow it in the Jobs panel").format(
-            part=part_label(track)))
+            part=part_name(part)))
 
     # Barras.
 
@@ -276,6 +308,6 @@ class StageSlots(QObject):
             bar = self.stage.panes[slot.viewer].bar
             part = resolve_part(self.parts, slot, self.play_along_track())
             if part is not None:
-                bar.set_part(part_label(part.track), part_icon(part))
+                bar.set_part(part_name(part), part_icon(part))
             bar.set_viewer(viewer_label(slot.viewer), viewer_icon(slot.viewer))
             bar.set_back_visible(bool(slot.part) and slot.part != self.my_track())

@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 
+from curated_work import write_curation
 from zapada.parts import MIX_PART, available_parts
 from zapada.stems import StemEntry, StemsManifest, write_manifest
 from zapada.track_notes import record_track
@@ -72,3 +73,31 @@ def test_without_refined_stems_vocals_is_one_part_and_drums_cannot_be_transcribe
 def test_unknown_track_names_suggest_the_piano_roll(tmp_path):
     make_work(tmp_path, {"bass": -18.0, "synth_pad": -25.0})
     assert by_track(available_parts(tmp_path))["synth_pad"].suggested_instrument == "roll"
+
+
+def test_curated_units_of_other_are_parts_after_other_with_their_name_and_sheet(tmp_path):
+    paths = make_work(tmp_path, {"bass": -16.0, "other": -20.0, "guitar": -29.0})
+    write_curation(paths, seconds=0.2, with_question=False)
+    parts = available_parts(tmp_path)
+    assert [part.track for part in parts] == ["bass", "guitar", "other", "other/wind", "other/trumpet",
+                                              "other/saxophone", "other/organ"]
+    units = by_track(parts)
+    saxophone = units["other/saxophone"]
+    assert (saxophone.name, saxophone.family, saxophone.instrument) == ("Saxo", "woodwind", "alto-sax")
+    assert saxophone.notes_source == "track-other-saxophone" and saxophone.stage == "transcribe-track"
+    assert saxophone.can_transcribe and not saxophone.has_notes
+    assert units["other/trumpet"].instrument == "trumpet-bb" and units["other/organ"].instrument == "organ"
+    # La familia no tiene ficha propia: se transcribe con la genérica.
+    assert units["other/wind"].instrument == "roll" and units["other/wind"].name == "Vientos"
+
+
+def test_a_transcribed_unit_has_notes_and_one_without_its_file_cannot_be_transcribed(tmp_path):
+    paths = make_work(tmp_path, {"other": -20.0})
+    write_curation(paths, seconds=0.2, with_question=False)
+    paths.midi_dir.mkdir(parents=True, exist_ok=True)
+    paths.notes_file("track-other-organ").write_text("{}", encoding="utf-8")
+    record_track(paths, "other/organ", {"instrument": "electric-organ"})
+    (paths.stems_dir / "heads" / "other" / "trumpet.flac").unlink()
+    units = by_track(available_parts(tmp_path))
+    assert units["other/organ"].has_notes and units["other/organ"].instrument == "electric-organ"
+    assert not units["other/trumpet"].can_transcribe and units["other/trumpet"].reason == "track-missing"

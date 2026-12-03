@@ -49,7 +49,7 @@ from zapada.app.stage_slots import StageSlots
 from zapada.app.fingering_lines import FINGERING_VIEWERS
 from zapada.app.tablature import TabNotes, build_tab_notes
 from zapada.app.score_actions import ScoreActions, ScoreFormat
-from zapada.app.track_visuals import source_color, track_color
+from zapada.app.track_visuals import source_color
 from zapada.app.transport import TransportBar, format_precise_time
 from zapada.app.undo_order import UndoOrder
 from zapada.app.view_state import (
@@ -60,7 +60,7 @@ from zapada.app.viewer_catalog import (
     DRUM_VIEWER, KARAOKE_VIEWER, PIANO_VIEWER, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, VOICE_VIEWER,
     find_instrument, is_main_part, tablature_instrument,
 )
-from zapada.app.viewer_menus import part_label
+from zapada.app.viewer_menus import part_color, part_name
 from zapada.app.live_text import on_language_change
 from zapada.app.work_loader import WorkSources, load_work_sources
 from zapada.app.workers import LatestTask
@@ -380,10 +380,13 @@ class WorkView(QWidget):
         self.actions_panel.export_video_requested.connect(self.open_export_dialog)
         self.queue.job_finished.connect(self._on_job_finished)
         self.queue.job_added.connect(self._refresh_missing_steps)
+        self.queue.job_added.connect(self._refresh_transcriptions)
+        self.queue.job_changed.connect(self._refresh_transcriptions)
         self.mix.availability_changed.connect(lambda is_available: self.sidebar.set_page_available("tracks",
                                                                                                    is_available))
         self.mix.page_requested.connect(self.sidebar.show_page)
         self.mix.notes_requested.connect(self.show_track_notes)
+        self.mix.transcribe_requested.connect(self.stage_slots.transcribe)
         self.mix.score_requested.connect(lambda: self.show_part("score"))
         self.mix.message_posted.connect(self.message_posted)
         self.mix.state_changed.connect(self.state_changed)
@@ -500,7 +503,8 @@ class WorkView(QWidget):
         if self.stage_slots.show_part_in_its_viewer(track):
             if self.stage.slots[0].viewer == PIANO_VIEWER and not self.stage.visible_parts["roll"]:
                 self.toggle_part("roll")
-            self.message_posted.emit(self.tr("Notes of {track} on the stage").format(track=part_label(track)))
+            part = next(part for part in self.stage_slots.parts if part.track == track)
+            self.message_posted.emit(self.tr("Notes of {track} on the stage").format(track=part_name(part)))
 
     def _build_hand_editing(self) -> None:
         """Selección de notas y corrección de manos: el editor es de esta vista y lo comparten el rollo, la cascada
@@ -672,6 +676,7 @@ class WorkView(QWidget):
         self._on_markers_changed()
         self._refresh_score_sources()
         self.mix.open_work(paths, library.work_id_of(paths.root), *self._mix_work_parts())
+        self._refresh_transcriptions()
         self._my_track = self.stage_slots.my_track()
         self.stage_slots.refresh_bars()
         self._rebuild_layers()
@@ -1323,7 +1328,7 @@ class WorkView(QWidget):
             shown = [(name, source_color(name, is_second=position == 1))
                      for position, name in enumerate(self._shown_sources())]
         else:
-            shown = [(piano_part.notes_source, track_color(piano_part.track))]
+            shown = [(piano_part.notes_source, part_color(piano_part))]
         for name, color in shown:
             loaded = self._note_cache.get(name)
             if loaded is None:
@@ -1423,7 +1428,7 @@ class WorkView(QWidget):
         index = self._track_index(part)
         if index is None:
             return []
-        return [RollLayer(part_label(part.track), index, track_color(part.track), is_hand_colored=False)]
+        return [RollLayer(part_name(part), index, part_color(part), is_hand_colored=False)]
 
     def _apply_tablature(self) -> None:
         """La tablatura de su parte con la ficha elegida (o la de la parte), transpuesta como suena. Se arma solo
@@ -1443,7 +1448,7 @@ class WorkView(QWidget):
                                                                    instrument, transpose)
             self.tablature.set_tab(tab, instrument.strings)
             self._tab_shift = tab.octave_shift()
-        self.tablature.set_note_color(theme.ACCENT if is_main_part(part) else track_color(part.track))
+        self.tablature.set_note_color(theme.ACCENT if is_main_part(part) else part_color(part))
         self.stage.tablature_options.set_instrument(instrument.id)
         self._update_notices()
 
@@ -1465,7 +1470,7 @@ class WorkView(QWidget):
                 continue
             part = self.stage_slots.part_of(viewer)
             index = self._first_index if is_main_part(part) else self._track_index(part)
-            color = theme.ACCENT if is_main_part(part) else track_color(part.track)
+            color = theme.ACCENT if is_main_part(part) else part_color(part)
             instrument_id = part.instrument if part is not None else "piano"
             if viewer in STRING_VIEWERS:
                 self.strings.apply(viewer, index, instrument_id, transpose, color, self._first_index)
@@ -1742,12 +1747,20 @@ class WorkView(QWidget):
             return
         if job.status != JobStatus.DONE:
             self._refresh_missing_steps()
+            self._refresh_transcriptions()
             return
         self.stage_slots.refresh_parts()
         self.stage_slots.refresh_bars()
         self.reload_sources(force=True)
         self._refresh_separate_action()
         self.mix.refresh_work(self.paths, *self._mix_work_parts())
+        self._refresh_transcriptions()
+
+    def _refresh_transcriptions(self, job=None) -> None:
+        """El botón de notas de cada fila del panel Pistas sigue a la cola: avance, error o notas listas (TRN-06)."""
+        if self.paths is None or (job is not None and job.work_root != self.paths.root):
+            return
+        self.mix.panel.set_transcriptions(self.stage_slots.transcriptions())
 
     def view_score(self) -> None:
         if self.paths is not None:

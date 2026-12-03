@@ -2,7 +2,8 @@
 
 `./run.sh transcribe-track <obra> --track <pista> --instrument <id-de-ficha>` escribe
 `Transcripcion/midi/track-<pista>.notes.json`, el mismo contenido en `track-<pista>.mid` y su entrada en `Transcripcion/midi/tracks.json` (docs/formats.md, "Notas
-por pista"). Según la ficha:
+por pista"), con su origen: la pista de stems.json, las piezas de la batería o la unidad curada de Otros
+(`--track other/saxophone`, su archivo de curation.json). Según la ficha:
 
 - Batería (`drum-kit`): golpes por pieza sobre las 6 pistas de DrumSep, en este proceso (zapada.drum_hits).
 - Con altura: Basic Pitch en su propio entorno (engines/pitch, un subproceso cuyos eventos de progreso se reenvían);
@@ -26,15 +27,16 @@ from datetime import datetime
 from pathlib import Path
 
 from zapada import drum_hits, stems
+from zapada.curated_tracks import read_curated_tracks
 from zapada.errors import CodedError, run_cli
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
 from zapada.notes_io import MAX_PITCH, MIN_PITCH
 from zapada.pitch_curve import limit_curve
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
-from zapada.track_notes import (DRUM_HITS, DRUM_KIT, DRUM_TRACK, MONOPHONIC, STAGE_ID, is_drum_track, record_track,
-                                track_midi_file, track_notes_file, track_source, transcription_mode, write_track_midi,
-                                write_track_notes)
+from zapada.track_notes import (DRUM_HITS, DRUM_KIT, DRUM_TRACK, MONOPHONIC, ORIGIN_CURATED_UNIT, ORIGIN_DRUM_PIECES,
+                                ORIGIN_STEM, STAGE_ID, is_curated_unit, is_drum_track, record_track, track_midi_file,
+                                track_notes_file, track_source, transcription_mode, write_track_midi, write_track_notes)
 from zapada.work import WorkPaths, load_work
 
 # Versión de la regla de golpes de zapada.drum_hits: cambia si cambia lo que detecta.
@@ -131,24 +133,49 @@ def find_instrument(instrument_id: str) -> Instrument:
         raise CodedError("instrument-unknown", str(error), instrument=instrument_id) from error
 
 
-def check_track(paths: WorkPaths, track: str, instrument: Instrument) -> tuple[str, dict[str, Path]]:
-    """El modo de transcripción y los archivos de las pistas que hay que leer (nombre a ruta); CodedError si la pista
-    o la ficha no sirven."""
+def check_track(paths: WorkPaths, track: str, instrument: Instrument) -> tuple[str, dict[str, Path], dict]:
+    """El modo de transcripción, los archivos de las pistas que hay que leer (nombre a ruta) y el origen que guarda
+    tracks.json; CodedError si la pista o la ficha no sirven."""
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
     mode = transcription_mode(instrument)
-    if manifest is None or (manifest.entry(track) is None and track != DRUM_TRACK):
+    if manifest is None:
+        raise CodedError("track-missing", track=track)
+    if is_curated_unit(track):
+        return check_curated_unit(paths, track, instrument, mode)
+    if manifest.entry(track) is None and track != DRUM_TRACK:
         raise CodedError("track-missing", track=track)
     if mode is None or (mode == DRUM_HITS) != is_drum_track(track):
         raise CodedError("instrument-not-transcribable", instrument=instrument.id, track=track)
     if mode != DRUM_HITS:
         if not stems.is_stem_audible(manifest, track):
             raise CodedError("track-silent", track=track)
-        return mode, {track: paths.stems_dir / manifest.entry(track).file}
+        files = {track: paths.stems_dir / manifest.entry(track).file}
+        return mode, files, origin_of(paths, ORIGIN_STEM, files)
     if track == DRUM_TRACK and manifest.entry(DRUM_TRACK) is not None and not stems.is_stem_audible(manifest, track):
         raise CodedError("track-silent", track=track)
     if any(manifest.entry(piece) is None for piece in stems.STEMS_FROM_DRUMS):
         raise CodedError("drums-not-separated")
-    return mode, {piece: paths.stems_dir / manifest.entry(piece).file for piece in stems.STEMS_FROM_DRUMS}
+    files = {piece: paths.stems_dir / manifest.entry(piece).file for piece in stems.STEMS_FROM_DRUMS}
+    return mode, files, origin_of(paths, ORIGIN_DRUM_PIECES, files)
+
+
+def check_curated_unit(paths: WorkPaths, track: str, instrument: Instrument,
+                       mode: str | None) -> tuple[str, dict[str, Path], dict]:
+    """Una unidad curada de Otros (una cabeza o una familia, como Vientos) se transcribe desde su archivo de
+    curation.json, tal como la curación lo dejó (sin volver a curar). La batería no tiene cabezas en Otros."""
+    curated = read_curated_tracks(paths.curation_file)
+    unit = curated.unit(track) if curated is not None else None
+    if unit is None or not (paths.stems_dir / unit.file).is_file():
+        raise CodedError("track-missing", track=track)
+    if mode is None or mode == DRUM_HITS:
+        raise CodedError("instrument-not-transcribable", instrument=instrument.id, track=track)
+    files = {track: paths.stems_dir / unit.file}
+    return mode, files, {**origin_of(paths, ORIGIN_CURATED_UNIT, files), "unit": unit.key, "name": unit.name}
+
+
+def origin_of(paths: WorkPaths, kind: str, files: dict[str, Path]) -> dict:
+    """El origen de unas notas: de qué clase de pista salieron y sus archivos, relativos a la carpeta de la obra."""
+    return {"kind": kind, "files": [str(path.relative_to(paths.root)) for path in files.values()]}
 
 
 def transcribe_drums(stem_files: dict[str, Path], track: str, reporter: ProgressReporter) -> list[dict]:
@@ -184,7 +211,7 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
     with reporter.step("check-track"):
         paths, _ = load_work(work_root)
         instrument = find_instrument(instrument_id)
-        mode, stem_files = check_track(paths, track, instrument)
+        mode, stem_files, origin = check_track(paths, track, instrument)
     pitch_curve, dropped = None, 0
     if mode == DRUM_HITS:
         notes, engine, engine_version = transcribe_drums(stem_files, track, reporter), DRUM_HITS, DRUM_ENGINE_VERSION
@@ -203,7 +230,8 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
         write_track_midi(track_midi_file(paths, track), notes, mode)
         entry = {"source": track_source(track), "file": str(notes_path.relative_to(paths.root)),
                  "instrument": instrument.id, "mode": mode, "engine": engine, "engine_version": engine_version,
-                 "stems": list(stem_files), "notes": len(notes), "dropped_out_of_range": dropped,
+                 "stems": list(stem_files), "origin": origin, "notes": len(notes),
+                 "dropped_out_of_range": dropped,
                  "seconds": round(time.monotonic() - started, 1),
                  "created": datetime.now().replace(microsecond=0).isoformat()}
         record_track(paths, track, entry)
@@ -213,7 +241,8 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
 def main(arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(prog=STAGE_ID, description="Transcribe una pista separada según su instrumento")
     parser.add_argument("work", type=Path, help="carpeta de la obra")
-    parser.add_argument("--track", required=True, help="pista de stems.json (bass, lead_vocals, snare...) o drums")
+    parser.add_argument("--track", required=True,
+                        help="pista de stems.json (bass, lead_vocals, snare...), drums o una unidad curada (other/saxophone)")
     parser.add_argument("--instrument", required=True, help="id de la ficha de instrumento")
     options = parser.parse_args(arguments)
     entry = transcribe_track(options.work, options.track, options.instrument, ProgressReporter())

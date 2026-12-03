@@ -12,6 +12,7 @@ import numpy as np
 import pytest
 import soundfile
 
+from curated_work import write_curation
 from zapada import track_transcription
 from zapada.errors import CodedError
 from zapada.notes_io import read_midi_file
@@ -333,3 +334,50 @@ def test_the_real_engine_finds_a_held_tone(tmp_path):
     assert [event["step"] for event in events_of(stream) if event["event"] == "done"] == [
         "load-model", "read-audio", "transcribe", "find-notes"]
     assert not os.path.exists(tmp_path / "out.json.tmp")
+
+
+def test_a_curated_unit_of_other_is_transcribed_from_its_file_and_keeps_its_origin(tmp_path):
+    paths = make_work(tmp_path / "obra", {"other": -20.0})
+    write_curation(paths, seconds=0.2, with_question=False)
+    engine = FakeEngine([raw(62, 0.0, 0.4), raw(74, 0.05, 0.3, 0.2), raw(30, 0.5, 0.9)])
+    entry = transcribe_track(paths.root, "other/saxophone", "alto-sax", ProgressReporter(io.StringIO()), engine)
+    unit_file = paths.stems_dir / "heads" / "other" / "saxophone.flac"
+    assert engine.calls == [(unit_file, False)]
+    assert entry["source"] == "track-other-saxophone"
+    assert entry["file"] == "Transcripcion/midi/track-other-saxophone.notes.json"
+    assert entry["mode"] == "monophonic" and entry["notes"] == 1 and entry["dropped_out_of_range"] == 1
+    assert entry["stems"] == ["other/saxophone"]
+    assert entry["origin"] == {"kind": "curated-unit", "files": ["Transcripcion/stems/heads/other/saxophone.flac"],
+                               "unit": "other/saxophone", "name": "Saxo"}
+    assert read_tracks_manifest(paths)["tracks"]["other/saxophone"] == entry
+    document = json.loads(paths.notes_file("track-other-saxophone").read_text(encoding="utf-8"))
+    assert document["source"] == "track-other-saxophone" and [note["pitch"] for note in document["notes"]] == [62]
+    assert paths.midi_file("track-other-saxophone").is_file()
+
+
+def test_a_stem_and_the_drums_record_their_origin_too(tmp_path):
+    paths = make_work(tmp_path / "obra", {"bass": -20.0})
+    entry = transcribe_track(paths.root, "bass", "bass-4-string", ProgressReporter(io.StringIO()), FakeEngine([]))
+    assert entry["origin"] == {"kind": "stem", "files": ["Transcripcion/stems/bass.flac"]}
+
+
+@pytest.mark.parametrize("track, instrument, code", [
+    ("other/viola", "viola", "track-missing"),
+    ("other/bells", "glockenspiel", "track-missing"),
+    ("other/organ", "drum-kit", "instrument-not-transcribable"),
+])
+def test_a_unit_that_is_not_a_track_or_with_a_drum_sheet_fails_with_its_code(tmp_path, track, instrument, code):
+    paths = make_work(tmp_path / "obra", {"other": -20.0})
+    write_curation(paths, seconds=0.2, with_question=False)
+    with pytest.raises(CodedError) as caught:
+        transcribe_track(paths.root, track, instrument, ProgressReporter(io.StringIO()), FakeEngine([]))
+    assert caught.value.info.code == code
+
+
+def test_a_unit_backup_folder_uses_a_dash_instead_of_the_slash(tmp_path):
+    paths = make_work(tmp_path / "obra", {"other": -20.0})
+    paths.midi_dir.mkdir(parents=True)
+    paths.notes_file("track-other-organ").write_text("{}", encoding="utf-8")
+    target = backup_track_outputs(paths, "other/organ", datetime(2026, 12, 3, 10, 0, 0))
+    assert target.name == "20261203-100000-transcribe-track-other-organ"
+    assert (target / "Transcripcion" / "midi" / "track-other-organ.notes.json").is_file()

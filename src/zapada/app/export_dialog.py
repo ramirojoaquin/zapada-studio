@@ -24,7 +24,7 @@ from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.transport import format_precise_time
 from zapada.app.view_state import VIEWERS, StageSlot
 from zapada.app.viewer_catalog import native_viewer, viewer_block_reason
-from zapada.app.viewer_menus import part_label, viewer_label, viewer_reason_text
+from zapada.app.viewer_menus import part_name, viewer_label, viewer_reason_text
 from zapada.parts import Part
 from zapada.video_export import DEFAULT_FPS, DEFAULT_ORIENTATION, FRAME_RATES, ExportRequest
 
@@ -109,7 +109,7 @@ class ViewerRow(QWidget):
         for viewer in self.viewers:
             self.viewer_combo.addItem("", viewer)
         for part in context.parts:
-            self.part_combo.addItem(part_label(part.track), part.track)
+            self.part_combo.addItem(part_name(part), part.track)
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(theme.SPACE_2)
@@ -139,7 +139,7 @@ class ViewerRow(QWidget):
         viewer = self.viewer()
         self.part_combo.setEnabled(viewer != NO_VIEWER)
         for index, part in enumerate(self.context.parts):
-            self.part_combo.setItemText(index, part_label(part.track))
+            self.part_combo.setItemText(index, part_name(part))
             reason = viewer_block_reason(viewer, part.instrument) if viewer != NO_VIEWER else ""
             set_item_enabled(self.part_combo, index, not reason, viewer_reason_text(reason) if reason else "")
 
@@ -311,7 +311,7 @@ class ExportDialog(QDialog):
             part = self.context.part(track)
             if part is None or viewer_block_reason(viewer, part.instrument):
                 return translate("ExportDialog", "The {viewer} viewer cannot show the part {part}").format(
-                    viewer=viewer_label(viewer), part=part_label(track))
+                    viewer=viewer_label(viewer), part=part_name(part) if part is not None else track)
         if not viewers and not self.video_check.isChecked():
             return translate("ExportDialog", "Choose at least one viewer or the original video")
         output = self.output_path()

@@ -21,6 +21,7 @@ from zapada.app.controls import ElidedLabel, IconButton, SegmentedControl
 from zapada.app.curation_widgets import CurationSection
 from zapada.app.icons import icon
 from zapada.app.live_text import Text, bind_call, bind_text, translate
+from zapada.app.notes_button import TrackNotesButton, TrackTranscription
 from zapada.app.panels import make_button, make_caption, panel_layout
 from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.track_visuals import node_color, node_icon, node_label, part_label, track_label
@@ -137,6 +138,7 @@ class TrackRow(QFrame):
     volume_changed = Signal(str, int)
     expand_toggled = Signal(str, bool)
     notes_requested = Signal(str)
+    transcribe_requested = Signal(str)
     options_requested = Signal(str)
 
     def __init__(self, node: TrackNode, has_options: bool = False, reserves_options: bool = False,
@@ -178,8 +180,7 @@ class TrackRow(QFrame):
         self.solo_button = make_toggle_letter(lambda: translate("TracksPanel", "S", "solo"), "SoloButton",
                                               lambda: translate("TracksPanel", "Solo: hear only the soloed tracks"))
         self.volume = TrackVolume(color)
-        self.notes_button = IconButton("ph.music-notes", self._notes_tooltip, size=24)
-        self.notes_button.setEnabled(node.has_notes)
+        self.notes_button = TrackNotesButton(node.has_notes)
         # Opciones de la curación (confirmar, sacar, devolver un pliegue): solo en las unidades curadas y en las pistas
         # SW con algo plegado de Otros.
         self.options_button: IconButton | None = None
@@ -221,7 +222,8 @@ class TrackRow(QFrame):
         self.mute_button.toggled.connect(lambda checked: self.mute_toggled.emit(self.node.id, checked))
         self.solo_button.toggled.connect(lambda checked: self.solo_toggled.emit(self.node.id, checked))
         self.volume.volume_changed.connect(lambda value: self.volume_changed.emit(self.node.id, value))
-        self.notes_button.clicked.connect(lambda: self.notes_requested.emit(self.node.id))
+        self.notes_button.notes_requested.connect(lambda: self.notes_requested.emit(self.node.id))
+        self.notes_button.transcribe_requested.connect(lambda: self.transcribe_requested.emit(self.node.id))
         enable_reset_on_right_click(self.mute_button, lambda: self.mute_button.setChecked(False),
                                     lambda: translate("TracksPanel", "off"))
         enable_reset_on_right_click(self.solo_button, lambda: self.solo_button.setChecked(False),
@@ -235,11 +237,6 @@ class TrackRow(QFrame):
         if self.node.id == OTHERS_STEM:
             return self.tr("Show or hide the instruments found in Other")
         return self.tr("Show or hide its pieces")
-
-    def _notes_tooltip(self) -> str:
-        if self.node.has_notes:
-            return self.tr("Show the notes of this track")
-        return self.tr("No notes yet: this track has not been transcribed")
 
     def _retranslate(self) -> None:
         self.name_label.setText(node_label(self.node))
@@ -300,6 +297,8 @@ class TracksPanel(QWidget):
     solo_requested = Signal(str, bool)
     volume_requested = Signal(str, int)
     notes_requested = Signal(str)
+    # El botón de notas de una pista sin notas (TRN-06): transcribirla, reintentar o, si ya corre, decir dónde seguirla.
+    transcribe_requested = Signal(str)
     expanded_changed = Signal(tuple)
     optimize_requested = Signal()
     # Una familia curada en sus instrumentos (True) o como una sola pista (MEGA-09).
@@ -313,6 +312,7 @@ class TracksPanel(QWidget):
         self.rows: dict[str, TrackRow] = {}
         self.curation: CuratedTracks | None = None
         self.options_menu: QMenu | None = None
+        self.transcriptions: dict[str, TrackTranscription] = {}
         self._state = MixState()
         self.presets = SegmentedControl()
         self.presets.setProperty("size", "large")
@@ -379,6 +379,7 @@ class TracksPanel(QWidget):
             row.solo_toggled.connect(self.solo_requested)
             row.volume_changed.connect(self.volume_requested)
             row.notes_requested.connect(self.notes_requested)
+            row.transcribe_requested.connect(self.transcribe_requested)
             row.expand_toggled.connect(self._on_expand_toggled)
             row.options_requested.connect(self.show_options)
             self.rows_layout.insertWidget(position, row)
@@ -386,8 +387,17 @@ class TracksPanel(QWidget):
         for node in tree:
             self.rows[node.id].set_expanded(node.id in expanded)
         self.curation_section.set_curation(curation)
+        self.set_transcriptions(self.transcriptions)
         self.set_optimize_state("idle")
         self.apply_state(self._state)
+
+    def set_transcriptions(self, states: dict[str, TrackTranscription]) -> None:
+        """El estado del botón de notas de cada pista (StageSlots.transcriptions); las que no figuran (las piezas de la
+        batería) quedan como las armó el árbol."""
+        self.transcriptions = states
+        for track, state in states.items():
+            if track in self.rows:
+                self.rows[track].notes_button.set_state(state)
 
     def expanded(self) -> tuple[str, ...]:
         return tuple(node.id for node in self.tree if self.rows[node.id].is_expanded())

@@ -136,6 +136,7 @@ class MixSection(QObject):
     hay Pistas ni Yo toco."""
 
     notes_requested = Signal(str)
+    transcribe_requested = Signal(str)
     page_requested = Signal(str)
     score_requested = Signal()
     message_posted = Signal(str)
@@ -171,6 +172,7 @@ class MixSection(QObject):
         player = self.player
         panel.preset_requested.connect(self.request_preset)
         panel.notes_requested.connect(self.notes_requested)
+        panel.transcribe_requested.connect(self.transcribe_requested)
         panel.expanded_changed.connect(lambda expanded: player.set_expanded_tracks(list(expanded)))
         panel.optimize_requested.connect(self.optimize)
         panel.mute_requested.connect(player.set_track_muted)
