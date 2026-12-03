@@ -182,3 +182,110 @@ def read_chord_spans(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, 
         else:
             spans.append(ChordSpan(left, right, reading.symbol))
     return spans
+
+
+# Rasgueo: 3 notas o más que arrancan dentro de esta ventana (segundos) forman un bloque.
+STRUM_WINDOW = 0.04
+MIN_STRUM_NOTES = 3
+
+
+@dataclass(frozen=True)
+class Strums:
+    """Los rasgueos de una parte de guitarra: inicio, fin, nota más grave y más aguda de cada bloque."""
+
+    starts: np.ndarray
+    ends: np.ndarray
+    lows: np.ndarray
+    highs: np.ndarray
+
+    def __len__(self) -> int:
+        return len(self.starts)
+
+
+def find_strums(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray) -> Strums:
+    """Agrupa las notas que arrancan juntas (STRUM_WINDOW) y deja los grupos de MIN_STRUM_NOTES o más."""
+    starts = np.asarray(starts, dtype=np.float64)
+    if len(starts) < MIN_STRUM_NOTES:
+        return Strums(np.zeros(0), np.zeros(0), np.zeros(0, dtype=np.int32), np.zeros(0, dtype=np.int32))
+    order = np.argsort(starts, kind="stable")
+    sorted_starts = starts[order]
+    sorted_ends = np.asarray(ends, dtype=np.float64)[order]
+    sorted_pitches = np.asarray(pitches, dtype=np.int32)[order]
+    breaks = np.flatnonzero(np.diff(sorted_starts) > STRUM_WINDOW) + 1
+    firsts = np.concatenate([[0], breaks]).astype(np.int64)
+    kept = np.diff(np.concatenate([firsts, [len(sorted_starts)]])) >= MIN_STRUM_NOTES
+    return Strums(sorted_starts[firsts][kept], np.maximum.reduceat(sorted_ends, firsts)[kept],
+                  np.minimum.reduceat(sorted_pitches, firsts)[kept], np.maximum.reduceat(sorted_pitches, firsts)[kept])
+
+
+# Ventana de tiempo de la multipista: de 5 s a 10 min; 0 es la obra entera.
+MIN_VIEW_SECONDS = 5.0
+MAX_VIEW_SECONDS = 600.0
+# Siguiendo al cabezal, la ventana salta cuando el cabezal pasa este punto y lo deja en el otro.
+FOLLOW_EDGE = 0.9
+FOLLOW_LEAD = 0.12
+# Un extremo del loop arrastrado se pega al compás que tenga a menos de esto (segundos).
+SNAP_SECONDS = 0.18
+
+
+@dataclass
+class TimeView:
+    """La ventana de tiempo compartida por la regla y los carriles: desde dónde y cuántos segundos (0, la obra
+    entera). Sin Qt: el widget le pasa su ancho."""
+
+    duration: float = 0.0
+    start: float = 0.0
+    seconds: float = 0.0
+
+    def shown_seconds(self) -> float:
+        whole = max(self.duration, MIN_VIEW_SECONDS)
+        return whole if self.seconds <= 0 else min(max(self.seconds, MIN_VIEW_SECONDS), whole)
+
+    def set_duration(self, duration: float) -> None:
+        self.duration = max(0.0, duration)
+        self.start = self.clamp_start(self.start)
+
+    def set_seconds(self, seconds: float) -> None:
+        """Cuántos segundos se ven; lo que llega a la obra entera vuelve a 0."""
+        whole = max(self.duration, MIN_VIEW_SECONDS)
+        seconds = min(max(seconds, MIN_VIEW_SECONDS), MAX_VIEW_SECONDS) if seconds > 0 else 0.0
+        self.seconds = 0.0 if seconds <= 0 or seconds >= whole else seconds
+        self.start = self.clamp_start(self.start)
+
+    def clamp_start(self, start: float) -> float:
+        return min(max(0.0, start), max(0.0, self.duration - self.shown_seconds()))
+
+    def x_of(self, time: float, width: float) -> float:
+        return (time - self.start) / self.shown_seconds() * width
+
+    def time_at(self, x: float, width: float) -> float:
+        return self.start + x / max(1.0, width) * self.shown_seconds()
+
+    def zoom_at(self, factor: float, x: float, width: float) -> None:
+        """Acerca (factor > 1) o aleja dejando quieto el tiempo bajo `x`."""
+        anchor = self.time_at(x, width)
+        self.set_seconds(self.shown_seconds() / factor)
+        self.start = self.clamp_start(anchor - x / max(1.0, width) * self.shown_seconds())
+
+    def scroll(self, seconds: float) -> None:
+        self.start = self.clamp_start(self.start + seconds)
+
+    def follow(self, now: float, is_forced: bool = False) -> bool:
+        """Si el cabezal salió de la ventana (o pasó FOLLOW_EDGE), la corre para dejarlo en FOLLOW_LEAD. Devuelve si
+        se movió."""
+        shown = self.shown_seconds()
+        if self.start <= now <= self.start + shown * FOLLOW_EDGE and not is_forced:
+            return False
+        start = self.clamp_start(now - shown * FOLLOW_LEAD)
+        is_moved = abs(start - self.start) > 1e-9
+        self.start = start
+        return is_moved
+
+
+def snap_to_measure(time: float, measure_times: np.ndarray) -> float:
+    """El compás más cercano si está a menos de SNAP_SECONDS; si no, el mismo tiempo."""
+    if not len(measure_times):
+        return time
+    position = int(np.argmin(np.abs(measure_times - time)))
+    nearest = float(measure_times[position])
+    return nearest if abs(nearest - time) < SNAP_SECONDS else time

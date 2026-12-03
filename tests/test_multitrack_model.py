@@ -12,8 +12,8 @@ from zapada.app.lane_transcription import LaneNotes, read_lane_transcription
 from zapada.errors import ErrorInfo
 from zapada.harmony import find_key
 from zapada.multitrack import (DEFAULT_RANGE, DRAWING_DRUMS, DRAWING_GUITAR, DRAWING_KEYS, DRAWING_MELODIC,
-                               DRAWING_VOICE, build_lanes, chord_moments, instrument_drawing, is_multitrack,
-                               read_chord_spans)
+                               DRAWING_VOICE, MIN_VIEW_SECONDS, TimeView, build_lanes, chord_moments, find_strums,
+                               instrument_drawing, is_multitrack, read_chord_spans, snap_to_measure)
 from zapada.parts import Part
 from zapada.stems import StemEntry, StemsManifest, write_manifest
 from zapada.track_peaks import PEAKS_PER_SECOND, load_track_peaks, peaks_file, read_valid_peaks
@@ -159,3 +159,38 @@ def test_a_retry_of_the_part_wins_over_the_older_failed_import():
     assert read_lane_transcription(make_part(has_notes=True), retry, failed).state == LaneNotes.HAS_NOTES
     retry.status = JobStatus.FAILED
     assert read_lane_transcription(make_part(), retry, failed).state == LaneNotes.FAILED
+
+
+def test_strums_are_3_or_more_notes_starting_together():
+    starts = np.array([0.0, 0.01, 0.02, 1.0, 1.5, 1.52, 1.53, 1.54])
+    ends = np.array([0.5, 0.6, 0.5, 1.2, 2.0, 2.0, 2.1, 2.0])
+    pitches = np.array([52, 59, 64, 40, 45, 52, 57, 61])
+    strums = find_strums(starts, ends, pitches)
+    assert strums.starts.tolist() == [0.0, 1.5]
+    assert strums.ends.tolist() == [0.6, 2.1]
+    assert (strums.lows.tolist(), strums.highs.tolist()) == ([52, 45], [64, 61])
+    assert len(find_strums(starts[:2], ends[:2], pitches[:2])) == 0
+
+
+def test_the_time_view_zooms_around_the_mouse_and_follows_the_playhead():
+    view = TimeView(duration=300.0)
+    assert view.shown_seconds() == 300.0 and view.x_of(150.0, 1000) == 500.0
+    view.zoom_at(10.0, 500.0, 1000)
+    assert view.shown_seconds() == 30.0 and abs(view.time_at(500.0, 1000) - 150.0) < 1e-9
+    view.zoom_at(100.0, 0.0, 1000)
+    assert view.shown_seconds() == MIN_VIEW_SECONDS
+    view.set_seconds(40.0)
+    view.start = 0.0
+    assert not view.follow(30.0)
+    assert view.follow(37.0) and abs(view.start - (37.0 - 40.0 * 0.12)) < 1e-9
+    view.follow(299.0)
+    assert view.start == 260.0
+    view.set_seconds(500.0)
+    assert view.seconds == 0.0 and view.start == 0.0
+
+
+def test_loop_ends_snap_to_a_close_measure():
+    measures = np.array([0.0, 2.0, 4.0])
+    assert snap_to_measure(2.1, measures) == 2.0
+    assert snap_to_measure(2.5, measures) == 2.5
+    assert snap_to_measure(1.0, np.zeros(0)) == 1.0
