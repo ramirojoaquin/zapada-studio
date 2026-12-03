@@ -1,0 +1,105 @@
+"""Menú Parte (VIS-05), sin interfaz: qué partes tiene una obra, con qué instrumento, si ya tienen notas y si se pueden
+transcribir.
+
+Una parte es una pista separada que se puede ver con notas. Reglas:
+
+- Sin separación, la obra tiene una sola parte, `mix` (piano sobre la mezcla, etapa transcribe-audio).
+- El piano separado usa su etapa de siempre (transcribe-piano-stem, fuente piano-stem).
+- La voz se muestra por sus hijas (`lead_vocals`, `backing_vocals`) cuando existen; si no, como `vocals`.
+- La batería es una sola parte, `drums`, aunque esté separada en 6 pistas: sus golpes salen de todas juntas, y sin
+  esas pistas no se puede transcribir (`drums-not-separated`).
+- Una pista silenciosa (stems.is_stem_audible) se lista pero no se transcribe (`track-silent`).
+- El instrumento es el de tracks.json si la pista ya se transcribió; si no, el sugerido por el nombre de la pista
+  (la voz principal sugiere tenor, que el usuario cambia en el menú).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+from zapada import stems
+from zapada.pipeline import NOTE_SOURCE_ORDER, PIANO_STEM_SOURCE
+from zapada.track_notes import DRUM_TRACK, STAGE_ID, read_tracks_manifest, track_notes_file, track_source
+from zapada.work import WorkPaths
+
+MIX_PART = "mix"
+PIANO_INSTRUMENT = "piano"
+FALLBACK_INSTRUMENT = "roll"
+SUGGESTED_INSTRUMENTS = {
+    "vocals": "tenor",
+    "lead_vocals": "tenor",
+    "backing_vocals": "choir",
+    "drums": "drum-kit",
+    "bass": "bass-4-string",
+    "guitar": "guitar",
+    "piano": PIANO_INSTRUMENT,
+    "other": FALLBACK_INSTRUMENT,
+}
+REASON_SILENT = "track-silent"
+REASON_DRUMS_NOT_SEPARATED = "drums-not-separated"
+
+
+@dataclass(frozen=True)
+class Part:
+    """Una fila del menú Parte. `reason` es el código de error de por qué no se puede transcribir (vacío si se puede);
+    `stage` es la etapa que la transcribe y `notes_source` la fuente de sus notas (docs/formats.md)."""
+
+    track: str
+    suggested_instrument: str
+    instrument: str
+    notes_source: str
+    has_notes: bool
+    can_transcribe: bool
+    reason: str
+    stage: str
+
+
+def mix_part(paths: WorkPaths) -> Part:
+    """La única parte de una obra sin separar: las mejores notas que haya de la mezcla."""
+    source = next((source for source in NOTE_SOURCE_ORDER if paths.notes_file(source).is_file()), "audio")
+    return Part(MIX_PART, PIANO_INSTRUMENT, PIANO_INSTRUMENT, source, paths.notes_file(source).is_file(),
+                paths.audio_file.is_file(), "", "transcribe-audio")
+
+
+def listed_tracks(manifest: stems.StemsManifest) -> list[str]:
+    """Las pistas que son partes, en el orden de stems.ALL_STEMS y después las desconocidas."""
+    names = [stem.name for stem in manifest.stems]
+    hidden = set(stems.STEMS_FROM_DRUMS)
+    if any(child in names for child in stems.STEMS_FROM_VOCALS):
+        hidden.add("vocals")
+    ordered = [name for name in stems.ALL_STEMS if name in names] + [name for name in names
+                                                                      if name not in stems.ALL_STEMS]
+    if DRUM_TRACK not in names and any(piece in names for piece in stems.STEMS_FROM_DRUMS):
+        ordered.insert(0, DRUM_TRACK)
+    return [name for name in ordered if name not in hidden]
+
+
+def transcribe_block_reason(manifest: stems.StemsManifest, track: str) -> str:
+    """Por qué no se puede transcribir una pista (código de error), o vacío si se puede."""
+    if manifest.entry(track) is not None and not stems.is_stem_audible(manifest, track):
+        return REASON_SILENT
+    if track == DRUM_TRACK and any(manifest.entry(piece) is None for piece in stems.STEMS_FROM_DRUMS):
+        return REASON_DRUMS_NOT_SEPARATED
+    return ""
+
+
+def track_part(paths: WorkPaths, manifest: stems.StemsManifest, transcribed: dict, track: str) -> Part:
+    suggested = SUGGESTED_INSTRUMENTS.get(track, FALLBACK_INSTRUMENT)
+    reason = transcribe_block_reason(manifest, track)
+    if track == stems.PIANO_STEM:
+        has_notes = paths.notes_file(PIANO_STEM_SOURCE).is_file()
+        return Part(track, suggested, suggested, PIANO_STEM_SOURCE, has_notes, not reason, reason,
+                    "transcribe-piano-stem")
+    instrument = str(transcribed.get(track, {}).get("instrument") or suggested)
+    return Part(track, suggested, instrument, track_source(track), track_notes_file(paths, track).is_file(),
+                not reason, reason, STAGE_ID)
+
+
+def available_parts(work_root: Path) -> list[Part]:
+    """Las partes de la obra para el menú Parte. Lanza CodedError si tracks.json está roto."""
+    paths = WorkPaths(Path(work_root))
+    manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
+    if manifest is None:
+        return [mix_part(paths)]
+    transcribed = read_tracks_manifest(paths)["tracks"]
+    return [track_part(paths, manifest, transcribed, track) for track in listed_tracks(manifest)]
