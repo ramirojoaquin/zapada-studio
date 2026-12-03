@@ -20,6 +20,7 @@ STAGE_LABELS = {
     "mix-proxy": QT_TRANSLATE_NOOP("Pipeline", "Optimize the mix"),
     "separate-others": QT_TRANSLATE_NOOP("Pipeline", "Separate the other instruments"),
     "transcribe-track": QT_TRANSLATE_NOOP("Pipeline", "Transcribe a part"),
+    "export-video": QT_TRANSLATE_NOOP("Pipeline", "Export video"),
 }
 
 STEP_LABELS = {
@@ -74,6 +75,10 @@ STEP_LABELS = {
     "check-track": QT_TRANSLATE_NOOP("Steps", "Check the track and the instrument"),
     "find-notes": QT_TRANSLATE_NOOP("Steps", "Find the notes"),
     "detect-hits": QT_TRANSLATE_NOOP("Steps", "Detect the drum hits"),
+    "prepare-export": QT_TRANSLATE_NOOP("Steps", "Prepare the viewers and the encoder"),
+    "render-audio": QT_TRANSLATE_NOOP("Steps", "Render the audio of the video"),
+    "render-frames": QT_TRANSLATE_NOOP("Steps", "Draw and encode the frames"),
+    "mux-video": QT_TRANSLATE_NOOP("Steps", "Join the image and the audio"),
 }
 
 # Filas que ve el usuario: los grupos de pasos que declara cada CLI en su plan (docs/formats.md, campo `group`).

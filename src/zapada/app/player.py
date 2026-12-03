@@ -941,6 +941,10 @@ class PlayerController(QObject):
     def _source_gains(self) -> dict[str, float]:
         return source_gains(self._mix_state, self._stem_names, self._curated_mix)
 
+    def current_source_gains(self) -> dict[str, float]:
+        """Las ganancias de cada archivo de la mezcla de hoy (las que usa Optimizar y la exportación de video)."""
+        return self._source_gains()
+
     def _meter_gains(self) -> dict[str, float]:
         return meter_gains(self._mix_state, self._stem_names, self._curated_mix)
 

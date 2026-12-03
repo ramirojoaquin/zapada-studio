@@ -71,6 +71,11 @@ def track_color(track: str) -> QColor:
     return theme.TRACK_COLORS.get(track, theme.TEXT_MUTED)
 
 
+def source_color(name: str, is_second: bool) -> QColor:
+    """Color de una fuente de notas de la obra en el rollo: la de Comparar en su color fijo, la principal en el suyo."""
+    return theme.COMPARE_SECOND_COLOR if is_second else theme.SOURCE_COLORS.get(name, theme.ACCENT)
+
+
 def instrument_icon(instrument_id: str, family: str, color: QColor) -> QIcon:
     """Ícono de un instrumento del catálogo en un color: el propio (F4) si está, si no un Phosphor de respaldo."""
     if HAS_INSTRUMENT_ICONS:

@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 from zapada import library, pipeline
 from zapada.app import theme
 from zapada.app.error_messages import error_text, exception_text
+from zapada.app.export_dialog import ExportContext, ExportDialog, video_job_label
 from zapada.errors import ErrorInfo
 from zapada.app.hand_editing import HandEditor
 from zapada.app.import_quality import read_quality
@@ -47,7 +48,7 @@ from zapada.app.stage_slots import StageSlots
 from zapada.app.fingering_lines import FINGERING_VIEWERS
 from zapada.app.tablature import TabNotes, build_tab_notes
 from zapada.app.score_actions import ScoreActions, ScoreFormat
-from zapada.app.track_visuals import track_color
+from zapada.app.track_visuals import source_color, track_color
 from zapada.app.transport import TransportBar, format_precise_time
 from zapada.app.view_state import (
     DEFAULT_PARTS_VISIBLE, ROLL_MODES, STRING_VIEWERS, VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead,
@@ -68,6 +69,8 @@ from zapada.hand_overrides import HandOverrideSet
 from zapada.harmony import Key, find_key
 from zapada.score_reliability import REASON_TRANSCRIBED_AUDIO, find_unreliable_reason
 from zapada.live_piano import PianoEvents, build_piano_events
+from zapada.video_export import background_video_path, build_arguments as export_arguments
+from zapada.pipeline import EXPORT_VIDEO_STAGE, read_work_document
 from zapada.work import WorkPaths, load_work
 
 logger = logging.getLogger(__name__)
@@ -84,10 +87,6 @@ SIDEBAR_PAGES = (
     ("audio", "ph.headphones", "show_audio"),
     ("work", "ph.sliders-horizontal", "show_work"),
 )
-
-
-def source_color(name: str, is_second: bool):
-    return theme.COMPARE_SECOND_COLOR if is_second else theme.SOURCE_COLORS.get(name, theme.ACCENT)
 
 
 @dataclass(frozen=True)
@@ -158,6 +157,7 @@ class WorkView(QWidget):
         self.fingering = self.stage.fingering
         # Instrumento con el que la tablatura lee la parte; vacío, el de la parte (o la guitarra si no es de cuerdas).
         self.tablature_instrument_id = ""
+        self.export_dialog: ExportDialog | None = None
         self._tab_key: tuple | None = None
         self._tab_shift = 0
         self._my_track = ""
@@ -363,6 +363,7 @@ class WorkView(QWidget):
         toolbar_score.score_view_requested.connect(self.view_score)
         toolbar_score.score_export_requested.connect(self.export_score)
         self.actions_panel.convert_requested.connect(self.convert_to_project)
+        self.actions_panel.export_video_requested.connect(self.open_export_dialog)
         self.queue.job_finished.connect(self._on_job_finished)
         self.mix.availability_changed.connect(lambda is_available: self.sidebar.set_page_available("tracks",
                                                                                                    is_available))
@@ -454,6 +455,7 @@ class WorkView(QWidget):
             "mix_without_my_part": lambda: self.mix.request_preset(MixPreset.WITHOUT_MY_PART),
             "mix_only_my_part": lambda: self.mix.request_preset(MixPreset.ONLY_MY_PART),
             "optimize_mix": self.mix.optimize,
+            "export_video": self.open_export_dialog,
         })
         return actions
 
@@ -658,7 +660,10 @@ class WorkView(QWidget):
         self.stage.set_manual_alignment(view.manual_alignment)
         self.set_keyboard_mode(view.keyboard_mode, is_saved=False)
         self.stage.roll_toolbar.set_default_lookahead(self.settings.default_lookahead)
+        # Sin señal: guardar en medio de la carga escribiría en view.json el escenario anterior (visores y modo).
+        self.falling.blockSignals(True)
         self.falling.set_lookahead(view.lookahead_seconds)
+        self.falling.blockSignals(False)
         self.stage.roll_toolbar.set_lookahead(self.falling.lookahead())
         for part in STAGE_PARTS:
             self.stage.visible_parts[part] = bool(view.panels.get(part, DEFAULT_PARTS_VISIBLE[part]))
@@ -1576,6 +1581,39 @@ class WorkView(QWidget):
         self.message_posted.emit(message)
 
     # Trabajos y partitura.
+
+    def open_export_dialog(self) -> None:
+        """Exportar video (VID-01): el diálogo con lo que hoy muestra el escenario; al aceptar, el trabajo export-video
+        en el panel de trabajos (VID-04)."""
+        if self.paths is None:
+            return
+        self.export_dialog = ExportDialog(self._export_context(), self)
+        self.export_dialog.accepted.connect(self._enqueue_export)
+        self.export_dialog.open()
+
+    def _export_context(self) -> ExportContext:
+        controller = self.controller
+        has_loop = controller.loop_start is not None and controller.loop_end is not None
+        sizes = self.settings.splitter_sizes(self.stage.roll_mode)
+        return ExportContext(
+            work_root=self.paths.root, title=self.work_title(), parts=tuple(self.stage_slots.parts),
+            slots=self.stage.slots, my_track=self.stage_slots.my_track(),
+            has_video=background_video_path(self.paths, read_work_document(self.paths)) is not None,
+            loop=(controller.loop_start, controller.loop_end) if has_loop else None,
+            speed_percent=controller.independent_speed_percent, transpose=controller.transpose_semitones,
+            is_coupled=controller.is_coupled,
+            gains=None if controller.is_original_active() else controller.current_source_gains(),
+            roll_mode=self.stage.roll_mode, lookahead_seconds=self.falling.lookahead(),
+            piano_sizes=(sizes[2], sizes[3]) if sizes else None, split_sizes=self.view_settings.split_sizes,
+            tablature_instrument=self.tablature_instrument_id, sources=tuple(self._shown_sources()),
+            language=self.settings.language)
+
+    def _enqueue_export(self) -> None:
+        request = self.export_dialog.request()
+        self.queue.enqueue(video_job_label(self.work_title()), export_arguments(request), self.paths.root,
+                           EXPORT_VIDEO_STAGE, work_title=self.work_title())
+        self.message_posted.emit(self.tr("Exporting the video to {path}: follow it in the Jobs panel").format(
+            path=request.output))
 
     def work_title(self) -> str:
         return str(self.work_document.get("title") or self.paths.root.name) if self.paths is not None else ""

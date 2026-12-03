@@ -100,6 +100,17 @@ MESSAGES: dict[str, Callable[[], str]] = {
         "Errors", "The saved track mix of this work is invalid: starting from the default mix"),
     "mix-proxy-write-failed": lambda: translate(
         "Errors", "Could not save the optimized mix in {path}"),
+    "export-no-audio": lambda: translate("Errors", "This work has no audio to put in the video"),
+    "export-no-video": lambda: translate("Errors", "This work has no original video to show above the viewers"),
+    "export-range-invalid": lambda: translate("Errors", "The range from {start} s to {end} s is not inside the work"),
+    "export-nothing-to-show": lambda: translate(
+        "Errors", "Choose at least one viewer or the original video for the video"),
+    "export-viewer-unavailable": lambda: translate("Errors", "The {viewer} viewer cannot be drawn into a video yet"),
+    "export-viewer-unsuitable": lambda: translate("Errors", "The {viewer} viewer cannot show the part {part}"),
+    "export-part-missing": lambda: translate("Errors", "This work has no part {part}"),
+    "export-encoder-failed": lambda: translate("Errors", "The video encoder ({encoder}) failed"),
+    "export-render-failed": lambda: translate("Errors", "Drawing the video frames failed"),
+    "export-write-failed": lambda: translate("Errors", "Could not save the video in {path}"),
     "curation-unreadable": lambda: translate(
         "Errors", "Could not read the instruments found in Other ({path}): showing the separated tracks only"),
     "tempo-out-of-range": lambda: translate("Errors", "The tempo must be between {minimum} and {maximum} beats per minute"),

@@ -17,6 +17,7 @@ import json
 import logging
 import signal
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -93,24 +94,32 @@ def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: i
                            manifest.sample_rate)
     total = max((source.frames for source in sources.values()), default=0)
     pipeline = MixPipeline(sources, manifest.sample_rate, total, speed, pitch_semitones, is_coupled, gains)
-    pipeline.seek(0)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_name(f".{output.name}.part")
     total_seconds = total / manifest.sample_rate
     try:
         with soundfile.SoundFile(str(temporary), "w", manifest.sample_rate, 2, PROXY_SUBTYPE, format="FLAC") as target:
-            # El proxy dura exactamente la obra a esa velocidad: su cuadro p es la muestra p * velocidad de la obra.
-            remaining = round(total / pipeline.speed)
-            while remaining > 0:
-                block = pipeline.read(min(RENDER_BLOCK_FRAMES, remaining))
-                target.write(np.ascontiguousarray(block.T))
-                remaining -= block.shape[1]
-                reporter.update(RENDER_STEP, min(pipeline.media_frame() / manifest.sample_rate, total_seconds),
-                                total_seconds, "seconds")
+            write_mix_range(pipeline, target, 0, total, lambda seconds: reporter.update(
+                RENDER_STEP, min(seconds, total_seconds), total_seconds, "seconds"))
         temporary.replace(output)
     finally:
         pipeline.close()
         temporary.unlink(missing_ok=True)
+
+
+def write_mix_range(pipeline: MixPipeline, target, start_frame: int, end_frame: int,
+                    report_seconds: Callable[[float], None]) -> None:
+    """Escribe en `target` (un soundfile abierto) el tramo de la obra de `start_frame` a `end_frame` a la velocidad
+    del pipeline: dura exactamente el tramo dividido por la velocidad (su cuadro p es la muestra start + p *
+    velocidad de la obra). `report_seconds` recibe la posición de la obra ya escrita, en segundos. Lo usan el proxy
+    de Optimizar y la exportación de video, así suenan igual."""
+    pipeline.seek(start_frame)
+    remaining = round((end_frame - start_frame) / pipeline.speed)
+    while remaining > 0:
+        block = pipeline.read(min(RENDER_BLOCK_FRAMES, remaining))
+        target.write(np.ascontiguousarray(block.T))
+        remaining -= block.shape[1]
+        report_seconds(pipeline.media_frame() / pipeline.sample_rate)
 
 
 def _raise_cancelled(_signal_number, _frame) -> None:
