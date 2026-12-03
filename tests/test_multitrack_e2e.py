@@ -490,3 +490,16 @@ def test_the_badge_of_my_part_says_silenced_only_when_muted_and_the_guide_level_
     paint(window)
     window.work_view.controller.set_part_mode(PartMode.MUTED)
     qtbot.waitUntil(lambda: lanes.canvas.mine_guide_percent is None, timeout=3000)
+
+
+def test_refreshing_the_work_keeps_the_lane_height_and_the_headers(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    section = window.work_view.multitrack
+    lanes = multitrack(window)
+    lanes.set_lane_height(97)
+    before = dict(lanes.headers)
+    section.refresh_work()
+    QApplication.processEvents()
+    assert lanes.lane_height() == 97 and lanes.height_slider.value() == 97
+    assert lanes.headers == before and all(lanes.headers[track] is before[track] for track in before)
+    assert all(lanes.headers[lane.track].lane is lane for lane in lanes.canvas.lanes)

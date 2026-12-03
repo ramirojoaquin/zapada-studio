@@ -137,6 +137,11 @@ class LaneHeader(QFrame):
         enable_reset_on_right_click(self.mine_switch, lambda: self.mine_switch.setChecked(False),
                                     lambda: translate("TracksPanel", "off"))
 
+    def set_lane(self, lane: LaneContent) -> None:
+        """El contenido nuevo del mismo carril (nombre, notas, estado): la cabecera y sus controles se conservan."""
+        self.lane = lane
+        self.refresh_texts()
+
     def refresh_texts(self) -> None:
         title = self.lane.title()
         subtitle = self.lane.subtitle()
@@ -373,26 +378,34 @@ class MultitrackView(QWidget):
     # Datos -----------------------------------------------------------------------------------------------------
 
     def set_lanes(self, lanes: Sequence[LaneContent]) -> None:
-        for header in self.headers.values():
-            header.hide()
-            header.deleteLater()
-        self.headers = {}
+        """Con los mismos carriles (cada `refresh_work`) las cabeceras se reusan y el alto elegido se mantiene; con
+        otro conjunto se rearman y, si el alto seguía repartido solo, se vuelve a repartir."""
         self.canvas.lanes = list(lanes)
-        for lane in lanes:
-            header = LaneHeader(lane, self.header_column)
-            header.mute_toggled.connect(self.mute_toggled)
-            header.solo_toggled.connect(self.solo_toggled)
-            header.volume_changed.connect(self.volume_changed)
-            header.mine_toggled.connect(self.mine_toggled)
-            header.open_requested.connect(self.open_requested)
-            header.clicked.connect(self._on_header_clicked)
-            header.texts_changed.connect(self._fit_header_width)
-            header.show()
-            self.headers[lane.track] = header
-        self._is_height_fitted = True
+        if [lane.track for lane in lanes] == list(self.headers):
+            for lane in lanes:
+                self.headers[lane.track].set_lane(lane)
+        else:
+            for header in self.headers.values():
+                header.hide()
+                header.deleteLater()
+            self.headers = {}
+            for lane in lanes:
+                self.headers[lane.track] = self._make_header(lane)
         self._retranslate()
         self._fit_header_width()
         self._relayout()
+
+    def _make_header(self, lane: LaneContent) -> LaneHeader:
+        header = LaneHeader(lane, self.header_column)
+        header.mute_toggled.connect(self.mute_toggled)
+        header.solo_toggled.connect(self.solo_toggled)
+        header.volume_changed.connect(self.volume_changed)
+        header.mine_toggled.connect(self.mine_toggled)
+        header.open_requested.connect(self.open_requested)
+        header.clicked.connect(self._on_header_clicked)
+        header.texts_changed.connect(self._fit_header_width)
+        header.show()
+        return header
 
     def _fit_header_width(self) -> None:
         """Las cabeceras no recortan textos: la columna toma el ancho que pide la más larga, nunca menos que el del
