@@ -526,7 +526,7 @@ class WorkView(QWidget):
     def show_track_notes(self, track: str) -> None:
         """El botón de notas de una pista: la parte arriba, en su visor nativo (el bajo en la tablatura). En la
         multipista, la pista que tiene carril se abre como parte (franja arriba y su visor abajo)."""
-        if self.multitrack.is_multitrack() and track in self.multitrack.contents:
+        if self.multitrack.is_multitrack() and self._is_part_track(track):
             self.open_part(track)
             is_shown = self.open_part_track == track
         else:
@@ -1298,7 +1298,7 @@ class WorkView(QWidget):
         (el mezclador llega después de abrir la obra)."""
         section = self.multitrack
         is_multitrack = section.is_multitrack()
-        is_open = is_multitrack and self.open_part_track in section.contents
+        is_open = is_multitrack and self._is_part_track(self.open_part_track)
         self.stage_slots.open_part_track = self.open_part_track if is_open else ""
         self.stage_slots.refresh_bars()
         view = section.view
@@ -1318,7 +1318,7 @@ class WorkView(QWidget):
     def open_part(self, track: str) -> None:
         """Abre una parte de la multipista (doble clic, Abrir o clic en la franja): su visor abajo y la franja arriba
         con la parte resaltada."""
-        if not self.multitrack.is_multitrack() or track not in self.multitrack.contents:
+        if not self.multitrack.is_multitrack() or not self._is_part_track(track):
             return
         if track == self.open_part_track and self.stage.isVisible():
             return
@@ -1328,6 +1328,11 @@ class WorkView(QWidget):
         self._apply_work_layout()
         self._save_view_settings()
         self.state_changed.emit()
+
+    def _is_part_track(self, track: str) -> bool:
+        """Una parte de la obra se abre aunque no tenga carril (Otros con instrumentos recuperados): la franja
+        resalta su carril si lo tiene."""
+        return track in self.multitrack.contents or any(part.track == track for part in self.stage_slots.parts)
 
     def show_all_parts(self) -> None:
         """Vuelve a todas las partes (Escape, la ruta o la X de la parte)."""
@@ -1344,11 +1349,11 @@ class WorkView(QWidget):
 
     def _sync_open_part(self) -> None:
         """Si la parte del visor de arriba cambió por el menú Parte (Ctrl+8), la franja resalta la nueva; si la nueva
-        no es un carril (la mezcla), no hay a quién resaltar y se vuelve a todas las partes."""
+        no es un carril (la mezcla), no hay a quién resaltar y se vuelve a todas las partes (una parte sin carril sí queda abierta)."""
         if not self.is_part_open() or not self.stage.slots:
             return
         part = self.stage_slots.part_of(self.stage.slots[0].viewer)
-        if part is None or part.track not in self.multitrack.contents:
+        if part is None:
             self.show_all_parts()
         elif part.track != self.open_part_track:
             self.open_part_track = part.track

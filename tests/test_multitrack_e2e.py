@@ -525,7 +525,16 @@ def test_choosing_a_part_that_is_not_a_lane_closes_the_open_part(qtbot, window, 
     view = window.work_view
     click(header(window, "bass").open_button)
     assert view.open_part_track == "bass"
-    del view.multitrack.contents["other"]
-    view.stage_slots.set_slots([StageSlot("roll", "other")])
+    view.stage_slots.set_slots([StageSlot("roll", "mix")])
     qtbot.waitUntil(lambda: not view.is_part_open(), timeout=3000)
     assert view.open_part_track == "" and not view.stage.isVisible()
+
+
+def test_the_notes_button_of_a_part_without_lane_opens_it_as_a_part(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    view = window.work_view
+    del view.multitrack.contents["other"]
+    view.show_track_notes("other")
+    assert view.open_part_track == "other" and view.stage.isVisible() and view.stage_slots.slots[0].part == "other"
+    press_shortcut(window, Qt.Key.Key_Escape, NO_MODIFIER)
+    assert not view.is_part_open()
