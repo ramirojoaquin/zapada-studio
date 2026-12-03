@@ -105,7 +105,7 @@ def test_un_error_con_codigo_sobrevive_al_paso_entre_procesos():
 def test_el_catalogo_cubre_los_codigos_que_lanzan_los_modulos():
     root = error_messages.__file__.rsplit("/src/", 1)[0]
     output = subprocess.run(["grep", "-rhoE", r'(Error|ErrorInfo)\(\s*"[a-z0-9-]+"', f"{root}/src/zapada",
-                             f"{root}/engines", "--include=*.py"],
+                             f"{root}/engines", "--include=*.py", "--exclude-dir=.venv"],
                             capture_output=True, text=True, check=False).stdout
     raised = set(re.findall(r'"([a-z0-9-]+)"', output))
     known = set(MESSAGES) | {"command-failed", "decode-errors"}
