@@ -107,7 +107,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "export-range-invalid": lambda: translate("Errors", "The range from {start} s to {end} s is not inside the work"),
     "export-nothing-to-show": lambda: translate(
         "Errors", "Choose at least one viewer or the original video for the video"),
-    "export-viewer-unavailable": lambda: translate("Errors", "The {viewer} viewer cannot be drawn into a video yet"),
+    "export-viewer-unavailable": lambda: translate("Errors", "There is no viewer called {viewer}"),
     "export-viewer-unsuitable": lambda: translate("Errors", "The {viewer} viewer cannot show the part {part}"),
     "export-part-missing": lambda: translate("Errors", "This work has no part {part}"),
     "export-encoder-failed": lambda: translate("Errors", "The video encoder ({encoder}) failed"),

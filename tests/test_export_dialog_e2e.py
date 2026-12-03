@@ -127,9 +127,11 @@ def test_exportar_un_video_desde_el_panel_obra_hasta_hecho_en_el_panel_de_trabaj
     dialog = open_dialog_from_work_panel(qtbot, window)
     assert dialog.top_viewer.viewer() == "piano" and dialog.top_viewer.track() == "piano"
     assert dialog.bottom_viewer.viewer() == "tablature" and dialog.bottom_viewer.track() == "bass"
-    staff = dialog.top_viewer.viewer_combo.findData("staff")
-    staff_item = dialog.top_viewer.viewer_combo.model().item(staff)
-    assert not staff_item.isEnabled() and "cannot be drawn into a video yet" in staff_item.toolTip()
+    # Todos los visores del catálogo se pueden exportar, el pentagrama y los de F9c incluidos.
+    combo = dialog.top_viewer.viewer_combo
+    for viewer in ("staff", "drum-kit", "voice", "karaoke"):
+        item = combo.model().item(combo.findData(viewer))
+        assert item.isEnabled() and item.text() and not item.toolTip(), viewer
     assert not dialog.video_check.isChecked() and dialog.video_check.isEnabled()
     assert not dialog.range.button("loop").isEnabled()
     assert dialog.output_edit.text() == str(Path.home() / "videos" / "Prueba.mp4")
@@ -152,6 +154,8 @@ def test_exportar_un_video_desde_el_panel_obra_hasta_hecho_en_el_panel_de_trabaj
     assert [arguments[index + 1] for index, item in enumerate(arguments) if item == "--viewer"] == [
         "piano:piano", "roll:bass"]
     assert "--background-video" in arguments and "--original-audio" in arguments
+    # El karaoke sale con el aspecto de los ajustes de la app (aquí, el de fábrica).
+    assert "current_size=28" in arguments and "fill_color=#ffd166" in arguments
     window.jobs_dock.show()
     row = window.jobs_panel.pipeline_view.rows["export-video"]
     qtbot.waitUntil(lambda: row.isVisibleTo(window.jobs_panel), timeout=10000)

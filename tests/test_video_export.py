@@ -15,12 +15,12 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtWidgets import QApplication
 
 from video_work import make_video_work
 from zapada import video_export
 from zapada.app import theme
-from zapada.app.video_frames import OFFSCREEN_VIEWERS, StageFrames, image_bytes, offscreen_block_reason
+from zapada.app.video_frames import OFFSCREEN_VIEWERS, StageFrames, image_bytes
 from zapada.app.view_state import VIEWERS
 from zapada.errors import CodedError
 from zapada.mix_state import MixState, TrackSettings, save_mix_state
@@ -36,7 +36,8 @@ GPU_LOCK = Path.home() / "scratch" / "zapada-gpu.lock"
 
 @pytest.fixture(scope="module", autouse=True)
 def application():
-    return QGuiApplication.instance() or QGuiApplication([])
+    # QApplication: el pentagrama fuera de pantalla es una vista de widgets.
+    return QApplication.instance() or QApplication([])
 
 
 @pytest.fixture
@@ -96,10 +97,10 @@ def test_el_pedido_va_y_vuelve_por_los_argumentos_de_run_sh(work, tmp_path):
     assert request_from_arguments(build_arguments(silent)[1:]) == silent
 
 
-def test_un_visor_sin_dibujo_fuera_de_pantalla_o_que_no_sirve_para_la_parte_falla_con_su_codigo(work, tmp_path):
-    assert offscreen_block_reason("staff") and not offscreen_block_reason("piano")
-    assert set(OFFSCREEN_VIEWERS) <= set(VIEWERS)
-    cases = {"export-viewer-unavailable": [("staff", "")], "export-part-missing": [("roll", "kazoo")],
+def test_un_visor_desconocido_o_que_no_sirve_para_la_parte_falla_con_su_codigo(work, tmp_path):
+    # El registro sale del catálogo: todos los visores se pueden exportar.
+    assert set(OFFSCREEN_VIEWERS) == set(VIEWERS)
+    cases = {"export-viewer-unavailable": [("banjo", "")], "export-part-missing": [("roll", "kazoo")],
              "export-nothing-to-show": []}
     for code, viewers in cases.items():
         with pytest.raises(CodedError) as raised:
@@ -177,7 +178,6 @@ def test_los_visores_de_cuerdas_y_de_digitacion_se_exportan_con_sus_opciones_gua
     from zapada.app.fingering_lines import FINGERING_VIEWERS
     from zapada.app.view_state import STRING_VIEWERS
 
-    assert all(not offscreen_block_reason(viewer) for viewer in (*STRING_VIEWERS, *FINGERING_VIEWERS))
     view_path = work.transcription_dir / "view.json"
     view = json.loads(view_path.read_text(encoding="utf-8"))
     view["stage"]["viewer_options"] = {"bass-4-string": {"capo": 0, "labels": "notes"},
@@ -196,6 +196,42 @@ def test_los_visores_de_cuerdas_y_de_digitacion_se_exportan_con_sus_opciones_gua
         image = StageFrames(replace(plan, slots=(replace(plan.slots[0], viewer=viewer),))).render(30)
         pixels = image_bytes(image).reshape(480, 640, 4)
         assert not (pixels == pixels[0, 0]).all(axis=2).all(), viewer
+
+
+def test_bateria_voz_karaoke_y_pentagrama_se_exportan_con_sus_opciones_guardadas(tmp_path):
+    """F9c en el video: la batería con su vista y sus carriles ocultos, la voz con su curva y su letra, el karaoke con
+    el aspecto de la app y el pentagrama en altura escrita; cada cuadro depende solo del tiempo."""
+    work = make_video_work(tmp_path / "cancion", 5.0, with_song=True,
+                           stage=[{"viewer": "karaoke", "part": ""}, {"viewer": "drum-kit", "part": "drums"}])
+    view_path = work.transcription_dir / "view.json"
+    view = json.loads(view_path.read_text(encoding="utf-8"))
+    view["staff_key"] = "G major"
+    view["stage"]["viewer_options"] = {"drum-kit": {"layout": "staff", "hidden_lanes": ["hihat"]},
+                                       "voice": {"lyrics": False}}
+    view_path.write_text(json.dumps(view), encoding="utf-8")
+    request = request_for(work, tmp_path, karaoke_style={"current_size": 40, "fill_color": "#ff0000"})
+    plan = replace(build_plan(request).frames, width=640, height=480)
+    assert [(slot.viewer, slot.part) for slot in plan.slots] == [("karaoke", "piano"), ("drum-kit", "drums")]
+    assert plan.staff_key == "G major" and plan.karaoke_style == {"current_size": 40, "fill_color": "#ff0000"}
+    stage = StageFrames(plan)
+    karaoke, drums = (frame.scene for frame in stage.frames)
+    assert karaoke.style.current_size == 40 and karaoke.style.fill_color == "#ff0000" and len(karaoke.lines) == 3
+    assert drums.layout_name == "staff" and "hihat" in drums.hidden_lanes and len(drums.hits.starts) == 30
+    first = stage.render(30)
+    assert first == StageFrames(plan).render(30) and first != stage.render(45)
+    voice_plan = replace(plan, slots=(replace(plan.slots[0], viewer="voice", part="vocals"),
+                                      replace(plan.slots[1], viewer="staff", part="vocals")))
+    voice_stage = StageFrames(voice_plan)
+    voice = voice_stage.frames[0]
+    assert voice.scene.curve is not None and not voice.scene.is_lyrics_visible
+    # El tenor se escribe una octava arriba de como suena: en altura escrita el pentagrama no es el de la real.
+    concert = replace(voice_plan, viewer_options={**voice_plan.viewer_options, "staff": {"pitch": "concert"}})
+    assert voice_stage.render(30) != StageFrames(concert).render(30)
+    for frames in (stage, voice_stage):
+        pixels = image_bytes(frames.render(30)).reshape(480, 640, 4)
+        for top, bottom in ((0, 240), (300, 480)):
+            region = pixels[top:bottom]
+            assert not (region == region[0, 0]).all(axis=2).all()
 
 
 # El trabajo entero --------------------------------------------------------------------------------------------------
@@ -269,7 +305,7 @@ def test_cancelar_el_trabajo_no_deja_nada_a_medio_escribir(tmp_path):
 
 def test_el_cli_falla_con_un_error_del_protocolo_si_el_visor_no_se_puede_exportar(work, tmp_path):
     result = subprocess.run([sys.executable, "-m", "zapada.video_export", str(work.root), "--output",
-                             str(tmp_path / "x.mp4"), "--viewer", "staff"], capture_output=True, text=True,
+                             str(tmp_path / "x.mp4"), "--viewer", "banjo"], capture_output=True, text=True,
                             env={**os.environ, "PYTHONPATH": str(ROOT / "src")}, check=False)
     assert result.returncode == 1
     failure = next(json.loads(line[len(PREFIX):]) for line in result.stdout.splitlines()

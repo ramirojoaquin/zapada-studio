@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import numpy as np
@@ -1633,7 +1633,7 @@ class WorkView(QWidget):
             roll_mode=self.stage.roll_mode, lookahead_seconds=self.falling.lookahead(),
             piano_sizes=(sizes[2], sizes[3]) if sizes else None, split_sizes=self.view_settings.split_sizes,
             tablature_instrument=self.tablature_instrument_id, sources=tuple(self._shown_sources()),
-            language=self.settings.language)
+            language=self.settings.language, karaoke_style=asdict(self.settings.karaoke_style))
 
     def _enqueue_export(self) -> None:
         request = self.export_dialog.request()

@@ -108,8 +108,12 @@ class FramePlan:
     lookahead_seconds: float = 4.0
     main_sources: tuple[str, ...] = ()
     tablature_instrument: str = ""
-    # Opciones de los visores de cuerdas y de digitación, las de view.json (`stage.viewer_options`).
-    viewer_options: dict[str, dict[str, str | int | bool]] = field(default_factory=dict)
+    staff_key: str = ""
+    # Opciones de los visores (cuerdas, digitación, batería, voz y pentagrama), las de view.json
+    # (`stage.viewer_options`).
+    viewer_options: dict[str, dict[str, str | int | bool | list[str]]] = field(default_factory=dict)
+    # El aspecto del karaoke (los ajustes de la app, LYR-07); lo que falta vale lo de fábrica.
+    karaoke_style: dict[str, str | int] = field(default_factory=dict)
     transpose: int = 0
     video_band_height: int = 0
     language: str = ""
@@ -155,6 +159,7 @@ class ExportRequest:
     encoder: str = "auto"
     workers: int | None = None
     language: str = ""
+    karaoke_style: dict[str, str | int] | None = None
 
 
 @dataclass(frozen=True)
@@ -185,6 +190,22 @@ class ExportPlan:
 
 
 # Argumentos ---------------------------------------------------------------------------------------------------------
+
+
+def parse_karaoke_value(text: str) -> tuple[str, str | int]:
+    """Un valor del aspecto del karaoke, `nombre=valor` (`current_size=32`, `fill_color=#ffd166`): los tamaños y las
+    líneas son enteros; los colores, texto."""
+    from zapada.app.karaoke_style import COLOR_FIELDS, LIMITS
+
+    name, separator, value = text.partition("=")
+    if not separator or name not in (*LIMITS, *COLOR_FIELDS):
+        raise argparse.ArgumentTypeError(f"valor del karaoke inválido: {text!r} (se espera nombre=valor)")
+    if name in COLOR_FIELDS:
+        return name, value
+    try:
+        return name, int(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(f"valor del karaoke inválido: {text!r} (se espera un entero)") from error
 
 
 def parse_pair(text: str) -> tuple[int, int]:
@@ -232,6 +253,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--encoder", choices=ENCODERS, default="auto")
     parser.add_argument("--workers", type=int)
     parser.add_argument("--language", default="")
+    parser.add_argument("--karaoke", type=parse_karaoke_value, action="append",
+                        help="aspecto del karaoke, nombre=valor (por omisión el de fábrica)")
     return parser
 
 
@@ -247,7 +270,7 @@ def request_from_arguments(arguments: list[str] | None = None) -> ExportRequest:
         start_seconds=options.start, end_seconds=options.end, speed=options.speed, pitch_semitones=options.pitch,
         is_coupled=options.coupled, gains=dict(options.gain) if options.gain else None,
         is_original_audio=options.original_audio, encoder=options.encoder, workers=options.workers,
-        language=options.language)
+        language=options.language, karaoke_style=dict(options.karaoke) if options.karaoke else None)
 
 
 def build_arguments(request: ExportRequest) -> list[str]:
@@ -282,6 +305,8 @@ def build_arguments(request: ExportRequest) -> list[str]:
         arguments += ["--workers", str(request.workers)]
     if request.language:
         arguments += ["--language", request.language]
+    for name, value in sorted((request.karaoke_style or {}).items()):
+        arguments += ["--karaoke", f"{name}={value}"]
     return arguments
 
 
@@ -319,14 +344,13 @@ def has_video_stream(path: Path) -> bool:
 def resolve_slots(request: ExportRequest, parts: list[Part], view_slots: list[tuple[str, str]],
                   play_along_track: str | None) -> tuple[ExportSlot, ...]:
     """Los visores del video con su parte resuelta (vacío es la parte del usuario), validados contra la obra."""
-    from zapada.app.video_frames import offscreen_block_reason
     from zapada.app.viewer_catalog import user_track, viewer_block_reason
 
     wanted = view_slots if request.viewers is None else request.viewers
     tracks = {part.track: part for part in parts}
     slots: list[ExportSlot] = []
     for viewer, part_track in wanted[:MAX_STAGE_SLOTS]:
-        if viewer not in VIEWERS or offscreen_block_reason(viewer):
+        if viewer not in VIEWERS:
             raise CodedError("export-viewer-unavailable", viewer=viewer)
         track = part_track or user_track(parts, play_along_track)
         part = tracks.get(track)
@@ -421,8 +445,9 @@ def build_plan(request: ExportRequest) -> ExportPlan:
         lookahead_seconds=clamp_lookahead(request.lookahead_seconds if request.lookahead_seconds is not None
                                           else view.lookahead_seconds),
         main_sources=main_sources, tablature_instrument=request.tablature_instrument or view.tablature_instrument,
-        viewer_options=view.viewer_options, transpose=audio.pitch_semitones, video_band_height=video_band_height(height, bool(slots)) if background else 0,
-        language=request.language)
+        staff_key=view.staff_key, viewer_options=view.viewer_options, karaoke_style=dict(request.karaoke_style or {}),
+        transpose=audio.pitch_semitones,
+        video_band_height=video_band_height(height, bool(slots)) if background else 0, language=request.language)
     output = request.output
     temporary = {"video": output.with_name(f".{output.stem}.video.mp4"),
                  "audio": output.with_name(f".{output.stem}.audio.wav"),

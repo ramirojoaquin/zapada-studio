@@ -2,9 +2,9 @@
 arriba (apagado por omisión), el rango (la obra entera o el loop A-B) y el destino. El audio es la mezcla actual (Yo
 toco, volúmenes y silencios) con la velocidad y la transposición de la vista; el diálogo lo dice y no lo cambia.
 
-Los visores salen del catálogo (`view_state.VIEWERS`), sin lista fija: uno sin dibujo fuera de pantalla
-(`video_frames.offscreen_block_reason`, hoy el pentagrama) o que no sirve para la parte elegida sale apagado con su
-motivo. Al aceptar, `request()` arma el pedido del trabajo `export-video` (zapada.video_export)."""
+Los visores salen del catálogo (`view_state.VIEWERS`), sin lista fija, y todos se pueden dibujar fuera de pantalla
+(`video_frames.OFFSCREEN_VIEWERS`): una parte que el visor elegido no puede mostrar sale apagada con su motivo. El
+karaoke sale con el aspecto de los ajustes de la app. Al aceptar, `request()` arma el pedido del trabajo `export-video` (zapada.video_export)."""
 from __future__ import annotations
 
 import re
@@ -22,7 +22,6 @@ from zapada.app.controls import SegmentedControl
 from zapada.app.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.transport import format_precise_time
-from zapada.app.video_frames import offscreen_block_reason
 from zapada.app.view_state import VIEWERS, StageSlot
 from zapada.app.viewer_catalog import native_viewer, viewer_block_reason
 from zapada.app.viewer_menus import part_label, viewer_label, viewer_reason_text
@@ -69,24 +68,23 @@ class ExportContext:
     tablature_instrument: str
     sources: tuple[str, ...] = ()
     language: str = ""
+    # El aspecto del karaoke de los ajustes de la app (`karaoke_style.KaraokeStyle` como nombre y valor).
+    karaoke_style: dict[str, str | int] = field(default_factory=dict)
     output_folder: Path = field(default=VIDEOS_DIR)
 
     def part(self, track: str) -> Part | None:
         return next((part for part in self.parts if part.track == track), None)
 
     def default_viewers(self) -> list[tuple[str, str]]:
-        """Los visores del escenario que se pueden exportar, con su parte; sin ninguno, el nativo de mi parte."""
+        """Los visores del escenario que pueden mostrar su parte; sin ninguno, el nativo de mi parte."""
         chosen = []
         for slot in self.slots:
             track = slot.part or self.my_track
             part = self.part(track)
-            if part is not None and not offscreen_block_reason(slot.viewer) and not viewer_block_reason(
-                    slot.viewer, part.instrument):
+            if part is not None and not viewer_block_reason(slot.viewer, part.instrument):
                 chosen.append((slot.viewer, track))
         if not chosen and self.part(self.my_track) is not None:
-            viewer = native_viewer(self.part(self.my_track).instrument)
-            if not offscreen_block_reason(viewer):
-                chosen.append((viewer, self.my_track))
+            chosen.append((native_viewer(self.part(self.my_track).instrument), self.my_track))
         return chosen
 
 
@@ -134,18 +132,10 @@ class ViewerRow(QWidget):
         self.refresh_items()
 
     def refresh_items(self) -> None:
-        """Textos de los visores y qué opciones están apagadas: un visor sin dibujo fuera de pantalla y, para el visor
-        elegido, las partes que no puede mostrar."""
+        """Textos de los visores y, para el visor elegido, las partes que no puede mostrar (apagadas)."""
         for index, viewer in enumerate(self.viewers):
-            if viewer == NO_VIEWER:
-                self.viewer_combo.setItemText(index, translate("ExportDialog", "None"))
-                continue
-            reason = offscreen_block_reason(viewer)
-            label = viewer_label(viewer)
-            self.viewer_combo.setItemText(index, label if not reason else translate(
-                "ExportDialog", "{viewer} (not available for video yet)").format(viewer=label))
-            set_item_enabled(self.viewer_combo, index, not reason, translate(
-                "ExportDialog", "This viewer cannot be drawn into a video yet") if reason else "")
+            self.viewer_combo.setItemText(index, translate("ExportDialog", "None") if viewer == NO_VIEWER
+                                          else viewer_label(viewer))
         viewer = self.viewer()
         self.part_combo.setEnabled(viewer != NO_VIEWER)
         for index, part in enumerate(self.context.parts):
@@ -319,9 +309,6 @@ class ExportDialog(QDialog):
             return translate("ExportDialog", "Choose 2 different viewers")
         for viewer, track in viewers:
             part = self.context.part(track)
-            if offscreen_block_reason(viewer):
-                return translate("ExportDialog", "The {viewer} viewer cannot be drawn into a video yet").format(
-                    viewer=viewer_label(viewer))
             if part is None or viewer_block_reason(viewer, part.instrument):
                 return translate("ExportDialog", "The {viewer} viewer cannot show the part {part}").format(
                     viewer=viewer_label(viewer), part=part_label(track))
@@ -355,7 +342,8 @@ class ExportDialog(QDialog):
             has_background_video=self.video_check.isChecked() and context.has_video,
             start_seconds=loop[0] if loop else None, end_seconds=loop[1] if loop else None,
             speed=context.speed_percent / 100, pitch_semitones=context.transpose, is_coupled=context.is_coupled,
-            gains=context.gains, is_original_audio=context.gains is None, language=context.language)
+            gains=context.gains, is_original_audio=context.gains is None, language=context.language,
+            karaoke_style=context.karaoke_style)
 
     def accept(self) -> None:
         if not self.problem():

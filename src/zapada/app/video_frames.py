@@ -1,13 +1,14 @@
 """Cuadros de la exportación de video (VID-03): los visores del escenario dibujados fuera de pantalla con el motor de
 visores (`viewer_engine`), cuadro por cuadro, en un proceso propio y sin ventana.
 
-Cada visor que se puede exportar tiene su constructor en `OFFSCREEN_VIEWERS`: arma sus escenas fuera de pantalla con
-las notas de la parte, una sola vez por proceso. Los de cuerdas y de digitación entran por familia
-(`view_state.STRING_VIEWERS` y `fingering_lines.FINGERING_VIEWERS`), con sus opciones de view.json y el mismo armado
-que en pantalla (`build_string_scene`, `build_fingering`). Un visor del catálogo (`view_state.VIEWERS`) sin
-constructor sale apagado en el diálogo con su motivo (`offscreen_block_reason`); hoy es el pentagrama, que se graba
-con Verovio y todavía no tiene escena fuera de pantalla. Punto de extensión de F9: cada visor de familia nuevo suma
-acá su constructor, que recibe las notas de la obra (`WorkNotes`) y la parte, y devuelve un `ViewerFrame`.
+Cada visor del catálogo (`view_state.VIEWERS`) tiene su constructor en `OFFSCREEN_VIEWERS`, que se arma desde el
+catálogo (`offscreen_builder`): arma sus escenas fuera de pantalla con las notas de la parte, una sola vez por
+proceso. Los de cuerdas y de digitación entran por familia (`view_state.STRING_VIEWERS` y
+`fingering_lines.FINGERING_VIEWERS`), con sus opciones de view.json y el mismo armado que en pantalla
+(`build_string_scene`, `build_fingering`); el resto (piano, pentagrama, rollo, tablatura, batería, voz y karaoke) tiene
+el suyo en `VIEWER_BUILDERS`. Punto de extensión de F9: cada visor de familia nuevo suma acá su constructor, que recibe
+las notas de la obra (`WorkNotes`) y la parte y devuelve un `ViewerFrame`; un visor del catálogo sin constructor es un
+error al importar este módulo, así que ninguno queda sin exportar.
 
 `run_frame_worker` es el cuerpo de cada proceso de dibujo de `zapada.video_export`: arma el escenario una vez y
 dibuja los cuadros que le piden en el búfer compartido.
@@ -24,9 +25,10 @@ from pathlib import Path
 import numpy as np
 
 from zapada.app.fingering_lines import FINGERING_VIEWERS
-from zapada.app.view_state import STRING_VIEWERS
+from zapada.app.view_state import STRING_VIEWERS, VIEWERS, song_viewer_option
 from zapada.app.viewer_catalog import (
-    PIANO_VIEWER, ROLL_VIEWER, TABLATURE_VIEWER, find_instrument, is_main_part, tablature_instrument,
+    DRUM_VIEWER, KARAOKE_VIEWER, PIANO_VIEWER, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, VOICE_VIEWER,
+    find_instrument, is_main_part, tablature_instrument,
 )
 from zapada.app.viewer_engine import QuadFrame, StackedFrame, ViewerFrame
 from zapada.app.work_loader import NoteSourceData, read_note_source
@@ -36,7 +38,6 @@ from zapada.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
-REASON_NO_OFFSCREEN = "viewer-no-offscreen"
 PIANO_PART_ORDER = {"scroll": ("keyboard", "roll"), "falling": ("roll", "keyboard")}
 
 
@@ -81,6 +82,23 @@ class WorkNotes:
             return sources[0][2] if sources else None
         source = self.source(part.notes_source) if part.has_notes else None
         return None if source is None else source[1]
+
+    def measure_times(self) -> np.ndarray:
+        """Los compases para la regla de la batería, como en pantalla: los marcados a mano o, si no hay, los del mapa
+        de tempo de la fuente principal."""
+        from zapada.app.markers_store import read_markers_file
+
+        downbeats = [beat.time for beat in read_markers_file(self.paths.markers_file).downbeats]
+        if downbeats:
+            return np.array(downbeats, dtype=np.float64)
+        sources = self.main_sources()
+        return np.asarray(sources[0][1].measure_times, dtype=np.float64) if sources else np.zeros(0)
+
+    def lyric_lines(self) -> list:
+        """La letra de la obra (vacía si todavía no se transcribió)."""
+        from zapada.app.lyrics_timeline import read_lyric_lines
+
+        return read_lyric_lines(self.paths.lyrics_file)
 
     def roll_layers(self, part: Part) -> list:
         """Las capas del rollo: las fuentes de la obra pintadas por manos (la parte principal) o la pista en su color."""
@@ -193,19 +211,101 @@ def build_fingering_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFr
     return QuadFrame(scene)
 
 
+def build_staff_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
+    """El pentagrama fijo (Notes) de la parte con la tonalidad elegida y la altura escrita o real (VIS-18); la parte
+    principal lleva el pedal y dice si sus notas son transcriptas, como en pantalla."""
+    from zapada.app.song_viewers import staff_pitch_offset
+    from zapada.app.sounding_notes import TRANSCRIBED_SOURCES
+    from zapada.app.staff_frame import OffscreenStaff
+    from zapada.harmony import find_key
+
+    plan = notes.plan
+    frame = OffscreenStaff()
+    if is_main_part(part):
+        sources = notes.main_sources()
+        if sources:
+            name, data, index = sources[0]
+            frame.set_source(index, name in TRANSCRIBED_SOURCES, data.pedal)
+        else:
+            frame.set_source(None, True, [])
+    else:
+        frame.set_source(notes.part_index(part), True, [])
+    frame.set_key(find_key(plan.staff_key) if plan.staff_key else None)
+    pitch = song_viewer_option(plan.viewer_options, STAFF_VIEWER, "pitch")
+    frame.set_transpose(plan.transpose + staff_pitch_offset(part, pitch))
+    return frame
+
+
+def build_drum_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
+    """La batería con los golpes de la parte, la regla de los compases y sus opciones guardadas (VIS-16)."""
+    from zapada.app.drum_viewer import OffscreenDrums
+    from zapada.app.song_viewers import build_part_drum_hits
+
+    options = notes.plan.viewer_options
+    scene = OffscreenDrums()
+    scene.set_hits(build_part_drum_hits(notes.part_index(part)))
+    scene.set_measure_times(notes.measure_times())
+    scene.set_layout(song_viewer_option(options, DRUM_VIEWER, "layout"))
+    scene.set_hidden_lanes(song_viewer_option(options, DRUM_VIEWER, "hidden_lanes"))
+    scene.set_note_color(part_color(part))
+    return QuadFrame(scene)
+
+
+def build_voice_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
+    """La voz de la parte (transpuesta como suena), su curva original, la letra y sus opciones guardadas (VIS-17)."""
+    from zapada.app.song_viewers import build_part_voice_notes, voice_instrument
+    from zapada.app.voice_viewer import OffscreenVoice, read_pitch_curve
+
+    plan = notes.plan
+    curve = None
+    if not is_main_part(part) and part.has_notes:
+        curve = read_pitch_curve(notes.paths.notes_file(part.notes_source))
+    scene = OffscreenVoice()
+    scene.set_voice(build_part_voice_notes(notes.part_index(part), voice_instrument(part), plan.transpose), curve)
+    scene.set_lyrics(notes.lyric_lines())
+    scene.set_lyrics_visible(song_viewer_option(plan.viewer_options, VOICE_VIEWER, "lyrics"))
+    scene.set_curve_visible(song_viewer_option(plan.viewer_options, VOICE_VIEWER, "original_curve"))
+    scene.set_note_color(part_color(part))
+    return QuadFrame(scene)
+
+
+def build_karaoke_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
+    """La letra de la obra con el aspecto del karaoke de la app (LYR-06, LYR-07); no depende de la parte."""
+    from zapada.app.karaoke import OffscreenKaraoke
+    from zapada.app.karaoke_style import KaraokeStyle, style_with
+
+    style = KaraokeStyle()
+    for name, value in notes.plan.karaoke_style.items():
+        style = style_with(style, name, value)
+    scene = OffscreenKaraoke()
+    scene.set_style(style)
+    scene.set_lines(notes.lyric_lines())
+    return QuadFrame(scene)
+
+
 OffscreenViewerBuilder = Callable[[WorkNotes, Part], ViewerFrame]
-OFFSCREEN_VIEWERS: dict[str, OffscreenViewerBuilder] = {
+VIEWER_BUILDERS: dict[str, OffscreenViewerBuilder] = {
     PIANO_VIEWER: build_piano_frame,
+    STAFF_VIEWER: build_staff_frame,
     ROLL_VIEWER: build_roll_frame,
     TABLATURE_VIEWER: build_tablature_frame,
-    **{viewer: partial(build_string_frame, viewer) for viewer in STRING_VIEWERS},
-    **{viewer: partial(build_fingering_frame, viewer) for viewer in FINGERING_VIEWERS},
+    DRUM_VIEWER: build_drum_frame,
+    VOICE_VIEWER: build_voice_frame,
+    KARAOKE_VIEWER: build_karaoke_frame,
 }
 
 
-def offscreen_block_reason(viewer: str) -> str:
-    """Por qué un visor no se puede exportar todavía (vacío si se puede): no tiene escena fuera de pantalla."""
-    return "" if viewer in OFFSCREEN_VIEWERS else REASON_NO_OFFSCREEN
+def offscreen_builder(viewer: str) -> OffscreenViewerBuilder:
+    """El constructor de cuadro de un visor del catálogo: por familia los de cuerdas y de digitación, el suyo los
+    demás."""
+    if viewer in STRING_VIEWERS:
+        return partial(build_string_frame, viewer)
+    if viewer in FINGERING_VIEWERS:
+        return partial(build_fingering_frame, viewer)
+    return VIEWER_BUILDERS[viewer]
+
+
+OFFSCREEN_VIEWERS: dict[str, OffscreenViewerBuilder] = {viewer: offscreen_builder(viewer) for viewer in VIEWERS}
 
 
 class StageFrames:
@@ -250,11 +350,12 @@ def image_bytes(image) -> np.ndarray:
 
 
 def start_offscreen_application():
-    """Una aplicación Qt sin ventana para dibujar (fuentes y QPainter); el idioma de la app si se pidió."""
+    """Una aplicación Qt sin ventana para dibujar (fuentes, QPainter y widgets ocultos)."""
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    from PySide6.QtGui import QGuiApplication
+    from PySide6.QtWidgets import QApplication
 
-    return QGuiApplication.instance() or QGuiApplication(["zapada-video"])
+    # QApplication y no QGuiApplication: el pentagrama se dibuja con una vista de widgets (`staff_frame`).
+    return QApplication.instance() or QApplication(["zapada-video"])
 
 
 def run_frame_worker(plan, buffer, tasks, results) -> None:
