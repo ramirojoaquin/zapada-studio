@@ -126,9 +126,13 @@ def detect_onsets(samples: np.ndarray, sample_rate: int) -> np.ndarray:
     return librosa.frames_to_time(frames, sr=sample_rate, hop_length=HOP_LENGTH)
 
 
-def hit_window(samples: np.ndarray, sample_rate: int, onset: float) -> np.ndarray:
+def hit_window(samples: np.ndarray, sample_rate: int, onset: float, next_onset: float | None = None) -> np.ndarray:
+    """Las muestras de un golpe; termina antes del golpe siguiente de la pista para no medir su pico."""
     first = max(0, int((onset - PEAK_BEFORE_SECONDS) * sample_rate))
-    return samples[first:min(len(samples), int((onset + PEAK_AFTER_SECONDS) * sample_rate))]
+    end = onset + PEAK_AFTER_SECONDS
+    if next_onset is not None:
+        end = max(onset, min(end, next_onset - PEAK_BEFORE_SECONDS))
+    return samples[first:min(len(samples), int(end * sample_rate))]
 
 
 def band_edges(sample_rate: int) -> np.ndarray:
@@ -153,8 +157,8 @@ def find_candidates(samples: np.ndarray, sample_rate: int) -> Candidates:
     onsets = detect_onsets(samples, sample_rate)
     edges = band_edges(sample_rate)
     levels, profiles = [], []
-    for onset in onsets:
-        window = hit_window(samples, sample_rate, onset)
+    for index, onset in enumerate(onsets):
+        window = hit_window(samples, sample_rate, onset, onsets[index + 1] if index + 1 < len(onsets) else None)
         peak = float(np.max(np.abs(window))) if window.size else 0.0
         levels.append(20 * np.log10(peak) if peak > 0 else SILENCE_DBFS)
         profiles.append(spectral_profile(window, edges))

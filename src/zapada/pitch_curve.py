@@ -1,7 +1,8 @@
 """Curva de altura continua de una voz (TRN-05) a partir del contorno de Basic Pitch (docs/formats.md, `pitch_curve`).
 
-El contorno es una matriz cuadros x 264 bandas, 3 por semitono desde el La más grave del piano (MIDI 21), con la
-probabilidad de que cada altura suene en cada cuadro. Por cuadro, la altura es el promedio de las bandas vecinas al
+El contorno es una matriz cuadros x 264 bandas, 3 por semitono, con la probabilidad de que cada altura suene en cada
+cuadro. La banda 1 (no la 0) es el La más grave del piano (MIDI 21): medido con tonos puros de 110 a 880 Hz, que sin
+ese corrimiento salían 0,35 semitonos arriba. Por cuadro, la altura es el promedio de las bandas vecinas al
 máximo pesado por su probabilidad (así sale con decimales, en fracciones de semitono); un cuadro cuyo máximo no llega
 al umbral no tiene voz. La curva se guarda con paso fijo, tomando el cuadro más cercano a cada punto.
 
@@ -12,6 +13,7 @@ from __future__ import annotations
 import numpy as np
 
 LOWEST_MIDI = 21
+LOWEST_MIDI_BIN = 1
 BINS_PER_SEMITONE = 3
 # Probabilidad mínima del máximo del contorno para decir que hay voz en un cuadro.
 VOICED_THRESHOLD = 0.3
@@ -34,7 +36,7 @@ def frame_pitches(contour: np.ndarray, threshold: float = VOICED_THRESHOLD) -> n
         low, high = max(0, peak - NEIGHBOR_BINS), min(contour.shape[1], peak + NEIGHBOR_BINS + 1)
         weights = contour[frame, low:high]
         center = float(np.sum(np.arange(low, high) * weights) / np.sum(weights))
-        pitches[frame] = LOWEST_MIDI + center / BINS_PER_SEMITONE
+        pitches[frame] = LOWEST_MIDI + (center - LOWEST_MIDI_BIN) / BINS_PER_SEMITONE
     return pitches
 
 
