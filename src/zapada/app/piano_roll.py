@@ -99,13 +99,11 @@ def build_roll_notes(visible: VisibleNotes, hands: np.ndarray | None, layer_colo
     return rects, colors
 
 
-class PianoRollWidget(RhiCanvas):
-    seek_requested = Signal(float)
-    window_changed = Signal(float)
-    context_menu_requested = Signal(QPoint)
+class PianoRollScene:
+    """Rollo horizontal sin widget: se dibuja en su widget QRhi o fuera de pantalla (motor de visores). Usa
+    width(), height(), devicePixelRatioF() y update() de la superficie que lo dibuja."""
 
-    def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
-        super().__init__(parent)
+    def _init_piano_roll(self, clock: PlaybackClock) -> None:
         self.clock = clock
         self._layers_key: tuple | None = None
         self._rows_image = self._keyboard_image_cache = QImage()
@@ -121,11 +119,7 @@ class PianoRollWidget(RhiCanvas):
         self.marker_times: list[float] = []
         self.loop_range: tuple[float, float] | None = None
         self._editor: HandEditor | None = None
-        self._gesture = PointerGesture()
         self._band: QRectF | None = None
-        self.setMinimumHeight(160)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
         self._label_font = QFont()
         self._label_font.setPixelSize(10)
         self._labels = TextAtlas(self._label_font, "roll.labels")
@@ -209,7 +203,6 @@ class PianoRollWidget(RhiCanvas):
 
     def set_window_seconds(self, seconds: float) -> None:
         self.window_seconds = max(MIN_WINDOW_SECONDS, min(MAX_WINDOW_SECONDS, seconds))
-        self.window_changed.emit(self.window_seconds)
         self.update()
 
     def zoom(self, steps: int) -> None:
@@ -403,6 +396,27 @@ class PianoRollWidget(RhiCanvas):
             baseline = (HEADER_HEIGHT - metrics.height()) / 2 + metrics.ascent()
             self._labels.add_text(batch, elided, 4.0, baseline, theme.TEXT, ratio)
         self._labels.register(renderer)
+
+
+
+class PianoRollWidget(PianoRollScene, RhiCanvas):
+    """El rollo en su widget QRhi: clic y arrastre para buscar, selección de notas, zoom con la rueda."""
+
+    seek_requested = Signal(float)
+    window_changed = Signal(float)
+    context_menu_requested = Signal(QPoint)
+
+    def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
+        RhiCanvas.__init__(self, parent)
+        self._init_piano_roll(clock)
+        self._gesture = PointerGesture()
+        self.setMinimumHeight(160)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def set_window_seconds(self, seconds: float) -> None:
+        super().set_window_seconds(seconds)
+        self.window_changed.emit(self.window_seconds)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
         if event.button() != Qt.MouseButton.LeftButton or event.position().x() < KEYBOARD_WIDTH:
