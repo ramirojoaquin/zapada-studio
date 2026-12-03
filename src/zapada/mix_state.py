@@ -20,6 +20,8 @@ DEFAULT_GUIDE_PERCENT = 20
 MIN_GUIDE_PERCENT = 5
 MAX_GUIDE_PERCENT = 50
 FULL_VOLUME_PERCENT = 100
+# Diferencia de ganancia por debajo de la cual una fuente curada no suma nada.
+GAIN_EPSILON = 1e-9
 
 
 class PartMode(StrEnum):
@@ -228,7 +230,6 @@ class _MixRules:
         return self.level(name) if self.is_audible(name) else 0.0
 
 
-
 def source_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
                  curated: CuratedMix = NO_CURATION) -> dict[str, float]:
     """Ganancia de cada archivo de pista en la mezcla.
@@ -260,25 +261,25 @@ def source_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
     for unit in rules.units:
         parent = curated.parents[unit]
         parent_gain = gains[OTHERS_STEM] if parent == OTHERS_STEM else rules.unit_gain(parent)
-        gains[unit] = rules.unit_gain(unit) - parent_gain
+        gains[unit] = _difference(rules.unit_gain(unit), parent_gain)
     for head, target in curated.folds.items():
         if target in stem_names:
-            gains[head] = rules.own_gain(target) - gains[OTHERS_STEM]
+            gains[head] = _difference(rules.own_gain(target), gains[OTHERS_STEM])
     return gains
 
 
-def track_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
+def _difference(gain: float, base: float) -> float:
+    """Lo que una fuente curada suma sobre su base; un resto de redondeo cuenta como 0 (la fuente no se lee)."""
+    difference = gain - base
+    return 0.0 if abs(difference) < GAIN_EPSILON else difference
+
+
+def meter_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
                 curated: CuratedMix = NO_CURATION) -> dict[str, float]:
-    """Ganancia con que se oye cada pista del panel (para los vúmetros): la de su archivo para las pistas separadas y
-    la total para las unidades curadas, no su diferencia."""
+    """Ganancia con que se oye cada unidad curada (su volumen por el de sus madres), para su vúmetro: su archivo suena
+    con la diferencia respecto de la madre (`source_gains`), que no dice cuánto se oye."""
     rules = _MixRules(state, stem_names, curated)
-    gains = {name: gain for name, gain in source_gains(state, stem_names, curated).items() if name in stem_names}
-    for parent, children in present_children(stem_names).items():
-        if gains.get(parent, 0.0) == 0.0 and any(gains.get(child, 0.0) for child in children):
-            gains[parent] = rules.own_gain(parent)
-    for unit in rules.units:
-        gains[unit] = rules.unit_gain(unit)
-    return gains
+    return {unit: rules.unit_gain(unit) for unit in rules.units}
 
 
 def is_original_mix(state: MixState, stem_names: list[str] | tuple[str, ...],
