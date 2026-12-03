@@ -2043,37 +2043,37 @@ Detalle: {error}</translation>
         <translation>Cambiar modo</translation>
     </message>
     <message>
-        <location filename="../mode_decision_panel.py" line="77"/>
+        <location filename="../mode_decision_panel.py" line="82"/>
         <source>Stop</source>
         <translation>Detener</translation>
     </message>
     <message>
-        <location filename="../mode_decision_panel.py" line="78"/>
+        <location filename="../mode_decision_panel.py" line="83"/>
         <source>Listen {seconds} s</source>
         <translation>Escuchar {seconds} s</translation>
     </message>
     <message>
-        <location filename="../mode_decision_panel.py" line="89"/>
+        <location filename="../mode_decision_panel.py" line="94"/>
         <source>Detected: {mode}. It continues on its own in {seconds} s.</source>
         <translation>Detecté: {mode}. Sigue sola en {seconds} s.</translation>
     </message>
     <message>
-        <location filename="../mode_decision_panel.py" line="94"/>
-        <source>I am not sure what is in the recording: it could be {first} or {second}. What is it?</source>
-        <translation>No estoy seguro de qué hay en la grabación: puede ser {first} o {second}. ¿Qué es?</translation>
+        <location filename="../mode_decision_panel.py" line="99"/>
+        <source>I am not sure whether it is a band or an orchestra. What is in the recording?</source>
+        <translation>No estoy seguro de si es una banda o una orquesta. ¿Qué hay en la grabación?</translation>
     </message>
     <message>
-        <location filename="../mode_decision_panel.py" line="96"/>
-        <source>Meanwhile, the steps that serve every mode are already running.</source>
-        <translation>Mientras tanto ya corren los pasos que sirven a cualquier modo.</translation>
+        <location filename="../mode_decision_panel.py" line="100"/>
+        <source>Meanwhile, the steps that serve both are already running.</source>
+        <translation>Mientras tanto ya corren los pasos que sirven a los dos casos.</translation>
     </message>
     <message>
-        <location filename="../mode_decision_panel.py" line="98"/>
+        <location filename="../mode_decision_panel.py" line="102"/>
         <source>Choose what is in the recording.</source>
         <translation>Elegí qué hay en la grabación.</translation>
     </message>
     <message>
-        <location filename="../mode_decision_panel.py" line="126"/>
+        <location filename="../mode_decision_panel.py" line="130"/>
         <source>The recording could not be played: {detail}</source>
         <translation>No se pudo reproducir la grabación: {detail}</translation>
     </message>

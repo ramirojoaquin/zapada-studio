@@ -163,8 +163,7 @@ def test_a_doubtful_detection_asks_listens_10_seconds_and_runs_the_shared_steps_
     dialog.close()
     finish_detection(window, session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION, doubtful=True))
     assert dialog.isVisible(), "la pregunta trae el diálogo al frente aunque estuviera cerrado"
-    assert panel.message.text() == ("I am not sure what is in the recording: it could be Band or "
-                                    "Orchestra (experimental). What is it?")
+    assert panel.message.text() == "I am not sure whether it is a band or an orchestra. What is in the recording?"
     assert panel.detail.isVisible()
     assert not panel.change_button.isVisible()
     assert all(button.isVisible() for button in panel.mode_buttons.values())

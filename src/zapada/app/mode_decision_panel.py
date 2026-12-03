@@ -7,7 +7,7 @@ ImportSession (la cuenta sigue con el diálogo cerrado); este panel solo lo mues
 from __future__ import annotations
 
 from PySide6.QtCore import QCoreApplication, Qt
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QBoxLayout, QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from zapada import pipeline
 from zapada.app import theme
@@ -15,7 +15,7 @@ from zapada.app.audio_preview import PREVIEW_SECONDS, AudioPreview
 from zapada.app.import_session import ImportSession, ModeQuestion
 from zapada.app.job_widgets import set_text, small_button
 from zapada.app.live_text import on_language_change
-from zapada.modes import MODE_BAND, MODE_ORCHESTRA, MODE_PIANO_SOLO, MODES, candidate_modes
+from zapada.modes import MODE_BAND, MODE_ORCHESTRA, MODE_PIANO_SOLO, MODES
 from zapada.work import WorkPaths
 
 
@@ -55,19 +55,25 @@ class ModeDecisionPanel(QFrame):
             button.clicked.connect(lambda _checked=False, mode=mode: self.choose(mode))
         self.preview.playing_changed.connect(self._on_playing_changed)
         self.preview.failed.connect(self._on_preview_failed)
-        buttons = QHBoxLayout()
-        buttons.setContentsMargins(0, 0, 0, 0)
-        buttons.setSpacing(theme.SPACE_2)
-        buttons.addWidget(self.listen_button)
-        buttons.addStretch(1)
-        for button in (*self.mode_buttons.values(), self.change_button):
-            buttons.addWidget(button)
+        top = QHBoxLayout()
+        top.setContentsMargins(0, 0, 0, 0)
+        top.setSpacing(theme.SPACE_2)
+        top.addWidget(self.message, 1)
+        top.addWidget(self.listen_button, 0, Qt.AlignmentFlag.AlignTop)
+        top.addWidget(self.change_button, 0, Qt.AlignmentFlag.AlignTop)
+        # Los modos van en fila; si el diálogo es angosto y no entran, uno debajo del otro (_fit_choices).
+        self.choices = QBoxLayout(QBoxLayout.Direction.LeftToRight)
+        self.choices.setContentsMargins(0, 0, 0, 0)
+        self.choices.setSpacing(theme.SPACE_2)
+        for button in self.mode_buttons.values():
+            self.choices.addWidget(button)
+        self.choices.addStretch(1)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_3, theme.SPACE_2, theme.SPACE_3, theme.SPACE_2)
         layout.setSpacing(theme.SPACE_2)
-        layout.addWidget(self.message)
+        layout.addLayout(top)
         layout.addWidget(self.detail)
-        layout.addLayout(buttons)
+        layout.addLayout(self.choices)
         session.changed.connect(self.refresh)
         on_language_change(self, self.refresh)
         self.refresh()
@@ -90,10 +96,9 @@ class ModeDecisionPanel(QFrame):
                 mode=mode_name(detected.value), seconds=session.seconds_until_continue)
             detail = ""
         elif question == ModeQuestion.DOUBTFUL and detected is not None:
-            first, second = candidate_modes(detected)
-            message = self.tr("I am not sure what is in the recording: it could be {first} or {second}. "
-                              "What is it?").format(first=mode_name(first), second=mode_name(second))
-            detail = self.tr("Meanwhile, the steps that serve every mode are already running.")
+            # La regla solo duda entre banda y orquesta (modes.candidate_modes).
+            message = self.tr("I am not sure whether it is a band or an orchestra. What is in the recording?")
+            detail = self.tr("Meanwhile, the steps that serve both are already running.")
         else:
             message = self.tr("Choose what is in the recording.")
             detail = ""
@@ -105,6 +110,20 @@ class ModeDecisionPanel(QFrame):
         self.listen_button.setVisible(is_choosing)
         for button in self.mode_buttons.values():
             button.setVisible(is_choosing)
+        self._fit_choices()
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._fit_choices()
+
+    def _fit_choices(self) -> None:
+        margins = self.layout().contentsMargins()
+        available = self.width() - margins.left() - margins.right()
+        buttons = list(self.mode_buttons.values())
+        needed = sum(button.sizeHint().width() for button in buttons) + self.choices.spacing() * (len(buttons) - 1)
+        direction = QBoxLayout.Direction.LeftToRight if needed <= available else QBoxLayout.Direction.TopToBottom
+        if self.choices.direction() != direction:
+            self.choices.setDirection(direction)
 
     def choose(self, mode: str) -> None:
         self.preview.stop()
