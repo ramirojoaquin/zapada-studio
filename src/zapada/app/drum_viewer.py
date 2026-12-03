@@ -260,16 +260,21 @@ class DrumScene(ScrollingScene):
         now = self.clock.now()
         start, end = self.visible_window()
         seconds_to_x = plot.width() / (end - start)
-        batch.add_rect(0.0, 0.0, LABEL_COLUMN_WIDTH, height, theme.SURFACE)
         self._prepare_texts(ratio)
         if self.layout_name == DRUM_LAYOUT_STAFF:
-            self._add_staff(batch, plot, ratio)
+            self._add_staff(batch, plot)
         else:
-            self._add_lanes(batch, plot, ratio)
+            self._add_lanes(batch, plot)
         self._add_ruler(batch, plot, start, end, seconds_to_x, ratio)
         self._add_hits(batch, plot, now, start, end, seconds_to_x, ratio)
         playhead_x = plot.left() + (now - start) * seconds_to_x
         batch.add_rect(playhead_x - 1.0, 0.0, 2.0, height, theme.DANGER)
+        # La columna de rótulos va encima: los golpes que ya pasaron se esconden debajo.
+        batch.add_rect(0.0, 0.0, LABEL_COLUMN_WIDTH, height, theme.SURFACE)
+        if self.layout_name == DRUM_LAYOUT_STAFF:
+            self._add_staff_labels(batch, ratio)
+        else:
+            self._add_lane_labels(batch, ratio)
         batch.add_rect(0.0, height - 1.0, width, 1.0, QColor(255, 255, 255, 34))
         for atlas in (self._labels, self._numbers):
             atlas.register(renderer)
@@ -287,21 +292,28 @@ class DrumScene(ScrollingScene):
         for number in range(1, int(self.hits.tom_numbers.max(initial=0)) + 1):
             self._numbers.entry(str(number), theme.ON_ACCENT, ratio)
 
-    def _add_lanes(self, batch: QuadBatch, plot: QRectF, ratio: float) -> None:
+    def _add_lanes(self, batch: QuadBatch, plot: QRectF) -> None:
         for index, lane in enumerate(self.shown_lanes()):
             rect = self.lane_rect(lane)
             if index % 2 == 0:
                 batch.add_rect(plot.left(), rect.top(), plot.width(), rect.height(), LANE_STRIPE)
             batch.add_rect(plot.left(), rect.bottom() - 0.5, plot.width(), 1.0, theme.BORDER)
+
+    def _add_lane_labels(self, batch: QuadBatch, ratio: float) -> None:
+        for lane in self.shown_lanes():
+            rect = self.lane_rect(lane)
             self._labels.add_text(batch, lane_label(lane), theme.SPACE_3, rect.center().y() + 4.0, theme.TEXT_MUTED,
                                   ratio)
 
-    def _add_staff(self, batch: QuadBatch, plot: QRectF, ratio: float) -> None:
+    def _add_staff(self, batch: QuadBatch, plot: QRectF) -> None:
         bottom_line, step = self.staff_geometry()
         for line in range(5):
             y = bottom_line - 2 * line * step
             batch.add_rect(plot.left(), y - STAFF_LINE_THICKNESS / 2, plot.width(), STAFF_LINE_THICKNESS,
                            theme.TEXT_FAINT)
+
+    def _add_staff_labels(self, batch: QuadBatch, ratio: float) -> None:
+        bottom_line, step = self.staff_geometry()
         # Clave de percusión: 2 barras gruesas sobre las 3 líneas del medio.
         clef_top, clef_bottom = bottom_line - 6 * step, bottom_line - 2 * step
         for offset in (0.0, 7.0):

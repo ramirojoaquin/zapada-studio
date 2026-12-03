@@ -218,8 +218,7 @@ class VoiceScene(ScrollingScene):
         now = self.clock.now()
         start, end = self.visible_window()
         seconds_to_x = plot.width() / (end - start)
-        batch.add_rect(0.0, 0.0, LABEL_COLUMN_WIDTH, height, theme.SURFACE)
-        self._add_grid(batch, plot, ratio)
+        self._add_grid(batch, plot)
         current_bar = self._current_bar(now)
         self._add_bars(batch, plot, now, start, end, seconds_to_x, current_bar)
         if self.is_curve_visible and self.curve is not None:
@@ -228,17 +227,16 @@ class VoiceScene(ScrollingScene):
             self._add_lyrics(batch, plot, now, start, end, seconds_to_x, ratio)
         playhead_x = plot.left() + (now - start) * seconds_to_x
         batch.add_rect(playhead_x - 1.0, 0.0, 2.0, height, theme.DANGER)
+        # La columna de las alturas va encima: lo que ya pasó se esconde debajo.
+        batch.add_rect(0.0, 0.0, LABEL_COLUMN_WIDTH, height, theme.SURFACE)
+        self._add_pitch_labels(batch, ratio)
         batch.add_rect(0.0, height - 1.0, width, 1.0, QColor(255, 255, 255, 34))
         self._labels.register(renderer)
         self._lyrics.register(renderer)
 
-    def _add_grid(self, batch: QuadBatch, plot: QRectF, ratio: float) -> None:
+    def _add_grid(self, batch: QuadBatch, plot: QRectF) -> None:
         notes = self.voice_notes
         row = self.row_height()
-        is_every_natural = row >= 13.0
-        for pitch in range(notes.grid_low, notes.grid_high + 1):
-            for color in (theme.TEXT_MUTED, theme.TEXT_FAINT):
-                self._labels.entry(pitch_name(pitch), color, ratio)
         for pitch in range(notes.grid_low, notes.grid_high + 1):
             y = self.pitch_y(pitch) - row / 2
             is_black = pitch % OCTAVE in BLACK_KEYS
@@ -248,6 +246,17 @@ class VoiceScene(ScrollingScene):
             is_in_range = notes.range_low is None or notes.range_low <= pitch <= notes.range_high
             if not is_in_range:
                 batch.add_rect(plot.left(), y, plot.width(), row, OUT_OF_RANGE_SHADE)
+
+    def _add_pitch_labels(self, batch: QuadBatch, ratio: float) -> None:
+        """Los nombres de las alturas (los do, o todas las naturales si el renglón es alto) y la franja del rango."""
+        notes = self.voice_notes
+        row = self.row_height()
+        is_every_natural = row >= 13.0
+        for pitch in range(notes.grid_low, notes.grid_high + 1):
+            for color in (theme.TEXT_MUTED, theme.TEXT_FAINT):
+                self._labels.entry(pitch_name(pitch), color, ratio)
+        for pitch in range(notes.grid_low, notes.grid_high + 1):
+            is_black = pitch % OCTAVE in BLACK_KEYS
             if pitch % OCTAVE == 0 or (is_every_natural and not is_black):
                 color = theme.TEXT_MUTED if pitch % OCTAVE == 0 else theme.TEXT_FAINT
                 self._labels.add_text(batch, pitch_name(pitch), 8.0, self.pitch_y(pitch) + 4.0, color, ratio)
