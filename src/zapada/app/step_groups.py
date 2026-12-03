@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from zapada.app.jobs import FINISHED_STEP_STATUSES, Job, JobStatus, StepProgress, StepStatus
+from zapada.app.step_labels import group_label
 from zapada.errors import NO_ERROR, ErrorInfo
 
 # Pasos internos: no se muestran (ni se despliegan), pero cuentan para el estado y la falla de su grupo.
@@ -47,6 +48,15 @@ class StepGroup:
     @property
     def visible_steps(self) -> list[StepProgress]:
         return [step for step in self.steps if step.id not in INTERNAL_STEPS]
+
+    @property
+    def subject(self) -> dict:
+        """El último evento subject de sus pasos (qué separa o qué instrumento lee), o vacío."""
+        return next((step.subject for step in reversed(self.steps) if step.subject), {})
+
+    @property
+    def label(self) -> str:
+        return group_label(self.id, self.subject)
 
     @property
     def status(self) -> StepStatus:
