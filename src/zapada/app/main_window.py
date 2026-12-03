@@ -48,7 +48,8 @@ from zapada.app.workers import wait_for_background_work
 
 GLOBAL_ACTIONS = {"toggle_jobs", "show_help", "quit", "reload_sources", "show_library", "new_from_url",
                   "open_local", "command_palette", "show_settings", "show_about"}
-HEADER_PART_ACTIONS = ("toggle_video", "toggle_keyboard", "toggle_roll", "toggle_score", "toggle_sidebar")
+# VIS-08: Teclado, Notas y Partitura pasaron a Visor y Dividir (siguen en la paleta y con sus atajos).
+HEADER_PART_ACTIONS = ("toggle_video", "choose_viewer", "toggle_split", "toggle_sidebar")
 
 logger = logging.getLogger(__name__)
 
@@ -176,6 +177,7 @@ class MainWindow(QMainWindow):
     def _build_actions(self) -> None:
         callbacks = {
             **self.work_view.callbacks(),
+            "choose_viewer": self.show_viewer_menu,
             "toggle_jobs": self.toggle_jobs,
             "show_library": self.show_library,
             "new_from_url": self.start_new_from_url,
@@ -201,6 +203,12 @@ class MainWindow(QMainWindow):
     def _retranslate_action(action: QAction, spec) -> None:
         action.setText(translated(spec.label))
         action.setToolTip(tooltip_for(spec))
+
+    def show_viewer_menu(self) -> None:
+        """El menú Visor: debajo de su botón del encabezado, o en el escenario si se pidió con el atajo o la paleta
+        y el botón no se ve."""
+        button = self.header.part_buttons[HEADER_PART_ACTIONS.index("choose_viewer")]
+        self.work_view.stage_slots.show_viewer_menu(anchor=button if button.isVisible() else None)
 
     def _guard(self, action_id: str, callback):
         def run_action() -> None:

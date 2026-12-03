@@ -210,6 +210,8 @@ QToolTip {{
 #SidebarContent {{ background: {surface}; }}
 #SelectionBar {{ background: {raised}; border: 1px solid {border}; border-radius: {radius}px; }}
 #RollToolbar {{ background: {surface}; border-top: 1px solid {border}; border-bottom: 1px solid {border}; }}
+#ViewerBar {{ background: {bg}; border-top: 1px solid {border}; }}
+QLabel#ViewerNotice {{ color: {accent}; font-size: {caption}px; }}
 #NotesStatistics {{ background: {surface}; border-top: 1px solid {border}; }}
 #StatisticsSeparator {{ background: {border_strong}; border: none; }}
 QLabel#StatisticsMessage {{ color: {muted}; font-size: {caption}px; }}
@@ -393,6 +395,7 @@ QMenu {{ background: {raised}; border: 1px solid {border_strong}; border-radius:
 QMenu::item {{ padding: 7px 14px; border-radius: {radius_small}px; }}
 QMenu::item:selected {{ background: {hover}; }}
 QMenu::separator {{ height: 1px; background: {border}; margin: 4px 8px; }}
+QMenu#ViewerMenu::item:disabled {{ color: {faint}; }}
 QProgressBar {{ background: {pressed}; border: none; border-radius: 3px; max-height: 6px; text-align: center; color: transparent; }}
 QProgressBar::chunk {{ background: {accent}; border-radius: 3px; }}
 QCheckBox, QRadioButton {{ spacing: 8px; }}
@@ -514,6 +517,10 @@ QPushButton#PartOption {{
 QPushButton#PartOption:hover {{ background: {hover}; }}
 QPushButton#PartOption:checked {{ background: {accent_soft}; border-color: {accent_line}; }}
 QPushButton#PartOption:disabled {{ color: {faint}; }}
+QFrame#PartRow {{ border: 1px solid transparent; border-radius: {radius_small}px; }}
+QFrame#PartRow:hover {{ background: {hover}; }}
+QFrame#PartRow[current="true"] {{ background: {accent_soft}; border-color: {accent_line}; }}
+QLabel#PartName {{ font-weight: 500; }}
 """
 
 

@@ -1,5 +1,7 @@
-"""La partitura es un panel más del escenario, junto al video y el rollo: se muestra u oculta por separado, se
-combina con cualquiera, persiste por obra y solo trabaja mientras se ve. Los clics son eventos reales de QTest."""
+"""El pentagrama es un visor del escenario, junto al video y el visor de piano (teclado y notas): se muestra u oculta
+por separado, se combina con cualquiera, persiste por obra y solo trabaja mientras se ve. Los clics son eventos reales
+de QTest; el teclado, las notas y el pentagrama salieron del encabezado (VIS-08) y se piden con su acción (atajo o
+paleta)."""
 from __future__ import annotations
 
 import json
@@ -22,8 +24,7 @@ FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"
 NOTES = [{"pitch": 60, "start": 1.0, "end": 1.8, "velocity": 80, "hand": "R"},
          {"pitch": 48, "start": 2.0, "end": 2.8, "velocity": 80, "hand": "L"}]
 LEFT_BUTTON = Qt.MouseButton.LeftButton
-# Posición de cada panel en los botones del encabezado (video, teclado, notas, partitura, barra lateral).
-PART_BUTTON = {"video": 0, "keyboard": 1, "roll": 2, "score": 3}
+PARTS = ("video", "keyboard", "roll", "score")
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -74,12 +75,18 @@ def open_work(qtbot, window, root: Path) -> None:
 
 
 def click_header(window, part: str) -> None:
-    QTest.mouseClick(window.header.part_buttons[PART_BUTTON[part]], LEFT_BUTTON)
+    """El video con su botón del encabezado; el teclado, las notas y el pentagrama con su acción de la ventana."""
+    if part == "video":
+        QTest.mouseClick(window.header.part_buttons[0], LEFT_BUTTON)
+    else:
+        window.actions_by_id[f"toggle_{part}"].trigger()
 
 
 def shown(window) -> dict[str, bool]:
     stage = window.work_view.stage
-    return {name: stage._widgets[name].isVisible() for name in PART_BUTTON}
+    widgets = {"video": stage.video_frame, "keyboard": stage.keyboard_strip, "roll": stage.roll_part,
+               "score": stage.panes["staff"]}
+    return {name: widgets[name].isVisible() for name in PARTS}
 
 
 def test_staff_starts_hidden_and_roll_has_two_modes(qtbot, window, tmp_path):
@@ -165,8 +172,8 @@ def test_visibility_persists_per_work(qtbot, window, tmp_path):
     open_work(qtbot, window, root)
     click_header(window, "score")
     click_header(window, "roll")
-    panels = read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).panels
-    assert panels["score"] is True and panels["roll"] is False
+    saved = read_view_file(root / "Transcripcion" / VIEW_FILE_NAME)
+    assert [slot.viewer for slot in saved.stage_slots] == ["piano", "staff"] and saved.panels["roll"] is False
     window.work_view.close_work()
     open_work(qtbot, window, root)
     assert shown(window) == {"video": True, "keyboard": True, "roll": False, "score": True}
@@ -183,13 +190,15 @@ def test_splitter_sizes_persist_per_roll_mode_and_survive_hiding(qtbot, window, 
     open_work(qtbot, window, make_work(tmp_path / "obra"))
     work_view, stage = window.work_view, window.work_view.stage
     click_header(window, "score")
-    stage.splitter.setSizes([300, 400, 100, 200])
+    stage.splitter.setSizes([300, 500])
+    stage.piano_splitter.setSizes([60, 300])
     work_view._save_splitter_sizes()
     saved = work_view.settings.splitter_sizes("scroll")
-    assert len(saved) == 4 and saved[1] > saved[3]
+    assert len(saved) == 4 and saved[3] > saved[2]
     click_header(window, "score")
     click_header(window, "score")
-    assert stage.splitter.sizes()[1] >= saved[3]
+    keyboard_height, notes_height = stage.piano_splitter.sizes()
+    assert notes_height > keyboard_height
 
 
 def make_long_score_work(root: Path, measures: int = 60) -> Path:

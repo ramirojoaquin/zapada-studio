@@ -80,10 +80,10 @@ def test_escenario_ordena_las_partes_segun_la_vista(qtbot):
     from zapada.app.stage import Stage
     escenario = Stage(video_stand_in(), PlaybackClock())
     qtbot.addWidget(escenario)
-    assert escenario.ordered_parts() == ("video", "score", "keyboard", "roll")
+    assert escenario.ordered_parts() == ("video", "keyboard", "roll")
     escenario.set_roll_mode("falling")
-    assert escenario.ordered_parts() == ("video", "score", "roll", "keyboard")
-    assert not escenario.is_part_shown("score")
+    assert escenario.ordered_parts() == ("video", "roll", "keyboard")
+    assert escenario.shown_viewers() == ("piano",) and not escenario.is_viewer_shown("staff")
     assert escenario.roll_toolbar.view_mode.button("scroll") is not None
     escenario.set_fullscreen(True, "hidden")
     assert not escenario.is_part_shown("roll") and not escenario.is_part_shown("keyboard")

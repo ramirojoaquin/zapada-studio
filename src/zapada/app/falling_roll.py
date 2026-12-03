@@ -15,7 +15,8 @@ from zapada.app.hand_editing import (
     BAND_BORDER_ALPHA, BAND_FILL_ALPHA, HALO_ALPHA, HALO_MARGIN, HandEditor, PointerGesture, halo_rects, lighten,
     rect_at_point, rects_in_box,
 )
-from zapada.app.keyboard import HAND_UNKNOWN, VisualWidget, tr
+from zapada.app.keyboard import HAND_UNKNOWN, VisualScene, VisualWidget, tr
+from zapada.app.viewer_engine import OffscreenSurface
 from zapada.app.live_text import bind_tooltip
 from zapada.app.note_index import HIGHEST_PITCH, LOWEST_PITCH, VisibleNotes, transposed_key_index
 from zapada.app.spectrogram import SpectrogramTiles, bin_columns, falling_tiles, key_centers
@@ -107,15 +108,11 @@ def build_note_quads(visible: VisibleNotes, columns: KeyColumns, now: float, hei
     return NoteQuads(rects, note_colors[keep], radii, glow_rects, glow_colors, np.flatnonzero(keep))
 
 
-class FallingRollWidget(VisualWidget):
-    """Notas que caen hacia el teclado; columnas idénticas a las de KeyboardWidget con la misma configuración."""
+class FallingRollScene(VisualScene):
+    """Notas que caen hacia el teclado, sin widget: se dibuja en su widget QRhi o fuera de pantalla (motor de
+    visores). Columnas idénticas a las del teclado con la misma configuración."""
 
-    lookahead_changed = Signal(float)
-    seek_requested = Signal(float)
-    context_menu_requested = Signal(QPoint)
-
-    def __init__(self, clock: PlaybackClock | None = None, parent: QWidget | None = None) -> None:
-        super().__init__(clock, parent)
+    def _init_falling_roll(self) -> None:
         self._lookahead = DEFAULT_LOOKAHEAD_SECONDS
         self._measure_times = np.zeros(0)
         self._measure_numbers = np.zeros(0, dtype=np.int32)
@@ -134,25 +131,11 @@ class FallingRollWidget(VisualWidget):
         label_font = QFont()
         label_font.setPixelSize(10)
         self._labels = TextAtlas(label_font, "falling.labels")
-        self._drag_start_y: float | None = None
-        self._drag_start_time = 0.0
         self._editor: HandEditor | None = None
-        self._gesture = PointerGesture()
         self._band: QRectF | None = None
-        self.setMinimumHeight(120)
-        bind_tooltip(self, lambda: tr(
-            "Wheel: seek. Ctrl+wheel: change how much of the future is visible. Drag: scrub. "
-            "Click: select a note. Shift+click: add or remove. Ctrl+drag: select a box. Right click: change hand."))
-
-    def sizeHint(self) -> QSize:
-        return QSize(880, 420)
 
     def set_lookahead(self, seconds: float) -> None:
-        clamped = clamp_lookahead(seconds)
-        if clamped == self._lookahead:
-            return
-        self._lookahead = clamped
-        self.lookahead_changed.emit(clamped)
+        self._lookahead = clamp_lookahead(seconds)
         self.update()
 
     def set_editor(self, editor: HandEditor) -> None:
@@ -411,6 +394,46 @@ class FallingRollWidget(VisualWidget):
         edges = np.array([(band.x(), band.y(), band.width(), 1.0), (band.x(), band.bottom() - 1, band.width(), 1.0),
                           (band.x(), band.y(), 1.0, band.height()), (band.right() - 1, band.y(), 1.0, band.height())])
         batch.add_shapes(edges, np.full(4, BAND_BORDER_ALPHA, dtype=np.float32))
+
+
+class OffscreenFallingRoll(FallingRollScene, OffscreenSurface):
+    """La cascada fuera de pantalla (motor de visores), con su propio reloj detenido en el tiempo de cada cuadro."""
+
+    def __init__(self) -> None:
+        self._init_offscreen()
+        self._init_visual(self.offscreen_clock)
+        self._init_falling_roll()
+
+    def offscreen_resized(self) -> None:
+        self._invalidate_geometry()
+
+
+class FallingRollWidget(FallingRollScene, VisualWidget):
+    """La cascada en su widget QRhi: rueda, arrastre, selección de notas y menú de manos."""
+
+    lookahead_changed = Signal(float)
+    seek_requested = Signal(float)
+    context_menu_requested = Signal(QPoint)
+
+    def __init__(self, clock: PlaybackClock | None = None, parent: QWidget | None = None) -> None:
+        VisualWidget.__init__(self, clock, parent)
+        self._init_falling_roll()
+        self._drag_start_y: float | None = None
+        self._drag_start_time = 0.0
+        self._gesture = PointerGesture()
+        self.setMinimumHeight(120)
+        bind_tooltip(self, lambda: tr(
+            "Wheel: seek. Ctrl+wheel: change how much of the future is visible. Drag: scrub. "
+            "Click: select a note. Shift+click: add or remove. Ctrl+drag: select a box. Right click: change hand."))
+
+    def sizeHint(self) -> QSize:
+        return QSize(880, 420)
+
+    def set_lookahead(self, seconds: float) -> None:
+        previous = self._lookahead
+        super().set_lookahead(seconds)
+        if self._lookahead != previous:
+            self.lookahead_changed.emit(self._lookahead)
 
     def wheelEvent(self, event: QWheelEvent) -> None:
         delta = event.angleDelta().y()

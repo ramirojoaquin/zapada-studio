@@ -23,6 +23,7 @@ import numpy as np
 
 from zapada.errors import CodedError, ErrorInfo
 from zapada.mix_pipeline import MixPipeline
+from zapada.pipeline import MIX_PROXY_STAGE
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.curated_tracks import CuratedTracks, read_curated_tracks
 from zapada.stems import OTHERS_STEM, StemsManifest, read_manifest
@@ -31,7 +32,7 @@ from zapada.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
-STAGE_ID = "mix-proxy"
+STAGE_ID = MIX_PROXY_STAGE
 RENDER_STEP = "render-mix"
 RENDER_BLOCK_FRAMES = 16384
 PROXY_SUBTYPE = "PCM_24"
