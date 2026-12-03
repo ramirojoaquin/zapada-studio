@@ -33,6 +33,9 @@ def make_thread_realtime(thread_id: int, priority: int = REALTIME_PRIORITY) -> s
     try:
         os.sched_setscheduler(thread_id, os.SCHED_FIFO, os.sched_param(priority))
         return f"SCHED_FIFO {priority}"
+    except ProcessLookupError as error:
+        logger.warning("Sin tiempo real para el audio: el hilo %d ya no existe (%s)", thread_id, error)
+        return NORMAL_SCHEDULING
     except PermissionError as error:
         direct_error = error
     command = ["busctl", "--system", "call", "org.freedesktop.RealtimeKit1", "/org/freedesktop/RealtimeKit1",
@@ -78,6 +81,7 @@ class SoundDeviceOutput:
             import sounddevice
         except OSError as error:
             raise CodedError("live-piano-device-failed", str(error)) from error
+        self._forget_callback_thread()
         try:
             self._stream = sounddevice.OutputStream(
                 samplerate=self.sample_rate, blocksize=self.block_frames, channels=CHANNELS, dtype="float32",
@@ -92,6 +96,11 @@ class SoundDeviceOutput:
         else:
             logger.warning("El callback de audio no arrancó en %.0f s: sigue con prioridad normal",
                            CALLBACK_THREAD_WAIT_SECONDS)
+
+    def _forget_callback_thread(self) -> None:
+        """Cada flujo nuevo corre su callback en un hilo nuevo: el id del anterior ya no sirve."""
+        self._callback_thread_id = 0
+        self._callback_started.clear()
 
     def _callback(self, output: np.ndarray, _frames: int, timing, status) -> None:
         began = time.perf_counter()
