@@ -6,14 +6,20 @@ WhisperX) y decide el silabeo, el tiempo de cada sílaba y los versos. Solo usa 
 from __future__ import annotations
 
 import json
+import logging
+from dataclasses import dataclass
 from pathlib import Path
 
 from zapada.errors import CodedError
 from zapada.lyrics.syllables import syllabify_for_language
 from zapada.lyrics.verses import split_into_verses
 
+LOGGER = logging.getLogger(__name__)
 LYRICS_FORMAT_VERSION = 1
 LYRICS_LANGUAGE_KEY = "lyrics_language"
+# Palabra por palabra con un modelo de alineación, o por versos con los tiempos de Whisper (idioma sin modelo libre).
+ALIGNMENT_WORD = "word"
+ALIGNMENT_VERSE = "verse"
 # Una sílaba se pinta hasta la siguiente, pero como mucho este tiempo (lo que pide el visor de karaoke).
 FILL_MAX_SECONDS = 1.5
 MIN_FILL_SECONDS = 0.05
@@ -94,21 +100,81 @@ def last_known(values: list[float | None]) -> float | None:
     return next((value for value in reversed(values) if value is not None), None)
 
 
-def build_lyrics_document(words: list[dict], language: str, language_source: str, language_confidence: float | None,
-                          model: str, compute_type: str, duration_seconds: float) -> dict:
-    """Documento de letra: versos por frase y pausa, con sus palabras y sílabas. `words` lleva text, start, end, score
-    y chars (cada letra con start y end, o None si no se alineó). La confianza del idioma es None si estaba fijado."""
+@dataclass(frozen=True)
+class LyricsHeader:
+    """Cabecera del documento: idioma (fijado o detectado, con su confianza; None si estaba fijado), modelo de Whisper
+    y duración de la pista de voz."""
+
+    language: str
+    language_source: str
+    language_confidence: float | None
+    model: str
+    compute_type: str
+    duration_seconds: float
+
+    def to_payload(self, alignment: str, align_model: str | None) -> dict:
+        return {
+            "version": LYRICS_FORMAT_VERSION, "language": self.language, "language_source": self.language_source,
+            "language_confidence": self.language_confidence, "model": self.model, "compute_type": self.compute_type,
+            "duration_seconds": round(self.duration_seconds, 1), "alignment": alignment, "align_model": align_model,
+        }
+
+
+def build_lyrics_document(words: list[dict], header: LyricsHeader, align_model: str) -> dict:
+    """Documento de letra alineado por palabra: versos por frase y pausa, con sus palabras y sílabas. `words` lleva
+    text, start, end, score y chars (cada letra con start y end, o None si no se alineó); `align_model` es el
+    repositorio del modelo de alineación."""
     verses = []
     for verse_words in split_into_verses(words):
-        entries = [build_word_entry(word, language) for word in verse_words]
+        entries = [build_word_entry(word, header.language) for word in verse_words]
         fill_verse_syllables(entries)
         verses.append({"start": first_known([word["start"] for word in entries]),
                        "end": last_known([word["end"] for word in entries]), "words": entries})
-    return {
-        "version": LYRICS_FORMAT_VERSION, "language": language, "language_source": language_source,
-        "language_confidence": language_confidence, "model": model, "compute_type": compute_type, "duration_seconds": round(duration_seconds, 1),
-        "verses": verses,
-    }
+    return {**header.to_payload(ALIGNMENT_WORD, align_model), "verses": verses}
+
+
+def untimed_words(text: str) -> list[dict]:
+    """Palabras de un texto de Whisper sin tiempo propio (sin alineación no hay tiempo por palabra ni por letra)."""
+    return [{"text": token, "start": None, "end": None, "score": None, "chars": []} for token in text.split()]
+
+
+def build_segment_verses(segment: dict, language: str) -> list[dict]:
+    """Versos de un segmento de Whisper sin alinear: se corta por frase y largo como siempre, y el tiempo del segmento
+    se reparte entre sus versos por cantidad de letras. Las palabras y sílabas quedan sin tiempo."""
+    words = untimed_words(str(segment.get("text", "")))
+    start, end = segment.get("start"), segment.get("end")
+    if not words or start is None or end is None:
+        return []
+    total = sum(len(word["text"]) for word in words)
+    verses = []
+    cursor = 0
+    for verse_words in split_into_verses(words):
+        verse_start = start + (end - start) * cursor / total
+        cursor += sum(len(word["text"]) for word in verse_words)
+        verses.append({"start": round(verse_start, 3), "end": round(start + (end - start) * cursor / total, 3),
+                       "words": [build_word_entry(word, language) for word in verse_words]})
+    return verses
+
+
+def build_verse_lyrics_document(segments: list[dict], header: LyricsHeader) -> dict:
+    """Documento de letra por versos, para un idioma sin modelo de alineación con licencia libre: los segmentos de
+    Whisper (text, start, end) en versos con su tiempo; palabras y sílabas sin tiempo."""
+    verses = [verse for segment in segments for verse in build_segment_verses(segment, header.language)]
+    return {**header.to_payload(ALIGNMENT_VERSE, None), "verses": verses}
+
+
+def read_alignment(path: Path) -> str:
+    """Cómo se alineó la letra escrita (`word` o `verse`); un archivo anterior a este campo es por palabra. Un
+    archivo ilegible se informa en el log y se toma como por palabra: el aviso de "por versos" no aparece."""
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        LOGGER.warning("No se pudo leer la letra %s: %s", path, error)
+        return ALIGNMENT_WORD
+    if not isinstance(document, dict):
+        LOGGER.warning("La letra %s no es un objeto JSON", path)
+        return ALIGNMENT_WORD
+    return ALIGNMENT_VERSE if document.get("alignment") == ALIGNMENT_VERSE else ALIGNMENT_WORD
 
 
 def read_fixed_language(work_document: dict) -> str | None:

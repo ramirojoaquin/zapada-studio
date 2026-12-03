@@ -117,7 +117,7 @@ def test_los_creditos_sin_confirmar_y_sin_licencia_se_marcan_y_se_traducen(qtbot
     rows = {row.credit.name: row for row in dialog.credit_rows}
     assert rows["MVSep Mega 53 stems (ZFTurbo)"].license_label.text() == "MIT"
     assert rows["BS-Roformer-SW (jarredou)"].license_label.text() == "No license declared (unconfirmed)"
-    assert rows["VoxPopuli ASR base 10k (torchaudio)"].license_label.text() == "CC-BY-NC-4.0"
+    assert rows["wav2vec2-xls-r-300m-cv7-turkish"].license_label.text() == "CC-BY-4.0"
     assert install_language("es")
     assert rows["BS-Roformer-SW (jarredou)"].license_label.text() == "Sin licencia declarada (sin confirmar)"
     assert rows["Whisper large-v3 (OpenAI)"].note_label.text() == "Letra"

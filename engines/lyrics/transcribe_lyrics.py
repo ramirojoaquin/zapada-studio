@@ -2,23 +2,30 @@
 
 Uso: transcribe_lyrics.py <carpeta-obra>
 Lee la pista lead_vocals de Transcripcion/stems y `lyrics_language` de obra.json (si falta, Whisper detecta el
-idioma), transcribe, alinea por caracteres y escribe Transcripcion/lyrics/lyrics.json. Carga cada modelo una vez.
+idioma), transcribe, alinea por caracteres con el modelo libre del idioma (zapada.lyrics.align_models; sin modelo, la
+letra sale por versos con los tiempos de Whisper) y escribe Transcripcion/lyrics/lyrics.json. Carga cada modelo una
+vez y libera Whisper antes de cargar el de alineación.
 """
 from __future__ import annotations
 
 import argparse
+import gc
+import os
 import subprocess
 import sys
 import time
 from pathlib import Path
 
+import torch
 import whisperx
 
 from zapada import stems
 from zapada.errors import CodedError, run_cli
+from zapada.lyrics import align_models
 from zapada.lyrics.alignment import words_from_alignment
 from zapada.lyrics.language import pick_language
-from zapada.lyrics.document import build_lyrics_document, read_fixed_language, write_lyrics_document
+from zapada.lyrics.document import (LyricsHeader, build_lyrics_document, build_verse_lyrics_document,
+                                    read_fixed_language, write_lyrics_document)
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.work import load_work
 
@@ -32,10 +39,15 @@ LANGUAGE_WINDOWS = 8
 LANGUAGE_WINDOW_SECONDS = 30
 # Memoria de GPU libre que pide la etapa: pico medido de unos 3,7 GB (docs/app.md) más margen; con menos no se arranca.
 NEEDED_VRAM_MB = 4000
+# La alineación corre con Whisper ya liberado: pide los pesos de su modelo más este margen para el cómputo (en BAND,
+# 1204 MB de pesos y un pico de 2768 MB del proceso al alinear; docs/app.md).
+ALIGN_WORKSPACE_MB = 1600
+# Modelos de alineación bajados de su origen oficial (primer uso de cada idioma); después la etapa no usa la red.
+ALIGN_MODELS_DIR = Path(os.environ.get("ZAPADA_ALIGN_MODELS", "<ruta local>"))
 LYRICS_GROUP = "lyrics"
 LYRICS_PLAN = (PlannedStep("check-memory", 1, LYRICS_GROUP), PlannedStep("load-models", 2, LYRICS_GROUP),
-               PlannedStep("transcribe-vocals", 6, LYRICS_GROUP), PlannedStep("align-words", 2, LYRICS_GROUP),
-               PlannedStep("write-lyrics", 1, LYRICS_GROUP))
+               PlannedStep("transcribe-vocals", 6, LYRICS_GROUP), PlannedStep("download-model", 2, LYRICS_GROUP),
+               PlannedStep("align-words", 2, LYRICS_GROUP), PlannedStep("write-lyrics", 1, LYRICS_GROUP))
 
 
 def free_vram_mb() -> int:
@@ -48,10 +60,10 @@ def free_vram_mb() -> int:
         raise CodedError("lyrics-no-gpu", str(error)) from error
 
 
-def require_gpu_memory() -> None:
+def require_gpu_memory(needed_mb: int) -> None:
     free = free_vram_mb()
-    if free < NEEDED_VRAM_MB:
-        raise CodedError("lyrics-low-memory", f"libres {free} MB", free_mb=free, needed_mb=NEEDED_VRAM_MB)
+    if free < needed_mb:
+        raise CodedError("lyrics-low-memory", f"libres {free} MB", free_mb=free, needed_mb=needed_mb)
 
 
 def detect_language(model, audio) -> tuple[str, float]:
@@ -69,12 +81,22 @@ def detect_language(model, audio) -> tuple[str, float]:
     return pick_language(probabilities)
 
 
-def load_align_model_for(language: str):
-    """Modelo de alineación del idioma; el idioma sin modelo de alineación falla con un código claro."""
-    try:
-        return whisperx.load_align_model(language_code=language, device=DEVICE)
-    except ValueError as error:
-        raise CodedError("lyrics-no-align-model", str(error), language=language) from error
+def ensure_align_model(model: align_models.AlignModel, reporter: ProgressReporter) -> Path:
+    """Carpeta del modelo de alineación con sus pesos verificados; el primer uso del idioma lo baja (OSS-06)."""
+    if align_models.is_downloaded(model, ALIGN_MODELS_DIR):
+        reporter.skip("download-model")
+    else:
+        with reporter.step("download-model"):
+            align_models.download_align_model(
+                model, ALIGN_MODELS_DIR,
+                lambda done, total: reporter.update("download-model", done, total or None, "bytes"))
+    return align_models.verify_weights(model, ALIGN_MODELS_DIR)
+
+
+def free_gpu_memory() -> None:
+    """Devuelve a la GPU la memoria de los modelos ya soltados (Whisper, antes de cargar el de alineación)."""
+    gc.collect()
+    torch.cuda.empty_cache()
 
 
 def run_lyrics(work_dir: Path) -> int:
@@ -89,7 +111,7 @@ def run_lyrics(work_dir: Path) -> int:
     reporter = ProgressReporter()
     reporter.plan(LYRICS_PLAN)
     with reporter.step("check-memory"):
-        require_gpu_memory()
+        require_gpu_memory(NEEDED_VRAM_MB)
     reporter.device("load-models", "gpu")
     started = time.perf_counter()
     with reporter.step("load-models"):
@@ -102,18 +124,29 @@ def run_lyrics(work_dir: Path) -> int:
         else:
             language, confidence = detect_language(model, audio)
         transcription = model.transcribe(audio, batch_size=BATCH_SIZE, language=language)
+    del model
+    free_gpu_memory()
     transcribed = time.perf_counter()
-    with reporter.step("align-words"):
-        align_model, metadata = load_align_model_for(language)
-        aligned = whisperx.align(transcription["segments"], align_model, metadata, audio, DEVICE,
-                                 return_char_alignments=True)
+    header = LyricsHeader(language, "fixed" if fixed_language else "detected", confidence, MODEL_NAME, COMPUTE_TYPE,
+                          len(audio) / SAMPLE_RATE)
+    align_model = align_models.align_model_for(language)
+    if align_model is None:
+        reporter.skip("download-model")
+        reporter.skip("align-words")
+        lyrics = build_verse_lyrics_document(transcription["segments"], header)
+    else:
+        model_dir = ensure_align_model(align_model, reporter)
+        with reporter.step("align-words"):
+            require_gpu_memory(align_model.weights_bytes // (1 << 20) + ALIGN_WORKSPACE_MB)
+            loaded_align_model, metadata = whisperx.load_align_model(language, DEVICE, model_name=str(model_dir))
+            aligned = whisperx.align(transcription["segments"], loaded_align_model, metadata, audio, DEVICE,
+                                     return_char_alignments=True)
+        lyrics = build_lyrics_document(words_from_alignment(aligned), header, align_model.repository)
     aligned_at = time.perf_counter()
     with reporter.step("write-lyrics"):
-        lyrics = build_lyrics_document(words_from_alignment(aligned), language,
-                                       "fixed" if fixed_language else "detected", confidence, MODEL_NAME,
-                                       COMPUTE_TYPE, len(audio) / SAMPLE_RATE)
         write_lyrics_document(paths.lyrics_file, lyrics)
-    print(f"Letra: idioma {language}, {len(lyrics['verses'])} versos, carga {loaded - started:.1f} s, "
+    print(f"Letra: idioma {language}, {len(lyrics['verses'])} versos, alineación {lyrics['alignment']} "
+          f"({lyrics['align_model'] or 'sin modelo libre'}), carga {loaded - started:.1f} s, "
           f"transcripción {transcribed - loaded:.1f} s, alineación {aligned_at - transcribed:.1f} s",
           file=sys.stderr)
     return 0

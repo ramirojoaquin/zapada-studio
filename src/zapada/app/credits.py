@@ -14,6 +14,8 @@ from dataclasses import dataclass
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP
 
+from zapada.lyrics.align_models import ALIGN_MODELS, AlignModel
+
 SECTION_APPLICATION = QT_TRANSLATE_NOOP("Credits", "Application")
 SECTION_ENGINES = QT_TRANSLATE_NOOP("Credits", "Engines")
 SECTION_MODELS = QT_TRANSLATE_NOOP("Credits", "Models")
@@ -28,7 +30,8 @@ SECTIONS = (SECTION_APPLICATION, SECTION_ENGINES, SECTION_MODELS, SECTION_ALIGNM
 NO_LICENSE = QT_TRANSLATE_NOOP("Credits", "No license declared")
 RESTRICTED_ACCESS = QT_TRANSLATE_NOOP("Credits", "Restricted access")
 FACTS_ONLY = QT_TRANSLATE_NOOP("Credits", "Facts only, nothing copied")
-DANISH_PARLIAMENT_TERMS = QT_TRANSLATE_NOOP("Credits", "Danish Parliament terms")
+# Licencia de cada modelo de ALIGN_MODELS (minúsculas, como en la tabla) con el nombre que usan los demás créditos.
+ALIGNMENT_LICENSE_NAMES = {"apache-2.0": "Apache-2.0", "mit": "MIT", "cc-by-4.0": "CC-BY-4.0", "cc0-1.0": "CC0-1.0"}
 
 
 @dataclass(frozen=True)
@@ -50,9 +53,21 @@ def _engine(name: str, url: str, license_name: str, *identifiers: str, note: str
     return Credit(name, url, license_name, SECTION_ENGINES, note=note, identifiers=identifiers)
 
 
-def _alignment(name: str, repo: str, license_name: str, language: str) -> Credit:
-    return Credit(name, f"https://huggingface.co/{repo}", license_name, SECTION_ALIGNMENT, note=language,
+def _alignment(repo: str, card_url: str, license_name: str, languages: str) -> Credit:
+    """Crédito de un repositorio de modelos de alineación: el nombre es el repositorio sin el dueño."""
+    return Credit(repo.split("/", 1)[1], card_url, license_name, SECTION_ALIGNMENT, note=languages,
                   identifiers=(repo,))
+
+
+def _alignment_credits() -> tuple[Credit, ...]:
+    """Un crédito por repositorio de ALIGN_MODELS; los idiomas que comparten repositorio van en el mismo crédito."""
+    models_by_repository: dict[str, list[AlignModel]] = {}
+    for model in ALIGN_MODELS:
+        models_by_repository.setdefault(model.repository, []).append(model)
+    return tuple(
+        _alignment(repository, models[0].card_url, ALIGNMENT_LICENSE_NAMES[models[0].license],
+                   ", ".join(model.language for model in models))
+        for repository, models in models_by_repository.items())
 
 
 CREDITS: tuple[Credit, ...] = (
@@ -143,47 +158,8 @@ CREDITS: tuple[Credit, ...] = (
            identifiers=("final0.ckpt",)),
     Credit("Tesseract eng.traineddata", "https://github.com/tesseract-ocr/tessdata", "Apache-2.0", SECTION_MODELS,
            identifiers=("eng.traineddata",)),
-    # Modelos de alineación de WhisperX (whisperx/alignment.py, versión 3.8.6): uno por idioma.
-    Credit("wav2vec 2.0 base 960h (torchaudio)",
-           "https://docs.pytorch.org/audio/stable/generated/torchaudio.pipelines.WAV2VEC2_ASR_BASE_960H.html", "MIT",
-           SECTION_ALIGNMENT, note="en", identifiers=("WAV2VEC2_ASR_BASE_960H",)),
-    Credit("VoxPopuli ASR base 10k (torchaudio)",
-           "https://docs.pytorch.org/audio/stable/generated/torchaudio.pipelines.VOXPOPULI_ASR_BASE_10K_ES.html",
-           "CC-BY-NC-4.0", SECTION_ALIGNMENT, note="es, fr, de, it",
-           identifiers=("VOXPOPULI_ASR_BASE_10K_ES", "VOXPOPULI_ASR_BASE_10K_FR", "VOXPOPULI_ASR_BASE_10K_DE",
-                        "VOXPOPULI_ASR_BASE_10K_IT")),
-    Credit("wav2vec2-large-xlsr-53 (Jonatas Grosman)", "https://huggingface.co/jonatasgrosman", "Apache-2.0",
-           SECTION_ALIGNMENT, note="ja, zh, nl, pt, ar, ru, pl, hu, fi, fa, el",
-           identifiers=tuple(f"jonatasgrosman/wav2vec2-large-xlsr-53-{language}" for language in (
-               "japanese", "chinese-zh-cn", "dutch", "portuguese", "arabic", "russian", "polish", "hungarian",
-               "finnish", "persian", "greek"))),
-    _alignment("wav2vec2-xls-r-300m-uk-with-small-lm", "Yehor/wav2vec2-xls-r-300m-uk-with-small-lm", "Apache-2.0",
-               "uk"),
-    _alignment("wav2vec2-xls-r-300m-cs-250", "comodoro/wav2vec2-xls-r-300m-cs-250", "Apache-2.0", "cs"),
-    _alignment("wav2vec2-xls-r-300m-cv7-turkish", "mpoyraz/wav2vec2-xls-r-300m-cv7-turkish", "CC-BY-4.0", "tr"),
-    _alignment("wav2vec2-xls-r-300m-ftspeech", "saattrupdan/wav2vec2-xls-r-300m-ftspeech", DANISH_PARLIAMENT_TERMS,
-               "da"),
-    _alignment("wav2vec2-xls-r-300m-hebrew", "imvladikon/wav2vec2-xls-r-300m-hebrew", NO_LICENSE, "he"),
-    _alignment("wav2vec2-large-xlsr-korean", "kresnik/wav2vec2-large-xlsr-korean", "Apache-2.0", "ko"),
-    _alignment("wav2vec2-large-xls-r-300m-Urdu", "kingabzpro/wav2vec2-large-xls-r-300m-Urdu", "Apache-2.0", "ur"),
-    _alignment("wav2vec2-large-xlsr-53-telugu", "anuragshas/wav2vec2-large-xlsr-53-telugu", "Apache-2.0", "te"),
-    _alignment("Wav2Vec2-large-xlsr-hindi", "theainerd/Wav2Vec2-large-xlsr-hindi", NO_LICENSE, "hi"),
-    _alignment("wav2vec2-large-xlsr-catala", "softcatala/wav2vec2-large-xlsr-catala", "Apache-2.0", "ca"),
-    _alignment("wav2vec2-large-xlsr-malayalam", "gvs/wav2vec2-large-xlsr-malayalam", "Apache-2.0", "ml"),
-    _alignment("nb-wav2vec2-1b-bokmaal-v2", "NbAiLab/nb-wav2vec2-1b-bokmaal-v2", "Apache-2.0", "no"),
-    _alignment("nb-wav2vec2-1b-nynorsk", "NbAiLab/nb-wav2vec2-1b-nynorsk", "Apache-2.0", "nn"),
-    _alignment("wav2vec2-xls-r-300m-sk-cv8", "comodoro/wav2vec2-xls-r-300m-sk-cv8", "Apache-2.0", "sk"),
-    _alignment("wav2vec2-large-xlsr-53-slovenian", "anton-l/wav2vec2-large-xlsr-53-slovenian", "Apache-2.0", "sl"),
-    _alignment("wav2vec2-xls-r-parlaspeech-hr", "classla/wav2vec2-xls-r-parlaspeech-hr", NO_LICENSE, "hr"),
-    _alignment("romanian-wav2vec2", "gigant/romanian-wav2vec2", "Apache-2.0", "ro"),
-    _alignment("wav2vec2-large-xlsr-53-basque", "stefan-it/wav2vec2-large-xlsr-53-basque", "Apache-2.0", "eu"),
-    _alignment("wav2vec2-large-xlsr-galician", "ifrz/wav2vec2-large-xlsr-galician", "Apache-2.0", "gl"),
-    _alignment("wav2vec2-large-xlsr-georgian", "xsway/wav2vec2-large-xlsr-georgian", "Apache-2.0", "ka"),
-    _alignment("wav2vec2-large-xlsr-latvian-cv", "jimregan/wav2vec2-large-xlsr-latvian-cv", "Apache-2.0", "lv"),
-    _alignment("filipino-wav2vec2-l-xls-r-300m-official", "Khalsuu/filipino-wav2vec2-l-xls-r-300m-official",
-               "Apache-2.0", "tl"),
-    _alignment("wav2vec2-large-voxrex-swedish", "KBLab/wav2vec2-large-voxrex-swedish", "CC0-1.0", "sv"),
-    _alignment("wav2vec2-large-xlsr-indonesian", "cahya/wav2vec2-large-xlsr-indonesian", "Apache-2.0", "id"),
+    # Modelos de alineación de la letra: uno por repositorio de ALIGN_MODELS, generados abajo.
+    *_alignment_credits(),
     # Datos de entrenamiento que declaran las fuentes de los modelos de arriba
     Credit("MAESTRO v3 (Google Magenta)", "https://magenta.tensorflow.org/datasets/maestro", "CC-BY-NC-SA-4.0",
            SECTION_DATASETS, note="Transkun, Basic Pitch"),
@@ -194,8 +170,6 @@ CREDITS: tuple[Credit, ...] = (
     Credit("iKala", "http://mac.citi.sinica.edu.tw/ikala/", NO_LICENSE, SECTION_DATASETS, is_verified=False,
            note="Basic Pitch"),
     Credit("LibriSpeech", "https://www.openslr.org/12/", "CC-BY-4.0", SECTION_DATASETS, note="wav2vec 2.0 (en)"),
-    Credit("VoxPopuli", "https://github.com/facebookresearch/voxpopuli", "CC0-1.0", SECTION_DATASETS,
-           note="VoxPopuli ASR (es, fr, de, it)"),
     Credit("Common Voice (Mozilla)", "https://commonvoice.mozilla.org/datasets", "CC0-1.0", SECTION_DATASETS,
            is_verified=False, note="wav2vec2 xlsr"),
     # Sonidos, fuentes tipográficas e íconos
