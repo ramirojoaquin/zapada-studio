@@ -256,7 +256,7 @@ class StageSlots(QObject):
         avance, el error del último intento, transcribible, o por qué no."""
         states = {}
         for part in self.parts:
-            job = self._last_job(part)
+            job = self.last_job(part)
             if job is not None and job.is_active:
                 states[part.track] = TrackTranscription(NotesStatus.TRANSCRIBING, job.overall_fraction()
                                                         if job.status == JobStatus.RUNNING else None)
@@ -271,7 +271,7 @@ class StageSlots(QObject):
                 states[part.track] = TrackTranscription(NotesStatus.CAN_TRANSCRIBE)
         return states
 
-    def _last_job(self, part: Part) -> Job | None:
+    def last_job(self, part: Part) -> Job | None:
         if self.work_root is None:
             return None
         if part.stage == TRACK_TRANSCRIPTION_STAGE:

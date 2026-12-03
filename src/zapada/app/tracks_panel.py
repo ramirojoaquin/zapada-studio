@@ -319,6 +319,8 @@ class TracksPanel(QWidget):
         self.curation: CuratedTracks | None = None
         self.options_menu: QMenu | None = None
         self.transcriptions: dict[str, TrackTranscription] = {}
+        # Las pistas con carril en la multipista: M, S y volumen están en su cabecera y la fila no los repite.
+        self.lane_tracks: frozenset[str] = frozenset()
         self._state = MixState()
         self.presets = SegmentedControl()
         self.presets.setProperty("size", "large")
@@ -394,8 +396,18 @@ class TracksPanel(QWidget):
             self.rows[node.id].set_expanded(node.id in expanded)
         self.curation_section.set_curation(curation)
         self.set_transcriptions(self.transcriptions)
+        self.set_lane_tracks(self.lane_tracks)
         self.set_optimize_state("idle")
         self.apply_state(self._state)
+
+    def set_lane_tracks(self, tracks: frozenset[str]) -> None:
+        """Las pistas que la multipista mezcla en su carril: sus filas quedan sin M, S ni volumen."""
+        self.lane_tracks = frozenset(tracks)
+        for track, row in self.rows.items():
+            is_in_lane = track in self.lane_tracks
+            for widget in (row.mute_button, row.solo_button, row.volume):
+                widget.setVisible(not is_in_lane)
+        self._retranslate()
 
     def set_transcriptions(self, states: dict[str, TrackTranscription]) -> None:
         """El estado del botón de notas de cada pista (StageSlots.transcriptions); las que no figuran (las piezas de la
@@ -562,8 +574,13 @@ class TracksPanel(QWidget):
         return ""
 
     def _retranslate(self) -> None:
-        self.source_label.setText(self.tr("Playing the original recording") if self._is_original_active
-                                  else translate("TracksPanel", "Playing the mix of the tracks"))
+        if self._is_original_active:
+            self.source_label.setText(self.tr("Playing the original recording"))
+        elif self.lane_tracks:
+            self.source_label.setText(self.tr("The mix of the tracks plays. M, S and volume of each track are in its "
+                                              "lane."))
+        else:
+            self.source_label.setText(translate("TracksPanel", "Playing the mix of the tracks"))
         texts = {
             "idle": (self.tr("Optimize"), self.tr("Mixing live. If playback stutters, Optimize plays a rendered file.")),
             "running": (self.tr("Optimizing..."), self.tr("Rendering the mix to a file.")),

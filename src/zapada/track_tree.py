@@ -12,7 +12,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 
 from zapada.curated_tracks import CuratedTracks, CuratedUnit
-from zapada.mix_state import MixPreset, MixState, TrackSettings
+from zapada.mix_state import MixPreset, MixState, PartMode, TrackSettings
 from zapada.stems import STEMS_FROM_DRUMS, STEMS_FROM_VOCALS, StemsManifest
 
 VOCALS = "vocals"
@@ -219,6 +219,23 @@ def track_settings(state: MixState, track: str) -> TrackSettings:
 def is_inherited_mute(state: MixState, node: TrackNode) -> bool:
     """Una hija calla porque su madre (o una madre de su madre) está en M: silenciar la madre silencia las hijas."""
     return any(track_settings(state, ancestor).is_muted for ancestor in node.ancestors)
+
+
+def audible_tracks(state: MixState, tree: tuple[TrackNode, ...]) -> frozenset[str]:
+    """Las pistas que hoy se oyen, para atenuar los carriles que no: sin M propio ni de una madre; con algún S, las
+    que lo tienen, sus hijas y sus madres (una madre suena por sus hijas); y no la parte de Yo toco si está callada."""
+    nodes = list(walk(tree))
+    soloed = {node.id for node in nodes if track_settings(state, node.id).is_soloed}
+    mine = state.your_part.track if state.is_your_part_enabled and state.your_part.mode == PartMode.MUTED else None
+    audible = set()
+    for node in nodes:
+        if track_settings(state, node.id).is_muted or is_inherited_mute(state, node) or node.id == mine:
+            continue
+        if soloed and not ({node.id, *node.ancestors} & soloed
+                           or any(child.id in soloed for child in walk(node.children))):
+            continue
+        audible.add(node.id)
+    return frozenset(audible)
 
 
 def active_preset(state: MixState) -> MixPreset | None:

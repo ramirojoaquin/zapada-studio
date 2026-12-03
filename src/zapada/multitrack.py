@@ -19,7 +19,7 @@ import numpy as np
 
 from zapada import stems
 from zapada.curated_tracks import CuratedTracks, read_curated_tracks
-from zapada.harmony import Key, read_chord
+from zapada.harmony import Key, estimate_key, read_chord
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.parts import MIX_PART, REASON_SILENT, Part, available_parts
 from zapada.track_notes import DRUM_TRACK
@@ -182,6 +182,28 @@ def read_chord_spans(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, 
         else:
             spans.append(ChordSpan(left, right, reading.symbol))
     return spans
+
+
+def estimate_notes_key(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray) -> Key | None:
+    """La tonalidad de las notas, con cada una pesando lo que dura; None sin notas o si no se decide."""
+    if len(pitches) == 0:
+        return None
+    weights = np.bincount(np.asarray(pitches, dtype=int) % 12, weights=np.asarray(ends) - np.asarray(starts),
+                          minlength=12)
+    estimate = estimate_key(range(12), weights.tolist())
+    return None if estimate is None else estimate.key
+
+
+def read_work_chords(note_sets: Sequence[tuple[np.ndarray, np.ndarray, np.ndarray]], measure_times: Sequence[float],
+                     duration: float) -> tuple[list[ChordSpan], Key | None]:
+    """La fila global de acordes y la tonalidad con las notas armónicas de la obra (`note_sets`: inicios, finales y
+    alturas de cada carril de piano, guitarra, bajo y demás con altura). Sin notas, ninguna de las 2."""
+    if not note_sets:
+        return [], None
+    starts, ends, pitches = (np.concatenate([np.asarray(notes[position]) for notes in note_sets])
+                             for position in range(3))
+    key = estimate_notes_key(starts, ends, pitches)
+    return read_chord_spans(starts, ends, pitches, chord_moments(measure_times, duration), key), key
 
 
 # Rasgueo: 3 notas o más que arrancan dentro de esta ventana (segundos) forman un bloque.

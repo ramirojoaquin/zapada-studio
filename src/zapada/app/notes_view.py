@@ -7,7 +7,6 @@ from __future__ import annotations
 import logging
 from collections.abc import Sequence
 
-import numpy as np
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton, QWidget
 
@@ -24,7 +23,8 @@ from zapada.app.sounding_notes import (
 )
 from zapada.app.static_staff import StaffChord, StaticStaff
 from zapada.app.wait_session import MidiService
-from zapada.harmony import Key, estimate_key
+from zapada.harmony import Key
+from zapada.multitrack import estimate_notes_key
 
 logger = logging.getLogger(__name__)
 
@@ -46,12 +46,7 @@ USE_BUTTON_HEIGHT = 32
 
 def estimate_suggested_key(index: HandNoteIndex | None) -> Key | None:
     """La tonalidad de toda la obra, con cada nota pesando lo que dura; None si no hay notas o no se decide."""
-    if index is None or len(index) == 0:
-        return None
-    weights = np.bincount(np.asarray(index.pitches, dtype=int) % 12, weights=np.asarray(index.ends) - np.asarray(index.starts),
-                          minlength=12)
-    estimate = estimate_key(range(12), weights.tolist())
-    return None if estimate is None else estimate.key
+    return None if index is None else estimate_notes_key(index.starts, index.ends, index.pitches)
 
 
 def build_divider() -> QFrame:
