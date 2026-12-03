@@ -26,8 +26,13 @@ from zapada.app.jobs import Job, JobQueue, JobStatus
 from zapada.app.pipeline_runner import PipelineRunner
 from zapada.app.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.step_labels import REMAINING_STEPS_LABEL, format_clock, format_device, format_remaining, stage_label
+from zapada.mix_proxy import STAGE_ID as MIX_PROXY_STAGE
 from zapada.pipeline import STAGES, StageState, StageStatus
 from zapada.work import WorkPaths
+
+# Trabajos que se piden desde la obra abierta y no son pasos del pipeline (Optimizar del mezclador): su fila aparece
+# cuando la cola tiene uno de esta obra, con su progreso, su log y Cancelar; no se corren ni se rehacen desde acá.
+ON_DEMAND_STAGES = (MIX_PROXY_STAGE,)
 
 MAX_LISTED_FILES = 4
 STAGE_ICONS = {
@@ -162,9 +167,10 @@ class StageRow(QFrame):
     cancel_requested = Signal(object)
     expanded_changed = Signal(bool)
 
-    def __init__(self, stage: str, parent: QWidget | None = None) -> None:
+    def __init__(self, stage: str, parent: QWidget | None = None, is_on_demand: bool = False) -> None:
         super().__init__(parent)
         self.setObjectName("StageRow")
+        self.is_on_demand = is_on_demand
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.stage = stage
         self.job: Job | None = None
@@ -380,6 +386,7 @@ class StageRow(QFrame):
         self._set_tone(state.status.value)
 
     def _set_action(self, state: StageState, job: Job | None, failed_job: Job | None, blocked_reason: str) -> None:
+        self.action.setVisible(job is not None or not self.is_on_demand)
         self.action.setEnabled(True)
         self.action.setToolTip("")
         if job is not None:
@@ -473,6 +480,7 @@ class PipelineView(QWidget):
         header_layout.addWidget(self.progress_button, 0, Qt.AlignmentFlag.AlignVCenter)
         header_layout.addWidget(self.remaining_button, 0, Qt.AlignmentFlag.AlignVCenter)
         self.rows = {stage.id: StageRow(stage.id) for stage in STAGES}
+        self.rows.update({stage: StageRow(stage, is_on_demand=True) for stage in ON_DEMAND_STAGES})
         rows_box = QWidget()
         rows_layout = QVBoxLayout(rows_box)
         rows_layout.setContentsMargins(0, 0, theme.SPACE_2, 0)
@@ -535,8 +543,10 @@ class PipelineView(QWidget):
         states = self.runner.states(self.root)
         scheduled = self.queue.active_stages(self.root)
         now = self.clock()
-        for stage_id, row in self.rows.items():
-            state = states[stage_id]
+        for stage_id in ON_DEMAND_STAGES:
+            self._show_on_demand(paths, stage_id, now)
+        for stage_id, state in states.items():
+            row = self.rows[stage_id]
             job = self.queue.active_job(self.root, stage_id)
             last = self.queue.last_job(self.root, stage_id)
             is_failure = last is not None and last.status == JobStatus.FAILED and (
@@ -553,6 +563,19 @@ class PipelineView(QWidget):
             steps = ", ".join(stage_label(step) for step in plan.steps)
             self.remaining_button.setToolTip(translate("PipelineView", "Runs in order: {steps}").format(steps=steps))
         self.progress_button.setVisible(self.queue.active_job(self.root, "fetch") is not None)
+
+    def _show_on_demand(self, paths: WorkPaths, stage_id: str, now: float) -> None:
+        """La fila de un trabajo pedido desde la obra: oculta si la cola no tuvo ninguno de esta obra."""
+        row = self.rows[stage_id]
+        job = self.queue.active_job(self.root, stage_id)
+        last = self.queue.last_job(self.root, stage_id)
+        row.setVisible(last is not None)
+        if last is None:
+            return
+        is_done = last.status == JobStatus.DONE
+        state = StageState(stage_id, StageStatus.DONE if is_done else StageStatus.MISSING, last.finished_wall)
+        failed = last if last.status == JobStatus.FAILED else None
+        row.show_state(paths, state, job, failed, "", now, last)
 
     def tick(self) -> None:
         """Una vez por segundo con el panel a la vista: tiempos de lo que corre."""
