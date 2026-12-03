@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import threading
 from datetime import datetime
 from pathlib import Path
 
@@ -53,6 +54,7 @@ ORIGIN_STEM = "stem"
 ORIGIN_DRUM_PIECES = "drum-pieces"
 ORIGIN_CURATED_UNIT = "curated-unit"
 UNIT_SEPARATOR = "/"
+TRACKS_MANIFEST_LOCK = threading.Lock()
 
 
 def is_curated_unit(track: str) -> bool:
@@ -152,10 +154,12 @@ def read_tracks_manifest(paths: WorkPaths) -> dict:
 
 
 def record_track(paths: WorkPaths, track: str, entry: dict) -> None:
-    """Agrega o reemplaza la entrada de una pista en tracks.json (escritura atómica; las demás quedan igual)."""
-    manifest = read_tracks_manifest(paths)
-    manifest["tracks"][track] = entry
-    write_text_atomically(manifest_file(paths), json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
+    """Agrega o reemplaza la entrada de una pista en tracks.json (escritura atómica; las demás quedan igual). El
+    candado evita que dos partes que transcribe-tracks corre a la par se pisen la lectura y la escritura."""
+    with TRACKS_MANIFEST_LOCK:
+        manifest = read_tracks_manifest(paths)
+        manifest["tracks"][track] = entry
+        write_text_atomically(manifest_file(paths), json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
 
 
 def write_track_notes(path: Path, source: str, notes: list[dict], pitch_curve: dict | None) -> None:

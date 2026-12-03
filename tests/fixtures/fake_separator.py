@@ -25,18 +25,19 @@ SAMPLE_RATE = 44100
 SECONDS = 1.0
 BLOCKS = 3
 MIX_GROUP = "separate-stems"
-REFINE_GROUP = "refine-stems"
 MIX_PLAN = (PlannedStep("download-model", 2, MIX_GROUP), PlannedStep("check-memory", 1, MIX_GROUP),
             PlannedStep("separate-mix", 8, MIX_GROUP), PlannedStep("write-stems", 1, MIX_GROUP))
 OTHERS_GROUP = "separate-others"
 OTHERS_PLAN = (PlannedStep("download-model", 2, OTHERS_GROUP), PlannedStep("check-memory", 1, OTHERS_GROUP),
                PlannedStep("separate-others", 20, OTHERS_GROUP), PlannedStep("write-curation", 1, OTHERS_GROUP))
-REFINE_PLAN = (PlannedStep("download-model", 2, REFINE_GROUP), PlannedStep("check-memory", 1, REFINE_GROUP),
-               PlannedStep("separate-vocals", 10, REFINE_GROUP), PlannedStep("separate-drums", 5, REFINE_GROUP),
-               PlannedStep("write-stems", 1, REFINE_GROUP))
-# Pasos de refine: paso, modelo, pista que separa, pistas que da, motivo si se salta.
-REFINE_MODELS = (("separate-vocals", "fake-karaoke.ckpt", "vocals", STEMS_FROM_VOCALS, SKIP_SILENT_VOCALS),
-                 ("separate-drums", "fake-drumsep.ckpt", "drums", STEMS_FROM_DRUMS, SKIP_SILENT_DRUMS))
+# Separaciones de una pista madre (comandos vocals y drums): etapa, modelo, pistas que da, motivo si se salta.
+SPLIT_MODELS = {"vocals": ("separate-vocals", "fake-karaoke.ckpt", STEMS_FROM_VOCALS, SKIP_SILENT_VOCALS),
+                "drums": ("separate-drums", "fake-drumsep.ckpt", STEMS_FROM_DRUMS, SKIP_SILENT_DRUMS)}
+
+
+def split_plan(stage: str) -> tuple[PlannedStep, ...]:
+    return (PlannedStep("download-model", 2, stage), PlannedStep("check-memory", 1, stage),
+            PlannedStep(stage, 10, stage), PlannedStep("write-stems", 1, stage))
 
 
 def write_tone(path: Path, level_dbfs: float) -> None:
@@ -75,26 +76,27 @@ def run_mix(stems_dir: Path) -> int:
     return 0
 
 
-def run_refine(stems_dir: Path) -> int:
+def run_split(stems_dir: Path, source: str) -> int:
+    stage, model, names, reason = SPLIT_MODELS[source]
     reporter = ProgressReporter()
-    reporter.plan(REFINE_PLAN)
+    reporter.plan(split_plan(stage))
+    reporter.subject(stage, "tracks", names)
     reporter.skip("download-model")
     check_memory(reporter)
     manifest = read_manifest(stems_dir / "stems.json")
-    manifest.skipped_models = {}
-    for step, model, source, names, reason in REFINE_MODELS:
-        if not is_stem_audible(manifest, source):
-            manifest.skipped_models[model] = reason
-            reporter.skip(step)
-            continue
-        with reporter.step(step):
+    manifest.stems = [stem for stem in manifest.stems if stem.name not in names]
+    if is_stem_audible(manifest, source):
+        with reporter.step(stage):
+            manifest.skipped_models.pop(model, None)
             manifest.models[model] = ",".join(names)
-            manifest.stems = [stem for stem in manifest.stems if stem.name not in names]
             for name in names:
                 write_tone(stems_dir / f"{name}.flac", -35.0)
                 manifest.stems.append(StemEntry(name, f"{name}.flac", model, -35.0))
+    else:
+        manifest.skipped_models[model] = reason
+        reporter.skip(stage)
     with reporter.step("write-stems"):
-        manifest.is_refined_marked = True
+        manifest.mark_split(source)
         write_manifest(stems_dir / "stems.json", manifest)
     return 0
 
@@ -125,8 +127,7 @@ def main() -> int:
         return run_mix(Path(arguments[1]))
     if command == "others":
         return run_others(Path(arguments[0]))
-    assert command == "refine"
-    return run_refine(Path(arguments[0]))
+    return run_split(Path(arguments[0]), command)
 
 
 if __name__ == "__main__":

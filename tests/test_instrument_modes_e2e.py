@@ -137,7 +137,7 @@ def test_each_mode_chosen_with_clicks_reaches_the_import(window, monkeypatch, is
         assert document["mode"]["chosen_by"] == CHOSEN_BY_USER
 
 
-def test_detected_band_queues_the_separation_then_the_piano_transcription(qtbot, window, monkeypatch):
+def test_detected_band_queues_the_whole_separation_then_the_notes_of_all_tracks(qtbot, window, monkeypatch):
     session = import_with_mode(window, monkeypatch, True, MODE_DETECT)
     finish_fetch(window, session)
     detect_job = next(job for job in session.jobs if job.stage == "detect-mode")
@@ -155,7 +155,12 @@ def test_detected_band_queues_the_separation_then_the_piano_transcription(qtbot,
     separate_job.status = JobStatus.DONE
     window._on_job_finished(separate_job)
     assert not session.has_follow_up
-    assert queued_stages(window, session)[-5:] == ["transcribe-piano-stem", "score", "refine-stems", "lyrics", "separate-others"]
+    assert queued_stages(window, session)[-6:] == ["separate-vocals", "lyrics", "separate-drums", "separate-others",
+                                                   "transcribe-tracks", "score"]
+    stages = queued_stages(window, session)
+    last_separation = max(stages.index(stage) for stage in pipeline.SEPARATION_STAGES)
+    assert all(stages.index(stage) > last_separation for stage in ("transcribe-tracks", "score"))
+    assert "transcribe-piano-stem" not in stages
 
 
 def test_detected_piano_solo_queues_the_usual_transcription(qtbot, window, monkeypatch):
