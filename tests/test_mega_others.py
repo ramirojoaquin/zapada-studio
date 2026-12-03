@@ -1,14 +1,12 @@
 """Mega de 53 cabezas: verificación del checkpoint oficial (MEGA-02), ventana de solapamiento y la etapa
 separate-others sobre un manifiesto (la pista "otros" silenciosa no aplica; el resto se prueba con el separador de mentira)."""
-import hashlib
 import sys
 from pathlib import Path
 
 import numpy as np
-import pytest
 
 from zapada import curation, pipeline
-from zapada.errors import CodedError
+from zapada.model_downloads import load_models
 from zapada.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
 from zapada.pipeline import StageStatus
 from zapada.stems import StemEntry, StemsManifest, write_manifest
@@ -18,21 +16,6 @@ ENGINE_DIR = Path(__file__).resolve().parent.parent / "engines" / "separation"
 sys.path.insert(0, str(ENGINE_DIR))
 
 import mega_others  # noqa: E402
-
-
-def test_missing_checkpoint_fails_with_its_code_and_the_official_origin(tmp_path):
-    with pytest.raises(CodedError) as error:
-        mega_others.verify_checkpoint(tmp_path / mega_others.MEGA_CHECKPOINT_NAME)
-    assert error.value.info.code == "mega-checkpoint-missing"
-    assert error.value.info.params["origin"] == mega_others.MEGA_RELEASE_URL
-
-
-def test_a_checkpoint_that_is_not_the_official_one_is_rejected_by_hash(tmp_path):
-    fake = tmp_path / mega_others.MEGA_CHECKPOINT_NAME
-    fake.write_bytes(b"otro checkpoint")
-    with pytest.raises(CodedError) as error:
-        mega_others.verify_checkpoint(fake)
-    assert error.value.info.code == "mega-checkpoint-hash"
 
 
 def test_the_official_hash_constant_is_a_sha256():
@@ -74,47 +57,11 @@ def test_a_work_without_curation_is_read_as_before():
     assert curation.read_curation_manifest(Path("/nonexistent/curation.json")) is None
 
 
-def official_file(directory: Path, content: bytes) -> mega_others.ModelFile:
-    directory.mkdir(parents=True, exist_ok=True)
-    (directory / "model.ckpt").write_bytes(content)
-    return mega_others.ModelFile("model.ckpt", hashlib.sha256(content).hexdigest())
-
-
-def test_the_model_is_downloaded_from_its_origin_and_verified_on_first_use(tmp_path, monkeypatch):
-    model_file = official_file(tmp_path / "origin", b"pesos oficiales")
-    monkeypatch.setattr(mega_others, "MEGA_DOWNLOAD_URL", (tmp_path / "origin").as_uri())
-    progress = []
-    target = mega_others.download_model_file(model_file, tmp_path / "models", lambda done, total: progress.append(done))
-    assert target.read_bytes() == b"pesos oficiales"
-    assert progress[-1] == len(b"pesos oficiales")
-    assert not (tmp_path / "models" / "model.ckpt.part").exists()
-    mega_others.verify_model_file(target, model_file.sha256)
-
-
-def test_a_download_that_is_not_the_official_file_is_rejected_and_not_kept(tmp_path, monkeypatch):
-    model_file = official_file(tmp_path / "origin", b"pesos oficiales")
-    (tmp_path / "origin" / "model.ckpt").write_bytes(b"otros pesos")
-    monkeypatch.setattr(mega_others, "MEGA_DOWNLOAD_URL", (tmp_path / "origin").as_uri())
-    with pytest.raises(CodedError) as error:
-        mega_others.download_model_file(model_file, tmp_path / "models", lambda done, total: None)
-    assert error.value.info.code == "mega-checkpoint-hash"
-    assert list((tmp_path / "models").iterdir()) == []
-
-
-def test_an_unreachable_origin_fails_with_the_download_code_and_its_url(tmp_path, monkeypatch):
-    monkeypatch.setattr(mega_others, "MEGA_DOWNLOAD_URL", (tmp_path / "missing").as_uri())
-    model_file = mega_others.ModelFile("model.ckpt", "0" * 64)
-    with pytest.raises(CodedError) as error:
-        mega_others.download_model_file(model_file, tmp_path / "models", lambda done, total: None)
-    assert error.value.info.code == "mega-checkpoint-download"
-    assert error.value.info.params["url"] == model_file.url
-
-
-def test_the_official_files_point_to_the_verified_release():
-    assert {model_file.name for model_file in mega_others.MODEL_FILES} == {
-        mega_others.MEGA_CHECKPOINT_NAME, mega_others.MEGA_CONFIG_NAME}
-    for model_file in mega_others.MODEL_FILES:
-        assert model_file.url.startswith(
-            "https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/download/v1.0.21/")
-        assert len(model_file.sha256) == 64
-    assert mega_others.missing_model_files(Path("/nonexistent")) == list(mega_others.MODEL_FILES)
+def test_the_mega_weights_come_from_the_manifest_with_the_official_release():
+    mega = load_models()[mega_others.MEGA_MODEL_ID]
+    assert {model_file.name for model_file in mega.files} == {mega_others.MEGA_CHECKPOINT_NAME,
+                                                               mega_others.MEGA_CONFIG_NAME}
+    for model_file in mega.files:
+        assert model_file.urls == (
+            "https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/download/v1.0.21/"
+            + model_file.name,)

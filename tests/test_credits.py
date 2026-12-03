@@ -13,6 +13,7 @@ import pytest
 from zapada.app.credits import CREDITS, NO_LICENSE, SECTION_ALIGNMENT, SECTIONS, credits_in
 from zapada.instruments.catalog import load_catalog
 from zapada.lyrics.align_models import ALIGN_MODELS
+from zapada.model_downloads import load_models
 
 ENGINES_DIRECTORY = Path(__file__).resolve().parents[1] / "engines"
 # Herramientas de desarrollo de los motores: no se distribuyen con la app.
@@ -69,8 +70,9 @@ def declared_engine_dependencies() -> set[str]:
 
 
 def model_names_in_engines() -> set[str]:
-    """Valores de las constantes de modelo de engines/: un str, o el nombre de archivo de un Path("...")."""
-    names = set()
+    """Valores de las constantes de modelo de engines/ (un str, o el nombre de archivo de un Path("...")) y los pesos
+    del manifiesto de separación (zapada/separation_models.json)."""
+    names = {model.weights.name for model in load_models().values()}
     for path in engine_python_files():
         for node in ast.parse(path.read_text(encoding="utf-8")).body:
             if not (isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)

@@ -1,0 +1,238 @@
+"""Pesos de los modelos de separación (OSS-06): el manifiesto es la fuente única y la descarga del origen se prueba contra
+un servidor HTTP local (sin internet): baja, verifica por sha256, rechaza un hash malo, reintenta, retoma y prueba la
+URL siguiente."""
+from __future__ import annotations
+
+import hashlib
+import http.server
+import json
+import re
+import sys
+import threading
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+
+from zapada import model_downloads
+from zapada.errors import CodedError
+from zapada.model_downloads import ModelFile
+
+ENGINE_DIR = Path(__file__).resolve().parent.parent / "engines" / "separation"
+CHUNK = 1 << 16
+SIZE = 5 * CHUNK + 1234
+CONTENT = bytes(index % 251 for index in range(SIZE))
+CONTENT_SHA256 = hashlib.sha256(CONTENT).hexdigest()
+
+
+class Origin:
+    """Servidor local con rangos opcionales; cuenta los pedidos y puede fallar un trozo cierto número de veces."""
+
+    def __init__(self, files: dict[str, bytes], *, is_ranged: bool = True) -> None:
+        self.files, self.is_ranged = files, is_ranged
+        self.requests: list[tuple[str, str | None]] = []
+        self.failures: dict[int, int] = {}
+        origin = self
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *arguments) -> None:
+                return
+
+            def do_GET(self) -> None:
+                body = origin.files.get(self.path.lstrip("/"))
+                header = self.headers.get("Range")
+                origin.requests.append((self.path, header))
+                if body is None:
+                    self.send_error(404)
+                    return
+                match = re.fullmatch(r"bytes=(\d+)-(\d*)", header or "")
+                if match and origin.is_ranged:
+                    start = int(match.group(1))
+                    end = int(match.group(2)) if match.group(2) else len(body) - 1
+                    if origin.failures.get(start, 0) > 0:
+                        origin.failures[start] -= 1
+                        self.send_error(503)
+                        return
+                    self.send_response(206)
+                    self.send_header("Content-Range", f"bytes {start}-{end}/{len(body)}")
+                    chunk = body[start:end + 1]
+                else:
+                    self.send_response(200)
+                    chunk = body
+                self.send_header("Content-Length", str(len(chunk)))
+                self.end_headers()
+                self.wfile.write(chunk)
+
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def url(self, name: str) -> str:
+        return f"http://127.0.0.1:{self.server.server_address[1]}/{name}"
+
+    def close(self) -> None:
+        self.server.shutdown()
+        self.server.server_close()
+
+
+@pytest.fixture(autouse=True)
+def small_chunks(monkeypatch):
+    monkeypatch.setattr(model_downloads, "CHUNK_BYTES", CHUNK)
+    monkeypatch.setattr(model_downloads, "PARALLEL_MIN_BYTES", 2 * CHUNK)
+    monkeypatch.setattr(model_downloads, "RETRY_SECONDS", 0.0)
+    monkeypatch.setattr(model_downloads, "FREE_SPACE_MARGIN_BYTES", 0)
+
+
+@pytest.fixture
+def origin() -> Iterator[Origin]:
+    server = Origin({"weights.ckpt": CONTENT, "config.yaml": b"sample_rate: 44100\n"})
+    yield server
+    server.close()
+
+
+def weights_file(origin: Origin, sha256: str = CONTENT_SHA256, *urls: str) -> ModelFile:
+    return ModelFile("weights.ckpt", sha256, SIZE, urls or (origin.url("weights.ckpt"),))
+
+
+def test_downloads_in_parallel_chunks_verifies_and_leaves_no_partial_file(tmp_path, origin):
+    progress = []
+    target = model_downloads.download_model_file(weights_file(origin), tmp_path, lambda done, total: progress.append(
+        (done, total)))
+    assert target.read_bytes() == CONTENT
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["weights.ckpt"]
+    assert progress[-1] == (SIZE, SIZE)
+    ranges = {header for _, header in origin.requests if header and header != "bytes=0-0"}
+    assert len(ranges) == 6
+
+
+def test_a_server_without_ranges_is_downloaded_in_one_stream(tmp_path, origin):
+    origin.is_ranged = False
+    target = model_downloads.download_model_file(weights_file(origin), tmp_path, lambda done, total: None)
+    assert target.read_bytes() == CONTENT
+
+
+def test_a_wrong_hash_is_rejected_and_nothing_is_kept(tmp_path, origin):
+    with pytest.raises(CodedError) as error:
+        model_downloads.download_model_file(weights_file(origin, "0" * 64), tmp_path, lambda done, total: None)
+    assert error.value.info.code == "model-hash"
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_a_failing_chunk_is_retried(tmp_path, origin):
+    origin.failures[2 * CHUNK] = 2
+    target = model_downloads.download_model_file(weights_file(origin), tmp_path, lambda done, total: None)
+    assert target.read_bytes() == CONTENT
+    assert [header for _, header in origin.requests].count(f"bytes={2 * CHUNK}-{3 * CHUNK - 1}") == 3
+
+
+def test_an_interrupted_download_resumes_without_repeating_the_finished_chunks(tmp_path, origin):
+    origin.failures[3 * CHUNK] = 99
+    with pytest.raises(CodedError) as error:
+        model_downloads.download_model_file(weights_file(origin), tmp_path, lambda done, total: None)
+    assert error.value.info.code == "model-download"
+    assert not (tmp_path / "weights.ckpt").exists()
+    state = json.loads((tmp_path / "weights.ckpt.part.json").read_text(encoding="utf-8"))
+    assert state["done"] == [0, 1, 2, 4, 5]
+    origin.failures.clear()
+    origin.requests.clear()
+    target = model_downloads.download_model_file(weights_file(origin), tmp_path, lambda done, total: None)
+    assert target.read_bytes() == CONTENT
+    fetched = {header for _, header in origin.requests if header and header != "bytes=0-0"}
+    assert fetched == {f"bytes={3 * CHUNK}-{4 * CHUNK - 1}"}
+    assert not (tmp_path / "weights.ckpt.part.json").exists()
+
+
+def test_a_one_stream_download_resumes_from_the_partial_file(tmp_path, origin, monkeypatch):
+    (tmp_path / "weights.ckpt.part").write_bytes(CONTENT[:CHUNK])
+    monkeypatch.setattr(model_downloads, "PARALLEL_MIN_BYTES", SIZE + 1)
+    target = model_downloads.download_model_file(weights_file(origin), tmp_path, lambda done, total: None)
+    assert target.read_bytes() == CONTENT
+    assert ("/weights.ckpt", f"bytes={CHUNK}-") in origin.requests
+
+
+def test_the_next_url_is_tried_when_the_first_origin_fails(tmp_path, origin):
+    model_file = weights_file(origin, CONTENT_SHA256, origin.url("missing.ckpt"), origin.url("weights.ckpt"))
+    assert model_downloads.download_model_file(model_file, tmp_path, lambda done, total: None).read_bytes() == CONTENT
+
+
+def test_an_unreachable_origin_fails_with_the_download_code_and_its_url(tmp_path, origin):
+    model_file = weights_file(origin, CONTENT_SHA256, origin.url("missing.ckpt"))
+    with pytest.raises(CodedError) as error:
+        model_downloads.download_model_file(model_file, tmp_path, lambda done, total: None)
+    assert error.value.info.code == "model-download"
+    assert error.value.info.params["url"] == origin.url("missing.ckpt")
+    assert error.value.info.params["name"] == "weights.ckpt"
+
+
+def test_a_file_with_the_wrong_size_at_the_origin_is_not_downloaded(tmp_path, origin):
+    origin.files["weights.ckpt"] = CONTENT[:-1]
+    with pytest.raises(CodedError) as error:
+        model_downloads.download_model_file(weights_file(origin), tmp_path, lambda done, total: None)
+    assert error.value.info.code == "model-download"
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_ensure_downloads_the_missing_files_once_and_verifies_the_present_ones(tmp_path, origin):
+    files = [weights_file(origin), ModelFile("config.yaml", hashlib.sha256(origin.files["config.yaml"]).hexdigest(),
+                                             len(origin.files["config.yaml"]), (origin.url("config.yaml"),))]
+    progress = []
+    paths = model_downloads.ensure_model_files(files, tmp_path, lambda done, total: progress.append((done, total)))
+    assert [path.name for path in paths] == ["weights.ckpt", "config.yaml"]
+    assert progress[-1] == (SIZE + len(origin.files["config.yaml"]),) * 2
+    origin.requests.clear()
+    model_downloads.ensure_model_files(files, tmp_path)
+    assert origin.requests == []
+
+
+def test_a_present_file_that_is_not_the_official_one_is_never_overwritten(tmp_path, origin):
+    (tmp_path / "weights.ckpt").write_bytes(b"pesos propios")
+    with pytest.raises(CodedError) as error:
+        model_downloads.ensure_model_files([weights_file(origin)], tmp_path)
+    assert error.value.info.code == "model-hash"
+    assert (tmp_path / "weights.ckpt").read_bytes() == b"pesos propios"
+    assert origin.requests == []
+
+
+def test_not_enough_disk_space_fails_before_downloading(tmp_path, origin, monkeypatch):
+    monkeypatch.setattr(model_downloads.shutil, "disk_usage", lambda path: type("Usage", (), {"free": 1024})())
+    with pytest.raises(CodedError) as error:
+        model_downloads.ensure_model_files([weights_file(origin)], tmp_path)
+    assert error.value.info.code == "model-no-space"
+    assert origin.requests == []
+
+
+def test_verify_reports_a_missing_file_with_its_code(tmp_path, origin):
+    with pytest.raises(CodedError) as error:
+        model_downloads.verify_model_file(tmp_path / "weights.ckpt", weights_file(origin))
+    assert error.value.info.code == "model-missing"
+
+
+def test_the_models_directory_is_the_xdg_cache_unless_overridden(tmp_path, monkeypatch):
+    monkeypatch.delenv("ZAPADA_SEPARATOR_MODELS", raising=False)
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    assert model_downloads.models_directory() == tmp_path / "cache" / "zapada" / "models"
+    monkeypatch.delenv("XDG_CACHE_HOME")
+    monkeypatch.setenv("HOME", str(tmp_path))
+    assert model_downloads.models_directory() == tmp_path / ".cache" / "zapada" / "models"
+    monkeypatch.setenv("ZAPADA_SEPARATOR_MODELS", str(tmp_path / "mine"))
+    assert model_downloads.models_directory() == tmp_path / "mine"
+
+
+def test_the_manifest_lists_every_model_the_separation_engine_uses():
+    models = model_downloads.load_models()
+    assert set(models) == {"bs-roformer-sw", "bs-roformer-karaoke", "mdx23c-drumsep", "mvsep-mega-53"}
+    for model in models.values():
+        assert model.license and model.origin.startswith("https://") and len(model.files) == 2
+        for model_file in model.files:
+            assert re.fullmatch(r"[0-9a-f]{64}", model_file.sha256)
+            assert model_file.size > 0 and model_file.urls
+            assert all(url.startswith("https://") for url in model_file.urls)
+        assert model.weights.name.endswith((".ckpt", ".pth"))
+
+
+def test_the_engine_model_names_are_manifest_files():
+    sys.path.insert(0, str(ENGINE_DIR))
+    import separate
+    models = model_downloads.load_models()
+    for file_name, model_id in separate.MODEL_IDS.items():
+        assert models[model_id].weights.name == file_name
+    assert separate.MEGA_MODEL_ID in models

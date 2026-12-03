@@ -423,7 +423,8 @@ def test_refine_stems_skips_the_models_whose_input_is_silent(tmp_path, fake_envi
     manifest = stems.read_manifest(paths.stems_manifest_file)
     assert manifest.skipped_models == skipped
     assert all(manifest.entry(name) is None and not paths.stem_file(name).exists() for name in missing_stems)
-    skipped_steps = {event["step"] for event in events_of(result) if event["event"] == "skip"}
+    skipped_steps = {event["step"] for event in events_of(result)
+                     if event["event"] == "skip" and event["step"] != "download-model"}
     assert len(skipped_steps) == len(skipped)
     assert pipeline.derive_stage_state(paths, "refine-stems").status == StageStatus.DONE
 
