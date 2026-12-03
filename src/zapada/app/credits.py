@@ -72,7 +72,7 @@ CREDITS: tuple[Credit, ...] = (
     _app("python-sounddevice", "https://github.com/spatialaudio/python-sounddevice", "MIT", "sounddevice"),
     _app("PortAudio", "https://www.portaudio.com", "MIT", "portaudio"),
     _app("python-soundfile", "https://github.com/bastibe/python-soundfile", "BSD-3-Clause", "soundfile"),
-    _app("libsndfile", "https://github.com/libsndfile/libsndfile", "LGPL-2.1-or-later", "libsndfile"),
+    _app("libsndfile", "https://github.com/libsndfile/libsndfile", "LGPL-2.1", "libsndfile"),
     _app("Verovio", "https://www.verovio.org", "LGPL-3.0-only", "verovio"),
     _app("QtAwesome", "https://github.com/spyder-ide/qtawesome", "MIT", "qtawesome"),
     _app("FluidSynth", "https://www.fluidsynth.org", "LGPL-2.1-or-later", "fluidsynth"),

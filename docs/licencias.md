@@ -1,0 +1,145 @@
+# Licencias de terceros
+
+Qué usa Zapada de otras personas, con qué licencia y dónde se verificó. Es el respaldo de la lista de **Acerca de
+Zapada** (`src/zapada/app/credits.py`, OSS-10). Verificado el 2026-12-03 contra la fuente primaria de cada componente:
+metadatos del paquete en PyPI, licencia del repositorio en la API de GitHub, model card de Hugging Face, página oficial
+del dataset o el texto del propio archivo. Lo que no se pudo verificar figura "sin confirmar", también en la app.
+
+`tests/test_credits.py` falla si un módulo que importa un motor, una dependencia de `engines/*/pyproject.toml`, una
+constante de modelo de `engines/` (`*_MODEL`, `MODEL_NAME`, `*_CHECKPOINT_NAME`, `CHECKPOINT`) o una fuente externa de
+las fichas de instrumentos no tiene su crédito.
+
+## Licencias problemáticas
+
+Ninguno de estos se sacó: quedan listados para que se decida qué hacer antes de abrir el repo.
+
+| Componente | Problema | Fuente | Dónde se usa |
+| --- | --- | --- | --- |
+| BS-Roformer-SW (jarredou) | Sin licencia declarada (sin licencia rigen todos los derechos reservados: no autoriza redistribuir ni uso comercial). El repositorio original `jarredou/BS-ROFO-SW-Fixed` de Hugging Face ya no responde (401) y la copia `enerjazzer/BS-ROFO-SW-Fixed` dice `license: unknown`. El origen del checkpoint que editó jarredou no está documentado. | https://huggingface.co/api/models/jarredou/BS-ROFO-SW-Fixed, https://huggingface.co/enerjazzer/BS-ROFO-SW-Fixed/raw/main/README.md | `separate-stems`, por defecto en modo Banda |
+| BS-RoFormer Karaoke (frazer, becruily) | Sin licencia declarada: el repositorio no tiene README ni campo de licencia. | https://huggingface.co/api/models/becruily/bs-roformer-karaoke | `refine-stems` (voz principal y coros) |
+| MDX23C DrumSep (aufr33, jarredou) | Sin licencia declarada. La cuenta de GitHub `jarredou` ya no existe (404), así que no hay origen oficial. | `gh api users/jarredou` (404) | `refine-stems` (6 piezas de batería) |
+| Los 3 de arriba | Se bajan de la release `model-configs` de python-audio-separator, que es un depósito de terceros y no el origen de los autores (choca con OSS-06 y con la regla de bajar pesos solo del origen). | https://github.com/nomadkaraoke/python-audio-separator/releases/tag/model-configs | audio-separator 0.47.1 |
+| VoxPopuli ASR base 10k (torchaudio) | **CC BY-NC 4.0, no comercial.** Es el modelo de alineación de WhisperX para español, francés, alemán e italiano: está activo por defecto para la letra en español, lo que choca con OSS-07 ("ningún modelo con licencia no comercial por defecto"). | https://docs.pytorch.org/audio/stable/generated/torchaudio.pipelines.VOXPOPULI_ASR_BASE_10K_ES.html ("under CC BY-NC 4.0 and redistributed with the same license"); https://github.com/facebookresearch/voxpopuli (README: "Pre-trained Models: CC BY-NC 4.0") | `lyrics` |
+| Alineación en hebreo, hindi y croata | Sin licencia declarada en la model card. | Hugging Face: `imvladikon/wav2vec2-xls-r-300m-hebrew`, `theainerd/Wav2Vec2-large-xlsr-hindi`, `classla/wav2vec2-xls-r-parlaspeech-hr` | `lyrics` con esos idiomas |
+| Alineación en danés | `license: other`: condiciones de uso del Parlamento danés. | https://huggingface.co/saattrupdan/wav2vec2-xls-r-300m-ftspeech | `lyrics` en danés |
+| MAESTRO v3 (datos de entrenamiento) | CC BY-NC-SA 4.0. Transkun (MIT) y Basic Pitch (Apache-2.0) se entrenaron con él. La licencia de los pesos es libre; si la del dataset alcanza a los pesos es una cuestión legal abierta. | https://magenta.tensorflow.org/datasets/maestro; https://github.com/Yujia-Yan/Transkun (README: entrenado en Maestro V3); model card de `spotify/basic-pitch` | `transcribe-audio`, `transcribe-track` |
+| MedleyDB Pitch, iKala (datos de entrenamiento de Basic Pitch) | MedleyDB Pitch es de acceso restringido en Zenodo, sin licencia en el registro; la página de iKala no responde. Sin confirmar. | https://zenodo.org/records/2620624; http://mac.citi.sinica.edu.tw/ikala/ | `transcribe-track` |
+
+Compatibles con distribuir Zapada bajo GPL-3.0-or-later y con uso comercial: todo lo demás de la tabla de abajo.
+Audiveris (AGPL-3.0) y MuseScore Studio (GPL-3.0-only) corren como programas aparte; Rubber Band (GPL-2.0-or-later) se
+usa bajo la GPL, que permite el uso comercial.
+
+## Verificación por componente
+
+### Aplicación
+
+| Componente | Licencia | Fuente consultada |
+| --- | --- | --- |
+| Qt / PySide6, shiboken6 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only | PyPI `pyside6` 6.12.1, `license_expression` |
+| mpv (libmpv) | GPL-2.0-or-later (LGPL-2.1-or-later si se compila sin las partes GPL) | archivo `Copyright` de mpv-player/mpv |
+| python-mpv | GPL-2.0-or-later OR LGPL-2.1-or-later | PyPI `mpv` 1.0.8 |
+| Rubber Band Library | GPL-2.0-or-later (o licencia comercial) | README de breakfastquay/rubberband |
+| FFmpeg | LGPL-2.1-or-later, GPL-2.0-or-later con las partes GPL | `LICENSE.md` de FFmpeg |
+| yt-dlp | Unlicense | PyPI y API de GitHub |
+| NumPy | BSD-3-Clause (con partes 0BSD, MIT, Zlib, CC0-1.0) | PyPI `numpy` 2.5.5 |
+| OpenCV | Apache-2.0 | PyPI `opencv-python-headless`, API de GitHub de opencv/opencv |
+| librosa | ISC | PyPI y API de GitHub |
+| Mido | MIT | PyPI y API de GitHub |
+| python-rtmidi | MIT | PyPI (clasificador) |
+| python-sounddevice | MIT | PyPI y API de GitHub |
+| PortAudio | MIT | `LICENSE.txt` de PortAudio/portaudio |
+| python-soundfile | BSD-3-Clause | PyPI y API de GitHub |
+| libsndfile | LGPL-2.1 | API de GitHub de libsndfile/libsndfile |
+| Verovio | LGPL-3.0-only | PyPI y API de GitHub |
+| QtAwesome | MIT | PyPI y README de spyder-ide/qtawesome |
+| FluidSynth | LGPL-2.1-or-later | API de GitHub; `copyright` del paquete `libfluidsynth3` |
+| sfizz | BSD-2-Clause | API de GitHub de sfztools/sfizz |
+| MuseScore Studio 4 | GPL-3.0-only | `LICENSE.txt` de musescore/MuseScore |
+
+### Motores
+
+| Componente | Licencia | Fuente consultada |
+| --- | --- | --- |
+| Transkun 2.0.1 (código y pesos 2.0 incluidos en el paquete) | MIT | PyPI y API de GitHub de Yujia-Yan/Transkun |
+| moduleconf | MIT | PyPI |
+| PyTorch | BSD-3-Clause (con partes Apache-2.0, MIT y otras) | PyPI `torch`, `license_expression` |
+| torchaudio | BSD-2-Clause | API de GitHub de pytorch/audio |
+| python-soxr | LGPL-2.1-or-later | PyPI |
+| Basic Pitch 0.4.0 (código y modelo ONNX incluido) | Apache-2.0 | README y API de GitHub de spotify/basic-pitch; model card `spotify/basic-pitch` |
+| ONNX Runtime | MIT | PyPI |
+| resampy | ISC | PyPI |
+| setuptools | MIT | PyPI |
+| audio-separator 0.47.1 | MIT | PyPI y API de GitHub |
+| Music Source Separation Training (ZFTurbo), código de BS-RoFormer en `engines/separation/vendor_msst` | MIT | API de GitHub; `vendor_msst/LICENSE` |
+| BS-RoFormer (Phil Wang) | MIT | API de GitHub de lucidrains/BS-RoFormer |
+| rotary-embedding-torch, PoPE-pytorch, einops, beartype, PyYAML | MIT | PyPI |
+| packaging | Apache-2.0 OR BSD-2-Clause | PyPI |
+| Transformers | Apache-2.0 | API de GitHub de huggingface/transformers |
+| WhisperX 3.8.6 | BSD-2-Clause | PyPI y API de GitHub de m-bain/whisperX |
+| faster-whisper, CTranslate2 | MIT | PyPI |
+| pyannote.audio | MIT | PyPI y API de GitHub |
+| Audiveris 5.11 | AGPL-3.0 | API de GitHub de Audiveris/audiveris |
+| OpenJDK 25 (el JRE que trae Audiveris) | GPL-2.0-only WITH Classpath-exception-2.0 | `LICENSE` de openjdk/jdk |
+| Tesseract OCR | Apache-2.0 | API de GitHub |
+| music21 | BSD-3-Clause | PyPI y API de GitHub |
+| Beat This! (código y pesos publicados) | MIT | README de CPJKU/beat_this ("The code and the published model weights are released under the MIT license") |
+
+### Modelos
+
+| Modelo | Licencia | Fuente consultada |
+| --- | --- | --- |
+| BS-Roformer-SW | Sin licencia declarada (sin confirmar) | ver arriba |
+| BS-RoFormer Karaoke (frazer, becruily) | Sin licencia declarada | ver arriba |
+| MDX23C DrumSep | Sin licencia declarada (sin confirmar) | ver arriba |
+| MVSep Mega 53 stems | MIT (licencia del repositorio; la release v1.0.21 no declara otra) | API de GitHub de ZFTurbo/Music-Source-Separation-Training |
+| CLAP `laion/larger_clap_general` | Apache-2.0 | model card |
+| Whisper large-v3 | MIT ("Whisper's code and model weights are released under the MIT License") | README de openai/whisper |
+| `Systran/faster-whisper-large-v3` (la conversión que carga WhisperX) | MIT | model card |
+| pyannote segmentation (detección de voz de WhisperX) | MIT | model card de `pyannote/segmentation` |
+| Beat This! `final0` | MIT | README de CPJKU/beat_this |
+| Tesseract `eng.traineddata` | Apache-2.0 | API de GitHub de tesseract-ocr/tessdata |
+
+### Modelos de alineación de la letra (WhisperX 3.8.6, uno por idioma)
+
+| Modelo | Idiomas | Licencia |
+| --- | --- | --- |
+| wav2vec 2.0 base 960h (torchaudio) | en | MIT (documentación de torchaudio) |
+| VoxPopuli ASR base 10k (torchaudio) | es, fr, de, it | CC-BY-NC-4.0 |
+| `jonatasgrosman/wav2vec2-large-xlsr-53-*` | ja, zh, nl, pt, ar, ru, pl, hu, fi, fa, el | Apache-2.0 (cada model card) |
+| `mpoyraz/wav2vec2-xls-r-300m-cv7-turkish` | tr | CC-BY-4.0 |
+| `KBLab/wav2vec2-large-voxrex-swedish` | sv | CC0-1.0 |
+| `saattrupdan/wav2vec2-xls-r-300m-ftspeech` | da | Condiciones del Parlamento danés |
+| `imvladikon/wav2vec2-xls-r-300m-hebrew`, `theainerd/Wav2Vec2-large-xlsr-hindi`, `classla/wav2vec2-xls-r-parlaspeech-hr` | he, hi, hr | Sin licencia declarada |
+| Los demás (uk, cs, ko, ur, te, ca, ml, no, nn, sk, sl, ro, eu, gl, ka, lv, tl, id) | uno cada uno | Apache-2.0 (cada model card) |
+
+La lista sale de `DEFAULT_ALIGN_MODELS_TORCH` y `DEFAULT_ALIGN_MODELS_HF` en `whisperx/alignment.py` 3.8.6.
+
+### Datos de entrenamiento
+
+| Dataset | Licencia | Fuente consultada | Modelo |
+| --- | --- | --- | --- |
+| MAESTRO v3 | CC-BY-NC-SA-4.0 | https://magenta.tensorflow.org/datasets/maestro | Transkun, Basic Pitch |
+| GuitarSet | CC-BY-4.0 | Zenodo, registro 3371780 | Basic Pitch |
+| MedleyDB Pitch | Acceso restringido (sin confirmar) | Zenodo, registro 2620624 | Basic Pitch |
+| Slakh2100 | CC-BY-4.0 | Zenodo, registro 4599666 | Basic Pitch |
+| iKala | Sin confirmar (la página no responde) | http://mac.citi.sinica.edu.tw/ikala/ | Basic Pitch |
+| LibriSpeech | CC-BY-4.0 | https://www.openslr.org/12/ | wav2vec 2.0 (en) |
+| VoxPopuli (datos) | CC0-1.0 | README de facebookresearch/voxpopuli | VoxPopuli ASR |
+| Common Voice | CC0-1.0 (sin confirmar: la página de datasets no lo muestra sin JavaScript) | https://commonvoice.mozilla.org/datasets | wav2vec2 xlsr |
+
+Los datos de entrenamiento de BS-Roformer-SW, el karaoke, DrumSep, el Mega 53, Whisper y CLAP no están publicados por
+sus autores.
+
+### Sonidos, tipografías, íconos y datos de las fichas
+
+| Componente | Licencia | Fuente consultada |
+| --- | --- | --- |
+| Salamander Grand Piano V3 (Alexander Holm) | CC-BY-3.0 | metadatos del ítem en archive.org (`licenseurl`) |
+| FluidR3_GM (Frank Wen), soundfont del sistema si falta el piano | MIT | `copyright` del paquete `fluid-soundfont-gm` |
+| Inter (Rasmus Andersson) | OFL-1.1 | API de GitHub de rsms/inter (fuente del sistema, no viene en el repo) |
+| Phosphor Icons (vía QtAwesome) | MIT | README de QtAwesome; API de GitHub de phosphor-icons/core |
+| Íconos de instrumentos de Zapada | GPL-3.0-or-later | dibujados para Zapada (`assets/instruments/README.md`) |
+| Omar Caccia, disposición del bandoneón de 142 voces | CC-BY-4.0 | el PDF: "Bandoneon 142 Keyboards Layout © by Omar Caccia is licensed under CC BY 4.0" |
+| Krapovickas (2012), Heveling | Solo hechos, nada copiado | consultados para comprobar la disposición del bandoneón |
+| General MIDI Level 1 | Solo hechos, nada copiado | números de nota de la batería |
+| Catálogo de instrumentos y tablas de digitación | GPL-3.0-or-later | elaboración propia, ver [instruments.md](instruments.md) |
