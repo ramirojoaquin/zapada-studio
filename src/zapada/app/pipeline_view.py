@@ -26,6 +26,7 @@ from zapada.app.jobs import Job, JobQueue, JobStatus
 from zapada.app.pipeline_runner import PipelineRunner
 from zapada.app.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.step_labels import REMAINING_STEPS_LABEL, format_clock, format_device, format_remaining, stage_label
+from zapada.lyrics.document import ALIGNMENT_VERSE, read_alignment
 from zapada.pipeline import ON_DEMAND_STAGES, STAGES, StageState, StageStatus
 from zapada.work import WorkPaths
 
@@ -100,6 +101,13 @@ def not_applicable_texts(reason: str) -> tuple[str, str]:
                 translate("PipelineView", "There are no lyrics to transcribe in this recording"))
     return (translate("PipelineView", "The notes come from the MIDI file"),
             translate("PipelineView", "A MIDI work already has its notes: there is nothing to transcribe"))
+
+
+def lyrics_by_verse_texts() -> tuple[str, str]:
+    """(nota, ayuda) de una letra hecha por versos: el idioma no tiene modelo libre que dé el tiempo de cada palabra."""
+    return (translate("PipelineView", "by verse"),
+            translate("PipelineView", "There is no word timing model with a free license for this language: the "
+                                      "lyrics follow the verse times of Whisper, without the time of each word"))
 
 
 def describe_requirements(missing: list[str]) -> str:
@@ -377,6 +385,10 @@ class StageRow(QFrame):
         self.status.setToolTip("")
         if state.status == StageStatus.DONE:
             text = describe_done(state, last_job, now)
+            if self.stage == "lyrics" and read_alignment(self.paths.lyrics_file) == ALIGNMENT_VERSE:
+                note, help_text = lyrics_by_verse_texts()
+                text += f"  ·  {note}"
+                self.status.setToolTip(help_text)
         elif state.status == StageStatus.OUTDATED:
             name = state.newer_input.name if state.newer_input else ""
             text = translate("PipelineView", "Outdated: {file} changed after it").format(file=name)

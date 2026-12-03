@@ -2,7 +2,16 @@ import json
 
 import pytest
 
-from zapada.lyrics.document import build_lyrics_document, build_word_syllables, fill_verse_syllables, write_lyrics_document
+from zapada.lyrics.document import (
+    ALIGNMENT_VERSE, ALIGNMENT_WORD, LyricsHeader, build_lyrics_document, build_verse_lyrics_document,
+    build_word_syllables, fill_verse_syllables, read_alignment, write_lyrics_document,
+)
+
+SPANISH_MODEL = "jonatasgrosman/wav2vec2-large-xlsr-53-spanish"
+
+
+def header(language="es", source="detected", confidence=0.9, duration=12.34):
+    return LyricsHeader(language, source, confidence, "large-v3", "int8_float16", duration)
 
 
 def chars_for(text, start, step):
@@ -70,8 +79,9 @@ def test_letter_times_must_match_the_word_letters():
 
 def test_document_groups_words_into_verses_with_their_times():
     words = [timed_word("Me", 0.0, 0.1), timed_word("dice.", 0.3, 0.1), timed_word("Sí", 5.0, 0.1)]
-    document = build_lyrics_document(words, "es", "detected", 0.9, "large-v3", "int8_float16", 12.34)
+    document = build_lyrics_document(words, header(), SPANISH_MODEL)
     assert document["version"] == 1
+    assert document["alignment"] == ALIGNMENT_WORD and document["align_model"] == SPANISH_MODEL
     assert document["language"] == "es" and document["language_source"] == "detected"
     assert document["language_confidence"] == 0.9
     assert document["duration_seconds"] == 12.3
@@ -82,8 +92,40 @@ def test_document_groups_words_into_verses_with_their_times():
 
 
 def test_document_is_written_atomically_and_reads_back(tmp_path):
-    document = build_lyrics_document([timed_word("Hola", 0.0, 0.1)], "es", "fixed", None, "large-v3", "int8_float16", 1.0)
+    document = build_lyrics_document([timed_word("Hola", 0.0, 0.1)], header("es", "fixed", None, 1.0), SPANISH_MODEL)
     target = tmp_path / "lyrics" / "lyrics.json"
     write_lyrics_document(target, document)
     assert json.loads(target.read_text(encoding="utf-8")) == document
     assert not target.with_suffix(".json.tmp").exists()
+
+
+def test_without_alignment_each_whisper_segment_becomes_verses_with_its_time():
+    segments = [{"text": " Dobar dan. Kako si", "start": 10.0, "end": 14.0},
+                {"text": "", "start": 15.0, "end": 16.0},
+                {"text": "Hvala", "start": 20.0, "end": 21.0}]
+    document = build_verse_lyrics_document(segments, header("hr", duration=30.0))
+    assert document["alignment"] == ALIGNMENT_VERSE and document["align_model"] is None
+    assert [[word["text"] for word in verse["words"]] for verse in document["verses"]] == [
+        ["Dobar", "dan."], ["Kako", "si"], ["Hvala"]]
+    # 9 de las 15 letras del segmento son del primer verso: el tiempo del segmento se reparte por letras
+    assert [(verse["start"], verse["end"]) for verse in document["verses"]] == [
+        (10.0, 12.4), (12.4, 14.0), (20.0, 21.0)]
+
+
+def test_without_alignment_words_and_syllables_have_no_time():
+    document = build_verse_lyrics_document([{"text": "Dobar dan", "start": 1.0, "end": 2.0}], header("hr"))
+    for word in document["verses"][0]["words"]:
+        assert word["start"] is None and word["end"] is None and word["score"] is None
+        assert all(syllable["start"] is None and syllable["interpolated"] for syllable in word["syllables"])
+
+
+def test_read_alignment_tells_word_from_verse_and_defaults_to_word(tmp_path):
+    target = tmp_path / "lyrics.json"
+    write_lyrics_document(target, build_verse_lyrics_document([], header("hr")))
+    assert read_alignment(target) == ALIGNMENT_VERSE
+    write_lyrics_document(target, build_lyrics_document([timed_word("Hola", 0.0, 0.1)], header(), SPANISH_MODEL))
+    assert read_alignment(target) == ALIGNMENT_WORD
+    target.write_text(json.dumps({"version": 1, "verses": []}), encoding="utf-8")
+    assert read_alignment(target) == ALIGNMENT_WORD
+    target.write_text("{roto", encoding="utf-8")
+    assert read_alignment(target) == ALIGNMENT_WORD
