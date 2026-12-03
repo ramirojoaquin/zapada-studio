@@ -566,8 +566,8 @@
         <translation>y</translation>
     </message>
     <message>
-        <location filename="../drum_viewer.py" line="282"/>
-        <location filename="../drum_viewer.py" line="309"/>
+        <location filename="../drum_viewer.py" line="287"/>
+        <location filename="../drum_viewer.py" line="321"/>
         <source>Drums</source>
         <translation>Batería</translation>
     </message>
