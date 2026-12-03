@@ -1,0 +1,104 @@
+"""Presupuesto de recursos: qué entra a la vez según la VRAM, la RAM y los núcleos libres (simulados)."""
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+
+from zapada import resource_budget as budget
+from zapada.resource_budget import (
+    AUTOMATIC, MANUAL, Machine, ParallelSetting, RunningStep, has_room, read_available_ram_mb,
+)
+
+AUTO = ParallelSetting(AUTOMATIC)
+
+
+def machine(**changes) -> Callable[[], Machine]:
+    values = {"free_vram_mb": 16000, "free_ram_mb": 32000, "physical_cores": 12, **changes}
+    return lambda: Machine(**values)
+
+
+def gpu_step(name: str, age: float = 100.0) -> RunningStep:
+    return RunningStep(budget.step_cost(name, True, False), True, age)
+
+
+def test_el_primer_paso_de_su_recurso_siempre_arranca_aunque_no_haya_memoria():
+    cost = budget.step_cost("refine-stems", True, False)
+    assert has_room(cost, True, [], machine(free_vram_mb=100, free_ram_mb=100), AUTO, False)
+
+
+def test_dos_pasos_de_ia_entran_si_la_vram_libre_alcanza():
+    cost = budget.step_cost("transcribe-audio", True, False)
+    assert has_room(cost, True, [gpu_step("separate-stems")], machine(), AUTO, False)
+
+
+def test_no_entra_si_la_vram_libre_no_alcanza_con_el_margen():
+    cost = budget.step_cost("transcribe-audio", True, False)
+    free = cost.vram_mb + budget.VRAM_MARGIN_MB - 1
+    assert not has_room(cost, True, [gpu_step("separate-stems")], machine(free_vram_mb=free), AUTO, False)
+    assert has_room(cost, True, [gpu_step("separate-stems")], machine(free_vram_mb=free + 1), AUTO, False)
+
+
+def test_un_paso_recien_arrancado_reserva_su_vram_y_uno_viejo_ya_esta_en_la_lectura():
+    cost = budget.step_cost("transcribe-audio", True, False)
+    free = cost.vram_mb + budget.VRAM_MARGIN_MB + 100
+    young = [gpu_step("separate-stems", age=1.0)]
+    old = [gpu_step("separate-stems", age=budget.RAMP_SECONDS + 1)]
+    assert not has_room(cost, True, young, machine(free_vram_mb=free), AUTO, False)
+    assert has_room(cost, True, old, machine(free_vram_mb=free), AUTO, False)
+
+
+def test_sin_lectura_de_vram_no_se_suma_un_segundo_paso_de_ia():
+    cost = budget.step_cost("transcribe-audio", True, False)
+    assert not has_room(cost, True, [gpu_step("separate-stems")], machine(free_vram_mb=None), AUTO, False)
+
+
+def test_la_ram_libre_tambien_limita():
+    cost = budget.step_cost("lyrics", True, False)
+    free_ram = cost.ram_mb + budget.RAM_MARGIN_MB - 1
+    assert not has_room(cost, True, [gpu_step("separate-stems")], machine(free_ram_mb=free_ram), AUTO, False)
+
+
+def test_los_pasos_de_cpu_se_limitan_por_nucleos_fisicos():
+    cost = budget.step_cost("analyze", False, False)
+    running = [RunningStep(cost, False, 100.0)] * 2
+    assert has_room(cost, False, running, machine(physical_cores=12), AUTO, False)
+    assert not has_room(cost, False, running, machine(physical_cores=11), AUTO, False)
+
+
+def test_un_paso_de_ia_en_cpu_pide_hilos_y_ram_no_vram():
+    cost = budget.step_cost("transcribe-audio", True, True)
+    assert cost.vram_mb == 0
+    assert cost.cores >= 1
+    assert cost.ram_mb > 0
+
+
+def test_manual_usa_cupos_fijos_y_ni_mira_la_maquina():
+    setting = ParallelSetting(MANUAL, gpu_jobs=2, cpu_jobs=3)
+    cost = budget.step_cost("transcribe-audio", True, False)
+    nothing = machine(free_vram_mb=0, free_ram_mb=0)
+    assert has_room(cost, True, [gpu_step("separate-stems")], nothing, setting, False)
+    assert not has_room(cost, True, [gpu_step("separate-stems")] * 2, nothing, setting, False)
+    cpu = budget.step_cost("analyze", False, False)
+    assert has_room(cpu, False, [RunningStep(cpu, False, 1.0)] * 2, nothing, setting, False)
+    assert not has_room(cpu, False, [RunningStep(cpu, False, 1.0)] * 3, nothing, setting, False)
+
+
+def test_manual_baja_a_1_de_cpu_con_una_transcripcion_en_cpu():
+    setting = ParallelSetting(MANUAL, gpu_jobs=1, cpu_jobs=3)
+    cpu = budget.step_cost("analyze", False, False)
+    assert not has_room(cpu, False, [RunningStep(cpu, False, 1.0)], machine(), setting, True)
+
+
+def test_lee_la_ram_disponible_de_meminfo(tmp_path: Path):
+    meminfo = tmp_path / "meminfo"
+    meminfo.write_text("MemTotal: 32000000 kB\nMemAvailable: 2097152 kB\n", encoding="ascii")
+    assert read_available_ram_mb(meminfo) == 2048
+    meminfo.write_text("MemTotal: 1 kB\n", encoding="ascii")
+    with pytest.raises(ValueError):
+        read_available_ram_mb(meminfo)
+
+
+def test_todo_paso_de_ia_de_la_cola_tiene_costo_medido():
+    for stage in ("detect-mode", "separate-stems", "refine-stems", "separate-others", "lyrics",
+                  "transcribe-audio", "transcribe-piano-stem", "transcribe-track"):
+        assert budget.vram_needed_mb(stage) > 0
