@@ -6,8 +6,11 @@ Esta clase decide; el escenario (`stage.Stage`) muestra y la vista de obra pone 
 """
 from __future__ import annotations
 
+import inspect
 import logging
+import weakref
 from collections.abc import Callable
+from typing import TypeVar
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QPoint, Signal
@@ -27,7 +30,22 @@ from zapada.parts import Part, available_parts, mix_part
 from zapada.pipeline import TRACK_TRANSCRIPTION_STAGE
 from zapada.work import WorkPaths
 
+T = TypeVar("T")
+
 logger = logging.getLogger(__name__)
+
+
+def weak_callable(function: Callable[[], T], default: T) -> Callable[[], T]:
+    """Llama a `function` sin retener a su dueño si es un método ligado; con el dueño ya liberado devuelve `default`."""
+    if not inspect.ismethod(function):
+        return function
+    reference = weakref.WeakMethod(function)
+
+    def call() -> T:
+        method = reference()
+        return default if method is None else method()
+
+    return call
 
 
 class StageSlots(QObject):
@@ -43,8 +61,10 @@ class StageSlots(QObject):
         super().__init__(parent)
         self.stage = stage
         self.queue = queue
-        self.play_along_track = play_along_track
-        self.work_title = work_title
+        # Métodos de la vista dueña: con referencia débil, para no cerrar un ciclo con ella (la vista cerrada se libera
+        # en el acto, sin esperar al recolector de basura).
+        self.play_along_track = weak_callable(play_along_track, None)
+        self.work_title = weak_callable(work_title, "")
         self.work_root: Path | None = None
         self.parts: list[Part] = []
         self.part_menu = PartMenu(stage)
