@@ -20,12 +20,11 @@ import os
 import subprocess
 import sys
 from collections import deque
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
 from zapada.errors import CodedError, ErrorInfo, run_cli
-from zapada.note_presence import BLEED_SOURCES
 from zapada.parts import MIX_PART, Part, available_parts
 from zapada.pipeline import PIANO_STEM_SOURCE, TRACKS_TRANSCRIPTION_STAGE
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
@@ -222,27 +221,12 @@ def transcribe_tracks(work_root: Path, reporter: ProgressReporter, is_redo: bool
                 reporter.skip(part_step(job.key, step))
             continue
         pending.append(job)
-    # Una parte que sangra de otra (los coros de la voz principal) usa las notas de esa en su umbral de presencia:
-    # va después en la cola y la espera. La cola es FIFO y las madres entran antes, así que nadie espera a una parte
-    # que no arrancó.
-    pending.sort(key=lambda job: job.key in BLEED_SOURCES)
-    finished = {job.key: Future() for job in pending}
-
-    def run_after_source(job: TrackJob) -> str:
-        source = BLEED_SOURCES.get(job.key)
-        if source in finished:
-            finished[source].result()
-        try:
-            return run_job(paths.root, job, reporter)
-        finally:
-            finished[job.key].set_result(None)
-
     errors: dict[str, str] = {}
     with ThreadPoolExecutor(max_workers=max(1, cpu_parallel_parts)) as pool:
-        futures = {job.key: pool.submit(run_after_source, job) for job in pending if not job.is_gpu}
+        futures = {job.key: pool.submit(run_job, paths.root, job, reporter) for job in pending if not job.is_gpu}
         for job in pending:
             if job.is_gpu:
-                errors[job.key] = run_after_source(job)
+                errors[job.key] = run_job(paths.root, job, reporter)
         for key, future in futures.items():
             errors[key] = future.result()
     return {key: error for key, error in errors.items() if error}

@@ -10,8 +10,9 @@ por pista"), con su origen: la pista de stems.json, las piezas de la batería o 
   Basic Pitch o Transkun), cada uno en su propio entorno (engines/pitch o engines/transkun, un subproceso cuyos
   eventos de progreso se reenvían); acá se descartan las notas fuera del rango de la ficha, se deja una sola voz en
   los monofónicos y la amplitud pasa a intensidad MIDI. Las voces suman la curva de altura continua (TRN-05).
-  Antes pasa el umbral de presencia (zapada.note_presence, TRN-07): las notas donde la pista no suena, o que son el
-  eco de su pista madre (los coros de la voz principal), no se escriben.
+  Antes pasa el umbral de presencia (zapada.note_presence, TRN-07): las notas donde la pista no suena, las que son
+  eco de otra pista (los coros de la voz principal, una unidad curada de su pista madre Otros) y las que son ruido o
+  artefactos de la separación no se escriben.
 
 No es parte del pipeline: la encola la app desde la fila de la pista o el menú Parte (zapada.parts).
 """
@@ -35,14 +36,15 @@ from zapada.curated_tracks import read_curated_tracks
 from zapada.errors import CodedError, run_cli
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
-from zapada.note_presence import BLEED_SOURCES, PresenceResult, gate_notes, read_level_envelope
-from zapada.notes_io import MAX_PITCH, MIN_PITCH, read_notes_file
+from zapada.note_presence import (BLEED_BELOW_DB, BLEED_SOURCES, MOTHER_BLEED_BELOW_DB, PresenceResult, gate_notes,
+                                   read_levels, read_track_audio)
+from zapada.notes_io import MAX_PITCH, MIN_PITCH
 from zapada.pitch_curve import limit_curve
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.track_notes import (DRUM_HITS, DRUM_KIT, DRUM_TRACK, MONOPHONIC, ORIGIN_CURATED_UNIT, ORIGIN_DRUM_PIECES,
                                 ORIGIN_STEM, STAGE_ID, TRANSKUN, is_curated_unit, is_drum_track, record_track,
                                 track_midi_file, track_notes_file, track_source, transcription_engine,
-                                transcription_mode, write_track_midi, write_track_notes)
+                                transcription_family, transcription_mode, write_track_midi, write_track_notes)
 from zapada.work import WorkPaths, load_work
 
 # Versión de la regla de golpes de zapada.drum_hits: cambia si cambia lo que detecta.
@@ -225,19 +227,26 @@ def transcribe_drums(stem_files: dict[str, Path], track: str, reporter: Progress
     return [note for piece in wanted for note in drum_hits.hits_to_notes(*results[piece])]
 
 
-def check_presence(paths: WorkPaths, track: str, audio: Path, notes: list[dict]) -> PresenceResult:
-    """Las notas que caen donde la pista suena, contra su propio nivel y el de la mezcla; si la pista sangra de otra
-    (BLEED_SOURCES) y esa ya tiene notas, también sin el eco de esas notas."""
-    envelope = read_level_envelope(audio)
-    mix = read_level_envelope(paths.audio_file) if paths.audio_file.is_file() else None
-    source = BLEED_SOURCES.get(track)
-    if source is None:
-        return gate_notes(notes, envelope, mix)
-    source_notes_path, source_audio = track_notes_file(paths, source), paths.stem_file(source)
-    if not source_notes_path.is_file() or not source_audio.is_file():
-        return gate_notes(notes, envelope, mix)
-    source_notes, _ = read_notes_file(source_notes_path)
-    return gate_notes(notes, envelope, mix, source_notes, read_level_envelope(source_audio))
+def bleed_source(paths: WorkPaths, track: str) -> tuple[Path, float] | None:
+    """La pista de la que esta puede traer eco y a cuántos dB por debajo es eco: la voz principal para los coros
+    (BLEED_SOURCES), la pista madre Otros para sus unidades curadas; None si no hay o no está en disco."""
+    if is_curated_unit(track):
+        source, below_db = paths.stem_file(stems.OTHERS_STEM), MOTHER_BLEED_BELOW_DB
+    elif track in BLEED_SOURCES:
+        source, below_db = paths.stem_file(BLEED_SOURCES[track]), BLEED_BELOW_DB
+    else:
+        return None
+    return (source, below_db) if source.is_file() else None
+
+
+def check_presence(paths: WorkPaths, track: str, audio: Path, instrument: Instrument,
+                   notes: list[dict]) -> PresenceResult:
+    """Las notas que caen donde la pista suena (contra su propio nivel y el de la mezcla), no son eco de otra pista
+    y tienen altura propia (zapada.note_presence)."""
+    mix = read_levels(paths.audio_file) if paths.audio_file.is_file() else None
+    bleed = bleed_source(paths, track)
+    source, below_db = (read_track_audio(bleed[0]), bleed[1]) if bleed is not None else (None, BLEED_BELOW_DB)
+    return gate_notes(notes, read_track_audio(audio), mix, source, below_db, transcription_family(instrument))
 
 
 def build_plan(is_drum_kit: bool) -> list[PlannedStep]:
@@ -270,7 +279,7 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
                                             instrument.range_low, instrument.range_high, has_curve), reporter)
         notes, dropped = filter_range(events_to_notes(raw["events"]), instrument.range_low, instrument.range_high)
         with reporter.step("check-presence"):
-            presence = check_presence(paths, track, stem_files[track], notes)
+            presence = check_presence(paths, track, stem_files[track], instrument, notes)
         notes = reduce_to_one_voice(presence.notes) if mode == MONOPHONIC else presence.notes
         if has_curve and raw.get("pitch_curve") is not None:
             pitch_curve = limit_curve(raw["pitch_curve"], instrument.range_low, instrument.range_high)
@@ -283,8 +292,8 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
                  "instrument": instrument.id, "mode": mode, "engine": engine, "engine_version": engine_version,
                  "stems": list(stem_files), "origin": origin, "notes": len(notes),
                  "dropped_out_of_range": dropped,
-                 **({"dropped_silent": presence.dropped_silent, "dropped_bleed": presence.dropped_bleed}
-                    if presence is not None else {}),
+                 **({"dropped_silent": presence.dropped_silent, "dropped_bleed": presence.dropped_bleed,
+                     "dropped_noise": presence.dropped_noise} if presence is not None else {}),
                  "seconds": round(time.monotonic() - started, 1),
                  "created": datetime.now().replace(microsecond=0).isoformat()}
         record_track(paths, track, entry)

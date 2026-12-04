@@ -1,5 +1,5 @@
-"""Umbral de presencia (TRN-07): el detector de actividad por pista, la regla de sangrado y la etapa transcribe-track
-con audio sintético (un tono con silencio, ruido de sangrado y el eco de la voz principal en los coros)."""
+"""Umbral de presencia (TRN-07): los tramos activos con el umbral local, el sangrado en las bandas armónicas, las
+pruebas de ruido de cada nota y la etapa transcribe-track con audio sintético."""
 import io
 import json
 from pathlib import Path
@@ -7,10 +7,11 @@ from pathlib import Path
 import numpy as np
 import soundfile
 
+from curated_work import write_curation
 from test_track_transcription import RATE, FakeEngine, make_work, raw
 from zapada import note_presence
-from zapada.note_presence import (FRAME_SECONDS, LevelEnvelope, find_active_frames, gate_notes, is_bleed,
-                                  levels_from_samples, read_level_envelope, reference_level)
+from zapada.note_presence import (FRAME_SECONDS, SPECTRUM_RATE, analyze_samples, find_active_frames, frame_spans,
+                                  gate_notes, levels_from_samples, read_levels)
 from zapada.progress import ProgressReporter
 from zapada.track_transcription import transcribe_track
 from zapada.work import WorkPaths
@@ -20,143 +21,180 @@ def note(pitch: int, start: float, end: float) -> dict:
     return {"pitch": pitch, "start": start, "end": end, "velocity": 80, "hand": None}
 
 
-def envelope(*runs: tuple[float, int]) -> LevelEnvelope:
-    """Un nivel por tramos: (dBFS, cuadros)."""
-    return LevelEnvelope(np.concatenate([np.full(frames, level, np.float32) for level, frames in runs]))
+def frames(seconds: float) -> int:
+    return round(seconds / FRAME_SECONDS)
 
 
-def spans(mask: np.ndarray) -> list[tuple[int, int]]:
-    return note_presence.frame_spans(mask)
+def levels(*runs: tuple[float, float]) -> np.ndarray:
+    """Un nivel por tramos: (dBFS, segundos)."""
+    return np.concatenate([np.full(frames(seconds), level, np.float32) for level, seconds in runs])
 
 
-# --- Detector -------------------------------------------------------------------------------------------------------
+def spans_in_seconds(mask: np.ndarray) -> list[tuple[float, float]]:
+    return [(round(start * FRAME_SECONDS, 1), round(end * FRAME_SECONDS, 1)) for start, end in frame_spans(mask)]
+
+
+def played(pitch: int, seconds: float, dbfs: float, rate: int = SPECTRUM_RATE) -> np.ndarray:
+    """Una nota con 4 armónicos que bajan, al nivel RMS pedido."""
+    t = np.arange(int(seconds * rate)) / rate
+    frequency = 440.0 * 2 ** ((pitch - 69) / 12)
+    signal = sum(np.sin(2 * np.pi * frequency * harmonic * t) / harmonic for harmonic in range(1, 5))
+    return signal * 10 ** (dbfs / 20) / np.sqrt(np.mean(signal ** 2))
+
+
+def silence(seconds: float, rate: int = SPECTRUM_RATE) -> np.ndarray:
+    return np.zeros(int(seconds * rate))
+
+
+def noise(seconds: float, dbfs: float, rate: int = SPECTRUM_RATE, seed: int = 7) -> np.ndarray:
+    return np.random.default_rng(seed).normal(0.0, 10 ** (dbfs / 20), int(seconds * rate))
+
+
+# --- Tramos activos -------------------------------------------------------------------------------------------------
 
 def test_levels_are_rms_in_dbfs_per_frame():
-    hop = int(RATE * FRAME_SECONDS)
+    hop = note_presence.HOP
     samples = np.concatenate([np.full(hop, 0.1, np.float32), np.zeros(hop, np.float32), np.full(hop // 2, 1.0)])
-    levels = levels_from_samples(samples, RATE)
-    assert len(levels) == 2 and abs(levels[0] - (-20.0)) < 0.01 and levels[1] == note_presence.SILENCE_DBFS
+    result = levels_from_samples(samples)
+    assert len(result) == 2 and abs(result[0] - (-20.0)) < 0.01 and result[1] == note_presence.SILENCE_DBFS
 
 
-def test_a_silent_track_has_no_reference_and_no_active_frame():
-    silent = envelope((-120.0, 40), (-70.0, 40))
-    assert reference_level(silent) is None and not find_active_frames(silent).any()
+def test_a_silent_track_has_no_active_frame():
+    assert not find_active_frames(levels((-120.0, 2.0), (-70.0, 2.0))).any()
 
 
-def test_the_opening_threshold_follows_the_track_own_level():
-    loud = envelope((-20.0, 40), (-58.0, 40), (-20.0, 40))
-    quiet = envelope((-45.0, 40), (-58.0, 40), (-45.0, 40))
-    assert spans(find_active_frames(loud)) == [(0, 40), (80, 120)]
-    assert spans(find_active_frames(quiet)) == [(0, 120)]
+def test_a_soft_passage_far_from_a_loud_one_stays_active():
+    # Un umbral global (el pico de la pista menos 30 dB) dejaría afuera el pasaje suave: el local lo mide contra sí.
+    track = levels((-15.0, 10.0), (-120.0, 5.0), (-50.0, 10.0))
+    assert spans_in_seconds(find_active_frames(track)) == [(0.0, 10.0), (15.0, 25.0)]
+
+
+def test_the_threshold_follows_the_local_level():
+    # A -57 dBFS: dentro de un pasaje fuerte es la cola de otra cosa, en uno suave es la pista que toca.
+    loud = levels((-12.0, 3.0), (-57.0, 1.0), (-12.0, 3.0))
+    soft = levels((-40.0, 3.0), (-57.0, 1.0), (-40.0, 3.0))
+    assert spans_in_seconds(find_active_frames(loud)) == [(0.0, 3.0), (4.0, 7.0)]
+    assert spans_in_seconds(find_active_frames(soft)) == [(0.0, 7.0)]
+
+
+def test_a_noise_floor_above_the_absolute_floor_is_not_active():
+    # El ruido de la separación a -50 dBFS, con la pista sonando a -15 de a ratos (el término del piso no pasa de la
+    # envolvente menos FLOOR_CAP_DB).
+    track = levels((-50.0, 4.0), (-15.0, 1.0), (-50.0, 4.0), (-15.0, 1.0), (-50.0, 4.0))
+    assert spans_in_seconds(find_active_frames(track)) == [(4.0, 5.0), (9.0, 10.0)]
 
 
 def test_hysteresis_keeps_a_span_open_until_the_level_drops_further():
-    # Abre a -50 (-20 - 30) y cierra a -56: el tramo a -53 sigue abierto, el de -58 lo corta.
-    track = envelope((-20.0, 40), (-53.0, 20), (-58.0, 20), (-53.0, 20))
-    assert spans(find_active_frames(track)) == [(0, 60)]
+    opening = note_presence.frame_thresholds(levels((-20.0, 6.0)))[0]
+    track = levels((-20.0, 2.0), (opening - 3, 1.0), (opening - 9, 1.0), (opening - 3, 1.0))
+    assert spans_in_seconds(find_active_frames(track)) == [(0.0, 3.0)]
 
 
 def test_short_gaps_are_closed_and_short_spans_dropped():
-    track = envelope((-20.0, 40), (-90.0, 4), (-20.0, 40), (-90.0, 40), (-20.0, 1), (-90.0, 40))
-    assert spans(find_active_frames(track)) == [(0, 84)]
+    track = levels((-20.0, 1.0), (-120.0, 0.1), (-20.0, 1.0), (-120.0, 1.0), (-20.0, 0.05), (-120.0, 1.0))
+    assert spans_in_seconds(find_active_frames(track)) == [(0.0, 2.1)]
 
 
 def test_a_track_buried_under_the_mix_is_not_active():
-    track = envelope((-30.0, 40), (-30.0, 40))
-    mix = envelope((-10.0, 40), (0.0, 40))
-    assert spans(find_active_frames(track, mix)) == [(0, 40)]
+    track = levels((-30.0, 1.0), (-30.0, 1.0))
+    mix = levels((-10.0, 1.0), (0.0, 1.0))
+    assert spans_in_seconds(find_active_frames(track, mix)) == [(0.0, 1.0)]
 
+
+# --- Pruebas de la nota ---------------------------------------------------------------------------------------------
 
 def test_notes_outside_the_active_spans_are_dropped():
-    track = envelope((-90.0, 20), (-20.0, 40), (-90.0, 40))
-    result = gate_notes([note(60, 0.1, 0.5), note(62, 1.2, 1.6), note(64, 0.98, 1.02), note(65, 3.0, 4.0)], track)
-    assert [entry["pitch"] for entry in result.notes] == [62, 64] and result.dropped_silent == 2
+    track = analyze_samples(np.concatenate([silence(1.0), played(57, 2.0, -20.0), silence(2.0)]))
+    result = gate_notes([note(57, 0.1, 0.6), note(57, 1.2, 2.5), note(57, 3.5, 4.5)], track)
+    assert [entry["start"] for entry in result.notes] == [1.2] and result.dropped_silent == 2
 
 
-# --- Sangrado -------------------------------------------------------------------------------------------------------
-
-def test_an_echo_of_the_source_well_below_it_is_bleed():
-    choir, lead = envelope((-40.0, 40)), envelope((-15.0, 40))
-    lead_notes = [note(60, 0.5, 1.5)]
-    assert is_bleed(note(60, 0.6, 1.2), choir, lead_notes, lead)
-    assert is_bleed(note(72, 0.6, 1.2), choir, lead_notes, lead)
-    assert not is_bleed(note(64, 0.6, 1.2), choir, lead_notes, lead)
-    assert not is_bleed(note(60, 1.6, 1.9), choir, lead_notes, lead)
+def test_broadband_noise_gives_no_notes():
+    track = analyze_samples(noise(4.0, -20.0))
+    result = gate_notes([note(pitch, 0.5, 1.5) for pitch in (40, 52, 57, 64, 76)], track)
+    assert result.notes == [] and result.dropped_noise == 5 and result.dropped_silent == 0
 
 
-def test_a_real_unison_close_to_the_source_level_is_not_bleed():
-    choir, lead = envelope((-25.0, 40)), envelope((-15.0, 40))
-    assert not is_bleed(note(60, 0.6, 1.2), choir, [note(60, 0.5, 1.5)], lead)
+def test_a_note_without_energy_in_its_harmonics_is_noise():
+    track = analyze_samples(played(57, 3.0, -20.0))
+    result = gate_notes([note(57, 0.5, 2.5), note(59, 0.5, 2.5)], track)
+    assert [entry["pitch"] for entry in result.notes] == [57] and result.dropped_noise == 1
 
 
-def test_gate_counts_silent_and_bleed_separately():
-    choir, lead = envelope((-90.0, 10), (-40.0, 30)), envelope((-15.0, 40))
-    result = gate_notes([note(60, 0.1, 0.4), note(60, 0.8, 1.2), note(64, 0.8, 1.2)], choir,
-                        bleed_notes=[note(60, 0.5, 1.5)], bleed_envelope=lead)
-    assert [entry["pitch"] for entry in result.notes] == [64]
-    assert (result.dropped_silent, result.dropped_bleed) == (1, 1)
+def test_the_soft_notes_of_a_track_with_a_loud_passage_are_kept():
+    track = analyze_samples(np.concatenate([played(57, 8.0, -15.0), silence(4.0), played(60, 8.0, -50.0)]))
+    result = gate_notes([note(57, 1.0, 2.0), note(57, 6.0, 7.0), note(60, 13.0, 14.0), note(60, 18.0, 19.0)], track)
+    assert len(result.notes) == 4
+
+
+def test_an_echo_of_the_lead_25_db_below_is_bleed_and_a_different_pitch_is_not():
+    lead = played(60, 4.0, -15.0)
+    choir = lead * 10 ** (-25 / 20) + np.concatenate([silence(2.0), played(64, 2.0, -20.0)])
+    result = gate_notes([note(60, 0.5, 1.5), note(64, 2.5, 3.5)], analyze_samples(choir),
+                        source=analyze_samples(lead))
+    assert [entry["pitch"] for entry in result.notes] == [64] and result.dropped_bleed == 1
+
+
+def test_a_real_unison_close_to_the_lead_level_is_not_bleed():
+    lead = played(60, 3.0, -15.0)
+    result = gate_notes([note(60, 0.5, 2.5)], analyze_samples(played(60, 3.0, -22.0)), source=analyze_samples(lead))
+    assert len(result.notes) == 1 and result.dropped_bleed == 0
 
 
 # --- Etapa con audio sintético ----------------------------------------------------------------------------------------
 
-def tone(seconds: float, dbfs: float, frequency: float = 220.0) -> np.ndarray:
-    return (np.sqrt(2) * 10 ** (dbfs / 20) * np.sin(2 * np.pi * frequency * np.arange(int(seconds * RATE)) / RATE))
-
-
-def noise(seconds: float, dbfs: float) -> np.ndarray:
-    return np.random.default_rng(7).normal(0.0, 10 ** (dbfs / 20), int(seconds * RATE))
-
-
 def write_stem(path: Path, mono: np.ndarray) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     soundfile.write(str(path), np.stack([mono, mono], axis=1).astype(np.float32), RATE)
 
 
-def test_a_tone_with_silence_and_bleed_noise_keeps_only_the_notes_where_it_sounds(tmp_path):
-    paths = make_work(tmp_path / "obra", {"bass": -20.0}, seconds=6.0)
-    # 1 s de silencio, 2 s de tono y 3 s del ruido que deja la separación de las otras pistas (-75 dBFS).
-    bass = np.concatenate([np.zeros(RATE), tone(2.0, -20.0, 110.0), noise(3.0, -75.0)])
+def test_a_bass_with_silence_and_separation_noise_keeps_only_the_notes_it_plays(tmp_path):
+    paths = make_work(tmp_path / "obra", {"bass": -20.0}, seconds=8.0)
+    # 1 s de silencio, 3 s de La 1, 4 s del ruido que deja la separación de las otras pistas (-40 dBFS).
+    bass = np.concatenate([silence(1.0, RATE), played(45, 3.0, -20.0, RATE), noise(4.0, -40.0, RATE)])
     write_stem(paths.stems_dir / "bass.flac", bass)
-    paths.audio_file.parent.mkdir(parents=True, exist_ok=True)
-    write_stem(paths.audio_file, bass + noise(6.0, -20.0))
-    engine = FakeEngine([raw(40, 0.2, 0.6), raw(45, 1.5, 2.0), raw(43, 3.8, 4.4), raw(41, 5.0, 5.6)])
+    write_stem(paths.audio_file, bass + noise(8.0, -20.0, RATE, seed=3))
+    engine = FakeEngine([raw(40, 0.2, 0.6), raw(45, 1.5, 2.5), raw(43, 5.0, 5.6), raw(41, 6.5, 7.2)])
     entry = transcribe_track(paths.root, "bass", "bass-4-string", ProgressReporter(io.StringIO()), engine)
     notes = json.loads(paths.notes_file("track-bass").read_text(encoding="utf-8"))["notes"]
     assert [entry_["pitch"] for entry_ in notes] == [45]
-    assert entry["notes"] == 1 and entry["dropped_silent"] == 3 and entry["dropped_bleed"] == 0
+    assert (entry["dropped_silent"], entry["dropped_bleed"], entry["dropped_noise"]) == (1, 0, 2)
 
 
 def write_voices(paths: WorkPaths) -> None:
-    lead = np.concatenate([np.zeros(RATE), tone(2.0, -15.0, 261.6), np.zeros(RATE)])
-    choir = np.concatenate([np.zeros(RATE), tone(2.0, -40.0, 523.3), np.zeros(RATE)])
+    lead = np.concatenate([silence(1.0, RATE), played(60, 2.0, -15.0, RATE), silence(1.0, RATE)])
+    choir = lead * 10 ** (-25 / 20) + np.concatenate([silence(2.0, RATE), played(64, 1.0, -22.0, RATE),
+                                                       silence(1.0, RATE)])
     write_stem(paths.stems_dir / "lead_vocals.flac", lead)
     write_stem(paths.stems_dir / "backing_vocals.flac", choir)
-    paths.audio_file.parent.mkdir(parents=True, exist_ok=True)
     write_stem(paths.audio_file, lead + choir)
 
 
-def test_backing_vocals_drop_the_echo_of_the_lead_once_the_lead_has_notes(tmp_path):
-    paths = make_work(tmp_path / "obra", {"lead_vocals": -20.0, "backing_vocals": -40.0})
+def test_backing_vocals_drop_the_echo_of_the_lead(tmp_path):
+    paths = make_work(tmp_path / "obra", {"lead_vocals": -20.0, "backing_vocals": -30.0})
     write_voices(paths)
-    reporter = ProgressReporter(io.StringIO())
-    transcribe_track(paths.root, "lead_vocals", "tenor", reporter, FakeEngine([raw(60, 1.0, 3.0)]))
-    choir_engine = FakeEngine([raw(72, 1.2, 2.0), raw(64, 2.0, 2.8)])
-    entry = transcribe_track(paths.root, "backing_vocals", "choir", reporter, choir_engine)
+    engine = FakeEngine([raw(60, 1.1, 1.8), raw(64, 2.1, 2.9)])
+    entry = transcribe_track(paths.root, "backing_vocals", "choir", ProgressReporter(io.StringIO()), engine)
     notes = json.loads(paths.notes_file("track-backing_vocals").read_text(encoding="utf-8"))["notes"]
     assert [entry_["pitch"] for entry_ in notes] == [64]
-    assert (entry["dropped_silent"], entry["dropped_bleed"]) == (0, 1)
+    assert (entry["dropped_silent"], entry["dropped_bleed"], entry["dropped_noise"]) == (0, 1, 0)
 
 
-def test_without_lead_notes_the_backing_vocals_only_pass_the_level_gate(tmp_path):
-    paths = make_work(tmp_path / "obra", {"lead_vocals": -20.0, "backing_vocals": -40.0})
-    write_voices(paths)
-    engine = FakeEngine([raw(72, 1.2, 2.0), raw(64, 2.0, 2.8)])
-    entry = transcribe_track(paths.root, "backing_vocals", "choir", ProgressReporter(io.StringIO()), engine)
-    assert entry["notes"] == 2 and entry["dropped_bleed"] == 0
+def test_a_curated_unit_drops_what_its_mother_holds_far_louder(tmp_path):
+    paths = make_work(tmp_path / "obra", {"other": -20.0})
+    write_curation(paths, seconds=4.0, with_question=False)
+    # Otros tiene un órgano fuerte (Do 4) y el saxo (Mi 4); la unidad del saxo trae el órgano 30 dB más bajo.
+    organ, saxophone = played(60, 4.0, -10.0, RATE), np.concatenate([silence(2.0, RATE), played(64, 2.0, -20.0, RATE)])
+    write_stem(paths.stems_dir / "other.flac", organ + saxophone)
+    write_stem(paths.stems_dir / "heads" / "other" / "saxophone.flac", organ * 10 ** (-30 / 20) + saxophone)
+    engine = FakeEngine([raw(60, 0.5, 1.5), raw(64, 2.5, 3.5)])
+    entry = transcribe_track(paths.root, "other/saxophone", "alto-sax", ProgressReporter(io.StringIO()), engine)
+    assert entry["notes"] == 1 and entry["dropped_bleed"] == 1
 
 
-def test_the_envelope_of_a_file_matches_the_one_of_its_samples(tmp_path):
-    samples = np.concatenate([tone(12.5, -20.0), noise(3.0, -60.0)])
-    write_stem(tmp_path / "pista.flac", samples)
-    from_file = read_level_envelope(tmp_path / "pista.flac").levels
-    from_samples = levels_from_samples(samples, RATE)
+def test_the_levels_of_a_file_match_the_ones_of_its_samples(tmp_path):
+    samples = np.concatenate([played(57, 12.5, -20.0), noise(3.0, -60.0)]).astype(np.float32)
+    soundfile.write(str(tmp_path / "pista.flac"), samples, SPECTRUM_RATE)
+    from_file = read_levels(tmp_path / "pista.flac")
+    from_samples = levels_from_samples(samples)
     assert len(from_file) == len(from_samples) and np.allclose(from_file, from_samples, atol=0.05)

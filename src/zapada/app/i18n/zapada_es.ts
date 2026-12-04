@@ -6803,8 +6803,8 @@ Detalle: {error}</translation>
     </message>
     <message>
         <location filename="../step_labels.py" line="83"/>
-        <source>Drop the notes where the track is silent</source>
-        <translation>Descartar las notas donde la pista no suena</translation>
+        <source>Drop ghost notes (silence, bleed and noise)</source>
+        <translation>Descartar notas fantasma (silencio, sangrado y ruido)</translation>
     </message>
     <message>
         <location filename="../step_labels.py" line="84"/>

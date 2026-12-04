@@ -48,6 +48,18 @@ def stem_audio(name: str, rms_dbfs: float, seconds: float) -> np.ndarray:
     return np.stack([tone, tone], axis=1).astype(np.float32)
 
 
+def write_played(path: Path, events: list[dict], seconds: float = 4.0, dbfs: float = -20.0) -> None:
+    """Una pista que toca las notas de `events` (un seno por nota, en su tramo), para que pasen las pruebas
+    espectrales del umbral de presencia."""
+    t = np.arange(int(seconds * RATE)) / RATE
+    mono = np.zeros(len(t))
+    for event in events:
+        inside = (t >= event["start"]) & (t < event["end"])
+        mono[inside] += np.sqrt(2) * 10 ** (dbfs / 20) * np.sin(2 * np.pi * 440 * 2 ** ((event["pitch"] - 69) / 12)
+                                                                 * t[inside])
+    soundfile.write(str(path), np.stack([mono, mono], axis=1).astype(np.float32), RATE)
+
+
 def make_work(root: Path, tracks: dict[str, float], seconds: float = 4.0) -> WorkPaths:
     """Obra con obra.json y pistas con el nivel RMS de manifiesto que pide cada una (stem_audio)."""
     paths = WorkPaths(root)
@@ -202,6 +214,7 @@ def test_arguments_name_the_track_for_the_queue(tmp_path):
 def test_a_bass_track_keeps_one_voice_in_range_and_records_where_it_came_from(tmp_path):
     paths = make_work(tmp_path / "obra", {"bass": -20.0})
     engine = FakeEngine([raw(40, 1.0, 1.5, 0.8), raw(52, 1.0, 1.4, 0.3), raw(90, 2.0, 2.5), raw(43, 1.5, 2.0)])
+    write_played(paths.stems_dir / "bass.flac", engine.events)
     stream = io.StringIO()
     entry = transcribe_track(paths.root, "bass", "bass-4-string", ProgressReporter(stream), engine)
     assert engine.calls == [(paths.stems_dir / "bass.flac", False)]
@@ -238,6 +251,7 @@ def test_a_voice_track_also_saves_its_pitch_curve_inside_the_range(tmp_path):
 def test_a_guitar_track_keeps_its_chords(tmp_path):
     paths = make_work(tmp_path / "obra", {"guitar": -25.0})
     engine = FakeEngine([raw(52, 0.0, 1.0), raw(56, 0.0, 1.0), raw(59, 0.0, 1.0)])
+    write_played(paths.stems_dir / "guitar.flac", engine.events, dbfs=-25.0)
     entry = transcribe_track(paths.root, "guitar", "guitar", ProgressReporter(io.StringIO()), engine)
     assert entry["mode"] == "polyphonic" and entry["notes"] == 3
     assert entry["engine"] == "transkun" and entry["engine_version"] == "2.0.1"
@@ -366,6 +380,7 @@ def test_a_curated_unit_of_other_is_transcribed_from_its_file_and_keeps_its_orig
     paths = make_work(tmp_path / "obra", {"other": -20.0})
     write_curation(paths, seconds=0.2, with_question=False)
     engine = FakeEngine([raw(62, 0.0, 0.4), raw(74, 0.05, 0.3, 0.2), raw(30, 0.5, 0.9)])
+    write_played(paths.stems_dir / "heads" / "other" / "saxophone.flac", engine.events, seconds=1.0)
     entry = transcribe_track(paths.root, "other/saxophone", "alto-sax", ProgressReporter(io.StringIO()), engine)
     unit_file = paths.stems_dir / "heads" / "other" / "saxophone.flac"
     assert engine.calls == [(unit_file, False)]
