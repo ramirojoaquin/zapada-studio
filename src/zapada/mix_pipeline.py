@@ -153,9 +153,9 @@ class MixPipeline:
         self.is_coupled = is_coupled
         # Las ganancias iniciales valen desde la primera muestra, sin rampa.
         self.gains = {name: 1.0 if gains is None and name in sources else float((gains or {}).get(name, 0.0))
-                      for name in self._term_names(sources)}
+                      for name in self._term_names(sources, gains)}
         self.meter_gains = dict(meter_gains or {})
-        self.pans = {name: float((pans or {}).get(name, 0.0)) for name in self._term_names(sources)}
+        self.pans = {name: float((pans or {}).get(name, 0.0)) for name in self._term_names(sources, gains)}
         self._previous_gains: dict[str, float] | None = None
         self._previous_pans: dict[str, float] | None = None
         self._ramp_frames = max(1, int(GAIN_RAMP_SECONDS * sample_rate))
@@ -187,8 +187,9 @@ class MixPipeline:
             source.close()
 
     @staticmethod
-    def _term_names(sources: dict[str, StemSource]) -> list[str]:
-        return [*sources, *(base_term(name) for name in sources)]
+    def _term_names(sources: dict[str, StemSource], gains: dict[str, float] | None) -> list[str]:
+        """Las fuentes y, solo si la mezcla las trae, sus términos de base (`base_term`)."""
+        return [*sources, *(base_term(name) for name in sources if gains is not None and base_term(name) in gains)]
 
     def set_gains(self, gains: dict[str, float], meter_gains: dict[str, float] | None = None,
                   pans: dict[str, float] | None = None) -> None:
@@ -197,8 +198,8 @@ class MixPipeline:
         en el próximo bloque."""
         self._previous_gains = dict(self.gains)
         self._previous_pans = dict(self.pans)
-        self.gains = {name: float(gains.get(name, 0.0)) for name in self._term_names(self.sources)}
-        self.pans = {name: float((pans or {}).get(name, 0.0)) for name in self._term_names(self.sources)}
+        self.gains = {name: float(gains.get(name, 0.0)) for name in self._term_names(self.sources, gains)}
+        self.pans = {name: float((pans or {}).get(name, 0.0)) for name in self._term_names(self.sources, gains)}
         self.meter_gains = dict(meter_gains or {})
 
     def set_audio(self, speed: float, pitch_semitones: int, is_coupled: bool) -> None:
