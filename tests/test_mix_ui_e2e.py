@@ -187,8 +187,8 @@ def press_key(widget: QWidget, key: Qt.Key) -> None:
 def test_band_work_shows_its_chips_rail_section_and_play_along(qtbot, window, tmp_path):
     open_work(qtbot, window, make_band_work(tmp_path / "banda"))
     chips = mix(window).chips
-    assert chips.tracks_chip.isVisible() and chips.tracks_chip.text() == "6 tracks"
-    assert "Lead vocals" not in chips.tracks_chip.toolTip() and "Drums" in chips.tracks_chip.toolTip()
+    assert chips.tracks_chip.isVisible() and chips.tracks_chip.text() == "7 tracks"
+    assert "Lead vocals" in chips.tracks_chip.toolTip() and "Drums" in chips.tracks_chip.toolTip()
     assert chips.notes_chip.isVisible() and chips.notes_chip.text() == "Notes: piano"
     assert chips.score_chip.isVisible() and chips.score_chip.text() == "Score"
     assert window.work_view.sidebar._buttons["tracks"].isVisible()
@@ -668,7 +668,7 @@ def test_closing_the_work_saves_a_pending_change(qtbot, window, tmp_path):
 def test_spanish_texts(qtbot, window, tmp_path):
     open_work(qtbot, window, make_band_work(tmp_path / "banda"))
     install_language("es")
-    assert mix(window).chips.tracks_chip.text() == "6 pistas"
+    assert mix(window).chips.tracks_chip.text() == "7 pistas"
     assert mix(window).chips.notes_chip.text() == "Notas: piano"
     assert mix(window).chips.score_chip.text() == "Partitura"
     assert mix(window).control.label.text() == "Yo toco"
