@@ -8,6 +8,11 @@ sílaba actual marcada sobre su barra y el rango de la ficha.
 - **Transposición** (TRK-13): notas y curva se corren igual que el audio.
 - **Letra**: cada sílaba va en su tiempo, arriba de la barra que suena cuando empieza o, si no cae en ninguna, en la
   franja de abajo. La que se canta ahora va en el color de acento y su barra se enciende.
+- **Teclado** (filosofía de visores de instrumento): a la izquierda, un teclado vertical alineado con los renglones
+  de la grilla; las teclas de las notas que suenan ahora se encienden con el color de la parte. El do va rotulado en
+  su tecla (y todas las naturales si el renglón es alto) y la franja celeste del rango queda a su derecha.
+- **Modo** (Rollo, Karaoke o Ambos): lo elige y lo guarda `song_viewers`; la escena solo dibuja el rollo. El karaoke
+  es el de `karaoke.py`, al costado (`voice_panel.py` en pantalla y `viewer_engine.SideBySideFrame` en el video).
 - **Opciones**: Letra y Curva original se prenden y apagan; Mi voz (el micrófono) llega más adelante.
 
 Es una escena de la GPU como la tablatura (PERF-06), en su widget QRhi y fuera de pantalla (F10).
@@ -39,6 +44,8 @@ GRID_MARGIN_SEMITONES = 2
 EMPTY_GRID = (48, 72)  # sin notas ni rango, de C3 a C5
 DEFAULT_VOICE_WINDOW_SECONDS = 8.0
 LABEL_COLUMN_WIDTH = 52
+BLACK_KEY_SHARE = 0.62
+RANGE_STRIP_WIDTH = 3.0
 LYRICS_STRIP_HEIGHT = 24
 BAR_FILL = 0.7
 MIN_BAR_HEIGHT = 4.0
@@ -48,6 +55,9 @@ SYLLABLE_ONSET_TOLERANCE = 0.15
 SYLLABLE_GAP = 3.0
 BLACK_KEYS = frozenset({1, 3, 6, 8, 10})
 OUT_OF_RANGE_SHADE = QColor(0, 0, 0, 90)
+KEY_SEPARATOR = QColor(0, 0, 0, 40)
+# Anchos del rollo y del karaoke cuando se ven juntos (el karaoke al costado, a la derecha).
+VOICE_BOTH_WEIGHTS = (62, 38)
 CURVE_COLOR = QColor(232, 234, 239, 200)
 
 
@@ -227,9 +237,9 @@ class VoiceScene(ScrollingScene):
             self._add_lyrics(batch, plot, now, start, end, seconds_to_x, ratio)
         playhead_x = plot.left() + (now - start) * seconds_to_x
         batch.add_rect(playhead_x - 1.0, 0.0, 2.0, height, theme.DANGER)
-        # La columna de las alturas va encima: lo que ya pasó se esconde debajo.
+        # El teclado va encima: lo que ya pasó se esconde debajo.
         batch.add_rect(0.0, 0.0, LABEL_COLUMN_WIDTH, height, theme.SURFACE)
-        self._add_pitch_labels(batch, ratio)
+        self._add_keyboard(batch, ratio, self._sounding_pitches(now))
         batch.add_rect(0.0, height - 1.0, width, 1.0, QColor(255, 255, 255, 34))
         self._labels.register(renderer)
         self._lyrics.register(renderer)
@@ -247,23 +257,45 @@ class VoiceScene(ScrollingScene):
             if not is_in_range:
                 batch.add_rect(plot.left(), y, plot.width(), row, OUT_OF_RANGE_SHADE)
 
-    def _add_pitch_labels(self, batch: QuadBatch, ratio: float) -> None:
-        """Los nombres de las alturas (los do, o todas las naturales si el renglón es alto) y la franja del rango."""
+    def _sounding_pitches(self, now: float) -> frozenset[int]:
+        """Las alturas de las notas que suenan ahora (un coro puede tener varias a la vez)."""
+        notes = self.voice_notes
+        is_sounding = (notes.starts <= now) & (now < notes.ends)
+        return frozenset(int(pitch) for pitch in notes.pitches[is_sounding])
+
+    def _add_keyboard(self, batch: QuadBatch, ratio: float, sounding: frozenset[int]) -> None:
+        """El teclado vertical de la grilla: un renglón por semitono, las blancas a lo ancho y las negras más cortas;
+        las que suenan van en el color de la parte. El do lleva su nombre (todas las naturales si el renglón es alto)
+        y la franja del rango queda a la derecha."""
         notes = self.voice_notes
         row = self.row_height()
         is_every_natural = row >= 13.0
-        for pitch in range(notes.grid_low, notes.grid_high + 1):
-            for color in (theme.TEXT_MUTED, theme.TEXT_FAINT):
+        key_width = LABEL_COLUMN_WIDTH - RANGE_STRIP_WIDTH - 1.0
+        pitches = range(notes.grid_low, notes.grid_high + 1)
+        for pitch in pitches:
+            for color in (theme.BACKGROUND, theme.KEY_LABEL, theme.ON_ACCENT):
                 self._labels.entry(pitch_name(pitch), color, ratio)
-        for pitch in range(notes.grid_low, notes.grid_high + 1):
+        for pitch in pitches:
+            top = self.pitch_y(pitch) - row / 2
             is_black = pitch % OCTAVE in BLACK_KEYS
-            if pitch % OCTAVE == 0 or (is_every_natural and not is_black):
-                color = theme.TEXT_MUTED if pitch % OCTAVE == 0 else theme.TEXT_FAINT
-                self._labels.add_text(batch, pitch_name(pitch), 8.0, self.pitch_y(pitch) + 4.0, color, ratio)
+            is_lit = pitch in sounding
+            batch.add_rect(0.0, top, key_width, row, self.note_color if is_lit and not is_black else theme.KEY_WHITE)
+            if is_black:
+                batch.add_rect(0.0, top, key_width * BLACK_KEY_SHARE, row,
+                               self.note_color if is_lit else theme.KEY_BLACK)
+            batch.add_rect(0.0, top + row - 0.5, key_width, 1.0, KEY_SEPARATOR)
+            is_in_range = notes.range_low is None or notes.range_low <= pitch <= notes.range_high
+            if not is_in_range:
+                batch.add_rect(0.0, top, key_width, row, OUT_OF_RANGE_SHADE)
+            is_c = pitch % OCTAVE == 0
+            if is_c or (is_every_natural and not is_black):
+                color = theme.ON_ACCENT if is_lit else theme.BACKGROUND if is_c else theme.KEY_LABEL
+                self._labels.add_text(batch, pitch_name(pitch), 6.0, self.pitch_y(pitch) + 4.0, color, ratio)
         if notes.range_low is not None:
             top = self.pitch_y(notes.range_high) - row / 2
             bottom = self.pitch_y(notes.range_low) + row / 2
-            batch.add_rect(LABEL_COLUMN_WIDTH - 4.0, top, 3.0, bottom - top, theme.SKY, 1.5)
+            batch.add_rect(LABEL_COLUMN_WIDTH - RANGE_STRIP_WIDTH - 1.0, top, RANGE_STRIP_WIDTH, bottom - top,
+                           theme.SKY, 1.5)
 
     def _current_bar(self, now: float) -> int:
         """La barra que suena ahora (-1 si ninguna)."""

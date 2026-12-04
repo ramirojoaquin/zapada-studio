@@ -33,11 +33,11 @@ from zapada.app.transport import shortcut_tip as tip
 from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.score_view import ScoreView
 from zapada.app.drum_viewer import DrumWidget
-from zapada.app.karaoke import KaraokeWidget
 from zapada.app.song_viewer_options import DrumOptions, KaraokeOptions, StaffPitchOptions, VoiceOptions, ZoomOptions
 from zapada.app.string_viewer_controls import StringViewers
 from zapada.app.tablature import TablatureWidget
-from zapada.app.voice_viewer import VoiceWidget
+from zapada.app.voice_panel import VoicePanel
+from zapada.app.karaoke import KaraokeWidget
 from zapada.app.view_state import (
     DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_NOTES_VISIBLE, DEFAULT_PARTS_VISIBLE, DEFAULT_ROLL_MODE,
     DEFAULT_SPECTROGRAM_OPACITY_PERCENT, DEFAULT_STAGE_SLOTS, DEFAULT_STATISTICS_VISIBLE, MAX_LOOKAHEAD_SECONDS,
@@ -772,7 +772,9 @@ class Stage(QWidget):
         self.generic_roll = PianoRollWidget(clock)
         self.tablature = TablatureWidget(clock)
         self.drums = DrumWidget(clock)
-        self.voice = VoiceWidget(clock)
+        self.voice_panel = VoicePanel(clock)
+        self.voice = self.voice_panel.voice
+        self.voice_karaoke = self.voice_panel.karaoke
         self.karaoke = KaraokeWidget(clock)
         self.roll_widgets = {"scroll": self.roll, "falling": self.falling}
         self.statistics_bar = NotesStatisticsBar()
@@ -822,7 +824,7 @@ class Stage(QWidget):
                                KARAOKE_VIEWER: self.karaoke_options, STAFF_VIEWER: self.staff_pitch_options}
         bodies = {PIANO_VIEWER: self.piano_splitter, STAFF_VIEWER: self.score_view, ROLL_VIEWER: self.generic_roll,
                   TABLATURE_VIEWER: self.tablature, **self.strings.canvases, **self.fingering.canvases,
-                  **self.song_canvases}
+                  **self.song_canvases, VOICE_VIEWER: self.voice_panel}
         self.panes = {viewer: ViewerPane(viewer, bodies[viewer]) for viewer in VIEWERS}
         self.panes[ROLL_VIEWER].bar.add_options(self.roll_options)
         self.panes[TABLATURE_VIEWER].bar.add_options(self.tablature_options)

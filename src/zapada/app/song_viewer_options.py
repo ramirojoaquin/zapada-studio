@@ -16,6 +16,7 @@ from zapada.app.drum_viewer import DRUM_LANES, DRUM_LAYOUT_LANES, DRUM_LAYOUT_ST
 from zapada.app.karaoke_style import COLOR_FIELDS, LIMITS, KaraokeStyle, style_with
 from zapada.app.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.reset_default import enable_reset_on_right_click
+from zapada.app.view_state import VOICE_MODE_AUTOMATIC
 from zapada.app.transport import shortcut_tip as tip
 
 STAFF_PITCH_WRITTEN = "written"
@@ -98,13 +99,26 @@ class DrumOptions(QWidget):
 
 
 class VoiceOptions(QWidget):
-    """Letra, Curva original, Mi voz (apagado: el micrófono llega más adelante) y el zoom."""
+    """Rollo, Karaoke o Ambos; Letra, Curva original, Mi voz (apagado: el micrófono llega más adelante) y el zoom.
+    Con solo el karaoke, lo del rollo se apaga."""
 
     lyrics_toggled = Signal(bool)
     curve_toggled = Signal(bool)
+    mode_chosen = Signal(str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self.mode_control = SegmentedControl()
+        self.mode_control.add_option("roll", lambda: self.tr("Roll"), lambda: self.tr("The notes on a pitch grid with the keyboard"),
+                                     "ph.keyboard")
+        self.mode_control.add_option("karaoke", lambda: self.tr("Karaoke"), lambda: self.tr("The lyrics, karaoke style"),
+                                     "ph.text-aa")
+        self.mode_control.add_option("both", lambda: self.tr("Both"), lambda: self.tr("The roll with the karaoke beside it"),
+                                     "ph.columns")
+        self.mode_control.set_current("both")
+        self.mode_control.selected.connect(self.mode_chosen)
+        enable_reset_on_right_click(self.mode_control, lambda: self.mode_chosen.emit(VOICE_MODE_AUTOMATIC),
+                                    lambda: self.tr("Both with lyrics, Roll without"))
         self.lyrics_button = ChipButton(lambda: self.tr("Lyrics"), "ph.quotes",
                                         lambda: self.tr("Show the lyrics on the bars"), is_checkable=True)
         self.lyrics_button.setChecked(True)
@@ -125,8 +139,15 @@ class VoiceOptions(QWidget):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(theme.SPACE_2)
-        for widget in (self.lyrics_button, self.curve_button, self.my_voice_button, self.zoom):
+        for widget in (self.mode_control, self.lyrics_button, self.curve_button, self.my_voice_button, self.zoom):
             layout.addWidget(widget)
+
+    def set_mode(self, mode: str) -> None:
+        """Marca el modo que se ve (sin avisar) y apaga lo del rollo si no se ve."""
+        self.mode_control.set_current(mode)
+        is_roll_visible = mode != "karaoke"
+        for widget in (self.lyrics_button, self.curve_button, self.zoom):
+            widget.setEnabled(is_roll_visible)
 
     def set_options(self, is_lyrics_visible: bool, is_curve_visible: bool) -> None:
         for button, is_checked in ((self.lyrics_button, is_lyrics_visible), (self.curve_button, is_curve_visible)):

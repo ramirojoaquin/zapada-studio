@@ -21,7 +21,9 @@ from zapada.app.lyrics_timeline import LyricLine, read_lyric_lines
 from zapada.app.settings import AppSettings
 from zapada.app.song_viewer_options import STAFF_PITCH_CONCERT, KaraokeSettingsDialog
 from zapada.app.track_visuals import track_color
-from zapada.app.view_state import SONG_VIEWER_OPTIONS, ViewerOptions, song_viewer_option, song_viewer_options
+from zapada.app.view_state import (
+    SONG_VIEWER_OPTIONS, ViewerOptions, resolve_voice_mode, song_viewer_option, song_viewer_options,
+)
 from zapada.app.viewer_catalog import (
     DRUM_VIEWER, KARAOKE_VIEWER, STAFF_VIEWER, VOICE_VIEWER, find_instrument, is_main_part,
 )
@@ -93,6 +95,7 @@ class SongViewers(QObject):
         self.staff_part: Part | None = None
         self.settings_dialog: KaraokeSettingsDialog | None = None
         self.stage.karaoke.set_style(settings.karaoke_style)
+        self.stage.voice_karaoke.set_style(settings.karaoke_style)
         self._connect_options()
 
     def _connect_options(self) -> None:
@@ -101,6 +104,7 @@ class SongViewers(QObject):
         stage.drum_options.hidden_lanes_changed.connect(self._on_hidden_lanes)
         stage.drum_options.zoom.zoom_in_button.clicked.connect(lambda: stage.drums.zoom(1))
         stage.drum_options.zoom.zoom_out_button.clicked.connect(lambda: stage.drums.zoom(-1))
+        stage.voice_options.mode_chosen.connect(self._on_voice_mode)
         stage.voice_options.lyrics_toggled.connect(self._on_voice_lyrics)
         stage.voice_options.curve_toggled.connect(self._on_voice_curve)
         stage.voice_options.zoom.zoom_in_button.clicked.connect(lambda: stage.voice.zoom(1))
@@ -130,6 +134,7 @@ class SongViewers(QObject):
         stage.voice_options.set_options(is_lyrics_visible, is_curve_visible)
         stage.voice.set_lyrics_visible(is_lyrics_visible)
         stage.voice.set_curve_visible(is_curve_visible)
+        self._apply_voice_mode()
         self._refresh_staff_options()
 
     def _change_option(self, viewer: str, name: str, value) -> None:
@@ -148,6 +153,23 @@ class SongViewers(QObject):
         self.stage.drums.set_hidden_lanes(lanes)
         self.stage.drum_options.set_options(self.option(DRUM_VIEWER, "layout"), tuple(lanes))
         self._change_option(DRUM_VIEWER, "hidden_lanes", tuple(lanes))
+
+    def voice_mode(self) -> str:
+        """El modo del visor de voz que se ve: el elegido o, sin elegir, Ambos con letra y Rollo sin ella."""
+        return resolve_voice_mode(self.option(VOICE_VIEWER, "mode"), bool(self.lines))
+
+    def _apply_voice_mode(self) -> None:
+        mode = self.voice_mode()
+        self.stage.voice_panel.set_mode(mode)
+        self.stage.voice_options.set_mode(mode)
+
+    def choose_voice_mode(self, mode: str) -> None:
+        """Elige el modo del visor de voz desde la paleta (igual que el selector de su barra)."""
+        self._on_voice_mode(mode)
+
+    def _on_voice_mode(self, mode: str) -> None:
+        self._change_option(VOICE_VIEWER, "mode", mode)
+        self._apply_voice_mode()
 
     def _on_voice_lyrics(self, is_visible: bool) -> None:
         self.stage.voice.set_lyrics_visible(is_visible)
@@ -192,6 +214,7 @@ class SongViewers(QObject):
     def set_karaoke_style(self, style: KaraokeStyle) -> None:
         self.settings.karaoke_style = style
         self.stage.karaoke.set_style(style)
+        self.stage.voice_karaoke.set_style(style)
 
     # Notas y letra.
     def load_lyrics(self, paths: WorkPaths | None) -> None:
@@ -208,7 +231,9 @@ class SongViewers(QObject):
             self.message_posted.emit(self.tr("Could not read the lyrics: {error}").format(error=exception_text(error)))
             self.lines = []
         self.stage.karaoke.set_lines(self.lines)
+        self.stage.voice_karaoke.set_lines(self.lines)
         self.stage.voice.set_lyrics(self.lines)
+        self._apply_voice_mode()
 
     def apply(self, paths: WorkPaths | None, parts: dict[str, Part | None], indexes: dict[str, HandNoteIndex | None],
               transpose: int) -> None:
@@ -269,10 +294,12 @@ class SongViewers(QObject):
     # Barras.
     def notice(self, viewer: str) -> str:
         """El aviso de la barra de uno de estos visores (vacío si no hay)."""
+        is_missing_lyrics = not self.lines and (viewer == KARAOKE_VIEWER
+                                                or viewer == VOICE_VIEWER and self.voice_mode() != "roll")
         if viewer == VOICE_VIEWER and self.voice_notes.octave_shift:
             return self.tr("Octave shift {octaves:+d}: the part does not fit this voice").format(
                 octaves=self.voice_notes.octave_shift)
-        if viewer == KARAOKE_VIEWER and not self.lines:
+        if is_missing_lyrics:
             return self.tr("No lyrics yet: transcribe them from the Jobs panel")
         return ""
 
@@ -281,3 +308,5 @@ class SongViewers(QObject):
         for viewer, canvas in self.stage.song_canvases.items():
             if is_shown(viewer):
                 canvas.update()
+        if is_shown(VOICE_VIEWER):
+            self.stage.voice_karaoke.update()
