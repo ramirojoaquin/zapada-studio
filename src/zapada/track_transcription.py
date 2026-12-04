@@ -10,6 +10,8 @@ por pista"), con su origen: la pista de stems.json, las piezas de la batería o 
   Basic Pitch o Transkun), cada uno en su propio entorno (engines/pitch o engines/transkun, un subproceso cuyos
   eventos de progreso se reenvían); acá se descartan las notas fuera del rango de la ficha, se deja una sola voz en
   los monofónicos y la amplitud pasa a intensidad MIDI. Las voces suman la curva de altura continua (TRN-05).
+  Antes pasa el umbral de presencia (zapada.note_presence, TRN-07): las notas donde la pista no suena, o que son el
+  eco de su pista madre (los coros de la voz principal), no se escriben.
 
 No es parte del pipeline: la encola la app desde la fila de la pista o el menú Parte (zapada.parts).
 """
@@ -33,7 +35,8 @@ from zapada.curated_tracks import read_curated_tracks
 from zapada.errors import CodedError, run_cli
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
-from zapada.notes_io import MAX_PITCH, MIN_PITCH
+from zapada.note_presence import BLEED_SOURCES, PresenceResult, gate_notes, read_level_envelope
+from zapada.notes_io import MAX_PITCH, MIN_PITCH, read_notes_file
 from zapada.pitch_curve import limit_curve
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.track_notes import (DRUM_HITS, DRUM_KIT, DRUM_TRACK, MONOPHONIC, ORIGIN_CURATED_UNIT, ORIGIN_DRUM_PIECES,
@@ -222,13 +225,28 @@ def transcribe_drums(stem_files: dict[str, Path], track: str, reporter: Progress
     return [note for piece in wanted for note in drum_hits.hits_to_notes(*results[piece])]
 
 
+def check_presence(paths: WorkPaths, track: str, audio: Path, notes: list[dict]) -> PresenceResult:
+    """Las notas que caen donde la pista suena, contra su propio nivel y el de la mezcla; si la pista sangra de otra
+    (BLEED_SOURCES) y esa ya tiene notas, también sin el eco de esas notas."""
+    envelope = read_level_envelope(audio)
+    mix = read_level_envelope(paths.audio_file) if paths.audio_file.is_file() else None
+    source = BLEED_SOURCES.get(track)
+    if source is None:
+        return gate_notes(notes, envelope, mix)
+    source_notes_path, source_audio = track_notes_file(paths, source), paths.stem_file(source)
+    if not source_notes_path.is_file() or not source_audio.is_file():
+        return gate_notes(notes, envelope, mix)
+    source_notes, _ = read_notes_file(source_notes_path)
+    return gate_notes(notes, envelope, mix, source_notes, read_level_envelope(source_audio))
+
+
 def build_plan(is_drum_kit: bool) -> list[PlannedStep]:
     """Los pasos dependen solo de si la ficha es la batería, así el plan sale antes de revisar la pista."""
     if is_drum_kit:
         steps = (("check-track", 1), ("read-audio", 2), ("detect-hits", 10), ("write-notes", 1))
     else:
         steps = (("check-track", 1), ("load-model", 1), ("read-audio", 1), ("transcribe", 10), ("find-notes", 3),
-                 ("write-notes", 1))
+                 ("check-presence", 1), ("write-notes", 1))
     return [PlannedStep(step, weight, STAGE_ID) for step, weight in steps]
 
 
@@ -242,6 +260,7 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
         instrument = find_instrument(instrument_id)
         mode, stem_files, origin = check_track(paths, track, instrument)
     pitch_curve, dropped, engine = None, 0, transcription_engine(instrument)
+    presence = None
     if mode == DRUM_HITS:
         notes, engine_version = transcribe_drums(stem_files, track, reporter), DRUM_ENGINE_VERSION
     else:
@@ -250,7 +269,9 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
             raw = note_engine(EngineRequest(engine, stem_files[track], Path(scratch) / "events.json",
                                             instrument.range_low, instrument.range_high, has_curve), reporter)
         notes, dropped = filter_range(events_to_notes(raw["events"]), instrument.range_low, instrument.range_high)
-        notes = reduce_to_one_voice(notes) if mode == MONOPHONIC else notes
+        with reporter.step("check-presence"):
+            presence = check_presence(paths, track, stem_files[track], notes)
+        notes = reduce_to_one_voice(presence.notes) if mode == MONOPHONIC else presence.notes
         if has_curve and raw.get("pitch_curve") is not None:
             pitch_curve = limit_curve(raw["pitch_curve"], instrument.range_low, instrument.range_high)
         engine_version = str(raw.get("engine_version", ""))
@@ -262,6 +283,8 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
                  "instrument": instrument.id, "mode": mode, "engine": engine, "engine_version": engine_version,
                  "stems": list(stem_files), "origin": origin, "notes": len(notes),
                  "dropped_out_of_range": dropped,
+                 **({"dropped_silent": presence.dropped_silent, "dropped_bleed": presence.dropped_bleed}
+                    if presence is not None else {}),
                  "seconds": round(time.monotonic() - started, 1),
                  "created": datetime.now().replace(microsecond=0).isoformat()}
         record_track(paths, track, entry)

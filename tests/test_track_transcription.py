@@ -34,14 +34,28 @@ def note(pitch: int, start: float, end: float, velocity: int = 80) -> dict:
     return {"pitch": pitch, "start": start, "end": end, "velocity": velocity, "hand": None}
 
 
-def make_work(root: Path, tracks: dict[str, float], seconds: float = 1.0) -> WorkPaths:
-    """Obra con obra.json y pistas silenciosas con el nivel RMS de manifiesto que pide cada una."""
+AUDIBLE_DBFS = -50.0
+DRUM_TRACKS = ("drums", *DRUM_PIECES)
+
+
+def stem_audio(name: str, rms_dbfs: float, seconds: float) -> np.ndarray:
+    """Un tono parejo del nivel del manifiesto si la pista suena (así pasa el umbral de presencia); silencio si no
+    suena y en la batería (sus golpes salen de la energía)."""
+    frames = int(seconds * RATE)
+    if rms_dbfs <= AUDIBLE_DBFS or name in DRUM_TRACKS:
+        return np.zeros((frames, 2), np.float32)
+    tone = np.sqrt(2) * 10 ** (rms_dbfs / 20) * np.sin(2 * np.pi * 220 * np.arange(frames) / RATE)
+    return np.stack([tone, tone], axis=1).astype(np.float32)
+
+
+def make_work(root: Path, tracks: dict[str, float], seconds: float = 4.0) -> WorkPaths:
+    """Obra con obra.json y pistas con el nivel RMS de manifiesto que pide cada una (stem_audio)."""
     paths = WorkPaths(root)
     paths.stems_dir.mkdir(parents=True)
     paths.work_file.write_text(json.dumps({"version": 1, "id": root.name, "title": "Prueba"}), encoding="utf-8")
     entries = []
     for name, rms_dbfs in tracks.items():
-        soundfile.write(str(paths.stems_dir / f"{name}.flac"), np.zeros((int(seconds * RATE), 2), np.float32), RATE)
+        soundfile.write(str(paths.stems_dir / f"{name}.flac"), stem_audio(name, rms_dbfs, seconds), RATE)
         entries.append(StemEntry(name, f"{name}.flac", "prueba", rms_dbfs))
     write_manifest(paths.stems_manifest_file, StemsManifest(sample_rate=RATE, stems=entries))
     return paths
@@ -206,7 +220,7 @@ def test_a_bass_track_keeps_one_voice_in_range_and_records_where_it_came_from(tm
     events = events_of(stream)
     assert events[0]["event"] == "plan"
     assert [step["id"] for step in events[0]["steps"]] == [
-        "check-track", "load-model", "read-audio", "transcribe", "find-notes", "write-notes"]
+        "check-track", "load-model", "read-audio", "transcribe", "find-notes", "check-presence", "write-notes"]
     assert {step["group"] for step in events[0]["steps"]} == {"transcribe-track"}
     assert events[-1] == {"event": "done", "step": "write-notes"}
 

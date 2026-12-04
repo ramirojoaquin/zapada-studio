@@ -4,6 +4,7 @@ import functools
 import io
 import json
 import threading
+import time
 
 import pytest
 
@@ -166,3 +167,23 @@ def test_a_failing_part_does_not_stop_the_others_and_fails_the_stage(tmp_path, f
     assert list(errors) == ["bass"]
     assert paths.notes_file("track-lead_vocals").is_file()
     assert tracks_transcription.main([str(paths.root)]) == 1
+
+
+def test_backing_vocals_wait_for_the_lead_notes_they_compare_against(tmp_path, monkeypatch):
+    """El umbral de presencia de los coros usa las notas de la voz principal: aunque haya hilos libres, los coros
+    arrancan cuando la voz terminó (bien o mal)."""
+    paths = make_work(tmp_path / "obra", {"backing_vocals": AUDIBLE, "bass": AUDIBLE, "lead_vocals": AUDIBLE})
+    order = []
+
+    def record_order(work_root, track, instrument, reporter):
+        order.append(f"{track}:start")
+        if track == "lead_vocals":
+            time.sleep(0.2)
+            order.append(f"{track}:end")
+            raise CodedError("pitch-engine-failed", "motor caído")
+        order.append(f"{track}:end")
+
+    monkeypatch.setattr(tracks_transcription, "transcribe_track", record_order)
+    errors = tracks_transcription.transcribe_tracks(paths.root, ProgressReporter(io.StringIO()), cpu_parallel_parts=3)
+    assert list(errors) == ["lead_vocals"]
+    assert order.index("lead_vocals:end") < order.index("backing_vocals:start")
