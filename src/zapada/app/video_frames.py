@@ -247,6 +247,7 @@ def build_drum_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     scene.set_measure_times(notes.measure_times())
     scene.set_layout(song_viewer_option(options, DRUM_VIEWER, "layout"))
     scene.set_hidden_lanes(song_viewer_option(options, DRUM_VIEWER, "hidden_lanes"))
+    scene.set_kit_visible(song_viewer_option(options, DRUM_VIEWER, "kit"))
     scene.set_note_color(part_color(part))
     return QuadFrame(scene)
 

@@ -505,6 +505,7 @@ class WorkView(QWidget):
             "back_to_my_part": lambda: self.stage_slots.back_to_my_part(),
             "toggle_compact_strings": lambda: self.strings.toggle_compact(self._shown_string_viewers()),
             "toggle_karaoke": lambda: self.stage_slots.toggle_viewer(KARAOKE_VIEWER),
+            "toggle_drum_kit": self.stage.drum_options.kit_button.toggle,
             "karaoke_settings": self.song_viewers.show_karaoke_settings,
         })
         for mode in VOICE_MODES:
@@ -671,6 +672,7 @@ class WorkView(QWidget):
             "toggle_mixer_maximized": self.view_settings.is_mixer_maximized,
             "toggle_karaoke": KARAOKE_VIEWER in self.stage.shown_viewers(),
             **{f"voice_mode_{mode}": self.song_viewers.voice_mode() == mode for mode in VOICE_MODES},
+            "toggle_drum_kit": self.stage.drum_options.kit_button.isChecked(),
             "toggle_sidebar": not self.sidebar.is_collapsed(),
             "toggle_fullscreen": self.is_fullscreen,
             "keyboard_placement_hidden": self.settings.fullscreen_keyboard == "hidden",

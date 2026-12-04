@@ -8,6 +8,8 @@ batería, docs/formats.md) en carriles por pieza o en el pentagrama de percusió
   los platillos y redonda para el resto, y el mismo círculo del hi-hat abierto.
 - **Regla "1 y 2 y"** arriba: los tiempos y sus corcheas entre los compases (`count_marks`), de los compases marcados
   a mano o del mapa de tempo de la obra, con 4 tiempos por compás.
+- **Kit** (`drum_kit.py`): el dibujo de la batería a la izquierda de los carriles o del pentagrama, con cada pieza
+  encendida cuando suena; se puede ocultar (opción `kit`).
 - **Mostrar piezas**: los carriles ocultos no se dibujan en ninguno de los dos modos.
 
 Es una escena de la GPU como la tablatura (PERF-06): un batch por cuadro, en su widget QRhi y fuera de pantalla con
@@ -19,12 +21,13 @@ from dataclasses import dataclass, field
 
 import numpy as np
 from PySide6.QtCore import QCoreApplication, QRectF
-from PySide6.QtGui import QColor, QFont
+from PySide6.QtGui import QColor, QFont, QPainter
 from PySide6.QtWidgets import QWidget
 
 from zapada.app import theme
 from zapada.app.clock import PlaybackClock
-from zapada.app.gpu import QuadBatch, TextAtlas, premultiplied
+from zapada.app.drum_kit import KIT_HEIGHT, KIT_WIDTH, kit_key, kit_state, paint_kit
+from zapada.app.gpu import QuadBatch, TextAtlas, new_layer, premultiplied
 from zapada.app.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewer_engine import OffscreenSurface
 from zapada.instruments.percussion import LANES, piece_for_gm_note
@@ -46,6 +49,10 @@ BEATS_PER_MEASURE = 4
 MIN_EIGHTH_SPACING = 18.0
 DEFAULT_DRUM_WINDOW_SECONDS = 4.0
 LABEL_COLUMN_WIDTH = 84
+# El kit va a la izquierda de los rótulos con la proporción de su dibujo, sin pasar de esta fracción del ancho.
+KIT_MIN_WIDTH = 120.0
+KIT_MAX_SHARE = 0.4
+KIT_IMAGE_KEY = "drums.kit"
 RULER_HEIGHT = 22
 LANE_MARGIN = 6
 HIT_FILL = 0.66
@@ -186,7 +193,6 @@ def count_marks(measure_times: np.ndarray, start: float, end: float,
 class DrumScene(ScrollingScene):
     """Carriles o pentagrama de batería con los golpes que pasan por el cabezal. No es un widget."""
 
-    label_column_width = LABEL_COLUMN_WIDTH
     min_window_seconds = 1.5
     max_window_seconds = 16.0
 
@@ -197,6 +203,9 @@ class DrumScene(ScrollingScene):
         self.layout_name = DRUM_LAYOUT_LANES
         self.hidden_lanes: frozenset[str] = frozenset()
         self.note_color = QColor(theme.VIOLET)
+        self.is_kit_visible = True
+        self._kit_image = None
+        self._kit_key: tuple | None = None
         label_font = QFont()
         label_font.setPixelSize(12)
         self._labels = TextAtlas(label_font, "drums.labels")
@@ -224,6 +233,23 @@ class DrumScene(ScrollingScene):
     def set_note_color(self, color: QColor) -> None:
         self.note_color = QColor(color)
         self.update()
+
+    def set_kit_visible(self, is_visible: bool) -> None:
+        self.is_kit_visible = is_visible
+        self.update()
+
+    def kit_width(self) -> float:
+        """El ancho del dibujo de la batería a la izquierda (0 si está oculto): la proporción de su dibujo según el
+        alto, entre un mínimo y una fracción del ancho."""
+        if not self.is_kit_visible:
+            return 0.0
+        return max(1.0, min(max(KIT_MIN_WIDTH, self.height() * KIT_WIDTH / KIT_HEIGHT),
+                            self.width() * KIT_MAX_SHARE))
+
+    @property
+    def label_column_width(self) -> float:
+        """Del borde izquierdo al primer carril: el kit y la columna de rótulos."""
+        return self.kit_width() + LABEL_COLUMN_WIDTH
 
     def clear_color(self) -> QColor:
         return QColor(theme.BACKGROUND)
@@ -269,8 +295,9 @@ class DrumScene(ScrollingScene):
         self._add_hits(batch, plot, now, start, end, seconds_to_x, ratio)
         playhead_x = plot.left() + (now - start) * seconds_to_x
         batch.add_rect(playhead_x - 1.0, 0.0, 2.0, height, theme.DANGER)
-        # La columna de rótulos va encima: los golpes que ya pasaron se esconden debajo.
-        batch.add_rect(0.0, 0.0, LABEL_COLUMN_WIDTH, height, theme.SURFACE)
+        # El kit y la columna de rótulos van encima: los golpes que ya pasaron se esconden debajo.
+        batch.add_rect(0.0, 0.0, plot.left(), height, theme.SURFACE)
+        self._add_kit(batch, renderer, now, ratio)
         if self.layout_name == DRUM_LAYOUT_STAFF:
             self._add_staff_labels(batch, ratio)
         else:
@@ -278,6 +305,27 @@ class DrumScene(ScrollingScene):
         batch.add_rect(0.0, height - 1.0, width, 1.0, QColor(255, 255, 255, 34))
         for atlas in (self._labels, self._numbers):
             atlas.register(renderer)
+
+    def _add_kit(self, batch: QuadBatch, renderer, now: float, ratio: float) -> None:
+        """El dibujo de la batería con las piezas encendidas en `now`. Se pinta en una imagen que solo se rehace
+        cuando cambia algo (el encendido cuantizado, las piezas ocultas, el color o el tamaño)."""
+        if not self.is_kit_visible:
+            return
+        width = self.kit_width()
+        height = float(self.height())
+        hits = self.hits
+        tom_count = int(hits.tom_numbers.max(initial=0))
+        state = kit_state(hits.starts, hits.velocities, hits.lanes, hits.tom_numbers, hits.is_open, now, DRUM_LANES)
+        key = kit_key(state, tom_count, self.hidden_lanes, self.note_color, width, height, ratio)
+        if key != self._kit_key:
+            image = new_layer(width, height, ratio)
+            painter = QPainter(image)
+            paint_kit(painter, width, height, state, tom_count, self.hidden_lanes, self.note_color)
+            painter.end()
+            self._kit_image, self._kit_key = image, key
+        renderer.set_image(KIT_IMAGE_KEY, self._kit_image, self._kit_key)
+        batch.add_image(KIT_IMAGE_KEY, 0.0, 0.0, width, height)
+        batch.add_rect(width - 0.5, 0.0, 1.0, height, theme.BORDER)
 
     def _prepare_texts(self, ratio: float) -> None:
         """Pasa al atlas todos los textos que puede usar el cuadro antes de dibujar: si el atlas crece a mitad del
@@ -302,8 +350,8 @@ class DrumScene(ScrollingScene):
     def _add_lane_labels(self, batch: QuadBatch, ratio: float) -> None:
         for lane in self.shown_lanes():
             rect = self.lane_rect(lane)
-            self._labels.add_text(batch, lane_label(lane), theme.SPACE_3, rect.center().y() + 4.0, theme.TEXT_MUTED,
-                                  ratio)
+            self._labels.add_text(batch, lane_label(lane), self.kit_width() + theme.SPACE_3, rect.center().y() + 4.0,
+                                  theme.TEXT_MUTED, ratio)
 
     def _add_staff(self, batch: QuadBatch, plot: QRectF) -> None:
         bottom_line, step = self.staff_geometry()
@@ -317,9 +365,9 @@ class DrumScene(ScrollingScene):
         # Clave de percusión: 2 barras gruesas sobre las 3 líneas del medio.
         clef_top, clef_bottom = bottom_line - 6 * step, bottom_line - 2 * step
         for offset in (0.0, 7.0):
-            batch.add_rect(LABEL_COLUMN_WIDTH - 26.0 + offset, clef_top, 4.0, clef_bottom - clef_top, theme.TEXT_MUTED)
-        self._labels.add_text(batch, QCoreApplication.translate("DrumViewer", "Drums"), theme.SPACE_3,
-                              bottom_line - 4 * step + 4.0, theme.TEXT_MUTED, ratio)
+            batch.add_rect(self.plot_rect().left() - 26.0 + offset, clef_top, 4.0, clef_bottom - clef_top, theme.TEXT_MUTED)
+        self._labels.add_text(batch, QCoreApplication.translate("DrumViewer", "Drums"),
+                              self.kit_width() + theme.SPACE_3, bottom_line - 4 * step + 4.0, theme.TEXT_MUTED, ratio)
 
     def _add_ruler(self, batch: QuadBatch, plot: QRectF, start: float, end: float, seconds_to_x: float,
                    ratio: float) -> None:
