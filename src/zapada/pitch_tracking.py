@@ -15,10 +15,14 @@ import numpy as np
 RANGE_MARGIN_SEMITONES = 0.5
 # Confianza desde la que un cuadro tiene voz: la calibración de SwiftF0.
 VOICED_CONFIDENCE = 0.5
+# Confianza desde la que un cuadro entra en una nota al segmentar. SwiftF0 la calibra en 0,5 (VOICED_CONFIDENCE), pero
+# en una pista separada y suave la altura sale bien con confianza de 0,3 a 0,6 (el violonchelo de una obra de rock a -38 dBFS) y la segmentación la descarta: ver docs/app.md, "Cobertura de las notas".
+NOTE_VOICING_THRESHOLD = 0.3
 # La intensidad de una nota sale de su cuadro más fuerte comparado con el más fuerte de la pista: 40 dB por debajo
 # (o más) es la intensidad mínima, como en la escala habitual de velocity MIDI.
 DYNAMIC_RANGE_DB = 40.0
 MIN_AMPLITUDE = 1 / 127
+CONFIDENCE_EPSILON = 1e-4
 DECIMALS = 2
 
 
@@ -35,6 +39,14 @@ def search_band(low: int | None, high: int | None, model_low_hz: float, model_hi
     floor = model_low_hz if low is None else max(model_low_hz, midi_to_hz(low - RANGE_MARGIN_SEMITONES))
     ceiling = model_high_hz if high is None else min(model_high_hz, midi_to_hz(high + RANGE_MARGIN_SEMITONES))
     return floor, ceiling
+
+
+def shift_voicing(confidence: np.ndarray, threshold: float = NOTE_VOICING_THRESHOLD) -> np.ndarray:
+    """La confianza corrida para que `threshold` quede en 0,5, donde la segmentación de SwiftF0 decide si un cuadro
+    tiene voz: se resta el logit del umbral al de cada cuadro. Un cuadro sin confianza (0) sigue en 0."""
+    clipped = np.clip(np.asarray(confidence, dtype=np.float64), CONFIDENCE_EPSILON, 1 - CONFIDENCE_EPSILON)
+    logit = np.log(clipped / (1 - clipped)) - np.log(threshold / (1 - threshold))
+    return np.where(np.asarray(confidence) > 0, 1 / (1 + np.exp(-logit)), 0.0)
 
 
 def notes_to_events(notes: list[tuple[float, float, float]], timestamps: np.ndarray,
