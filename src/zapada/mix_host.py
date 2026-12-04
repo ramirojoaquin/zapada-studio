@@ -6,7 +6,7 @@ La app manda órdenes por un Pipe de multiprocessing (tuplas: cargar las pistas 
 sin cortar (una unidad curada recuperada o sacada), ganancias, velocidad y altura, loop, volumen, saltar, retener,
 reproducir, cambiar al proxy de Optimizar, abrir y cerrar la salida) y recibe
 respuestas: cargada, falló, salida abierta o cerrada, y unas 30 veces por segundo mientras suena la posición que se
-oye (en segundos de la obra, con su instante monotónico, que es el mismo en los dos procesos) y el nivel de cada pista.
+oye (en segundos de la obra, con su instante monotónico, que es el mismo en los dos procesos) y el nivel de cada pista y de la salida, por canal (izquierdo, derecho).
 Si la app muere, el proceso lo nota por el Pipe cerrado o por os.getppid()."""
 from __future__ import annotations
 
@@ -43,6 +43,7 @@ class MixHost:
         self._total_frames = 0
         self._gains: dict[str, float] = {}
         self._meter_gains: dict[str, float] = {}
+        self._pans: dict[str, float] = {}
         self._audio = (1.0, 0, False)
         self._loop: tuple[float | None, float | None] = (None, None)
         self._proxy: tuple[str, float] | None = None
@@ -70,14 +71,16 @@ class MixHost:
         sources = open_sources(self._stem_paths, self._sample_rate)
         total = max((source.frames for source in sources.values()), default=0)
         pipeline = MixPipeline(sources, self._sample_rate, total, speed, pitch, is_coupled, self._gains,
-                               self._meter_gains)
+                               self._meter_gains, self._pans)
         pipeline.set_loop(*(self._frame(seconds) for seconds in self._loop))
         return pipeline
 
     def _load(self, stem_paths: dict[str, str], sample_rate: int, gains: dict[str, float],
-              audio: tuple[float, int, bool], meter_gains: dict[str, float] | None = None) -> tuple:
+              audio: tuple[float, int, bool], meter_gains: dict[str, float] | None = None,
+              pans: dict[str, float] | None = None) -> tuple:
         self._unload()
         self._stem_paths, self._sample_rate = dict(stem_paths), sample_rate
+        self._pans = dict(pans or {})
         self._children_of = present_children(stem_paths)
         self._gains, self._meter_gains, self._audio = dict(gains), dict(meter_gains or {}), audio
         self._loop, self._proxy = (None, None), None
@@ -102,17 +105,18 @@ class MixHost:
         for pipeline in output.collect_retired():
             pipeline.close()
 
-    def _set_gains(self, gains: dict[str, float], meter_gains: dict[str, float] | None = None) -> None:
-        self._gains, self._meter_gains = dict(gains), dict(meter_gains or {})
+    def _set_gains(self, gains: dict[str, float], meter_gains: dict[str, float] | None = None,
+                   pans: dict[str, float] | None = None) -> None:
+        self._gains, self._meter_gains, self._pans = dict(gains), dict(meter_gains or {}), dict(pans or {})
         if self._proxy is None:
-            self.output.call(lambda pipeline: pipeline.set_gains(self._gains, self._meter_gains))
+            self.output.call(lambda pipeline: pipeline.set_gains(self._gains, self._meter_gains, self._pans))
 
-    def _set_sources(self, stem_paths: dict[str, str], gains: dict[str, float],
-                     meter_gains: dict[str, float]) -> tuple | None:
+    def _set_sources(self, stem_paths: dict[str, str], gains: dict[str, float], meter_gains: dict[str, float],
+                     pans: dict[str, float] | None = None) -> tuple | None:
         """Otro juego de pistas de la misma obra (se recuperó o se sacó una unidad curada): la mezcla en vivo se rearma
         con las pistas nuevas desde la posición que suena, sin cerrar la salida."""
         self._stem_paths = dict(stem_paths)
-        self._gains, self._meter_gains = dict(gains), dict(meter_gains)
+        self._gains, self._meter_gains, self._pans = dict(gains), dict(meter_gains), dict(pans or {})
         if self._proxy is not None:
             return None
         position = round(self.output.media_frame())
@@ -187,8 +191,9 @@ class MixHost:
             return None
         self._last_report = now
         seconds = self.output.media_frame(now) / self._sample_rate
-        levels = {name: 0.0 for name in self._stem_paths} | track_levels(self.output.take_peaks(), self._children_of)
-        return ("position", seconds, now, levels)
+        levels = {name: (0.0, 0.0) for name in self._stem_paths} | track_levels(self.output.take_peaks(),
+                                                                                self._children_of)
+        return ("position", seconds, now, levels, self.output.take_master_peaks())
 
     def close(self) -> None:
         self._unload()

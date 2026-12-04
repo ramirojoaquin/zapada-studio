@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from PySide6.QtCore import QEasingCurve, QObject, QPoint, QPropertyAnimation, QRect, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
-    QGraphicsOpacityEffect, QHBoxLayout, QInputDialog, QMenu, QMessageBox, QVBoxLayout, QWidget,
+    QGraphicsOpacityEffect, QHBoxLayout, QInputDialog, QMenu, QMessageBox, QSplitter, QVBoxLayout, QWidget,
 )
 
 from zapada import library, pipeline
@@ -26,6 +26,7 @@ from zapada.app.live_piano import LivePiano
 from zapada.app.markers_store import MarkersDocument
 from zapada.app.midi_render import MidiRenderer
 from zapada.app.mix_view import MixPlayer, MixSection
+from zapada.app.mixer_dock import DEFAULT_MIXER_HEIGHT
 from zapada.app.multitrack_section import MultitrackSection
 from zapada.app.wait_panel import WaitPanel
 from zapada.app.wait_session import MidiService, WaitSession
@@ -82,6 +83,7 @@ from zapada.work import WorkPaths, load_work
 logger = logging.getLogger(__name__)
 # El alto máximo de un widget en Qt (QWIDGETSIZE_MAX, que PySide6 no exporta).
 QWIDGET_MAX_SIZE = (1 << 24) - 1
+MIN_WORK_AREA_HEIGHT = 160
 
 REFRESH_INTERVAL_MS = 16
 POLL_INTERVAL_MS = 2000
@@ -265,8 +267,20 @@ class WorkView(QWidget):
         self.center_layout = QVBoxLayout(self.center)
         self.center_layout.setContentsMargins(0, 0, 0, 0)
         self.center_layout.setSpacing(0)
-        self.center_layout.addWidget(self.multitrack.view, 1)
-        self.center_layout.addWidget(self.stage, 1)
+        self.work_area = QWidget()
+        self.work_layout = QVBoxLayout(self.work_area)
+        self.work_layout.setContentsMargins(0, 0, 0, 0)
+        self.work_layout.setSpacing(0)
+        self.work_layout.addWidget(self.multitrack.view, 1)
+        self.work_layout.addWidget(self.stage, 1)
+        # Debajo de la multipista (o del escenario con una parte abierta) y arriba del transporte va el mezclador.
+        self.center_splitter = QSplitter(Qt.Orientation.Vertical)
+        self.center_splitter.setChildrenCollapsible(False)
+        self.center_splitter.addWidget(self.work_area)
+        self.center_splitter.addWidget(self.multitrack.dock)
+        self.center_splitter.setStretchFactor(0, 1)
+        self.center_splitter.setStretchFactor(1, 0)
+        self.center_layout.addWidget(self.center_splitter, 1)
         self.center_layout.addWidget(self.transport)
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -291,6 +305,14 @@ class WorkView(QWidget):
         transport.loop_clear_requested.connect(controller.clear_loop)
         transport.listening_requested.connect(self.request_listening_mode)
         transport.volume.volume_changed.connect(controller.set_volume)
+        dock = self.multitrack.dock
+        dock.set_master_volume(transport.volume.slider.value())
+        transport.volume.slider.valueChanged.connect(dock.set_master_volume)
+        dock.master_volume_changed.connect(transport.volume.slider.setValue)
+        dock.maximize_toggled.connect(self.set_mixer_maximized)
+        dock.close_requested.connect(lambda: self.set_mixer_open(False))
+        self.center_splitter.splitterMoved.connect(self._on_center_splitter_moved)
+        self.multitrack.view.mixer_toggled.connect(self.set_mixer_open)
         transport.volume.mute_toggled.connect(controller.set_muted)
         self.video.clicked.connect(controller.toggle_pause)
         self.video.double_clicked.connect(lambda: self.fullscreen_requested.emit(not self.is_fullscreen))
@@ -499,6 +521,8 @@ class WorkView(QWidget):
             "toggle_follow_playhead": lambda: self.multitrack.view.set_following(
                 not self.multitrack.view.is_following()),
             "show_whole_work": self.multitrack.view.show_whole_work,
+            "toggle_mixer": lambda: self.set_mixer_open(not self.view_settings.is_mixer_open),
+            "toggle_mixer_maximized": self.toggle_mixer_maximized,
             "export_video": self.open_export_dialog,
         })
         return actions
@@ -640,6 +664,8 @@ class WorkView(QWidget):
             "toggle_score": STAFF_VIEWER in self.stage.shown_viewers(),
             "toggle_split": len(self.stage.slots) > 1,
             "toggle_follow_playhead": self.multitrack.view.is_following(),
+            "toggle_mixer": self.view_settings.is_mixer_open,
+            "toggle_mixer_maximized": self.view_settings.is_mixer_maximized,
             "toggle_karaoke": KARAOKE_VIEWER in self.stage.shown_viewers(),
             "toggle_sidebar": not self.sidebar.is_collapsed(),
             "toggle_fullscreen": self.is_fullscreen,
@@ -1191,6 +1217,7 @@ class WorkView(QWidget):
         if not is_fullscreen:
             self._save_splitter_sizes()
         self.is_fullscreen = is_fullscreen
+        self._apply_mixer_layout()
         frame = self.stage.video_frame
         self.sidebar.setVisible(not is_fullscreen)
         self.overlay_timer.stop()
@@ -1312,11 +1339,60 @@ class WorkView(QWidget):
         else:
             view.setMinimumHeight(0)
             view.setMaximumHeight(QWIDGET_MAX_SIZE)
-        self.center_layout.setStretchFactor(view, 0 if is_open else 1)
+        self.work_layout.setStretchFactor(view, 0 if is_open else 1)
         view.setVisible(is_multitrack)
         self.stage.setVisible(not is_multitrack or is_open)
         self.mix.panel.set_lane_tracks(frozenset(section.contents) if is_multitrack else frozenset())
+        self._apply_mixer_layout()
         self._repaint_visuals()
+
+    # Mezclador acoplado: abajo de la multipista, con su altura y si está maximizado en view.json.
+
+    def is_mixer_shown(self) -> bool:
+        """El mezclador se ve con la multipista y fuera de la pantalla completa."""
+        return (self.view_settings.is_mixer_open and self.multitrack.is_multitrack() and not self.is_fullscreen)
+
+    def _apply_mixer_layout(self) -> None:
+        dock = self.multitrack.dock
+        is_shown = self.is_mixer_shown()
+        is_maximized = is_shown and self.view_settings.is_mixer_maximized
+        dock.setVisible(is_shown)
+        self.work_area.setVisible(not is_maximized)
+        dock.set_maximized(self.view_settings.is_mixer_maximized)
+        self.multitrack.view.set_mixer_open(self.view_settings.is_mixer_open)
+        if is_shown and not is_maximized:
+            total = max(self.center_splitter.height(), self.height() - self.transport.height())
+            height = min(max(self.view_settings.mixer_height or DEFAULT_MIXER_HEIGHT, dock.minimumHeight()),
+                         max(total - MIN_WORK_AREA_HEIGHT, dock.minimumHeight()))
+            self.center_splitter.setSizes([max(total - height, 0), height])
+
+    def set_mixer_open(self, is_open: bool) -> None:
+        if is_open == self.view_settings.is_mixer_open:
+            return
+        self.view_settings.is_mixer_open = is_open
+        if not is_open:
+            self.view_settings.is_mixer_maximized = False
+        self._apply_mixer_layout()
+        self._save_view_settings()
+        self.state_changed.emit()
+
+    def set_mixer_maximized(self, is_maximized: bool) -> None:
+        if is_maximized == self.view_settings.is_mixer_maximized and self.view_settings.is_mixer_open:
+            return
+        self.view_settings.is_mixer_open = self.view_settings.is_mixer_open or is_maximized
+        self.view_settings.is_mixer_maximized = is_maximized
+        self._apply_mixer_layout()
+        self._save_view_settings()
+        self.state_changed.emit()
+
+    def toggle_mixer_maximized(self) -> None:
+        self.set_mixer_maximized(not self.view_settings.is_mixer_maximized)
+
+    def _on_center_splitter_moved(self, _position: int, _index: int) -> None:
+        """Arrastrar el divisor guarda la altura del mezclador (con una demora, como los demás divisores)."""
+        if self.multitrack.dock.isVisible() and not self.view_settings.is_mixer_maximized:
+            self.view_settings.mixer_height = self.multitrack.dock.height()
+            self.split_save_timer.start()
 
     def open_part(self, track: str) -> None:
         """Abre una parte de la multipista (doble clic, Abrir o clic en la franja): su visor abajo y la franja arriba
@@ -1328,6 +1404,7 @@ class WorkView(QWidget):
         if not self.stage_slots.open_part(track):
             return
         self.open_part_track = track
+        self.view_settings.is_mixer_maximized = False
         self._apply_work_layout()
         self._save_view_settings()
         self.state_changed.emit()
@@ -1884,6 +1961,7 @@ class WorkView(QWidget):
             speed_percent=controller.independent_speed_percent, transpose=controller.transpose_semitones,
             is_coupled=controller.is_coupled,
             gains=None if controller.is_original_active() else controller.current_source_gains(),
+            pans={} if controller.is_original_active() else controller.current_source_pans(),
             roll_mode=self.stage.roll_mode, lookahead_seconds=self.falling.lookahead(),
             piano_sizes=(sizes[2], sizes[3]) if sizes else None, split_sizes=self.view_settings.split_sizes,
             tablature_instrument=self.tablature_instrument_id, sources=tuple(self._shown_sources()),

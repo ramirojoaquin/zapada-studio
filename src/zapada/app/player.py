@@ -5,6 +5,7 @@ import ctypes
 import locale
 import logging
 import time
+from dataclasses import replace
 from enum import Enum
 from pathlib import Path
 
@@ -28,9 +29,9 @@ from zapada.mix_pipeline import pitch_scale
 from zapada.curated_tracks import CuratedTracks, read_curated_tracks, record_curation_decision
 from zapada.mix_proxy import STAGE_ID as MIX_PROXY_STAGE, build_arguments, mix_source_paths, proxy_key
 from zapada.mix_state import (
-    GUIDE_SLIDER, MAX_GUIDE_PERCENT, MIN_GUIDE_PERCENT, NO_CURATION, MixHistory, MixPreset, MixState, PartMode,
-    TrackSettings, apply_preset, is_original_mix, load_mix_state, meter_gains, save_mix_state, source_gains,
-    volume_slider,
+    GUIDE_SLIDER, MAX_GUIDE_PERCENT, MAX_PAN_PERCENT, MIN_GUIDE_PERCENT, NO_CURATION, MixHistory, MixPreset, MixState, PartMode,
+    apply_preset, is_original_mix, load_mix_state, meter_gains, save_mix_state, source_gains,
+    pan_slider, source_pans, volume_slider, VOLUME_DECIMALS,
 )
 from zapada.stems import OTHERS_STEM, StemsManifest, read_manifest_or_none
 from zapada.work import WorkPaths, legacy_mix_proxies, mix_proxies, mix_proxy_path
@@ -244,6 +245,10 @@ class PlayerController(QObject):
     # sin proxy (el trabajo falló o se canceló).
     mix_state_changed = Signal(object)
     track_levels_changed = Signal(dict)
+    # El nivel por canal de cada pista, {pista: (izquierdo, derecho)}, y el de la salida general (izquierdo, derecho).
+    track_stereo_levels_changed = Signal(dict)
+    master_levels_changed = Signal(tuple)
+    levels_cleared = Signal()
     # Cambió la curación de Otros de la obra abierta (se recuperó, sacó, contestó o confirmó una unidad): las pistas
     # del panel se rearman con `curated_tracks()`.
     curation_changed = Signal()
@@ -376,7 +381,7 @@ class PlayerController(QObject):
         if self.is_mix_sounding:
             if is_paused:
                 self.track_mixer.send("play", False)
-                self.track_levels_changed.emit({name: 0.0 for name in self.mix_track_ids()})
+                self._clear_levels()
             else:
                 # La mezcla arranca donde quedó el reloj en la pausa (mpv lo llevó, cuadro a cuadro incluido).
                 self.track_mixer.send("seek", self.clock.now(), False)
@@ -764,7 +769,7 @@ class PlayerController(QObject):
         self.track_mixer.send("load", mix_source_paths(self._mix_paths, manifest, self._curated),
                               manifest.sample_rate, self._source_gains(),
                               (self.independent_speed_percent / 100, self.transpose_semitones, self.is_coupled),
-                              self._meter_gains())
+                              self._meter_gains(), self._source_pans())
 
     def _read_curation(self) -> None:
         """Lee la curación de Otros de la obra abierta (si tiene) y olvida el estado de las unidades que ya no existen.
@@ -839,17 +844,22 @@ class PlayerController(QObject):
 
     def set_track_gain(self, track_id: str, gain: float) -> None:
         """Volumen de una pista, de 0 a 1."""
-        percent = round(max(0.0, min(1.0, gain)) * 100)
-        self._change_track(track_id, lambda settings: TrackSettings(percent, settings.is_muted, settings.is_soloed),
+        percent = round(max(0.0, min(1.0, gain)) * 100, VOLUME_DECIMALS)
+        percent = int(percent) if percent.is_integer() else percent
+        self._change_track(track_id, lambda settings: replace(settings, volume_percent=percent),
                            slider=volume_slider(track_id))
 
+    def set_track_pan(self, track_id: str, pan: float) -> None:
+        """Panorama de una pista, de -1 (izquierda) a 1 (derecha); 0 es el centro."""
+        percent = round(max(-1.0, min(1.0, pan)) * MAX_PAN_PERCENT)
+        self._change_track(track_id, lambda settings: replace(settings, pan_percent=percent),
+                           slider=pan_slider(track_id))
+
     def set_track_muted(self, track_id: str, is_muted: bool) -> None:
-        self._change_track(track_id, lambda settings: TrackSettings(settings.volume_percent, is_muted,
-                                                                    settings.is_soloed))
+        self._change_track(track_id, lambda settings: replace(settings, is_muted=is_muted))
 
     def set_track_solo(self, track_id: str, is_solo: bool) -> None:
-        self._change_track(track_id, lambda settings: TrackSettings(settings.volume_percent, settings.is_muted,
-                                                                    is_solo))
+        self._change_track(track_id, lambda settings: replace(settings, is_soloed=is_solo))
 
     def apply_preset(self, preset: MixPreset) -> None:
         self._change_mix(apply_preset(self._mix_state, preset))
@@ -917,7 +927,8 @@ class PlayerController(QObject):
             manifest = read_manifest_or_none(self._mix_paths.stems_manifest_file)
             self.track_mixer.send("sources", mix_source_paths(self._mix_paths, manifest, self._curated),
                                   source_gains(changed, self._stem_names, self._curated_mix),
-                                  meter_gains(changed, self._stem_names, self._curated_mix))
+                                  meter_gains(changed, self._stem_names, self._curated_mix),
+                                  source_pans(changed, self._stem_names, self._curated_mix))
         self.curation_changed.emit()
         if changed == self._mix_state:
             if self._is_mix_loaded:
@@ -976,13 +987,20 @@ class PlayerController(QObject):
         if self._mix_paths is not None:
             self._save_timer.start()
         if self._is_mix_loaded:
-            self.track_mixer.send("gains", self._source_gains(), self._meter_gains())
+            self.track_mixer.send("gains", self._source_gains(), self._meter_gains(), self._source_pans())
             self._invalidate_stale_proxy()
         self._update_mix_engine()
         self.mix_state_changed.emit(state.copy())
 
     def _source_gains(self) -> dict[str, float]:
         return source_gains(self._mix_state, self._stem_names, self._curated_mix)
+
+    def _source_pans(self) -> dict[str, float]:
+        return source_pans(self._mix_state, self._stem_names, self._curated_mix)
+
+    def current_source_pans(self) -> dict[str, float]:
+        """El panorama de cada archivo de la mezcla de hoy (de -1 a 1; lo usan Optimizar y la exportación de video)."""
+        return self._source_pans()
 
     def current_source_gains(self) -> dict[str, float]:
         """Las ganancias de cada archivo de la mezcla de hoy (las que usa Optimizar y la exportación de video)."""
@@ -1098,7 +1116,7 @@ class PlayerController(QObject):
         if not self.is_mix_sounding:
             self.track_mixer.send("play", False)
             self.track_mixer.send("close")
-            self.track_levels_changed.emit({name: 0.0 for name in self.mix_track_ids()})
+            self._clear_levels()
 
     def _release_mix_hold(self) -> None:
         self._hold_timer.stop()
@@ -1106,13 +1124,24 @@ class PlayerController(QObject):
             self._is_waiting_for_restart = False
             self.track_mixer.send("hold", False)
 
-    def _on_mix_position(self, seconds: float, stamp: float, levels: dict) -> None:
+    def _clear_levels(self) -> None:
+        """Los vúmetros vuelven a cero (pausa, fin de la mezcla o cambio al audio original)."""
+        track_ids = self.mix_track_ids()
+        self.track_levels_changed.emit({name: 0.0 for name in track_ids})
+        self.track_stereo_levels_changed.emit({name: (0.0, 0.0) for name in track_ids})
+        self.master_levels_changed.emit((0.0, 0.0))
+        self.levels_cleared.emit()
+
+    def _on_mix_position(self, seconds: float, stamp: float, levels: dict, master: tuple) -> None:
         """Lo que informa el mezclador mientras suena: el reloj sigue a la mezcla, los vúmetros reciben el nivel de cada
         pista y, si el video quedó lejos, mpv salta a donde suena la mezcla."""
         if not self.is_mix_sounding or not self.clock.is_playing or self._is_waiting_for_restart:
             return
         self.clock.observe(seconds, stamp)
-        self.track_levels_changed.emit({name: float(levels.get(name, 0.0)) for name in self.mix_track_ids()})
+        stereo = {name: tuple(levels.get(name, (0.0, 0.0))) for name in self.mix_track_ids()}
+        self.track_levels_changed.emit({name: max(pair) for name, pair in stereo.items()})
+        self.track_stereo_levels_changed.emit(stereo)
+        self.master_levels_changed.emit(master)
         self._correct_video_drift(seconds, stamp)
 
     def video_drift(self, mix_seconds: float, stamp: float) -> float | None:
@@ -1141,7 +1170,7 @@ class PlayerController(QObject):
 
     def current_proxy_key(self) -> str:
         speed, pitch, is_coupled = self._proxy_audio()
-        return proxy_key(self._source_gains(), speed, pitch, is_coupled, self._manifest_stamp)
+        return proxy_key(self._source_gains(), speed, pitch, is_coupled, self._manifest_stamp, self._source_pans())
 
     def is_optimized(self) -> bool:
         """Suena el proxy de Optimizar (la mezcla ya renderizada) en lugar de la mezcla en vivo."""
@@ -1164,7 +1193,8 @@ class PlayerController(QObject):
             return True
         self._cancel_optimize_job()
         speed, pitch, is_coupled = self._proxy_audio()
-        arguments = build_arguments(self._mix_paths.root, path, speed, pitch, is_coupled, self._source_gains())
+        arguments = build_arguments(self._mix_paths.root, path, speed, pitch, is_coupled, self._source_gains(),
+                              self._source_pans())
         label = QCoreApplication.translate("Player", "Optimize the mix")
         self._optimize_key = key
         self._optimize_job = self._job_queue.enqueue(label, arguments, self._mix_paths.root, MIX_PROXY_STAGE)

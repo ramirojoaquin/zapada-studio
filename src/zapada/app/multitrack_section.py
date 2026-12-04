@@ -18,6 +18,7 @@ from zapada.app.keyboard import HandNoteIndex
 from zapada.app.lane_transcription import LaneNotes, LaneTranscription
 from zapada.app.lyrics_timeline import read_lyric_lines
 from zapada.app.mix_view import MixSection
+from zapada.app.mixer_dock import MixerDock
 from zapada.app.multitrack_canvas import LaneContent, LyricSyllable, build_lyric_syllables
 from zapada.app.multitrack_view import MultitrackView
 from zapada.app.player import PlayerController
@@ -147,6 +148,8 @@ class MultitrackSection(QObject):
         self.queue = queue
         self.view = MultitrackView(controller.clock)
         self.view.hide()
+        self.dock = MixerDock()
+        self.dock.hide()
         self.paths: WorkPaths | None = None
         self.lanes: list[Lane] = []
         self.contents: dict[str, LaneContent] = {}
@@ -172,6 +175,14 @@ class MultitrackSection(QObject):
         view.solo_toggled.connect(player.set_track_solo)
         view.volume_changed.connect(lambda track, percent: player.set_track_gain(track, percent / 100))
         view.mine_toggled.connect(self.set_mine)
+        view.pan_changed.connect(lambda track, percent: player.set_track_pan(track, percent / 100))
+        dock = self.dock
+        dock.mute_toggled.connect(player.set_track_muted)
+        dock.solo_toggled.connect(player.set_track_solo)
+        dock.volume_changed.connect(lambda track, percent: player.set_track_gain(track, percent / 100))
+        dock.pan_changed.connect(lambda track, percent: player.set_track_pan(track, percent / 100))
+        dock.mine_toggled.connect(self.set_mine)
+        dock.open_requested.connect(self.open_requested)
         view.open_requested.connect(self.open_requested)
         view.transcribe_requested.connect(self.transcribe_requested)
         view.seek_requested.connect(self.controller.seek)
@@ -179,6 +190,9 @@ class MultitrackSection(QObject):
         self.controller.duration_changed.connect(lambda _duration: self._on_duration_changed())
         player.mix_state_changed.connect(self._on_mix_state_changed)
         player.track_levels_changed.connect(self._on_levels_changed)
+        player.track_stereo_levels_changed.connect(self._on_stereo_levels_changed)
+        player.master_levels_changed.connect(self.dock.set_master_levels)
+        player.levels_cleared.connect(self._on_levels_cleared)
 
     # Obra ------------------------------------------------------------------------------------------------------
 
@@ -204,6 +218,7 @@ class MultitrackSection(QObject):
             self.lanes = []
         self.contents = {lane.track: self._build_content(lane) for lane in self.lanes}
         self.view.set_lanes(list(self.contents.values()))
+        self.dock.set_lanes(list(self.contents.values()))
         self._apply_timeline()
         self.refresh_transcriptions()
         for lane in self.lanes:
@@ -228,6 +243,7 @@ class MultitrackSection(QObject):
         self._peaks = {}
         self._notes = {}
         self.view.set_lanes([])
+        self.dock.set_lanes([])
         self.view.set_chords([], "")
 
     def _build_content(self, lane: Lane) -> LaneContent:
@@ -266,7 +282,12 @@ class MultitrackSection(QObject):
         content = self.contents.get(track)
         if content is not None:
             content.peaks = peaks
-            self.view.refresh_lanes()
+            self._refresh_lane_views()
+
+    def _refresh_lane_views(self) -> None:
+        """Las cabeceras de los carriles y las tiras del mezclador se redibujan juntas."""
+        self.view.refresh_lanes()
+        self.dock.refresh_lanes()
 
     def _on_peaks_failed(self, key: tuple, error: str) -> None:
         logger.error("Obra %s: no se pudo leer la onda de %s: %s", self.paths.root if self.paths else "", key[0], error)
@@ -284,7 +305,7 @@ class MultitrackSection(QObject):
             content.strums = data.strums
             if data.notes is not None:
                 self._notes[track] = data.notes
-        self.view.refresh_lanes()
+        self._refresh_lane_views()
         self._start_chords()
 
     def _start_chords(self) -> None:
@@ -302,7 +323,7 @@ class MultitrackSection(QObject):
             if track in self.contents:
                 self.contents[track].chords = spans
         self.view.set_chords(chords.chords, key_display_name(chords.key) if chords.key is not None else "")
-        self.view.refresh_lanes()
+        self._refresh_lane_views()
 
     # Estado de la transcripción --------------------------------------------------------------------------------
 
@@ -320,7 +341,7 @@ class MultitrackSection(QObject):
                 content.transcription = state
                 is_changed = True
         if is_changed:
-            self.view.refresh_lanes()
+            self._refresh_lane_views()
 
     # Mezcla ----------------------------------------------------------------------------------------------------
 
@@ -343,11 +364,15 @@ class MultitrackSection(QObject):
         for track in self.contents:
             settings = track_settings(state, track)
             self.view.set_lane_mix(track, settings.is_muted, settings.is_soloed, settings.volume_percent,
-                                   track == mine)
+                                   track == mine, settings.pan_percent)
+            self.dock.set_lane_mix(track, settings.is_muted, settings.is_soloed, settings.volume_percent,
+                                   settings.pan_percent, track == mine)
             header = self.view.headers.get(track)
             if header is not None:
-                for widget in (header.mute_button, header.solo_button, header.volume, header.mine_switch):
+                for widget in (header.mute_button, header.solo_button, header.volume, header.pan,
+                               header.mine_switch):
                     widget.setEnabled(track in present)
+        self.dock.set_available(present)
         player = self.mix.player
         self.view.set_audible(set(audible_tracks(self.mix.tree, player.current_source_gains(),
                                                  player.current_meter_gains())), mine or "",
@@ -362,3 +387,22 @@ class MultitrackSection(QObject):
             if node.id in self.contents:
                 shown[node.id] = max(float(levels.get(child.id, 0.0)) for child in walk((node,)))
         self.view.set_levels(shown)
+
+    def _on_levels_cleared(self) -> None:
+        self.view.reset_levels()
+        self.dock.reset_levels()
+
+    def _on_stereo_levels_changed(self, levels: dict) -> None:
+        """Los vúmetros estéreo de las cabeceras y de las tiras del mezclador; una madre muestra el mayor de cada canal
+        entre el suyo y el de sus hijas."""
+        if not self.view.isVisible() and not self.dock.isVisible():
+            return
+        shown = {}
+        for node in walk(self.mix.tree):
+            if node.id in self.contents:
+                pairs = [levels.get(child.id, (0.0, 0.0)) for child in walk((node,))]
+                shown[node.id] = (max(pair[0] for pair in pairs), max(pair[1] for pair in pairs))
+        if self.view.isVisible():
+            self.view.set_stereo_levels(shown)
+        if self.dock.isVisible():
+            self.dock.set_levels(shown)

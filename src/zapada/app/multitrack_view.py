@@ -16,7 +16,7 @@ from collections.abc import Sequence
 
 import numpy as np
 from PySide6.QtCore import QSize, Qt, Signal
-from PySide6.QtGui import QFontMetrics, QMouseEvent
+from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import (
     QBoxLayout, QFrame, QHBoxLayout, QLabel, QScrollBar, QSlider, QSizePolicy, QToolButton, QVBoxLayout, QWidget,
 )
@@ -26,6 +26,7 @@ from zapada.app.clock import PlaybackClock
 from zapada.app.controls import ChipButton, ElidedLabel, IconButton
 from zapada.app.icons import icon
 from zapada.app.live_text import bind_call, bind_text, bind_tooltip, translate
+from zapada.app.mixer_controls import ChannelMeter, PanControl
 from zapada.app.multitrack_canvas import (
     DEFAULT_LANE_HEIGHT, FITTED_MIN_LANE_HEIGHT, MAX_LANE_HEIGHT, MIN_LANE_HEIGHT, RULER_BARS_HEIGHT,
     STRIP_LANE_HEIGHT, ZOOM_BUTTON_FACTOR, LaneContent, MultitrackCanvas,
@@ -33,6 +34,7 @@ from zapada.app.multitrack_canvas import (
 from zapada.app.panels import make_caption
 from zapada.app.play_along import ToggleSwitch
 from zapada.app.reset_default import enable_reset_on_right_click
+from zapada.app.transport import shortcut_tip
 from zapada.app.tracks_panel import MUTE_SOLO_SIZE, TrackVolume, make_toggle_letter
 from zapada.multitrack import ChordSpan
 
@@ -43,6 +45,7 @@ LANE_ICON_SIZE = 18
 STRIP_ICON_SIZE = 12
 STRIP_BUTTON_SIZE = QSize(18, 13)
 COLOR_BAR_WIDTH = 3
+PAN_WIDTH = 44
 LANE_HEIGHT_SLIDER_WIDTH = 110
 OPEN_BUTTON_HEIGHT = 20
 # Con poco alto (el panel de trabajos abierto) la franja se achica hasta estos carriles y se desplaza.
@@ -55,6 +58,7 @@ class LaneHeader(QFrame):
     mute_toggled = Signal(str, bool)
     solo_toggled = Signal(str, bool)
     volume_changed = Signal(str, int)
+    pan_changed = Signal(str, int)
     mine_toggled = Signal(str, bool)
     open_requested = Signal(str)
     clicked = Signal(str)
@@ -93,6 +97,9 @@ class LaneHeader(QFrame):
         self.solo_button = make_toggle_letter(lambda: translate("TracksPanel", "S", "solo"), "SoloButton",
                                               lambda: translate("TracksPanel", "Solo: hear only the soloed tracks"))
         self.volume = TrackVolume(lane.color)
+        self.pan = PanControl()
+        self.pan.setFixedWidth(PAN_WIDTH)
+        self.meter = ChannelMeter(bar_width=3)
         self.mine_switch = ToggleSwitch()
         self.mine_label = QLabel()
         self.mine_label.setObjectName("LaneMine")
@@ -108,6 +115,7 @@ class LaneHeader(QFrame):
         second_line.addWidget(self.mute_button)
         second_line.addWidget(self.solo_button)
         second_line.addWidget(self.volume)
+        second_line.addWidget(self.pan)
         second_line.addStretch(1)
         second_line.addWidget(self.mine_switch)
         second_line.addWidget(self.mine_label)
@@ -123,9 +131,11 @@ class LaneHeader(QFrame):
         layout.addWidget(self.icon_label)
         layout.addLayout(self.lines, 1)
         layout.setAlignment(self.lines, Qt.AlignmentFlag.AlignVCenter)
+        layout.addWidget(self.meter)
         self.mute_button.toggled.connect(lambda checked: self.mute_toggled.emit(self.track, checked))
         self.solo_button.toggled.connect(lambda checked: self.solo_toggled.emit(self.track, checked))
         self.volume.volume_changed.connect(lambda value: self.volume_changed.emit(self.track, value))
+        self.pan.value_changed.connect(lambda value: self.pan_changed.emit(self.track, value))
         self.mine_switch.toggled.connect(lambda checked: self.mine_toggled.emit(self.track, checked))
         self.open_button.clicked.connect(lambda: self.open_requested.emit(self.track))
         self.set_layout_mode(DEFAULT_LANE_HEIGHT, False)
@@ -160,10 +170,14 @@ class LaneHeader(QFrame):
     def full_width(self) -> int:
         """El ancho que pide la cabecera en 2 líneas para que el nombre y el instrumento entren enteros al lado de
         Abrir (sin importar si ahora está compacta o en la franja)."""
-        texts = sum(QFontMetrics(label.font()).horizontalAdvance(label.text()) + 1
-                    for label in (self.name_label, self.instrument_label))
+        self.ensurePolished()
+        texts = self.name_label.sizeHint().width() + self.instrument_label.sizeHint().width()
         first_line = texts + self.open_button.sizeHint().width() + 2 * theme.SPACE_1
-        return COLOR_BAR_WIDTH + LANE_ICON_SIZE + 4 + 3 * theme.SPACE_2 + first_line
+        second = (self.mute_button.width() + self.solo_button.width() + self.volume.minimumSizeHint().width()
+                  + PAN_WIDTH + self.mine_switch.sizeHint().width() + self.mine_label.sizeHint().width()
+                  + 5 * theme.SPACE_1)
+        return (COLOR_BAR_WIDTH + LANE_ICON_SIZE + 4 + 4 * theme.SPACE_2 + self.meter.minimumWidth()
+                + max(first_line, second))
 
     @staticmethod
     def _reset_hint(widget: QWidget) -> str:
@@ -190,9 +204,11 @@ class LaneHeader(QFrame):
             button.setFixedSize(button_size)
         self.volume.set_compact(is_strip)
         self.volume.setVisible(is_strip or not is_compact)
+        self.pan.setVisible(not is_strip and not is_compact)
+        self.meter.setVisible(not is_strip)
         self._set_flag("strip", is_strip)
 
-    def apply(self, is_muted: bool, is_soloed: bool, volume_percent: int, is_mine: bool) -> None:
+    def apply(self, is_muted: bool, is_soloed: bool, volume_percent: int, is_mine: bool, pan_percent: int = 0) -> None:
         for button, value in ((self.mute_button, is_muted), (self.solo_button, is_soloed),
                               (self.mine_switch, is_mine)):
             button.blockSignals(True)
@@ -201,6 +217,7 @@ class LaneHeader(QFrame):
         self.mine_switch.update()
         self.volume.set_volume(volume_percent)
         self.volume.slider.setEnabled(not is_muted)
+        self.pan.set_value(pan_percent)
         self.name_label.setProperty("dimmed", is_muted)
         self.name_label.style().polish(self.name_label)
         self._set_flag("mine", is_mine)
@@ -247,8 +264,10 @@ class MultitrackView(QWidget):
     mute_toggled = Signal(str, bool)
     solo_toggled = Signal(str, bool)
     volume_changed = Signal(str, int)
+    pan_changed = Signal(str, int)
     mine_toggled = Signal(str, bool)
     open_requested = Signal(str)
+    mixer_toggled = Signal(bool)
     transcribe_requested = Signal(str)
     seek_requested = Signal(float)
     loop_requested = Signal(float, float)
@@ -336,6 +355,8 @@ class MultitrackView(QWidget):
                                       tooltip=lambda: translate("Multitrack",
                                                                 "The lanes follow the playhead while it plays"))
         self.follow_chip.setChecked(True)
+        self.mixer_chip = ChipButton(lambda: translate("Multitrack", "Mixer"), "ph.faders",
+                                    lambda: shortcut_tip("toggle_mixer"), is_checkable=True)
         layout = QHBoxLayout(bar)
         layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_2, theme.SPACE_1)
         layout.setSpacing(theme.SPACE_2)
@@ -350,16 +371,20 @@ class MultitrackView(QWidget):
         layout.addWidget(self.zoom_label)
         layout.addWidget(self.zoom_in_button)
         layout.addWidget(self.follow_chip)
+        layout.addWidget(self.mixer_chip)
         self.height_slider.valueChanged.connect(self._on_height_slider)
         self.zoom_in_button.clicked.connect(lambda: self.canvas.zoom(ZOOM_BUTTON_FACTOR))
         self.zoom_out_button.clicked.connect(lambda: self.canvas.zoom(1 / ZOOM_BUTTON_FACTOR))
         self.follow_chip.toggled.connect(self._on_follow_toggled)
+        self.mixer_chip.toggled.connect(self.mixer_toggled)
         enable_reset_on_right_click(self.height_slider, lambda: self.set_lane_height(DEFAULT_LANE_HEIGHT),
                                     f"{DEFAULT_LANE_HEIGHT} px")
         enable_reset_on_right_click(self.zoom_in_button, self.show_whole_work,
                                     lambda: translate("Multitrack", "the whole work"))
         enable_reset_on_right_click(self.zoom_out_button, self.show_whole_work,
                                     lambda: translate("Multitrack", "the whole work"))
+        enable_reset_on_right_click(self.mixer_chip, lambda: self.mixer_chip.setChecked(False),
+                                    lambda: translate("Multitrack", "closed"))
         enable_reset_on_right_click(self.follow_chip, lambda: self.follow_chip.setChecked(True),
                                     lambda: translate("Multitrack", "on"))
         return bar
@@ -406,6 +431,7 @@ class MultitrackView(QWidget):
         header.mute_toggled.connect(self.mute_toggled)
         header.solo_toggled.connect(self.solo_toggled)
         header.volume_changed.connect(self.volume_changed)
+        header.pan_changed.connect(self.pan_changed)
         header.mine_toggled.connect(self.mine_toggled)
         header.open_requested.connect(self.open_requested)
         header.clicked.connect(self._on_header_clicked)
@@ -438,10 +464,11 @@ class MultitrackView(QWidget):
         self.canvas.loop = loop
         self.canvas.update()
 
-    def set_lane_mix(self, track: str, is_muted: bool, is_soloed: bool, volume_percent: int, is_mine: bool) -> None:
+    def set_lane_mix(self, track: str, is_muted: bool, is_soloed: bool, volume_percent: int, is_mine: bool,
+                     pan_percent: int = 0) -> None:
         header = self.headers.get(track)
         if header is not None:
-            header.apply(is_muted, is_soloed, volume_percent, is_mine)
+            header.apply(is_muted, is_soloed, volume_percent, is_mine, pan_percent)
 
     def set_audible(self, tracks: set[str], mine_track: str, guide_percent: int | None = None) -> None:
         """Qué carriles suenan (los otros se atenúan) y cuál toca la persona (tinte y rótulo). `guide_percent` es
@@ -454,6 +481,15 @@ class MultitrackView(QWidget):
     def set_levels(self, levels: dict[str, float]) -> None:
         for track, header in self.headers.items():
             header.volume.meter.set_level(levels.get(track, 0.0))
+
+    def set_stereo_levels(self, levels: dict[str, tuple[float, float]]) -> None:
+        for track, header in self.headers.items():
+            header.meter.set_levels(*levels.get(track, (0.0, 0.0)))
+
+    def reset_levels(self) -> None:
+        """Señal explícita de parada del reproductor: los vúmetros vuelven a cero sin caer poco a poco."""
+        for header in self.headers.values():
+            header.meter.reset()
 
     def set_strip(self, is_strip: bool, open_track: str = "") -> None:
         """Con una parte abierta, la franja: una fila fina por carril con la abierta resaltada."""
@@ -521,6 +557,12 @@ class MultitrackView(QWidget):
         self.canvas.set_scroll(0)
         self.show_whole_work()
         self._relayout()
+
+    def set_mixer_open(self, is_open: bool) -> None:
+        """El botón Mezclador sigue al estado del mezclador (sin señal)."""
+        self.mixer_chip.blockSignals(True)
+        self.mixer_chip.setChecked(is_open)
+        self.mixer_chip.blockSignals(False)
 
     def is_following(self) -> bool:
         return self.follow_chip.isChecked()

@@ -110,6 +110,7 @@ class MixOutput:
         self._retired: list = []
         self._gain = 1.0
         self._target_gain = 1.0
+        self._master_peaks = np.zeros(OUTPUT_CHANNELS, dtype=np.float32)
         # Ancla de lo que se oye: (muestra de la obra, instante monotónico en que suena, velocidad). La primera es la
         # del arranque tras el último corte: antes de ese instante todavía no suena nada nuevo.
         self._heard: tuple[float, float, float] | None = None
@@ -245,6 +246,13 @@ class MixOutput:
         with self._lock:
             return self._pipeline.take_peaks()
 
+    def take_master_peaks(self) -> tuple[float, float]:
+        """Pico de la salida por canal (izquierdo, derecho) desde la última lectura, para el vúmetro general."""
+        with self._lock:
+            left, right = (float(value) for value in self._master_peaks)
+            self._master_peaks[:] = 0.0
+        return left, right
+
     def media_frame(self, monotonic: float | None = None) -> float:
         """Muestra de la obra que se oye en el instante `monotonic`: la del último bloque entregado, corrida por el
         tiempo que falta para que ese bloque suene (lo que informa PortAudio) o el que pasó desde entonces."""
@@ -295,6 +303,7 @@ class MixOutput:
                 out[:, written:] = self._pipeline.read(frame_count - written) * envelope
                 self._gain = self._target_gain
                 self._was_sounding = True
+                np.maximum(self._master_peaks, np.abs(out).max(axis=1), out=self._master_peaks)
             else:
                 self._was_sounding = False
         outdata[:] = out.T

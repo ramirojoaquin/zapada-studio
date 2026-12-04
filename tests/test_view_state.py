@@ -110,7 +110,7 @@ def test_los_visores_del_escenario_y_su_proporcion_van_y_vuelven(tmp_path):
     document = json.loads(path.read_text(encoding="utf-8"))
     assert document["stage"] == {"slots": [{"viewer": "tablature", "part": "bass"}, {"viewer": "piano", "part": ""}],
                                  "split_sizes": [420, 300], "tablature_instrument": "", "viewer_options": {},
-                                 "multitrack": {"open_part": ""}}
+                                 "multitrack": {"open_part": "", "mixer": {"open": False, "height": 0, "maximized": False}}}
     assert read_view_file(path) == settings
 
 
@@ -119,7 +119,8 @@ def test_la_parte_abierta_de_la_multipista_va_y_vuelve_dentro_del_escenario(tmp_
     settings = ViewSettings(open_part_track="guitar")
     write_view_file(path, settings)
     document = json.loads(path.read_text(encoding="utf-8"))
-    assert document["stage"]["multitrack"] == {"open_part": "guitar"}
+    assert document["stage"]["multitrack"] == {"open_part": "guitar",
+                                               "mixer": {"open": False, "height": 0, "maximized": False}}
     assert "multitrack" not in document
     assert read_view_file(path).open_part_track == "guitar"
 
@@ -278,3 +279,22 @@ def test_una_opcion_invalida_de_bateria_voz_o_pentagrama_es_un_error_explicito(t
     with pytest.raises(ViewStateError) as raised:
         read_view_file(path)
     assert raised.value.info.code == "view-field-invalid"
+
+
+def test_el_mezclador_acoplado_va_y_vuelve_y_un_archivo_viejo_lo_abre_cerrado(tmp_path):
+    path = tmp_path / "view.json"
+    settings = ViewSettings(is_mixer_open=True, mixer_height=260, is_mixer_maximized=True)
+    write_view_file(path, settings)
+    assert read_view_file(path) == settings
+    path.write_text(json.dumps({"version": 1, "stage": {"multitrack": {"open_part": "guitar"}}}), encoding="utf-8")
+    old = read_view_file(path)
+    assert (old.is_mixer_open, old.mixer_height, old.is_mixer_maximized) == (False, 0, False)
+
+
+def test_un_valor_invalido_del_mezclador_es_un_error_explicito(tmp_path):
+    path = tmp_path / "view.json"
+    for mixer in ({"open": "si"}, {"height": -5}, {"height": True}, {"maximized": 1}, 3):
+        path.write_text(json.dumps({"version": 1, "stage": {"multitrack": {"mixer": mixer}}}), encoding="utf-8")
+        with pytest.raises(ViewStateError) as raised:
+            read_view_file(path)
+        assert raised.value.info.code == "view-field-invalid"

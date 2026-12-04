@@ -22,8 +22,15 @@ DEFAULT_GUIDE_PERCENT = 20
 MIN_GUIDE_PERCENT = 5
 MAX_GUIDE_PERCENT = 50
 FULL_VOLUME_PERCENT = 100
+# Decimales del volumen de una pista: el fader del mezclador baja hasta -60 dB sin saltos entre 0 y 1 %.
+VOLUME_DECIMALS = 4
+# Panorama de una pista: de -100 (todo a la izquierda) a 100 (todo a la derecha); 0 es el centro.
+MAX_PAN_PERCENT = 100
 # Diferencia de ganancia por debajo de la cual una fuente curada no suma nada.
 GAIN_EPSILON = 1e-9
+# Una fuente curada con panorama distinto del de su base suena como dos términos sobre el mismo archivo: el suyo y el
+# de su base restado, con la clave de la fuente más este sufijo (`base_term`).
+BASE_TERM_SUFFIX = "#base"
 # Deshacer del mezclador (TRK-04): cuántos cambios guarda la sesión, y en cuánto tiempo los pasos seguidos de un mismo
 # deslizador (el volumen de una pista, el nivel de la guía) cuentan como un solo cambio.
 MIX_HISTORY_LIMIT = 100
@@ -49,9 +56,10 @@ class MixPreset(StrEnum):
 
 @dataclass
 class TrackSettings:
-    volume_percent: int = FULL_VOLUME_PERCENT
+    volume_percent: int | float = FULL_VOLUME_PERCENT
     is_muted: bool = False
     is_soloed: bool = False
+    pan_percent: int = 0
 
     def is_default(self) -> bool:
         return self == TrackSettings()
@@ -87,7 +95,8 @@ class MixState:
     def to_payload(self) -> dict:
         return {
             "version": MIX_VERSION,
-            "tracks": {name: {"volume": settings.volume_percent, "muted": settings.is_muted, "soloed": settings.is_soloed}
+            "tracks": {name: {"volume": settings.volume_percent, "muted": settings.is_muted, "soloed": settings.is_soloed,
+                                     "pan": settings.pan_percent}
                        for name, settings in self.tracks.items()},
             "expanded": list(self.expanded),
             "your_part": {"enabled": self.is_your_part_enabled, "track": self.your_part.track,
@@ -103,6 +112,13 @@ def _checked_percent(value: object, low: int, high: int, field_name: str) -> int
     return value
 
 
+def _checked_volume(value: object, field_name: str) -> int | float:
+    """El volumen de una pista: entero (versiones anteriores) o decimal, de 0 a 100."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= FULL_VOLUME_PERCENT:
+        raise CodedError("mix-state-invalid", f"{field_name}={value!r} fuera de 0 a {FULL_VOLUME_PERCENT}")
+    return value
+
+
 def read_mix_state(document: dict) -> MixState:
     """El estado guardado en obra.json; sin la clave `mix` (obras anteriores) vale el estado por omisión."""
     raw = document.get("mix")
@@ -113,9 +129,9 @@ def read_mix_state(document: dict) -> MixState:
     tracks = {}
     for name, value in dict(raw.get("tracks", {})).items():
         tracks[str(name)] = TrackSettings(
-            volume_percent=_checked_percent(value.get("volume", FULL_VOLUME_PERCENT), 0, FULL_VOLUME_PERCENT,
-                                            f"tracks.{name}.volume"),
-            is_muted=bool(value.get("muted", False)), is_soloed=bool(value.get("soloed", False)))
+            volume_percent=_checked_volume(value.get("volume", FULL_VOLUME_PERCENT), f"tracks.{name}.volume"),
+            is_muted=bool(value.get("muted", False)), is_soloed=bool(value.get("soloed", False)),
+            pan_percent=_checked_percent(value.get("pan", 0), -MAX_PAN_PERCENT, MAX_PAN_PERCENT, f"tracks.{name}.pan"))
     part = raw.get("your_part", {})
     try:
         mode = PartMode(part.get("mode", PartMode.MUTED.value))
@@ -137,9 +153,9 @@ def read_mix_state(document: dict) -> MixState:
 
 
 def sound_of(state: MixState) -> tuple:
-    """Lo que deshacer devuelve: M, S y volumen de cada pista y Yo toco (switch, parte, modo y nivel de la guía). Las
+    """Lo que deshacer devuelve: M, S, volumen y panorama de cada pista y Yo toco (switch, parte, modo y nivel de la guía). Las
     familias abiertas o subdivididas son de la vista y no cuentan."""
-    tracks = {name: (settings.volume_percent, settings.is_muted, settings.is_soloed)
+    tracks = {name: (settings.volume_percent, settings.is_muted, settings.is_soloed, settings.pan_percent)
               for name, settings in state.tracks.items() if not settings.is_default()}
     part = state.your_part
     return (tracks, state.is_your_part_enabled, part.track, part.mode, part.guide_percent, part.instrument)
@@ -156,6 +172,11 @@ def with_sound_of(state: MixState, source: MixState) -> MixState:
 
 # Los deslizadores cuyos pasos seguidos se juntan en uno de la historia: el volumen de cada pista y el nivel de la guía.
 GUIDE_SLIDER = "guide"
+
+
+def pan_slider(track_id: str) -> str:
+    """El deslizador del panorama de una pista, para juntar sus pasos seguidos en un solo cambio de la historia."""
+    return f"pan:{track_id}"
 
 
 def volume_slider(track_id: str) -> str:
@@ -322,6 +343,11 @@ class _MixRules:
         return self.level(name) if self.is_audible(name) else 0.0
 
 
+def base_term(source: str) -> str:
+    """Clave del término que resta la base de una fuente curada (ganancia negativa y panorama de la base)."""
+    return source + BASE_TERM_SUFFIX
+
+
 def source_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
                  curated: CuratedMix = NO_CURATION) -> dict[str, float]:
     """Ganancia de cada archivo de pista en la mezcla.
@@ -333,7 +359,9 @@ def source_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
 
     Las unidades curadas de Otros suman su archivo con la diferencia entre su ganancia y la de su madre (puede ser
     negativa: silenciar el saxo lo resta de Otros); una cabeza plegada suma la diferencia entre la pista SW donde se
-    pliega y Otros. Con todo en su valor esas diferencias son 0."""
+    pliega y Otros. Con todo en su valor esas diferencias son 0. Si la fuente tiene un panorama distinto del de su
+    base, la diferencia no alcanza (el panorama de la unidad tiene que sonar aunque baje su ganancia): suma su ganancia
+    propia y su base se resta aparte, en `base_term`."""
     rules = _MixRules(state, stem_names, curated)
     children_of = present_children(stem_names)
     parent_of = {child: parent for parent, children in children_of.items() for child in children}
@@ -348,16 +376,80 @@ def source_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
         for child in children:
             gains[child] = rules.level(name) * rules.level(child) if uses_children and rules.is_audible(child, name) \
                 else 0.0
-    if not rules.units:
-        return gains
+    for name, term in _curated_terms(rules, gains, _effective_pans(rules, stem_names, curated)).items():
+        if term.pan == term.base_pan:
+            gains[name] = _difference(term.gain, term.base_gain)
+        else:
+            gains[name] = term.gain
+            gains[base_term(name)] = -term.base_gain
+    return gains
+
+
+def _clamped_pan(percent: int) -> float:
+    return max(-MAX_PAN_PERCENT, min(MAX_PAN_PERCENT, percent)) / MAX_PAN_PERCENT
+
+
+@dataclass(frozen=True)
+class _CuratedTerm:
+    """Lo que una fuente curada suma sobre su base: su ganancia y panorama menos los de la base."""
+
+    gain: float
+    base_gain: float
+    pan: float
+    base_pan: float
+
+
+def _effective_pans(rules: _MixRules, stem_names: list[str] | tuple[str, ...],
+                    curated: CuratedMix) -> dict[str, float]:
+    """Panorama con que suena cada pista y cada fuente curada: una hija o una unidad suma el suyo al de su madre."""
+    parent_of = {child: parent for parent, children in present_children(stem_names).items() for child in children}
+    pans: dict[str, float] = {}
+    for name in stem_names:
+        parent = parent_of.get(name)
+        pans[name] = _clamped_pan(rules.settings(name).pan_percent + (rules.settings(parent).pan_percent
+                                                                       if parent else 0))
+    if OTHERS_STEM not in stem_names:
+        return pans
     for unit in rules.units:
-        parent = curated.parents[unit]
-        parent_gain = gains[OTHERS_STEM] if parent == OTHERS_STEM else rules.unit_gain(parent)
-        gains[unit] = _difference(rules.unit_gain(unit), parent_gain)
+        pans[unit] = _unit_pan(rules, curated, pans, unit)
     for head, target in curated.folds.items():
         if target in stem_names:
-            gains[head] = _difference(rules.own_gain(target), gains[OTHERS_STEM])
-    return gains
+            pans[head] = pans[target]
+    return pans
+
+
+def _unit_pan(rules: _MixRules, curated: CuratedMix, pans: dict[str, float], unit: str) -> float:
+    if unit not in pans:
+        base = curated.parents[unit]
+        base_pan = _unit_pan(rules, curated, pans, base) if base in curated.parents else pans[base]
+        pans[unit] = max(-1.0, min(1.0, base_pan + _clamped_pan(rules.settings(unit).pan_percent)))
+    return pans[unit]
+
+
+def _curated_terms(rules: _MixRules, gains: dict[str, float], pans: dict[str, float]) -> dict[str, _CuratedTerm]:
+    """Cada unidad curada de Otros y cada cabeza plegada con su ganancia y su panorama y los de su base."""
+    terms: dict[str, _CuratedTerm] = {}
+    for unit in rules.units:
+        base = rules.curated.parents[unit]
+        base_gain = gains[OTHERS_STEM] if base == OTHERS_STEM else rules.unit_gain(base)
+        terms[unit] = _CuratedTerm(rules.unit_gain(unit), base_gain, pans[unit], pans[base])
+    for head, target in rules.curated.folds.items():
+        if target in rules.stem_names and OTHERS_STEM in rules.stem_names:
+            terms[head] = _CuratedTerm(rules.own_gain(target), gains[OTHERS_STEM], pans[head], pans[OTHERS_STEM])
+    return terms
+
+
+def source_pans(state: MixState, stem_names: list[str] | tuple[str, ...],
+                curated: CuratedMix = NO_CURATION) -> dict[str, float]:
+    """Panorama de cada archivo de pista, de -1 (izquierda) a 1 (derecha). Una hija suma su panorama al de su madre y
+    una unidad curada al de su base. Una fuente curada con panorama distinto del de su base suma además el término que
+    resta la base (`base_term`) con el panorama de ella."""
+    rules = _MixRules(state, stem_names, curated)
+    pans = _effective_pans(rules, stem_names, curated)
+    for name, term in _curated_terms(rules, source_gains(state, stem_names, curated), pans).items():
+        if term.pan != term.base_pan:
+            pans[base_term(name)] = term.base_pan
+    return pans
 
 
 def _difference(gain: float, base: float) -> float:
@@ -377,4 +469,7 @@ def meter_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
 def is_original_mix(state: MixState, stem_names: list[str] | tuple[str, ...],
                     curated: CuratedMix = NO_CURATION) -> bool:
     """Todo suena como en la grabación: entonces se reproduce el audio original, no la suma de pistas (TRK-05)."""
-    return not stem_names or source_gains(state, stem_names, curated) == source_gains(MixState(), stem_names, curated)
+    if not stem_names:
+        return True
+    is_centered = not any(source_pans(state, stem_names, curated).values())
+    return is_centered and source_gains(state, stem_names, curated) == source_gains(MixState(), stem_names, curated)

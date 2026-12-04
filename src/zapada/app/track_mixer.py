@@ -46,7 +46,7 @@ class TrackMixer(QObject):
     loaded = Signal(float)
     failed = Signal(object)
     opened = Signal(float)
-    position_reported = Signal(float, float, dict)
+    position_reported = Signal(float, float, dict, tuple)
     ended = Signal()
     _replied = Signal(object)
 

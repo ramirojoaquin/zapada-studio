@@ -11,7 +11,7 @@ from zapada.curated_tracks import CuratedTracks, read_curated_tracks, record_cur
 from zapada.errors import CodedError
 from zapada.mix_state import (
     GUIDE_SLIDER, NO_CURATION, MixHistory, MixPreset, MixState, PartMode, TrackSettings, apply_preset, load_mix_state,
-    meter_gains, save_mix_state, source_gains, volume_slider,
+    meter_gains, save_mix_state, source_gains, pan_slider, volume_slider,
 )
 from zapada.stems import read_manifest_or_none
 from zapada.track_tree import active_preset
@@ -21,6 +21,9 @@ from zapada.work import WorkPaths
 class FakeMixPlayer(QObject):
     mix_state_changed = Signal(object)
     track_levels_changed = Signal(dict)
+    track_stereo_levels_changed = Signal(dict)
+    master_levels_changed = Signal(tuple)
+    levels_cleared = Signal()
     curation_changed = Signal()
     mix_edited = Signal()
     optimize_invalidated = Signal()
@@ -124,6 +127,10 @@ class FakeMixPlayer(QObject):
     def set_track_gain(self, track_id: str, gain: float) -> None:
         self._track(track_id).volume_percent = round(gain * 100)
         self._changed("set_track_gain", track_id, gain, slider=volume_slider(track_id))
+
+    def set_track_pan(self, track_id: str, pan: float) -> None:
+        self._track(track_id).pan_percent = round(pan * 100)
+        self._changed("set_track_pan", track_id, pan, slider=pan_slider(track_id))
 
     def set_track_muted(self, track_id: str, is_muted: bool) -> None:
         self._track(track_id).is_muted = is_muted

@@ -5,11 +5,13 @@ Sin Qt. Todas las pistas se leen con el mismo índice de muestra, así que una b
 ganancia se rampa en unos milisegundos para que un M, un S o un volumen no haga clic."""
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 import numpy as np
 
 from zapada.errors import CodedError
+from zapada.mix_state import base_term
 
 # Rampa de los cambios de ganancia: corta para que el cambio se oiga al instante, larga para no hacer clic.
 GAIN_RAMP_SECONDS = 0.01
@@ -89,42 +91,83 @@ def open_sources(stem_paths: dict[str, str], sample_rate: int) -> dict[str, Stem
     return sources
 
 
+def pan_gains(pan: float, is_mono: bool) -> tuple[float, float]:
+    """Ganancia de (izquierda, derecha) de una pista con panorama `pan` de -1 (izquierda) a 1 (derecha).
+
+    Pista mono: ley de potencia constante (L = raíz de 2 por coseno, R = raíz de 2 por seno, con ángulo de 0 a 90
+    grados); la potencia L al cuadrado más R al cuadrado vale 2 en todo el recorrido, y en el centro ambos canales
+    valen 1, así que un panorama en 0 no cambia la mezcla. Pista estéreo: balance, el canal del lado contrario baja
+    con el coseno y el del mismo lado queda en 1."""
+    pan = max(-1.0, min(1.0, pan))
+    if is_mono:
+        angle = (pan + 1.0) * math.pi / 4.0
+        return math.sqrt(2.0) * math.cos(angle), math.sqrt(2.0) * math.sin(angle)
+    reduction = math.cos(abs(pan) * math.pi / 2.0)
+    return (1.0, reduction) if pan < 0.0 else (reduction, 1.0)
+
+
+def _terms(sources: dict[str, StemSource]) -> list[tuple[str, StemSource, bool]]:
+    """Los términos de la mezcla: cada fuente y, aparte, el que resta la base de una fuente curada (`base_term`)."""
+    return [term for name, source in sources.items()
+            for term in ((name, source, False), (base_term(name), source, True))]
+
+
 def render_block(sources: dict[str, StemSource], gains: dict[str, float], start_frame: int, frame_count: int,
                  previous_gains: dict[str, float] | None = None, ramp_frames: int = 0,
-                 peaks: dict[str, float] | None = None, meter_gains: dict[str, float] | None = None) -> np.ndarray:
-    """Suma de las pistas en [start_frame, start_frame + frame_count). Si hay ganancias anteriores, cada pista se
-    rampa de la anterior a la nueva en ramp_frames muestras y el resto del bloque queda en la ganancia nueva. Una
-    ganancia negativa resta la pista (una unidad curada que se calla dentro de Otros). Con `peaks`, guarda ahí el pico
-    de cada pista que se lee, el máximo entre lo que tenía y este bloque, con su ganancia o, si está en `meter_gains`,
-    con la ganancia con que se oye (la de una unidad curada, que suena por diferencia)."""
+                 peaks: dict[str, tuple[float, float]] | None = None, meter_gains: dict[str, float] | None = None,
+                 pans: dict[str, float] | None = None, previous_pans: dict[str, float] | None = None) -> np.ndarray:
+    """Suma de las pistas en [start_frame, start_frame + frame_count). Si hay ganancias o panoramas anteriores, cada
+    canal de cada pista se rampa del valor anterior al nuevo en ramp_frames muestras y el resto del bloque queda en el
+    nuevo. Una ganancia negativa resta la pista (una unidad curada que se calla dentro de Otros). `pans` es el
+    panorama de cada pista (`pan_gains`); sin él, o en 0, la pista suena centrada. Con `peaks`, guarda ahí el pico de
+    cada canal (izquierdo, derecho) de cada pista que se lee, el máximo entre lo que tenía y este bloque, ya con
+    su ganancia y su panorama o, si está en `meter_gains`, con la ganancia con que se oye (la de una unidad curada,
+    que suena por diferencia)."""
     mix = np.zeros((2, frame_count), dtype=np.float32)
-    ramp = np.ones(frame_count, dtype=np.float32)
-    if previous_gains is None or ramp_frames <= 0:
+    if previous_gains is None and previous_pans is None or ramp_frames <= 0:
         ramp_frames = 0
-    for name, source in sources.items():
+    for name, source, is_base_term in _terms(sources):
         target = gains.get(name, 0.0)
         before = previous_gains.get(name, target) if previous_gains is not None else target
         if target == 0.0 and before == 0.0:
             continue
+        pan_target = pans.get(name, 0.0) if pans is not None else 0.0
+        pan_before = previous_pans.get(name, pan_target) if previous_pans is not None else pan_target
+        is_mono = source.channels == 1
+        left_target, right_target = pan_gains(pan_target, is_mono)
+        left_before, right_before = pan_gains(pan_before, is_mono)
         block = source.read(start_frame, frame_count)
-        if before == target or ramp_frames == 0:
-            mix += block * target
+        if (before == target and pan_before == pan_target) or ramp_frames == 0:
+            mix += block * np.array([[left_target], [right_target]], dtype=np.float32) * target
         else:
             ramp_length = min(ramp_frames, frame_count)
-            curve = np.linspace(before, target, ramp_length, dtype=np.float32)
-            envelope = np.concatenate([curve, np.full(frame_count - ramp_length, target, dtype=np.float32)])
+            envelope = np.empty((2, frame_count), dtype=np.float32)
+            envelope[0, :ramp_length] = np.linspace(before * left_before, target * left_target, ramp_length)
+            envelope[1, :ramp_length] = np.linspace(before * right_before, target * right_target, ramp_length)
+            envelope[0, ramp_length:] = target * left_target
+            envelope[1, ramp_length:] = target * right_target
             mix += block * envelope
-        if peaks is not None and frame_count > 0:
-            scale = abs(meter_gains[name]) if meter_gains and name in meter_gains else max(abs(before), abs(target))
-            peaks[name] = max(peaks.get(name, 0.0), float(np.max(np.abs(block))) * scale)
+        if peaks is not None and frame_count > 0 and not is_base_term:
+            if meter_gains and name in meter_gains:
+                scale_left = scale_right = abs(meter_gains[name])
+                scale_left *= left_target
+                scale_right *= right_target
+            else:
+                scale_left = max(abs(before * left_before), abs(target * left_target))
+                scale_right = max(abs(before * right_before), abs(target * right_target))
+            peak_left, peak_right = np.abs(block).max(axis=1)
+            old_left, old_right = peaks.get(name, (0.0, 0.0))
+            peaks[name] = (max(old_left, float(peak_left) * scale_left), max(old_right, float(peak_right) * scale_right))
     return mix
 
 
-def track_levels(source_peaks: dict[str, float], children_of: dict[str, list[str]]) -> dict[str, float]:
-    """Nivel de cada pista para los vúmetros, de 0 a 1: el pico de su archivo, y para una madre que suena por sus
-    hijas, el mayor de ellas."""
-    levels = {name: min(1.0, peak) for name, peak in source_peaks.items()}
+def track_levels(source_peaks: dict[str, tuple[float, float]],
+                 children_of: dict[str, list[str]]) -> dict[str, tuple[float, float]]:
+    """Nivel de cada pista para los vúmetros, de 0 a 1 por canal (izquierdo, derecho): el pico de su archivo, y para
+    una madre que suena por sus hijas, el mayor de ellas en cada canal."""
+    levels = {name: (min(1.0, left), min(1.0, right)) for name, (left, right) in source_peaks.items()}
     for parent, children in children_of.items():
-        if levels.get(parent, 0.0) == 0.0:
-            levels[parent] = max((levels.get(child, 0.0) for child in children), default=0.0)
+        if levels.get(parent, (0.0, 0.0)) == (0.0, 0.0):
+            levels[parent] = (max((levels.get(child, (0.0, 0.0))[0] for child in children), default=0.0),
+                              max((levels.get(child, (0.0, 0.0))[1] for child in children), default=0.0))
     return levels

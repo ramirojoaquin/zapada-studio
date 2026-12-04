@@ -263,3 +263,12 @@ def test_view_only_changes_are_not_steps_and_the_history_has_a_limit():
     while history.undo(state) is not None:
         undone += 1
     assert undone == 3
+
+
+def test_a_fractional_volume_round_trips_and_integers_from_older_files_still_load():
+    state = MixState(tracks={"voz": TrackSettings(0.1234), "bajo": TrackSettings(60)})
+    assert read_mix_state({"mix": state.to_payload()}) == state
+    assert read_mix_state({"mix": {"version": 1, "tracks": {"voz": {"volume": 45}}}}).tracks["voz"].volume_percent == 45
+    for invalid in (100.5, -0.1, True, "50"):
+        with pytest.raises(CodedError):
+            read_mix_state({"mix": {"version": 1, "tracks": {"voz": {"volume": invalid}}}})
