@@ -1191,17 +1191,17 @@
     <message>
         <location filename="../song_viewer_options.py" line="60"/>
         <source>Kit</source>
-        <translation type="unfinished"></translation>
+        <translation>Kit</translation>
     </message>
     <message>
         <location filename="../song_viewer_options.py" line="61"/>
         <source>Show the drum kit lighting up with each hit</source>
-        <translation type="unfinished"></translation>
+        <translation>Muestra la batería que se enciende con cada golpe</translation>
     </message>
     <message>
         <location filename="../song_viewer_options.py" line="64"/>
         <source>On</source>
-        <translation type="unfinished">Encendido</translation>
+        <translation>Encendido</translation>
     </message>
     <message>
         <location filename="../song_viewer_options.py" line="74"/>
@@ -6211,7 +6211,7 @@ Detalle: {error}</translation>
     <message>
         <location filename="../shortcuts.py" line="123"/>
         <source>Show or hide the drum kit</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar u ocultar la batería</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="125"/>
