@@ -93,15 +93,16 @@ def test_gain_change_is_ramped_without_a_step(tmp_path):
 def test_render_reports_the_peak_of_each_source_with_its_gain(tmp_path):
     write_tone(tmp_path / "a.wav", 220.0, 2000)
     sources = {"a": StemSource("a", tmp_path / "a.wav", SAMPLE_RATE)}
-    peaks: dict[str, float] = {}
+    peaks: dict[str, tuple[float, float]] = {}
     render_block(sources, {"a": 0.5}, 0, 1000, peaks=peaks)
-    assert peaks["a"] == pytest.approx(0.125, abs=1e-3)
+    assert peaks["a"] == pytest.approx((0.125, 0.125), abs=1e-3)
     sources["a"].close()
 
 
 def test_track_levels_clamp_and_give_a_parent_the_loudest_child():
-    levels = track_levels({"drums": 0.0, "kick": 0.4, "snare": 1.7, "bass": 0.2}, {"drums": ["kick", "snare"]})
-    assert levels == {"drums": 1.0, "kick": 0.4, "snare": 1.0, "bass": 0.2}
+    levels = track_levels({"drums": (0.0, 0.0), "kick": (0.4, 0.1), "snare": (1.7, 0.3), "bass": (0.2, 0.2)},
+                          {"drums": ["kick", "snare"]})
+    assert levels == {"drums": (1.0, 0.3), "kick": (0.4, 0.1), "snare": (1.0, 0.3), "bass": (0.2, 0.2)}
 
 
 def test_open_sources_closes_what_it_opened_when_one_fails(tmp_path):

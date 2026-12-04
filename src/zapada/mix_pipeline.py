@@ -142,7 +142,8 @@ class MixPipeline:
 
     def __init__(self, sources: dict[str, StemSource], sample_rate: int, total_frames: int,
                  speed: float = 1.0, pitch_semitones: int = 0, is_coupled: bool = False,
-                 gains: dict[str, float] | None = None, meter_gains: dict[str, float] | None = None) -> None:
+                 gains: dict[str, float] | None = None, meter_gains: dict[str, float] | None = None,
+                 pans: dict[str, float] | None = None) -> None:
         self.sources = sources
         self.sample_rate = sample_rate
         self.total_frames = total_frames
@@ -152,10 +153,12 @@ class MixPipeline:
         # Las ganancias iniciales valen desde la primera muestra, sin rampa.
         self.gains = {name: 1.0 if gains is None else float(gains.get(name, 0.0)) for name in sources}
         self.meter_gains = dict(meter_gains or {})
+        self.pans = {name: float((pans or {}).get(name, 0.0)) for name in sources}
         self._previous_gains: dict[str, float] | None = None
+        self._previous_pans: dict[str, float] | None = None
         self._ramp_frames = max(1, int(GAIN_RAMP_SECONDS * sample_rate))
         self._fade_frames = max(1, int(SEEK_FADE_SECONDS * sample_rate))
-        self._peaks: dict[str, float] = {}
+        self._peaks: dict[str, tuple[float, float]] = {}
         self._loop: tuple[int, int] | None = None
         self._is_loop_armed = False
         self._input_frame = 0
@@ -181,11 +184,15 @@ class MixPipeline:
         for source in self.sources.values():
             source.close()
 
-    def set_gains(self, gains: dict[str, float], meter_gains: dict[str, float] | None = None) -> None:
-        """Ganancias efectivas de cada pista (de mix_state.source_gains) y, para los vúmetros de las unidades curadas,
-        la ganancia con que se oyen (mix_state.meter_gains). Se rampan en el próximo bloque."""
+    def set_gains(self, gains: dict[str, float], meter_gains: dict[str, float] | None = None,
+                  pans: dict[str, float] | None = None) -> None:
+        """Ganancias efectivas de cada pista (de mix_state.source_gains), para los vúmetros de las unidades curadas la
+        ganancia con que se oyen (mix_state.meter_gains) y el panorama de cada pista (mix_state.source_pans). Se rampan
+        en el próximo bloque."""
         self._previous_gains = dict(self.gains)
+        self._previous_pans = dict(self.pans)
         self.gains = {name: float(gains.get(name, 0.0)) for name in self.sources}
+        self.pans = {name: float((pans or {}).get(name, 0.0)) for name in self.sources}
         self.meter_gains = dict(meter_gains or {})
 
     def set_audio(self, speed: float, pitch_semitones: int, is_coupled: bool) -> None:
@@ -248,8 +255,8 @@ class MixPipeline:
             position = start + (position - start) % (end - start)
         return min(float(self.total_frames), position)
 
-    def take_peaks(self) -> dict[str, float]:
-        """Pico de cada pista desde la última lectura (para los vúmetros)."""
+    def take_peaks(self) -> dict[str, tuple[float, float]]:
+        """Pico de cada pista, por canal (izquierdo, derecho), desde la última lectura (para los vúmetros)."""
         peaks, self._peaks = self._peaks, {}
         return peaks
 
@@ -258,8 +265,9 @@ class MixPipeline:
         count = min(self._stage.wanted_input(), end - self._input_frame)
         block = render_block(self.sources, self.gains, self._input_frame, count,
                              previous_gains=self._previous_gains, ramp_frames=self._ramp_frames, peaks=self._peaks,
-                             meter_gains=self.meter_gains)
+                             meter_gains=self.meter_gains, pans=self.pans, previous_pans=self._previous_pans)
         self._previous_gains = None
+        self._previous_pans = None
         self._stage.feed(block)
         self._input_frame += count
         if self._is_loop_armed and self._input_frame >= self._loop[1]:
@@ -319,7 +327,7 @@ class ProxyPipeline:
         self._loop = bounds if bounds is not None and bounds[1] > bounds[0] else None
         self._is_loop_armed = self._loop is not None and self._frame < self._loop[1]
 
-    def take_peaks(self) -> dict[str, float]:
+    def take_peaks(self) -> dict[str, tuple[float, float]]:
         return {}
 
     def read(self, frame_count: int) -> np.ndarray:

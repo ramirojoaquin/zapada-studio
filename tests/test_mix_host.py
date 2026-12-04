@@ -57,10 +57,11 @@ def test_playing_reports_the_heard_position_and_the_levels(host):
     host.handle(("seek", 1.0, False))
     host.handle(("play", True))
     time.sleep(0.3)
-    name, seconds, stamp, levels = wait_for_report(host)
+    name, seconds, stamp, levels, master = wait_for_report(host)
     assert name == "position"
     assert seconds == pytest.approx(1.0 + (stamp - time.monotonic()) + 0.3, abs=0.15)
-    assert levels["vocals"] > 0.05 and levels["bass"] == 0.0
+    assert max(levels["vocals"]) > 0.05 and levels["bass"] == (0.0, 0.0)
+    assert max(master) > 0.05
     assert host.handle(("close",))[0] == "closed"
 
 
@@ -101,8 +102,8 @@ def test_switching_to_a_proxy_keeps_the_position(host, tmp_path):
     assert host.output.media_frame() == pytest.approx(2.0 * RATE, abs=2)
     host.handle(("play", True))
     time.sleep(0.2)
-    name, seconds, _stamp, levels = wait_for_report(host)
-    assert seconds > 2.0 and not any(levels.values())
+    name, seconds, _stamp, levels, _master = wait_for_report(host)
+    assert seconds > 2.0 and not any(any(pair) for pair in levels.values())
     host.handle(("proxy", None, 1.0))
     host.report(time.monotonic())
     assert open_stretcher_count() == 1
@@ -123,3 +124,17 @@ def test_serve_answers_through_the_pipe_and_ends_on_shutdown(tmp_path):
     thread.join(5)
     assert not thread.is_alive()
     assert open_stretcher_count() == 0
+
+
+def test_a_panned_track_sounds_on_one_channel_in_the_levels(host):
+    host.handle(("gains", {"vocals": 1.0, "bass": 0.0, "guitar": 0.0}, {}, {"vocals": -1.0}))
+    host.handle(("open",))
+    host.handle(("play", True))
+    time.sleep(0.3)
+    wait_for_report(host)
+    time.sleep(0.2)
+    _name, _seconds, _stamp, levels, master = wait_for_report(host)
+    left, right = levels["vocals"]
+    assert left > 0.05 and right == pytest.approx(0.0, abs=1e-6)
+    assert master[0] > 0.05 and master[1] == pytest.approx(0.0, abs=1e-6)
+    host.handle(("close",))

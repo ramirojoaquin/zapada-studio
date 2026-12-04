@@ -174,7 +174,7 @@ def test_the_video_follows_the_mix_after_seeks(mix_player, qtbot):
         qtbot.wait(450)
         reports = []
 
-        def collect(seconds: float, stamp: float, _levels: dict) -> None:
+        def collect(seconds: float, stamp: float, _levels: dict, _master: tuple) -> None:
             reports.append((seconds, stamp))
 
         controller.track_mixer.position_reported.connect(collect)
@@ -202,7 +202,7 @@ def test_pause_and_resume_keep_the_mix_where_the_clock_is(mix_player, qtbot):
     controller.resume()
     with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=3000) as report:
         pass
-    seconds, stamp, _levels = report.args
+    seconds, stamp, _levels, _master = report.args
     assert seconds - (time.monotonic() - stamp) == pytest.approx(paused_at + 1.0, abs=0.15)
 
 
@@ -213,7 +213,7 @@ def test_the_loop_reaches_the_mix(mix_player, qtbot):
     controller.seek(2.0)
     controller.resume()
     positions = []
-    controller.track_mixer.position_reported.connect(lambda seconds, _stamp, _levels: positions.append(seconds))
+    controller.track_mixer.position_reported.connect(lambda seconds, _stamp, _levels, _master: positions.append(seconds))
     qtbot.wait(2500)
     assert positions and all(1.9 <= seconds <= 3.05 for seconds in positions[3:])
 

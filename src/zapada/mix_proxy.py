@@ -8,7 +8,7 @@ pistas), así un proxy nunca suena con otra configuración. El render usa el mis
 velocidad.
 
 Uso (lo encola la app como trabajo de CPU): python -m zapada.mix_proxy <carpeta-obra> --output <archivo>
---speed 0.8 --pitch 0 [--coupled] --gain voces=1.0 --gain bajo=0.5 ..."""
+--speed 0.8 --pitch 0 [--coupled] --gain voces=1.0 --gain bajo=0.5 ... [--pan voces=-0.3 ...]"""
 from __future__ import annotations
 
 import argparse
@@ -42,15 +42,19 @@ GAIN_DIGITS = 4
 
 
 def proxy_key(gains: dict[str, float], speed: float, pitch_semitones: int, is_coupled: bool,
-              manifest_stamp: int) -> str:
-    """Clave de la configuración: ganancias (redondeadas), velocidad, transposición, modo y la fecha del manifiesto."""
+              manifest_stamp: int, pans: dict[str, float] | None = None) -> str:
+    """Clave de la configuración: ganancias (redondeadas), panoramas (solo los que no están al centro, así las claves
+    de las mezclas sin panorama no cambian), velocidad, transposición, modo y la fecha del manifiesto."""
     payload = {"gains": {name: round(gain, GAIN_DIGITS) for name, gain in sorted(gains.items())},
                "speed": round(speed, 6), "pitch": pitch_semitones, "coupled": is_coupled, "stems": manifest_stamp}
+    off_center = {name: round(pan, GAIN_DIGITS) for name, pan in sorted((pans or {}).items()) if pan != 0.0}
+    if off_center:
+        payload["pans"] = off_center
     return hashlib.sha1(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()[:KEY_LENGTH]
 
 
 def build_arguments(work_root: Path, output: Path, speed: float, pitch_semitones: int, is_coupled: bool,
-                    gains: dict[str, float]) -> list[str]:
+                    gains: dict[str, float], pans: dict[str, float] | None = None) -> list[str]:
     """Argumentos de run.sh para encolar el render."""
     arguments = [STAGE_ID, str(work_root), "--output", str(output), "--speed", repr(speed),
                  "--pitch", str(pitch_semitones)]
@@ -58,6 +62,9 @@ def build_arguments(work_root: Path, output: Path, speed: float, pitch_semitones
         arguments.append("--coupled")
     for name, gain in sorted(gains.items()):
         arguments += ["--gain", f"{name}={gain!r}"]
+    for name, pan in sorted((pans or {}).items()):
+        if pan != 0.0:
+            arguments += ["--pan", f"{name}={pan!r}"]
     return arguments
 
 
@@ -73,9 +80,10 @@ def mix_source_paths(paths: WorkPaths, manifest: StemsManifest, curated: Curated
 
 
 def parse_gain(text: str) -> tuple[str, float]:
+    """Un `pista=valor` de --gain o de --pan."""
     name, separator, value = text.partition("=")
     if not separator or not name:
-        raise argparse.ArgumentTypeError(f"ganancia inválida: {text!r} (se espera pista=valor)")
+        raise argparse.ArgumentTypeError(f"valor inválido: {text!r} (se espera pista=valor)")
     return name, float(value)
 
 
@@ -84,7 +92,7 @@ class RenderCancelled(Exception):
 
 
 def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: int, is_coupled: bool,
-                 gains: dict[str, float], reporter: ProgressReporter) -> None:
+                 gains: dict[str, float], reporter: ProgressReporter, pans: dict[str, float] | None = None) -> None:
     """Renderiza la mezcla a un temporal junto a `output` y lo renombra al terminar; un corte no deja nada a medias."""
     import soundfile
 
@@ -93,7 +101,8 @@ def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: i
     sources = open_sources(mix_source_paths(paths, manifest, read_curated_tracks(paths.curation_file)),
                            manifest.sample_rate)
     total = max((source.frames for source in sources.values()), default=0)
-    pipeline = MixPipeline(sources, manifest.sample_rate, total, speed, pitch_semitones, is_coupled, gains)
+    pipeline = MixPipeline(sources, manifest.sample_rate, total, speed, pitch_semitones, is_coupled, gains,
+                          pans=pans)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_name(f".{output.name}.part")
     total_seconds = total / manifest.sample_rate
@@ -134,6 +143,7 @@ def main(arguments: list[str] | None = None) -> int:
     parser.add_argument("--pitch", type=int, default=0)
     parser.add_argument("--coupled", action="store_true")
     parser.add_argument("--gain", type=parse_gain, action="append", default=[])
+    parser.add_argument("--pan", type=parse_gain, action="append", default=[])
     options = parser.parse_args(arguments)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     signal.signal(signal.SIGTERM, _raise_cancelled)
@@ -142,7 +152,7 @@ def main(arguments: list[str] | None = None) -> int:
     reporter.start(RENDER_STEP)
     try:
         render_proxy(options.work_root, options.output, options.speed, options.pitch, options.coupled,
-                     dict(options.gain), reporter)
+                     dict(options.gain), reporter, dict(options.pan))
     except RenderCancelled:
         logger.info("Render del proxy cancelado: %s", options.output)
         return 1

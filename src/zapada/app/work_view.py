@@ -1884,6 +1884,7 @@ class WorkView(QWidget):
             speed_percent=controller.independent_speed_percent, transpose=controller.transpose_semitones,
             is_coupled=controller.is_coupled,
             gains=None if controller.is_original_active() else controller.current_source_gains(),
+            pans={} if controller.is_original_active() else controller.current_source_pans(),
             roll_mode=self.stage.roll_mode, lookahead_seconds=self.falling.lookahead(),
             piano_sizes=(sizes[2], sizes[3]) if sizes else None, split_sizes=self.view_settings.split_sizes,
             tablature_instrument=self.tablature_instrument_id, sources=tuple(self._shown_sources()),

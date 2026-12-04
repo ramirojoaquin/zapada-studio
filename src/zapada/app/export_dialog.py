@@ -61,6 +61,7 @@ class ExportContext:
     transpose: int
     is_coupled: bool
     gains: dict[str, float] | None
+    pans: dict[str, float]
     roll_mode: str
     lookahead_seconds: float
     piano_sizes: tuple[int, int] | None
@@ -342,7 +343,7 @@ class ExportDialog(QDialog):
             has_background_video=self.video_check.isChecked() and context.has_video,
             start_seconds=loop[0] if loop else None, end_seconds=loop[1] if loop else None,
             speed=context.speed_percent / 100, pitch_semitones=context.transpose, is_coupled=context.is_coupled,
-            gains=context.gains, is_original_audio=context.gains is None, language=context.language,
+            gains=context.gains, pans=context.pans or None, is_original_audio=context.gains is None, language=context.language,
             karaoke_style=context.karaoke_style)
 
     def accept(self) -> None:

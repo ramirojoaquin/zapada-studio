@@ -84,14 +84,16 @@ def test_render_writes_the_stretched_mix_and_reports_progress(tmp_path):
 def test_arguments_round_trip_through_the_command_line(tmp_path, monkeypatch, capsys):
     paths = make_mix_work(tmp_path / "obra", seconds=1.0)
     output = tmp_path / "proxy.flac"
-    arguments = build_arguments(paths.root, output, 1.25, -2, True, {"vocals": 0.3, "bass": 1.0, "guitar": 0.0})
+    arguments = build_arguments(paths.root, output, 1.25, -2, True, {"vocals": 0.3, "bass": 1.0, "guitar": 0.0},
+                                {"vocals": -0.5, "bass": 0.0})
     assert arguments[0] == mix_proxy.STAGE_ID
     captured = {}
     monkeypatch.setattr(mix_proxy, "render_proxy", lambda *values: captured.setdefault("values", values))
     assert mix_proxy.main(arguments[1:]) == 0
-    work_root, target, speed, pitch, is_coupled, gains, _reporter = captured["values"]
+    work_root, target, speed, pitch, is_coupled, gains, _reporter, pans = captured["values"]
     assert (work_root, target, speed, pitch, is_coupled) == (paths.root, output, 1.25, -2, True)
     assert gains == {"vocals": 0.3, "bass": 1.0, "guitar": 0.0}
+    assert pans == {"vocals": -0.5}
     assert '"event": "done"' in capsys.readouterr().out
 
 
@@ -120,3 +122,22 @@ def test_cancelling_removes_the_half_written_file(tmp_path):
         time.sleep(0.05)
     assert not output.exists()
     assert not list(output.parent.glob(".*.part"))
+
+
+def test_the_key_changes_with_the_pan_but_not_when_everything_is_centered():
+    base = proxy_key({"a": 1.0}, 0.8, 0, False, 1)
+    assert proxy_key({"a": 1.0}, 0.8, 0, False, 1, {"a": 0.0}) == base
+    assert proxy_key({"a": 1.0}, 0.8, 0, False, 1, {"a": 0.3}) != base
+    assert proxy_key({"a": 1.0}, 0.8, 0, False, 1, {"a": 0.3}) != proxy_key({"a": 1.0}, 0.8, 0, False, 1, {"a": -0.3})
+
+
+def test_the_rendered_proxy_honors_the_pan(tmp_path):
+    paths = make_mix_work(tmp_path / "obra", seconds=2.0)
+    output = tmp_path / "proxies" / "obra-mix-pan.flac"
+    reporter = ProgressReporter(io.StringIO())
+    reporter.start(mix_proxy.RENDER_STEP)
+    render_proxy(paths.root, output, 1.0, 0, False, {"vocals": 1.0, "bass": 0.0, "guitar": 0.0}, reporter,
+                 {"vocals": -1.0})
+    audio, _rate = soundfile.read(str(output), dtype="float32")
+    assert np.max(np.abs(audio[RATE // 2:, 0])) > 0.1
+    assert np.max(np.abs(audio[RATE // 2:, 1])) < 1e-3
