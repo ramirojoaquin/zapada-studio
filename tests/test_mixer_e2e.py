@@ -442,3 +442,24 @@ def test_a_part_open_in_a_work_with_video_keeps_the_video_frame(qtbot, window, b
     click(header(window, "bass").open_button)
     qtbot.waitUntil(lambda: work_view.stage.isVisible() and work_view.open_part_track == "bass", timeout=5000)
     assert work_view.stage.video_frame.isVisible()
+
+
+def test_the_fader_handle_at_0_db_leaves_the_scale_readable(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    open_mixer(qtbot, window)
+    for fader in (strip(window, "bass").fader, dock(window).master.fader):
+        assert fader.label_right() + fader.TICK_GAP <= fader.tick_left()
+        assert fader.tick_left() + fader.TICK_LENGTH < fader.GROOVE_X - fader.HANDLE_WIDTH // 2
+        fader.set_value(100)
+        image = fader.grab().toImage()
+        handle_left = fader.GROOVE_X - fader.HANDLE_WIDTH // 2
+        background = image.pixelColor(0, 0)
+        scale_pixels = [image.pixelColor(x, y) for y in range(image.height()) for x in range(0, handle_left - 1)]
+        assert sum(pixel != background for pixel in scale_pixels) > 0
+        top, bottom = fader._track_bounds()
+        zero_row = range(max(bottom - round((bottom - top)) - 6, 0), bottom - (bottom - top) + 6)
+        marks = [x for x in range(fader.tick_left(), fader.tick_left() + fader.TICK_LENGTH)
+                 if any(image.pixelColor(x, y) != background for y in zero_row)]
+        assert len(marks) == fader.TICK_LENGTH
+        text = [x for x in range(0, fader.label_right()) if any(image.pixelColor(x, y) != background for y in zero_row)]
+        assert text
