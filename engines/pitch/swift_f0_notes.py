@@ -19,7 +19,7 @@ from swift_f0 import FMAX, FMIN, FRAME_PERIOD, SAMPLE_RATE, PitchResult, SwiftF0
 
 from zapada.errors import CodedError
 from zapada.model_downloads import file_sha256
-from zapada.pitch_tracking import build_frame_curve, notes_to_events, search_band
+from zapada.pitch_tracking import build_frame_curve, notes_to_events, search_band, shift_voicing
 from zapada.progress import ProgressReporter
 
 ENGINE = "swift-f0"
@@ -68,7 +68,10 @@ def track_pitch(detector: SwiftF0, audio: np.ndarray, low: int | None, high: int
 
 
 def find_events(frames: PitchResult) -> list[dict]:
-    notes = [(note.start, note.end, note.pitch_hz) for note in segment_notes(frames)]
+    """Las notas de la segmentación de SwiftF0, con la confianza corrida al umbral de voz de las notas
+    (`pitch_tracking.NOTE_VOICING_THRESHOLD`); la curva de las voces sigue con la calibración de SwiftF0."""
+    shifted = PitchResult(frames.timestamps, frames.pitch_hz, shift_voicing(frames.confidence), frames.loudness_db)
+    notes = [(note.start, note.end, note.pitch_hz) for note in segment_notes(shifted)]
     return notes_to_events(notes, frames.timestamps, frames.loudness_db)
 
 
