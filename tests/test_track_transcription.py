@@ -254,7 +254,7 @@ def test_a_guitar_track_keeps_its_chords(tmp_path):
     write_played(paths.stems_dir / "guitar.flac", engine.events, dbfs=-25.0)
     entry = transcribe_track(paths.root, "guitar", "guitar", ProgressReporter(io.StringIO()), engine)
     assert entry["mode"] == "polyphonic" and entry["notes"] == 3
-    assert entry["engine"] == "transkun" and entry["engine_version"] == "2.0.1"
+    assert entry["engine"] == "basic-pitch" and entry["engine_version"] == "0.4.0"
 
 
 @pytest.mark.parametrize("tracks, track, instrument, code", [
