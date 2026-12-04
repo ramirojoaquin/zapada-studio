@@ -62,6 +62,8 @@ class ChannelStrip(QFrame):
         super().__init__(parent)
         self.lane = lane
         self.track = lane.track
+        self._is_muted = False
+        self._is_available = True
         self.setObjectName("ChannelStrip")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.setFixedWidth(STRIP_WIDTH)
@@ -171,15 +173,18 @@ class ChannelStrip(QFrame):
             button.setChecked(value)
             button.blockSignals(False)
         self.fader.set_value(volume_percent)
-        self.fader.setEnabled(not is_muted)
+        self._is_muted = is_muted
+        self.fader.setEnabled(self._is_available and not is_muted)
         self.pan.set_value(pan_percent)
         self.pan_label.setText(pan_text(pan_percent))
         self.name_label.setProperty("dimmed", is_muted)
         self.name_label.style().polish(self.name_label)
 
     def set_available(self, is_available: bool) -> None:
-        for widget in (self.mute_button, self.solo_button, self.fader, self.pan, self.mine_button):
+        self._is_available = is_available
+        for widget in (self.mute_button, self.solo_button, self.pan, self.mine_button):
             widget.setEnabled(is_available)
+        self.fader.setEnabled(is_available and not self._is_muted)
 
 
 class MasterStrip(QFrame):

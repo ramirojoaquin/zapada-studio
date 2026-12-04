@@ -262,3 +262,15 @@ def test_zero_levels_while_playing_decay_softly_and_only_the_stop_signal_resets_
     player.levels_cleared.emit()
     assert max(tile.meter.shown()) == 0.0 and max(dock(window).master.meter.shown()) == 0.0
     assert max(header(window, "bass").meter.shown()) == 0.0
+
+
+def test_the_strip_fader_stays_disabled_while_muted_like_the_lane_slider(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    open_mixer(qtbot, window)
+    tile = strip(window, "bass")
+    click(tile.mute_button)
+    assert not tile.fader.isEnabled() and not header(window, "bass").volume.slider.isEnabled()
+    window.work_view.multitrack._on_mix_state_changed(state(window))
+    assert not tile.fader.isEnabled() and not header(window, "bass").volume.slider.isEnabled()
+    click(tile.mute_button)
+    assert tile.fader.isEnabled() and header(window, "bass").volume.slider.isEnabled()
