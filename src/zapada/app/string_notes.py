@@ -59,6 +59,7 @@ class StringNotes:
     event_first: np.ndarray = field(default_factory=lambda: np.zeros(1, dtype=np.int64))
     dropped: int = 0
     longest: float = 0.0
+    velocities: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int16))
 
     def __len__(self) -> int:
         return len(self.starts)
@@ -107,20 +108,23 @@ def _events_of(starts: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return np.asarray(event_starts, dtype=np.float64), np.asarray(event_first, dtype=np.int64)
 
 
-def _finish(starts, ends, pitches, strings, frets, fingers, hand, octaves, dropped: int) -> StringNotes:
+def _finish(starts, ends, pitches, strings, frets, fingers, hand, octaves, dropped: int,
+            velocities=None) -> StringNotes:
     starts = np.asarray(starts, dtype=np.float64)
     ends = np.asarray(ends, dtype=np.float64)
     event_starts, event_first = _events_of(starts)
     return StringNotes(starts, ends, np.asarray(pitches, dtype=np.int16), np.asarray(strings, dtype=np.int16),
                        np.asarray(frets, dtype=np.int16), np.asarray(fingers, dtype=np.int16),
                        np.asarray(hand, dtype=np.int16), np.asarray(octaves, dtype=np.int16), event_starts,
-                       event_first, dropped, float((ends - starts).max()) if len(starts) else 0.0)
+                       event_first, dropped, float((ends - starts).max()) if len(starts) else 0.0,
+                       np.zeros(len(starts), dtype=np.int16) if velocities is None
+                       else np.asarray(velocities, dtype=np.int16))
 
 
 def build_fretted_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, instrument: Instrument,
-                        transpose: int, neck: Neck) -> StringNotes:
+                        transpose: int, neck: Neck, velocities: np.ndarray | None = None) -> StringNotes:
     """Las notas en un mástil con trastes: cuerda, traste, dedo y posición de la mano."""
-    tab = build_tab_notes(starts, ends, pitches, instrument, transpose, neck)
+    tab = build_tab_notes(starts, ends, pitches, instrument, transpose, neck, velocities)
     if not len(tab):
         return StringNotes(dropped=tab.dropped)
     tuning = np.asarray(neck.tuning, dtype=np.int16)
@@ -132,11 +136,12 @@ def build_fretted_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarra
     positions = hand_positions(events)
     hand = np.repeat(np.asarray(positions, dtype=np.int16), np.diff(event_first))
     fingers = [finger for event, position in zip(events, positions) for finger in event_fingers(event, position)]
-    return _finish(tab.starts, tab.ends, shown, tab.strings, tab.frets, fingers, hand, tab.octaves, tab.dropped)
+    return _finish(tab.starts, tab.ends, shown, tab.strings, tab.frets, fingers, hand, tab.octaves, tab.dropped,
+                   tab.velocities)
 
 
 def build_bowed_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, instrument: Instrument,
-                      transpose: int, fixed_position: int = 0) -> StringNotes:
+                      transpose: int, fixed_position: int = 0, velocities: np.ndarray | None = None) -> StringNotes:
     """La melodía en un instrumento de cuerdas frotadas: cuerda, posición y dedo de cada nota."""
     open_strings = instrument.strings
     if not open_strings or not len(starts):
@@ -165,7 +170,8 @@ def build_bowed_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray,
             columns["hand"].append(option.position)
     order = np.asarray(columns["position"], dtype=np.int64)
     return _finish(starts[order], ends[order], fitted[order], columns["string"], columns["fret"], columns["finger"],
-                   columns["hand"], octaves[order], len(shown) - len(order))
+                   columns["hand"], octaves[order], len(shown) - len(order),
+                   None if velocities is None else np.asarray(velocities, dtype=np.int16)[order])
 
 
 @dataclass(frozen=True)

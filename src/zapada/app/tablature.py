@@ -61,6 +61,7 @@ class TabNotes:
     frets: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int16))
     octaves: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int16))
     dropped: int = 0
+    velocities: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int16))
 
     def __len__(self) -> int:
         return len(self.starts)
@@ -159,9 +160,10 @@ def instrument_neck(instrument: Instrument, tuning: tuple[int, ...] | None = Non
 
 
 def build_tab_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, instrument: Instrument,
-                    transpose: int = 0, neck: Neck | None = None) -> TabNotes:
+                    transpose: int = 0, neck: Neck | None = None,
+                    velocities: np.ndarray | None = None) -> TabNotes:
     """Pone en el mástil del instrumento las notas de una parte (altura real, más la transposición que se ve). Sin
-    `neck`, el de la ficha con su primera afinación y sin cejilla."""
+    `neck`, el de la ficha con su primera afinación y sin cejilla. `velocities` (0, desconocida) viaja con cada nota."""
     neck = neck or instrument_neck(instrument)
     tuning = neck.tuning
     if not tuning or not len(starts):
@@ -208,9 +210,10 @@ def build_tab_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, i
                     placed_frets.append(fret)
     order = np.argsort(starts[placed_positions], kind="stable") if placed_positions else np.zeros(0, dtype=int)
     selected = np.asarray(placed_positions, dtype=int)[order]
+    strengths = np.zeros(len(shown), dtype=np.int16) if velocities is None else np.asarray(velocities, dtype=np.int16)
     return TabNotes(starts[selected], ends[selected], np.asarray(placed_strings, dtype=np.int16)[order],
                     np.asarray(placed_frets, dtype=np.int16)[order], octaves[selected],
-                    len(shown) - len(selected))
+                    len(shown) - len(selected), strengths[selected])
 
 
 def string_label(midi: int) -> str:

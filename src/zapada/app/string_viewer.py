@@ -77,6 +77,12 @@ TAB_NOTE_HEIGHT = 18
 TAB_NOTE_PADDING = 5
 CHORD_BOX_FRETS = 4
 DOT_INK = QColor("#10130c")
+# Tramo que vibra: de dónde se pisa hasta el puente. Intensidad por velocity (0, desconocida, cuenta como media) y
+# caída en el último tramo de la nota. La ondulación se probó y se descartó: 6 cuerdas sonando sumaban unos 5 ms
+# por cuadro (350 rectángulos más) contra 0,3 ms del tramo liso.
+UNKNOWN_VELOCITY = 80
+MIN_VIBRATION_STRENGTH = 0.4
+VIBRATION_FADE_SECONDS = 0.4
 STRING_COLOR = QColor(154, 161, 174, 190)
 FRET_COLOR = QColor("#3d4350")
 FRETLESS_LINE_COLOR = QColor(61, 67, 80, 90)
@@ -463,6 +469,45 @@ class StringViewerScene:
             batch.add_rect(board.nut - OPEN_COLUMN, y - thickness / 2, end + 6 - board.nut + OPEN_COLUMN, thickness,
                            STRING_COLOR)
             self._paint_open_chip(batch, board, string, y, lit.get(string), chord, ratio)
+        for index in sounding:
+            grave = strings - 1 - int(notes.strings[index])
+            self._paint_vibration(batch, board, int(index), now, end + 6, 1.0 + grave * (0.45 if strings >= 6 else 0.7))
+
+    def vibration_start(self, board: Board, index: int) -> float:
+        """La x donde empieza el tramo que vibra de una nota: la cejuela si es al aire, el traste pisado (su alambre; el
+        dedo en las frotadas) o la cejilla; si el traste queda antes de lo que se ve, la cejuela."""
+        notes = self.scene.notes
+        fret = int(notes.frets[index])
+        capo = self.scene.capo
+        if self.is_bowed:
+            return board.nut if fret <= 0 else board.fret_line_x(fret)
+        if fret <= 0 or (capo and fret == capo and int(notes.fingers[index]) == 0):
+            return board.fret_line_x(capo) if capo > board.first_fret else board.nut
+        return max(board.nut, board.fret_line_x(fret))
+
+    def vibration_strength(self, index: int, now: float) -> float:
+        """0 a 1: la velocity de la nota por la caída del final (suave, durante los últimos segundos que suena)."""
+        notes = self.scene.notes
+        velocity = int(notes.velocities[index]) if len(notes.velocities) else 0
+        loudness = min(velocity if velocity > 0 else UNKNOWN_VELOCITY, 127) / 127
+        remaining = min(1.0, max(0.0, float(notes.ends[index]) - now) / VIBRATION_FADE_SECONDS)
+        fade = remaining * remaining * (3 - 2 * remaining)
+        return (MIN_VIBRATION_STRENGTH + (1 - MIN_VIBRATION_STRENGTH) * loudness) * fade
+
+    def _paint_vibration(self, batch: QuadBatch, board: Board, index: int, now: float, bridge: float,
+                         thickness: float) -> None:
+        """Pinta del dedo (o la cejuela) al borde visible del mástil la cuerda que suena, con el color de la nota."""
+        strength = self.vibration_strength(index, now)
+        if strength <= 0.0:
+            return
+        start = self.vibration_start(board, index)
+        y = board.string_ys[int(self.scene.notes.strings[index])]
+        color = QColor(self.color)
+        color.setAlpha(round(255 * strength))
+        glow = QColor(self.color)
+        glow.setAlpha(round(60 * strength))
+        batch.add_rect(start, y - thickness - 2, bridge - start, 2 * thickness + 4, glow, thickness + 2)
+        batch.add_rect(start, y - thickness / 2 - 0.5, bridge - start, thickness + 1.0, color)
 
     def _paint_open_chip(self, batch: QuadBatch, board: Board, string: int, y: float, sounding_index: int | None,
                          chord: ChordReading | None, ratio: float) -> None:
