@@ -18,6 +18,25 @@ def test_acorde_de_do_abierto_sale_en_la_forma_de_libro():
     assert sorted(voicing) == sorted([(1, 3), (2, 2), (3, 0), (4, 1), (5, 0)])
 
 
+def test_las_cuerdas_sueltas_salen_al_aire_aunque_haya_otra_cuerda_con_traste():
+    # Cada cuerda de la afinación suena sola: al aire en lugar de pisada en la cuerda de abajo (re3 = la en el 5).
+    placed = [event[0] for event in _fingered_positions([[midi] for midi in STANDARD])]
+    assert placed == [(string, 0) for string in range(6)]
+
+
+def test_el_acorde_de_mi_menor_abierto_usa_las_6_cuerdas_al_aire_salvo_las_pisadas():
+    # E2 B2 E3 G3 B3 E4 = 022000: solo la y re se pisan (traste 2); mi, sol, si y mi agudo, al aire.
+    voicing = _fingered_positions([[parse_note(n) for n in ("E2", "B2", "E3", "G3", "B3", "E4")]])[0]
+    assert sorted(voicing) == sorted([(0, 0), (1, 2), (2, 2), (3, 0), (4, 0), (5, 0)])
+
+
+def test_en_un_pasaje_la_nota_al_aire_gana_a_la_pisada_en_el_traste_alto():
+    # Sol3 entre notas de la 1.ª posición: al aire (cuerda 3), no en el traste 5 de re ni en el 10 de la.
+    passage = [parse_note(n) for n in ("E3", "G3", "A3", "G3")]
+    placed = [event[0] for event in _fingered_positions([[midi] for midi in passage])]
+    assert placed[1] == (3, 0) and placed[3] == (3, 0)
+
+
 def test_escala_de_do_mayor_queda_en_la_primera_posicion():
     scale = [parse_note(n) for n in ("C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5")]
     frets = [position for event in _fingered_positions([[midi] for midi in scale]) for _, position in event]

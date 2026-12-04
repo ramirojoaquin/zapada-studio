@@ -123,3 +123,43 @@ def test_en_compacto_queda_solo_el_diapason():
     viewer.set_compact(False)
     render(viewer, 0.5)
     assert viewer.lane_rect() is not None and viewer.panel_width() > 0
+
+
+def test_la_ventana_de_trastes_no_deja_afuera_la_cejuela_si_hay_una_cuerda_al_aire():
+    viewer = fretted_viewer(GUITAR_KIND, "guitar", [45], [0])
+    neck_frets = viewer.scene.neck_frets
+    assert viewer.fret_window([0, 3, 15], True) == (0, 15)
+    # Con una cuerda al aire y una nota más arriba de los 15 trastes, el mástil se alarga y conserva la cejuela.
+    assert viewer.fret_window([0, 17], True) == (0, 18)
+    # Sin cuerdas al aire la ventana sube lo justo para mostrar la nota más aguda.
+    first, count = viewer.fret_window([12, 19], False)
+    assert (first, count) == (neck_frets - 15, 15)
+    assert viewer.fret_window([], False) == (0, 15)
+
+
+def test_el_mastil_siempre_muestra_las_fichas_con_los_nombres_de_las_cuerdas_al_aire():
+    viewer = fretted_viewer(GUITAR_KIND, "guitar", [parse_note("C4")], [0.5], duration=1.0)
+    viewer.set_note_color(QColor("#c8f06a"))
+    image = render(viewer, 0.0)
+    board = viewer.board(0)
+    background = image.pixelColor(2, 2)
+    for string in range(len(viewer.scene.tuning)):
+        # El borde de la ficha (a 10 px de su centro) se distingue del fondo y no es color pleno: nada suena aún.
+        chip = image.pixelColor(round(board.note_x(0, False)) - 10, round(board.string_ys[string]))
+        assert chip != background
+        assert not is_accent(chip)
+
+
+def test_una_cuerda_al_aire_que_suena_llena_su_ficha_y_enciende_la_cuerda():
+    viewer = fretted_viewer(GUITAR_KIND, "guitar", [parse_note("D3"), parse_note("G3")], [0.5, 2.0], duration=1.0)
+    notes = viewer.scene.notes
+    assert [int(finger) for finger in notes.fingers] == [0, 0]
+    string = int(notes.strings[0])
+    sounding = render(viewer, 1.0)
+    board = viewer.board(0)
+    x, y = round(board.note_x(0, False)), round(board.string_ys[string])
+    assert is_accent(sounding.pixelColor(x - 7, y)) and is_accent(sounding.pixelColor(x + 8, y))
+    # Entre la cejuela y la ficha la cuerda lleva el color pleno mientras suena; después vuelve a su gris.
+    assert is_accent(sounding.pixelColor(x + 12, y))
+    silent = render(viewer, 1.5)
+    assert not is_accent(silent.pixelColor(x - 7, y)) and not is_accent(silent.pixelColor(x + 12, y))
