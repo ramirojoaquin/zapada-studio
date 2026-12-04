@@ -38,6 +38,16 @@ class TrackPeaks:
         return len(self.peaks) / self.peaks_per_second
 
 
+def level_at(peaks: TrackPeaks, seconds: float, window_seconds: float) -> float:
+    """Nivel lineal de la pista en el cabezal: el mayor pico de los tramos de [seconds, seconds + window_seconds),
+    ya en escala de la pista (los picos guardados son relativos a su pico). Fuera de la pista vale 0."""
+    first = int(seconds * peaks.peaks_per_second)
+    last = max(first + 1, int((seconds + window_seconds) * peaks.peaks_per_second))
+    if first < 0 or first >= len(peaks.peaks):
+        return 0.0
+    return float(peaks.peaks[first:last].max()) * peaks.peak_level
+
+
 def peaks_file(paths: WorkPaths, track: str) -> Path:
     return paths.analysis_dir / PEAKS_FOLDER / f"{track.replace(UNIT_SEPARATOR, '-')}.npz"
 

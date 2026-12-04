@@ -381,3 +381,22 @@ def test_the_wheel_scrolls_the_strips_horizontally_when_they_do_not_fit(qtbot, w
                              Qt.MouseButton.NoButton, NO_MODIFIER, Qt.ScrollPhase.NoScrollPhase, False)
     QApplication.sendEvent(area.viewport(), horizontal)
     qtbot.waitUntil(lambda: bar.value() != after_vertical, timeout=3000)
+
+
+def test_the_meters_move_with_the_original_recording_playing(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    open_mixer(qtbot, window)
+    controller = window.work_view.controller
+    qtbot.waitUntil(lambda: all(content.peaks is not None for content in window.work_view.multitrack.contents.values()),
+                    timeout=8000)
+    assert controller.is_original_active()
+    click(window.work_view.transport.play_button)
+    qtbot.waitUntil(lambda: controller.clock.is_playing, timeout=5000)
+    assert controller.is_original_active() and not controller.is_mix_sounding
+    tile = strip(window, "bass")
+    qtbot.waitUntil(lambda: max(tile.meter.shown()) > 0.0, timeout=8000)
+    qtbot.waitUntil(lambda: max(dock(window).master.meter.shown()) > 0.0, timeout=8000)
+    assert max(header(window, "bass").meter.shown()) > 0.0
+    click(window.work_view.transport.play_button)
+    qtbot.waitUntil(lambda: not controller.clock.is_playing, timeout=5000)
+    qtbot.waitUntil(lambda: max(tile.meter.shown()) == 0.0, timeout=5000)

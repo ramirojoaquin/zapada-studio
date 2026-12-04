@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, QTimer, Signal
 
 from zapada.app.drum_viewer import DrumHits
 from zapada.app.jobs import JobQueue
@@ -34,7 +34,7 @@ from zapada.mix_state import MixState, PartMode
 from zapada.multitrack import (DRAWING_DRUMS, DRAWING_GUITAR, DRAWING_VOICE, ChordSpan, Lane, Strums, build_lanes,
                                chord_moments, find_strums, is_multitrack, read_chord_spans, read_work_chords)
 from zapada.stems import LEAD_VOCALS_STEM
-from zapada.track_peaks import TrackPeaks, load_track_peaks
+from zapada.track_peaks import TrackPeaks, level_at, load_track_peaks
 from zapada.track_tree import audible_tracks, find_node, part_choice, track_ids, track_settings, walk
 from zapada.work import WorkPaths
 
@@ -133,6 +133,9 @@ def read_lanes_chords(notes: dict[str, HandNoteIndex], harmonic_tracks: Sequence
     return WorkChords(chords, key, lane_chords)
 
 
+ORIGINAL_LEVELS_INTERVAL_MS = 33
+
+
 class MultitrackSection(QObject):
     """Los carriles de la obra abierta y su mezcla. `open_requested` pide abrir una parte en su visor."""
 
@@ -166,6 +169,11 @@ class MultitrackSection(QObject):
         self.chords_task = LatestTask("leer los acordes de la obra", self)
         self.chords_task.finished.connect(self._on_chords_loaded)
         self.chords_task.failed.connect(lambda error: logger.error("Acordes de la obra: %s", error))
+        # Con el audio original sonando no hay mezclador de pistas que mida: los vúmetros siguen a los picos ya
+        # calculados de cada pista en el cabezal (sin inventar señal) y el maestro a su suma de potencias.
+        self._original_levels_timer = QTimer(self)
+        self._original_levels_timer.setInterval(ORIGINAL_LEVELS_INTERVAL_MS)
+        self._original_levels_timer.timeout.connect(self._update_original_levels)
         self._connect_signals()
 
     def _connect_signals(self) -> None:
@@ -193,6 +201,8 @@ class MultitrackSection(QObject):
         player.track_stereo_levels_changed.connect(self._on_stereo_levels_changed)
         player.master_levels_changed.connect(self.dock.set_master_levels)
         player.levels_cleared.connect(self._on_levels_cleared)
+        player.pause_changed.connect(lambda _is_paused: self._sync_original_levels())
+        player.mix_state_changed.connect(lambda _state: self._sync_original_levels())
 
     # Obra ------------------------------------------------------------------------------------------------------
 
@@ -387,6 +397,31 @@ class MultitrackSection(QObject):
             if node.id in self.contents:
                 shown[node.id] = max(float(levels.get(child.id, 0.0)) for child in walk((node,)))
         self.view.set_levels(shown)
+
+    def _sync_original_levels(self) -> None:
+        """El temporizador corre solo mientras suena el original; al parar vuelven los vúmetros a cero."""
+        player = self.mix.player
+        is_original_sounding = self.controller.clock.is_playing and not player.is_mix_sounding
+        if is_original_sounding and not self._original_levels_timer.isActive():
+            self._original_levels_timer.start()
+        elif not is_original_sounding and self._original_levels_timer.isActive():
+            self._original_levels_timer.stop()
+            if not player.is_mix_sounding:
+                self._on_levels_cleared()
+
+    def _update_original_levels(self) -> None:
+        player = self.mix.player
+        if player.is_mix_sounding or not self.controller.clock.is_playing:
+            self._sync_original_levels()
+            return
+        seconds = self.controller.clock.now()
+        window = ORIGINAL_LEVELS_INTERVAL_MS / 1000.0
+        levels = {track: level_at(peaks, seconds, window) for track, (_stamp, peaks) in self._peaks.items()}
+        power = sum(level * level for level in levels.values()) ** 0.5
+        master = min(1.0, power * (player.volume_percent / 100.0) ** 3)
+        self._on_stereo_levels_changed({track: (level, level) for track, level in levels.items()})
+        self._on_levels_changed(levels)
+        self.dock.set_master_levels((master, master))
 
     def _on_levels_cleared(self) -> None:
         self.view.reset_levels()
