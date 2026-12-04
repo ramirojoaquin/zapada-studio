@@ -68,12 +68,12 @@ def build_string_scene(viewer: str, instrument: Instrument, settings: StringView
     kind = STRING_VIEWER_KINDS[viewer]
     if kind == BOWED_KIND:
         notes = StringNotes() if index is None else build_bowed_notes(
-            index.starts, index.ends, index.pitches, instrument, transpose, settings.position)
+            index.starts, index.ends, index.pitches, instrument, transpose, settings.position, index.velocities)
         return StringScene(notes, instrument.strings, 0, 0, True)
     capo = settings.capo if kind in (GUITAR_KIND, UKULELE_KIND) else 0
     neck = instrument_neck(instrument, tuning_of(instrument, settings.tuning), capo, position_zone(settings.position))
     notes = StringNotes() if index is None else build_fretted_notes(
-        index.starts, index.ends, index.pitches, instrument, transpose, neck)
+        index.starts, index.ends, index.pitches, instrument, transpose, neck, index.velocities)
     scene = StringScene(notes, neck.tuning, neck.capo, neck.frets, not instrument.frets)
     if kind == BASS_KIND and harmony is not None and harmony is not index:
         scene.harmony = build_harmony(harmony.starts, harmony.ends, harmony.pitches, transpose)

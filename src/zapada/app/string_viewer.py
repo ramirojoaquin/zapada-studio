@@ -46,13 +46,12 @@ VISIBLE_FRETS = 15
 BOWED_SEMITONES = FINGER_SEMITONES[4] + POSITION_SHIFT_SEMITONES * (POSITIONS[-1] - 1) + 1
 INLAY_FRETS = (3, 5, 7, 9, 15, 17, 19, 21)
 DOUBLE_INLAY_FRETS = (12, 24)
-NUMBERED_FRETS = (3, 5, 7, 9, 12, 15, 17, 19, 21, 24)
 BOWED_POSITION_LABELS = (3, 5)
 # Medidas en píxeles lógicos.
 MARGIN = 16
 LEGEND_HEIGHT = 28
-LABEL_COLUMN = 26
-OPEN_COLUMN = 34
+OPEN_COLUMN = 46  # a la izquierda de la cejuela: la ficha de cada cuerda al aire, con su nombre
+OPEN_CHIP_RADIUS = 11
 FRET_NUMBER_HEIGHT = 22
 PANEL_WIDTH = 250
 PANEL_GAP = 24
@@ -78,6 +77,12 @@ TAB_NOTE_HEIGHT = 18
 TAB_NOTE_PADDING = 5
 CHORD_BOX_FRETS = 4
 DOT_INK = QColor("#10130c")
+# Tramo que vibra: de dónde se pisa hasta el puente. Intensidad por velocity (0, desconocida, cuenta como media) y
+# caída en el último tramo de la nota. La ondulación se probó y se descartó: 6 cuerdas sonando sumaban unos 5 ms
+# por cuadro (350 rectángulos más) contra 0,3 ms del tramo liso.
+UNKNOWN_VELOCITY = 80
+MIN_VIBRATION_STRENGTH = 0.4
+VIBRATION_FADE_SECONDS = 0.4
 STRING_COLOR = QColor(154, 161, 174, 190)
 FRET_COLOR = QColor("#3d4350")
 FRETLESS_LINE_COLOR = QColor(61, 67, 80, 90)
@@ -289,7 +294,7 @@ class StringViewerScene:
         height = max(MIN_LANE_HEIGHT, self.height() - above)
         return QRectF(0.0, self.height() - height, float(self.width()), height)
 
-    def board(self, first_fret: int) -> Board:
+    def board(self, first_fret: int, count: int | None = None) -> Board:
         lane = self.lane_rect()
         bottom_limit = (lane.top() - LANE_CAPTION_HEIGHT if lane is not None else self.height()) - FRET_NUMBER_HEIGHT
         top = float(LEGEND_HEIGHT + 6)
@@ -297,8 +302,8 @@ class StringViewerScene:
         height = max(24.0, min(bottom_limit - top, strings * MAX_STRING_GAP))
         left = float(MARGIN)
         right = self.width() - self.panel_width() - (PANEL_GAP if self.panel_width() else MARGIN)
-        nut = left + LABEL_COLUMN + OPEN_COLUMN
-        count = self.visible_frets()
+        nut = left + OPEN_COLUMN
+        count = count or self.visible_frets()
         padding = height / (strings * 2)
         gap = (height - 2 * padding) / max(1, strings - 1)
         # La cuerda 0 (la más grave en la ficha) va abajo, como se ve el mástil desde quien toca.
@@ -310,16 +315,20 @@ class StringViewerScene:
             return BOWED_SEMITONES
         return max(1, min(VISIBLE_FRETS, self.scene.neck_frets))
 
-    def first_fret_for(self, frets: list[int]) -> int:
-        """Desde qué traste se muestra el mástil: desde la cejuela, salvo que lo que suena y lo que sigue pida trastes
-        más arriba de los que entran."""
-        if self.is_bowed or not frets:
-            return 0
+    def fret_window(self, frets: list[int], has_open: bool) -> tuple[int, int]:
+        """Desde qué traste y cuántos trastes muestra el mástil. Desde la cejuela (traste 0), con los trastes de
+        siempre, salvo que lo que suena y lo que sigue pida trastes más arriba: con una cuerda al aire entre ellos
+        se alarga el mástil hasta el último traste que hace falta (la cejuela y las cuerdas al aire no se pierden);
+        sin cuerdas al aire, se corre la ventana hacia arriba."""
         count = self.visible_frets()
+        if self.is_bowed or not frets:
+            return 0, count
         highest = max(frets)
         if highest <= count:
-            return 0
-        return min(max(0, self.scene.neck_frets - count), highest - count + 2)
+            return 0, count
+        if has_open and highest < self.scene.neck_frets:
+            return 0, highest + 1
+        return min(max(0, self.scene.neck_frets - count), highest - count + 2), count
 
     def time_at_x(self, x: float) -> float:
         start, end = window_bounds(self.clock.now(), self.window_seconds)
@@ -382,9 +391,11 @@ class StringViewerScene:
         notes = self.scene.notes
         sounding = notes.sounding(now) if len(notes) else np.zeros(0, dtype=np.int64)
         upcoming = self._upcoming(now, sounding)
-        board = self.board(self.first_fret_for([int(notes.frets[index]) for index in (*sounding, *upcoming)]))
+        shown = [*sounding, *upcoming]
+        board = self.board(*self.fret_window([int(notes.frets[index]) for index in shown],
+                                             any(int(notes.fingers[index]) == 0 for index in shown)))
         chord = self._context_chord(now, sounding)
-        self._paint_board(batch, board, ratio, now, sounding)
+        self._paint_board(batch, board, ratio, now, sounding, chord)
         self._paint_alternatives(batch, board, sounding)
         taken = {(int(notes.strings[index]), int(notes.frets[index])) for index in sounding}
         for index in upcoming:
@@ -438,7 +449,8 @@ class StringViewerScene:
         finger = int(notes.fingers[index])
         return str(finger) if finger else ""
 
-    def _paint_board(self, batch: QuadBatch, board: Board, ratio: float, now: float, sounding: np.ndarray) -> None:
+    def _paint_board(self, batch: QuadBatch, board: Board, ratio: float, now: float, sounding: np.ndarray,
+                     chord: ChordReading | None) -> None:
         height = board.bottom - board.top
         end = board.fret_line_x(board.first_fret + board.count)
         batch.add_rect(board.nut, board.top, end - board.nut + 6, height, BOARD_COLOR, 4.0)
@@ -448,14 +460,76 @@ class StringViewerScene:
             self._paint_frets(batch, board, ratio, end)
         if board.first_fret == 0:
             batch.add_rect(board.nut - 5, board.top - 2, 7, height + 4, theme.KEY_WHITE_SHADE, 2.0)
+        notes = self.scene.notes
+        lit = {int(notes.strings[index]): index for index in sounding if int(notes.fingers[index]) == 0}
         strings = len(board.string_ys)
         for string, y in enumerate(board.string_ys):
             # Las cuerdas graves (índice bajo) son más gruesas.
             thickness = 1.0 + (strings - 1 - string) * (0.45 if strings >= 6 else 0.7)
             batch.add_rect(board.nut - OPEN_COLUMN, y - thickness / 2, end + 6 - board.nut + OPEN_COLUMN, thickness,
                            STRING_COLOR)
-            midi = self.scene.tuning[string]
-            self._title.add_text(batch, NOTE_NAMES[midi % 12], board.left, y + 4, theme.TEXT_FAINT, ratio)
+            self._paint_open_chip(batch, board, string, y, lit.get(string), chord, ratio)
+        for index in sounding:
+            grave = strings - 1 - int(notes.strings[index])
+            self._paint_vibration(batch, board, int(index), now, end + 6, 1.0 + grave * (0.45 if strings >= 6 else 0.7))
+
+    def vibration_start(self, board: Board, index: int) -> float:
+        """La x donde empieza el tramo que vibra de una nota: la cejuela si es al aire, el traste pisado (su alambre; el
+        dedo en las frotadas) o la cejilla; si el traste queda antes de lo que se ve, la cejuela."""
+        notes = self.scene.notes
+        fret = int(notes.frets[index])
+        capo = self.scene.capo
+        if self.is_bowed:
+            return board.nut if fret <= 0 else board.fret_line_x(fret)
+        if fret <= 0 or (capo and fret == capo and int(notes.fingers[index]) == 0):
+            return board.fret_line_x(capo) if capo > board.first_fret else board.nut
+        return max(board.nut, board.fret_line_x(fret))
+
+    def vibration_strength(self, index: int, now: float) -> float:
+        """0 a 1: la velocity de la nota por la caída del final (suave, durante los últimos segundos que suena)."""
+        notes = self.scene.notes
+        velocity = int(notes.velocities[index]) if len(notes.velocities) else 0
+        loudness = min(velocity if velocity > 0 else UNKNOWN_VELOCITY, 127) / 127
+        remaining = min(1.0, max(0.0, float(notes.ends[index]) - now) / VIBRATION_FADE_SECONDS)
+        fade = remaining * remaining * (3 - 2 * remaining)
+        return (MIN_VIBRATION_STRENGTH + (1 - MIN_VIBRATION_STRENGTH) * loudness) * fade
+
+    def _paint_vibration(self, batch: QuadBatch, board: Board, index: int, now: float, bridge: float,
+                         thickness: float) -> None:
+        """Pinta del dedo (o la cejuela) al borde visible del mástil la cuerda que suena, con el color de la nota."""
+        strength = self.vibration_strength(index, now)
+        if strength <= 0.0:
+            return
+        start = self.vibration_start(board, index)
+        y = board.string_ys[int(self.scene.notes.strings[index])]
+        color = QColor(self.color)
+        color.setAlpha(round(255 * strength))
+        glow = QColor(self.color)
+        glow.setAlpha(round(60 * strength))
+        batch.add_rect(start, y - thickness - 2, bridge - start, 2 * thickness + 4, glow, thickness + 2)
+        batch.add_rect(start, y - thickness / 2 - 0.5, bridge - start, thickness + 1.0, color)
+
+    def _paint_open_chip(self, batch: QuadBatch, board: Board, string: int, y: float, sounding_index: int | None,
+                         chord: ChordReading | None, ratio: float) -> None:
+        """La cuerda al aire a la izquierda de la cejuela: su nombre en una ficha. Al sonar la cuerda al aire, la
+        ficha se llena y la cuerda se enciende hasta la cejuela."""
+        x = board.note_x(0, self.is_bowed)
+        name = NOTE_NAMES[self.scene.tuning[string] % 12]
+        if sounding_index is None:
+            batch.add_rect(x - OPEN_CHIP_RADIUS, y - OPEN_CHIP_RADIUS, 2 * OPEN_CHIP_RADIUS, 2 * OPEN_CHIP_RADIUS,
+                           theme.BORDER_STRONG, OPEN_CHIP_RADIUS)
+            batch.add_rect(x - OPEN_CHIP_RADIUS + 1.5, y - OPEN_CHIP_RADIUS + 1.5, 2 * OPEN_CHIP_RADIUS - 3,
+                           2 * OPEN_CHIP_RADIUS - 3, theme.SURFACE, OPEN_CHIP_RADIUS - 1.5)
+            self._centered(self._title, batch, name, x, y + 4, theme.TEXT_MUTED, ratio)
+            return
+        glow = QColor(self.color)
+        glow.setAlpha(70)
+        batch.add_rect(x, y - 1.5, board.nut - x, 3.0, self.color)
+        batch.add_rect(x - OPEN_CHIP_RADIUS - 2, y - OPEN_CHIP_RADIUS - 2, 2 * OPEN_CHIP_RADIUS + 4,
+                       2 * OPEN_CHIP_RADIUS + 4, glow, OPEN_CHIP_RADIUS + 2)
+        batch.add_rect(x - OPEN_CHIP_RADIUS, y - OPEN_CHIP_RADIUS, 2 * OPEN_CHIP_RADIUS, 2 * OPEN_CHIP_RADIUS,
+                       self.color, OPEN_CHIP_RADIUS)
+        self._centered(self._title, batch, self._label(sounding_index, chord) or name, x, y + 4, DOT_INK, ratio)
 
     def _paint_frets(self, batch: QuadBatch, board: Board, ratio: float, end: float) -> None:
         middle = (board.top + board.bottom) / 2
@@ -476,8 +550,8 @@ class StringViewerScene:
         batch.add_shapes(np.array(lines), premultiplied(color))
         for fret in range(board.first_fret + 1, last + 1):
             center = (board.fret_line_x(fret - 1) + board.fret_line_x(fret)) / 2
-            if fret in NUMBERED_FRETS:
-                self._centered(self._title, batch, str(fret), center, board.bottom + 17, theme.TEXT_FAINT, ratio)
+            self._centered(self._title, batch, str(fret), center, board.bottom + 17,
+                           theme.TEXT_MUTED if fret in INLAY_FRETS + DOUBLE_INLAY_FRETS else theme.TEXT_FAINT, ratio)
         if board.first_fret:
             self._title.add_text(batch, str(board.first_fret + 1), board.nut - 8, board.top - 6, theme.TEXT_MUTED,
                                  ratio)
@@ -533,10 +607,16 @@ class StringViewerScene:
             x = board.fret_line_x(self.scene.capo) - 7
         return x, board.string_ys[int(notes.strings[index])]
 
+    def _is_on_chip(self, index: int) -> bool:
+        """Una cuerda al aire se enciende en su ficha de la izquierda de la cejuela (con cejilla, en la cejilla)."""
+        return int(self.scene.notes.fingers[index]) == 0 and (self.is_bowed or not self.scene.capo)
+
     def _paint_dot(self, batch: QuadBatch, board: Board, index: int, chord: ChordReading | None, ratio: float) -> None:
         x, y = self._note_point(board, index)
         label = self._label(index, chord)
         if int(self.scene.notes.fingers[index]) == 0:
+            if self._is_on_chip(index):
+                return
             batch.add_rect(x - OPEN_DOT_RADIUS - 1, y - OPEN_DOT_RADIUS - 1, 2 * OPEN_DOT_RADIUS + 2,
                            2 * OPEN_DOT_RADIUS + 2, self.color, OPEN_DOT_RADIUS + 1)
             batch.add_rect(x - OPEN_DOT_RADIUS + 1.5, y - OPEN_DOT_RADIUS + 1.5, 2 * OPEN_DOT_RADIUS - 3,
@@ -552,17 +632,17 @@ class StringViewerScene:
                         ratio: float) -> None:
         """Lo que sigue, punteado: un relleno muy tenue y un anillo de puntos."""
         x, y = self._note_point(board, index)
+        radius = OPEN_CHIP_RADIUS + 4 if self._is_on_chip(index) else NEXT_DOT_RADIUS
         fill = QColor(self.color)
         fill.setAlpha(26)
-        batch.add_rect(x - NEXT_DOT_RADIUS, y - NEXT_DOT_RADIUS, 2 * NEXT_DOT_RADIUS, 2 * NEXT_DOT_RADIUS, fill,
-                       NEXT_DOT_RADIUS)
+        batch.add_rect(x - radius, y - radius, 2 * radius, 2 * radius, fill, radius)
         bead = QColor(self.color)
         bead.setAlpha(170)
-        beads = np.column_stack([x + NEXT_DOT_RADIUS * BEAD_COS - 1.5, y + NEXT_DOT_RADIUS * BEAD_SIN - 1.5,
+        beads = np.column_stack([x + radius * BEAD_COS - 1.5, y + radius * BEAD_SIN - 1.5,
                                  np.full(NEXT_DOT_BEADS, 3.0), np.full(NEXT_DOT_BEADS, 3.0)])
         batch.add_shapes(beads, premultiplied(bead), radius=1.5)
         label = self._label(index, chord)
-        if label:
+        if label and not self._is_on_chip(index):
             self._centered(self._title, batch, label, x, y + 4, bead, ratio)
 
     def _paint_alternatives(self, batch: QuadBatch, board: Board, sounding: np.ndarray) -> None:
