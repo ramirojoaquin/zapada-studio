@@ -403,3 +403,29 @@ def test_a_mixer_that_keeps_dying_is_given_up_and_the_interface_says_so(killable
     assert "mixer stopped" in messages[0]
     assert not controller.is_mix_sounding and not controller.is_mix_loaded()
     assert controller.player.mute is False
+
+
+def test_a_pan_is_one_undo_step_goes_into_the_proxy_key_and_is_saved(mix_player, qtbot):
+    controller = mix_player.controller
+    key_centered = controller.current_proxy_key()
+    for pan in (0.2, 0.5, -0.4):
+        controller.set_track_pan("bass", pan)
+    assert controller.mix_state().tracks["bass"].pan_percent == -40
+    assert controller.is_mix_sounding and controller.current_proxy_key() != key_centered
+    qtbot.waitUntil(lambda: load_mix_state(mix_player.paths).tracks.get("bass") == TrackSettings(pan_percent=-40),
+                    timeout=3000)
+    assert controller.undo_mix() and "bass" not in controller.mix_state().tracks
+    assert controller.current_proxy_key() == key_centered
+
+
+def test_the_stereo_levels_and_the_master_arrive_while_a_mix_plays(mix_player, qtbot):
+    controller = mix_player.controller
+    stereo, masters = [], []
+    controller.track_stereo_levels_changed.connect(stereo.append)
+    controller.master_levels_changed.connect(masters.append)
+    controller.set_track_pan("bass", 1.0)
+    controller.toggle_pause()
+    qtbot.waitUntil(lambda: any(pair[0] > 0 or pair[1] > 0 for levels in stereo for pair in levels.values()),
+                    timeout=8000)
+    assert any(left > 0 or right > 0 for left, right in masters)
+    qtbot.waitUntil(lambda: stereo[-1]["bass"][0] < 1e-3 < stereo[-1]["bass"][1], timeout=5000)
