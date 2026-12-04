@@ -232,3 +232,15 @@ def test_the_meters_move_while_playing_and_stop_when_paused(qtbot, window, band_
     click(window.work_view.transport.play_button)
     qtbot.waitUntil(lambda: not window.work_view.controller.clock.is_playing, timeout=5000)
     qtbot.waitUntil(lambda: max(tile.meter.shown()) < 0.05, timeout=5000)
+
+
+def test_abrir_on_a_strip_with_the_mixer_maximized_shows_the_part_viewer(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    view = window.work_view
+    open_mixer(qtbot, window)
+    click(dock(window).maximize_button)
+    assert dock(window).is_maximized() and not view.work_area.isVisible()
+    click(strip(window, "bass").open_button)
+    assert view.open_part_track == "bass"
+    assert view.work_area.isVisible() and view.stage.isVisible()
+    assert dock(window).isVisible() and not dock(window).is_maximized()

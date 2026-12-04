@@ -1404,6 +1404,7 @@ class WorkView(QWidget):
         if not self.stage_slots.open_part(track):
             return
         self.open_part_track = track
+        self.view_settings.is_mixer_maximized = False
         self._apply_work_layout()
         self._save_view_settings()
         self.state_changed.emit()
