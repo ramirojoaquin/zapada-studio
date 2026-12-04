@@ -15,7 +15,7 @@ from zapada.app.piano_roll import window_bounds
 from zapada.app.song_viewers import staff_pitch_offset
 from zapada.app.staff_frame import OffscreenStaff
 from zapada.app.viewer_catalog import find_instrument
-from zapada.app.viewer_engine import QuadFrame, render_frame
+from zapada.app.viewer_engine import QuadFrame, SideBySideFrame, render_frame
 from zapada.app.voice_viewer import (
     OffscreenVoice, build_voice_notes, fit_voice_octave, parse_pitch_curve, read_pitch_curve,
 )
@@ -113,6 +113,34 @@ def test_la_curva_original_y_la_letra_se_apagan():
     above = [without.pixelColor(x, y) for x in range(x_of(scene, 2.0), x_of(scene, 2.0) + 20)
              for y in range(bar_y - 24, bar_y - 6)]
     assert not any(is_accent(color) for color in above)
+
+
+def test_el_teclado_enciende_solo_las_teclas_de_las_notas_que_suenan():
+    scene = voice_scene()
+    assert scene._sounding_pitches(NOW) == frozenset({64})
+    assert scene._sounding_pitches(0.5) == frozenset()
+    lit = render_frame(QuadFrame(scene), WIDTH, HEIGHT, NOW)
+    idle = render_frame(QuadFrame(scene), WIDTH, HEIGHT, 0.5)
+    key_y = round(scene.pitch_y(64))
+    assert lit.pixelColor(8, key_y) == scene.note_color
+    assert idle.pixelColor(8, key_y) == QColor(theme.KEY_WHITE)
+    assert lit.pixelColor(8, round(scene.pitch_y(67))) == idle.pixelColor(8, round(scene.pitch_y(67)))
+
+
+def test_los_cuadros_del_costado_se_reparten_el_ancho_segun_sus_pesos():
+    class Solid:
+        def __init__(self, color: QColor) -> None:
+            self.color = color
+
+        def paint_frame(self, painter, rect, seconds) -> None:
+            painter.fillRect(rect, self.color)
+
+    red, blue = QColor(200, 0, 0), QColor(0, 0, 200)
+    image = render_frame(SideBySideFrame([Solid(red), Solid(blue)], [62, 38]), 1000, 100, 0.0)
+    assert image.pixelColor(600, 50) == red and image.pixelColor(640, 50) == blue
+    assert image.pixelColor(999, 50) == blue
+    with pytest.raises(ValueError):
+        SideBySideFrame([Solid(red)], [1, 2])
 
 
 def part(instrument: str) -> Part:

@@ -6,7 +6,7 @@ import pytest
 from zapada.app.key_geometry import ManualAlignment
 from zapada.app.view_state import (
     StageSlot, StringViewerSettings, ViewSettings, ViewStateError, build_view_document, read_view_file,
-    song_viewer_option, string_viewer_options, string_viewer_settings, write_view_file,
+    resolve_voice_mode, song_viewer_option, string_viewer_options, string_viewer_settings, write_view_file,
 )
 
 
@@ -298,3 +298,31 @@ def test_un_valor_invalido_del_mezclador_es_un_error_explicito(tmp_path):
         with pytest.raises(ViewStateError) as raised:
             read_view_file(path)
         assert raised.value.info.code == "view-field-invalid"
+
+
+def test_el_modo_de_la_voz_va_y_vuelve_y_el_automatico_no_se_guarda(tmp_path):
+    path = tmp_path / "view.json"
+    stage = {"viewer_options": {"voice": {"mode": "karaoke"}}}
+    path.write_text(json.dumps({"version": 1, "stage": stage}), encoding="utf-8")
+    options = read_view_file(path).viewer_options
+    assert options == {"voice": {"mode": "karaoke"}}
+    assert song_viewer_option(options, "voice", "mode") == "karaoke"
+    write_view_file(path, ViewSettings(viewer_options=options))
+    assert json.loads(path.read_text(encoding="utf-8"))["stage"]["viewer_options"] == options
+    path.write_text(json.dumps({"version": 1, "stage": {"viewer_options": {"voice": {"mode": ""}}}}), encoding="utf-8")
+    assert read_view_file(path).viewer_options == {}
+    assert song_viewer_option({}, "voice", "mode") == ""
+
+
+def test_un_modo_de_voz_desconocido_es_un_error_explicito(tmp_path):
+    path = tmp_path / "view.json"
+    path.write_text(json.dumps({"version": 1, "stage": {"viewer_options": {"voice": {"mode": "ambos"}}}}),
+                    encoding="utf-8")
+    with pytest.raises(ViewStateError) as raised:
+        read_view_file(path)
+    assert raised.value.info.code == "view-field-invalid"
+
+
+def test_el_modo_automatico_de_la_voz_es_ambos_con_letra_y_rollo_sin_ella():
+    assert resolve_voice_mode("", True) == "both" and resolve_voice_mode("", False) == "roll"
+    assert resolve_voice_mode("karaoke", False) == "karaoke" and resolve_voice_mode("roll", True) == "roll"
