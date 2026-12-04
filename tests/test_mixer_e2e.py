@@ -274,3 +274,15 @@ def test_the_strip_fader_stays_disabled_while_muted_like_the_lane_slider(qtbot, 
     assert not tile.fader.isEnabled() and not header(window, "bass").volume.slider.isEnabled()
     click(tile.mute_button)
     assert tile.fader.isEnabled() and header(window, "bass").volume.slider.isEnabled()
+
+
+def test_a_transcription_state_change_refreshes_the_strip_tooltip(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    open_mixer(qtbot, window)
+    section = window.work_view.multitrack
+    content = section.contents["bass"]
+    content.title = lambda: "Bajo renombrado"
+    content.transcription = None
+    section.stage_slots.lane_transcription = lambda part: "refresh-me"
+    section.refresh_transcriptions()
+    assert strip(window, "bass").name_label.toolTip().startswith("Bajo renombrado")

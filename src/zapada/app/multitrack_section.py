@@ -282,7 +282,12 @@ class MultitrackSection(QObject):
         content = self.contents.get(track)
         if content is not None:
             content.peaks = peaks
-            self.view.refresh_lanes()
+            self._refresh_lane_views()
+
+    def _refresh_lane_views(self) -> None:
+        """Las cabeceras de los carriles y las tiras del mezclador se redibujan juntas."""
+        self.view.refresh_lanes()
+        self.dock.refresh_lanes()
 
     def _on_peaks_failed(self, key: tuple, error: str) -> None:
         logger.error("Obra %s: no se pudo leer la onda de %s: %s", self.paths.root if self.paths else "", key[0], error)
@@ -300,7 +305,7 @@ class MultitrackSection(QObject):
             content.strums = data.strums
             if data.notes is not None:
                 self._notes[track] = data.notes
-        self.view.refresh_lanes()
+        self._refresh_lane_views()
         self._start_chords()
 
     def _start_chords(self) -> None:
@@ -318,7 +323,7 @@ class MultitrackSection(QObject):
             if track in self.contents:
                 self.contents[track].chords = spans
         self.view.set_chords(chords.chords, key_display_name(chords.key) if chords.key is not None else "")
-        self.view.refresh_lanes()
+        self._refresh_lane_views()
 
     # Estado de la transcripción --------------------------------------------------------------------------------
 
@@ -336,7 +341,7 @@ class MultitrackSection(QObject):
                 content.transcription = state
                 is_changed = True
         if is_changed:
-            self.view.refresh_lanes()
+            self._refresh_lane_views()
 
     # Mezcla ----------------------------------------------------------------------------------------------------
 
