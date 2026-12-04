@@ -8,11 +8,15 @@ una palabra o un verso pueden quedar sin ninguno. Acá se completan así:
 - las sílabas sin tiempo de un tramo se reparten, por cantidad de letras, el lapso entre la sílaba anterior con tiempo
   (o el inicio del verso) y la siguiente (o el fin del verso);
 - una sílaba sin fin dura hasta la siguiente, como mucho `FILL_MAX_SECONDS` (la regla de `lyrics.json`).
+
+Después, una sola regla arma las líneas que se muestran (karaoke, visor de voz, multipista y exportación de video
+leen todos por `build_lyric_lines`): une los versos diminutos con su vecino y parte las líneas demasiado largas
+(docs/formats.md, "Letra"). `lyrics.json` no se toca.
 """
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from zapada.errors import CodedError
@@ -20,6 +24,19 @@ from zapada.errors import CodedError
 FILL_MAX_SECONDS = 1.5
 UNTIMED_LINE_SECONDS = 3.0
 MIN_SYLLABLE_SECONDS = 0.05
+# Regla de líneas (docs/formats.md): un verso de hasta TINY_LINE_WORDS palabras o de menos de TINY_LINE_SECONDS se une
+# al vecino si el hueco es menor a JOIN_GAP_SECONDS; una línea de más de LONG_LINE_WORDS palabras, o de más de
+# LONG_LINE_SECONDS con al menos LONG_LINE_MIN_WORDS_BY_TIME palabras, se parte.
+TINY_LINE_WORDS = 2
+TINY_LINE_SECONDS = 0.6
+JOIN_GAP_SECONDS = 0.35
+LONG_LINE_WORDS = 9
+LONG_LINE_SECONDS = 4.5
+LONG_LINE_MIN_WORDS_BY_TIME = 6
+MIN_PIECE_WORDS = 2
+STRONG_PUNCTUATION = ".!?…"
+SOFT_PUNCTUATION = ",;:" + STRONG_PUNCTUATION
+CLOSING_CHARACTERS = "\"'”’»)]"
 
 
 @dataclass(frozen=True)
@@ -44,6 +61,93 @@ class LyricLine:
     def text(self) -> str:
         return "".join((" " if syllable.is_word_start and index else "") + syllable.text
                        for index, syllable in enumerate(self.syllables))
+
+
+def _ends_with(text: str, marks: str) -> bool:
+    return text.rstrip(CLOSING_CHARACTERS)[-1:] in marks and bool(text.rstrip(CLOSING_CHARACTERS))
+
+
+def _word_count(line: LyricLine) -> int:
+    return sum(1 for syllable in line.syllables if syllable.is_word_start)
+
+
+def _is_tiny(line: LyricLine) -> bool:
+    return _word_count(line) <= TINY_LINE_WORDS or line.end - line.start < TINY_LINE_SECONDS
+
+
+def _join(first: LyricLine, second: LyricLine) -> LyricLine:
+    syllables = first.syllables + (replace(second.syllables[0], is_word_start=True),) + second.syllables[1:]
+    return LyricLine(first.start, max(first.end, second.end), syllables)
+
+
+def _merge_tiny_lines(lines: list[LyricLine]) -> list[LyricLine]:
+    """Une cada verso diminuto con el vecino con el que tiene menos hueco (si es menor a `JOIN_GAP_SECONDS`). No pasa
+    por encima de un cierre de oración: un verso que termina en punto no se une al siguiente, ni uno se une a un
+    anterior que terminó en punto."""
+    lines = list(lines)
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        if not _is_tiny(line):
+            index += 1
+            continue
+        previous = lines[index - 1] if index else None
+        following = lines[index + 1] if index + 1 < len(lines) else None
+        gap_before = line.start - previous.end if previous is not None and not _ends_with(previous.text, STRONG_PUNCTUATION) else None
+        gap_after = following.start - line.end if following is not None and not _ends_with(line.text, STRONG_PUNCTUATION) else None
+        options = [(gap, side) for gap, side in ((gap_before, "before"), (gap_after, "after"))
+                   if gap is not None and gap < JOIN_GAP_SECONDS]
+        if not options:
+            index += 1
+            continue
+        _, side = min(options)
+        if side == "before":
+            lines[index - 1:index + 1] = [_join(previous, line)]
+            index -= 1
+        else:
+            lines[index:index + 2] = [_join(line, following)]
+    return lines
+
+
+def _is_too_long(line: LyricLine) -> bool:
+    words = _word_count(line)
+    return words > LONG_LINE_WORDS or (words >= LONG_LINE_MIN_WORDS_BY_TIME and line.end - line.start > LONG_LINE_SECONDS)
+
+
+def _split_index(line: LyricLine) -> int | None:
+    """Dónde cortar una línea larga (índice de la primera sílaba de la segunda mitad): en la coma o el punto más
+    central si deja `MIN_PIECE_WORDS` palabras de cada lado; si no, en el hueco más grande entre palabras que deje
+    al menos un tercio de las palabras de cada lado (el más central si empatan)."""
+    starts = [index for index, syllable in enumerate(line.syllables) if syllable.is_word_start and index]
+    words_before = {index: sum(1 for syllable in line.syllables[:index] if syllable.is_word_start) for index in starts}
+    total = _word_count(line)
+    centre = total / 2
+    commas = [index for index in starts if _ends_with(line.syllables[index - 1].text, SOFT_PUNCTUATION)
+              and MIN_PIECE_WORDS <= words_before[index] <= total - MIN_PIECE_WORDS]
+    if commas:
+        return min(commas, key=lambda index: abs(words_before[index] - centre))
+    smallest_side = max(MIN_PIECE_WORDS, -(-total // 3))
+    candidates = [index for index in starts if smallest_side <= words_before[index] <= total - smallest_side]
+    if not candidates:
+        return None
+    return max(candidates, key=lambda index: (line.syllables[index].start - line.syllables[index - 1].end,
+                                              -abs(words_before[index] - centre)))
+
+
+def _split_long_line(line: LyricLine) -> list[LyricLine]:
+    if not _is_too_long(line):
+        return [line]
+    cut = _split_index(line)
+    if cut is None:
+        return [line]
+    first, second = line.syllables[:cut], line.syllables[cut:]
+    return _split_long_line(LyricLine(line.start, max(first[-1].end, line.start), first)) \
+        + _split_long_line(LyricLine(second[0].start, line.end, second))
+
+
+def arrange_lines(lines: list[LyricLine]) -> list[LyricLine]:
+    """La regla única de las líneas a mostrar: primero se unen los versos diminutos, después se parten los largos."""
+    return [piece for line in _merge_tiny_lines(lines) for piece in _split_long_line(line)]
 
 
 def _number(value) -> float | None:
@@ -136,7 +240,7 @@ def build_lyric_lines(document: dict) -> list[LyricLine]:
         lines.append(LyricLine(start, max(end, syllables[-1]["end"]), tuple(
             TimedSyllable(syllable["text"], syllable["start"], syllable["end"], syllable["is_word_start"],
                           syllable["is_interpolated"]) for syllable in syllables)))
-    return sorted(lines, key=lambda line: line.start)
+    return arrange_lines(sorted(lines, key=lambda line: line.start))
 
 
 def read_lyric_lines(path: Path) -> list[LyricLine]:

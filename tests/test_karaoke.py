@@ -54,17 +54,18 @@ def test_las_lineas_conservan_tiempos_y_palabras():
 def test_una_letra_por_versos_reparte_el_verso_por_letras():
     document = {"alignment": "verse", "verses": [
         verse(10.0, 14.0, [[syllable("ca", None, None, True), syllable("sa", None, None, True)],
-                           [syllable("roja", None, None, True)]]),
-        {"start": None, "end": None, "words": [{"text": "hola", "syllables": [syllable("hola", None, None, True)]}]},
-        verse(20.0, 21.0, [[syllable("fin", 20.0, 21.0)]]),
+                           [syllable("roja", None, None, True)], [syllable("y", None, None, True)]]),
+        {"start": None, "end": None, "words": [
+            {"text": word, "syllables": [syllable(word, None, None, True)]} for word in ("hola", "que", "tal")]},
+        verse(20.0, 21.5, [[syllable("fin", 20.0, 20.5)], [syllable("del", 20.6, 21.0)], [syllable("juego", 21.1, 21.5)]]),
     ]}
     lines = build_lyric_lines(document)
     first = lines[0].syllables
     assert [time for part in first for time in (part.start, part.end)] == pytest.approx(
-        [10.0, 11.0, 11.0, 12.0, 12.0, 14.0])
+        [10.0 + 4 * cut / 9 for cut in (0, 2, 2, 4, 4, 8, 8, 9)])
     assert all(part.is_interpolated for part in first)
-    assert (lines[1].start, lines[1].end) == (14.0, 20.0)
-    assert lines[1].syllables[0].start == 14.0
+    assert (lines[1].start, lines[1].end) == pytest.approx((14.0, 20.0))
+    assert lines[1].syllables[0].start == pytest.approx(14.0)
 
 
 def test_las_silabas_sin_tiempo_en_medio_se_reparten_entre_sus_vecinas():
