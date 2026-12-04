@@ -52,12 +52,13 @@ def vocal_notes(seconds: float) -> list[dict]:
 
 
 def song_lyrics(seconds: float) -> dict:
-    """Una sílaba por segundo, 2 versos por cada 4 segundos, con los tiempos de las notas de la voz."""
+    """Un verso de 3 palabras ("la", "lu" y "li", la última a los 1,4 s) cada 2 segundos, con los tiempos de las notas
+    de la voz; los versos van completos aunque pasen del final del audio, y son 3 palabras para que la regla de líneas (`arrange_lines`) no los una."""
     verses = []
     for verse in range(0, int(seconds), 2):
-        words = [{"text": text, "start": float(second), "end": second + 0.8, "score": 0.9,
-                  "syllables": [{"text": text, "start": float(second), "end": second + 0.8, "interpolated": False}]}
-                 for second, text in ((verse, "la"), (verse + 1, "lu")) if second < seconds]
+        words = [{"text": text, "start": second, "end": second + length, "score": 0.9,
+                  "syllables": [{"text": text, "start": second, "end": second + length, "interpolated": False}]}
+                 for second, length, text in ((float(verse), 0.8, "la"), (verse + 1.0, 0.3, "lu"), (verse + 1.4, 0.4, "li"))]
         verses.append({"start": words[0]["start"], "end": words[-1]["end"], "words": words})
     return {"version": 1, "alignment": "word", "verses": verses}
 
