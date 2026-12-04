@@ -14,7 +14,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from PySide6.QtCore import QSize, Qt, Signal
-from PySide6.QtGui import QFontMetrics, QPainter
+from PySide6.QtGui import QFontMetrics, QPainter, QWheelEvent
 from PySide6.QtWidgets import (
     QFrame, QHBoxLayout, QLabel, QScrollArea, QSizePolicy, QToolButton, QVBoxLayout, QWidget,
 )
@@ -35,6 +35,19 @@ STRIP_ICON_SIZE = 16
 STRIP_BUTTON_SIZE = QSize(30, 22)
 MIXER_MIN_HEIGHT = 230
 DEFAULT_MIXER_HEIGHT = 300
+
+
+class _StripScrollArea(QScrollArea):
+    """La rueda vertical del mouse también recorre las tiras, que solo tienen desplazamiento horizontal."""
+
+    def wheelEvent(self, event: QWheelEvent) -> None:
+        delta = event.angleDelta()
+        if delta.x() == 0 and delta.y() != 0:
+            bar = self.horizontalScrollBar()
+            bar.setValue(bar.value() - delta.y())
+            event.accept()
+            return
+        super().wheelEvent(event)
 
 
 class _CenteredLabel(ElidedLabel):
@@ -279,7 +292,7 @@ class MixerDock(QFrame):
         holder.setObjectName("MixerStrips")
         holder.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         holder.setLayout(self.strip_row)
-        self.scroll_area = QScrollArea()
+        self.scroll_area = _StripScrollArea()
         self.scroll_area.setObjectName("MixerScroll")
         self.scroll_area.setWidgetResizable(True)
         self.scroll_area.setFrameShape(QFrame.Shape.NoFrame)

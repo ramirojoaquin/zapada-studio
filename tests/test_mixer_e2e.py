@@ -6,7 +6,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import QPoint, Qt
+from PySide6.QtCore import QPoint, QPointF, Qt
+from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
@@ -157,8 +158,9 @@ def test_the_strip_pan_drags_resets_and_follows_the_lane_pan(qtbot, window, band
     drag(lane_pan, pan_point(lane_pan, 0), pan_point(lane_pan, 40))
     assert tile.pan.value() > 30 and tile.pan_label.text().startswith("R")
     right_click(tile.pan)
-    assert tile.pan.value() == 0 and state(window).tracks.get("piano") is None or \
-        state(window).tracks["piano"].pan_percent == 0
+    saved = state(window).tracks.get("piano")
+    assert tile.pan.value() == 0
+    assert saved is None or saved.pan_percent == 0
     right_click(lane_pan)
     assert lane_pan.value() == 0
 
@@ -307,3 +309,75 @@ def test_the_master_levels_signal_is_connected_to_a_bound_method_of_the_dock(qtb
     assert player.master_levels_changed.disconnect(dock(window).set_master_levels)
     player.master_levels_changed.emit((0.9, 0.9))
     assert max(dock(window).master.meter.shown()) < 0.9
+
+
+def test_dragging_the_splitter_handle_with_the_mouse_resizes_the_dock(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    view = window.work_view
+    open_mixer(qtbot, window)
+    handle = view.center_splitter.handle(1)
+    before = dock(window).height()
+    middle = handle.rect().center()
+    QTest.mousePress(handle, LEFT, NO_MODIFIER, middle)
+    QTest.mouseMove(handle, middle - QPoint(0, 60))
+    QTest.mouseRelease(handle, LEFT, NO_MODIFIER, middle - QPoint(0, 60))
+    QApplication.processEvents()
+    assert dock(window).height() > before + 30
+    assert view.view_settings.mixer_height == dock(window).height()
+
+
+def test_a_click_on_the_meter_turns_off_the_clip_light_and_right_click_does_too(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    open_mixer(qtbot, window)
+    meter = strip(window, "bass").meter
+    meter.set_levels(1.0, 1.0)
+    assert meter.is_clipping
+    click(meter)
+    assert not meter.is_clipping
+    meter.set_levels(1.0, 1.0)
+    assert meter.is_clipping
+    right_click(meter)
+    assert not meter.is_clipping
+
+
+def test_right_click_on_the_mixer_chip_and_on_maximize_restores_their_defaults(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    view = window.work_view
+    open_mixer(qtbot, window)
+    click(dock(window).maximize_button)
+    assert dock(window).is_maximized()
+    right_click(dock(window).maximize_button)
+    assert not dock(window).is_maximized() and view.work_area.isVisible() and dock(window).isVisible()
+    right_click(multitrack(window).mixer_chip)
+    assert not dock(window).isVisible() and not multitrack(window).mixer_chip.isChecked()
+
+
+def test_yo_toco_turns_off_from_the_strip_and_the_lane_follows(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    open_mixer(qtbot, window)
+    tile = strip(window, "bass")
+    click(tile.mine_button)
+    assert header(window, "bass").mine_switch.isChecked() and state(window).is_your_part_enabled
+    click(tile.mine_button)
+    assert not header(window, "bass").mine_switch.isChecked() and not state(window).is_your_part_enabled
+    assert not tile.mine_button.isChecked()
+
+
+def test_the_wheel_scrolls_the_strips_horizontally_when_they_do_not_fit(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    open_mixer(qtbot, window)
+    area = dock(window).scroll_area
+    bar = area.horizontalScrollBar()
+    area.setMaximumWidth(2 * 78)
+    qtbot.waitUntil(lambda: bar.maximum() > 0, timeout=3000)
+    assert bar.value() == 0
+    point = QPointF(area.viewport().rect().center())
+    wheel = QWheelEvent(point, area.viewport().mapToGlobal(point), QPoint(0, 0), QPoint(0, -120),
+                        Qt.MouseButton.NoButton, NO_MODIFIER, Qt.ScrollPhase.NoScrollPhase, False)
+    QApplication.sendEvent(area.viewport(), wheel)
+    qtbot.waitUntil(lambda: bar.value() > 0, timeout=3000)
+    after_vertical = bar.value()
+    horizontal = QWheelEvent(point, area.viewport().mapToGlobal(point), QPoint(0, 0), QPoint(-120, 0),
+                             Qt.MouseButton.NoButton, NO_MODIFIER, Qt.ScrollPhase.NoScrollPhase, False)
+    QApplication.sendEvent(area.viewport(), horizontal)
+    qtbot.waitUntil(lambda: bar.value() != after_vertical, timeout=3000)
