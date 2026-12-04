@@ -112,12 +112,16 @@ class WorkChips(QWidget):
         chip.setIconSize(QSize(14, 14))
         return chip
 
-    def set_work(self, tracks: tuple[str, ...], parts_with_notes: tuple[str, ...], has_score: bool) -> None:
-        """`tracks` vacío es una obra sin separar: una sola pista, la grabación entera."""
-        self._tracks = tracks
+    def set_work(self, parts_with_notes: tuple[str, ...], has_score: bool) -> None:
         self._parts_with_notes = parts_with_notes
         self.notes_chip.setVisible(bool(parts_with_notes))
         self.score_chip.setVisible(has_score)
+        self._retranslate()
+
+    def set_lanes(self, tracks: tuple[str, ...]) -> None:
+        """Las pistas son los carriles de la multipista, las partes que la persona ve (la misma cuenta que "Todas las
+        partes"). Sin carriles (una obra sin separar) hay una sola pista: la grabación entera."""
+        self._tracks = tracks
         self._retranslate()
 
     def _retranslate(self) -> None:
@@ -226,7 +230,7 @@ class MixSection(QObject):
         # La voz y la batería se transcriben en sus hijas (voz principal, piezas): el chip nombra la pista de arriba.
         notes = tuple(part for part in TOP_LEVEL_ORDER
                       if part in parts_with_notes or not parts_with_notes.isdisjoint(CHILDREN_OF.get(part, ())))
-        self.chips.set_work(tuple(node.id for node in self.tree), notes, has_score)
+        self.chips.set_work(notes, has_score)
         self._set_available(has_mixer(self.tree))
         self.paths = paths
         if not self.is_available():

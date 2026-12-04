@@ -229,6 +229,7 @@ class MultitrackSection(QObject):
         self.contents = {lane.track: self._build_content(lane) for lane in self.lanes}
         self.view.set_lanes(list(self.contents.values()))
         self.dock.set_lanes(list(self.contents.values()))
+        self.mix.chips.set_lanes(tuple(self.contents))
         self._apply_timeline()
         self.refresh_transcriptions()
         for lane in self.lanes:
@@ -254,6 +255,7 @@ class MultitrackSection(QObject):
         self._notes = {}
         self.view.set_lanes([])
         self.dock.set_lanes([])
+        self.mix.chips.set_lanes(())
         self.view.set_chords([], "")
 
     def _build_content(self, lane: Lane) -> LaneContent:

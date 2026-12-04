@@ -136,7 +136,8 @@ def test_the_whole_mixer_works_on_the_real_player_and_survives_reopening(qtbot, 
     assert controller(window).is_original_active()
     open_tracks_panel(window)
     assert set(rows(window)) == set(TONES)
-    assert mix(window).chips.tracks_chip.text() == "6 tracks"
+    lanes = window.work_view.multitrack.lanes
+    assert mix(window).chips.tracks_chip.text() == f"{len(lanes)} tracks" and len(lanes) > 1
     play(qtbot, window)
 
     # Volumen: pasa a la mezcla en vivo y los vúmetros reciben niveles, también la madre (por sus hijas).

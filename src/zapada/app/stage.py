@@ -853,6 +853,7 @@ class Stage(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.splitter)
         self.is_video_collapsed = False
+        self.is_awaiting_render_context = False
         self.roll_mode = DEFAULT_ROLL_MODE
         self.visible_parts = {part: DEFAULT_PARTS_VISIBLE[part] for part in STAGE_PARTS}
         self.slots: tuple[StageSlot, ...] = DEFAULT_STAGE_SLOTS
@@ -1010,12 +1011,20 @@ class Stage(QWidget):
             self.is_video_collapsed = is_collapsed
             self._apply_visibility()
 
+    def set_awaiting_render_context(self, is_awaiting: bool) -> None:
+        """El video solo crea su contexto de render al mostrarse y mpv no carga el medio (ni el audio) sin él: hasta
+        entonces el cuadro se muestra aunque la vista lo oculte, y después vuelve a lo que la persona eligió."""
+        if is_awaiting != self.is_awaiting_render_context:
+            self.is_awaiting_render_context = is_awaiting
+            self._apply_visibility()
+
     def _apply_visibility(self) -> None:
         overlay = self.is_fullscreen and self.fullscreen_keyboard == "overlay"
         floating = self.is_fullscreen and self.fullscreen_keyboard == "floating"
         if not self.is_fullscreen and not self.slots:
             self.visible_parts["video"] = True
-        self.video_frame.setVisible(self.is_part_shown("video") and not self.is_video_collapsed)
+        self.video_frame.setVisible(self.is_awaiting_render_context
+                                    or (self.is_part_shown("video") and not self.is_video_collapsed))
         for viewer, pane in self.panes.items():
             pane.setVisible(self.is_viewer_shown(viewer))
             pane.bar.setVisible(not self.is_fullscreen)
