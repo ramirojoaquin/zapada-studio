@@ -13,7 +13,7 @@ Motores (`--engine`):
   notas, en el entorno de engines/pitch, con las funciones de `swift_f0_notes` en el mismo orden que
   `transcribe_pitch.transcribe_swift_f0` (load_detector, read_audio, track_pitch y find_events): busca la altura
   dentro del rango de la ficha. La única diferencia es `--threads` hilos de ONNX Runtime.
-- `transkun`: el de la guitarra. El modelo de la app en el entorno de engines/transkun (con engines/transkun en el
+- `transkun`: para comparar en la guitarra (la app la transcribe con Basic Pitch). El modelo de la app en el entorno de engines/transkun (con engines/transkun en el
   PYTHONPATH), con las funciones de `transcribe_events` (read_audio, run_model y find_events), en la GPU si hay
   (quien lo lanza toma el candado de la GPU).
 """

@@ -399,14 +399,12 @@ def test_el_avance_por_pistas_se_lee_como_pista_de_total(qapp):
     assert step_label("detect-hits") == "Detect the drum hits"
 
 
-def test_la_guitarra_va_con_transkun_y_ocupa_la_gpu_y_el_bajo_no(cola_sin_procesos, tmp_path):
+def test_la_guitarra_y_el_bajo_van_en_la_cpu_sin_esperar_a_la_gpu(cola_sin_procesos, tmp_path):
     cola = cola_sin_procesos
     piano = encolar(cola, tmp_path / "a", "transcribe-audio")
     guitarra = cola.enqueue_track_transcription(tmp_path / "b", "guitar", "guitar", "Guitarra")
     bajo = cola.enqueue_track_transcription(tmp_path / "c", "bass", "bass-4-string", "Bajo")
-    assert estados(piano, guitarra, bajo) == [JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.RUNNING]
-    cola._finish(piano, JobStatus.DONE, 0)
-    assert guitarra.status == JobStatus.RUNNING
+    assert estados(piano, guitarra, bajo) == [JobStatus.RUNNING, JobStatus.RUNNING, JobStatus.RUNNING]
 
 
 def test_el_sujeto_de_un_paso_queda_en_el_modelo_sin_cambiar_su_estado():

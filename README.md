@@ -15,8 +15,8 @@ notas, separa los instrumentos y te deja practicar con la obra a la velocidad y 
 - **Notas en pantalla.** Piano roll que se desplaza o notas que caen sobre el teclado, con mano izquierda y derecha en
   colores distintos, espectrograma por debajo y partitura sincronizada.
 - **Transcripción.** Audio de piano a MIDI con Transkun (en GPU o en CPU), notas de cualquier pista separada con el
-  motor de su familia (SwiftF0 en la voz, el bajo, los metales y las cuerdas frotadas; Transkun en la guitarra; Basic
-  Pitch en el resto) y golpes de cada pieza de la batería.
+  motor de su familia (SwiftF0 en la voz, el bajo, los metales y las cuerdas frotadas; Basic Pitch en la guitarra y
+  el resto) y golpes de cada pieza de la batería.
 - **Separación de instrumentos.** Voz, bajo, batería, guitarra, piano y otros (BS-Roformer-SW), voz principal y coros,
   las 6 piezas de la batería (DrumSep) y hasta 53 instrumentos dentro de "otros" (Mega 53), con un mezclador por pista
   y el modo "Yo toco" para practicar sobre la banda sin tu parte.

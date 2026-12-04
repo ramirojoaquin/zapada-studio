@@ -477,7 +477,7 @@ class JobQueue(QObject):
         self.jobs_removed.emit(removed)
 
     def _resource_of(self, job: Job) -> Resource:
-        """El recurso del paso; en transcribe-track depende de la ficha (la guitarra va con Transkun, en la GPU)."""
+        """El recurso del paso; en transcribe-track depende del motor de la ficha (track_notes.ENGINE_RESOURCES)."""
         if job.stage == TRACK_TRANSCRIPTION_STAGE:
             return transcription_resource(job.arguments)
         stage = STAGES_BY_ID.get(job.stage)

@@ -13,8 +13,8 @@ Métricas de mir_eval (tolerancia de inicio 50 ms, altura 50 cents), promedio po
 En la guitarra mide además la cuerda y el traste que elige el visor Tablatura (VIS-11, `build_tab_notes`) sobre las
 notas anotadas, contra la cuerda en la que se tocaron (Guitar-TECHS anota cada cuerda en su canal MIDI).
 
-Los motores de CPU (SwiftF0 y Basic Pitch) corren en `--jobs` procesos con 1 hilo cada uno; Transkun (la guitarra)
-en 1 solo proceso en la GPU, que toma el candado de `--gpu-lock` con `flock` si se lo da. Cada proceso carga su
+Los motores de CPU (SwiftF0 y Basic Pitch) corren en `--jobs` procesos con 1 hilo cada uno; Transkun (solo para comparar
+en la guitarra) en 1 solo proceso en la GPU, que toma el candado de `--gpu-lock` con `flock` si se lo da. Cada proceso carga su
 modelo una sola vez. Para comparar (no cambia la app): `--engine basic-pitch`, `swift-f0` (solo monofónicos) o
 `transkun` (solo guitarra) pasan todas las pistas por ese motor.
 

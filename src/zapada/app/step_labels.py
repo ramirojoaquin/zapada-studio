@@ -80,6 +80,7 @@ STEP_LABELS = {
     "render-mix": QT_TRANSLATE_NOOP("Steps", "Render the mix"),
     "check-track": QT_TRANSLATE_NOOP("Steps", "Check the track and the instrument"),
     "find-notes": QT_TRANSLATE_NOOP("Steps", "Find the notes"),
+    "check-presence": QT_TRANSLATE_NOOP("Steps", "Drop ghost notes (silence, bleed and noise)"),
     "detect-hits": QT_TRANSLATE_NOOP("Steps", "Detect the drum hits"),
     "prepare-export": QT_TRANSLATE_NOOP("Steps", "Prepare the viewers and the encoder"),
     "render-audio": QT_TRANSLATE_NOOP("Steps", "Render the audio of the video"),

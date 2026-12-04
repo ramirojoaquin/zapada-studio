@@ -64,9 +64,9 @@ def test_the_parts_follow_the_part_menu_with_the_engine_of_their_family(tmp_path
     paths = make_work(tmp_path / "obra", BAND_TRACKS)
     jobs = tracks_transcription.select_jobs(paths.root)
     assert [(job.key, job.engine) for job in jobs] == [
-        ("drums", "drum-hits"), ("lead_vocals", "swift-f0"), ("bass", "swift-f0"), ("guitar", "transkun"),
+        ("drums", "drum-hits"), ("lead_vocals", "swift-f0"), ("bass", "swift-f0"), ("guitar", "basic-pitch"),
         ("piano", "transkun"), ("other", "basic-pitch")]
-    assert [job.is_gpu for job in jobs] == [False, False, False, True, True, False]
+    assert [job.is_gpu for job in jobs] == [False, False, False, False, True, False]
 
 
 def test_the_piano_keeps_its_usual_notes_file_and_the_rest_their_track_files(tmp_path):

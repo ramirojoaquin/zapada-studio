@@ -2518,77 +2518,77 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../step_labels.py" line="92"/>
+        <location filename="../step_labels.py" line="93"/>
         <source>Download</source>
         <translation>Descargar</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="93"/>
+        <location filename="../step_labels.py" line="94"/>
         <source>Read the file</source>
         <translation>Leer el archivo</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="94"/>
+        <location filename="../step_labels.py" line="95"/>
         <source>Read the score</source>
         <translation>Leer la partitura</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="95"/>
+        <location filename="../step_labels.py" line="96"/>
         <source>Prepare video</source>
         <translation>Preparar el video</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="96"/>
+        <location filename="../step_labels.py" line="97"/>
         <source>Transcribe audio</source>
         <translation>Transcribir audio</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="97"/>
+        <location filename="../step_labels.py" line="98"/>
         <source>Analyze spectrogram</source>
         <translation>Analizar el espectrograma</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="98"/>
+        <location filename="../step_labels.py" line="99"/>
         <source>Detect the kind of work</source>
         <translation>Detectar el tipo de obra</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="99"/>
+        <location filename="../step_labels.py" line="100"/>
         <source>Separate instruments</source>
         <translation>Separar instrumentos</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="100"/>
+        <location filename="../step_labels.py" line="101"/>
         <source>Transcribe the separated piano</source>
         <translation>Transcribir el piano separado</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="101"/>
+        <location filename="../step_labels.py" line="102"/>
         <source>Separate the lead and backing vocals</source>
         <translation>Separar la voz principal y los coros</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="103"/>
+        <location filename="../step_labels.py" line="104"/>
         <source>Separate the drum kit</source>
         <translation>Separar la batería</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="106"/>
+        <location filename="../step_labels.py" line="107"/>
         <source>Transcribe the notes</source>
         <translation>Transcribir las notas</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="102"/>
+        <location filename="../step_labels.py" line="103"/>
         <source>Transcribe the lyrics</source>
         <translation>Transcribir la letra</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="104"/>
+        <location filename="../step_labels.py" line="105"/>
         <source>Separate the other instruments</source>
         <translation>Separar los otros instrumentos</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="105"/>
+        <location filename="../step_labels.py" line="106"/>
         <source>Transcribe a part</source>
         <translation>Transcribir una parte</translation>
     </message>
@@ -2625,97 +2625,97 @@
 <context>
     <name>Jobs</name>
     <message>
-        <location filename="../step_labels.py" line="157"/>
+        <location filename="../step_labels.py" line="158"/>
         <source>{names} (pass {pass_number} of {passes})</source>
         <translation>{names} (pasada {pass_number} de {passes})</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="167"/>
+        <location filename="../step_labels.py" line="168"/>
         <source>drum hits</source>
         <translation>golpes de batería</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="251"/>
+        <location filename="../step_labels.py" line="252"/>
         <source>Frame {done} of {total}</source>
         <translation>Cuadro {done} de {total}</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="251"/>
+        <location filename="../step_labels.py" line="252"/>
         <source>Frame {done}</source>
         <translation>Cuadro {done}</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="252"/>
+        <location filename="../step_labels.py" line="253"/>
         <source>Segment {done} of {total}</source>
         <translation>Segmento {done} de {total}</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="253"/>
+        <location filename="../step_labels.py" line="254"/>
         <source>Segment {done}</source>
         <translation>Segmento {done}</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="254"/>
+        <location filename="../step_labels.py" line="255"/>
         <source>Block {done} of {total}</source>
         <translation>Bloque {done} de {total}</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="254"/>
+        <location filename="../step_labels.py" line="255"/>
         <source>Block {done}</source>
         <translation>Bloque {done}</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="255"/>
+        <location filename="../step_labels.py" line="256"/>
         <source>Tile {done} of {total}</source>
         <translation>Tesela {done} de {total}</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="255"/>
+        <location filename="../step_labels.py" line="256"/>
         <source>Tile {done}</source>
         <translation>Tesela {done}</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="256"/>
+        <location filename="../step_labels.py" line="257"/>
         <source>Sheet {done} of {total}</source>
         <translation>Hoja {done} de {total}</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="256"/>
+        <location filename="../step_labels.py" line="257"/>
         <source>Sheet {done}</source>
         <translation>Hoja {done}</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="257"/>
+        <location filename="../step_labels.py" line="258"/>
         <source>Track {done} of {total}</source>
         <translation>Pista {done} de {total}</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="257"/>
+        <location filename="../step_labels.py" line="258"/>
         <source>Track {done}</source>
         <translation>Pista {done}</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="262"/>
+        <location filename="../step_labels.py" line="263"/>
         <source>{rate} fps</source>
         <translation>{rate} cuadros/s</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="269"/>
+        <location filename="../step_labels.py" line="270"/>
         <source>on GPU</source>
         <translation>en GPU</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="271"/>
+        <location filename="../step_labels.py" line="272"/>
         <source>on CPU (slower)</source>
         <translation>en CPU (más lento)</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="279"/>
+        <location filename="../step_labels.py" line="280"/>
         <source>almost done</source>
         <translation>casi listo</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="280"/>
+        <location filename="../step_labels.py" line="281"/>
         <source>{time} left</source>
         <translation>faltan {time}</translation>
     </message>
@@ -4772,22 +4772,22 @@ Detalle: {error}</translation>
         <translation>Resultados anteriores copiados en {path}</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="116"/>
+        <location filename="../step_labels.py" line="117"/>
         <source>Complete missing steps</source>
         <translation>Completar los pasos que faltan</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="117"/>
+        <location filename="../step_labels.py" line="118"/>
         <source>Import work</source>
         <translation>Importar la obra</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="118"/>
+        <location filename="../step_labels.py" line="119"/>
         <source>Separate instruments</source>
         <translation>Separar instrumentos</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="119"/>
+        <location filename="../step_labels.py" line="120"/>
         <source>Generate score</source>
         <translation>Generar la partitura</translation>
     </message>
@@ -6838,26 +6838,31 @@ Detalle: {error}</translation>
     </message>
     <message>
         <location filename="../step_labels.py" line="83"/>
+        <source>Drop ghost notes (silence, bleed and noise)</source>
+        <translation>Descartar notas fantasma (silencio, sangrado y ruido)</translation>
+    </message>
+    <message>
+        <location filename="../step_labels.py" line="84"/>
         <source>Detect the drum hits</source>
         <translation>Detectar los golpes de batería</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="84"/>
+        <location filename="../step_labels.py" line="85"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>Preparar los visores y el codificador</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="85"/>
+        <location filename="../step_labels.py" line="86"/>
         <source>Render the audio of the video</source>
         <translation>Renderizar el audio del video</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="86"/>
+        <location filename="../step_labels.py" line="87"/>
         <source>Draw and encode the frames</source>
         <translation>Dibujar y codificar los cuadros</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="87"/>
+        <location filename="../step_labels.py" line="88"/>
         <source>Join the image and the audio</source>
         <translation>Unir la imagen y el audio</translation>
     </message>
@@ -7165,22 +7170,22 @@ Detalle: {error}</translation>
         <translation>Abrir obra</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="183"/>
+        <location filename="../step_labels.py" line="184"/>
         <source>Redoing: {step}</source>
         <translation>Rehaciendo: {step}</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="185"/>
+        <location filename="../step_labels.py" line="186"/>
         <source>Generating score</source>
         <translation>Generando la partitura</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="187"/>
+        <location filename="../step_labels.py" line="188"/>
         <source>Importing score</source>
         <translation>Importando la partitura</translation>
     </message>
     <message>
-        <location filename="../step_labels.py" line="188"/>
+        <location filename="../step_labels.py" line="189"/>
         <source>Running: {step}</source>
         <translation>En curso: {step}</translation>
     </message>
