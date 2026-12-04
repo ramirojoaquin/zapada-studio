@@ -56,8 +56,8 @@ from zapada.app.transport import TransportBar, format_precise_time
 from zapada.app.undo_order import UndoOrder
 from zapada.app.string_viewer import FAILED_STATUS, LOADING_STATUS, NO_NOTES_STATUS
 from zapada.app.view_state import (
-    DEFAULT_PARTS_VISIBLE, ROLL_MODES, STRING_VIEWERS, VIEW_FILE_NAME, ViewSettings, ViewStateError, clamp_lookahead,
-    read_view_file, write_view_file,
+    DEFAULT_PARTS_VISIBLE, ROLL_MODES, STRING_VIEWERS, VIEW_FILE_NAME, VOICE_MODES, ViewSettings, ViewStateError,
+    clamp_lookahead, read_view_file, write_view_file,
 )
 from zapada.app.viewer_catalog import (
     DRUM_VIEWER, KARAOKE_VIEWER, PIANO_VIEWER, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, VOICE_VIEWER,
@@ -507,6 +507,8 @@ class WorkView(QWidget):
             "toggle_karaoke": lambda: self.stage_slots.toggle_viewer(KARAOKE_VIEWER),
             "karaoke_settings": self.song_viewers.show_karaoke_settings,
         })
+        for mode in VOICE_MODES:
+            actions[f"voice_mode_{mode}"] = lambda name=mode: self.song_viewers.choose_voice_mode(name)
         for key, _icon, action_id in SIDEBAR_PAGES:
             actions[action_id] = lambda name=key: self.sidebar.show_page(name)
         actions.update({
@@ -668,6 +670,7 @@ class WorkView(QWidget):
             "toggle_mixer": self.view_settings.is_mixer_open,
             "toggle_mixer_maximized": self.view_settings.is_mixer_maximized,
             "toggle_karaoke": KARAOKE_VIEWER in self.stage.shown_viewers(),
+            **{f"voice_mode_{mode}": self.song_viewers.voice_mode() == mode for mode in VOICE_MODES},
             "toggle_sidebar": not self.sidebar.is_collapsed(),
             "toggle_fullscreen": self.is_fullscreen,
             "keyboard_placement_hidden": self.settings.fullscreen_keyboard == "hidden",

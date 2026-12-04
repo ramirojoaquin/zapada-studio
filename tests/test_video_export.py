@@ -22,6 +22,8 @@ from zapada import video_export
 from zapada.app import theme
 from zapada.app.video_frames import OFFSCREEN_VIEWERS, StageFrames, image_bytes
 from zapada.app.view_state import VIEWERS
+from zapada.app.viewer_engine import SideBySideFrame
+from zapada.app.voice_viewer import VOICE_BOTH_WEIGHTS
 from zapada.errors import CodedError
 from zapada.mix_state import MixState, TrackSettings, save_mix_state
 from zapada.progress import PREFIX
@@ -222,8 +224,11 @@ def test_bateria_voz_karaoke_y_pentagrama_se_exportan_con_sus_opciones_guardadas
     voice_plan = replace(plan, slots=(replace(plan.slots[0], viewer="voice", part="vocals"),
                                       replace(plan.slots[1], viewer="staff", part="vocals")))
     voice_stage = StageFrames(voice_plan)
-    voice = voice_stage.frames[0]
-    assert voice.scene.curve is not None and not voice.scene.is_lyrics_visible
+    # La obra tiene letra: sin modo elegido la voz sale con el rollo y el karaoke al costado.
+    side_by_side = voice_stage.frames[0]
+    assert isinstance(side_by_side, SideBySideFrame) and side_by_side.weights == list(VOICE_BOTH_WEIGHTS)
+    voice, voice_karaoke = (frame.scene for frame in side_by_side.frames)
+    assert voice.curve is not None and not voice.is_lyrics_visible and len(voice_karaoke.lines) == 3
     # El tenor se escribe una octava arriba de como suena: en altura escrita el pentagrama no es el de la real.
     concert = replace(voice_plan, viewer_options={**voice_plan.viewer_options, "staff": {"pitch": "concert"}})
     assert voice_stage.render(30) != StageFrames(concert).render(30)

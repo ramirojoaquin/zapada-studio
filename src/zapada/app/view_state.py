@@ -89,12 +89,24 @@ LEGACY_SONG_OPTIONS_KEY = "options"
 # visor de voz; el pentagrama en altura escrita (`written`) o real (`concert`).
 DRUM_LAYOUTS = ("lanes", "staff")
 STAFF_PITCHES = ("written", "concert")
+# Qué ve el visor de voz: el rollo, el karaoke o los dos juntos. Vacío es el de omisión, que depende de la obra: los
+# dos si tiene letra y el rollo si no (`resolve_voice_mode`).
+VOICE_MODES = ("roll", "karaoke", "both")
+VOICE_MODE_AUTOMATIC = ""
 SONG_VIEWER_OPTIONS: dict[str, dict[str, str | bool | tuple[str, ...]]] = {
     "drum-kit": {"layout": DRUM_LAYOUTS[0], "hidden_lanes": ()},
-    "voice": {"lyrics": True, "original_curve": True},
+    "voice": {"lyrics": True, "original_curve": True, "mode": VOICE_MODE_AUTOMATIC},
     "staff": {"pitch": STAFF_PITCHES[0]},
 }
-SONG_OPTION_CHOICES = {("drum-kit", "layout"): DRUM_LAYOUTS, ("staff", "pitch"): STAFF_PITCHES}
+SONG_OPTION_CHOICES = {("drum-kit", "layout"): DRUM_LAYOUTS, ("staff", "pitch"): STAFF_PITCHES,
+                       ("voice", "mode"): (VOICE_MODE_AUTOMATIC, *VOICE_MODES)}
+
+
+def resolve_voice_mode(mode: str, has_lyrics: bool) -> str:
+    """El modo del visor de voz que se ve: el elegido o, sin elegir, los dos con letra y el rollo sin ella."""
+    if mode != VOICE_MODE_AUTOMATIC:
+        return mode
+    return "both" if has_lyrics else "roll"
 
 
 @dataclass(frozen=True)

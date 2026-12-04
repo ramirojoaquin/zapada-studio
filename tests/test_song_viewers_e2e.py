@@ -198,6 +198,102 @@ def test_la_voz_marca_la_silaba_actual_sobre_su_barra(qtbot, window, tmp_path):
     assert not stage.voice_options.my_voice_button.isEnabled()
 
 
+def open_voice(qtbot, window, root: Path) -> None:
+    open_work_in_part(qtbot, window, root)
+    choose_part(qtbot, window, "piano", "lead_vocals")
+    choose_viewer(qtbot, window, "piano", "voice")
+    voice = window.work_view.stage.voice
+    qtbot.waitUntil(lambda: len(voice.voice_notes) == len(VOCAL_NOTES), timeout=15000)
+
+
+def test_el_teclado_de_la_voz_enciende_la_tecla_de_la_nota_que_suena(qtbot, window, tmp_path):
+    open_voice(qtbot, window, make_song_work(tmp_path / "banda"))
+    view, voice = window.work_view, window.work_view.stage.voice
+    key_x = 10
+    white_key = round(voice.pitch_y(64))  # mi: tecla blanca
+    view.controller.seek(1.9)
+    assert scene_image(voice).pixelColor(key_x, white_key) == theme.KEY_WHITE
+    view.controller.seek(2.3)
+    lit = scene_image(voice).pixelColor(key_x, white_key)
+    assert lit == voice.note_color
+    view.controller.seek(2.9)
+    assert scene_image(voice).pixelColor(key_x, white_key) == theme.KEY_WHITE
+    # El do queda rotulado en su tecla: hay tinta oscura sobre la tecla blanca de un do de la grilla.
+    do_row = round(voice.pitch_y(60))
+    inked = [scene_image(voice).pixelColor(x, y) for x in range(6, 30) for y in range(do_row - 5, do_row + 5)]
+    assert any(color.red() < 80 for color in inked)
+
+
+def test_el_selector_del_visor_de_voz_elige_rollo_karaoke_o_ambos_y_se_guarda(qtbot, window, tmp_path):
+    root = make_song_work(tmp_path / "banda")
+    open_voice(qtbot, window, root)
+    stage = window.work_view.stage
+    panel, options = stage.voice_panel, stage.voice_options
+    view_file = root / "Transcripcion" / VIEW_FILE_NAME
+
+    def saved_mode() -> str | None:
+        return read_view_file(view_file).viewer_options.get("voice", {}).get("mode")
+
+    # Con letra, por omisión Ambos: el rollo a la izquierda y el karaoke a su derecha, con la misma letra.
+    assert [options.mode_control.button(key).text() for key in ("roll", "karaoke", "both")] == [
+        "Roll", "Karaoke", "Both"]
+    assert options.mode_control.current() == "both" and saved_mode() is None
+    assert stage.voice.isVisibleTo(panel) and stage.voice_karaoke.isVisibleTo(panel)
+    assert stage.voice.x() < stage.voice_karaoke.x()
+    assert [line.text for line in stage.voice_karaoke.lines] == ["la luna", "sale", "hoy"]
+    assert stage.voice.width() > stage.voice_karaoke.width()
+    click(options.mode_control.button("karaoke"))
+    assert not stage.voice.isVisibleTo(panel) and stage.voice_karaoke.isVisibleTo(panel)
+    assert saved_mode() == "karaoke"
+    assert not options.lyrics_button.isEnabled() and not options.zoom.zoom_in_button.isEnabled()
+    click(options.mode_control.button("roll"))
+    assert stage.voice.isVisibleTo(panel) and not stage.voice_karaoke.isVisibleTo(panel)
+    assert saved_mode() == "roll" and options.lyrics_button.isEnabled()
+    click(options.mode_control.button("both"))
+    assert stage.voice.isVisibleTo(panel) and stage.voice_karaoke.isVisibleTo(panel)
+    assert saved_mode() == "both"
+    # El karaoke de la voz es el mismo componente con los ajustes de la app.
+    style = KaraokeStyle(current_size=40)
+    window.work_view.song_viewers.set_karaoke_style(style)
+    assert stage.voice_karaoke.style == style
+    # Clic derecho: vuelve a la omisión (Ambos con letra) y deja de guardarse.
+    click(options.mode_control.button("roll"))
+    right_click(options.mode_control)
+    assert options.mode_control.current() == "both" and saved_mode() is None
+    assert stage.voice_karaoke.isVisibleTo(panel)
+    click(options.mode_control.button("karaoke"))
+    window.work_view.close_work()
+    open_work_in_part(qtbot, window, root)
+    assert stage.shown_viewers() == ("voice",)
+    assert options.mode_control.current() == "karaoke"
+    assert not stage.voice.isVisibleTo(panel) and stage.voice_karaoke.isVisibleTo(panel)
+
+
+def test_la_voz_sin_letra_abre_en_rollo_y_karaoke_avisa_que_no_hay_letra(qtbot, window, tmp_path):
+    root = make_song_work(tmp_path / "banda")
+    (root / "Transcripcion" / "lyrics" / "lyrics.json").unlink()
+    open_voice(qtbot, window, root)
+    stage = window.work_view.stage
+    options, notice = stage.voice_options, bar(window, "voice").notice_label
+    assert options.mode_control.current() == "roll" and not stage.voice_karaoke.isVisibleTo(stage.voice_panel)
+    click(options.mode_control.button("karaoke"))
+    assert stage.voice_karaoke.isVisibleTo(stage.voice_panel)
+    assert notice.text() == "No lyrics yet: transcribe them from the Jobs panel"
+    click(options.mode_control.button("roll"))
+    assert notice.text() == ""
+
+
+def test_las_acciones_de_la_paleta_cambian_el_modo_de_la_voz(qtbot, window, tmp_path):
+    open_voice(qtbot, window, make_song_work(tmp_path / "banda"))
+    stage = window.work_view.stage
+    window.actions_by_id["voice_mode_karaoke"].trigger()
+    assert stage.voice_options.mode_control.current() == "karaoke"
+    assert window.actions_by_id["voice_mode_karaoke"].isChecked()
+    assert not window.actions_by_id["voice_mode_both"].isChecked()
+    window.actions_by_id["voice_mode_roll"].trigger()
+    assert not stage.voice_karaoke.isVisibleTo(stage.voice_panel)
+
+
 def fill_rows(image: QImage, color: QColor) -> list[int]:
     rows = []
     for y in range(image.height()):

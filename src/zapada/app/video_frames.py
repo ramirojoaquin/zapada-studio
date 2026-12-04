@@ -25,12 +25,12 @@ from pathlib import Path
 import numpy as np
 
 from zapada.app.fingering_lines import FINGERING_VIEWERS
-from zapada.app.view_state import STRING_VIEWERS, VIEWERS, song_viewer_option
+from zapada.app.view_state import STRING_VIEWERS, VIEWERS, resolve_voice_mode, song_viewer_option
 from zapada.app.viewer_catalog import (
     DRUM_VIEWER, KARAOKE_VIEWER, PIANO_VIEWER, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, VOICE_VIEWER,
     find_instrument, is_main_part, tablature_instrument,
 )
-from zapada.app.viewer_engine import QuadFrame, StackedFrame, ViewerFrame
+from zapada.app.viewer_engine import QuadFrame, SideBySideFrame, StackedFrame, ViewerFrame
 from zapada.app.work_loader import NoteSourceData, read_note_source
 from zapada.errors import CodedError
 from zapada.parts import Part, available_parts
@@ -252,9 +252,10 @@ def build_drum_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
 
 
 def build_voice_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
-    """La voz de la parte (transpuesta como suena), su curva original, la letra y sus opciones guardadas (VIS-17)."""
+    """La voz de la parte (transpuesta como suena), su curva original, la letra y sus opciones guardadas (VIS-17): el
+    rollo con su teclado, el karaoke o los dos al costado, según el modo elegido (o el de omisión de la obra)."""
     from zapada.app.song_viewers import build_part_voice_notes, voice_instrument
-    from zapada.app.voice_viewer import OffscreenVoice, read_pitch_curve
+    from zapada.app.voice_viewer import VOICE_BOTH_WEIGHTS, OffscreenVoice, read_pitch_curve
 
     plan = notes.plan
     curve = None
@@ -262,15 +263,22 @@ def build_voice_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
         curve = read_pitch_curve(notes.paths.notes_file(part.notes_source))
     scene = OffscreenVoice()
     scene.set_voice(build_part_voice_notes(notes.part_index(part), voice_instrument(part), plan.transpose), curve)
-    scene.set_lyrics(notes.lyric_lines())
+    lines = notes.lyric_lines()
+    scene.set_lyrics(lines)
     scene.set_lyrics_visible(song_viewer_option(plan.viewer_options, VOICE_VIEWER, "lyrics"))
     scene.set_curve_visible(song_viewer_option(plan.viewer_options, VOICE_VIEWER, "original_curve"))
     scene.set_note_color(part_color(part))
-    return QuadFrame(scene)
+    mode = resolve_voice_mode(song_viewer_option(plan.viewer_options, VOICE_VIEWER, "mode"), bool(lines))
+    if mode == "roll":
+        return QuadFrame(scene)
+    karaoke = QuadFrame(build_karaoke_scene(notes, lines))
+    if mode == "karaoke":
+        return karaoke
+    return SideBySideFrame([QuadFrame(scene), karaoke], list(VOICE_BOTH_WEIGHTS))
 
 
-def build_karaoke_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
-    """La letra de la obra con el aspecto del karaoke de la app (LYR-06, LYR-07); no depende de la parte."""
+def build_karaoke_scene(notes: WorkNotes, lines: list):
+    """La escena del karaoke con la letra y el aspecto de los ajustes de la app (LYR-06, LYR-07)."""
     from zapada.app.karaoke import OffscreenKaraoke
     from zapada.app.karaoke_style import KaraokeStyle, style_with
 
@@ -279,8 +287,13 @@ def build_karaoke_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
         style = style_with(style, name, value)
     scene = OffscreenKaraoke()
     scene.set_style(style)
-    scene.set_lines(notes.lyric_lines())
-    return QuadFrame(scene)
+    scene.set_lines(lines)
+    return scene
+
+
+def build_karaoke_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
+    """La letra de la obra con el aspecto del karaoke de la app; no depende de la parte."""
+    return QuadFrame(build_karaoke_scene(notes, notes.lyric_lines()))
 
 
 OffscreenViewerBuilder = Callable[[WorkNotes, Part], ViewerFrame]

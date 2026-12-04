@@ -243,6 +243,28 @@ class StackedFrame:
                 frame.paint_frame(painter, part, seconds)
 
 
+class SideBySideFrame:
+    """Varios visores fuera de pantalla uno al lado del otro, de izquierda a derecha, con anchos relativos (el rollo de
+    la voz con su karaoke)."""
+
+    def __init__(self, frames: list[ViewerFrame], weights: list[float]) -> None:
+        if not frames or len(frames) != len(weights) or sum(weights) <= 0:
+            raise ValueError("cada visor del costado necesita su peso y alguno tiene que ser positivo")
+        self.frames = frames
+        self.weights = weights
+
+    def paint_frame(self, painter: QPainter, rect: QRectF, seconds: float) -> None:
+        total = float(sum(self.weights))
+        left = rect.left()
+        accumulated = 0.0
+        for frame, weight in zip(self.frames, self.weights):
+            accumulated += weight
+            right = rect.left() + round(rect.width() * accumulated / total)
+            if right - left >= 1:
+                frame.paint_frame(painter, QRectF(left, rect.top(), right - left, rect.height()), seconds)
+            left = right
+
+
 def stacked_rects(rect: QRectF, weights: list[float]) -> list[QRectF]:
     """Rectángulos de arriba abajo con alturas proporcionales a los pesos, en píxeles enteros y sin huecos."""
     total = float(sum(weights))
