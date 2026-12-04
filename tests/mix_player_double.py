@@ -23,6 +23,7 @@ class FakeMixPlayer(QObject):
     track_levels_changed = Signal(dict)
     track_stereo_levels_changed = Signal(dict)
     master_levels_changed = Signal(tuple)
+    levels_cleared = Signal()
     curation_changed = Signal()
     mix_edited = Signal()
     optimize_invalidated = Signal()

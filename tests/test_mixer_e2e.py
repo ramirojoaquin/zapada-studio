@@ -132,7 +132,7 @@ def test_the_strip_fader_drags_resets_and_follows_the_lane_volume(qtbot, window,
     tile = strip(window, "guitar")
     drag(tile.fader, fader_point(tile.fader, 100), fader_point(tile.fader, 50))
     assert abs(state(window).tracks["guitar"].volume_percent - 50) <= 2
-    assert header(window, "guitar").volume.slider.value() == state(window).tracks["guitar"].volume_percent
+    assert header(window, "guitar").volume.slider.value() == round(state(window).tracks["guitar"].volume_percent)
     header(window, "guitar").volume.slider.setValue(30)
     assert tile.fader.value() == 30
     double_click(tile.fader, fader_point(tile.fader, 30))
@@ -286,3 +286,13 @@ def test_a_transcription_state_change_refreshes_the_strip_tooltip(qtbot, window,
     section.stage_slots.lane_transcription = lambda part: "refresh-me"
     section.refresh_transcriptions()
     assert strip(window, "bass").name_label.toolTip().startswith("Bajo renombrado")
+
+
+def test_the_strip_fader_reaches_the_quiet_zone_below_minus_40_db(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    open_mixer(qtbot, window)
+    tile = strip(window, "guitar")
+    drag(tile.fader, fader_point(tile.fader, 100), QPoint(tile.fader.GROOVE_X, tile.fader.height() - 20))
+    volume = state(window).tracks["guitar"].volume_percent
+    assert 0 < volume < 1.0
+    assert tile.fader.value() == volume

@@ -31,7 +31,7 @@ from zapada.mix_proxy import STAGE_ID as MIX_PROXY_STAGE, build_arguments, mix_s
 from zapada.mix_state import (
     GUIDE_SLIDER, MAX_GUIDE_PERCENT, MAX_PAN_PERCENT, MIN_GUIDE_PERCENT, NO_CURATION, MixHistory, MixPreset, MixState, PartMode,
     apply_preset, is_original_mix, load_mix_state, meter_gains, save_mix_state, source_gains,
-    pan_slider, source_pans, volume_slider,
+    pan_slider, source_pans, volume_slider, VOLUME_DECIMALS,
 )
 from zapada.stems import OTHERS_STEM, StemsManifest, read_manifest_or_none
 from zapada.work import WorkPaths, legacy_mix_proxies, mix_proxies, mix_proxy_path
@@ -844,7 +844,8 @@ class PlayerController(QObject):
 
     def set_track_gain(self, track_id: str, gain: float) -> None:
         """Volumen de una pista, de 0 a 1."""
-        percent = round(max(0.0, min(1.0, gain)) * 100)
+        percent = round(max(0.0, min(1.0, gain)) * 100, VOLUME_DECIMALS)
+        percent = int(percent) if percent.is_integer() else percent
         self._change_track(track_id, lambda settings: replace(settings, volume_percent=percent),
                            slider=volume_slider(track_id))
 

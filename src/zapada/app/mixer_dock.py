@@ -27,6 +27,7 @@ from zapada.app.mixer_controls import ChannelFader, ChannelMeter, PanControl, fo
 from zapada.app.multitrack_canvas import LaneContent
 from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.tracks_panel import make_toggle_letter
+from zapada.mix_state import VOLUME_DECIMALS
 
 STRIP_WIDTH = 78
 MASTER_WIDTH = 92
@@ -53,7 +54,7 @@ class ChannelStrip(QFrame):
 
     mute_toggled = Signal(str, bool)
     solo_toggled = Signal(str, bool)
-    volume_changed = Signal(str, int)
+    volume_changed = Signal(str, float)
     pan_changed = Signal(str, int)
     mine_toggled = Signal(str, bool)
     open_requested = Signal(str)
@@ -85,7 +86,7 @@ class ChannelStrip(QFrame):
                                               lambda: translate("TracksPanel", "Solo: hear only the soloed tracks"))
         for button in (self.mute_button, self.solo_button):
             button.setFixedSize(STRIP_BUTTON_SIZE)
-        self.fader = ChannelFader()
+        self.fader = ChannelFader(digits=VOLUME_DECIMALS)
         self.meter = ChannelMeter()
         self.mine_button = QToolButton()
         self.mine_button.setObjectName("StripMine")
@@ -166,7 +167,7 @@ class ChannelStrip(QFrame):
         self.pan_label.setText(pan_text(percent))
         self.pan_changed.emit(self.track, percent)
 
-    def apply(self, is_muted: bool, is_soloed: bool, volume_percent: int, pan_percent: int, is_mine: bool) -> None:
+    def apply(self, is_muted: bool, is_soloed: bool, volume_percent: float, pan_percent: int, is_mine: bool) -> None:
         for button, value in ((self.mute_button, is_muted), (self.solo_button, is_soloed),
                               (self.mine_button, is_mine)):
             button.blockSignals(True)
@@ -228,9 +229,9 @@ class MasterStrip(QFrame):
     def _refresh_db(self) -> None:
         self.db_label.setText(translate("Mixer", "{db} dB").format(db=format_db(self.fader.value(), 3)))
 
-    def _on_fader_changed(self, percent: int) -> None:
+    def _on_fader_changed(self, percent: float) -> None:
         self._refresh_db()
-        self.volume_changed.emit(percent)
+        self.volume_changed.emit(int(percent))
 
     def set_volume(self, percent: int) -> None:
         self.fader.set_value(percent)
@@ -242,7 +243,7 @@ class MixerDock(QFrame):
 
     mute_toggled = Signal(str, bool)
     solo_toggled = Signal(str, bool)
-    volume_changed = Signal(str, int)
+    volume_changed = Signal(str, float)
     pan_changed = Signal(str, int)
     mine_toggled = Signal(str, bool)
     open_requested = Signal(str)
@@ -362,7 +363,7 @@ class MixerDock(QFrame):
         for strip in self.strips.values():
             strip.refresh_texts()
 
-    def set_lane_mix(self, track: str, is_muted: bool, is_soloed: bool, volume_percent: int, pan_percent: int,
+    def set_lane_mix(self, track: str, is_muted: bool, is_soloed: bool, volume_percent: float, pan_percent: int,
                      is_mine: bool) -> None:
         strip = self.strips.get(track)
         if strip is not None:

@@ -22,6 +22,8 @@ DEFAULT_GUIDE_PERCENT = 20
 MIN_GUIDE_PERCENT = 5
 MAX_GUIDE_PERCENT = 50
 FULL_VOLUME_PERCENT = 100
+# Decimales del volumen de una pista: el fader del mezclador baja hasta -60 dB sin saltos entre 0 y 1 %.
+VOLUME_DECIMALS = 4
 # Panorama de una pista: de -100 (todo a la izquierda) a 100 (todo a la derecha); 0 es el centro.
 MAX_PAN_PERCENT = 100
 # Diferencia de ganancia por debajo de la cual una fuente curada no suma nada.
@@ -54,7 +56,7 @@ class MixPreset(StrEnum):
 
 @dataclass
 class TrackSettings:
-    volume_percent: int = FULL_VOLUME_PERCENT
+    volume_percent: int | float = FULL_VOLUME_PERCENT
     is_muted: bool = False
     is_soloed: bool = False
     pan_percent: int = 0
@@ -110,6 +112,13 @@ def _checked_percent(value: object, low: int, high: int, field_name: str) -> int
     return value
 
 
+def _checked_volume(value: object, field_name: str) -> int | float:
+    """El volumen de una pista: entero (versiones anteriores) o decimal, de 0 a 100."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= FULL_VOLUME_PERCENT:
+        raise CodedError("mix-state-invalid", f"{field_name}={value!r} fuera de 0 a {FULL_VOLUME_PERCENT}")
+    return value
+
+
 def read_mix_state(document: dict) -> MixState:
     """El estado guardado en obra.json; sin la clave `mix` (obras anteriores) vale el estado por omisión."""
     raw = document.get("mix")
@@ -120,8 +129,7 @@ def read_mix_state(document: dict) -> MixState:
     tracks = {}
     for name, value in dict(raw.get("tracks", {})).items():
         tracks[str(name)] = TrackSettings(
-            volume_percent=_checked_percent(value.get("volume", FULL_VOLUME_PERCENT), 0, FULL_VOLUME_PERCENT,
-                                            f"tracks.{name}.volume"),
+            volume_percent=_checked_volume(value.get("volume", FULL_VOLUME_PERCENT), f"tracks.{name}.volume"),
             is_muted=bool(value.get("muted", False)), is_soloed=bool(value.get("soloed", False)),
             pan_percent=_checked_percent(value.get("pan", 0), -MAX_PAN_PERCENT, MAX_PAN_PERCENT, f"tracks.{name}.pan"))
     part = raw.get("your_part", {})

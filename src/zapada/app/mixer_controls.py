@@ -35,28 +35,31 @@ def meter_fraction(amplitude: float) -> float:
     return max(0.0, min(1.0, 1.0 + 20.0 * math.log10(amplitude) / -FLOOR_DB))
 
 
-def percent_to_db(percent: int, exponent: int = 1) -> float:
+def percent_to_db(percent: float, exponent: int = 1) -> float:
     """dB de un valor 0 a 100: el de una pista es lineal en amplitud (exponent 1) y el maestro es cúbico (3)."""
     if percent <= 0:
         return -math.inf
     return 20.0 * exponent * math.log10(percent / 100.0)
 
 
-def percent_to_position(percent: int, exponent: int = 1) -> float:
+def percent_to_position(percent: float, exponent: int = 1) -> float:
     """Posición del fader (0 abajo, 1 arriba) de un valor: la escala va de -60 dB a 0 dB."""
     if percent <= 0:
         return 0.0
     return max(0.0, min(1.0, 1.0 + percent_to_db(percent, exponent) / -FLOOR_DB))
 
 
-def position_to_percent(position: float, exponent: int = 1) -> int:
+def position_to_percent(position: float, exponent: int = 1, digits: int = 0) -> float:
+    """Valor de una posición del fader. Con `digits` 0 es el porcentaje entero (el maestro); con decimales, la
+    resolución fina de las pistas: -inf solo en el tope inferior y sin saltos de 0 a 1 % bajo -40 dB."""
     if position <= 0.0:
         return 0
     decibels = FLOOR_DB * (1.0 - min(position, 1.0))
-    return max(0, min(100, round(100.0 * 10.0 ** (decibels / (20.0 * exponent)))))
+    percent = max(0.0, min(100.0, round(100.0 * 10.0 ** (decibels / (20.0 * exponent)), digits)))
+    return int(percent) if percent.is_integer() else percent
 
 
-def format_db(percent: int, exponent: int = 1) -> str:
+def format_db(percent: float, exponent: int = 1) -> str:
     decibels = percent_to_db(percent, exponent)
     return "-inf" if math.isinf(decibels) else f"{decibels:.1f}"
 
@@ -163,7 +166,7 @@ class ChannelFader(QWidget):
     """Fader vertical con escala en dB. Su valor es el porcentaje de la mezcla (0 a 100): 100 % son 0 dB. Doble clic y
     clic derecho lo devuelven a su valor por omisión."""
 
-    value_changed = Signal(int)
+    value_changed = Signal(float)
 
     WIDTH = 42
     HANDLE_HEIGHT = 10
@@ -171,9 +174,10 @@ class ChannelFader(QWidget):
     GROOVE_X = 30
 
     def __init__(self, exponent: int = 1, default_percent: int = 100, is_master: bool = False,
-                 parent: QWidget | None = None) -> None:
+                 digits: int = 0, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.exponent = exponent
+        self.digits = digits
         self.default_percent = default_percent
         self._percent = default_percent
         self._is_master = is_master
@@ -188,11 +192,11 @@ class ChannelFader(QWidget):
     def sizeHint(self) -> QSize:
         return QSize(self.WIDTH, 160)
 
-    def value(self) -> int:
+    def value(self) -> float:
         return self._percent
 
-    def set_value(self, percent: int) -> None:
-        percent = max(0, min(100, int(percent)))
+    def set_value(self, percent: float) -> None:
+        percent = max(0, min(100, percent if self.digits else int(percent)))
         if percent != self._percent:
             self._percent = percent
             self.update()
@@ -206,7 +210,7 @@ class ChannelFader(QWidget):
 
     def _refresh_tooltip(self) -> None:
         tooltip = translate("Mixer", "{name}: {db} dB ({percent} %)").format(
-            name=self._label_text(), db=format_db(self._percent, self.exponent), percent=self._percent)
+            name=self._label_text(), db=format_db(self._percent, self.exponent), percent=f"{self._percent:.4g}")
         hint_lines = self.toolTip().split("\n")[1:]
         self.setToolTip("\n".join([tooltip, *hint_lines]))
 
@@ -214,16 +218,16 @@ class ChannelFader(QWidget):
         half = self.HANDLE_HEIGHT // 2
         return half, self.height() - half
 
-    def _y_of(self, percent: int) -> int:
+    def _y_of(self, percent: float) -> int:
         top, bottom = self._track_bounds()
         return bottom - round(percent_to_position(percent, self.exponent) * (bottom - top))
 
-    def _percent_at(self, y: float) -> int:
+    def _percent_at(self, y: float) -> float:
         top, bottom = self._track_bounds()
         position = (bottom - y) / max(1, bottom - top)
-        return position_to_percent(max(0.0, min(1.0, position)), self.exponent)
+        return position_to_percent(max(0.0, min(1.0, position)), self.exponent, self.digits)
 
-    def _change(self, percent: int) -> None:
+    def _change(self, percent: float) -> None:
         if percent == self._percent:
             return
         self._percent = percent

@@ -110,9 +110,9 @@ class TrackVolume(QWidget):
         self.meter.setVisible(not is_compact)
         self.slider.setFixedHeight(COMPACT_SLIDER_HEIGHT if is_compact else QWIDGETSIZE_MAX)
 
-    def set_volume(self, percent: int) -> None:
+    def set_volume(self, percent: float) -> None:
         self.slider.blockSignals(True)
-        self.slider.setValue(percent)
+        self.slider.setValue(round(percent))
         self.slider.blockSignals(False)
         self._refresh_tooltip()
 

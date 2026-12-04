@@ -91,3 +91,20 @@ def test_the_fader_and_the_pan_set_silently_and_reset_to_their_defaults(qtbot):
     assert emitted == [100, 0] and fader.value() == 100 and pan.value() == 0
     assert mixer_controls.PAN_RANGE == 100
     QApplication.processEvents()
+
+
+def test_the_track_fader_has_fine_resolution_below_minus_40_db_and_minus_inf_only_at_the_bottom():
+    fader = ChannelFader(digits=4)
+    top, bottom = fader._track_bounds()
+    values = {fader._percent_at(y) for y in range(top, bottom + 1)}
+    audible = sorted(value for value in values if value > 0)
+    assert min(audible) < 1.0
+    quiet = [value for value in audible if percent_to_db(value) < -40]
+    assert len(quiet) >= 8
+    assert 0 in values and all(value > 0 for value in values if percent_to_position(value) > 0.0)
+    assert abs(percent_to_db(fader._percent_at(fader._y_of(percent_from_db(-48)))) - -48) < 1.5
+    assert position_to_percent(0.2, digits=4) < 1.0 and position_to_percent(1.0, digits=4) == 100
+
+
+def percent_from_db(decibels: float) -> float:
+    return 100.0 * 10.0 ** (decibels / 20.0)
