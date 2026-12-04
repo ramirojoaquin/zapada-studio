@@ -368,19 +368,17 @@ class MixerDock(QFrame):
             strip.set_available(track in present)
 
     def set_levels(self, levels: dict[str, tuple[float, float]]) -> None:
-        is_silent = not any(any(pair) for pair in levels.values())
         for track, strip in self.strips.items():
-            if is_silent:
-                strip.meter.reset()
-            else:
-                strip.meter.set_levels(*levels.get(track, (0.0, 0.0)))
+            strip.meter.set_levels(*levels.get(track, (0.0, 0.0)))
 
     def set_master_levels(self, left: float, right: float) -> None:
-        """Una salida en cero exacto es el reproductor parado: las barras vuelven a cero sin caer poco a poco."""
-        if left == 0.0 and right == 0.0:
-            self.master.meter.reset()
-        else:
-            self.master.meter.set_levels(left, right)
+        self.master.meter.set_levels(left, right)
+
+    def reset_levels(self) -> None:
+        """Señal explícita de parada del reproductor: las barras vuelven a cero sin caer poco a poco."""
+        for strip in self.strips.values():
+            strip.meter.reset()
+        self.master.meter.reset()
 
     def set_master_volume(self, percent: int) -> None:
         self.master.set_volume(percent)

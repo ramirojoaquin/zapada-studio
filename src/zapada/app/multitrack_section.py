@@ -192,6 +192,7 @@ class MultitrackSection(QObject):
         player.track_levels_changed.connect(self._on_levels_changed)
         player.track_stereo_levels_changed.connect(self._on_stereo_levels_changed)
         player.master_levels_changed.connect(lambda levels: self.dock.set_master_levels(*levels))
+        player.levels_cleared.connect(self._on_levels_cleared)
 
     # Obra ------------------------------------------------------------------------------------------------------
 
@@ -381,6 +382,10 @@ class MultitrackSection(QObject):
             if node.id in self.contents:
                 shown[node.id] = max(float(levels.get(child.id, 0.0)) for child in walk((node,)))
         self.view.set_levels(shown)
+
+    def _on_levels_cleared(self) -> None:
+        self.view.reset_levels()
+        self.dock.reset_levels()
 
     def _on_stereo_levels_changed(self, levels: dict) -> None:
         """Los vúmetros estéreo de las cabeceras y de las tiras del mezclador; una madre muestra el mayor de cada canal

@@ -244,3 +244,21 @@ def test_abrir_on_a_strip_with_the_mixer_maximized_shows_the_part_viewer(qtbot, 
     assert view.open_part_track == "bass"
     assert view.work_area.isVisible() and view.stage.isVisible()
     assert dock(window).isVisible() and not dock(window).is_maximized()
+
+
+def test_zero_levels_while_playing_decay_softly_and_only_the_stop_signal_resets_the_meters(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    open_mixer(qtbot, window)
+    player = window.work_view.multitrack.mix.player
+    tile = strip(window, "bass")
+    tracks = list(dock(window).strips)
+    player.track_stereo_levels_changed.emit({name: (0.9, 0.9) for name in tracks})
+    player.master_levels_changed.emit((0.9, 0.9))
+    assert max(tile.meter.shown()) > 0.5 and max(dock(window).master.meter.shown()) > 0.5
+    player.track_stereo_levels_changed.emit({name: (0.0, 0.0) for name in tracks})
+    player.master_levels_changed.emit((0.0, 0.0))
+    assert max(tile.meter.shown()) > 0.5 and max(dock(window).master.meter.shown()) > 0.5
+    assert max(header(window, "bass").meter.shown()) > 0.5
+    player.levels_cleared.emit()
+    assert max(tile.meter.shown()) == 0.0 and max(dock(window).master.meter.shown()) == 0.0
+    assert max(header(window, "bass").meter.shown()) == 0.0

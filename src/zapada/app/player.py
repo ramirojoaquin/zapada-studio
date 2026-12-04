@@ -248,6 +248,7 @@ class PlayerController(QObject):
     # El nivel por canal de cada pista, {pista: (izquierdo, derecho)}, y el de la salida general (izquierdo, derecho).
     track_stereo_levels_changed = Signal(dict)
     master_levels_changed = Signal(tuple)
+    levels_cleared = Signal()
     # Cambió la curación de Otros de la obra abierta (se recuperó, sacó, contestó o confirmó una unidad): las pistas
     # del panel se rearman con `curated_tracks()`.
     curation_changed = Signal()
@@ -1128,6 +1129,7 @@ class PlayerController(QObject):
         self.track_levels_changed.emit({name: 0.0 for name in track_ids})
         self.track_stereo_levels_changed.emit({name: (0.0, 0.0) for name in track_ids})
         self.master_levels_changed.emit((0.0, 0.0))
+        self.levels_cleared.emit()
 
     def _on_mix_position(self, seconds: float, stamp: float, levels: dict, master: tuple) -> None:
         """Lo que informa el mezclador mientras suena: el reloj sigue a la mezcla, los vúmetros reciben el nivel de cada
