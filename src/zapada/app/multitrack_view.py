@@ -479,9 +479,12 @@ class MultitrackView(QWidget):
             header.volume.meter.set_level(levels.get(track, 0.0))
 
     def set_stereo_levels(self, levels: dict[str, tuple[float, float]]) -> None:
+        is_silent = not any(any(pair) for pair in levels.values())
         for track, header in self.headers.items():
-            left, right = levels.get(track, (0.0, 0.0))
-            header.meter.set_levels(left, right)
+            if is_silent:
+                header.meter.reset()
+            else:
+                header.meter.set_levels(*levels.get(track, (0.0, 0.0)))
 
     def set_strip(self, is_strip: bool, open_track: str = "") -> None:
         """Con una parte abierta, la franja: una fila fina por carril con la abierta resaltada."""
