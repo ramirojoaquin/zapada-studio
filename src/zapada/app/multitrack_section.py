@@ -191,7 +191,7 @@ class MultitrackSection(QObject):
         player.mix_state_changed.connect(self._on_mix_state_changed)
         player.track_levels_changed.connect(self._on_levels_changed)
         player.track_stereo_levels_changed.connect(self._on_stereo_levels_changed)
-        player.master_levels_changed.connect(lambda levels: self.dock.set_master_levels(*levels))
+        player.master_levels_changed.connect(self.dock.set_master_levels)
         player.levels_cleared.connect(self._on_levels_cleared)
 
     # Obra ------------------------------------------------------------------------------------------------------

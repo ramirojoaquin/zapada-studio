@@ -296,3 +296,14 @@ def test_the_strip_fader_reaches_the_quiet_zone_below_minus_40_db(qtbot, window,
     volume = state(window).tracks["guitar"].volume_percent
     assert 0 < volume < 1.0
     assert tile.fader.value() == volume
+
+
+def test_the_master_levels_signal_is_connected_to_a_bound_method_of_the_dock(qtbot, window, band_work):
+    """Un método enlazado deja que Qt desconecte al destruirse el dock; una lambda sin receptor sobrevive y falla."""
+    open_band_work(qtbot, window, band_work)
+    player = window.work_view.multitrack.mix.player
+    player.master_levels_changed.emit((0.5, 0.5))
+    assert max(dock(window).master.meter.shown()) > 0.0
+    assert player.master_levels_changed.disconnect(dock(window).set_master_levels)
+    player.master_levels_changed.emit((0.9, 0.9))
+    assert max(dock(window).master.meter.shown()) < 0.9

@@ -377,8 +377,8 @@ class MixerDock(QFrame):
         for track, strip in self.strips.items():
             strip.meter.set_levels(*levels.get(track, (0.0, 0.0)))
 
-    def set_master_levels(self, left: float, right: float) -> None:
-        self.master.meter.set_levels(left, right)
+    def set_master_levels(self, levels: tuple) -> None:
+        self.master.meter.set_levels(*levels)
 
     def reset_levels(self) -> None:
         """Señal explícita de parada del reproductor: las barras vuelven a cero sin caer poco a poco."""
