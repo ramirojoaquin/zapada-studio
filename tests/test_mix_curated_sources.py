@@ -34,9 +34,9 @@ def test_the_meter_of_a_unit_uses_the_gain_it_is_heard_with(tmp_path):
     sources = open_sources({"unit": str(tmp_path / "unit.wav")}, RATE)
     peaks: dict[str, float] = {}
     render_block(sources, {"unit": -1.0}, 0, 1000, peaks=peaks, meter_gains={"unit": 0.0})
-    assert peaks["unit"] == 0.0
+    assert peaks["unit"] == (0.0, 0.0)
     render_block(sources, {"unit": -0.5}, 0, 1000, peaks=peaks)
-    assert peaks["unit"] == pytest.approx(0.1, abs=1e-3)
+    assert peaks["unit"] == pytest.approx((0.1, 0.1), abs=1e-3)
 
 
 @pytest.fixture

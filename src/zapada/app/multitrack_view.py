@@ -170,10 +170,14 @@ class LaneHeader(QFrame):
     def full_width(self) -> int:
         """El ancho que pide la cabecera en 2 líneas para que el nombre y el instrumento entren enteros al lado de
         Abrir (sin importar si ahora está compacta o en la franja)."""
-        texts = sum(QFontMetrics(label.font()).horizontalAdvance(label.text()) + 1
-                    for label in (self.name_label, self.instrument_label))
+        self.ensurePolished()
+        texts = self.name_label.sizeHint().width() + self.instrument_label.sizeHint().width()
         first_line = texts + self.open_button.sizeHint().width() + 2 * theme.SPACE_1
-        return COLOR_BAR_WIDTH + LANE_ICON_SIZE + 4 + 3 * theme.SPACE_2 + first_line
+        second = (self.mute_button.width() + self.solo_button.width() + self.volume.minimumSizeHint().width()
+                  + PAN_WIDTH + self.mine_switch.sizeHint().width() + self.mine_label.sizeHint().width()
+                  + 5 * theme.SPACE_1)
+        return (COLOR_BAR_WIDTH + LANE_ICON_SIZE + 4 + 4 * theme.SPACE_2 + self.meter.minimumWidth()
+                + max(first_line, second))
 
     @staticmethod
     def _reset_hint(widget: QWidget) -> str:
