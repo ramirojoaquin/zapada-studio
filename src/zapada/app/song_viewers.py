@@ -99,6 +99,7 @@ class SongViewers(QObject):
         stage = self.stage
         stage.drum_options.layout_chosen.connect(self._on_drum_layout)
         stage.drum_options.hidden_lanes_changed.connect(self._on_hidden_lanes)
+        stage.drum_options.kit_toggled.connect(self._on_drum_kit)
         stage.drum_options.zoom.zoom_in_button.clicked.connect(lambda: stage.drums.zoom(1))
         stage.drum_options.zoom.zoom_out_button.clicked.connect(lambda: stage.drums.zoom(-1))
         stage.voice_options.lyrics_toggled.connect(self._on_voice_lyrics)
@@ -122,9 +123,11 @@ class SongViewers(QObject):
                          if viewer in SONG_VIEWER_OPTIONS and values}
         stage = self.stage
         layout_name, hidden_lanes = self.option(DRUM_VIEWER, "layout"), self.option(DRUM_VIEWER, "hidden_lanes")
-        stage.drum_options.set_options(layout_name, hidden_lanes)
+        is_kit_visible = self.option(DRUM_VIEWER, "kit")
+        stage.drum_options.set_options(layout_name, hidden_lanes, is_kit_visible)
         stage.drums.set_layout(layout_name)
         stage.drums.set_hidden_lanes(hidden_lanes)
+        stage.drums.set_kit_visible(is_kit_visible)
         is_lyrics_visible, is_curve_visible = self.option(VOICE_VIEWER, "lyrics"), self.option(VOICE_VIEWER,
                                                                                               "original_curve")
         stage.voice_options.set_options(is_lyrics_visible, is_curve_visible)
@@ -146,8 +149,13 @@ class SongViewers(QObject):
 
     def _on_hidden_lanes(self, lanes: tuple) -> None:
         self.stage.drums.set_hidden_lanes(lanes)
-        self.stage.drum_options.set_options(self.option(DRUM_VIEWER, "layout"), tuple(lanes))
+        self.stage.drum_options.set_options(self.option(DRUM_VIEWER, "layout"), tuple(lanes),
+                                            self.option(DRUM_VIEWER, "kit"))
         self._change_option(DRUM_VIEWER, "hidden_lanes", tuple(lanes))
+
+    def _on_drum_kit(self, is_visible: bool) -> None:
+        self.stage.drums.set_kit_visible(is_visible)
+        self._change_option(DRUM_VIEWER, "kit", is_visible)
 
     def _on_voice_lyrics(self, is_visible: bool) -> None:
         self.stage.voice.set_lyrics_visible(is_visible)

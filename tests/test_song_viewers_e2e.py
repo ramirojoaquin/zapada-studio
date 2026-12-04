@@ -175,6 +175,40 @@ def test_la_bateria_cae_en_sus_carriles_y_sus_opciones_vuelven_al_reabrir(qtbot,
     assert drums.layout_name == "staff" and "kick" in drums.hidden_lanes
 
 
+def test_el_kit_de_la_bateria_se_enciende_y_su_interruptor_se_guarda_y_vuelve_con_clic_derecho(qtbot, window, tmp_path):
+    root = make_song_work(tmp_path / "banda")
+    open_work_in_part(qtbot, window, root)
+    view, stage = window.work_view, window.work_view.stage
+    choose_part(qtbot, window, "piano", "drums")
+    qtbot.waitUntil(lambda: len(stage.drums.hits) == len(DRUM_NOTES), timeout=15000)
+    drums, options = stage.drums, stage.drum_options
+    assert options.kit_button.text() == "Kit" and options.kit_button.isChecked() and drums.is_kit_visible
+    view.controller.seek(1.02)
+    kit = scene_image(drums).copy(0, 0, round(drums.kit_width()), drums.height())
+    assert any(is_tinted(kit.pixelColor(x, y)) for x in range(0, kit.width(), 3) for y in range(0, kit.height(), 3))
+    view.controller.seek(0.2)
+    quiet = scene_image(drums).copy(0, 0, round(drums.kit_width()), drums.height())
+    assert not any(is_tinted(quiet.pixelColor(x, y)) for x in range(0, quiet.width(), 3)
+                   for y in range(0, quiet.height(), 3))
+    with_kit_left = drums.plot_rect().left()
+    click(options.kit_button)
+    assert not options.kit_button.isChecked() and not drums.is_kit_visible
+    assert drums.plot_rect().left() < with_kit_left
+    view_file = root / "Transcripcion" / VIEW_FILE_NAME
+    assert read_view_file(view_file).viewer_options["drum-kit"] == {"kit": False}
+    window.actions_by_id["toggle_drum_kit"].trigger()
+    assert options.kit_button.isChecked() and drums.is_kit_visible
+    assert "drum-kit" not in read_view_file(view_file).viewer_options
+    click(options.kit_button)
+    view.close_work()
+    open_work_in_part(qtbot, window, root)
+    assert not options.kit_button.isChecked() and not drums.is_kit_visible
+    assert not window.actions_by_id["toggle_drum_kit"].isChecked()
+    right_click(options.kit_button)
+    assert options.kit_button.isChecked() and drums.is_kit_visible
+    assert "drum-kit" not in read_view_file(view_file).viewer_options
+
+
 def test_la_voz_marca_la_silaba_actual_sobre_su_barra(qtbot, window, tmp_path):
     root = make_song_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)

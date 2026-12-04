@@ -39,10 +39,12 @@ class ZoomOptions(QWidget):
 
 
 class DrumOptions(QWidget):
-    """Carriles o Pentagrama, Mostrar piezas (un menú con un casillero por carril) y el zoom."""
+    """Carriles o Pentagrama, Kit (el dibujo de la batería), Mostrar piezas (un menú con un casillero por carril) y el
+    zoom."""
 
     layout_chosen = Signal(str)
     hidden_lanes_changed = Signal(tuple)
+    kit_toggled = Signal(bool)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -54,6 +56,11 @@ class DrumOptions(QWidget):
         self.layout_control.set_current(DRUM_LAYOUT_LANES)
         self.layout_control.selected.connect(self.layout_chosen)
         enable_reset_on_right_click(self.layout_control, lambda: self._reset_layout(), lambda: self.tr("Lanes"))
+        self.kit_button = ChipButton(lambda: self.tr("Kit"), "ph.disc",
+                                     lambda: self.tr("Show the drum kit lighting up with each hit"), is_checkable=True)
+        self.kit_button.setChecked(True)
+        self.kit_button.toggled.connect(self.kit_toggled)
+        enable_reset_on_right_click(self.kit_button, lambda: self.kit_button.setChecked(True), lambda: self.tr("On"))
         self.pieces_menu = QMenu(self)
         self.lane_actions: dict[str, QAction] = {}
         for lane in DRUM_LANES:
@@ -72,15 +79,19 @@ class DrumOptions(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(theme.SPACE_2)
         layout.addWidget(self.layout_control)
+        layout.addWidget(self.kit_button)
         layout.addWidget(self.pieces_button)
         layout.addWidget(self.zoom)
 
     def hidden_lanes(self) -> tuple[str, ...]:
         return tuple(lane for lane, action in self.lane_actions.items() if not action.isChecked())
 
-    def set_options(self, layout_name: str, hidden_lanes: tuple[str, ...]) -> None:
+    def set_options(self, layout_name: str, hidden_lanes: tuple[str, ...], is_kit_visible: bool) -> None:
         """Muestra las opciones guardadas sin avisar."""
         self.layout_control.set_current(layout_name)
+        self.kit_button.blockSignals(True)
+        self.kit_button.setChecked(is_kit_visible)
+        self.kit_button.blockSignals(False)
         for lane, action in self.lane_actions.items():
             action.blockSignals(True)
             action.setChecked(lane not in hidden_lanes)

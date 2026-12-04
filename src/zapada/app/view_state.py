@@ -85,12 +85,12 @@ ViewerOptions = dict[str, dict[str, str | int | bool | list[str]]]
 LEGACY_STRING_VIEWERS_KEY = "string_viewers"
 LEGACY_SONG_OPTIONS_KEY = "options"
 # Opciones de los visores de batería y voz y del pentagrama (F9c), con su valor por omisión: la batería en carriles
-# (`lanes`) o pentagrama (`staff`) y los carriles que no se muestran; la letra y la curva de la voz original en el
+# (`lanes`) o pentagrama (`staff`) y los carriles que no se muestran y si se ve el dibujo del kit (`kit`); la letra y la curva de la voz original en el
 # visor de voz; el pentagrama en altura escrita (`written`) o real (`concert`).
 DRUM_LAYOUTS = ("lanes", "staff")
 STAFF_PITCHES = ("written", "concert")
 SONG_VIEWER_OPTIONS: dict[str, dict[str, str | bool | tuple[str, ...]]] = {
-    "drum-kit": {"layout": DRUM_LAYOUTS[0], "hidden_lanes": ()},
+    "drum-kit": {"layout": DRUM_LAYOUTS[0], "hidden_lanes": (), "kit": True},
     "voice": {"lyrics": True, "original_curve": True},
     "staff": {"pitch": STAFF_PITCHES[0]},
 }

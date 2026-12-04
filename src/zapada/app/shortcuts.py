@@ -114,6 +114,8 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
           (), "ph.arrows-in"),
     _spec("toggle_karaoke", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the karaoke"), ("Ctrl+9",), "ph.text-aa",
           True),
+    _spec("toggle_drum_kit", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the drum kit"), (), "ph.disc",
+          True),
     _spec("karaoke_settings", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Karaoke settings"), (), "ph.sliders-horizontal"),
     _spec("toggle_sidebar", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Show or hide the sidebar"), ("Ctrl+4",),
           "painted.sidebar", True),
