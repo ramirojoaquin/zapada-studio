@@ -22,6 +22,8 @@ DEFAULT_GUIDE_PERCENT = 20
 MIN_GUIDE_PERCENT = 5
 MAX_GUIDE_PERCENT = 50
 FULL_VOLUME_PERCENT = 100
+# Panorama de una pista: de -100 (todo a la izquierda) a 100 (todo a la derecha); 0 es el centro.
+MAX_PAN_PERCENT = 100
 # Diferencia de ganancia por debajo de la cual una fuente curada no suma nada.
 GAIN_EPSILON = 1e-9
 # Deshacer del mezclador (TRK-04): cuántos cambios guarda la sesión, y en cuánto tiempo los pasos seguidos de un mismo
@@ -52,6 +54,7 @@ class TrackSettings:
     volume_percent: int = FULL_VOLUME_PERCENT
     is_muted: bool = False
     is_soloed: bool = False
+    pan_percent: int = 0
 
     def is_default(self) -> bool:
         return self == TrackSettings()
@@ -87,7 +90,8 @@ class MixState:
     def to_payload(self) -> dict:
         return {
             "version": MIX_VERSION,
-            "tracks": {name: {"volume": settings.volume_percent, "muted": settings.is_muted, "soloed": settings.is_soloed}
+            "tracks": {name: {"volume": settings.volume_percent, "muted": settings.is_muted, "soloed": settings.is_soloed,
+                                     "pan": settings.pan_percent}
                        for name, settings in self.tracks.items()},
             "expanded": list(self.expanded),
             "your_part": {"enabled": self.is_your_part_enabled, "track": self.your_part.track,
@@ -115,7 +119,8 @@ def read_mix_state(document: dict) -> MixState:
         tracks[str(name)] = TrackSettings(
             volume_percent=_checked_percent(value.get("volume", FULL_VOLUME_PERCENT), 0, FULL_VOLUME_PERCENT,
                                             f"tracks.{name}.volume"),
-            is_muted=bool(value.get("muted", False)), is_soloed=bool(value.get("soloed", False)))
+            is_muted=bool(value.get("muted", False)), is_soloed=bool(value.get("soloed", False)),
+            pan_percent=_checked_percent(value.get("pan", 0), -MAX_PAN_PERCENT, MAX_PAN_PERCENT, f"tracks.{name}.pan"))
     part = raw.get("your_part", {})
     try:
         mode = PartMode(part.get("mode", PartMode.MUTED.value))
@@ -137,9 +142,9 @@ def read_mix_state(document: dict) -> MixState:
 
 
 def sound_of(state: MixState) -> tuple:
-    """Lo que deshacer devuelve: M, S y volumen de cada pista y Yo toco (switch, parte, modo y nivel de la guía). Las
+    """Lo que deshacer devuelve: M, S, volumen y panorama de cada pista y Yo toco (switch, parte, modo y nivel de la guía). Las
     familias abiertas o subdivididas son de la vista y no cuentan."""
-    tracks = {name: (settings.volume_percent, settings.is_muted, settings.is_soloed)
+    tracks = {name: (settings.volume_percent, settings.is_muted, settings.is_soloed, settings.pan_percent)
               for name, settings in state.tracks.items() if not settings.is_default()}
     part = state.your_part
     return (tracks, state.is_your_part_enabled, part.track, part.mode, part.guide_percent, part.instrument)
@@ -156,6 +161,11 @@ def with_sound_of(state: MixState, source: MixState) -> MixState:
 
 # Los deslizadores cuyos pasos seguidos se juntan en uno de la historia: el volumen de cada pista y el nivel de la guía.
 GUIDE_SLIDER = "guide"
+
+
+def pan_slider(track_id: str) -> str:
+    """El deslizador del panorama de una pista, para juntar sus pasos seguidos en un solo cambio de la historia."""
+    return f"pan:{track_id}"
 
 
 def volume_slider(track_id: str) -> str:
@@ -360,6 +370,33 @@ def source_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
     return gains
 
 
+def _clamped_pan(percent: int) -> float:
+    return max(-MAX_PAN_PERCENT, min(MAX_PAN_PERCENT, percent)) / MAX_PAN_PERCENT
+
+
+def source_pans(state: MixState, stem_names: list[str] | tuple[str, ...],
+                curated: CuratedMix = NO_CURATION) -> dict[str, float]:
+    """Panorama de cada archivo de pista, de -1 (izquierda) a 1 (derecha). Una hija suma su panorama al de su madre.
+    Una unidad curada suena como diferencia de ganancia respecto de su base: si esa diferencia resta (la unidad se
+    silenció o bajó), usa el panorama de la base para que lo restado cancele lo que Otros sonaba; si suma, el suyo."""
+    rules = _MixRules(state, stem_names, curated)
+    gains = source_gains(state, stem_names, curated)
+    parent_of = {child: parent for parent, children in present_children(stem_names).items() for child in children}
+    pans: dict[str, float] = {}
+    for name in stem_names:
+        own = rules.settings(name).pan_percent
+        parent = parent_of.get(name)
+        pans[name] = _clamped_pan(own + (rules.settings(parent).pan_percent if parent else 0))
+    for unit in rules.units:
+        base = curated.parents[unit]
+        base_pan = pans[OTHERS_STEM] if base == OTHERS_STEM else _clamped_pan(rules.settings(base).pan_percent)
+        pans[unit] = _clamped_pan(rules.settings(unit).pan_percent) if gains[unit] > 0 else base_pan
+    for head, target in curated.folds.items():
+        if target in stem_names:
+            pans[head] = pans[target] if gains[head] > 0 else pans[OTHERS_STEM]
+    return pans
+
+
 def _difference(gain: float, base: float) -> float:
     """Lo que una fuente curada suma sobre su base; un resto de redondeo cuenta como 0 (la fuente no se lee)."""
     difference = gain - base
@@ -377,4 +414,7 @@ def meter_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
 def is_original_mix(state: MixState, stem_names: list[str] | tuple[str, ...],
                     curated: CuratedMix = NO_CURATION) -> bool:
     """Todo suena como en la grabación: entonces se reproduce el audio original, no la suma de pistas (TRK-05)."""
-    return not stem_names or source_gains(state, stem_names, curated) == source_gains(MixState(), stem_names, curated)
+    if not stem_names:
+        return True
+    is_centered = not any(source_pans(state, stem_names, curated).values())
+    return is_centered and source_gains(state, stem_names, curated) == source_gains(MixState(), stem_names, curated)

@@ -264,6 +264,11 @@ class ViewSettings:
     viewer_options: ViewerOptions = field(default_factory=dict)
     # La parte abierta desde la multipista (su pista); vacío, todas las partes (MTK-05).
     open_part_track: str = ""
+    # El mezclador acoplado bajo la multipista: abierto, su alto en píxeles (0, el de omisión) y si ocupa
+    # toda el área de trabajo.
+    is_mixer_open: bool = False
+    mixer_height: int = 0
+    is_mixer_maximized: bool = False
 
 
 def parse_view_document(document: dict) -> ViewSettings:
@@ -314,12 +319,24 @@ def parse_view_document(document: dict) -> ViewSettings:
     open_part_track = multitrack.get("open_part", "") if isinstance(multitrack, dict) else None
     if not isinstance(open_part_track, str):
         raise ViewStateError("view-field-invalid", field="stage.multitrack.open_part", value=repr(open_part_track))
+    mixer = multitrack.get("mixer", {}) if isinstance(multitrack, dict) else {}
+    if not isinstance(mixer, dict):
+        raise ViewStateError("view-field-invalid", field="stage.multitrack.mixer", value=repr(mixer))
+    is_mixer_open = mixer.get("open", False)
+    is_mixer_maximized = mixer.get("maximized", False)
+    mixer_height = mixer.get("height", 0)
+    for name, value in (("open", is_mixer_open), ("maximized", is_mixer_maximized)):
+        if not isinstance(value, bool):
+            raise ViewStateError("view-field-invalid", field=f"stage.multitrack.mixer.{name}", value=repr(value))
+    if not isinstance(mixer_height, int) or isinstance(mixer_height, bool) or mixer_height < 0:
+        raise ViewStateError("view-field-invalid", field="stage.multitrack.mixer.height", value=repr(mixer_height))
     return ViewSettings(keyboard_mode=mode, manual_alignment=manual, lookahead_seconds=lookahead,
                         roll_mode=roll_mode, is_notes_visible=is_notes_visible,
                         is_statistics_visible=is_statistics_visible, panels=panels, score_layout=score_layout,
                         staff_key=staff_key, stage_slots=stage_slots, split_sizes=split_sizes,
                         tablature_instrument=tablature_instrument, viewer_options=viewer_options,
-                        open_part_track=open_part_track)
+                        open_part_track=open_part_track, is_mixer_open=is_mixer_open, mixer_height=mixer_height,
+                        is_mixer_maximized=is_mixer_maximized)
 
 
 def build_view_document(settings: ViewSettings) -> dict:
@@ -340,7 +357,9 @@ def build_view_document(settings: ViewSettings) -> dict:
                   "tablature_instrument": settings.tablature_instrument,
                   "viewer_options": {viewer: dict(values) for viewer, values in settings.viewer_options.items()
                                      if values},
-                  "multitrack": {"open_part": settings.open_part_track}},
+                  "multitrack": {"open_part": settings.open_part_track,
+                                 "mixer": {"open": settings.is_mixer_open, "height": settings.mixer_height,
+                                           "maximized": settings.is_mixer_maximized}}},
     }
 
 
