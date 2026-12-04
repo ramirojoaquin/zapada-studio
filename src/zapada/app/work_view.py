@@ -846,6 +846,13 @@ class WorkView(QWidget):
         width, height = self.work_document.get("width"), self.work_document.get("height")
         return (int(width), int(height)) if width and height else None
 
+    def _is_awaiting_render_context(self) -> bool:
+        """Hay un medio por cargar y el video todavía no tiene contexto de render. El widget QRhi solo lo crea al
+        mostrarse: con la obra en la multipista el escenario se ocultaba antes de su primer cuadro, mpv se quedaba sin
+        medio y el primer play sonaba mudo hasta abrir una parte. Por eso el escenario sigue a la vista hasta cargar."""
+        has_pending_media = self._pending_video is not None or self._pending_silence is not None
+        return has_pending_media and not self.video.is_ready_for_playback()
+
     def _load_pending_video(self) -> None:
         """Carga el video apenas el widget tiene contexto de render; antes mpv no puede abrir el vo."""
         if not self.video.is_ready_for_playback():
@@ -853,11 +860,17 @@ class WorkView(QWidget):
         if self._pending_silence is not None:
             duration, self._pending_silence = self._pending_silence, None
             self.controller.load_silence(duration)
+        elif self._pending_video is not None:
+            video, self._pending_video = self._pending_video, None
+            self.controller.load(video)
+        else:
             return
-        if self._pending_video is None:
-            return
-        video, self._pending_video = self._pending_video, None
-        self.controller.load(video)
+        QTimer.singleShot(0, self._reapply_work_layout)
+
+    def _reapply_work_layout(self) -> None:
+        """Con el medio cargado, la multipista puede volver a ocultar el escenario (va fuera del dibujo del video)."""
+        if self.paths is not None:
+            self._apply_work_layout()
 
     def _warn_about_optical_reading(self, paths: WorkPaths, kind: MediaKind) -> None:
         """Una partitura leída de una imagen a la que la reparación le cortó notas avisa al abrirla."""
@@ -1343,7 +1356,7 @@ class WorkView(QWidget):
             view.setMaximumHeight(QWIDGET_MAX_SIZE)
         self.work_layout.setStretchFactor(view, 0 if is_open else 1)
         view.setVisible(is_multitrack)
-        self.stage.setVisible(not is_multitrack or is_open)
+        self.stage.setVisible(not is_multitrack or is_open or self._is_awaiting_render_context())
         self.stage.set_video_collapsed(is_open and not self.has_video)
         self.mix.panel.set_lane_tracks(frozenset(section.contents) if is_multitrack else frozenset())
         self._apply_mixer_layout()
