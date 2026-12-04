@@ -850,6 +850,7 @@ class Stage(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.splitter)
+        self.is_video_collapsed = False
         self.roll_mode = DEFAULT_ROLL_MODE
         self.visible_parts = {part: DEFAULT_PARTS_VISIBLE[part] for part in STAGE_PARTS}
         self.slots: tuple[StageSlot, ...] = DEFAULT_STAGE_SLOTS
@@ -1000,12 +1001,19 @@ class Stage(QWidget):
         self.fullscreen_keyboard = keyboard_placement
         self._apply_visibility()
 
+    def set_video_collapsed(self, is_collapsed: bool) -> None:
+        """Una obra sin video con una parte abierta en la multipista no deja el cuadro negro del video arriba de su visor:
+        el audio lo sigue llevando el reproductor aunque el cuadro no se vea (igual que con la multipista sola)."""
+        if is_collapsed != self.is_video_collapsed:
+            self.is_video_collapsed = is_collapsed
+            self._apply_visibility()
+
     def _apply_visibility(self) -> None:
         overlay = self.is_fullscreen and self.fullscreen_keyboard == "overlay"
         floating = self.is_fullscreen and self.fullscreen_keyboard == "floating"
         if not self.is_fullscreen and not self.slots:
             self.visible_parts["video"] = True
-        self.video_frame.setVisible(self.is_part_shown("video"))
+        self.video_frame.setVisible(self.is_part_shown("video") and not self.is_video_collapsed)
         for viewer, pane in self.panes.items():
             pane.setVisible(self.is_viewer_shown(viewer))
             pane.bar.setVisible(not self.is_fullscreen)

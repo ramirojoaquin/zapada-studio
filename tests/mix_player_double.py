@@ -24,6 +24,7 @@ class FakeMixPlayer(QObject):
     track_stereo_levels_changed = Signal(dict)
     master_levels_changed = Signal(tuple)
     levels_cleared = Signal()
+    pause_changed = Signal(bool)
     curation_changed = Signal()
     mix_edited = Signal()
     optimize_invalidated = Signal()
@@ -164,6 +165,10 @@ class FakeMixPlayer(QObject):
     def set_expanded_tracks(self, track_ids: list[str]) -> None:
         self.state.expanded = list(track_ids)
         self._changed("set_expanded_tracks", tuple(track_ids))
+
+    # El doble manda sus niveles a mano: se comporta como una mezcla que suena, así la sección no deriva niveles de los picos.
+    is_mix_sounding = True
+    volume_percent = 100
 
     def is_original_active(self) -> bool:
         return active_preset(self.state) == MixPreset.ALL

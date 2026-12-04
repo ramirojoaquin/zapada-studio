@@ -211,6 +211,7 @@ class WorkView(QWidget):
         self.multitrack = MultitrackSection(self.controller, self.mix, self.stage_slots, queue, self)
         # La parte abierta desde la multipista (vacío: todas las partes en sus carriles).
         self.open_part_track = ""
+        self.has_video = False
         self.split_save_timer = QTimer(self)
         self.split_save_timer.setSingleShot(True)
         self.split_save_timer.setInterval(SPLIT_SAVE_DELAY_MS)
@@ -700,7 +701,8 @@ class WorkView(QWidget):
         self.actions_panel.set_is_score(kind == MediaKind.SCORE)
         self._refresh_separate_action()
         self.controller.has_recording = kind not in (MediaKind.MIDI, MediaKind.SCORE)
-        self.stage.video_frame.set_has_video(kind == MediaKind.VIDEO)
+        self.has_video = kind == MediaKind.VIDEO
+        self.stage.video_frame.set_has_video(self.has_video)
         self.controller.stop_practice()
         self.controller.set_loop(None, None)
         self.controller.set_coupled(False)
@@ -1342,6 +1344,7 @@ class WorkView(QWidget):
         self.work_layout.setStretchFactor(view, 0 if is_open else 1)
         view.setVisible(is_multitrack)
         self.stage.setVisible(not is_multitrack or is_open)
+        self.stage.set_video_collapsed(is_open and not self.has_video)
         self.mix.panel.set_lane_tracks(frozenset(section.contents) if is_multitrack else frozenset())
         self._apply_mixer_layout()
         self._repaint_visuals()

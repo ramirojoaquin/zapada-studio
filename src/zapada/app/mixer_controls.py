@@ -168,10 +168,12 @@ class ChannelFader(QWidget):
 
     value_changed = Signal(float)
 
-    WIDTH = 42
+    WIDTH = 48
     HANDLE_HEIGHT = 10
-    HANDLE_WIDTH = 18
-    GROOVE_X = 30
+    HANDLE_WIDTH = 16
+    GROOVE_X = 34
+    TICK_LENGTH = 4
+    TICK_GAP = 2
 
     def __init__(self, exponent: int = 1, default_percent: int = 100, is_master: bool = False,
                  digits: int = 0, parent: QWidget | None = None) -> None:
@@ -253,6 +255,13 @@ class ChannelFader(QWidget):
             return
         super().mouseDoubleClickEvent(event)
 
+    def tick_left(self) -> int:
+        """Las marcas y los números quedan a la izquierda de la manija: a 0 dB la manija no tapa su marca."""
+        return self.GROOVE_X - self.HANDLE_WIDTH // 2 - self.TICK_GAP - self.TICK_LENGTH
+
+    def label_right(self) -> int:
+        return self.tick_left() - self.TICK_GAP
+
     def paintEvent(self, _event) -> None:
         painter = QPainter(self)
         painter.setFont(self._font)
@@ -261,8 +270,8 @@ class ChannelFader(QWidget):
         painter.setPen(theme.TEXT_FAINT)
         for decibels in FADER_TICKS_DB:
             y = bottom - round((1.0 + decibels / -FLOOR_DB) * (bottom - top))
-            painter.fillRect(self.GROOVE_X - 6, y, 4, 1, theme.TEXT_FAINT)
-            painter.drawText(QRect(0, y - 5, self.GROOVE_X - 9, 10),
+            painter.fillRect(self.tick_left(), y, self.TICK_LENGTH, 1, theme.TEXT_FAINT)
+            painter.drawText(QRect(0, y - 5, self.label_right(), 10),
                              int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter), str(decibels))
         y = self._y_of(self._percent)
         handle = QRect(self.GROOVE_X - self.HANDLE_WIDTH // 2, y - self.HANDLE_HEIGHT // 2, self.HANDLE_WIDTH,
