@@ -1,0 +1,355 @@
+"""Controles dibujados a mano del mezclador: vúmetro estéreo con retención de pico y aviso de saturación, fader vertical
+con escala en dB y panorama horizontal. Los usan las tiras de canal, la tira maestra y las cabeceras de los carriles.
+
+Los vúmetros se pintan sin crear objetos por cuadro (colores y rectángulos enteros) y solo se repintan cuando el
+nivel mostrado cambia de píxel."""
+from __future__ import annotations
+
+import math
+import time
+
+from PySide6.QtCore import QPointF, QRect, QSize, Qt, Signal
+from PySide6.QtGui import QFont, QMouseEvent, QPainter, QPen
+from PySide6.QtWidgets import QWidget
+
+from zapada.app import theme
+from zapada.app.live_text import bind_call, translate
+from zapada.app.reset_default import enable_reset_on_right_click
+
+FLOOR_DB = -60.0
+# El vúmetro cae a esta velocidad (fracción de la escala por segundo) y retiene el pico un rato antes de caer.
+FALL_PER_SECOND = 0.7
+HOLD_SECONDS = 1.2
+CLIP_LEVEL = 0.999
+# Los tramos de color del vúmetro: verde hasta -12 dB, acento hasta -3 dB y rojo arriba.
+ZONE_EDGES = (0.0, 1.0 - 12.0 / -FLOOR_DB, 1.0 - 3.0 / -FLOOR_DB, 1.0)
+ZONE_COLORS = (theme.SUCCESS, theme.ACCENT, theme.DANGER)
+FADER_TICKS_DB = (0, -6, -12, -24, -48)
+PAN_RANGE = 100
+
+
+def meter_fraction(amplitude: float) -> float:
+    """Posición en la escala del vúmetro (0 a 1) de una amplitud lineal: -60 dB abajo y 0 dB arriba."""
+    if amplitude <= 0.001:
+        return 0.0
+    return max(0.0, min(1.0, 1.0 + 20.0 * math.log10(amplitude) / -FLOOR_DB))
+
+
+def percent_to_db(percent: int, exponent: int = 1) -> float:
+    """dB de un valor 0 a 100: el de una pista es lineal en amplitud (exponent 1) y el maestro es cúbico (3)."""
+    if percent <= 0:
+        return -math.inf
+    return 20.0 * exponent * math.log10(percent / 100.0)
+
+
+def percent_to_position(percent: int, exponent: int = 1) -> float:
+    """Posición del fader (0 abajo, 1 arriba) de un valor: la escala va de -60 dB a 0 dB."""
+    if percent <= 0:
+        return 0.0
+    return max(0.0, min(1.0, 1.0 + percent_to_db(percent, exponent) / -FLOOR_DB))
+
+
+def position_to_percent(position: float, exponent: int = 1) -> int:
+    if position <= 0.0:
+        return 0
+    decibels = FLOOR_DB * (1.0 - min(position, 1.0))
+    return max(0, min(100, round(100.0 * 10.0 ** (decibels / (20.0 * exponent)))))
+
+
+def format_db(percent: int, exponent: int = 1) -> str:
+    decibels = percent_to_db(percent, exponent)
+    return "-inf" if math.isinf(decibels) else f"{decibels:.1f}"
+
+
+def pan_text(percent: int) -> str:
+    """"L 30", "C" o "R 30": del centro hacia un lado."""
+    if percent == 0:
+        return translate("Mixer", "C", "pan center")
+    if percent < 0:
+        return translate("Mixer", "L {value}", "pan left").format(value=-percent)
+    return translate("Mixer", "R {value}", "pan right").format(value=percent)
+
+
+class ChannelMeter(QWidget):
+    """Vúmetro vertical estéreo (2 barras) con retención de pico y aviso de saturación; un clic apaga el aviso."""
+
+    def __init__(self, bar_width: int = 5, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._bar_width = bar_width
+        self._shown = [0.0, 0.0]
+        self._held = [0.0, 0.0]
+        self._held_at = [0.0, 0.0]
+        self._last_time = time.monotonic()
+        self.is_clipping = False
+        self.setFixedWidth(2 * bar_width + 1)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setMinimumHeight(24)
+        bind_call(self, self._refresh_tooltip)
+        enable_reset_on_right_click(self, self.clear, lambda: translate("Mixer", "no peak"))
+
+    def _refresh_tooltip(self) -> None:
+        tooltip = translate("Mixer", "Level meter, left and right. Click to clear the clip light")
+        hint_lines = self.toolTip().split("\n")[1:]
+        self.setToolTip("\n".join([tooltip, *hint_lines]))
+
+    def shown(self) -> tuple[float, float]:
+        return self._shown[0], self._shown[1]
+
+    def set_levels(self, left: float, right: float) -> None:
+        now = time.monotonic()
+        fall = FALL_PER_SECOND * min(now - self._last_time, 0.25)
+        self._last_time = now
+        one_pixel = 1.0 / max(1, self.height())
+        is_changed = False
+        for channel, level in enumerate((left, right)):
+            fraction = meter_fraction(level)
+            shown = max(fraction, self._shown[channel] - fall)
+            if fraction >= self._held[channel]:
+                held = fraction
+                self._held_at[channel] = now
+            elif now - self._held_at[channel] > HOLD_SECONDS:
+                held = max(fraction, self._held[channel] - fall)
+            else:
+                held = self._held[channel]
+            if level >= CLIP_LEVEL and not self.is_clipping:
+                self.is_clipping = True
+                is_changed = True
+            if abs(shown - self._shown[channel]) >= one_pixel or abs(held - self._held[channel]) >= one_pixel:
+                is_changed = True
+            self._shown[channel] = shown
+            self._held[channel] = held
+        if is_changed:
+            self.update()
+
+    def clear(self) -> None:
+        """Apaga el aviso de saturación y la retención del pico."""
+        self.is_clipping = False
+        self._held = [self._shown[0], self._shown[1]]
+        self.update()
+
+    def reset(self) -> None:
+        """Sin nivel: parado el reproductor las barras vuelven a cero."""
+        self._shown = [0.0, 0.0]
+        self._held = [0.0, 0.0]
+        self.update()
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.clear()
+            return
+        super().mousePressEvent(event)
+
+    def paintEvent(self, _event) -> None:
+        painter = QPainter(self)
+        height = self.height()
+        painter.fillRect(0, 0, self.width(), height, theme.SURFACE_PRESSED)
+        for channel in (0, 1):
+            x = channel * (self._bar_width + 1)
+            top = height - int(self._shown[channel] * height)
+            for zone, color in enumerate(ZONE_COLORS):
+                zone_top = max(top, height - int(ZONE_EDGES[zone + 1] * height))
+                zone_bottom = height - int(ZONE_EDGES[zone] * height)
+                if zone_bottom > zone_top:
+                    painter.fillRect(x, zone_top, self._bar_width, zone_bottom - zone_top, color)
+            if self._held[channel] > 0.0:
+                painter.fillRect(x, max(0, height - int(self._held[channel] * height) - 1), self._bar_width, 2,
+                                 theme.TEXT)
+        if self.is_clipping:
+            painter.fillRect(0, 0, self.width(), 3, theme.DANGER)
+        painter.end()
+
+
+class ChannelFader(QWidget):
+    """Fader vertical con escala en dB. Su valor es el porcentaje de la mezcla (0 a 100): 100 % son 0 dB. Doble clic y
+    clic derecho lo devuelven a su valor por omisión."""
+
+    value_changed = Signal(int)
+
+    WIDTH = 42
+    HANDLE_HEIGHT = 10
+    HANDLE_WIDTH = 18
+    GROOVE_X = 30
+
+    def __init__(self, exponent: int = 1, default_percent: int = 100, is_master: bool = False,
+                 parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.exponent = exponent
+        self.default_percent = default_percent
+        self._percent = default_percent
+        self._is_master = is_master
+        self.setFixedWidth(self.WIDTH)
+        self.setMinimumHeight(80)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._font = QFont(self.font())
+        self._font.setPixelSize(theme.FONT_SIZE_CAPTION - 2)
+        bind_call(self, self._refresh_tooltip)
+        enable_reset_on_right_click(self, self.reset, lambda: translate("Mixer", "0 dB"))
+
+    def sizeHint(self) -> QSize:
+        return QSize(self.WIDTH, 160)
+
+    def value(self) -> int:
+        return self._percent
+
+    def set_value(self, percent: int) -> None:
+        percent = max(0, min(100, int(percent)))
+        if percent != self._percent:
+            self._percent = percent
+            self.update()
+        self._refresh_tooltip()
+
+    def reset(self) -> None:
+        self._change(self.default_percent)
+
+    def _label_text(self) -> str:
+        return translate("Mixer", "Master volume") if self._is_master else translate("Mixer", "Volume")
+
+    def _refresh_tooltip(self) -> None:
+        tooltip = translate("Mixer", "{name}: {db} dB ({percent} %)").format(
+            name=self._label_text(), db=format_db(self._percent, self.exponent), percent=self._percent)
+        hint_lines = self.toolTip().split("\n")[1:]
+        self.setToolTip("\n".join([tooltip, *hint_lines]))
+
+    def _track_bounds(self) -> tuple[int, int]:
+        half = self.HANDLE_HEIGHT // 2
+        return half, self.height() - half
+
+    def _y_of(self, percent: int) -> int:
+        top, bottom = self._track_bounds()
+        return bottom - round(percent_to_position(percent, self.exponent) * (bottom - top))
+
+    def _percent_at(self, y: float) -> int:
+        top, bottom = self._track_bounds()
+        position = (bottom - y) / max(1, bottom - top)
+        return position_to_percent(max(0.0, min(1.0, position)), self.exponent)
+
+    def _change(self, percent: int) -> None:
+        if percent == self._percent:
+            return
+        self._percent = percent
+        self._refresh_tooltip()
+        self.update()
+        self.value_changed.emit(percent)
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._change(self._percent_at(event.position().y()))
+            return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        if event.buttons() & Qt.MouseButton.LeftButton:
+            self._change(self._percent_at(event.position().y()))
+            return
+        super().mouseMoveEvent(event)
+
+    def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.reset()
+            return
+        super().mouseDoubleClickEvent(event)
+
+    def paintEvent(self, _event) -> None:
+        painter = QPainter(self)
+        painter.setFont(self._font)
+        top, bottom = self._track_bounds()
+        painter.fillRect(self.GROOVE_X - 1, top, 3, bottom - top, theme.SURFACE_PRESSED)
+        painter.setPen(theme.TEXT_FAINT)
+        for decibels in FADER_TICKS_DB:
+            y = bottom - round((1.0 + decibels / -FLOOR_DB) * (bottom - top))
+            painter.fillRect(self.GROOVE_X - 6, y, 4, 1, theme.TEXT_FAINT)
+            painter.drawText(QRect(0, y - 5, self.GROOVE_X - 9, 10),
+                             int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter), str(decibels))
+        y = self._y_of(self._percent)
+        handle = QRect(self.GROOVE_X - self.HANDLE_WIDTH // 2, y - self.HANDLE_HEIGHT // 2, self.HANDLE_WIDTH,
+                       self.HANDLE_HEIGHT)
+        painter.fillRect(handle, theme.TEXT_MUTED)
+        painter.fillRect(handle.left(), y, handle.width(), 1, theme.SURFACE)
+        painter.end()
+
+
+class PanControl(QWidget):
+    """Panorama horizontal de -100 (izquierda) a 100 (derecha); doble clic y clic derecho lo centran."""
+
+    value_changed = Signal(int)
+
+    MARGIN = 6
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._percent = 0
+        self.setFixedHeight(14)
+        self.setMinimumWidth(36)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        bind_call(self, self._refresh_tooltip)
+        enable_reset_on_right_click(self, self.reset, lambda: translate("Mixer", "center"))
+
+    def value(self) -> int:
+        return self._percent
+
+    def set_value(self, percent: int) -> None:
+        percent = max(-PAN_RANGE, min(PAN_RANGE, int(percent)))
+        if percent != self._percent:
+            self._percent = percent
+            self.update()
+        self._refresh_tooltip()
+
+    def reset(self) -> None:
+        self._change(0)
+
+    def _refresh_tooltip(self) -> None:
+        tooltip = translate("Mixer", "Pan: {value}").format(value=pan_text(self._percent))
+        hint_lines = self.toolTip().split("\n")[1:]
+        self.setToolTip("\n".join([tooltip, *hint_lines]))
+
+    def _x_of(self, percent: int) -> float:
+        span = self.width() - 2 * self.MARGIN
+        return self.MARGIN + (percent + PAN_RANGE) / (2 * PAN_RANGE) * span
+
+    def _percent_at(self, x: float) -> int:
+        span = max(1, self.width() - 2 * self.MARGIN)
+        return max(-PAN_RANGE, min(PAN_RANGE, round((x - self.MARGIN) / span * 2 * PAN_RANGE - PAN_RANGE)))
+
+    def _change(self, percent: int) -> None:
+        if percent == self._percent:
+            return
+        self._percent = percent
+        self._refresh_tooltip()
+        self.update()
+        self.value_changed.emit(percent)
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._change(self._percent_at(event.position().x()))
+            return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        if event.buttons() & Qt.MouseButton.LeftButton:
+            self._change(self._percent_at(event.position().x()))
+            return
+        super().mouseMoveEvent(event)
+
+    def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.reset()
+            return
+        super().mouseDoubleClickEvent(event)
+
+    def paintEvent(self, _event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        middle = self.height() / 2
+        painter.setPen(QPen(theme.SURFACE_PRESSED, 3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        painter.drawLine(QPointF(self.MARGIN, middle), QPointF(self.width() - self.MARGIN, middle))
+        center = self._x_of(0)
+        painter.setPen(QPen(theme.TEXT_FAINT, 1))
+        painter.drawLine(QPointF(center, middle - 4), QPointF(center, middle + 4))
+        if self._percent:
+            painter.setPen(QPen(theme.ACCENT, 3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+            painter.drawLine(QPointF(center, middle), QPointF(self._x_of(self._percent), middle))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(theme.TEXT if self._percent else theme.TEXT_MUTED)
+        painter.drawEllipse(QPointF(self._x_of(self._percent), middle), 4.5, 4.5)
+        painter.end()
+

@@ -519,6 +519,21 @@ QLabel#LaneName[dimmed="true"] {{ color: {faint}; }}
 QLabel#LaneInstrument {{ color: {muted}; font-size: {caption}px; }}
 QLabel#LaneMine {{ color: {muted}; font-size: {caption}px; }}
 QToolButton#LaneOpen {{ padding: 0 6px; font-size: {caption}px; }}
+/* Mezclador acoplado */
+#MixerDock {{ background: {surface}; }}
+#MixerBar {{ background: {surface}; border-bottom: 1px solid {border}; }}
+#MixerStrips {{ background: {surface}; }}
+#ChannelStrip {{ background: {surface}; border-right: 1px solid {border}; }}
+#MasterStrip {{ background: {raised}; border-left: 1px solid {border_strong}; }}
+QLabel#StripName {{ font-size: {caption}px; font-weight: 600; }}
+QLabel#StripName[dimmed="true"] {{ color: {faint}; }}
+QLabel#StripPan {{ color: {muted}; font-size: {caption}px; }}
+QToolButton#StripMine {{
+    background: {bg}; border: 1px solid {border_strong}; border-radius: 5px; padding: 0 6px; color: {muted};
+    font-size: {caption}px; font-weight: 600;
+}}
+QToolButton#StripMine:hover {{ color: {text}; }}
+QToolButton#StripMine:checked {{ background: {accent_soft}; border-color: {accent}; color: {accent}; }}
 #MultitrackCorner {{ background: {surface}; border-bottom: 1px solid {border}; border-right: 1px solid {border}; }}
 QLabel#CornerLabel {{ color: {faint}; font-size: {caption}px; }}
 QLabel#CornerTitle {{ color: {muted}; font-size: {caption}px; font-weight: 600; }}
