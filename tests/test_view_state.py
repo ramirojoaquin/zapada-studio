@@ -109,8 +109,27 @@ def test_los_visores_del_escenario_y_su_proporcion_van_y_vuelven(tmp_path):
     write_view_file(path, settings)
     document = json.loads(path.read_text(encoding="utf-8"))
     assert document["stage"] == {"slots": [{"viewer": "tablature", "part": "bass"}, {"viewer": "piano", "part": ""}],
-                                 "split_sizes": [420, 300], "tablature_instrument": "", "viewer_options": {}}
+                                 "split_sizes": [420, 300], "tablature_instrument": "", "viewer_options": {},
+                                 "multitrack": {"open_part": ""}}
     assert read_view_file(path) == settings
+
+
+def test_la_parte_abierta_de_la_multipista_va_y_vuelve_dentro_del_escenario(tmp_path):
+    path = tmp_path / "view.json"
+    settings = ViewSettings(open_part_track="guitar")
+    write_view_file(path, settings)
+    document = json.loads(path.read_text(encoding="utf-8"))
+    assert document["stage"]["multitrack"] == {"open_part": "guitar"}
+    assert "multitrack" not in document
+    assert read_view_file(path).open_part_track == "guitar"
+
+
+def test_una_parte_abierta_que_no_es_texto_es_un_error_explicito(tmp_path):
+    path = tmp_path / "view.json"
+    path.write_text(json.dumps({"version": 1, "stage": {"multitrack": {"open_part": 3}}}), encoding="utf-8")
+    with pytest.raises(ViewStateError) as raised:
+        read_view_file(path)
+    assert raised.value.info.code == "view-field-invalid"
 
 
 def test_las_opciones_de_los_visores_de_digitacion_van_y_vuelven(tmp_path):

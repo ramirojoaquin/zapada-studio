@@ -221,6 +221,26 @@ def is_inherited_mute(state: MixState, node: TrackNode) -> bool:
     return any(track_settings(state, ancestor).is_muted for ancestor in node.ancestors)
 
 
+def audible_tracks(tree: tuple[TrackNode, ...], gains: dict[str, float],
+                   meter_gains: dict[str, float]) -> frozenset[str]:
+    """Las pistas que hoy se oyen, para atenuar los carriles que no. No repite las reglas de la mezcla: sale de las
+    ganancias que ella calcula (`mix_state.source_gains` y `meter_gains`). Una pista suena si suena su archivo, el de
+    una hija o el de una madre (una madre suena por sus hijas y las hijas con ella); una unidad curada, si suena
+    con su familia (`meter_gains`)."""
+    def level(node: TrackNode) -> float:
+        return meter_gains.get(node.id, 0.0) if node.unit is not None else gains.get(node.id, 0.0)
+
+    audible = set()
+    for node in walk(tree):
+        if node.unit is not None:
+            related = (node,)
+        else:
+            related = (node, *walk(node.children), *(find_node(tree, ancestor) for ancestor in node.ancestors))
+        if any(related_node is not None and level(related_node) > 0 for related_node in related):
+            audible.add(node.id)
+    return frozenset(audible)
+
+
 def active_preset(state: MixState) -> MixPreset | None:
     """El atajo que describe el estado actual, o None si el usuario lo cambió a mano después."""
     soloed = {name for name, settings in state.tracks.items() if settings.is_soloed}

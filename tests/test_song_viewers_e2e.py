@@ -19,7 +19,7 @@ from PySide6.QtWidgets import QApplication, QDialogButtonBox, QSpinBox
 
 from mix_player_double import FakeMixPlayer
 from test_stage_e2e import (  # noqa: F401 (process_pool y english son fixtures autouse del módulo)
-    bar, click, click_in_popup, click_menu_action, english, make_band_work, open_part_menu, open_work, process_pool,
+    bar, click, click_in_popup, click_menu_action, english, make_band_work, open_part_menu, open_work_in_part, process_pool,
 )
 from zapada.app import main_window, theme
 from zapada.app.drum_viewer import DRUM_LANES
@@ -143,7 +143,7 @@ def choose_viewer(qtbot, window, current: str, viewer: str) -> None:
 
 def test_la_bateria_cae_en_sus_carriles_y_sus_opciones_vuelven_al_reabrir(qtbot, window, tmp_path):
     root = make_song_work(tmp_path / "banda")
-    open_work(qtbot, window, root)
+    open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
     choose_part(qtbot, window, "piano", "drums")
     assert stage.shown_viewers() == ("drum-kit",)
@@ -169,7 +169,7 @@ def test_la_bateria_cae_en_sus_carriles_y_sus_opciones_vuelven_al_reabrir(qtbot,
     saved = read_view_file(view_file).viewer_options
     assert saved["drum-kit"] == {"layout": "staff", "hidden_lanes": ["kick"]}
     view.close_work()
-    open_work(qtbot, window, root)
+    open_work_in_part(qtbot, window, root)
     assert stage.shown_viewers() == ("drum-kit",)
     assert options.layout_control.current() == "staff" and not options.lane_actions["kick"].isChecked()
     assert drums.layout_name == "staff" and "kick" in drums.hidden_lanes
@@ -177,7 +177,7 @@ def test_la_bateria_cae_en_sus_carriles_y_sus_opciones_vuelven_al_reabrir(qtbot,
 
 def test_la_voz_marca_la_silaba_actual_sobre_su_barra(qtbot, window, tmp_path):
     root = make_song_work(tmp_path / "banda")
-    open_work(qtbot, window, root)
+    open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
     choose_part(qtbot, window, "piano", "lead_vocals")
     choose_viewer(qtbot, window, "piano", "voice")
@@ -217,7 +217,7 @@ def fill_count(image: QImage, color: QColor) -> int:
 
 def test_el_karaoke_reproduce_con_la_linea_actual_en_el_centro_y_la_silaba_avanza(qtbot, window, tmp_path):
     root = make_song_work(tmp_path / "banda")
-    open_work(qtbot, window, root)
+    open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
     choose_viewer(qtbot, window, "piano", "karaoke")
     assert stage.shown_viewers() == ("karaoke",)
@@ -273,7 +273,7 @@ def test_los_ajustes_del_karaoke_se_guardan_en_la_app_y_restablecer_vuelve_a_fab
     root = make_song_work(tmp_path / "banda")
     settings_path = tmp_path / "settings.ini"
     window = build_window(qtbot, settings_path, monkeypatch)
-    open_work(qtbot, window, root)
+    open_work_in_part(qtbot, window, root)
     choose_viewer(qtbot, window, "piano", "karaoke")
     click(window.work_view.stage.karaoke_options.settings_button)
     dialog = window.work_view.song_viewers.settings_dialog
@@ -286,7 +286,7 @@ def test_los_ajustes_del_karaoke_se_guardan_en_la_app_y_restablecer_vuelve_a_fab
     dialog.close()
     close_window(qtbot, window)
     reopened = build_window(qtbot, settings_path, monkeypatch)
-    open_work(qtbot, reopened, root)
+    open_work_in_part(qtbot, reopened, root)
     assert reopened.work_view.stage.karaoke.style == CHANGED
     assert reopened.work_view.stage.shown_viewers() == ("karaoke",)
     click(reopened.work_view.stage.karaoke_options.settings_button)
@@ -304,7 +304,7 @@ def test_los_ajustes_del_karaoke_se_guardan_en_la_app_y_restablecer_vuelve_a_fab
 
 def test_el_saxo_alto_se_lee_en_altura_escrita_o_real(qtbot, window, tmp_path):
     root = make_song_work(tmp_path / "banda")
-    open_work(qtbot, window, root)
+    open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
     choose_viewer(qtbot, window, "piano", "staff")
     choose_part(qtbot, window, "staff", "other")

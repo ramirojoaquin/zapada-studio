@@ -26,6 +26,7 @@ from zapada.app.live_piano import LivePiano
 from zapada.app.markers_store import MarkersDocument
 from zapada.app.midi_render import MidiRenderer
 from zapada.app.mix_view import MixPlayer, MixSection
+from zapada.app.multitrack_section import MultitrackSection
 from zapada.app.wait_panel import WaitPanel
 from zapada.app.wait_session import MidiService, WaitSession
 from zapada.app.panels import AudioPanel, LoopsPanel, MarkersPanel, PracticePanel, WorkActionsPanel
@@ -79,6 +80,8 @@ from zapada.pipeline import EXPORT_VIDEO_STAGE, read_work_document
 from zapada.work import WorkPaths, load_work
 
 logger = logging.getLogger(__name__)
+# El alto máximo de un widget en Qt (QWIDGETSIZE_MAX, que PySide6 no exporta).
+QWIDGET_MAX_SIZE = (1 << 24) - 1
 
 REFRESH_INTERVAL_MS = 16
 POLL_INTERVAL_MS = 2000
@@ -172,6 +175,7 @@ class WorkView(QWidget):
         self._tab_shift = 0
         self._first_index: HandNoteIndex | None = None
         self._my_track = ""
+        self._saved_source_choice: tuple[str, str] | None = None
         self._loop_range: tuple[float, float] | None = None
         self.keyboard = self.stage.keyboard
         toolbar = self.stage.roll_toolbar
@@ -202,6 +206,9 @@ class WorkView(QWidget):
         self.mix = MixSection(self.controller if mix_player_factory is None else mix_player_factory(self), self)
         self.stage_slots = StageSlots(self.stage, queue, self._play_along_track, self.work_title, self)
         self.song_viewers = SongViewers(self.stage, self.settings, self)
+        self.multitrack = MultitrackSection(self.controller, self.mix, self.stage_slots, queue, self)
+        # La parte abierta desde la multipista (vacío: todas las partes en sus carriles).
+        self.open_part_track = ""
         self.split_save_timer = QTimer(self)
         self.split_save_timer.setSingleShot(True)
         self.split_save_timer.setInterval(SPLIT_SAVE_DELAY_MS)
@@ -258,6 +265,7 @@ class WorkView(QWidget):
         self.center_layout = QVBoxLayout(self.center)
         self.center_layout.setContentsMargins(0, 0, 0, 0)
         self.center_layout.setSpacing(0)
+        self.center_layout.addWidget(self.multitrack.view, 1)
         self.center_layout.addWidget(self.stage, 1)
         self.center_layout.addWidget(self.transport)
         layout = QHBoxLayout(self)
@@ -393,6 +401,11 @@ class WorkView(QWidget):
         self.mix.message_posted.connect(self.message_posted)
         self.mix.state_changed.connect(self.state_changed)
         self.mix.state_changed.connect(self._on_my_part_maybe_changed)
+        self.mix.curation_changed.connect(self._on_curation_changed)
+        self.multitrack.open_requested.connect(self.open_part)
+        self.stage.all_parts_requested.connect(self.show_all_parts)
+        self.multitrack.view.follow_chip.toggled.connect(lambda _checked: self.state_changed.emit())
+        self.multitrack.transcribe_requested.connect(self.stage_slots.transcribe)
 
     def callbacks(self) -> dict:
         """Acciones de la vista de obra por identificador (ver shortcuts.SHORTCUTS)."""
@@ -433,8 +446,8 @@ class WorkView(QWidget):
             "toggle_compare": self.compare_check.toggle,
             "toggle_notes": self.notes_check.toggle,
             "toggle_spectrogram": self.spectrogram_check.toggle,
-            "zoom_in": lambda: self.roll.zoom(1),
-            "zoom_out": lambda: self.roll.zoom(-1),
+            "zoom_in": lambda: self.zoom(1),
+            "zoom_out": lambda: self.zoom(-1),
             "reload_sources": lambda: self.reload_sources(force=True),
             "toggle_sidebar": self.sidebar.toggle,
             "toggle_roll_view": self.cycle_roll_mode,
@@ -481,9 +494,21 @@ class WorkView(QWidget):
             "mix_without_my_part": lambda: self.mix.request_preset(MixPreset.WITHOUT_MY_PART),
             "mix_only_my_part": lambda: self.mix.request_preset(MixPreset.ONLY_MY_PART),
             "optimize_mix": self.mix.optimize,
+            "show_all_parts": self.show_all_parts,
+            "open_selected_part": self.open_selected_part,
+            "toggle_follow_playhead": lambda: self.multitrack.view.set_following(
+                not self.multitrack.view.is_following()),
+            "show_whole_work": self.multitrack.view.show_whole_work,
             "export_video": self.open_export_dialog,
         })
         return actions
+
+    def zoom(self, direction: int) -> None:
+        """+ y -: en la multipista (sin una parte abierta) acercan o alejan los carriles; si no, el rollo."""
+        if self.multitrack.view.isVisible() and not self.is_part_open():
+            self.multitrack.view.zoom(direction)
+        else:
+            self.roll.zoom(direction)
 
     def toggle_tracks_panel(self) -> None:
         """Atajo T: abre o cierra el panel Pistas; en una obra de una sola pista explica por qué no está."""
@@ -501,8 +526,14 @@ class WorkView(QWidget):
             self.toggle_part(part)
 
     def show_track_notes(self, track: str) -> None:
-        """El botón de notas de una pista: la parte arriba, en su visor nativo (el bajo en la tablatura)."""
-        if self.stage_slots.show_part_in_its_viewer(track):
+        """El botón de notas de una pista: la parte arriba, en su visor nativo (el bajo en la tablatura). En la
+        multipista, la pista que tiene carril se abre como parte (franja arriba y su visor abajo)."""
+        if self.multitrack.is_multitrack() and self._is_part_track(track):
+            self.open_part(track)
+            is_shown = self.open_part_track == track
+        else:
+            is_shown = self.stage_slots.show_part_in_its_viewer(track)
+        if is_shown:
             if self.stage.slots[0].viewer == PIANO_VIEWER and not self.stage.visible_parts["roll"]:
                 self.toggle_part("roll")
             part = next(part for part in self.stage_slots.parts if part.track == track)
@@ -539,6 +570,8 @@ class WorkView(QWidget):
         """Esc limpia la selección de notas; sin selección, sale de pantalla completa."""
         if self.hand_editor.has_selection():
             self.hand_editor.clear()
+        elif self.is_part_open() and not self.is_fullscreen:
+            self.show_all_parts()
         else:
             self.fullscreen_requested.emit(False)
 
@@ -606,6 +639,7 @@ class WorkView(QWidget):
             "toggle_roll": self._is_piano_part_on_stage("roll"),
             "toggle_score": STAFF_VIEWER in self.stage.shown_viewers(),
             "toggle_split": len(self.stage.slots) > 1,
+            "toggle_follow_playhead": self.multitrack.view.is_following(),
             "toggle_karaoke": KARAOKE_VIEWER in self.stage.shown_viewers(),
             "toggle_sidebar": not self.sidebar.is_collapsed(),
             "toggle_fullscreen": self.is_fullscreen,
@@ -672,6 +706,7 @@ class WorkView(QWidget):
         self._failed_sources.clear()
         self._is_sources_load_failed = False
         self._signature = ()
+        self._saved_source_choice = None
         self.source_combo.clear()
         self._score_unreliable_reason = find_unreliable_reason(kind, paths.find_original())
         self._load_view_settings()
@@ -679,6 +714,10 @@ class WorkView(QWidget):
         self._on_markers_changed()
         self._refresh_score_sources()
         self.mix.open_work(paths, library.work_id_of(paths.root), *self._mix_work_parts())
+        self.multitrack.open_work(paths)
+        self.open_part_track = self.view_settings.open_part_track
+        self._update_measures()
+        self._apply_work_layout()
         self._refresh_transcriptions()
         self._my_track = self.stage_slots.my_track()
         self.stage_slots.refresh_bars()
@@ -760,6 +799,7 @@ class WorkView(QWidget):
             return
         self.view_settings.panels = {part: self.stage.visible_parts[part] for part in STAGE_PARTS}
         self.view_settings.stage_slots = self.stage.slots
+        self.view_settings.open_part_track = self.open_part_track
         self.view_settings.split_sizes = self.stage.split_sizes() or self.view_settings.split_sizes
         self.view_settings.tablature_instrument = self.tablature_instrument_id
         self.view_settings.viewer_options = {**self.strings.options(), **self.fingering.options(),
@@ -845,6 +885,7 @@ class WorkView(QWidget):
                                          self.controller.independent_speed_percent, self.controller.is_coupled)
         self.controller.pause()
         self.mix.close_work()
+        self.multitrack.close_work()
 
     def _explain_missing_audio(self) -> None:
         self.message_posted.emit(self.tr("This work has no rendered audio: the notes are shown but there is no "
@@ -865,6 +906,8 @@ class WorkView(QWidget):
 
     def _repaint_visuals(self) -> None:
         self.timeline.refresh_playhead()
+        if self.multitrack.view.isVisible():
+            self.multitrack.view.canvas.update()
         if self.stage.is_part_shown("roll"):
             (self.falling if self.stage.roll_mode == "falling" else self.roll).update()
         if self.stage.is_viewer_shown(STAFF_VIEWER):
@@ -909,6 +952,7 @@ class WorkView(QWidget):
         self.roll.set_loop_range(loop_range)
         self.generic_roll.set_loop_range(loop_range)
         self._loop_range = loop_range
+        self.multitrack.set_loop(loop_range)
         self._update_score_marks()
         self.timeline.set_loop_range(loop_range, start)
         self.transport.set_loop(start, end)
@@ -951,14 +995,17 @@ class WorkView(QWidget):
         if downbeats or self.paths is None:
             self.falling.set_measures(downbeats)
             self.stage.drums.set_measure_times(np.array(downbeats, dtype=np.float64))
+            self.multitrack.set_measures(downbeats)
             return
-        loaded = self._note_cache.get(self.source_combo.currentText())
+        loaded = self._note_cache.get(self.chosen_source())
         if loaded is None:
             self.falling.set_measures([])
             self.stage.drums.set_measure_times(np.zeros(0))
+            self.multitrack.set_measures([])
             return
         self.falling.set_measures(loaded.measure_times, loaded.measure_numbers)
         self.stage.drums.set_measure_times(loaded.measure_times)
+        self.multitrack.set_measures(loaded.measure_times, loaded.measure_numbers)
 
     def add_marker_here(self, ask_label: bool = False) -> None:
         if self.markers is None:
@@ -1035,6 +1082,7 @@ class WorkView(QWidget):
         """Cambió qué visor o qué parte se ve en el escenario: alturas, notas de cada visor y view.json."""
         self.stage.apply_sizes(self.settings.splitter_sizes(self.stage.roll_mode))
         self.stage.apply_split_sizes(self.view_settings.split_sizes)
+        self._sync_open_part()
         self._rebuild_layers()
         self._repaint_visuals()
         self._save_view_settings()
@@ -1172,10 +1220,16 @@ class WorkView(QWidget):
         self.state_changed.emit()
 
     def toast_area(self, window: QWidget) -> QRect:
-        """Dónde van los avisos, en coordenadas de `window`: el escenario, que abajo a la derecha solo tiene el
-        contenido de los visores. Afuera quedan el transporte y la barra lateral (abajo del panel Pistas están
-        Optimizar y su estado); en pantalla completa, el transporte que flota sobre el video."""
-        area = QRect(self.stage.mapTo(window, QPoint(0, 0)), self.stage.size())
+        """Dónde van los avisos, en coordenadas de `window`: el escenario y la multipista (o su franja), que abajo a
+        la derecha solo tienen el contenido de los visores o de los carriles. Afuera quedan el transporte y la barra
+        lateral (abajo del panel Pistas están Optimizar y su estado); en pantalla completa, el transporte que flota
+        sobre el video."""
+        area = QRect()
+        for widget in (self.multitrack.view, self.stage):
+            if widget.isVisible():
+                area = area.united(QRect(widget.mapTo(window, QPoint(0, 0)), widget.size()))
+        if area.isNull():
+            area = QRect(self.stage.mapTo(window, QPoint(0, 0)), self.stage.size())
         if self.is_fullscreen:
             area.setBottom(self.transport.mapTo(window, QPoint(0, 0)).y() - 1)
         return area
@@ -1236,6 +1290,83 @@ class WorkView(QWidget):
                 self.sidebar.show_page("tracks")
         finally:
             self._is_sidebar_adjusting = False
+        if self.paths is not None:
+            self._apply_work_layout()
+
+    # Multipista: todas las partes en sus carriles, o una abierta en su visor con la franja arriba.
+
+    def _apply_work_layout(self) -> None:
+        """Con más de 1 instrumento la obra se ve en la multipista y el escenario aparece al abrir una parte; con 1
+        (o sin mezclador) se ve el escenario solo. La parte abierta se conserva aunque sus carriles todavía no estén
+        (el mezclador llega después de abrir la obra)."""
+        section = self.multitrack
+        is_multitrack = section.is_multitrack()
+        is_open = is_multitrack and self._is_part_track(self.open_part_track)
+        self.stage_slots.open_part_track = self.open_part_track if is_open else ""
+        self.stage_slots.refresh_bars()
+        view = section.view
+        view.set_strip(is_open, self.open_part_track if is_open else "")
+        if is_open:
+            view.setMinimumHeight(view.strip_minimum_height())
+            view.setMaximumHeight(view.strip_height())
+        else:
+            view.setMinimumHeight(0)
+            view.setMaximumHeight(QWIDGET_MAX_SIZE)
+        self.center_layout.setStretchFactor(view, 0 if is_open else 1)
+        view.setVisible(is_multitrack)
+        self.stage.setVisible(not is_multitrack or is_open)
+        self.mix.panel.set_lane_tracks(frozenset(section.contents) if is_multitrack else frozenset())
+        self._repaint_visuals()
+
+    def open_part(self, track: str) -> None:
+        """Abre una parte de la multipista (doble clic, Abrir o clic en la franja): su visor abajo y la franja arriba
+        con la parte resaltada."""
+        if not self.multitrack.is_multitrack() or not self._is_part_track(track):
+            return
+        if track == self.open_part_track and self.stage.isVisible():
+            return
+        if not self.stage_slots.open_part(track):
+            return
+        self.open_part_track = track
+        self._apply_work_layout()
+        self._save_view_settings()
+        self.state_changed.emit()
+
+    def open_selected_part(self) -> None:
+        """Abre la parte del carril elegido (clic en su cabecera o en su fila) de la multipista."""
+        track = self.multitrack.view.canvas.selected_track
+        if track:
+            self.open_part(track)
+
+    def _is_part_track(self, track: str) -> bool:
+        """Una parte de la obra se abre aunque no tenga carril (Otros con instrumentos recuperados): la franja
+        resalta su carril si lo tiene."""
+        return track in self.multitrack.contents or any(part.track == track for part in self.stage_slots.parts)
+
+    def show_all_parts(self) -> None:
+        """Vuelve a todas las partes (Escape, la ruta o la X de la parte)."""
+        if not self.open_part_track:
+            return
+        self.open_part_track = ""
+        self.stage_slots.close_part()
+        self._apply_work_layout()
+        self._save_view_settings()
+        self.state_changed.emit()
+
+    def is_part_open(self) -> bool:
+        return bool(self.stage_slots.open_part_track)
+
+    def _sync_open_part(self) -> None:
+        """Si la parte del visor de arriba cambió por el menú Parte (Ctrl+8), la franja resalta la nueva; si la nueva
+        no es un carril (la mezcla), no hay a quién resaltar y se vuelve a todas las partes (una parte sin carril sí queda abierta)."""
+        if not self.is_part_open() or not self.stage.slots:
+            return
+        part = self.stage_slots.part_of(self.stage.slots[0].viewer)
+        if part is None:
+            self.show_all_parts()
+        elif part.track != self.open_part_track:
+            self.open_part_track = part.track
+            self._apply_work_layout()
 
     # Fuentes de notas.
 
@@ -1268,8 +1399,9 @@ class WorkView(QWidget):
         self._signature = state
         self.available_sources = library.list_available_sources(self.paths)
         default = library.pick_default_source(self.available_sources, self.settings.default_source)
-        current = self.source_combo.currentText() or default
-        compare = self.compare_combo.currentText()
+        saved = self._saved_source_choice
+        current = (saved[0] if saved else self.source_combo.currentText()) or default
+        compare = saved[1] if saved else self.compare_combo.currentText()
         for combo in (self.source_combo, self.compare_combo):
             combo.blockSignals(True)
             combo.clear()
@@ -1287,6 +1419,9 @@ class WorkView(QWidget):
         self.compare_check.setEnabled(len(self.available_sources) > 1)
         if len(self.available_sources) < 2:
             self.compare_check.setChecked(False)
+        if saved:
+            self._saved_source_choice = (self.source_combo.currentText(), self.compare_combo.currentText())
+            self._show_part_in_source_combos(self.stage_slots.part_of(PIANO_VIEWER))
         tiles = SpectrogramTiles.load(self.paths.analysis_dir)
         self.roll.set_spectrogram(tiles)
         self.falling.set_spectrogram(tiles)
@@ -1295,9 +1430,9 @@ class WorkView(QWidget):
 
     def _shown_sources(self) -> list[str]:
         """Las fuentes de la obra elegidas en el visor de piano (Fuente y, si está encendido, Comparar)."""
-        names = [self.source_combo.currentText()]
+        names = [self.chosen_source()]
         if self.compare_check.isChecked():
-            names.append(self.compare_combo.currentText())
+            names.append(self.chosen_compare())
         return [name for name in names if name]
 
     def _shown_track_parts(self) -> list[Part]:
@@ -1325,10 +1460,51 @@ class WorkView(QWidget):
         cached = self._note_cache.get(name)
         return (cached is not None and cached.modified_ns == modified_ns) or self._failed_sources.get(name) == modified_ns
 
+    def chosen_source(self) -> str:
+        """La fuente de notas elegida en Fuente, aunque el combo muestre el nombre de la parte abierta."""
+        return self._saved_source_choice[0] if self._saved_source_choice else self.source_combo.currentText()
+
+    def chosen_compare(self) -> str:
+        return self._saved_source_choice[1] if self._saved_source_choice else self.compare_combo.currentText()
+
+    def _sync_source_combos(self) -> None:
+        """Con una parte que no es la de piano en el visor de piano, el rollo dibuja las notas de esa parte: Fuente
+        muestra su nombre y Fuente, Comparar y su casilla quedan quietos; al volver al piano recuperan lo elegido."""
+        part = self.stage_slots.part_of(PIANO_VIEWER)
+        if is_main_part(part):
+            if self._saved_source_choice is None:
+                return
+            source, compare = self._saved_source_choice
+            self._saved_source_choice = None
+            for combo in (self.source_combo, self.compare_combo):
+                combo.blockSignals(True)
+                combo.clear()
+                combo.addItems(list(self.available_sources))
+                combo.blockSignals(False)
+            self.source_combo.setCurrentText(source)
+            self.compare_combo.setCurrentText(compare)
+            self.compare_check.setEnabled(len(self.available_sources) > 1)
+            self.compare_combo.setEnabled(self.compare_check.isChecked())
+            self.source_combo.setEnabled(True)
+            return
+        if self._saved_source_choice is None:
+            self._saved_source_choice = (self.source_combo.currentText(), self.compare_combo.currentText())
+        self._show_part_in_source_combos(part)
+
+    def _show_part_in_source_combos(self, part: Part) -> None:
+        for combo in (self.source_combo, self.compare_combo):
+            combo.blockSignals(True)
+            combo.clear()
+            combo.addItem(part_name(part))
+            combo.blockSignals(False)
+            combo.setEnabled(False)
+        self.compare_check.setEnabled(False)
+
     def _rebuild_layers(self) -> None:
         """Las fuentes que faltan se leen en segundo plano; mientras, la barra del piano roll dice que se cargan."""
         if self.paths is None:
             return
+        self._sync_source_combos()
         missing = [name for name in self._wanted_sources() if not self._is_source_current(name)]
         if not missing:
             self._apply_layers()
@@ -1550,7 +1726,7 @@ class WorkView(QWidget):
 
     def _update_live_notes(self) -> None:
         """El piano en vivo toca la fuente principal; sus eventos se arman una vez por lectura de la fuente."""
-        loaded = self._note_cache.get(self.source_combo.currentText())
+        loaded = self._note_cache.get(self.chosen_source())
         if loaded is None:
             self._live_events = None
             self.live_piano.set_events(None)
@@ -1596,7 +1772,7 @@ class WorkView(QWidget):
 
     def cycle_source(self) -> None:
         sources = list(self.available_sources)
-        if len(sources) < 2:
+        if len(sources) < 2 or self._saved_source_choice is not None:
             return
         position = sources.index(self.source_combo.currentText()) if self.source_combo.currentText() in sources else -1
         self.source_combo.setCurrentText(sources[(position + 1) % len(sources)])
@@ -1622,7 +1798,7 @@ class WorkView(QWidget):
         self.message_posted.emit(self.tr("Listening: {mode}").format(mode=listening_label(following)))
 
     def _start_render(self) -> None:
-        source = self.source_combo.currentText()
+        source = self.chosen_source()
         if self.paths is None or not source:
             self.audio_panel.set_status(
                 lambda: translate("WorkView", "There is no note source to listen to: run a transcription first."))
@@ -1797,13 +1973,27 @@ class WorkView(QWidget):
         self.reload_sources(force=True)
         self._refresh_separate_action()
         self.mix.refresh_work(self.paths, *self._mix_work_parts())
+        self.multitrack.refresh_work()
+        self._apply_work_layout()
         self._refresh_transcriptions()
+
+    def _on_curation_changed(self) -> None:
+        """Una unidad recuperada o quitada de Otros: el menú Parte y los carriles de la multipista se rearman."""
+        self.stage_slots.refresh_parts()
+        self.stage_slots.refresh_bars()
+        self.multitrack.refresh_work()
+        self._apply_work_layout()
 
     def _refresh_transcriptions(self, job=None) -> None:
         """El botón de notas de cada fila del panel Pistas sigue a la cola: avance, error o notas listas (TRN-06)."""
         if self.paths is None or (job is not None and job.work_root != self.paths.root):
             return
+        if self.stage_slots.refresh_parts_with_new_notes():
+            self.stage_slots.refresh_bars()
+            self.reload_sources(force=True)
+            self.multitrack.refresh_work()
         self.mix.panel.set_transcriptions(self.stage_slots.transcriptions())
+        self.multitrack.refresh_transcriptions()
 
     def view_score(self) -> None:
         if self.paths is not None:

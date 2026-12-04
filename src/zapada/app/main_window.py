@@ -171,7 +171,7 @@ class MainWindow(QMainWindow):
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, self.jobs_dock)
         self.jobs_dock.setVisible(self.settings.jobs_visible)
         self.toasts = ToastHost(self)
-        for widget in (self.stack, self.work_view.stage, self.work_view.transport):
+        for widget in (self.stack, self.work_view.stage, self.work_view.multitrack.view, self.work_view.transport):
             self.toasts.follow(widget)
         self.stack.currentChanged.connect(self.toasts.reposition)
         self._connect_signals()
@@ -229,7 +229,7 @@ class MainWindow(QMainWindow):
                 self.library_view.refresh()
                 return
             if action_id == "exit_fullscreen" and not self.work_view.is_fullscreen \
-                    and not self.work_view.hand_editor.has_selection():
+                    and not self.work_view.hand_editor.has_selection() and not self.work_view.is_part_open():
                 return
             callback()
             self.sync_checked_actions()

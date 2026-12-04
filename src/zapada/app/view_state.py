@@ -262,6 +262,8 @@ class ViewSettings:
     tablature_instrument: str = ""  # ficha con la que lee la tablatura; vacío, la de la parte (o la guitarra)
     # Opciones de cada visor (las de cuerdas, digitación, batería, voz y pentagrama); sin entrada, las de omisión.
     viewer_options: ViewerOptions = field(default_factory=dict)
+    # La parte abierta desde la multipista (su pista); vacío, todas las partes (MTK-05).
+    open_part_track: str = ""
 
 
 def parse_view_document(document: dict) -> ViewSettings:
@@ -307,11 +309,17 @@ def parse_view_document(document: dict) -> ViewSettings:
     else:
         stage_slots, split_sizes, tablature_instrument = legacy_stage_slots(panels), DEFAULT_SPLIT_SIZES, ""
         viewer_options = {}
+    stage = document.get("stage", {})
+    multitrack = stage.get("multitrack", {}) if isinstance(stage, dict) else {}
+    open_part_track = multitrack.get("open_part", "") if isinstance(multitrack, dict) else None
+    if not isinstance(open_part_track, str):
+        raise ViewStateError("view-field-invalid", field="stage.multitrack.open_part", value=repr(open_part_track))
     return ViewSettings(keyboard_mode=mode, manual_alignment=manual, lookahead_seconds=lookahead,
                         roll_mode=roll_mode, is_notes_visible=is_notes_visible,
                         is_statistics_visible=is_statistics_visible, panels=panels, score_layout=score_layout,
                         staff_key=staff_key, stage_slots=stage_slots, split_sizes=split_sizes,
-                        tablature_instrument=tablature_instrument, viewer_options=viewer_options)
+                        tablature_instrument=tablature_instrument, viewer_options=viewer_options,
+                        open_part_track=open_part_track)
 
 
 def build_view_document(settings: ViewSettings) -> dict:
@@ -331,7 +339,8 @@ def build_view_document(settings: ViewSettings) -> dict:
                   "split_sizes": list(settings.split_sizes),
                   "tablature_instrument": settings.tablature_instrument,
                   "viewer_options": {viewer: dict(values) for viewer, values in settings.viewer_options.items()
-                                     if values}},
+                                     if values},
+                  "multitrack": {"open_part": settings.open_part_track}},
     }
 
 

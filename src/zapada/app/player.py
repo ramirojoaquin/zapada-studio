@@ -988,6 +988,10 @@ class PlayerController(QObject):
         """Las ganancias de cada archivo de la mezcla de hoy (las que usa Optimizar y la exportación de video)."""
         return self._source_gains()
 
+    def current_meter_gains(self) -> dict[str, float]:
+        """Con qué ganancia se oye cada unidad curada de la mezcla de hoy."""
+        return self._meter_gains()
+
     def _meter_gains(self) -> dict[str, float]:
         return meter_gains(self._mix_state, self._stem_names, self._curated_mix)
 
@@ -1256,7 +1260,8 @@ class MpvVideoWidget(RhiCanvas):
         self._proc_address_function = mpv.MpvGlGetProcAddressFn(resolve_gl_symbol)
         self._get_integer = None
         self.frame_requested.connect(self.update)
-        self.setMinimumSize(160, 90)
+        # 16:9 chico: con la franja de la multipista, el visor dividido y el panel de trabajos la ventana no crece.
+        self.setMinimumSize(96, 54)
         self.setMouseTracking(True)
         self._click_timer = QTimer(self)
         self._click_timer.setSingleShot(True)

@@ -544,11 +544,24 @@ class ViewerBar(CompactBar):
     back_requested = Signal()
     split_requested = Signal()
     close_requested = Signal()
+    all_parts_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("ViewerBar")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        # Ruta de la parte abierta desde la multipista (MTK-05): "Todas las partes ›" antes del chip Parte, que sigue
+        # abriendo el menú Parte.
+        self.is_crumbs = False
+        self.all_parts_button = ChipButton(lambda: self.tr("All parts"), "ph.stack",
+                                           lambda: self.tr("Back to all the parts (Escape)"))
+        self.all_parts_button.setObjectName("CrumbLink")
+        self.all_parts_button.clicked.connect(self.all_parts_requested)
+        self.crumb_separator = QLabel()
+        self.crumb_separator.setObjectName("Caption")
+        self.crumb_separator.setPixmap(icon("ph.caret-right").pixmap(QSize(12, 12)))
+        for widget in (self.all_parts_button, self.crumb_separator):
+            widget.hide()
         self.part_button = ChipButton("", "", lambda: tip("choose_part"))
         self.part_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self.part_button.setIconSize(QSize(16, 16))
@@ -578,12 +591,14 @@ class ViewerBar(CompactBar):
         self.back_button.hide()
         self.split_button = IconButton("ph.rows", lambda: tip("toggle_split"), is_checkable=True, size=30)
         self.split_button.clicked.connect(self.split_requested)
-        self.close_button = IconButton("ph.x", lambda: self.tr("Close this viewer"), size=PanelCloseButton.SIZE)
+        self.close_button = IconButton("ph.x", size=PanelCloseButton.SIZE)
+        bind_call(self, self._refresh_close_tooltip)
         self.close_button.setObjectName("PanelCloseButton")
-        self.close_button.clicked.connect(self.close_requested)
+        self.close_button.clicked.connect(self._on_close_clicked)
         row = self.controls_row = QHBoxLayout()
         row.setSpacing(theme.SPACE_2)
-        for widget in (self.part_button, self.in_label, self.viewer_button, self.notice_label):
+        for widget in (self.all_parts_button, self.crumb_separator, self.part_button, self.in_label,
+                       self.viewer_button, self.notice_label):
             row.addWidget(widget)
         row.addStretch(1)
         row.addWidget(self.options)
@@ -618,6 +633,7 @@ class ViewerBar(CompactBar):
         self.back_button.set_icon_only(level >= 2)
         self.viewer_button.set_icon_only(level >= 3)
         self.part_button.set_icon_only(level >= last)
+        self.all_parts_button.set_icon_only(level >= 3)
         in_menu = self.overflow_menu.overflow(max(0, level - VIEWER_BAR_TEXT_LEVELS + 1))
         self.more_button.setVisible(bool(in_menu))
         for slot in self.overflow_menu.slots:
@@ -642,6 +658,26 @@ class ViewerBar(CompactBar):
     def set_part(self, label: str, part_icon) -> None:
         self.part_button.setText(label)
         self.part_button.setIcon(part_icon)
+
+    def set_crumbs(self, is_crumbs: bool) -> None:
+        """Con la ruta, la barra empieza con "Todas las partes ›" y la X vuelve a todas las partes."""
+        if is_crumbs == self.is_crumbs:
+            return
+        self.is_crumbs = is_crumbs
+        for widget in (self.all_parts_button, self.crumb_separator):
+            widget.setVisible(is_crumbs)
+        self._refresh_close_tooltip()
+        self.refresh_soon()
+
+    def _refresh_close_tooltip(self) -> None:
+        self.close_button.setToolTip(self.tr("Close the part and go back to all of them (Escape)") if self.is_crumbs
+                                     else self.tr("Close this viewer"))
+
+    def _on_close_clicked(self) -> None:
+        if self.is_crumbs:
+            self.all_parts_requested.emit()
+        else:
+            self.close_requested.emit()
 
     def set_viewer(self, label: str, viewer_icon) -> None:
         self.viewer_button.setText(label)
@@ -719,6 +755,7 @@ class Stage(QWidget):
     back_to_my_part_requested = Signal(str)
     split_requested = Signal()
     split_moved = Signal()
+    all_parts_requested = Signal()
 
     def __init__(self, video: MpvVideoWidget, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -798,6 +835,7 @@ class Stage(QWidget):
             pane.bar.back_requested.connect(lambda name=viewer: self.back_to_my_part_requested.emit(name))
             pane.bar.split_requested.connect(self.split_requested)
             pane.bar.close_requested.connect(lambda name=viewer: self.viewer_close_requested.emit(name))
+            pane.bar.all_parts_requested.connect(self.all_parts_requested)
         self.viewer_splitter = QSplitter(Qt.Orientation.Vertical)
         self.viewer_splitter.setChildrenCollapsible(False)
         self.viewer_splitter.setHandleWidth(6)
@@ -824,6 +862,13 @@ class Stage(QWidget):
         self.apply_sizes(DEFAULT_SIZES["scroll"])
         self._apply_visibility()
 
+
+    def sizeHint(self) -> QSize:
+        """El escenario pide solo su mínimo de alto: el resto lo toma por stretch, así la franja de la multipista
+        (que pide el alto de todos sus carriles) no se achica cuando hay lugar."""
+        hint = super().sizeHint()
+        hint.setHeight(self.minimumSizeHint().height())
+        return hint
     def visual_widgets(self) -> tuple:
         return (self.keyboard, self.falling, self.overlay_keyboard)
 

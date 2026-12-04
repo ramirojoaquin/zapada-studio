@@ -159,6 +159,13 @@ def open_tracks_panel(window) -> None:
     assert window.work_view.sidebar.current_page() == "tracks" and not window.work_view.sidebar.is_collapsed()
 
 
+def mixer_controls(window, track: str):
+    """M, S y volumen de una pista: en su carril de la multipista si lo tiene, si no en su fila del panel Pistas."""
+    if track in panel(window).lane_tracks:
+        return window.work_view.multitrack.view.headers[track]
+    return panel(window).rows[track]
+
+
 def expand_all(window) -> None:
     for parent in ("drums", "vocals"):
         button = panel(window).rows[parent].expand_button
@@ -273,27 +280,35 @@ def test_every_row_mutes_solos_and_sets_its_volume_with_real_clicks(qtbot, windo
     rows = panel(window).rows
     assert tuple(rows) == ("vocals", "lead_vocals", "backing_vocals", "drums", "kick", "snare", "toms", "hi_hat",
                            "ride", "crash", "bass", "guitar", "piano", "other")
+    # Las pistas con carril se mezclan desde su cabecera en la multipista; las demás, desde su fila.
+    lane_tracks = set(panel(window).lane_tracks)
+    assert lane_tracks == {"lead_vocals", "backing_vocals", "drums", "bass", "guitar", "piano", "other"}
     for track, row in rows.items():
         panel(window).scroll.ensureWidgetVisible(row)
+        controls = mixer_controls(window, track)
+        row_controls = (row.mute_button, row.solo_button, row.volume)
+        if track in lane_tracks:
+            assert all(control.isHidden() for control in row_controls)
+            row_controls = ()
         # Todos los controles de la fila entran en el ancho de la barra lateral (nada queda recortado).
-        for control in (row.mute_button, row.solo_button, row.volume.slider, row.notes_button):
+        for control in (*row_controls, row.notes_button):
             assert not control.visibleRegion().isEmpty() and control.visibleRegion().boundingRect() == control.rect()
-        click(row.mute_button)
-        assert player(window).state.tracks[track].is_muted and row.mute_button.isChecked()
-        click(row.mute_button)
-        assert not player(window).state.tracks[track].is_muted and not row.mute_button.isChecked()
-        click(row.solo_button)
-        assert player(window).state.tracks[track].is_soloed and row.solo_button.isChecked()
+        click(controls.mute_button)
+        assert player(window).state.tracks[track].is_muted and controls.mute_button.isChecked()
+        click(controls.mute_button)
+        assert not player(window).state.tracks[track].is_muted and not controls.mute_button.isChecked()
+        click(controls.solo_button)
+        assert player(window).state.tracks[track].is_soloed and controls.solo_button.isChecked()
         assert panel(window).presets.current() == ""
-        right_click(row.solo_button)
+        right_click(controls.solo_button)
         assert not player(window).state.tracks[track].is_soloed
-        drag_slider(row.volume.slider, 40)
+        drag_slider(controls.volume.slider, 40)
         assert abs(player(window).state.tracks[track].volume_percent - 40) <= 2
-        assert ("set_track_gain", track, row.volume.slider.value() / 100) in player(window).calls
-        right_click(row.volume.slider)
-        assert player(window).state.tracks[track].volume_percent == 100 and row.volume.slider.value() == 100
-        click(row.mute_button)
-        right_click(row.mute_button)
+        assert ("set_track_gain", track, controls.volume.slider.value() / 100) in player(window).calls
+        right_click(controls.volume.slider)
+        assert player(window).state.tracks[track].volume_percent == 100 and controls.volume.slider.value() == 100
+        click(controls.mute_button)
+        right_click(controls.mute_button)
         assert not player(window).state.tracks[track].is_muted
     qtbot.waitUntil(lambda: saved_mix(root).expanded == ["vocals", "drums"], timeout=3000)
 
@@ -320,15 +335,16 @@ def test_drums_and_vocals_expand_and_muting_the_parent_mutes_the_children(qtbot,
     assert all(rows[piece].isVisible() for piece in ("kick", "snare", "toms", "hi_hat", "ride", "crash"))
     click(rows["vocals"].expand_button)
     assert rows["lead_vocals"].isVisible() and rows["backing_vocals"].isVisible()
-    click(rows["drums"].mute_button)
+    drums = mixer_controls(window, "drums")
+    click(drums.mute_button)
     for piece in ("kick", "snare", "toms", "hi_hat", "ride", "crash"):
         assert rows[piece].mute_button.isChecked() and not rows[piece].mute_button.isEnabled()
         assert rows[piece].mute_button.property("inherited")
         assert not player(window).state.tracks.get(piece, TrackSettings()).is_muted
-    click(rows["drums"].mute_button)
+    click(drums.mute_button)
     click(rows["kick"].mute_button)
     assert rows["kick"].mute_button.isChecked() and not rows["snare"].mute_button.isChecked()
-    assert not rows["drums"].mute_button.isChecked()
+    assert not drums.mute_button.isChecked()
     click(rows["drums"].expand_button)
     assert not rows["kick"].isVisible()
 
@@ -422,7 +438,8 @@ def test_presets_without_a_part_open_play_along_and_then_set_the_mix(qtbot, wind
     click(presets.button(MixPreset.ONLY_MY_PART))
     assert player(window).state.tracks == {"bass": TrackSettings(is_soloed=True)}
     assert presets.current() == MixPreset.ONLY_MY_PART
-    assert panel(window).source_label.text() == "Playing the mix of the tracks"
+    assert panel(window).source_label.text() == (
+        "The mix of the tracks plays. M, S and volume of each track are in its lane.")
     click(presets.button(MixPreset.WITHOUT_MY_PART))
     assert player(window).state.is_your_part_enabled and presets.current() == MixPreset.WITHOUT_MY_PART
     assert mix(window).control.switch.isChecked()
@@ -643,7 +660,7 @@ def test_closing_the_work_saves_a_pending_change(qtbot, window, tmp_path):
     root = make_band_work(tmp_path / "banda")
     open_work(qtbot, window, root)
     open_tracks_panel(window)
-    click(panel(window).rows["bass"].mute_button)
+    click(mixer_controls(window, "bass").mute_button)
     window.show_library()
     assert saved_mix(root).tracks["bass"].is_muted
 
@@ -684,9 +701,10 @@ def test_ctrl_z_undoes_presets_and_mixer_changes_and_ctrl_shift_z_redoes_them(qt
     root = make_band_work(tmp_path / "banda", mix=MixState(your_part=YourPart("bass")))
     open_work(qtbot, window, root)
     open_tracks_panel(window)
-    rows, presets = panel(window).rows, panel(window).presets
-    click(rows["guitar"].mute_button)
-    drag_slider(rows["piano"].volume.slider, 40)
+    presets = panel(window).presets
+    guitar, piano_controls, bass = (mixer_controls(window, track) for track in ("guitar", "piano", "bass"))
+    click(guitar.mute_button)
+    drag_slider(piano_controls.volume.slider, 40)
     piano = player(window).state.tracks["piano"]
     assert abs(piano.volume_percent - 40) <= 2
     edited = {"guitar": TrackSettings(is_muted=True), "piano": piano}
@@ -696,14 +714,14 @@ def test_ctrl_z_undoes_presets_and_mixer_changes_and_ctrl_shift_z_redoes_them(qt
 
     assert press_shortcut(window, Qt.Key.Key_Z, CONTROL) == "Mixer change undone"
     assert player(window).state.tracks == edited and presets.current() == ""
-    assert rows["guitar"].mute_button.isChecked() and not rows["bass"].solo_button.isChecked()
-    assert rows["piano"].volume.slider.value() == piano.volume_percent
+    assert guitar.mute_button.isChecked() and not bass.solo_button.isChecked()
+    assert piano_controls.volume.slider.value() == piano.volume_percent
     # El arrastre entero del volumen es un solo paso.
     assert press_shortcut(window, Qt.Key.Key_Z, CONTROL) == "Mixer change undone"
     assert player(window).state.tracks == {"guitar": TrackSettings(is_muted=True)}
-    assert rows["piano"].volume.slider.value() == 100
+    assert piano_controls.volume.slider.value() == 100
     assert press_shortcut(window, Qt.Key.Key_Z, CONTROL) == "Mixer change undone"
-    assert player(window).state.tracks == {} and not rows["guitar"].mute_button.isChecked()
+    assert player(window).state.tracks == {} and not guitar.mute_button.isChecked()
     assert presets.current() == MixPreset.ALL
     assert press_shortcut(window, Qt.Key.Key_Z, CONTROL) == "Nothing to undo"
 
@@ -721,8 +739,8 @@ def test_mixer_undo_is_in_the_palette_and_a_new_work_starts_without_history(qtbo
     root = make_band_work(tmp_path / "banda")
     open_work(qtbot, window, root)
     open_tracks_panel(window)
-    click(panel(window).rows["drums"].mute_button)
-    click(panel(window).rows["bass"].solo_button)
+    click(mixer_controls(window, "drums").mute_button)
+    click(mixer_controls(window, "bass").solo_button)
     shown = run_from_palette(window, "undo", "Undo the last mixer change")
     assert {"Undo", "Undo the last mixer change", "Undo the last hand change"} <= set(shown)
     assert player(window).state.tracks == {"drums": TrackSettings(is_muted=True)}
@@ -737,5 +755,5 @@ def test_mixer_undo_is_in_the_palette_and_a_new_work_starts_without_history(qtbo
     install_language("es")
     assert press_shortcut(window, Qt.Key.Key_Z, CONTROL) == "No hay nada para deshacer"
     open_tracks_panel(window)
-    click(panel(window).rows["drums"].mute_button)
+    click(mixer_controls(window, "drums").mute_button)
     assert press_shortcut(window, Qt.Key.Key_Z, CONTROL) == "Se deshizo el cambio del mezclador"

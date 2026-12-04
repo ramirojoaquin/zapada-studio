@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from test_stage_e2e import (  # noqa: F401 (fixtures de la ventana)
-    click_in_popup, english, open_part_menu, open_work, process_pool, window,
+    click_in_popup, english, open_part_menu, open_work_in_part, process_pool, window,
 )
 from test_string_viewers_e2e import choose_viewer, make_strings_work
 from zapada.app.gpu import QuadBatch, RhiCanvas
@@ -64,13 +64,13 @@ def sweep(qtbot, window, caplog, viewers: tuple[str, ...]) -> int:
 
 def test_cada_visor_de_cuerdas_en_cada_parte_dibuja_sin_errores(qtbot, window, tmp_path, caplog):
     make_strings_work(tmp_path / "obra")
-    open_work(qtbot, window, tmp_path / "obra")
+    open_work_in_part(qtbot, window, tmp_path / "obra")
     assert sweep(qtbot, window, caplog, STRING_VIEWERS) > 0
 
 
 def test_todos_los_visores_en_cada_parte_dibujan_sin_errores(qtbot, window, tmp_path, caplog):
     make_strings_work(tmp_path / "obra")
-    open_work(qtbot, window, tmp_path / "obra")
+    open_work_in_part(qtbot, window, tmp_path / "obra")
     assert sweep(qtbot, window, caplog, VIEWERS) > 0
 
 
@@ -78,7 +78,7 @@ def test_todos_los_visores_en_cada_parte_dibujan_sin_errores(qtbot, window, tmp_
 def test_la_obra_real_dibuja_todos_los_visores_en_cada_parte(qtbot, window, tmp_path, caplog):
     root = shutil.copytree(REAL_WORK, tmp_path / "obra",
                            ignore=shutil.ignore_patterns("*.flac", "original.mkv", "audio.wav"))
-    open_work(qtbot, window, root)
+    open_work_in_part(qtbot, window, root)
     assert sweep(qtbot, window, caplog, VIEWERS) > 0
 
 
@@ -107,7 +107,7 @@ def test_la_guitarra_dice_cargando_mientras_se_leen_las_notas_de_su_parte(qtbot,
     from zapada.app import work_view as work_view_module
 
     make_strings_work(tmp_path / "obra")
-    open_work(qtbot, window, tmp_path / "obra")
+    open_work_in_part(qtbot, window, tmp_path / "obra")
     release = threading.Event()
     real_loader = work_view_module.load_work_sources
 
@@ -132,7 +132,7 @@ def test_la_guitarra_dice_que_no_se_pudo_cargar_si_la_lectura_falla(qtbot, windo
     from zapada.app import work_view as work_view_module
 
     make_strings_work(tmp_path / "obra")
-    open_work(qtbot, window, tmp_path / "obra")
+    open_work_in_part(qtbot, window, tmp_path / "obra")
 
     def failing_loader(requests):
         raise OSError("disco ausente")
@@ -146,7 +146,7 @@ def test_la_guitarra_dice_que_no_se_pudo_cargar_si_la_lectura_falla(qtbot, windo
 
 def test_la_guitarra_solo_dice_que_la_parte_no_tiene_notas_si_de_verdad_no_tiene(qtbot, window, tmp_path, caplog):
     make_strings_work(tmp_path / "obra")
-    open_work(qtbot, window, tmp_path / "obra")
+    open_work_in_part(qtbot, window, tmp_path / "obra")
     canvas = guitar_viewer_over_part(qtbot, window, "other")
     assert canvas.status == "no-notes"
     assert canvas._status_lines()[0][0] == "This part has no guitar notes."

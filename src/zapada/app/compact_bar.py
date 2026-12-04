@@ -47,6 +47,9 @@ class CompactBar(QFrame):
         self.compact_level_for(self.width())
         # Los controles quedan en su lugar ya, sin esperar al próximo reacomodo.
         self.layout().activate()
+        # Lo medido es lo que la fila pide ya asentada: el reacomodo que sigue a este no lo vuelve a pedir (sin esto,
+        # una fila que pide otro ancho que el del último nivel probado se refrescaba una vuelta tras otra, sin fin).
+        self._fitted_width = self.compact_row().minimumSize().width()
 
     def compact_level_for(self, width: int) -> int:
         """Aplica y devuelve el primer nivel con el que la fila entra en `width`. Mientras prueba niveles, Qt puede

@@ -16,7 +16,7 @@ from PySide6.QtWidgets import QApplication, QComboBox
 
 from test_stage_e2e import (  # noqa: F401 (fixtures de la ventana)
     BASS_NOTES, HEADER, bar, click, click_in_popup, click_menu_action, english, make_band_work, open_part_menu,
-    open_work, process_pool, window,
+    open_work_in_part, process_pool, window,
 )
 from zapada.app.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 from zapada.instruments.catalog import load_catalog
@@ -74,7 +74,7 @@ def sounding_pitches(widget) -> list[int]:
 
 def test_el_bajo_se_ve_en_su_visor_con_nota_dedo_y_acorde(qtbot, window, tmp_path):
     root = make_strings_work(tmp_path / "banda")
-    open_work(qtbot, window, root)
+    open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
     click_in_popup(open_part_menu(qtbot, window, "piano").rows["bass"])
     click(window.header.part_buttons[HEADER["viewer"]])
@@ -105,7 +105,7 @@ def test_el_bajo_se_ve_en_su_visor_con_nota_dedo_y_acorde(qtbot, window, tmp_pat
 
 def test_la_guitarra_con_cejilla_y_compacta_vuelve_al_reabrir(qtbot, window, tmp_path):
     root = make_strings_work(tmp_path / "banda")
-    open_work(qtbot, window, root)
+    open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
     click_in_popup(open_part_menu(qtbot, window, "piano").rows["guitar"])
     click(window.header.part_buttons[HEADER["viewer"]])
@@ -132,7 +132,7 @@ def test_la_guitarra_con_cejilla_y_compacta_vuelve_al_reabrir(qtbot, window, tmp
     click(options.compact_button)
     assert widget.is_compact and widget.lane_rect() is None
     view.close_work()
-    open_work(qtbot, window, root)
+    open_work_in_part(qtbot, window, root)
     assert stage.slots == (StageSlot("guitar", "guitar"),)
     qtbot.waitUntil(lambda: len(widget.scene.notes) == len(GUITAR_NOTES), timeout=15000)
     assert widget.scene.capo == 2 and widget.is_compact and options.compact_button.isChecked()
@@ -145,15 +145,22 @@ def test_la_guitarra_con_cejilla_y_compacta_vuelve_al_reabrir(qtbot, window, tmp
 
 def test_el_ukelele_rasguea_los_acordes_y_lee_en_otra_ficha(qtbot, window, tmp_path):
     root = make_strings_work(tmp_path / "banda")
-    open_work(qtbot, window, root)
+    open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
     click_in_popup(open_part_menu(qtbot, window, "piano").rows["guitar"])
     choose_viewer(qtbot, window, "ukulele", "piano")
+    # Con una parte abierta la ruta y la X ocupan la barra del visor: con la barra lateral abierta las últimas opciones
+    # del ukelele pasan al menú Más (test_layout_fit_e2e); se cierra para usarlas en la barra.
+    sidebar = view.sidebar
+    if not sidebar.is_collapsed():
+        click(sidebar._buttons[sidebar.current_page()])
+    assert sidebar.is_collapsed()
     widget = stage.strings.canvases["ukulele"]
     qtbot.waitUntil(lambda: len(widget.scene.notes) > 0, timeout=15000)
     assert widget.lane == "strum" and len(widget.scene.strums) == 4
     assert widget.scene.strums.is_down[0]
     options = stage.strings.option_widgets["ukulele"]
+    qtbot.waitUntil(options.pattern_combo.isVisible, timeout=3000)
     assert options.lane_control.isVisible() and options.pattern_combo.isEnabled()
     choose_index(options.pattern_combo, 1)
     assert widget.scene.strums.is_down.all()
@@ -170,7 +177,7 @@ def test_el_ukelele_rasguea_los_acordes_y_lee_en_otra_ficha(qtbot, window, tmp_p
 
 def test_el_violin_lee_el_bajo_con_posicion_y_dedo_y_avisa_la_octava(qtbot, window, tmp_path):
     root = make_strings_work(tmp_path / "banda")
-    open_work(qtbot, window, root)
+    open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
     click_in_popup(open_part_menu(qtbot, window, "piano").rows["bass"])
     choose_viewer(qtbot, window, "violin", "piano")

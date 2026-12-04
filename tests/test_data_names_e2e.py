@@ -12,7 +12,7 @@ from mix_work import make_mix_work
 from test_curated_tracks_e2e import SECONDS, WORK_ID, panel, rows
 from test_mix_integration_e2e import TONES, open_band_work, open_tracks_panel
 from test_mix_ui_e2e import click
-from test_stage_e2e import open_part_menu
+from test_stage_e2e import open_lane_part, open_part_menu
 from zapada import work
 from zapada.app import main_window, work_loader
 from zapada.app.i18n import install_language
@@ -88,6 +88,7 @@ def test_las_pistas_curadas_y_las_descartadas_cambian_de_idioma_en_vivo(qtbot, w
 
 
 def test_el_menu_parte_rotula_las_pistas_en_el_idioma_vigente(qtbot, window):
+    open_lane_part(qtbot, window, "piano")
     menu = open_part_menu(qtbot, window, "piano")
     english = {key: row.name_label.text() for key, row in menu.rows.items()}
     assert english["drums"] == "Drums" and english["bass"] == "Bass" and english["guitar"] == "Guitar"

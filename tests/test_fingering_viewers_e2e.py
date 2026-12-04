@@ -14,7 +14,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from test_stage_e2e import (  # noqa: F401 (las fixtures se usan por nombre)
-    bar, click, click_in_popup, click_menu_action, english, make_band_work, open_part_menu, open_work,
+    bar, click, click_in_popup, click_menu_action, english, make_band_work, open_part_menu, open_work_in_part,
     process_pool, window,
 )
 from zapada.app.fingering_lines import OPTION_INSTRUMENT, OPTION_PITCH, PITCH_CONCERT, PITCH_WRITTEN
@@ -57,7 +57,7 @@ def right_click(widget) -> None:
 
 def test_el_saxo_se_lee_en_llaves_y_en_los_otros_visores_de_digitacion(qtbot, window, tmp_path):
     root = make_sax_work(tmp_path / "banda")
-    open_work(qtbot, window, root)
+    open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
     menu = open_part_menu(qtbot, window, "piano")
     assert menu.rows["other"].instrument_label.text() == "Alto saxophone"
@@ -99,7 +99,7 @@ def test_el_saxo_se_lee_en_llaves_y_en_los_otros_visores_de_digitacion(qtbot, wi
     saved = read_view_file(view_file).viewer_options
     assert saved == {"woodwind": {OPTION_INSTRUMENT: "tenor-sax", OPTION_PITCH: PITCH_CONCERT}}
     view.close_work()
-    open_work(qtbot, window, root)
+    open_work_in_part(qtbot, window, root)
     assert stage.slots == (StageSlot("bandoneon", "other"),)
     click(bar(window, "bandoneon").viewer_button)
     viewer_menu = view.stage_slots.viewer_menu
@@ -118,7 +118,7 @@ def test_el_saxo_se_lee_en_llaves_y_en_los_otros_visores_de_digitacion(qtbot, wi
 
 def test_la_armonica_avisa_la_tonalidad_sugerida(qtbot, window, tmp_path):
     root = make_sax_work(tmp_path / "banda")
-    open_work(qtbot, window, root)
+    open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
     click_in_popup(open_part_menu(qtbot, window, "piano").rows["other"])
     click(bar(window, "piano").viewer_button)

@@ -14,7 +14,7 @@ from PySide6.QtGui import QColor, QIcon, QMouseEvent
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QVBoxLayout, QWidget
 
 from zapada.app import theme
-from zapada.app.data_names import instrument_name as translated_instrument_name
+from zapada.app.data_names import instrument_name as translated_instrument_name, unit_name
 from zapada.app.error_messages import error_text
 from zapada.app.icons import icon
 from zapada.app.job_widgets import small_button
@@ -91,8 +91,9 @@ def part_label(track: str) -> str:
 
 
 def part_name(part: Part) -> str:
-    """El nombre de una parte: el de su unidad curada ("Saxo") o el de su pista."""
-    return part.name or part_label(part.track)
+    """El nombre de una parte en el idioma vigente: el de su unidad curada (el mismo que el panel Pistas) o el de su
+    pista."""
+    return unit_name(part.unit) if part.unit is not None else part_label(part.track)
 
 
 def instrument_name(instrument_id: str) -> str:
@@ -181,9 +182,11 @@ class PartRow(QFrame):
         self.track = part.track
         self.icon_label = QLabel()
         self.icon_label.setPixmap(part_icon(part).pixmap(QSize(PART_ICON_SIZE, PART_ICON_SIZE)))
-        self.name_label = QLabel(part_name(part))
+        self.name_label = QLabel()
+        bind_text(self.name_label, lambda: part_name(part))
         self.name_label.setObjectName("PartName")
-        self.instrument_label = QLabel(instrument_name(part.instrument))
+        self.instrument_label = QLabel()
+        bind_text(self.instrument_label, lambda: instrument_name(part.instrument))
         self.instrument_label.setObjectName("Caption")
         names = QVBoxLayout()
         names.setContentsMargins(0, 0, 0, 0)

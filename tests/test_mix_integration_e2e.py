@@ -13,7 +13,7 @@ import pytest
 from PySide6.QtCore import QSettings
 
 from mix_work import make_mix_work
-from test_mix_ui_e2e import click, drag_slider, right_click
+from test_mix_ui_e2e import click, drag_slider, mixer_controls, right_click
 from zapada import work
 from zapada.app import main_window, work_loader
 from zapada.app.i18n import install_language
@@ -89,6 +89,10 @@ def rows(window):
     return window.work_view.mix.panel.rows
 
 
+def controls(window, track: str):
+    return mixer_controls(window, track)
+
+
 def open_tracks_panel(window) -> None:
     sidebar = window.work_view.sidebar
     if sidebar.current_page() != "tracks" or sidebar.is_collapsed():
@@ -109,9 +113,9 @@ def assert_restored(qtbot, window, root: Path, state: MixState) -> None:
     assert controller(window).mix_state() == state
     open_tracks_panel(window)
     for name, settings in state.tracks.items():
-        assert rows(window)[name].mute_button.isChecked() == settings.is_muted
-        assert rows(window)[name].solo_button.isChecked() == settings.is_soloed
-        assert rows(window)[name].volume.slider.value() == settings.volume_percent
+        assert controls(window, name).mute_button.isChecked() == settings.is_muted
+        assert controls(window, name).solo_button.isChecked() == settings.is_soloed
+        assert controls(window, name).volume.slider.value() == settings.volume_percent
     assert mix(window).control.switch.isChecked() == state.is_your_part_enabled
 
 
@@ -121,7 +125,7 @@ def play(qtbot, window) -> None:
 
 
 def wait_for_levels(qtbot, window, names: tuple[str, ...]) -> None:
-    qtbot.waitUntil(lambda: all(rows(window)[name].volume.meter.level > 0 for name in names), timeout=5000)
+    qtbot.waitUntil(lambda: all(controls(window, name).volume.meter.level > 0 for name in names), timeout=5000)
 
 
 def test_the_whole_mixer_works_on_the_real_player_and_survives_reopening(qtbot, window, band_work):
@@ -136,7 +140,7 @@ def test_the_whole_mixer_works_on_the_real_player_and_survives_reopening(qtbot, 
     play(qtbot, window)
 
     # Volumen: pasa a la mezcla en vivo y los vúmetros reciben niveles, también la madre (por sus hijas).
-    drag_slider(rows(window)["guitar"].volume.slider, 40)
+    drag_slider(controls(window, "guitar").volume.slider, 40)
     volume = controller(window).mix_state().tracks["guitar"].volume_percent
     assert abs(volume - 40) <= 2 and not controller(window).is_original_active()
     qtbot.waitUntil(lambda: controller(window).is_mix_sounding, timeout=5000)
@@ -146,24 +150,24 @@ def test_the_whole_mixer_works_on_the_real_player_and_survives_reopening(qtbot, 
     # M y S de una pista y de una madre; las familias abiertas también se guardan.
     for name in ("drums", "vocals"):
         click(rows(window)[name].expand_button)
-    click(rows(window)["guitar"].mute_button)
+    click(controls(window, "guitar").mute_button)
     assert controller(window).mix_state().tracks["guitar"].is_muted
-    click(rows(window)["drums"].mute_button)
+    click(controls(window, "drums").mute_button)
     assert controller(window).mix_state().tracks["drums"].is_muted
     assert all(rows(window)[piece].mute_button.isChecked() for piece in DRUM_PIECES)
     state = assert_saved(qtbot, window, root)
     assert sorted(state.expanded) == ["drums", "vocals"]
-    click(rows(window)["drums"].mute_button)
-    click(rows(window)["guitar"].mute_button)
-    click(rows(window)["bass"].solo_button)
+    click(controls(window, "drums").mute_button)
+    click(controls(window, "guitar").mute_button)
+    click(controls(window, "bass").solo_button)
     assert controller(window).mix_state().tracks["bass"].is_soloed
-    click(rows(window)["drums"].solo_button)
+    click(controls(window, "drums").solo_button)
     assert controller(window).mix_state().tracks["drums"].is_soloed
     wait_for_levels(qtbot, window, ("bass", "drums"))
     state = assert_saved(qtbot, window, root)
     assert_restored(qtbot, window, root, state)
-    right_click(rows(window)["bass"].solo_button)
-    right_click(rows(window)["drums"].solo_button)
+    right_click(controls(window, "bass").solo_button)
+    right_click(controls(window, "drums").solo_button)
     assert not any(settings.is_soloed for settings in controller(window).mix_state().tracks.values())
 
     # Los 3 presets, con la parte elegida en el panel de Yo toco.
