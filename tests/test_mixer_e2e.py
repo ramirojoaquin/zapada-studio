@@ -4,7 +4,10 @@ con el carril, el maestro con el volumen del transporte, lo guardado en view.jso
 real (mpv con ao=null)."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
+
+import pytest
 
 from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtGui import QWheelEvent
@@ -15,6 +18,7 @@ from test_curation_palette_e2e import run_from_palette
 from test_mix_ui_e2e import click, press_shortcut, right_click
 from test_multitrack_e2e import (band_work, english, header, is_muted, is_soloed,  # noqa: F401
                                  multitrack, open_band_work, process_pool, state, window)
+from zapada.work import WorkPaths
 from zapada.app.view_state import VIEW_FILE_NAME, read_view_file
 
 LEFT = Qt.MouseButton.LeftButton
@@ -400,3 +404,41 @@ def test_the_meters_move_with_the_original_recording_playing(qtbot, window, band
     click(window.work_view.transport.play_button)
     qtbot.waitUntil(lambda: not controller.clock.is_playing, timeout=5000)
     qtbot.waitUntil(lambda: max(tile.meter.shown()) == 0.0, timeout=5000)
+
+
+def lane_bottom_in_work_area(window) -> int:
+    view = window.work_view.multitrack.view
+    return view.mapTo(window.work_view.work_area, view.rect().bottomLeft()).y() + 1
+
+
+@pytest.mark.parametrize("is_mixer_open", [False, True])
+def test_a_part_open_leaves_no_black_gap_under_the_compact_lanes(qtbot, window, band_work, is_mixer_open):
+    work_file = WorkPaths(band_work).work_file
+    document = json.loads(work_file.read_text(encoding="utf-8"))
+    work_file.write_text(json.dumps({**document, "kind": "audio"}), encoding="utf-8")
+    open_band_work(qtbot, window, band_work)
+    work_view = window.work_view
+    if is_mixer_open:
+        open_mixer(qtbot, window)
+    click(header(window, "bass").open_button)
+    qtbot.waitUntil(lambda: work_view.stage.isVisible() and work_view.open_part_track == "bass", timeout=5000)
+    QApplication.processEvents()
+    view = work_view.multitrack.view
+    assert view.height() == view.strip_height()
+    stage = work_view.stage
+    assert not stage.video_frame.isVisible()
+    first_viewer_top = min(pane.mapTo(work_view.work_area, pane.rect().topLeft()).y()
+                           for pane in stage.panes.values() if pane.isVisible())
+    assert first_viewer_top - lane_bottom_in_work_area(window) <= 1
+    work_view.show_all_parts()
+    qtbot.waitUntil(lambda: not work_view.is_part_open(), timeout=5000)
+    assert not stage.is_video_collapsed
+
+
+def test_a_part_open_in_a_work_with_video_keeps_the_video_frame(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    work_view = window.work_view
+    assert work_view.has_video
+    click(header(window, "bass").open_button)
+    qtbot.waitUntil(lambda: work_view.stage.isVisible() and work_view.open_part_track == "bass", timeout=5000)
+    assert work_view.stage.video_frame.isVisible()
