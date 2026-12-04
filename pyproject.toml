@@ -27,3 +27,7 @@ dev = [
     "pytest>=9.2.0",
     "pytest-qt==4.5.0",
 ]
+
+[tool.pytest.ini_options]
+# pytest borra el tmp_path de cada prueba que pasa: las pruebas del mezclador generan obras de ~100 MB cada una.
+tmp_path_retention_policy = "failed"
