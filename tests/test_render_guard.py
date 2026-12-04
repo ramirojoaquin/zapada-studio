@@ -94,7 +94,7 @@ def test_sin_afinacion_el_tablero_viejo_fallaba_con_indexerror(viewer):
     board = viewer.board(0)
     assert len(board.string_ys) == 1
     with pytest.raises(IndexError):
-        viewer._paint_board(QuadBatch(), board, 1.0, 0.0, np.zeros(0, dtype=np.int64))
+        viewer._paint_board(QuadBatch(), board, 1.0, 0.0, np.zeros(0, dtype=np.int64), None)
 
 
 def test_sin_afinacion_el_visor_dice_que_falta_y_que_hacer(viewer):
