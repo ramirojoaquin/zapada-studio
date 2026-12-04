@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from zapada.errors import CodedError
+from zapada.mix_state import base_term
 
 # Rampa de los cambios de ganancia: corta para que el cambio se oiga al instante, larga para no hacer clic.
 GAIN_RAMP_SECONDS = 0.01
@@ -105,6 +106,12 @@ def pan_gains(pan: float, is_mono: bool) -> tuple[float, float]:
     return (1.0, reduction) if pan < 0.0 else (reduction, 1.0)
 
 
+def _terms(sources: dict[str, StemSource]) -> list[tuple[str, StemSource, bool]]:
+    """Los términos de la mezcla: cada fuente y, aparte, el que resta la base de una fuente curada (`base_term`)."""
+    return [term for name, source in sources.items()
+            for term in ((name, source, False), (base_term(name), source, True))]
+
+
 def render_block(sources: dict[str, StemSource], gains: dict[str, float], start_frame: int, frame_count: int,
                  previous_gains: dict[str, float] | None = None, ramp_frames: int = 0,
                  peaks: dict[str, tuple[float, float]] | None = None, meter_gains: dict[str, float] | None = None,
@@ -119,7 +126,7 @@ def render_block(sources: dict[str, StemSource], gains: dict[str, float], start_
     mix = np.zeros((2, frame_count), dtype=np.float32)
     if previous_gains is None and previous_pans is None or ramp_frames <= 0:
         ramp_frames = 0
-    for name, source in sources.items():
+    for name, source, is_base_term in _terms(sources):
         target = gains.get(name, 0.0)
         before = previous_gains.get(name, target) if previous_gains is not None else target
         if target == 0.0 and before == 0.0:
@@ -140,7 +147,7 @@ def render_block(sources: dict[str, StemSource], gains: dict[str, float], start_
             envelope[0, ramp_length:] = target * left_target
             envelope[1, ramp_length:] = target * right_target
             mix += block * envelope
-        if peaks is not None and frame_count > 0:
+        if peaks is not None and frame_count > 0 and not is_base_term:
             if meter_gains and name in meter_gains:
                 scale_left = scale_right = abs(meter_gains[name])
                 scale_left *= left_target

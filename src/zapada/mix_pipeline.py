@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 
 from zapada.rubberband import RealtimeStretcher
+from zapada.mix_state import base_term
 from zapada.track_mix import GAIN_RAMP_SECONDS, StemSource, render_block
 
 MIN_SPEED = 0.25
@@ -151,9 +152,10 @@ class MixPipeline:
         self.pitch_semitones = pitch_semitones
         self.is_coupled = is_coupled
         # Las ganancias iniciales valen desde la primera muestra, sin rampa.
-        self.gains = {name: 1.0 if gains is None else float(gains.get(name, 0.0)) for name in sources}
+        self.gains = {name: 1.0 if gains is None and name in sources else float((gains or {}).get(name, 0.0))
+                      for name in self._term_names(sources)}
         self.meter_gains = dict(meter_gains or {})
-        self.pans = {name: float((pans or {}).get(name, 0.0)) for name in sources}
+        self.pans = {name: float((pans or {}).get(name, 0.0)) for name in self._term_names(sources)}
         self._previous_gains: dict[str, float] | None = None
         self._previous_pans: dict[str, float] | None = None
         self._ramp_frames = max(1, int(GAIN_RAMP_SECONDS * sample_rate))
@@ -184,6 +186,10 @@ class MixPipeline:
         for source in self.sources.values():
             source.close()
 
+    @staticmethod
+    def _term_names(sources: dict[str, StemSource]) -> list[str]:
+        return [*sources, *(base_term(name) for name in sources)]
+
     def set_gains(self, gains: dict[str, float], meter_gains: dict[str, float] | None = None,
                   pans: dict[str, float] | None = None) -> None:
         """Ganancias efectivas de cada pista (de mix_state.source_gains), para los vúmetros de las unidades curadas la
@@ -191,8 +197,8 @@ class MixPipeline:
         en el próximo bloque."""
         self._previous_gains = dict(self.gains)
         self._previous_pans = dict(self.pans)
-        self.gains = {name: float(gains.get(name, 0.0)) for name in self.sources}
-        self.pans = {name: float((pans or {}).get(name, 0.0)) for name in self.sources}
+        self.gains = {name: float(gains.get(name, 0.0)) for name in self._term_names(self.sources)}
+        self.pans = {name: float((pans or {}).get(name, 0.0)) for name in self._term_names(self.sources)}
         self.meter_gains = dict(meter_gains or {})
 
     def set_audio(self, speed: float, pitch_semitones: int, is_coupled: bool) -> None:

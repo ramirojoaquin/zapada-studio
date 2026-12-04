@@ -26,6 +26,9 @@ FULL_VOLUME_PERCENT = 100
 MAX_PAN_PERCENT = 100
 # Diferencia de ganancia por debajo de la cual una fuente curada no suma nada.
 GAIN_EPSILON = 1e-9
+# Una fuente curada con panorama distinto del de su base suena como dos términos sobre el mismo archivo: el suyo y el
+# de su base restado, con la clave de la fuente más este sufijo (`base_term`).
+BASE_TERM_SUFFIX = "#base"
 # Deshacer del mezclador (TRK-04): cuántos cambios guarda la sesión, y en cuánto tiempo los pasos seguidos de un mismo
 # deslizador (el volumen de una pista, el nivel de la guía) cuentan como un solo cambio.
 MIX_HISTORY_LIMIT = 100
@@ -332,6 +335,11 @@ class _MixRules:
         return self.level(name) if self.is_audible(name) else 0.0
 
 
+def base_term(source: str) -> str:
+    """Clave del término que resta la base de una fuente curada (ganancia negativa y panorama de la base)."""
+    return source + BASE_TERM_SUFFIX
+
+
 def source_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
                  curated: CuratedMix = NO_CURATION) -> dict[str, float]:
     """Ganancia de cada archivo de pista en la mezcla.
@@ -343,7 +351,9 @@ def source_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
 
     Las unidades curadas de Otros suman su archivo con la diferencia entre su ganancia y la de su madre (puede ser
     negativa: silenciar el saxo lo resta de Otros); una cabeza plegada suma la diferencia entre la pista SW donde se
-    pliega y Otros. Con todo en su valor esas diferencias son 0."""
+    pliega y Otros. Con todo en su valor esas diferencias son 0. Si la fuente tiene un panorama distinto del de su
+    base, la diferencia no alcanza (el panorama de la unidad tiene que sonar aunque baje su ganancia): suma su ganancia
+    propia y su base se resta aparte, en `base_term`."""
     rules = _MixRules(state, stem_names, curated)
     children_of = present_children(stem_names)
     parent_of = {child: parent for parent, children in children_of.items() for child in children}
@@ -358,15 +368,12 @@ def source_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
         for child in children:
             gains[child] = rules.level(name) * rules.level(child) if uses_children and rules.is_audible(child, name) \
                 else 0.0
-    if not rules.units:
-        return gains
-    for unit in rules.units:
-        parent = curated.parents[unit]
-        parent_gain = gains[OTHERS_STEM] if parent == OTHERS_STEM else rules.unit_gain(parent)
-        gains[unit] = _difference(rules.unit_gain(unit), parent_gain)
-    for head, target in curated.folds.items():
-        if target in stem_names:
-            gains[head] = _difference(rules.own_gain(target), gains[OTHERS_STEM])
+    for name, term in _curated_terms(rules, gains, _effective_pans(rules, stem_names, curated)).items():
+        if term.pan == term.base_pan:
+            gains[name] = _difference(term.gain, term.base_gain)
+        else:
+            gains[name] = term.gain
+            gains[base_term(name)] = -term.base_gain
     return gains
 
 
@@ -374,26 +381,66 @@ def _clamped_pan(percent: int) -> float:
     return max(-MAX_PAN_PERCENT, min(MAX_PAN_PERCENT, percent)) / MAX_PAN_PERCENT
 
 
-def source_pans(state: MixState, stem_names: list[str] | tuple[str, ...],
-                curated: CuratedMix = NO_CURATION) -> dict[str, float]:
-    """Panorama de cada archivo de pista, de -1 (izquierda) a 1 (derecha). Una hija suma su panorama al de su madre.
-    Una unidad curada suena como diferencia de ganancia respecto de su base: si esa diferencia resta (la unidad se
-    silenció o bajó), usa el panorama de la base para que lo restado cancele lo que Otros sonaba; si suma, el suyo."""
-    rules = _MixRules(state, stem_names, curated)
-    gains = source_gains(state, stem_names, curated)
+@dataclass(frozen=True)
+class _CuratedTerm:
+    """Lo que una fuente curada suma sobre su base: su ganancia y panorama menos los de la base."""
+
+    gain: float
+    base_gain: float
+    pan: float
+    base_pan: float
+
+
+def _effective_pans(rules: _MixRules, stem_names: list[str] | tuple[str, ...],
+                    curated: CuratedMix) -> dict[str, float]:
+    """Panorama con que suena cada pista y cada fuente curada: una hija o una unidad suma el suyo al de su madre."""
     parent_of = {child: parent for parent, children in present_children(stem_names).items() for child in children}
     pans: dict[str, float] = {}
     for name in stem_names:
-        own = rules.settings(name).pan_percent
         parent = parent_of.get(name)
-        pans[name] = _clamped_pan(own + (rules.settings(parent).pan_percent if parent else 0))
+        pans[name] = _clamped_pan(rules.settings(name).pan_percent + (rules.settings(parent).pan_percent
+                                                                       if parent else 0))
+    if OTHERS_STEM not in stem_names:
+        return pans
     for unit in rules.units:
-        base = curated.parents[unit]
-        base_pan = pans[OTHERS_STEM] if base == OTHERS_STEM else _clamped_pan(rules.settings(base).pan_percent)
-        pans[unit] = _clamped_pan(rules.settings(unit).pan_percent) if gains[unit] > 0 else base_pan
+        pans[unit] = _unit_pan(rules, curated, pans, unit)
     for head, target in curated.folds.items():
         if target in stem_names:
-            pans[head] = pans[target] if gains[head] > 0 else pans[OTHERS_STEM]
+            pans[head] = pans[target]
+    return pans
+
+
+def _unit_pan(rules: _MixRules, curated: CuratedMix, pans: dict[str, float], unit: str) -> float:
+    if unit not in pans:
+        base = curated.parents[unit]
+        base_pan = _unit_pan(rules, curated, pans, base) if base in curated.parents else pans[base]
+        pans[unit] = max(-1.0, min(1.0, base_pan + _clamped_pan(rules.settings(unit).pan_percent)))
+    return pans[unit]
+
+
+def _curated_terms(rules: _MixRules, gains: dict[str, float], pans: dict[str, float]) -> dict[str, _CuratedTerm]:
+    """Cada unidad curada de Otros y cada cabeza plegada con su ganancia y su panorama y los de su base."""
+    terms: dict[str, _CuratedTerm] = {}
+    for unit in rules.units:
+        base = rules.curated.parents[unit]
+        base_gain = gains[OTHERS_STEM] if base == OTHERS_STEM else rules.unit_gain(base)
+        terms[unit] = _CuratedTerm(rules.unit_gain(unit), base_gain, pans[unit], pans[base])
+    for head, target in rules.curated.folds.items():
+        if target in rules.stem_names and OTHERS_STEM in rules.stem_names:
+            terms[head] = _CuratedTerm(rules.own_gain(target), gains[OTHERS_STEM], pans[head], pans[OTHERS_STEM])
+    return terms
+
+
+def source_pans(state: MixState, stem_names: list[str] | tuple[str, ...],
+                curated: CuratedMix = NO_CURATION) -> dict[str, float]:
+    """Panorama de cada archivo de pista, de -1 (izquierda) a 1 (derecha). Una hija suma su panorama al de su madre y
+    una unidad curada al de su base. Una fuente curada con panorama distinto del de su base suma además el término que
+    resta la base (`base_term`) con el panorama de ella."""
+    rules = _MixRules(state, stem_names, curated)
+    pans = _effective_pans(rules, stem_names, curated)
+    for name, term in _curated_terms(rules, source_gains(state, stem_names, curated), pans).items():
+        if term.pan != term.base_pan:
+            pans[base_term(name)] = term.base_pan
     return pans
 
 
