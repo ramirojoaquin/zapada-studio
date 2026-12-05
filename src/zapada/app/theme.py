@@ -555,6 +555,13 @@ QToolButton#WorkChip {{
     font-size: {small}px; font-weight: 500;
 }}
 QToolButton#WorkChip:hover {{ background: {hover}; color: {text}; }}
+QToolButton#JobIndicator {{
+    background: {accent_faint}; border: 1px solid {accent_line}; border-radius: 11px; padding: 2px 9px 5px 9px;
+    color: {text}; font-size: {small}px; font-weight: 500;
+}}
+QToolButton#JobIndicator:hover {{ background: {accent_soft}; }}
+QToolButton#JobIndicator[tone="failed"] {{ background: {danger_soft}; border-color: {danger_line}; color: {danger}; }}
+QToolButton#JobIndicator[tone="failed"]:hover {{ background: {danger_soft}; border-color: {danger}; }}
 QToolButton#PlayAlongButton {{
     background: {raised}; border: 1px solid {border_strong}; border-radius: {radius}px; padding: 3px 8px;
     color: {text}; font-weight: 600;

@@ -25,6 +25,7 @@ from zapada.app.controls import BadgeButton, ElidedLabel, IconButton, PanelClose
 from zapada.app.help_dialog import HelpDialog
 from zapada.app.i18n import install_language
 from zapada.app.icons import icon
+from zapada.app.job_indicator import JobIndicator
 from zapada.app.jobs import Job, JobQueue, JobStatus
 from zapada.app.jobs_panel import JobsPanel
 from zapada.app.import_session import ImportSession, NewWorkRequest
@@ -72,6 +73,7 @@ class HeaderBar(QFrame):
         self.title_label.setObjectName("HeaderTitle")
         self.part_buttons = [self._action_button(actions[action_id]) for action_id in HEADER_PART_ACTIONS]
         self.fullscreen_button = self._action_button(actions["toggle_fullscreen"])
+        self.job_indicator = JobIndicator()
         self.jobs_button = BadgeButton("ph.queue", tooltip_for(SHORTCUTS_BY_ID["toggle_jobs"]))
         self.jobs_button.setDefaultAction(actions["toggle_jobs"])
         self.palette_button = self._action_button(actions["command_palette"])
@@ -94,6 +96,7 @@ class HeaderBar(QFrame):
         work_layout.addWidget(self.fullscreen_button)
         layout.addWidget(self.work_controls)
         layout.addSpacing(theme.SPACE_3)
+        layout.addWidget(self.job_indicator)
         for button in (self.jobs_button, self.palette_button, self.settings_button, self.about_button):
             layout.addWidget(button)
 
@@ -146,6 +149,7 @@ class MainWindow(QMainWindow):
         self.task_sessions: list[TaskSession] = []
         self.task_dialogs: dict[TaskSession, TaskProgressDialog] = {}
         self.has_unseen_failure = False
+        self.failed_job: Job | None = None
         self._is_closing = False
         self._is_switching_fullscreen = False
         self._build_actions()
@@ -253,6 +257,8 @@ class MainWindow(QMainWindow):
         self.score_actions = ScoreActions(self.runner, self.settings, self)
         self.score_actions.task_requested.connect(self.start_task)
         self.score_actions.message_posted.connect(self.toasts.show_message)
+        self.header.job_indicator.open_requested.connect(self._open_jobs_from_indicator)
+        self.header.job_indicator.dismissed.connect(self._dismiss_failed_job)
         self.jobs_panel.task_requested.connect(self.start_task)
         self.jobs_panel.import_requested.connect(lambda job: self.show_task_progress(job.work_root))
         self.jobs_dock.visibilityChanged.connect(self._on_jobs_visibility)
@@ -293,6 +299,7 @@ class MainWindow(QMainWindow):
         self.header.jobs_button.set_count(len(active), failure_dot)
         running = next((job for job in active if job.status == JobStatus.RUNNING), None)
         self.header.jobs_button.set_progress(self._job_fraction(running) if running is not None else None)
+        self._update_job_indicator(active, running)
         activity: dict[Path, float | None] = {}
         importing: dict[Path, str] = {}
         known = {entry.root for entry in self.library_view.entries}
@@ -303,6 +310,29 @@ class MainWindow(QMainWindow):
             if job.stage == "fetch" and job.work_root not in known:
                 importing[job.work_root] = job.work_title or job.label
         self.library_view.set_activity(activity, importing)
+
+    def _update_job_indicator(self, active: list[Job], running: Job | None) -> None:
+        """El indicador de la barra superior: lo que corre (o espera) con su avance; sin nada activo, la falla que nadie
+        vio todavía; si no, nada."""
+        indicator = self.header.job_indicator
+        if active:
+            shown = running if running is not None else active[0]
+            fraction = self._job_fraction(shown) if shown.status == JobStatus.RUNNING else None
+            indicator.show_active(shown, fraction, len(active) - 1)
+        elif self.failed_job is not None and self.failed_job in self.queue.jobs:
+            indicator.show_failure(self.failed_job)
+        else:
+            indicator.clear()
+
+    def _open_jobs_from_indicator(self) -> None:
+        job = self.failed_job
+        self.failed_job = None
+        self.show_jobs(job)
+        self._update_activity()
+
+    def _dismiss_failed_job(self) -> None:
+        self.failed_job = None
+        self._update_activity()
 
     def _job_fraction(self, job: Job) -> float | None:
         """El avance de un grupo si el trabajo es parte de uno; si no, el del trabajo."""
@@ -339,6 +369,7 @@ class MainWindow(QMainWindow):
         action.blockSignals(False)
         if is_visible:
             self.has_unseen_failure = False
+            self.failed_job = None
             self._update_activity()
         if self._is_closing or self._is_switching_fullscreen or self.work_view.is_fullscreen or not self.isVisible():
             return
@@ -607,6 +638,8 @@ class MainWindow(QMainWindow):
         is_panel_visible = self.jobs_dock.isVisible()
         if job.status == JobStatus.FAILED and not is_panel_visible:
             self.has_unseen_failure = True
+            self.failed_job = job
+            self._update_activity()
             self.toasts.show_message(self.tr("Job failed: {label}").format(label=job.label), "error",
                                      self.tr("Show details"), lambda: self.show_jobs(job))
         elif job.status == JobStatus.DONE and not is_panel_visible:

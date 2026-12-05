@@ -8,7 +8,7 @@ from PySide6.QtCore import QCoreApplication, QT_TRANSLATE_NOOP
 
 from zapada.app.data_names import head_name, instrument_name
 from zapada.app.track_visuals import track_label
-from zapada.track_notes import UNIT_SEPARATOR, is_curated_unit
+from zapada.track_notes import UNIT_SEPARATOR, is_curated_unit, track_argument
 
 STAGE_LABELS = {
     "fetch": QT_TRANSLATE_NOOP("Pipeline", "Import"),
@@ -27,6 +27,25 @@ STAGE_LABELS = {
     "transcribe-track": QT_TRANSLATE_NOOP("Pipeline", "Transcribe a part"),
     "transcribe-tracks": QT_TRANSLATE_NOOP("Pipeline", "Transcribe the notes"),
     "export-video": QT_TRANSLATE_NOOP("Pipeline", "Export video"),
+}
+
+# Nombre corto de lo que hace un trabajo en curso, en gerundio, para el indicador de la barra superior.
+ACTIVE_STAGE_LABELS = {
+    "fetch": QT_TRANSLATE_NOOP("ActiveJobs", "Importing"),
+    "detect-mode": QT_TRANSLATE_NOOP("ActiveJobs", "Detecting the kind of work"),
+    "separate-stems": QT_TRANSLATE_NOOP("ActiveJobs", "Separating instruments"),
+    "transcribe-audio": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing audio"),
+    "transcribe-piano-stem": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing the piano"),
+    "analyze": QT_TRANSLATE_NOOP("ActiveJobs", "Analyzing the spectrogram"),
+    "score": QT_TRANSLATE_NOOP("ActiveJobs", "Generating the score"),
+    "import-score": QT_TRANSLATE_NOOP("ActiveJobs", "Importing the score"),
+    "separate-vocals": QT_TRANSLATE_NOOP("ActiveJobs", "Separating the vocals"),
+    "lyrics": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing the lyrics"),
+    "separate-drums": QT_TRANSLATE_NOOP("ActiveJobs", "Separating the drum kit"),
+    "mix-proxy": QT_TRANSLATE_NOOP("ActiveJobs", "Optimizing the mix"),
+    "separate-others": QT_TRANSLATE_NOOP("ActiveJobs", "Separating the other instruments"),
+    "transcribe-tracks": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing the notes"),
+    "export-video": QT_TRANSLATE_NOOP("ActiveJobs", "Exporting the video"),
 }
 
 STEP_LABELS = {
@@ -124,6 +143,18 @@ BYTE_UNITS = ((1 << 30, "GB"), (1 << 20, "MB"), (1 << 10, "KB"))
 
 def stage_label(stage: str) -> str:
     return QCoreApplication.translate("Pipeline", STAGE_LABELS[stage]) if stage in STAGE_LABELS else stage
+
+
+def active_job_name(stage: str, arguments: list[str], fallback: str) -> str:
+    """El nombre corto de un trabajo en curso ("Transcribing Winds"); un paso sin gerundio propio usa `fallback`, la
+    etiqueta con la que se encoló."""
+    if stage == "transcribe-track":
+        track = track_argument(arguments)
+        if track:
+            return QCoreApplication.translate("ActiveJobs", "Transcribing {part}").format(part=part_label(track, {}))
+    if stage in ACTIVE_STAGE_LABELS:
+        return QCoreApplication.translate("ActiveJobs", ACTIVE_STAGE_LABELS[stage])
+    return fallback
 
 
 def group_label(group: str, subject: dict | None = None) -> str:
