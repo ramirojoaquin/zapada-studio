@@ -386,7 +386,7 @@ def transcribe_bass_from_its_row(qtbot, window, root: Path) -> None:
         click(rows["bass"].notes_button)
     assert message.args[0] == "Transcribing Bass: follow it in the Jobs panel"
     job = window.queue.active_track_job(root, "bass")
-    assert job is not None and job.arguments[-2:] == ["--instrument", "bass-4-string"]
+    assert job is not None and job.arguments[-4:] == ["--instrument", "bass-4-string", "--instrument-choice", "suggested"]
     button = rows["bass"].notes_button
     assert button.state == TrackTranscription(NotesStatus.TRANSCRIBING)
     assert button.toolTip() == "Transcribing: waiting for its turn in the Jobs panel"

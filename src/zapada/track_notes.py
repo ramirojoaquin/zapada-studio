@@ -25,6 +25,11 @@ MANIFEST_NAME = "tracks.json"
 MANIFEST_VERSION = 1
 CANDIDATES_SUFFIX = ".candidates.json"
 DRUM_TRACK = "drums"
+# Quién eligió la ficha de una parte (`instrument_choice` de tracks.json): la persona a propósito, o la sugerencia
+# automática vigente en ese momento (que al retranscribir se vuelve a calcular).
+CHOICE_USER = "user"
+CHOICE_SUGGESTED = "suggested"
+INSTRUMENT_CHOICES = (CHOICE_USER, CHOICE_SUGGESTED)
 DRUM_KIT = "drum-kit"
 MONOPHONIC = "monophonic"
 POLYPHONIC = "polyphonic"
@@ -235,9 +240,12 @@ def write_track_midi(path: Path, notes: list[dict], mode: str) -> None:
     write_midi_file(path, sort_notes(notes), [], channel=PERCUSSION_CHANNEL if mode == DRUM_HITS else 0)
 
 
-def build_arguments(work_root: Path, track: str, instrument_id: str, engine: str | None = None) -> list[str]:
-    """Argumentos de run.sh para encolar la etapa (los usa la cola de trabajos de la app); sin motor, el recomendado."""
-    return ([STAGE_ID, str(work_root), "--track", track, "--instrument", instrument_id]
+def build_arguments(work_root: Path, track: str, instrument_id: str, engine: str | None = None,
+                    instrument_choice: str = CHOICE_USER) -> list[str]:
+    """Argumentos de run.sh para encolar la etapa (los usa la cola de trabajos de la app); sin motor, el recomendado.
+    `instrument_choice` dice si la ficha la eligió la persona o es la sugerida (queda en tracks.json)."""
+    return ([STAGE_ID, str(work_root), "--track", track, "--instrument", instrument_id,
+             "--instrument-choice", instrument_choice]
             + (["--engine", engine] if engine is not None else []))
 
 

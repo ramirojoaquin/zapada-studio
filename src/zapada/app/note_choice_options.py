@@ -224,13 +224,13 @@ class NoteChoiceController(QObject):
     esta se libera en el acto al cerrarse (tests/test_main_thread_gc.py). `preview_requested(notes_source, notes)`
     pone en el visor unas notas sin escribirlas; `notes_applied` avisa que las notas activas de una pista cambiaron
     en disco (la vista relee como cuando termina una transcripción); `engine_transcription_requested(track,
-    instrument, part_name, engine)` pide transcribir una pista con otro motor por la cola de trabajos."""
+    instrument, part_name, engine, instrument_choice)` pide transcribir una pista con otro motor por la cola de trabajos."""
 
     message_posted = Signal(str)
     preview_requested = Signal(str, object)
     notes_applied = Signal()
     bar_refresh_requested = Signal(str)
-    engine_transcription_requested = Signal(str, str, str, str)
+    engine_transcription_requested = Signal(str, str, str, str, str)
 
     def __init__(self, options: dict[str, NoteChoiceOptions], part_of: Callable[[str], Part | None],
                  shown_viewers: Callable[[], list[str]], queue: JobQueue, transcribe: Callable[[str], None],
@@ -360,7 +360,8 @@ class NoteChoiceController(QObject):
             self._apply(state.track, engine, state.sensitivity)
             return
         part = self.part_of(viewer)
-        self.engine_transcription_requested.emit(state.track, part.instrument, part_name(part), engine)
+        self.engine_transcription_requested.emit(state.track, part.instrument, part_name(part), engine,
+                                                 part.instrument_choice)
         self.message_posted.emit(self.tr("Transcribing {part} with {engine}: follow it in the Jobs panel").format(
             part=part_name(part), engine=ENGINE_NAMES.get(engine, engine)))
         self.refresh()

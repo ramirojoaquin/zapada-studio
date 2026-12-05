@@ -101,3 +101,43 @@ def test_a_transcribed_unit_has_notes_and_one_without_its_file_cannot_be_transcr
     units = by_track(available_parts(tmp_path))
     assert units["other/organ"].has_notes and units["other/organ"].instrument == "electric-organ"
     assert not units["other/trumpet"].can_transcribe and units["other/trumpet"].reason == "track-missing"
+
+
+def curated_unit_instrument(tmp_path, entry: dict | None) -> tuple[str, str]:
+    paths = make_work(tmp_path, {"other": -20.0})
+    write_curation(paths, seconds=0.2, with_question=False)
+    if entry is not None:
+        record_track(paths, "other/saxophone", entry)
+    part = by_track(available_parts(tmp_path))["other/saxophone"]
+    return part.instrument, part.instrument_choice
+
+
+def test_an_instrument_the_user_chose_stays_even_when_the_suggestion_differs(tmp_path):
+    assert curated_unit_instrument(tmp_path, {"instrument": "tenor-sax", "instrument_choice": "user"}) == (
+        "tenor-sax", "user")
+
+
+def test_an_automatic_instrument_follows_the_current_suggestion(tmp_path):
+    assert curated_unit_instrument(tmp_path, {"instrument": "roll", "instrument_choice": "suggested"}) == (
+        "alto-sax", "suggested")
+
+
+def test_a_legacy_generic_roll_gives_way_to_a_specific_suggestion(tmp_path):
+    assert curated_unit_instrument(tmp_path, {"instrument": "roll"}) == ("alto-sax", "suggested")
+
+
+def test_a_legacy_specific_instrument_is_kept_as_a_user_choice(tmp_path):
+    assert curated_unit_instrument(tmp_path, {"instrument": "tenor-sax"}) == ("tenor-sax", "user")
+
+
+def test_an_untranscribed_part_uses_the_suggestion(tmp_path):
+    assert curated_unit_instrument(tmp_path, None) == ("alto-sax", "suggested")
+
+
+def test_a_track_part_resolves_the_instrument_the_same_way(tmp_path):
+    paths = make_work(tmp_path, {"lead_vocals": -22.0, "vocals": -20.0, "drums": -20.0, "bass": -16.0})
+    record_track(paths, "bass", {"instrument": "bass-5-string", "instrument_choice": "user"})
+    record_track(paths, "lead_vocals", {"instrument": "soprano", "instrument_choice": "suggested"})
+    found = by_track(available_parts(tmp_path))
+    assert (found["bass"].instrument, found["bass"].instrument_choice) == ("bass-5-string", "user")
+    assert (found["lead_vocals"].instrument, found["lead_vocals"].instrument_choice) == ("tenor", "suggested")

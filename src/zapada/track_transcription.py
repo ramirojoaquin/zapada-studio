@@ -47,7 +47,7 @@ from zapada.note_presence import (BLEED_BELOW_DB, BLEED_SOURCES, MOTHER_BLEED_BE
 from zapada.notes_io import MAX_PITCH, MIN_PITCH
 from zapada.pitch_curve import limit_curve
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
-from zapada.track_notes import (DRUM_HITS, DRUM_KIT, DRUM_TRACK, MONOPHONIC, ORIGIN_CURATED_UNIT, ORIGIN_DRUM_PIECES,
+from zapada.track_notes import (CHOICE_USER, DRUM_HITS, DRUM_KIT, DRUM_TRACK, INSTRUMENT_CHOICES, MONOPHONIC, ORIGIN_CURATED_UNIT, ORIGIN_DRUM_PIECES,
                                 ORIGIN_STEM, STAGE_ID, SWIFT_F0, TRANSKUN, available_engines, can_be_section,
                                 candidates_file, is_curated_unit,
                                 is_drum_track, read_tracks_manifest, record_track, track_midi_file, track_notes_file,
@@ -270,9 +270,12 @@ def build_plan(is_drum_kit: bool) -> list[PlannedStep]:
 
 
 def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: ProgressReporter,
-                     note_engine: NoteEngine = run_note_engine, engine: str | None = None) -> dict:
+                     note_engine: NoteEngine = run_note_engine, engine: str | None = None,
+                     instrument_choice: str = CHOICE_USER) -> dict:
     """Transcribe la pista con el motor pedido (o el recomendado), guarda sus candidatos, deja activas las notas que
-    se ven con la sensibilidad de la pista, escribe su entrada en tracks.json y la devuelve."""
+    se ven con la sensibilidad de la pista, escribe su entrada en tracks.json y la devuelve. `instrument_choice` es
+    `user` si la persona eligió la ficha o `suggested` si es la sugerencia automática; queda en la entrada para que
+    el menú Parte sepa si una sugerencia nueva la reemplaza."""
     started = time.monotonic()
     reporter.plan(build_plan(instrument_id == DRUM_KIT))
     with reporter.step("check-track"):
@@ -282,7 +285,7 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
         requested, engine = engine, choose_engine(instrument, engine)
         previous = previous_entry(paths, track, instrument)
     entry = {"source": track_source(track), "file": str(track_notes_file(paths, track).relative_to(paths.root)),
-             "instrument": instrument.id, "mode": mode, "stems": list(stem_files), "origin": origin}
+             "instrument": instrument.id, "instrument_choice": instrument_choice, "mode": mode, "stems": list(stem_files), "origin": origin}
     if mode == DRUM_HITS:
         notes = transcribe_drums(stem_files, track, reporter)
         with reporter.step("write-notes"):
@@ -336,9 +339,11 @@ def main(arguments: list[str]) -> int:
                         help="pista de stems.json (bass, lead_vocals, snare...), drums o una unidad curada (other/saxophone)")
     parser.add_argument("--instrument", required=True, help="id de la ficha de instrumento")
     parser.add_argument("--engine", help="otro motor que el recomendado de la ficha (swift-f0, basic-pitch, transkun)")
+    parser.add_argument("--instrument-choice", choices=INSTRUMENT_CHOICES, default=CHOICE_USER,
+                        help="quién eligió la ficha: user (a propósito, por omisión) o suggested (la sugerencia automática)")
     options = parser.parse_args(arguments)
     entry = transcribe_track(options.work, options.track, options.instrument, ProgressReporter(),
-                             engine=options.engine)
+                             engine=options.engine, instrument_choice=options.instrument_choice)
     print(f"Listo: {entry['file']} ({entry['notes']} notas, {entry['seconds']} s)", file=sys.stderr)
     return 0
 

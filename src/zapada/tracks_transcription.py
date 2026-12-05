@@ -190,7 +190,8 @@ def transcribe_job(work_root: Path, job: TrackJob, reporter: ProgressReporter) -
     if job.is_piano:
         run_piano(work_root, part_reporter)
     else:
-        transcribe_track(work_root, job.key, job.part.instrument, part_reporter)
+        transcribe_track(work_root, job.key, job.part.instrument, part_reporter,
+                         instrument_choice=job.part.instrument_choice)
 
 
 def run_job(work_root: Path, job: TrackJob, reporter: ProgressReporter) -> str:

@@ -213,7 +213,8 @@ def test_backup_copies_the_track_notes_and_the_manifest(tmp_path):
 
 def test_arguments_name_the_track_for_the_queue(tmp_path):
     arguments = build_arguments(tmp_path, "lead_vocals", "tenor")
-    assert arguments == ["transcribe-track", str(tmp_path), "--track", "lead_vocals", "--instrument", "tenor"]
+    assert arguments == ["transcribe-track", str(tmp_path), "--track", "lead_vocals", "--instrument", "tenor",
+                         "--instrument-choice", "user"]
     assert track_argument(arguments) == "lead_vocals"
     assert track_argument(["analyze", str(tmp_path)]) is None
 
@@ -540,3 +541,24 @@ def test_the_real_transkun_engine_finds_a_plucked_string(tmp_path, monkeypatch):
     assert {"event": "device", "step": "transcribe", "device": "cpu"} in events_of(stream)
     assert [event["step"] for event in events_of(stream) if event["event"] == "done"] == [
         "load-model", "read-audio", "transcribe", "find-notes"]
+
+
+@pytest.mark.parametrize("choice", ["user", "suggested"])
+def test_the_entry_records_who_chose_the_instrument(tmp_path, choice):
+    paths = make_work(tmp_path / "obra", {"bass": -20.0})
+    engine = FakeEngine([raw(40, 1.0, 1.5, 0.8)])
+    write_played(paths.stems_dir / "bass.flac", engine.events)
+    entry = transcribe_track(paths.root, "bass", "bass-4-string", ProgressReporter(io.StringIO()), engine,
+                             instrument_choice=choice)
+    assert entry["instrument_choice"] == choice
+    assert read_tracks_manifest(paths)["tracks"]["bass"]["instrument_choice"] == choice
+
+
+def test_a_hand_typed_instrument_counts_as_the_users_choice_and_the_queue_passes_it_on(tmp_path):
+    paths = make_work(tmp_path / "obra", {"bass": -20.0})
+    engine = FakeEngine([raw(40, 1.0, 1.5, 0.8)])
+    write_played(paths.stems_dir / "bass.flac", engine.events)
+    assert transcribe_track(paths.root, "bass", "bass-4-string", ProgressReporter(io.StringIO()),
+                            engine)["instrument_choice"] == "user"
+    arguments = build_arguments(tmp_path, "bass", "bass-4-string", instrument_choice="suggested")
+    assert arguments[arguments.index("--instrument-choice") + 1] == "suggested"
