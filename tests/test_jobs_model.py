@@ -392,6 +392,30 @@ def test_antes_de_transcribir_de_nuevo_se_respaldan_las_notas_de_la_pista(cola_s
     assert [copy.name for copy in copies] == ["track-bass.notes.json"]
 
 
+def test_otro_motor_se_encola_con_su_argumento_y_respalda_sus_candidatos(cola_sin_procesos, tmp_path):
+    from zapada.work import WorkPaths
+
+    paths = WorkPaths(tmp_path)
+    paths.midi_dir.mkdir(parents=True)
+    for name in ("track-bass.notes.json", "track-bass.basic-pitch.candidates.json",
+                 "track-bass.swift-f0.candidates.json"):
+        (paths.midi_dir / name).write_text("{}", encoding="utf-8")
+    job = cola_sin_procesos.enqueue_track_transcription(tmp_path, "bass", "bass-4-string", "Bass", engine="basic-pitch")
+    assert job.arguments == ["transcribe-track", str(tmp_path), "--track", "bass", "--instrument", "bass-4-string",
+                             "--engine", "basic-pitch"]
+    job.before_start(job)
+    copies = list((paths.transcription_dir / "backups").glob("*-transcribe-track-bass/Transcripcion/midi/*"))
+    # Solo los candidatos del motor que se rehace: los del otro no cambian.
+    assert sorted(copy.name for copy in copies) == ["track-bass.basic-pitch.candidates.json", "track-bass.notes.json"]
+
+
+def test_transkun_pedido_en_una_pista_espera_a_la_gpu(cola_sin_procesos, tmp_path):
+    cola = cola_sin_procesos
+    piano = encolar(cola, tmp_path / "a", "transcribe-audio")
+    bajo = cola.enqueue_track_transcription(tmp_path / "b", "bass", "bass-4-string", "Bajo", engine="transkun")
+    assert estados(piano, bajo) == [JobStatus.RUNNING, JobStatus.QUEUED]
+
+
 def test_el_avance_por_pistas_se_lee_como_pista_de_total(qapp):
     from zapada.app.step_labels import format_progress_detail, step_label
 
