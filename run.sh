@@ -27,6 +27,7 @@ zapada: sacar piezas de piano desde videos
   transcribe-track <carpeta-obra> --track <pista> --instrument <id> [--engine <motor>]  Notas de una pista separada según su instrumento
   transcribe-tracks <carpeta-obra> [--redo]        Notas de todas las pistas separadas, después de toda la separación
   export-video <carpeta-obra> --output <archivo.mp4> ...  Video MP4 de los visores con la mezcla actual (docs/formats.md)
+  render-parts <carpeta-obra> [--part <pista>]     Audio MIDI de cada parte con el sonido de su instrumento (caché en midi/renders)
 USAGE
 }
 
@@ -50,6 +51,7 @@ case "$cmd" in
   transcribe-track) exec "$PY" -m zapada.track_transcription "$@" ;;
   transcribe-tracks) exec "$PY" -m zapada.tracks_transcription "$@" ;;
   export-video)     exec "$PY" -m zapada.video_export "$@" ;;
+  render-parts)     exec "$PY" -m zapada.part_audio "$@" ;;
   -h|--help|help)   usage ;;
   *) echo "Comando desconocido: $cmd" >&2; usage; exit 1 ;;
 esac

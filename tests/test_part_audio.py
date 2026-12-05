@@ -1,0 +1,170 @@
+"""Sonido de cada instrumento y audio MIDI de las partes: la tabla única de sonidos, un SFZ instalado que se usa sin
+tocar más que la tabla, el MIDI con su programa General MIDI, el nivel del render y la caché que se invalida cuando
+cambian las notas (Sensibilidad y Motor) o el sonido."""
+import os
+from pathlib import Path
+
+import mido
+import numpy
+import pytest
+import soundfile
+
+from zapada import instrument_sounds, part_audio
+from zapada.instrument_sounds import (FAMILY_SOUNDS, INSTRUMENT_SOUNDS, PERCUSSION, SOUNDS_DIR_ENV, gm,
+                                      instrument_sound, resolve_sound)
+from zapada.instruments.catalog import load_catalog
+from zapada.instruments.model import FAMILIES
+from zapada.notes_io import PERCUSSION_CHANNEL, write_notes_file
+from zapada.soundfont import PEAK_TARGET, find_sfizz_render, find_soundfont_file
+from zapada.stems import StemEntry, StemsManifest, write_manifest
+from zapada.track_notes import track_notes_file, track_source
+from zapada.work import WorkPaths
+
+RATE = 22050
+SECONDS = 2.0
+HAS_FLUIDSYNTH = find_soundfont_file() is not None and os.path.exists("/usr/bin/fluidsynth")
+needs_fluidsynth = pytest.mark.skipif(not HAS_FLUIDSYNTH, reason="sin FluidSynth ni soundfont General MIDI")
+needs_sfizz = pytest.mark.skipif(find_sfizz_render() is None, reason="sin sfizz_render")
+
+
+def write_tone(path: Path, seconds: float, rate: int = RATE, amplitude: float = 0.3) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    times = numpy.arange(int(seconds * rate)) / rate
+    tone = (amplitude * numpy.sin(2 * numpy.pi * 220 * times)).astype(numpy.float32)
+    soundfile.write(str(path), numpy.stack([tone, tone], axis=1), rate)
+
+
+def write_notes(paths: WorkPaths, track: str, pitches: list[int]) -> Path:
+    notes = [{"pitch": pitch, "start": 0.2 + index * 0.3, "end": 0.45 + index * 0.3, "velocity": 90}
+             for index, pitch in enumerate(pitches)]
+    path = track_notes_file(paths, track)
+    write_notes_file(path, track_source(track), notes, [])
+    return path
+
+
+def make_band(root: Path) -> WorkPaths:
+    """Una obra con bajo y batería separados, cada uno con sus notas."""
+    paths = WorkPaths(root)
+    for name in ("bass", "drums"):
+        write_tone(paths.stems_dir / f"{name}.flac", SECONDS)
+    entries = [StemEntry(name, f"{name}.flac", "prueba", -16.0) for name in ("bass", "drums")]
+    write_manifest(paths.stems_manifest_file, StemsManifest(sample_rate=RATE, stems=entries))
+    write_notes(paths, "bass", [40, 43, 45])
+    write_notes(paths, "drums", [36, 38, 42])
+    return paths
+
+
+def test_every_catalog_instrument_and_family_has_a_sound():
+    catalog_ids = {instrument.id for instrument in load_catalog().instruments}
+    generic = {instrument.id for instrument in load_catalog().by_family("generic")}
+    assert catalog_ids - generic <= set(INSTRUMENT_SOUNDS)
+    assert set(FAMILIES) - {"generic"} <= set(FAMILY_SOUNDS)
+    assert all(0 <= sound.gm_program <= 127 for sound in INSTRUMENT_SOUNDS.values())
+
+
+def test_general_midi_programs_follow_the_standard_numbering():
+    assert INSTRUMENT_SOUNDS["violin"].gm_program == 40
+    assert INSTRUMENT_SOUNDS["cello"].gm_program == 42
+    assert INSTRUMENT_SOUNDS["bass-4-string"].gm_program == 33
+    assert INSTRUMENT_SOUNDS["drum-kit"] is PERCUSSION and PERCUSSION.is_percussion
+    assert INSTRUMENT_SOUNDS["choir"].gm_program == 52 and INSTRUMENT_SOUNDS["tenor"].gm_program == 53
+
+
+def test_a_generic_sheet_takes_its_family_sound_and_without_family_the_piano():
+    assert instrument_sound("roll", "bowed") == FAMILY_SOUNDS["bowed"]
+    assert instrument_sound("roll", "percussion").is_percussion
+    assert instrument_sound("roll") == INSTRUMENT_SOUNDS["piano"]
+    assert instrument_sound("violin", "woodwind") == INSTRUMENT_SOUNDS["violin"]
+
+
+def test_an_installed_sfz_is_used_by_touching_only_the_table(tmp_path, monkeypatch):
+    sfz = tmp_path / "sounds/strings/test-library/violin.sfz"
+    sfz.parent.mkdir(parents=True)
+    sfz.write_text("<region> sample=tone.wav")
+    environ = {SOUNDS_DIR_ENV: str(tmp_path / "sounds")}
+    assert not resolve_sound("violin", environ=environ).is_sampled
+    monkeypatch.setitem(INSTRUMENT_SOUNDS, "violin", gm(41, "strings/test-library/violin.sfz"))
+    resolved = resolve_sound("violin", environ=environ)
+    assert resolved.sfz == sfz and resolved.describe() == f"sfz:{sfz}"
+    assert not resolve_sound("violin", has_sfizz=False, environ=environ).is_sampled
+    sfz.unlink()
+    assert resolve_sound("violin", environ=environ).describe() == "gm:40"
+
+
+def test_the_part_midi_carries_its_program_or_the_percussion_channel():
+    notes = [{"pitch": 60, "start": 0.0, "end": 0.5, "velocity": 70}]
+    violin = resolve_sound("violin", has_sfizz=False)
+    messages = [message for message in part_audio.build_part_midi(notes, [], violin).tracks[1]
+                if not message.is_meta]
+    assert messages[0] == mido.Message("program_change", channel=0, program=40, time=0)
+    drums = part_audio.build_part_midi(notes, [], resolve_sound("drum-kit", has_sfizz=False))
+    channels = {message.channel for message in drums.tracks[1] if not message.is_meta}
+    assert channels == {PERCUSSION_CHANNEL}
+    assert not any(message.type == "program_change" for message in drums.tracks[1])
+
+
+def test_the_render_matches_the_track_level_without_clipping_and_its_length():
+    samples = numpy.full((100, 2), 0.01, dtype=numpy.float32)
+    leveled = part_audio.level_render(samples, 0.1, 150)
+    assert leveled.shape == (150, 2)
+    assert numpy.isclose(numpy.max(numpy.abs(leveled)), 0.1 * numpy.sqrt(1.5), rtol=1e-3)
+    loud = part_audio.level_render(samples, 5.0, 50)
+    assert loud.shape == (50, 2) and numpy.isclose(numpy.max(numpy.abs(loud)), PEAK_TARGET, rtol=1e-4)
+    silent = numpy.zeros((10, 2), dtype=numpy.float32)
+    assert not part_audio.level_render(silent, 0.1, None).any()
+
+
+def test_workers_follow_the_setting_the_parts_and_the_free_ram():
+    assert part_audio.pick_workers(12, 16000, {}) == part_audio.DEFAULT_WORKERS
+    assert part_audio.pick_workers(2, 16000, {}) == 2
+    assert part_audio.pick_workers(12, 16000, {part_audio.WORKERS_ENV: "99"}) == part_audio.MAX_WORKERS
+    assert part_audio.pick_workers(12, 4100, {}) == 2
+    assert part_audio.pick_workers(12, 1000, {}) == 1
+
+
+@needs_fluidsynth
+def test_every_part_with_notes_renders_at_the_mix_rate_and_length(tmp_path):
+    paths = make_band(tmp_path)
+    rendered = part_audio.render_parts(tmp_path)
+    assert set(rendered) == {"bass", "drums"}
+    for track, path in rendered.items():
+        info = soundfile.info(path)
+        assert (info.samplerate, info.frames) == (RATE, int(SECONDS * RATE))
+        assert path.parent == part_audio.renders_dir(paths)
+        samples, _ = soundfile.read(path)
+        assert numpy.abs(samples).max() > 0.01, track
+    assert part_audio.current_renders(tmp_path) == rendered
+
+
+@needs_fluidsynth
+def test_the_cache_is_reused_and_invalidated_when_the_notes_or_the_sound_change(tmp_path, monkeypatch):
+    paths = make_band(tmp_path)
+    first = part_audio.render_parts(tmp_path, ["bass"])["bass"]
+    stamp = first.stat().st_mtime_ns
+    assert part_audio.render_parts(tmp_path, ["bass"])["bass"] == first and first.stat().st_mtime_ns == stamp
+    write_notes(paths, "bass", [41, 44])
+    assert "bass" not in part_audio.current_renders(tmp_path)
+    second = part_audio.render_parts(tmp_path, ["bass"])["bass"]
+    assert second != first and not first.exists()
+    monkeypatch.setitem(INSTRUMENT_SOUNDS, "bass-4-string", gm(35))
+    assert "bass" not in part_audio.current_renders(tmp_path)
+    third = part_audio.render_parts(tmp_path, ["bass"])["bass"]
+    assert third != second and not second.exists()
+    assert sorted(path.name for path in part_audio.renders_dir(paths).iterdir()) == [third.name]
+
+
+@needs_sfizz
+def test_an_installed_sfz_renders_the_part_with_sfizz(tmp_path, monkeypatch):
+    make_band(tmp_path)
+    library = tmp_path / "sounds/bass/test-library"
+    write_tone(library / "tone.wav", 1.0, rate=44100, amplitude=0.5)
+    (library / "bass.sfz").write_text("<region> sample=tone.wav pitch_keycenter=45 loop_mode=no_loop\n")
+    monkeypatch.setenv(SOUNDS_DIR_ENV, str(tmp_path / "sounds"))
+    monkeypatch.setitem(instrument_sounds.INSTRUMENT_SOUNDS, "bass-4-string", gm(34, "bass/test-library/bass.sfz"))
+    part = next(part for part in part_audio.list_note_parts(tmp_path) if part.track == "bass")
+    assert part_audio.resolve_part_sound(part).sfz == library / "bass.sfz"
+    command = part_audio.build_part_command(part_audio.resolve_part_sound(part), Path("a.mid"), Path("a.wav"), RATE)
+    assert Path(command[0]).name == "sfizz_render" and command[command.index("--samplerate") + 1] == str(RATE)
+    rendered = part_audio.render_parts(tmp_path, ["bass"])["bass"]
+    samples, rate = soundfile.read(rendered)
+    assert rate == RATE and numpy.abs(samples).max() > 0.01
