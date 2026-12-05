@@ -7150,7 +7150,7 @@ Detalle: {error}</translation>
     <message>
         <location filename="../string_viewer.py" line="763"/>
         <source>Double stop {note}: {place}</source>
-        <translation type="unfinished"></translation>
+        <translation>Doble cuerda {note}: {place}</translation>
     </message>
     <message>
         <location filename="../string_viewer.py" line="767"/>
