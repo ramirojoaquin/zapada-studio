@@ -161,7 +161,12 @@ def build_bowed_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray,
     kept = np.flatnonzero([fit.adjustment != RangeAdjustment.NO_FIT for fit in fits])
     # group_events ordena cada ataque de grave a agudo.
     attacks = [kept[event] for event in group_events(starts[kept], fitted[kept])]
-    line, line_ends = top_line(attacks, starts, ends, fitted)
+    # Las notas de un ataque empiezan juntas, en la primera: así cada ataque queda a más de ONSET_TOLERANCE_SECONDS
+    # del siguiente y _finish los vuelve a agrupar igual.
+    onsets = starts.copy()
+    for attack in attacks:
+        onsets[attack] = starts[attack].min()
+    line, line_ends = top_line(attacks, onsets, ends, fitted)
     columns: dict[str, list] = {"position": [], "start": [], "end": [], "string": [], "fret": [], "finger": [],
                                 "hand": []}
 
@@ -175,19 +180,19 @@ def build_bowed_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray,
         columns["hand"].append(option.position)
 
     attack_of = {int(event[-1]): event for event in line}
-    for segment in split_segments([event[-1:] for event in line], starts, line_ends):
+    for segment in split_segments([event[-1:] for event in line], onsets, line_ends):
         tops = [int(event[0]) for event in segment]
         chosen = assign_bowed([int(fitted[position]) for position in tops], open_strings, fixed_position)
         for top, options in zip(tops, chosen):
-            add(top, float(starts[top]), float(line_ends[top]), options[0])
+            add(top, float(onsets[top]), float(line_ends[top]), options[0])
             below = attack_of[top][:-1][::-1]
             double_stop = find_double_stop(below[fitted[below] < fitted[top]], fitted, open_strings, options[0])
             if double_stop is None:
                 continue
             partner, option = double_stop
             partner_end = min(float(ends[partner]), float(line_ends[top]))
-            if partner_end > starts[top]:
-                add(partner, float(starts[top]), partner_end, option)
+            if partner_end > onsets[top]:
+                add(partner, float(onsets[top]), partner_end, option)
     order = np.asarray(columns["position"], dtype=np.int64)
     return _finish(columns["start"], columns["end"], fitted[order], columns["string"], columns["fret"],
                    columns["finger"], columns["hand"], octaves[order], len(shown) - len(order),
