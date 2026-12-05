@@ -210,7 +210,9 @@ name = "Ukelele"
 family = "fretted"
 description = "Reentrante (G aguda); soprano, concierto o tenor"
 icon = "assets/instruments/ukulele.svg"
-range_low = "C4"
+# Desde la cuerda grave de la afinación lineal (G3), no desde C4: con C4 la transcripción tiraba el La 3 y el Si 3
+# de un ukelele de G grave (docs/app.md, "Cobertura de las notas de Basic Pitch").
+range_low = "G3"
 range_high = "C6"
 transposition = 0
 frets = 15
