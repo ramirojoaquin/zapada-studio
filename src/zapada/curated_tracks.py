@@ -24,6 +24,8 @@ DECISION_PAIRS = {"recover": "membership", "remove": "membership", "unfold": "fo
 REQUIRED_FIELDS = ("heads", "units", "discarded", "folds", "user_decisions")
 # Tipo de una descartada que sacó el usuario (las demás vienen de la curación: empty, leak, redundant, minor).
 REMOVED_KIND = "removed"
+# Raíz de la taxonomía de los vientos: sus cabezas de familia, solas, toman la ficha de su cabeza más fuerte.
+WIND_GROUP = "wind"
 # Fichas del catálogo que puede ser una cabeza sin ficha propia (o con variantes): la primera es la sugerida.
 HEAD_INSTRUMENTS = {
     "saxophone": ("alto-sax", "tenor-sax", "soprano-sax", "baritone-sax"),
@@ -149,6 +151,29 @@ def _head_instruments(head: str) -> tuple[str, ...]:
     return () if instrument is None else (instrument,)
 
 
+def _is_under(head: str, ancestor: str) -> bool:
+    entry = TAXONOMY.get(head)
+    while entry is not None and entry.parent is not None:
+        if entry.parent == ancestor:
+            return True
+        entry = TAXONOMY.get(entry.parent)
+    return False
+
+
+def _lead_instruments(head: str, levels: dict[str, float]) -> tuple[str, ...]:
+    """Las fichas de una cabeza de familia de vientos que quedó como pista sola (sin hijas que pasaran la curación):
+    las de su cabeza específica más fuerte. Los Vientos de una obra de funk son un saxo solo (la cabeza saxophone a
+    -15 dB, descartada por poco) y sin ficha iban al rollo polifónico, que sumaba armónicos y notas fantasma. Una
+    sección con hijas (los Vientos de BAND: trompeta y saxo) es una familia con hijas y sigue en el rollo. Sin
+    cabezas específicas medidas, ninguna: ver docs/app.md, "Vientos y violín de una obra de funk"."""
+    entry = TAXONOMY.get(head)
+    if entry is None or not entry.is_family or (head != WIND_GROUP and not _is_under(head, WIND_GROUP)):
+        return ()
+    specific = [(level, other) for other, level in levels.items()
+                if _is_under(other, head) and not TAXONOMY[other].is_family and _head_instruments(other)]
+    return _head_instruments(max(specific)[1]) if specific else ()
+
+
 def _head_name(head: str) -> str:
     entry = TAXONOMY.get(head)
     return head if entry is None else entry.name
@@ -184,9 +209,12 @@ def _read_decisions(raw: list) -> _Decisions:
 
 
 def _make_unit(track: dict, file: str, parent: str, decisions: _Decisions, is_recovered: bool = False,
-               children: tuple[CuratedUnit, ...] = (), is_subdivided_by_default: bool = False) -> CuratedUnit:
+               children: tuple[CuratedUnit, ...] = (), is_subdivided_by_default: bool = False,
+               head_levels: dict[str, float] | None = None) -> CuratedUnit:
+    """Una unidad con sus fichas. `head_levels` (el nivel de cada cabeza) solo en una unidad que suena sola: una
+    cabeza de familia de vientos toma ahí las fichas de su cabeza específica más fuerte (`_lead_instruments`)."""
     key, head = str(track["key"]), str(track["head"])
-    instruments = _head_instruments(head)
+    instruments = _head_instruments(head) or (_lead_instruments(head, head_levels) if head_levels else ())
     answer = decisions.answers.get(key)
     is_doubtful = bool(track.get("doubtful")) and answer is None
     name = str(track["name"])
@@ -223,6 +251,7 @@ def _unit_file(files: dict[str, str], key: str) -> str:
 def build_curated_tracks(payload: dict) -> CuratedTracks:
     """Unidades, pliegues y descartadas de un curation.json ya leído, con las decisiones del usuario aplicadas."""
     files = {str(head["key"]): str(head["file"]) for head in payload["heads"]}
+    head_levels = {str(head["head"]): float(head["level_db"]) for head in payload["heads"] if str(head["head"]) in TAXONOMY}
     decisions = _read_decisions(payload["user_decisions"])
     units: list[CuratedUnit] = []
     removed: list[dict] = []
@@ -241,7 +270,8 @@ def build_curated_tracks(payload: dict) -> CuratedTracks:
             continue
         units.append(_make_unit(track, _unit_file(files, track["key"]), OTHERS_STEM, decisions,
                                 children=tuple(children),
-                                is_subdivided_by_default=is_family and raw_unit.get("suggested") == "children"))
+                                is_subdivided_by_default=is_family and raw_unit.get("suggested") == "children",
+                                head_levels=None if is_family else head_levels))
     discarded: list[DiscardedHead] = [
         DiscardedHead(str(track["key"]), str(track["name"]), REMOVED_KIND, "", float(track["level_db"]),
                       track["key"] in files)
@@ -249,7 +279,8 @@ def build_curated_tracks(payload: dict) -> CuratedTracks:
     for item in payload["discarded"]:
         key = str(item["key"])
         if decisions.membership.get(key) == "recover" and key in files:
-            units.append(_make_unit(_recovered_track(item), files[key], OTHERS_STEM, decisions, is_recovered=True))
+            units.append(_make_unit(_recovered_track(item), files[key], OTHERS_STEM, decisions, is_recovered=True,
+                                    head_levels=head_levels))
             continue
         discarded.append(DiscardedHead(key, _head_name(str(item["head"])), str(item["kind"]), str(item["reason"]),
                                        float(item["level_db"]), key in files))

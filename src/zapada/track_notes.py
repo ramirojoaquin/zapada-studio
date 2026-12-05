@@ -47,6 +47,11 @@ TRANSKUN = "transkun"
 # ("Umbral de presencia (TRN-07)"). Las maderas (la flauta sale una octava abajo con SwiftF0), la armónica (sin medir)
 # y el resto siguen con Basic Pitch. Transkun queda solo para el piano, en su propia etapa (piano-stem).
 ENGINE_BY_FAMILY = {"voice": SWIFT_F0, "bass": SWIFT_F0, "brass": SWIFT_F0, "bowed": SWIFT_F0}
+# Fichas que no siguen el motor de su familia. Los saxos son maderas, pero en URMP SwiftF0 les da nota F1 de 0,895
+# contra 0,772 de Basic Pitch (que parte las notas largas y suma armónicos): ver docs/app.md, "Vientos y violín de
+# una obra de funk".
+SAXOPHONE_INSTRUMENTS = frozenset({"soprano-sax", "alto-sax", "tenor-sax", "baritone-sax"})
+ENGINE_BY_INSTRUMENT = dict.fromkeys(SAXOPHONE_INSTRUMENTS, SWIFT_F0)
 DEFAULT_ENGINE = BASIC_PITCH
 ENGINE_RESOURCES = {TRANSKUN: Resource.GPU}
 
@@ -113,12 +118,14 @@ def transcription_family(instrument: Instrument) -> str:
 
 
 def transcription_engine(instrument: Instrument) -> str | None:
-    """El motor que transcribe una ficha (ENGINE_BY_FAMILY), `drum-hits` en la batería o None si no tiene cómo.
+    """El motor que transcribe una ficha (ENGINE_BY_INSTRUMENT, si no ENGINE_BY_FAMILY), `drum-hits` en la batería o
+    None si no tiene cómo.
     SwiftF0 sigue una sola altura: en una ficha polifónica de su familia (el coro) va Basic Pitch."""
     mode = transcription_mode(instrument)
     if mode is None or mode == DRUM_HITS:
         return mode
-    engine = ENGINE_BY_FAMILY.get(transcription_family(instrument), DEFAULT_ENGINE)
+    engine = ENGINE_BY_INSTRUMENT.get(instrument.id) or ENGINE_BY_FAMILY.get(transcription_family(instrument),
+                                                                          DEFAULT_ENGINE)
     return DEFAULT_ENGINE if engine == SWIFT_F0 and mode != MONOPHONIC else engine
 
 
