@@ -148,19 +148,23 @@ def engine_argument(arguments: list[str]) -> str | None:
     return option_argument(arguments, "--engine")
 
 
-def transcription_resource(arguments: list[str]) -> Resource:
-    """Con qué compite en la cola un trabajo de transcribe-track: la GPU si va con Transkun (el pedido con --engine o
-    el de su ficha), si no la CPU. Una ficha que no está en el catálogo es CPU (el trabajo falla enseguida con
-    `instrument-unknown`)."""
+def requested_engine(arguments: list[str]) -> str | None:
+    """El motor con que corre un trabajo de transcribe-track: el pedido con --engine o el recomendado para su ficha
+    (None si la ficha no está en el catálogo: el trabajo falla enseguida con `instrument-unknown`)."""
     engine = engine_argument(arguments)
-    if engine is None:
-        instrument_id = instrument_argument(arguments)
-        try:
-            instrument = load_catalog().get(instrument_id) if instrument_id is not None else None
-        except InstrumentNotFoundError:
-            instrument = None
-        engine = transcription_engine(instrument) if instrument is not None else None
-    return ENGINE_RESOURCES.get(engine, Resource.CPU)
+    if engine is not None:
+        return engine
+    instrument_id = instrument_argument(arguments)
+    try:
+        instrument = load_catalog().get(instrument_id) if instrument_id is not None else None
+    except InstrumentNotFoundError:
+        return None
+    return transcription_engine(instrument) if instrument is not None else None
+
+
+def transcription_resource(arguments: list[str]) -> Resource:
+    """Con qué compite en la cola un trabajo de transcribe-track: la GPU si va con Transkun, si no la CPU."""
+    return ENGINE_RESOURCES.get(requested_engine(arguments), Resource.CPU)
 
 
 def is_drum_track(track: str) -> bool:

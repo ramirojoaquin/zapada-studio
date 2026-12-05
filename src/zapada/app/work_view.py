@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -48,6 +48,8 @@ from zapada.app.sounding_notes import TRANSCRIBED_SOURCES
 from zapada.app.spectrogram import SpectrogramTiles
 from zapada.app.stage import KEYBOARD_MODES, PIANO_PARTS, STAGE_PARTS, Stage
 from zapada.app.stage_slots import StageSlots
+from zapada.app.note_choice_options import NoteChoiceController
+from zapada.app.note_index import build_note_arrays
 from zapada.app.fingering_lines import FINGERING_VIEWERS
 from zapada.app.tablature import TabNotes, build_tab_notes
 from zapada.app.score_actions import ScoreActions, ScoreFormat
@@ -65,7 +67,7 @@ from zapada.app.viewer_catalog import (
 )
 from zapada.app.viewer_menus import part_color, part_name
 from zapada.app.live_text import on_language_change
-from zapada.app.work_loader import WorkSources, load_work_sources
+from zapada.app.work_loader import WorkSources, assign_hands, load_work_sources
 from zapada.app.workers import LatestTask
 from zapada.lyrics.document import read_fixed_language, read_lyrics_language
 from zapada.media import MediaKind
@@ -207,6 +209,10 @@ class WorkView(QWidget):
         # El reproductor de la mezcla es el de la obra; las pruebas de la interfaz pasan un doble por mix_player_factory.
         self.mix = MixSection(self.controller if mix_player_factory is None else mix_player_factory(self), self)
         self.stage_slots = StageSlots(self.stage, queue, self._play_along_track, self.work_title, self)
+        self.note_choices = NoteChoiceController(
+            self.stage.note_choice_options, self.stage_slots.part_of, self.stage.shown_viewers, queue,
+            self.stage_slots.transcribe, self.work_title, self._preview_track_notes, self._refresh_after_new_notes,
+            lambda viewer: self.stage.panes[viewer].bar.refresh_soon(), self)
         self.song_viewers = SongViewers(self.stage, self.settings, self)
         self.multitrack = MultitrackSection(self.controller, self.mix, self.stage_slots, queue, self)
         # La parte abierta desde la multipista (vacío: todas las partes en sus carriles).
@@ -413,6 +419,10 @@ class WorkView(QWidget):
         self.actions_panel.convert_requested.connect(self.convert_to_project)
         self.actions_panel.export_video_requested.connect(self.open_export_dialog)
         self.queue.job_finished.connect(self._on_job_finished)
+        self.queue.job_finished.connect(lambda _job: self.note_choices.refresh())
+        self.queue.job_added.connect(lambda _job: self.note_choices.refresh())
+        self.stage_slots.bars_refreshed.connect(self.note_choices.refresh)
+        self.note_choices.message_posted.connect(self.message_posted)
         self.queue.job_added.connect(self._refresh_missing_steps)
         self.queue.job_added.connect(self._refresh_transcriptions)
         self.queue.job_changed.connect(self._refresh_transcriptions)
@@ -504,6 +514,10 @@ class WorkView(QWidget):
             "choose_part": lambda: self.stage_slots.show_part_menu(),
             "back_to_my_part": lambda: self.stage_slots.back_to_my_part(),
             "toggle_compact_strings": lambda: self.strings.toggle_compact(self._shown_string_viewers()),
+            "note_sensitivity_up": lambda: self.note_choices.step_sensitivity(1),
+            "note_sensitivity_down": lambda: self.note_choices.step_sensitivity(-1),
+            "note_sensitivity_reset": self.note_choices.reset_sensitivity,
+            "choose_note_engine": self.note_choices.show_engines,
             "toggle_karaoke": lambda: self.stage_slots.toggle_viewer(KARAOKE_VIEWER),
             "toggle_drum_kit": self.stage.drum_options.kit_button.toggle,
             "karaoke_settings": self.song_viewers.show_karaoke_settings,
@@ -697,6 +711,7 @@ class WorkView(QWidget):
             self.close_work()
         paths, document = load_work(root)
         self.paths, self.work_document = paths, document
+        self.note_choices.open_work(paths.root)
         self.undo_order.clear()
         self.is_quick = paths.root.parent == library.QUICK_ROOT
         self.title_changed.emit(str(document.get("title") or paths.root.name))
@@ -932,6 +947,7 @@ class WorkView(QWidget):
         self.controller.pause()
         self.mix.close_work()
         self.multitrack.close_work()
+        self.note_choices.open_work(None)
 
     def _explain_missing_audio(self) -> None:
         self.message_posted.emit(self.tr("This work has no rendered audio: the notes are shown but there is no "
@@ -2069,6 +2085,11 @@ class WorkView(QWidget):
             self._refresh_missing_steps()
             self._refresh_transcriptions()
             return
+        self._refresh_after_new_notes()
+
+    def _refresh_after_new_notes(self) -> None:
+        """Las notas de la obra cambiaron en disco (terminó un trabajo o se eligió otra sensibilidad o motor de una
+        parte): partes, barras, fuentes, Yo toco y la multipista se releen."""
         self.stage_slots.refresh_parts()
         self.stage_slots.refresh_bars()
         self.reload_sources(force=True)
@@ -2077,6 +2098,17 @@ class WorkView(QWidget):
         self.multitrack.refresh_work()
         self._apply_work_layout()
         self._refresh_transcriptions()
+
+    def _preview_track_notes(self, notes_source: str, notes: list[dict]) -> None:
+        """Mientras se arrastra Sensibilidad, los visores muestran esas notas de la parte sin escribirlas: se
+        reemplaza su índice en memoria (el archivo se relee al soltar, cuando cambia en disco)."""
+        loaded = self._note_cache.get(notes_source)
+        if loaded is None:
+            return
+        handed = assign_hands(notes)
+        arrays = build_note_arrays(loaded.overrides.apply(handed) if loaded.overrides is not None else handed)
+        self._note_cache[notes_source] = replace(loaded, index=HandNoteIndex.from_arrays(arrays))
+        self._apply_layers()
 
     def _on_curation_changed(self) -> None:
         """Una unidad recuperada o quitada de Otros: el menú Parte y los carriles de la multipista se rearman."""

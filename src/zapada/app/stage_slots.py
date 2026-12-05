@@ -54,6 +54,7 @@ class StageSlots(QObject):
     """Qué muestra cada lugar del escenario y lo que la persona pide desde el encabezado y las barras."""
 
     slots_changed = Signal()
+    bars_refreshed = Signal()
     split_moved = Signal()
     stage_task_requested = Signal(str)
     message_posted = Signal(str)
@@ -343,7 +344,8 @@ class StageSlots(QObject):
     # Barras.
 
     def refresh_bars(self) -> None:
-        """Parte, visor y "Volver a mi parte" en la barra de cada visor."""
+        """Parte, visor y "Volver a mi parte" en la barra de cada visor; después avisa (`bars_refreshed`) para que la
+        vista rearme lo que depende de la parte de cada visor (Sensibilidad y Motor)."""
         for index, slot in enumerate(self.slots):
             bar = self.stage.panes[slot.viewer].bar
             part = resolve_part(self.parts, slot, self.play_along_track())
@@ -353,3 +355,4 @@ class StageSlots(QObject):
             is_crumbs = bool(self.open_part_track) and index == 0
             bar.set_crumbs(is_crumbs)
             bar.set_back_visible(bool(slot.part) and slot.part != self.my_track())
+        self.bars_refreshed.emit()
