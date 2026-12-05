@@ -4142,37 +4142,37 @@ Detalle: {error}</translation>
 <context>
     <name>MixSection</name>
     <message>
-        <location filename="../mix_view.py" line="328"/>
+        <location filename="../mix_view.py" line="329"/>
         <source>This work has a single track: Separate instruments in the Work panel to get the mixer and Play along.</source>
         <translation>Esta obra tiene una sola pista: Separar instrumentos, en el panel Obra, trae el mezclador y Yo toco.</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="344"/>
+        <location filename="../mix_view.py" line="345"/>
         <source>Choose your part first.</source>
         <translation>Primero elegí tu parte.</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="393"/>
+        <location filename="../mix_view.py" line="394"/>
         <source>Mixer change undone</source>
         <translation>Se deshizo el cambio del mezclador</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="399"/>
+        <location filename="../mix_view.py" line="400"/>
         <source>Mixer change redone</source>
         <translation>Se rehizo el cambio del mezclador</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="410"/>
+        <location filename="../mix_view.py" line="411"/>
         <source>Nothing to optimize: the original recording is playing.</source>
         <translation>No hay nada que optimizar: suena la grabación original.</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="412"/>
+        <location filename="../mix_view.py" line="413"/>
         <source>The tracks are still loading: try Optimize again in a moment.</source>
         <translation>Las pistas todavía se están cargando: probá Optimizar de nuevo en un momento.</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="418"/>
+        <location filename="../mix_view.py" line="419"/>
         <source>The mix changed: the optimized file no longer matches.</source>
         <translation>La mezcla cambió: el archivo optimizado ya no coincide.</translation>
     </message>
@@ -5095,37 +5095,37 @@ Detalle: {error}</translation>
 <context>
     <name>PlayAlongControl</name>
     <message>
-        <location filename="../play_along.py" line="105"/>
+        <location filename="../play_along.py" line="106"/>
         <source>off</source>
         <translation>apagado</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="123"/>
+        <location filename="../play_along.py" line="124"/>
         <source>Play along</source>
         <translation>Yo toco</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="126"/>
+        <location filename="../play_along.py" line="127"/>
         <source>Choose my part</source>
         <translation>Elegir mi parte</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="128"/>
+        <location filename="../play_along.py" line="129"/>
         <source>{part}: guide {percent} %</source>
         <translation>{part}: guía {percent} %</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="131"/>
+        <location filename="../play_along.py" line="132"/>
         <source>{part}: muted</source>
         <translation>{part}: silenciada</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="133"/>
+        <location filename="../play_along.py" line="134"/>
         <source>Choose which part you play and how it sounds  (Y turns it on or off)</source>
         <translation>Elegir qué parte tocás y cómo suena  (Y lo prende o lo apaga)</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="134"/>
+        <location filename="../play_along.py" line="135"/>
         <source>Play along: your part goes quiet so you can play it  (Y)</source>
         <translation>Yo toco: tu parte se calla para que la toques vos  (Y)</translation>
     </message>
@@ -5133,113 +5133,113 @@ Detalle: {error}</translation>
 <context>
     <name>PlayAlongPopover</name>
     <message>
-        <location filename="../play_along.py" line="199"/>
-        <location filename="../play_along.py" line="204"/>
+        <location filename="../play_along.py" line="200"/>
+        <location filename="../play_along.py" line="205"/>
         <source>Muted</source>
         <translation>Silenciada</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="200"/>
+        <location filename="../play_along.py" line="201"/>
         <source>Your part does not sound</source>
         <translation>Tu parte no suena</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="202"/>
+        <location filename="../play_along.py" line="203"/>
         <source>The original part sounds low under you, as a guide</source>
         <translation>La parte original suena baja debajo tuyo, como guía</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="263"/>
+        <location filename="../play_along.py" line="264"/>
         <source>{instrument} has no track of its own: it sounds inside {track}. Play along mutes all of {track} (or leaves it as a low guide).</source>
         <translation>{instrument} no tiene pista propia: suena dentro de {track}. Yo toco silencia todo {track} (o lo deja como guía baja).</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="343"/>
+        <location filename="../play_along.py" line="344"/>
         <source>Tracks of this song</source>
         <translation>Pistas de esta canción</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="344"/>
+        <location filename="../play_along.py" line="345"/>
         <source>Nothing, I just listen</source>
         <translation>Nada, solo escucho</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="345"/>
+        <location filename="../play_along.py" line="346"/>
         <source>Everything sounds</source>
         <translation>Suena todo</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="360"/>
+        <location filename="../play_along.py" line="361"/>
         <source>Any instrument ({count})</source>
         <translation>Cualquier instrumento ({count})</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="379"/>
+        <location filename="../play_along.py" line="380"/>
         <source>{count} instruments</source>
         <translation>{count} instrumentos</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="386"/>
+        <location filename="../play_along.py" line="387"/>
         <source>This song has no track where it sounds</source>
         <translation>Esta canción no tiene una pista donde suene</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="388"/>
+        <location filename="../play_along.py" line="389"/>
         <source>Sounds inside {track}</source>
         <translation>Suena dentro de {track}</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="390"/>
+        <location filename="../play_along.py" line="391"/>
         <source>Its own track: {track}</source>
         <translation>Pista propia: {track}</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="407"/>
+        <location filename="../play_along.py" line="408"/>
         <source>Notes ready</source>
         <translation>Notas listas</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="408"/>
+        <location filename="../play_along.py" line="409"/>
         <source>No notes yet</source>
         <translation>Sin notas todavía</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="434"/>
+        <location filename="../play_along.py" line="435"/>
         <source>Low guide {percent} %</source>
         <translation>Guía baja {percent} %</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="437"/>
+        <location filename="../play_along.py" line="438"/>
         <source>Play along</source>
         <translation>Yo toco</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="438"/>
+        <location filename="../play_along.py" line="439"/>
         <source>Your part goes quiet so you can play it. Keys 1 to 6 choose a track, Y turns it on or off.</source>
         <translation>Tu parte se calla para que la toques vos. Las teclas 1 a 6 eligen una pista, Y lo prende o lo apaga.</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="440"/>
+        <location filename="../play_along.py" line="441"/>
         <source>Search instrument</source>
         <translation>Buscar instrumento</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="441"/>
+        <location filename="../play_along.py" line="442"/>
         <source>MY PART SOUNDS</source>
         <translation>MI PARTE SUENA</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="442"/>
+        <location filename="../play_along.py" line="443"/>
         <source>Guide level</source>
         <translation>Nivel de guía</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="443"/>
+        <location filename="../play_along.py" line="444"/>
         <source>Open my notes in their viewer</source>
         <translation>Abrir mis notas en su visor</translation>
     </message>
     <message>
-        <location filename="../play_along.py" line="444"/>
+        <location filename="../play_along.py" line="445"/>
         <source>Arrives with the viewer engine: for now the notes are shown in the piano roll</source>
         <translation>Llega con el motor de visores: por ahora las notas se ven en el rollo de piano</translation>
     </message>
@@ -8259,37 +8259,37 @@ Hacé clic para probar de nuevo.</translation>
 <context>
     <name>WorkChips</name>
     <message>
-        <location filename="../mix_view.py" line="129"/>
+        <location filename="../mix_view.py" line="130"/>
         <source>1 track</source>
         <translation>1 pista</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="129"/>
+        <location filename="../mix_view.py" line="130"/>
         <source>{count} tracks</source>
         <translation>{count} pistas</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="131"/>
+        <location filename="../mix_view.py" line="132"/>
         <source>Recording without separating: Separate instruments in the Work panel</source>
         <translation>Grabación sin separar: Separar instrumentos, en el panel Obra</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="133"/>
+        <location filename="../mix_view.py" line="134"/>
         <source>Notes: {parts}</source>
         <translation>Notas: {parts}</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="134"/>
+        <location filename="../mix_view.py" line="135"/>
         <source>Tracks with transcribed notes</source>
         <translation>Pistas con notas transcriptas</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="135"/>
+        <location filename="../mix_view.py" line="136"/>
         <source>Score</source>
         <translation>Partitura</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="136"/>
+        <location filename="../mix_view.py" line="137"/>
         <source>Show the staff</source>
         <translation>Mostrar el pentagrama</translation>
     </message>
