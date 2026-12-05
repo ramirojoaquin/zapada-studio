@@ -4,8 +4,11 @@ VIS-21, VIS-24). Sin interfaz: numpy y los algoritmos de digitación de F3.
 - Cuerdas con trastes: cuerda y traste de la tablatura (`tablature.build_tab_notes`, Viterbi de VIS-11) con la
   afinación, la cejilla y la zona del mástil elegidas, y el dedo de cada nota según la posición de la mano
   (`instruments.fretted.hand_positions`, un dedo por traste).
-- Cuerdas frotadas: posición y dedo de `instruments.bowed.assign_bowed` sobre la nota más aguda de cada ataque (la
-  melodía); las otras notas del ataque no se tocan y cuentan como descartadas.
+- Cuerdas frotadas: posición y dedo de `instruments.bowed.assign_bowed` sobre la línea de arriba (la nota más aguda
+  de cada ataque; un ataque que entra debajo de una nota más aguda que sigue sonando no se toca, y una nota nueva
+  corta la que sonaba). Una sección (TRN-06) trae acordes: de las otras notas del ataque se toca, como doble cuerda,
+  la más aguda que cae en la cuerda vecina más grave con la mano en la misma posición; empieza con la de arriba y no
+  dura más que ella. Lo demás no se toca y cuenta como descartado.
 
 Las dos corren de octava lo que no entra en el instrumento (VIS-06) y guardan cuántas octavas para avisarlo. Las
 consultas por tiempo (lo que suena, el ataque actual, los que siguen) son búsquedas binarias sobre los arreglos, así
@@ -23,7 +26,7 @@ from zapada.app.tablature import (
     ONSET_TOLERANCE_SECONDS, Neck, build_tab_notes, group_events, most_common_shift, split_segments,
 )
 from zapada.harmony import ChordReading, read_chord
-from zapada.instruments.bowed import assign_bowed, highest_bowed_note
+from zapada.instruments.bowed import BowedPosition, assign_bowed, bowed_options, highest_bowed_note
 from zapada.instruments.fretted import StringPosition, event_fingers, hand_positions
 from zapada.instruments.model import Instrument
 from zapada.instruments.range_rule import RangeAdjustment, fit_to_range
@@ -142,7 +145,8 @@ def build_fretted_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarra
 
 def build_bowed_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, instrument: Instrument,
                       transpose: int, fixed_position: int = 0, velocities: np.ndarray | None = None) -> StringNotes:
-    """La melodía en un instrumento de cuerdas frotadas: cuerda, posición y dedo de cada nota."""
+    """La línea de arriba en un instrumento de cuerdas frotadas, con sus dobles cuerdas: cuerda, posición y dedo de
+    cada nota. En cada ataque va primero la nota de la línea y después su doble cuerda, con el mismo inicio."""
     open_strings = instrument.strings
     if not open_strings or not len(starts):
         return StringNotes(dropped=len(starts))
@@ -155,23 +159,74 @@ def build_bowed_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray,
     fitted = np.array([fit.midi for fit in fits], dtype=np.int32)
     octaves = np.array([fit.octaves for fit in fits], dtype=np.int16)
     kept = np.flatnonzero([fit.adjustment != RangeAdjustment.NO_FIT for fit in fits])
-    # De cada ataque, la nota más aguda (group_events ordena el ataque de grave a agudo).
-    melody = [int(kept[event[-1]]) for event in group_events(starts[kept], fitted[kept])]
-    columns: dict[str, list[int]] = {"position": [], "string": [], "fret": [], "finger": [], "hand": []}
-    for segment in split_segments([np.array([position]) for position in melody], starts, ends):
-        positions = [int(event[0]) for event in segment]
-        chosen = assign_bowed([int(fitted[position]) for position in positions], open_strings, fixed_position)
-        for position, options in zip(positions, chosen):
-            option = options[0]
-            columns["position"].append(position)
-            columns["string"].append(option.string)
-            columns["fret"].append(int(fitted[position]) - open_strings[option.string])
-            columns["finger"].append(option.finger)
-            columns["hand"].append(option.position)
+    # group_events ordena cada ataque de grave a agudo.
+    attacks = [kept[event] for event in group_events(starts[kept], fitted[kept])]
+    line, line_ends = top_line(attacks, starts, ends, fitted)
+    columns: dict[str, list] = {"position": [], "start": [], "end": [], "string": [], "fret": [], "finger": [],
+                                "hand": []}
+
+    def add(position: int, start: float, end: float, option: BowedPosition) -> None:
+        columns["position"].append(position)
+        columns["start"].append(start)
+        columns["end"].append(end)
+        columns["string"].append(option.string)
+        columns["fret"].append(int(fitted[position]) - open_strings[option.string])
+        columns["finger"].append(option.finger)
+        columns["hand"].append(option.position)
+
+    attack_of = {int(event[-1]): event for event in line}
+    for segment in split_segments([event[-1:] for event in line], starts, line_ends):
+        tops = [int(event[0]) for event in segment]
+        chosen = assign_bowed([int(fitted[position]) for position in tops], open_strings, fixed_position)
+        for top, options in zip(tops, chosen):
+            add(top, float(starts[top]), float(line_ends[top]), options[0])
+            below = attack_of[top][:-1][::-1]
+            double_stop = find_double_stop(below[fitted[below] < fitted[top]], fitted, open_strings, options[0])
+            if double_stop is None:
+                continue
+            partner, option = double_stop
+            partner_end = min(float(ends[partner]), float(line_ends[top]))
+            if partner_end > starts[top]:
+                add(partner, float(starts[top]), partner_end, option)
     order = np.asarray(columns["position"], dtype=np.int64)
-    return _finish(starts[order], ends[order], fitted[order], columns["string"], columns["fret"], columns["finger"],
-                   columns["hand"], octaves[order], len(shown) - len(order),
+    return _finish(columns["start"], columns["end"], fitted[order], columns["string"], columns["fret"],
+                   columns["finger"], columns["hand"], octaves[order], len(shown) - len(order),
                    None if velocities is None else np.asarray(velocities, dtype=np.int16)[order])
+
+
+def top_line(attacks: list[np.ndarray], starts: np.ndarray, ends: np.ndarray,
+             pitches: np.ndarray) -> tuple[list[np.ndarray], np.ndarray]:
+    """Los ataques de la línea de arriba y el final de cada nota de la línea (`ends` con los cortes).
+
+    Un ataque cuya nota más aguda entra mientras suena una nota más aguda de la línea no se toca (es otra voz, más
+    abajo); si no, el ataque sigue la línea y corta la nota que sonaba."""
+    line: list[np.ndarray] = []
+    line_ends = np.array(ends, dtype=np.float64)
+    for event in attacks:
+        top = int(event[-1])
+        onset = float(starts[top])
+        if line:
+            previous = int(line[-1][-1])
+            if line_ends[previous] > onset:
+                if pitches[previous] > pitches[top]:
+                    continue
+                line_ends[previous] = onset
+        line.append(event)
+    return line, line_ends
+
+
+def find_double_stop(below: np.ndarray, pitches: np.ndarray, open_strings: tuple[int, ...],
+                     top: BowedPosition) -> tuple[int, BowedPosition] | None:
+    """La nota de `below` (de aguda a grave) que se toca junto con la de arriba: la primera que cae en la cuerda
+    vecina más grave, al aire o con la mano en la misma posición (la 1.ª si la de arriba va al aire)."""
+    if top.string == 0:
+        return None
+    hand = top.position or 1
+    for position in below:
+        for option in bowed_options(int(pitches[position]), open_strings):
+            if option.string == top.string - 1 and (option.open or option.position == hand):
+                return int(position), option
+    return None
 
 
 @dataclass(frozen=True)
