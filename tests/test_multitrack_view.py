@@ -18,6 +18,7 @@ from zapada.app.multitrack_canvas import (CHORD_CELL, CHORD_CELL_CURRENT, CHORD_
 from zapada.app.multitrack_view import MultitrackView
 from zapada.app.note_index import NoteIndex
 from zapada.app.viewer_engine import OffscreenImages
+from zapada.harmony import find_key
 from zapada.multitrack import ChordSpan
 from zapada.track_peaks import TrackPeaks
 
@@ -47,7 +48,7 @@ def view(qtbot):
     widget.resize(1200, 700)
     widget.set_lanes([make_lane("vocals", "voice"), make_lane("drums", "drums"), make_lane("bass")])
     widget.set_timeline(DURATION, np.arange(0.0, 60.0, 2.0), np.arange(1, 31))
-    widget.set_chords([ChordSpan(float(start), float(start) + 2, "Am") for start in range(0, 60, 2)], "A minor")
+    widget.set_chords([ChordSpan(float(start), float(start) + 2, "Am") for start in range(0, 60, 2)], find_key("A minor"))
     widget.show()
     QTest.qWaitForWindowExposed(widget)
     return widget
@@ -235,7 +236,7 @@ def test_the_strip_shows_one_thin_row_per_lane_and_a_click_switches_part(view, q
 
 
 def test_without_chords_the_chord_row_is_hidden(view):
-    view.set_chords([], "")
+    view.set_chords([], None)
     assert view.canvas.ruler_height() == RULER_BARS_HEIGHT and view.corner.height() == RULER_BARS_HEIGHT
     assert not view.corner_chords.isVisible()
 
