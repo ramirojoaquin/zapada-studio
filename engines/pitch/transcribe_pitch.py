@@ -39,7 +39,7 @@ from zapada.errors import CodedError, run_cli
 from zapada.model_downloads import file_sha256
 from zapada.pitch_curve import build_pitch_curve
 from zapada.progress import ProgressReporter
-from zapada.section_polyphony import frame_levels, is_section, measure_polyphony
+from zapada.section_polyphony import drop_high_overtones, frame_levels, is_section, measure_polyphony
 
 # El paquete avisa al importarse que faltan TensorFlow, CoreML y TFLite: acá se usa solo su modelo ONNX.
 logging.getLogger().setLevel(logging.ERROR)
@@ -169,8 +169,9 @@ def transcribe_swift_f0(audio_path: Path, output_path: Path, has_curve: bool, lo
 
 def transcribe_checking_section(audio_path: Path, output_path: Path, engine: str, has_curve: bool, low: int | None,
                                 high: int | None, reporter: ProgressReporter) -> None:
-    """Con `--section-check`: mide la polifonía con Basic Pitch y, si la pista es una sección, da sus notas aunque el
-    motor pedido sea SwiftF0; si es una línea sola, da las del motor pedido. La medida va en `polyphony`."""
+    """Con `--section-check`: mide la polifonía con Basic Pitch y, si la pista es una sección, da sus notas sin los
+    armónicos altos (zapada.section_polyphony) aunque el motor pedido sea SwiftF0; si es una línea sola, da las del
+    motor pedido. La medida va en `polyphony`."""
     with reporter.step("load-model"):
         session = load_model()
         detector = swift_f0_notes.load_detector() if engine == swift_f0_notes.ENGINE else None
@@ -179,12 +180,15 @@ def transcribe_checking_section(audio_path: Path, output_path: Path, engine: str
     with reporter.step("transcribe"):
         model_output = run_basic_pitch(session, audio, reporter)
         polyphony = model_polyphony(model_output, audio)
-        uses_basic_pitch = detector is None or is_section(polyphony)
+        is_a_section = is_section(polyphony)
+        uses_basic_pitch = detector is None or is_a_section
         if not uses_basic_pitch:
             frames = swift_f0_notes.track_pitch(detector, swift_f0_notes.read_audio(audio_path), low, high, reporter)
     with reporter.step("find-notes"):
         payload = basic_pitch_payload(model_output, has_curve) if uses_basic_pitch else swift_f0_payload(frames,
                                                                                                          has_curve)
+        if is_a_section:
+            payload["events"] = drop_high_overtones(payload["events"])
         write_payload(output_path, {**payload, "polyphony": polyphony})
 
 

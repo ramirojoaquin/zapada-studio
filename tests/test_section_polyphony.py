@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 
 from zapada.instruments.catalog import load_catalog
-from zapada.section_polyphony import (MIN_ACTIVE_FRAMES, SECTION_POLYPHONY, frame_levels, frame_voices, is_section,
-                                      measure_polyphony)
+from zapada.section_polyphony import (MIN_ACTIVE_FRAMES, SECTION_POLYPHONY, drop_high_overtones, frame_levels,
+                                      frame_voices, is_section, measure_polyphony)
 from zapada.track_notes import can_be_section, section_mode
 
 FRAMES = 200
@@ -86,3 +86,12 @@ def test_a_measured_section_goes_with_several_voices_except_with_swift_f0():
     assert section_mode("monophonic", 0.1, "basic-pitch") == "monophonic"
     assert section_mode("monophonic", None, "basic-pitch") == "monophonic"
     assert section_mode("polyphonic", 0.0, "basic-pitch") == "polyphonic"
+
+
+def test_a_section_loses_the_weaker_high_overtones_but_keeps_octaves_and_louder_notes():
+    def event(pitch, amplitude, start=0.0, end=1.0):
+        return {"pitch": pitch, "start": start, "end": end, "amplitude": amplitude}
+
+    kept = [event(65, 0.8), event(77, 0.4), event(89, 0.9), event(96, 0.3, start=1.0, end=2.0)]
+    dropped = [event(89, 0.3), event(96, 0.2, start=0.5)]
+    assert drop_high_overtones(kept + dropped) == kept

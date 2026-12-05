@@ -11,9 +11,16 @@ Medido en las pistas sueltas de URMP (docs/app.md, "Secciones de cuerdas"): los 
 SECTION_POLYPHONY a mitad de camino, la pista es una sección y va a Basic Pitch con varias voces; si no, es una
 línea sola y sigue en SwiftF0.
 
+En una sección de cuerdas frotadas Basic Pitch también escribe, más suaves, los armónicos altos de las notas (la 12.ª,
+las 2 octavas, la 17.ª y la 19.ª: un fa6 y un do7 sobre un fa4), que el visor del violín tomaba como la melodía. De las
+notas de una sección se quitan las que caen uno de esos intervalos arriba de otra más fuerte que suena a la vez
+(`drop_high_overtones`); la octava queda, porque en una sección es un doblaje real (medido en docs/app.md).
+
 Solo usa numpy: lo importa el entorno de engines/pitch y lo prueba el entorno raíz.
 """
 from __future__ import annotations
+
+from bisect import bisect_left
 
 import numpy as np
 
@@ -24,6 +31,8 @@ ACTIVE_BELOW_PEAK_DB = 35.0
 SECTION_POLYPHONY = 0.45
 # Menos cuadros activos que esto (0,6 s a 86 cuadros por segundo) no alcanzan para medir: la pista cuenta como solista.
 MIN_ACTIVE_FRAMES = 50
+# Los armónicos que se quitan de una sección: todos los de zapada.basic_pitch_notes menos la octava.
+HIGH_OVERTONE_SEMITONES = OVERTONE_SEMITONES - {12}
 
 
 def frame_voices(frame: np.ndarray) -> int:
@@ -66,3 +75,16 @@ def frame_levels(audio: np.ndarray, hop: float, frames: int) -> np.ndarray:
 
 def is_section(polyphony: float) -> bool:
     return polyphony >= SECTION_POLYPHONY
+
+
+def drop_high_overtones(events: list[dict]) -> list[dict]:
+    """Los eventos (`pitch`, `start`, `end`, `amplitude`) sin los que caen un armónico alto (HIGH_OVERTONE_SEMITONES)
+    arriba de otro más fuerte que suena a la vez. Mantiene el orden."""
+    ordered = sorted(events, key=lambda event: event["start"])
+    starts = [event["start"] for event in ordered]
+
+    def is_overtone(event: dict) -> bool:
+        return any(event["pitch"] - other["pitch"] in HIGH_OVERTONE_SEMITONES and other["amplitude"] > event["amplitude"]
+                   and other["end"] > event["start"] for other in ordered[:bisect_left(starts, event["end"])])
+
+    return [event for event in events if not is_overtone(event)]
