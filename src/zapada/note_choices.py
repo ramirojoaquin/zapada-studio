@@ -195,8 +195,9 @@ def write_note_choice(paths: WorkPaths, track: str, candidates: NoteCandidates, 
 
 
 def chosen_fields(candidates: NoteCandidates, choice: NoteChoice, sensitivity: int) -> dict:
-    """Los campos de tracks.json que dependen del motor activo y de la sensibilidad."""
-    return {"engine": candidates.engine, "engine_version": candidates.engine_version,
+    """Los campos de tracks.json que dependen del motor activo (con su modo: una sección con SwiftF0 va con una sola
+    voz) y de la sensibilidad."""
+    return {"engine": candidates.engine, "engine_version": candidates.engine_version, "mode": candidates.mode,
             "notes": len(choice.notes), "dropped_out_of_range": candidates.dropped_out_of_range,
             "dropped_silent": choice.dropped_silent, "dropped_bleed": choice.dropped_bleed,
             "dropped_noise": choice.dropped_noise, "sensitivity": clamp_sensitivity(sensitivity)}

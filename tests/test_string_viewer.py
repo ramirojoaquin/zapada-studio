@@ -101,6 +101,24 @@ def test_el_violin_marca_la_cuerda_y_el_dedo():
     assert viewer._place_text(0) == "String A, finger 1"
 
 
+def test_el_violin_marca_la_doble_cuerda_en_el_diapason_el_panel_y_el_carril():
+    violin = CATALOG.get("violin")
+    notes = build_bowed_notes(np.array([0.5, 0.5]), np.array([1.5, 1.5]),
+                              np.array([parse_note("A4"), parse_note("F#4")]), violin, 0)
+    viewer = OffscreenStringViewer(BOWED_KIND)
+    viewer.set_string_scene(StringScene(notes, violin.strings, 0, 0, True))
+    image = render(viewer, 1.0)
+    board = viewer.board(0)
+    # La4 al aire en la cuerda de la y fa#4 con el dedo 2 en la de re: los 2 puntos encendidos.
+    x, y = board.note_x(int(notes.frets[1]), True), board.string_ys[1]
+    assert is_accent(image.pixelColor(round(x) - 10, round(y)))
+    assert viewer._place_text(1) == "String D, finger 2"
+    assert viewer._lane_row_offset(0) < 0 < viewer._lane_row_offset(1)
+    single = build_bowed_notes(np.array([0.5]), np.array([1.5]), np.array([parse_note("A4")]), violin, 0)
+    viewer.set_string_scene(StringScene(single, violin.strings, 0, 0, True))
+    assert viewer._lane_row_offset(0) == 0.0
+
+
 def test_el_ukelele_enciende_el_golpe_que_suena():
     chord = [60, 64, 67, 69]
     slots = [0, 2, 3, 5, 6, 7]

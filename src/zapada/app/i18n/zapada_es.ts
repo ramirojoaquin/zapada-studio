@@ -7082,163 +7082,168 @@ Detalle: {error}</translation>
 <context>
     <name>StringViewer</name>
     <message>
-        <location filename="../string_viewer.py" line="113"/>
+        <location filename="../string_viewer.py" line="114"/>
         <source>{ordinal} position</source>
         <translation>{number}.ª posición</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="120"/>
+        <location filename="../string_viewer.py" line="121"/>
         <source>the root</source>
         <translation>la fundamental</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="122"/>
+        <location filename="../string_viewer.py" line="123"/>
         <source>the {ordinal}</source>
         <translation>la {number}.ª</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="671"/>
+        <location filename="../string_viewer.py" line="673"/>
         <source>Sounding now</source>
         <translation>Suena ahora</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="679"/>
+        <location filename="../string_viewer.py" line="681"/>
         <source>Number: left-hand finger</source>
         <translation>Número: dedo de la mano izquierda</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="680"/>
+        <location filename="../string_viewer.py" line="682"/>
         <source>Letter: note name</source>
         <translation>Letra: nombre de la nota</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="681"/>
+        <location filename="../string_viewer.py" line="683"/>
         <source>Degree in the chord</source>
         <translation>Grado en el acorde</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="690"/>
+        <location filename="../string_viewer.py" line="692"/>
         <source>No notes to show</source>
         <translation>No hay notas para mostrar</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="695"/>
+        <location filename="../string_viewer.py" line="697"/>
         <source>Next {chord}, in {seconds} s</source>
         <translation>Sigue {chord}, en {seconds} s</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="701"/>
-        <location filename="../string_viewer.py" line="776"/>
+        <location filename="../string_viewer.py" line="703"/>
+        <location filename="../string_viewer.py" line="783"/>
         <source>Next {notes}</source>
         <translation>Siguen {notes}</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="707"/>
+        <location filename="../string_viewer.py" line="709"/>
         <source>{note} open</source>
         <translation>{note} al aire</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="740"/>
+        <location filename="../string_viewer.py" line="742"/>
         <source>Next</source>
         <translation>Sigue</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="746"/>
+        <location filename="../string_viewer.py" line="748"/>
         <source>Suggested pattern</source>
         <translation>Patrón sugerido</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="760"/>
+        <location filename="../string_viewer.py" line="763"/>
+        <source>Double stop {note}: {place}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../string_viewer.py" line="767"/>
         <source>CHORD</source>
         <translation>ACORDE</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="763"/>
+        <location filename="../string_viewer.py" line="770"/>
         <source>{chord}: it is {role}</source>
         <translation>{chord}: es {role}</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="767"/>
+        <location filename="../string_viewer.py" line="774"/>
         <source>No chord to compare</source>
         <translation>No hay acorde con qué comparar</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="770"/>
+        <location filename="../string_viewer.py" line="777"/>
         <source>POSITION</source>
         <translation>POSICIÓN</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="772"/>
+        <location filename="../string_viewer.py" line="779"/>
         <source>Open string</source>
         <translation>Cuerda al aire</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="785"/>
+        <location filename="../string_viewer.py" line="792"/>
         <source>String {string}, open</source>
         <translation>Cuerda {string}, al aire</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="787"/>
+        <location filename="../string_viewer.py" line="794"/>
         <source>String {string}, finger {finger}</source>
         <translation>Cuerda {string}, dedo {finger}</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="788"/>
+        <location filename="../string_viewer.py" line="795"/>
         <source>String {string}, fret {fret}, finger {finger}</source>
         <translation>Cuerda {string}, traste {fret}, dedo {finger}</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="841"/>
+        <location filename="../string_viewer.py" line="848"/>
         <source>Tablature</source>
         <translation>Tablatura</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="842"/>
+        <location filename="../string_viewer.py" line="849"/>
         <source>Strum</source>
         <translation>Rasgueo</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="843"/>
+        <location filename="../string_viewer.py" line="850"/>
         <source>Notes</source>
         <translation>Notas</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="846"/>
+        <location filename="../string_viewer.py" line="853"/>
         <source>Arrow down: towards the floor. Arrow up: towards your face.</source>
         <translation>Flecha abajo: hacia el piso. Flecha arriba: hacia la cara.</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="926"/>
+        <location filename="../string_viewer.py" line="933"/>
         <source>No chords to strum in this part</source>
         <translation>Esta parte no tiene acordes para rasguear</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="364"/>
+        <location filename="../string_viewer.py" line="365"/>
         <source>guitar</source>
         <translation>guitarra</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="364"/>
+        <location filename="../string_viewer.py" line="365"/>
         <source>bass</source>
         <translation>bajo</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="365"/>
+        <location filename="../string_viewer.py" line="366"/>
         <source>ukulele</source>
         <translation>ukelele</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="366"/>
+        <location filename="../string_viewer.py" line="367"/>
         <source>violin</source>
         <translation>violín</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="367"/>
+        <location filename="../string_viewer.py" line="368"/>
         <source>This part has no {instrument} notes.</source>
         <translation>Esta parte no tiene notas de {instrument}.</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="369"/>
+        <location filename="../string_viewer.py" line="370"/>
         <source>Choose the {instrument} part or transcribe it from the Part menu.</source>
         <translation>Elegí la parte de {instrument} o transcribila desde el menú Parte.</translation>
     </message>
@@ -8649,7 +8654,7 @@ Hacé clic para probar de nuevo.</translation>
         <translation>Teclado en pantalla completa: {placement}</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="361"/>
+        <location filename="../string_viewer.py" line="362"/>
         <location filename="../work_view.py" line="1637"/>
         <source>Loading notes...</source>
         <translation>Cargando notas...</translation>
@@ -8665,7 +8670,7 @@ Hacé clic para probar de nuevo.</translation>
         <translation>No se pudieron leer las notas de {source}: {error}</translation>
     </message>
     <message>
-        <location filename="../string_viewer.py" line="363"/>
+        <location filename="../string_viewer.py" line="364"/>
         <location filename="../work_view.py" line="1688"/>
         <source>Could not load the notes.</source>
         <translation>No se pudieron cargar las notas.</translation>

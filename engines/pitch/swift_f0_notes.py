@@ -19,7 +19,7 @@ from swift_f0 import FMAX, FMIN, FRAME_PERIOD, SAMPLE_RATE, PitchResult, SwiftF0
 
 from zapada.errors import CodedError
 from zapada.model_downloads import file_sha256
-from zapada.pitch_tracking import build_frame_curve, notes_to_events, search_band, shift_voicing
+from zapada.pitch_tracking import build_frame_curve, normalize_peak, notes_to_events, search_band, shift_voicing
 from zapada.progress import ProgressReporter
 
 ENGINE = "swift-f0"
@@ -44,12 +44,13 @@ def load_detector(threads: int | None = None) -> SwiftF0:
 
 
 def read_audio(path: Path) -> np.ndarray:
-    """La pista en mono a 16 kHz, como la pasa SwiftF0.detect."""
+    """La pista en mono a 16 kHz, como la pasa SwiftF0.detect, con el pico en `pitch_tracking.INPUT_PEAK`: la confianza
+    del modelo baja con el nivel y una pista separada llega baja."""
     samples, sample_rate = soundfile.read(str(path), dtype="float32", always_2d=True)
     mono = samples.mean(axis=1)
-    if sample_rate == SAMPLE_RATE:
-        return mono
-    return soxr.resample(mono, sample_rate, SAMPLE_RATE).astype(np.float32)
+    if sample_rate != SAMPLE_RATE:
+        mono = soxr.resample(mono, sample_rate, SAMPLE_RATE).astype(np.float32)
+    return normalize_peak(mono)
 
 
 def track_pitch(detector: SwiftF0, audio: np.ndarray, low: int | None, high: int | None,

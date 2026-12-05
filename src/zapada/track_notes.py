@@ -16,6 +16,7 @@ from zapada.instruments.model import Instrument
 from zapada.notes_io import PERCUSSION_CHANNEL, note_entry, sort_notes, write_midi_file, write_text_atomically
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.pipeline import BACKUP_DIR_NAME, TRACK_TRANSCRIPTION_STAGE, Resource
+from zapada.section_polyphony import is_section
 from zapada.work import WorkPaths
 
 STAGE_ID = TRACK_TRANSCRIPTION_STAGE
@@ -33,6 +34,8 @@ MONOPHONIC_FAMILIES = frozenset({"bowed", "woodwind", "brass", "harmonica", "voi
 BASS_INSTRUMENTS = frozenset({"bass-4-string", "bass-5-string", "bass-6-string", "fretless-bass"})
 GUITAR_INSTRUMENTS = frozenset({"guitar", "guitar-7-string", "guitar-12-string"})
 MONOPHONIC_INSTRUMENTS = BASS_INSTRUMENTS | {"timpani"}
+# Familias de fichas monofónicas cuyas cabezas curadas pueden ser una sección: ver can_be_section.
+SECTION_FAMILIES = frozenset({"bowed", "woodwind", "brass"})
 POLYPHONIC_INSTRUMENTS = frozenset({"choir"})
 
 # Motores de notas (TRN-02, TRN-03). Cada uno corre en su entorno: Basic Pitch y SwiftF0 en engines/pitch (CPU),
@@ -47,6 +50,11 @@ TRANSKUN = "transkun"
 # ("Umbral de presencia (TRN-07)"). Las maderas (la flauta sale una octava abajo con SwiftF0), la armónica (sin medir)
 # y el resto siguen con Basic Pitch. Transkun queda solo para el piano, en su propia etapa (piano-stem).
 ENGINE_BY_FAMILY = {"voice": SWIFT_F0, "bass": SWIFT_F0, "brass": SWIFT_F0, "bowed": SWIFT_F0}
+# Fichas que no siguen el motor de su familia. Los saxos son maderas, pero en URMP SwiftF0 les da nota F1 de 0,895
+# contra 0,772 de Basic Pitch (que parte las notas largas y suma armónicos): ver docs/app.md, "Vientos y violín de
+# una obra de funk".
+SAXOPHONE_INSTRUMENTS = frozenset({"soprano-sax", "alto-sax", "tenor-sax", "baritone-sax"})
+ENGINE_BY_INSTRUMENT = dict.fromkeys(SAXOPHONE_INSTRUMENTS, SWIFT_F0)
 DEFAULT_ENGINE = BASIC_PITCH
 ENGINE_RESOURCES = {TRANSKUN: Resource.GPU}
 
@@ -113,13 +121,31 @@ def transcription_family(instrument: Instrument) -> str:
 
 
 def transcription_engine(instrument: Instrument) -> str | None:
-    """El motor que transcribe una ficha (ENGINE_BY_FAMILY), `drum-hits` en la batería o None si no tiene cómo.
+    """El motor que transcribe una ficha (ENGINE_BY_INSTRUMENT, si no ENGINE_BY_FAMILY), `drum-hits` en la batería o
+    None si no tiene cómo.
     SwiftF0 sigue una sola altura: en una ficha polifónica de su familia (el coro) va Basic Pitch."""
     mode = transcription_mode(instrument)
     if mode is None or mode == DRUM_HITS:
         return mode
-    engine = ENGINE_BY_FAMILY.get(transcription_family(instrument), DEFAULT_ENGINE)
+    engine = ENGINE_BY_INSTRUMENT.get(instrument.id) or ENGINE_BY_FAMILY.get(transcription_family(instrument),
+                                                                          DEFAULT_ENGINE)
     return DEFAULT_ENGINE if engine == SWIFT_F0 and mode != MONOPHONIC else engine
+
+
+def can_be_section(instrument: Instrument, track: str) -> bool:
+    """Si la pista puede ser una sección de varias voces aunque su ficha sea monofónica: las cabezas curadas de las
+    familias de SECTION_FAMILIES (el violín de una obra de funk son varios violines). Su motor mide la polifonía
+    (zapada.section_polyphony) antes de transcribir."""
+    return (is_curated_unit(track) and transcription_mode(instrument) == MONOPHONIC
+            and transcription_family(instrument) in SECTION_FAMILIES)
+
+
+def section_mode(mode: str, polyphony: float | None, engine: str) -> str:
+    """El modo de una pista con su polifonía medida: una sección va con varias voces, salvo con SwiftF0, que sigue
+    una sola altura."""
+    if mode == MONOPHONIC and polyphony is not None and is_section(polyphony) and engine != SWIFT_F0:
+        return POLYPHONIC
+    return mode
 
 
 def available_engines(instrument: Instrument) -> list[str]:

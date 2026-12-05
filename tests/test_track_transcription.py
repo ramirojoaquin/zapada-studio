@@ -19,11 +19,12 @@ from zapada.notes_io import read_midi_file
 from zapada.instruments.catalog import load_catalog
 from zapada.pitch_curve import build_pitch_curve, frame_pitches, limit_curve
 from zapada.progress import PREFIX, ProgressReporter
+from zapada.section_polyphony import SECTION_POLYPHONY
 from zapada.stems import StemEntry, StemsManifest, write_manifest
 from zapada.track_notes import (backup_track_outputs, build_arguments, read_tracks_manifest, record_track,
                                 track_argument, transcription_mode)
 from zapada.note_choices import reduce_to_one_voice
-from zapada.track_transcription import (EngineRequest, filter_range, transcribe_track,
+from zapada.track_transcription import (EngineRequest, engine_command, filter_range, transcribe_track,
                                         velocity_from_amplitude)
 from zapada.work import WorkPaths
 
@@ -82,11 +83,13 @@ ENGINE_VERSIONS = {"basic-pitch": "0.4.0", "swift-f0": "0.3.0", "transkun": "2.0
 
 
 class FakeEngine:
-    """Hace de motor de notas: informa sus pasos y devuelve eventos fijos."""
+    """Hace de motor de notas: informa sus pasos y devuelve eventos fijos. Con `polyphony`, cuando se le pide medir si
+    la pista es una sección, la informa y, si lo es, responde como Basic Pitch."""
 
-    def __init__(self, events: list[dict], curve: dict | None = None) -> None:
+    def __init__(self, events: list[dict], curve: dict | None = None, polyphony: float | None = None) -> None:
         self.events = events
         self.curve = curve
+        self.polyphony = polyphony
         self.calls: list[tuple[Path, bool]] = []
         self.requests: list[EngineRequest] = []
 
@@ -96,7 +99,12 @@ class FakeEngine:
         for step in ("load-model", "read-audio", "transcribe", "find-notes"):
             reporter.start(step)
             reporter.done(step)
-        payload = {"engine": request.engine, "engine_version": ENGINE_VERSIONS[request.engine], "events": self.events}
+        engine = request.engine
+        payload = {}
+        if request.checks_section and self.polyphony is not None:
+            engine = "basic-pitch" if self.polyphony >= SECTION_POLYPHONY else engine
+            payload["polyphony"] = self.polyphony
+        payload |= {"engine": engine, "engine_version": ENGINE_VERSIONS[engine], "events": self.events}
         if request.has_curve:
             payload["pitch_curve"] = self.curve
         return payload
@@ -395,6 +403,84 @@ def test_a_curated_unit_of_other_is_transcribed_from_its_file_and_keeps_its_orig
     document = json.loads(paths.notes_file("track-other-saxophone").read_text(encoding="utf-8"))
     assert document["source"] == "track-other-saxophone" and [note["pitch"] for note in document["notes"]] == [62]
     assert paths.midi_file("track-other-saxophone").is_file()
+
+
+def transcribe_section_unit(tmp_path, polyphony: float, engine: str | None = None,
+                            fake: FakeEngine | None = None) -> tuple[WorkPaths, FakeEngine, dict]:
+    """El saxo curado de la obra de prueba (ficha monofónica de vientos) con 2 voces a la vez y la polifonía dada."""
+    paths = WorkPaths(tmp_path / "obra")
+    if fake is None:
+        paths = make_work(paths.root, {"other": -20.0})
+        write_curation(paths, seconds=0.2, with_question=False)
+        fake = FakeEngine([raw(62, 0.0, 0.8), raw(66, 0.0, 0.8), raw(64, 1.0, 1.8), raw(69, 1.0, 1.8)],
+                          polyphony=polyphony)
+        write_played(paths.stems_dir / "heads" / "other" / "saxophone.flac", fake.events, seconds=2.0)
+    fake.polyphony = polyphony
+    entry = transcribe_track(paths.root, "other/saxophone", "alto-sax", ProgressReporter(io.StringIO()), fake, engine)
+    return paths, fake, entry
+
+
+def test_a_curated_head_measured_as_a_section_keeps_its_voices_with_basic_pitch(tmp_path):
+    _, engine, entry = transcribe_section_unit(tmp_path, 0.8)
+    assert engine.requests[0].engine == "swift-f0" and engine.requests[0].checks_section
+    assert entry["mode"] == "polyphonic" and entry["engine"] == "basic-pitch"
+    assert entry["recommended_engine"] == "basic-pitch" and entry["polyphony"] == 0.8
+    assert entry["notes"] == 4
+
+
+def test_a_curated_head_measured_as_a_solo_line_stays_on_swift_f0_with_one_voice(tmp_path):
+    _, engine, entry = transcribe_section_unit(tmp_path, 0.1)
+    assert engine.requests[0].checks_section
+    assert entry["mode"] == "monophonic" and entry["engine"] == "swift-f0"
+    assert entry["recommended_engine"] == "swift-f0" and entry["polyphony"] == 0.1
+    assert entry["notes"] == 2
+
+
+def test_asking_for_swift_f0_on_a_section_gives_one_voice_and_keeps_the_measure(tmp_path):
+    paths, fake, _ = transcribe_section_unit(tmp_path, 0.8)
+    _, _, entry = transcribe_section_unit(tmp_path, 0.8, "swift-f0", fake)
+    assert not fake.requests[-1].checks_section
+    assert entry["mode"] == "monophonic" and entry["engine"] == "swift-f0" and entry["notes"] == 2
+    assert entry["recommended_engine"] == "basic-pitch" and entry["polyphony"] == 0.8
+    assert set(entry["candidates"]) == {"basic-pitch", "swift-f0"}
+    assert read_tracks_manifest(paths)["tracks"]["other/saxophone"] == entry
+
+
+def test_a_stem_is_never_measured_as_a_section(tmp_path):
+    paths = make_work(tmp_path / "obra", {"bass": -20.0})
+    engine = FakeEngine([raw(40, 0.0, 1.0)], polyphony=0.9)
+    write_played(paths.stems_dir / "bass.flac", engine.events)
+    entry = transcribe_track(paths.root, "bass", "bass-4-string", ProgressReporter(io.StringIO()), engine)
+    assert not engine.requests[0].checks_section
+    assert entry["mode"] == "monophonic" and "polyphony" not in entry
+
+
+def test_the_section_check_reaches_the_pitch_engine_command(tmp_path):
+    request = EngineRequest("swift-f0", tmp_path / "a.flac", tmp_path / "out.json", 55, 100, False, True)
+    _, command = engine_command(request)
+    assert "--section-check" in command
+    _, command = engine_command(EngineRequest("swift-f0", tmp_path / "a.flac", tmp_path / "out.json", 55, 100, False))
+    assert "--section-check" not in command
+
+
+@pytest.mark.skipif(not (track_transcription.PITCH_ENGINE_DIR / ".venv" / "bin" / "python").is_file(),
+                    reason="engines/pitch no está instalado")
+@pytest.mark.parametrize("frequencies, engine, is_section", [
+    ((220.0,), "swift-f0", False),
+    ((220.0, 277.18), "basic-pitch", True),
+])
+def test_the_real_engine_measures_a_section_and_picks_basic_pitch_for_it(tmp_path, frequencies, engine, is_section):
+    seconds = 3.0
+    t = np.arange(int(seconds * RATE)) / RATE
+    tone = sum(0.2 * np.sin(2 * np.pi * frequency * t) for frequency in frequencies)
+    audio = tmp_path / "tono.flac"
+    soundfile.write(str(audio), tone.astype(np.float32), RATE)
+    request = EngineRequest("swift-f0", audio, tmp_path / "out.json", 45, 81, False, True)
+    payload = track_transcription.run_note_engine(request, ProgressReporter(io.StringIO()))
+    assert payload["engine"] == engine
+    assert (payload["polyphony"] >= SECTION_POLYPHONY) == is_section
+    pitches = {event["pitch"] for event in payload["events"]}
+    assert 57 in pitches and (61 in pitches) == is_section
 
 
 def test_a_stem_and_the_drums_record_their_origin_too(tmp_path):

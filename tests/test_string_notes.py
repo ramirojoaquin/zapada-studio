@@ -81,10 +81,43 @@ def test_el_violin_lee_la_melodia_con_posicion_y_dedo_y_corre_la_octava():
     assert set(fixed.hand_positions.tolist()) <= {0, 3}
 
 
-def test_un_acorde_en_el_violin_toca_la_nota_mas_aguda():
+def test_un_acorde_en_el_violin_toca_la_nota_mas_aguda_y_una_doble_cuerda_en_la_cuerda_vecina():
     violin = CATALOG.get("violin")
-    notes = build_bowed_notes(np.zeros(3), np.ones(3), np.array([62, 66, 69]), violin, 0)
-    assert len(notes) == 1 and int(notes.pitches[0]) == 69 and notes.dropped == 2
+    # La4 al aire en la cuerda de la; el fa#4 cae en la de re con la mano en 1.ª posición; el re4 no entra.
+    notes = build_bowed_notes(np.array([0.0, 0.02, 0.01]), np.ones(3), np.array([62, 66, 69]), violin, 0)
+    assert notes.pitches.tolist() == [69, 66] and notes.dropped == 1
+    assert notes.strings.tolist() == [2, 1] and notes.fingers.tolist() == [0, 2]
+    assert notes.starts.tolist() == [0.0, 0.0] and notes.event_count == 1
+    assert notes.event_notes(0)[0] == 0
+
+
+def test_la_doble_cuerda_va_con_la_mano_de_la_nota_de_arriba_y_no_dura_mas_que_ella():
+    violin = CATALOG.get("violin")
+    # Mi5 al aire y si4 con el dedo 1 en la cuerda de la (1.ª posición): doble cuerda, cortada donde termina el mi5.
+    notes = build_bowed_notes(np.zeros(2), np.array([0.8, 2.0]), np.array([76, 71]), violin, 0)
+    assert notes.pitches.tolist() == [76, 71] and notes.ends.tolist() == [0.8, 0.8]
+    # Do#5 con el dedo 2 en la cuerda de la: el la#4 en la cuerda de re pide la 2.ª posición y no se toca.
+    notes = build_bowed_notes(np.zeros(2), np.ones(2), np.array([73, 70]), violin, 0)
+    assert notes.pitches.tolist() == [73] and notes.dropped == 1
+
+
+def test_una_voz_que_entra_debajo_de_una_nota_mas_aguda_que_sigue_sonando_no_se_toca():
+    violin = CATALOG.get("violin")
+    # El mi5 suena de 0 a 2 s; el la4 entra en 0,5 s debajo de él y no se toca; el sol5 entra en 1 s y corta el mi5.
+    notes = build_bowed_notes(np.array([0.0, 0.5, 1.0]), np.array([2.0, 1.5, 3.0]), np.array([76, 69, 79]),
+                              violin, 0)
+    assert notes.pitches.tolist() == [76, 79] and notes.dropped == 1
+    assert notes.ends.tolist() == [1.0, 3.0]
+
+
+def test_cada_ataque_del_violin_empieza_en_su_primera_nota_y_no_se_junta_con_el_siguiente():
+    violin = CATALOG.get("violin")
+    # El re4 y el la4 son un ataque (el la4 entra 25 ms después); el re5 entra 40 ms después del re4, a 15 ms del la4.
+    notes = build_bowed_notes(np.array([0.0, 0.025, 0.04]), np.array([1.0, 1.0, 1.0]), np.array([62, 69, 74]),
+                              violin, 0)
+    assert notes.pitches.tolist() == [69, 62, 74]
+    assert notes.starts.tolist() == [0.0, 0.0, 0.04]
+    assert notes.event_first.tolist() == [0, 2, 3]
 
 
 def test_el_rasgueo_baja_en_las_corcheas_pares_y_sube_en_las_impares():

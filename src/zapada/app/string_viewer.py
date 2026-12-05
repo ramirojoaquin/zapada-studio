@@ -54,6 +54,7 @@ OPEN_COLUMN = 46  # a la izquierda de la cejuela: la ficha de cada cuerda al air
 OPEN_CHIP_RADIUS = 11
 FRET_NUMBER_HEIGHT = 22
 PANEL_WIDTH = 250
+LANE_ROW_SPACING = 28.0  # entre la nota de la línea y su doble cuerda en el carril de notas
 PANEL_GAP = 24
 MIN_PANEL_WIDTH = 760  # más angosto, el panel no entra y queda solo el diapasón con su carril
 MIN_FULL_HEIGHT = 250  # más bajo, el visor pasa solo a compacto
@@ -421,7 +422,8 @@ class StringViewerScene:
             events = notes.upcoming_events(now, 1)
             return [index for event in events for index in notes.event_notes(event)]
         events = notes.upcoming_events(now, UPCOMING_NOTES)
-        # Del bajo, la nota más grave de cada ataque; de las frotadas, la única.
+        # Del bajo, la nota más grave de cada ataque; de las frotadas, la de la línea (va primera, antes de su doble
+        # cuerda).
         return [notes.event_notes(event)[0] for event in events]
 
     def _context_chord(self, now: float, sounding: np.ndarray) -> ChordReading | None:
@@ -756,6 +758,11 @@ class StringViewerScene:
         midi = int(notes.pitches[index])
         self._big.add_text(batch, note_name(midi), left, top + 40, theme.TEXT, ratio)
         self._caption.add_text(batch, self._place_text(index), left, top + 64, theme.TEXT_MUTED, ratio)
+        if self.is_bowed and len(sounding) > 1:
+            partner = int(sounding[1])
+            text = translate("StringViewer", "Double stop {note}: {place}").format(
+                note=note_name(int(notes.pitches[partner])), place=self._place_text(partner))
+            self._caption.add_text(batch, text, left, top + 84, theme.TEXT_MUTED, ratio)
         if self.kind == BASS_KIND:
             self._title.add_text(batch, translate("StringViewer", "CHORD"), left, top + 104, theme.TEXT_FAINT, ratio)
             if chord is not None:
@@ -944,9 +951,10 @@ class StringViewerScene:
     def _paint_note_lane(self, batch: QuadBatch, lane: QRectF, now: float, start: float, end: float,
                          seconds_to_x: float, ratio: float) -> None:
         notes = self.scene.notes
-        y = lane.top() + 22 + (lane.height() - 22) / 2
+        middle = lane.top() + 22 + (lane.height() - 22) / 2
         boxes = LaneBoxes(self.color, theme.SURFACE_RAISED, 6.0)
         for index in self._visible_notes(start, end):
+            y = middle + self._lane_row_offset(int(index))
             note_start, note_end = float(notes.starts[index]), float(notes.ends[index])
             x0 = lane.left() + (note_start - start) * seconds_to_x
             x1 = lane.left() + (note_end - start) * seconds_to_x
@@ -964,6 +972,15 @@ class StringViewerScene:
             boxes.add_box(x0, y - 13, box, 26, is_sounding)
             boxes.add_label(label, x0 + TAB_NOTE_PADDING, y + 4.5, ink)
         boxes.paint(batch, self._dot, ratio)
+
+    def _lane_row_offset(self, index: int) -> float:
+        """Las frotadas apilan la doble cuerda debajo de la nota de la línea; el bajo va en una sola fila."""
+        if not self.is_bowed:
+            return 0.0
+        notes = self.scene.notes
+        event = int(np.searchsorted(notes.event_first, index, side="right")) - 1
+        size = int(notes.event_first[event + 1] - notes.event_first[event])
+        return (index - int(notes.event_first[event]) - (size - 1) / 2) * LANE_ROW_SPACING
 
     @staticmethod
     def _centered(atlas: TextAtlas, batch: QuadBatch, text: str, x: float, baseline: float, color: QColor,
