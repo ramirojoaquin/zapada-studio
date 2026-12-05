@@ -7,6 +7,7 @@ deshabilitado hasta que exista el motor de visores.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import replace
 
 from PySide6.QtCore import QEvent, QPoint, QRectF, QSize, Qt, Signal
@@ -97,16 +98,16 @@ class PlayAlongControl(QWidget):
         layout.addWidget(self.switch)
         layout.addWidget(self.part_button)
         self._state = MixState()
-        self._part_name = ""
+        self._part_name: Callable[[], str] = str
         self.switch.toggled.connect(self.enabled_toggled)
         self.part_button.clicked.connect(self.panel_requested)
         bind_call(self, self._retranslate)
         enable_reset_on_right_click(self.switch, lambda: self.switch.setChecked(False) if self.switch.isChecked()
                                     else None, lambda: self.tr("off"))
 
-    def apply(self, state: MixState, part_name: str, part_icon: QIcon | None = None) -> None:
-        """El estado de Yo toco con el nombre de la parte y su ícono (el de una unidad curada; si no, el de la
-        pista)."""
+    def apply(self, state: MixState, part_name: Callable[[], str], part_icon: QIcon | None = None) -> None:
+        """El estado de Yo toco con el nombre de la parte (una función que lo arma en el idioma vigente, para que el
+        botón lo rehaga al cambiar el idioma) y su ícono (el de una unidad curada; si no, el de la pista)."""
         self._state = state
         self._part_name = part_name
         self.switch.blockSignals(True)
@@ -125,10 +126,10 @@ class PlayAlongControl(QWidget):
         if state.your_part.track is None:
             text = self.tr("Choose my part")
         elif state.your_part.mode == PartMode.GUIDE:
-            text = self.tr("{part}: guide {percent} %").format(part=self._part_name,
+            text = self.tr("{part}: guide {percent} %").format(part=self._part_name(),
                                                                  percent=state.your_part.guide_percent)
         else:
-            text = self.tr("{part}: muted").format(part=self._part_name)
+            text = self.tr("{part}: muted").format(part=self._part_name())
         self.part_button.setText(text)
         self.part_button.setToolTip(self.tr("Choose which part you play and how it sounds  (Y turns it on or off)"))
         self.switch.setToolTip(self.tr("Play along: your part goes quiet so you can play it  (Y)"))

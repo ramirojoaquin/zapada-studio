@@ -679,6 +679,25 @@ def test_spanish_texts(qtbot, window, tmp_path):
     assert panel(window).rows["drums"].detail_label.text() == "6 piezas"
 
 
+def test_the_play_along_button_names_the_part_in_the_current_language(qtbot, window, tmp_path):
+    """El botón de Yo toco nombra la parte en el idioma vigente, también si el idioma cambia con la obra abierta: el
+    nombre de la pista y el del instrumento elegido se rehacen igual que el resto del texto."""
+    saved = MixState(your_part=YourPart("lead_vocals", PartMode.MUTED, 20, None), is_your_part_enabled=True)
+    open_work(qtbot, window, make_band_work(tmp_path / "banda", mix=saved))
+    control = mix(window).control
+    assert control.part_button.text() == "Lead vocals: muted"
+    install_language("es")
+    assert control.part_button.text() == "Voz principal: silenciada"
+    click(control.part_button)
+    popover = mix(window).popover
+    QTest.keyClicks(popover.search, "saxo")
+    click(popover.option("instrument:alto-sax"))
+    popover.hide()
+    assert control.part_button.text() == "Saxo alto: silenciada"
+    install_language("en")
+    assert control.part_button.text() == "Alto saxophone: muted"
+
+
 # Deshacer y rehacer del mezclador (TRK-04)
 
 

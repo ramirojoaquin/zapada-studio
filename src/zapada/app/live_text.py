@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TypeAlias
 
-from PySide6.QtCore import QCoreApplication, QObject
+from PySide6.QtCore import QCoreApplication, QObject, Slot
 
 from zapada.app.i18n import notifier
 
@@ -26,11 +26,17 @@ def translate(context: str, text: str, disambiguation: str | None = None) -> str
 
 
 class _Binding(QObject):
+    """El slot va declarado con @Slot: conectar un método sin declarar hace que PySide le arme a cada instancia su
+    propio metaobjeto dinámico (`__METAOBJECT__` en el __dict__ del envoltorio). Con miles de estos objetos creados y
+    destruidos por deleteLater (las filas del menú Parte se rehacen en cada actualización), ese camino terminaba en
+    un envoltorio liberado que Shiboken seguía teniendo registrado, y el destructor de Qt lo tocaba: segfault."""
+
     def __init__(self, owner: QObject, apply: Callable[[], None]) -> None:
         super().__init__(owner)
         self._apply = apply
         notifier.changed.connect(self.reapply)
 
+    @Slot()
     def reapply(self) -> None:
         self._apply()
 

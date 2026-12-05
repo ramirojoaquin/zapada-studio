@@ -6,6 +6,9 @@ import pytest
 
 from zapada.instruments.catalog import DATA_DIRECTORY, load_catalog
 from zapada.instruments.model import FAMILIES, InstrumentDataError, TRANSPOSITION_VALUES
+from zapada.instruments.notes import parse_note
+from zapada.multitrack import DRAWING_GUITAR, DRAWING_MELODIC, instrument_drawing
+from zapada.track_transcription import filter_range
 
 CATALOG = load_catalog()
 
@@ -122,3 +125,25 @@ def test_el_gatillo_del_corno_doble_solo_va_en_un_metal_con_pistones(tmp_path):
 def test_el_corno_doble_tiene_su_gatillo_en_la_ficha():
     horn = CATALOG.get("french-horn")
     assert horn.trigger_base is not None and horn.harmonic_base is not None
+
+
+@pytest.mark.parametrize(("instrument_id", "lowest", "standard_lowest", "drawing"), [
+    ("guitar", "D2", "E2", DRAWING_GUITAR), ("guitar-12-string", "D2", "E2", DRAWING_GUITAR),
+    ("guitar-7-string", "A1", "B1", DRAWING_MELODIC), ("bass-4-string", "D1", "E1", DRAWING_MELODIC),
+    ("fretless-bass", "D1", "E1", DRAWING_MELODIC), ("bass-5-string", "A0", "B0", DRAWING_MELODIC),
+    ("bass-6-string", "A0", "B0", DRAWING_MELODIC),
+])
+def test_las_cuerdas_graves_admiten_un_tono_abajo_sin_cambiar_la_afinacion_estandar(
+        instrument_id, lowest, standard_lowest, drawing):
+    """Una guitarra en Drop D o un bajo con el Re grave tocan un tono abajo de su cuerda más grave estándar: el rango
+    lo admite (la transcripción no descarta esas notas), la primera afinación (la que muestran los visores) sigue
+    siendo la estándar y el carril de la guitarra se sigue dibujando como guitarra."""
+    instrument = CATALOG.get(instrument_id)
+    assert instrument.range_low == parse_note(lowest)
+    assert instrument.tunings[0].name == "Estándar" and min(instrument.strings) == parse_note(standard_lowest)
+    assert all(min(tuning.strings) >= instrument.range_low for tuning in instrument.tunings)
+    notes = [{"pitch": instrument.range_low, "start": 0.0, "end": 1.0, "velocity": 80},
+             {"pitch": instrument.range_low - 1, "start": 1.0, "end": 2.0, "velocity": 80}]
+    kept, dropped = filter_range(notes, instrument.range_low, instrument.range_high)
+    assert [note["pitch"] for note in kept] == [instrument.range_low] and dropped == 1
+    assert instrument_drawing(instrument_id) == drawing

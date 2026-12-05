@@ -7,6 +7,7 @@ obra.json (decisión 15): la interfaz le pide cada cambio por su API y se redibu
 from __future__ import annotations
 
 import dataclasses
+import functools
 from typing import Protocol
 
 from PySide6.QtCore import QObject, QSize, Qt, Signal, SignalInstance
@@ -134,6 +135,19 @@ class WorkChips(QWidget):
         self.notes_chip.setToolTip(self.tr("Tracks with transcribed notes"))
         self.score_chip.setText(self.tr("Score"))
         self.score_chip.setToolTip(self.tr("Show the staff"))
+
+
+def your_part_name(tree: tuple[TrackNode, ...], track: str | None, instrument: str | None) -> str:
+    """El nombre de la parte de Yo toco en el idioma vigente: el instrumento elegido si no tiene pista propia; una
+    unidad curada, con su nombre aunque lleve su instrumento sugerido. El encabezado lo vuelve a pedir al cambiar el
+    idioma."""
+    if track is None:
+        return ""
+    node = find_node(tree, track)
+    if instrument is not None and instrument != track and (node is None or node.unit is None):
+        return next((instrument_name(item.id, item.name) for item in load_catalog() if item.id == instrument),
+                    track_label(track))
+    return part_label(tree, track)
 
 
 class MixSection(QObject):
@@ -278,23 +292,10 @@ class MixSection(QObject):
         self.panel.apply_state(state)
         self.panel.set_original_active(self.player.is_original_active())
         node = find_node(self.tree, state.your_part.track) if state.your_part.track is not None else None
-        self.control.apply(state, self.part_name(state),
+        self.control.apply(state, functools.partial(your_part_name, self.tree, state.your_part.track, state.your_part.instrument),
                            node_icon(node) if node is not None and node.unit is not None else None)
         self.popover.apply(state)
         self.state_changed.emit()
-
-    def part_name(self, state: MixState) -> str:
-        """El nombre de la parte en el encabezado: el instrumento elegido si no tiene pista propia; una unidad curada,
-        con su nombre aunque lleve su instrumento sugerido."""
-        track = state.your_part.track
-        if track is None:
-            return ""
-        instrument = state.your_part.instrument
-        node = find_node(self.tree, track)
-        if instrument is not None and instrument != track and (node is None or node.unit is None):
-            return next((instrument_name(item.id, item.name) for item in load_catalog() if item.id == instrument),
-                        track_label(track))
-        return part_label(self.tree, track)
 
     # Curación de Otros (MEGA-10, MEGA-11, MEGA-14)
 
@@ -351,7 +352,7 @@ class MixSection(QObject):
             return
         state = self.player.mix_state()
         if is_enabled and state.your_part.track is None:
-            self.control.apply(state, "")
+            self.control.apply(state, functools.partial(your_part_name, self.tree, state.your_part.track, state.your_part.instrument))
             self.show_panel()
             return
         self.player.set_play_along(is_enabled)
