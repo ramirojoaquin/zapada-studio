@@ -14,6 +14,7 @@ from zapada.instrument_sounds import (FAMILY_SOUNDS, INSTRUMENT_SOUNDS, PERCUSSI
                                       instrument_sound, resolve_sound)
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.model import FAMILIES
+from zapada.mix_state import CuratedMix, MixState, PartMode, TrackSettings, YourPart, part_gains, part_pans
 from zapada.notes_io import PERCUSSION_CHANNEL, write_notes_file
 from zapada.soundfont import PEAK_TARGET, find_sfizz_render, find_soundfont_file
 from zapada.stems import StemEntry, StemsManifest, write_manifest
@@ -168,3 +169,49 @@ def test_an_installed_sfz_renders_the_part_with_sfizz(tmp_path, monkeypatch):
     rendered = part_audio.render_parts(tmp_path, ["bass"])["bass"]
     samples, rate = soundfile.read(rendered)
     assert rate == RATE and numpy.abs(samples).max() > 0.01
+
+
+REFINED = ("vocals", "lead_vocals", "backing_vocals", "drums", "kick", "snare", "toms", "hi_hat", "ride", "crash",
+           "bass", "piano", "other")
+STRINGS = CuratedMix(parents={"other/bowed_strings": "other", "other/violin": "other/bowed_strings",
+                              "other/wind": "other"},
+                     subdivided_by_default=frozenset({"other/bowed_strings"}))
+PARTS = ("lead_vocals", "drums", "bass", "piano", "other/violin", "other/wind")
+
+
+def sounding(state: MixState) -> set[str]:
+    return {name for name, gain in part_gains(state, REFINED, PARTS, STRINGS).items() if gain}
+
+
+def test_part_gains_follow_mute_solo_volume_and_your_part_of_each_lane():
+    state = MixState()
+    assert part_gains(state, REFINED, PARTS, STRINGS) == dict.fromkeys(PARTS, 1.0)
+    state.tracks["bass"] = TrackSettings(is_soloed=True)
+    assert sounding(state) == {"bass"}
+    state.tracks["bass"] = TrackSettings()
+    state.tracks["kick"] = TrackSettings(is_soloed=True)
+    assert sounding(state) == {"drums"}
+    state.tracks["kick"] = TrackSettings(is_muted=True)
+    assert part_gains(state, REFINED, PARTS, STRINGS)["drums"] == 1.0
+    state.tracks["kick"] = TrackSettings()
+    state.tracks["vocals"] = TrackSettings(volume_percent=50)
+    state.tracks["lead_vocals"] = TrackSettings(volume_percent=50)
+    state.tracks["other/bowed_strings"] = TrackSettings(volume_percent=50)
+    state.tracks["other/wind"] = TrackSettings(is_muted=True)
+    gains = part_gains(state, REFINED, PARTS, STRINGS)
+    assert (gains["lead_vocals"], gains["other/violin"], gains["other/wind"]) == (0.25, 0.5, 0.0)
+    state.tracks["other/violin"] = TrackSettings(is_soloed=True)
+    assert sounding(state) == {"other/violin"}
+    state = MixState(is_your_part_enabled=True, your_part=YourPart(track="piano", mode=PartMode.MUTED))
+    assert part_gains(state, REFINED, PARTS, STRINGS)["piano"] == 0.0
+    assert part_gains(MixState(), REFINED, ("unknown",), STRINGS) == {"unknown": 0.0}
+
+
+def test_part_pans_are_the_pans_of_each_lane():
+    state = MixState()
+    state.tracks["vocals"] = TrackSettings(pan_percent=-20)
+    state.tracks["lead_vocals"] = TrackSettings(pan_percent=-30)
+    state.tracks["other/violin"] = TrackSettings(pan_percent=40)
+    pans = part_pans(state, REFINED, PARTS, STRINGS)
+    assert pans["lead_vocals"] == pytest.approx(-0.5) and pans["other/violin"] == pytest.approx(0.4)
+    assert pans["bass"] == 0.0

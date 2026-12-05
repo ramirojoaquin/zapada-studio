@@ -30,10 +30,10 @@ from zapada.curated_tracks import CuratedTracks, read_curated_tracks, record_cur
 from zapada.mix_proxy import STAGE_ID as MIX_PROXY_STAGE, build_arguments, mix_source_paths, proxy_key
 from zapada.mix_state import (
     GUIDE_SLIDER, MAX_GUIDE_PERCENT, MAX_PAN_PERCENT, MIN_GUIDE_PERCENT, NO_CURATION, MixHistory, MixPreset, MixState, PartMode,
-    apply_preset, is_original_mix, load_mix_state, meter_gains, save_mix_state, source_gains,
-    pan_slider, source_pans, volume_slider, VOLUME_DECIMALS,
+    apply_preset, is_original_mix, load_mix_state, meter_gains, part_gains, part_pans, part_term, save_mix_state,
+    source_gains, pan_slider, source_pans, volume_slider, VOLUME_DECIMALS,
 )
-from zapada.stems import OTHERS_STEM, StemsManifest, read_manifest_or_none
+from zapada.stems import OTHERS_STEM, StemsManifest, present_children, read_manifest_or_none
 from zapada.work import WorkPaths, legacy_mix_proxies, mix_proxies, mix_proxy_path
 
 logger = logging.getLogger(__name__)
@@ -300,6 +300,9 @@ class PlayerController(QObject):
         self._mix_state = MixState()
         self._mix_history = MixHistory()
         self._is_mix_loaded = False
+        # Audio MIDI de cada parte (zapada.part_audio): el que hay y el que ya tiene el proceso del mezclador.
+        self._part_renders: dict[str, Path] = {}
+        self._sent_part_renders: dict[str, Path] = {}
         self._mix_restarts: list[float] = []
         self.is_mix_sounding = False
         self._is_switching_to_original = False
@@ -653,13 +656,18 @@ class PlayerController(QObject):
 
     def set_mix_balance(self, balance: float) -> None:
         self.mix_balance = max(0.0, min(1.0, balance))
-        if self.is_live_piano_ready():
+        if self.is_part_midi_wanted():
+            self._send_mixer_gains()
+            self._update_mix_engine()
+        elif self.is_live_piano_ready():
             self._apply_levels()
             self._update_mix_engine()
         elif self.listening_mode == ListeningMode.BOTH:
             self.apply_listening_mode()
 
     def apply_listening_mode(self) -> None:
+        if self._sent_part_renders:
+            self._send_mixer_gains()
         if self.is_live_piano_ready():
             self._apply_live_listening()
             return
@@ -698,8 +706,9 @@ class PlayerController(QObject):
         self.listening_changed.emit()
 
     def listening_gains(self) -> tuple[float, float]:
-        """Ganancia vigente del audio de mpv y del piano en vivo (0 si no está listo)."""
-        if not self.is_live_piano_ready():
+        """Ganancia vigente del audio de mpv (o de la mezcla) y del piano en vivo (0 si no está listo). Con el audio
+        MIDI de las partes en el mezclador, la mezcla lleva todo y el piano en vivo calla."""
+        if not self.is_live_piano_ready() or self.is_part_midi_wanted():
             return 1.0, 0.0
         return listening_gains(self.listening_mode, self.mix_balance, self.has_recording)
 
@@ -766,10 +775,52 @@ class PlayerController(QObject):
 
     def _send_mix_load(self, manifest: StemsManifest) -> None:
         """Manda al mezclador las pistas de la obra abierta con la mezcla y la velocidad de ahora."""
-        self.track_mixer.send("load", mix_source_paths(self._mix_paths, manifest, self._curated),
-                              manifest.sample_rate, self._source_gains(),
+        self._sent_part_renders = dict(self._part_renders)
+        self.track_mixer.send("load", self._mixer_sources(manifest), manifest.sample_rate, self._mixer_gains(),
                               (self.independent_speed_percent / 100, self.transpose_semitones, self.is_coupled),
-                              self._meter_gains(), self._source_pans())
+                              self._mixer_meter_gains(), self._mixer_pans())
+
+    def _mixer_sources(self, manifest: StemsManifest) -> dict[str, str]:
+        """Los archivos del mezclador: las pistas separadas y curadas y el audio MIDI de cada parte."""
+        sources = mix_source_paths(self._mix_paths, manifest, self._curated)
+        sources.update({part_term(track): str(path) for track, path in self._sent_part_renders.items()})
+        return sources
+
+    def _send_mixer_sources(self) -> None:
+        manifest = read_manifest_or_none(self._mix_paths.stems_manifest_file)
+        if manifest is None:
+            return
+        self._sent_part_renders = dict(self._part_renders)
+        self.track_mixer.send("sources", self._mixer_sources(manifest), self._mixer_gains(),
+                              self._mixer_meter_gains(), self._mixer_pans())
+
+    def attach_part_renders(self, renders: dict[str, Path]) -> None:
+        """El audio MIDI de cada parte con el sonido de su ficha (zapada.part_audio, pista a archivo): en MIDI y en
+        Ambos suena en el mezclador con el M, S, volumen y paneo de su carril. Un diccionario vacío lo quita."""
+        renders = {track: Path(path) for track, path in renders.items() if track in self.mix_track_ids()}
+        if renders == self._part_renders:
+            return
+        self._part_renders = renders
+        if self._is_mix_loaded:
+            self._send_mixer_sources()
+            self._invalidate_stale_proxy()
+        self._apply_levels()
+        self._update_mix_engine()
+        self.listening_changed.emit()
+
+    def part_render_tracks(self) -> tuple[str, ...]:
+        """Las pistas cuyo audio MIDI tiene el mezclador."""
+        return tuple(self._part_renders)
+
+    def is_part_midi_wanted(self) -> bool:
+        """Lo que se escucha incluye el MIDI y hay audio MIDI de las partes: lo toca el mezclador, pista por pista."""
+        return bool(self._part_renders) and self.has_recording and self.listening_mode != ListeningMode.ORIGINAL
+
+    def _send_mixer_gains(self) -> None:
+        if not self._is_mix_loaded:
+            return
+        self.track_mixer.send("gains", self._mixer_gains(), self._mixer_meter_gains(), self._mixer_pans())
+        self._invalidate_stale_proxy()
 
     def _read_curation(self) -> None:
         """Lee la curación de Otros de la obra abierta (si tiene) y olvida el estado de las unidades que ya no existen.
@@ -813,6 +864,7 @@ class PlayerController(QObject):
             self.track_mixer.send("unload")
         self._is_mix_loaded = False
         self._active_proxy = None
+        self._part_renders, self._sent_part_renders = {}, {}
         self._mix_paths, self._work_id, self._stem_names = None, "", ()
         self._curated, self._curated_mix = None, NO_CURATION
         self._mix_state = MixState()
@@ -925,10 +977,8 @@ class PlayerController(QObject):
         changed, self._mix_state = self._mix_state, previous_state
         if self._is_mix_loaded and self._curated is not None and self._curated.source_files() != previous_sources:
             manifest = read_manifest_or_none(self._mix_paths.stems_manifest_file)
-            self.track_mixer.send("sources", mix_source_paths(self._mix_paths, manifest, self._curated),
-                                  source_gains(changed, self._stem_names, self._curated_mix),
-                                  meter_gains(changed, self._stem_names, self._curated_mix),
-                                  source_pans(changed, self._stem_names, self._curated_mix))
+            self.track_mixer.send("sources", self._mixer_sources(manifest), self._mixer_gains(changed),
+                                  self._mixer_meter_gains(changed), self._mixer_pans(changed))
         self.curation_changed.emit()
         if changed == self._mix_state:
             if self._is_mix_loaded:
@@ -986,9 +1036,7 @@ class PlayerController(QObject):
         self._mix_state = state
         if self._mix_paths is not None:
             self._save_timer.start()
-        if self._is_mix_loaded:
-            self.track_mixer.send("gains", self._source_gains(), self._meter_gains(), self._source_pans())
-            self._invalidate_stale_proxy()
+        self._send_mixer_gains()
         self._update_mix_engine()
         self.mix_state_changed.emit(state.copy())
 
@@ -1013,6 +1061,36 @@ class PlayerController(QObject):
     def _meter_gains(self) -> dict[str, float]:
         return meter_gains(self._mix_state, self._stem_names, self._curated_mix)
 
+    def _listening_shares(self) -> tuple[float, float]:
+        """Cuánto suenan las pistas grabadas y el audio MIDI de las partes en el mezclador."""
+        if not self.is_part_midi_wanted():
+            return 1.0, 0.0
+        return listening_gains(self.listening_mode, self.mix_balance, self.has_recording)
+
+    def _mixer_gains(self, state: MixState | None = None) -> dict[str, float]:
+        """Lo que manda el mezclador: las pistas grabadas con su parte de lo que se escucha y, en MIDI o Ambos, el
+        audio MIDI de cada parte con el M, S y volumen de su carril."""
+        state = self._mix_state if state is None else state
+        recorded_share, midi_share = self._listening_shares()
+        gains = {name: gain * recorded_share
+                 for name, gain in source_gains(state, self._stem_names, self._curated_mix).items()}
+        for track, gain in part_gains(state, self._stem_names, self._sent_part_renders, self._curated_mix).items():
+            gains[part_term(track)] = gain * midi_share
+        return gains
+
+    def _mixer_meter_gains(self, state: MixState | None = None) -> dict[str, float]:
+        state = self._mix_state if state is None else state
+        recorded_share = self._listening_shares()[0]
+        return {name: gain * recorded_share
+                for name, gain in meter_gains(state, self._stem_names, self._curated_mix).items()}
+
+    def _mixer_pans(self, state: MixState | None = None) -> dict[str, float]:
+        state = self._mix_state if state is None else state
+        pans = source_pans(state, self._stem_names, self._curated_mix)
+        for track, pan in part_pans(state, self._stem_names, self._sent_part_renders, self._curated_mix).items():
+            pans[part_term(track)] = pan
+        return pans
+
     def _save_mix_state(self) -> None:
         if self._mix_paths is None:
             return
@@ -1031,6 +1109,8 @@ class PlayerController(QObject):
             return
         self._is_mix_loaded = True
         self.track_mixer.send("loop", *self._mix_loop())
+        if self._sent_part_renders != self._part_renders:
+            self._send_mixer_sources()
         self._apply_levels()
         self._update_mix_engine()
 
@@ -1073,7 +1153,11 @@ class PlayerController(QObject):
         """Suena la mezcla cuando hay pistas cargadas, el estado no es "todo sonando" y lo que se escucha incluye la
         grabación. Sin el piano en vivo (el MIDI es el WAV que mezcla mpv) la mezcla solo reemplaza al original en
         el modo Original."""
-        if not self._is_mix_loaded or not self.has_recording or self.is_original_active():
+        if not self._is_mix_loaded or not self.has_recording:
+            return False
+        if self.is_part_midi_wanted():
+            return True
+        if self.is_original_active():
             return False
         if not self.is_live_piano_ready() and self.listening_mode != ListeningMode.ORIGINAL:
             return False
@@ -1138,11 +1222,20 @@ class PlayerController(QObject):
         if not self.is_mix_sounding or not self.clock.is_playing or self._is_waiting_for_restart:
             return
         self.clock.observe(seconds, stamp)
-        stereo = {name: tuple(levels.get(name, (0.0, 0.0))) for name in self.mix_track_ids()}
+        stereo = {name: self._track_level(levels, name) for name in self.mix_track_ids()}
+        for parent, children in present_children(self._stem_names).items() if self._sent_part_renders else ():
+            stereo[parent] = tuple(max(pair) for pair in zip(stereo[parent], *(stereo[child] for child in children)))
         self.track_levels_changed.emit({name: max(pair) for name, pair in stereo.items()})
         self.track_stereo_levels_changed.emit(stereo)
         self.master_levels_changed.emit(master)
         self._correct_video_drift(seconds, stamp)
+
+    @staticmethod
+    def _track_level(levels: dict, track: str) -> tuple[float, float]:
+        """Nivel de un carril: el de su pista grabada y el de su audio MIDI, el mayor de cada canal."""
+        recorded = levels.get(track, (0.0, 0.0))
+        midi = levels.get(part_term(track), (0.0, 0.0))
+        return max(recorded[0], midi[0]), max(recorded[1], midi[1])
 
     def video_drift(self, mix_seconds: float, stamp: float) -> float | None:
         """Cuánto va el video (mpv) delante (+) o detrás (-) de la mezcla en el instante `stamp`."""
@@ -1170,7 +1263,7 @@ class PlayerController(QObject):
 
     def current_proxy_key(self) -> str:
         speed, pitch, is_coupled = self._proxy_audio()
-        return proxy_key(self._source_gains(), speed, pitch, is_coupled, self._manifest_stamp, self._source_pans())
+        return proxy_key(self._mixer_gains(), speed, pitch, is_coupled, self._manifest_stamp, self._mixer_pans())
 
     def is_optimized(self) -> bool:
         """Suena el proxy de Optimizar (la mezcla ya renderizada) en lugar de la mezcla en vivo."""
@@ -1179,8 +1272,11 @@ class PlayerController(QObject):
     def start_optimize(self) -> bool:
         """Renderiza la mezcla actual a un proxy (trabajo de CPU con progreso y cancelación en el panel de trabajos) y
         al terminar la reproduce desde ahí: `optimize_ready`. Si ese proxy ya existe, se usa enseguida. Devuelve False
-        si no hay nada que optimizar (sin pistas, sin cola, o suena el original)."""
+        si no hay nada que optimizar (sin pistas, sin cola, o suena el original) o si suena el audio MIDI de las partes
+        (Optimizar renderiza las pistas grabadas)."""
         if self._job_queue is None or self._mix_paths is None or not self._is_mix_loaded or self.is_original_active():
+            return False
+        if self.is_part_midi_wanted():
             return False
         key = self.current_proxy_key()
         if self._active_proxy is not None and self._active_proxy[0] == key:
