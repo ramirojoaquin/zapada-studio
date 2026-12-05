@@ -12,7 +12,10 @@ por pista"), con su origen: la pista de stems.json, las piezas de la batería o 
   los monofónicos y la amplitud pasa a intensidad MIDI. Las voces suman la curva de altura continua (TRN-05).
   Antes pasa el umbral de presencia (zapada.note_presence, TRN-07): las notas donde la pista no suena, las que son
   eco de otra pista (los coros de la voz principal, una unidad curada de su pista madre Otros) y las que son ruido o
-  artefactos de la separación no se escriben.
+  artefactos de la separación no se escriben. Desde la ronda 6 el umbral puntúa en vez de descartar: todo lo que dio
+  el motor se guarda con su puntaje en `track-<pista>.<motor>.candidates.json` (zapada.note_choices) y las notas
+  activas son las que se ven con la sensibilidad de la pista (0, el corte medido, si no se tocó). Con `--engine` se
+  transcribe con otro motor que admita la ficha; los candidatos de cada motor quedan guardados.
 
 No es parte del pipeline: la encola la app desde la fila de la pista o el menú Parte (zapada.parts).
 """
@@ -36,24 +39,23 @@ from zapada.curated_tracks import read_curated_tracks
 from zapada.errors import CodedError, run_cli
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
-from zapada.note_presence import (BLEED_BELOW_DB, BLEED_SOURCES, MOTHER_BLEED_BELOW_DB, PresenceResult, gate_notes,
-                                   read_levels, read_track_audio)
+from zapada.note_choices import (DEFAULT_SENSITIVITY, NoteCandidates, PresenceScores, candidate_record,
+                                  chosen_fields, clamp_sensitivity, split_candidates,
+                                  write_candidates, write_note_choice)
+from zapada.note_presence import (BLEED_BELOW_DB, BLEED_SOURCES, MOTHER_BLEED_BELOW_DB, read_levels, read_track_audio,
+                                   score_notes)
 from zapada.notes_io import MAX_PITCH, MIN_PITCH
 from zapada.pitch_curve import limit_curve
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.track_notes import (DRUM_HITS, DRUM_KIT, DRUM_TRACK, MONOPHONIC, ORIGIN_CURATED_UNIT, ORIGIN_DRUM_PIECES,
-                                ORIGIN_STEM, STAGE_ID, TRANSKUN, is_curated_unit, is_drum_track, record_track,
-                                track_midi_file, track_notes_file, track_source, transcription_engine,
-                                transcription_family, transcription_mode, write_track_midi, write_track_notes)
+                                ORIGIN_STEM, STAGE_ID, TRANSKUN, available_engines, candidates_file, is_curated_unit,
+                                is_drum_track, read_tracks_manifest, record_track, track_midi_file, track_notes_file,
+                                track_source, transcription_engine, transcription_family, transcription_mode,
+                                write_track_midi, write_track_notes)
 from zapada.work import WorkPaths, load_work
 
 # Versión de la regla de golpes de zapada.drum_hits: cambia si cambia lo que detecta.
 DRUM_ENGINE_VERSION = "2"
-# Una sola voz: dos notas que arrancan a menos de 30 ms son la misma (queda la más fuerte); una nota que arranca
-# corta a la anterior, salvo que caiga entera adentro y tenga menos de la mitad de su intensidad (un armónico).
-SIMULTANEOUS_SECONDS = 0.03
-OVERTONE_VELOCITY_RATIO = 0.5
-MIN_NOTE_SECONDS = 0.05
 MAX_VELOCITY = 127
 PITCH_ENGINE_DIR = Path(__file__).resolve().parents[2] / "engines" / "pitch"
 TRANSKUN_ENGINE_DIR = Path(__file__).resolve().parents[2] / "engines" / "transkun"
@@ -83,26 +85,6 @@ def filter_range(notes: list[dict], low: int | None, high: int | None) -> tuple[
     ceiling = MAX_PITCH if high is None else min(MAX_PITCH, high)
     kept = [note for note in notes if floor <= note["pitch"] <= ceiling]
     return kept, len(notes) - len(kept)
-
-
-def reduce_to_one_voice(notes: list[dict]) -> list[dict]:
-    """Una nota a la vez (ver SIMULTANEOUS_SECONDS y OVERTONE_VELOCITY_RATIO); las que quedan muy cortas se van."""
-    kept: list[dict] = []
-    for note in sorted(notes, key=lambda note: (note["start"], -note["velocity"])):
-        if kept:
-            previous = kept[-1]
-            if note["start"] - previous["start"] < SIMULTANEOUS_SECONDS:
-                if note["velocity"] > previous["velocity"]:
-                    kept[-1] = note
-                continue
-            if note["start"] < previous["end"]:
-                is_overtone = (note["end"] <= previous["end"]
-                               and note["velocity"] < OVERTONE_VELOCITY_RATIO * previous["velocity"])
-                if is_overtone:
-                    continue
-                kept[-1] = {**previous, "end": note["start"]}
-        kept.append(note)
-    return [note for note in kept if note["end"] - note["start"] >= MIN_NOTE_SECONDS]
 
 
 def velocity_from_amplitude(amplitude: float) -> int:
@@ -240,13 +222,32 @@ def bleed_source(paths: WorkPaths, track: str) -> tuple[Path, float] | None:
 
 
 def check_presence(paths: WorkPaths, track: str, audio: Path, instrument: Instrument,
-                   notes: list[dict]) -> PresenceResult:
-    """Las notas que caen donde la pista suena (contra su propio nivel y el de la mezcla), no son eco de otra pista
-    y tienen altura propia (zapada.note_presence)."""
+                   notes: list[dict]) -> list[PresenceScores]:
+    """Cuánto pasa cada nota las pruebas del umbral (zapada.note_presence): caer donde la pista suena (contra su
+    propio nivel y el de la mezcla), no ser eco de otra pista y tener altura propia."""
     mix = read_levels(paths.audio_file) if paths.audio_file.is_file() else None
     bleed = bleed_source(paths, track)
     source, below_db = (read_track_audio(bleed[0]), bleed[1]) if bleed is not None else (None, BLEED_BELOW_DB)
-    return gate_notes(notes, read_track_audio(audio), mix, source, below_db, transcription_family(instrument))
+    return score_notes(notes, read_track_audio(audio), mix, source, below_db, transcription_family(instrument))
+
+
+def choose_engine(instrument: Instrument, engine: str | None) -> str:
+    """El motor pedido (--engine) si la ficha lo admite, o el recomendado; CodedError `engine-not-available` si no."""
+    recommended = transcription_engine(instrument)
+    if engine is None or engine == recommended:
+        return recommended
+    if engine not in available_engines(instrument):
+        raise CodedError("engine-not-available", engine=engine, instrument=instrument.id)
+    return engine
+
+
+def previous_choices(paths: WorkPaths, track: str, instrument: Instrument) -> tuple[int, dict]:
+    """La sensibilidad y los candidatos que la pista ya tenía con esta ficha; con otra ficha (o sin entrada), de cero."""
+    entry = read_tracks_manifest(paths)["tracks"].get(track)
+    if not isinstance(entry, dict) or entry.get("instrument") != instrument.id:
+        return DEFAULT_SENSITIVITY, {}
+    records = entry.get("candidates")
+    return clamp_sensitivity(entry.get("sensitivity")), dict(records) if isinstance(records, dict) else {}
 
 
 def build_plan(is_drum_kit: bool) -> list[PlannedStep]:
@@ -260,42 +261,51 @@ def build_plan(is_drum_kit: bool) -> list[PlannedStep]:
 
 
 def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: ProgressReporter,
-                     note_engine: NoteEngine = run_note_engine) -> dict:
-    """Transcribe la pista, escribe sus notas y su entrada en tracks.json, y devuelve esa entrada."""
+                     note_engine: NoteEngine = run_note_engine, engine: str | None = None) -> dict:
+    """Transcribe la pista con el motor pedido (o el recomendado), guarda sus candidatos, deja activas las notas que
+    se ven con la sensibilidad de la pista, escribe su entrada en tracks.json y la devuelve."""
     started = time.monotonic()
     reporter.plan(build_plan(instrument_id == DRUM_KIT))
     with reporter.step("check-track"):
         paths, _ = load_work(work_root)
         instrument = find_instrument(instrument_id)
         mode, stem_files, origin = check_track(paths, track, instrument)
-    pitch_curve, dropped, engine = None, 0, transcription_engine(instrument)
-    presence = None
+        engine = choose_engine(instrument, engine)
+    entry = {"source": track_source(track), "file": str(track_notes_file(paths, track).relative_to(paths.root)),
+             "instrument": instrument.id, "mode": mode, "stems": list(stem_files), "origin": origin}
     if mode == DRUM_HITS:
-        notes, engine_version = transcribe_drums(stem_files, track, reporter), DRUM_ENGINE_VERSION
-    else:
-        has_curve = instrument.family == "voice" and mode == MONOPHONIC
-        with tempfile.TemporaryDirectory(prefix="zapada-notes-") as scratch:
-            raw = note_engine(EngineRequest(engine, stem_files[track], Path(scratch) / "events.json",
-                                            instrument.range_low, instrument.range_high, has_curve), reporter)
-        notes, dropped = filter_range(events_to_notes(raw["events"]), instrument.range_low, instrument.range_high)
-        with reporter.step("check-presence"):
-            presence = check_presence(paths, track, stem_files[track], instrument, notes)
-        notes = reduce_to_one_voice(presence.notes) if mode == MONOPHONIC else presence.notes
-        if has_curve and raw.get("pitch_curve") is not None:
-            pitch_curve = limit_curve(raw["pitch_curve"], instrument.range_low, instrument.range_high)
-        engine_version = str(raw.get("engine_version", ""))
-    notes_path = track_notes_file(paths, track)
+        notes = transcribe_drums(stem_files, track, reporter)
+        with reporter.step("write-notes"):
+            write_track_notes(track_notes_file(paths, track), track_source(track), notes, None)
+            write_track_midi(track_midi_file(paths, track), notes, mode)
+            entry |= {"engine": engine, "engine_version": DRUM_ENGINE_VERSION, "notes": len(notes),
+                      "dropped_out_of_range": 0, "seconds": round(time.monotonic() - started, 1),
+                      "created": datetime.now().replace(microsecond=0).isoformat()}
+            record_track(paths, track, entry)
+        return entry
+    has_curve = instrument.family == "voice" and mode == MONOPHONIC
+    with tempfile.TemporaryDirectory(prefix="zapada-notes-") as scratch:
+        raw = note_engine(EngineRequest(engine, stem_files[track], Path(scratch) / "events.json",
+                                        instrument.range_low, instrument.range_high, has_curve), reporter)
+    notes, dropped = filter_range(events_to_notes(raw["events"]), instrument.range_low, instrument.range_high)
+    with reporter.step("check-presence"):
+        scores = check_presence(paths, track, stem_files[track], instrument, notes)
+    pitch_curve = None
+    if has_curve and raw.get("pitch_curve") is not None:
+        pitch_curve = limit_curve(raw["pitch_curve"], instrument.range_low, instrument.range_high)
     with reporter.step("write-notes"):
-        write_track_notes(notes_path, track_source(track), notes, pitch_curve)
-        write_track_midi(track_midi_file(paths, track), notes, mode)
-        entry = {"source": track_source(track), "file": str(notes_path.relative_to(paths.root)),
-                 "instrument": instrument.id, "mode": mode, "engine": engine, "engine_version": engine_version,
-                 "stems": list(stem_files), "origin": origin, "notes": len(notes),
-                 "dropped_out_of_range": dropped,
-                 **({"dropped_silent": presence.dropped_silent, "dropped_bleed": presence.dropped_bleed,
-                     "dropped_noise": presence.dropped_noise} if presence is not None else {}),
-                 "seconds": round(time.monotonic() - started, 1),
-                 "created": datetime.now().replace(microsecond=0).isoformat()}
+        kept, discarded = split_candidates(notes, scores)
+        candidates = NoteCandidates(track_source(track), engine, str(raw.get("engine_version", "")), instrument.id,
+                                    mode, dropped, round(time.monotonic() - started, 1),
+                                    datetime.now().replace(microsecond=0).isoformat(), kept, discarded, pitch_curve)
+        candidates_path = candidates_file(paths, track, engine)
+        write_candidates(candidates_path, candidates)
+        sensitivity, records = previous_choices(paths, track, instrument)
+        choice = write_note_choice(paths, track, candidates, sensitivity)
+        entry |= {**chosen_fields(candidates, choice, sensitivity),
+                  "recommended_engine": transcription_engine(instrument),
+                  "candidates": {**records, engine: candidate_record(paths, candidates_path, candidates)},
+                  "seconds": candidates.seconds, "created": candidates.created}
         record_track(paths, track, entry)
     return entry
 
@@ -306,8 +316,10 @@ def main(arguments: list[str]) -> int:
     parser.add_argument("--track", required=True,
                         help="pista de stems.json (bass, lead_vocals, snare...), drums o una unidad curada (other/saxophone)")
     parser.add_argument("--instrument", required=True, help="id de la ficha de instrumento")
+    parser.add_argument("--engine", help="otro motor que el recomendado de la ficha (swift-f0, basic-pitch, transkun)")
     options = parser.parse_args(arguments)
-    entry = transcribe_track(options.work, options.track, options.instrument, ProgressReporter())
+    entry = transcribe_track(options.work, options.track, options.instrument, ProgressReporter(),
+                             engine=options.engine)
     print(f"Listo: {entry['file']} ({entry['notes']} notas, {entry['seconds']} s)", file=sys.stderr)
     return 0
 
