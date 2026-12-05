@@ -223,7 +223,7 @@ def test_a_bass_track_keeps_one_voice_in_range_and_records_where_it_came_from(tm
     assert [(entry_["pitch"], entry_["velocity"]) for entry_ in document["notes"]] == [(40, 102), (43, 76)]
     assert entry["mode"] == "monophonic" and entry["dropped_out_of_range"] == 1 and entry["notes"] == 2
     assert entry["engine"] == "swift-f0" and entry["engine_version"] == "0.3.0" and entry["stems"] == ["bass"]
-    assert (engine.requests[0].range_low, engine.requests[0].range_high) == (28, 63)
+    assert (engine.requests[0].range_low, engine.requests[0].range_high) == (26, 63)
     assert read_tracks_manifest(paths)["tracks"]["bass"] == entry
     assert entry["file"] == "Transcripcion/midi/track-bass.notes.json"
     midi_notes, _ = read_midi_file(paths.midi_file("track-bass"))

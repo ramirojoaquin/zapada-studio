@@ -33,8 +33,9 @@ DRAWING_GUITAR = "guitar"
 DRAWING_DRUMS = "drums"
 DRAWING_MELODIC = "melodic"
 DRAWING_BY_CATALOG_FAMILY = {"voice": DRAWING_VOICE, "keyboard": DRAWING_KEYS, "percussion": DRAWING_DRUMS}
-# Una cuerda pulsada que baja de Mi2 es un bajo: se dibuja como rollo, sin acordes.
-GUITAR_LOWEST_PITCH = 40
+# Una cuerda pulsada que baja de Re2 (la sexta de la guitarra en Drop D) es un bajo: se dibuja como rollo, sin
+# acordes.
+GUITAR_LOWEST_PITCH = 38
 # Rango por omisión de un instrumento sin rango en su ficha (la voz del coro, el rollo genérico): Do2 a Do6.
 DEFAULT_RANGE = (36, 84)
 # Un acorde de la fila de acordes necesita al menos 3 clases de altura sonando a la vez.

@@ -52,7 +52,7 @@ def test_a_band_has_one_lane_per_audible_instrument_in_the_part_menu_order(tmp_p
     assert drawings == {"lead_vocals": DRAWING_VOICE, "backing_vocals": DRAWING_VOICE, "drums": DRAWING_DRUMS,
                         "bass": DRAWING_MELODIC, "guitar": DRAWING_GUITAR, "other": DRAWING_MELODIC}
     found = {lane.track: lane for lane in lanes}
-    assert (found["bass"].range_low, found["bass"].range_high) == (28, 63)
+    assert (found["bass"].range_low, found["bass"].range_high) == (26, 63)
     assert (found["backing_vocals"].range_low, found["backing_vocals"].range_high) == DEFAULT_RANGE
     assert found["drums"].audio_file == paths.stems_dir / "drums.flac"
     assert not any(lane.is_unit for lane in lanes) and is_multitrack(lanes)
