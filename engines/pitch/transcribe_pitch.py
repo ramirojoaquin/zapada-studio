@@ -31,8 +31,7 @@ import soundfile
 import soxr
 
 import swift_f0_notes
-from zapada.basic_pitch_notes import (MIN_NOTE_SECONDS, NOTE_PASSES, ONSET_THRESHOLD,
-                                      join_overlapping_events)
+from zapada.basic_pitch_notes import MIN_NOTE_SECONDS, NOTE_PASSES, ONSET_THRESHOLD, merge_note_passes
 from zapada.errors import CodedError, run_cli
 from zapada.model_downloads import file_sha256
 from zapada.pitch_curve import build_pitch_curve
@@ -97,17 +96,18 @@ def run_model(session: onnxruntime.InferenceSession, windows: np.ndarray, sample
 
 
 def find_events(model_output: dict[str, np.ndarray]) -> list[dict]:
-    """Los eventos de las pasadas de zapada.basic_pitch_notes (NOTE_PASSES) sobre la misma salida del modelo, con
-    los de la misma altura que se pisan unidos en uno."""
-    events = []
+    """Los eventos de las 2 pasadas de zapada.basic_pitch_notes (NOTE_PASSES) sobre la misma salida del modelo, unidos
+    con su regla (merge_note_passes)."""
+    passes = []
     for frame_threshold, has_melodia in NOTE_PASSES:
         _, notes = model_output_to_notes(model_output, onset_thresh=ONSET_THRESHOLD, frame_thresh=frame_threshold,
                                          min_note_len=max(1, round(MIN_NOTE_SECONDS * ANNOTATIONS_FPS)),
                                          include_pitch_bends=False, melodia_trick=has_melodia)
-        events += [{"pitch": int(pitch), "start": float(start), "end": float(end), "amplitude": float(amplitude)}
-                   for start, end, pitch, amplitude, _ in notes]
+        passes.append([{"pitch": int(pitch), "start": float(start), "end": float(end), "amplitude": float(amplitude)}
+                       for start, end, pitch, amplitude, _ in notes])
+    sustained, attack = passes
     return [{"pitch": event["pitch"], "start": round(event["start"], 4), "end": round(event["end"], 4),
-             "amplitude": round(event["amplitude"], 4)} for event in join_overlapping_events(events)]
+             "amplitude": round(event["amplitude"], 4)} for event in merge_note_passes(sustained, attack)]
 
 
 def transcribe_basic_pitch(audio_path: Path, output_path: Path, has_curve: bool, reporter: ProgressReporter) -> None:
