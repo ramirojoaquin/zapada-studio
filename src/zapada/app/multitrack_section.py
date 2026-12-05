@@ -13,7 +13,6 @@ from PySide6.QtCore import QObject, QTimer, Signal
 
 from zapada.app.drum_viewer import DrumHits
 from zapada.app.jobs import JobQueue
-from zapada.app.key_names import key_display_name
 from zapada.app.keyboard import HandNoteIndex
 from zapada.app.lane_transcription import LaneNotes, LaneTranscription
 from zapada.app.lyrics_timeline import read_lyric_lines
@@ -256,7 +255,7 @@ class MultitrackSection(QObject):
         self.view.set_lanes([])
         self.dock.set_lanes([])
         self.mix.chips.set_lanes(())
-        self.view.set_chords([], "")
+        self.view.set_chords([], None)
 
     def _build_content(self, lane: Lane) -> LaneContent:
         part = next(part for part in self.stage_slots.parts if part.track == lane.track)
@@ -334,7 +333,7 @@ class MultitrackSection(QObject):
         for track, spans in chords.lane_chords.items():
             if track in self.contents:
                 self.contents[track].chords = spans
-        self.view.set_chords(chords.chords, key_display_name(chords.key) if chords.key is not None else "")
+        self.view.set_chords(chords.chords, chords.key)
         self._refresh_lane_views()
 
     # Estado de la transcripción --------------------------------------------------------------------------------

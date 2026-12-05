@@ -29,6 +29,7 @@ from zapada.app.lane_transcription import LaneNotes
 from zapada.app.multitrack_canvas import (DEFAULT_LANE_HEIGHT, RULER_BARS_HEIGHT, STRIP_LANE_HEIGHT, lane_state_text,
                                                  mine_badge_text)
 from zapada.app.view_state import StageSlot
+from zapada.harmony import find_key
 from zapada.multitrack import ChordSpan
 from zapada.mix_state import PartMode
 from zapada.app.settings import AppSettings
@@ -612,7 +613,7 @@ def test_loop_handles_chords_row_drag_scroll_scrollbar_strip_header_and_the_part
     qtbot.waitUntil(lambda: canvas.loop is None, timeout=3000)
 
     # Clic en la fila de acordes lleva el cabezal al inicio del acorde.
-    lanes.set_chords([ChordSpan(8.0, 12.0, "Am7"), ChordSpan(12.0, 16.0, "C")], "A minor")
+    lanes.set_chords([ChordSpan(8.0, 12.0, "Am7"), ChordSpan(12.0, 16.0, "C")], find_key("A minor"))
     QApplication.processEvents()
     QTest.mouseClick(canvas, LEFT, NO_MODIFIER, QPoint(int(round(canvas.x_of(14.0))), RULER_BARS_HEIGHT + 4))
     assert abs(view.controller.clock.now() - 12.0) < 0.3

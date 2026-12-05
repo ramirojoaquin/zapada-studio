@@ -25,6 +25,7 @@ from zapada.app import theme
 from zapada.app.clock import PlaybackClock
 from zapada.app.controls import ChipButton, ElidedLabel, IconButton
 from zapada.app.icons import icon
+from zapada.app.key_names import key_display_name
 from zapada.app.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.mixer_controls import ChannelMeter, PanControl
 from zapada.app.multitrack_canvas import (
@@ -36,6 +37,7 @@ from zapada.app.play_along import ToggleSwitch
 from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.transport import shortcut_tip
 from zapada.app.tracks_panel import MUTE_SOLO_SIZE, TrackVolume, make_toggle_letter
+from zapada.harmony import Key
 from zapada.multitrack import ChordSpan
 
 # Ancho mínimo de las cabeceras (el del mockup); crece si un nombre con su instrumento no entra en la primera línea.
@@ -278,14 +280,14 @@ class MultitrackView(QWidget):
         self.canvas = MultitrackCanvas(clock)
         self.headers: dict[str, LaneHeader] = {}
         self._is_height_fitted = True
-        self._key_text = ""
+        self._key: Key | None = None
         self.top_bar = self._build_top_bar()
         self.corner = QFrame()
         self.corner.setObjectName("MultitrackCorner")
         self.corner.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.corner_bars = self._corner_row(lambda: translate("Multitrack", "Bars"),
                                             lambda: translate("Multitrack", "A-B loop: drag"), "CornerLabel")
-        self.corner_chords = self._corner_row(lambda: translate("Multitrack", "Chords"), lambda: self._key_text,
+        self.corner_chords = self._corner_row(lambda: translate("Multitrack", "Chords"), self._key_name,
                                               "CornerTitle")
         corner_layout = QVBoxLayout(self.corner)
         corner_layout.setContentsMargins(theme.SPACE_2, 0, theme.SPACE_2, 0)
@@ -389,6 +391,10 @@ class MultitrackView(QWidget):
                                     lambda: translate("Multitrack", "on"))
         return bar
 
+    def _key_name(self) -> str:
+        """La tonalidad del carril Acordes en el idioma vigente; vacío sin tonalidad."""
+        return key_display_name(self._key) if self._key is not None else ""
+
     def _corner_row(self, title, detail, title_name: str) -> QWidget:
         row = QWidget()
         title_label = make_caption(title, title_name)
@@ -452,11 +458,11 @@ class MultitrackView(QWidget):
         self.canvas.measure_numbers = np.asarray(measure_numbers, dtype=np.int32)
         self._on_view_changed()
 
-    def set_chords(self, chords: Sequence[ChordSpan], key_text: str) -> None:
-        """La fila global de acordes; sin acordes la fila no se muestra."""
+    def set_chords(self, chords: Sequence[ChordSpan], key: Key | None) -> None:
+        """La fila global de acordes; sin acordes la fila no se muestra. La tonalidad se nombra en el idioma vigente."""
         self.canvas.chords = list(chords)
-        self._key_text = key_text
-        self.corner_chords.detail_label.setText(key_text)
+        self._key = key
+        self.corner_chords.detail_label.setText(self._key_name())
         self._refresh_corner()
         self._relayout()
 
