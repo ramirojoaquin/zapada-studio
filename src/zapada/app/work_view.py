@@ -211,8 +211,7 @@ class WorkView(QWidget):
         self.stage_slots = StageSlots(self.stage, queue, self._play_along_track, self.work_title, self)
         self.note_choices = NoteChoiceController(
             self.stage.note_choice_options, self.stage_slots.part_of, self.stage.shown_viewers, queue,
-            self.stage_slots.transcribe, self.work_title, self._preview_track_notes, self._refresh_after_new_notes,
-            lambda viewer: self.stage.panes[viewer].bar.refresh_soon(), self)
+            self.stage_slots.transcribe, self)
         self.song_viewers = SongViewers(self.stage, self.settings, self)
         self.multitrack = MultitrackSection(self.controller, self.mix, self.stage_slots, queue, self)
         # La parte abierta desde la multipista (vacío: todas las partes en sus carriles).
@@ -419,10 +418,12 @@ class WorkView(QWidget):
         self.actions_panel.convert_requested.connect(self.convert_to_project)
         self.actions_panel.export_video_requested.connect(self.open_export_dialog)
         self.queue.job_finished.connect(self._on_job_finished)
-        self.queue.job_finished.connect(lambda _job: self.note_choices.refresh())
-        self.queue.job_added.connect(lambda _job: self.note_choices.refresh())
         self.stage_slots.bars_refreshed.connect(self.note_choices.refresh)
         self.note_choices.message_posted.connect(self.message_posted)
+        self.note_choices.preview_requested.connect(self._preview_track_notes)
+        self.note_choices.notes_applied.connect(self._refresh_after_new_notes)
+        self.note_choices.bar_refresh_requested.connect(self._refresh_viewer_bar)
+        self.note_choices.engine_transcription_requested.connect(self._transcribe_with_engine)
         self.queue.job_added.connect(self._refresh_missing_steps)
         self.queue.job_added.connect(self._refresh_transcriptions)
         self.queue.job_changed.connect(self._refresh_transcriptions)
@@ -2098,6 +2099,14 @@ class WorkView(QWidget):
         self.multitrack.refresh_work()
         self._apply_work_layout()
         self._refresh_transcriptions()
+
+    def _refresh_viewer_bar(self, viewer: str) -> None:
+        self.stage.panes[viewer].bar.refresh_soon()
+
+    def _transcribe_with_engine(self, track: str, instrument: str, part_label: str, engine: str) -> None:
+        if self.paths is not None:
+            self.queue.enqueue_track_transcription(self.paths.root, track, instrument, part_label, self.work_title(),
+                                                   engine=engine)
 
     def _preview_track_notes(self, notes_source: str, notes: list[dict]) -> None:
         """Mientras se arrastra Sensibilidad, los visores muestran esas notas de la parte sin escribirlas: se

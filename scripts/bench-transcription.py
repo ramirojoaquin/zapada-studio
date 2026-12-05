@@ -50,7 +50,8 @@ from zapada.instruments.model import Instrument
 from zapada.track_notes import (BASIC_PITCH, ENGINE_RESOURCES, MONOPHONIC, SWIFT_F0, TRANSKUN, transcription_engine,
                                 transcription_mode)
 from zapada.pipeline import Resource
-from zapada.track_transcription import events_to_notes, filter_range, reduce_to_one_voice
+from zapada.note_choices import reduce_to_one_voice
+from zapada.track_transcription import events_to_notes, filter_range
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 APP_ENGINES = "app"

@@ -220,15 +220,20 @@ class NoteChoiceOptions(QWidget):
 class NoteChoiceController(QObject):
     """Los controles de Sensibilidad y Motor de cada visor: qué muestran y qué hacen.
 
-    `preview(notes_source, notes)` pone en el visor unas notas sin escribirlas; `applied()` avisa que las notas
-    activas de una pista cambiaron en disco (la vista relee como cuando termina una transcripción)."""
+    Lo que toca a la vista va por señales, no por llamadas guardadas: así el controlador no retiene la vista y
+    esta se libera en el acto al cerrarse (tests/test_main_thread_gc.py). `preview_requested(notes_source, notes)`
+    pone en el visor unas notas sin escribirlas; `notes_applied` avisa que las notas activas de una pista cambiaron
+    en disco (la vista relee como cuando termina una transcripción); `engine_transcription_requested(track,
+    instrument, part_name, engine)` pide transcribir una pista con otro motor por la cola de trabajos."""
 
     message_posted = Signal(str)
+    preview_requested = Signal(str, object)
+    notes_applied = Signal()
+    bar_refresh_requested = Signal(str)
+    engine_transcription_requested = Signal(str, str, str, str)
 
     def __init__(self, options: dict[str, NoteChoiceOptions], part_of: Callable[[str], Part | None],
                  shown_viewers: Callable[[], list[str]], queue: JobQueue, transcribe: Callable[[str], None],
-                 work_title: Callable[[], str], preview: Callable[[str, list[dict]], None],
-                 applied: Callable[[], None], refresh_bar: Callable[[str], None],
                  parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.options = options
@@ -236,10 +241,6 @@ class NoteChoiceController(QObject):
         self.shown_viewers = shown_viewers
         self.queue = queue
         self.transcribe = transcribe
-        self.work_title = work_title
-        self.preview = preview
-        self.applied = applied
-        self.refresh_bar = refresh_bar
         self.paths: WorkPaths | None = None
         self._candidates: dict[tuple[str, str], tuple[int, NoteCandidates]] = {}
         self._pending: tuple[str, int] | None = None
@@ -252,6 +253,8 @@ class NoteChoiceController(QObject):
             widget.sensitivity_committed.connect(lambda value, name=viewer: self.commit_sensitivity(name, value))
             widget.engine_chosen.connect(lambda engine, name=viewer: self.choose_engine(name, engine))
             widget.retranscribe_requested.connect(lambda name=viewer: self.retranscribe(name))
+        queue.job_added.connect(self._on_job)
+        queue.job_finished.connect(self._on_job)
 
     def open_work(self, root: Path | None) -> None:
         """La obra de los controles (None al cerrarla); se arman con el próximo `refresh`."""
@@ -259,6 +262,9 @@ class NoteChoiceController(QObject):
         self._candidates.clear()
         self._pending = None
         self._preview_timer.stop()
+
+    def _on_job(self, _job: object) -> None:
+        self.refresh()
 
     def refresh(self) -> None:
         """Vuelve a armar los controles de los visores del escenario (los que se arrastran no se tocan)."""
@@ -269,7 +275,7 @@ class NoteChoiceController(QObject):
             state = self._state_for(viewer) if viewer in shown else None
             if state != widget.state:
                 widget.set_state(state)
-                self.refresh_bar(viewer)
+                self.bar_refresh_requested.emit(viewer)
 
     def _state_for(self, viewer: str) -> NoteChoiceState | None:
         if self.paths is None:
@@ -321,7 +327,7 @@ class NoteChoiceController(QObject):
         except (CodedError, OSError) as error:
             self._report(error)
             return
-        self.preview(state.notes_source, choose_notes(candidates, value).notes)
+        self.preview_requested.emit(state.notes_source, choose_notes(candidates, value).notes)
 
     def commit_sensitivity(self, viewer: str, value: int) -> None:
         """Al soltar el deslizador (o con el teclado, la paleta o el clic derecho): escribe las notas activas."""
@@ -354,8 +360,7 @@ class NoteChoiceController(QObject):
             self._apply(state.track, engine, state.sensitivity)
             return
         part = self.part_of(viewer)
-        self.queue.enqueue_track_transcription(self.paths.root, state.track, part.instrument, part_name(part),
-                                               self.work_title(), engine=engine)
+        self.engine_transcription_requested.emit(state.track, part.instrument, part_name(part), engine)
         self.message_posted.emit(self.tr("Transcribing {part} with {engine}: follow it in the Jobs panel").format(
             part=part_name(part), engine=ENGINE_NAMES.get(engine, engine)))
         self.refresh()
@@ -373,7 +378,7 @@ class NoteChoiceController(QObject):
             self._report(error)
             self.refresh()
             return
-        self.applied()
+        self.notes_applied.emit()
         self.refresh()
 
     def _report(self, error: Exception) -> None:
