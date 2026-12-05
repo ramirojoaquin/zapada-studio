@@ -48,10 +48,11 @@ from zapada.notes_io import MAX_PITCH, MIN_PITCH
 from zapada.pitch_curve import limit_curve
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.track_notes import (DRUM_HITS, DRUM_KIT, DRUM_TRACK, MONOPHONIC, ORIGIN_CURATED_UNIT, ORIGIN_DRUM_PIECES,
-                                ORIGIN_STEM, STAGE_ID, TRANSKUN, available_engines, candidates_file, is_curated_unit,
+                                ORIGIN_STEM, STAGE_ID, SWIFT_F0, TRANSKUN, available_engines, can_be_section,
+                                candidates_file, is_curated_unit,
                                 is_drum_track, read_tracks_manifest, record_track, track_midi_file, track_notes_file,
-                                track_source, transcription_engine, transcription_family, transcription_mode,
-                                write_track_midi, write_track_notes)
+                                section_mode, track_source, transcription_engine, transcription_family,
+                                transcription_mode, write_track_midi, write_track_notes)
 from zapada.work import WorkPaths, load_work
 
 # Versión de la regla de golpes de zapada.drum_hits: cambia si cambia lo que detecta.
@@ -66,7 +67,8 @@ ENGINE_DETAIL_LINES = 20
 @dataclass(frozen=True)
 class EngineRequest:
     """Lo que necesita un motor de notas: cuál (`track_notes.transcription_engine`), la pista, el JSON de salida, el
-    rango de la ficha (SwiftF0 busca la altura solo ahí) y si se pide la curva de altura (voces)."""
+    rango de la ficha (SwiftF0 busca la altura solo ahí), si se pide la curva de altura (voces) y si mide antes si la
+    pista es una sección (`track_notes.can_be_section`)."""
 
     engine: str
     audio: Path
@@ -74,6 +76,7 @@ class EngineRequest:
     range_low: int | None
     range_high: int | None
     has_curve: bool
+    checks_section: bool = False
 
 
 NoteEngine = Callable[[EngineRequest, ProgressReporter], dict]
@@ -106,6 +109,7 @@ def engine_command(request: EngineRequest) -> tuple[Path, list[str]]:
     else:
         directory, script = PITCH_ENGINE_DIR, "transcribe_pitch.py"
         options = ["--engine", request.engine] + (["--curve"] if request.has_curve else [])
+        options += ["--section-check"] if request.checks_section else []
         options += ["--low", str(request.range_low)] if request.range_low is not None else []
         options += ["--high", str(request.range_high)] if request.range_high is not None else []
     python = directory / ".venv" / "bin" / "python"
@@ -241,10 +245,15 @@ def choose_engine(instrument: Instrument, engine: str | None) -> str:
     return engine
 
 
-def previous_choices(paths: WorkPaths, track: str, instrument: Instrument) -> tuple[int, dict]:
-    """La sensibilidad y los candidatos que la pista ya tenía con esta ficha; con otra ficha (o sin entrada), de cero."""
+def previous_entry(paths: WorkPaths, track: str, instrument: Instrument) -> dict:
+    """La entrada que la pista ya tenía en tracks.json con esta ficha; vacía con otra ficha o sin entrada."""
     entry = read_tracks_manifest(paths)["tracks"].get(track)
-    if not isinstance(entry, dict) or entry.get("instrument") != instrument.id:
+    return entry if isinstance(entry, dict) and entry.get("instrument") == instrument.id else {}
+
+
+def previous_choices(entry: dict) -> tuple[int, dict]:
+    """La sensibilidad y los candidatos de la entrada anterior de la pista (de cero si no tenía)."""
+    if not entry:
         return DEFAULT_SENSITIVITY, {}
     records = entry.get("candidates")
     return clamp_sensitivity(entry.get("sensitivity")), dict(records) if isinstance(records, dict) else {}
@@ -270,7 +279,8 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
         paths, _ = load_work(work_root)
         instrument = find_instrument(instrument_id)
         mode, stem_files, origin = check_track(paths, track, instrument)
-        engine = choose_engine(instrument, engine)
+        requested, engine = engine, choose_engine(instrument, engine)
+        previous = previous_entry(paths, track, instrument)
     entry = {"source": track_source(track), "file": str(track_notes_file(paths, track).relative_to(paths.root)),
              "instrument": instrument.id, "mode": mode, "stems": list(stem_files), "origin": origin}
     if mode == DRUM_HITS:
@@ -284,9 +294,17 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
             record_track(paths, track, entry)
         return entry
     has_curve = instrument.family == "voice" and mode == MONOPHONIC
+    checks_section = can_be_section(instrument, track) and engine != TRANSKUN and requested != SWIFT_F0
     with tempfile.TemporaryDirectory(prefix="zapada-notes-") as scratch:
         raw = note_engine(EngineRequest(engine, stem_files[track], Path(scratch) / "events.json",
-                                        instrument.range_low, instrument.range_high, has_curve), reporter)
+                                        instrument.range_low, instrument.range_high, has_curve, checks_section),
+                          reporter)
+    polyphony = raw.get("polyphony") if checks_section else previous.get("polyphony")
+    if checks_section:
+        engine = str(raw["engine"])
+    mode = section_mode(mode, polyphony, engine)
+    # Sin motor pedido, el que eligió la medida es el recomendado de la pista; con uno pedido sigue el de antes.
+    recommended = engine if requested is None else previous.get("recommended_engine") or transcription_engine(instrument)
     notes, dropped = filter_range(events_to_notes(raw["events"]), instrument.range_low, instrument.range_high)
     with reporter.step("check-presence"):
         scores = check_presence(paths, track, stem_files[track], instrument, notes)
@@ -300,10 +318,11 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
                                     datetime.now().replace(microsecond=0).isoformat(), kept, discarded, pitch_curve)
         candidates_path = candidates_file(paths, track, engine)
         write_candidates(candidates_path, candidates)
-        sensitivity, records = previous_choices(paths, track, instrument)
+        sensitivity, records = previous_choices(previous)
         choice = write_note_choice(paths, track, candidates, sensitivity)
         entry |= {**chosen_fields(candidates, choice, sensitivity),
-                  "recommended_engine": transcription_engine(instrument),
+                  **({"polyphony": polyphony} if polyphony is not None else {}),
+                  "recommended_engine": recommended,
                   "candidates": {**records, engine: candidate_record(paths, candidates_path, candidates)},
                   "seconds": candidates.seconds, "created": candidates.created}
         record_track(paths, track, entry)

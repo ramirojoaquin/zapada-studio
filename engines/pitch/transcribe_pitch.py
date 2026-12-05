@@ -9,6 +9,9 @@ Corre dentro del entorno aislado de engines/pitch; el motor de cada ficha lo eli
   la voz, la curva de altura continua (zapada.pitch_curve).
 - `swift-f0`: seguidor de tono más su segmentación en notas, buscando la altura dentro de `--low` y `--high` (el
   rango de la ficha); ver swift_f0_notes.py.
+- `--section-check` (las cabezas curadas de cuerdas frotadas y vientos): pasa primero el modelo de Basic Pitch y mide
+  la polifonía (zapada.section_polyphony); si la pista es una sección da las notas de Basic Pitch, si no las del motor
+  pedido, y la medida sale en `polyphony`.
 
 Escribe los eventos crudos en JSON: el filtro de rango, la voz única y la intensidad los aplica
 zapada.track_transcription en el entorno raíz (docs/formats.md, "Notas por pista").
@@ -36,6 +39,7 @@ from zapada.errors import CodedError, run_cli
 from zapada.model_downloads import file_sha256
 from zapada.pitch_curve import build_pitch_curve
 from zapada.progress import ProgressReporter
+from zapada.section_polyphony import frame_levels, is_section, measure_polyphony
 
 # El paquete avisa al importarse que faltan TensorFlow, CoreML y TFLite: acá se usa solo su modelo ONNX.
 logging.getLogger().setLevel(logging.ERROR)
@@ -110,22 +114,45 @@ def find_events(model_output: dict[str, np.ndarray]) -> list[dict]:
              "amplitude": round(event["amplitude"], 4)} for event in merge_note_passes(sustained, attack)]
 
 
+def run_basic_pitch(session: onnxruntime.InferenceSession, audio: np.ndarray,
+                    reporter: ProgressReporter) -> dict[str, np.ndarray]:
+    windows = cut_windows(audio)
+    reporter.update("transcribe", 0, len(windows), "segments")
+    return run_model(session, windows, len(audio), reporter)
+
+
+def basic_pitch_payload(model_output: dict[str, np.ndarray], has_curve: bool) -> dict:
+    payload = {"engine": BASIC_PITCH, "engine_version": metadata.version("basic-pitch"),
+               "events": find_events(model_output)}
+    if has_curve:
+        contour = model_output["contour"]
+        payload["pitch_curve"] = build_pitch_curve(contour, model_frames_to_time(contour.shape[0]))
+    return payload
+
+
+def swift_f0_payload(frames: swift_f0_notes.PitchResult, has_curve: bool) -> dict:
+    payload = {"engine": swift_f0_notes.ENGINE, "engine_version": swift_f0_notes.engine_version(),
+               "events": swift_f0_notes.find_events(frames)}
+    if has_curve:
+        payload["pitch_curve"] = swift_f0_notes.build_curve(frames)
+    return payload
+
+
+def model_polyphony(model_output: dict[str, np.ndarray], audio: np.ndarray) -> float:
+    """La polifonía de la pista (zapada.section_polyphony) sobre la salida "nota" del modelo y el nivel de cada cuadro."""
+    note = model_output["note"]
+    return measure_polyphony(note, frame_levels(audio, AUDIO_SAMPLE_RATE / ANNOTATIONS_FPS, note.shape[0]))
+
+
 def transcribe_basic_pitch(audio_path: Path, output_path: Path, has_curve: bool, reporter: ProgressReporter) -> None:
     with reporter.step("load-model"):
         session = load_model()
     with reporter.step("read-audio"):
         audio = read_audio(audio_path)
     with reporter.step("transcribe"):
-        windows = cut_windows(audio)
-        reporter.update("transcribe", 0, len(windows), "segments")
-        model_output = run_model(session, windows, len(audio), reporter)
+        model_output = run_basic_pitch(session, audio, reporter)
     with reporter.step("find-notes"):
-        payload = {"engine": BASIC_PITCH, "engine_version": metadata.version("basic-pitch"),
-                   "events": find_events(model_output)}
-        if has_curve:
-            contour = model_output["contour"]
-            payload["pitch_curve"] = build_pitch_curve(contour, model_frames_to_time(contour.shape[0]))
-        write_payload(output_path, payload)
+        write_payload(output_path, basic_pitch_payload(model_output, has_curve))
 
 
 def transcribe_swift_f0(audio_path: Path, output_path: Path, has_curve: bool, low: int | None, high: int | None,
@@ -137,11 +164,28 @@ def transcribe_swift_f0(audio_path: Path, output_path: Path, has_curve: bool, lo
     with reporter.step("transcribe"):
         frames = swift_f0_notes.track_pitch(detector, audio, low, high, reporter)
     with reporter.step("find-notes"):
-        payload = {"engine": swift_f0_notes.ENGINE, "engine_version": swift_f0_notes.engine_version(),
-                   "events": swift_f0_notes.find_events(frames)}
-        if has_curve:
-            payload["pitch_curve"] = swift_f0_notes.build_curve(frames)
-        write_payload(output_path, payload)
+        write_payload(output_path, swift_f0_payload(frames, has_curve))
+
+
+def transcribe_checking_section(audio_path: Path, output_path: Path, engine: str, has_curve: bool, low: int | None,
+                                high: int | None, reporter: ProgressReporter) -> None:
+    """Con `--section-check`: mide la polifonía con Basic Pitch y, si la pista es una sección, da sus notas aunque el
+    motor pedido sea SwiftF0; si es una línea sola, da las del motor pedido. La medida va en `polyphony`."""
+    with reporter.step("load-model"):
+        session = load_model()
+        detector = swift_f0_notes.load_detector() if engine == swift_f0_notes.ENGINE else None
+    with reporter.step("read-audio"):
+        audio = read_audio(audio_path)
+    with reporter.step("transcribe"):
+        model_output = run_basic_pitch(session, audio, reporter)
+        polyphony = model_polyphony(model_output, audio)
+        uses_basic_pitch = detector is None or is_section(polyphony)
+        if not uses_basic_pitch:
+            frames = swift_f0_notes.track_pitch(detector, swift_f0_notes.read_audio(audio_path), low, high, reporter)
+    with reporter.step("find-notes"):
+        payload = basic_pitch_payload(model_output, has_curve) if uses_basic_pitch else swift_f0_payload(frames,
+                                                                                                         has_curve)
+        write_payload(output_path, {**payload, "polyphony": polyphony})
 
 
 def write_payload(output_path: Path, payload: dict) -> None:
@@ -158,9 +202,14 @@ def main(arguments: list[str]) -> int:
     parser.add_argument("--curve", action="store_true", help="también la curva de altura continua (voces)")
     parser.add_argument("--low", type=int, help="nota MIDI más grave de la ficha (SwiftF0 busca solo en el rango)")
     parser.add_argument("--high", type=int, help="nota MIDI más aguda de la ficha")
+    parser.add_argument("--section-check", action="store_true",
+                        help="medir la polifonía y, si la pista es una sección, transcribirla con Basic Pitch")
     options = parser.parse_args(arguments)
     reporter = ProgressReporter()
-    if options.engine == BASIC_PITCH:
+    if options.section_check:
+        transcribe_checking_section(options.audio, options.output, options.engine, options.curve, options.low,
+                                    options.high, reporter)
+    elif options.engine == BASIC_PITCH:
         transcribe_basic_pitch(options.audio, options.output, options.curve, reporter)
     else:
         transcribe_swift_f0(options.audio, options.output, options.curve, options.low, options.high, reporter)
