@@ -24,6 +24,11 @@ DYNAMIC_RANGE_DB = 40.0
 MIN_AMPLITUDE = 1 / 127
 CONFIDENCE_EPSILON = 1e-4
 DECIMALS = 2
+# Pico al que se lleva la pista antes de SwiftF0. La confianza del modelo depende del nivel de entrada (no la
+# compuerta de silencio, que no cambia nada): una unidad curada de Otros llega baja (los Vientos de una obra de funk,
+# pico de -20 dBFS) y cada 3 o 4 dB de ganancia suman cuadros con voz sin perder precisión. Con el pico en -1 dBFS
+# toda pista entra al mismo nivel: ver docs/app.md, "Vientos y violín de una obra de funk".
+INPUT_PEAK = 10 ** (-1 / 20)
 
 
 def midi_to_hz(midi: float) -> float:
@@ -39,6 +44,14 @@ def search_band(low: int | None, high: int | None, model_low_hz: float, model_hi
     floor = model_low_hz if low is None else max(model_low_hz, midi_to_hz(low - RANGE_MARGIN_SEMITONES))
     ceiling = model_high_hz if high is None else min(model_high_hz, midi_to_hz(high + RANGE_MARGIN_SEMITONES))
     return floor, ceiling
+
+
+def normalize_peak(audio: np.ndarray, peak: float = INPUT_PEAK) -> np.ndarray:
+    """La pista con su pico en `peak`. Una pista muda (pico 0) queda igual: no hay nada que llevar arriba."""
+    loudest = float(np.max(np.abs(audio))) if len(audio) else 0.0
+    if loudest <= 0.0:
+        return audio
+    return (audio * (peak / loudest)).astype(audio.dtype)
 
 
 def shift_voicing(confidence: np.ndarray, threshold: float = NOTE_VOICING_THRESHOLD) -> np.ndarray:
