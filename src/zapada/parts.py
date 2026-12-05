@@ -9,8 +9,9 @@ Una parte es una pista separada que se puede ver con notas. Reglas:
 - La batería es una sola parte, `drums`, aunque esté separada en 6 pistas: sus golpes salen de todas juntas, y sin
   esas pistas no se puede transcribir (`drums-not-separated`).
 - Una pista silenciosa (stems.is_stem_audible) se lista pero no se transcribe (`track-silent`).
-- El instrumento es el de tracks.json si la pista ya se transcribió; si no, el sugerido por el nombre de la pista
-  (la voz principal sugiere tenor, que el usuario cambia en el menú).
+- El instrumento es el que eligió la persona (`instrument_choice` `user` en tracks.json); si la ficha era la
+  sugerencia automática (`suggested`), o la pista no se transcribió, es la sugerencia de hoy (por el nombre de la
+  pista o la curación). Ver resolve_instrument para las entradas de antes.
 - Las unidades curadas de Otros (curation.json, MEGA-09: un saxo, un órgano, una familia como Vientos) son partes
   después de Otros, con su clave como pista ("other/saxophone"), su nombre y la ficha que sugirió la curación (sin
   ficha, la genérica). Se transcriben desde su archivo; si falta, `track-missing`.
@@ -23,7 +24,7 @@ from pathlib import Path
 from zapada import stems
 from zapada.curated_tracks import CuratedUnit, read_curated_tracks
 from zapada.pipeline import NOTE_SOURCE_ORDER, PIANO_STEM_SOURCE
-from zapada.track_notes import DRUM_TRACK, STAGE_ID, read_tracks_manifest, track_notes_file, track_source
+from zapada.track_notes import CHOICE_SUGGESTED, CHOICE_USER, DRUM_TRACK, STAGE_ID, read_tracks_manifest, track_notes_file, track_source
 from zapada.work import WorkPaths
 
 MIX_PART = "mix"
@@ -62,6 +63,7 @@ class Part:
     name: str = ""
     family: str = ""
     unit: CuratedUnit | None = None
+    instrument_choice: str = CHOICE_SUGGESTED
 
 
 def mix_part(paths: WorkPaths) -> Part:
@@ -93,6 +95,20 @@ def transcribe_block_reason(manifest: stems.StemsManifest, track: str) -> str:
     return ""
 
 
+def resolve_instrument(entry: dict, suggested: str) -> tuple[str, str]:
+    """La ficha de una parte y quién la eligió, según su entrada de tracks.json y la sugerencia vigente: la que eligió
+    la persona (`user`) se queda; la automática (`suggested`) sigue a la sugerencia de hoy. Una entrada sin
+    `instrument_choice` (de antes) conserva su ficha, salvo la genérica cuando ya hay una específica sugerida: nadie
+    elige el rollo a propósito si existe una ficha propia."""
+    recorded = str(entry.get("instrument") or "")
+    choice = entry.get("instrument_choice")
+    if not recorded or choice == CHOICE_SUGGESTED:
+        return suggested, CHOICE_SUGGESTED
+    if choice != CHOICE_USER and recorded in (FALLBACK_INSTRUMENT, suggested):
+        return suggested, CHOICE_SUGGESTED
+    return recorded, CHOICE_USER
+
+
 def track_part(paths: WorkPaths, manifest: stems.StemsManifest, transcribed: dict, track: str) -> Part:
     suggested = SUGGESTED_INSTRUMENTS.get(track, FALLBACK_INSTRUMENT)
     reason = transcribe_block_reason(manifest, track)
@@ -100,17 +116,17 @@ def track_part(paths: WorkPaths, manifest: stems.StemsManifest, transcribed: dic
         has_notes = paths.notes_file(PIANO_STEM_SOURCE).is_file()
         return Part(track, suggested, suggested, PIANO_STEM_SOURCE, has_notes, not reason, reason,
                     "transcribe-piano-stem")
-    instrument = str(transcribed.get(track, {}).get("instrument") or suggested)
+    instrument, choice = resolve_instrument(transcribed.get(track, {}), suggested)
     return Part(track, suggested, instrument, track_source(track), track_notes_file(paths, track).is_file(),
-                not reason, reason, STAGE_ID)
+                not reason, reason, STAGE_ID, instrument_choice=choice)
 
 
 def unit_part(paths: WorkPaths, transcribed: dict, unit: CuratedUnit) -> Part:
     suggested = unit.instrument or FALLBACK_INSTRUMENT
-    instrument = str(transcribed.get(unit.key, {}).get("instrument") or suggested)
+    instrument, choice = resolve_instrument(transcribed.get(unit.key, {}), suggested)
     reason = "" if (paths.stems_dir / unit.file).is_file() else REASON_TRACK_MISSING
     return Part(unit.key, suggested, instrument, track_source(unit.key), track_notes_file(paths, unit.key).is_file(),
-                not reason, reason, STAGE_ID, unit.name, unit.family, unit)
+                not reason, reason, STAGE_ID, unit.name, unit.family, unit, choice)
 
 
 def available_parts(work_root: Path) -> list[Part]:

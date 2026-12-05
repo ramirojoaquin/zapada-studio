@@ -27,7 +27,7 @@ from zapada.pipeline import (
 )
 from zapada.progress import ProtocolError, parse_line
 from zapada.track_notes import STAGE_ID as TRACK_TRANSCRIPTION_STAGE, backup_track_outputs, track_argument
-from zapada.track_notes import requested_engine, transcription_resource
+from zapada.track_notes import CHOICE_USER, requested_engine, transcription_resource
 from zapada.track_notes import build_arguments as track_arguments
 from zapada.work import WorkPaths
 
@@ -423,12 +423,13 @@ class JobQueue(QObject):
         return next((job for job in reversed(self.jobs) if job.work_root == work_root and job.stage == stage), None)
 
     def enqueue_track_transcription(self, work_root: Path, track: str, instrument_id: str, part_name: str,
-                                    work_title: str = "", engine: str | None = None) -> Job:
+                                    work_title: str = "", engine: str | None = None,
+                                    instrument_choice: str = CHOICE_USER) -> Job:
         """Encola la transcripción de una pista (TRN-06, menú Parte) con la ficha elegida y, si se pide, otro motor
         que el recomendado (el Motor del visor); antes de arrancar copia a backups/ las notas que va a reemplazar.
         `part_name` es el nombre de la parte que ve el usuario."""
         label = translate("Jobs", "Transcribe the part: {part}").format(part=part_name)
-        arguments = track_arguments(work_root, track, instrument_id, engine)
+        arguments = track_arguments(work_root, track, instrument_id, engine, instrument_choice)
         replaced = requested_engine(arguments)
         return self.enqueue(label, arguments, work_root, TRACK_TRANSCRIPTION_STAGE,
                             lambda _job: backup_track_outputs(WorkPaths(work_root), track, engine=replaced),

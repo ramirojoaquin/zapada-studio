@@ -348,7 +348,8 @@ def test_el_evento_device_queda_en_el_paso_y_se_muestra(qapp):
 def test_transcribir_una_pista_se_encola_con_sus_argumentos_y_se_encuentra_por_pista(cola_sin_procesos, tmp_path):
     cola = cola_sin_procesos
     bajo = cola.enqueue_track_transcription(tmp_path, "bass", "bass-4-string", "Bass")
-    assert bajo.arguments == ["transcribe-track", str(tmp_path), "--track", "bass", "--instrument", "bass-4-string"]
+    assert bajo.arguments == ["transcribe-track", str(tmp_path), "--track", "bass", "--instrument", "bass-4-string",
+                             "--instrument-choice", "user"]
     assert bajo.stage == "transcribe-track" and bajo.label == "Transcribe the part: Bass"
     assert bajo.before_start is not None
     assert cola.active_track_job(tmp_path, "bass") is bajo
@@ -402,7 +403,7 @@ def test_otro_motor_se_encola_con_su_argumento_y_respalda_sus_candidatos(cola_si
         (paths.midi_dir / name).write_text("{}", encoding="utf-8")
     job = cola_sin_procesos.enqueue_track_transcription(tmp_path, "bass", "bass-4-string", "Bass", engine="basic-pitch")
     assert job.arguments == ["transcribe-track", str(tmp_path), "--track", "bass", "--instrument", "bass-4-string",
-                             "--engine", "basic-pitch"]
+                             "--instrument-choice", "user", "--engine", "basic-pitch"]
     job.before_start(job)
     copies = list((paths.transcription_dir / "backups").glob("*-transcribe-track-bass/Transcripcion/midi/*"))
     # Solo los candidatos del motor que se rehace: los del otro no cambian.

@@ -335,7 +335,7 @@ class StageSlots(QObject):
             return
         if part.stage == TRACK_TRANSCRIPTION_STAGE:
             self.queue.enqueue_track_transcription(self.work_root, track, part.instrument, part_name(part),
-                                                   self.work_title())
+                                                   self.work_title(), instrument_choice=part.instrument_choice)
         else:
             self.stage_task_requested.emit(part.stage)
         self.message_posted.emit(self.tr("Transcribing {part}: follow it in the Jobs panel").format(

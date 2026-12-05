@@ -2154,10 +2154,11 @@ class WorkView(QWidget):
     def _refresh_viewer_bar(self, viewer: str) -> None:
         self.stage.panes[viewer].bar.refresh_soon()
 
-    def _transcribe_with_engine(self, track: str, instrument: str, part_label: str, engine: str) -> None:
+    def _transcribe_with_engine(self, track: str, instrument: str, part_label: str, engine: str,
+                                instrument_choice: str) -> None:
         if self.paths is not None:
             self.queue.enqueue_track_transcription(self.paths.root, track, instrument, part_label, self.work_title(),
-                                                   engine=engine)
+                                                   engine=engine, instrument_choice=instrument_choice)
 
     def _preview_track_notes(self, notes_source: str, notes: list[dict]) -> None:
         """Mientras se arrastra Sensibilidad, los visores muestran esas notas de la parte sin escribirlas: se

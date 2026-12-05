@@ -139,7 +139,7 @@ def test_cpu_parts_run_at_the_same_time(tmp_path, monkeypatch):
     paths = make_work(tmp_path / "obra", {"bass": AUDIBLE, "lead_vocals": AUDIBLE, "other": AUDIBLE})
     barrier = threading.Barrier(3, timeout=10)
 
-    def wait_for_the_others(work_root, track, instrument, reporter):
+    def wait_for_the_others(work_root, track, instrument, reporter, instrument_choice):
         barrier.wait()
         notes_file = tracks_transcription.track_notes_file(tracks_transcription.WorkPaths(work_root), track)
         notes_file.parent.mkdir(parents=True, exist_ok=True)
@@ -155,7 +155,7 @@ def test_a_failing_part_does_not_stop_the_others_and_fails_the_stage(tmp_path, f
     paths = make_work(tmp_path / "obra", {"bass": AUDIBLE, "lead_vocals": AUDIBLE})
     working = tracks_transcription.transcribe_track
 
-    def fail_the_bass(work_root, track, instrument, reporter):
+    def fail_the_bass(work_root, track, instrument, reporter, instrument_choice):
         if track == "bass":
             raise CodedError("pitch-engine-failed", "motor caído")
         return working(work_root, track, instrument, reporter)
