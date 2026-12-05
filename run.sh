@@ -24,7 +24,7 @@ zapada: sacar piezas de piano desde videos
   set-tempo <carpeta-obra> <negras-por-minuto>     Cambia el tempo de una obra de partitura y vuelve a renderizar su audio
   score <carpeta-obra> [fuente]                    MIDI a MusicXML y PDF (borrador)
   mix-proxy <carpeta-obra> --output <archivo> ...  Renderiza la mezcla de pistas actual a un proxy (Optimizar)
-  transcribe-track <carpeta-obra> --track <pista> --instrument <id>  Notas de una pista separada según su instrumento
+  transcribe-track <carpeta-obra> --track <pista> --instrument <id> [--engine <motor>]  Notas de una pista separada según su instrumento
   transcribe-tracks <carpeta-obra> [--redo]        Notas de todas las pistas separadas, después de toda la separación
   export-video <carpeta-obra> --output <archivo.mp4> ...  Video MP4 de los visores con la mezcla actual (docs/formats.md)
 USAGE

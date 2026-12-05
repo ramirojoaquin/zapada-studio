@@ -21,6 +21,14 @@ los coros un fantasma de la voz principal. Esto no se arregla en el motor sino m
    de la altura (la parte de los cuadros de la nota donde su altura sobresale, MIN_STABLE_SHARE). La confianza del
    motor no entra: medida, no separa (las notas en silencio de Basic Pitch tienen más confianza que las reales).
 
+Puntaje (ronda 6): cada nota se puntúa en vez de descartarse, para que la persona mueva el umbral después sin volver a
+transcribir (zapada.note_choices). El puntaje de una prueba es el nivel de exigencia más alto que la nota todavía pasa,
+de note_choices.MIN_LEVEL (mucho más permisivo) a note_choices.MAX_LEVEL (mucho más estricto); el nivel 0 es
+exactamente el corte de arriba. Cada nivel corre los números de su prueba un paso: el umbral de los tramos y el rango
+contra la mezcla ACTIVE_DB_PER_LEVEL, el sangrado BLEED_DB_PER_LEVEL, la relación señal a ruido SNR_DB_PER_LEVEL, la
+planitud FLATNESS_DB_PER_LEVEL y la estabilidad STABLE_SHARE_PER_LEVEL. Una nota pasa en un nivel si sus 3 puntajes
+(tramos, sangrado y ruido) llegan a ese nivel.
+
 Todos los números están acá y salen de la medición de docs/app.md ("Umbral de presencia"), hecha en 2 obras. Sin Qt ni
 modelos: corre en el entorno raíz, dentro de la etapa transcribe-track.
 """
@@ -32,6 +40,8 @@ from pathlib import Path
 import librosa
 import numpy as np
 from scipy.ndimage import maximum_filter1d, percentile_filter
+
+from zapada.note_choices import DISCARDED_LEVEL, MAX_LEVEL, MIN_LEVEL, PresenceScores
 
 # Análisis: mono a 22,05 kHz, cuadros de 512 muestras (23 ms), espectro de 4096 (5,4 Hz por bin).
 SPECTRUM_RATE = 22050
@@ -67,6 +77,12 @@ MIN_NEIGHBOR_BINS = 3
 MIN_HARMONIC_SNR_DB = 3.0
 MAX_FLATNESS_DB = -3.0
 MIN_STABLE_SHARE = 0.4
+# Puntaje: cuánto se corre cada prueba por nivel de exigencia (más exigente sube el umbral y achica los márgenes).
+ACTIVE_DB_PER_LEVEL = 1.5
+BLEED_DB_PER_LEVEL = 1.0
+SNR_DB_PER_LEVEL = 0.5
+FLATNESS_DB_PER_LEVEL = 0.5
+STABLE_SHARE_PER_LEVEL = 0.04
 
 
 @dataclass(frozen=True)
@@ -152,9 +168,10 @@ def frame_thresholds(levels: np.ndarray) -> np.ndarray:
 
 
 def find_active_frames(levels: np.ndarray, mix_levels: np.ndarray | None = None,
-                       min_span_seconds: float = DEFAULT_MIN_SPAN_SECONDS) -> np.ndarray:
-    """Qué cuadros suenan: umbral local con histéresis, la mezcla, huecos cortos cerrados y tramos cortos fuera."""
-    opening = frame_thresholds(levels)
+                       min_span_seconds: float = DEFAULT_MIN_SPAN_SECONDS, offset_db: float = 0.0) -> np.ndarray:
+    """Qué cuadros suenan: umbral local con histéresis, la mezcla, huecos cortos cerrados y tramos cortos fuera.
+    `offset_db` sube el umbral y achica el rango contra la mezcla (el puntaje por nivel; 0 es el corte de siempre)."""
+    opening = frame_thresholds(levels) + offset_db
     active = np.zeros(len(levels), dtype=bool)
     is_open = False
     for index, level in enumerate(levels):
@@ -164,7 +181,7 @@ def find_active_frames(levels: np.ndarray, mix_levels: np.ndarray | None = None,
         mix = np.full(len(levels), SILENCE_DBFS, dtype=np.float32)
         shared = min(len(levels), len(mix_levels))
         mix[:shared] = mix_levels[:shared]
-        active &= levels > mix - MIX_RANGE_DB
+        active &= levels > mix - (MIX_RANGE_DB - offset_db)
     active = close_gaps(active, frames_for(GAP_SECONDS))
     return drop_short_spans(active, frames_for(min_span_seconds))
 
@@ -265,36 +282,90 @@ def band_power_of(note: dict, track: TrackAudio) -> float:
     return float(sum(mean_power[band_bins].sum() for band_bins, _ in harmonic_bins(note["pitch"])))
 
 
-def is_bleed(note: dict, spectrum: NoteSpectrum, source: TrackAudio, below_db: float) -> bool:
-    """En las bandas armónicas de la nota, la otra pista suena `below_db` o más por encima."""
+def level_from_margin(margin: float, step: float) -> int:
+    """El nivel más alto que pasa una prueba "valor >= corte + nivel * step", dado margin = valor - corte. Un valor
+    que no es número (NaN) no falla ninguna comparación, como en el corte de TRN-07: pasa en todos los niveles."""
+    if np.isnan(margin):
+        return MAX_LEVEL
+    return int(np.clip(np.floor(margin / step), DISCARDED_LEVEL, MAX_LEVEL))
+
+
+def bleed_level(note: dict, spectrum: NoteSpectrum | None, source: TrackAudio | None, below_db: float) -> int:
+    """El nivel más alto en que la nota no es eco de la otra pista: es eco si en sus bandas armónicas la otra pista
+    suena `below_db` (menos BLEED_DB_PER_LEVEL por nivel) o más por encima. Sin otra pista o sin espectro, no aplica."""
+    if spectrum is None or source is None:
+        return MAX_LEVEL
     source_power = band_power_of(note, source)
-    return source_power > 0 and 10 * np.log10(max(spectrum.band_power, 1e-20) / source_power) <= -below_db
+    if source_power <= 0:
+        return MAX_LEVEL
+    margin = (10 * np.log10(max(spectrum.band_power, 1e-20) / source_power) + below_db) / BLEED_DB_PER_LEVEL
+    # Pasa mientras el margen sea positivo (en el corte justo ya es eco): el nivel es el entero anterior al margen.
+    return int(np.clip(np.ceil(margin) - 1, DISCARDED_LEVEL, MAX_LEVEL))
 
 
-def is_noise(spectrum: NoteSpectrum | None) -> bool:
-    """La nota no tiene altura propia: sus armónicos no sobresalen, el espectro es plano o la altura no se sostiene."""
+def noise_level(spectrum: NoteSpectrum | None) -> int:
+    """El nivel más alto en que la nota tiene altura propia: sus armónicos sobresalen, el espectro no es plano y la
+    altura se sostiene. Sin espectro, ninguno."""
     if spectrum is None:
-        return True
-    return (spectrum.snr_db < MIN_HARMONIC_SNR_DB or spectrum.flatness_db > MAX_FLATNESS_DB
-            or spectrum.stable_share < MIN_STABLE_SHARE)
+        return DISCARDED_LEVEL
+    return min(level_from_margin(spectrum.snr_db - MIN_HARMONIC_SNR_DB, SNR_DB_PER_LEVEL),
+               level_from_margin(MAX_FLATNESS_DB - spectrum.flatness_db, FLATNESS_DB_PER_LEVEL),
+               level_from_margin(spectrum.stable_share - MIN_STABLE_SHARE, STABLE_SHARE_PER_LEVEL))
+
+
+def silent_levels(notes: list[dict], track: TrackAudio, mix_levels: np.ndarray | None, family: str) -> list[int]:
+    """Por nota, el nivel más alto en que cae en los tramos activos. Los tramos de un nivel contienen a los del nivel
+    siguiente, así que se recorre desde 0 hacia arriba (si pasa) o hacia abajo (si no) hasta el borde."""
+    min_span = MIN_SPAN_SECONDS.get(family, DEFAULT_MIN_SPAN_SECONDS)
+    masks: dict[int, np.ndarray] = {}
+
+    def is_present(note: dict, level: int) -> bool:
+        if level not in masks:
+            masks[level] = find_active_frames(track.levels, mix_levels, min_span, level * ACTIVE_DB_PER_LEVEL)
+        return is_note_present(note, masks[level])
+
+    result = []
+    for note in notes:
+        if is_present(note, 0):
+            level = 0
+            while level < MAX_LEVEL and is_present(note, level + 1):
+                level += 1
+        else:
+            level = -1
+            while level >= MIN_LEVEL and not is_present(note, level):
+                level -= 1
+        result.append(level)
+    return result
+
+
+def score_notes(notes: list[dict], track: TrackAudio, mix_levels: np.ndarray | None = None,
+                source: TrackAudio | None = None, bleed_below_db: float = BLEED_BELOW_DB,
+                family: str = "") -> list[PresenceScores]:
+    """Los 3 puntajes de cada nota (tramos, sangrado contra `source` a `bleed_below_db`, ruido). `family` es la de la
+    ficha (track_notes.transcription_family), para el tramo mínimo."""
+    silent = silent_levels(notes, track, mix_levels, family)
+    scores = []
+    for note, silent_score in zip(notes, silent):
+        spectrum = note_spectrum(note, track)
+        scores.append(PresenceScores(silent_score, bleed_level(note, spectrum, source, bleed_below_db),
+                                     noise_level(spectrum)))
+    return scores
 
 
 def gate_notes(notes: list[dict], track: TrackAudio, mix_levels: np.ndarray | None = None,
                source: TrackAudio | None = None, bleed_below_db: float = BLEED_BELOW_DB,
-               family: str = "") -> PresenceResult:
-    """Las notas que caen donde la pista suena, no son eco de la otra pista (`source`, a `bleed_below_db`) y tienen
-    altura propia. `family` es la de la ficha (track_notes.transcription_family), para el tramo mínimo."""
-    active = find_active_frames(track.levels, mix_levels, MIN_SPAN_SECONDS.get(family, DEFAULT_MIN_SPAN_SECONDS))
+               family: str = "", strictness: int = 0) -> PresenceResult:
+    """Las notas que pasan las 3 pruebas en un nivel de exigencia (0, el corte medido) y cuántas no, por prueba."""
+    scores = score_notes(notes, track, mix_levels, source, bleed_below_db, family)
     kept, silent, bleed, noise = [], 0, 0, 0
-    for note in notes:
-        if not is_note_present(note, active):
-            silent += 1
-            continue
-        spectrum = note_spectrum(note, track)
-        if spectrum is not None and source is not None and is_bleed(note, spectrum, source, bleed_below_db):
-            bleed += 1
-        elif is_noise(spectrum):
-            noise += 1
-        else:
+    for note, score in zip(notes, scores):
+        reason = score.failed_check(strictness)
+        if reason is None:
             kept.append(note)
+        elif reason == "silent":
+            silent += 1
+        elif reason == "bleed":
+            bleed += 1
+        else:
+            noise += 1
     return PresenceResult(kept, silent, bleed, noise)

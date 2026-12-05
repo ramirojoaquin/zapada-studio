@@ -182,6 +182,9 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "pitch-model-invalid": lambda: translate(
         "Errors", "The note transcription model {path} is damaged or is not the expected one"),
     "tracks-manifest-unreadable": lambda: translate("Errors", "Could not read the list of transcribed parts {path}"),
+    "engine-not-available": lambda: translate("Errors", "The {engine} engine cannot transcribe {instrument}"),
+    "note-candidates-unreadable": lambda: translate(
+        "Errors", "Could not read the saved transcriptions of a part {path}"),
 }
 
 # Una orden externa que falló dice qué hacía; los ids son los pasos de fetch y las consultas previas.

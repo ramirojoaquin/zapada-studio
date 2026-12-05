@@ -22,7 +22,8 @@ from zapada.progress import PREFIX, ProgressReporter
 from zapada.stems import StemEntry, StemsManifest, write_manifest
 from zapada.track_notes import (backup_track_outputs, build_arguments, read_tracks_manifest, record_track,
                                 track_argument, transcription_mode)
-from zapada.track_transcription import (EngineRequest, filter_range, reduce_to_one_voice, transcribe_track,
+from zapada.note_choices import reduce_to_one_voice
+from zapada.track_transcription import (EngineRequest, filter_range, transcribe_track,
                                         velocity_from_amplitude)
 from zapada.work import WorkPaths
 

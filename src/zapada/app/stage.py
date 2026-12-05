@@ -26,6 +26,7 @@ from zapada.app.floating_keyboard import (
 )
 from zapada.app.key_geometry import VideoRect, fit_video_rect
 from zapada.app.keyboard import KeyboardWidget, OverlayKeyboard, VisualPalette
+from zapada.app.note_choice_options import NoteChoiceOptions
 from zapada.app.notes_statistics import NotesStatisticsBar
 from zapada.app.piano_roll import PianoRollWidget
 from zapada.app.player import MpvVideoWidget
@@ -830,6 +831,11 @@ class Stage(QWidget):
         self.panes[TABLATURE_VIEWER].bar.add_options(self.tablature_options)
         for viewer, options in {**self.strings.option_widgets, **self.fingering.option_widgets,
                                 **song_option_widgets}.items():
+            self.panes[viewer].bar.add_options(options)
+        # Sensibilidad y Motor de la parte (ronda 6), después de las opciones propias de cada visor; el karaoke no
+        # muestra notas.
+        self.note_choice_options = {viewer: NoteChoiceOptions() for viewer in VIEWERS if viewer != KARAOKE_VIEWER}
+        for viewer, options in self.note_choice_options.items():
             self.panes[viewer].bar.add_options(options)
         for viewer, pane in self.panes.items():
             pane.bar.part_requested.connect(lambda name=viewer: self.part_menu_requested.emit(name))

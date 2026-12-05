@@ -22,6 +22,7 @@ STAGE_ID = TRACK_TRANSCRIPTION_STAGE
 SOURCE_PREFIX = "track-"
 MANIFEST_NAME = "tracks.json"
 MANIFEST_VERSION = 1
+CANDIDATES_SUFFIX = ".candidates.json"
 DRUM_TRACK = "drums"
 DRUM_KIT = "drum-kit"
 MONOPHONIC = "monophonic"
@@ -78,6 +79,11 @@ def track_midi_file(paths: WorkPaths, track: str) -> Path:
     return paths.midi_file(track_source(track))
 
 
+def candidates_file(paths: WorkPaths, track: str, engine: str) -> Path:
+    """Los candidatos de un motor para una pista (zapada.note_choices): `track-<pista>.<motor>.candidates.json`."""
+    return paths.midi_dir / f"{track_source(track)}.{engine}{CANDIDATES_SUFFIX}"
+
+
 def manifest_file(paths: WorkPaths) -> Path:
     return paths.midi_dir / MANIFEST_NAME
 
@@ -116,24 +122,49 @@ def transcription_engine(instrument: Instrument) -> str | None:
     return DEFAULT_ENGINE if engine == SWIFT_F0 and mode != MONOPHONIC else engine
 
 
-def instrument_argument(arguments: list[str]) -> str | None:
-    """La ficha de unos argumentos de run.sh armados con build_arguments (None si no la tienen)."""
-    if "--instrument" not in arguments:
+def available_engines(instrument: Instrument) -> list[str]:
+    """Los motores que pueden transcribir una ficha (el "Motor" del visor de la parte): SwiftF0 sigue una sola
+    altura, así que solo en las monofónicas; Basic Pitch y Transkun en todas las que tienen altura. La batería y las
+    fichas sin modo no tienen."""
+    mode = transcription_mode(instrument)
+    if mode is None or mode == DRUM_HITS:
+        return []
+    return ([SWIFT_F0] if mode == MONOPHONIC else []) + [BASIC_PITCH, TRANSKUN]
+
+
+def option_argument(arguments: list[str], option: str) -> str | None:
+    """El valor de una opción en unos argumentos de run.sh armados con build_arguments (None si no la tienen)."""
+    if option not in arguments:
         return None
-    index = arguments.index("--instrument") + 1
+    index = arguments.index(option) + 1
     return arguments[index] if index < len(arguments) else None
 
 
-def transcription_resource(arguments: list[str]) -> Resource:
-    """Con qué compite en la cola un trabajo de transcribe-track: la GPU si su ficha va con Transkun, si no la CPU.
-    Una ficha que no está en el catálogo es CPU (el trabajo falla enseguida con `instrument-unknown`)."""
+def instrument_argument(arguments: list[str]) -> str | None:
+    return option_argument(arguments, "--instrument")
+
+
+def engine_argument(arguments: list[str]) -> str | None:
+    return option_argument(arguments, "--engine")
+
+
+def requested_engine(arguments: list[str]) -> str | None:
+    """El motor con que corre un trabajo de transcribe-track: el pedido con --engine o el recomendado para su ficha
+    (None si la ficha no está en el catálogo: el trabajo falla enseguida con `instrument-unknown`)."""
+    engine = engine_argument(arguments)
+    if engine is not None:
+        return engine
     instrument_id = instrument_argument(arguments)
     try:
         instrument = load_catalog().get(instrument_id) if instrument_id is not None else None
     except InstrumentNotFoundError:
-        instrument = None
-    engine = transcription_engine(instrument) if instrument is not None else None
-    return ENGINE_RESOURCES.get(engine, Resource.CPU)
+        return None
+    return transcription_engine(instrument) if instrument is not None else None
+
+
+def transcription_resource(arguments: list[str]) -> Resource:
+    """Con qué compite en la cola un trabajo de transcribe-track: la GPU si va con Transkun, si no la CPU."""
+    return ENGINE_RESOURCES.get(requested_engine(arguments), Resource.CPU)
 
 
 def is_drum_track(track: str) -> bool:
@@ -178,26 +209,26 @@ def write_track_midi(path: Path, notes: list[dict], mode: str) -> None:
     write_midi_file(path, sort_notes(notes), [], channel=PERCUSSION_CHANNEL if mode == DRUM_HITS else 0)
 
 
-def build_arguments(work_root: Path, track: str, instrument_id: str) -> list[str]:
-    """Argumentos de run.sh para encolar la etapa (los usa la cola de trabajos de la app)."""
-    return [STAGE_ID, str(work_root), "--track", track, "--instrument", instrument_id]
+def build_arguments(work_root: Path, track: str, instrument_id: str, engine: str | None = None) -> list[str]:
+    """Argumentos de run.sh para encolar la etapa (los usa la cola de trabajos de la app); sin motor, el recomendado."""
+    return ([STAGE_ID, str(work_root), "--track", track, "--instrument", instrument_id]
+            + (["--engine", engine] if engine is not None else []))
 
 
 def track_argument(arguments: list[str]) -> str | None:
-    """La pista de unos argumentos de run.sh armados con build_arguments (None si no la tienen)."""
-    if "--track" not in arguments:
-        return None
-    index = arguments.index("--track") + 1
-    return arguments[index] if index < len(arguments) else None
+    return option_argument(arguments, "--track")
 
 
-def backup_track_outputs(paths: WorkPaths, track: str, now: datetime | None = None) -> Path | None:
-    """Antes de rehacer una pista: copia sus notas, su .mid y tracks.json a backups/<fecha>-transcribe-track-<pista>/ (la
-    barra de una unidad curada como guion), con sus rutas relativas a la obra. Devuelve la carpeta, o None si no había nada. Lanza OSError si la copia falla."""
+def backup_track_outputs(paths: WorkPaths, track: str, now: datetime | None = None,
+                         engine: str | None = None) -> Path | None:
+    """Antes de rehacer una pista: copia sus notas, su .mid, los candidatos del motor que se rehace (`engine`) y
+    tracks.json a backups/<fecha>-transcribe-track-<pista>/ (la barra de una unidad curada como guion), con sus rutas
+    relativas a la obra. Devuelve la carpeta, o None si no había nada. Lanza OSError si la copia falla."""
     if not track_notes_file(paths, track).is_file():
         return None
-    files = [path for path in (track_notes_file(paths, track), track_midi_file(paths, track), manifest_file(paths))
-             if path.is_file()]
+    candidates = (candidates_file(paths, track, engine),) if engine is not None else ()
+    files = [path for path in (track_notes_file(paths, track), track_midi_file(paths, track), *candidates,
+                               manifest_file(paths)) if path.is_file()]
     stamp = (now or datetime.now()).strftime("%Y%m%d-%H%M%S")
     target = paths.transcription_dir / BACKUP_DIR_NAME / f"{stamp}-{STAGE_ID}-{track.replace(UNIT_SEPARATOR, '-')}"
     for path in files:
