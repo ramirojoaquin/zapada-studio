@@ -2887,7 +2887,7 @@
         <translation>El programa todavía no escribió nada</translation>
     </message>
     <message>
-        <location filename="../jobs.py" line="430"/>
+        <location filename="../jobs.py" line="431"/>
         <source>Transcribe the part: {part}</source>
         <translation>Transcribir la parte: {part}</translation>
     </message>
@@ -4792,17 +4792,17 @@ Detalle: {error}</translation>
 <context>
     <name>NoteChoiceController</name>
     <message>
-        <location filename="../note_choice_options.py" line="364"/>
+        <location filename="../note_choice_options.py" line="365"/>
         <source>Transcribing {part} with {engine}: follow it in the Jobs panel</source>
         <translation>Transcribiendo {part} con {engine}: seguilo en el panel de trabajos</translation>
     </message>
     <message>
-        <location filename="../note_choice_options.py" line="386"/>
+        <location filename="../note_choice_options.py" line="387"/>
         <source>Could not change the notes of the part: {error}</source>
         <translation>No se pudieron cambiar las notas de la parte: {error}</translation>
     </message>
     <message>
-        <location filename="../note_choice_options.py" line="419"/>
+        <location filename="../note_choice_options.py" line="420"/>
         <source>Open a part transcribed by itself in a viewer to adjust its notes</source>
         <translation>Abrí en un visor una parte transcripta por separado para ajustar sus notas</translation>
     </message>
@@ -8772,33 +8772,33 @@ Hacé clic para probar de nuevo.</translation>
         <translation>No se pudo guardar el idioma de la letra: {error}</translation>
     </message>
     <message>
-        <location filename="../work_view.py" line="2212"/>
+        <location filename="../work_view.py" line="2213"/>
         <source>Tempo</source>
         <translation>Tempo</translation>
     </message>
     <message>
-        <location filename="../work_view.py" line="2219"/>
+        <location filename="../work_view.py" line="2220"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Negras por minuto:</translation>
     </message>
     <message>
-        <location filename="../work_view.py" line="2229"/>
+        <location filename="../work_view.py" line="2230"/>
         <source>Convert to project</source>
         <translation>Convertir en proyecto</translation>
     </message>
     <message>
-        <location filename="../work_view.py" line="2214"/>
-        <location filename="../work_view.py" line="2231"/>
+        <location filename="../work_view.py" line="2215"/>
+        <location filename="../work_view.py" line="2232"/>
         <source>This work has jobs in progress: wait for them to finish.</source>
         <translation>Esta obra tiene trabajos en curso: esperá a que terminen.</translation>
     </message>
     <message>
-        <location filename="../work_view.py" line="2234"/>
+        <location filename="../work_view.py" line="2235"/>
         <source>Project name:</source>
         <translation>Nombre del proyecto:</translation>
     </message>
     <message>
-        <location filename="../work_view.py" line="2241"/>
+        <location filename="../work_view.py" line="2242"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -8807,7 +8807,7 @@ Details: {detail}</source>
 Detalle: {detail}</translation>
     </message>
     <message>
-        <location filename="../work_view.py" line="2244"/>
+        <location filename="../work_view.py" line="2245"/>
         <source>Work converted to a project: {path}</source>
         <translation>Obra convertida en proyecto: {path}</translation>
     </message>
