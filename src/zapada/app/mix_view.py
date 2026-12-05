@@ -47,6 +47,7 @@ class MixPlayer(Protocol):
     track_levels_changed: SignalInstance
     curation_changed: SignalInstance
     mix_edited: SignalInstance
+    listening_changed: SignalInstance
     optimize_invalidated: SignalInstance
     optimize_ready: SignalInstance
     optimize_stopped: SignalInstance
@@ -213,6 +214,7 @@ class MixSection(QObject):
         self.chips.notes_clicked.connect(lambda: self.notes_requested.emit("piano"))
         self.chips.score_clicked.connect(self.score_requested)
         player.mix_state_changed.connect(self._on_mix_state_changed)
+        player.listening_changed.connect(self._show_part_midi)
         player.track_levels_changed.connect(panel.set_levels)
         player.optimize_invalidated.connect(self._on_optimize_invalidated)
         player.optimize_ready.connect(lambda: panel.set_optimize_state(OPTIMIZE_READY))
@@ -292,6 +294,7 @@ class MixSection(QObject):
             return
         self.panel.apply_state(state)
         self.panel.set_original_active(self.player.is_original_active())
+        self._show_part_midi()
         node = find_node(self.tree, state.your_part.track) if state.your_part.track is not None else None
         self.control.apply(state, functools.partial(your_part_name, self.tree, state.your_part.track, state.your_part.instrument),
                            node_icon(node) if node is not None and node.unit is not None else None)
@@ -400,6 +403,11 @@ class MixSection(QObject):
             return False
         self.message_posted.emit(self.tr("Mixer change redone"))
         return True
+
+    def _show_part_midi(self) -> None:
+        if self.paths is None or not self.is_available():
+            return
+        self.panel.set_part_midi_active(self.player.is_part_midi_wanted())
 
     def optimize(self) -> None:
         """Renderiza la mezcla actual (TRK-07): el trabajo se ve en el panel de trabajos y al terminar suena el

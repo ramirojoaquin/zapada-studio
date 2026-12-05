@@ -4157,42 +4157,42 @@ Detalle: {error}</translation>
 <context>
     <name>MixSection</name>
     <message>
-        <location filename="../mix_view.py" line="330"/>
+        <location filename="../mix_view.py" line="333"/>
         <source>This work has a single track: Separate instruments in the Work panel to get the mixer and Play along.</source>
         <translation>Esta obra tiene una sola pista: Separar instrumentos, en el panel Obra, trae el mezclador y Yo toco.</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="346"/>
+        <location filename="../mix_view.py" line="349"/>
         <source>Choose your part first.</source>
         <translation>Primero elegí tu parte.</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="395"/>
+        <location filename="../mix_view.py" line="398"/>
         <source>Mixer change undone</source>
         <translation>Se deshizo el cambio del mezclador</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="401"/>
+        <location filename="../mix_view.py" line="404"/>
         <source>Mixer change redone</source>
         <translation>Se rehizo el cambio del mezclador</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="413"/>
+        <location filename="../mix_view.py" line="421"/>
         <source>Optimize works with the recorded tracks: switch to Original to use it.</source>
         <translation>Optimizar trabaja con las pistas grabadas: pasá a Original para usarlo.</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="416"/>
+        <location filename="../mix_view.py" line="424"/>
         <source>Nothing to optimize: the original recording is playing.</source>
         <translation>No hay nada que optimizar: suena la grabación original.</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="418"/>
+        <location filename="../mix_view.py" line="426"/>
         <source>The tracks are still loading: try Optimize again in a moment.</source>
         <translation>Las pistas todavía se están cargando: probá Optimizar de nuevo en un momento.</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="424"/>
+        <location filename="../mix_view.py" line="432"/>
         <source>The mix changed: the optimized file no longer matches.</source>
         <translation>La mezcla cambió: el archivo optimizado ya no coincide.</translation>
     </message>
@@ -7673,164 +7673,169 @@ Hacé clic para probar de nuevo.</translation>
     </message>
     <message>
         <location filename="../tracks_panel.py" line="360"/>
-        <location filename="../tracks_panel.py" line="592"/>
+        <location filename="../tracks_panel.py" line="601"/>
         <source>Optimize</source>
         <translation>Optimizar</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="486"/>
-        <location filename="../tracks_panel.py" line="487"/>
+        <location filename="../tracks_panel.py" line="492"/>
+        <location filename="../tracks_panel.py" line="493"/>
         <source>Confirm: it is {name}</source>
         <translation>Confirmar: es {name}</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="490"/>
+        <location filename="../tracks_panel.py" line="496"/>
         <source>Remove: leave it inside {track}</source>
         <translation>Sacarla: que quede dentro de {track}</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="491"/>
+        <location filename="../tracks_panel.py" line="497"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>Sacar {name}: que quede dentro de {track}</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="495"/>
+        <location filename="../tracks_panel.py" line="501"/>
         <source>Return {name} to Other</source>
         <translation>Devolver {name} a Otros</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="498"/>
+        <location filename="../tracks_panel.py" line="504"/>
         <source>Add {name} back to {track}</source>
         <translation>Volver a sumar {name} a {track}</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="512"/>
+        <location filename="../tracks_panel.py" line="518"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: es {candidate}</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="514"/>
+        <location filename="../tracks_panel.py" line="520"/>
         <source>Recover {name}</source>
         <translation>Recuperar {name}</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="540"/>
+        <location filename="../tracks_panel.py" line="546"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>Graba en un archivo la mezcla, la velocidad y el tono actuales y reproduce ese archivo: usalo si la reproducción se entrecorta</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="546"/>
+        <location filename="../tracks_panel.py" line="552"/>
         <source>Low guide, {percent} %</source>
         <translation>Guía baja, {percent} %</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="547"/>
+        <location filename="../tracks_panel.py" line="553"/>
         <source>Muted: you play it</source>
         <translation>Silenciada: la tocás vos</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="551"/>
+        <location filename="../tracks_panel.py" line="557"/>
         <source>{count} pieces</source>
         <translation>{count} piezas</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="553"/>
+        <location filename="../tracks_panel.py" line="559"/>
         <source>Lead and backing</source>
         <translation>Principal y coros</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="556"/>
+        <location filename="../tracks_panel.py" line="562"/>
         <source>1 instrument</source>
         <translation>1 instrumento</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="557"/>
-        <location filename="../tracks_panel.py" line="575"/>
+        <location filename="../tracks_panel.py" line="563"/>
+        <location filename="../tracks_panel.py" line="581"/>
         <source>{count} instruments</source>
         <translation>{count} instrumentos</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="560"/>
+        <location filename="../tracks_panel.py" line="566"/>
         <source>{gain} dB from Other</source>
         <translation>{gain} dB de Otros</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="564"/>
+        <location filename="../tracks_panel.py" line="570"/>
         <source>Notes ready</source>
         <translation>Notas listas</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="571"/>
+        <location filename="../tracks_panel.py" line="577"/>
         <source>Doubtful: see below</source>
         <translation>Dudosa: mirá abajo</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="573"/>
+        <location filename="../tracks_panel.py" line="579"/>
         <source>Not confirmed</source>
         <translation>Sin confirmar</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="577"/>
+        <location filename="../tracks_panel.py" line="583"/>
         <source>Recovered by you</source>
         <translation>La recuperaste vos</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="579"/>
+        <location filename="../tracks_panel.py" line="585"/>
         <source>Also in {tracks}</source>
         <translation>También en {tracks}</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="585"/>
+        <location filename="../tracks_panel.py" line="591"/>
+        <source>Each part with notes plays its MIDI with the sound of its instrument. M, S and volume of each part are in its lane.</source>
+        <translation>Cada parte con notas suena en MIDI con el sonido de su instrumento. M, S y volumen de cada parte están en su carril.</translation>
+    </message>
+    <message>
+        <location filename="../tracks_panel.py" line="594"/>
         <source>Playing the original recording</source>
         <translation>Suena la grabación original</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="587"/>
+        <location filename="../tracks_panel.py" line="596"/>
         <source>The mix of the tracks plays. M, S and volume of each track are in its lane.</source>
         <translation>Suena la mezcla de las pistas. M, S y volumen de cada pista están en su carril.</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="590"/>
+        <location filename="../tracks_panel.py" line="599"/>
         <source>Playing the mix of the tracks</source>
         <translation>Suena la mezcla de las pistas</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="592"/>
+        <location filename="../tracks_panel.py" line="601"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>Mezcla en vivo. Si la reproducción se entrecorta, Optimizar reproduce un archivo ya grabado.</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="593"/>
+        <location filename="../tracks_panel.py" line="602"/>
         <source>Optimizing...</source>
         <translation>Optimizando...</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="593"/>
+        <location filename="../tracks_panel.py" line="602"/>
         <source>Rendering the mix to a file.</source>
         <translation>Grabando la mezcla en un archivo.</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="594"/>
+        <location filename="../tracks_panel.py" line="603"/>
         <source>Optimized</source>
         <translation>Optimizada</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="594"/>
+        <location filename="../tracks_panel.py" line="603"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>Suena el archivo grabado: el procesador descansa.</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="595"/>
+        <location filename="../tracks_panel.py" line="604"/>
         <source>Optimize again</source>
         <translation>Optimizar de nuevo</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="595"/>
+        <location filename="../tracks_panel.py" line="604"/>
         <source>Mixing live.</source>
         <translation>Mezcla en vivo.</translation>
     </message>
     <message>
-        <location filename="../tracks_panel.py" line="600"/>
+        <location filename="../tracks_panel.py" line="609"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>Cambió la mezcla, la velocidad o el tono: el archivo optimizado ya no coincide y las pistas vuelven a mezclarse en vivo.</translation>
     </message>
@@ -8370,37 +8375,37 @@ Hacé clic para probar de nuevo.</translation>
 <context>
     <name>WorkChips</name>
     <message>
-        <location filename="../mix_view.py" line="131"/>
+        <location filename="../mix_view.py" line="132"/>
         <source>1 track</source>
         <translation>1 pista</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="131"/>
+        <location filename="../mix_view.py" line="132"/>
         <source>{count} tracks</source>
         <translation>{count} pistas</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="133"/>
+        <location filename="../mix_view.py" line="134"/>
         <source>Recording without separating: Separate instruments in the Work panel</source>
         <translation>Grabación sin separar: Separar instrumentos, en el panel Obra</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="135"/>
+        <location filename="../mix_view.py" line="136"/>
         <source>Notes: {parts}</source>
         <translation>Notas: {parts}</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="136"/>
+        <location filename="../mix_view.py" line="137"/>
         <source>Tracks with transcribed notes</source>
         <translation>Pistas con notas transcriptas</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="137"/>
+        <location filename="../mix_view.py" line="138"/>
         <source>Score</source>
         <translation>Partitura</translation>
     </message>
     <message>
-        <location filename="../mix_view.py" line="138"/>
+        <location filename="../mix_view.py" line="139"/>
         <source>Show the staff</source>
         <translation>Mostrar el pentagrama</translation>
     </message>

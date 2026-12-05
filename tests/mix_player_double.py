@@ -27,6 +27,7 @@ class FakeMixPlayer(QObject):
     pause_changed = Signal(bool)
     curation_changed = Signal()
     mix_edited = Signal()
+    listening_changed = Signal()
     optimize_invalidated = Signal()
     optimize_ready = Signal()
     optimize_stopped = Signal()

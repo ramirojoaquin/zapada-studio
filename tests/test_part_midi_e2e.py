@@ -79,6 +79,7 @@ def test_midi_renders_the_bass_part_and_its_solo_plays_only_its_render(qtbot, wi
     assert set(renders) == {"bass"} and renders["bass"].parent.name == part_audio.RENDERS_DIR_NAME
     qtbot.waitUntil(lambda: controller._sent_part_renders == renders, timeout=10000)
     assert controller.is_part_midi_wanted() and controller.is_mix_sounding
+    assert view.mix.panel.source_label.text().startswith("Each part with notes plays its MIDI")
 
     open_tracks_panel(window)
     click(controls(window, "bass").solo_button)
@@ -99,3 +100,4 @@ def test_midi_renders_the_bass_part_and_its_solo_plays_only_its_render(qtbot, wi
     click(view.transport.listening.button(ListeningMode.ORIGINAL.value))
     assert not controller.is_part_midi_wanted() and controller._mixer_gains()[part_term("bass")] == 0.0
     assert controller._mixer_gains()["bass"] == 1.0
+    assert view.mix.panel.source_label.text() == "Playing the original recording"
