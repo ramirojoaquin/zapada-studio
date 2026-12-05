@@ -4,8 +4,8 @@ instrumento").
 Cada ficha (o, si la ficha es genérica, la familia de su parte) tiene un sonido: un instrumento muestreado en SFZ, que
 se renderiza con sfizz, y como respaldo siempre disponible un programa General MIDI, que se renderiza con FluidSynth y
 el soundfont del sistema. El SFZ se busca bajo la carpeta de sonidos (`ZAPADA_SOUNDS_DIR`, por omisión
-`<ruta local>`), en `<familia>/<biblioteca>/<archivo>.sfz`: instalar una biblioteca es copiarla ahí, sin tocar más que
-SAMPLED_SOUNDS. Sin Qt."""
+`<ruta local>`), en `<familia>/<biblioteca>/<archivo>.sfz`: instalar una biblioteca es copiarla ahí, sin tocar más que el
+segundo argumento de gm() en INSTRUMENT_SOUNDS (o FAMILY_SOUNDS). Sin Qt."""
 from __future__ import annotations
 
 import os
