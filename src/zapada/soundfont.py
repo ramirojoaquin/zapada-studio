@@ -12,9 +12,10 @@ import numpy
 import soundfile
 
 from zapada.errors import CodedError, tail_lines
+from zapada.instrument_sounds import DEFAULT_SOUNDS_DIR, PIANO_SAMPLED_SOUND
 
 PIANO_SFZ_ENV = "ZAPADA_PIANO_SFZ"
-DEFAULT_PIANO_SFZ = Path.home() / "zapada-data/piano/salamander-grand-piano-v3/SalamanderGrandPianoV3.sfz"
+DEFAULT_PIANO_SFZ = DEFAULT_SOUNDS_DIR / PIANO_SAMPLED_SOUND
 SFIZZ_CANDIDATES = (Path.home() / ".local/bin/sfizz_render",)
 SOUNDFONT_CANDIDATES = (
     Path("/usr/share/sounds/sf2/FluidR3_GM.sf2"),
@@ -50,17 +51,19 @@ def find_soundfont_file() -> Path | None:
     return next((candidate for candidate in SOUNDFONT_CANDIDATES if candidate.is_file()), None)
 
 
-def build_sfizz_command(sfizz_render: str, sfz: Path, midi: Path, output: Path) -> list[str]:
+def build_sfizz_command(sfizz_render: str, sfz: Path, midi: Path, output: Path,
+                        sample_rate: int = PIANO_SAMPLE_RATE) -> list[str]:
     return [
         sfizz_render, "--sfz", str(sfz), "--midi", str(midi), "--wav", str(output),
-        "--samplerate", str(PIANO_SAMPLE_RATE), "--quality", str(PIANO_RESAMPLING_QUALITY),
+        "--samplerate", str(sample_rate), "--quality", str(PIANO_RESAMPLING_QUALITY),
         "--polyphony", str(PIANO_POLYPHONY),
     ]
 
 
-def build_fluidsynth_command(fluidsynth: str, soundfont: Path, midi: Path, output: Path) -> list[str]:
+def build_fluidsynth_command(fluidsynth: str, soundfont: Path, midi: Path, output: Path,
+                             sample_rate: int = SAMPLE_RATE) -> list[str]:
     return [
-        fluidsynth, "-ni", "-g", str(OUTPUT_GAIN), "-r", str(SAMPLE_RATE), "-T", "wav",
+        fluidsynth, "-ni", "-g", str(OUTPUT_GAIN), "-r", str(sample_rate), "-T", "wav",
         "-F", str(output), str(soundfont), str(midi),
     ]
 

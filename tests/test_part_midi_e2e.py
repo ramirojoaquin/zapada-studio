@@ -1,0 +1,103 @@
+"""Audio MIDI de cada parte de punta a punta: la ventana principal con el reproductor real (mpv con ao=null) y el
+mezclador con la salida nula (conftest.py, ZAPADA_AUDIO_DEVICE=null) sobre una obra de banda donde el bajo ya tiene
+notas. Con clics reales se pasa a MIDI, `./run.sh render-parts` renderiza el bajo con FluidSynth en segundo plano y
+el S del bajo deja sonando solo su render en el mezclador."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+import pytest
+from PySide6.QtCore import QSettings
+
+from mix_work import make_mix_work
+from test_mix_integration_e2e import TONES, click, controls, open_tracks_panel, play
+from test_part_audio import write_notes
+from zapada import part_audio, work
+from zapada.app import main_window, work_loader
+from zapada.app.i18n import install_language
+from zapada.app.player import ListeningMode
+from zapada.app.settings import AppSettings
+from zapada.mix_state import part_term
+from zapada.soundfont import find_soundfont_file
+
+SECONDS = 6.0
+RENDER_TIMEOUT_MS = 60000
+pytestmark = pytest.mark.skipif(find_soundfont_file() is None or not os.path.exists("/usr/bin/fluidsynth"),
+                                reason="sin FluidSynth ni soundfont General MIDI")
+
+
+@pytest.fixture(scope="module", autouse=True)
+def process_pool():
+    yield
+    work_loader.shutdown_process_pool()
+
+
+@pytest.fixture(autouse=True)
+def english():
+    install_language("en")
+    yield
+    install_language("en")
+
+
+@pytest.fixture
+def band_with_bass_notes(tmp_path, monkeypatch) -> Path:
+    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    paths = make_mix_work(tmp_path / "banda", seconds=SECONDS, tones=TONES, work_id="banda-midi", with_video=True)
+    write_notes(paths, "bass", [40, 43, 45, 47, 48, 50])
+    return paths.root
+
+
+@pytest.fixture
+def window(qtbot, tmp_path):
+    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
+    window = main_window.MainWindow(settings)
+    qtbot.addWidget(window)
+    window.resize(1600, 1000)
+    window.show()
+    yield window
+    window.work_view.mix.popover.hide()
+    window.work_view.shutdown()
+
+
+def open_band_work(qtbot, window, root: Path) -> None:
+    window.open_work(root)
+    qtbot.waitUntil(lambda: not window.work_view.sources_task.is_running, timeout=15000)
+    qtbot.waitUntil(window.work_view.controller.is_mix_loaded, timeout=15000)
+    qtbot.waitUntil(lambda: window.work_view.controller.clock.duration > SECONDS - 1, timeout=15000)
+
+
+def test_midi_renders_the_bass_part_and_its_solo_plays_only_its_render(qtbot, window, band_with_bass_notes):
+    open_band_work(qtbot, window, band_with_bass_notes)
+    view = window.work_view
+    controller = view.controller
+    assert controller.part_render_tracks() == ()
+    click(view.transport.listening.button(ListeningMode.TRANSCRIPTION.value))
+    qtbot.waitUntil(lambda: controller.part_render_tracks() == ("bass",), timeout=RENDER_TIMEOUT_MS)
+    qtbot.waitUntil(lambda: controller.listening_mode == ListeningMode.TRANSCRIPTION, timeout=RENDER_TIMEOUT_MS)
+    renders = part_audio.current_renders(band_with_bass_notes)
+    assert set(renders) == {"bass"} and renders["bass"].parent.name == part_audio.RENDERS_DIR_NAME
+    qtbot.waitUntil(lambda: controller._sent_part_renders == renders, timeout=10000)
+    assert controller.is_part_midi_wanted() and controller.is_mix_sounding
+    assert view.mix.panel.source_label.text().startswith("Each part with notes plays its MIDI")
+
+    open_tracks_panel(window)
+    click(controls(window, "bass").solo_button)
+    assert controller.mix_state().tracks["bass"].is_soloed
+    gains = controller._mixer_gains()
+    assert gains[part_term("bass")] == 1.0
+    assert all(gain == 0.0 for name, gain in gains.items() if name != part_term("bass"))
+    play(qtbot, window)
+    qtbot.waitUntil(lambda: controls(window, "bass").volume.meter.level > 0, timeout=10000)
+    assert controls(window, "guitar").volume.meter.level == 0
+
+    click(controls(window, "guitar").solo_button)
+    assert controller._mixer_gains()[part_term("bass")] == 1.0
+    click(controls(window, "bass").solo_button)
+    assert controller._mixer_gains()[part_term("bass")] == 0.0
+    click(controls(window, "guitar").solo_button)
+    assert controller._mixer_gains()[part_term("bass")] == 1.0
+    click(view.transport.listening.button(ListeningMode.ORIGINAL.value))
+    assert not controller.is_part_midi_wanted() and controller._mixer_gains()[part_term("bass")] == 0.0
+    assert controller._mixer_gains()["bass"] == 1.0
+    assert view.mix.panel.source_label.text() == "Playing the original recording"

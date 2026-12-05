@@ -25,6 +25,7 @@ from zapada.app.clock import PlaybackClock
 from zapada.app.live_piano import LivePiano
 from zapada.app.markers_store import MarkersDocument
 from zapada.app.midi_render import MidiRenderer
+from zapada.app.part_render import PartRenderer
 from zapada.app.mix_view import MixPlayer, MixSection
 from zapada.app.mixer_dock import DEFAULT_MIXER_HEIGHT
 from zapada.app.multitrack_section import MultitrackSection
@@ -163,6 +164,7 @@ class WorkView(QWidget):
         self.controller.attach_live_piano(self.live_piano)
         self.controller.attach_job_queue(queue)
         self.renderer = MidiRenderer(self)
+        self.part_renderer = PartRenderer(self)
         clock = self.controller.clock
         self.stage = Stage(self.video, clock)
         self.roll = self.stage.roll
@@ -356,6 +358,9 @@ class WorkView(QWidget):
         self.live_piano.ready.connect(self._on_live_piano_ready)
         self.live_piano.failed.connect(self._on_live_piano_failed)
         self.renderer.failed.connect(self._on_render_failed)
+        self.part_renderer.rendered.connect(self._on_parts_rendered)
+        self.part_renderer.progress.connect(self._on_parts_render_progress)
+        self.part_renderer.failed.connect(self._on_parts_render_failed)
         self.source_combo.activated.connect(lambda _index: self._on_source_choice_changed())
         self.compare_combo.activated.connect(lambda _index: self._on_source_choice_changed())
         self.compare_check.toggled.connect(self._on_compare_toggled)
@@ -946,6 +951,7 @@ class WorkView(QWidget):
             self.settings.set_work_state(self.paths.root, self.controller.current_time(),
                                          self.controller.independent_speed_percent, self.controller.is_coupled)
         self.controller.pause()
+        self.part_renderer.cancel()
         self.mix.close_work()
         self.multitrack.close_work()
         self.note_choices.open_work(None)
@@ -1907,6 +1913,7 @@ class WorkView(QWidget):
             return
         self._pending_mode = mode
         self._start_render()
+        self._start_part_render()
 
     def cycle_listening_mode(self) -> None:
         modes = list(ListeningMode)
@@ -1916,11 +1923,10 @@ class WorkView(QWidget):
 
     def _start_render(self) -> None:
         source = self.chosen_source()
+        if self.paths is not None and not source and self.controller.track_names():
+            return
         if self.paths is None or not source:
-            self.audio_panel.set_status(
-                lambda: translate("WorkView", "There is no note source to listen to: run a transcription first."))
-            self._pending_mode = None
-            self.transport.set_listening(ListeningMode.ORIGINAL)
+            self._explain_no_note_source()
             return
         if self.live_piano.is_ready():
             self.audio_panel.set_status(
@@ -1947,6 +1953,49 @@ class WorkView(QWidget):
             self._start_render()
             return
         self._apply_pending_mode()
+
+    def _start_part_render(self) -> None:
+        """Con la obra separada, cada parte con notas suena en el mezclador con el sonido de su ficha: se renderizan
+        las que no tienen su render al día (docs/app.md, "Sonido de cada instrumento")."""
+        if self.paths is None or not self.controller.track_names():
+            return
+        if not self.part_renderer.is_busy():
+            self.audio_panel.set_status(
+                lambda: translate("WorkView", "Rendering the MIDI of each part with the sound of its instrument..."))
+        self.part_renderer.render(self.paths.root)
+
+    def _on_parts_render_progress(self, done: int, total: int) -> None:
+        self.audio_panel.set_status(
+            lambda: translate("WorkView", "Rendering the MIDI of each part: {done} of {total}...").format(
+                done=done, total=total))
+
+    def _on_parts_rendered(self, renders: dict) -> None:
+        """Con el audio de las partes ya suena MIDI en el mezclador, aunque no haya una fuente de notas de piano."""
+        if self.paths is None:
+            return
+        self.controller.attach_part_renders(renders)
+        count = len(self.controller.part_render_tracks())
+        if count:
+            self.audio_panel.set_status(
+                lambda: translate("WorkView", "Parts in MIDI: {count}. Each one plays in its mixer lane.").format(
+                    count=count))
+            self._apply_pending_mode()
+        elif not self.chosen_source() and self._pending_mode is not None:
+            self._explain_no_note_source()
+
+    def _on_parts_render_failed(self, error: ErrorInfo) -> None:
+        self.audio_panel.set_status(lambda: error_text(error))
+        self.message_posted.emit(error_text(error))
+        if not self.chosen_source() and not self.controller.part_render_tracks():
+            self._pending_mode = None
+            self.controller.set_listening_mode(ListeningMode.ORIGINAL)
+            self.transport.set_listening(ListeningMode.ORIGINAL)
+
+    def _explain_no_note_source(self) -> None:
+        self.audio_panel.set_status(
+            lambda: translate("WorkView", "There is no note source to listen to: run a transcription first."))
+        self._pending_mode = None
+        self.transport.set_listening(ListeningMode.ORIGINAL)
 
     def _apply_pending_mode(self) -> None:
         if self._pending_mode is not None:
@@ -2099,6 +2148,8 @@ class WorkView(QWidget):
         self.multitrack.refresh_work()
         self._apply_work_layout()
         self._refresh_transcriptions()
+        if self.controller.listening_mode != ListeningMode.ORIGINAL or self._pending_mode is not None:
+            self._start_part_render()
 
     def _refresh_viewer_bar(self, viewer: str) -> None:
         self.stage.panes[viewer].bar.refresh_soon()

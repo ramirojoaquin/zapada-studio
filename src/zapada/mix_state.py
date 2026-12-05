@@ -31,6 +31,9 @@ GAIN_EPSILON = 1e-9
 # Una fuente curada con panorama distinto del de su base suena como dos términos sobre el mismo archivo: el suyo y el
 # de su base restado, con la clave de la fuente más este sufijo (`base_term`).
 BASE_TERM_SUFFIX = "#base"
+# El audio MIDI de una parte (zapada.part_audio) es otra fuente del mezclador: la clave de su pista más este sufijo
+# (`part_term`).
+PART_TERM_SUFFIX = "#midi"
 # Deshacer del mezclador (TRK-04): cuántos cambios guarda la sesión, y en cuánto tiempo los pasos seguidos de un mismo
 # deslizador (el volumen de una pista, el nivel de la guía) cuentan como un solo cambio.
 MIX_HISTORY_LIMIT = 100
@@ -473,3 +476,41 @@ def is_original_mix(state: MixState, stem_names: list[str] | tuple[str, ...],
         return True
     is_centered = not any(source_pans(state, stem_names, curated).values())
     return is_centered and source_gains(state, stem_names, curated) == source_gains(MixState(), stem_names, curated)
+
+
+def part_term(track: str) -> str:
+    """Clave de la fuente del mezclador con el audio MIDI de la pista."""
+    return track + PART_TERM_SUFFIX
+
+
+def part_gains(state: MixState, stem_names: list[str] | tuple[str, ...], tracks,
+               curated: CuratedMix = NO_CURATION) -> dict[str, float]:
+    """Ganancia del audio MIDI de cada parte (`tracks`, nombres de pista del mezclador) con el M, S, volumen y Yo toco
+    de su carril. Un render suena solo, no por diferencia con su madre: una unidad curada toma la ganancia con que se
+    oye; una hija (voz principal, coros), su volumen por el de su madre; una madre con hijas que no tienen notas propias
+    (la batería entera), su volumen, y suena si ella o alguna de sus piezas tiene S."""
+    rules = _MixRules(state, stem_names, curated)
+    children_of = present_children(stem_names)
+    parent_of = {child: parent for parent, children in children_of.items() for child in children}
+    gains: dict[str, float] = {}
+    for track in tracks:
+        if track in curated.parents:
+            gains[track] = rules.unit_gain(track) if OTHERS_STEM in stem_names else 0.0
+        elif track in parent_of:
+            parent = parent_of[track]
+            gains[track] = rules.level(parent) * rules.level(track) if rules.is_audible(track, parent) else 0.0
+        elif track in stem_names:
+            family = (track, *children_of.get(track, ()))
+            is_soloed = any(rules.settings(name).is_soloed for name in family)
+            is_audible = not rules.settings(track).is_muted and (not rules.any_solo or is_soloed)
+            gains[track] = rules.level(track) if is_audible else 0.0
+        else:
+            gains[track] = 0.0
+    return gains
+
+
+def part_pans(state: MixState, stem_names: list[str] | tuple[str, ...], tracks,
+              curated: CuratedMix = NO_CURATION) -> dict[str, float]:
+    """Panorama del audio MIDI de cada parte: el mismo con que suena su pista separada."""
+    pans = _effective_pans(_MixRules(state, stem_names, curated), stem_names, curated)
+    return {track: pans.get(track, 0.0) for track in tracks}

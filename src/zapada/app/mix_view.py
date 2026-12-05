@@ -47,6 +47,7 @@ class MixPlayer(Protocol):
     track_levels_changed: SignalInstance
     curation_changed: SignalInstance
     mix_edited: SignalInstance
+    listening_changed: SignalInstance
     optimize_invalidated: SignalInstance
     optimize_ready: SignalInstance
     optimize_stopped: SignalInstance
@@ -69,6 +70,7 @@ class MixPlayer(Protocol):
     def record_curation(self, key: str, action: str, choice: str | None = None,
                         instrument: str | None = None) -> None: ...
     def is_original_active(self) -> bool: ...
+    def is_part_midi_wanted(self) -> bool: ...
     def is_optimized(self) -> bool: ...
     def mix_state(self) -> MixState: ...
     def start_optimize(self) -> bool: ...
@@ -212,6 +214,7 @@ class MixSection(QObject):
         self.chips.notes_clicked.connect(lambda: self.notes_requested.emit("piano"))
         self.chips.score_clicked.connect(self.score_requested)
         player.mix_state_changed.connect(self._on_mix_state_changed)
+        player.listening_changed.connect(self._show_part_midi)
         player.track_levels_changed.connect(panel.set_levels)
         player.optimize_invalidated.connect(self._on_optimize_invalidated)
         player.optimize_ready.connect(lambda: panel.set_optimize_state(OPTIMIZE_READY))
@@ -291,6 +294,7 @@ class MixSection(QObject):
             return
         self.panel.apply_state(state)
         self.panel.set_original_active(self.player.is_original_active())
+        self._show_part_midi()
         node = find_node(self.tree, state.your_part.track) if state.your_part.track is not None else None
         self.control.apply(state, functools.partial(your_part_name, self.tree, state.your_part.track, state.your_part.instrument),
                            node_icon(node) if node is not None and node.unit is not None else None)
@@ -400,6 +404,11 @@ class MixSection(QObject):
         self.message_posted.emit(self.tr("Mixer change redone"))
         return True
 
+    def _show_part_midi(self) -> None:
+        if self.paths is None or not self.is_available():
+            return
+        self.panel.set_part_midi_active(self.player.is_part_midi_wanted())
+
     def optimize(self) -> None:
         """Renderiza la mezcla actual (TRK-07): el trabajo se ve en el panel de trabajos y al terminar suena el
         archivo optimizado."""
@@ -408,9 +417,13 @@ class MixSection(QObject):
         self.panel.set_optimize_state(OPTIMIZE_RUNNING)
         if not self.player.start_optimize():
             self.panel.set_optimize_state(OPTIMIZE_IDLE)
-            self.message_posted.emit(self.tr("Nothing to optimize: the original recording is playing.")
-                                     if self.player.is_original_active()
-                                     else self.tr("The tracks are still loading: try Optimize again in a moment."))
+            if self.player.is_part_midi_wanted():
+                self.message_posted.emit(self.tr("Optimize works with the recorded tracks: switch to Original to use "
+                                                 "it."))
+            elif self.player.is_original_active():
+                self.message_posted.emit(self.tr("Nothing to optimize: the original recording is playing."))
+            else:
+                self.message_posted.emit(self.tr("The tracks are still loading: try Optimize again in a moment."))
         elif self.player.is_optimized():
             self.panel.set_optimize_state(OPTIMIZE_READY)
 

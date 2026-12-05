@@ -48,7 +48,9 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "fluidsynth-missing": lambda: translate("Errors", "FluidSynth is not installed"),
     "soundfont-missing": lambda: translate("Errors", "No General MIDI soundfont is installed"),
     "fluidsynth-failed": lambda: translate("Errors", "FluidSynth failed (exit code {exit_code})"),
-    "sfizz-failed": lambda: translate("Errors", "sfizz failed to render the piano (exit code {exit_code})"),
+    "sfizz-failed": lambda: translate("Errors", "sfizz failed to render the instrument (exit code {exit_code})"),
+    "render-parts-failed": lambda: translate(
+        "Errors", "Could not render the MIDI of the parts (exit code {exit_code})"),
     "live-piano-library-missing": lambda: translate(
         "Errors", "The live piano is not installed (libsfizz is missing): playing the rendered audio instead"),
     "live-piano-library-unloadable": lambda: translate(

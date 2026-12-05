@@ -372,6 +372,7 @@ class TracksPanel(QWidget):
         layout.addWidget(self.optimize_status)
         self.optimize_button.clicked.connect(self._on_optimize_clicked)
         self._is_original_active = True
+        self._is_part_midi_active = False
         bind_call(self, self._retranslate)
 
     # Árbol y estado
@@ -457,6 +458,11 @@ class TracksPanel(QWidget):
 
     def set_original_active(self, is_active: bool) -> None:
         self._is_original_active = is_active
+        self._retranslate()
+
+    def set_part_midi_active(self, is_active: bool) -> None:
+        """Se escucha el MIDI de las partes (MIDI o Ambos con renders): el rótulo de la fuente lo dice."""
+        self._is_part_midi_active = is_active
         self._retranslate()
 
     # Curación de Otros: confirmar, sacar y devolver pliegues desde el menú de la fila
@@ -581,7 +587,10 @@ class TracksPanel(QWidget):
         return ""
 
     def _retranslate(self) -> None:
-        if self._is_original_active:
+        if self._is_part_midi_active:
+            self.source_label.setText(self.tr("Each part with notes plays its MIDI with the sound of its instrument. "
+                                              "M, S and volume of each part are in its lane."))
+        elif self._is_original_active:
             self.source_label.setText(self.tr("Playing the original recording"))
         elif self.lane_tracks:
             self.source_label.setText(self.tr("The mix of the tracks plays. M, S and volume of each track are in its "
