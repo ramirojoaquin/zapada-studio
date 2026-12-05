@@ -42,6 +42,7 @@ class FakeMixPlayer(QObject):
         self.calls: list[tuple] = []
         self.optimize_count = 0
         self.is_optimize_possible = True
+        self.is_part_midi_playing = False
 
     def open_mix(self, paths: WorkPaths, work_id: str) -> None:
         self.close_mix()
@@ -178,6 +179,9 @@ class FakeMixPlayer(QObject):
 
     def mix_state(self) -> MixState:
         return copy.deepcopy(self.state)
+
+    def is_part_midi_wanted(self) -> bool:
+        return self.is_part_midi_playing
 
     def start_optimize(self) -> bool:
         self.optimize_count += 1

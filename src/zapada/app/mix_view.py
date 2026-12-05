@@ -69,6 +69,7 @@ class MixPlayer(Protocol):
     def record_curation(self, key: str, action: str, choice: str | None = None,
                         instrument: str | None = None) -> None: ...
     def is_original_active(self) -> bool: ...
+    def is_part_midi_wanted(self) -> bool: ...
     def is_optimized(self) -> bool: ...
     def mix_state(self) -> MixState: ...
     def start_optimize(self) -> bool: ...
@@ -408,9 +409,13 @@ class MixSection(QObject):
         self.panel.set_optimize_state(OPTIMIZE_RUNNING)
         if not self.player.start_optimize():
             self.panel.set_optimize_state(OPTIMIZE_IDLE)
-            self.message_posted.emit(self.tr("Nothing to optimize: the original recording is playing.")
-                                     if self.player.is_original_active()
-                                     else self.tr("The tracks are still loading: try Optimize again in a moment."))
+            if self.player.is_part_midi_wanted():
+                self.message_posted.emit(self.tr("Optimize works with the recorded tracks: switch to Original to use "
+                                                 "it."))
+            elif self.player.is_original_active():
+                self.message_posted.emit(self.tr("Nothing to optimize: the original recording is playing."))
+            else:
+                self.message_posted.emit(self.tr("The tracks are still loading: try Optimize again in a moment."))
         elif self.player.is_optimized():
             self.panel.set_optimize_state(OPTIMIZE_READY)
 
