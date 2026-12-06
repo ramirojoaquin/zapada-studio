@@ -196,8 +196,8 @@ class MixHistory:
         self.limit = limit
         self.merge_seconds = merge_seconds
         self.clock = clock
-        self._undo: list[MixState] = []
-        self._redo: list[MixState] = []
+        self._undo: list[_Step] = []
+        self._redo: list[_Step] = []
         self._last_key = ""
         self._last_at = 0.0
 
@@ -225,25 +225,56 @@ class MixHistory:
         self._last_key, self._last_at = slider, now
         if is_merged:
             return False
-        self._undo.append(before.copy())
+        self._undo.append(_Step(before.copy(), _subdivision_changes(before, after)))
         del self._undo[:-self.limit]
         return True
 
     def undo(self, current: MixState) -> MixState | None:
-        """El estado de antes del último paso (con las familias abiertas de `current`), o None si no hay pasos."""
+        """El estado de antes del último paso (con las familias abiertas de `current`, salvo las que ese paso subdividió
+        solo), o None si no hay pasos."""
         if not self._undo:
             return None
-        self._redo.append(current.copy())
+        step = self._undo.pop()
+        self._redo.append(_Step(current.copy(), _subdivisions_of(current, step.subdivisions)))
         self._last_key = ""
-        return with_sound_of(current, self._undo.pop())
+        return _restored(current, step)
 
     def redo(self, current: MixState) -> MixState | None:
         """El estado que deshizo el último deshacer, o None si no hay nada para rehacer."""
         if not self._redo:
             return None
-        self._undo.append(current.copy())
+        step = self._redo.pop()
+        self._undo.append(_Step(current.copy(), _subdivisions_of(current, step.subdivisions)))
         self._last_key = ""
-        return with_sound_of(current, self._redo.pop())
+        return _restored(current, step)
+
+
+@dataclass(frozen=True)
+class _Step:
+    """Un paso de la historia: el estado y las familias que el cambio subdividió por su cuenta (familia -> valor que
+    tenía, None si no estaba guardada), porque tocar una hija de una familia contraída la subdivide."""
+
+    state: MixState
+    subdivisions: dict[str, bool | None]
+
+
+def _subdivision_changes(before: MixState, after: MixState) -> dict[str, bool | None]:
+    return {family: before.subdivided.get(family) for family in {*before.subdivided, *after.subdivided}
+            if before.subdivided.get(family) != after.subdivided.get(family)}
+
+
+def _subdivisions_of(state: MixState, families: dict[str, bool | None]) -> dict[str, bool | None]:
+    return {family: state.subdivided.get(family) for family in families}
+
+
+def _restored(current: MixState, step: _Step) -> MixState:
+    result = with_sound_of(current, step.state)
+    for family, value in step.subdivisions.items():
+        if value is None:
+            result.subdivided.pop(family, None)
+        else:
+            result.subdivided[family] = value
+    return result
 
 
 def save_mix_state(paths: WorkPaths, state: MixState) -> None:
