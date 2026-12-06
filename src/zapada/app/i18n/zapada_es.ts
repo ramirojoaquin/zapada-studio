@@ -5502,7 +5502,7 @@ Detalle: {error}</translation>
     </message>
     <message>
         <location filename="../player.py" line="500"/>
-        <location filename="../player.py" line="1257"/>
+        <location filename="../player.py" line="1271"/>
         <source>seek</source>
         <translation>mover la posición</translation>
     </message>
@@ -5522,7 +5522,7 @@ Detalle: {error}</translation>
         <translation>marcar el loop</translation>
     </message>
     <message>
-        <location filename="../player.py" line="1294"/>
+        <location filename="../player.py" line="1308"/>
         <source>Optimize the mix</source>
         <translation>Optimizar la mezcla</translation>
     </message>
