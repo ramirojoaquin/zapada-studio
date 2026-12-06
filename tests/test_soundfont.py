@@ -101,3 +101,13 @@ def test_render_de_dos_notas_con_el_piano_abierto(tmp_path):
     assert sample_rate == soundfont.PIANO_SAMPLE_RATE
     assert numpy.max(numpy.abs(samples)) == pytest.approx(soundfont.PEAK_TARGET, abs=1e-3)
     assert len(samples) / sample_rate > 1.0
+
+
+def test_generaluser_gs_va_antes_que_los_soundfonts_del_sistema(tmp_path, monkeypatch):
+    monkeypatch.setattr(soundfont, "SOUNDFONT_CANDIDATES", (tmp_path / "sistema.sf2",))
+    (tmp_path / "sistema.sf2").write_bytes(b"sf2")
+    assert soundfont.find_soundfont_file({"ZAPADA_SOUNDS_DIR": str(tmp_path)}) == tmp_path / "sistema.sf2"
+    generaluser = tmp_path / soundfont.GENERALUSER_SOUNDFONT
+    generaluser.parent.mkdir(parents=True)
+    generaluser.write_bytes(b"sf2")
+    assert soundfont.find_soundfont_file({"ZAPADA_SOUNDS_DIR": str(tmp_path)}) == generaluser

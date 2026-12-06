@@ -26,7 +26,7 @@ import soundfile
 
 from zapada import stems
 from zapada.errors import CodedError, tail_lines
-from zapada.instrument_sounds import ResolvedSound, resolve_sound
+from zapada.instrument_sounds import ResolvedSound, resolve_sound, sampled_note, stage_sfz
 from zapada.multitrack import build_lanes
 from zapada.notes_io import (PERCUSSION_CHANNEL, TICKS_PER_BEAT, build_note_track, build_tempo_track,
                              read_notes_file)
@@ -40,7 +40,7 @@ from zapada.work import WorkPaths
 logger = logging.getLogger(__name__)
 
 # Sube cuando cambia cómo se renderiza (el MIDI, los comandos, el nivel): invalida todos los renders anteriores.
-RENDER_VERSION = 1
+RENDER_VERSION = 2
 RENDERS_DIR_NAME = "renders"
 RENDER_SUFFIX = ".flac"
 KEY_LENGTH = 16
@@ -144,10 +144,16 @@ def current_renders(work_root: Path) -> dict[str, Path]:
 
 def build_part_midi(notes: list[dict], pedal: list[dict], sound: ResolvedSound) -> mido.MidiFile:
     """MIDI de una parte: todas sus notas en una pista, con el programa General MIDI de la ficha al principio (canal
-    1) o en el canal 10 de la percusión. Un SFZ ignora el programa. Sin mapa de tempo: 120 BPM, los segundos de las
+    1) o en el canal 10 de la percusión. Un SFZ ignora el programa y recibe las notas ya acomodadas a su rango, más
+    los controladores de la ficha. Sin mapa de tempo: 120 BPM, los segundos de las
     notas quedan exactos."""
     channel = PERCUSSION_CHANNEL if sound.sound.is_percussion else 0
+    if sound.is_sampled:
+        notes = [{**note, "pitch": sampled_note(sound.sound, note["pitch"])} for note in notes]
     track = build_note_track(notes, [] if sound.sound.is_percussion else pedal, None, channel)
+    if sound.is_sampled:
+        for control, value in reversed(sound.sound.controllers):
+            track.insert(0, mido.Message("control_change", channel=channel, control=control, value=value, time=0))
     if not sound.sound.is_percussion:
         track.insert(0, mido.Message("program_change", channel=channel, program=sound.sound.gm_program, time=0))
     midi = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_BEAT)
@@ -156,12 +162,14 @@ def build_part_midi(notes: list[dict], pedal: list[dict], sound: ResolvedSound) 
     return midi
 
 
-def build_part_command(sound: ResolvedSound, midi: Path, output: Path, sample_rate: int) -> list[str]:
+def build_part_command(sound: ResolvedSound, midi: Path, output: Path, sample_rate: int,
+                       scratch: Path | None = None) -> list[str]:
     """sfizz con el SFZ de la ficha si está instalado; si no, FluidSynth con el soundfont General MIDI del sistema.
     Lanza CodedError si no hay con qué."""
     sfizz_render = find_sfizz_render()
     if sound.sfz is not None and sfizz_render is not None:
-        return build_sfizz_command(sfizz_render, sound.sfz, midi, output, sample_rate)
+        sfz = stage_sfz(sound, scratch) if sound.sound.samples_dir and scratch is not None else sound.sfz
+        return build_sfizz_command(sfizz_render, sfz, midi, output, sample_rate)
     fluidsynth, soundfont = shutil.which("fluidsynth"), find_soundfont_file()
     if fluidsynth is None:
         raise CodedError("fluidsynth-missing")
@@ -212,7 +220,7 @@ def render_part(paths: WorkPaths, part: NotePart, sample_rate: int) -> Path:
     with tempfile.TemporaryDirectory(prefix=f"{part.source}.", dir=final.parent) as scratch:
         midi_path, wav_path = Path(scratch) / "part.mid", Path(scratch) / "part.wav"
         build_part_midi(notes, pedal, sound).save(str(midi_path))
-        command = build_part_command(sound, midi_path, wav_path, sample_rate)
+        command = build_part_command(sound, midi_path, wav_path, sample_rate, Path(scratch))
         completed = subprocess.run(command, capture_output=True, text=True, check=False)
         code = "sfizz-failed" if Path(command[0]).name == "sfizz_render" else "fluidsynth-failed"
         if completed.returncode != 0 or not wav_path.is_file():

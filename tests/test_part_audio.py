@@ -215,3 +215,42 @@ def test_part_pans_are_the_pans_of_each_lane():
     pans = part_pans(state, REFINED, PARTS, STRINGS)
     assert pans["lead_vocals"] == pytest.approx(-0.5) and pans["other/violin"] == pytest.approx(0.4)
     assert pans["bass"] == 0.0
+
+
+def test_a_sampled_sound_fits_each_note_to_its_library():
+    sound = instrument_sounds.InstrumentSound(0, sampled="x.sfz", note_offset=12, sampled_range=(40, 60))
+    assert instrument_sounds.sampled_note(sound, 50) == 62
+    assert instrument_sounds.sampled_note(sound, 30) == 54
+    assert instrument_sounds.sampled_note(sound, 75) == 63
+    narrow = instrument_sounds.InstrumentSound(0, sampled="x.sfz", sampled_range=(38, 48))
+    assert instrument_sounds.sampled_note(narrow, 60) == 48
+    drums = instrument_sounds.InstrumentSound(0, is_percussion=True, sampled="x.sfz", note_map=((50, 48),))
+    assert (instrument_sounds.sampled_note(drums, 50), instrument_sounds.sampled_note(drums, 36)) == (48, 36)
+
+
+def test_the_sampled_midi_has_the_adjusted_notes_and_controllers_and_the_fallback_does_not(tmp_path):
+    sound = instrument_sounds.InstrumentSound(33, sampled="x.sfz", note_offset=12, sampled_range=(40, 60),
+                                              controllers=((100, 127),))
+    notes = [{"pitch": 30, "start": 0.0, "end": 0.5, "velocity": 70}]
+    sampled = part_audio.build_part_midi(notes, [], instrument_sounds.ResolvedSound(sound, tmp_path / "x.sfz"))
+    messages = [message for message in sampled.tracks[1] if not message.is_meta]
+    assert messages[0].type == "program_change"
+    assert (messages[1].type, messages[1].control, messages[1].value) == ("control_change", 100, 127)
+    assert [message.note for message in messages if message.type == "note_on"] == [54]
+    fallback = part_audio.build_part_midi(notes, [], instrument_sounds.ResolvedSound(sound, None))
+    assert [message.type for message in fallback.tracks[1] if not message.is_meta] == ["program_change", "note_on", "note_off"]
+    assert [message.note for message in fallback.tracks[1] if message.type == "note_on"] == [30]
+
+
+def test_a_karoryfer_sfz_is_staged_with_its_sample_directory(tmp_path):
+    library = tmp_path / "sounds/guitar/lib"
+    (library / "Programs").mkdir(parents=True)
+    (library / "Samples").mkdir()
+    (library / "Programs/main.sfz").write_text('#include "voice.sfz"\n')
+    (library / "Programs/voice.sfz").write_text("<region> sample=$sample_dir/a.wav\n")
+    sound = instrument_sounds.InstrumentSound(0, sampled="guitar/lib/Programs/main.sfz", samples_dir="guitar/lib/Samples")
+    resolved = instrument_sounds.resolve_sound_for(sound, environ={SOUNDS_DIR_ENV: str(tmp_path / "sounds")})
+    staged = instrument_sounds.stage_sfz(resolved, tmp_path / "scratch", {SOUNDS_DIR_ENV: str(tmp_path / "sounds")})
+    assert staged.read_text().startswith(f"#define $sample_dir {library / 'Samples'}\n")
+    assert (staged.parent / "voice.sfz").is_symlink() and (staged.parent.parent / "Samples").is_symlink()
+    assert instrument_sounds.stage_sfz(resolved, tmp_path / "scratch", {SOUNDS_DIR_ENV: str(tmp_path / "sounds")}) == staged
