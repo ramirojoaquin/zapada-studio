@@ -478,26 +478,71 @@
     </message>
     <message>
         <location filename="../credits.py" line="181"/>
-        <source>System soundfont, used if the piano is not installed</source>
-        <translation>Soundfont del sistema, si el piano no está instalado</translation>
+        <source>General MIDI soundfont for the instruments without samples</source>
+        <translation>Soundfont General MIDI para los instrumentos sin muestras</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="183"/>
+        <source>System soundfont, used if GeneralUser GS is not installed</source>
+        <translation>Soundfont del sistema, se usa si GeneralUser GS no está instalado</translation>
     </message>
     <message>
         <location filename="../credits.py" line="185"/>
+        <source>Orchestral instruments</source>
+        <translation>Instrumentos de orquesta</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="187"/>
+        <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
+        <translation>Arpa, clave, flauta dulce, xilófono y vibráfono</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="189"/>
+        <source>Drums and percussion</source>
+        <translation>Batería y percusión</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="191"/>
+        <source>Saxophones</source>
+        <translation>Saxofones</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="194"/>
+        <source>Electric basses</source>
+        <translation>Bajos eléctricos</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="196"/>
+        <source>Guitars, mandolin and bouzouki</source>
+        <translation>Guitarras, mandolina y bouzouki</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="198"/>
+        <source>Synthesizer</source>
+        <translation>Sintetizador</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="200"/>
+        <source>Double bass</source>
+        <translation>Contrabajo</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="204"/>
         <source>Drawn for Zapada</source>
         <translation>Dibujados para Zapada</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="191"/>
+        <location filename="../credits.py" line="210"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>Consultados para comprobar la disposición del bandoneón</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="193"/>
+        <location filename="../credits.py" line="212"/>
         <source>Drum note numbers</source>
         <translation>Números de nota de la batería</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="196"/>
+        <location filename="../credits.py" line="215"/>
         <source>Written for Zapada, to be reviewed by a musician</source>
         <translation>Escritos para Zapada, a revisar con un músico</translation>
     </message>
