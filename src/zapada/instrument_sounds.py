@@ -30,7 +30,9 @@ class InstrumentSound:
     - `note_map`: pares (nota, nota del SFZ) para una percusión cuyo mapa no tiene alguna nota General MIDI.
     - `controllers`: pares (controlador, valor) que se mandan al empezar la parte (la mezcla de micrófono, por ejemplo).
     - `samples_dir`: carpeta de muestras (relativa a la de sonidos) de las bibliotecas Karoryfer, cuyos SFZ la esperan
-      en la variable `$sample_dir` que da Sforzando."""
+      en la variable `$sample_dir` que da Sforzando.
+    - `polyphony` y `resampling_quality`: los de sfizz si no son los del piano (0 deja los del piano). La batería suena
+      igual con 64 voces y calidad 1 (la resta contra 256 y 3 queda a -56 dB) y cuesta menos de la mitad."""
 
     gm_program: int
     is_percussion: bool = False
@@ -40,6 +42,8 @@ class InstrumentSound:
     note_map: tuple[tuple[int, int], ...] = ()
     controllers: tuple[tuple[int, int], ...] = ()
     samples_dir: str = ""
+    polyphony: int = 0
+    resampling_quality: int = 0
 
 
 @dataclass(frozen=True)
@@ -57,7 +61,7 @@ class ResolvedSound:
         """Identidad estable del sonido, para la clave de la caché de renders."""
         if self.sfz is not None:
             options = (self.sound.note_offset, self.sound.sampled_range, self.sound.note_map, self.sound.controllers,
-                       self.sound.samples_dir)
+                       self.sound.samples_dir, self.sound.polyphony, self.sound.resampling_quality)
             return f"sfz:{self.sfz}" + (f":{options}" if any(options) else "")
         return f"gm:{'percussion' if self.sound.is_percussion else self.sound.gm_program}"
 
@@ -77,7 +81,8 @@ MTG_SAX = "winds/mtg-solosax/MTG Solo Saxophones/MTG {} Sax.sfz"
 HARMONICA = VCSL + "Aerophones/Free Aerophones/Harmonica-Hohner-{}.sfz"
 STRUCK_IDIOPHONES = VCSL + "Idiophones/Struck Idiophones/"
 # Naked Drums no tiene la nota 50 (tom agudo) de General MIDI: suena el tom de la nota 48.
-PERCUSSION = InstrumentSound(0, is_percussion=True, sampled=NAKED_DRUMS, note_map=((50, 48),))
+PERCUSSION = InstrumentSound(0, is_percussion=True, sampled=NAKED_DRUMS, note_map=((50, 48),),
+                         polyphony=64, resampling_quality=1)
 
 BASS_PLUCKED = gm(34, "bass/black-and-blue-basses/Programs/06-darkblack_pluck_warm.sfz", note_offset=12,
                   sampled_range=(23, 64))

@@ -56,11 +56,11 @@ def find_soundfont_file(environ: dict[str, str] | None = None) -> Path | None:
 
 
 def build_sfizz_command(sfizz_render: str, sfz: Path, midi: Path, output: Path,
-                        sample_rate: int = PIANO_SAMPLE_RATE) -> list[str]:
+                        sample_rate: int = PIANO_SAMPLE_RATE, polyphony: int = PIANO_POLYPHONY,
+                        resampling_quality: int = PIANO_RESAMPLING_QUALITY) -> list[str]:
     return [
         sfizz_render, "--sfz", str(sfz), "--midi", str(midi), "--wav", str(output),
-        "--samplerate", str(sample_rate), "--quality", str(PIANO_RESAMPLING_QUALITY),
-        "--polyphony", str(PIANO_POLYPHONY),
+        "--samplerate", str(sample_rate), "--quality", str(resampling_quality), "--polyphony", str(polyphony),
     ]
 
 

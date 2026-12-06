@@ -46,12 +46,12 @@ RENDER_SUFFIX = ".flac"
 KEY_LENGTH = 16
 STEP_ID = "render-parts"
 # Medido en docs/app.md ("Sonido de cada instrumento"): cada render es un proceso de un solo núcleo; FluidSynth usa
-# 172 MB y sfizz con un SFZ grande (el piano) 700 MB. Con 4 a la vez el render de toda la obra queda dominado por la
+# 66 MB y sfizz con un SFZ grande 700 MB (el piano) a 1,5 GB (el sintetizador Caveman Cosmonaut). Con 4 a la vez el render de toda la obra queda dominado por la
 # parte más larga y quedan núcleos libres para la app y para lo que la persona tenga abierto.
 DEFAULT_WORKERS = 4
 MAX_WORKERS = 6
 WORKERS_ENV = "ZAPADA_RENDER_PARTS"
-RENDER_RAM_MB = 1024
+RENDER_RAM_MB = 1600
 # El render se iguala en RMS al audio de su pista; si la pista está casi muda se usa este nivel (-20 dBFS).
 FALLBACK_RMS = 0.1
 SILENCE_RMS = 1e-5
@@ -169,7 +169,9 @@ def build_part_command(sound: ResolvedSound, midi: Path, output: Path, sample_ra
     sfizz_render = find_sfizz_render()
     if sound.sfz is not None and sfizz_render is not None:
         sfz = stage_sfz(sound, scratch) if sound.sound.samples_dir and scratch is not None else sound.sfz
-        return build_sfizz_command(sfizz_render, sfz, midi, output, sample_rate)
+        options = {name: value for name, value in (("polyphony", sound.sound.polyphony),
+                                                   ("resampling_quality", sound.sound.resampling_quality)) if value}
+        return build_sfizz_command(sfizz_render, sfz, midi, output, sample_rate, **options)
     fluidsynth, soundfont = shutil.which("fluidsynth"), find_soundfont_file()
     if fluidsynth is None:
         raise CodedError("fluidsynth-missing")

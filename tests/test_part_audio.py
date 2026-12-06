@@ -2,6 +2,7 @@
 tocar más que la tabla, el MIDI con su programa General MIDI, el nivel del render y la caché que se invalida cuando
 cambian las notas (Sensibilidad y Motor) o el sonido."""
 import os
+from dataclasses import replace
 from pathlib import Path
 
 import mido
@@ -12,6 +13,7 @@ import soundfile
 from zapada import instrument_sounds, part_audio
 from zapada.instrument_sounds import (FAMILY_SOUNDS, INSTRUMENT_SOUNDS, PERCUSSION, SOUNDS_DIR_ENV, gm,
                                       instrument_sound, resolve_sound)
+from zapada.instrument_sounds import ResolvedSound
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.model import FAMILIES
 from zapada.mix_state import CuratedMix, MixState, PartMode, TrackSettings, YourPart, part_gains, part_pans
@@ -119,8 +121,8 @@ def test_workers_follow_the_setting_the_parts_and_the_free_ram():
     assert part_audio.pick_workers(12, 16000, {}) == part_audio.DEFAULT_WORKERS
     assert part_audio.pick_workers(2, 16000, {}) == 2
     assert part_audio.pick_workers(12, 16000, {part_audio.WORKERS_ENV: "99"}) == part_audio.MAX_WORKERS
-    assert part_audio.pick_workers(12, 4100, {}) == 2
-    assert part_audio.pick_workers(12, 1000, {}) == 1
+    assert part_audio.pick_workers(12, part_audio.RAM_MARGIN_MB + 2 * part_audio.RENDER_RAM_MB, {}) == 2
+    assert part_audio.pick_workers(12, part_audio.RAM_MARGIN_MB, {}) == 1
 
 
 @needs_fluidsynth
@@ -169,6 +171,17 @@ def test_an_installed_sfz_renders_the_part_with_sfizz(tmp_path, monkeypatch):
     rendered = part_audio.render_parts(tmp_path, ["bass"])["bass"]
     samples, rate = soundfile.read(rendered)
     assert rate == RATE and numpy.abs(samples).max() > 0.01
+
+
+def test_a_percussion_sfz_renders_with_its_own_polyphony_and_quality(tmp_path, monkeypatch):
+    monkeypatch.setattr(part_audio, "find_sfizz_render", lambda: "sfizz_render")
+    drums = ResolvedSound(PERCUSSION, tmp_path / "drums.sfz")
+    command = part_audio.build_part_command(drums, Path("a.mid"), Path("a.wav"), RATE)
+    assert command[command.index("--polyphony") + 1] == "64" and command[command.index("--quality") + 1] == "1"
+    piano = ResolvedSound(gm(1, "piano.sfz"), tmp_path / "piano.sfz")
+    command = part_audio.build_part_command(piano, Path("a.mid"), Path("a.wav"), RATE)
+    assert command[command.index("--polyphony") + 1] == "256" and command[command.index("--quality") + 1] == "3"
+    assert drums.describe() != ResolvedSound(replace(PERCUSSION, polyphony=0), tmp_path / "drums.sfz").describe()
 
 
 REFINED = ("vocals", "lead_vocals", "backing_vocals", "drums", "kick", "snare", "toms", "hi_hat", "ride", "crash",

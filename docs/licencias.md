@@ -166,7 +166,14 @@ sus autores.
 | Componente | Licencia | Fuente consultada |
 | --- | --- | --- |
 | Salamander Grand Piano V3 (Alexander Holm) | CC-BY-3.0 | metadatos del ítem en archive.org (`licenseurl`) |
-| FluidR3_GM (Frank Wen), soundfont del sistema si falta el piano | MIT | `copyright` del paquete `fluid-soundfont-gm` |
+| GeneralUser GS 2.0.3 (S. Christian Collins), soundfont GM de reserva | licencia propia: gratis para música propia y proyectos de software | `documentation/LICENSE.txt` del repo mrbumpy409/GeneralUser-GS. Aviso del autor: la procedencia de las muestras no es 100% segura. No se enlaza la descarga directa, solo su sitio: https://www.schristiancollins.com |
+| FluidR3_GM (Frank Wen), soundfont del sistema si falta GeneralUser GS | MIT | `copyright` del paquete `fluid-soundfont-gm` |
+| VSCO 2 Community Edition (Versilian Studios) | CC0-1.0 | `LICENSE` de sgossner/VSCO-2-CE |
+| Versilian Community Sample Library (VCSL) | CC0-1.0 | `LICENSE` de sgossner/VCSL |
+| Naked Drums (Wilkinson Audio) | CC-BY-4.0 | `LICENSE` de sfzinstruments/WilkinsonAudio.NakedDrums |
+| MTG SoloSax (Music Technology Group, UPF) | CC-BY-4.0 | `LICENSE` de sfzinstruments/MTG.SoloSax |
+| Black and Blue Basses, Shinyguitar, Caveman Cosmonaut (Karoryfer Samples) | CC0-1.0 | `LICENSE` de cada repo de sfzinstruments/karoryfer.* |
+| Double bass (dsmolken) | CC0-1.0 | `LICENSE` de sfzinstruments/dsmolken.double-bass |
 | Inter (Rasmus Andersson) | OFL-1.1 | API de GitHub de rsms/inter (fuente del sistema, no viene en el repo) |
 | Phosphor Icons (vía QtAwesome) | MIT | README de QtAwesome; API de GitHub de phosphor-icons/core |
 | Íconos de instrumentos de Zapada | GPL-3.0-or-later | dibujados para Zapada (`assets/instruments/README.md`) |
