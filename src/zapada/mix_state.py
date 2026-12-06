@@ -1,4 +1,4 @@
-"""Estado del mezclador de una obra (clave `mix` de obra.json): volúmenes, M, S, familias expandidas y subdivididas,
+"""Estado del mezclador de una obra (clave `mix` de obra.json): volúmenes, M, S, familias expandidas,
 Yo toco y su modo y nivel de guía. Contrato en docs/formats.md. Acá vive también la regla de qué suena: la ganancia de
 cada archivo de pista (las separadas y las unidades curadas de Otros), los presets y cuándo vale el audio original.
 Sin Qt.
@@ -86,8 +86,6 @@ class MixState:
     expanded: list[str] = field(default_factory=list)
     your_part: YourPart = field(default_factory=YourPart)
     is_your_part_enabled: bool = False
-    # Familias curadas que el usuario abrió (True) o cerró (False) contra la propuesta de la curación (MEGA-09).
-    subdivided: dict[str, bool] = field(default_factory=dict)
 
     def settings(self, name: str) -> TrackSettings:
         return self.tracks.get(name, TrackSettings())
@@ -105,7 +103,6 @@ class MixState:
             "your_part": {"enabled": self.is_your_part_enabled, "track": self.your_part.track,
                           "mode": self.your_part.mode.value, "guide_percent": self.your_part.guide_percent,
                           "instrument": self.your_part.instrument},
-            "subdivided": dict(self.subdivided),
         }
 
 
@@ -147,17 +144,13 @@ def read_mix_state(document: dict) -> MixState:
                          guide_percent=_checked_percent(part.get("guide_percent", DEFAULT_GUIDE_PERCENT),
                                                         MIN_GUIDE_PERCENT, MAX_GUIDE_PERCENT, "your_part.guide_percent"),
                          instrument=instrument)
-    subdivided = raw.get("subdivided", {})
-    if not isinstance(subdivided, dict) or not all(isinstance(value, bool) for value in subdivided.values()):
-        raise CodedError("mix-state-invalid", f"familias subdivididas: {subdivided!r}")
     return MixState(tracks=tracks, expanded=[str(name) for name in raw.get("expanded", [])], your_part=your_part,
-                    is_your_part_enabled=bool(part.get("enabled", False)),
-                    subdivided={str(key): value for key, value in subdivided.items()})
+                    is_your_part_enabled=bool(part.get("enabled", False)))
 
 
 def sound_of(state: MixState) -> tuple:
     """Lo que deshacer devuelve: M, S, volumen y panorama de cada pista y Yo toco (switch, parte, modo y nivel de la guía). Las
-    familias abiertas o subdivididas son de la vista y no cuentan."""
+    familias abiertas son de la vista y no cuentan."""
     tracks = {name: (settings.volume_percent, settings.is_muted, settings.is_soloed, settings.pan_percent)
               for name, settings in state.tracks.items() if not settings.is_default()}
     part = state.your_part
@@ -165,7 +158,7 @@ def sound_of(state: MixState) -> tuple:
 
 
 def with_sound_of(state: MixState, source: MixState) -> MixState:
-    """`state` con M, S, volúmenes y Yo toco de `source` (y sus familias abiertas o subdivididas)."""
+    """`state` con M, S, volúmenes y Yo toco de `source`."""
     result = state.copy()
     result.tracks = copy.deepcopy(source.tracks)
     result.your_part = copy.deepcopy(source.your_part)
@@ -196,8 +189,8 @@ class MixHistory:
         self.limit = limit
         self.merge_seconds = merge_seconds
         self.clock = clock
-        self._undo: list[_Step] = []
-        self._redo: list[_Step] = []
+        self._undo: list[MixState] = []
+        self._redo: list[MixState] = []
         self._last_key = ""
         self._last_at = 0.0
 
@@ -225,56 +218,27 @@ class MixHistory:
         self._last_key, self._last_at = slider, now
         if is_merged:
             return False
-        self._undo.append(_Step(before.copy(), _subdivision_changes(before, after)))
+        self._undo.append(before.copy())
         del self._undo[:-self.limit]
         return True
 
     def undo(self, current: MixState) -> MixState | None:
-        """El estado de antes del último paso (con las familias abiertas de `current`, salvo las que ese paso subdividió
-        solo), o None si no hay pasos."""
+        """El estado de antes del último paso (con las familias abiertas de `current`), o None si no hay pasos."""
         if not self._undo:
             return None
         step = self._undo.pop()
-        self._redo.append(_Step(current.copy(), _subdivisions_of(current, step.subdivisions)))
+        self._redo.append(current.copy())
         self._last_key = ""
-        return _restored(current, step)
+        return with_sound_of(current, step)
 
     def redo(self, current: MixState) -> MixState | None:
         """El estado que deshizo el último deshacer, o None si no hay nada para rehacer."""
         if not self._redo:
             return None
         step = self._redo.pop()
-        self._undo.append(_Step(current.copy(), _subdivisions_of(current, step.subdivisions)))
+        self._undo.append(current.copy())
         self._last_key = ""
-        return _restored(current, step)
-
-
-@dataclass(frozen=True)
-class _Step:
-    """Un paso de la historia: el estado y las familias que el cambio subdividió por su cuenta (familia -> valor que
-    tenía, None si no estaba guardada), porque tocar una hija de una familia contraída la subdivide."""
-
-    state: MixState
-    subdivisions: dict[str, bool | None]
-
-
-def _subdivision_changes(before: MixState, after: MixState) -> dict[str, bool | None]:
-    return {family: before.subdivided.get(family) for family in {*before.subdivided, *after.subdivided}
-            if before.subdivided.get(family) != after.subdivided.get(family)}
-
-
-def _subdivisions_of(state: MixState, families: dict[str, bool | None]) -> dict[str, bool | None]:
-    return {family: state.subdivided.get(family) for family in families}
-
-
-def _restored(current: MixState, step: _Step) -> MixState:
-    result = with_sound_of(current, step.state)
-    for family, value in step.subdivisions.items():
-        if value is None:
-            result.subdivided.pop(family, None)
-        else:
-            result.subdivided[family] = value
-    return result
+        return with_sound_of(current, step)
 
 
 def save_mix_state(paths: WorkPaths, state: MixState) -> None:
@@ -309,15 +273,10 @@ def apply_preset(state: MixState, preset: MixPreset) -> MixState:
 @dataclass(frozen=True)
 class CuratedMix:
     """Lo que el mezclador necesita de la curación de Otros (zapada.curated_tracks): la madre de cada unidad (`other` o
-    la familia curada que la contiene), la pista SW de cada cabeza plegada y las familias que la curación propone
-    mostrar subdivididas. Las unidades suenan por diferencia con su madre (docs/formats.md)."""
+    la familia curada que la contiene), la pista SW de cada cabeza plegada. Las unidades suenan por diferencia con su madre (docs/formats.md)."""
 
     parents: dict[str, str] = field(default_factory=dict)
     folds: dict[str, str] = field(default_factory=dict)
-    subdivided_by_default: frozenset[str] = frozenset()
-
-    def is_subdivided(self, state: MixState, family: str) -> bool:
-        return state.subdivided.get(family, family in self.subdivided_by_default)
 
     def chain(self, unit: str) -> list[str]:
         """La unidad y sus madres hasta Otros incluida."""
@@ -338,8 +297,8 @@ def _part_factor(state: MixState, name: str) -> float:
 
 
 class _MixRules:
-    """M, S, volumen y Yo toco de cada pista, con las reglas de madres e hijas. Una hija de una familia curada que se
-    muestra como una sola pista toma los valores por omisión: suena con su familia."""
+    """M, S, volumen y Yo toco de cada pista, con las reglas de madres e hijas: una sola regla para todas las madres,
+    también las familias curadas (Vientos), cuyas hijas siempre tienen sus propios valores."""
 
     def __init__(self, state: MixState, stem_names, curated: CuratedMix) -> None:
         self.state = state
@@ -349,9 +308,6 @@ class _MixRules:
         self.any_solo = any(self.settings(name).is_soloed for name in (*self.stem_names, *self.units))
 
     def settings(self, name: str) -> TrackSettings:
-        parent = self.curated.parents.get(name)
-        if parent is not None and parent in self.curated.parents and not self.curated.is_subdivided(self.state, parent):
-            return TrackSettings()
         return self.state.settings(name)
 
     def level(self, name: str) -> float:

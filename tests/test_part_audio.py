@@ -187,8 +187,7 @@ def test_a_percussion_sfz_renders_with_its_own_polyphony_and_quality(tmp_path, m
 REFINED = ("vocals", "lead_vocals", "backing_vocals", "drums", "kick", "snare", "toms", "hi_hat", "ride", "crash",
            "bass", "piano", "other")
 STRINGS = CuratedMix(parents={"other/bowed_strings": "other", "other/violin": "other/bowed_strings",
-                              "other/wind": "other"},
-                     subdivided_by_default=frozenset({"other/bowed_strings"}))
+                              "other/wind": "other"})
 PARTS = ("lead_vocals", "drums", "bass", "piano", "other/violin", "other/wind")
 
 

@@ -930,8 +930,6 @@ class PlayerController(QObject):
         state = self._mix_state.copy()
         state.your_part.track = track_id
         state.your_part.instrument = instrument if track_id is not None else None
-        if track_id is not None:
-            self._subdivide_families_of(state, track_id)
         self._change_mix(state)
 
     def set_part_mode(self, mode: PartMode) -> None:
@@ -949,17 +947,6 @@ class PlayerController(QObject):
         """Las familias expandidas en la lista de pistas (se guardan por obra, no cambian el sonido)."""
         state = self._mix_state.copy()
         state.expanded = list(track_ids)
-        self._change_mix(state)
-
-    def set_subdivided(self, family: str, is_subdivided: bool) -> None:
-        """Una familia curada (Vientos) en sus instrumentos o como una sola pista (MEGA-09). Se guarda solo si difiere
-        de lo que propuso la curación."""
-        if family == OTHERS_STEM or family not in self._curated_mix.parents.values():
-            raise ValueError(f"La obra no tiene la familia curada {family!r}")
-        state = self._mix_state.copy()
-        state.subdivided.pop(family, None)
-        if is_subdivided != (family in self._curated_mix.subdivided_by_default):
-            state.subdivided[family] = is_subdivided
         self._change_mix(state)
 
     def record_curation(self, key: str, action: str, choice: str | None = None, instrument: str | None = None) -> None:
@@ -1001,19 +988,7 @@ class PlayerController(QObject):
             state.tracks.pop(track_id, None)
         else:
             state.tracks[track_id] = settings
-        if state != self._mix_state:
-            self._subdivide_families_of(state, track_id)
         self._change_mix(state, slider=slider)
-
-    def _subdivide_families_of(self, state: MixState, track_id: str) -> None:
-        """Tocar M, S, volumen, paneo o Yo toco de una hija de una familia curada que se muestra como una sola pista
-        (Vientos) la subdivide en el mismo cambio: una hija sin subdividir toma los valores por omisión y el control
-        no haría nada. Quedan en el estado solo las familias que difieren de lo que propuso la curación."""
-        for family in self._curated_mix.chain(track_id)[1:-1]:
-            if not self._curated_mix.is_subdivided(state, family):
-                state.subdivided.pop(family, None)
-                if family not in self._curated_mix.subdivided_by_default:
-                    state.subdivided[family] = True
 
     def can_undo_mix(self) -> bool:
         return self._mix_history.can_undo()

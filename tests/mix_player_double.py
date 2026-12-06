@@ -85,10 +85,6 @@ class FakeMixPlayer(QObject):
         self.curation_changed.emit()
         self.mix_state_changed.emit(self.mix_state())
 
-    def set_subdivided(self, family: str, is_subdivided: bool) -> None:
-        self.state.subdivided[family] = is_subdivided
-        self._changed("set_subdivided", family, is_subdivided)
-
     def track_names(self) -> tuple[str, ...]:
         return self.names
 

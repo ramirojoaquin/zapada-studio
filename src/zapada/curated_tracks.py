@@ -1,7 +1,7 @@
 """Pistas curadas de "otros" para el mezclador: lo que dejó la etapa separate-others en curation.json con las decisiones
 del usuario aplicadas (MEGA-09 a MEGA-14). Sin Qt. Contrato en docs/formats.md ("Curación de otros").
 
-`read_curated_tracks` arma las unidades (hijas de Otros, y las de una familia subdividida hijas de su familia), los
+`read_curated_tracks` arma las unidades (hijas de Otros, y las de una familia hijas de su familia), los
 pliegues en las pistas SW y las descartadas, sin volver a curar ni cambiar umbrales. `record_curation_decision` guarda
 lo que el usuario decide desde el panel Pistas en `user_decisions`, sin tocar el resto del archivo."""
 from __future__ import annotations
@@ -61,7 +61,6 @@ class CuratedUnit:
     is_recovered: bool = False
     also_in: tuple[str, ...] = ()
     children: tuple["CuratedUnit", ...] = ()
-    is_subdivided_by_default: bool = False
 
 
 @dataclass(frozen=True)
@@ -117,12 +116,10 @@ class CuratedTracks:
         return next((fold for fold in self.folds if fold.target == target), None)
 
     def mix(self) -> CuratedMix:
-        """Lo que el mezclador necesita: madre de cada unidad, pista SW de cada cabeza plegada y familias que la
-        curación propone subdivididas."""
+        """Lo que el mezclador necesita: madre de cada unidad, pista SW de cada cabeza plegada."""
         return CuratedMix(
             parents={unit.key: unit.parent for unit in self.all_units()},
-            folds={head.key: fold.target for fold in self.folds for head in fold.heads if head.is_folded},
-            subdivided_by_default=frozenset(unit.key for unit in self.units if unit.is_subdivided_by_default))
+            folds={head.key: fold.target for fold in self.folds for head in fold.heads if head.is_folded})
 
     def source_files(self) -> dict[str, str]:
         """Archivo de cada fuente curada del mezclador (unidades y cabezas plegadas), relativo a la carpeta de pistas."""
@@ -209,7 +206,7 @@ def _read_decisions(raw: list) -> _Decisions:
 
 
 def _make_unit(track: dict, file: str, parent: str, decisions: _Decisions, is_recovered: bool = False,
-               children: tuple[CuratedUnit, ...] = (), is_subdivided_by_default: bool = False,
+               children: tuple[CuratedUnit, ...] = (),
                head_levels: dict[str, float] | None = None) -> CuratedUnit:
     """Una unidad con sus fichas. `head_levels` (el nivel de cada cabeza) solo en una unidad que suena sola: una
     cabeza de familia de vientos toma ahí las fichas de su cabeza específica más fuerte (`_lead_instruments`)."""
@@ -227,7 +224,7 @@ def _make_unit(track: dict, file: str, parent: str, decisions: _Decisions, is_re
         is_doubtful=is_doubtful, question=parse_question(track.get("question")) if is_doubtful else None,
         candidates=tuple(track.get("candidates") or ()) if is_doubtful else (),
         is_confirmed=key in decisions.confirmed or (is_recovered and not is_doubtful), is_recovered=is_recovered,
-        also_in=tuple(track.get("also_in") or ()), children=children, is_subdivided_by_default=is_subdivided_by_default)
+        also_in=tuple(track.get("also_in") or ()), children=children)
 
 
 def _recovered_track(discarded: dict) -> dict:
@@ -270,7 +267,6 @@ def build_curated_tracks(payload: dict) -> CuratedTracks:
             continue
         units.append(_make_unit(track, _unit_file(files, track["key"]), OTHERS_STEM, decisions,
                                 children=tuple(children),
-                                is_subdivided_by_default=is_family and raw_unit.get("suggested") == "children",
                                 head_levels=None if is_family else head_levels))
     discarded: list[DiscardedHead] = [
         DiscardedHead(str(track["key"]), str(track["name"]), REMOVED_KIND, "", float(track["level_db"]),
