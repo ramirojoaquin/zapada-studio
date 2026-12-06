@@ -45,8 +45,7 @@ def mixed(sources, state: MixState, curated: CuratedMix, stems: tuple[str, ...])
 
 @pytest.mark.parametrize("channels", [1, 2])
 def test_muting_a_sub_unit_of_a_panned_family_leaves_no_residue(tmp_path, channels):
-    curated = CuratedMix(parents={"other/wind": "other", "other/saxophone": "other/wind"},
-                         subdivided_by_default=frozenset({"other/wind"}))
+    curated = CuratedMix(parents={"other/wind": "other", "other/saxophone": "other/wind"})
     sources, tones = make_sources(tmp_path, channels)
     state = MixState(tracks={"other/wind": TrackSettings(pan_percent=-100),
                              "other/saxophone": TrackSettings(is_muted=True)})

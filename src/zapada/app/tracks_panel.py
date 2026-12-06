@@ -243,8 +243,6 @@ class TrackRow(QFrame):
         bind_call(self, self._retranslate)
 
     def _expand_tooltip(self) -> str:
-        if self.node.unit is not None:
-            return self.tr("Show it as its instruments or as a single track")
         if self.node.id == OTHERS_STEM:
             return self.tr("Show or hide the instruments found in Other")
         return self.tr("Show or hide its pieces")
@@ -314,8 +312,6 @@ class TracksPanel(QWidget):
     transcribe_requested = Signal(str)
     expanded_changed = Signal(tuple)
     optimize_requested = Signal()
-    # Una familia curada en sus instrumentos (True) o como una sola pista (MEGA-09).
-    subdivided_requested = Signal(str, bool)
     # Una decisión sobre la curación de Otros: cabeza, acción de user_decisions y el candidato de una respuesta.
     curation_requested = Signal(str, str, object)
 
@@ -373,14 +369,16 @@ class TracksPanel(QWidget):
         self.optimize_button.clicked.connect(self._on_optimize_clicked)
         self._is_original_active = True
         self._is_part_midi_active = False
+        # Familias curadas que el usuario plegó en la sesión: solo esconden filas, no se guardan en la obra.
+        self._folded_families: set[str] = set()
         bind_call(self, self._retranslate)
 
     # Árbol y estado
 
     def set_tree(self, tree: tuple[TrackNode, ...], expanded: tuple[str, ...] = (),
                  curation: CuratedTracks | None = None) -> None:
-        """Las filas de la obra. `expanded` son las pistas de primer nivel abiertas; una familia curada se abre según
-        esté subdividida (`apply_state`). `curation` trae las preguntas, las descartadas y los pliegues."""
+        """Las filas de la obra. `expanded` son las pistas de primer nivel abiertas; una familia curada (Vientos) viene
+        abierta salvo que el usuario la haya plegado en la sesión. `curation` trae las preguntas, las descartadas y los pliegues."""
         for row in self.rows.values():
             self.rows_layout.removeWidget(row)
             row.deleteLater()
@@ -402,6 +400,9 @@ class TracksPanel(QWidget):
             self.rows[node.id] = row
         for node in tree:
             self.rows[node.id].set_expanded(node.id in expanded)
+        for node in walk(tree):
+            if node.unit is not None and node.children:
+                self.rows[node.id].set_expanded(node.id not in self._folded_families)
         self.curation_section.set_curation(curation)
         self.set_transcriptions(self.transcriptions)
         self.set_lane_tracks(self.lane_tracks)
@@ -431,13 +432,10 @@ class TracksPanel(QWidget):
     def apply_state(self, state: MixState) -> None:
         self._state = state
         mine = state.your_part.track
-        mix = self.curation.mix() if self.curation is not None else None
         for node in walk(self.tree):
             is_mine = node.id == mine
             self.rows[node.id].apply(track_settings(state, node.id), is_inherited_mute(state, node), is_mine,
                                      self._detail_for(node, state, is_mine))
-            if node.unit is not None and node.children and mix is not None:
-                self.rows[node.id].set_expanded(mix.is_subdivided(state, node.id))
         self._refresh_children_visibility()
         preset = active_preset(state)
         if preset is None:
@@ -610,14 +608,16 @@ class TracksPanel(QWidget):
                                              "longer matches and the tracks are mixed live again."))
 
     def _on_expand_toggled(self, track: str, is_expanded: bool) -> None:
-        if self.rows[track].node.unit is not None:
-            self._refresh_children_visibility()
-            self.subdivided_requested.emit(track, is_expanded)
-            return
         self._refresh_children_visibility()
+        if self.rows[track].node.unit is not None:
+            if is_expanded:
+                self._folded_families.discard(track)
+            else:
+                self._folded_families.add(track)
+            return
         self.expanded_changed.emit(self.expanded())
 
     def _refresh_children_visibility(self) -> None:
-        """Una hija se ve si todas sus madres están abiertas (una familia curada, si está subdividida)."""
+        """Una hija se ve si todas sus madres están abiertas (una familia curada, mientras esté desplegada: plegarla solo esconde las filas, el sonido no cambia)."""
         for node in walk(self.tree):
             self.rows[node.id].setVisible(all(self.rows[ancestor].is_expanded() for ancestor in node.ancestors))
