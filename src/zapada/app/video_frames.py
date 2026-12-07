@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 from zapada.app.fingering_lines import FINGERING_VIEWERS
-from zapada.app.view_state import STRING_VIEWERS, VIEWERS, resolve_voice_mode, song_viewer_option
+from zapada.app.view_state import STRING_VIEWERS, VIEWERS, resolve_voice_mode, song_viewer_option, viewer_notes_mode
 from zapada.app.viewer_catalog import (
     DRUM_VIEWER, KARAOKE_VIEWER, PIANO_VIEWER, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, VOICE_VIEWER,
     find_instrument, is_main_part, tablature_instrument,
@@ -151,12 +151,19 @@ def build_piano_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     return StackedFrame([scenes[name] for name in order], [float(size) for size in plan.piano_sizes])
 
 
+def show_notes_mode(scene, viewer: str, notes: WorkNotes) -> None:
+    """Que la escena dibuje las notas como lo eligió la obra para ese visor: su representación, Scroll o Falling
+    (VIS-28)."""
+    scene.set_notes_mode(viewer_notes_mode(notes.plan.viewer_options, viewer))
+
+
 def build_roll_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     from zapada.app.piano_roll import OffscreenPianoRoll
 
     roll = OffscreenPianoRoll()
     roll.set_layers(notes.roll_layers(part))
     roll.set_transpose(notes.plan.transpose)
+    show_notes_mode(roll, ROLL_VIEWER, notes)
     return QuadFrame(roll)
 
 
@@ -171,6 +178,7 @@ def build_tablature_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     scene = OffscreenTablature()
     scene.set_tab(tab, instrument.strings)
     scene.set_note_color(part_color(part))
+    show_notes_mode(scene, TABLATURE_VIEWER, notes)
     return QuadFrame(scene)
 
 
@@ -197,6 +205,7 @@ def build_string_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFrame
     scene.set_string_scene(build_string_scene(viewer, instrument, settings, notes.part_index(part), harmony,
                                               notes.plan.transpose))
     show_string_settings(scene, viewer, settings, part_color(part))
+    show_notes_mode(scene, viewer, notes)
     return QuadFrame(scene)
 
 
@@ -208,6 +217,7 @@ def build_fingering_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFr
                             notes.plan.transpose, part_color(part))
     scene = OffscreenFingering(viewer)
     scene.set_line(built.line, built.context, built.show_rings)
+    show_notes_mode(scene, viewer, notes)
     return QuadFrame(scene)
 
 
@@ -249,6 +259,7 @@ def build_drum_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     scene.set_hidden_lanes(song_viewer_option(options, DRUM_VIEWER, "hidden_lanes"))
     scene.set_kit_visible(song_viewer_option(options, DRUM_VIEWER, "kit"))
     scene.set_note_color(part_color(part))
+    show_notes_mode(scene, DRUM_VIEWER, notes)
     return QuadFrame(scene)
 
 
@@ -269,6 +280,7 @@ def build_voice_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     scene.set_lyrics_visible(song_viewer_option(plan.viewer_options, VOICE_VIEWER, "lyrics"))
     scene.set_curve_visible(song_viewer_option(plan.viewer_options, VOICE_VIEWER, "original_curve"))
     scene.set_note_color(part_color(part))
+    show_notes_mode(scene, VOICE_VIEWER, notes)
     mode = resolve_voice_mode(song_viewer_option(plan.viewer_options, VOICE_VIEWER, "mode"), bool(lines))
     if mode == "roll":
         return QuadFrame(scene)
