@@ -1395,12 +1395,12 @@
 <context>
     <name>EditWorkDialog</name>
     <message>
-        <location filename="../library_view.py" line="749"/>
+        <location filename="../library_view.py" line="801"/>
         <source>Edit work</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="753"/>
+        <location filename="../library_view.py" line="805"/>
         <source>Title</source>
         <translation>Título</translation>
     </message>
@@ -3882,22 +3882,22 @@
         <translation>Sus medios, notas, marcadores y análisis van a la papelera del sistema, así que podés recuperarlos desde ahí.</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="777"/>
+        <location filename="../library_view.py" line="829"/>
         <source>Recreate work</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="778"/>
+        <location filename="../library_view.py" line="830"/>
         <source>Recreate &quot;{title}&quot; from its source?</source>
         <translation>¿Recrear &quot;{title}&quot; desde su fuente?</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="780"/>
+        <location filename="../library_view.py" line="832"/>
         <source>The source is imported again and every step runs again. A copy of the previous results goes to Transcripcion/backups first.</source>
         <translation>La fuente se importa de nuevo y corren todos los pasos otra vez. Antes se guarda una copia de los resultados anteriores en Transcripcion/backups.</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="783"/>
+        <location filename="../library_view.py" line="835"/>
         <source>Recreate</source>
         <translation>Recrear</translation>
     </message>
@@ -4134,38 +4134,38 @@
         <translation>Recrear: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="623"/>
+        <location filename="../main_window.py" line="629"/>
         <source>There is nothing in progress for this work.</source>
         <translation>No hay nada en curso para esta obra.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="541"/>
+        <location filename="../main_window.py" line="543"/>
         <source>Open local file</source>
         <translation>Abrir archivo local</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="574"/>
+        <location filename="../main_window.py" line="580"/>
         <source>Import: {name}</source>
         <translation>Importar: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="550"/>
-        <location filename="../main_window.py" line="566"/>
+        <location filename="../main_window.py" line="552"/>
+        <location filename="../main_window.py" line="568"/>
         <source>New work</source>
         <translation>Nueva obra</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="552"/>
+        <location filename="../main_window.py" line="554"/>
         <source>The URL or the file is missing.</source>
         <translation>Falta la URL o el archivo.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="556"/>
+        <location filename="../main_window.py" line="558"/>
         <source>Only single Spotify tracks can be imported, not albums, playlists or artists. Paste the link of one track.</source>
         <translation>Solo se pueden importar canciones sueltas de Spotify, no álbumes, listas ni artistas. Pegá el enlace de una canción.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="567"/>
+        <location filename="../main_window.py" line="569"/>
         <source>Could not prepare the folder for the new work.
 
 Details: {detail}</source>
@@ -4174,27 +4174,27 @@ Details: {detail}</source>
 Detalle: {detail}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="643"/>
+        <location filename="../main_window.py" line="649"/>
         <source>Job failed: {label}</source>
         <translation>Falló el trabajo: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="644"/>
+        <location filename="../main_window.py" line="650"/>
         <source>Show details</source>
         <translation>Ver detalle</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="646"/>
+        <location filename="../main_window.py" line="652"/>
         <source>Job finished: {label}</source>
         <translation>Terminó el trabajo: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="690"/>
+        <location filename="../main_window.py" line="696"/>
         <source>Create project</source>
         <translation>Crear proyecto</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="691"/>
+        <location filename="../main_window.py" line="697"/>
         <source>Could not create the project: the work stays as a quick work in {path}.
 
 Details: {error}</source>
@@ -4203,12 +4203,12 @@ Details: {error}</source>
 Detalle: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="698"/>
+        <location filename="../main_window.py" line="704"/>
         <source>Quit</source>
         <translation>Salir</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="698"/>
+        <location filename="../main_window.py" line="704"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>Hay trabajos en curso. Si salís se cancelan. ¿Salir igual?</translation>
     </message>
@@ -4769,22 +4769,22 @@ Detalle: {error}</translation>
 <context>
     <name>NewWorkDialog</name>
     <message>
-        <location filename="../library_view.py" line="678"/>
+        <location filename="../library_view.py" line="679"/>
         <source>New work from URL</source>
         <translation>Nueva obra desde URL</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="678"/>
+        <location filename="../library_view.py" line="679"/>
         <source>Open local file</source>
         <translation>Abrir archivo local</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="682"/>
+        <location filename="../library_view.py" line="683"/>
         <source>Empty: the title of the source is used</source>
         <translation>Vacío: se usa el título de la fuente</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="683"/>
+        <location filename="../library_view.py" line="685"/>
         <source>Create a project in ~/projects</source>
         <translation>Crear proyecto en ~/projects</translation>
     </message>
@@ -4795,61 +4795,112 @@ Detalle: {error}</translation>
     </message>
     <message>
         <location filename="../library_view.py" line="690"/>
+        <source>Video and audio</source>
+        <translation>Video y audio</translation>
+    </message>
+    <message>
+        <location filename="../library_view.py" line="691"/>
+        <source>Audio only</source>
+        <translation>Solo audio</translation>
+    </message>
+    <message>
+        <location filename="../library_view.py" line="693"/>
+        <source>The video is not downloaded and no preview of it is made: the work is audio only.</source>
+        <translation>El video no se descarga ni se hace su vista previa: la obra es solo audio.</translation>
+    </message>
+    <message>
+        <location filename="../library_view.py" line="698"/>
+        <source>Transcribe the lyrics</source>
+        <translation>Transcribir la letra</translation>
+    </message>
+    <message>
+        <location filename="../library_view.py" line="701"/>
+        <location filename="../library_view.py" line="772"/>
+        <source>checked</source>
+        <translation>marcada</translation>
+    </message>
+    <message>
+        <location filename="../library_view.py" line="703"/>
         <source>Detect it for me</source>
         <translation>Detectarlo automáticamente</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="691"/>
+        <location filename="../library_view.py" line="704"/>
         <source>Piano solo</source>
         <translation>Piano solo</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="692"/>
+        <location filename="../library_view.py" line="705"/>
         <source>Band</source>
         <translation>Banda</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="693"/>
+        <location filename="../library_view.py" line="706"/>
         <source>Orchestra (experimental)</source>
         <translation>Orquesta (experimental)</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="699"/>
+        <location filename="../library_view.py" line="712"/>
         <source>Experimental: the whole audio is transcribed as it is, with no separation</source>
         <translation>Experimental: se transcribe todo el audio tal cual, sin separar</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="701"/>
+        <location filename="../library_view.py" line="714"/>
         <source>You can change the mode later: &quot;Separate instruments&quot; in the Work panel turns a work into a band.</source>
         <translation>El modo se puede cambiar más tarde: &quot;Separar instrumentos&quot;, en el panel Obra, pasa la obra a banda.</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="697"/>
+        <location filename="../library_view.py" line="758"/>
+        <source>This source has no video, so there is nothing to choose.</source>
+        <translation>Esta fuente no tiene video, así que no hay nada que elegir.</translation>
+    </message>
+    <message>
+        <location filename="../library_view.py" line="768"/>
+        <source>A MIDI file or a score has no recording to take the lyrics from.</source>
+        <translation>Un archivo MIDI o una partitura no tiene una grabación de donde sacar la letra.</translation>
+    </message>
+    <message>
+        <location filename="../library_view.py" line="770"/>
+        <source>This mode does not separate the voice, so there are no lyrics to transcribe. Choose &quot;Band&quot; or &quot;Detect it for me&quot; to have them.</source>
+        <translation>Este modo no separa la voz, así que no hay letra para transcribir. Elegí &quot;Banda&quot; o &quot;Detectarlo automáticamente&quot; para tenerla.</translation>
+    </message>
+    <message>
+        <location filename="../library_view.py" line="710"/>
         <source>The instruments are separated first and only the piano is transcribed</source>
         <translation>Primero se separan los instrumentos y solo se transcribe el piano</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="706"/>
+        <location filename="../library_view.py" line="719"/>
         <source>URL</source>
         <translation>URL</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="706"/>
+        <location filename="../library_view.py" line="719"/>
         <source>File</source>
         <translation>Archivo</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="707"/>
+        <location filename="../library_view.py" line="720"/>
         <source>Name</source>
         <translation>Nombre</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="717"/>
+        <location filename="../library_view.py" line="730"/>
         <source>MusicXML and MuseScore files are exact; PDFs and images are read optically and may have mistakes.</source>
         <translation>Los archivos MusicXML y MuseScore son exactos; los PDF y las imágenes se leen ópticamente y pueden tener errores.</translation>
     </message>
     <message>
-        <location filename="../library_view.py" line="724"/>
+        <location filename="../library_view.py" line="735"/>
+        <source>Where to save it</source>
+        <translation>Dónde guardarla</translation>
+    </message>
+    <message>
+        <location filename="../library_view.py" line="736"/>
+        <source>What to process</source>
+        <translation>Qué procesar</translation>
+    </message>
+    <message>
+        <location filename="../library_view.py" line="738"/>
         <source>What is in the recording</source>
         <translation>Qué hay en la grabación</translation>
     </message>
@@ -7442,12 +7493,12 @@ Detalle: {error}</translation>
 <context>
     <name>TaskProgress</name>
     <message>
-        <location filename="../import_session.py" line="74"/>
+        <location filename="../import_session.py" line="76"/>
         <source>Importing work</source>
         <translation>Importando la obra</translation>
     </message>
     <message>
-        <location filename="../import_session.py" line="81"/>
+        <location filename="../import_session.py" line="83"/>
         <source>Open work</source>
         <translation>Abrir obra</translation>
     </message>
@@ -7512,7 +7563,7 @@ Detalle: {error}</translation>
         <translation>Recargar la obra</translation>
     </message>
     <message>
-        <location filename="../pipeline_runner.py" line="119"/>
+        <location filename="../pipeline_runner.py" line="121"/>
         <source>Separating instruments</source>
         <translation>Separando instrumentos</translation>
     </message>

@@ -112,8 +112,10 @@ class PipelineRunner(QObject):
         """La acción "Separar instrumentos": la obra pasa a banda (lo anota obra.json) y se encola la separación, la
         transcripción del piano separado y la partitura."""
         def enqueue() -> list[Job]:
-            pipeline.record_mode(WorkPaths(root), ModeChoice(MODE_BAND, CHOSEN_BY_USER))
-            group = self.run_full_pipeline(root, list(pipeline.SEPARATION_STEPS), title, SEPARATE_STEMS_LABEL)
+            paths = WorkPaths(root)
+            pipeline.record_mode(paths, ModeChoice(MODE_BAND, CHOSEN_BY_USER))
+            steps = pipeline.separation_steps(pipeline.is_lyrics_wanted(pipeline.read_work_document(paths)))
+            group = self.run_full_pipeline(root, steps, title, SEPARATE_STEMS_LABEL)
             return group.jobs
 
         return TaskRequest(root, title, lambda: translate("TaskProgress", "Separating instruments"), enqueue)

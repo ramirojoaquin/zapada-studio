@@ -156,6 +156,21 @@ def import_steps(kind: MediaKind, mode: str) -> list[str]:
     return ["detect-mode", "analyze"] if mode == "detect" else ["separate-stems", "analyze"]
 
 
+def separation_steps(wants_lyrics: bool = True) -> list[str]:
+    """SEPARATION_STEPS sin la letra si la obra la declinó al importar."""
+    return [stage for stage in SEPARATION_STEPS if wants_lyrics or stage != "lyrics"]
+
+
+def is_video_wanted(document: dict) -> bool:
+    """Si al importar se pidió el video (obra.json `is_video_wanted`; sin la clave, sí)."""
+    return document.get("is_video_wanted", True) is not False
+
+
+def is_lyrics_wanted(document: dict) -> bool:
+    """Si al importar se pidió transcribir la letra (obra.json `is_lyrics_wanted`; sin la clave, sí)."""
+    return document.get("is_lyrics_wanted", True) is not False
+
+
 def mode_steps(mode: str) -> tuple[str, ...]:
     """Todo lo que corre una obra con grabación en ese modo, sin contar el fetch ni la detección."""
     if mode == MODE_BAND:
@@ -180,25 +195,26 @@ def steps_after_detection(mode: str) -> list[str]:
     return ["separate-stems"] if mode == MODE_BAND else ["transcribe-audio", "score"]
 
 
-def announced_steps(mode: str) -> list[str]:
+def announced_steps(mode: str, wants_lyrics: bool = True) -> list[str]:
     """Lo que una importación con ese modo todavía tiene por delante y el diálogo de progreso ya muestra como
     pendiente: sin modo decidido (detección) las notas y la partitura, con banda toda la separación y lo que sigue
     (la lista exacta recién se sabe al separar: sin voz no hay letra), con piano solo u orquesta el pipeline de siempre.
     Es solo lo que se anuncia: lo que se encola lo deciden `steps_after_detection` y `steps_after_separation`."""
     if mode == MODE_BAND:
-        return list(SEPARATION_STEPS)
+        return separation_steps(wants_lyrics)
     if mode in (MODE_PIANO_SOLO, MODE_ORCHESTRA):
         return steps_after_detection(mode)
     return [TRACKS_TRANSCRIPTION_STAGE, "score"]
 
 
-def steps_after_separation(paths: WorkPaths) -> list[str]:
+def steps_after_separation(paths: WorkPaths, wants_lyrics: bool = True) -> list[str]:
     """Lo que sigue a separate-stems: separar la voz (y enseguida su letra), la batería y "otros" con su curación;
     recién después transcribir las notas de todas las pistas y, al final, la partitura. Sin voz no hay letra, sin
-    "otros" no hay nada que curar y, si el piano quedó vacío, no hay notas de dónde sacar la partitura."""
+    "otros" no hay nada que curar y, si el piano quedó vacío, no hay notas de dónde sacar la partitura. Con la letra
+    declinada al importar (`wants_lyrics` falso) no se encola."""
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
     has_vocals = manifest is None or any(stems.is_stem_audible(manifest, name) for name in ("vocals", "lead_vocals"))
-    steps = ["separate-vocals", *(["lyrics"] if has_vocals else []), "separate-drums"]
+    steps = ["separate-vocals", *(["lyrics"] if has_vocals and wants_lyrics else []), "separate-drums"]
     if derive_stage_state(paths, "separate-others").status != StageStatus.NOT_APPLICABLE:
         steps.append("separate-others")
     steps.append(TRACKS_TRANSCRIPTION_STAGE)
@@ -218,6 +234,7 @@ class StageState:
     is_provided: bool = False
     reason: str = ""
     outdated_reason: str = ""
+    is_declined: bool = False
 
 
 def score_source(paths: WorkPaths) -> str:
@@ -364,8 +381,10 @@ def derive_stage_state(paths: WorkPaths, stage: str, kind: MediaKind = MediaKind
         has_score_notes = any(paths.notes_file(name).is_file() for name in SCORE_NOTE_SOURCES)
         is_provided = ((reason == REASON_MIDI_NOTES and paths.notes_file("midi").is_file())
                        or (reason == REASON_SCORE_NOTES and has_score_notes))
+        is_declined = stage == "lyrics" and not reason and not is_lyrics_wanted(read_work_document(paths))
         return StageState(stage, StageStatus.NOT_APPLICABLE if reason else StageStatus.MISSING,
-                          outputs=existing, note_source=source, is_provided=is_provided, reason=reason)
+                          outputs=existing, note_source=source, is_provided=is_provided, reason=reason,
+                          is_declined=is_declined)
     produced = min(path.stat().st_mtime for path in required_outputs)
     newer = next((path for path in inputs if path.is_file() and path.stat().st_mtime > produced), None)
     outdated_reason = ""
@@ -439,7 +458,8 @@ def plan_remaining(states: dict[str, StageState], scheduled: set[str]) -> Remain
     planned = set(scheduled)
     for stage in STAGES:
         state = states[stage.id]
-        if not stage.is_in_remaining or state.status != StageStatus.MISSING or stage.id in scheduled:
+        if not stage.is_in_remaining or state.status != StageStatus.MISSING or stage.id in scheduled \
+                or state.is_declined:
             continue
         missing = missing_requirements(stage.id, states, planned)
         if missing:
@@ -511,6 +531,10 @@ def stage_arguments(stage: str, paths: WorkPaths, document: dict, is_redo: bool)
         source = local_source(document)
         arguments = ["fetch", str(source) if source else str(document["source_url"]), str(paths.root),
                      "--title", str(document.get("title") or paths.root.name)]
+        if not is_video_wanted(document):
+            arguments.append("--audio-only")
+        if not is_lyrics_wanted(document):
+            arguments.append("--no-lyrics")
         return arguments + (["--force"] if is_redo else [])
     if stage == "import-score":
         raise CodedError("score-file-required")

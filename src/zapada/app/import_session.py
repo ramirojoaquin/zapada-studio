@@ -60,6 +60,8 @@ class NewWorkRequest:
     is_quick: bool
     kind: MediaKind = MediaKind.VIDEO
     mode: str = MODE_DETECT
+    is_video_wanted: bool = True
+    is_lyrics_wanted: bool = True
 
 
 class ImportSession(TaskSession):
@@ -79,7 +81,7 @@ class ImportSession(TaskSession):
         self.awaiting_stages: set[str] = set()
         self.is_promotion_pending = False
         self.final_label = lambda: translate("TaskProgress", "Open work")
-        self.expected_stages = self._announce_missing(pipeline.announced_steps(request.mode)
+        self.expected_stages = self._announce_missing(pipeline.announced_steps(request.mode, request.is_lyrics_wanted)
                                                       if request.kind not in (MediaKind.MIDI, MediaKind.SCORE)
                                                       else [])
         self.detected_mode: ModeChoice | None = None
@@ -135,7 +137,7 @@ class ImportSession(TaskSession):
             self._wait_for_mode(paths)
             return
         self.expected_stages = []
-        self._enqueue_follow_up(pipeline.steps_after_separation(paths))
+        self._enqueue_follow_up(pipeline.steps_after_separation(paths, self.request.is_lyrics_wanted))
 
     def _enqueue_follow_up(self, follow_up: list[str]) -> None:
         self.pending_stages.extend(stage for stage in follow_up if stage not in self.pending_stages)
@@ -219,7 +221,7 @@ class ImportSession(TaskSession):
         self._countdown.stop()
         self.mode_question = ModeQuestion.NONE
         self.error = NO_ERROR
-        self.expected_stages = self._announce_missing(pipeline.announced_steps(mode))
+        self.expected_stages = self._announce_missing(pipeline.announced_steps(mode, self.request.is_lyrics_wanted))
         follow_up = [stage for stage in pipeline.steps_after_detection(mode) if not self._has_stage(stage)]
         self._enqueue_follow_up(follow_up)
         self.changed.emit()
