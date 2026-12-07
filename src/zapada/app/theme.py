@@ -277,6 +277,10 @@ QToolButton[chip="true"] {{
 }}
 QToolButton[chip="true"]:hover {{ background: {hover}; }}
 QToolButton[chip="true"]:checked {{ background: {accent_soft}; border-color: {accent}; color: {accent}; }}
+QToolButton#RestorePartButton {{
+    background: {bg}; border: none; border-radius: 0; color: {muted}; padding: 2px 10px; font-size: {caption}px;
+}}
+QToolButton#RestorePartButton:hover {{ background: {hover}; color: {text}; }}
 QToolButton::menu-indicator {{ image: none; width: 0; }}
 QToolButton#CrumbLink {{ background: transparent; border: 1px solid transparent; color: {muted}; padding: 4px 8px; }}
 QToolButton#CrumbLink:hover {{ background: {hover}; color: {text}; }}

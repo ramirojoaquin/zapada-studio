@@ -329,6 +329,8 @@ class WorkView(QWidget):
         self.stage.floating_keyboard.close_requested.connect(
             lambda: self.set_keyboard_placement("hidden", is_announced=True))
         self.stage.close_requested.connect(self.close_part)
+        self.stage.restore_requested.connect(self.show_part)
+        self.stage_slots.part_toggle_requested.connect(self.toggle_part)
         self.stage.floating_geometry_changed.connect(self._on_floating_geometry_changed)
         self.video.render_ready.connect(self._load_pending_video)
         self.stage.video_frame.mouse_moved.connect(self._on_overlay_activity)

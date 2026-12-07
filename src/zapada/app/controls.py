@@ -54,6 +54,33 @@ class PanelCloseButton(IconButton):
         self.setObjectName("PanelCloseButton")
 
 
+class RestorePartButton(QToolButton):
+    """Franja chica y discreta en el borde donde estaba una parte del escenario que se cerró con su X: un clic la
+    vuelve a mostrar. El tooltip lleva el atajo de esa acción."""
+
+    HEIGHT = 26
+
+    def __init__(self, label: Text, action_id: str, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        spec = SHORTCUTS_BY_ID[action_id]
+        self.setObjectName("RestorePartButton")
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFixedHeight(self.HEIGHT)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.setIcon(icon(spec.icon, theme.TEXT_MUTED))
+        self.setIconSize(QSize(16, 16))
+        self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+
+        def build_tooltip() -> str:
+            text = resolve_text(label)
+            return f"{text}  ({display_keys(spec)})" if spec.keys else text
+
+        bind_text(self, label)
+        bind_tooltip(self, build_tooltip)
+        self.setVisible(False)
+
+
 class PanelTitleBar(QFrame):
     """Barra de título de un panel que no la trae hecha (el dock de trabajos): título a la izquierda y la X a la derecha."""
 
