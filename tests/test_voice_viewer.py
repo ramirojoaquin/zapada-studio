@@ -12,12 +12,12 @@ from zapada.app import theme
 from zapada.app.keyboard import HandNoteIndex
 from zapada.app.lyrics_timeline import build_lyric_lines
 from zapada.app.piano_roll import window_bounds
-from zapada.app.song_viewers import staff_pitch_offset
+from zapada.app.song_viewers import build_part_voice_notes, staff_pitch_offset
 from zapada.app.staff_frame import OffscreenStaff
 from zapada.app.viewer_catalog import find_instrument
 from zapada.app.viewer_engine import QuadFrame, SideBySideFrame, render_frame
 from zapada.app.voice_viewer import (
-    OffscreenVoice, build_voice_notes, fit_voice_octave, parse_pitch_curve, read_pitch_curve,
+    OffscreenVoice, build_voice_notes, fit_voice_octave, line_shades, parse_pitch_curve, read_pitch_curve,
 )
 from zapada.errors import CodedError
 from zapada.parts import Part
@@ -169,3 +169,23 @@ def test_el_pentagrama_fijo_se_dibuja_fuera_de_pantalla_dado_un_tiempo():
     silent = render_frame(frame, 1200, 340, 3.0)
     assert staff_pixels(sounding) > staff_pixels(silent)
     assert render_frame(frame, 1200, 340, 1.5) == sounding
+
+
+def test_una_seccion_en_lineas_pinta_cada_linea_con_su_tono():
+    """2 coros a la vez: las barras de la línea 1 (aguda) y la 2 (grave) suenan juntas, cada una en su tono."""
+    def line(pitch: int) -> HandNoteIndex:
+        return HandNoteIndex([{"pitch": pitch, "start": 2.0, "end": 2.8, "velocity": 90, "hand": None}])
+
+    notes = build_part_voice_notes(None, find_instrument("tenor"), 0, (line(67), line(60)))
+    assert (notes.pitches.tolist(), notes.lines.tolist()) == ([67, 60], [1, 2])
+    scene = OffscreenVoice()
+    scene.set_voice(notes, None)
+    scene.set_note_color(QColor(theme.ACCENT))
+    scene.place_offscreen(WIDTH, HEIGHT, 1.0, NOW)
+    image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, NOW)
+    x = x_of(scene, 2.4)
+    shades = line_shades(QColor(theme.ACCENT), 2)
+    assert shades[0] != shades[1]
+    for pitch, shade in ((67, shades[0]), (60, shades[1])):
+        color = image.pixelColor(x, round(scene.pitch_y(pitch)))
+        assert abs(color.red() - shade.red()) + abs(color.green() - shade.green()) < 30, pitch

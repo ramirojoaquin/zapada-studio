@@ -1,6 +1,7 @@
 """Carril de tiempo de un visor de instrumento (VIS-23, VIS-27): las notas que vienen en renglones, cada una una
 barra del largo de su duración con su rótulo, y el cabezal. Es independiente del panel del instrumento para que otro
-carril (el rollo en sus 2 versiones) lo reemplace sin tocar el resto del visor.
+carril (el rollo en sus 2 versiones) lo reemplace sin tocar el resto del visor. `ChipLane` es el otro carril con la
+misma interfaz: las fichas de los visores de vientos, con un renglón por línea de una sección.
 
 Interfaz de un carril (la que cumple `TimeLane`, y lo que tendría que cumplir un carril de rollo):
 
@@ -143,3 +144,77 @@ class TimeLane:
             if bar_width >= label_width + 2 * LABEL_PADDING:
                 self._labels.add_text(batch, label, bar_x + LABEL_PADDING, bar_y + bar_height / 2 + 4.0,
                                       theme.ON_ACCENT, ratio)
+
+
+CHIP_LANE_MIN_HEIGHT = 44.0
+CHIP_LANE_MAX_HEIGHT = 72.0
+CHIP_LANE_FRACTION = 0.22
+CHIP_HEIGHT = 22.0
+CHIP_PADDING = 6.0
+CHIP_FONT_PIXEL_SIZE = 12
+TRAIL_THICKNESS = 4.0
+CHIP_ALPHA_NOW, CHIP_ALPHA_NEXT, CHIP_ALPHA_PAST = 255, 170, 90
+TRAIL_MAX_ALPHA = 70
+
+
+class ChipLane:
+    """Carril de fichas de los visores de vientos (Llaves, Pistones, Vara, Armónica): cada nota es una ficha con su
+    rótulo en su inicio y una estela hasta su fin, sobre el centro de su renglón. Cumple la misma interfaz que
+    `TimeLane`. Un renglón por línea: 1 en una parte; una sección partida (Trompeta 1, 2...) lleva un renglón por
+    línea con su título arriba a la izquierda, alineado con el panel de esa línea."""
+
+    def __init__(self, key: str) -> None:
+        font = QFont()
+        font.setPixelSize(CHIP_FONT_PIXEL_SIZE)
+        font.setBold(True)
+        self._labels = TextAtlas(font, f"{key}.lane")
+        self.notes = LaneNotes()
+
+    def set_notes(self, notes: LaneNotes) -> None:
+        self.notes = notes
+
+    def preferred_height(self, available: float) -> float:
+        return min(CHIP_LANE_MAX_HEIGHT, max(CHIP_LANE_MIN_HEIGHT, available * CHIP_LANE_FRACTION))
+
+    def time_at_x(self, x: float, rect: QRectF, now: float, window_seconds: float) -> float:
+        start, end = window_bounds(now, window_seconds)
+        return start + (x - rect.left()) / max(1.0, rect.width()) * (end - start)
+
+    def paint(self, batch: QuadBatch, renderer: QuadRenderer, rect: QRectF, now: float, window_seconds: float,
+              ratio: float) -> None:
+        notes = self.notes
+        row_count = max(1, len(notes.rows))
+        row_height = rect.height() / row_count
+        batch.add_rect(rect.left(), rect.top(), rect.width(), rect.height(), theme.SURFACE)
+        for row in range(row_count):
+            batch.add_rect(rect.left(), rect.top() + row * row_height, rect.width(), SEPARATOR_HEIGHT, theme.BORDER)
+        start, end = window_bounds(now, window_seconds)
+        seconds_to_x = rect.width() / (end - start)
+        for position in np.flatnonzero((notes.ends >= start) & (notes.starts <= end)):
+            note_start, note_end = float(notes.starts[position]), float(notes.ends[position])
+            center_y = rect.top() + (int(notes.row_indexes[position]) + 0.5) * row_height
+            x0 = rect.left() + (note_start - start) * seconds_to_x
+            x1 = rect.left() + (note_end - start) * seconds_to_x
+            color = QColor.fromRgba(notes.colors[position])
+            color.setAlpha(CHIP_ALPHA_NOW if note_start <= now < note_end
+                           else (CHIP_ALPHA_NEXT if note_start > now else CHIP_ALPHA_PAST))
+            label = notes.labels[position]
+            box_width = self._labels.entry(label, theme.ON_ACCENT, ratio).logical_width + 2 * CHIP_PADDING
+            if x1 > x0 + box_width / 2:
+                trail = QColor(color)
+                trail.setAlpha(min(TRAIL_MAX_ALPHA, color.alpha()))
+                batch.add_rect(x0, center_y - TRAIL_THICKNESS / 2, x1 - x0, TRAIL_THICKNESS, trail,
+                               TRAIL_THICKNESS / 2)
+            left = x0 - box_width / 2
+            if left + box_width < rect.left() or left > rect.right():
+                continue
+            batch.add_shapes(np.array([[left, center_y - CHIP_HEIGHT / 2, box_width, CHIP_HEIGHT]]),
+                             premultiplied(color), radius=5.0)
+            self._labels.add_text(batch, label, left + CHIP_PADDING, center_y + 4.5, theme.ON_ACCENT, ratio)
+        for row, lane_row in enumerate(notes.rows):
+            if lane_row.title:
+                self._labels.add_text(batch, lane_row.title, rect.left() + 6.0, rect.top() + row * row_height + 14.0,
+                                      theme.TEXT_FAINT, ratio)
+        playhead_x = rect.left() + (now - start) * seconds_to_x
+        batch.add_rect(playhead_x - 1.0, rect.top(), 2.0, rect.height(), theme.DANGER)
+        self._labels.register(renderer)

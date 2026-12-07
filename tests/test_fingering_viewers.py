@@ -16,10 +16,9 @@ from zapada.app.fingering_lines import (
     BANDONEON_VIEWER, HARMONICA_VIEWER, OPTION_INSTRUMENT, OPTION_KEY, PITCH_CONCERT, PITCH_WRITTEN, SLIDE_VIEWER,
     VALVES_VIEWER, WOODWIND_VIEWER, build_bandoneon_line, build_brass_line, build_harmonica_line, build_woodwind_line,
 )
-from zapada.app.fingering_viewers import (
-    LANE_FRACTION, LANE_MAX_HEIGHT, LANE_MIN_HEIGHT, FingeringViewers, OffscreenFingering,
-)
+from zapada.app.fingering_viewers import FingeringRow, FingeringViewers, OffscreenFingering
 from zapada.app.keyboard import HandNoteIndex
+from zapada.app.time_lane import CHIP_LANE_FRACTION, CHIP_LANE_MAX_HEIGHT, CHIP_LANE_MIN_HEIGHT
 from zapada.app.viewer_engine import QuadFrame, render_frame
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.notes import parse_note
@@ -46,7 +45,7 @@ def scene_for(viewer: str, instrument_id: str, line, pitch_mode: str = PITCH_WRI
 
 def diagram_rect() -> QRectF:
     """El rectángulo del diagrama dentro del cuadro de WIDTH x HEIGHT (el panel queda arriba del carril)."""
-    lane = min(LANE_MAX_HEIGHT, max(LANE_MIN_HEIGHT, HEIGHT * LANE_FRACTION))
+    lane = min(CHIP_LANE_MAX_HEIGHT, max(CHIP_LANE_MIN_HEIGHT, HEIGHT * CHIP_LANE_FRACTION))
     return panel_rects(QRectF(0, 0, WIDTH, round(HEIGHT - lane)))[1]
 
 
@@ -196,3 +195,25 @@ def test_los_visores_arman_la_linea_con_las_opciones_y_avisan():
     assert "suggested" not in viewers.notice(HARMONICA_VIEWER)
     viewers.set_option(HARMONICA_VIEWER, OPTION_KEY, "")
     assert viewers.options() == {WOODWIND_VIEWER: {OPTION_INSTRUMENT: "tenor-sax"}}
+
+
+def test_una_seccion_en_lineas_apila_un_panel_y_un_carril_por_linea():
+    """La trompeta 1 (C4 real, pistones 1 y 3) arriba y la 2 (A3 real, otros pistones) abajo:
+    cada fila marca los pistones de su propia nota."""
+    instrument = CATALOG.get("trumpet-bb")
+    top, bottom = build_brass_line(*melody("C4"), instrument), build_brass_line(*melody("A3"), instrument)
+    context = PanelContext(VALVES_VIEWER, instrument, PITCH_WRITTEN, "C", theme.ACCENT.rgba())
+    scene = scene_for(VALVES_VIEWER, "trumpet-bb", top)
+    scene.set_rows((FingeringRow("Trompeta 1", top, context), FingeringRow("Trompeta 2", bottom, context)))
+    image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, 1.2)
+    layout = scene.layout()
+    assert len(layout) == 2 and layout[0][1].left() == layout[0][0].right() and layout[1][0].top() == HEIGHT / 2
+    for line, (panel, _lane) in zip((top, bottom), layout):
+        diagram = panel_rects(QRectF(0, 0, round(panel.width()), round(panel.height())))[1]
+        geometry = valve_geometry(diagram.translated(panel.left(), panel.top()), instrument)
+        pressed = line.steps[0].fingering.valves
+        for valve, center in geometry.centers.items():
+            is_down = valve in pressed
+            cap = QPointF(center.x() - geometry.radius * 0.6, center.y() + (geometry.press_offset if is_down else 0))
+            assert is_tinted(pixel(image, cap), theme.ACCENT) == is_down, (line.steps[0].sounding, valve)
+    assert top.steps[0].fingering.valves != bottom.steps[0].fingering.valves

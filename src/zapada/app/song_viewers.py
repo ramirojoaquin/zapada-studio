@@ -62,8 +62,16 @@ def voice_instrument(part: Part | None) -> Instrument | None:
     return instrument if instrument is not None and instrument.family == VOICE_FAMILY else None
 
 
-def build_part_voice_notes(index: HandNoteIndex | None, instrument: Instrument | None, transpose: int) -> VoiceNotes:
-    """Las barras del visor de voz con las notas de la parte (TRK-13: transpuestas); sin notas, vacías."""
+def build_part_voice_notes(index: HandNoteIndex | None, instrument: Instrument | None, transpose: int,
+                           line_indexes: tuple[HandNoteIndex | None, ...] = ()) -> VoiceNotes:
+    """Las barras del visor de voz con las notas de la parte (TRK-13: transpuestas); sin notas, vacías. Con una
+    sección partida (`line_indexes`, la más aguda primero), las notas de sus líneas, cada una con su número."""
+    loaded = [(line, notes) for line, notes in enumerate(line_indexes, 1) if notes is not None and len(notes.starts)]
+    if loaded:
+        return build_voice_notes(np.concatenate([notes.starts for _, notes in loaded]),
+                                 np.concatenate([notes.ends for _, notes in loaded]),
+                                 np.concatenate([notes.pitches for _, notes in loaded]), instrument, transpose,
+                                 np.concatenate([np.full(len(notes.starts), line) for line, notes in loaded]))
     if index is None:
         return build_voice_notes(np.zeros(0), np.zeros(0), np.zeros(0, dtype=np.int32), instrument, transpose)
     return build_voice_notes(index.starts, index.ends, index.pitches, instrument, transpose)
@@ -244,15 +252,16 @@ class SongViewers(QObject):
         self._apply_voice_mode()
 
     def apply(self, paths: WorkPaths | None, parts: dict[str, Part | None], indexes: dict[str, HandNoteIndex | None],
-              transpose: int) -> None:
-        """Lo que muestra cada visor en el escenario: la parte de su lugar con sus notas (TRK-13: transpuestas)."""
+              transpose: int, line_indexes: tuple[HandNoteIndex | None, ...] = ()) -> None:
+        """Lo que muestra cada visor en el escenario: la parte de su lugar con sus notas (TRK-13: transpuestas) y, en
+        la voz, las líneas de la sección si la parte está partida."""
         shown = self.stage.shown_viewers()
         if KARAOKE_VIEWER in shown or VOICE_VIEWER in shown:
             self.load_lyrics(paths)
         if DRUM_VIEWER in shown:
             self._apply_drums(parts.get(DRUM_VIEWER), indexes.get(DRUM_VIEWER))
         if VOICE_VIEWER in shown:
-            self._apply_voice(paths, parts.get(VOICE_VIEWER), indexes.get(VOICE_VIEWER), transpose)
+            self._apply_voice(paths, parts.get(VOICE_VIEWER), indexes.get(VOICE_VIEWER), transpose, line_indexes)
 
     @staticmethod
     def part_color(part: Part | None) -> QColor:
@@ -287,15 +296,16 @@ class SongViewers(QObject):
         return curve
 
     def _apply_voice(self, paths: WorkPaths | None, part: Part | None, index: HandNoteIndex | None,
-                     transpose: int) -> None:
+                     transpose: int, line_indexes: tuple[HandNoteIndex | None, ...] = ()) -> None:
         """La voz de la parte con el rango de su ficha si es una voz (`voice_instrument`) y su curva original."""
         instrument = voice_instrument(part)
         curve = self._pitch_curve(paths, part)
         key = (id(index), None if index is None else len(index.starts), None if instrument is None
-               else instrument.id, transpose, id(curve))
+               else instrument.id, transpose, id(curve),
+               tuple((id(notes), None if notes is None else len(notes.starts)) for notes in line_indexes))
         if key != self._voice_key:
             self._voice_key = key
-            self.voice_notes = build_part_voice_notes(index, instrument, transpose)
+            self.voice_notes = build_part_voice_notes(index, instrument, transpose, line_indexes)
             self.stage.voice.set_voice(self.voice_notes, curve)
         self.stage.voice.set_note_color(self.part_color(part))
 

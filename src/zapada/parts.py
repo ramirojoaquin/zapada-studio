@@ -165,6 +165,13 @@ def line_parts(paths: WorkPaths, section: Part, transcribed: dict) -> list[Part]
             for line, track in lines]
 
 
+def section_line_parts(parts: list[Part], section: Part | None) -> list[Part]:
+    """Las líneas con notas de la parte si es una sección partida (la más aguda primero); si no, ninguna."""
+    if section is None or section.line:
+        return []
+    return [part for part in parts if part.section == section.track and part.has_notes]
+
+
 def with_lines(paths: WorkPaths, parts: list[Part], transcribed: dict) -> list[Part]:
     """Las partes con las líneas de cada sección justo después de ella."""
     listed = []
