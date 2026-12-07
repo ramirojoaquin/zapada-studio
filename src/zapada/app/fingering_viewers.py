@@ -60,6 +60,10 @@ PANEL_CACHE_SIZE = 48
 # Con una sección en líneas: la parte del ancho para los paneles y su proporción máxima (ancho sobre alto).
 STACKED_PANEL_SHARE = 0.42
 STACKED_PANEL_ASPECT = 2.4
+# Falling con líneas: lo que se le deja a cada panel apilado y lo mínimo del rollo de arriba.
+FALLING_ROW_BAND = 96.0
+FALLING_MIN_ROLL = 110.0
+FALLING_PANEL_WIDTH = 340.0
 # Visores que transponen y tienen la opción Escrita o Altura real.
 PITCH_MODE_VIEWERS = (WOODWIND_VIEWER, VALVES_VIEWER)
 
@@ -295,11 +299,13 @@ class FingeringScene:
         if self.is_falling():
             # El rollo cae hacia los paneles: arriba el rollo y abajo el panel (o los paneles apilados).
             roll = min(self.lane_height(), height)
+            if self.rows:
+                roll = max(FALLING_MIN_ROLL, min(roll, height - len(self.rows) * FALLING_ROW_BAND))
             roll_rect = QRectF(0.0, 0.0, width, roll)
             if not self.rows:
                 return [(QRectF(0.0, roll, width, height - roll), roll_rect)]
             band = (height - roll) / len(self.rows)
-            panel_width = self._stacked_panel_width(band)
+            panel_width = min(float(self.width()) * STACKED_PANEL_SHARE, FALLING_PANEL_WIDTH)
             return [(QRectF(0.0, roll + row * band, panel_width, band), roll_rect) for row in range(len(self.rows))]
         if not self.rows:
             lane = min(self.lane_height(), height)
