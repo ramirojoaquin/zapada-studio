@@ -26,7 +26,7 @@ from zapada.errors import CodedError, ErrorInfo, tail_lines
 from zapada.media import MediaKind, UrlKind, classify_url, detect_media_kind, is_optical_score, parse_spotify_reference
 from zapada.midi_import import MIDI_SOURCE, import_midi_notes
 from zapada.notes_io import read_notes_file
-from zapada.pipeline import AUDIO_MILESTONE
+from zapada.pipeline import AUDIO_MILESTONE, fold_pending_mode
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.score_thumbnail import make_score_thumbnail
 from zapada.soundfont import missing_renderer_reason, render_midi_to_wav
@@ -566,6 +566,7 @@ def save_work_file(paths: WorkPaths, identity: dict, summary: dict, proxy: Path 
             write_json_atomically(paths.work_file, build_work_document(
                 identity["id"], identity["title"], identity["source_url"], identity["uploader"], summary, proxy,
                 kind=kind, original=original.relative_to(paths.root).as_posix()))
+            fold_pending_mode(paths)
     else:
         reporter.skip("work-file")
 

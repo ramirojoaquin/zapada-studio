@@ -80,7 +80,9 @@ class ImportSession(TaskSession):
 
     def start_early_pipeline(self) -> None:
         """El fetch avisó que el audio está listo: los pasos que solo necesitan audio.wav se encolan ya, mientras
-        el video sigue bajando. El resto se encola al terminar el fetch (`start_pipeline`)."""
+        el video sigue bajando (la detección de modo y la separación incluidas). El resto se encola al terminar el
+        fetch (`start_pipeline`). Un modo elegido a mano se anota ya: lo guarda como pendiente hasta que exista obra.json."""
+        self._record_requested_mode()
         self._enqueue_stages([stage for stage in self.pending_stages
                               if pipeline.STAGES_BY_ID[stage].needs_only_audio])
 
@@ -124,7 +126,7 @@ class ImportSession(TaskSession):
         """La detección terminó: espera la decisión del usuario; con un resultado dudoso encola ya lo que sirve a los
         modos posibles. Sin modo guardado (la detección lo escribe antes de terminar, así que no debería
         pasar) sigue el pipeline de una obra sin modo."""
-        choice = read_mode(pipeline.read_work_document(paths))
+        choice = read_mode(pipeline.read_stored_mode_document(paths))
         if choice is None:
             logger.error("La detección de %s terminó sin dejar el modo en obra.json", self.root)
             self._enqueue_follow_up(pipeline.steps_after_detection(""))
