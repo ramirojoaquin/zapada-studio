@@ -20,6 +20,7 @@ Ninguno de estos se sacó: quedan listados para que se decida qué hacer antes d
 | MDX23C DrumSep (aufr33, jarredou) | Sin licencia declarada. La cuenta de GitHub `jarredou` ya no existe (404), así que no hay origen oficial. | `gh api users/jarredou` (404) | `refine-stems` (6 piezas de batería) |
 | Los 3 de arriba | Hoy la única copia pública de BS-Roformer-SW y de DrumSep es la release `model-configs` de python-audio-separator (depósito de terceros); el karaoke se baja primero de su origen en Hugging Face. La app los baja en el primer uso (OSS-06) con sha256 fijo en `src/zapada/separation_models.json`. | https://github.com/nomadkaraoke/python-audio-separator/releases/tag/model-configs | `download-model` |
 | MAESTRO v3 (datos de entrenamiento) | CC BY-NC-SA 4.0. Transkun (MIT) y Basic Pitch (Apache-2.0) se entrenaron con él. La licencia de los pesos es libre; si la del dataset alcanza a los pesos es una cuestión legal abierta. | https://magenta.tensorflow.org/datasets/maestro; https://github.com/Yujia-Yan/Transkun (README: entrenado en Maestro V3); model card de `spotify/basic-pitch` | `transcribe-audio`, `transcribe-track` |
+| MusicNet, MIR-ST500, ENST-Drums, EGMD, URMP (datos de entrenamiento de YourMT3, junto con Slakh2100, GuitarSet y MAESTRO) | El código y los pesos de YourMT3 son Apache-2.0 (ficha del modelo y del Space de `mimbres`). MAESTRO es CC BY-NC-SA 4.0 y ENST-Drums es de acceso restringido; MIR-ST500 y URMP no declaran una licencia que se haya podido confirmar. Si las licencias de esos datasets alcanzan a los pesos es la misma cuestión legal abierta que MAESTRO. | https://huggingface.co/mimbres/YourMT3; https://github.com/mimbres/YourMT3 (README, tabla de datasets) | `transcribe-track` (violín, viola y violonchelo) |
 | pitch-benchmark (datos de entrenamiento de SwiftF0) | CC BY-NC-SA 4.0, "research use". El código y el modelo de SwiftF0 son MIT; si la licencia del dataset alcanza a los pesos es la misma cuestión legal abierta que MAESTRO. | https://huggingface.co/datasets/lars1234/pitch-benchmark; README de lars76/swift-f0-training | `transcribe-track` (voz, bajo, metales, cuerdas frotadas) |
 | MedleyDB Pitch, iKala (datos de entrenamiento de Basic Pitch) | MedleyDB Pitch es de acceso restringido en Zenodo, sin licencia en el registro; la página de iKala no responde. Sin confirmar. | https://zenodo.org/records/2620624; http://mac.citi.sinica.edu.tw/ikala/ | `transcribe-track` |
 
@@ -65,6 +66,8 @@ usa bajo la GPL, que permite el uso comercial.
 | python-soxr | LGPL-2.1-or-later | PyPI |
 | Basic Pitch 0.4.0 (código y modelo ONNX incluido) | Apache-2.0 | README y API de GitHub de spotify/basic-pitch; model card `spotify/basic-pitch` |
 | SwiftF0 0.3.0 (código y modelo ONNX incluido) | MIT | PyPI `swift-f0` (`license_expression`) y LICENSE de GitHub lars76/swift-f0 |
+| YourMT3 (código incluido en `engines/yourmt3/vendor_yourmt3`) y pesos YPTF.MoE+Multi (noPS) | Apache-2.0 | LICENSE del repositorio mimbres/YourMT3; ficha del modelo `mimbres/YourMT3` |
+| PyTorch Lightning | Apache-2.0 | PyPI `pytorch-lightning` |
 | ONNX Runtime | MIT | PyPI |
 | resampy | ISC | PyPI |
 | setuptools | MIT | PyPI |
@@ -149,10 +152,15 @@ La lista es `ALIGN_MODELS` en `src/zapada/lyrics/align_models.py`: es la misma q
 
 | Dataset | Licencia | Fuente consultada | Modelo |
 | --- | --- | --- | --- |
-| MAESTRO v3 | CC-BY-NC-SA-4.0 | https://magenta.tensorflow.org/datasets/maestro | Transkun, Basic Pitch |
-| GuitarSet | CC-BY-4.0 | Zenodo, registro 3371780 | Basic Pitch |
+| MAESTRO v3 | CC-BY-NC-SA-4.0 | https://magenta.tensorflow.org/datasets/maestro | Transkun, Basic Pitch, YourMT3 |
+| GuitarSet | CC-BY-4.0 | Zenodo, registro 3371780 | Basic Pitch, YourMT3 |
 | MedleyDB Pitch | Acceso restringido (sin confirmar) | Zenodo, registro 2620624 | Basic Pitch |
-| Slakh2100 | CC-BY-4.0 | Zenodo, registro 4599666 | Basic Pitch |
+| Slakh2100 | CC-BY-4.0 | Zenodo, registro 4599666 | Basic Pitch, YourMT3 |
+| MusicNet | CC-BY-4.0 (sin confirmar) | Zenodo, registro 5120004 | YourMT3 |
+| MIR-ST500 | Sin confirmar | https://github.com/York-Ji/MIR-ST500 | YourMT3 |
+| ENST-Drums | Acceso restringido (sin confirmar) | Zenodo, registro 7432188 | YourMT3 |
+| Expanded Groove MIDI Dataset | CC-BY-4.0 (sin confirmar) | https://magenta.tensorflow.org/datasets/e-gmd | YourMT3 |
+| URMP | Sin confirmar | https://labsites.rochester.edu/air/projects/URMP.html | YourMT3 |
 | iKala | Sin confirmar (la página no responde) | http://mac.citi.sinica.edu.tw/ikala/ | Basic Pitch |
 | pitch-benchmark (corpus de altura reunidos por lars76) | CC-BY-NC-SA-4.0 | https://huggingface.co/datasets/lars1234/pitch-benchmark | SwiftF0 |
 | LibriSpeech | CC-BY-4.0 | https://www.openslr.org/12/ | wav2vec 2.0 (en) |
