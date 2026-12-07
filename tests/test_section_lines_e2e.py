@@ -15,9 +15,9 @@ from PySide6.QtCore import QSettings
 
 from mix_player_double import FakeMixPlayer
 from test_section_split import SAMPLE_RATE, tone, two_voices
-from test_stage_e2e import (  # noqa: F401 (las fixtures se usan por nombre)
-    bar, click, click_in_popup, click_menu_action, english, make_band_work, open_part_menu, open_work_in_part,
-    process_pool, window,
+import test_stage_e2e
+from test_stage_e2e import (
+    bar, click, click_in_popup, click_menu_action, make_band_work, open_part_menu, open_work_in_part,
 )
 from zapada.app import main_window
 from zapada.app.settings import AppSettings
@@ -26,6 +26,11 @@ from zapada.app.work_view import WorkView
 from zapada.section_split import split_section
 from zapada.track_notes import record_track, track_notes_file, write_track_notes
 from zapada.work import WorkPaths
+
+# Las fixtures de test_stage_e2e (la ventana y el inglés automático), que pytest encuentra por nombre en el módulo.
+english = test_stage_e2e.english
+process_pool = test_stage_e2e.process_pool
+window = test_stage_e2e.window
 
 SECTION = "other"
 LINES = {"other~1": SECTION, "other~2": SECTION}

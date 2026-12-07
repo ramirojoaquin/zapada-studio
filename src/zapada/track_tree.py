@@ -50,7 +50,7 @@ class TrackNode:
 
     id: str
     has_notes: bool = False
-    children: tuple["TrackNode", ...] = ()
+    children: tuple[TrackNode, ...] = ()
     parent: str | None = None
     ancestors: tuple[str, ...] = ()
     unit: CuratedUnit | None = None
@@ -61,7 +61,7 @@ class TrackNode:
         if self.parent is not None and not self.ancestors:
             object.__setattr__(self, "ancestors", (self.parent,))
 
-    def nodes(self) -> Iterator["TrackNode"]:
+    def nodes(self) -> Iterator[TrackNode]:
         """La pista y todas sus descendientes, cada madre antes que sus hijas."""
         yield self
         for child in self.children:
