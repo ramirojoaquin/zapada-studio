@@ -74,8 +74,9 @@ TRACKS_MANIFEST_LOCK = threading.Lock()
 
 
 def is_curated_unit(track: str) -> bool:
-    """Una unidad curada de Otros se nombra por su clave ("other/saxophone"); las pistas de stems.json no llevan barra."""
-    return UNIT_SEPARATOR in track
+    """Una unidad curada de Otros se nombra por su clave ("other/saxophone"); las pistas de stems.json no llevan barra
+    y una línea de sección (`other/trumpet~1`, zapada.section_split) no es una unidad."""
+    return UNIT_SEPARATOR in track and "~" not in track
 
 
 def track_source(track: str) -> str:
