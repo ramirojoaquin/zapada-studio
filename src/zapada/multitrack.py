@@ -116,7 +116,7 @@ def lane_audio_file(paths: WorkPaths, manifest: stems.StemsManifest, curated: Cu
 
 
 def _is_lane(part: Part, curated: CuratedTracks | None) -> bool:
-    if part.track == MIX_PART or part.reason == REASON_SILENT:
+    if part.track == MIX_PART or part.reason == REASON_SILENT or part.line:
         return False
     if curated is None or not curated.units:
         return True

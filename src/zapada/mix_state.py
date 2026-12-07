@@ -277,6 +277,9 @@ class CuratedMix:
 
     parents: dict[str, str] = field(default_factory=dict)
     folds: dict[str, str] = field(default_factory=dict)
+    # Las líneas de una sección (Coro 1, Trompeta 2) y su sección; las que no son limpias (docs/formats.md).
+    lines: dict[str, str] = field(default_factory=dict)
+    dirty_lines: frozenset[str] = frozenset()
 
     def chain(self, unit: str) -> list[str]:
         """La unidad y sus madres hasta Otros incluida."""
@@ -289,9 +292,15 @@ class CuratedMix:
 NO_CURATION = CuratedMix()
 
 
-def _part_factor(state: MixState, name: str) -> float:
-    """Lo que Yo toco le hace a la pista elegida: callarla o dejarla de guía a su nivel."""
-    if not state.is_your_part_enabled or state.your_part.track != name:
+def _part_factor(state: MixState, name: str, curated: CuratedMix = NO_CURATION) -> float:
+    """Lo que Yo toco le hace a la pista elegida: callarla o dejarla de guía a su nivel. Una línea que no es limpia
+    no se puede sacar sola: Yo toco se lo hace a su sección entera (y la línea no suma nada propio)."""
+    if not state.is_your_part_enabled or state.your_part.track is None:
+        return 1.0
+    track = state.your_part.track
+    if track in curated.dirty_lines:
+        track = curated.lines.get(track, track)
+    if track != name:
         return 1.0
     return 0.0 if state.your_part.mode == PartMode.MUTED else state.your_part.guide_percent / 100.0
 
@@ -305,13 +314,37 @@ class _MixRules:
         self.curated = curated
         self.stem_names = tuple(stem_names)
         self.units = tuple(unit for unit in curated.parents if OTHERS_STEM in self.stem_names)
-        self.any_solo = any(self.settings(name).is_soloed for name in (*self.stem_names, *self.units))
+        self.parent_of = {child: parent for parent, children in present_children(self.stem_names).items()
+                          for child in children}
+        self.lines = tuple(line for line, section in curated.lines.items()
+                           if section in self.stem_names or section in self.units)
+        self.any_solo = any(self.settings(name).is_soloed for name in (*self.stem_names, *self.units, *self.lines))
 
     def settings(self, name: str) -> TrackSettings:
         return self.state.settings(name)
 
     def level(self, name: str) -> float:
-        return self.settings(name).volume_percent / 100.0 * _part_factor(self.state, name)
+        return self.settings(name).volume_percent / 100.0 * _part_factor(self.state, name, self.curated)
+
+    def chain(self, name: str) -> list[str]:
+        """La pista y las que la contienen: una línea, su sección y las madres de la sección."""
+        if name in self.curated.lines:
+            return [name, *self.chain(self.curated.lines[name])]
+        if name in self.curated.parents:
+            return self.curated.chain(name)
+        if name in self.parent_of:
+            return [name, self.parent_of[name]]
+        return [name]
+
+    def heard_gain(self, name: str) -> float:
+        """Ganancia con que se oye una pista: su volumen por el de cada pista que la contiene, si todas suenan."""
+        chain = self.chain(name)
+        if not self.is_audible(*chain):
+            return 0.0
+        gain = 1.0
+        for member in chain:
+            gain *= self.level(member)
+        return gain
 
     def is_audible(self, name: str, *related: str) -> bool:
         if any(self.settings(other).is_muted for other in (name, *related)):
@@ -360,7 +393,7 @@ def source_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
         if name in parent_of:
             continue
         children = children_of.get(name, [])
-        uses_children = any(not state.settings(child).is_default() or _part_factor(state, child) != 1.0
+        uses_children = any(not state.settings(child).is_default() or _part_factor(state, child, curated) != 1.0
                             for child in children)
         gains[name] = 0.0 if uses_children or not rules.is_audible(name) else rules.level(name)
         for child in children:
@@ -373,6 +406,13 @@ def source_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
             gains[name] = term.gain
             gains[base_term(name)] = -term.base_gain
     return gains
+
+
+def _line_terms(rules: _MixRules, pans: dict[str, float]) -> dict[str, _CuratedTerm]:
+    """Cada línea de una sección con la ganancia con que se oye y la de su sección: su audio suma la diferencia."""
+    return {line: _CuratedTerm(rules.heard_gain(line), rules.heard_gain(rules.curated.lines[line]), pans[line],
+                               pans[rules.curated.lines[line]])
+            for line in rules.lines}
 
 
 def _clamped_pan(percent: int) -> float:
@@ -398,14 +438,20 @@ def _effective_pans(rules: _MixRules, stem_names: list[str] | tuple[str, ...],
         parent = parent_of.get(name)
         pans[name] = _clamped_pan(rules.settings(name).pan_percent + (rules.settings(parent).pan_percent
                                                                        if parent else 0))
-    if OTHERS_STEM not in stem_names:
-        return pans
+    if OTHERS_STEM in stem_names:
+        _add_unit_pans(rules, curated, pans)
+    for line in rules.lines:
+        section = curated.lines[line]
+        pans[line] = max(-1.0, min(1.0, pans[section] + _clamped_pan(rules.settings(line).pan_percent)))
+    return pans
+
+
+def _add_unit_pans(rules: _MixRules, curated: CuratedMix, pans: dict[str, float]) -> None:
     for unit in rules.units:
         pans[unit] = _unit_pan(rules, curated, pans, unit)
     for head, target in curated.folds.items():
-        if target in stem_names:
+        if target in rules.stem_names:
             pans[head] = pans[target]
-    return pans
 
 
 def _unit_pan(rules: _MixRules, curated: CuratedMix, pans: dict[str, float], unit: str) -> float:
@@ -426,6 +472,7 @@ def _curated_terms(rules: _MixRules, gains: dict[str, float], pans: dict[str, fl
     for head, target in rules.curated.folds.items():
         if target in rules.stem_names and OTHERS_STEM in rules.stem_names:
             terms[head] = _CuratedTerm(rules.own_gain(target), gains[OTHERS_STEM], pans[head], pans[OTHERS_STEM])
+    terms.update(_line_terms(rules, pans))
     return terms
 
 
@@ -453,7 +500,7 @@ def meter_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
     """Ganancia con que se oye cada unidad curada (su volumen por el de sus madres), para su vúmetro: su archivo suena
     con la diferencia respecto de la madre (`source_gains`), que no dice cuánto se oye."""
     rules = _MixRules(state, stem_names, curated)
-    return {unit: rules.unit_gain(unit) for unit in rules.units}
+    return {name: rules.heard_gain(name) for name in (*rules.units, *rules.lines)}
 
 
 def is_original_mix(state: MixState, stem_names: list[str] | tuple[str, ...],
@@ -475,13 +522,19 @@ def part_gains(state: MixState, stem_names: list[str] | tuple[str, ...], tracks,
     """Ganancia del audio MIDI de cada parte (`tracks`, nombres de pista del mezclador) con el M, S, volumen y Yo toco
     de su carril. Un render suena solo, no por diferencia con su madre: una unidad curada toma la ganancia con que se
     oye; una hija (voz principal, coros), su volumen por el de su madre; una madre con hijas que no tienen notas propias
-    (la batería entera), su volumen, y suena si ella o alguna de sus piezas tiene S."""
+    (la batería entera), su volumen, y suena si ella o alguna de sus piezas tiene S. Una sección con el MIDI de sus
+    líneas calla el suyo: las mismas notas suenan línea por línea, cada una con su M, S y volumen."""
     rules = _MixRules(state, stem_names, curated)
     children_of = present_children(stem_names)
     parent_of = {child: parent for parent, children in children_of.items() for child in children}
+    split_sections = {curated.lines[track] for track in tracks if track in rules.lines}
     gains: dict[str, float] = {}
     for track in tracks:
-        if track in curated.parents:
+        if track in split_sections:
+            gains[track] = 0.0
+        elif track in curated.lines:
+            gains[track] = rules.heard_gain(track) if track in rules.lines else 0.0
+        elif track in curated.parents:
             gains[track] = rules.unit_gain(track) if OTHERS_STEM in stem_names else 0.0
         elif track in parent_of:
             parent = parent_of[track]
@@ -501,3 +554,21 @@ def part_pans(state: MixState, stem_names: list[str] | tuple[str, ...], tracks,
     """Panorama del audio MIDI de cada parte: el mismo con que suena su pista separada."""
     pans = _effective_pans(_MixRules(state, stem_names, curated), stem_names, curated)
     return {track: pans.get(track, 0.0) for track in tracks}
+
+
+
+def line_fallback_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
+                        curated: CuratedMix = NO_CURATION) -> dict[str, float]:
+    """Ganancia del audio MIDI (`part_term`) de las líneas hermanas cuando Yo toco elige una línea que no es limpia:
+    la sección entera calla (o queda de guía) y las demás líneas suenan con su MIDI, con lo que le falta a la guía
+    para llegar a su nivel. Vacío en cualquier otro caso."""
+    track = state.your_part.track
+    if not state.is_your_part_enabled or track not in curated.dirty_lines:
+        return {}
+    section = curated.lines[track]
+    factor = _part_factor(state, section, curated)
+    plain = state.copy()
+    plain.is_your_part_enabled = False
+    rules = _MixRules(plain, stem_names, curated)
+    return {line: rules.heard_gain(line) * (1.0 - factor)
+            for line in rules.lines if curated.lines[line] == section and line != track}

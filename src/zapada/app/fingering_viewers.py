@@ -2,9 +2,11 @@
 metales de pistones, VIS-15, VIS-24), Vara (trombones, VIS-20), Armónica (VIS-22) y Bandoneón (VIS-23).
 
 Cada visor es una escena del motor de F6: arriba el panel con la nota grande y el diagrama del instrumento con lo que
-se aprieta encendido (`fingering_diagrams`), abajo el carril de notas que pasa por el cabezal. El panel cambia solo
-con la nota, así que se pinta con QPainter en una imagen que se sube a la GPU una vez por nota; el carril son
-rectángulos de un `QuadBatch`, como la tablatura (PERF-06). La misma escena se dibuja fuera de pantalla, dado un
+se aprieta encendido (`fingering_diagrams`, `FingeringPanel`), abajo el carril de tiempo que pasa por el cabezal
+(`time_lane`: `ChipLane` en los vientos, `TimeLane` en los de botones). El panel cambia solo con la nota, así que se
+pinta con QPainter en una imagen que se sube a la GPU una vez por nota; el carril son rectángulos de un `QuadBatch`,
+como la tablatura (PERF-06). Una sección partida en líneas (ronda 11) apila un panel por línea a la izquierda y un
+renglón del carril por línea a la derecha. La misma escena se dibuja fuera de pantalla, dado un
 tiempo (`OffscreenFingering`), para la exportación de video.
 
 `FingeringViewers` reúne los 5: sus widgets y opciones (la ficha con la que se lee la parte, Escrita o Altura real y la
@@ -18,7 +20,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from PySide6.QtCore import QLocale, QObject, QRectF, QSize, Signal
-from PySide6.QtGui import QColor, QFont, QImage, QMouseEvent, QPainter, QWheelEvent
+from PySide6.QtGui import QColor, QImage, QMouseEvent, QPainter, QWheelEvent
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QSizePolicy, QWidget
 
 from zapada.app import theme
@@ -37,11 +39,10 @@ from zapada.app.fingering_lines import (
     FingeringLine, WoodwindStep, build_bandoneon_line, build_brass_line, build_button_accordion_line,
     build_harmonica_line, build_woodwind_line, resolve_instrument, sounding_melody, suggest_key, viewer_instruments,
 )
-from zapada.app.gpu import LAYER_FORMAT, QuadBatch, RhiCanvas, TextAtlas, premultiplied
-from zapada.app.time_lane import TimeLane
+from zapada.app.gpu import LAYER_FORMAT, QuadBatch, RhiCanvas
 from zapada.app.live_text import bind_call, bind_tooltip, on_language_change, translate
-from zapada.app.piano_roll import window_bounds
 from zapada.app.reset_default import enable_reset_on_right_click
+from zapada.app.time_lane import ChipLane, LaneNotes, LaneRow, TimeLane
 from zapada.app.viewer_engine import OffscreenSurface
 from zapada.instruments import button_accordion
 from zapada.instruments.harmonica import KEY_NAMES
@@ -53,13 +54,10 @@ MAX_WINDOW_SECONDS = 20.0
 ZOOM_FACTOR = 0.85
 # Sin nota sonando, el panel muestra (tenue) la que viene si empieza dentro de este tiempo: para preparar los dedos.
 NEXT_PREVIEW_SECONDS = 1.5
-LANE_MIN_HEIGHT = 44.0
-LANE_MAX_HEIGHT = 72.0
-LANE_FRACTION = 0.22
-CHIP_HEIGHT = 22.0
-CHIP_PADDING = 6.0
-TRAIL_THICKNESS = 4.0
 PANEL_CACHE_SIZE = 48
+# Con una sección en líneas: la parte del ancho para los paneles y su proporción máxima (ancho sobre alto).
+STACKED_PANEL_SHARE = 0.42
+STACKED_PANEL_ASPECT = 2.4
 # Visores que transponen y tienen la opción Escrita o Altura real.
 PITCH_MODE_VIEWERS = (WOODWIND_VIEWER, VALVES_VIEWER)
 
@@ -83,27 +81,115 @@ def lane_color(context: PanelContext, step) -> QColor:
     return context.note_color
 
 
+def panel_state(viewer: str, line: FingeringLine, seconds: float) -> tuple[object, bool]:
+    """(paso que muestra el panel, si es el que viene): el que suena; si no suena nada, el próximo si está cerca."""
+    if viewer in BUTTON_VIEWERS:
+        sounding = line.sounding_notes(seconds)
+        if sounding:
+            latest = max(step for step, _ in sounding)
+            notes = tuple(line.steps[step].notes[position] for step, position in sorted(sounding))
+            if viewer == BANDONEON_VIEWER:
+                return BandoneonStep(notes, line.steps[latest].direction), False
+            return ButtonAccordionStep(notes), False
+    else:
+        position = line.sounding_index(seconds)
+        if position >= 0:
+            return line.steps[position], False
+    upcoming = line.next_index(seconds)
+    if upcoming >= 0 and line.starts[upcoming] - seconds <= NEXT_PREVIEW_SECONDS:
+        return line.steps[upcoming], True
+    return None, False
+
+
+@dataclass(frozen=True)
+class FingeringRow:
+    """Una línea mostrada en el visor (Trompeta 2) o la parte entera (sin nombre): su nombre, su línea y su contexto."""
+
+    name: str
+    line: FingeringLine
+    context: PanelContext
+
+
+def build_chip_lane_notes(viewer: str, rows: tuple[FingeringRow, ...]) -> LaneNotes:
+    """Las fichas del carril de los vientos: un renglón por fila, y por paso su rótulo y su color."""
+    indexes, starts, ends, labels, colors = [], [], [], [], []
+    for row_index, row in enumerate(rows):
+        for position, step in enumerate(row.line.steps):
+            indexes.append(row_index)
+            starts.append(float(row.line.starts[position]))
+            ends.append(float(row.line.ends[position]))
+            labels.append(lane_label(viewer, row.context, step))
+            colors.append(QColor(lane_color(row.context, step)).rgba())
+    return LaneNotes(tuple(LaneRow(row.name, 0, position) for position, row in enumerate(rows)),
+                     np.array(indexes, dtype=np.int32), np.array(starts, dtype=np.float64),
+                     np.array(ends, dtype=np.float64), tuple(labels), tuple(colors))
+
+
+class FingeringPanel:
+    """El panel del instrumento de una línea (la nota grande y el diagrama con lo que se aprieta): cambia solo con la
+    nota, así que se pinta con QPainter en una imagen por paso y tamaño, guardada en caché."""
+
+    def __init__(self, key: str) -> None:
+        self.key = key
+        self.version = 0
+        self._cache: OrderedDict[tuple, QImage] = OrderedDict()
+        self._shown: tuple | None = None
+        self._image = QImage()
+
+    def clear(self) -> None:
+        self._cache.clear()
+
+    def image(self, viewer: str, line: FingeringLine, context: PanelContext, width: int, height: int, ratio: float,
+              seconds: float) -> QImage:
+        """El panel del instante `seconds`: de la caché si ya se pintó ese paso en ese tamaño."""
+        step, is_next = panel_state(viewer, line, seconds)
+        key = (step, is_next, width, height, ratio, context, QLocale().name())
+        if key == self._shown:
+            return self._image
+        image = self._cache.get(key)
+        if image is None:
+            image = QImage(max(1, round(width * ratio)), max(1, round(height * ratio)), LAYER_FORMAT)
+            image.setDevicePixelRatio(ratio)
+            image.fill(theme.BACKGROUND)
+            painter = QPainter(image)
+            paint_panel(painter, QRectF(0, 0, width, height), context, step, is_next)
+            painter.end()
+            self._cache[key] = image
+            if len(self._cache) > PANEL_CACHE_SIZE:
+                self._cache.popitem(last=False)
+        else:
+            self._cache.move_to_end(key)
+        self._shown = key
+        self._image = image
+        self.version += 1
+        return image
+
+    def paint(self, batch: QuadBatch, renderer, rect: QRectF, viewer: str, line: FingeringLine,
+              context: PanelContext, ratio: float, seconds: float) -> None:
+        if rect.width() < 1 or rect.height() < 1:
+            return
+        image = self.image(viewer, line, context, round(rect.width()), round(rect.height()), ratio, seconds)
+        renderer.set_image(self.key, image, self.version)
+        batch.add_image(self.key, rect.left(), rect.top(), round(rect.width()), round(rect.height()))
+
+
 class FingeringScene:
-    """Panel y carril de un visor de digitación. No es un widget: usa width(), height(), devicePixelRatioF() y
-    update() de su superficie (el widget QRhi o la superficie fuera de pantalla)."""
+    """Un visor de digitación: el panel del instrumento (`FingeringPanel`) y su carril de tiempo (`time_lane`, con la
+    interfaz de `TimeLane`), que van aparte para poder cambiar el carril sin tocar el panel. Con una sección partida
+    en líneas, un panel por línea a la izquierda (la más aguda arriba) y un renglón del carril por línea a la
+    derecha. No es un widget: usa width(), height(), devicePixelRatioF() y update() de su superficie (el widget QRhi
+    o la superficie fuera de pantalla)."""
 
     def _init_fingering(self, viewer: str, clock: PlaybackClock) -> None:
         self.viewer = viewer
         self.clock = clock
         self.line = FingeringLine()
         self.context: PanelContext | None = None
+        self.rows: tuple[FingeringRow, ...] = ()
         self.window_seconds = DEFAULT_WINDOW_SECONDS
-        font = QFont()
-        font.setPixelSize(12)
-        font.setBold(True)
-        self._labels = TextAtlas(font, f"{viewer}.lane")
-        self._panel_key = f"{viewer}.panel"
-        self._panels: OrderedDict[tuple, QImage] = OrderedDict()
-        self._shown_panel: tuple | None = None
-        self._panel_image = QImage()
-        self._panel_version = 0
         self.has_buttons = viewer in BUTTON_VIEWERS
-        self.time_lane = TimeLane(viewer) if self.has_buttons else None
+        self.time_lane = TimeLane(viewer) if self.has_buttons else ChipLane(viewer)
+        self._panels = [FingeringPanel(f"{viewer}.panel")]
         self.rings = ApproachRings(viewer) if self.has_buttons else None
         self.ring_targets = RingTargets()
         self.show_rings = False
@@ -113,13 +199,35 @@ class FingeringScene:
     def set_line(self, line: FingeringLine, context: PanelContext, show_rings: bool = False) -> None:
         self.line = line
         if context != self.context:
-            self._panels.clear()
+            for panel in self._panels:
+                panel.clear()
         self.context = context
         self.show_rings = show_rings and self.has_buttons
         if self.has_buttons:
-            self.time_lane.set_notes(build_lane_notes(self.viewer, line, context))
             self.ring_targets = build_ring_targets(self.viewer, line, context)
+        self._refresh_lane()
         self.update()
+
+    def set_rows(self, rows: tuple[FingeringRow, ...]) -> None:
+        """Las líneas de la sección, apiladas en lugar de la línea de la sección (vacío: la línea de la sección).
+        Los visores de botones no apilan: ninguna de sus fichas es de una sección."""
+        self.rows = () if self.has_buttons else tuple(rows)
+        while len(self._panels) < len(self.rows):
+            self._panels.append(FingeringPanel(f"{self.viewer}.panel.{len(self._panels)}"))
+        self._refresh_lane()
+        self.update()
+
+    def shown_rows(self) -> tuple[FingeringRow, ...]:
+        """Lo que se dibuja: las líneas apiladas o, si no hay, la parte entera."""
+        if self.rows:
+            return self.rows
+        return (FingeringRow("", self.line, self.context),) if self.context is not None else ()
+
+    def _refresh_lane(self) -> None:
+        if self.has_buttons:
+            self.time_lane.set_notes(build_lane_notes(self.viewer, self.line, self.context))
+        else:
+            self.time_lane.set_notes(build_chip_lane_notes(self.viewer, self.shown_rows()))
 
     def set_window_seconds(self, seconds: float) -> None:
         self.window_seconds = max(MIN_WINDOW_SECONDS, min(MAX_WINDOW_SECONDS, seconds))
@@ -133,81 +241,51 @@ class FingeringScene:
         return QColor(theme.BACKGROUND)
 
     def lane_height(self) -> float:
-        if self.has_buttons:
-            return self.time_lane.preferred_height(self.height())
-        return min(LANE_MAX_HEIGHT, max(LANE_MIN_HEIGHT, self.height() * LANE_FRACTION))
+        return self.time_lane.preferred_height(self.height())
+
+    def _stacked_panel_width(self) -> float:
+        band = float(self.height()) / len(self.rows)
+        return min(float(self.width()) * STACKED_PANEL_SHARE, band * STACKED_PANEL_ASPECT)
+
+    def layout(self) -> list[tuple[QRectF, QRectF]]:
+        """(panel, renglón del carril) de cada fila: 1 fila con el panel arriba y el carril abajo; con líneas, una
+        franja por línea con el panel a la izquierda y su renglón del carril a la derecha."""
+        width, height = float(self.width()), float(self.height())
+        if not self.rows:
+            lane = min(self.lane_height(), height)
+            return [(QRectF(0.0, 0.0, width, height - lane), QRectF(0.0, height - lane, width, lane))]
+        band = height / len(self.rows)
+        panel_width = self._stacked_panel_width()
+        return [(QRectF(0.0, row * band, panel_width, band),
+                 QRectF(panel_width, row * band, width - panel_width, band)) for row in range(len(self.rows))]
 
     def lane_rect(self) -> QRectF:
-        lane = min(self.lane_height(), float(self.height()))
-        return QRectF(0.0, float(self.height()) - lane, float(self.width()), lane)
+        """Todo el carril: abajo con 1 fila; a la derecha de los paneles con líneas apiladas."""
+        if not self.rows:
+            return self.layout()[0][1]
+        panel_width = self._stacked_panel_width()
+        return QRectF(panel_width, 0.0, float(self.width()) - panel_width, float(self.height()))
 
     def panel_state(self, seconds: float) -> tuple[object, bool]:
-        """(paso que muestra el panel, si es el que viene): el que suena; si no suena nada, el próximo si está cerca."""
-        line = self.line
-        if self.has_buttons:
-            sounding = line.sounding_notes(seconds)
-            if sounding:
-                latest = max(step for step, _ in sounding)
-                notes = tuple(line.steps[step].notes[position] for step, position in sorted(sounding))
-                if self.viewer == BANDONEON_VIEWER:
-                    return BandoneonStep(notes, line.steps[latest].direction), False
-                return ButtonAccordionStep(notes), False
-        else:
-            position = line.sounding_index(seconds)
-            if position >= 0:
-                return line.steps[position], False
-        upcoming = line.next_index(seconds)
-        if upcoming >= 0 and line.starts[upcoming] - seconds <= NEXT_PREVIEW_SECONDS:
-            return line.steps[upcoming], True
-        return None, False
-
-    def panel_image(self, width: int, height: int, ratio: float, seconds: float) -> QImage:
-        """El panel del instante `seconds`: de la caché si ya se pintó ese paso en ese tamaño."""
-        step, is_next = self.panel_state(seconds)
-        key = (step, is_next, width, height, ratio, self.context, QLocale().name())
-        if key == self._shown_panel:
-            return self._panel_image
-        image = self._panels.get(key)
-        if image is None:
-            image = QImage(max(1, round(width * ratio)), max(1, round(height * ratio)), LAYER_FORMAT)
-            image.setDevicePixelRatio(ratio)
-            image.fill(theme.BACKGROUND)
-            painter = QPainter(image)
-            paint_panel(painter, QRectF(0, 0, width, height), self.context, step, is_next)
-            painter.end()
-            self._panels[key] = image
-            if len(self._panels) > PANEL_CACHE_SIZE:
-                self._panels.popitem(last=False)
-        else:
-            self._panels.move_to_end(key)
-        self._shown_panel = key
-        self._panel_image = image
-        self._panel_version += 1
-        return image
+        return panel_state(self.viewer, self.line, seconds)
 
     def time_at_x(self, x: float) -> float:
-        if self.has_buttons:
-            return self.time_lane.time_at_x(x, self.lane_rect(), self.clock.now(), self.window_seconds)
-        start, end = window_bounds(self.clock.now(), self.window_seconds)
-        return start + x / max(1.0, self.width()) * (end - start)
+        return self.time_lane.time_at_x(x, self.lane_rect(), self.clock.now(), self.window_seconds)
+
+    def is_on_lane(self, x: float, y: float) -> bool:
+        return self.lane_rect().contains(x, y)
 
     def paint_scene(self, batch: QuadBatch, renderer) -> None:
         ratio = self.devicePixelRatioF()
-        width, height = float(self.width()), float(self.height())
         now = self.clock.now()
-        lane = self.lane_height()
-        panel_height = height - lane
-        if self.context is not None and panel_height >= 1:
-            image = self.panel_image(round(width), round(panel_height), ratio, now)
-            renderer.set_image(self._panel_key, image, self._panel_version)
-            batch.add_image(self._panel_key, 0.0, 0.0, round(width), round(panel_height))
-            if self.show_rings:
-                self.rings.paint(batch, renderer, self.ring_targets, self._button_places(width, panel_height), now)
-        if self.has_buttons:
-            self.time_lane.paint(batch, renderer, self.lane_rect(), now, self.window_seconds, ratio)
-            return
-        self._paint_lane(batch, QRectF(0.0, max(0.0, panel_height), width, min(lane, height)), now, ratio)
-        self._labels.register(renderer)
+        layout = self.layout()
+        for position, (row, (panel_rect, _lane)) in enumerate(zip(self.shown_rows(), layout)):
+            self._panels[position].paint(batch, renderer, panel_rect, self.viewer, row.line, row.context, ratio, now)
+        panel_rect = layout[0][0]
+        if self.show_rings and self.context is not None and panel_rect.height() >= 1:
+            self.rings.paint(batch, renderer, self.ring_targets,
+                             self._button_places(panel_rect.width(), panel_rect.height()), now)
+        self.time_lane.paint(batch, renderer, self.lane_rect(), now, self.window_seconds, ratio)
 
     def _button_places(self, width: float, panel_height: float) -> dict[tuple, tuple]:
         key = (self.context, round(width), round(panel_height))
@@ -215,38 +293,6 @@ class FingeringScene:
             self._places = button_places(self.context, QRectF(0.0, 0.0, round(width), round(panel_height)))
             self._places_key = key
         return self._places
-
-    def _paint_lane(self, batch: QuadBatch, rect: QRectF, now: float, ratio: float) -> None:
-        batch.add_rect(rect.left(), rect.top(), rect.width(), rect.height(), theme.SURFACE)
-        batch.add_rect(rect.left(), rect.top(), rect.width(), 1.0, theme.BORDER)
-        start, end = window_bounds(now, self.window_seconds)
-        seconds_to_x = rect.width() / (end - start)
-        line = self.line
-        center_y = rect.center().y()
-        if len(line) and self.context is not None:
-            visible = np.flatnonzero((line.ends >= start) & (line.starts <= end))
-            for position in visible:
-                step = line.steps[position]
-                note_start, note_end = float(line.starts[position]), float(line.ends[position])
-                x0 = rect.left() + (note_start - start) * seconds_to_x
-                x1 = rect.left() + (note_end - start) * seconds_to_x
-                color = QColor(lane_color(self.context, step))
-                color.setAlpha(255 if note_start <= now < note_end else (170 if note_start > now else 90))
-                label = lane_label(self.viewer, self.context, step)
-                box_width = self._labels.entry(label, theme.ON_ACCENT, ratio).logical_width + 2 * CHIP_PADDING
-                if x1 > x0 + box_width / 2:
-                    trail = QColor(color)
-                    trail.setAlpha(min(70, color.alpha()))
-                    batch.add_rect(x0, center_y - TRAIL_THICKNESS / 2, x1 - x0, TRAIL_THICKNESS, trail,
-                                   TRAIL_THICKNESS / 2)
-                left = x0 - box_width / 2
-                if left + box_width < rect.left() or left > rect.right():
-                    continue
-                batch.add_shapes(np.array([[left, center_y - CHIP_HEIGHT / 2, box_width, CHIP_HEIGHT]]),
-                                 premultiplied(color), radius=5.0)
-                self._labels.add_text(batch, label, left + CHIP_PADDING, center_y + 4.5, theme.ON_ACCENT, ratio)
-        playhead_x = rect.left() + (now - start) * seconds_to_x
-        batch.add_rect(playhead_x - 1.0, rect.top(), 2.0, rect.height(), theme.DANGER)
 
 
 class FingeringCanvas(FingeringScene, RhiCanvas):
@@ -265,7 +311,7 @@ class FingeringCanvas(FingeringScene, RhiCanvas):
         return QSize(880, 260)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
-        if event.position().y() >= self.height() - self.lane_height():
+        if self.is_on_lane(event.position().x(), event.position().y()):
             self.seek_requested.emit(max(0.0, self.time_at_x(event.position().x())))
 
     def wheelEvent(self, event: QWheelEvent) -> None:
@@ -490,18 +536,28 @@ class FingeringViewers(QObject):
         self._applied.pop(viewer, None)
         self.options_changed.emit()
 
-    def apply(self, viewer: str, index, part_instrument: str, transpose: int, color: QColor) -> None:
-        """Arma la línea del visor con las notas de la parte (`index`, un HandNoteIndex o None); solo si cambiaron
-        las notas, la ficha, las opciones, la transposición o el color."""
+    def apply(self, viewer: str, index, part_instrument: str, transpose: int, color: QColor,
+              lines: tuple[tuple[str, object], ...] = ()) -> None:
+        """Arma la línea del visor con las notas de la parte (`index`, un HandNoteIndex o None) y, si la parte es una
+        sección partida, una fila por línea (`lines`: nombre y notas de cada una, la más aguda primero), leídas con
+        la ficha y la tonalidad de la sección; solo si cambiaron las notas, la ficha, las opciones, la transposición
+        o el color."""
         options = self._options.get(viewer, {})
         key = (id(index), None if index is None else len(index.starts), part_instrument, transpose,
-               tuple(sorted(options.items())), color.rgba())
+               tuple(sorted(options.items())), color.rgba(),
+               tuple((name, id(notes), None if notes is None else len(notes.starts)) for name, notes in lines))
         if self._applied.get(viewer) == key:
             return
         self._applied[viewer] = key
         built = build_fingering(viewer, index, part_instrument, options, transpose, color)
         context, line = built.context, built.line
         self.canvases[viewer].set_line(line, context, built.show_rings)
+        rows = []
+        for name, notes in lines:
+            line_options = {**options, OPTION_INSTRUMENT: context.instrument.id, OPTION_KEY: context.key_name}
+            line_built = build_fingering(viewer, notes, part_instrument, line_options, transpose, color)
+            rows.append(FingeringRow(name, line_built.line, line_built.context))
+        self.canvases[viewer].set_rows(tuple(rows))
         self.option_widgets[viewer].show_state(context.instrument.id, context.pitch_mode, options.get(OPTION_KEY, ""),
                                                built.suggested_key or KEY_NAMES[0], context.system,
                                                context.row_count, built.show_rings)

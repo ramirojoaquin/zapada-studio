@@ -95,7 +95,10 @@ def part_label(track: str) -> str:
 
 def part_name(part: Part) -> str:
     """El nombre de una parte en el idioma vigente: el de su unidad curada (el mismo que el panel Pistas) o el de su
-    pista."""
+    pista. Una línea de una sección lleva el de la sección y su número ("Coros 1")."""
+    if part.line:
+        section = unit_name(part.section_unit) if part.section_unit is not None else part_label(part.section)
+        return f"{section} {part.line}"
     return unit_name(part.unit) if part.unit is not None else part_label(part.track)
 
 
@@ -106,7 +109,9 @@ def instrument_name(instrument_id: str) -> str:
 
 def part_color(part: Part) -> QColor:
     """El color de una parte: el de su pista, o el de su familia del catálogo si es una unidad curada."""
-    return theme.FAMILY_COLORS.get(part.family, theme.TEXT_MUTED) if part.family else track_color(part.track)
+    if part.family:
+        return theme.FAMILY_COLORS.get(part.family, theme.TEXT_MUTED)
+    return track_color(part.section if part.line else part.track)
 
 
 def part_icon(part: Part) -> QIcon:

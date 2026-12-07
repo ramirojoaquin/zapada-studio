@@ -106,23 +106,28 @@ def load_catalog() -> tuple[CatalogInstrument, ...]:
 
 def node_label(node: TrackNode) -> str:
     """Nombre de una pista del árbol: el de la unidad curada (dato de la curación o la respuesta del usuario) o el de
-    la pista separada."""
+    la pista separada. Una línea lleva el de su sección y su número ("Coros 1")."""
+    if node.line:
+        section = unit_name(node.section_unit) if node.section_unit is not None else track_label(node.parent)
+        return f"{section} {node.line}"
     return unit_name(node.unit) if node.unit is not None else track_label(node.id)
 
 
 def node_color(node: TrackNode) -> QColor:
     """Color de una pista: una unidad curada lleva el de su familia del catálogo."""
-    if node.unit is not None:
-        return theme.FAMILY_COLORS.get(node.unit.family, theme.TEXT_MUTED)
-    return track_color(node.id)
+    unit = node.section_unit if node.line else node.unit
+    if unit is not None:
+        return theme.FAMILY_COLORS.get(unit.family, theme.TEXT_MUTED)
+    return track_color(node.parent if node.line else node.id)
 
 
 def node_icon(node: TrackNode) -> QIcon:
     """Ícono de una pista: una unidad curada usa la ficha del instrumento sugerido o, sin ficha, el de su familia."""
-    if node.unit is not None:
-        family = node.unit.family if node.unit.family in FAMILY_LABELS else "generic"
-        return instrument_icon(node.unit.instrument or family, family, node_color(node))
-    return track_icon(node.id)
+    unit = node.section_unit if node.line else node.unit
+    if unit is not None:
+        family = unit.family if unit.family in FAMILY_LABELS else "generic"
+        return instrument_icon(unit.instrument or family, family, node_color(node))
+    return track_icon(node.parent if node.line else node.id)
 
 
 def part_label(tree: tuple[TrackNode, ...], track: str) -> str:

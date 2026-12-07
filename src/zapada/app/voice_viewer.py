@@ -131,13 +131,15 @@ class VoiceNotes:
     range_high: int | None = None
     grid_low: int = EMPTY_GRID[0]
     grid_high: int = EMPTY_GRID[1]
+    # La línea de cada nota si la parte es una sección partida (1 la más aguda; 0 sin líneas).
+    lines: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int32))
 
     def __len__(self) -> int:
         return len(self.starts)
 
 
 def build_voice_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, instrument: Instrument | None,
-                      transpose: int = 0) -> VoiceNotes:
+                      transpose: int = 0, lines: np.ndarray | None = None) -> VoiceNotes:
     low = instrument.range_low if instrument is not None else None
     high = instrument.range_high if instrument is not None else None
     shown = np.asarray(pitches, dtype=np.int32) + transpose
@@ -149,8 +151,20 @@ def build_voice_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray,
         bounds += [int(shown.min()), int(shown.max())]
     grid_low, grid_high = (min(bounds) - GRID_MARGIN_SEMITONES, max(bounds) + GRID_MARGIN_SEMITONES) if bounds \
         else EMPTY_GRID
+    line_numbers = np.zeros(len(shown), dtype=np.int32) if lines is None else np.asarray(lines, dtype=np.int32)
     return VoiceNotes(np.asarray(starts, dtype=np.float64)[order], np.asarray(ends, dtype=np.float64)[order],
-                      shown[order], octave, transpose + octave * OCTAVE, low, high, grid_low, grid_high)
+                      shown[order], octave, transpose + octave * OCTAVE, low, high, grid_low, grid_high,
+                      line_numbers[order])
+
+
+def line_shades(color: QColor, count: int) -> tuple[QColor, ...]:
+    """Un tono del color de la parte por línea de la sección: la 1 (la más aguda) la más clara."""
+    hue, saturation, value, alpha = color.getHsvF()
+    if count < 2:
+        return (QColor(color),) * count
+    return tuple(QColor.fromHsvF(max(hue, 0.0), saturation * (0.55 + 0.45 * step / (count - 1)),
+                                 max(0.45, value * (1.0 - 0.45 * step / (count - 1))), alpha)
+                 for step in range(count))
 
 
 def flatten_syllables(lines: list[LyricLine]) -> list[TimedSyllable]:
@@ -317,9 +331,20 @@ class VoiceScene(ScrollingScene):
         centers = np.array([self.pitch_y(int(pitch)) for pitch in notes.pitches[visible]])
         rects = np.column_stack([lefts, centers - bar_height / 2, np.maximum(rights - lefts, 2.0),
                                  np.full(len(visible), bar_height)])
-        waiting = QColor(self.note_color)
-        waiting.setAlpha(140)
-        batch.add_shapes(rects, premultiplied(waiting), radius=min(4.0, bar_height / 2))
+        line_numbers = notes.lines[visible] if len(notes.lines) == len(notes) else np.zeros(len(visible))
+        count = int(line_numbers.max()) if len(line_numbers) else 0
+        shades = line_shades(self.note_color, count)
+        for line in np.unique(line_numbers):
+            waiting = QColor(shades[int(line) - 1] if line > 0 else self.note_color)
+            waiting.setAlpha(140)
+            batch.add_shapes(rects[line_numbers == line], premultiplied(waiting), radius=min(4.0, bar_height / 2))
+        if count:
+            # Con líneas suenan varias a la vez: cada una con su tono lleno mientras suena.
+            sounding = (notes.starts[visible] <= now) & (now < notes.ends[visible])
+            for row in np.flatnonzero(sounding):
+                color = shades[int(line_numbers[row]) - 1] if line_numbers[row] > 0 else self.note_color
+                batch.add_shapes(rects[row][None, :], premultiplied(color), radius=min(4.0, bar_height / 2))
+            return
         if current_bar in visible:
             row = int(np.flatnonzero(visible == current_bar)[0])
             glow = rects[row].copy()

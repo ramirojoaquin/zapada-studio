@@ -72,7 +72,7 @@ from zapada.app.work_loader import WorkSources, assign_hands, load_work_sources
 from zapada.app.workers import LatestTask
 from zapada.lyrics.document import read_fixed_language, read_lyrics_language
 from zapada.media import MediaKind
-from zapada.parts import MIX_PART, Part
+from zapada.parts import MIX_PART, Part, section_line_parts
 from zapada.mix_state import MixPreset
 from zapada.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report, tempo_bpm
 from zapada.hand_overrides import HandOverrideSet
@@ -363,6 +363,7 @@ class WorkView(QWidget):
         self.part_renderer.rendered.connect(self._on_parts_rendered)
         self.part_renderer.progress.connect(self._on_parts_render_progress)
         self.part_renderer.failed.connect(self._on_parts_render_failed)
+        controller.mix_state_changed.connect(lambda _state: self._render_line_fallback())
         self.source_combo.activated.connect(lambda _index: self._on_source_choice_changed())
         self.compare_combo.activated.connect(lambda _index: self._on_source_choice_changed())
         self.compare_check.toggled.connect(self._on_compare_toggled)
@@ -1576,8 +1577,11 @@ class WorkView(QWidget):
         parts: list[Part] = []
         for viewer in self.stage.shown_viewers():
             part = self.stage_slots.part_of(viewer)
-            if not is_main_part(part) and part not in parts:
-                parts.append(part)
+            if is_main_part(part):
+                continue
+            for shown in [part, *section_line_parts(self.stage_slots.parts, part)]:
+                if shown not in parts:
+                    parts.append(shown)
         return parts
 
     def _wanted_sources(self) -> list[str]:
@@ -1817,11 +1821,15 @@ class WorkView(QWidget):
                 self.strings.apply(viewer, index, instrument_id, transpose, color, self._first_index)
                 self.strings.set_status(viewer, self._notes_status(part, index))
             else:
-                self.fingering.apply(viewer, index, instrument_id, transpose, color)
+                lines = tuple((part_name(line), self._track_index(line))
+                              for line in section_line_parts(self.stage_slots.parts, part))
+                self.fingering.apply(viewer, index, instrument_id, transpose, color, lines)
         song_parts = {viewer: self.stage_slots.part_of(viewer) for viewer in (DRUM_VIEWER, VOICE_VIEWER)}
         song_indexes = {viewer: self._first_index if is_main_part(part) else self._track_index(part)
                         for viewer, part in song_parts.items()}
-        self.song_viewers.apply(self.paths, song_parts, song_indexes, transpose)
+        voice_lines = tuple(self._track_index(line)
+                            for line in section_line_parts(self.stage_slots.parts, song_parts[VOICE_VIEWER]))
+        self.song_viewers.apply(self.paths, song_parts, song_indexes, transpose, voice_lines)
         self._update_notices()
 
     def _notes_status(self, part: Part | None, index: HandNoteIndex | None) -> str:
@@ -1975,6 +1983,14 @@ class WorkView(QWidget):
             self.audio_panel.set_status(
                 lambda: translate("WorkView", "Rendering the MIDI of each part with the sound of its instrument..."))
         self.part_renderer.render(self.paths.root)
+
+    def _render_line_fallback(self) -> None:
+        """Yo toco en una línea que no es limpia hace sonar sus hermanas en MIDI aunque se escuche el original: si
+        falta su audio, se renderiza (docs/app.md, "Secciones: líneas")."""
+        if self.controller.needs_line_fallback() and not self.part_renderer.is_busy():
+            missing = set(self.controller.section_lines()) - set(self.controller.part_render_tracks())
+            if missing:
+                self._start_part_render()
 
     def _on_parts_render_progress(self, done: int, total: int) -> None:
         self.audio_panel.set_status(

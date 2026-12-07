@@ -27,7 +27,9 @@ from zapada.mix_pipeline import MixPipeline
 from zapada.pipeline import MIX_PROXY_STAGE
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.curated_tracks import CuratedTracks, read_curated_tracks
+from zapada.section_split import line_files, section_of
 from zapada.stems import OTHERS_STEM, StemsManifest, read_manifest
+from zapada.track_notes import read_tracks_manifest
 from zapada.track_mix import open_sources
 from zapada.work import WorkPaths
 
@@ -68,14 +70,18 @@ def build_arguments(work_root: Path, output: Path, speed: float, pitch_semitones
     return arguments
 
 
-def mix_source_paths(paths: WorkPaths, manifest: StemsManifest, curated: CuratedTracks | None) -> dict[str, str]:
+def mix_source_paths(paths: WorkPaths, manifest: StemsManifest, curated: CuratedTracks | None,
+                     line_files: dict[str, str] | None = None) -> dict[str, str]:
     """Archivo de cada fuente de la mezcla: las pistas del manifiesto que están en disco y, si la obra tiene curación de
-    Otros, sus unidades y cabezas plegadas (las que suenan por diferencia, docs/formats.md). Lo usan la mezcla en vivo
-    y el render del proxy."""
+    Otros, sus unidades y cabezas plegadas (las que suenan por diferencia, docs/formats.md), y las líneas de cada
+    sección (`line_files`, de section_split.line_files) cuya sección está. Lo usan la mezcla en vivo y el render del
+    proxy."""
     files = {stem.name: paths.stems_dir / stem.file for stem in manifest.stems}
     files = {name: path for name, path in files.items() if path.is_file()}
     if curated is not None and OTHERS_STEM in files:
         files.update({name: paths.stems_dir / file for name, file in curated.source_files().items()})
+    files.update({line: paths.root / file for line, file in (line_files or {}).items()
+                  if section_of(line) in files and (paths.root / file).is_file()})
     return {name: str(path) for name, path in files.items()}
 
 
@@ -98,8 +104,8 @@ def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: i
 
     paths = WorkPaths(work_root)
     manifest = read_manifest(paths.stems_manifest_file)
-    sources = open_sources(mix_source_paths(paths, manifest, read_curated_tracks(paths.curation_file)),
-                           manifest.sample_rate)
+    sources = open_sources(mix_source_paths(paths, manifest, read_curated_tracks(paths.curation_file),
+                                            line_files(read_tracks_manifest(paths))), manifest.sample_rate)
     total = max((source.frames for source in sources.values()), default=0)
     pipeline = MixPipeline(sources, manifest.sample_rate, total, speed, pitch_semitones, is_coupled, gains,
                           pans=pans)

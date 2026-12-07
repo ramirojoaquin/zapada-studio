@@ -34,7 +34,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from zapada import drum_hits, stems
+from zapada import drum_hits, section_split, stems
 from zapada.curated_tracks import read_curated_tracks
 from zapada.errors import CodedError, run_cli
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
@@ -265,7 +265,7 @@ def build_plan(is_drum_kit: bool) -> list[PlannedStep]:
         steps = (("check-track", 1), ("read-audio", 2), ("detect-hits", 10), ("write-notes", 1))
     else:
         steps = (("check-track", 1), ("load-model", 1), ("read-audio", 1), ("transcribe", 10), ("find-notes", 3),
-                 ("check-presence", 1), ("write-notes", 1))
+                 ("check-presence", 1), ("write-notes", 1), (section_split.STEP_ID, 3))
     return [PlannedStep(step, weight, STAGE_ID) for step, weight in steps]
 
 
@@ -329,7 +329,19 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
                   "candidates": {**records, engine: candidate_record(paths, candidates_path, candidates)},
                   "seconds": candidates.seconds, "created": candidates.created}
         record_track(paths, track, entry)
-    return entry
+    with reporter.step(section_split.STEP_ID):
+        if section_split.is_section_instrument(instrument, track, has_curated_children(paths, track)):
+            section_split.split_section(paths, track)
+    return read_tracks_manifest(paths)["tracks"][track]
+
+
+def has_curated_children(paths: WorkPaths, track: str) -> bool:
+    """Si la pista es una familia curada con hijas (Vientos): esas no se parten en líneas."""
+    if not is_curated_unit(track):
+        return False
+    curated = read_curated_tracks(paths.curation_file)
+    unit = curated.unit(track) if curated is not None else None
+    return unit is not None and bool(unit.children)
 
 
 def main(arguments: list[str]) -> int:

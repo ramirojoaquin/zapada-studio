@@ -243,9 +243,10 @@ def test_a_bass_track_keeps_one_voice_in_range_and_records_where_it_came_from(tm
     events = events_of(stream)
     assert events[0]["event"] == "plan"
     assert [step["id"] for step in events[0]["steps"]] == [
-        "check-track", "load-model", "read-audio", "transcribe", "find-notes", "check-presence", "write-notes"]
+        "check-track", "load-model", "read-audio", "transcribe", "find-notes", "check-presence", "write-notes",
+        "split-lines"]
     assert {step["group"] for step in events[0]["steps"]} == {"transcribe-track"}
-    assert events[-1] == {"event": "done", "step": "write-notes"}
+    assert events[-1] == {"event": "done", "step": "split-lines"}
 
 
 def test_a_voice_track_also_saves_its_pitch_curve_inside_the_range(tmp_path):
