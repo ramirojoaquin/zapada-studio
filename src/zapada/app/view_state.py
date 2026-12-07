@@ -85,6 +85,15 @@ DEFAULT_STAGE_SLOTS = (StageSlot("piano"),)
 ViewerOptions = dict[str, dict[str, str | int | bool | list[str]]]
 LEGACY_STRING_VIEWERS_KEY = "string_viewers"
 LEGACY_SONG_OPTIONS_KEY = "options"
+# Opción "notes" de los visores con una línea de tiempo (R12): cómo se dibujan las notas que pasan por el cabezal.
+# Vacío es la representación propia del visor (la de omisión); "scroll" y "falling" son el rollo horizontal y la
+# cascada del visor de piano, con su propio eje de alturas, en lugar del carril de tiempo. La batería no tiene
+# alturas: su "scroll" es el de siempre y "falling" deja caer sus piezas como columnas hacia el kit.
+NOTES_OPTION = "notes"
+NOTES_OWN = ""
+NOTES_MODES = ROLL_MODES
+NOTES_VIEWERS = ("roll", "tablature", *STRING_VIEWERS, "woodwind", "valves", "slide", "harmonica", "bandoneon",
+                 "button-accordion", "drum-kit", "voice")
 # Opciones de los visores de batería y voz y del pentagrama (F9c), con su valor por omisión: la batería en carriles
 # (`lanes`) o pentagrama (`staff`) y los carriles que no se muestran y si se ve el dibujo del kit (`kit`); la letra y la curva de la voz original en el
 # visor de voz; el pentagrama en altura escrita (`written`) o real (`concert`).
@@ -191,6 +200,11 @@ def song_viewer_options(viewer: str, options: dict, field_path: str = "stage.vie
     return kept
 
 
+def viewer_notes_mode(options: ViewerOptions, viewer: str) -> str:
+    """Cómo dibuja las notas el visor: `NOTES_OWN` (su representación) o uno de `NOTES_MODES`."""
+    return str(options.get(viewer, {}).get(NOTES_OPTION, NOTES_OWN))
+
+
 def _parse_viewer_options(raw: object, field_path: str, viewers: tuple[str, ...]) -> ViewerOptions:
     """Valida las opciones por visor de `field_path` y las deja sin las de omisión."""
     if not isinstance(raw, dict):
@@ -200,6 +214,13 @@ def _parse_viewer_options(raw: object, field_path: str, viewers: tuple[str, ...]
         if viewer not in viewers or not isinstance(options, dict) or not all(isinstance(name, str)
                                                                             for name in options):
             raise ViewStateError("view-field-invalid", field=field_path, value=repr({viewer: options}))
+        notes_mode = NOTES_OWN
+        if viewer in NOTES_VIEWERS and NOTES_OPTION in options:
+            notes_mode = options[NOTES_OPTION]
+            if notes_mode not in (NOTES_OWN, *NOTES_MODES):
+                raise ViewStateError("view-field-invalid", field=f"{field_path}.{viewer}.{NOTES_OPTION}",
+                                     value=repr(notes_mode))
+            options = {name: value for name, value in options.items() if name != NOTES_OPTION}
         if viewer in STRING_VIEWERS:
             options = string_viewer_options(string_viewer_settings(viewer, options, field_path))
         elif viewer in SONG_VIEWER_OPTIONS:
@@ -209,6 +230,8 @@ def _parse_viewer_options(raw: object, field_path: str, viewers: tuple[str, ...]
         else:
             # En los de digitación, un texto vacío es el valor por omisión.
             options = {name: value for name, value in options.items() if value}
+        if notes_mode:
+            options = {**options, NOTES_OPTION: notes_mode}
         if options:
             parsed[viewer] = dict(options)
     return parsed
