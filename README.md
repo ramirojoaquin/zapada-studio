@@ -54,7 +54,7 @@ Los comandos son para Ubuntu; en otra distribución los paquetes tienen nombres 
    git clone https://github.com/ramirojoaquin/zapada.git
    cd zapada
    uv sync
-   ./run.sh app
+   zapada-studio app
    ```
 
    Con esto ya se abre la app, se crean obras desde un video, un audio o un MIDI y se practica con ellas.
@@ -95,12 +95,12 @@ Todo lo que hace la app también se puede correr a mano con `./run.sh`:
 
 | Comando | Qué hace |
 | --- | --- |
-| `./run.sh app` | Abre la app |
-| `./run.sh fetch <url o archivo> <carpeta-obra>` | Crea una obra: baja el video, arma el proxy y el audio |
-| `./run.sh transcribe-audio <carpeta-obra>` | Audio de piano a MIDI (Transkun) |
-| `./run.sh separate-stems <carpeta-obra>` | Separa los instrumentos |
-| `./run.sh lyrics <carpeta-obra>` | Saca la letra de la voz principal |
-| `./run.sh import-score <archivo> <carpeta>` | Partitura a MusicXML, MIDI y PDF |
+| `zapada-studio app` | Abre la app |
+| `zapada-studio fetch <url o archivo> <carpeta-obra>` | Crea una obra: baja el video, arma el proxy y el audio |
+| `zapada-studio transcribe-audio <carpeta-obra>` | Audio de piano a MIDI (Transkun) |
+| `zapada-studio separate-stems <carpeta-obra>` | Separa los instrumentos |
+| `zapada-studio lyrics <carpeta-obra>` | Saca la letra de la voz principal |
+| `zapada-studio import-score <archivo> <carpeta>` | Partitura a MusicXML, MIDI y PDF |
 
 `./run.sh` sin argumentos lista todos. La guía completa de la app y sus atajos está en [docs/app.md](docs/app.md) y el
 formato de las carpetas de obra en [docs/formats.md](docs/formats.md).

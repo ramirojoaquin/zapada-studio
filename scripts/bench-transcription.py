@@ -1,6 +1,6 @@
 """Mide la transcripción por pista de la app (TRN-02, TRN-03) contra sets públicos con notas anotadas a mano.
 
-Cada pista pasa por lo mismo que en `./run.sh transcribe-track`: el motor de su ficha según la tabla de la app
+Cada pista pasa por lo mismo que en `zapada-studio transcribe-track`: el motor de su ficha según la tabla de la app
 (`track_notes.transcription_engine`: SwiftF0, Basic Pitch o YourMT3), por scripts/bench-pitch-worker.py, que usa las
 funciones de cada motor, y después, en este proceso, las reglas de zapada.track_transcription (notas desde los
 eventos, rango de la ficha y una sola voz en los monofónicos). La ficha es la que elegiría el usuario: la del

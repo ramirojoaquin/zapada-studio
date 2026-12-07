@@ -1,4 +1,4 @@
-"""El audio MIDI de cada parte (zapada.part_audio) en segundo plano: corre `./run.sh render-parts <obra>` como
+"""El audio MIDI de cada parte (zapada.part_audio) en segundo plano: corre `zapada-studio render-parts <obra>` como
 subproceso y avisa con los renders al día; si ya estaban todos en la caché, avisa enseguida sin lanzar nada."""
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pathlib import Path
 from PySide6.QtCore import QObject, QProcess, Signal
 
 from zapada import part_audio
-from zapada.app.jobs import RUN_SCRIPT
+from zapada.app.jobs import RUN_COMMAND
 from zapada.errors import CodedError, ErrorInfo
 from zapada.progress import ProtocolError, parse_line
 
@@ -59,7 +59,7 @@ class PartRenderer(QObject):
         process.errorOccurred.connect(self._on_error)
         self._process = process
         logger.info("Renderizando el MIDI de %d partes de %s", len(parts) - len(renders), root)
-        process.start(str(RUN_SCRIPT), [RENDER_PARTS_COMMAND, str(root)])
+        process.start(RUN_COMMAND[0], [*RUN_COMMAND[1:], RENDER_PARTS_COMMAND, str(root)])
 
     def cancel(self) -> None:
         """La obra se cerró: el subproceso termina y no se avisa nada (los renders a medias son temporales)."""
@@ -91,7 +91,7 @@ class PartRenderer(QObject):
 
     def _on_error(self, error: QProcess.ProcessError) -> None:
         if error == QProcess.ProcessError.FailedToStart:
-            self._error = ErrorInfo("start-failed", {"script": str(RUN_SCRIPT)})
+            self._error = ErrorInfo("start-failed", {"script": RUN_COMMAND[0]})
             self._finish(is_ok=False)
 
     def _on_finished(self, exit_code: int, _status: QProcess.ExitStatus) -> None:

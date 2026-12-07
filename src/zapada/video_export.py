@@ -277,7 +277,7 @@ def request_from_arguments(arguments: list[str] | None = None) -> ExportRequest:
 
 
 def build_arguments(request: ExportRequest) -> list[str]:
-    """Argumentos de run.sh para encolar la exportación (la inversa de `request_from_arguments`)."""
+    """Argumentos del CLI para encolar la exportación (la inversa de `request_from_arguments`)."""
     arguments = [STAGE_ID, str(request.work_root), "--output", str(request.output),
                  "--orientation", request.orientation, "--fps", str(request.fps)]
     if request.viewers is not None:

@@ -170,7 +170,7 @@ def available_engines(instrument: Instrument) -> list[str]:
 
 
 def option_argument(arguments: list[str], option: str) -> str | None:
-    """El valor de una opción en unos argumentos de run.sh armados con build_arguments (None si no la tienen)."""
+    """El valor de una opción en unos argumentos del CLI armados con build_arguments (None si no la tienen)."""
     if option not in arguments:
         return None
     index = arguments.index(option) + 1
@@ -248,7 +248,7 @@ def write_track_midi(path: Path, notes: list[dict], mode: str) -> None:
 
 def build_arguments(work_root: Path, track: str, instrument_id: str, engine: str | None = None,
                     instrument_choice: str = CHOICE_USER) -> list[str]:
-    """Argumentos de run.sh para encolar la etapa (los usa la cola de trabajos de la app); sin motor, el recomendado.
+    """Argumentos del CLI para encolar la etapa (los usa la cola de trabajos de la app); sin motor, el recomendado.
     `instrument_choice` dice si la ficha la eligió la persona o es la sugerida (queda en tracks.json)."""
     return ([STAGE_ID, str(work_root), "--track", track, "--instrument", instrument_id,
              "--instrument-choice", instrument_choice]

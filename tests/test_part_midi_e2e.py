@@ -1,6 +1,6 @@
 """Audio MIDI de cada parte de punta a punta: la ventana principal con el reproductor real (mpv con ao=null) y el
 mezclador con la salida nula (conftest.py, ZAPADA_AUDIO_DEVICE=null) sobre una obra de banda donde el bajo ya tiene
-notas. Con clics reales se pasa a MIDI, `./run.sh render-parts` renderiza el bajo con FluidSynth en segundo plano y
+notas. Con clics reales se pasa a MIDI, `zapada-studio render-parts` renderiza el bajo con FluidSynth en segundo plano y
 el S del bajo deja sonando solo su render en el mezclador."""
 from __future__ import annotations
 

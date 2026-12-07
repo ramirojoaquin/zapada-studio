@@ -1,4 +1,4 @@
-"""Cola de trabajos en segundo plano: cada paso del pipeline corre como subproceso de run.sh (QProcess).
+"""Cola de trabajos en segundo plano: cada paso del pipeline corre como subproceso del CLI (`python -m zapada <paso>`, QProcess).
 
 El progreso llega por el protocolo de zapada.progress (docs/formats.md): el plan de pasos del trabajo y, por
 paso, inicio, avance medido, fin, salto o falla. Acá vive el modelo (Job, StepProgress, JobGroup), puro y
@@ -21,7 +21,7 @@ from pathlib import Path
 import soundfile
 from PySide6.QtCore import QCoreApplication, QObject, QProcess, QProcessEnvironment, QTimer, Signal
 
-from zapada import device, observed_costs, resource_budget
+from zapada import device, engines, observed_costs, resource_budget
 from zapada.errors import EXIT_GPU_MEMORY, GPU_OUT_OF_MEMORY, NO_ERROR, ErrorInfo
 from zapada.pipeline import (
     AUDIO_MILESTONE, STAGES_BY_ID, TRACKS_TRANSCRIPTION_STAGE, Resource, find_stage, prerequisite_stages,
@@ -34,7 +34,8 @@ from zapada.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
-RUN_SCRIPT = Path(__file__).resolve().parents[3] / "run.sh"
+# La orden que corre un paso: el CLI de este mismo Python (`zapada-studio <paso>`); los argumentos del trabajo la siguen.
+RUN_COMMAND = list(engines.CLI_PROGRAM)
 LOG_LIMIT_CHARACTERS = 200_000
 THROUGHPUT_WINDOW_SECONDS = 30.0
 MIN_THROUGHPUT_SPAN_SECONDS = 3.0
@@ -617,8 +618,8 @@ class JobQueue(QObject):
         self._processes[job.id] = process
         self._pending_text[job.id] = ""
         self.job_changed.emit(job)
-        logger.info("Trabajo %s: %s %s", job.id, RUN_SCRIPT, job.arguments)
-        process.start(str(RUN_SCRIPT), job.arguments)
+        logger.info("Trabajo %s: %s %s", job.id, RUN_COMMAND, job.arguments)
+        process.start(RUN_COMMAND[0], [*RUN_COMMAND[1:], *job.arguments])
         self._usage_timer.start()
 
     def _mega_pass_size(self, job: Job, others: list[Job]) -> int:
@@ -698,9 +699,9 @@ class JobQueue(QObject):
 
     def _on_error(self, job: Job, error: QProcess.ProcessError) -> None:
         if error == QProcess.ProcessError.FailedToStart and job.id in self._processes:
-            job.error = ErrorInfo("start-failed", {"script": str(RUN_SCRIPT)})
+            job.error = ErrorInfo("start-failed", {"script": RUN_COMMAND[0]})
             job.log += f"\n{job.error}\n"
-            logger.error("No se pudo iniciar el trabajo %s (%s)", job.id, RUN_SCRIPT)
+            logger.error("No se pudo iniciar el trabajo %s (%s)", job.id, RUN_COMMAND)
             self._finish(job, JobStatus.FAILED, exit_code=None)
 
     def _on_finished(self, job: Job, exit_code: int) -> None:

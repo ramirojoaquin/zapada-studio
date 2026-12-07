@@ -941,7 +941,7 @@ class WorkView(QWidget):
         if kind in (MediaKind.MIDI, MediaKind.SCORE):
             self._explain_missing_audio()
         else:
-            self.message_posted.emit(self.tr("The audio of this work was not found. Run ./run.sh fetch again."))
+            self.message_posted.emit(self.tr("The audio of this work was not found. Run zapada-studio fetch again."))
         return None
 
     def _resolve_video(self, paths: WorkPaths, document: dict) -> Path | None:
@@ -958,7 +958,7 @@ class WorkView(QWidget):
             logger.warning("Sin proxy %s, se reproduce el original %s", proxy, original)
             return original
         self.message_posted.emit(self.tr("The video of this work was not found (proxy {proxy}). "
-                                         "Run ./run.sh fetch again.").format(proxy=proxy))
+                                         "Run zapada-studio fetch again.").format(proxy=proxy))
         logger.error("No hay proxy ni original para %s", paths.root)
         return None
 

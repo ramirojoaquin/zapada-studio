@@ -4,7 +4,7 @@ FLAC al lado de sus stems, con la misma tasa y el mismo largo, para que el mezcl
 
 El render queda en la caché `midi/renders/<fuente>.<clave>.flac`; la clave resume todo lo que cambia el audio (las
 notas, que reescriben la Sensibilidad y el Motor; el sonido; el audio de la pista, con el que se iguala el nivel), así
-que un render viejo nunca se usa y se borra al reemplazarlo. Se usa como comando (`./run.sh render-parts <obra>`) para
+que un render viejo nunca se usa y se borra al reemplazarlo. Se usa como comando (`zapada-studio render-parts <obra>`) para
 que la app lo corra en segundo plano: varias partes a la vez, cada una un subproceso de sfizz o FluidSynth. Sin Qt."""
 from __future__ import annotations
 

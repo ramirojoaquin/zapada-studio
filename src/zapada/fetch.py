@@ -21,7 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
-from zapada import library
+from zapada import engines, library
 from zapada.errors import CodedError, ErrorInfo, tail_lines
 from zapada.media import MediaKind, UrlKind, classify_url, detect_media_kind, is_optical_score, parse_spotify_reference
 from zapada.midi_import import MIDI_SOURCE, import_midi_notes
@@ -103,7 +103,6 @@ SCORE_ENGINE_STEPS = {
     True: ("audiveris", "extract", "repair", "write-midi", "engrave"),
     False: ("convert-score", "write-midi", "engrave"),
 }
-SCORE_ENGINE = Path(__file__).resolve().parents[2] / "engines" / "omr" / "run.sh"
 # El motor sale con 2 cuando las notas quedaron pero MuseScore no pudo grabar el PDF (el borrador no es obligatorio).
 ENGINE_EXIT_PDF_FAILED = 2
 SPOTIFY_PLAN = (
@@ -771,15 +770,17 @@ def fetch_midi_work(local_file: Path, paths: WorkPaths, title: str | None, force
 def run_score_engine(score: Path, paths: WorkPaths, reporter: ProgressReporter) -> None:
     """Corre engines/omr (import-score) y reenvía sus eventos. Si las notas quedaron pero el PDF grabado falló, el
     evento fail de "engrave" ya salió por `reporter` y fetch sigue; cualquier otra falla lanza el error del motor."""
-    run_engine_command([str(SCORE_ENGINE), str(score), str(paths.transcription_dir), "--work-folder"], reporter)
+    run_engine_command(engines.omr_invocation("import_score", [str(score), str(paths.transcription_dir), "--work-folder"]),
+                       reporter)
 
 
-def run_engine_command(command: list[str], reporter: ProgressReporter) -> None:
+def run_engine_command(invocation: engines.Invocation, reporter: ProgressReporter) -> None:
     """Corre un comando de engines/omr y reenvía sus eventos de progreso (menos el plan, que anuncia quien lo llama)."""
     try:
-        process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        process = subprocess.Popen(invocation.command, env=invocation.environment, stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT, text=True)
     except OSError as error:
-        raise FetchError("command-not-run", str(error), tool=command[0]) from error
+        raise FetchError("command-not-run", str(error), tool=invocation.command[0]) from error
     last_failure: ErrorInfo | None = None
     output_lines: list[str] = []
     for line in process.stdout:

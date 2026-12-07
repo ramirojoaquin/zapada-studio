@@ -1,6 +1,6 @@
 """Detecta el modo de una obra (piano solo, banda u orquesta) y lo guarda en obra.json. Contrato en docs/formats.md.
 
-Corre como trabajo de la cola (./run.sh detect-mode <carpeta-obra>). Primero CLAP escucha 6 ventanas de la pieza
+Corre como trabajo de la cola (zapada-studio detect-mode <carpeta-obra>). Primero CLAP escucha 6 ventanas de la pieza
 (engines/separation, entorno de audio-tagging). Solo si CLAP ve piano solo se separa un tramo corto con
 BS-Roformer-SW (entorno de audio-separation) para confirmarlo con la energía por pista. La regla es
 modes.decide_mode; CLAP se usa solo para esto, no para transcribir.
@@ -17,27 +17,28 @@ from pathlib import Path
 
 import soundfile
 
+from zapada import engines
 from zapada.errors import CodedError, ErrorInfo, run_cli, tail_lines
 from zapada.modes import ModeChoice, decide_mode, needs_stem_check, stem_shares
 from zapada.pipeline import record_mode
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.work import WorkPaths
 
-SEPARATION_ENGINE = Path(__file__).resolve().parents[2] / "engines" / "separation" / "run.sh"
 # Largo del tramo que se separa para confirmar el piano solo: alcanza para la proporción de energía y cuesta un
 # cuarto del tiempo de una obra corta (docs/app.md).
 EXCERPT_SECONDS = 20.0
 GROUP = "detect-mode"
 PLAN = (PlannedStep("listen", 3, GROUP), PlannedStep("check-stems", 4, GROUP), PlannedStep("decide", 1, GROUP))
 
-EngineRunner = Callable[[list[str]], None]
+EngineRunner = Callable[[engines.Invocation], None]
 
 
-def run_engine(command: list[str]) -> None:
+def run_engine(invocation: engines.Invocation) -> None:
     """Corre un comando del motor de separación. Un fallo que el motor informó con el protocolo conserva su código
     (memoria de GPU insuficiente, sin GPU); cualquier otro es detection-failed con la cola de su salida."""
     try:
-        result = subprocess.run(command, capture_output=True, text=True, check=False)
+        result = subprocess.run(invocation.command, env=invocation.environment, capture_output=True, text=True,
+                                check=False)
     except OSError as error:
         raise CodedError("detection-failed", str(error)) from error
     if result.returncode == 0:
@@ -71,15 +72,15 @@ def detect_mode(paths: WorkPaths, reporter: ProgressReporter, engine: EngineRunn
         scratch_dir = Path(scratch)
         with reporter.step("listen"):
             clap_file = scratch_dir / "clap.json"
-            engine([str(SEPARATION_ENGINE), "clap", str(paths.audio_file), str(clap_file)])
+            engine(engines.clap_invocation(paths.audio_file, clap_file))
             clap = {group: float(value) for group, value in read_json(clap_file)["scores"].items()}
         shares = None
         if needs_stem_check(clap):
             with reporter.step("check-stems"):
                 excerpt_file = scratch_dir / "excerpt.json"
                 duration = soundfile.info(str(paths.audio_file)).duration
-                engine([str(SEPARATION_ENGINE), "excerpt", str(paths.audio_file), f"{excerpt_start(duration):.2f}",
-                        f"{EXCERPT_SECONDS:.2f}", str(excerpt_file)])
+                engine(engines.excerpt_invocation(paths.audio_file, f"{excerpt_start(duration):.2f}",
+                                                  f"{EXCERPT_SECONDS:.2f}", excerpt_file))
                 shares = stem_shares({name: float(value) for name, value in read_json(excerpt_file)["energy"].items()})
         else:
             reporter.skip("check-stems")

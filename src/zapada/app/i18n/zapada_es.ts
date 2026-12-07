@@ -8952,8 +8952,8 @@ Hacé clic para probar de nuevo.</translation>
     </message>
     <message>
         <location filename="../work_view.py" line="944"/>
-        <source>The audio of this work was not found. Run ./run.sh fetch again.</source>
-        <translation>No se encontró el audio de esta obra. Corré ./run.sh fetch de nuevo.</translation>
+        <source>The audio of this work was not found. Run zapada-studio fetch again.</source>
+        <translation>No se encontró el audio de esta obra. Corré zapada-studio fetch de nuevo.</translation>
     </message>
     <message>
         <location filename="../work_view.py" line="956"/>
@@ -8962,8 +8962,8 @@ Hacé clic para probar de nuevo.</translation>
     </message>
     <message>
         <location filename="../work_view.py" line="960"/>
-        <source>The video of this work was not found (proxy {proxy}). Run ./run.sh fetch again.</source>
-        <translation>No se encontró el video de esta obra (proxy {proxy}). Corré ./run.sh fetch de nuevo.</translation>
+        <source>The video of this work was not found (proxy {proxy}). Run zapada-studio fetch again.</source>
+        <translation>No se encontró el video de esta obra (proxy {proxy}). Corré zapada-studio fetch de nuevo.</translation>
     </message>
     <message>
         <location filename="../work_view.py" line="1126"/>
