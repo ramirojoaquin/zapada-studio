@@ -32,11 +32,12 @@ DEFAULT_LOOKAHEAD_SECONDS = 4.0
 # "tablature" son los visores genéricos (sus fichas en el catálogo). Los de cuerdas (F9a, string_viewer) tienen el
 # id de su ficha: guitarra, bajo, ukelele (y cuerdas pulsadas chicas) y cuerdas frotadas. Los de digitación (F9b,
 # fingering_lines) leen la parte en una ficha de su familia: "woodwind" (llaves), "valves" (pistones), "slide"
-# (vara), "harmonica" y "bandoneon". "drum-kit" es la batería (VIS-16), "voice" la voz (VIS-17) y "karaoke" la letra
+# (vara), "harmonica", "bandoneon" y "button-accordion". "drum-kit" es la batería (VIS-16), "voice" la voz (VIS-17) y "karaoke" la letra
 # de la obra (LYR-06), de F9c.
 STRING_VIEWERS = ("guitar", "bass-4-string", "ukulele", "violin")
 VIEWERS = ("piano", "staff", "roll", "tablature", *STRING_VIEWERS, "woodwind", "valves", "slide", "harmonica",
-           "bandoneon", "drum-kit", "voice", "karaoke")
+           "bandoneon", "button-accordion", "drum-kit", "voice",
+           "karaoke")
 MAX_STAGE_SLOTS = 2
 # Proporción entre el visor de arriba y el de abajo cuando el escenario está dividido (VIS-07).
 DEFAULT_SPLIT_SIZES = (1, 1)

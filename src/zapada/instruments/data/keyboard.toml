@@ -121,6 +121,8 @@ name = "Acordeón de botones"
 family = "keyboard"
 description = "Mano derecha en botones cromáticos, sistema C o B"
 icon = "assets/instruments/button-accordion.svg"
+range_low = "F3"
+range_high = "A#6"
 transposition = 0
 musician_review = true
 

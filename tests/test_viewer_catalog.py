@@ -44,7 +44,7 @@ def test_la_melodia_del_saxo_se_lee_en_tablatura_y_la_bateria_no():
     saxo = viewer_choices("alto-sax")
     assert saxo[0].viewer == "woodwind" and saxo[0].is_native
     assert [choice.viewer for choice in saxo[1:]] == ["piano", "staff", "roll", "tablature", "guitar", "bass-4-string",
-                                                      "ukulele", "violin", "valves", "slide", "harmonica", "bandoneon",
+                                                      "ukulele", "violin", "valves", "slide", "harmonica", "bandoneon", "button-accordion",
                                                       "drum-kit", "voice", "karaoke"]
     assert {choice.viewer for choice in saxo if not choice.is_available} == {"drum-kit"}
     assert {choice.viewer: choice for choice in saxo}["drum-kit"].reason == REASON_NEEDS_HITS

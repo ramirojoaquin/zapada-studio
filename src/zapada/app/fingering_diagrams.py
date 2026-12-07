@@ -18,12 +18,12 @@ from PySide6.QtGui import QBrush, QColor, QFont, QFontMetricsF, QPainter, QPaint
 
 from zapada.app import theme
 from zapada.app.fingering_lines import (
-    BANDONEON_VIEWER, HARMONICA_VIEWER, PITCH_CONCERT, SLIDE_VIEWER, VALVES_VIEWER, WOODWIND_VIEWER, BandoneonStep,
-    BrassStep, HarmonicaStep, WoodwindStep,
+    BANDONEON_VIEWER, BUTTON_ACCORDION_VIEWER, HARMONICA_VIEWER, PITCH_CONCERT, SLIDE_VIEWER, VALVES_VIEWER,
+    WOODWIND_VIEWER, BandoneonStep, BrassStep, ButtonAccordionStep, HarmonicaStep, WoodwindStep,
 )
 from zapada.app.live_text import translate
 from zapada.app.data_names import instrument_name
-from zapada.instruments import bandoneon
+from zapada.instruments import bandoneon, button_accordion
 from zapada.instruments.bandoneon import DIRECTION_OPEN
 from zapada.instruments.brass import BrassFingering
 from zapada.instruments.catalog import load_fingering_table
@@ -79,6 +79,8 @@ class PanelContext:
     pitch_mode: str
     key_name: str
     note_rgba: int
+    system: str = ""
+    row_count: int = 0
 
     @property
     def note_color(self) -> QColor:
@@ -188,6 +190,13 @@ def info_lines(context: PanelContext, step, is_next: bool) -> InfoLines:
         if step.option is None:
             warnings.append((translate("FingeringViewers", "No hole gives this note in this key"),
                              UNCOVERED_COLOR.rgba()))
+    elif isinstance(step, ButtonAccordionStep):
+        note = "  ".join(format_note(item.shown) for item in sorted(step.notes, key=lambda item: -item.shown)[:3])
+        if len(step.notes) > 3:
+            note += f" +{len(step.notes) - 3}"
+        other = translate("FingeringViewers", "System {system}, {rows} rows").format(system=context.system,
+                                                                                     rows=context.row_count)
+        fingering = _accordion_fingering_text(step)
     else:
         note = "  ".join(format_note(item.shown) for item in sorted(step.notes, key=lambda item: -item.shown)[:3])
         if len(step.notes) > 3:
@@ -195,12 +204,24 @@ def info_lines(context: PanelContext, step, is_next: bool) -> InfoLines:
         other = ""
         fingering = (translate("FingeringViewers", "Opening the bellows") if step.direction == DIRECTION_OPEN
                      else translate("FingeringViewers", "Closing the bellows"))
-    octaves = step.octaves if not isinstance(step, BandoneonStep) else max(
-        (item.octaves for item in step.notes), key=abs, default=0)
+    octaves = max((item.octaves for item in step.notes), key=abs, default=0) if hasattr(step, "notes") else step.octaves
     octave_warning = _octave_warning(octaves)
     if octave_warning is not None:
         warnings.append(octave_warning)
     return InfoLines(caption, note, other, fingering, tuple(warnings))
+
+
+def _accordion_fingering_text(step: ButtonAccordionStep) -> str:
+    """Fila y botón de cada nota (hasta 3) y, con 5 filas, el botón que la repite."""
+    ordered = sorted(step.notes, key=lambda item: -item.shown)
+    texts = []
+    for note in ordered[:3]:
+        text = translate("FingeringViewers", "Row {row}, button {number}").format(row=note.button.row,
+                                                                                  number=note.button.number)
+        if note.alternatives:
+            text += "  " + translate("FingeringViewers", "(also row {row})").format(row=note.alternatives[0].row)
+        texts.append(text)
+    return "  ·  ".join(texts)
 
 
 def _brass_fingering_text(context: PanelContext, step: BrassStep) -> str:
@@ -689,10 +710,96 @@ def _paint_bellows(painter: QPainter, rect: QRectF, direction: str | None) -> No
                    _font(theme.FONT_SIZE_CAPTION, QFont.Weight.DemiBold), color)
 
 
+# Acordeón de botones: la mano derecha con la altura de izquierda a derecha y la fila 1 arriba.
+
+ACCORDION_BUTTON_FRACTION = 0.44
+ACCORDION_MARGIN = 0.9
+NATURAL_PITCH_CLASSES = frozenset((0, 2, 4, 5, 7, 9, 11))
+
+
+@dataclass(frozen=True)
+class AccordionGeometry:
+    """El centro y el radio de cada botón por (fila, número) y el fondo del teclado."""
+
+    background: QRectF
+    buttons: dict[tuple[int, int], tuple[QPointF, float]]
+    row_labels: dict[int, QPointF]
+
+
+def accordion_geometry(rect: QRectF, system: str, row_count: int) -> AccordionGeometry:
+    buttons = button_accordion.load_buttons(system, row_count)
+    unit = button_accordion.COLUMN_SEMITONES
+    margin = ACCORDION_MARGIN
+    source = QRectF(button_accordion.LOWEST_MIDI / unit - margin - 0.6, -margin,
+                    (button_accordion.HIGHEST_MIDI - button_accordion.LOWEST_MIDI) / unit + 2 * margin + 0.6,
+                    (row_count - 1) * button_accordion.ROW_SPACING + 2 * margin)
+    scale, dx, dy = _fit_transform(source, rect.adjusted(0, 18, 0, 0))
+    places = {(button.row, button.number): (QPointF(button.y * scale + dx, button.x * scale + dy),
+                                            ACCORDION_BUTTON_FRACTION * scale)
+              for button in buttons}
+    background = QRectF(source.left() * scale + dx, source.top() * scale + dy, source.width() * scale,
+                        source.height() * scale)
+    labels = {row: QPointF((button_accordion.LOWEST_MIDI / unit - 0.9) * scale + dx,
+                           (row - 1) * button_accordion.ROW_SPACING * scale + dy)
+              for row in range(1, row_count + 1)}
+    return AccordionGeometry(background, places, labels)
+
+
+def paint_button_accordion(painter: QPainter, rect: QRectF, context: PanelContext,
+                           step: ButtonAccordionStep | None) -> None:
+    geometry = accordion_geometry(rect, context.system, context.row_count)
+    lit, alternatives = {}, set()
+    if step is not None:
+        for note in step.notes:
+            lit[(note.button.row, note.button.number)] = note.shown
+            alternatives.update((button.row, button.number) for button in note.alternatives)
+    accent = context.note_color
+    painter.setPen(QPen(theme.BORDER, 1.0))
+    painter.setBrush(theme.SURFACE)
+    painter.drawRoundedRect(geometry.background, 10, 10)
+    _draw_line(painter, rect, rect.top(), translate("FingeringViewers", "System {system}, {rows} rows").format(
+        system=context.system, rows=context.row_count), _font(theme.FONT_SIZE_CAPTION, QFont.Weight.Medium),
+               theme.TEXT_MUTED)
+    for row, point in geometry.row_labels.items():
+        _centered_text(painter, point, str(row), _font(theme.FONT_SIZE_CAPTION, QFont.Weight.DemiBold),
+                       theme.TEXT_MUTED)
+    for button in button_accordion.load_buttons(context.system, context.row_count):
+        place = (button.row, button.number)
+        center, radius = geometry.buttons[place]
+        font = _font(radius * 0.7, QFont.Weight.Bold)
+        if place in lit:
+            _circle(painter, center, radius, accent, accent.lighter(130), 2.0)
+            _centered_text(painter, center, format_note(lit[place]), font, theme.ON_ACCENT)
+            continue
+        is_natural = button.midi % 12 in NATURAL_PITCH_CLASSES
+        if place in alternatives:
+            faint = QColor(accent)
+            faint.setAlpha(70)
+            _circle(painter, center, radius, faint, accent, 1.5)
+        else:
+            _circle(painter, center, radius, theme.SURFACE_RAISED if is_natural else theme.BACKGROUND,
+                    theme.BORDER_STRONG, 1.0)
+        _centered_text(painter, center, format_note(button.midi), _font(radius * 0.55, QFont.Weight.Medium),
+                       theme.TEXT_MUTED if is_natural else theme.TEXT_FAINT)
+
+
+def button_places(context: PanelContext, panel_rect: QRectF) -> dict[tuple, tuple[QPointF, float]]:
+    """El centro y el radio de cada botón en el panel de `panel_rect` (la clave de un botón es (mano, número) en el
+    bandoneón y (fila, número) en el acordeón); vacío si el panel es demasiado chico para dibujar el diagrama."""
+    rects = panel_rects(panel_rect)
+    if rects is None or rects[1].width() <= 20:
+        return {}
+    diagram_rect = rects[1]
+    if context.viewer == BANDONEON_VIEWER:
+        return bandoneon_geometry(diagram_rect).buttons
+    return accordion_geometry(diagram_rect, context.system, context.row_count).buttons
+
+
 DIAGRAM_PAINTERS = {
     WOODWIND_VIEWER: paint_woodwind,
     VALVES_VIEWER: paint_valves,
     SLIDE_VIEWER: paint_slide,
     HARMONICA_VIEWER: paint_harmonica,
     BANDONEON_VIEWER: paint_bandoneon,
+    BUTTON_ACCORDION_VIEWER: paint_button_accordion,
 }
