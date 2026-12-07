@@ -18,7 +18,10 @@ from zapada.app.fingering_lines import (
 )
 from zapada.app.fingering_viewers import FingeringRow, FingeringViewers, OffscreenFingering
 from zapada.app.keyboard import HandNoteIndex
-from zapada.app.time_lane import CHIP_LANE_FRACTION, CHIP_LANE_MAX_HEIGHT, CHIP_LANE_MIN_HEIGHT
+from zapada.app.gpu import QuadBatch
+from zapada.app.time_lane import (
+    CHIP_LANE_FRACTION, CHIP_LANE_MAX_HEIGHT, CHIP_LANE_MIN_HEIGHT, ChipLane, LaneNotes, LaneRow,
+)
 from zapada.app.viewer_engine import QuadFrame, render_frame
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.notes import parse_note
@@ -217,3 +220,26 @@ def test_una_seccion_en_lineas_apila_un_panel_y_un_carril_por_linea():
             cap = QPointF(center.x() - geometry.radius * 0.6, center.y() + (geometry.press_offset if is_down else 0))
             assert is_tinted(pixel(image, cap), theme.ACCENT) == is_down, (line.steps[0].sounding, valve)
     assert top.steps[0].fingering.valves != bottom.steps[0].fingering.valves
+
+
+class _ImageSink:
+    """Un renderer que solo recibe las imágenes de los textos."""
+
+    def set_image(self, key, image, version) -> None:
+        pass
+
+
+def test_el_carril_de_fichas_no_pinta_fuera_de_su_rectangulo():
+    """Con líneas apiladas, a la izquierda del carril están los paneles: una nota larga que empezó antes del borde
+    deja su ficha y su estela dentro del carril."""
+    lane = ChipLane("valves")
+    lane.set_notes(LaneNotes((LaneRow("Trompeta 1"), LaneRow("Trompeta 2")), np.array([0, 1], dtype=np.int32),
+                             np.array([0.0, 9.5]), np.array([12.0, 10.5]), ("1-2", "0"),
+                             (theme.ACCENT.rgba(), theme.ACCENT.rgba())))
+    rect = QRectF(400.0, 0.0, 600.0, 120.0)
+    batch = QuadBatch()
+    lane.paint(batch, _ImageSink(), rect, 10.0, 6.0, 1.0)
+    quads = np.concatenate(batch._chunks)
+    assert len(quads) > 4
+    assert quads[:, 0].min() >= rect.left() - 0.5
+    assert (quads[:, 0] + quads[:, 2]).max() <= rect.right() + 0.5

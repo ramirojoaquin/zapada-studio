@@ -200,13 +200,16 @@ class ChipLane:
                            else (CHIP_ALPHA_NEXT if note_start > now else CHIP_ALPHA_PAST))
             label = notes.labels[position]
             box_width = self._labels.entry(label, theme.ON_ACCENT, ratio).logical_width + 2 * CHIP_PADDING
-            if x1 > x0 + box_width / 2:
+            # Todo queda dentro del carril: con líneas apiladas, a su izquierda están los paneles. Una nota que empezó
+            # antes del borde deja su ficha pegada al borde mientras sigue sonando.
+            trail_left, trail_right = max(x0, rect.left()), min(x1, rect.right())
+            if x1 > x0 + box_width / 2 and trail_right > trail_left:
                 trail = QColor(color)
                 trail.setAlpha(min(TRAIL_MAX_ALPHA, color.alpha()))
-                batch.add_rect(x0, center_y - TRAIL_THICKNESS / 2, x1 - x0, TRAIL_THICKNESS, trail,
-                               TRAIL_THICKNESS / 2)
-            left = x0 - box_width / 2
-            if left + box_width < rect.left() or left > rect.right():
+                batch.add_rect(trail_left, center_y - TRAIL_THICKNESS / 2, trail_right - trail_left, TRAIL_THICKNESS,
+                               trail, TRAIL_THICKNESS / 2)
+            left = max(x0 - box_width / 2, rect.left())
+            if left + box_width > max(x1, x0 + box_width / 2) or left > rect.right():
                 continue
             batch.add_shapes(np.array([[left, center_y - CHIP_HEIGHT / 2, box_width, CHIP_HEIGHT]]),
                              premultiplied(color), radius=5.0)
