@@ -66,7 +66,7 @@ usa bajo la GPL, que permite el uso comercial.
 | python-soxr | LGPL-2.1-or-later | PyPI |
 | Basic Pitch 0.4.0 (código y modelo ONNX incluido) | Apache-2.0 | README y API de GitHub de spotify/basic-pitch; model card `spotify/basic-pitch` |
 | SwiftF0 0.3.0 (código y modelo ONNX incluido) | MIT | PyPI `swift-f0` (`license_expression`) y LICENSE de GitHub lars76/swift-f0 |
-| YourMT3 (código incluido en `engines/yourmt3/vendor_yourmt3`) y pesos YPTF.MoE+Multi (noPS) | Apache-2.0 | LICENSE del repositorio mimbres/YourMT3; ficha del modelo `mimbres/YourMT3` |
+| YourMT3 (código incluido en `engines/yourmt3/vendor_yourmt3`) y pesos YPTF.MoE+Multi (noPS) | Apache-2.0 (Space y ficha del modelo; el repositorio de GitHub mimbres/YourMT3 declara GPL-3.0, discrepancia sin aclarar; con cualquiera de las dos Zapada, GPL-3.0-or-later, puede distribuirlo) | LICENSE y encabezados del código vendido; ficha del modelo y del Space `mimbres/YourMT3`; API de GitHub |
 | PyTorch Lightning | Apache-2.0 | PyPI `pytorch-lightning` |
 | ONNX Runtime | MIT | PyPI |
 | resampy | ISC | PyPI |
