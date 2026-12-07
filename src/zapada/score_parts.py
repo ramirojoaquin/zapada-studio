@@ -156,7 +156,7 @@ def select_score_parts(paths: WorkPaths) -> list[ScorePart]:
     la fuente principal, como antes."""
     catalog = load_catalog()
     candidates = [part for part in available_parts(paths.root)
-                  if part.track != MIX_PART and part.has_notes and part.reason != REASON_SILENT]
+                  if part.track != MIX_PART and part.has_notes and part.reason != REASON_SILENT and not part.line]
     if not candidates:
         piano = catalog.get(PIANO_TRACK)
         return [build_score_part(PIANO_TRACK, score_source(paths) or NOTE_SOURCE_ORDER[0], piano.name, piano)]

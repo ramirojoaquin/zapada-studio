@@ -30,10 +30,13 @@ from zapada.curated_tracks import CuratedTracks, read_curated_tracks, record_cur
 from zapada.mix_proxy import STAGE_ID as MIX_PROXY_STAGE, build_arguments, mix_source_paths, proxy_key
 from zapada.mix_state import (
     GUIDE_SLIDER, MAX_GUIDE_PERCENT, MAX_PAN_PERCENT, MIN_GUIDE_PERCENT, NO_CURATION, MixHistory, MixPreset, MixState, PartMode,
-    apply_preset, is_original_mix, load_mix_state, meter_gains, part_gains, part_pans, part_term, save_mix_state,
+    apply_preset, is_original_mix, line_fallback_gains, load_mix_state, meter_gains, part_gains, part_pans, part_term,
+    save_mix_state,
     source_gains, pan_slider, source_pans, volume_slider, VOLUME_DECIMALS,
 )
+from zapada.section_split import line_files, section_lines_of
 from zapada.stems import OTHERS_STEM, StemsManifest, present_children, read_manifest_or_none
+from zapada.track_notes import read_tracks_manifest
 from zapada.work import WorkPaths, legacy_mix_proxies, mix_proxies, mix_proxy_path
 
 logger = logging.getLogger(__name__)
@@ -296,6 +299,7 @@ class PlayerController(QObject):
         self._stem_names: tuple[str, ...] = ()
         self._curated: CuratedTracks | None = None
         self._curated_mix = NO_CURATION
+        self._line_files: dict[str, str] = {}
         self._manifest_stamp = 0
         self._mix_state = MixState()
         self._mix_history = MixHistory()
@@ -782,7 +786,7 @@ class PlayerController(QObject):
 
     def _mixer_sources(self, manifest: StemsManifest) -> dict[str, str]:
         """Los archivos del mezclador: las pistas separadas y curadas y el audio MIDI de cada parte."""
-        sources = mix_source_paths(self._mix_paths, manifest, self._curated)
+        sources = mix_source_paths(self._mix_paths, manifest, self._curated, self._line_files)
         sources.update({part_term(track): str(path) for track, path in self._sent_part_renders.items()})
         return sources
 
@@ -834,6 +838,7 @@ class PlayerController(QObject):
                 self._report_error(error.info)
         if self._curated is not None:
             self._curated_mix = self._curated.mix()
+        self._read_section_lines()
         present = set(self.mix_track_ids())
         self._mix_state.tracks = {name: settings for name, settings in self._mix_state.tracks.items()
                                   if name in present}
@@ -841,13 +846,54 @@ class PlayerController(QObject):
             self._mix_state.your_part.track = None
             self._mix_state.your_part.instrument = None
 
+    def _read_section_lines(self) -> None:
+        """Las líneas de cada sección de tracks.json (Coro 1, Trompeta 2) cuya sección está en el mezclador. Un
+        tracks.json ilegible se avisa y el mezclador sigue sin líneas."""
+        lines, dirty, files = {}, frozenset(), {}
+        if self._mix_paths is not None and self._stem_names:
+            try:
+                manifest = read_tracks_manifest(self._mix_paths)
+            except CodedError as error:
+                logger.error("No se pudieron leer las líneas de %s: %s", self._mix_paths.root, error.info)
+                self._report_error(error.info)
+            else:
+                lines, dirty = section_lines_of(manifest)
+                files = line_files(manifest)
+        present = {*self._stem_names, *self._curated_mix.parents}
+        lines = {line: section for line, section in lines.items()
+                 if section in present and (self._mix_paths.root / files[line]).is_file()}
+        self._line_files = {line: files[line] for line in lines}
+        self._curated_mix = replace(self._curated_mix, lines=lines, dirty_lines=dirty & lines.keys())
+
+    def section_lines(self) -> dict[str, str]:
+        """Las líneas de las secciones de la obra abierta, cada una con su sección."""
+        return dict(self._curated_mix.lines)
+
     def reload_mix_if_stems_changed(self) -> None:
-        """Tras una separación nueva (o rehecha) de la obra abierta, vuelve a cargar las pistas."""
+        """Tras una separación nueva (o rehecha) de la obra abierta, vuelve a cargar las pistas; tras partir una
+        sección en líneas (o volver a 1), suma o saca sus líneas."""
         paths = self._mix_paths
         if paths is None or not paths.stems_manifest_file.is_file():
             return
         if paths.stems_manifest_file.stat().st_mtime_ns != self._manifest_stamp:
             self.open_mix(paths, self._work_id)
+            return
+        before = (self._curated_mix.lines, self._curated_mix.dirty_lines, self._line_files)
+        self._read_section_lines()
+        if (self._curated_mix.lines, self._curated_mix.dirty_lines, self._line_files) == before:
+            return
+        present = set(self.mix_track_ids())
+        self._mix_state.tracks = {name: settings for name, settings in self._mix_state.tracks.items()
+                                  if name in present}
+        if self._mix_state.your_part.track not in (None, *present):
+            self._mix_state.your_part.track = None
+            self._mix_state.your_part.instrument = None
+        if self._is_mix_loaded:
+            self._send_mixer_sources()
+            self._invalidate_stale_proxy()
+        self._apply_levels()
+        self._update_mix_engine()
+        self.mix_state_changed.emit(self._mix_state.copy())
 
     def close_mix(self) -> None:
         """Al cerrar la obra: guarda lo pendiente, vuelve al original y descarga las pistas."""
@@ -879,8 +925,8 @@ class PlayerController(QObject):
         return self._stem_names
 
     def mix_track_ids(self) -> tuple[str, ...]:
-        """Las pistas del mezclador: las separadas y las unidades curadas de Otros."""
-        return (*self._stem_names, *self._curated_mix.parents)
+        """Las pistas del mezclador: las separadas, las unidades curadas de Otros y las líneas de cada sección."""
+        return (*self._stem_names, *self._curated_mix.parents, *self._curated_mix.lines)
 
     def curated_tracks(self) -> CuratedTracks | None:
         """La curación de Otros de la obra abierta, con las decisiones del usuario; None si no tiene."""
@@ -1065,7 +1111,15 @@ class PlayerController(QObject):
                  for name, gain in source_gains(state, self._stem_names, self._curated_mix).items()}
         for track, gain in part_gains(state, self._stem_names, self._sent_part_renders, self._curated_mix).items():
             gains[part_term(track)] = gain * midi_share
+        # Yo toco en una línea que no es limpia: las hermanas suenan en MIDI en lugar de la grabación de la sección.
+        for track, gain in line_fallback_gains(state, self._stem_names, self._curated_mix).items():
+            if track in self._sent_part_renders:
+                gains[part_term(track)] = gains.get(part_term(track), 0.0) + gain * recorded_share
         return gains
+
+    def needs_line_fallback(self) -> bool:
+        """Yo toco eligió una línea que no es limpia: las hermanas necesitan su audio MIDI."""
+        return bool(line_fallback_gains(self._mix_state, self._stem_names, self._curated_mix))
 
     def _mixer_meter_gains(self, state: MixState | None = None) -> dict[str, float]:
         state = self._mix_state if state is None else state
@@ -1262,10 +1316,10 @@ class PlayerController(QObject):
         """Renderiza la mezcla actual a un proxy (trabajo de CPU con progreso y cancelación en el panel de trabajos) y
         al terminar la reproduce desde ahí: `optimize_ready`. Si ese proxy ya existe, se usa enseguida. Devuelve False
         si no hay nada que optimizar (sin pistas, sin cola, o suena el original) o si suena el audio MIDI de las partes
-        (Optimizar renderiza las pistas grabadas)."""
+        (Optimizar renderiza las pistas grabadas), también el de las líneas hermanas de una línea no limpia."""
         if self._job_queue is None or self._mix_paths is None or not self._is_mix_loaded or self.is_original_active():
             return False
-        if self.is_part_midi_wanted():
+        if self.is_part_midi_wanted() or self.needs_line_fallback():
             return False
         key = self.current_proxy_key()
         if self._active_proxy is not None and self._active_proxy[0] == key:

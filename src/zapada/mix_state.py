@@ -522,13 +522,17 @@ def part_gains(state: MixState, stem_names: list[str] | tuple[str, ...], tracks,
     """Ganancia del audio MIDI de cada parte (`tracks`, nombres de pista del mezclador) con el M, S, volumen y Yo toco
     de su carril. Un render suena solo, no por diferencia con su madre: una unidad curada toma la ganancia con que se
     oye; una hija (voz principal, coros), su volumen por el de su madre; una madre con hijas que no tienen notas propias
-    (la batería entera), su volumen, y suena si ella o alguna de sus piezas tiene S."""
+    (la batería entera), su volumen, y suena si ella o alguna de sus piezas tiene S. Una sección con el MIDI de sus
+    líneas calla el suyo: las mismas notas suenan línea por línea, cada una con su M, S y volumen."""
     rules = _MixRules(state, stem_names, curated)
     children_of = present_children(stem_names)
     parent_of = {child: parent for parent, children in children_of.items() for child in children}
+    split_sections = {curated.lines[track] for track in tracks if track in rules.lines}
     gains: dict[str, float] = {}
     for track in tracks:
-        if track in curated.lines:
+        if track in split_sections:
+            gains[track] = 0.0
+        elif track in curated.lines:
             gains[track] = rules.heard_gain(track) if track in rules.lines else 0.0
         elif track in curated.parents:
             gains[track] = rules.unit_gain(track) if OTHERS_STEM in stem_names else 0.0

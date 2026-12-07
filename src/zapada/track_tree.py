@@ -9,10 +9,11 @@ from __future__ import annotations
 
 import unicodedata
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from zapada.curated_tracks import CuratedTracks, CuratedUnit
 from zapada.mix_state import MixPreset, MixState, TrackSettings
+from zapada.section_split import LINE_SEPARATOR
 from zapada.stems import STEMS_FROM_DRUMS, STEMS_FROM_VOCALS, StemsManifest
 
 VOCALS = "vocals"
@@ -45,7 +46,7 @@ NUMBERED_PART_KEYS = 6
 class TrackNode:
     """Una pista del panel: su id (el nombre del stem, o la clave de una unidad curada como "other/saxophone"), si
     tiene notas transcriptas, sus hijas, su madre y todas sus madres (de la más cercana a la de primer nivel). Una
-    unidad curada lleva `unit`."""
+    unidad curada lleva `unit`; una línea de una sección (Coro 1), su número en `line` y su madre es la sección."""
 
     id: str
     has_notes: bool = False
@@ -53,6 +54,8 @@ class TrackNode:
     parent: str | None = None
     ancestors: tuple[str, ...] = ()
     unit: CuratedUnit | None = None
+    line: int = 0
+    section_unit: CuratedUnit | None = None
 
     def __post_init__(self) -> None:
         if self.parent is not None and not self.ancestors:
@@ -90,10 +93,27 @@ class PartChoice:
 
 
 def build_track_tree(manifest: StemsManifest | None, parts_with_notes: frozenset[str] = frozenset(),
-                     curated: CuratedTracks | None = None) -> tuple[TrackNode, ...]:
+                     curated: CuratedTracks | None = None, lines: dict[str, str] | None = None) -> tuple[TrackNode, ...]:
     """Pistas de la obra en el orden del panel; vacío si la obra no se separó. Una pista madre lleva como hijas las
     piezas que el manifiesto trae (Batería en sus 6 piezas, Voces en principal y coros) y Otros las unidades curadas
-    (una familia curada, como Vientos, con sus instrumentos)."""
+    (una familia curada, como Vientos, con sus instrumentos). Una sección partida en líneas (`lines`, línea a
+    sección, en orden) las lleva como hijas, como las piezas de la batería."""
+    tree = _bare_tree(manifest, parts_with_notes, curated)
+    return tuple(_with_lines(node, lines or {}, parts_with_notes) for node in tree)
+
+
+def _with_lines(node: TrackNode, lines: dict[str, str], parts_with_notes: frozenset[str]) -> TrackNode:
+    children = tuple(_with_lines(child, lines, parts_with_notes) for child in node.children)
+    ancestors = (node.id, *node.ancestors)
+    numbered = sorted((int(line.rsplit(LINE_SEPARATOR, 1)[1]), line) for line, section in lines.items()
+                      if section == node.id)
+    children += tuple(TrackNode(line, line in parts_with_notes, (), node.id, ancestors, None, number, node.unit)
+                      for number, line in numbered)
+    return replace(node, children=children)
+
+
+def _bare_tree(manifest: StemsManifest | None, parts_with_notes: frozenset[str],
+               curated: CuratedTracks | None) -> tuple[TrackNode, ...]:
     if manifest is None:
         return ()
     present = {stem.name for stem in manifest.stems}
@@ -129,15 +149,16 @@ def has_mixer(tree: tuple[TrackNode, ...]) -> bool:
 
 def selectable_parts(tree: tuple[TrackNode, ...]) -> tuple[str, ...]:
     """Pistas que se eligen como "mi parte": Voces se elige por principal o coros si están separadas; Batería entera;
-    Otros y, después, cada unidad curada (una familia y sus instrumentos)."""
+    Otros y, después, cada unidad curada (una familia y sus instrumentos); cada línea de una sección después de ella."""
     parts = []
     for node in tree:
-        if node.id == VOCALS and node.children:
-            parts.extend(child.id for child in node.children)
+        if node.id == VOCALS and node.children and not node.children[0].line:
+            parts.extend(child_id for child in node.children for child_id in child.ids())
         elif node.id == OTHER:
             parts.extend(node.ids())
         else:
             parts.append(node.id)
+            parts.extend(child.id for child in node.children if child.line)
     return tuple(parts)
 
 

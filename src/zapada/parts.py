@@ -15,6 +15,9 @@ Una parte es una pista separada que se puede ver con notas. Reglas:
 - Las unidades curadas de Otros (curation.json, MEGA-09: un saxo, un órgano, una familia como Vientos) son partes
   después de Otros, con su clave como pista ("other/saxophone"), su nombre y la ficha que sugirió la curación (sin
   ficha, la genérica). Se transcriben desde su archivo; si falta, `track-missing`.
+- Las líneas de una sección (Coro 1, Trompeta 2: zapada.section_split) van después de su sección, con su número y la
+  sección (y la unidad curada de la sección, para su nombre). No se transcriben solas (`track-is-line`): salen de
+  transcribir la sección.
 """
 from __future__ import annotations
 
@@ -24,6 +27,7 @@ from pathlib import Path
 from zapada import stems
 from zapada.curated_tracks import CuratedUnit, read_curated_tracks
 from zapada.pipeline import NOTE_SOURCE_ORDER, PIANO_STEM_SOURCE
+from zapada.section_split import ORIGIN_SECTION_LINE
 from zapada.track_notes import CHOICE_SUGGESTED, CHOICE_USER, DRUM_TRACK, STAGE_ID, read_tracks_manifest, track_notes_file, track_source
 from zapada.work import WorkPaths
 
@@ -43,6 +47,7 @@ SUGGESTED_INSTRUMENTS = {
 REASON_SILENT = "track-silent"
 REASON_DRUMS_NOT_SEPARATED = "drums-not-separated"
 REASON_TRACK_MISSING = "track-missing"
+REASON_LINE = "track-is-line"
 
 
 @dataclass(frozen=True)
@@ -64,6 +69,9 @@ class Part:
     family: str = ""
     unit: CuratedUnit | None = None
     instrument_choice: str = CHOICE_SUGGESTED
+    section: str = ""
+    line: int = 0
+    section_unit: CuratedUnit | None = None
 
 
 def mix_part(paths: WorkPaths) -> Part:
@@ -139,7 +147,28 @@ def available_parts(work_root: Path) -> list[Part]:
     parts = [track_part(paths, manifest, transcribed, track) for track in listed_tracks(manifest)]
     curated = read_curated_tracks(paths.curation_file)
     if curated is None:
-        return parts
+        return with_lines(paths, parts, transcribed)
     units = [unit_part(paths, transcribed, unit) for unit in curated.all_units()]
     after = next((index + 1 for index, part in enumerate(parts) if part.track == stems.OTHERS_STEM), len(parts))
-    return parts[:after] + units + parts[after:]
+    return with_lines(paths, parts[:after] + units + parts[after:], transcribed)
+
+
+def line_parts(paths: WorkPaths, section: Part, transcribed: dict) -> list[Part]:
+    """Las líneas de una sección en tracks.json, de la más aguda a la más grave."""
+    lines = sorted((entry["origin"]["line"], track) for track, entry in transcribed.items()
+                   if isinstance(entry, dict) and entry.get("origin", {}).get("kind") == ORIGIN_SECTION_LINE
+                   and entry["origin"].get("section") == section.track)
+    return [Part(track, section.instrument, section.instrument, track_source(track),
+                 track_notes_file(paths, track).is_file(), False, REASON_LINE, STAGE_ID, family=section.family,
+                 instrument_choice=section.instrument_choice, section=section.track, line=line,
+                 section_unit=section.unit)
+            for line, track in lines]
+
+
+def with_lines(paths: WorkPaths, parts: list[Part], transcribed: dict) -> list[Part]:
+    """Las partes con las líneas de cada sección justo después de ella."""
+    listed = []
+    for part in parts:
+        listed.append(part)
+        listed.extend(line_parts(paths, part, transcribed))
+    return listed

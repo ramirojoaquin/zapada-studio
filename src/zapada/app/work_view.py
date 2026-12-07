@@ -363,6 +363,7 @@ class WorkView(QWidget):
         self.part_renderer.rendered.connect(self._on_parts_rendered)
         self.part_renderer.progress.connect(self._on_parts_render_progress)
         self.part_renderer.failed.connect(self._on_parts_render_failed)
+        controller.mix_state_changed.connect(lambda _state: self._render_line_fallback())
         self.source_combo.activated.connect(lambda _index: self._on_source_choice_changed())
         self.compare_combo.activated.connect(lambda _index: self._on_source_choice_changed())
         self.compare_check.toggled.connect(self._on_compare_toggled)
@@ -1975,6 +1976,14 @@ class WorkView(QWidget):
             self.audio_panel.set_status(
                 lambda: translate("WorkView", "Rendering the MIDI of each part with the sound of its instrument..."))
         self.part_renderer.render(self.paths.root)
+
+    def _render_line_fallback(self) -> None:
+        """Yo toco en una línea que no es limpia hace sonar sus hermanas en MIDI aunque se escuche el original: si
+        falta su audio, se renderiza (docs/app.md, "Secciones: líneas")."""
+        if self.controller.needs_line_fallback() and not self.part_renderer.is_busy():
+            missing = set(self.controller.section_lines()) - set(self.controller.part_render_tracks())
+            if missing:
+                self._start_part_render()
 
     def _on_parts_render_progress(self, done: int, total: int) -> None:
         self.audio_panel.set_status(

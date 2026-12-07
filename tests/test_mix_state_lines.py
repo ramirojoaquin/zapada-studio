@@ -79,6 +79,13 @@ def test_guide_on_a_dirty_line_leaves_the_section_at_guide_and_completes_sibling
     assert fallback["backing_vocals~2"] == pytest.approx(0.8)
 
 
+def test_a_section_with_line_renders_plays_its_midi_line_by_line():
+    state = state_with(other__trumpet_L1=TrackSettings(is_muted=True))
+    result = part_gains(state, STEMS, ["other/trumpet", "other/trumpet~1", "other/trumpet~2"], CHOIR)
+    assert result == {"other/trumpet": 0.0, "other/trumpet~1": 0.0, "other/trumpet~2": 1.0}
+    assert part_gains(state, STEMS, ["other/trumpet"], CHOIR)["other/trumpet"] == 1.0
+
+
 def test_meters_and_midi_parts_use_the_heard_gain():
     state = state_with(other__trumpet=TrackSettings(volume_percent=50))
     assert meter_gains(state, STEMS, CHOIR)["other/trumpet~2"] == pytest.approx(0.5)

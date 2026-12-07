@@ -4,6 +4,7 @@ doble no necesitan archivos de audio."""
 from __future__ import annotations
 
 import copy
+from dataclasses import replace
 
 from PySide6.QtCore import QObject, Signal
 
@@ -40,6 +41,7 @@ class FakeMixPlayer(QObject):
         self.paths: WorkPaths | None = None
         self.names: tuple[str, ...] = ()
         self.curation: CuratedTracks | None = None
+        self.lines: dict[str, str] = {}
         self.calls: list[tuple] = []
         self.optimize_count = 0
         self.is_optimize_possible = True
@@ -67,7 +69,14 @@ class FakeMixPlayer(QObject):
         self.paths, self.names, self.state, self.curation = None, (), MixState(), None
 
     def _curated_mix(self):
-        return NO_CURATION if self.curation is None else self.curation.mix()
+        curated = NO_CURATION if self.curation is None else self.curation.mix()
+        return replace(curated, lines=dict(self.lines))
+
+    def section_lines(self) -> dict[str, str]:
+        return dict(self.lines)
+
+    def mix_track_ids(self) -> tuple[str, ...]:
+        return (*self.names, *self._curated_mix().parents, *self.lines)
 
     def current_source_gains(self) -> dict[str, float]:
         return source_gains(self.state, self.names, self._curated_mix())

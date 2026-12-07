@@ -32,6 +32,7 @@ from zapada.notes_io import (PERCUSSION_CHANNEL, TICKS_PER_BEAT, build_note_trac
                              read_notes_file)
 from zapada.parts import available_parts
 from zapada.progress import ProgressReporter
+from zapada.section_split import line_audio_file
 from zapada.resource_budget import RAM_MARGIN_MB, read_available_ram_mb
 from zapada.soundfont import (PEAK_TARGET, build_fluidsynth_command, build_sfizz_command, find_sfizz_render,
                               find_soundfont_file)
@@ -77,9 +78,15 @@ def list_note_parts(work_root: Path) -> list[NotePart]:
     paths = WorkPaths(Path(work_root))
     parts = available_parts(paths.root)
     families = {part.track: part.family for part in parts}
-    return [NotePart(lane.track, lane.notes_source, paths.notes_file(lane.notes_source), lane.instrument,
-                     families.get(lane.track, ""), lane.audio_file)
-            for lane in build_lanes(paths.root, parts) if lane.has_notes]
+    lanes = [NotePart(lane.track, lane.notes_source, paths.notes_file(lane.notes_source), lane.instrument,
+                      families.get(lane.track, ""), lane.audio_file)
+             for lane in build_lanes(paths.root, parts) if lane.has_notes]
+    # Las líneas de una sección no son carriles, pero su MIDI suena en su lugar del mezclador (y completa una sección
+    # cuando Yo toco elige una línea que no es limpia).
+    lines = [NotePart(part.track, part.notes_source, paths.notes_file(part.notes_source), part.instrument, part.family,
+                      line_audio_file(paths, part.section, part.line))
+             for part in parts if part.line and part.has_notes]
+    return lanes + lines
 
 
 def renders_dir(paths: WorkPaths) -> Path:

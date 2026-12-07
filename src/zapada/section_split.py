@@ -137,6 +137,12 @@ def split_section(paths: WorkPaths, section: str) -> int:
     return line_count
 
 
+def line_files(manifest: dict) -> dict[str, str]:
+    """El audio de cada línea de tracks.json, relativo a la carpeta de la obra (para zapada.mix_proxy)."""
+    return {track: entry["origin"]["files"][0] for track, entry in manifest.get("tracks", {}).items()
+            if isinstance(entry, dict) and entry.get("origin", {}).get("kind") == ORIGIN_SECTION_LINE}
+
+
 def section_lines_of(manifest: dict) -> tuple[dict[str, str], frozenset[str]]:
     """Las líneas de tracks.json con su sección, y las que no son limpias (para zapada.mix_state.CuratedMix)."""
     lines = {track: entry["origin"]["section"] for track, entry in manifest.get("tracks", {}).items()

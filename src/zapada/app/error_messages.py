@@ -143,6 +143,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "downbeats-missing": lambda: translate("Errors", "The downbeats are missing"),
     "no-notes-for-tempo": lambda: translate("Errors", "There are no notes to measure the tempo"),
     "beat-model-missing": lambda: translate("Errors", "The beat detection model is missing: {path}"),
+    "notes-unreadable": lambda: translate("Errors", "Could not read the notes {path}"),
     "notes-missing": lambda: translate("Errors", "No notes file was found in {directory}"),
     "notes-empty": lambda: translate("Errors", "The notes of {source} are empty"),
     "notes-outside-tempo-span": lambda: translate("Errors", "The notes fall outside the span of the tempo map"),
@@ -176,6 +177,8 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "backup-failed": lambda: translate("Errors", "Could not back up the previous results"),
     "track-missing": lambda: translate("Errors", "The work has no separated track \"{track}\""),
     "track-silent": lambda: translate("Errors", "The track \"{track}\" is silent: there is nothing to transcribe"),
+    "track-is-line": lambda: translate(
+        "Errors", "\"{track}\" is a line of its section: it is transcribed when the section is transcribed"),
     "instrument-unknown": lambda: translate("Errors", "There is no instrument \"{instrument}\""),
     "instrument-not-transcribable": lambda: translate(
         "Errors", "The instrument \"{instrument}\" cannot be transcribed from the track \"{track}\""),
