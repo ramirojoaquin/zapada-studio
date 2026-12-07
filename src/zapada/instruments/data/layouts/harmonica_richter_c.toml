@@ -1,5 +1,5 @@
 # Armónica diatónica en Do (sistema Richter), 10 agujeros. Notas sonoras en altura real.
-# blow = nota al soplar; draw = nota al aspirar. Convención de Zapada: soplar = número positivo, aspirar = número negativo.
+# blow = nota al soplar; draw = nota al aspirar. Convención de Zapada Studio: soplar = número positivo, aspirar = número negativo.
 # Elaboración propia a partir de la disposición Richter, que es un hecho de la práctica; a revisar con un músico.
 # Las demás tonalidades se calculan corriendo esta tabla (ver harmonica.py).
 

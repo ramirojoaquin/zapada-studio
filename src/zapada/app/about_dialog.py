@@ -1,4 +1,4 @@
-"""Diálogo "About Zapada": autoría, versión, licencia, garantía, donaciones y los créditos de terceros (OSS-08 a OSS-10)."""
+"""Diálogo "About Zapada Studio": autoría, versión, licencia, garantía, donaciones y los créditos de terceros (OSS-08 a OSS-10)."""
 from __future__ import annotations
 
 import tomllib
@@ -31,7 +31,7 @@ CREDITS_MINIMUM_HEIGHT = 160
 def read_version() -> str:
     """Versión del paquete instalado; si la app corre desde el código fuente, la de pyproject.toml."""
     try:
-        return metadata.version("zapada")
+        return metadata.version("zapada-studio")
     except metadata.PackageNotFoundError:
         with (PROJECT_ROOT / "pyproject.toml").open("rb") as pyproject:
             return tomllib.load(pyproject)["project"]["version"]
@@ -77,7 +77,7 @@ class AboutDialog(QDialog):
         self.icon_label = QLabel()
         self.icon_label.setPixmap(QIcon(str(ICON_PATH)).pixmap(QSize(ICON_SIZE, ICON_SIZE)))
         self.icon_label.setFixedSize(ICON_SIZE, ICON_SIZE)
-        name_label = QLabel("Zapada")
+        name_label = QLabel("Zapada Studio")
         name_label.setObjectName("Title")
         self.version_label = QLabel()
         self.version_label.setObjectName("Muted")
@@ -101,7 +101,7 @@ class AboutDialog(QDialog):
         self.license_label = make_link_label("", LICENSE_URL)
         self.license_label.setWordWrap(True)
         bind_text(self.license_label, lambda: self.tr(
-            "Zapada is free software under the %1, version 3 or (at your option) any later version.").replace(
+            "Zapada Studio is free software under the %1, version 3 or (at your option) any later version.").replace(
             "%1", link_html(LICENSE_URL, self.tr("GNU General Public License"))))
         self.warranty_label = QLabel()
         self.warranty_label.setObjectName("Muted")
@@ -110,7 +110,7 @@ class AboutDialog(QDialog):
             "It comes with absolutely no warranty, to the extent permitted by law (GPL section 15). It is a personal "
             "project: there is no obligation to provide support, fixes or updates."))
         self.donate_label = make_link_label("", SPONSORS_URL)
-        bind_text(self.donate_label, lambda: link_html(SPONSORS_URL, self.tr("Support Zapada on GitHub Sponsors")))
+        bind_text(self.donate_label, lambda: link_html(SPONSORS_URL, self.tr("Support Zapada Studio on GitHub Sponsors")))
         self.donate_note_label = QLabel()
         self.donate_note_label.setObjectName("Caption")
         self.donate_note_label.setWordWrap(True)

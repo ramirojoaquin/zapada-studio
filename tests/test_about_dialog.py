@@ -1,4 +1,4 @@
-"""Diálogo "About Zapada": autoría, versión, licencia, garantía, donaciones, créditos, accesos (encabezado, paleta,
+"""Diálogo "About Zapada Studio": autoría, versión, licencia, garantía, donaciones, créditos, accesos (encabezado, paleta,
 ayuda) y cambio de idioma en vivo."""
 from __future__ import annotations
 
@@ -66,11 +66,11 @@ def test_el_dialogo_cambia_de_idioma_en_vivo(qtbot):
     assert install_language("es")
     assert dialog.author_label.text() == "Creado por Ramiro Gómez Massetti"
     assert dialog.version_label.text() == f"Versión {read_version()}"
-    assert dialog.windowTitle() == "Acerca de Zapada"
+    assert dialog.windowTitle() == "Acerca de Zapada Studio"
     assert not any(character in dialog.author_label.text() for character in "—–")
     assert install_language("en")
     assert dialog.author_label.text() == "Created by Ramiro Gómez Massetti"
-    assert dialog.windowTitle() == "About Zapada"
+    assert dialog.windowTitle() == "About Zapada Studio"
 
 
 def test_se_abre_desde_el_encabezado(qtbot, tmp_path):
@@ -135,3 +135,25 @@ def test_clic_real_en_el_encabezado_abre_acerca_de_con_donaciones_y_creditos(qtb
     assert {"Transkun", "WhisperX", "Basic Pitch", "MVSep Mega 53 stems (ZFTurbo)",
             "Omar Caccia, 142 voice bandoneon layout"} <= names
     assert dialog.credits_scroll.widget().isVisibleTo(dialog)
+
+
+def test_la_version_se_lee_del_paquete_con_el_nombre_de_distribucion_nuevo(monkeypatch):
+    requested = []
+
+    def fake_version(name):
+        requested.append(name)
+        return "9.9.9"
+
+    monkeypatch.setattr("zapada.app.about_dialog.metadata.version", fake_version)
+    assert read_version() == "9.9.9"
+    assert requested == ["zapada-studio"]
+
+
+def test_la_version_cae_a_pyproject_si_el_paquete_no_esta_instalado(monkeypatch):
+    from importlib import metadata
+
+    def missing_version(name):
+        raise metadata.PackageNotFoundError(name)
+
+    monkeypatch.setattr("zapada.app.about_dialog.metadata.version", missing_version)
+    assert read_version() == "0.1.0"

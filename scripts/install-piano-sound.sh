@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instala el piano abierto de Zapada: Salamander Grand Piano V3 (SFZ, CC-BY 3.0) en <ruta local> y el
+# Instala el piano abierto de Zapada Studio: Salamander Grand Piano V3 (SFZ, CC-BY 3.0) en <ruta local> y el
 # renderizador sfizz_render (BSD-2-Clause, compilado de las fuentes oficiales) en ~/.local/bin y libsfizz para el
 # piano en vivo en ~/.local/lib. Es idempotente.
 # Uso: scripts/install-piano-sound.sh   (necesita aria2c, cmake, ninja y g++)

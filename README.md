@@ -1,13 +1,13 @@
-# Zapada
+# Zapada Studio
 
-App de escritorio para sacar temas de oído: abrís un video, un audio, un MIDI o una partitura y Zapada te muestra las
+App de escritorio para sacar temas de oído: abrís un video, un audio, un MIDI o una partitura y Zapada Studio te muestra las
 notas, separa los instrumentos y te deja practicar con la obra a la velocidad y en el tono que quieras.
 
-![Una obra abierta en Zapada: notas que caen sobre el teclado, con las dos manos en colores distintos](docs/images/obra.png)
+![Una obra abierta en Zapada Studio: notas que caen sobre el teclado, con las dos manos en colores distintos](docs/images/obra.png)
 
 ## Qué hace
 
-- **Biblioteca de obras.** Cada obra es una carpeta con su video, su audio y todo lo que Zapada saca de ella. Se crea
+- **Biblioteca de obras.** Cada obra es una carpeta con su video, su audio y todo lo que Zapada Studio saca de ella. Se crea
   desde una URL (yt-dlp), un archivo de video o audio, un MIDI o una partitura (PDF, imagen, MusicXML, MuseScore, MEI,
   ABC, Humdrum).
 - **Reproductor de práctica.** Velocidad y altura independientes (Rubber Band R3), loops A y B, marcadores, cuadro a
@@ -115,30 +115,30 @@ Las pruebas corren sin ventana y sin GPU.
 
 ## Licencia
 
-Zapada es software libre bajo la [GNU General Public License](LICENSE), versión 3 o (a tu elección) cualquier versión
+Zapada Studio es software libre bajo la [GNU General Public License](LICENSE), versión 3 o (a tu elección) cualquier versión
 posterior (GPL-3.0-or-later).
 
-**Sin garantía y sin obligación de soporte.** Zapada se ofrece "tal cual", sin ninguna garantía, en la medida en que lo
+**Sin garantía y sin obligación de soporte.** Zapada Studio se ofrece "tal cual", sin ninguna garantía, en la medida en que lo
 permita la ley (secciones 15 y 16 de la GPL). Es un proyecto personal: no hay obligación de dar soporte, responder
 consultas, arreglar errores ni sacar actualizaciones. Los issues y los pull requests son bienvenidos, pero se atienden
 cuando se puede.
 
 ## Créditos y licencias de terceros
 
-Zapada se apoya en software, modelos y datos de otras personas. El diálogo **Acerca de Zapada** (botón ⓘ arriba a la
+Zapada Studio se apoya en software, modelos y datos de otras personas. El diálogo **Acerca de Zapada Studio** (botón ⓘ arriba a la
 derecha) lista cada componente, motor, modelo, dataset y fuente de datos con su licencia y su enlace, y marca "sin
 confirmar" lo que no se pudo verificar. El detalle de cada verificación, con la fuente consultada, está en
 [docs/licencias.md](docs/licencias.md).
 
-![El diálogo Acerca de Zapada con la licencia, las donaciones y los créditos](docs/images/acerca-de.png)
+![El diálogo Acerca de Zapada Studio con la licencia, las donaciones y los créditos](docs/images/acerca-de.png)
 
-Importante si pensás redistribuir Zapada o usarla con fines comerciales: algunos modelos que usa hoy no declaran
+Importante si pensás redistribuir Zapada Studio o usarla con fines comerciales: algunos modelos que usa hoy no declaran
 licencia (BS-Roformer-SW, el karaoke de frazer y becruily, DrumSep). Desde el 2026-12-03 la letra usa solo modelos de
 alineación con licencia libre (el croata sale por versos). Los pesos no vienen en el repositorio: se bajan aparte. Ver
 [docs/licencias.md](docs/licencias.md).
 
 ## Donaciones
 
-Si Zapada te sirve y querés apoyar el proyecto, podés hacerlo en
+Si Zapada Studio te sirve y querés apoyar el proyecto, podés hacerlo en
 [GitHub Sponsors](https://github.com/sponsors/ramirojoaquin). Las donaciones son voluntarias y no compran soporte:
 ayudan a que el proyecto siga.

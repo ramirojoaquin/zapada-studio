@@ -15,13 +15,13 @@ layout = "harmonica_richter_c"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description", "holes", "harmonica_kind"]
 
 [[instrument.source]]
-name = "Zapada, elaboración propia (disposición de agujeros, bendas y corredera)"
+name = "Zapada Studio, elaboración propia (disposición de agujeros, bendas y corredera)"
 license = "GPL-3.0-or-later"
 url = "docs/instruments.md"
 covers = ["layout"]
@@ -41,13 +41,13 @@ layout = "harmonica_solo_c12"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description", "holes", "harmonica_kind"]
 
 [[instrument.source]]
-name = "Zapada, elaboración propia (disposición de agujeros, bendas y corredera)"
+name = "Zapada Studio, elaboración propia (disposición de agujeros, bendas y corredera)"
 license = "GPL-3.0-or-later"
 url = "docs/instruments.md"
 covers = ["layout"]
@@ -67,13 +67,13 @@ layout = "harmonica_solo_c16"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description", "holes", "harmonica_kind"]
 
 [[instrument.source]]
-name = "Zapada, elaboración propia (disposición de agujeros, bendas y corredera)"
+name = "Zapada Studio, elaboración propia (disposición de agujeros, bendas y corredera)"
 license = "GPL-3.0-or-later"
 url = "docs/instruments.md"
 covers = ["layout"]

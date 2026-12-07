@@ -16,7 +16,7 @@ name = "Quintas"
 strings = ["G3", "D4", "A4", "E5"]
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description", "strings"]
@@ -43,7 +43,7 @@ name = "Estándar"
 strings = ["C3", "G3", "D4", "A4"]
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description", "strings"]
@@ -70,7 +70,7 @@ name = "Estándar"
 strings = ["C2", "G2", "D3", "A3"]
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description", "strings"]
@@ -97,7 +97,7 @@ name = "Estándar"
 strings = ["E1", "A1", "D2", "G2"]
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description", "strings"]

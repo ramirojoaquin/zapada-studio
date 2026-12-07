@@ -12,7 +12,7 @@ Si, Do y Do#). Qué fila lleva qué nota no está confirmado contra la tabla de 
 
 Numeración de la tablatura: dentro de cada fila, de 1 en la nota más grave a N en la más aguda. No hay una
 numeración establecida para el acordeón cromático (las tablaturas numéricas existentes son del diatónico, CADB);
-esta es la de Zapada y se dibuja siempre junto con el número de fila.
+esta es la de Zapada Studio y se dibuja siempre junto con el número de fila.
 
 Costo: la distancia entre botones en la mano (fila y altura en unidades de separación entre botones), sin penalizar la
 primera nota. Lógica pura, sin interfaz.
