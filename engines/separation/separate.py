@@ -499,7 +499,8 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
     config_path = MEGA_DIR / mega_others.MEGA_CONFIG_NAME
     download_models(reporter, [MEGA_MODEL_ID], MEGA_DIR)
     with reporter.step("check-memory"):
-        require_gpu_memory(vram_needed_mb("separate-others"))
+        require_gpu_memory(vram_needed_mb("separate-others", resource_budget.pick_mega_pass_size(
+            free_vram_mb() if uses_gpu() else None)))
     from mega_model import MegaModel, read_head_names
     head_names = read_head_names(config_path)
     reporter.device("separate-others", device_label())
@@ -509,8 +510,7 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
     th = curation.Thresholds()
     heads: dict[str, curation.Head] = {}
     other_input_db = SILENCE_DBFS
-    pass_size = mega_others.pick_pass_size(free_vram_mb() if uses_gpu() else None,
-                                           vram_needed_mb("separate-others") + resource_budget.VRAM_MARGIN_MB)
+    pass_size = resource_budget.pick_mega_pass_size(free_vram_mb() if uses_gpu() else None)
     passes_total = sum(len(chunked(names, pass_size)) for _, names in sources.values())
     started = time.perf_counter()
     with VramPeak() as vram:
