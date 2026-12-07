@@ -72,6 +72,7 @@ Los comandos son para Ubuntu; en otra distribución los paquetes tienen nombres 
    | --- | --- | --- |
    | `engines/transkun` | Audio de piano a MIDI | `cd engines/transkun && uv sync` (sin GPU NVIDIA: `scripts/build-transkun-cpu.sh`) |
    | `engines/pitch` | Notas de una pista separada (SwiftF0 y Basic Pitch) | `cd engines/pitch && uv sync` |
+   | `engines/yourmt3` | Notas del violín y la viola (YourMT3) | `cd engines/yourmt3 && uv sync` (los pesos se bajan en el primer uso) |
    | `engines/omr` | Partituras: lectura óptica y partitura borrador | `cd engines/omr && uv sync`, Audiveris 5.11 en `engines/omr/vendor/audiveris` y `engines/omr/install-tessdata.sh` (ver [docs/omr.md](docs/omr.md)); MuseScore 4 para el PDF |
    | `engines/separation` | Separación de instrumentos y detección del modo | Entorno propio con `audio-separator[gpu]==0.47.1`, `einops`, `beartype`, `rotary-embedding-torch` y `PoPE-pytorch`, otro con `transformers` para CLAP; ver abajo |
    | `engines/lyrics` | Letra de la voz principal | Entorno propio con `whisperx==3.8.6`; ver abajo |
