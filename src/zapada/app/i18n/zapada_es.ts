@@ -422,127 +422,137 @@
         <translation>Transcripción de piano y de guitarra, código y los pesos 2.0 incluidos</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="104"/>
+        <location filename="../credits.py" line="100"/>
+        <source>Notes of violin and viola, code included in the engine</source>
+        <translation>Notas de violín y viola, código incluido en el motor</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="108"/>
         <source>Notes of a separated track, code and the included ONNX model</source>
         <translation>Notas de una pista separada, código y modelo ONNX incluido</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="106"/>
-        <source>Notes of voices, bass, brass and bowed strings, code and ONNX model</source>
-        <translation>Notas de voces, bajo, metales y cuerdas frotadas, código y modelo ONNX</translation>
+        <location filename="../credits.py" line="110"/>
+        <source>Notes of voices, bass, brass, cello and double bass, code and ONNX model</source>
+        <translation>Notas de voces, bajo, metales, violonchelo y contrabajo, código y modelo ONNX</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="113"/>
+        <location filename="../credits.py" line="117"/>
         <source>BS-RoFormer code included in the separation engine</source>
         <translation>Código de BS-RoFormer incluido en el motor de separación</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="133"/>
+        <location filename="../credits.py" line="137"/>
         <source>Beat tracking, code and published weights</source>
         <translation>Detección de pulsos, código y pesos publicados</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="138"/>
+        <location filename="../credits.py" line="142"/>
         <source>6 stem separation; the original repository is no longer online</source>
         <translation>Separación en 6 pistas; el repositorio original ya no está en línea</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="141"/>
+        <location filename="../credits.py" line="145"/>
         <source>Lead and backing vocals</source>
         <translation>Voz principal y coros</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="145"/>
+        <location filename="../credits.py" line="149"/>
         <source>6 drum pieces; the original repository is no longer online</source>
         <translation>6 piezas de batería; el repositorio original ya no está en línea</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="149"/>
+        <location filename="../credits.py" line="153"/>
         <source>Instruments inside &quot;other&quot;</source>
         <translation>Instrumentos dentro de &quot;otros&quot;</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="152"/>
+        <location filename="../credits.py" line="156"/>
         <source>Mode detection</source>
         <translation>Detección del modo</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="154"/>
+        <location filename="../credits.py" line="158"/>
         <source>Lyrics</source>
         <translation>Letra</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="158"/>
+        <location filename="../credits.py" line="162"/>
         <source>Voice activity in WhisperX</source>
         <translation>Actividad de voz en WhisperX</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="181"/>
+        <location filename="../credits.py" line="165"/>
+        <source>Notes of bowed strings</source>
+        <translation>Notas de las cuerdas frotadas</translation>
+    </message>
+    <message>
+        <location filename="../credits.py" line="198"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>Soundfont General MIDI para los instrumentos sin muestras</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="183"/>
+        <location filename="../credits.py" line="200"/>
         <source>System soundfont, used if GeneralUser GS is not installed</source>
         <translation>Soundfont del sistema, se usa si GeneralUser GS no está instalado</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="185"/>
+        <location filename="../credits.py" line="202"/>
         <source>Orchestral instruments</source>
         <translation>Instrumentos de orquesta</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="187"/>
+        <location filename="../credits.py" line="204"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
         <translation>Arpa, clave, flauta dulce, xilófono y vibráfono</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="189"/>
+        <location filename="../credits.py" line="206"/>
         <source>Drums and percussion</source>
         <translation>Batería y percusión</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="191"/>
+        <location filename="../credits.py" line="208"/>
         <source>Saxophones</source>
         <translation>Saxofones</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="194"/>
+        <location filename="../credits.py" line="211"/>
         <source>Electric basses</source>
         <translation>Bajos eléctricos</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="196"/>
+        <location filename="../credits.py" line="213"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>Guitarras, mandolina y bouzouki</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="198"/>
+        <location filename="../credits.py" line="215"/>
         <source>Synthesizer</source>
         <translation>Sintetizador</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="200"/>
+        <location filename="../credits.py" line="217"/>
         <source>Double bass</source>
         <translation>Contrabajo</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="204"/>
+        <location filename="../credits.py" line="221"/>
         <source>Drawn for Zapada</source>
         <translation>Dibujados para Zapada</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="210"/>
+        <location filename="../credits.py" line="227"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>Consultados para comprobar la disposición del bandoneón</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="212"/>
+        <location filename="../credits.py" line="229"/>
         <source>Drum note numbers</source>
         <translation>Números de nota de la batería</translation>
     </message>
     <message>
-        <location filename="../credits.py" line="215"/>
+        <location filename="../credits.py" line="232"/>
         <source>Written for Zapada, to be reviewed by a musician</source>
         <translation>Escritos para Zapada, a revisar con un músico</translation>
     </message>

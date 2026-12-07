@@ -7,8 +7,8 @@ por pista"), con su origen: la pista de stems.json, las piezas de la batería o 
 
 - Batería (`drum-kit`): golpes por pieza sobre las 6 pistas de DrumSep, en este proceso (zapada.drum_hits).
 - Con altura: el motor de la familia de la ficha (`track_notes.transcription_engine`: SwiftF0 más su segmentación,
-  Basic Pitch o Transkun), cada uno en su propio entorno (engines/pitch o engines/transkun, un subproceso cuyos
-  eventos de progreso se reenvían); acá se descartan las notas fuera del rango de la ficha, se deja una sola voz en
+  Basic Pitch, Transkun o YourMT3), cada uno en su propio entorno (engines/pitch, engines/transkun o engines/yourmt3,
+  un subproceso cuyos eventos de progreso se reenvían); acá se descartan las notas fuera del rango de la ficha, se deja una sola voz en
   los monofónicos y la amplitud pasa a intensidad MIDI. Las voces suman la curva de altura continua (TRN-05).
   Antes pasa el umbral de presencia (zapada.note_presence, TRN-07): las notas donde la pista no suena, las que son
   eco de otra pista (los coros de la voz principal, una unidad curada de su pista madre Otros) y las que son ruido o
@@ -47,8 +47,9 @@ from zapada.note_presence import (BLEED_BELOW_DB, BLEED_SOURCES, MOTHER_BLEED_BE
 from zapada.notes_io import MAX_PITCH, MIN_PITCH
 from zapada.pitch_curve import limit_curve
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
+from zapada.section_polyphony import is_section
 from zapada.track_notes import (CHOICE_USER, DRUM_HITS, DRUM_KIT, DRUM_TRACK, INSTRUMENT_CHOICES, MONOPHONIC, ORIGIN_CURATED_UNIT, ORIGIN_DRUM_PIECES,
-                                ORIGIN_STEM, STAGE_ID, SWIFT_F0, TRANSKUN, available_engines, can_be_section,
+                                ORIGIN_STEM, STAGE_ID, SWIFT_F0, TRANSKUN, YOURMT3, available_engines, can_be_section,
                                 candidates_file, is_curated_unit,
                                 is_drum_track, read_tracks_manifest, record_track, track_midi_file, track_notes_file,
                                 section_mode, track_source, transcription_engine, transcription_family,
@@ -60,7 +61,9 @@ DRUM_ENGINE_VERSION = "2"
 MAX_VELOCITY = 127
 PITCH_ENGINE_DIR = Path(__file__).resolve().parents[2] / "engines" / "pitch"
 TRANSKUN_ENGINE_DIR = Path(__file__).resolve().parents[2] / "engines" / "transkun"
+YOURMT3_ENGINE_DIR = Path(__file__).resolve().parents[2] / "engines" / "yourmt3"
 SOURCE_DIR = Path(__file__).resolve().parents[1]
+EVENTS_ENGINE_DIRS = {TRANSKUN: TRANSKUN_ENGINE_DIR, YOURMT3: YOURMT3_ENGINE_DIR}
 ENGINE_DETAIL_LINES = 20
 
 
@@ -102,10 +105,11 @@ def events_to_notes(events: list[dict]) -> list[dict]:
 
 
 def engine_command(request: EngineRequest) -> tuple[Path, list[str]]:
-    """La carpeta del motor y la orden que lo corre: Transkun con engines/transkun/transcribe_events.py; Basic Pitch
-    y SwiftF0 con engines/pitch/transcribe_pitch.py, que recibe el motor, el rango y si va la curva."""
-    if request.engine == TRANSKUN:
-        directory, script, options = TRANSKUN_ENGINE_DIR, "transcribe_events.py", []
+    """La carpeta del motor y la orden que lo corre: Transkun y YourMT3 con su transcribe_events.py (engines/transkun,
+    engines/yourmt3); Basic Pitch y SwiftF0 con engines/pitch/transcribe_pitch.py, que recibe el motor, el rango y si
+    va la curva."""
+    if request.engine in EVENTS_ENGINE_DIRS:
+        directory, script, options = EVENTS_ENGINE_DIRS[request.engine], "transcribe_events.py", []
     else:
         directory, script = PITCH_ENGINE_DIR, "transcribe_pitch.py"
         options = ["--engine", request.engine] + (["--curve"] if request.has_curve else [])
@@ -273,9 +277,11 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
                      note_engine: NoteEngine = run_note_engine, engine: str | None = None,
                      instrument_choice: str = CHOICE_USER) -> dict:
     """Transcribe la pista con el motor pedido (o el recomendado), guarda sus candidatos, deja activas las notas que
-    se ven con la sensibilidad de la pista, escribe su entrada en tracks.json y la devuelve. `instrument_choice` es
-    `user` si la persona eligió la ficha o `suggested` si es la sugerencia automática; queda en la entrada para que
-    el menú Parte sepa si una sugerencia nueva la reemplaza."""
+    se ven con la sensibilidad de la pista, escribe su entrada en tracks.json y la devuelve. Una cabeza curada de
+    cuerdas frotadas que va con YourMT3 se mide antes con el chequeo de sección de SwiftF0 (--section-check): YourMT3 no separa las voces de una
+    sección (docs/app.md, "YourMT3 en las cuerdas frotadas"), así que si lo es se queda con Basic Pitch.
+    `instrument_choice` es `user` si la persona eligió la ficha o `suggested` si es la sugerencia automática; queda
+    en la entrada para que el menú Parte sepa si una sugerencia nueva la reemplaza."""
     started = time.monotonic()
     reporter.plan(build_plan(instrument_id == DRUM_KIT))
     with reporter.step("check-track"):
@@ -297,14 +303,23 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
             record_track(paths, track, entry)
         return entry
     has_curve = instrument.family == "voice" and mode == MONOPHONIC
-    checks_section = can_be_section(instrument, track) and engine != TRANSKUN and requested != SWIFT_F0
+    is_candidate_section = can_be_section(instrument, track)
+    checks_section = is_candidate_section and engine not in EVENTS_ENGINE_DIRS and requested != SWIFT_F0
+    polyphony = previous.get("polyphony")
+    raw = None
     with tempfile.TemporaryDirectory(prefix="zapada-notes-") as scratch:
-        raw = note_engine(EngineRequest(engine, stem_files[track], Path(scratch) / "events.json",
-                                        instrument.range_low, instrument.range_high, has_curve, checks_section),
-                          reporter)
-    polyphony = raw.get("polyphony") if checks_section else previous.get("polyphony")
-    if checks_section:
-        engine = str(raw["engine"])
+        if is_candidate_section and engine == YOURMT3 and requested is None:
+            check = note_engine(EngineRequest(SWIFT_F0, stem_files[track], Path(scratch) / "section.json",
+                                              instrument.range_low, instrument.range_high, False, True), reporter)
+            polyphony = check["polyphony"]
+            if is_section(polyphony):
+                raw, engine = check, str(check["engine"])
+        if raw is None:
+            raw = note_engine(EngineRequest(engine, stem_files[track], Path(scratch) / "events.json",
+                                            instrument.range_low, instrument.range_high, has_curve, checks_section),
+                              reporter)
+            if checks_section:
+                polyphony, engine = raw.get("polyphony"), str(raw["engine"])
     mode = section_mode(mode, polyphony, engine)
     # Sin motor pedido, el que eligió la medida es el recomendado de la pista; con uno pedido sigue el de antes.
     recommended = engine if requested is None else previous.get("recommended_engine") or transcription_engine(instrument)
@@ -350,7 +365,7 @@ def main(arguments: list[str]) -> int:
     parser.add_argument("--track", required=True,
                         help="pista de stems.json (bass, lead_vocals, snare...), drums o una unidad curada (other/saxophone)")
     parser.add_argument("--instrument", required=True, help="id de la ficha de instrumento")
-    parser.add_argument("--engine", help="otro motor que el recomendado de la ficha (swift-f0, basic-pitch, transkun)")
+    parser.add_argument("--engine", help="otro motor que el recomendado de la ficha (swift-f0, basic-pitch, transkun, yourmt3)")
     parser.add_argument("--instrument-choice", choices=INSTRUMENT_CHOICES, default=CHOICE_USER,
                         help="quién eligió la ficha: user (a propósito, por omisión) o suggested (la sugerencia automática)")
     options = parser.parse_args(arguments)

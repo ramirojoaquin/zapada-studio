@@ -73,12 +73,12 @@ GPU_STEP_COSTS: dict[str, StepCost] = {
     "separate-stems": StepCost(vram_mb=2600, ram_mb=4400),
     "separate-vocals": StepCost(vram_mb=3300, ram_mb=2600),
     "separate-drums": StepCost(vram_mb=1300, ram_mb=3000),
-    "transcribe-tracks": StepCost(vram_mb=1600, ram_mb=2200),
+    "transcribe-tracks": StepCost(vram_mb=1800, ram_mb=3000),
     "separate-others": StepCost(vram_mb=2200, ram_mb=4600),
     "lyrics": StepCost(vram_mb=3800, ram_mb=4500),
     "transcribe-audio": StepCost(vram_mb=1600, ram_mb=2200),
     "transcribe-piano-stem": StepCost(vram_mb=1600, ram_mb=2200),
-    "transcribe-track": StepCost(vram_mb=1600, ram_mb=2200),
+    "transcribe-track": StepCost(vram_mb=1800, ram_mb=3000),
 }
 # VRAM que se pide a un paso de IA que no figura arriba.
 NEEDED_VRAM_FALLBACK_MB = 4200
@@ -87,8 +87,8 @@ CPU_STEP_COST = StepCost(ram_mb=1500, cores=CORES_PER_CPU_JOB)
 # Un paso de IA que corre en CPU: sus hilos (device.cpu_thread_count) y la RAM medida en CPU (docs/app.md).
 # RAM pico medida de cada paso de IA con ZAPADA_DEVICE=cpu (excerpt de 60 s)
 CPU_AI_STEP_RAM_MB: dict[str, int] = {
-    "detect-mode": 1400, "separate-stems": 2700, "separate-vocals": 3300, "separate-drums": 3300, "transcribe-tracks": 1800, "separate-others": 3200,
-    "lyrics": 5800, "transcribe-audio": 1800, "transcribe-piano-stem": 1800, "transcribe-track": 1800,
+    "detect-mode": 1400, "separate-stems": 2700, "separate-vocals": 3300, "separate-drums": 3300, "transcribe-tracks": 3000, "separate-others": 3200,
+    "lyrics": 5800, "transcribe-audio": 1800, "transcribe-piano-stem": 1800, "transcribe-track": 3000,
 }
 DEFAULT_CPU_AI_RAM_MB = 4000
 

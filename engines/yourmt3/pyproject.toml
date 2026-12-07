@@ -1,0 +1,16 @@
+[project]
+name = "zapada-yourmt3"
+version = "0.1.0"
+description = "Motor de transcripcion de audio a notas (YourMT3, YPTF.MoE+Multi noPS) aislado en su propio entorno"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch",
+    "torchaudio",
+    "pytorch-lightning>=2.6.6",
+    "transformers==4.45.1",
+    "numpy==1.26.4",
+    "einops>=0.8.2",
+    "mido>=1.3.3",
+    "packaging>=26.4",
+    "soundfile>=0.14.0",
+]
