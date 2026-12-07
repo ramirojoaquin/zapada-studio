@@ -58,10 +58,11 @@ def make_queue(monkeypatch, tmp_path: Path, failures: int) -> tuple[JobQueue, Pa
                                          failures=failures, raw=RAW_TORCH_TEXT), encoding="utf-8")
     engine.chmod(engine.stat().st_mode | stat.S_IXUSR)
     monkeypatch.setattr(jobs_module, "RUN_SCRIPT", engine)
+    monkeypatch.setattr(jobs_module, "USAGE_SAMPLE_MILLISECONDS", 100)
     recorded: list = []
     queue = JobQueue(parallel_setting=lambda: budget.ParallelSetting(budget.AUTOMATIC),
                      read_machine=lambda: budget.Machine(24000, 32000, 12),
-                     read_step_usage=lambda pid: (1000, 1000),
+                     has_gpu=lambda: True, read_step_usage=lambda pid: (1000, 1000),
                      record_peak=lambda *arguments: recorded.append(arguments))
     return queue, counter, recorded
 
