@@ -278,7 +278,7 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
                      instrument_choice: str = CHOICE_USER) -> dict:
     """Transcribe la pista con el motor pedido (o el recomendado), guarda sus candidatos, deja activas las notas que
     se ven con la sensibilidad de la pista, escribe su entrada en tracks.json y la devuelve. Una cabeza curada de
-    cuerdas frotadas que va con YourMT3 se mide antes con el motor de Basic Pitch: YourMT3 no separa las voces de una
+    cuerdas frotadas que va con YourMT3 se mide antes con el chequeo de sección de SwiftF0 (--section-check): YourMT3 no separa las voces de una
     sección (docs/app.md, "YourMT3 en las cuerdas frotadas"), así que si lo es se queda con Basic Pitch.
     `instrument_choice` es `user` si la persona eligió la ficha o `suggested` si es la sugerencia automática; queda
     en la entrada para que el menú Parte sepa si una sugerencia nueva la reemplaza."""

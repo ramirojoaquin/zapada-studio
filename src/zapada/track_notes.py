@@ -51,7 +51,7 @@ TRANSKUN = "transkun"
 YOURMT3 = "yourmt3"
 # El motor de cada familia de transcripción, elegido por la medición de docs/app.md ("Calidad de la transcripción
 # por familia"): SwiftF0 más su segmentación gana en la voz, el bajo y los metales; YourMT3 gana en las cuerdas
-# frotadas (violín, viola y violonchelo; el contrabajo sigue con SwiftF0, que le saca 0,852 contra 0,669). La guitarra
+# frotadas (violín y viola; el violonchelo y el contrabajo siguen con SwiftF0: el contrabajo le saca 0,852 contra 0,669). La guitarra
 # va con Basic Pitch más el umbral de presencia: Transkun, un modelo de piano, ganaba en la guitarra limpia de
 # Guitar-TECHS pero sobre la guitarra separada y distorsionada de una obra real cubre el 5 % de lo que suena
 # ("Umbral de presencia (TRN-07)"). Las maderas (la flauta sale una octava abajo con SwiftF0), la armónica (sin medir)
