@@ -9,6 +9,8 @@ Cada visor lee la parte en una ficha de su familia:
 - Pistones (`valves`) y Vara (`slide`): los metales, por serie de armónicos (`instruments.brass`).
 - Armónica (`harmonica`): agujero, soplar (`4`) o aspirar (`-4`) y bendas, en la tonalidad sugerida o elegida.
 - Bandoneón (`bandoneon`): botón, mano y sentido del fuelle por camino de menor costo (`instruments.bandoneon`).
+- Acordeón de botones (`button-accordion`): fila y botón del sistema C o B por camino de menor distancia de mano
+  (`instruments.button_accordion`).
 
 Los vientos tocan una nota a la vez: de una parte con acordes queda la más aguda de cada ataque (la melodía), cortada
 donde empieza la siguiente. El bandoneón toca acordes con las 2 manos y lee todas las notas. Antes de digitar, cada
@@ -23,9 +25,10 @@ from functools import cache, lru_cache
 import numpy as np
 
 from zapada.curated_tracks import HEAD_INSTRUMENTS
-from zapada.instruments import bandoneon, brass, harmonica, woodwind
+from zapada.instruments import bandoneon, brass, button_accordion, harmonica, woodwind
 from zapada.instruments.bandoneon import BandoneonChoice
 from zapada.instruments.brass import BrassFingering
+from zapada.instruments.button_accordion import AccordionButton
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.fingering_tables import WoodwindFingering
 from zapada.instruments.harmonica import HarmonicaOption
@@ -37,17 +40,27 @@ VALVES_VIEWER = "valves"
 SLIDE_VIEWER = "slide"
 HARMONICA_VIEWER = "harmonica"
 BANDONEON_VIEWER = "bandoneon"
-FINGERING_VIEWERS = (WOODWIND_VIEWER, VALVES_VIEWER, SLIDE_VIEWER, HARMONICA_VIEWER, BANDONEON_VIEWER)
+BUTTON_ACCORDION_VIEWER = "button-accordion"
+FINGERING_VIEWERS = (WOODWIND_VIEWER, VALVES_VIEWER, SLIDE_VIEWER, HARMONICA_VIEWER, BANDONEON_VIEWER,
+                     BUTTON_ACCORDION_VIEWER)
+# Visores que tocan acordes y encienden todos los botones que suenan, con su tablatura de botones y sus anillos.
+BUTTON_VIEWERS = (BANDONEON_VIEWER, BUTTON_ACCORDION_VIEWER)
 # Ficha con la que lee cada visor una parte que no es de su familia (VIS-15: la trompeta en Sib por omisión).
 DEFAULT_INSTRUMENT = {VALVES_VIEWER: "trumpet-bb", SLIDE_VIEWER: "trombone-tenor",
-                      HARMONICA_VIEWER: "diatonic-harmonica", BANDONEON_VIEWER: "bandoneon"}
+                      HARMONICA_VIEWER: "diatonic-harmonica", BANDONEON_VIEWER: "bandoneon",
+                      BUTTON_ACCORDION_VIEWER: "button-accordion"}
 SAXOPHONES = HEAD_INSTRUMENTS["saxophone"]
 BANDONEON_LAYOUT = "bandoneon_142"
+BUTTON_ACCORDION_INSTRUMENT = "button-accordion"
 ONSET_TOLERANCE_SECONDS = 0.03
 # Opciones que se guardan por obra en view.json (`stage.viewer_options`).
 OPTION_INSTRUMENT = "instrument"
 OPTION_PITCH = "pitch"
 OPTION_KEY = "key"
+OPTION_SYSTEM = "system"
+OPTION_ROWS = "rows"
+OPTION_RINGS = "rings"
+RINGS_ON = "on"
 PITCH_WRITTEN = "written"
 PITCH_CONCERT = "concert"
 PITCH_MODES = (PITCH_WRITTEN, PITCH_CONCERT)
@@ -118,6 +131,29 @@ class BandoneonStep:
 
     notes: tuple[BandoneonNote, ...]
     direction: str
+
+    @property
+    def is_covered(self) -> bool:
+        return bool(self.notes)
+
+
+@dataclass(frozen=True)
+class ButtonAccordionNote:
+    """Una nota del acordeón de botones: la altura que suena, la que se toca (dentro del rango), el botón elegido y
+    los otros botones que la dan (vacío con 3 filas)."""
+
+    sounding: int
+    shown: int
+    octaves: int
+    button: AccordionButton
+    alternatives: tuple[AccordionButton, ...]
+
+
+@dataclass(frozen=True)
+class ButtonAccordionStep:
+    """Un ataque del acordeón de botones (una nota o un acorde)."""
+
+    notes: tuple[ButtonAccordionNote, ...]
 
     @property
     def is_covered(self) -> bool:
@@ -202,6 +238,8 @@ def viewer_instruments(viewer: str) -> tuple[Instrument, ...]:
         return catalog.by_family("harmonica")
     if viewer == BANDONEON_VIEWER:
         return tuple(instrument for instrument in catalog.instruments if is_bandoneon(instrument))
+    if viewer == BUTTON_ACCORDION_VIEWER:
+        return (catalog.get(BUTTON_ACCORDION_INSTRUMENT),)
     raise ValueError(f"visor de digitación desconocido: {viewer!r}")
 
 
@@ -389,13 +427,13 @@ def _onset_groups(starts: np.ndarray) -> list[np.ndarray]:
     return np.split(order, np.flatnonzero(is_new)[1:])
 
 
-def build_bandoneon_line(starts, ends, pitches, instrument: Instrument, transpose: int = 0) -> FingeringLine:
-    """Todas las notas de la parte (con acordes) en el bandoneón: botón, mano y sentido de cada una con el camino de
-    menor costo, y el sentido del fuelle de cada ataque (el de la mayoría de sus notas)."""
+def _chord_events(starts, ends, pitches, instrument: Instrument, transpose: int, is_playable):
+    """Los ataques de la parte con todas sus notas (acordes incluidos) ya dentro del rango de la ficha y de lo que
+    el instrumento toca (`is_playable(altura)`): ((inicio, fin, [(posición, suena, se toca, octavas)]), ...), las
+    octavas corridas y cuántas notas quedaron sin botón."""
     starts = np.asarray(starts, dtype=np.float64)
     ends = np.asarray(ends, dtype=np.float64)
     pitches = np.asarray(pitches, dtype=np.int32)
-    existing = bandoneon_pitches()
     events: list[tuple[float, float, list[tuple[int, int, int, int]]]] = []
     octaves: list[int] = []
     uncovered = 0
@@ -407,7 +445,7 @@ def build_bandoneon_line(starts, ends, pitches, instrument: Instrument, transpos
             shown, shifted, fits = _fit(sounding, instrument.range_low, instrument.range_high)
             if shown in seen:
                 continue
-            if not fits or shown not in existing:
+            if not fits or not is_playable(shown):
                 uncovered += 1
                 continue
             seen.add(shown)
@@ -415,13 +453,15 @@ def build_bandoneon_line(starts, ends, pitches, instrument: Instrument, transpos
             octaves.append(shifted)
         if notes:
             events.append((float(starts[group].min()), float(ends[group].max()), notes))
-    choices = iter(bandoneon.assign_bandoneon([shown for _, _, notes in events for _, _, shown, _ in notes]))
-    steps, note_starts, note_ends, note_steps = [], [], [], []
+    return events, octaves, uncovered
+
+
+def _chord_line(starts, ends, events, steps, octaves, uncovered) -> FingeringLine:
+    """La línea de un instrumento de acordes: un paso por ataque y los inicios y fines de cada nota."""
+    starts = np.asarray(starts, dtype=np.float64)
+    ends = np.asarray(ends, dtype=np.float64)
+    note_starts, note_ends, note_steps = [], [], []
     for step_index, (_, _, notes) in enumerate(events):
-        step_notes = tuple(BandoneonNote(sounding, shown, shifted, next(choices))
-                           for _, sounding, shown, shifted in notes)
-        directions = Counter(note.choice.chosen.direction for note in step_notes)
-        steps.append(BandoneonStep(step_notes, directions.most_common(1)[0][0]))
         for position, _, _, _ in notes:
             note_starts.append(starts[position])
             note_ends.append(ends[position])
@@ -430,6 +470,39 @@ def build_bandoneon_line(starts, ends, pitches, instrument: Instrument, transpos
                          np.array([end for _, end, _ in events], dtype=np.float64), tuple(steps),
                          most_common_shift(octaves), uncovered, np.array(note_starts, dtype=np.float64),
                          np.array(note_ends, dtype=np.float64), np.array(note_steps, dtype=np.int32))
+
+
+def build_bandoneon_line(starts, ends, pitches, instrument: Instrument, transpose: int = 0) -> FingeringLine:
+    """Todas las notas de la parte (con acordes) en el bandoneón: botón, mano y sentido de cada una con el camino de
+    menor costo, y el sentido del fuelle de cada ataque (el de la mayoría de sus notas)."""
+    existing = bandoneon_pitches()
+    events, octaves, uncovered = _chord_events(starts, ends, pitches, instrument, transpose, existing.__contains__)
+    choices = iter(bandoneon.assign_bandoneon([shown for _, _, notes in events for _, _, shown, _ in notes]))
+    steps = []
+    for _, _, notes in events:
+        step_notes = tuple(BandoneonNote(sounding, shown, shifted, next(choices))
+                           for _, sounding, shown, shifted in notes)
+        directions = Counter(note.choice.chosen.direction for note in step_notes)
+        steps.append(BandoneonStep(step_notes, directions.most_common(1)[0][0]))
+    return _chord_line(starts, ends, events, steps, octaves, uncovered)
+
+
+def build_button_accordion_line(starts, ends, pitches, instrument: Instrument, system: str, row_count: int,
+                                transpose: int = 0) -> FingeringLine:
+    """Todas las notas de la parte (con acordes) en el acordeón de botones del sistema y las filas dados: botón de
+    cada nota con el camino de menor distancia de mano."""
+    pitch_range = range(button_accordion.LOWEST_MIDI, button_accordion.HIGHEST_MIDI + 1)
+    events, octaves, uncovered = _chord_events(starts, ends, pitches, instrument, transpose, pitch_range.__contains__)
+    choices = iter(button_accordion.assign_buttons(
+        [shown for _, _, notes in events for _, _, shown, _ in notes], system, row_count))
+    steps = []
+    for _, _, notes in events:
+        step_notes = []
+        for _, sounding, shown, shifted in notes:
+            button, alternatives = next(choices)
+            step_notes.append(ButtonAccordionNote(sounding, shown, shifted, button, alternatives))
+        steps.append(ButtonAccordionStep(tuple(step_notes)))
+    return _chord_line(starts, ends, events, steps, octaves, uncovered)
 
 
 def sounding_melody(starts, ends, pitches, transpose: int = 0) -> np.ndarray:

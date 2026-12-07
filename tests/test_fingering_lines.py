@@ -5,8 +5,8 @@ import numpy as np
 import pytest
 
 from zapada.app.fingering_lines import (
-    BANDONEON_VIEWER, FINGERING_VIEWERS, HARMONICA_VIEWER, SLIDE_VIEWER, VALVES_VIEWER, WOODWIND_VIEWER,
-    build_bandoneon_line, build_brass_line, build_harmonica_line, build_woodwind_line, fingering_viewer_for,
+    BANDONEON_VIEWER, BUTTON_ACCORDION_VIEWER, FINGERING_VIEWERS, HARMONICA_VIEWER, SLIDE_VIEWER, VALVES_VIEWER, WOODWIND_VIEWER,
+    build_bandoneon_line, build_brass_line, build_button_accordion_line, build_harmonica_line, build_woodwind_line, fingering_viewer_for,
     melody_notes, resolve_instrument, suggest_key, viewer_instruments,
 )
 from zapada.instruments.bandoneon import DIRECTION_CLOSE, DIRECTION_OPEN
@@ -151,6 +151,8 @@ def test_cada_madera_y_metal_del_catalogo_tiene_su_visor():
             assert viewer == (SLIDE_VIEWER if instrument.slide_positions else VALVES_VIEWER), instrument.id
         elif instrument.id == "bandoneon":
             assert viewer == BANDONEON_VIEWER
+        elif instrument.id == "button-accordion":
+            assert viewer == BUTTON_ACCORDION_VIEWER
         else:
             assert viewer is None, instrument.id
     assert all(viewer_instruments(viewer) for viewer in FINGERING_VIEWERS)
@@ -165,6 +167,8 @@ def test_cada_ficha_lee_todo_su_rango_sin_error(viewer):
         starts = np.arange(len(pitches), dtype=np.float64)
         if viewer == HARMONICA_VIEWER:
             line = build_harmonica_line(starts, starts + 0.5, pitches, instrument, "C")
+        elif viewer == BUTTON_ACCORDION_VIEWER:
+            line = build_button_accordion_line(starts, starts + 0.5, pitches, instrument, "C", 5)
         else:
             line = builders[viewer](starts, starts + 0.5, pitches, instrument)
         assert len(line) and line.uncovered < len(pitches), instrument.id
@@ -185,3 +189,25 @@ def test_el_saxo_se_sugiere_por_registro_y_se_puede_cambiar():
     assert resolve_instrument(SLIDE_VIEWER, "trumpet-bb", "", low_melody).instrument.id == "trombone-tenor"
     assert resolve_instrument(HARMONICA_VIEWER, "piano", "chromatic-harmonica-16",
                               low_melody).instrument.id == "chromatic-harmonica-16"
+
+
+def test_el_acordeon_de_botones_elige_un_boton_por_nota_y_lee_los_acordes():
+    """VIS-27: cada nota del acorde tiene su botón; con 3 filas no hay alternativas y con 5 la nota repetida las trae."""
+    instrument = CATALOG.get("button-accordion")
+    starts = np.array([0.0, 0.0, 1.0])
+    ends = np.array([0.8, 0.8, 1.8])
+    pitches = np.array([parse_note("C4"), parse_note("E4"), parse_note("G4")], dtype=np.int32)
+    five = build_button_accordion_line(starts, ends, pitches, instrument, "C", 5)
+    assert len(five.steps) == 2 and len(five.steps[0].notes) == 2
+    assert [note.shown for note in five.steps[0].notes] == [parse_note("C4"), parse_note("E4")]
+    assert five.note_starts.tolist() == [0.0, 0.0, 1.0] and five.uncovered == 0
+    three = build_button_accordion_line(starts, ends, pitches, instrument, "B", 3)
+    assert all(not note.alternatives for step in three.steps for note in step.notes)
+    assert all(note.button.midi == note.shown for step in three.steps for note in step.notes)
+
+
+def test_el_acordeon_de_botones_corre_la_octava_de_lo_que_no_entra():
+    instrument = CATALOG.get("button-accordion")
+    line = build_button_accordion_line(*notes("C2", "C4"), instrument, "C", 5)
+    first = line.steps[0].notes[0]
+    assert (first.sounding, first.shown, first.octaves, line.octave_shift) == (parse_note("C2"), parse_note("C4"), 2, 2)

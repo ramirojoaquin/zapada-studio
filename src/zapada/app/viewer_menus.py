@@ -21,7 +21,7 @@ from zapada.app.job_widgets import small_button
 from zapada.app.live_text import bind_text, bind_tooltip
 from zapada.app.track_visuals import instrument_icon, track_color, track_label
 from zapada.app.fingering_lines import (
-    BANDONEON_VIEWER, HARMONICA_VIEWER, SLIDE_VIEWER, VALVES_VIEWER, WOODWIND_VIEWER,
+    BANDONEON_VIEWER, BUTTON_ACCORDION_VIEWER, HARMONICA_VIEWER, SLIDE_VIEWER, VALVES_VIEWER, WOODWIND_VIEWER,
 )
 from zapada.app.viewer_catalog import (
     BASS_VIEWER, BOWED_VIEWER, DRUM_VIEWER, GUITAR_VIEWER, KARAOKE_VIEWER, PIANO_VIEWER, REASON_ALREADY_SHOWN,
@@ -46,6 +46,7 @@ VIEWER_LABELS = {
     SLIDE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Slide"),
     HARMONICA_VIEWER: lambda: QCoreApplication.translate("Viewers", "Harmonica"),
     BANDONEON_VIEWER: lambda: QCoreApplication.translate("Viewers", "Bandoneon"),
+    BUTTON_ACCORDION_VIEWER: lambda: QCoreApplication.translate("Viewers", "Button accordion"),
     DRUM_VIEWER: lambda: QCoreApplication.translate("Viewers", "Drums"),
     VOICE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Voice"),
     KARAOKE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Karaoke"),
@@ -56,7 +57,8 @@ VIEWER_INSTRUMENTS = {PIANO_VIEWER: ("piano", "keyboard"), STAFF_VIEWER: ("staff
                       UKULELE_VIEWER: (UKULELE_VIEWER, "fretted"), BOWED_VIEWER: (BOWED_VIEWER, "bowed"),
                       WOODWIND_VIEWER: ("alto-sax", "woodwind"), VALVES_VIEWER: ("trumpet-bb", "brass"),
                       SLIDE_VIEWER: ("trombone-tenor", "brass"), HARMONICA_VIEWER: ("diatonic-harmonica", "harmonica"),
-                      BANDONEON_VIEWER: ("bandoneon", "keyboard"), DRUM_VIEWER: ("drum-kit", "percussion"),
+                      BANDONEON_VIEWER: ("bandoneon", "keyboard"),
+                      BUTTON_ACCORDION_VIEWER: ("button-accordion", "keyboard"), DRUM_VIEWER: ("drum-kit", "percussion"),
                       VOICE_VIEWER: ("voice", "voice")}
 # Visores sin ficha de instrumento: su ícono es uno de la interfaz.
 VIEWER_ICON_NAMES = {KARAOKE_VIEWER: "ph.text-aa"}

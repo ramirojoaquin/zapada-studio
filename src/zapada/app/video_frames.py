@@ -207,7 +207,7 @@ def build_fingering_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFr
     built = build_fingering(viewer, notes.part_index(part), part.instrument, notes.plan.viewer_options.get(viewer, {}),
                             notes.plan.transpose, part_color(part))
     scene = OffscreenFingering(viewer)
-    scene.set_line(built.line, built.context)
+    scene.set_line(built.line, built.context, built.show_rings)
     return QuadFrame(scene)
 
 
