@@ -217,11 +217,13 @@ def test_the_models_directory_is_the_xdg_cache_unless_overridden(tmp_path, monke
     assert model_downloads.models_directory() == tmp_path / "mine"
 
 
-def test_the_manifest_lists_every_model_the_separation_engine_uses():
+def test_the_manifest_lists_every_model_the_engines_download():
     models = model_downloads.load_models()
-    assert set(models) == {"bs-roformer-sw", "bs-roformer-karaoke", "mdx23c-drumsep", "mvsep-mega-53"}
+    assert set(models) == {"bs-roformer-sw", "bs-roformer-karaoke", "mdx23c-drumsep", "mvsep-mega-53",
+                           "yourmt3-moe-multi"}
     for model in models.values():
-        assert model.license and model.origin.startswith("https://") and len(model.files) == 2
+        assert model.license and model.origin.startswith("https://")
+        assert len(model.files) == (1 if model.role == "transcription" else 2)
         for model_file in model.files:
             assert re.fullmatch(r"[0-9a-f]{64}", model_file.sha256)
             assert model_file.size > 0 and model_file.urls

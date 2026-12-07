@@ -98,6 +98,23 @@
           "urls": ["https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/download/v1.0.21/mvsep_mega_model_bs_roformer_53_stems.yaml"]
         }
       ]
+    },
+    {
+      "id": "yourmt3-moe-multi",
+      "name": "YourMT3+ YPTF.MoE+Multi (noPS)",
+      "role": "transcription",
+      "author": "Sungkyun Chang (mimbres) and The YourMT3 Authors",
+      "origin": "https://huggingface.co/mimbres/YourMT3",
+      "license": "Apache-2.0 (model card and Space); the GitHub repository is GPL-3.0",
+      "note": "Checkpoint of the Space mimbres/YourMT3, pinned to commit e45ebd70398682d54b7bb1901a5216e18f3b1824 of the model repository (2025-06-23). The sha256 is the LFS oid Hugging Face publishes for the file; the local name is distinct so it never collides with another last.ckpt.",
+      "files": [
+        {
+          "name": "yourmt3-moe-multi-nops.ckpt",
+          "sha256": "ae38e415c79efd5592dcb9b658cdb99ddb11d4c4e1eaa364cab04a052473fc25",
+          "size": 561544628,
+          "urls": ["https://huggingface.co/mimbres/YourMT3/resolve/e45ebd70398682d54b7bb1901a5216e18f3b1824/logs/2024/mc13_256_g4_all_v7_mt3f_sqr_rms_moe_wf4_n8k2_silu_rope_rp_b36_nops/checkpoints/last.ckpt"]
+        }
+      ]
     }
   ]
 }
