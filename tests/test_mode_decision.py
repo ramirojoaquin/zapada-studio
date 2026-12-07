@@ -9,8 +9,9 @@ from PySide6.QtCore import QSettings
 
 from zapada import pipeline
 from zapada.app.audio_preview import PREVIEW_SECONDS, centered_start
+from zapada.app.step_labels import stage_row_label
 from zapada.app.import_session import ImportSession, ModeQuestion, NewWorkRequest
-from zapada.app.jobs import JobQueue, JobStatus
+from zapada.app.jobs import JobQueue, JobStatus, StepStatus
 from zapada.app.mode_decision_dialog import detection_reason, mode_effect
 from zapada.app.pipeline_runner import PipelineRunner
 from zapada.app.settings import AppSettings
@@ -227,3 +228,38 @@ def test_a_retried_detection_waits_for_its_result_again(session):
     assert session.has_follow_up
     finish_detection(session, ModeChoice(MODE_ORCHESTRA, CHOSEN_BY_DETECTION))
     assert session.mode_question == ModeQuestion.COUNTDOWN
+
+
+def row_labels(session) -> list[str]:
+    return [row.label for row in session.rows()]
+
+
+def test_the_list_announces_the_whole_import_from_the_start(session):
+    assert session.expected_stages == pipeline.announced_steps(MODE_DETECT)
+    assert row_labels(session)[-2:] == [stage_row_label("transcribe-tracks"), stage_row_label("score")]
+    assert [row.status for row in session.rows()][-2:] == [StepStatus.PENDING] * 2
+
+
+def test_a_piano_decision_replaces_the_announcement_with_the_real_steps(session):
+    finish_detection(session, ModeChoice(MODE_PIANO_SOLO, CHOSEN_BY_DETECTION))
+    session.accept_detected_mode()
+    assert session.expected_stages == []
+    assert stages(session)[-2:] == ["transcribe-audio", "score"]
+    assert stage_row_label("transcribe-tracks") not in row_labels(session)
+
+
+def test_a_band_decision_replaces_the_announcement_with_the_separation_steps(session):
+    finish_detection(session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION))
+    session.accept_detected_mode()
+    assert "separate-stems" in stages(session)
+    assert set(session.expected_stages) == set(pipeline.announced_steps(MODE_BAND)) - set(stages(session))
+    assert "transcribe-tracks" in session.expected_stages
+
+
+def test_the_overall_bar_never_goes_backwards(session):
+    analyze = next(job for job in session.jobs if job.stage == "analyze")
+    analyze.status = JobStatus.DONE
+    before = session.overall_fraction()
+    finish_detection(session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION))
+    session.accept_detected_mode()
+    assert session.overall_fraction() >= before
