@@ -44,24 +44,27 @@ SECTION_FAMILIES = frozenset({"bowed", "woodwind", "brass"})
 POLYPHONIC_INSTRUMENTS = frozenset({"choir"})
 
 # Motores de notas (TRN-02, TRN-03). Cada uno corre en su entorno: Basic Pitch y SwiftF0 en engines/pitch (CPU),
-# Transkun en engines/transkun (GPU si hay, por eso ocupa el cupo de GPU de la cola).
+# Transkun en engines/transkun y YourMT3 en engines/yourmt3 (GPU si hay, por eso ocupan el cupo de GPU de la cola).
 BASIC_PITCH = "basic-pitch"
 SWIFT_F0 = "swift-f0"
 TRANSKUN = "transkun"
+YOURMT3 = "yourmt3"
 # El motor de cada familia de transcripción, elegido por la medición de docs/app.md ("Calidad de la transcripción
-# por familia"): SwiftF0 más su segmentación gana en la voz, el bajo, los metales y las cuerdas frotadas. La guitarra
+# por familia"): SwiftF0 más su segmentación gana en la voz, el bajo y los metales; YourMT3 gana en las cuerdas
+# frotadas (violín, viola y violonchelo; el contrabajo sigue con SwiftF0, que le saca 0,852 contra 0,669). La guitarra
 # va con Basic Pitch más el umbral de presencia: Transkun, un modelo de piano, ganaba en la guitarra limpia de
 # Guitar-TECHS pero sobre la guitarra separada y distorsionada de una obra real cubre el 5 % de lo que suena
 # ("Umbral de presencia (TRN-07)"). Las maderas (la flauta sale una octava abajo con SwiftF0), la armónica (sin medir)
 # y el resto siguen con Basic Pitch. Transkun queda solo para el piano, en su propia etapa (piano-stem).
-ENGINE_BY_FAMILY = {"voice": SWIFT_F0, "bass": SWIFT_F0, "brass": SWIFT_F0, "bowed": SWIFT_F0}
+ENGINE_BY_FAMILY = {"voice": SWIFT_F0, "bass": SWIFT_F0, "brass": SWIFT_F0, "bowed": YOURMT3}
 # Fichas que no siguen el motor de su familia. Los saxos son maderas, pero en URMP SwiftF0 les da nota F1 de 0,895
 # contra 0,772 de Basic Pitch (que parte las notas largas y suma armónicos): ver docs/app.md, "Vientos y violín de
-# una obra de funk".
+# una obra de funk". El contrabajo es de las cuerdas frotadas, pero YourMT3 le da 0,669 y SwiftF0 0,852 ("YourMT3 en
+# las cuerdas frotadas").
 SAXOPHONE_INSTRUMENTS = frozenset({"soprano-sax", "alto-sax", "tenor-sax", "baritone-sax"})
-ENGINE_BY_INSTRUMENT = dict.fromkeys(SAXOPHONE_INSTRUMENTS, SWIFT_F0)
+ENGINE_BY_INSTRUMENT = {**dict.fromkeys(SAXOPHONE_INSTRUMENTS, SWIFT_F0), "double-bass": SWIFT_F0}
 DEFAULT_ENGINE = BASIC_PITCH
-ENGINE_RESOURCES = {TRANSKUN: Resource.GPU}
+ENGINE_RESOURCES = {TRANSKUN: Resource.GPU, YOURMT3: Resource.GPU}
 
 
 # De dónde sale el audio de una pista transcripta (`origin.kind` en tracks.json): una pista de stems.json, las 6 piezas
@@ -156,12 +159,13 @@ def section_mode(mode: str, polyphony: float | None, engine: str) -> str:
 
 def available_engines(instrument: Instrument) -> list[str]:
     """Los motores que pueden transcribir una ficha (el "Motor" del visor de la parte): SwiftF0 sigue una sola
-    altura, así que solo en las monofónicas; Basic Pitch y Transkun en todas las que tienen altura. La batería y las
-    fichas sin modo no tienen."""
+    altura, así que solo en las monofónicas; YourMT3, entrenado en cuerdas frotadas, solo en esa familia; Basic Pitch y
+    Transkun en todas las que tienen altura. La batería y las fichas sin modo no tienen."""
     mode = transcription_mode(instrument)
     if mode is None or mode == DRUM_HITS:
         return []
-    return ([SWIFT_F0] if mode == MONOPHONIC else []) + [BASIC_PITCH, TRANSKUN]
+    return (([SWIFT_F0] if mode == MONOPHONIC else [])
+            + ([YOURMT3] if transcription_family(instrument) == "bowed" else []) + [BASIC_PITCH, TRANSKUN])
 
 
 def option_argument(arguments: list[str], option: str) -> str | None:
@@ -195,7 +199,7 @@ def requested_engine(arguments: list[str]) -> str | None:
 
 
 def transcription_resource(arguments: list[str]) -> Resource:
-    """Con qué compite en la cola un trabajo de transcribe-track: la GPU si va con Transkun, si no la CPU."""
+    """Con qué compite en la cola un trabajo de transcribe-track: la GPU si va con Transkun o YourMT3, si no la CPU."""
     return ENGINE_RESOURCES.get(requested_engine(arguments), Resource.CPU)
 
 

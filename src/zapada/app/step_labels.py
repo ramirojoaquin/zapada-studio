@@ -129,7 +129,7 @@ GROUP_LABELS = {
 PART_GROUP_PREFIX = "track:"
 PART_STEP_SEPARATOR = ":"
 # Motores de notas que nombra el evento subject (docs/formats.md): nombres propios, salvo los golpes de batería.
-ENGINE_NAMES = {"transkun": "Transkun", "swift-f0": "SwiftF0", "basic-pitch": "Basic Pitch"}
+ENGINE_NAMES = {"transkun": "Transkun", "swift-f0": "SwiftF0", "basic-pitch": "Basic Pitch", "yourmt3": "YourMT3"}
 DRUM_HITS_ENGINE = "drum-hits"
 
 # Títulos de los grupos de pasos (dicen lo que hizo el usuario): se guardan en inglés y se traducen al mostrarlos, así siguen el idioma vigente.

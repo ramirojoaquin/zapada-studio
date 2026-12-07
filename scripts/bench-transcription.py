@@ -1,7 +1,7 @@
 """Mide la transcripción por pista de la app (TRN-02, TRN-03) contra sets públicos con notas anotadas a mano.
 
 Cada pista pasa por lo mismo que en `./run.sh transcribe-track`: el motor de su ficha según la tabla de la app
-(`track_notes.transcription_engine`: SwiftF0, Basic Pitch o Transkun), por scripts/bench-pitch-worker.py, que usa las
+(`track_notes.transcription_engine`: SwiftF0, Basic Pitch o YourMT3), por scripts/bench-pitch-worker.py, que usa las
 funciones de cada motor, y después, en este proceso, las reglas de zapada.track_transcription (notas desde los
 eventos, rango de la ficha y una sola voz en los monofónicos). La ficha es la que elegiría el usuario: la del
 instrumento grabado o, si hay varias candidatas (voz, saxo), la que cubre más notas de la anotación.
@@ -14,9 +14,10 @@ En la guitarra mide además la cuerda y el traste que elige el visor Tablatura (
 notas anotadas, contra la cuerda en la que se tocaron (Guitar-TECHS anota cada cuerda en su canal MIDI).
 
 Los motores de CPU (SwiftF0 y Basic Pitch) corren en `--jobs` procesos con 1 hilo cada uno; Transkun (solo para comparar
-en la guitarra) en 1 solo proceso en la GPU, que toma el candado de `--gpu-lock` con `flock` si se lo da. Cada proceso carga su
+en la guitarra) y YourMT3 (las cuerdas frotadas) en 1 solo proceso en la GPU, que toma el candado de `--gpu-lock` con
+`flock` si se lo da. Cada proceso carga su
 modelo una sola vez. Para comparar (no cambia la app): `--engine basic-pitch`, `swift-f0` (solo monofónicos) o
-`transkun` (solo guitarra) pasan todas las pistas por ese motor.
+`transkun` (solo guitarra) o `yourmt3` (solo cuerdas frotadas) pasan todas las pistas por ese motor.
 
 Uso: PYTHONPATH=src .venv/bin/python scripts/bench-transcription.py <carpeta-de-sets> <salida.json>
      [--jobs N] [--limit N] [--datasets urmp,vocadito,...] [--match texto] [--engine app|...] [--gpu-lock archivo]
@@ -47,8 +48,8 @@ from zapada.device import physical_core_count
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.fretted import candidate_positions
 from zapada.instruments.model import Instrument
-from zapada.track_notes import (BASIC_PITCH, ENGINE_RESOURCES, MONOPHONIC, SWIFT_F0, TRANSKUN, transcription_engine,
-                                transcription_mode)
+from zapada.track_notes import (BASIC_PITCH, ENGINE_RESOURCES, MONOPHONIC, SWIFT_F0, TRANSKUN, YOURMT3,
+                                transcription_engine, transcription_mode)
 from zapada.pipeline import Resource
 from zapada.note_choices import reduce_to_one_voice
 from zapada.track_transcription import events_to_notes, filter_range
@@ -57,7 +58,10 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 APP_ENGINES = "app"
 ENGINE_PYTHONS = {BASIC_PITCH: REPOSITORY / "engines" / "pitch" / ".venv" / "bin" / "python",
                   SWIFT_F0: REPOSITORY / "engines" / "pitch" / ".venv" / "bin" / "python",
-                  TRANSKUN: REPOSITORY / "engines" / "transkun" / ".venv" / "bin" / "python"}
+                  TRANSKUN: REPOSITORY / "engines" / "transkun" / ".venv" / "bin" / "python",
+                  YOURMT3: REPOSITORY / "engines" / "yourmt3" / ".venv" / "bin" / "python"}
+# La carpeta de cada motor, que va en el PYTHONPATH de su proceso (sus módulos se llaman igual: transcribe_events).
+ENGINE_DIRECTORIES = {BASIC_PITCH: "pitch", SWIFT_F0: "pitch", TRANSKUN: "transkun", YOURMT3: "yourmt3"}
 WORKER = REPOSITORY / "scripts" / "bench-pitch-worker.py"
 FAMILY_NAMES = {"bass": "Bajo", "voice": "Voz", "woodwind": "Maderas", "brass": "Metales", "harmonica": "Armónica",
                 "bowed": "Cuerdas frotadas", "guitar": "Guitarra"}
@@ -372,7 +376,7 @@ def run_engine(prepared: list[Prepared], jobs: int, engine: str, gpu_lock: Path 
     answers: dict[str, dict] = {}
     lock = threading.Lock()
     environment = {**os.environ, "PYTHONWARNINGS": "ignore", "PYTHONPATH": os.pathsep.join(
-        (str(REPOSITORY / "src"), str(REPOSITORY / "engines" / "pitch"), str(REPOSITORY / "engines" / "transkun")))}
+        (str(REPOSITORY / "src"), str(REPOSITORY / "engines" / ENGINE_DIRECTORIES[engine])))}
     errors: list[str] = []
 
     is_gpu = ENGINE_RESOURCES.get(engine) == Resource.GPU
@@ -476,6 +480,8 @@ def choose_engines(prepared: list[Prepared], engine: str) -> list[Prepared]:
         prepared = [item for item in prepared if transcription_mode(item.instrument) == MONOPHONIC]
     elif engine == TRANSKUN:
         prepared = [item for item in prepared if item.track.family == "guitar"]
+    elif engine == YOURMT3:
+        prepared = [item for item in prepared if item.track.family == "bowed"]
     return [Prepared(item.track, item.reference, item.instrument, engine) for item in prepared]
 
 
@@ -516,7 +522,7 @@ def main(arguments: list[str]) -> int:
     parser.add_argument("--datasets", default=",".join(DATASET_FINDERS), help="sets a medir, separados por coma")
     parser.add_argument("--limit", type=int, default=0, help="como mucho tantas pistas por set (0: todas)")
     parser.add_argument("--match", default="", help="solo las pistas cuya clave contiene este texto")
-    parser.add_argument("--engine", choices=(APP_ENGINES, BASIC_PITCH, SWIFT_F0, TRANSKUN), default=APP_ENGINES,
+    parser.add_argument("--engine", choices=(APP_ENGINES, BASIC_PITCH, SWIFT_F0, TRANSKUN, YOURMT3), default=APP_ENGINES,
                         help="app: el motor de cada ficha, como en la app; los otros pasan todo por un solo motor")
     parser.add_argument("--gpu-lock", type=Path, help="candado de la GPU que toma el proceso de Transkun con flock")
     options = parser.parse_args(arguments)

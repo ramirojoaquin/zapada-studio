@@ -79,7 +79,7 @@ def events_of(stream: io.StringIO) -> list[dict]:
     return [json.loads(line.removeprefix(PREFIX)) for line in stream.getvalue().splitlines() if line.startswith(PREFIX)]
 
 
-ENGINE_VERSIONS = {"basic-pitch": "0.4.0", "swift-f0": "0.3.0", "transkun": "2.0.1"}
+ENGINE_VERSIONS = {"basic-pitch": "0.4.0", "swift-f0": "0.3.0", "transkun": "2.0.1", "yourmt3": "moe-multi-nops"}
 
 
 class FakeEngine:
@@ -455,6 +455,52 @@ def test_a_stem_is_never_measured_as_a_section(tmp_path):
     entry = transcribe_track(paths.root, "bass", "bass-4-string", ProgressReporter(io.StringIO()), engine)
     assert not engine.requests[0].checks_section
     assert entry["mode"] == "monophonic" and "polyphony" not in entry
+
+
+def test_a_violin_head_measured_as_a_solo_line_goes_to_yourmt3_after_the_section_check(tmp_path):
+    paths = make_work(tmp_path / "obra", {"other": -20.0})
+    write_curation(paths, seconds=0.2, with_question=False)
+    fake = FakeEngine([raw(62, 0.0, 0.8), raw(64, 1.0, 1.8)], polyphony=0.1)
+    write_played(paths.stems_dir / "heads" / "other" / "saxophone.flac", fake.events, seconds=2.0)
+    entry = transcribe_track(paths.root, "other/saxophone", "violin", ProgressReporter(io.StringIO()), fake)
+    assert [(request.engine, request.checks_section) for request in fake.requests] == [("swift-f0", True),
+                                                                                       ("yourmt3", False)]
+    assert entry["mode"] == "monophonic" and entry["engine"] == "yourmt3" and entry["notes"] == 2
+    assert entry["recommended_engine"] == "yourmt3" and entry["polyphony"] == 0.1
+    assert set(entry["candidates"]) == {"yourmt3"}
+
+
+def test_a_violin_head_measured_as_a_section_stays_with_basic_pitch_and_never_runs_yourmt3(tmp_path):
+    paths = make_work(tmp_path / "obra", {"other": -20.0})
+    write_curation(paths, seconds=0.2, with_question=False)
+    fake = FakeEngine([raw(62, 0.0, 0.8), raw(66, 0.0, 0.8), raw(64, 1.0, 1.8), raw(69, 1.0, 1.8)], polyphony=0.8)
+    write_played(paths.stems_dir / "heads" / "other" / "saxophone.flac", fake.events, seconds=2.0)
+    entry = transcribe_track(paths.root, "other/saxophone", "violin", ProgressReporter(io.StringIO()), fake)
+    assert [request.engine for request in fake.requests] == ["swift-f0"]
+    assert entry["mode"] == "polyphonic" and entry["engine"] == "basic-pitch" and entry["notes"] == 4
+    assert entry["recommended_engine"] == "basic-pitch" and entry["polyphony"] == 0.8
+
+
+def test_asking_for_yourmt3_on_a_section_skips_the_check_and_keeps_the_measure(tmp_path):
+    paths = make_work(tmp_path / "obra", {"other": -20.0})
+    write_curation(paths, seconds=0.2, with_question=False)
+    fake = FakeEngine([raw(62, 0.0, 0.8), raw(66, 0.0, 0.8), raw(64, 1.0, 1.8), raw(69, 1.0, 1.8)], polyphony=0.8)
+    write_played(paths.stems_dir / "heads" / "other" / "saxophone.flac", fake.events, seconds=2.0)
+    transcribe_track(paths.root, "other/saxophone", "violin", ProgressReporter(io.StringIO()), fake)
+    entry = transcribe_track(paths.root, "other/saxophone", "violin", ProgressReporter(io.StringIO()), fake, "yourmt3")
+    assert [request.engine for request in fake.requests] == ["swift-f0", "yourmt3"]
+    assert entry["mode"] == "polyphonic" and entry["engine"] == "yourmt3" and entry["notes"] == 4
+    assert entry["recommended_engine"] == "basic-pitch" and entry["polyphony"] == 0.8
+    assert set(entry["candidates"]) == {"basic-pitch", "yourmt3"}
+
+
+def test_a_violin_stem_goes_straight_to_yourmt3_without_a_section_check(tmp_path):
+    paths = make_work(tmp_path / "obra", {"other": -20.0})
+    fake = FakeEngine([raw(62, 0.0, 0.8), raw(64, 1.0, 1.8)], polyphony=0.9)
+    write_played(paths.stems_dir / "other.flac", fake.events, seconds=2.0)
+    entry = transcribe_track(paths.root, "other", "violin", ProgressReporter(io.StringIO()), fake)
+    assert [(request.engine, request.checks_section) for request in fake.requests] == [("yourmt3", False)]
+    assert entry["engine"] == "yourmt3" and "polyphony" not in entry
 
 
 def test_the_section_check_reaches_the_pitch_engine_command(tmp_path):

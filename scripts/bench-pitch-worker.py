@@ -9,13 +9,15 @@ Motores (`--engine`):
   las funciones de `transcribe_pitch` en el mismo orden que `transcribe_pitch.transcribe` (read_audio, cut_windows,
   run_model y find_events). La única diferencia es la sesión de ONNX Runtime: acá con `--threads` hilos (1 por
   omisión, para correr un proceso por núcleo); el modelo y su control de sha256 son los mismos.
-- `swift-f0`: el de la voz, el bajo, los metales y las cuerdas frotadas. SwiftF0 (MIT) con su segmentación en
+- `swift-f0`: el de la voz, el bajo, los metales y el contrabajo. SwiftF0 (MIT) con su segmentación en
   notas, en el entorno de engines/pitch, con las funciones de `swift_f0_notes` en el mismo orden que
   `transcribe_pitch.transcribe_swift_f0` (load_detector, read_audio, track_pitch y find_events): busca la altura
   dentro del rango de la ficha. La única diferencia es `--threads` hilos de ONNX Runtime.
 - `transkun`: para comparar en la guitarra (la app la transcribe con Basic Pitch). El modelo de la app en el entorno de engines/transkun (con engines/transkun en el
   PYTHONPATH), con las funciones de `transcribe_events` (read_audio, run_model y find_events), en la GPU si hay
   (quien lo lanza toma el candado de la GPU).
+- `yourmt3`: el de las cuerdas frotadas (violín, viola y violonchelo). El modelo de la app en el entorno de
+  engines/yourmt3 (con engines/yourmt3 en el PYTHONPATH), en la GPU si hay (quien lo lanza toma el candado de la GPU).
 """
 from __future__ import annotations
 
@@ -100,7 +102,31 @@ def load_transkun(threads: int) -> EngineRun:
     return run
 
 
-ENGINES = {"basic-pitch": load_basic_pitch, "swift-f0": load_swift_f0, "transkun": load_transkun}
+def load_yourmt3(threads: int) -> EngineRun:
+    """YourMT3 con las funciones de engines/yourmt3, en su entorno y en la GPU si hay (quien lo lanza toma el candado
+    de la GPU): los pesos verificados, el modelo cargado una vez y, por pista, read_audio, slice_segments,
+    transcribe_segments y find_events. `threads` no se usa."""
+    import torch
+    import transcribe_events
+    import yourmt3_model
+    from note_events import find_events
+
+    from zapada.device import select_device
+
+    device = select_device(torch)
+    model = yourmt3_model.load_model(transcribe_events.download_weights(silent_reporter()), device)
+
+    def run(request: dict) -> tuple[list[dict], float]:
+        audio = yourmt3_model.read_audio(model, Path(request["audio"]))
+        segments = yourmt3_model.slice_segments(model, audio)
+        notes = yourmt3_model.transcribe_segments(model, segments, device, lambda done, total: None)
+        return find_events(notes), audio.shape[1] / model.audio_cfg["sample_rate"]
+
+    return run
+
+
+ENGINES = {"basic-pitch": load_basic_pitch, "swift-f0": load_swift_f0, "transkun": load_transkun,
+           "yourmt3": load_yourmt3}
 
 
 def main(arguments: list[str]) -> int:
