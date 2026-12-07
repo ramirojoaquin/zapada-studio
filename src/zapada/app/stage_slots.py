@@ -21,12 +21,15 @@ from zapada.app.jobs import Job, JobQueue, JobStatus
 from zapada.app.lane_transcription import LaneNotes, LaneTranscription, read_lane_transcription
 from zapada.app.live_text import on_language_change
 from zapada.app.notes_button import NotesStatus, TrackTranscription
-from zapada.app.stage import Stage
+from zapada.app.stage import PIANO_PARTS, Stage
 from zapada.app.view_state import MAX_STAGE_SLOTS, StageSlot
 from zapada.app.viewer_catalog import (
-    is_main_part, native_viewer, resolve_part, split_viewer, user_track, viewer_block_reason, viewer_choices,
+    PIANO_VIEWER, is_main_part, native_viewer, resolve_part, split_viewer, user_track, viewer_block_reason,
+    viewer_choices,
 )
-from zapada.app.viewer_menus import PartMenu, PartRowState, ViewerMenu, part_icon, part_name, viewer_icon, viewer_label
+from zapada.app.viewer_menus import (
+    PartMenu, PartRowState, StagePartChoice, ViewerMenu, part_icon, part_name, viewer_icon, viewer_label,
+)
 from zapada.errors import CodedError, ErrorInfo
 from zapada.parts import Part, available_parts, mix_part
 from zapada.pipeline import TRACK_TRANSCRIPTION_STAGE, TRACKS_TRANSCRIPTION_STAGE
@@ -58,6 +61,7 @@ class StageSlots(QObject):
     split_moved = Signal()
     stage_task_requested = Signal(str)
     message_posted = Signal(str)
+    part_toggle_requested = Signal(str)
 
     def __init__(self, stage: Stage, queue: JobQueue, play_along_track: Callable[[], str | None],
                  work_title: Callable[[], str], parent: QObject | None = None) -> None:
@@ -78,6 +82,8 @@ class StageSlots(QObject):
         self.part_menu.part_chosen.connect(lambda track: self.choose_part(self._menu_viewer, track))
         self.part_menu.transcribe_requested.connect(self.transcribe)
         self.viewer_menu.viewer_chosen.connect(lambda viewer: self.choose_viewer(viewer, self._menu_viewer))
+        self.viewer_menu.part_toggled.connect(self.part_toggle_requested)
+        stage.viewer_restore_requested.connect(lambda: self.show_viewer_menu(anchor=stage.viewer_restore_button))
         stage.part_menu_requested.connect(self.show_part_menu)
         stage.viewer_menu_requested.connect(self.show_viewer_menu)
         stage.back_to_my_part_requested.connect(self.back_to_my_part)
@@ -261,8 +267,15 @@ class StageSlots(QObject):
         part = self.part_of(self._menu_viewer) if self._menu_viewer else resolve_part(
             self.parts, StageSlot(""), self.play_along_track())
         others = tuple(slot.viewer for slot in self.slots if slot.viewer != self._menu_viewer)
-        self.viewer_menu.set_choices(viewer_choices(part.instrument if part else "piano", others), self._menu_viewer)
+        self.viewer_menu.set_choices(viewer_choices(part.instrument if part else "piano", others), self._menu_viewer,
+                                    self._stage_part_choices())
         self.viewer_menu.popup(self._anchor_point(anchor, self._menu_viewer))
+
+    def _stage_part_choices(self) -> tuple[StagePartChoice, ...]:
+        """Las partes del escenario que el menú Visor deja mostrar u ocultar: el video y, si el visor de piano es el del
+        menú, su teclado y sus notas."""
+        parts = ["video", *(PIANO_PARTS if self._menu_viewer == PIANO_VIEWER else ())]
+        return tuple(StagePartChoice(part, self.stage.visible_parts[part]) for part in parts)
 
     def part_rows(self, viewer: str | None) -> list[PartRowState]:
         current = self.part_of(viewer) if viewer else None

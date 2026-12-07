@@ -28,6 +28,7 @@ from zapada.app.viewer_catalog import (
     REASON_NEEDS_HITS, REASON_NEEDS_PITCHES, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, UKULELE_VIEWER, VOICE_VIEWER,
     ViewerChoice, find_instrument, instrument_family,
 )
+from zapada.app.shortcuts import SHORTCUTS_BY_ID, display_keys
 from zapada.errors import ErrorInfo
 from zapada.parts import MIX_PART, Part
 
@@ -130,16 +131,34 @@ def part_status_text(state: PartRowState) -> str:
     return QCoreApplication.translate("Viewers", "No notes yet")
 
 
+STAGE_PART_LABELS = {
+    "video": lambda: QCoreApplication.translate("Viewers", "Video"),
+    "keyboard": lambda: QCoreApplication.translate("Viewers", "Keyboard"),
+    "roll": lambda: QCoreApplication.translate("Viewers", "Notes"),
+}
+
+
+@dataclass(frozen=True)
+class StagePartChoice:
+    """Una parte del escenario que se puede cerrar con su X (el video, o el teclado o las notas del visor de piano) y
+    si se ve ahora."""
+
+    part: str
+    is_shown: bool
+
+
 class ViewerMenu(QMenu):
-    """Menú Visor de un lugar del escenario."""
+    """Menú Visor de un lugar del escenario: los visores y, debajo, las partes del escenario que se muestran u ocultan."""
 
     viewer_chosen = Signal(str)
+    part_toggled = Signal(str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("ViewerMenu")
 
-    def set_choices(self, choices: list[ViewerChoice], current: str | None) -> None:
+    def set_choices(self, choices: list[ViewerChoice], current: str | None,
+                    parts: tuple[StagePartChoice, ...] = ()) -> None:
         self.clear()
         for position, choice in enumerate(choices):
             if position == 1:
@@ -161,9 +180,23 @@ class ViewerMenu(QMenu):
             action.setEnabled(choice.is_available)
             action.setData(choice.viewer)
             action.triggered.connect(lambda _checked=False, viewer=choice.viewer: self.viewer_chosen.emit(viewer))
+        if parts:
+            self.addSeparator()
+            self.addAction(QCoreApplication.translate("Viewers", "Parts on the stage")).setEnabled(False)
+        for choice in parts:
+            keys = display_keys(SHORTCUTS_BY_ID[f"toggle_{choice.part}"])
+            action = self.addAction(icon(SHORTCUTS_BY_ID[f"toggle_{choice.part}"].icon, theme.TEXT),
+                                    f"{STAGE_PART_LABELS[choice.part]()}\t{keys}")
+            action.setCheckable(True)
+            action.setChecked(choice.is_shown)
+            action.setData(f"part:{choice.part}")
+            action.triggered.connect(lambda _checked=False, part=choice.part: self.part_toggled.emit(part))
 
     def action_for(self, viewer: str):
         return next((action for action in self.actions() if action.data() == viewer), None)
+
+    def part_action_for(self, part: str):
+        return self.action_for(f"part:{part}")
 
 
 class PartRow(QFrame):

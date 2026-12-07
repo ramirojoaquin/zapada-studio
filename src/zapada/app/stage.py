@@ -16,7 +16,9 @@ from zapada.app import theme
 from zapada.app.clock import PlaybackClock
 from zapada.app.compact_bar import CompactBar, OverflowMenu
 from zapada.app.data_names import instrument_name, relabel_combo
-from zapada.app.controls import ChipButton, FittedComboBox, IconButton, PanelCloseButton, SegmentedControl
+from zapada.app.controls import (
+    ChipButton, FittedComboBox, IconButton, PanelCloseButton, RestorePartButton, SegmentedControl,
+)
 from zapada.app.icons import icon
 from zapada.app.live_text import bind_call, bind_text, bind_tooltip
 from zapada.app.falling_roll import FallingRollWidget
@@ -757,6 +759,8 @@ class Stage(QWidget):
     split_requested = Signal()
     split_moved = Signal()
     all_parts_requested = Signal()
+    restore_requested = Signal(str)
+    viewer_restore_requested = Signal()
 
     def __init__(self, video: MpvVideoWidget, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -809,6 +813,23 @@ class Stage(QWidget):
         self._piano_widgets = {"keyboard": self.keyboard_strip, "roll": self.roll_part}
         for name in PIANO_PART_ORDER["scroll"]:
             self.piano_splitter.addWidget(self._piano_widgets[name])
+        # Las franjas para volver a mostrar el teclado o las notas van fuera del divisor (sus alturas guardadas no
+        # cambian), en el borde donde estaba cada parte.
+        self.restore_buttons = {
+            "video": RestorePartButton(lambda: self.tr("Show the video"), "toggle_video"),
+            "keyboard": RestorePartButton(lambda: self.tr("Show the keyboard"), "toggle_keyboard"),
+            "roll": RestorePartButton(lambda: self.tr("Show the notes"), "toggle_roll"),
+        }
+        self.viewer_restore_button = RestorePartButton(lambda: self.tr("Show a viewer"), "choose_viewer")
+        for part, button in self.restore_buttons.items():
+            button.clicked.connect(lambda _checked=False, name=part: self.restore_requested.emit(name))
+        self.viewer_restore_button.clicked.connect(self.viewer_restore_requested)
+        self.piano_body = QWidget()
+        self.piano_body_layout = QVBoxLayout(self.piano_body)
+        self.piano_body_layout.setContentsMargins(0, 0, 0, 0)
+        self.piano_body_layout.setSpacing(0)
+        self.piano_body_layout.addWidget(self.piano_splitter, 1)
+        self._place_piano_restore_buttons("scroll")
         self.roll_options = ZoomOptions()
         self.tablature_options = TablatureOptions()
         self.drum_options = DrumOptions()
@@ -823,7 +844,7 @@ class Stage(QWidget):
         self.song_canvases = {DRUM_VIEWER: self.drums, VOICE_VIEWER: self.voice, KARAOKE_VIEWER: self.karaoke}
         song_option_widgets = {DRUM_VIEWER: self.drum_options, VOICE_VIEWER: self.voice_options,
                                KARAOKE_VIEWER: self.karaoke_options, STAFF_VIEWER: self.staff_pitch_options}
-        bodies = {PIANO_VIEWER: self.piano_splitter, STAFF_VIEWER: self.score_view, ROLL_VIEWER: self.generic_roll,
+        bodies = {PIANO_VIEWER: self.piano_body, STAFF_VIEWER: self.score_view, ROLL_VIEWER: self.generic_roll,
                   TABLATURE_VIEWER: self.tablature, **self.strings.canvases, **self.fingering.canvases,
                   **self.song_canvases, VOICE_VIEWER: self.voice_panel}
         self.panes = {viewer: ViewerPane(viewer, bodies[viewer]) for viewer in VIEWERS}
@@ -857,7 +878,10 @@ class Stage(QWidget):
         self.splitter.addWidget(self.viewer_splitter)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(self.splitter)
+        layout.setSpacing(0)
+        layout.addWidget(self.restore_buttons["video"])
+        layout.addWidget(self.splitter, 1)
+        layout.addWidget(self.viewer_restore_button)
         self.is_video_collapsed = False
         self.is_awaiting_render_context = False
         self.roll_mode = DEFAULT_ROLL_MODE
@@ -924,7 +948,17 @@ class Stage(QWidget):
         self.roll_toolbar.set_view_mode(mode)
         for position, name in enumerate(PIANO_PART_ORDER[mode]):
             self.piano_splitter.insertWidget(position, self._piano_widgets[name])
+        self._place_piano_restore_buttons(mode)
         self.update_video_rect()
+
+    def _place_piano_restore_buttons(self, mode: str) -> None:
+        """Cada franja de volver a mostrar queda en el borde donde está su parte: la primera del modo arriba, la
+        segunda abajo."""
+        first, second = PIANO_PART_ORDER[mode]
+        self.piano_body_layout.removeWidget(self.restore_buttons[first])
+        self.piano_body_layout.removeWidget(self.restore_buttons[second])
+        self.piano_body_layout.insertWidget(0, self.restore_buttons[first])
+        self.piano_body_layout.addWidget(self.restore_buttons[second])
 
     def ordered_parts(self) -> tuple[str, ...]:
         """El video y, dentro del visor de piano, el teclado y las notas en el orden del modo."""
@@ -1037,6 +1071,7 @@ class Stage(QWidget):
         for name, widget in self._piano_widgets.items():
             widget.setVisible(self.is_part_shown(name))
         self.viewer_splitter.setVisible(any(self.is_viewer_shown(viewer) for viewer in VIEWERS))
+        self._apply_restore_buttons_visibility()
         self.overlay_keyboard.setVisible(overlay)
         self.video_frame.overlay_keyboard = self.overlay_keyboard if overlay else None
         self.floating_keyboard.setVisible(floating)
@@ -1044,6 +1079,17 @@ class Stage(QWidget):
         self.video_frame.set_fullscreen_state(self.is_fullscreen)
         self.keyboard_strip.set_closable(not self.is_fullscreen)
         self.update_video_rect()
+
+    def _apply_restore_buttons_visibility(self) -> None:
+        """Las franjas de volver a mostrar: solo fuera de pantalla completa y solo de lo que se cerró (el video de una
+        obra sin video no se ofrece; sin ningún visor, la franja abre el menú Visor)."""
+        can_restore = not self.is_fullscreen
+        has_piano = PIANO_VIEWER in self.shown_viewers()
+        self.restore_buttons["video"].setVisible(
+            can_restore and not self.visible_parts["video"] and not self.is_video_collapsed and bool(self.slots))
+        for part in PIANO_PARTS:
+            self.restore_buttons[part].setVisible(can_restore and has_piano and not self.visible_parts[part])
+        self.viewer_restore_button.setVisible(can_restore and not self.slots)
 
     def is_part_shown(self, part: str) -> bool:
         """En pantalla completa se ve el video y, si va abajo, el teclado; las notas se ocultan. El teclado y las
