@@ -56,7 +56,7 @@ from zapada.stems import (
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mega_others  # noqa: E402  (sin torch: el modelo se importa dentro de run_others)
 
-# Carpeta de los pesos: la caché XDG de Zapada o ZAPADA_SEPARATOR_MODELS; faltan hasta el primer uso (OSS-06).
+# Carpeta de los pesos: la caché XDG de Zapada Studio o ZAPADA_SEPARATOR_MODELS; faltan hasta el primer uso (OSS-06).
 MODEL_DIR = models_directory()
 MIX_MODEL = "BS-Roformer-SW.ckpt"
 VOCALS_MODEL = "bs_roformer_karaoke_frazer_becruily.ckpt"

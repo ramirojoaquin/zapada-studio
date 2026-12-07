@@ -1,6 +1,6 @@
 # Fichas de instrumentos
 
-Cada instrumento de Zapada es una ficha de datos. Los visores (otra fase) leen estas fichas; los algoritmos de digitación
+Cada instrumento de Zapada Studio es una ficha de datos. Los visores (otra fase) leen estas fichas; los algoritmos de digitación
 (`src/zapada/instruments/`) son puros y no conocen la interfaz. Agregar un instrumento a una familia existente es agregar
 una ficha en el archivo de su familia, sin código.
 
@@ -51,7 +51,7 @@ sin fuente. La fuente dice de dónde sale el dato y con qué licencia, para que 
 - Piezas de batería: números de nota de General MIDI (MIDI Manufacturers Association). Son solo números de nota; no se copió
   ninguna tabla con texto.
 - Afinaciones: convención de la práctica musical; tabla propia.
-- Digitaciones de maderas: "Zapada, elaboración propia" (GPL-3.0-or-later). No se encontró una fuente abierta con
+- Digitaciones de maderas: "Zapada Studio, elaboración propia" (GPL-3.0-or-later). No se encontró una fuente abierta con
   licencia que permita redistribuirla (las tablas de WFG, Yamaha, las apps y los repositorios consultados no declaran
   licencia de reutilización), así que las tablas se escribieron desde el conocimiento del instrumento, sin copiar la
   presentación de ninguna tabla de terceros. Las digitaciones dudosas llevan `doubt`.

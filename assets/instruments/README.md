@@ -1,6 +1,6 @@
 # Íconos de instrumentos
 
-Set propio de Zapada: un SVG por instrumento del catálogo, con el mismo id de su ficha, y un SVG por familia. Los dibujamos nosotros para esta app, sin copiar ni derivar de bibliotecas de íconos.
+Set propio de Zapada Studio: un SVG por instrumento del catálogo, con el mismo id de su ficha, y un SVG por familia. Los dibujamos nosotros para esta app, sin copiar ni derivar de bibliotecas de íconos.
 
 ## Lenguaje visual
 

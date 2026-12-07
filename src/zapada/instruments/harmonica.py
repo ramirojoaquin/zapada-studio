@@ -1,6 +1,6 @@
 """Armónica (VIS-22): agujero, soplar o aspirar y tonalidad. Lógica pura sobre las disposiciones de data/layouts.
 
-Convención de Zapada (decisión 8): soplar = número positivo ("4"), aspirar = número negativo ("-4").
+Convención de Zapada Studio (decisión 8): soplar = número positivo ("4"), aspirar = número negativo ("-4").
 Cada ficha de armónica nombra su disposición en Do (`layout`): la diatónica usa la Richter de 10 agujeros y las cromáticas
 la afinación solista de 12 o 16. La tonalidad de la armónica es la nota de su agujero 1 al soplar: la de Do se corre por
 semitonos, en el camino más corto (la de Sol suena Sol3, la de Mi bemol suena Mi bemol4).

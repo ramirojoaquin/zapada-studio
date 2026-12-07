@@ -3,10 +3,10 @@
 Copia del código de `amt/src` (config, model, utils) del Space de Hugging Face `mimbres/YourMT3`,
 commit `5e66c1ea173a8186e0d20432b841d3180cc015b5` (última modificación 2025-01-31). Autores: The YourMT3 Authors
 (Sungkyun Chang y colaboradores). Licencia Apache-2.0 (ver LICENSE), declarada en la ficha del Space y del modelo;
-el repositorio de GitHub `mimbres/YourMT3` es GPL-3.0. Ambas son compatibles con Zapada (GPL-3.0-or-later).
+el repositorio de GitHub `mimbres/YourMT3` es GPL-3.0. Ambas son compatibles con Zapada Studio (GPL-3.0-or-later).
 
 Solo se copió lo que carga `model_helper.load_model_checkpoint` al inferir. Cambios respecto al original, todos
-para quitar entrenamiento, evaluación y descargas que Zapada no usa (así el entorno no necesita wandb, mir_eval,
+para quitar entrenamiento, evaluación y descargas que Zapada Studio no usa (así el entorno no necesita wandb, mir_eval,
 scipy, scikit-learn, torchmetrics, requests ni tqdm):
 
 - No se copiaron `utils/metrics.py` ni `utils/metrics_helper.py`.

@@ -234,7 +234,7 @@ def work_id_of(root: Path) -> str:
 
 
 def owned_paths(root: Path) -> list[Path]:
-    """Lo que la obra posee en disco: su carpeta entera si solo tiene lo que crea Zapada; si la carpeta guarda
+    """Lo que la obra posee en disco: su carpeta entera si solo tiene lo que crea Zapada Studio; si la carpeta guarda
     algo más (un proyecto con archivos propios), solo sus subcarpetas Video, Transcripcion y Partitura."""
     root = root.resolve()
     content = {child.name for child in root.iterdir()}

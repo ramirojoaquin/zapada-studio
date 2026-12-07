@@ -15,8 +15,8 @@
     </message>
     <message>
         <location filename="../about_dialog.py" line="104"/>
-        <source>Zapada is free software under the %1, version 3 or (at your option) any later version.</source>
-        <translation>Zapada es software libre bajo la %1, versión 3 o (a tu elección) cualquier versión posterior.</translation>
+        <source>Zapada Studio is free software under the %1, version 3 or (at your option) any later version.</source>
+        <translation>Zapada Studio es software libre bajo la %1, versión 3 o (a tu elección) cualquier versión posterior.</translation>
     </message>
     <message>
         <location filename="../about_dialog.py" line="105"/>
@@ -30,8 +30,8 @@
     </message>
     <message>
         <location filename="../about_dialog.py" line="113"/>
-        <source>Support Zapada on GitHub Sponsors</source>
-        <translation>Apoyá a Zapada en GitHub Sponsors</translation>
+        <source>Support Zapada Studio on GitHub Sponsors</source>
+        <translation>Apoyá a Zapada Studio en GitHub Sponsors</translation>
     </message>
     <message>
         <location filename="../about_dialog.py" line="118"/>
@@ -538,8 +538,8 @@
     </message>
     <message>
         <location filename="../credits.py" line="221"/>
-        <source>Drawn for Zapada</source>
-        <translation>Dibujados para Zapada</translation>
+        <source>Drawn for Zapada Studio</source>
+        <translation>Dibujados para Zapada Studio</translation>
     </message>
     <message>
         <location filename="../credits.py" line="227"/>
@@ -553,8 +553,8 @@
     </message>
     <message>
         <location filename="../credits.py" line="232"/>
-        <source>Written for Zapada, to be reviewed by a musician</source>
-        <translation>Escritos para Zapada, a revisar con un músico</translation>
+        <source>Written for Zapada Studio, to be reviewed by a musician</source>
+        <translation>Escritos para Zapada Studio, a revisar con un músico</translation>
     </message>
 </context>
 <context>
@@ -6950,8 +6950,8 @@ Detalle: {error}</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="207"/>
-        <source>About Zapada</source>
-        <translation>Acerca de Zapada</translation>
+        <source>About Zapada Studio</source>
+        <translation>Acerca de Zapada Studio</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="208"/>

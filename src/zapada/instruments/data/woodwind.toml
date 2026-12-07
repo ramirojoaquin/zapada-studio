@@ -13,13 +13,13 @@ fingering_table = "flute"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
-name = "Zapada, elaboración propia (tabla de digitación)"
+name = "Zapada Studio, elaboración propia (tabla de digitación)"
 license = "GPL-3.0-or-later"
 url = "docs/instruments.md"
 covers = ["fingering_table"]
@@ -37,13 +37,13 @@ fingering_table = "piccolo"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
-name = "Zapada, elaboración propia (tabla de digitación)"
+name = "Zapada Studio, elaboración propia (tabla de digitación)"
 license = "GPL-3.0-or-later"
 url = "docs/instruments.md"
 covers = ["fingering_table"]
@@ -61,13 +61,13 @@ fingering_table = "recorder-baroque"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
-name = "Zapada, elaboración propia (tabla de digitación)"
+name = "Zapada Studio, elaboración propia (tabla de digitación)"
 license = "GPL-3.0-or-later"
 url = "docs/instruments.md"
 covers = ["fingering_table"]
@@ -85,13 +85,13 @@ fingering_table = "quena"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
-name = "Zapada, elaboración propia (tabla de digitación)"
+name = "Zapada Studio, elaboración propia (tabla de digitación)"
 license = "GPL-3.0-or-later"
 url = "docs/instruments.md"
 covers = ["fingering_table"]
@@ -109,13 +109,13 @@ fingering_table = "clarinet"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
-name = "Zapada, elaboración propia (tabla de digitación)"
+name = "Zapada Studio, elaboración propia (tabla de digitación)"
 license = "GPL-3.0-or-later"
 url = "docs/instruments.md"
 covers = ["fingering_table"]
@@ -133,13 +133,13 @@ fingering_table = "bass-clarinet"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
-name = "Zapada, elaboración propia (tabla de digitación)"
+name = "Zapada Studio, elaboración propia (tabla de digitación)"
 license = "GPL-3.0-or-later"
 url = "docs/instruments.md"
 covers = ["fingering_table"]
@@ -157,13 +157,13 @@ fingering_table = "oboe"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
-name = "Zapada, elaboración propia (tabla de digitación)"
+name = "Zapada Studio, elaboración propia (tabla de digitación)"
 license = "GPL-3.0-or-later"
 url = "docs/instruments.md"
 covers = ["fingering_table"]
@@ -181,13 +181,13 @@ fingering_table = "english-horn"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
-name = "Zapada, elaboración propia (tabla de digitación)"
+name = "Zapada Studio, elaboración propia (tabla de digitación)"
 license = "GPL-3.0-or-later"
 url = "docs/instruments.md"
 covers = ["fingering_table"]
@@ -205,13 +205,13 @@ fingering_table = "bassoon"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
-name = "Zapada, elaboración propia (tabla de digitación)"
+name = "Zapada Studio, elaboración propia (tabla de digitación)"
 license = "GPL-3.0-or-later"
 url = "docs/instruments.md"
 covers = ["fingering_table"]
@@ -229,13 +229,13 @@ fingering_table = "saxophone"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
-name = "Zapada, elaboración propia (tabla de digitación)"
+name = "Zapada Studio, elaboración propia (tabla de digitación)"
 license = "GPL-3.0-or-later"
 url = "docs/instruments.md"
 covers = ["fingering_table"]
@@ -253,13 +253,13 @@ fingering_table = "saxophone"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
-name = "Zapada, elaboración propia (tabla de digitación)"
+name = "Zapada Studio, elaboración propia (tabla de digitación)"
 license = "GPL-3.0-or-later"
 url = "docs/instruments.md"
 covers = ["fingering_table"]
@@ -277,13 +277,13 @@ fingering_table = "saxophone"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
-name = "Zapada, elaboración propia (tabla de digitación)"
+name = "Zapada Studio, elaboración propia (tabla de digitación)"
 license = "GPL-3.0-or-later"
 url = "docs/instruments.md"
 covers = ["fingering_table"]
@@ -301,13 +301,13 @@ fingering_table = "baritone-saxophone"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada (elaboración propia, rangos aproximados)"
+name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
 url = "docs/spec/requisitos.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
-name = "Zapada, elaboración propia (tabla de digitación)"
+name = "Zapada Studio, elaboración propia (tabla de digitación)"
 license = "GPL-3.0-or-later"
 url = "docs/instruments.md"
 covers = ["fingering_table"]

@@ -1359,7 +1359,7 @@ wheels = [
 ]
 
 [[package]]
-name = "zapada"
+name = "zapada-studio"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

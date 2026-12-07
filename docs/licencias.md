@@ -1,7 +1,7 @@
 # Licencias de terceros
 
-Qué usa Zapada de otras personas, con qué licencia y dónde se verificó. Es el respaldo de la lista de **Acerca de
-Zapada** (`src/zapada/app/credits.py`, OSS-10). Verificado el 2026-12-03 contra la fuente primaria de cada componente:
+Qué usa Zapada Studio de otras personas, con qué licencia y dónde se verificó. Es el respaldo de la lista de **Acerca de
+Zapada Studio** (`src/zapada/app/credits.py`, OSS-10). Verificado el 2026-12-03 contra la fuente primaria de cada componente:
 metadatos del paquete en PyPI, licencia del repositorio en la API de GitHub, model card de Hugging Face, página oficial
 del dataset o el texto del propio archivo. Lo que no se pudo verificar figura "sin confirmar", también en la app.
 
@@ -24,7 +24,7 @@ Ninguno de estos se sacó: quedan listados para que se decida qué hacer antes d
 | pitch-benchmark (datos de entrenamiento de SwiftF0) | CC BY-NC-SA 4.0, "research use". El código y el modelo de SwiftF0 son MIT; si la licencia del dataset alcanza a los pesos es la misma cuestión legal abierta que MAESTRO. | https://huggingface.co/datasets/lars1234/pitch-benchmark; README de lars76/swift-f0-training | `transcribe-track` (voz, bajo, metales, cuerdas frotadas) |
 | MedleyDB Pitch, iKala (datos de entrenamiento de Basic Pitch) | MedleyDB Pitch es de acceso restringido en Zenodo, sin licencia en el registro; la página de iKala no responde. Sin confirmar. | https://zenodo.org/records/2620624; http://mac.citi.sinica.edu.tw/ikala/ | `transcribe-track` |
 
-Compatibles con distribuir Zapada bajo GPL-3.0-or-later y con uso comercial: todo lo demás de la tabla de abajo.
+Compatibles con distribuir Zapada Studio bajo GPL-3.0-or-later y con uso comercial: todo lo demás de la tabla de abajo.
 Audiveris (AGPL-3.0) y MuseScore Studio (GPL-3.0-only) corren como programas aparte; Rubber Band (GPL-2.0-or-later) se
 usa bajo la GPL, que permite el uso comercial.
 
@@ -66,7 +66,7 @@ usa bajo la GPL, que permite el uso comercial.
 | python-soxr | LGPL-2.1-or-later | PyPI |
 | Basic Pitch 0.4.0 (código y modelo ONNX incluido) | Apache-2.0 | README y API de GitHub de spotify/basic-pitch; model card `spotify/basic-pitch` |
 | SwiftF0 0.3.0 (código y modelo ONNX incluido) | MIT | PyPI `swift-f0` (`license_expression`) y LICENSE de GitHub lars76/swift-f0 |
-| YourMT3 (código incluido en `engines/yourmt3/vendor_yourmt3`) y pesos YPTF.MoE+Multi (noPS) | Apache-2.0 (Space y ficha del modelo; el repositorio de GitHub mimbres/YourMT3 declara GPL-3.0, discrepancia sin aclarar; con cualquiera de las dos Zapada, GPL-3.0-or-later, puede distribuirlo) | LICENSE y encabezados del código vendido; ficha del modelo y del Space `mimbres/YourMT3`; API de GitHub |
+| YourMT3 (código incluido en `engines/yourmt3/vendor_yourmt3`) y pesos YPTF.MoE+Multi (noPS) | Apache-2.0 (Space y ficha del modelo; el repositorio de GitHub mimbres/YourMT3 declara GPL-3.0, discrepancia sin aclarar; con cualquiera de las dos Zapada Studio, GPL-3.0-or-later, puede distribuirlo) | LICENSE y encabezados del código vendido; ficha del modelo y del Space `mimbres/YourMT3`; API de GitHub |
 | PyTorch Lightning | Apache-2.0 | PyPI `pytorch-lightning` |
 | ONNX Runtime | MIT | PyPI |
 | resampy | ISC | PyPI |
@@ -184,7 +184,7 @@ sus autores.
 | Double bass (dsmolken) | CC0-1.0 | `LICENSE` de sfzinstruments/dsmolken.double-bass |
 | Inter (Rasmus Andersson) | OFL-1.1 | API de GitHub de rsms/inter (fuente del sistema, no viene en el repo) |
 | Phosphor Icons (vía QtAwesome) | MIT | README de QtAwesome; API de GitHub de phosphor-icons/core |
-| Íconos de instrumentos de Zapada | GPL-3.0-or-later | dibujados para Zapada (`assets/instruments/README.md`) |
+| Íconos de instrumentos de Zapada Studio | GPL-3.0-or-later | dibujados para Zapada Studio (`assets/instruments/README.md`) |
 | Omar Caccia, disposición del bandoneón de 142 voces | CC-BY-4.0 | el PDF: "Bandoneon 142 Keyboards Layout © by Omar Caccia is licensed under CC BY 4.0" |
 | Krapovickas (2012), Heveling | Solo hechos, nada copiado | consultados para comprobar la disposición del bandoneón |
 | General MIDI Level 1 | Solo hechos, nada copiado | números de nota de la batería |

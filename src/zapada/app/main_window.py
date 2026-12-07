@@ -69,7 +69,7 @@ class HeaderBar(QFrame):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.setFixedHeight(theme.HEADER_HEIGHT)
         self.back_button = self._action_button(actions["show_library"])
-        self.title_label = ElidedLabel("Zapada")
+        self.title_label = ElidedLabel("Zapada Studio")
         self.title_label.setObjectName("HeaderTitle")
         self.part_buttons = [self._action_button(actions[action_id]) for action_id in HEADER_PART_ACTIONS]
         self.fullscreen_button = self._action_button(actions["toggle_fullscreen"])
@@ -114,7 +114,7 @@ class HeaderBar(QFrame):
         extras.setVisible(self.work_controls.isVisibleTo(self))
         self.work_extras = extras
 
-    def set_work_mode(self, is_work: bool, title: str = "Zapada") -> None:
+    def set_work_mode(self, is_work: bool, title: str = "Zapada Studio") -> None:
         self.back_button.setVisible(is_work)
         self.work_controls.setVisible(is_work)
         if self.work_extras is not None:
@@ -135,7 +135,7 @@ class MainWindow(QMainWindow):
     def __init__(self, settings: AppSettings | None = None) -> None:
         super().__init__()
         self.settings = settings or AppSettings()
-        self.setWindowTitle("Zapada")
+        self.setWindowTitle("Zapada Studio")
         self.resize(1500, 900)
         settings = self.settings
         self.queue = JobQueue(self, device_preference=lambda: settings.transcription_device,
@@ -347,7 +347,7 @@ class MainWindow(QMainWindow):
 
     def _on_title_changed(self, title: str) -> None:
         self.header.set_work_mode(True, title)
-        self.setWindowTitle(f"{title} - Zapada")
+        self.setWindowTitle(f"{title} - Zapada Studio")
 
     def toggle_jobs(self) -> None:
         self.jobs_dock.setVisible(not self.jobs_dock.isVisible())
@@ -434,7 +434,7 @@ class MainWindow(QMainWindow):
         self.library_view.refresh()
         self.stack.setCurrentWidget(self.library_view)
         self.header.set_work_mode(False)
-        self.setWindowTitle("Zapada")
+        self.setWindowTitle("Zapada Studio")
         self._update_action_state()
         self.library_view.setFocus()
 
@@ -722,8 +722,8 @@ def run() -> int:
     application = QApplication(sys.argv)
     application.setOrganizationName("zapada")
     application.setApplicationName("zapada")
-    application.setApplicationDisplayName("Zapada")
-    application.setDesktopFileName("zapada")
+    application.setApplicationDisplayName("Zapada Studio")
+    application.setDesktopFileName("zapada-studio")
     application.aboutToQuit.connect(shutdown_process_pool)
     install_main_thread_collector(application)
     settings = AppSettings()
