@@ -273,3 +273,14 @@ def test_declined_lyrics_can_be_requested_later_from_the_jobs_panel(qtbot, windo
     assert not any(job.stage == "lyrics" for job in window.queue.jobs)
     click(row.action)
     assert any(job.stage == "lyrics" and job.work_root == paths.root for job in window.queue.jobs)
+
+
+def test_the_new_texts_are_translated_to_spanish(qtbot):
+    install_language("es")
+    dialog = NewWorkDialog("/music/clip.mp4", False)
+    qtbot.addWidget(dialog)
+    assert dialog.audio_only_radio.text() == "Solo audio"
+    assert dialog.video_radio.text() == "Video y audio"
+    assert dialog.lyrics_check.text() == "Transcribir la letra"
+    click_radio(dialog.mode_radios[MODE_PIANO_SOLO])
+    assert dialog.lyrics_check.toolTip().startswith("Este modo no separa la voz")

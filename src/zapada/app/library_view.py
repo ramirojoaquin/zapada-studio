@@ -735,7 +735,8 @@ class NewWorkDialog(QDialog):
         layout.addWidget(self._group(self.tr("Where to save it"), self.quick_radio, self.project_radio))
         layout.addWidget(self._group(self.tr("What to process"), self.video_radio, self.audio_only_radio,
                                      self.lyrics_check))
-        layout.addWidget(self._group(self.tr("What is in the recording"), *self.mode_radios.values(), self.mode_hint))
+        layout.addWidget(self._group(self.tr("What is in the recording"), *self.mode_radios.values()))
+        layout.addWidget(self.mode_hint)
         layout.addWidget(buttons)
         self.setMinimumWidth(520)
         self.source_edit.textChanged.connect(self._update_options)
