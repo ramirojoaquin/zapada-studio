@@ -526,7 +526,9 @@ class MainWindow(QMainWindow):
         fetch = self.runner.request(root, "fetch", document)
         job = self.queue.enqueue(self.tr("Recreate: {name}").format(name=title), fetch.arguments, root, "fetch",
                                  fetch.before_start, title)
-        request = NewWorkRequest(source, title, root.parent == library.QUICK_ROOT, kind=work_kind(document))
+        request = NewWorkRequest(source, title, root.parent == library.QUICK_ROOT, kind=work_kind(document),
+                                 is_video_wanted=pipeline.is_video_wanted(document),
+                                 is_lyrics_wanted=pipeline.is_lyrics_wanted(document))
         self._begin_import_session(request, title, root, job)
 
     def export_score(self, root: Path, extension: str) -> None:
@@ -570,6 +572,10 @@ class MainWindow(QMainWindow):
         arguments = ["fetch", request.source, str(target)]
         if request.name:
             arguments += ["--title", request.name]
+        if not request.is_video_wanted:
+            arguments.append("--audio-only")
+        if not request.is_lyrics_wanted:
+            arguments.append("--no-lyrics")
         title = request.name or request.source
         label = self.tr("Import: {name}").format(name=title)
         job = self.queue.enqueue(label, arguments, target, "fetch", work_title=title)

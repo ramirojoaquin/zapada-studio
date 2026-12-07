@@ -26,7 +26,7 @@ from zapada.errors import CodedError, ErrorInfo, tail_lines
 from zapada.media import MediaKind, UrlKind, classify_url, detect_media_kind, is_optical_score, parse_spotify_reference
 from zapada.midi_import import MIDI_SOURCE, import_midi_notes
 from zapada.notes_io import read_notes_file
-from zapada.pipeline import AUDIO_MILESTONE, fold_pending_mode
+from zapada.pipeline import AUDIO_MILESTONE, fold_pending_mode, update_work_document
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.score_thumbnail import make_score_thumbnail
 from zapada.soundfont import missing_renderer_reason, render_midi_to_wav
@@ -38,6 +38,8 @@ logger = logging.getLogger(__name__)
 
 VIDEO_FORMAT = "bestvideo[vcodec^=avc1][height<=1080]/bestvideo[height<=1080]/bestvideo"
 AUDIO_FORMAT = "bestaudio[acodec=opus]/bestaudio"
+# Original de una obra de solo audio sacada de un archivo de video: su pista de audio, sin recodificar.
+AUDIO_TRACK_ORIGINAL = "original.mka"
 COPYABLE_AUDIO_CODECS = {"opus", "aac", "mp3", "ac3", "eac3", "flac", "alac"}
 HARMLESS_DECODE_MESSAGE = "Error parsing Opus packet header"
 NVM_VERSION_PATTERN = re.compile(r"v(\d+(?:\.\d+)*)")
@@ -490,6 +492,11 @@ def build_audio_command(original: Path, destination: Path) -> list[str]:
     ]
 
 
+def build_audio_track_command(source: Path, destination: Path) -> list[str]:
+    """La pista de audio de un video sin recodificar, en un contenedor de solo audio (Matroska acepta cualquier códec)."""
+    return ["ffmpeg", "-v", "error", "-y", "-i", str(source), "-vn", "-map", "0:a:0", "-c:a", "copy", str(destination)]
+
+
 def build_work_document(
     work_id: str, title: str, source_url: str, uploader: str, probe_summary: dict, proxy: Path | None,
     kind: MediaKind = MediaKind.VIDEO, original: str = "Video/original.mkv",
@@ -590,17 +597,21 @@ def resolve_source(source: str) -> tuple[Path | None, UrlKind | None, MediaKind 
     return None, url_kind, None
 
 
-def plan_for(local_file: Path | None, url_kind: UrlKind | None, media_kind: MediaKind | None) -> tuple:
+def plan_for(local_file: Path | None, url_kind: UrlKind | None, media_kind: MediaKind | None,
+             is_video_wanted: bool = True) -> tuple:
     if local_file is None:
         return SPOTIFY_PLAN if url_kind == UrlKind.SPOTIFY_TRACK else URL_PLAN
     if media_kind == MediaKind.SCORE:
         return SCORE_OPTICAL_PLAN if is_optical_score(local_file) else SCORE_NOTATION_PLAN
+    if media_kind == MediaKind.VIDEO and not is_video_wanted:
+        return AUDIO_FILE_PLAN
     return {MediaKind.VIDEO: FILE_PLAN, MediaKind.AUDIO: AUDIO_FILE_PLAN, MediaKind.MIDI: MIDI_FILE_PLAN}[media_kind]
 
 
 def fetch_video_work(source: str, local_file: Path | None, paths: WorkPaths, title: str | None, force: bool,
-                     existing_work: dict | None, reporter: ProgressReporter) -> None:
-    """Un video local o una URL de cualquier sitio de yt-dlp (si la URL es solo audio, sigue el camino del audio)."""
+                     existing_work: dict | None, reporter: ProgressReporter, is_video_wanted: bool = True) -> None:
+    """Un video local o una URL de cualquier sitio de yt-dlp. Si la URL es solo audio, o se pidió solo el audio
+    (`is_video_wanted` falso), sigue el camino del audio: no baja el video ni hace proxy ni miniatura."""
     first_step = "probe-source" if local_file is not None else "metadata"
     duration: float | None = None
     has_video = True
@@ -619,7 +630,7 @@ def fetch_video_work(source: str, local_file: Path | None, paths: WorkPaths, tit
             identity = identity_from_metadata(source, metadata, title)
             duration = float(metadata.get("duration") or 0) or None
             has_video = metadata_has_video(metadata)
-    if not has_video:
+    if not has_video or not is_video_wanted:
         fetch_audio_url_work(source, paths, identity, duration, force, reporter)
         return
     original = paths.video_dir / "original.mkv"
@@ -702,22 +713,28 @@ def finish_audio_work(paths: WorkPaths, original: Path, identity: dict, force: b
 
 
 def fetch_audio_file_work(local_file: Path, paths: WorkPaths, title: str | None, force: bool,
-                          existing_work: dict | None, reporter: ProgressReporter) -> None:
-    """Un archivo de audio local: se copia tal cual a Video/original.<ext>, sin proxy ni miniatura."""
+                          existing_work: dict | None, reporter: ProgressReporter, is_video_file: bool = False) -> None:
+    """Un archivo de audio local: se copia tal cual a Video/original.<ext>, sin proxy ni miniatura. Un archivo de video
+    del que solo se pidió el audio (`is_video_file`) copia su pista de audio, sin recodificar, a Video/original.mka."""
     if existing_work is not None:
         identity = existing_work
+        duration = float(existing_work.get("duration") or 0) or None
         reporter.skip("probe-source")
     else:
         with reporter.step("probe-source"):
             identity = identity_from_file(local_file, title)
-            summarize_probe(probe_media(local_file), requires_video=False)
-    original = paths.video_dir / f"original{local_file.suffix.lower()}"
+            duration = summarize_probe(probe_media(local_file), requires_video=False)["duration"]
+    original = paths.video_dir / (AUDIO_TRACK_ORIGINAL if is_video_file else f"original{local_file.suffix.lower()}")
     kept = paths.find_original()
     if force or kept is None:
         for previous in paths.video_dir.glob("original.*"):
             previous.unlink()
         with reporter.step("copy-source"):
-            write_through_temporary(original, lambda destination: shutil.copyfile(local_file, destination))
+            if is_video_file:
+                write_through_temporary(original, lambda destination: run_ffmpeg_checked(
+                    build_audio_track_command(local_file, destination), "copy-source", duration, reporter))
+            else:
+                write_through_temporary(original, lambda destination: shutil.copyfile(local_file, destination))
     else:
         original = kept
         reporter.skip("copy-source")
@@ -921,21 +938,38 @@ def fetch_spotify_work(source: str, paths: WorkPaths, title: str | None, force: 
     finish_audio_work(paths, original, identity, force, reporter)
 
 
+def work_has_no_video(document: dict | None) -> bool:
+    """La obra ya importada es de solo audio (kind audio)."""
+    return document is not None and document.get("kind", MediaKind.VIDEO.value) == MediaKind.AUDIO.value
+
+
+def record_import_choices(paths: WorkPaths, is_video_wanted: bool, is_lyrics_wanted: bool) -> None:
+    """Anota en obra.json lo que se pidió no procesar (solo lo que se desmarcó: sin la clave vale true)."""
+    choices = {key: False for key, is_wanted in (("is_video_wanted", is_video_wanted),
+                                                  ("is_lyrics_wanted", is_lyrics_wanted)) if not is_wanted}
+    if choices:
+        update_work_document(paths, lambda document: document.update(choices))
+
+
 def fetch_work(
     source: str,
     work_dir: str | Path,
     title: str | None = None,
     force: bool = False,
     reporter: ProgressReporter | None = None,
+    is_video_wanted: bool = True,
+    is_lyrics_wanted: bool = True,
 ) -> WorkPaths:
     """Arma la carpeta de obra desde una URL (cualquier sitio de yt-dlp o una canción de Spotify) o un archivo local
     (video, audio, MIDI o partitura) y devuelve sus rutas.
 
-    Anuncia el plan de pasos y su avance por `reporter` (por omisión, stdout). Lanza FetchError si algún paso falla.
+    Con `is_video_wanted` falso una fuente con video se importa como obra de solo audio. `is_lyrics_wanted` falso queda
+    anotado en obra.json para que la letra no se transcriba sola. Anuncia el plan de pasos y su avance por `reporter`
+    (por omisión, stdout). Lanza FetchError si algún paso falla.
     """
     reporter = reporter or ProgressReporter()
     local_file, url_kind, media_kind = resolve_source(source)
-    reporter.plan(plan_for(local_file, url_kind, media_kind))
+    reporter.plan(plan_for(local_file, url_kind, media_kind, is_video_wanted))
     paths = WorkPaths(Path(work_dir).expanduser().resolve())
     paths.video_dir.mkdir(parents=True, exist_ok=True)
     paths.transcription_dir.mkdir(parents=True, exist_ok=True)
@@ -948,8 +982,12 @@ def fetch_work(
         fetch_audio_file_work(local_file, paths, title, force, existing_work, reporter)
     elif url_kind == UrlKind.SPOTIFY_TRACK:
         fetch_spotify_work(source, paths, title, force, existing_work, reporter)
+    elif local_file is not None and (not is_video_wanted or work_has_no_video(existing_work)):
+        fetch_audio_file_work(local_file, paths, title, force, existing_work, reporter, is_video_file=True)
     else:
-        fetch_video_work(source, local_file, paths, title, force, existing_work, reporter)
+        fetch_video_work(source, local_file, paths, title, force, existing_work, reporter, is_video_wanted)
+    if existing_work is None:
+        record_import_choices(paths, is_video_wanted, is_lyrics_wanted)
     print(f"Listo: {paths.root}", file=sys.stderr)
     return paths
 
@@ -962,13 +1000,16 @@ def parse_arguments(arguments: list[str] | None) -> argparse.Namespace:
     parser.add_argument("work_dir", type=Path, help="carpeta de la obra")
     parser.add_argument("--title", help="título de la obra (por defecto el del video)")
     parser.add_argument("--force", action="store_true", help="rehacer todos los pasos aunque existan")
+    parser.add_argument("--audio-only", action="store_true", help="no bajar el video: importar solo el audio")
+    parser.add_argument("--no-lyrics", action="store_true", help="anotar que la letra no se transcribe sola")
     return parser.parse_args(arguments)
 
 
 def main(arguments: list[str] | None = None) -> int:
     parsed = parse_arguments(arguments)
     try:
-        fetch_work(parsed.source, parsed.work_dir, parsed.title, parsed.force)
+        fetch_work(parsed.source, parsed.work_dir, parsed.title, parsed.force, is_video_wanted=not parsed.audio_only,
+                   is_lyrics_wanted=not parsed.no_lyrics)
     except CodedError as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1

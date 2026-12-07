@@ -14,7 +14,7 @@ from PySide6.QtGui import (
     QAction, QColor, QDesktopServices, QFont, QImage, QKeySequence, QMouseEvent, QPainter, QPainterPath, QPixmap,
 )
 from PySide6.QtWidgets import (
-    QApplication, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListView, QMenu, QMessageBox, QPushButton,
+    QApplication, QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListView, QMenu, QMessageBox, QPushButton,
     QGroupBox, QRadioButton, QStackedWidget, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QVBoxLayout, QWidget,
 )
 
@@ -23,7 +23,7 @@ from zapada.app import theme
 from zapada.app.icons import icon
 from zapada.app.import_session import NewWorkRequest
 from zapada.app.live_text import bind_call, bind_text, bind_tooltip, on_language_change
-from zapada.app.reset_default import enable_reset_on_right_click
+from zapada.app.reset_default import enable_reset_on_right_click, reset_hint
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from zapada.app.workers import KeyedTasks, LatestTask
 from zapada.media import MediaKind, guess_media_kind, has_media_suffix
@@ -670,7 +670,8 @@ def confirm_work_deletion(title: str, parent: QWidget | None = None) -> bool:
 
 
 class NewWorkDialog(QDialog):
-    """Pide la fuente (URL o archivo), un nombre opcional, si es proyecto o rápida y si lleva video de notas que caen."""
+    """Pide la fuente (URL o archivo), un nombre opcional, dónde guardar la obra (rápida o proyecto), qué procesar (con
+    o sin video, con o sin la letra) y qué hay en la grabación."""
 
     def __init__(self, source: str = "", is_url: bool = True, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -680,12 +681,24 @@ class NewWorkDialog(QDialog):
         self.source_edit.setPlaceholderText("https://..." if is_url else "/path/to/file.mp4")
         self.name_edit = QLineEdit()
         self.name_edit.setPlaceholderText(self.tr("Empty: the title of the source is used"))
-        self.project_radio = QRadioButton(self.tr("Create a project in ~/projects"))
         self.quick_radio = QRadioButton(self.tr("Quick, without a project (<ruta local>)"))
+        self.project_radio = QRadioButton(self.tr("Create a project in ~/projects"))
         self.quick_radio.setChecked(True)
-        for radio in (self.project_radio, self.quick_radio):
+        for radio in (self.quick_radio, self.project_radio):
             enable_reset_on_right_click(radio, lambda: self.quick_radio.setChecked(True),
                                         lambda: self.quick_radio.text())
+        self.video_radio = QRadioButton(self.tr("Video and audio"))
+        self.audio_only_radio = QRadioButton(self.tr("Audio only"))
+        self.audio_only_hint = self.tr(
+            "The video is not downloaded and no preview of it is made: the work is audio only.")
+        self.video_radio.setChecked(True)
+        for radio in (self.video_radio, self.audio_only_radio):
+            enable_reset_on_right_click(radio, lambda: self.video_radio.setChecked(True),
+                                        lambda: self.video_radio.text())
+        self.lyrics_check = QCheckBox(self.tr("Transcribe the lyrics"))
+        self.lyrics_check.setChecked(True)
+        enable_reset_on_right_click(self.lyrics_check, lambda: self.lyrics_check.setChecked(True),
+                                    lambda: self.tr("checked"))
         self.mode_radios = {
             MODE_DETECT: QRadioButton(self.tr("Detect it for me")),
             MODE_PIANO_SOLO: QRadioButton(self.tr("Piano solo")),
@@ -719,16 +732,48 @@ class NewWorkDialog(QDialog):
             hint.setWordWrap(True)
             hint.setObjectName("Caption")
             layout.addWidget(hint)
-        layout.addWidget(self.project_radio)
-        layout.addWidget(self.quick_radio)
-        mode_box = QGroupBox(self.tr("What is in the recording"))
-        mode_layout = QVBoxLayout(mode_box)
-        for radio in self.mode_radios.values():
-            mode_layout.addWidget(radio)
-        mode_layout.addWidget(self.mode_hint)
-        layout.addWidget(mode_box)
+        layout.addWidget(self._group(self.tr("Where to save it"), self.quick_radio, self.project_radio))
+        layout.addWidget(self._group(self.tr("What to process"), self.video_radio, self.audio_only_radio,
+                                     self.lyrics_check))
+        layout.addWidget(self._group(self.tr("What is in the recording"), *self.mode_radios.values(), self.mode_hint))
         layout.addWidget(buttons)
         self.setMinimumWidth(520)
+        self.source_edit.textChanged.connect(self._update_options)
+        for radio in self.mode_radios.values():
+            radio.toggled.connect(self._update_options)
+        self._update_options()
+
+    @staticmethod
+    def _group(title: str, *widgets: QWidget) -> QGroupBox:
+        box = QGroupBox(title)
+        box_layout = QVBoxLayout(box)
+        for widget in widgets:
+            box_layout.addWidget(widget)
+        return box
+
+    def _update_options(self) -> None:
+        """Lo que no aplica a la fuente o al modo queda deshabilitado, con un tooltip que dice por qué."""
+        has_video = self.source_kind() == MediaKind.VIDEO
+        no_video_reason = "" if has_video else self.tr("This source has no video, so there is nothing to choose.")
+        for radio, explanation in ((self.video_radio, ""), (self.audio_only_radio, self.audio_only_hint)):
+            radio.setEnabled(has_video)
+            radio.setToolTip(self._with_reset_hint(no_video_reason or explanation, self.video_radio.text()))
+        has_voice = self.source_kind() not in (MediaKind.MIDI, MediaKind.SCORE) and self.mode() not in (
+            MODE_PIANO_SOLO, MODE_ORCHESTRA)
+        self.lyrics_check.setEnabled(has_voice)
+        if has_voice:
+            lyrics_reason = ""
+        elif self.source_kind() in (MediaKind.MIDI, MediaKind.SCORE):
+            lyrics_reason = self.tr("A MIDI file or a score has no recording to take the lyrics from.")
+        else:
+            lyrics_reason = self.tr("This mode does not separate the voice, so there are no lyrics to transcribe. "
+                                    "Choose \"Band\" or \"Detect it for me\" to have them.")
+        self.lyrics_check.setToolTip(self._with_reset_hint(lyrics_reason, self.tr("checked")))
+
+    @staticmethod
+    def _with_reset_hint(reason: str, default_text: str) -> str:
+        hint = reset_hint(default_text)
+        return f"{reason}\n{hint}" if reason else hint
 
     def source_kind(self) -> MediaKind:
         return guess_media_kind(self.source_edit.text(), self.is_url)
@@ -737,8 +782,14 @@ class NewWorkDialog(QDialog):
         return next(mode for mode, radio in self.mode_radios.items() if radio.isChecked())
 
     def request(self) -> NewWorkRequest:
+        """Una fuente con video que se importa como solo audio pasa a ser de tipo audio; la elección del video solo
+        cuenta si la fuente lo tiene."""
+        kind = self.source_kind()
+        is_video_wanted = not (kind == MediaKind.VIDEO and self.audio_only_radio.isChecked())
         return NewWorkRequest(self.source_edit.text().strip(), self.name_edit.text().strip(),
-                              self.quick_radio.isChecked(), kind=self.source_kind(), mode=self.mode())
+                              self.quick_radio.isChecked(), kind=kind if is_video_wanted else MediaKind.AUDIO,
+                              mode=self.mode(), is_video_wanted=is_video_wanted,
+                              is_lyrics_wanted=self.lyrics_check.isChecked())
 
 
 class EditWorkDialog(QDialog):
