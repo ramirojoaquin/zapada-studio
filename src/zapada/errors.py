@@ -13,6 +13,21 @@ from typing import Any
 
 ParamValue = str | int | float
 
+# Falta de memoria de la GPU: el paso no está roto, compitió con otro por la placa. La cola lo reintenta a solas.
+GPU_OUT_OF_MEMORY = "gpu-out-of-memory"
+GPU_MEMORY_CODES = frozenset({GPU_OUT_OF_MEMORY, "separation-low-memory", "lyrics-low-memory"})
+# Código de salida de un motor que terminó por falta de memoria de la GPU (EX_TEMPFAIL de sysexits.h).
+EXIT_GPU_MEMORY = 75
+
+
+def is_gpu_memory_exception(error: BaseException) -> bool:
+    """Si la excepción es la falta de memoria de la GPU de PyTorch (`torch.cuda.OutOfMemoryError`, que se reconoce por
+    su clase sin importar torch) o, en los motores que no usan torch (CTranslate2, onnxruntime), el RuntimeError de CUDA
+    que lo dice en su texto, que es lo único que traen."""
+    if any(kind.__name__ == "OutOfMemoryError" for kind in type(error).__mro__):
+        return True
+    return isinstance(error, RuntimeError) and "cuda" in str(error).lower() and "out of memory" in str(error).lower()
+
 
 @dataclass(frozen=True)
 class ErrorInfo:
@@ -48,7 +63,13 @@ class ErrorInfo:
         """Un CodedError trae su información; cualquier otra excepción es un fallo sin código con su texto."""
         if isinstance(error, CodedError):
             return error.info
+        if is_gpu_memory_exception(error):
+            return cls(GPU_OUT_OF_MEMORY, detail=str(error))
         return cls(detail=str(error) or type(error).__name__)
+
+    @property
+    def is_gpu_memory(self) -> bool:
+        return self.code in GPU_MEMORY_CODES
 
     def __str__(self) -> str:
         """Texto para desarrolladores (log y stderr del CLI): código, parámetros y detalle, sin traducir."""
@@ -83,9 +104,15 @@ def tail_lines(text: str, count: int) -> str:
 
 def run_cli(main: Callable[[], int]) -> int:
     """Código de salida de un CLI: un CodedError que nadie atendió se escribe en stderr (para desarrolladores,
-    sin traducir) en lugar de un traceback."""
+    sin traducir) en lugar de un traceback. Si el error es la falta de memoria de la GPU, sale con EXIT_GPU_MEMORY:
+    la cola de la app lo reconoce por ese código y reintenta el paso a solas."""
     try:
         return main()
     except CodedError as error:
         print(f"Error: {error}", file=sys.stderr)
-        return 1
+        return EXIT_GPU_MEMORY if error.info.is_gpu_memory else 1
+    except Exception as error:
+        if not is_gpu_memory_exception(error):
+            raise
+        print(f"Error: {ErrorInfo.from_exception(error)}", file=sys.stderr)
+        return EXIT_GPU_MEMORY

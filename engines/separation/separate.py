@@ -131,22 +131,13 @@ def free_vram_mb() -> int | None:
         return None
 
 
-def used_vram_mb() -> int | None:
-    try:
-        result = subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
-                                capture_output=True, text=True, check=True, timeout=20)
-        return int(result.stdout.strip().splitlines()[0])
-    except (OSError, subprocess.SubprocessError, ValueError, IndexError):
-        return None
-
-
 class VramPeak:
-    """Muestrea la memoria usada de la GPU mientras corre un bloque y guarda el pico sobre la base del inicio.
+    """Muestrea la VRAM de este proceso mientras corre un bloque y guarda el pico.
 
-    Mide lo que usa la GPU entera menos lo que ya había: el pico que le toca a esta separación."""
+    Mide lo que usa este proceso según nvidia-smi por pid: restar la base de la placa entera mezclaba lo que hacen el
+    escritorio y los otros pasos en marcha."""
 
     def __init__(self) -> None:
-        self.baseline = used_vram_mb() or 0
         self.peak = 0
         self._is_running = False
         self._thread = None
@@ -164,9 +155,7 @@ class VramPeak:
 
     def _sample(self) -> None:
         while self._is_running:
-            used = used_vram_mb()
-            if used is not None:
-                self.peak = max(self.peak, used - self.baseline)
+            self.peak = max(self.peak, resource_budget.read_step_usage(os.getpid())[0])
             time.sleep(VRAM_SAMPLE_SECONDS)
 
 
@@ -499,7 +488,8 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
     config_path = MEGA_DIR / mega_others.MEGA_CONFIG_NAME
     download_models(reporter, [MEGA_MODEL_ID], MEGA_DIR)
     with reporter.step("check-memory"):
-        require_gpu_memory(vram_needed_mb("separate-others"))
+        require_gpu_memory(vram_needed_mb("separate-others", resource_budget.pick_mega_pass_size(
+            free_vram_mb() if uses_gpu() else None)))
     from mega_model import MegaModel, read_head_names
     head_names = read_head_names(config_path)
     reporter.device("separate-others", device_label())
@@ -509,8 +499,7 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
     th = curation.Thresholds()
     heads: dict[str, curation.Head] = {}
     other_input_db = SILENCE_DBFS
-    pass_size = mega_others.pick_pass_size(free_vram_mb() if uses_gpu() else None,
-                                           vram_needed_mb("separate-others") + resource_budget.VRAM_MARGIN_MB)
+    pass_size = resource_budget.pick_mega_pass_size(free_vram_mb() if uses_gpu() else None)
     passes_total = sum(len(chunked(names, pass_size)) for _, names in sources.values())
     started = time.perf_counter()
     with VramPeak() as vram:

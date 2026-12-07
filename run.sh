@@ -4,6 +4,9 @@ set -euo pipefail
 TOOL_DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 export PYTHONPATH="$TOOL_DIR/src${PYTHONPATH:+:$PYTHONPATH}"
 PY="$TOOL_DIR/.venv/bin/python"
+# Todo motor de PyTorch en la GPU reserva memoria en segmentos expandibles: menos fragmentación y menos fallos por falta
+# de memoria al compartir la placa (lo que sugiere el propio error de torch). Un valor del entorno gana.
+export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
 
 usage() {
   cat <<'USAGE'

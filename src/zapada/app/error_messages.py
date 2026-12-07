@@ -74,6 +74,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "score-file-required": lambda: translate("Errors", "Importing a score needs the score file"),
     "separation-no-gpu": lambda: translate("Errors", "Separating instruments needs the NVIDIA GPU, which is not available (or the processor is set to CPU only)"),
     "separation-low-memory": lambda: translate("Errors", "The GPU has {free_mb} MB free and separating instruments needs {needed_mb} MB: close other programs that use it and try again"),
+    "gpu-out-of-memory": lambda: translate("Errors", "The GPU ran out of memory: close the programs that use it (browsers, games, video editors) and press Retry"),
     "lyrics-no-gpu": lambda: translate("Errors", "Transcribing the lyrics needs the NVIDIA GPU, which is not available"),
     "lyrics-low-memory": lambda: translate("Errors", "The GPU has {free_mb} MB free and transcribing the lyrics needs {needed_mb} MB: close other programs that use it and try again"),
     "lyrics-bad-language": lambda: translate("Errors", "The lyrics language set in the work is not a valid language code"),

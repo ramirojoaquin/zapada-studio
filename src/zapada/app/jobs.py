@@ -18,10 +18,11 @@ from functools import partial
 from enum import Enum
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QObject, QProcess, QProcessEnvironment, Signal
+import soundfile
+from PySide6.QtCore import QCoreApplication, QObject, QProcess, QProcessEnvironment, QTimer, Signal
 
-from zapada import device, resource_budget
-from zapada.errors import NO_ERROR, ErrorInfo
+from zapada import device, observed_costs, resource_budget
+from zapada.errors import EXIT_GPU_MEMORY, GPU_OUT_OF_MEMORY, NO_ERROR, ErrorInfo
 from zapada.pipeline import (
     AUDIO_MILESTONE, STAGES_BY_ID, TRACKS_TRANSCRIPTION_STAGE, Resource, find_stage, prerequisite_stages,
 )
@@ -43,6 +44,8 @@ MIN_THROUGHPUT_SPAN_SECONDS = 3.0
 # mientras corre, en manual el resto de los pasos de CPU baja a este tope para no dejar sin aire a la interfaz (en
 # automático lo resuelve la cuenta de núcleos).
 MAX_CPU_JOBS_BESIDE_CPU_TRANSCRIPTION = 1
+# Cada cuánto se mide lo que usa cada paso de IA en marcha (para aprender su pico real en esta máquina).
+USAGE_SAMPLE_MILLISECONDS = 1500
 
 
 class JobStatus(Enum):
@@ -153,6 +156,15 @@ class Job:
     throughput: ThroughputWindow = field(default_factory=ThroughputWindow, repr=False)
     milestones: list[str] = field(default_factory=list)
     is_cpu_transcription: bool = False
+    # Cabezas por pasada con las que corre el Mega (su costo en la cola depende de ellas).
+    mega_pass_size: int = resource_budget.MEGA_BASE_PASS_SIZE
+    # Otro paso de IA estuvo en la GPU mientras este corría: si se queda sin memoria, vale reintentarlo a solas.
+    has_gpu_neighbors: bool = False
+    # Reintento a solas tras quedarse sin memoria de la GPU: es el único paso de IA en marcha mientras corre.
+    is_exclusive: bool = False
+    # Pico propio de VRAM y de RAM (MB) muestreado mientras corría.
+    peak_vram_mb: int = 0
+    peak_ram_mb: int = 0
 
     @property
     def is_active(self) -> bool:
@@ -370,8 +382,15 @@ class JobQueue(QObject):
                  device_preference: Callable[[], str] = lambda: device.AUTO,
                  has_gpu: Callable[[], bool] = device.has_nvidia_driver,
                  parallel_setting: Callable[[], resource_budget.ParallelSetting] = lambda: resource_budget.MANUAL_DEFAULT,
-                 read_machine: Callable[[], resource_budget.Machine] = resource_budget.read_machine) -> None:
+                 read_machine: Callable[[], resource_budget.Machine] = resource_budget.read_machine,
+                 read_step_usage: Callable[[int], tuple[int, int]] = resource_budget.read_step_usage,
+                 record_peak: Callable[..., None] = observed_costs.record_observed_peak) -> None:
         super().__init__(parent)
+        self.read_step_usage = read_step_usage
+        self.record_peak = record_peak
+        self._usage_timer = QTimer(self)
+        self._usage_timer.setInterval(USAGE_SAMPLE_MILLISECONDS)
+        self._usage_timer.timeout.connect(self._sample_usage)
         self.clock = clock
         self.parallel_setting = parallel_setting
         self.read_machine = read_machine
@@ -495,9 +514,26 @@ class JobQueue(QObject):
         """Lo que pide el paso a la máquina y si es de IA (el recurso GPU de la cola)."""
         is_gpu_resource = self._resource_of(job) == Resource.GPU
         is_on_cpu = self._is_cpu_transcription(job, self.device_preference())
-        return resource_budget.step_cost(job.stage, is_gpu_resource, is_on_cpu), is_gpu_resource
+        return resource_budget.step_cost(job.stage, is_gpu_resource, is_on_cpu, job.mega_pass_size), is_gpu_resource
+
+    def _is_gpu_job(self, job: Job) -> bool:
+        return self._resource_of(job) == Resource.GPU
+
+    def _is_held_for_exclusive(self, job: Job, running: list[Job]) -> bool:
+        """Un reintento a solas espera a que no quede otro paso de IA en marcha, y mientras corre nadie más de IA
+        arranca; los pasos de IA que vienen después en la cola esperan a que él termine, así nunca se queda sin turno."""
+        if not self._is_gpu_job(job):
+            return False
+        gpu_running = [other for other in running if self._is_gpu_job(other)]
+        if job.is_exclusive:
+            return bool(gpu_running)
+        position = self.jobs.index(job)
+        return any(other.is_exclusive for other in gpu_running) or any(
+            other.is_exclusive and other.status == JobStatus.QUEUED for other in self.jobs[:position])
 
     def _has_free_slot(self, job: Job, running: list[Job]) -> bool:
+        if self._is_held_for_exclusive(job, running):
+            return False
         cost, is_gpu_resource = self._cost_of(job)
         now = self.clock()
         steps = [resource_budget.RunningStep(*self._cost_of(other), now - (other.started_at or now))
@@ -560,9 +596,17 @@ class JobQueue(QObject):
         environment.insert("PYTHONUNBUFFERED", "1")
         preference = self.device_preference()
         environment.insert(device.DEVICE_ENV, preference)
+        others = [other for other in self.running_jobs() if other is not job]
+        if self._is_gpu_job(job):
+            for other in others:
+                if self._is_gpu_job(other):
+                    job.has_gpu_neighbors = other.has_gpu_neighbors = True
         if not self.parallel_setting().is_automatic:
             environment.insert(resource_budget.MEGA_PASS_SIZE_ENV, str(resource_budget.MANUAL_MEGA_PASS_SIZE))
             environment.insert(resource_budget.TRACK_PARTS_ENV, str(resource_budget.MANUAL_TRACK_PARTS))
+        elif job.stage == resource_budget.MEGA_STAGE:
+            job.mega_pass_size = self._mega_pass_size(job, others)
+            environment.insert(resource_budget.MEGA_PASS_SIZE_ENV, str(job.mega_pass_size))
         elif job.stage == TRACKS_TRANSCRIPTION_STAGE:
             environment.insert(resource_budget.TRACK_PARTS_ENV, str(self._track_parts()))
         job.is_cpu_transcription = self._is_cpu_transcription(job, preference)
@@ -575,6 +619,41 @@ class JobQueue(QObject):
         self.job_changed.emit(job)
         logger.info("Trabajo %s: %s %s", job.id, RUN_SCRIPT, job.arguments)
         process.start(str(RUN_SCRIPT), job.arguments)
+        self._usage_timer.start()
+
+    def _mega_pass_size(self, job: Job, others: list[Job]) -> int:
+        """Cabezas por pasada del Mega: las que caben en la VRAM que de verdad queda, descontando lo que reservaron
+        los pasos recién arrancados. Un reintento tras quedarse sin memoria usa las 8 base, las más chicas."""
+        if job.is_exclusive or self._is_cpu_transcription(job, self.device_preference()):
+            return resource_budget.MEGA_BASE_PASS_SIZE
+        now = self.clock()
+        steps = [resource_budget.RunningStep(*self._cost_of(other), now - (other.started_at or now))
+                 for other in others]
+        return resource_budget.mega_pass_size_for_queue(self.read_machine(), steps)
+
+    def _sample_usage(self) -> None:
+        """Anota el mayor pico propio de VRAM y de RAM de cada paso de IA en la GPU mientras corre."""
+        if not self.running_jobs():
+            self._usage_timer.stop()
+        for job in self.running_jobs():
+            process = self._processes.get(job.id)
+            if not self._is_gpu_job(job) or job.is_cpu_transcription or process is None or process.processId() == 0:
+                continue
+            vram_mb, ram_mb = self.read_step_usage(process.processId())
+            job.peak_vram_mb, job.peak_ram_mb = max(job.peak_vram_mb, vram_mb), max(job.peak_ram_mb, ram_mb)
+
+    def _learn_peak(self, job: Job) -> None:
+        """Un paso de IA que terminó bien deja en la caché el pico real que mostró: la cola admite los próximos con el
+        mayor entre la tabla y lo observado. El Mega se anota con las 8 cabezas base (las ranuras de más se suman aparte)."""
+        if (job.stage not in resource_budget.GPU_STEP_COSTS or job.is_cpu_transcription or job.peak_vram_mb <= 0
+                or job.work_root is None):
+            return
+        vram_mb = job.peak_vram_mb - (resource_budget.mega_extra_vram_mb(job.mega_pass_size)
+                                      if job.stage == resource_budget.MEGA_STAGE else 0)
+        try:
+            self.record_peak(job.stage, vram_mb, job.peak_ram_mb, read_audio_seconds(WorkPaths(job.work_root)))
+        except OSError as error:
+            logger.warning("Trabajo %s: no se pudo guardar el pico observado de %s: %s", job.id, job.stage, error)
 
     def _read_output(self, job: Job) -> None:
         process = self._processes.get(job.id)
@@ -632,12 +711,38 @@ class JobQueue(QObject):
         if job.status == JobStatus.CANCELLED:
             self._finish(job, JobStatus.CANCELLED, exit_code)
         elif exit_code == 0:
+            self._learn_peak(job)
             self._finish(job, JobStatus.DONE, exit_code)
         else:
             logger.error("El trabajo %s (%s) terminó con código %s", job.id, job.label, exit_code)
             failed = job.failed_step
             job.error = failed.error if failed is not None and failed.error else ErrorInfo(detail=last_log_line(job.log))
+            if exit_code == EXIT_GPU_MEMORY and not job.error.is_gpu_memory:
+                job.error = ErrorInfo(GPU_OUT_OF_MEMORY, detail=job.error.detail)
+            if job.error.is_gpu_memory and self._can_retry_alone(job):
+                self._requeue_alone(job)
+                return
             self._finish(job, JobStatus.FAILED, exit_code)
+
+    def _can_retry_alone(self, job: Job) -> bool:
+        """Un paso de IA que se quedó sin memoria de la GPU y compartió la placa con otro paso: la causa es la
+        competencia, así que se reintenta una vez a solas. Si ya corrió a solas o nunca compartió, el error es real."""
+        return self._is_gpu_job(job) and not job.is_cpu_transcription and job.has_gpu_neighbors and not job.is_exclusive
+
+    def _requeue_alone(self, job: Job) -> None:
+        """Vuelve el trabajo a la cola, sin falla a la vista, para correr cuando sea el único paso de IA en marcha."""
+        logger.warning("Trabajo %s (%s): sin memoria de la GPU (%s); se reintenta a solas", job.id, job.label,
+                       job.error)
+        process = self._processes.pop(job.id, None)
+        self._pending_text.pop(job.id, None)
+        if process is not None:
+            process.deleteLater()
+        job.log += f"{job.error}\n"
+        job.status, job.error, job.exit_code = JobStatus.QUEUED, NO_ERROR, None
+        job.steps, job.started_at, job.throughput = [], None, ThroughputWindow()
+        job.is_exclusive, job.mega_pass_size = True, resource_budget.MEGA_BASE_PASS_SIZE
+        self.job_changed.emit(job)
+        self._schedule()
 
     def _finish(self, job: Job, status: JobStatus, exit_code: int | None) -> None:
         now = self.clock()
@@ -669,6 +774,15 @@ class JobQueue(QObject):
                 continue
             job.error = ErrorInfo("step-not-run")
             self.cancel(job)
+
+
+def read_audio_seconds(paths: WorkPaths) -> float:
+    """Duración del audio de la obra en segundos; 0 si no se puede leer (el pico se anota igual, sin duración)."""
+    try:
+        return float(soundfile.info(str(paths.audio_file)).duration)
+    except (OSError, RuntimeError) as error:
+        logger.warning("No se pudo leer la duración de %s: %s", paths.audio_file, error)
+        return 0.0
 
 
 def last_log_line(log: str) -> str:

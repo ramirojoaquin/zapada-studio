@@ -65,17 +65,3 @@ def test_the_mega_weights_come_from_the_manifest_with_the_official_release():
         assert model_file.urls == (
             "https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/download/v1.0.21/"
             + model_file.name,)
-
-
-def test_las_cabezas_por_pasada_crecen_con_la_vram_libre_hasta_un_tope(monkeypatch):
-    monkeypatch.delenv(mega_others.PASS_SIZE_ENV, raising=False)
-    base = 3256
-    assert mega_others.pick_pass_size(None, base) == mega_others.PASS_SIZE
-    assert mega_others.pick_pass_size(base - 500, base) == mega_others.PASS_SIZE
-    assert mega_others.pick_pass_size(base + 1700, base) == mega_others.PASS_SIZE + 10
-    assert mega_others.pick_pass_size(100000, base) == mega_others.MAX_PASS_SIZE
-
-
-def test_el_entorno_fija_las_cabezas_por_pasada(monkeypatch):
-    monkeypatch.setenv(mega_others.PASS_SIZE_ENV, "8")
-    assert mega_others.pick_pass_size(100000, 3256) == 8

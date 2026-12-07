@@ -3,9 +3,10 @@
 
 Uso: scripts/measure_resources.py --label detect-mode --device auto|cpu --output medidas.jsonl -- detect-mode <obra>
 Todo lo que sigue a `--` son los argumentos de run.sh. Un paso en GPU toma el candado compartido de la máquina
-(flock sobre <ruta local>) mientras corre y lo suelta al terminar. El pico de VRAM es lo
-que usa la placa entera menos lo que ya usaban los demás procesos al arrancar (nvidia-smi, cada 0,2 s); la RAM es el
-VmHWM más alto entre el proceso y sus hijos (wait4). Escribe una línea JSON por medición.
+(flock sobre <ruta local>) mientras corre y lo suelta al terminar. El pico de VRAM es el
+del proceso y los que lanzó (nvidia-smi por pid, cada 0,2 s), sin lo que hagan los demás procesos de la placa (medir la
+placa entera menos la base contaminaba la cifra con el escritorio y otras sesiones); la RAM es el VmHWM más alto entre
+el proceso y sus hijos (wait4). Escribe una línea JSON por medición.
 """
 from __future__ import annotations
 
@@ -13,38 +14,33 @@ import argparse
 import fcntl
 import json
 import os
-import subprocess
 import sys
 import threading
 import time
 from pathlib import Path
+import subprocess
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from zapada import resource_budget  # noqa: E402
 
 RUN_SCRIPT = Path(__file__).resolve().parents[1] / "run.sh"
 DEFAULT_LOCK = Path("<ruta local>")
 SAMPLE_SECONDS = 0.2
 
 
-def read_used_vram_mb() -> int | None:
-    try:
-        result = subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
-                                capture_output=True, text=True, check=True, timeout=20)
-        return int(result.stdout.strip().splitlines()[0])
-    except (OSError, subprocess.SubprocessError, ValueError, IndexError):
-        return None
-
-
 class VramSampler(threading.Thread):
-    def __init__(self) -> None:
+    """Pico de VRAM del árbol de procesos de `root_pid` (por pid, no de la placa entera)."""
+
+    def __init__(self, root_pid: int) -> None:
         super().__init__(daemon=True)
-        self.baseline = read_used_vram_mb() or 0
+        self.root_pid = root_pid
         self.peak_mb = 0
         self.is_running = True
 
     def run(self) -> None:
         while self.is_running:
-            used = read_used_vram_mb()
-            if used is not None:
-                self.peak_mb = max(self.peak_mb, used - self.baseline)
+            vram_mb, _ = resource_budget.read_step_usage(self.root_pid)
+            self.peak_mb = max(self.peak_mb, vram_mb)
             time.sleep(SAMPLE_SECONDS)
 
     def stop(self) -> None:
@@ -53,11 +49,11 @@ class VramSampler(threading.Thread):
 
 
 def measure(arguments: list[str], environment: dict[str, str], log_path: Path) -> dict:
-    sampler = VramSampler()
-    sampler.start()
     started = time.perf_counter()
     with log_path.open("w", encoding="utf-8") as log:
         process = subprocess.Popen([str(RUN_SCRIPT), *arguments], stdout=log, stderr=subprocess.STDOUT, env=environment)
+        sampler = VramSampler(process.pid)
+        sampler.start()
         _, status, usage = os.wait4(process.pid, 0)
     seconds = time.perf_counter() - started
     sampler.stop()
