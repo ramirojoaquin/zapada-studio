@@ -423,8 +423,8 @@
     </message>
     <message>
         <location filename="../credits.py" line="100"/>
-        <source>Notes of violin, viola and cello, code included in the engine</source>
-        <translation>Notas de violín, viola y violonchelo, código incluido en el motor</translation>
+        <source>Notes of violin and viola, code included in the engine</source>
+        <translation>Notas de violín y viola, código incluido en el motor</translation>
     </message>
     <message>
         <location filename="../credits.py" line="108"/>
@@ -433,8 +433,8 @@
     </message>
     <message>
         <location filename="../credits.py" line="110"/>
-        <source>Notes of voices, bass, brass and double bass, code and ONNX model</source>
-        <translation>Notas de voces, bajo, metales y contrabajo, código y modelo ONNX</translation>
+        <source>Notes of voices, bass, brass, cello and double bass, code and ONNX model</source>
+        <translation>Notas de voces, bajo, metales, violonchelo y contrabajo, código y modelo ONNX</translation>
     </message>
     <message>
         <location filename="../credits.py" line="117"/>

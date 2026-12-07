@@ -59,10 +59,11 @@ YOURMT3 = "yourmt3"
 ENGINE_BY_FAMILY = {"voice": SWIFT_F0, "bass": SWIFT_F0, "brass": SWIFT_F0, "bowed": YOURMT3}
 # Fichas que no siguen el motor de su familia. Los saxos son maderas, pero en URMP SwiftF0 les da nota F1 de 0,895
 # contra 0,772 de Basic Pitch (que parte las notas largas y suma armónicos): ver docs/app.md, "Vientos y violín de
-# una obra de funk". El contrabajo es de las cuerdas frotadas, pero YourMT3 le da 0,669 y SwiftF0 0,852 ("YourMT3 en
-# las cuerdas frotadas").
+# una obra de funk". El contrabajo y el violonchelo son de las cuerdas frotadas, pero YourMT3 le da al contrabajo 0,669
+# contra 0,852 de SwiftF0, y en el violonchelo suave de una obra de funk cubre 0,10 de lo que suena contra más de 0,8
+# de SwiftF0 ("YourMT3 en las cuerdas frotadas").
 SAXOPHONE_INSTRUMENTS = frozenset({"soprano-sax", "alto-sax", "tenor-sax", "baritone-sax"})
-ENGINE_BY_INSTRUMENT = {**dict.fromkeys(SAXOPHONE_INSTRUMENTS, SWIFT_F0), "double-bass": SWIFT_F0}
+ENGINE_BY_INSTRUMENT = {**dict.fromkeys(SAXOPHONE_INSTRUMENTS, SWIFT_F0), "double-bass": SWIFT_F0, "cello": SWIFT_F0}
 DEFAULT_ENGINE = BASIC_PITCH
 ENGINE_RESOURCES = {TRANSKUN: Resource.GPU, YOURMT3: Resource.GPU}
 
