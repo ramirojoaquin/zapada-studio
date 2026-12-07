@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QPoint, QSettings, Qt, QTimer
+from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QFileDialog, QMessageBox
 
@@ -44,6 +45,7 @@ def window(qtbot, tmp_path, monkeypatch):
     qtbot.addWidget(main)
     monkeypatch.setattr(main.queue, "_schedule", lambda: None)
     monkeypatch.setattr(QMessageBox, "question", lambda *args, **kwargs: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: QMessageBox.StandardButton.Ok)
     return main
 
 
@@ -99,9 +101,9 @@ def queued_stages(window, session) -> list[str]:
 
 
 def follow_the_detected_mode(window, session) -> None:
-    """La detección espera al usuario: "Seguir con <modo>" en el cuadro de decisión, con un clic real."""
-    assert session.mode_question == ModeQuestion.DETECTED
-    button = window.task_dialogs[session].mode_panel.dialog.continue_button
+    """La detección segura cuenta hacia atrás: "Seguir ya" en la franja del diálogo, con un clic real."""
+    assert session.mode_question == ModeQuestion.COUNTDOWN
+    button = window.task_dialogs[session].mode_panel.follow_now_button
     assert button.isVisible()
     QTest.mouseClick(button, Qt.MouseButton.LeftButton)
     assert session.mode_question == ModeQuestion.NONE
@@ -113,6 +115,27 @@ def test_dialog_defaults_to_detect(qtbot, is_url):
     qtbot.addWidget(dialog)
     assert dialog.mode() == MODE_DETECT
     assert dialog.request().mode == MODE_DETECT
+
+
+@pytest.mark.parametrize("is_url", [True, False], ids=["url", "archivo-local"])
+def test_dialog_defaults_to_a_quick_work(qtbot, is_url):
+    dialog = NewWorkDialog("", is_url)
+    qtbot.addWidget(dialog)
+    assert dialog.quick_radio.isChecked() and not dialog.project_radio.isChecked()
+    assert dialog.request().is_quick
+
+
+@pytest.mark.parametrize("is_url", [True, False], ids=["url", "archivo-local"])
+def test_right_click_on_the_work_kind_goes_back_to_quick(qtbot, is_url):
+    dialog = NewWorkDialog("", is_url)
+    qtbot.addWidget(dialog)
+    dialog.show()
+    click_radio(dialog.project_radio)
+    assert dialog.project_radio.isChecked()
+    QApplication.sendEvent(dialog.project_radio,
+                           QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
+    assert dialog.quick_radio.isChecked()
+    assert dialog.quick_radio.toolTip().endswith("Right click: reset to " + dialog.quick_radio.text())
 
 
 @pytest.mark.parametrize("is_url", [True, False], ids=["url", "archivo-local"])

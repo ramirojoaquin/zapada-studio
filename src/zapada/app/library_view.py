@@ -23,6 +23,7 @@ from zapada.app import theme
 from zapada.app.icons import icon
 from zapada.app.import_session import NewWorkRequest
 from zapada.app.live_text import bind_call, bind_text, bind_tooltip, on_language_change
+from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from zapada.app.workers import KeyedTasks, LatestTask
 from zapada.media import MediaKind, guess_media_kind, has_media_suffix
@@ -681,7 +682,10 @@ class NewWorkDialog(QDialog):
         self.name_edit.setPlaceholderText(self.tr("Empty: the title of the source is used"))
         self.project_radio = QRadioButton(self.tr("Create a project in ~/projects"))
         self.quick_radio = QRadioButton(self.tr("Quick, without a project (<ruta local>)"))
-        self.project_radio.setChecked(True)
+        self.quick_radio.setChecked(True)
+        for radio in (self.project_radio, self.quick_radio):
+            enable_reset_on_right_click(radio, lambda: self.quick_radio.setChecked(True),
+                                        lambda: self.quick_radio.text())
         self.mode_radios = {
             MODE_DETECT: QRadioButton(self.tr("Detect it for me")),
             MODE_PIANO_SOLO: QRadioButton(self.tr("Piano solo")),

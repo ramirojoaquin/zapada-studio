@@ -63,6 +63,12 @@ class WorkPaths:
     def work_file(self) -> Path:
         return self.transcription_dir / WORK_FILE_NAME
 
+    @property
+    def pending_mode_file(self) -> Path:
+        """El modo detectado mientras obra.json todavía no existe (la detección corre con el audio listo y el fetch sigue
+        con el video): el fetch lo pasa a obra.json al escribirlo (docs/formats.md, "Modo de la obra")."""
+        return self.transcription_dir / "mode.pending.json"
+
     def find_original(self) -> Path | None:
         """El archivo original de la obra (Video/original.<ext>: mkv de un video, la extensión del audio o .mid)."""
         return next((path for path in sorted(self.video_dir.glob("original.*")) if path.is_file()), None)

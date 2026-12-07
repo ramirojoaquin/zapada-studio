@@ -82,6 +82,9 @@ class TaskSession(QObject):
         self.root = root
         self.jobs: list[Job] = list(jobs)
         self.pending_stages: list[str] = []
+        # Pasos anunciados que todavía no se pueden encolar (dependen de una decisión o de un resultado): figuran
+        # pendientes al final de la lista y la cuenta se ajusta cuando se reemplazan por los reales.
+        self.expected_stages: list[str] = []
         self.error = NO_ERROR
         self.final_label: Text | None = None
         self.on_finish: Callable[[], None] | None = None
@@ -181,7 +184,17 @@ class TaskSession(QObject):
             rows.extend(self._job_rows(position, job))
         for stage in self.pending_stages:
             rows.append(self._pending_row(stage))
+        for stage in self.expected_stages:
+            rows.append(self._expected_row(stage))
         return rows
+
+    def _expected_row(self, stage: str) -> TaskRow:
+        """Un anunciado que ya no va a correr (la tarea terminó o se frenó sin encolarlo) figura como no corrido."""
+        row = self._pending_row(stage)
+        row.key = f"expected:{stage}"
+        if not self.is_active and row.status == StepStatus.PENDING:
+            row.status = StepStatus.CANCELLED
+        return row
 
     def _pending_row(self, stage: str) -> TaskRow:
         row = TaskRow(f"pending:{stage}", stage_row_label(stage))
@@ -216,7 +229,7 @@ class TaskSession(QObject):
         """Promedio pesado por el plan de etapas (STAGES_BY_ID): lo que falta encolar cuenta cero."""
         weights = [pipeline.STAGES_BY_ID[job.stage].weight if job.stage in pipeline.STAGES_BY_ID else 1.0
                    for job in self.jobs]
-        weights += [pipeline.STAGES_BY_ID[stage].weight for stage in self.pending_stages]
+        weights += [pipeline.STAGES_BY_ID[stage].weight for stage in (*self.pending_stages, *self.expected_stages)]
         total = sum(weights) or 1.0
         done = sum(weight * (job.overall_fraction() or 0.0) for weight, job in zip(weights, self.jobs))
         return done / total

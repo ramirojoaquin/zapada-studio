@@ -77,16 +77,17 @@ TRACKS_TRANSCRIPTION_STAGE = "transcribe-tracks"
 
 STAGES: tuple[Stage, ...] = (
     Stage("fetch", is_in_remaining=False, weight=4),
-    Stage("detect-mode", requires=("fetch",), is_in_remaining=False, weight=1, resource=Resource.GPU),
-    Stage("separate-stems", requires=("detect-mode",), weight=8, resource=Resource.GPU),
+    Stage("detect-mode", requires=("fetch",), is_in_remaining=False, weight=1, resource=Resource.GPU,
+          needs_only_audio=True),
+    Stage("separate-stems", requires=("detect-mode",), weight=8, resource=Resource.GPU, needs_only_audio=True),
     Stage("transcribe-audio", requires=("fetch",), weight=4, resource=Resource.GPU, needs_only_audio=True),
     Stage("analyze", requires=("fetch",), weight=1, needs_only_audio=True),
-    Stage("separate-vocals", requires=("separate-stems",), weight=10, resource=Resource.GPU),
+    Stage("separate-vocals", requires=("separate-stems",), weight=10, resource=Resource.GPU, needs_only_audio=True),
     # La letra solo necesita la voz principal: corre apenas existe, mientras sigue la separación.
     Stage("lyrics", requires=("separate-vocals",), weight=2, resource=Resource.GPU),
-    Stage("separate-drums", requires=("separate-stems",), weight=5, resource=Resource.GPU),
+    Stage("separate-drums", requires=("separate-stems",), weight=5, resource=Resource.GPU, needs_only_audio=True),
     # Lo más largo de la separación va al final: la letra llega antes.
-    Stage("separate-others", requires=("separate-stems",), weight=20, resource=Resource.GPU),
+    Stage("separate-others", requires=("separate-stems",), weight=20, resource=Resource.GPU, needs_only_audio=True),
     Stage(TRACKS_TRANSCRIPTION_STAGE, requires=SEPARATION_STAGES, weight=6, resource=Resource.GPU),
     # El piano separado solo, para rehacerlo o para obras viejas: el pipeline lo transcribe dentro de
     # transcribe-tracks, con el mismo motor y los mismos archivos.
@@ -179,6 +180,18 @@ def steps_after_detection(mode: str) -> list[str]:
     return ["separate-stems"] if mode == MODE_BAND else ["transcribe-audio", "score"]
 
 
+def announced_steps(mode: str) -> list[str]:
+    """Lo que una importación con ese modo todavía tiene por delante y el diálogo de progreso ya muestra como
+    pendiente: sin modo decidido (detección) las notas y la partitura, con banda toda la separación y lo que sigue
+    (la lista exacta recién se sabe al separar: sin voz no hay letra), con piano solo u orquesta el pipeline de siempre.
+    Es solo lo que se anuncia: lo que se encola lo deciden `steps_after_detection` y `steps_after_separation`."""
+    if mode == MODE_BAND:
+        return list(SEPARATION_STEPS)
+    if mode in (MODE_PIANO_SOLO, MODE_ORCHESTRA):
+        return steps_after_detection(mode)
+    return [TRACKS_TRANSCRIPTION_STAGE, "score"]
+
+
 def steps_after_separation(paths: WorkPaths) -> list[str]:
     """Lo que sigue a separate-stems: separar la voz (y enseguida su letra), la batería y "otros" con su curación;
     recién después transcribir las notas de todas las pistas y, al final, la partitura. Sin voz no hay letra, sin
@@ -241,7 +254,7 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
         return outputs, [paths.notes_file(source), paths.hands_file(source), *score_track_inputs(paths),
                          paths.lyrics_file]
     if stage == "detect-mode":
-        return [paths.work_file], []
+        return [paths.work_file if paths.work_file.is_file() else paths.pending_mode_file], []
     if stage == "separate-stems":
         return [paths.stems_manifest_file], [paths.audio_file]
     if stage in SPLIT_STAGES:
@@ -288,7 +301,7 @@ def not_applicable_reason(paths: WorkPaths, stage: str, kind: MediaKind) -> str:
     ni que dibujar) y su audio sale del MIDI con el soundfont. La separación solo se hace en modo banda; en banda la
     mezcla no se transcribe (se transcribe el piano separado) y, si el piano separado quedó vacío, tampoco.
     Una obra sin modo (anterior a los modos) no separa hasta que el usuario lo pide: "Separar instrumentos" fija banda."""
-    mode = mode_value(read_work_document(paths))
+    mode = mode_value(read_stored_mode_document(paths))
     if stage in ("detect-mode", *SEPARATED_STAGES) and kind in (MediaKind.MIDI, MediaKind.SCORE):
         return REASON_NOT_AUDIO
     if stage in SEPARATED_STAGES and mode in (MODE_PIANO_SOLO, MODE_ORCHESTRA):
@@ -342,7 +355,7 @@ def derive_stage_state(paths: WorkPaths, stage: str, kind: MediaKind = MediaKind
     source = score_source(paths) if stage == "score" else ""
     required_outputs = outputs[:expected_output_count(stage, outputs)]
     has_output = bool(required_outputs) and all(path.is_file() for path in required_outputs)
-    has_output = has_output and (stage != "detect-mode" or bool(mode_value(read_work_document(paths))))
+    has_output = has_output and (stage != "detect-mode" or bool(mode_value(read_stored_mode_document(paths))))
     if has_output and stage in SPLIT_STAGES:
         manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
         has_output = manifest is not None and manifest.is_split(SPLIT_STAGES[stage])
@@ -513,9 +526,36 @@ def read_work_document(paths: WorkPaths) -> dict:
     return json.loads(paths.work_file.read_text(encoding="utf-8"))
 
 
+def read_stored_mode_document(paths: WorkPaths) -> dict:
+    """Un documento con el `mode` de la obra para `modes.read_mode`: el de obra.json o, si todavía no existe (el
+    fetch sigue con el video), el que dejó la detección en su archivo pendiente."""
+    document = read_work_document(paths)
+    if "mode" in document or not paths.pending_mode_file.is_file():
+        return document
+    return {**document, "mode": json.loads(paths.pending_mode_file.read_text(encoding="utf-8"))}
+
+
 def record_mode(paths: WorkPaths, choice: ModeChoice) -> None:
-    """Guarda el modo en obra.json. Lanza CodedError si la obra no tiene obra.json."""
-    update_work_document(paths, lambda document: document.update(mode=choice.to_payload()))
+    """Guarda el modo en obra.json; sin obra.json todavía (la detección corre mientras el fetch baja el video) lo deja
+    en el archivo pendiente, que `fold_pending_mode` pasa a obra.json cuando el fetch lo escribe."""
+    if paths.work_file.is_file():
+        update_work_document(paths, lambda document: document.update(mode=choice.to_payload()))
+        paths.pending_mode_file.unlink(missing_ok=True)
+        return
+    temporary = paths.pending_mode_file.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(choice.to_payload(), indent=2) + "\n", encoding="utf-8")
+    temporary.replace(paths.pending_mode_file)
+    fold_pending_mode(paths)
+
+
+def fold_pending_mode(paths: WorkPaths) -> None:
+    """Pasa el modo pendiente a obra.json si ya existe. Lo llaman el fetch después de escribirlo y `record_mode`
+    después de dejar el pendiente (si obra.json apareció entre medio, ninguno de los 2 pierde el modo)."""
+    if not paths.work_file.is_file() or not paths.pending_mode_file.is_file():
+        return
+    payload = json.loads(paths.pending_mode_file.read_text(encoding="utf-8"))
+    update_work_document(paths, lambda document: document.update(mode=payload))
+    paths.pending_mode_file.unlink(missing_ok=True)
 
 
 def record_lyrics_language(paths: WorkPaths, language: str | None) -> None:
