@@ -28,13 +28,13 @@ from zapada.app.controls import ChipButton, FittedComboBox, SegmentedControl
 from zapada.app.approach_rings import ApproachRings, RingTargets
 from zapada.app.button_tablature import build_lane_notes, build_ring_targets
 from zapada.app.fingering_diagrams import (
-    PanelContext, button_places, direction_color, harmonica_text, paint_panel, valves_text,
+    PanelContext, button_places, harmonica_text, paint_panel, valves_text,
 )
 from zapada.app.fingering_lines import (
     BANDONEON_VIEWER, BUTTON_ACCORDION_VIEWER, BUTTON_VIEWERS, FINGERING_VIEWERS, HARMONICA_VIEWER, OPTION_INSTRUMENT,
     OPTION_KEY, OPTION_PITCH, OPTION_RINGS, OPTION_ROWS, OPTION_SYSTEM, PITCH_CONCERT, PITCH_MODES, PITCH_WRITTEN,
     RINGS_ON, SLIDE_VIEWER, VALVES_VIEWER, WOODWIND_VIEWER, BandoneonStep, BrassStep, ButtonAccordionStep,
-    FingeringLine, HarmonicaStep, WoodwindStep, build_bandoneon_line, build_brass_line, build_button_accordion_line,
+    FingeringLine, WoodwindStep, build_bandoneon_line, build_brass_line, build_button_accordion_line,
     build_harmonica_line, build_woodwind_line, resolve_instrument, sounding_melody, suggest_key, viewer_instruments,
 )
 from zapada.app.gpu import LAYER_FORMAT, QuadBatch, RhiCanvas, TextAtlas, premultiplied
