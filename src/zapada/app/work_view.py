@@ -528,6 +528,11 @@ class WorkView(QWidget):
             "choose_note_engine": self.note_choices.show_engines,
             "toggle_karaoke": lambda: self.stage_slots.toggle_viewer(KARAOKE_VIEWER),
             "toggle_drum_kit": self.stage.drum_options.kit_button.toggle,
+            "toggle_button_rings": lambda: self.fingering.toggle_rings(self.stage.shown_viewers()),
+            "button_system_c": lambda: self.fingering.choose_accordion("system", "C"),
+            "button_system_b": lambda: self.fingering.choose_accordion("system", "B"),
+            "button_rows_3": lambda: self.fingering.choose_accordion("rows", "3"),
+            "button_rows_5": lambda: self.fingering.choose_accordion("rows", "5"),
             "karaoke_settings": self.song_viewers.show_karaoke_settings,
         })
         for mode in VOICE_MODES:
@@ -695,6 +700,11 @@ class WorkView(QWidget):
             "toggle_karaoke": KARAOKE_VIEWER in self.stage.shown_viewers(),
             **{f"voice_mode_{mode}": self.song_viewers.voice_mode() == mode for mode in VOICE_MODES},
             "toggle_drum_kit": self.stage.drum_options.kit_button.isChecked(),
+            "toggle_button_rings": self.fingering.is_rings_on(self.stage.shown_viewers()),
+            "button_system_c": self.fingering.accordion_choice("system") == "C",
+            "button_system_b": self.fingering.accordion_choice("system") == "B",
+            "button_rows_3": self.fingering.accordion_choice("rows") == "3",
+            "button_rows_5": self.fingering.accordion_choice("rows") == "5",
             "toggle_sidebar": not self.sidebar.is_collapsed(),
             "toggle_fullscreen": self.is_fullscreen,
             "keyboard_placement_hidden": self.settings.fullscreen_keyboard == "hidden",

@@ -509,6 +509,27 @@ class FingeringViewers(QObject):
                                             context.key_name if built.is_auto_key else "", line.octave_shift,
                                             line.uncovered)
 
+    def toggle_rings(self, shown_viewers: tuple[str, ...]) -> None:
+        """Enciende o apaga los anillos de los visores de botones que están en el escenario (paleta de comandos)."""
+        targets = [viewer for viewer in shown_viewers if viewer in BUTTON_VIEWERS]
+        is_on = not self.is_rings_on(shown_viewers)
+        for viewer in targets:
+            self.set_option(viewer, OPTION_RINGS, RINGS_ON if is_on else "")
+
+    def is_rings_on(self, shown_viewers: tuple[str, ...]) -> bool:
+        return any(self.option(viewer, OPTION_RINGS) == RINGS_ON for viewer in shown_viewers
+                   if viewer in BUTTON_VIEWERS)
+
+    def choose_accordion(self, name: str, value: str) -> None:
+        """Elige el sistema o las filas del acordeón de botones (paleta de comandos)."""
+        self.set_option(BUTTON_ACCORDION_VIEWER, OPTION_SYSTEM if name == "system" else OPTION_ROWS, value)
+
+    def accordion_choice(self, name: str) -> str:
+        """El sistema o las filas vigentes del acordeón de botones (las de omisión si no se eligió)."""
+        if name == "system":
+            return self.option(BUTTON_ACCORDION_VIEWER, OPTION_SYSTEM) or button_accordion.DEFAULT_SYSTEM
+        return self.option(BUTTON_ACCORDION_VIEWER, OPTION_ROWS) or str(button_accordion.DEFAULT_ROW_COUNT)
+
     def line(self, viewer: str) -> FingeringLine:
         return self.canvases[viewer].line
 
