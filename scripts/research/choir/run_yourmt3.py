@@ -29,7 +29,7 @@ def load_weights_only(*arguments, **options):
 
 torch.load = load_weights_only
 
-import model_helper  # noqa: E402
+import model_helper
 
 ARGUMENTS = ["mc13_256_g4_all_v7_mt3f_sqr_rms_moe_wf4_n8k2_silu_rope_rp_b36_nops@last.ckpt", "-p", "2024",
              "-tk", "mc13_full_plus_256", "-dec", "multi-t5", "-nl", "26", "-enc", "perceiver-tf", "-sqr", "1",

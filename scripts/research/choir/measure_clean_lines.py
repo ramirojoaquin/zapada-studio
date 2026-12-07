@@ -20,9 +20,9 @@ import soundfile
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from render_section_lines import SAMPLE_RATE, render_notes  # noqa: E402
+from render_section_lines import SAMPLE_RATE, render_notes
 
-from zapada.line_audio import CONFLICT_RATIO, FFT_SIZE, HOP, build_line_weights, separate_lines  # noqa: E402
+from zapada.line_audio import CONFLICT_RATIO, FFT_SIZE, HOP, build_line_weights, separate_lines
 
 WINDOW_SECONDS = 5.0
 

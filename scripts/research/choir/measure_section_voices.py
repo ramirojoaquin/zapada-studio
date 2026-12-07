@@ -21,9 +21,9 @@ import sys
 from pathlib import Path
 
 import numpy as np
-
 import transcribe_pitch
 from basic_pitch.constants import ANNOTATIONS_FPS, AUDIO_SAMPLE_RATE
+
 from zapada.progress import ProgressReporter
 from zapada.section_polyphony import ACTIVE_BELOW_PEAK_DB, PEAK_THRESHOLD, frame_levels, frame_voices
 
