@@ -1,6 +1,7 @@
-"""Cuadro de diálogo con el resultado de la detección de modo (IMP-04).
+"""Cuadro de diálogo de la decisión del modo (IMP-04).
 
-Se abre sobre la ventana de importación cuando la detección termina y explica qué detectó y por qué, y qué hace cada
+Se abre sobre la ventana de importación cuando la detección es dudosa o el usuario pidió cambiar el modo durante la
+cuenta de una detección segura; explica qué detectó y por qué, y qué hace cada
 modo. Dos caminos: "Seguir con <modo>" (botón por omisión, Enter) o "Cambiar el modo", que muestra la elección manual
 de los 3 modos. Cerrarlo con Escape o la X no decide nada: la importación sigue esperando y el diálogo se vuelve a abrir
 desde su franja (ModeDecisionPanel). El estado vive en la ImportSession; esto solo lo muestra y manda los clics.
@@ -200,7 +201,7 @@ class ModeDecisionDialog(QDialog):
         """Muestra lo que la sesión espera; si ya no espera nada (se decidió) se cierra."""
         session = self.session
         detected = session.detected_mode
-        if session.mode_question == ModeQuestion.NONE or detected is None:
+        if not session.needs_user_decision or detected is None:
             self.hide()
             return
         is_doubtful = session.mode_question == ModeQuestion.DOUBTFUL
@@ -212,7 +213,7 @@ class ModeDecisionDialog(QDialog):
         else:
             title = self.tr("Mode detected")
             headline = self.tr("I detected: {mode}.").format(mode=mode_name(detected.value))
-            notice = self.tr("The steps that serve every mode are already running. The rest waits for your decision.")
+            notice = self.tr("The import is waiting for your decision.")
         set_text(self.title_label, title)
         set_text(self.continue_button, self._continue_text())
         set_text(self.headline, headline)
@@ -227,10 +228,13 @@ class ModeDecisionDialog(QDialog):
 
     def open_for_decision(self) -> None:
         """Abre el diálogo en su primera página (también al reabrirlo después de cerrarlo sin decidir)."""
-        if self.session.mode_question == ModeQuestion.NONE:
+        if not self.session.needs_user_decision:
             return
         self.refresh()
-        self.show_detected()
+        if self.session.mode_question == ModeQuestion.CHOOSING:
+            self.show_choices()
+        else:
+            self.show_detected()
         self.open()
 
     def show_detected(self) -> None:

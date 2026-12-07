@@ -50,6 +50,7 @@ def window(qtbot, tmp_path, monkeypatch):
     qtbot.addWidget(main)
     monkeypatch.setattr(main.queue, "_schedule", lambda: None)
     monkeypatch.setattr(QMessageBox, "question", lambda *args, **kwargs: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: QMessageBox.StandardButton.Ok)
     yield main
     for dialog in main.task_dialogs.values():
         if dialog.mode_panel is not None:
@@ -105,96 +106,123 @@ def detected_import(window, monkeypatch):
     return session, window.task_dialogs[session]
 
 
-def test_a_safe_detection_opens_the_dialog_and_following_with_it_queues_that_mode(qtbot, window, detected_import):
+class FakeClock:
+    def __init__(self) -> None:
+        self.now = 5000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+@pytest.fixture
+def clock(window):
+    fake = FakeClock()
+    window.queue.clock = fake
+    return fake
+
+
+SAFE_BAND = ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION, False, {"clap": {"piano": 0.02, "orchestra": 0.08, "many": 0.9}})
+
+
+def test_a_safe_detection_counts_down_without_a_dialog_and_continues_at_zero(qtbot, window, detected_import, clock):
     session, progress = detected_import
     panel = progress.mode_panel
     decision = panel.dialog
     assert not panel.isVisible() and not decision.isVisible()
-    finish_detection(window, session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION, False,
-                                                 {"clap": {"piano": 0.02, "orchestra": 0.08, "many": 0.9}}))
-    assert decision.isVisible() and decision.isModal()
-    assert decision.windowTitle() == "Mode detected"
-    assert decision.headline.text() == "I detected: Band."
-    assert "90 % band against 8 % orchestra" in decision.reason.text()
-    assert decision.effect.text().startswith("If you continue: It separates the instruments")
-    assert decision.continue_button.text() == "Continue with Band"
-    assert decision.continue_button.isDefault()
-    assert panel.isVisible() and panel.message.text() == "Detected: Band. It is waiting for your decision."
-    assert not decision.preview.is_playing
-    qtbot.wait(600)
-    assert session.mode_question == ModeQuestion.DETECTED
-    assert "separate-stems" not in stages(session), "nada se decide solo"
-    click(decision.continue_button)
-    assert not decision.isVisible() and not panel.isVisible()
+    finish_detection(window, session, SAFE_BAND)
+    assert panel.isVisible() and not decision.isVisible()
+    assert panel.message.text() == "Detected: Band. It continues by itself in 10 s."
+    assert panel.follow_now_button.isVisible() and panel.change_button.isVisible()
+    assert not panel.decide_button.isVisible()
+    clock.now += 4
+    qtbot.waitUntil(lambda: panel.message.text().endswith("in 6 s."), timeout=2000)
+    assert "separate-stems" not in stages(session)
+    clock.now += 6
+    qtbot.waitUntil(lambda: session.mode_question == ModeQuestion.NONE, timeout=2000)
+    assert not panel.isVisible() and not decision.isVisible()
     assert "separate-stems" in stages(session)
     assert stored_mode(session).chosen_by == CHOSEN_BY_DETECTION
 
 
-def test_enter_follows_with_the_detected_mode(qtbot, window, detected_import):
+def test_continue_now_skips_the_rest_of_the_countdown(window, detected_import, clock):
     session, progress = detected_import
-    decision = progress.mode_panel.dialog
+    panel = progress.mode_panel
     finish_detection(window, session, ModeChoice(MODE_PIANO_SOLO, CHOSEN_BY_DETECTION))
-    assert decision.continue_button.text() == "Continue with Piano solo"
-    QTest.keyClick(decision, Qt.Key.Key_Return)
-    assert not decision.isVisible()
+    click(panel.follow_now_button)
+    assert session.mode_question == ModeQuestion.NONE and not panel.isVisible()
     assert stages(session)[-2:] == ["transcribe-audio", "score"]
     assert "separate-stems" not in stages(session)
 
 
-def test_change_the_mode_shows_the_manual_choice_and_queues_what_follows_the_other_mode(window, detected_import):
+def test_change_the_mode_during_the_countdown_stops_it_and_asks(qtbot, window, detected_import, clock):
     session, progress = detected_import
-    decision = progress.mode_panel.dialog
-    finish_detection(window, session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION))
-    assert decision.stack.currentIndex() == PAGE_DETECTED
-    click(decision.change_button)
+    panel = progress.mode_panel
+    decision = panel.dialog
+    finish_detection(window, session, SAFE_BAND)
+    click(panel.change_button)
+    assert decision.isVisible() and decision.isModal()
     assert decision.stack.currentIndex() == PAGE_CHOOSING
     assert decision.mode_buttons[MODE_ORCHESTRA].text() == "Orchestra (experimental)"
     assert all(button.isVisible() for button in decision.mode_buttons.values())
-    click(decision.back_button)
-    assert decision.stack.currentIndex() == PAGE_DETECTED
-    click(decision.change_button)
-    assert "separate-stems" not in stages(session)
+    clock.now += 3600
+    qtbot.wait(500)
+    assert session.mode_question == ModeQuestion.CHOOSING
+    assert "separate-stems" not in stages(session), "la cuenta no sigue cuando pidió cambiar"
     click(decision.mode_buttons[MODE_ORCHESTRA])
-    assert not decision.isVisible() and not progress.mode_panel.isVisible()
+    assert not decision.isVisible() and not panel.isVisible()
     assert stages(session)[-2:] == ["transcribe-audio", "score"]
     assert "separate-stems" not in stages(session)
     assert (stored_mode(session).value, stored_mode(session).chosen_by) == (MODE_ORCHESTRA, CHOSEN_BY_USER)
 
 
-def test_escape_decides_nothing_and_the_dialog_can_be_reopened_from_the_strip(qtbot, window, detected_import):
+def test_escape_decides_nothing_and_the_dialog_can_be_reopened_from_the_strip(qtbot, window, detected_import, clock):
     session, progress = detected_import
     panel = progress.mode_panel
     decision = panel.dialog
-    finish_detection(window, session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION))
-    click(decision.change_button)
+    finish_detection(window, session, SAFE_BAND)
+    click(panel.change_button)
     QTest.keyClick(decision, Qt.Key.Key_Escape)
     assert not decision.isVisible()
-    assert session.mode_question == ModeQuestion.DETECTED and session.is_active
-    assert panel.isVisible()
+    assert session.mode_question == ModeQuestion.CHOOSING and session.is_active
+    assert panel.isVisible() and panel.decide_button.isVisible() and not panel.follow_now_button.isVisible()
+    assert panel.message.text() == "Detected: Band. It is waiting for your decision."
     assert stages(session) == ["detect-mode", "analyze"]
     click(panel.decide_button)
-    assert decision.isVisible()
-    assert decision.stack.currentIndex() == PAGE_DETECTED, "vuelve a la primera página"
+    assert decision.isVisible() and decision.stack.currentIndex() == PAGE_CHOOSING
+    click(decision.back_button)
+    assert decision.stack.currentIndex() == PAGE_DETECTED
+    assert decision.continue_button.text() == "Continue with Band"
     click(decision.continue_button)
     assert "separate-stems" in stages(session)
 
 
-def test_in_the_background_the_request_comes_back_with_the_window_and_nothing_is_decided(qtbot, window,
-                                                                                         detected_import):
+def test_in_the_background_a_safe_detection_continues_by_itself(qtbot, window, detected_import, clock):
     session, progress = detected_import
-    decision = progress.mode_panel.dialog
     progress.close()
-    assert not progress.isVisible()
-    finish_detection(window, session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION))
-    qtbot.waitUntil(lambda: progress.isVisible() and decision.isVisible(), timeout=2000)
-    assert stages(session) == ["detect-mode", "analyze"]
-    QTest.keyClick(decision, Qt.Key.Key_Escape)
-    progress.close()
-    assert session.mode_question == ModeQuestion.DETECTED
-    window.show_task_progress(session.root)
+    finish_detection(window, session, SAFE_BAND)
+    qtbot.wait(300)
+    assert not progress.isVisible(), "una detección segura no trae la ventana al frente"
+    assert session.mode_question == ModeQuestion.COUNTDOWN
+    clock.now += 11
+    qtbot.waitUntil(lambda: "separate-stems" in stages(session), timeout=2000)
+
+
+def test_a_doubtful_detection_never_counts_down_and_enter_follows_the_provisional_mode(qtbot, window,
+                                                                                        detected_import, clock):
+    session, progress = detected_import
+    panel = progress.mode_panel
+    decision = panel.dialog
+    finish_detection(window, session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION, doubtful=True))
     qtbot.waitUntil(decision.isVisible, timeout=2000)
-    click(decision.continue_button)
+    assert not panel.follow_now_button.isVisible()
+    assert decision.continue_button.isDefault()
+    clock.now += 3600
+    qtbot.wait(500)
+    assert session.mode_question == ModeQuestion.DOUBTFUL
+    QTest.keyClick(decision, Qt.Key.Key_Return)
+    assert not decision.isVisible()
     assert "separate-stems" in stages(session)
+    assert stored_mode(session).chosen_by == CHOSEN_BY_USER
 
 
 def test_a_doubtful_detection_asks_listens_10_seconds_and_runs_the_shared_steps_meanwhile(

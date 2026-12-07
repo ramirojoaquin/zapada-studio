@@ -180,6 +180,18 @@ def steps_after_detection(mode: str) -> list[str]:
     return ["separate-stems"] if mode == MODE_BAND else ["transcribe-audio", "score"]
 
 
+def announced_steps(mode: str) -> list[str]:
+    """Lo que una importación con ese modo todavía tiene por delante y el diálogo de progreso ya muestra como
+    pendiente: sin modo decidido (detección) las notas y la partitura, con banda toda la separación y lo que sigue
+    (la lista exacta recién se sabe al separar: sin voz no hay letra), con piano solo u orquesta el pipeline de siempre.
+    Es solo lo que se anuncia: lo que se encola lo deciden `steps_after_detection` y `steps_after_separation`."""
+    if mode == MODE_BAND:
+        return list(SEPARATION_STEPS)
+    if mode in (MODE_PIANO_SOLO, MODE_ORCHESTRA):
+        return steps_after_detection(mode)
+    return [TRACKS_TRANSCRIPTION_STAGE, "score"]
+
+
 def steps_after_separation(paths: WorkPaths) -> list[str]:
     """Lo que sigue a separate-stems: separar la voz (y enseguida su letra), la batería y "otros" con su curación;
     recién después transcribir las notas de todas las pistas y, al final, la partitura. Sin voz no hay letra, sin
