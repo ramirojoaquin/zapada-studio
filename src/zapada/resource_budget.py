@@ -64,15 +64,16 @@ class StepCost:
     cores: int = 0
 
 
-# Pasos de IA en la GPU: pico medido sobre un recorte de 60 s (docs/app.md, "Recursos por paso") más margen.
+# Pasos de IA en la GPU: pico medido sobre canciones enteras de 3 y 5 min (docs/app.md, "Recursos por paso") más
+# margen; lyrics y las transcripciones siguen con el recorte de 60 s hasta medirlos enteros (la cola aprende el real).
 GPU_STEP_COSTS: dict[str, StepCost] = {
     # En el peor caso (el tramo dudoso se separa con BS-Roformer-SW); con CLAP claro no pasa de unos MB.
     "detect-mode": StepCost(vram_mb=3100, ram_mb=2400),
-    "separate-stems": StepCost(vram_mb=3100, ram_mb=2400),
-    "separate-vocals": StepCost(vram_mb=4000, ram_mb=1800),
-    "separate-drums": StepCost(vram_mb=1600, ram_mb=1800),
+    "separate-stems": StepCost(vram_mb=3100, ram_mb=3500),
+    "separate-vocals": StepCost(vram_mb=4000, ram_mb=2200),
+    "separate-drums": StepCost(vram_mb=1600, ram_mb=2400),
     "transcribe-tracks": StepCost(vram_mb=1600, ram_mb=2200),
-    "separate-others": StepCost(vram_mb=3000, ram_mb=2200),
+    "separate-others": StepCost(vram_mb=4400, ram_mb=3600),
     "lyrics": StepCost(vram_mb=3800, ram_mb=4500),
     "transcribe-audio": StepCost(vram_mb=1600, ram_mb=2200),
     "transcribe-piano-stem": StepCost(vram_mb=1600, ram_mb=2200),
