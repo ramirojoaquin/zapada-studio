@@ -28,6 +28,7 @@ from zapada.app.clock import PlaybackClock
 from zapada.app.gpu import QuadBatch, RhiCanvas, TextAtlas, premultiplied
 from zapada.app.keyboard import NOTE_NAMES
 from zapada.app.piano_roll import window_bounds
+from zapada.app.roll_lane import FALLING, RollLane, build_roll_lane_notes
 from zapada.app.string_notes import (
     DOWN, UP, HarmonyNotes, StringNotes, StrumStrokes, chord_at, chord_at_event, interval_label, next_chord,
     read_chord_of,
@@ -61,6 +62,10 @@ MIN_FULL_HEIGHT = 250  # más bajo, el visor pasa solo a compacto
 MAX_STRING_GAP = 40
 LANE_CAPTION_HEIGHT = 24
 MIN_LANE_HEIGHT = 84
+# Rollo de arriba en Falling: su parte del alto del visor, con un mínimo y un máximo.
+FALLING_SHARE = 0.4
+FALLING_MIN_HEIGHT = 130
+FALLING_MAX_HEIGHT = 240
 TAB_MAX_STRING_GAP = 40.0
 # Alto que pide el panel de la derecha debajo del borde de arriba del diapasón: acorde con su forma y el patrón de
 # rasgueo (guitarra y ukelele) o nota grande con sus 3 renglones (bajo y frotadas).
@@ -223,6 +228,8 @@ class StringViewerScene:
         self.is_compact = False
         self.window_seconds = DEFAULT_TAB_WINDOW_SECONDS
         self.color = QColor(theme.ACCENT)
+        self.roll_lane = RollLane(f"strings.{kind}")
+        self.notes_mode = ""
         self._caption = self._atlas(12, QFont.Weight.Normal, "caption")
         self._title = self._atlas(11, QFont.Weight.DemiBold, "title")
         self._dot = self._atlas(13, QFont.Weight.Bold, "dot")
@@ -243,7 +250,23 @@ class StringViewerScene:
 
     def set_string_scene(self, scene: StringScene) -> None:
         self.scene = scene
+        self._refresh_roll()
         self.update()
+
+    def set_notes_mode(self, mode: str) -> None:
+        """Cómo se ven las notas: "" el carril propio (tablatura, rasgueo o notas) o el rollo en Scroll o Falling
+        (VIS-28)."""
+        self.notes_mode = mode
+        if mode:
+            self.roll_lane.set_mode(mode)
+        self.update()
+
+    def _refresh_roll(self) -> None:
+        notes = self.scene.notes
+        self.roll_lane.set_notes(build_roll_lane_notes(notes.starts, notes.ends, notes.pitches,
+                                                       np.zeros(len(notes), dtype=np.int32), (self.color,),
+                                                       notes.velocities if len(notes.velocities) == len(notes)
+                                                       else None))
 
     def set_labels(self, labels: str) -> None:
         self.labels = labels
@@ -259,6 +282,7 @@ class StringViewerScene:
 
     def set_note_color(self, color: QColor) -> None:
         self.color = QColor(color)
+        self._refresh_roll()
         self.update()
 
     def set_window_seconds(self, seconds: float) -> None:
@@ -277,15 +301,28 @@ class StringViewerScene:
 
     # Geometría.
 
+    def is_falling(self) -> bool:
+        return self.notes_mode == FALLING
+
+    def roll_height(self) -> float:
+        """El alto del rollo de arriba en Falling (las notas caen hacia el diapasón); 0 en los demás modos."""
+        if not self.is_falling():
+            return 0.0
+        return min(float(self.height()), max(FALLING_MIN_HEIGHT, min(FALLING_MAX_HEIGHT, self.height() * FALLING_SHARE)))
+
+    def layout_height(self) -> float:
+        """El alto que se reparte el diapasón, el panel y el carril: el del visor menos el rollo de arriba."""
+        return float(self.height()) - self.roll_height()
+
     def shows_compact(self) -> bool:
-        return self.is_compact or self.height() < MIN_FULL_HEIGHT
+        return self.is_compact or self.layout_height() < MIN_FULL_HEIGHT
 
     def panel_width(self) -> float:
         return 0.0 if self.shows_compact() or self.width() < MIN_PANEL_WIDTH else PANEL_WIDTH
 
     def lane_rect(self) -> QRectF | None:
-        """El carril de abajo (sin su título), o None en compacto."""
-        if self.shows_compact():
+        """El carril de abajo (sin su título), o None en compacto y en Falling (el rollo va arriba)."""
+        if self.shows_compact() or self.is_falling():
             return None
         board_height = max(1, len(self.scene.tuning)) * MAX_STRING_GAP + FRET_NUMBER_HEIGHT
         panel_height = 0
@@ -297,7 +334,7 @@ class StringViewerScene:
 
     def board(self, first_fret: int, count: int | None = None) -> Board:
         lane = self.lane_rect()
-        bottom_limit = (lane.top() - LANE_CAPTION_HEIGHT if lane is not None else self.height()) - FRET_NUMBER_HEIGHT
+        bottom_limit = (lane.top() - LANE_CAPTION_HEIGHT if lane is not None else self.layout_height()) - FRET_NUMBER_HEIGHT
         top = float(LEGEND_HEIGHT + 6)
         strings = max(1, len(self.scene.tuning))
         height = max(24.0, min(bottom_limit - top, strings * MAX_STRING_GAP))
@@ -334,6 +371,22 @@ class StringViewerScene:
     def time_at_x(self, x: float) -> float:
         start, end = window_bounds(self.clock.now(), self.window_seconds)
         return start + x / max(1.0, self.width()) * (end - start)
+
+    def roll_rect(self) -> QRectF | None:
+        """Dónde está el rollo (arriba en Falling, en el lugar del carril en Scroll), o None si no hay rollo."""
+        if self.is_falling():
+            return QRectF(0.0, 0.0, float(self.width()), self.roll_height())
+        return self.lane_rect() if self.notes_mode else None
+
+    def seek_time_at(self, x: float, y: float) -> float | None:
+        """El tiempo al que lleva un clic en (x, y): el del carril o el del rollo; None si el clic no cae en ninguno."""
+        roll = self.roll_rect()
+        if roll is not None:
+            if not roll.contains(x, y):
+                return None
+            return self.roll_lane.time_at_point(x, y, roll, self.clock.now(), self.window_seconds)
+        lane = self.lane_rect()
+        return self.time_at_x(x) if lane is not None and y >= lane.top() else None
 
     # Dibujo.
 
@@ -386,6 +439,18 @@ class StringViewerScene:
         if self.status or not self.scene.tuning:
             self._paint_empty(batch, renderer)
             return
+        if not self.is_falling():
+            self._paint_instrument(batch, renderer)
+            return
+        roll = self.roll_height()
+        instrument = QuadBatch()
+        self._paint_instrument(instrument, renderer)
+        instrument.translate(0.0, roll)
+        self.roll_lane.paint(batch, renderer, QRectF(0.0, 0.0, float(self.width()), roll), self.clock.now(),
+                             self.window_seconds, self.devicePixelRatioF())
+        batch.extend(instrument)
+
+    def _paint_instrument(self, batch: QuadBatch, renderer) -> None:
         self._check_scene()
         ratio = self.devicePixelRatioF()
         now = self.clock.now()
@@ -408,7 +473,9 @@ class StringViewerScene:
         if self.panel_width():
             self._paint_panel(batch, board, now, sounding, upcoming, chord, ratio)
         lane = self.lane_rect()
-        if lane is not None:
+        if lane is not None and self.notes_mode:
+            self._paint_roll_lane(batch, renderer, lane, now, ratio)
+        elif lane is not None:
             self._paint_lane(batch, lane, now, ratio)
         for atlas in self._atlases():
             atlas.register(renderer)
@@ -844,6 +911,11 @@ class StringViewerScene:
 
     # Carril de abajo.
 
+    def _paint_roll_lane(self, batch: QuadBatch, renderer, lane: QRectF, now: float, ratio: float) -> None:
+        """El rollo en Scroll, en el lugar del carril, con el mismo título."""
+        self._title.add_text(batch, translate("StringViewer", "Notes"), MARGIN, lane.top() - 8, theme.TEXT_MUTED, ratio)
+        self.roll_lane.paint(batch, renderer, lane, now, self.window_seconds, ratio)
+
     def _paint_lane(self, batch: QuadBatch, lane: QRectF, now: float, ratio: float) -> None:
         caption = {TABLATURE_LANE: translate("StringViewer", "Tablature"),
                    STRUM_LANE: translate("StringViewer", "Strum"),
@@ -1008,9 +1080,9 @@ class StringViewerWidget(StringViewerScene, RhiCanvas):
         self.clear_render_error()
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
-        lane = self.lane_rect()
-        if lane is not None and event.position().y() >= lane.top():
-            self.seek_requested.emit(max(0.0, self.time_at_x(event.position().x())))
+        seconds = self.seek_time_at(event.position().x(), event.position().y())
+        if seconds is not None:
+            self.seek_requested.emit(max(0.0, seconds))
 
     def wheelEvent(self, event: QWheelEvent) -> None:
         steps = event.angleDelta().y() / 120

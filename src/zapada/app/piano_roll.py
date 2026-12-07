@@ -74,22 +74,30 @@ def dashed_line(x: float, plot: QRectF) -> list[tuple[float, float, float, float
     return dashes
 
 
+def velocity_alpha(velocities: np.ndarray) -> np.ndarray:
+    """Opacidad (0 a 1) de cada nota según su velocidad MIDI (1 a 127); la desconocida (0) lleva opacidad fija."""
+    velocity = velocities.astype(np.float64)
+    return np.where(velocity <= 0, UNKNOWN_VELOCITY_ALPHA,
+                    (MIN_ALPHA + (MAX_ALPHA - MIN_ALPHA) * np.minimum(velocity, 127) / 127).astype(np.int64)) / 255.0
+
+
 def build_roll_notes(visible: VisibleNotes, hands: np.ndarray | None, layer_color: QColor, plot: QRectF,
                      window_start: float, seconds_to_x: float, row_height: float,
-                     transpose: int = 0) -> tuple[np.ndarray, np.ndarray]:
+                     transpose: int = 0, top_pitch: int = HIGHEST_PITCH,
+                     pitch_count: int = KEY_COUNT) -> tuple[np.ndarray, np.ndarray]:
     """Rectángulos y colores premultiplicados de las notas visibles de una capa (sin bucles de Python).
 
     El color es el de la mano si se conoce (derecha ámbar, izquierda celeste) y si no el de la capa; la opacidad
     sale de la velocidad MIDI (1 a 127), y la desconocida (0, fuente de video) va con opacidad fija. `transpose`
-    sube las filas esa cantidad de semitonos; las que salen de las 88 teclas quedan fuera del área y se recortan."""
+    sube las filas esa cantidad de semitonos; las que salen de las 88 teclas quedan fuera del área y se recortan.
+    `top_pitch` y `pitch_count` acotan el eje de alturas (por omisión las 88 teclas): el rollo de un visor de
+    instrumento muestra solo el rango de la parte."""
     x0 = plot.left() + (visible.starts - window_start) * seconds_to_x
     width = np.maximum(2.0, (visible.ends - visible.starts) * seconds_to_x - 1.0)
-    top = plot.top() + (HIGHEST_PITCH - visible.pitches.astype(np.float64) - transpose) * plot.height() / KEY_COUNT + 0.5
+    top = plot.top() + (top_pitch - visible.pitches.astype(np.float64) - transpose) * plot.height() / pitch_count + 0.5
     height = np.full(len(x0), max(1.0, row_height - 1.0))
     rects = np.stack([x0, top, width, height], axis=1)
-    velocity = visible.velocities.astype(np.float64)
-    alpha = np.where(velocity <= 0, UNKNOWN_VELOCITY_ALPHA,
-                     (MIN_ALPHA + (MAX_ALPHA - MIN_ALPHA) * np.minimum(velocity, 127) / 127).astype(np.int64)) / 255.0
+    alpha = velocity_alpha(visible.velocities)
     bases = np.array([[color.redF(), color.greenF(), color.blueF()] for color in
                       (layer_color, theme.RIGHT_HAND, theme.LEFT_HAND)])
     choice = np.zeros(len(x0), dtype=np.int64)

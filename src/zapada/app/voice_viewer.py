@@ -33,6 +33,7 @@ from zapada.app.clock import PlaybackClock
 from zapada.app.gpu import QuadBatch, TextAtlas, premultiplied
 from zapada.app.keyboard import pitch_name
 from zapada.app.lyrics_timeline import LyricLine, TimedSyllable
+from zapada.app.roll_lane import line_shades
 from zapada.app.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewer_engine import OffscreenSurface
 from zapada.errors import CodedError
@@ -155,16 +156,6 @@ def build_voice_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray,
     return VoiceNotes(np.asarray(starts, dtype=np.float64)[order], np.asarray(ends, dtype=np.float64)[order],
                       shown[order], octave, transpose + octave * OCTAVE, low, high, grid_low, grid_high,
                       line_numbers[order])
-
-
-def line_shades(color: QColor, count: int) -> tuple[QColor, ...]:
-    """Un tono del color de la parte por línea de la sección: la 1 (la más aguda) la más clara."""
-    hue, saturation, value, alpha = color.getHsvF()
-    if count < 2:
-        return (QColor(color),) * count
-    return tuple(QColor.fromHsvF(max(hue, 0.0), saturation * (0.55 + 0.45 * step / (count - 1)),
-                                 max(0.45, value * (1.0 - 0.45 * step / (count - 1))), alpha)
-                 for step in range(count))
 
 
 def flatten_syllables(lines: list[LyricLine]) -> list[TimedSyllable]:
