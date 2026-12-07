@@ -74,22 +74,30 @@ def dashed_line(x: float, plot: QRectF) -> list[tuple[float, float, float, float
     return dashes
 
 
+def velocity_alpha(velocities: np.ndarray) -> np.ndarray:
+    """Opacidad (0 a 1) de cada nota según su velocidad MIDI (1 a 127); la desconocida (0) lleva opacidad fija."""
+    velocity = velocities.astype(np.float64)
+    return np.where(velocity <= 0, UNKNOWN_VELOCITY_ALPHA,
+                    (MIN_ALPHA + (MAX_ALPHA - MIN_ALPHA) * np.minimum(velocity, 127) / 127).astype(np.int64)) / 255.0
+
+
 def build_roll_notes(visible: VisibleNotes, hands: np.ndarray | None, layer_color: QColor, plot: QRectF,
                      window_start: float, seconds_to_x: float, row_height: float,
-                     transpose: int = 0) -> tuple[np.ndarray, np.ndarray]:
+                     transpose: int = 0, top_pitch: int = HIGHEST_PITCH,
+                     pitch_count: int = KEY_COUNT) -> tuple[np.ndarray, np.ndarray]:
     """Rectángulos y colores premultiplicados de las notas visibles de una capa (sin bucles de Python).
 
     El color es el de la mano si se conoce (derecha ámbar, izquierda celeste) y si no el de la capa; la opacidad
     sale de la velocidad MIDI (1 a 127), y la desconocida (0, fuente de video) va con opacidad fija. `transpose`
-    sube las filas esa cantidad de semitonos; las que salen de las 88 teclas quedan fuera del área y se recortan."""
+    sube las filas esa cantidad de semitonos; las que salen de las 88 teclas quedan fuera del área y se recortan.
+    `top_pitch` y `pitch_count` acotan el eje de alturas (por omisión las 88 teclas): el rollo de un visor de
+    instrumento muestra solo el rango de la parte."""
     x0 = plot.left() + (visible.starts - window_start) * seconds_to_x
     width = np.maximum(2.0, (visible.ends - visible.starts) * seconds_to_x - 1.0)
-    top = plot.top() + (HIGHEST_PITCH - visible.pitches.astype(np.float64) - transpose) * plot.height() / KEY_COUNT + 0.5
+    top = plot.top() + (top_pitch - visible.pitches.astype(np.float64) - transpose) * plot.height() / pitch_count + 0.5
     height = np.full(len(x0), max(1.0, row_height - 1.0))
     rects = np.stack([x0, top, width, height], axis=1)
-    velocity = visible.velocities.astype(np.float64)
-    alpha = np.where(velocity <= 0, UNKNOWN_VELOCITY_ALPHA,
-                     (MIN_ALPHA + (MAX_ALPHA - MIN_ALPHA) * np.minimum(velocity, 127) / 127).astype(np.int64)) / 255.0
+    alpha = velocity_alpha(visible.velocities)
     bases = np.array([[color.redF(), color.greenF(), color.blueF()] for color in
                       (layer_color, theme.RIGHT_HAND, theme.LEFT_HAND)])
     choice = np.zeros(len(x0), dtype=np.int64)
@@ -112,6 +120,10 @@ class PianoRollScene:
         self._keyboard_key: tuple | None = None
         self.layers: list[RollLayer] = []
         self.transpose_semitones = 0
+        # roll_lane importa de este módulo (el cabezal, las ventanas): se carga aquí para no cerrar el ciclo.
+        from zapada.app.roll_lane import RollLane
+        self.roll_lane = RollLane("roll")
+        self.notes_mode = ""
         self.window_seconds = DEFAULT_WINDOW_SECONDS
         self.spectrogram: SpectrogramTiles | None = None
         self.is_spectrogram_visible = False
@@ -167,11 +179,38 @@ class PianoRollScene:
         """Muestra notas, teclas encendidas y espectrograma `semitones` semitonos más arriba (o abajo), como suena;
         los índices de notas no se tocan."""
         self.transpose_semitones = semitones
+        self.roll_lane.set_transpose(semitones)
         self.update()
 
     def set_layers(self, layers: list[RollLayer]) -> None:
         self.layers = layers
+        self._refresh_roll_lane()
         self.update()
+
+    def set_notes_mode(self, mode: str) -> None:
+        """"" es el rollo de 88 teclas con sus capas; Scroll o Falling, el pianoroll de los demás visores con el
+        mismo color por capa y sin la edición ni el espectrograma (VIS-28)."""
+        self.notes_mode = mode
+        if mode:
+            self.roll_lane.set_mode(mode)
+        self.update()
+
+    def _refresh_roll_lane(self) -> None:
+        from zapada.app.roll_lane import build_roll_lane_notes
+        indexes = [layer.index for layer in self.layers]
+        lines = [np.full(len(index), number, dtype=np.int32) for number, index in enumerate(indexes)]
+        join = lambda arrays, dtype: np.concatenate(arrays) if arrays else np.zeros(0, dtype=dtype)
+        self.roll_lane.set_notes(build_roll_lane_notes(
+            join([index.starts for index in indexes], np.float64), join([index.ends for index in indexes], np.float64),
+            join([index.pitches for index in indexes], np.int16), join(lines, np.int32),
+            tuple(layer.color for layer in self.layers), join([index.velocities for index in indexes], np.int16)))
+
+    def roll_rect(self) -> QRectF:
+        return QRectF(0.0, 0.0, float(self.width()), float(self.height()))
+
+    def seek_time_at(self, x: float, y: float) -> float | None:
+        """El tiempo al que lleva un clic en Scroll o Falling; None si cae donde no se busca."""
+        return self.roll_lane.time_at_point(x, y, self.roll_rect(), self.clock.now(), self.window_seconds)
 
     def set_spectrogram(self, tiles: SpectrogramTiles | None) -> None:
         if self.spectrogram is not None:
@@ -293,6 +332,9 @@ class PianoRollScene:
 
     def paint_scene(self, batch: QuadBatch, renderer) -> None:
         now = self.clock.now()
+        if self.notes_mode:
+            self.roll_lane.paint(batch, renderer, self.roll_rect(), now, self.window_seconds, self.devicePixelRatioF())
+            return
         plot = self.plot_rect()
         start, end = window_bounds(now, self.window_seconds)
         seconds_to_x = plot.width() / (end - start)
@@ -432,7 +474,14 @@ class PianoRollWidget(PianoRollScene, RhiCanvas):
         self.window_changed.emit(self.window_seconds)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
-        if event.button() != Qt.MouseButton.LeftButton or event.position().x() < KEYBOARD_WIDTH:
+        if event.button() != Qt.MouseButton.LeftButton:
+            return
+        if self.notes_mode:
+            seconds = self.seek_time_at(event.position().x(), event.position().y())
+            if seconds is not None:
+                self.seek_requested.emit(max(0.0, seconds))
+            return
+        if event.position().x() < KEYBOARD_WIDTH:
             return
         position = event.position()
         if self._editable_layer() is None:
@@ -443,7 +492,7 @@ class PianoRollWidget(PianoRollScene, RhiCanvas):
             self.seek_requested.emit(max(0.0, self.time_at_x(position.x())))
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
-        if not event.buttons() & Qt.MouseButton.LeftButton:
+        if not event.buttons() & Qt.MouseButton.LeftButton or self.notes_mode:
             return
         position = event.position()
         kind = self._gesture.move(position)

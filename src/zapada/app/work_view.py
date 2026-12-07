@@ -4,12 +4,13 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, replace
+from functools import partial
 from pathlib import Path
 
 import numpy as np
 from PySide6.QtCore import QEasingCurve, QObject, QPoint, QPropertyAnimation, QRect, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
-    QGraphicsOpacityEffect, QHBoxLayout, QInputDialog, QMenu, QMessageBox, QSplitter, QVBoxLayout, QWidget,
+    QApplication, QGraphicsOpacityEffect, QHBoxLayout, QInputDialog, QMenu, QMessageBox, QSplitter, QVBoxLayout, QWidget,
 )
 
 from zapada import library, pipeline
@@ -59,8 +60,8 @@ from zapada.app.transport import TransportBar, format_precise_time
 from zapada.app.undo_order import UndoOrder
 from zapada.app.string_viewer import FAILED_STATUS, LOADING_STATUS, NO_NOTES_STATUS
 from zapada.app.view_state import (
-    DEFAULT_PARTS_VISIBLE, ROLL_MODES, STRING_VIEWERS, VIEW_FILE_NAME, VOICE_MODES, ViewSettings, ViewStateError,
-    clamp_lookahead, read_view_file, write_view_file,
+    DEFAULT_PARTS_VISIBLE, NOTES_OWN, ROLL_MODES, STRING_VIEWERS, VIEW_FILE_NAME, VOICE_MODES, ViewSettings, ViewStateError,
+    clamp_lookahead, merge_viewer_options, read_view_file, write_view_file,
 )
 from zapada.app.viewer_catalog import (
     DRUM_VIEWER, KARAOKE_VIEWER, PIANO_VIEWER, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, VOICE_VIEWER,
@@ -85,6 +86,7 @@ from zapada.work import WorkPaths, load_work
 
 logger = logging.getLogger(__name__)
 # El alto máximo de un widget en Qt (QWIDGETSIZE_MAX, que PySide6 no exporta).
+NOTES_MODE_ACTIONS = {"own": NOTES_OWN, "scroll": ROLL_MODES[0], "falling": ROLL_MODES[1]}
 QWIDGET_MAX_SIZE = (1 << 24) - 1
 MIN_WORK_AREA_HEIGHT = 160
 
@@ -393,7 +395,7 @@ class WorkView(QWidget):
         slots.message_posted.connect(self.message_posted)
         self.generic_roll.seek_requested.connect(controller.seek)
         self.tablature.seek_requested.connect(controller.seek)
-        for family in (self.strings, self.fingering, self.song_viewers):
+        for family in (self.strings, self.fingering, self.song_viewers, self.stage.notes_modes):
             family.options_changed.connect(self._on_viewer_options_changed)
         for canvas in (*self.strings.canvases.values(), *self.fingering.canvases.values(), self.stage.drums,
                        self.stage.voice):
@@ -493,6 +495,7 @@ class WorkView(QWidget):
             "reload_sources": lambda: self.reload_sources(force=True),
             "toggle_sidebar": self.sidebar.toggle,
             "toggle_roll_view": self.cycle_roll_mode,
+            **{f"notes_mode_{name}": partial(self.set_notes_mode, mode) for name, mode in NOTES_MODE_ACTIONS.items()},
             "toggle_fullscreen": lambda: self.fullscreen_requested.emit(not self.is_fullscreen),
             "exit_fullscreen": self.escape,
             "hand_left": lambda: self.move_selection_to_hand(HAND_LEFT),
@@ -716,6 +719,7 @@ class WorkView(QWidget):
             "toggle_compare": self.compare_check.isChecked(),
             "toggle_notes": self.notes_check.isChecked(),
             "toggle_spectrogram": self.spectrogram_check.isChecked(),
+            **{f"notes_mode_{name}": self.is_notes_mode_on(mode) for name, mode in NOTES_MODE_ACTIONS.items()},
         }
         if action_id in states:
             return states[action_id]
@@ -830,6 +834,7 @@ class WorkView(QWidget):
         self.fingering.set_options(view.viewer_options)
         self.stage_slots.open_work(self.paths.root, view.stage_slots)
         self.song_viewers.set_options(view.viewer_options)
+        self.stage.notes_modes.set_options(view.viewer_options)
         self.notes_check.blockSignals(True)
         self.notes_check.setChecked(view.is_notes_visible)
         self.notes_check.blockSignals(False)
@@ -869,8 +874,9 @@ class WorkView(QWidget):
         self.view_settings.open_part_track = self.open_part_track
         self.view_settings.split_sizes = self.stage.split_sizes() or self.view_settings.split_sizes
         self.view_settings.tablature_instrument = self.tablature_instrument_id
-        self.view_settings.viewer_options = {**self.strings.options(), **self.fingering.options(),
-                                             **self.song_viewers.options()}
+        self.view_settings.viewer_options = merge_viewer_options(
+            self.strings.options(), self.fingering.options(), self.song_viewers.options(),
+            self.stage.notes_modes.options())
         self.view_settings.roll_mode = self.stage.roll_mode
         self.view_settings.is_notes_visible = self.notes_check.isChecked()
         self.view_settings.is_statistics_visible = self.stage.roll_toolbar.statistics_action.isChecked()
@@ -1066,7 +1072,29 @@ class WorkView(QWidget):
             return
         self.score_actions.show_in_view(self.paths.root, self.work_title(), lambda _paths: self._refresh_score_sources())
 
+    def notes_targets(self) -> list[str]:
+        """Los visores con alturas a los que llega una orden de Notas: el que tiene el foco o, si ninguno, todos los que
+        se ven."""
+        modes = self.stage.notes_modes
+        focused = modes.viewer_of(QApplication.focusWidget(), self.stage.is_viewer_shown)
+        if focused:
+            return [focused]
+        return [viewer for viewer in modes.widgets if self.stage.is_viewer_shown(viewer)]
+
+    def set_notes_mode(self, mode: str) -> None:
+        for viewer in self.notes_targets():
+            self.stage.notes_modes.choose(viewer, mode)
+
+    def is_notes_mode_on(self, mode: str) -> bool:
+        targets = self.notes_targets()
+        return bool(targets) and all(self.stage.notes_modes.mode(viewer) == mode for viewer in targets)
+
     def cycle_roll_mode(self) -> None:
+        """V: pasa el visor con el foco a su siguiente modo de notas; sin foco en uno con alturas, el rollo del piano."""
+        focused = self.stage.notes_modes.viewer_of(QApplication.focusWidget(), self.stage.is_viewer_shown)
+        if focused:
+            self.stage.notes_modes.cycle(focused)
+            return
         modes = ROLL_MODES
         self.set_roll_mode(modes[(modes.index(self.stage.roll_mode) + 1) % len(modes)])
 

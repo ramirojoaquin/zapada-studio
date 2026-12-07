@@ -29,6 +29,7 @@ from zapada.app.floating_keyboard import (
 from zapada.app.key_geometry import VideoRect, fit_video_rect
 from zapada.app.keyboard import KeyboardWidget, OverlayKeyboard, VisualPalette
 from zapada.app.note_choice_options import NoteChoiceOptions
+from zapada.app.notes_modes import NotesModeOptions, NotesModes
 from zapada.app.notes_statistics import NotesStatisticsBar
 from zapada.app.piano_roll import PianoRollWidget
 from zapada.app.player import MpvVideoWidget
@@ -44,7 +45,7 @@ from zapada.app.karaoke import KaraokeWidget
 from zapada.app.view_state import (
     DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_NOTES_VISIBLE, DEFAULT_PARTS_VISIBLE, DEFAULT_ROLL_MODE,
     DEFAULT_SPECTROGRAM_OPACITY_PERCENT, DEFAULT_STAGE_SLOTS, DEFAULT_STATISTICS_VISIBLE, MAX_LOOKAHEAD_SECONDS,
-    MIN_LOOKAHEAD_SECONDS, STAGE_SIZE_COUNT, VIEWERS, StageSlot,
+    MIN_LOOKAHEAD_SECONDS, NOTES_VIEWERS, STAGE_SIZE_COUNT, VIEWERS, StageSlot,
 )
 from zapada.app.viewer_catalog import (
     DRUM_VIEWER, KARAOKE_VIEWER, PIANO_VIEWER, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, VOICE_VIEWER,
@@ -853,6 +854,13 @@ class Stage(QWidget):
         for viewer, options in {**self.strings.option_widgets, **self.fingering.option_widgets,
                                 **song_option_widgets}.items():
             self.panes[viewer].bar.add_options(options)
+        # Notas: la representación propia o el pianoroll en Scroll o Falling, en los visores con alturas (VIS-28).
+        notes_canvases = {viewer: bodies[viewer] for viewer in NOTES_VIEWERS}
+        notes_canvases[VOICE_VIEWER] = self.voice
+        self.notes_options = {viewer: NotesModeOptions(viewer) for viewer in NOTES_VIEWERS}
+        for viewer, options in self.notes_options.items():
+            self.panes[viewer].bar.add_options(options)
+        self.notes_modes = NotesModes(self.notes_options, notes_canvases, self)
         # Sensibilidad y Motor de la parte (ronda 6), después de las opciones propias de cada visor; el karaoke no
         # muestra notas.
         self.note_choice_options = {viewer: NoteChoiceOptions() for viewer in VIEWERS if viewer != KARAOKE_VIEWER}

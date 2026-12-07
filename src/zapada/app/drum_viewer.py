@@ -11,6 +11,8 @@ batería, docs/formats.md) en carriles por pieza o en el pentagrama de percusió
 - **Kit** (`drum_kit.py`): el dibujo de la batería a la izquierda de los carriles o del pentagrama, con cada pieza
   encendida cuando suena; se puede ocultar (opción `kit`).
 - **Mostrar piezas**: los carriles ocultos no se dibujan en ninguno de los dos modos.
+- **Falling** (opción Notas, VIS-28): cada pieza es una columna y sus golpes caen hacia el kit, que queda abajo, en
+  vez de pasar de derecha a izquierda; el modo Scroll es lo de arriba.
 
 Es una escena de la GPU como la tablatura (PERF-06): un batch por cuadro, en su widget QRhi y fuera de pantalla con
 el motor de visores (F10).
@@ -21,13 +23,15 @@ from dataclasses import dataclass, field
 
 import numpy as np
 from PySide6.QtCore import QCoreApplication, QRectF
-from PySide6.QtGui import QColor, QFont, QPainter
+from PySide6.QtGui import QColor, QFont, QMouseEvent, QPainter
 from PySide6.QtWidgets import QWidget
 
 from zapada.app import theme
 from zapada.app.clock import PlaybackClock
 from zapada.app.drum_kit import KIT_HEIGHT, KIT_WIDTH, kit_key, kit_state, paint_kit
 from zapada.app.gpu import QuadBatch, TextAtlas, new_layer, premultiplied
+from zapada.app.piano_roll import PLAYHEAD_FRACTION
+from zapada.app.roll_lane import FALLING
 from zapada.app.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewer_engine import OffscreenSurface
 from zapada.instruments.percussion import LANES, piece_for_gm_note
@@ -66,6 +70,14 @@ STAFF_LINE_THICKNESS = 1.0
 BEAT_LINE = QColor(255, 255, 255, 22)
 MEASURE_LINE = QColor(255, 255, 255, 60)
 LANE_STRIPE = QColor(255, 255, 255, 8)
+# Falling: el kit abajo con esta parte del alto (entre un mínimo y un máximo), la franja de rótulos sobre él y los
+# golpes con este ancho máximo.
+FALLING_KIT_SHARE = 0.38
+FALLING_KIT_MIN_HEIGHT = 110.0
+FALLING_KIT_MAX_HEIGHT = 220.0
+FALLING_LABEL_STRIP = 22.0
+FALLING_HIT_WIDTH = 64.0
+FALLING_HIT_FILL = 0.7
 
 
 def lane_label(lane: str) -> str:
@@ -204,6 +216,7 @@ class DrumScene(ScrollingScene):
         self.hidden_lanes: frozenset[str] = frozenset()
         self.note_color = QColor(theme.VIOLET)
         self.is_kit_visible = True
+        self.notes_mode = ""
         self._kit_image = None
         self._kit_key: tuple | None = None
         label_font = QFont()
@@ -237,6 +250,47 @@ class DrumScene(ScrollingScene):
     def set_kit_visible(self, is_visible: bool) -> None:
         self.is_kit_visible = is_visible
         self.update()
+
+    def set_notes_mode(self, mode: str) -> None:
+        """Cómo pasan o caen los golpes: "" y Scroll son los carriles o el pentagrama; Falling, columnas hacia el kit."""
+        self.notes_mode = mode
+        self.update()
+
+    def is_falling(self) -> bool:
+        return self.notes_mode == FALLING
+
+    def lookahead(self) -> float:
+        """Segundos de golpes que se ven caer: lo que en Scroll queda a la derecha del cabezal."""
+        return self.window_seconds * (1.0 - PLAYHEAD_FRACTION)
+
+    def falling_kit_height(self) -> float:
+        """El alto del kit de abajo en Falling (0 si está oculto)."""
+        if not self.is_kit_visible:
+            return 0.0
+        return min(self.height() * 0.5, max(FALLING_KIT_MIN_HEIGHT, min(FALLING_KIT_MAX_HEIGHT,
+                                                                         self.height() * FALLING_KIT_SHARE)))
+
+    def hit_line_y(self) -> float:
+        """Donde los golpes llegan al kit en Falling: sobre la franja de rótulos."""
+        return max(1.0, self.height() - self.falling_kit_height() - FALLING_LABEL_STRIP)
+
+    def column_rect(self, lane: str) -> QRectF | None:
+        """La columna de una pieza en Falling (None si está oculta)."""
+        shown = self.shown_lanes()
+        if lane not in shown:
+            return None
+        width = self.width() / len(shown)
+        return QRectF(shown.index(lane) * width, 0.0, width, self.hit_line_y())
+
+    def time_at_point(self, x: float, y: float) -> float | None:
+        """El tiempo al que lleva un clic: por x en Scroll; en Falling, por y sobre la línea de llegada (más arriba,
+        más adelante). None si el clic no cae donde se busca."""
+        if not self.is_falling():
+            return self.time_at_x(x) if x >= self.label_column_width else None
+        line_y = self.hit_line_y()
+        if y > line_y:
+            return None
+        return self.clock.now() + (line_y - y) / line_y * self.lookahead()
 
     def kit_width(self) -> float:
         """El ancho del dibujo de la batería a la izquierda (0 si está oculto): la proporción de su dibujo según el
@@ -281,6 +335,9 @@ class DrumScene(ScrollingScene):
 
     def paint_scene(self, batch: QuadBatch, renderer) -> None:
         ratio = self.devicePixelRatioF()
+        if self.is_falling():
+            self._paint_falling(batch, renderer, ratio)
+            return
         width, height = float(self.width()), float(self.height())
         plot = self.plot_rect()
         now = self.clock.now()
@@ -306,13 +363,15 @@ class DrumScene(ScrollingScene):
         for atlas in (self._labels, self._numbers):
             atlas.register(renderer)
 
-    def _add_kit(self, batch: QuadBatch, renderer, now: float, ratio: float) -> None:
-        """El dibujo de la batería con las piezas encendidas en `now`. Se pinta en una imagen que solo se rehace
-        cuando cambia algo (el encendido cuantizado, las piezas ocultas, el color o el tamaño)."""
+    def _add_kit(self, batch: QuadBatch, renderer, now: float, ratio: float,
+                 area: QRectF | None = None) -> None:
+        """El dibujo de la batería con las piezas encendidas en `now`, a la izquierda o, con `area`, en ese lugar. Se
+        pinta en una imagen que solo se rehace cuando cambia algo (el encendido cuantizado, las piezas ocultas, el
+        color o el tamaño)."""
         if not self.is_kit_visible:
             return
-        width = self.kit_width()
-        height = float(self.height())
+        width = self.kit_width() if area is None else area.width()
+        height = float(self.height()) if area is None else area.height()
         hits = self.hits
         tom_count = int(hits.tom_numbers.max(initial=0))
         state = kit_state(hits.starts, hits.velocities, hits.lanes, hits.tom_numbers, hits.is_open, now, DRUM_LANES)
@@ -324,8 +383,89 @@ class DrumScene(ScrollingScene):
             painter.end()
             self._kit_image, self._kit_key = image, key
         renderer.set_image(KIT_IMAGE_KEY, self._kit_image, self._kit_key)
+        if area is not None:
+            batch.add_image(KIT_IMAGE_KEY, area.left(), area.top(), width, height)
+            return
         batch.add_image(KIT_IMAGE_KEY, 0.0, 0.0, width, height)
         batch.add_rect(width - 0.5, 0.0, 1.0, height, theme.BORDER)
+
+    def _paint_falling(self, batch: QuadBatch, renderer, ratio: float) -> None:
+        """Columnas por pieza con los golpes cayendo hacia el kit de abajo (VIS-28)."""
+        width, height = float(self.width()), float(self.height())
+        now = self.clock.now()
+        line_y = self.hit_line_y()
+        self._prepare_texts(ratio)
+        shown = self.shown_lanes()
+        for index, lane in enumerate(shown):
+            rect = self.column_rect(lane)
+            if index % 2 == 0:
+                batch.add_rect(rect.left(), 0.0, rect.width(), line_y, LANE_STRIPE)
+            batch.add_rect(rect.right() - 0.5, 0.0, 1.0, line_y, theme.BORDER)
+        self._add_falling_beats(batch, now, line_y)
+        self._add_falling_hits(batch, now, line_y, ratio)
+        batch.add_rect(0.0, line_y - 1.0, width, 2.0, theme.DANGER)
+        batch.add_rect(0.0, line_y + 1.0, width, height - line_y - 1.0, theme.SURFACE)
+        for lane in shown:
+            rect = self.column_rect(lane)
+            label = lane_label(lane)
+            label_width = self._labels.entry(label, theme.TEXT_MUTED, ratio).logical_width
+            self._labels.add_text(batch, label, rect.center().x() - label_width / 2,
+                                  line_y + FALLING_LABEL_STRIP - 6.0, theme.TEXT_MUTED, ratio)
+        kit_height = self.falling_kit_height()
+        if kit_height:
+            kit_width = min(width, kit_height * KIT_WIDTH / KIT_HEIGHT)
+            self._add_kit(batch, renderer, now, ratio,
+                          QRectF((width - kit_width) / 2, height - kit_height, kit_width, kit_height))
+        for atlas in (self._labels, self._numbers):
+            atlas.register(renderer)
+
+    def _add_falling_beats(self, batch: QuadBatch, now: float, line_y: float) -> None:
+        """Los tiempos del compás como líneas que caen con los golpes."""
+        lookahead = self.lookahead()
+        for mark in count_marks(self.measure_times, now, now + lookahead):
+            if mark.beat:
+                y = line_y - (mark.time - now) / lookahead * line_y
+                batch.add_rect(0.0, y - 0.5, float(self.width()), 1.0, MEASURE_LINE if mark.is_downbeat else BEAT_LINE)
+
+    def _add_falling_hits(self, batch: QuadBatch, now: float, line_y: float, ratio: float) -> None:
+        hits = self.hits
+        shown = self.shown_lanes()
+        if not len(hits) or not shown:
+            return
+        lookahead = self.lookahead()
+        first = int(np.searchsorted(hits.starts, now - STRIKE_SECONDS, side="left"))
+        last = int(np.searchsorted(hits.starts, now + lookahead, side="right"))
+        scales = hit_scale(hits.velocities[first:last])
+        alphas = hit_alpha(hits.velocities[first:last])
+        ghosts = is_ghost(hits.velocities[first:last])
+        column_width = self.width() / len(shown)
+        full_width = min(FALLING_HIT_WIDTH, column_width * FALLING_HIT_FILL)
+        for offset, position in enumerate(range(first, last)):
+            lane = DRUM_LANES[int(hits.lanes[position])]
+            rect = self.column_rect(lane)
+            if rect is None:
+                continue
+            hit_start = float(hits.starts[position])
+            size = max(8.0, full_width * float(scales[offset]))
+            thickness = max(6.0, min(size * 0.3, 14.0))
+            center_y = line_y - (hit_start - now) / lookahead * line_y
+            color = QColor(self.note_color)
+            is_struck = hit_start <= now < hit_start + STRIKE_SECONDS
+            color.setAlphaF(1.0 if is_struck else float(alphas[offset]))
+            x = rect.center().x()
+            if bool(ghosts[offset]):
+                self._add_ring(batch, x, center_y, size * 0.8, color, size * 0.2)
+            else:
+                batch.add_shapes(np.array([[x - size / 2, center_y - thickness / 2, size, thickness]]),
+                                 premultiplied(color), radius=min(6.0, thickness / 3))
+                number = int(hits.tom_numbers[position])
+                if number and thickness >= 14.0:
+                    label = str(number)
+                    label_width = self._numbers.entry(label, theme.ON_ACCENT, ratio).logical_width
+                    self._numbers.add_text(batch, label, x - label_width / 2, center_y + 4.0, theme.ON_ACCENT, ratio)
+            if bool(hits.is_open[position]):
+                marker = max(6.0, thickness * 0.6)
+                self._add_ring(batch, x + size / 2 + marker / 2 + 2.0, center_y, marker, color, max(1.5, marker / 4))
 
     def _prepare_texts(self, ratio: float) -> None:
         """Pasa al atlas todos los textos que puede usar el cuadro antes de dibujar: si el atlas crece a mitad del
@@ -481,6 +621,11 @@ class DrumWidget(DrumScene, ScrollingCanvas):
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         ScrollingCanvas.__init__(self, parent)
         self._init_drums(clock)
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        seconds = self.time_at_point(event.position().x(), event.position().y())
+        if seconds is not None:
+            self.seek_requested.emit(max(0.0, seconds))
 
 
 class OffscreenDrums(DrumScene, OffscreenSurface):

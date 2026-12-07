@@ -6,7 +6,8 @@ import pytest
 from zapada.app.key_geometry import ManualAlignment
 from zapada.app.view_state import (
     StageSlot, StringViewerSettings, ViewSettings, ViewStateError, build_view_document, read_view_file,
-    resolve_voice_mode, song_viewer_option, string_viewer_options, string_viewer_settings, write_view_file,
+    resolve_voice_mode, song_viewer_option, string_viewer_options, string_viewer_settings, viewer_notes_mode,
+    write_view_file,
 )
 
 
@@ -326,3 +327,31 @@ def test_un_modo_de_voz_desconocido_es_un_error_explicito(tmp_path):
 def test_el_modo_automatico_de_la_voz_es_ambos_con_letra_y_rollo_sin_ella():
     assert resolve_voice_mode("", True) == "both" and resolve_voice_mode("", False) == "roll"
     assert resolve_voice_mode("karaoke", False) == "karaoke" and resolve_voice_mode("roll", True) == "roll"
+
+
+@pytest.mark.parametrize("viewer", ["guitar", "violin", "woodwind", "valves", "bandoneon", "drum-kit", "voice", "roll"])
+def test_el_modo_de_notas_de_cada_visor_va_y_vuelve(tmp_path, viewer):
+    path = tmp_path / "view.json"
+    options = {viewer: {"notes": "falling"}}
+    write_view_file(path, ViewSettings(viewer_options=options))
+    assert json.loads(path.read_text(encoding="utf-8"))["stage"]["viewer_options"] == options
+    assert read_view_file(path).viewer_options == options
+    assert viewer_notes_mode(read_view_file(path).viewer_options, viewer) == "falling"
+
+
+def test_el_modo_propio_de_notas_no_se_guarda(tmp_path):
+    path = tmp_path / "view.json"
+    path.write_text(json.dumps({"version": 1, "stage": {"viewer_options": {"guitar": {"notes": "", "capo": 2}}}}),
+                    encoding="utf-8")
+    assert read_view_file(path).viewer_options == {"guitar": {"capo": 2}}
+    assert viewer_notes_mode({}, "guitar") == ""
+
+
+@pytest.mark.parametrize("value", ["rollo", 3, True])
+def test_un_modo_de_notas_invalido_es_un_error_explicito(tmp_path, value):
+    path = tmp_path / "view.json"
+    path.write_text(json.dumps({"version": 1, "stage": {"viewer_options": {"guitar": {"notes": value}}}}),
+                    encoding="utf-8")
+    with pytest.raises(ViewStateError) as raised:
+        read_view_file(path)
+    assert raised.value.info.code == "view-field-invalid"
