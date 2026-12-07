@@ -42,6 +42,7 @@ from zapada.app.fingering_lines import (
 from zapada.app.gpu import LAYER_FORMAT, QuadBatch, RhiCanvas
 from zapada.app.live_text import bind_call, bind_tooltip, on_language_change, translate
 from zapada.app.reset_default import enable_reset_on_right_click
+from zapada.app.view_state import NOTES_OPTION
 from zapada.app.roll_lane import FALLING, RollLane, RollNotes, build_roll_lane_notes, line_shades
 from zapada.app.time_lane import ChipLane, LaneNotes, LaneRow, TimeLane
 from zapada.app.viewer_engine import OffscreenSurface
@@ -572,7 +573,7 @@ class FingeringViewers(QObject):
 
     def set_options(self, options: dict[str, dict[str, str]]) -> None:
         """Las opciones guardadas de la obra; las de un visor que no es de digitación se ignoran."""
-        self._options = {viewer: {name: value for name, value in values.items() if value}
+        self._options = {viewer: {name: value for name, value in values.items() if value and name != NOTES_OPTION}
                          for viewer, values in options.items() if viewer in FINGERING_VIEWERS}
         self._applied.clear()
 

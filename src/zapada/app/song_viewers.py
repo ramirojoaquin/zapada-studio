@@ -22,7 +22,7 @@ from zapada.app.settings import AppSettings
 from zapada.app.song_viewer_options import STAFF_PITCH_CONCERT, KaraokeSettingsDialog
 from zapada.app.track_visuals import track_color
 from zapada.app.view_state import (
-    SONG_VIEWER_OPTIONS, ViewerOptions, resolve_voice_mode, song_viewer_option, song_viewer_options,
+    NOTES_OPTION, SONG_VIEWER_OPTIONS, ViewerOptions, resolve_voice_mode, song_viewer_option, song_viewer_options,
 )
 from zapada.app.viewer_catalog import (
     DRUM_VIEWER, KARAOKE_VIEWER, STAFF_VIEWER, VOICE_VIEWER, find_instrument, is_main_part,
@@ -131,8 +131,9 @@ class SongViewers(QObject):
 
     def set_options(self, options: ViewerOptions) -> None:
         """Las opciones guardadas de la obra (las de estos visores, de todas las de view.json), sin avisar."""
-        self._options = {viewer: dict(values) for viewer, values in options.items()
-                         if viewer in SONG_VIEWER_OPTIONS and values}
+        self._options = {viewer: {name: value for name, value in values.items() if name != NOTES_OPTION}
+                         for viewer, values in options.items() if viewer in SONG_VIEWER_OPTIONS}
+        self._options = {viewer: values for viewer, values in self._options.items() if values}
         stage = self.stage
         layout_name, hidden_lanes = self.option(DRUM_VIEWER, "layout"), self.option(DRUM_VIEWER, "hidden_lanes")
         is_kit_visible = self.option(DRUM_VIEWER, "kit")

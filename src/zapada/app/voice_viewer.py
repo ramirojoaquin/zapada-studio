@@ -25,7 +25,7 @@ from pathlib import Path
 
 import numpy as np
 from PySide6.QtCore import QRectF
-from PySide6.QtGui import QColor, QFont
+from PySide6.QtGui import QColor, QFont, QMouseEvent
 from PySide6.QtWidgets import QWidget
 
 from zapada.app import theme
@@ -33,7 +33,7 @@ from zapada.app.clock import PlaybackClock
 from zapada.app.gpu import QuadBatch, TextAtlas, premultiplied
 from zapada.app.keyboard import pitch_name
 from zapada.app.lyrics_timeline import LyricLine, TimedSyllable
-from zapada.app.roll_lane import line_shades
+from zapada.app.roll_lane import FALLING, RollLane, build_roll_lane_notes, line_shades
 from zapada.app.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewer_engine import OffscreenSurface
 from zapada.errors import CodedError
@@ -178,6 +178,8 @@ class VoiceScene(ScrollingScene):
         self.is_lyrics_visible = True
         self.is_curve_visible = True
         self.note_color = QColor(theme.ACCENT)
+        self.roll_lane = RollLane("voice")
+        self.notes_mode = ""
         label_font = QFont()
         label_font.setPixelSize(11)
         self._labels = TextAtlas(label_font, "voice.labels")
@@ -189,7 +191,38 @@ class VoiceScene(ScrollingScene):
     def set_voice(self, voice_notes: VoiceNotes, curve: PitchCurve | None) -> None:
         self.voice_notes = voice_notes
         self.curve = curve
+        self._refresh_roll()
         self.update()
+
+    def set_notes_mode(self, mode: str) -> None:
+        """"" es la grilla de la voz; Scroll o Falling, el pianoroll de los demás visores con un tono por línea
+        (VIS-28). En Falling las notas caen sobre un teclado de abajo y la letra queda en el karaoke."""
+        self.notes_mode = mode
+        if mode:
+            self.roll_lane.set_mode(mode)
+        self.update()
+
+    def _refresh_roll(self) -> None:
+        notes = self.voice_notes
+        has_lines = len(notes.lines) == len(notes) and len(notes) and int(notes.lines.max()) > 0
+        lines = np.maximum(notes.lines - 1, 0) if has_lines else np.zeros(len(notes), dtype=np.int32)
+        tones = line_shades(self.note_color, int(notes.lines.max())) if has_lines else (self.note_color,)
+        self.roll_lane.set_notes(build_roll_lane_notes(notes.starts, notes.ends, notes.pitches, lines, tones))
+
+    def roll_rect(self) -> QRectF:
+        """Dónde está el pianoroll: todo el visor, menos la franja de la letra de abajo en Scroll."""
+        strip = 0.0 if self.notes_mode == FALLING or not self.is_lyrics_visible or not self.syllables \
+            else LYRICS_STRIP_HEIGHT
+        return QRectF(0.0, 0.0, float(self.width()), max(1.0, self.height() - strip))
+
+    def seek_time_at(self, x: float, y: float) -> float | None:
+        """El tiempo al que lleva un clic: el del pianoroll en Scroll o Falling; en la grilla, por x."""
+        if not self.notes_mode:
+            return self.time_at_x(x) if x >= self.label_column_width else None
+        rect = self.roll_rect()
+        if not rect.contains(x, y):
+            return None
+        return self.roll_lane.time_at_point(x, y, rect, self.clock.now(), self.window_seconds)
 
     def set_lyrics(self, lines: list[LyricLine]) -> None:
         self.syllables = flatten_syllables(lines)
@@ -206,6 +239,7 @@ class VoiceScene(ScrollingScene):
 
     def set_note_color(self, color: QColor) -> None:
         self.note_color = QColor(color)
+        self._refresh_roll()
         self.update()
 
     def clear_color(self) -> QColor:
@@ -226,8 +260,23 @@ class VoiceScene(ScrollingScene):
         grid = self.grid_rect()
         return grid.bottom() - (pitch - self.voice_notes.grid_low + 0.5) * self.row_height()
 
+    def _paint_roll(self, batch: QuadBatch, renderer, ratio: float) -> None:
+        """El pianoroll en lugar de la grilla; en Scroll la letra sigue abajo, a la hora de cada sílaba."""
+        now = self.clock.now()
+        rect = self.roll_rect()
+        self.roll_lane.paint(batch, renderer, rect, now, self.window_seconds, ratio)
+        if self.notes_mode != FALLING and self.is_lyrics_visible and self.syllables:
+            plot = self.roll_lane.plot_rect(rect)
+            strip = QRectF(plot.left(), 0.0, plot.width(), float(self.height()))
+            start, end = self.visible_window()
+            self._add_lyrics(batch, strip, now, start, end, plot.width() / (end - start), ratio, is_on_bars=False)
+        self._lyrics.register(renderer)
+
     def paint_scene(self, batch: QuadBatch, renderer) -> None:
         ratio = self.devicePixelRatioF()
+        if self.notes_mode:
+            self._paint_roll(batch, renderer, ratio)
+            return
         width, height = float(self.width()), float(self.height())
         plot = self.plot_rect()
         now = self.clock.now()
@@ -365,7 +414,7 @@ class VoiceScene(ScrollingScene):
         batch.add_shapes(rects, premultiplied(CURVE_COLOR), radius=CURVE_THICKNESS / 2)
 
     def _add_lyrics(self, batch: QuadBatch, plot: QRectF, now: float, start: float, end: float, seconds_to_x: float,
-                    ratio: float) -> None:
+                    ratio: float, is_on_bars: bool = True) -> None:
         """Primero se eligen las sílabas que entran (y se pasan al atlas) y después se dibujan: el atlas puede crecer
         con las nuevas y las coordenadas se toman con su tamaño final."""
         notes = self.voice_notes
@@ -380,7 +429,7 @@ class VoiceScene(ScrollingScene):
             is_current = syllable.start <= now < syllable.end
             color = theme.ACCENT if is_current else theme.TEXT_MUTED
             position = int(np.searchsorted(notes.starts, syllable.start + SYLLABLE_ONSET_TOLERANCE, side="right")) - 1
-            is_on_bar = position >= 0 and syllable.start < notes.ends[position]
+            is_on_bar = is_on_bars and position >= 0 and syllable.start < notes.ends[position]
             baseline = (self.pitch_y(int(notes.pitches[position])) - bar_height / 2 - 4.0) if is_on_bar \
                 else strip_baseline
             if not is_current and x < right_edges.get(baseline, -np.inf) + SYLLABLE_GAP:
@@ -397,6 +446,11 @@ class VoiceWidget(VoiceScene, ScrollingCanvas):
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         ScrollingCanvas.__init__(self, parent)
         self._init_voice(clock)
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        seconds = self.seek_time_at(event.position().x(), event.position().y())
+        if seconds is not None:
+            self.seek_requested.emit(max(0.0, seconds))
 
 
 class OffscreenVoice(VoiceScene, OffscreenSurface):

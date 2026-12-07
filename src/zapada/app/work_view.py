@@ -60,7 +60,7 @@ from zapada.app.undo_order import UndoOrder
 from zapada.app.string_viewer import FAILED_STATUS, LOADING_STATUS, NO_NOTES_STATUS
 from zapada.app.view_state import (
     DEFAULT_PARTS_VISIBLE, ROLL_MODES, STRING_VIEWERS, VIEW_FILE_NAME, VOICE_MODES, ViewSettings, ViewStateError,
-    clamp_lookahead, read_view_file, write_view_file,
+    clamp_lookahead, merge_viewer_options, read_view_file, write_view_file,
 )
 from zapada.app.viewer_catalog import (
     DRUM_VIEWER, KARAOKE_VIEWER, PIANO_VIEWER, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, VOICE_VIEWER,
@@ -393,7 +393,7 @@ class WorkView(QWidget):
         slots.message_posted.connect(self.message_posted)
         self.generic_roll.seek_requested.connect(controller.seek)
         self.tablature.seek_requested.connect(controller.seek)
-        for family in (self.strings, self.fingering, self.song_viewers):
+        for family in (self.strings, self.fingering, self.song_viewers, self.stage.notes_modes):
             family.options_changed.connect(self._on_viewer_options_changed)
         for canvas in (*self.strings.canvases.values(), *self.fingering.canvases.values(), self.stage.drums,
                        self.stage.voice):
@@ -830,6 +830,7 @@ class WorkView(QWidget):
         self.fingering.set_options(view.viewer_options)
         self.stage_slots.open_work(self.paths.root, view.stage_slots)
         self.song_viewers.set_options(view.viewer_options)
+        self.stage.notes_modes.set_options(view.viewer_options)
         self.notes_check.blockSignals(True)
         self.notes_check.setChecked(view.is_notes_visible)
         self.notes_check.blockSignals(False)
@@ -869,8 +870,9 @@ class WorkView(QWidget):
         self.view_settings.open_part_track = self.open_part_track
         self.view_settings.split_sizes = self.stage.split_sizes() or self.view_settings.split_sizes
         self.view_settings.tablature_instrument = self.tablature_instrument_id
-        self.view_settings.viewer_options = {**self.strings.options(), **self.fingering.options(),
-                                             **self.song_viewers.options()}
+        self.view_settings.viewer_options = merge_viewer_options(
+            self.strings.options(), self.fingering.options(), self.song_viewers.options(),
+            self.stage.notes_modes.options())
         self.view_settings.roll_mode = self.stage.roll_mode
         self.view_settings.is_notes_visible = self.notes_check.isChecked()
         self.view_settings.is_statistics_visible = self.stage.roll_toolbar.statistics_action.isChecked()

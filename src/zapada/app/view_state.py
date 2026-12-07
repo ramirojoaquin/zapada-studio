@@ -200,6 +200,15 @@ def song_viewer_options(viewer: str, options: dict, field_path: str = "stage.vie
     return kept
 
 
+def merge_viewer_options(*groups: ViewerOptions) -> ViewerOptions:
+    """Junta las opciones de las familias de visores: cada visor con las opciones de todas."""
+    merged: ViewerOptions = {}
+    for group in groups:
+        for viewer, values in group.items():
+            merged.setdefault(viewer, {}).update(values)
+    return merged
+
+
 def viewer_notes_mode(options: ViewerOptions, viewer: str) -> str:
     """Cómo dibuja las notas el visor: `NOTES_OWN` (su representación) o uno de `NOTES_MODES`."""
     return str(options.get(viewer, {}).get(NOTES_OPTION, NOTES_OWN))

@@ -25,6 +25,7 @@ from zapada.app.clock import PlaybackClock
 from zapada.app.gpu import QuadBatch, RhiCanvas, TextAtlas, premultiplied
 from zapada.app.keyboard import NOTE_NAMES
 from zapada.app.piano_roll import window_bounds
+from zapada.app.roll_lane import RollLane, build_roll_lane_notes
 from zapada.app.viewer_engine import OffscreenSurface
 from zapada.instruments.fretted import assign_frets, candidate_positions, prefer_zone
 from zapada.instruments.model import Instrument
@@ -230,6 +231,8 @@ class TablatureScene:
         self.tuning: tuple[int, ...] = ()
         self.window_seconds = DEFAULT_TAB_WINDOW_SECONDS
         self.note_color = QColor(theme.ACCENT)
+        self.roll_lane = RollLane("tablature")
+        self.notes_mode = ""
         font = QFont()
         font.setPixelSize(12)
         font.setBold(True)
@@ -238,10 +241,38 @@ class TablatureScene:
     def set_tab(self, tab_notes: TabNotes, tuning: tuple[int, ...]) -> None:
         self.tab_notes = tab_notes
         self.tuning = tuning
+        self._refresh_roll()
         self.update()
+
+    def set_notes_mode(self, mode: str) -> None:
+        """"" es la tablatura; Scroll o Falling, el pianoroll de los demás visores (VIS-28)."""
+        self.notes_mode = mode
+        if mode:
+            self.roll_lane.set_mode(mode)
+        self.update()
+
+    def _refresh_roll(self) -> None:
+        notes = self.tab_notes
+        if not len(notes) or not self.tuning:
+            pitches = np.zeros(0, dtype=np.int32)
+        else:
+            pitches = np.asarray(self.tuning, dtype=np.int32)[notes.strings] + notes.frets
+        velocities = notes.velocities if len(notes.velocities) == len(notes) else None
+        self.roll_lane.set_notes(build_roll_lane_notes(
+            notes.starts, notes.ends, pitches, np.zeros(len(notes), dtype=np.int32), (self.note_color,), velocities))
+
+    def roll_rect(self) -> QRectF:
+        return QRectF(0.0, 0.0, float(self.width()), float(self.height()))
+
+    def seek_time_at(self, x: float, y: float) -> float | None:
+        """El tiempo al que lleva un clic: el del pianoroll en Scroll o Falling; en la tablatura, por x."""
+        if not self.notes_mode:
+            return self.time_at_x(x) if x >= LABEL_COLUMN_WIDTH else None
+        return self.roll_lane.time_at_point(x, y, self.roll_rect(), self.clock.now(), self.window_seconds)
 
     def set_note_color(self, color: QColor) -> None:
         self.note_color = QColor(color)
+        self._refresh_roll()
         self.update()
 
     def set_window_seconds(self, seconds: float) -> None:
@@ -273,6 +304,9 @@ class TablatureScene:
 
     def paint_scene(self, batch: QuadBatch, renderer) -> None:
         ratio = self.devicePixelRatioF()
+        if self.notes_mode:
+            self.roll_lane.paint(batch, renderer, self.roll_rect(), self.clock.now(), self.window_seconds, ratio)
+            return
         width, height = float(self.width()), float(self.height())
         plot = self.plot_rect()
         now = self.clock.now()
@@ -339,8 +373,9 @@ class TablatureWidget(TablatureScene, RhiCanvas):
         return QSize(880, 220)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
-        if event.position().x() >= LABEL_COLUMN_WIDTH:
-            self.seek_requested.emit(max(0.0, self.time_at_x(event.position().x())))
+        seconds = self.seek_time_at(event.position().x(), event.position().y())
+        if seconds is not None:
+            self.seek_requested.emit(max(0.0, seconds))
 
     def wheelEvent(self, event: QWheelEvent) -> None:
         steps = event.angleDelta().y() / 120
