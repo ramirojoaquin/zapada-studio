@@ -23,7 +23,7 @@ from zapada.app.player.part_render import PartRenderer
 from zapada.app.player.transport import TransportBar
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, translated
-from zapada.app.tasks.error_messages import exception_text
+from zapada.app.tasks.error_messages import error_text, exception_text
 from zapada.app.tasks.jobs import JobQueue
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.ui import theme
@@ -43,8 +43,10 @@ from zapada.app.viewers.viewer_catalog import (
     find_instrument,
 )
 from zapada.app.viewers.viewer_menus import part_name
+from zapada.app.work.click_panel import ClickPanel
 from zapada.app.work.markers_store import MarkersDocument
 from zapada.app.work.panels import AudioPanel, LoopsPanel, MarkersPanel, PracticePanel, WorkActionsPanel
+from zapada.app.work.practice_journal import PracticeJournal
 from zapada.app.work.score_actions import ScoreActions
 from zapada.app.work.sidebar import Sidebar
 from zapada.app.work.stage import PIANO_PARTS, STAGE_PARTS, Stage
@@ -64,14 +66,16 @@ from zapada.app.work.view_state import (
     write_view_file,
 )
 from zapada.app.work.wait_panel import WaitPanel
-from zapada.app.work.wait_session import MidiService, WaitSession
+from zapada.app.work.wait_session import DEFAULT_TOLERANCE_MS, MidiService, WaitSession
 from zapada.app.work.work_actions import WorkActionsMixin
 from zapada.app.work.work_editing import HANDS_HISTORY, MIX_HISTORY, WorkEditingMixin
 from zapada.app.work.work_layout import WorkLayoutMixin
 from zapada.app.work.work_listening import ListeningMixin
 from zapada.app.work.work_sources import LoadedSource, NoteSourcesMixin
+from zapada.audio.click import build_click_grid
 from zapada.audio.live_piano import PianoEvents
 from zapada.audio.mix_state import MixPreset
+from zapada.errors import CodedError
 from zapada.score.harmony import Key, find_key
 from zapada.score.score_reliability import find_unreliable_reason
 from zapada.works import library
@@ -181,10 +185,19 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.wait_session = WaitSession(self.controller, self.midi, parent=self)
         self.practice_panel = PracticePanel(self.controller)
         self.wait_panel = WaitPanel(self.wait_session)
+        self.practice_journal = PracticeJournal(self.controller, self.wait_session, parent=self)
+        self.click_panel = ClickPanel(self.controller, self.practice_journal)
+        self._click_inputs: tuple | None = None
+        self.wait_session.find_loop_tolerance = self._find_loop_tolerance
+        self.wait_session.tolerance_edited.connect(self._save_tolerance)
+        self.controller.click_changed.connect(self._save_click_settings)
+        self.click_panel.bpm_edited.connect(self._refresh_click_grid)
+        self.practice_journal.error_occurred.connect(lambda info: self.message_posted.emit(error_text(info)))
         self.wait_session.feedback_changed.connect(self._on_feedback_changed)
         self.wait_session.state_changed.connect(self._update_staff_live_input)
         self.score_view.attach_midi(self.midi)
         self.practice_panel.add_section(self.wait_panel)
+        self.practice_panel.add_section(self.click_panel)
         self.audio_panel = AudioPanel()
         self.actions_panel = WorkActionsPanel()
         # El reproductor de la mezcla es el de la obra; las pruebas de la interfaz pasan un doble por mix_player_factory.
@@ -690,6 +703,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.markers.error_occurred.connect(self._on_markers_error)
         self.markers_panel.set_document(self.markers)
         self.loops_panel.set_document(self.markers)
+        self._open_practice(paths)
         self._note_cache.clear()
         self._failed_sources.clear()
         self._is_sources_load_failed = False
@@ -882,6 +896,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
             self.settings.set_work_state(self.paths.root, self.controller.current_time(),
                                          self.controller.independent_speed_percent, self.controller.is_coupled)
         self.controller.pause()
+        self.practice_journal.close()
         self.part_renderer.cancel()
         self.mix.close_work()
         self.multitrack.close_work()
@@ -966,6 +981,57 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.generic_roll.set_markers(marker_times)
         self._update_score_marks()
         self._update_measures()
+        self._refresh_click_grid()
+        self.wait_session.apply_tolerance()
+
+    def _open_practice(self, paths: WorkPaths) -> None:
+        """El historial y los ajustes de práctica de la obra: el clic, la cuenta previa y la tolerancia por omisión."""
+        self._click_inputs = None
+        self.practice_journal.open(paths.practice_file)
+        settings = self.practice_journal.settings()
+        self.controller.set_click_settings(settings.click)
+        self.wait_session.default_tolerance_ms = settings.tolerance_ms or DEFAULT_TOLERANCE_MS
+        self.wait_session.apply_tolerance()
+
+    def _refresh_click_grid(self) -> None:
+        """Rehace la grilla del clic si cambió lo que la define: el tempo pedido, los compases marcados o el mapa de tempo."""
+        if self.paths is None or self.markers is None:
+            return
+        downbeats = sorted(beat.time for beat in self.markers.data.downbeats)
+        bpm = self.controller.click_settings().bpm
+        inputs = (bpm, tuple(downbeats), self.controller.clock.duration)
+        if inputs == self._click_inputs:
+            return
+        self._click_inputs = inputs
+        tempo_paths = [self.paths.score_dir / f"{name}.tempo.json" for name in library.NOTE_SOURCES]
+        try:
+            grid = build_click_grid(bpm, downbeats, tempo_paths, self.controller.clock.duration)
+        except CodedError as error:
+            logger.warning("No se pudo armar la grilla del clic: %s", error)
+            self.message_posted.emit(error_text(error.info))
+            grid = None
+        self.controller.set_click_grid(grid)
+
+    def _find_loop_tolerance(self, start: float | None, end: float | None) -> int | None:
+        if self.markers is None or start is None or end is None:
+            return None
+        loop = self.markers.find_loop(start, end)
+        return None if loop is None else loop.tolerance_ms
+
+    def _save_tolerance(self, milliseconds: int | None) -> None:
+        """La persona cambió la tolerancia: se guarda en el loop guardado que está en uso o, si no hay, en los ajustes."""
+        start, end = self.controller.loop_start, self.controller.loop_end
+        loop = None if self.markers is None or start is None or end is None else self.markers.find_loop(start, end)
+        if loop is not None:
+            self.markers.set_loop_tolerance(loop.id, milliseconds)
+            return
+        self.wait_session.default_tolerance_ms = milliseconds or DEFAULT_TOLERANCE_MS
+        self.practice_journal.save_tolerance(milliseconds)
+
+    def _save_click_settings(self) -> None:
+        settings = self.controller.click_settings()
+        if settings != self.practice_journal.settings().click:
+            self.practice_journal.save_click_settings(settings)
 
     def _update_score_marks(self) -> None:
         marker_times = [] if self.markers is None else [marker.time for marker in self.markers.data.markers]
