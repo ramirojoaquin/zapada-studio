@@ -1,5 +1,12 @@
 """Configuración común de las pruebas."""
+import os
+import tempfile
+
 import pytest
+
+# La recolección evalúa los skipif (¿hay piano?, ¿hay motores?) antes de cualquier fixture: sin esto leería el
+# config.toml real de la máquina y decidiría distinto que la prueba, que corre aislada.
+os.environ.setdefault("ZAPADA_CONFIG_DIR", tempfile.mkdtemp(prefix="zapada-tests-config-"))
 
 from zapada.app.main_thread_gc import install_main_thread_collector
 from zapada.observed_costs import OBSERVED_COSTS_ENV
