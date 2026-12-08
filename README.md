@@ -31,11 +31,12 @@ notas, separa los instrumentos y te deja practicar con la obra a la velocidad y 
 ## Requisitos
 
 - **Linux.** Se desarrolla y se prueba en Ubuntu 26.04 con Python 3.12. No hay versión para Windows ni macOS, pero el código ya no depende de Linux: un solo comando (`zapada-studio`), candados con `filelock`, `psutil` en vez de /proc y `os.nice`, y las bibliotecas nativas se buscan por plataforma (o con `ZAPADA_LIBRUBBERBAND` y `ZAPADA_LIBSFIZZ`). Diferencias conocidas en Windows: no existe el tope `RLIMIT_RTTIME` del audio en vivo, cancelar un trabajo termina el proceso del CLI sin reenviar la señal, `install-desktop` no aplica y `install-piano-sound` baja el piano pero deja la compilación de sfizz como paso manual (lo imprime).
-- **GPU NVIDIA para separar instrumentos y sacar la letra.** Los modelos de separación y WhisperX corren en CUDA; se
-  probaron con una RTX 3070 de 8 GB. Sin GPU NVIDIA la app funciona igual para todo lo demás: la transcripción de piano
-  y el seguimiento de pulsos corren en CPU (unas 2 veces más rápido que el tiempo real, con 8 hilos).
-- **Espacio en disco.** El entorno de Transkun con CUDA pesa unos 5,7 GB; los pesos de los modelos de separación,
-  unos 2,6 GB más.
+- **GPU (opcional).** Separar instrumentos, sacar la letra y transcribir aprovechan una GPU NVIDIA (CUDA), AMD
+  Radeon RX 7000 o 9000 en Linux (ROCm), Intel Arc (XPU) o Apple Silicon (MPS); se probaron con una NVIDIA RTX 3070 de
+  8 GB (AMD e Intel, sin probar en hardware real todavía). Sin GPU todo funciona en CPU, más lento: la transcripción de
+  piano y el seguimiento de pulsos, unas 2 veces más rápido que el tiempo real con 8 hilos. Ver la tabla "Tu equipo".
+- **Espacio en disco.** El entorno completo pesa unos 8,8 GB con CUDA y unos 3,8 GB solo con CPU; los pesos de los modelos
+  de separación, unos 2,6 GB más.
 - [uv](https://docs.astral.sh/uv/) para los entornos de Python.
 
 ## Instalación paso a paso
@@ -54,7 +55,7 @@ Los comandos son para Ubuntu; en otra distribución los paquetes tienen nombres 
    git clone https://github.com/ramirojoaquin/zapada-studio.git
    cd zapada-studio
    uv sync
-   zapada-studio app
+   uv run zapada-studio app
    ```
 
    Con esto ya se abre la app, se crean obras desde un video, un audio o un MIDI y se practica con ellas.

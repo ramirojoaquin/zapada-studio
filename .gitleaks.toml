@@ -1,0 +1,7 @@
+# Configuración de gitleaks del proyecto: las reglas por defecto más una excepción.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Vectores de prueba de ALTCHA, derivados de una clave de prueba que no es secreta"
+paths = ['''tests/fixtures/altcha_v2_vectors\.json''']
