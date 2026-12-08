@@ -47,7 +47,7 @@ from zapada.app.tasks.jobs_panel import JobsPanel
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.task_progress import TaskProgressDialog
 from zapada.app.tasks.task_session import TaskRequest, TaskSession
-from zapada.app.ui import theme
+from zapada.app.ui import color_palettes, theme
 from zapada.app.ui.controls import BadgeButton, ElidedLabel, IconButton, PanelCloseButton, PanelTitleBar
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call
@@ -65,7 +65,7 @@ from zapada.works.work import WorkPaths
 
 GLOBAL_ACTIONS = {"toggle_jobs", "show_help", "quit", "reload_sources", "show_library", "new_from_url",
                   "open_local", "command_palette", "show_settings", "choose_library_folder", "show_about",
-                  "toggle_automatic_parallelism", "report_problem"}
+                  "toggle_automatic_parallelism", "toggle_colorblind_palette", "report_problem"}
 # VIS-08: Teclado, Notas y Partitura pasaron a Visor y Dividir (siguen en la paleta y con sus atajos).
 HEADER_PART_ACTIONS = ("toggle_video", "choose_viewer", "toggle_split", "toggle_sidebar")
 
@@ -218,6 +218,7 @@ class MainWindow(QMainWindow):
             "show_settings": self.show_settings,
             "choose_library_folder": self.choose_library_folder,
             "toggle_automatic_parallelism": self.toggle_automatic_parallelism,
+            "toggle_colorblind_palette": self.toggle_colorblind_palette,
             "show_help": self.show_help,
             "show_about": self.show_about,
             "report_problem": self.show_problem_report,
@@ -301,11 +302,28 @@ class MainWindow(QMainWindow):
         message = self.tr("Parallel jobs: manual.") if is_automatic else self.tr("Parallel jobs: automatic.")
         self.toasts.show_message(message, "success")
 
+    def toggle_colorblind_palette(self) -> None:
+        """Paleta: alterna los colores de datos entre Estándar y Daltonismo (Okabe-Ito), en vivo y recordado."""
+        is_colorblind = self.settings.color_palette == color_palettes.COLORBLIND
+        palette = color_palettes.STANDARD if is_colorblind else color_palettes.COLORBLIND
+        self.settings.color_palette = palette
+        theme.apply_palette(palette)
+        message = self.tr("Colors: standard.") if is_colorblind else self.tr("Colors: colorblind palette.")
+        self.toasts.show_message(message, "success")
+
+    def _own_checked_state(self, action_id: str) -> bool | None:
+        if action_id == "toggle_automatic_parallelism":
+            return self.settings.parallel_mode == resource_budget.AUTOMATIC
+        if action_id == "toggle_colorblind_palette":
+            return self.settings.color_palette == color_palettes.COLORBLIND
+        return None
+
     def sync_checked_actions(self) -> None:
         states = self.work_view.checked_states()
         for action_id, action in self.actions_by_id.items():
-            state = self.settings.parallel_mode == resource_budget.AUTOMATIC \
-                if action_id == "toggle_automatic_parallelism" else self.work_view.checked_state(action_id, states)
+            state = self._own_checked_state(action_id)
+            if state is None:
+                state = self.work_view.checked_state(action_id, states)
             if state is not None and action.isCheckable():
                 action.blockSignals(True)
                 action.setChecked(state)
@@ -767,6 +785,7 @@ def run() -> int:
     settings = AppSettings()
     install_language(settings.language)
     theme.apply_dark_theme(application)
+    theme.apply_palette(settings.color_palette)
     start_process_pool()
     window = MainWindow(settings)
     window.show()

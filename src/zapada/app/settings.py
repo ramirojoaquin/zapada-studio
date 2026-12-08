@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (
 from zapada.app.i18n import DEFAULT_LANGUAGE, LANGUAGES
 from zapada.app.library.library_folder import ask_library_folder
 from zapada.app.tasks.error_messages import error_text
-from zapada.app.ui import theme
+from zapada.app.ui import color_palettes, theme
 from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, KaraokeStyle, style_field_names, style_with
@@ -53,6 +53,10 @@ FULLSCREEN_KEYBOARD_LABELS = {
 DEVICE_LABELS = {
     device.AUTO: QT_TRANSLATE_NOOP("Settings", "Automatic (GPU if available)"),
     device.CPU: QT_TRANSLATE_NOOP("Settings", "CPU only"),
+}
+PALETTE_LABELS = {
+    color_palettes.STANDARD: QT_TRANSLATE_NOOP("Settings", "Standard"),
+    color_palettes.COLORBLIND: QT_TRANSLATE_NOOP("Settings", "Colorblind (Okabe-Ito)"),
 }
 PARALLEL_LABELS = {
     resource_budget.AUTOMATIC: QT_TRANSLATE_NOOP("Settings", "Automatic (based on the machine)"),
@@ -100,6 +104,15 @@ class AppSettings:
     @language.setter
     def language(self, value: str) -> None:
         self.store.setValue("interface/language", value)
+
+    @property
+    def color_palette(self) -> str:
+        """Paleta de los colores de datos (manos, pistas, instrumentos): `standard` o `colorblind` (Okabe-Ito)."""
+        return self._text("interface/color_palette", color_palettes.STANDARD, color_palettes.PALETTE_NAMES)
+
+    @color_palette.setter
+    def color_palette(self, value: str) -> None:
+        self.store.setValue("interface/color_palette", value)
 
     @property
     def default_source(self) -> str:
@@ -311,6 +324,7 @@ class SettingsDialog(QDialog):
         for code, name in LANGUAGES.items():
             self.language_combo.addItem(name, code)
         self.language_combo.setCurrentIndex(self.language_combo.findData(settings.language))
+        self._build_palette_controls()
         self.source_combo = QComboBox()
         for code in SOURCE_CHOICES:
             self.source_combo.addItem(settings_label(SOURCE_LABELS[code]), code)
@@ -351,6 +365,7 @@ class SettingsDialog(QDialog):
         form = QFormLayout()
         form.setSpacing(theme.SPACE_3)
         form.addRow(self.tr("Language"), self.language_combo)
+        form.addRow(self.tr("Colors"), self.palette_combo)
         form.addRow(self.tr("Library folder"), self.library_row)
         form.addRow("", self.library_caption)
         form.addRow(self.tr("Default notes source"), self.source_combo)
@@ -379,6 +394,38 @@ class SettingsDialog(QDialog):
         layout.addWidget(hint)
         layout.addStretch(1)
         layout.addWidget(buttons)
+
+    def _build_palette_controls(self) -> None:
+        """Colores de datos: Estándar o Daltonismo (Okabe-Ito). Cambia en vivo al elegir, sin reiniciar; Cancelar
+        devuelve la paleta de antes; clic derecho vuelve a Estándar."""
+        self._initial_palette = theme.active_palette()
+        self.palette_combo = QComboBox()
+        for code in color_palettes.PALETTE_NAMES:
+            self.palette_combo.addItem("", code)
+        self.palette_combo.setCurrentIndex(self.palette_combo.findData(self._initial_palette))
+        on_language_change(self.palette_combo, self._apply_palette_labels)
+        self._apply_palette_labels()
+        bind_tooltip(self.palette_combo, lambda: self.tr("Colors of the hands, tracks and instruments. The colorblind "
+                                                         "palette (Okabe-Ito) stays distinguishable with protanopia, "
+                                                         "deuteranopia and tritanopia."))
+        self.palette_combo.currentIndexChanged.connect(self._preview_palette)
+        enable_reset_on_right_click(
+            self.palette_combo, lambda: self.palette_combo.setCurrentIndex(
+                self.palette_combo.findData(color_palettes.STANDARD)),
+            lambda: settings_label(PALETTE_LABELS[color_palettes.STANDARD]))
+
+    def _apply_palette_labels(self) -> None:
+        for index in range(self.palette_combo.count()):
+            self.palette_combo.setItemText(index, settings_label(PALETTE_LABELS[self.palette_combo.itemData(index)]))
+
+    def _preview_palette(self) -> None:
+        theme.apply_palette(self.palette_combo.currentData())
+
+    def reject(self) -> None:
+        """Cancelar deja la paleta como estaba al abrir los Ajustes."""
+        if theme.active_palette() != self._initial_palette:
+            theme.apply_palette(self._initial_palette)
+        super().reject()
 
     def _build_library_controls(self) -> None:
         """La carpeta de la biblioteca: donde van los proyectos y las obras rápidas. Se elige con un selector de carpetas;
@@ -514,6 +561,7 @@ class SettingsDialog(QDialog):
         language = self.language_combo.currentData()
         has_language_changed = language != self.settings.language
         self.settings.language = language
+        self.settings.color_palette = self.palette_combo.currentData()
         self.settings.default_source = self.source_combo.currentData()
         self.settings.default_lookahead = self.lookahead_spin.value()
         self.settings.fullscreen_keyboard = self.fullscreen_combo.currentData()
