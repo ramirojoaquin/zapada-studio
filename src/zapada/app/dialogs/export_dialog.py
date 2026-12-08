@@ -78,6 +78,7 @@ class ExportContext:
     split_sizes: tuple[int, int]
     tablature_instrument: str
     sources: tuple[str, ...] = ()
+    fine_semitones: float = 0.0
     language: str = ""
     # El aspecto del karaoke de los ajustes de la app (`karaoke_style.KaraokeStyle` como nombre y valor).
     karaoke_style: dict[str, str | int] = field(default_factory=dict)
@@ -352,7 +353,7 @@ class ExportDialog(QDialog):
             tablature_instrument=context.tablature_instrument or None, play_along_track=context.my_track,
             has_background_video=self.video_check.isChecked() and context.has_video,
             start_seconds=loop[0] if loop else None, end_seconds=loop[1] if loop else None,
-            speed=context.speed_percent / 100, pitch_semitones=context.transpose, is_coupled=context.is_coupled,
+            speed=context.speed_percent / 100, pitch_semitones=context.transpose, fine_semitones=context.fine_semitones, is_coupled=context.is_coupled,
             gains=context.gains, pans=context.pans or None, is_original_audio=context.gains is None, language=context.language,
             karaoke_style=context.karaoke_style)
 

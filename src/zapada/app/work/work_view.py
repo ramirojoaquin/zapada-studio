@@ -20,6 +20,7 @@ from zapada.app.player.live_piano import LivePiano
 from zapada.app.player.midi_render import MidiRenderer
 from zapada.app.player.mpv_video import MpvVideoWidget
 from zapada.app.player.part_render import PartRenderer
+from zapada.app.player.pitch_speed import DEFAULT_FINE_CENTS, DEFAULT_REFERENCE_HZ
 from zapada.app.player.transport import TransportBar
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, translated
@@ -289,6 +290,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
             lambda step: controller.set_transpose(controller.transpose_semitones + step)
         )
         transport.transpose_reset_requested.connect(lambda: controller.set_transpose(DEFAULT_TRANSPOSE_SEMITONES))
+        transport.fine_tuning_requested.connect(controller.set_fine_tuning)
         transport.coupling_requested.connect(controller.set_coupled)
         transport.loop_start_requested.connect(controller.mark_loop_start)
         transport.loop_end_requested.connect(controller.mark_loop_end)
@@ -322,6 +324,8 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         controller.coupling_changed.connect(transport.set_coupled)
         controller.transpose_changed.connect(transport.set_transpose)
         controller.transpose_changed.connect(self._on_transpose_changed)
+        controller.tuning_changed.connect(transport.set_fine_tuning)
+        controller.tuning_changed.connect(self._save_tuning)
         controller.duration_changed.connect(lambda _duration: self.timeline.update())
         controller.loop_changed.connect(self._on_loop_changed)
         controller.error_occurred.connect(self.message_posted)
@@ -451,6 +455,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
             "transpose_up": lambda: controller.set_transpose(controller.transpose_semitones + 1),
             "transpose_down": lambda: controller.set_transpose(controller.transpose_semitones - 1),
             "transpose_reset": lambda: controller.set_transpose(DEFAULT_TRANSPOSE_SEMITONES),
+            "fine_tuning_reset": lambda: controller.set_fine_tuning(DEFAULT_FINE_CENTS, DEFAULT_REFERENCE_HZ),
             "go_start": lambda: controller.seek(0.0),
             "go_end": lambda: controller.seek(max(0.0, controller.clock.duration - 0.1)),
             "toggle_mute": self.toggle_mute,
@@ -590,6 +595,10 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         else:
             self.fullscreen_requested.emit(False)
 
+    def _save_tuning(self, cents: int, reference_hz: int) -> None:
+        if self.paths is not None:
+            self.settings.set_work_tuning(self.paths.root, cents, reference_hz)
+
     def _on_transpose_changed(self, semitones: int) -> None:
         """Todo lo que se ve sigue al audio: rollo, cascada, teclados y rango de la barra de estadísticas."""
         self.roll.set_transpose(semitones)
@@ -676,6 +685,8 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.controller.set_coupled(False)
         self.controller.set_speed_percent(self.settings.work_speed(paths.root))
         self.controller.set_transpose(0)
+        self.controller.set_fine_tuning(self.settings.work_fine_cents(paths.root),
+                                        self.settings.work_reference_hz(paths.root))
         self.controller.set_coupled(self.settings.work_is_coupled(paths.root))
         self.controller.set_listening_mode(ListeningMode.ORIGINAL)
         self.transport.set_listening(ListeningMode.ORIGINAL)

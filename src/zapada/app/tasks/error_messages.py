@@ -175,6 +175,10 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "midi-output-lost": lambda: translate("Errors", "The MIDI output \"{port}\" was disconnected"),
     "midi-output-missing": lambda: translate("Errors", "The MIDI output \"{port}\" is not connected"),
     "midi-output-open-failed": lambda: translate("Errors", "Could not open the MIDI output \"{port}\""),
+    "audio-input-unavailable": lambda: translate("Errors", "Audio input is not available on this computer"),
+    "audio-input-device-failed": lambda: translate("Errors", "Could not open the microphone"),
+    "latency-not-heard": lambda: translate(
+        "Errors", "The microphone did not pick up the calibration clicks: raise the volume or move it closer"),
     "backup-failed": lambda: translate("Errors", "Could not back up the previous results"),
     "track-missing": lambda: translate("Errors", "The work has no separated track \"{track}\""),
     "track-silent": lambda: translate("Errors", "The track \"{track}\" is silent: there is nothing to transcribe"),

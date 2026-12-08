@@ -83,7 +83,7 @@ class MixControlMixin:
         """Manda al mezclador las pistas de la obra abierta con la mezcla y la velocidad de ahora."""
         self._sent_part_renders = dict(self._part_renders)
         self.track_mixer.send("load", self._mixer_sources(manifest), manifest.sample_rate, self._mixer_gains(),
-                              (self.independent_speed_percent / 100, self.transpose_semitones, self.is_coupled),
+                              (self.independent_speed_percent / 100, self.pitch_shift_semitones, self.is_coupled),
                               self._mixer_meter_gains(), self._mixer_pans())
 
     def _mixer_sources(self, manifest: StemsManifest) -> dict[str, str]:

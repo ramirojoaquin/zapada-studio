@@ -158,6 +158,8 @@ class ExportRequest:
     end_seconds: float | None = None
     speed: float = 1.0
     pitch_semitones: int = 0
+    # Afinación fina (cents y La de referencia) en semitonos: solo mueve el audio, los visores siguen por semitonos.
+    fine_semitones: float = 0.0
     is_coupled: bool = False
     gains: dict[str, float] | None = None
     pans: dict[str, float] | None = None
@@ -183,6 +185,7 @@ class AudioPlan:
     pitch_semitones: int
     is_coupled: bool
     output_frames: int
+    fine_semitones: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -254,6 +257,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--end", type=float)
     parser.add_argument("--speed", type=float, default=1.0)
     parser.add_argument("--pitch", type=int, default=0)
+    parser.add_argument("--fine", type=float, default=0.0)
     parser.add_argument("--coupled", action="store_true")
     parser.add_argument("--gain", type=parse_gain, action="append")
     parser.add_argument("--pan", type=parse_gain, action="append")
@@ -276,7 +280,7 @@ def request_from_arguments(arguments: list[str] | None = None) -> ExportRequest:
         compare=options.compare, tablature_instrument=options.tablature_instrument,
         play_along_track=options.play_along_track, has_background_video=options.background_video,
         start_seconds=options.start, end_seconds=options.end, speed=options.speed, pitch_semitones=options.pitch,
-        is_coupled=options.coupled, gains=dict(options.gain) if options.gain else None,
+        fine_semitones=options.fine, is_coupled=options.coupled, gains=dict(options.gain) if options.gain else None,
         pans=dict(options.pan) if options.pan else None, is_original_audio=options.original_audio, encoder=options.encoder, workers=options.workers,
         language=options.language, karaoke_style=dict(options.karaoke) if options.karaoke else None)
 
@@ -301,7 +305,8 @@ def build_arguments(request: ExportRequest) -> list[str]:
     arguments += [item for flag, value in numbers if value is not None for item in (flag, repr(float(value)))]
     if request.has_background_video:
         arguments.append("--background-video")
-    arguments += ["--speed", repr(float(request.speed)), "--pitch", str(request.pitch_semitones)]
+    arguments += ["--speed", repr(float(request.speed)), "--pitch", str(request.pitch_semitones),
+                  "--fine", repr(float(request.fine_semitones))]
     if request.is_coupled:
         arguments.append("--coupled")
     if request.is_original_audio:
@@ -420,12 +425,12 @@ def plan_audio(request: ExportRequest, paths: WorkPaths) -> AudioPlan:
     end = duration if request.end_seconds is None else min(request.end_seconds, duration)
     if start < 0 or end - start <= 0:
         raise CodedError("export-range-invalid", start=round(start, 2), end=round(end, 2))
-    speed = mix_speed(request.speed, request.pitch_semitones, request.is_coupled)
+    speed = mix_speed(request.speed, request.pitch_semitones + request.fine_semitones, request.is_coupled)
     start_frame, end_frame = round(start * sample_rate), round(end * sample_rate)
     return AudioPlan(source_paths, {name: float(gains.get(name, 0.0)) for name in source_paths},
                      {name: float(pans.get(name, 0.0)) for name in source_paths}, sample_rate,
                      total_frames, start_frame, end_frame, request.speed, request.pitch_semitones, request.is_coupled,
-                     round((end_frame - start_frame) / speed))
+                     round((end_frame - start_frame) / speed), request.fine_semitones)
 
 
 def build_plan(request: ExportRequest) -> ExportPlan:
@@ -436,7 +441,7 @@ def build_plan(request: ExportRequest) -> ExportPlan:
     document = json.loads(paths.work_file.read_text(encoding="utf-8"))
     view = read_view_file(paths.transcription_dir / VIEW_FILE_NAME)
     audio = plan_audio(request, paths)
-    speed = mix_speed(audio.speed, audio.pitch_semitones, audio.is_coupled)
+    speed = mix_speed(audio.speed, audio.pitch_semitones + audio.fine_semitones, audio.is_coupled)
     start_seconds = audio.start_frame / audio.sample_rate
     duration = (audio.end_frame - audio.start_frame) / audio.sample_rate / speed
     width, height = ORIENTATIONS[request.orientation]
@@ -548,7 +553,8 @@ def render_audio(plan: AudioPlan, output: Path, progress: multiprocessing.Value,
     signal.signal(signal.SIGTERM, signal.SIG_DFL)
     try:
         sources = open_sources(plan.source_paths, plan.sample_rate)
-        pipeline = MixPipeline(sources, plan.sample_rate, plan.total_frames, plan.speed, plan.pitch_semitones,
+        pipeline = MixPipeline(sources, plan.sample_rate, plan.total_frames, plan.speed,
+                               plan.pitch_semitones + plan.fine_semitones,
                                plan.is_coupled, plan.gains, pans=plan.pans)
         try:
             with soundfile.SoundFile(str(output), "w", plan.sample_rate, 2, "FLOAT", format="WAV") as target:

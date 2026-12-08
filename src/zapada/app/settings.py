@@ -23,10 +23,12 @@ from PySide6.QtWidgets import (
 
 from zapada.app.i18n import DEFAULT_LANGUAGE, LANGUAGES
 from zapada.app.library.library_folder import ask_library_folder
+from zapada.app.player.pitch_speed import DEFAULT_FINE_CENTS, DEFAULT_REFERENCE_HZ, clamp_fine_cents, clamp_reference_hz
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import color_palettes, theme
 from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change
 from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.ui.workers import LatestTask
 from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, KaraokeStyle, style_field_names, style_with
 from zapada.app.work.key_lights import DEFAULT_GUIDE_CHANNEL, FIRST_GUIDE_CHANNEL, LAST_GUIDE_CHANNEL
 from zapada.app.work.view_state import (
@@ -36,6 +38,8 @@ from zapada.app.work.view_state import (
     STAGE_SIZE_COUNT,
     clamp_lookahead,
 )
+from zapada.audio.audio_input import SYSTEM_DEFAULT_DEVICE, AudioInput
+from zapada.audio.latency_calibration import calibrate_input_latency
 from zapada.audio.midi_io import AUTO_PORT, NO_PORT, list_ports, port_identity
 from zapada.errors import CodedError
 from zapada.runtime import device, locations, resource_budget
@@ -252,6 +256,55 @@ class AppSettings:
         self.store.setValue(f"works/{key}/position", round(float(position), 2))
         self.store.setValue(f"works/{key}/speed", int(speed))
 
+    def work_fine_cents(self, root: Path) -> int:
+        """Afinación fina de la obra en cents (-50 a +50); 0 si nunca se tocó."""
+        return clamp_fine_cents(self._float(f"works/{work_key(root)}/fine_cents", DEFAULT_FINE_CENTS))
+
+    def work_reference_hz(self, root: Path) -> int:
+        """La de la obra, en Hz (415 a 466); 440 si nunca se tocó."""
+        return clamp_reference_hz(self._float(f"works/{work_key(root)}/reference_hz", DEFAULT_REFERENCE_HZ))
+
+    def set_work_tuning(self, root: Path, fine_cents: int, reference_hz: int) -> None:
+        key = work_key(root)
+        self.store.setValue(f"works/{key}/fine_cents", int(fine_cents))
+        self.store.setValue(f"works/{key}/reference_hz", int(reference_hz))
+
+    @property
+    def input_device(self) -> str:
+        """Micrófono de entrada: vacío (el del sistema) o el nombre del dispositivo."""
+        return str(self.store.value("audio/input_device", SYSTEM_DEFAULT_DEVICE))
+
+    @input_device.setter
+    def input_device(self, value: str) -> None:
+        self.store.setValue("audio/input_device", value)
+
+    @property
+    def input_latency_ms(self) -> float:
+        """Latencia de la entrada medida en la calibración (ms); 0 si no se calibró."""
+        return max(0.0, self._float("audio/input_latency_ms", 0.0))
+
+    @input_latency_ms.setter
+    def input_latency_ms(self, value: float) -> None:
+        self.store.setValue("audio/input_latency_ms", round(float(value), 1))
+
+    @property
+    def tuner_reference_hz(self) -> int:
+        """La de referencia del afinador, en Hz (415 a 466)."""
+        return clamp_reference_hz(self._float("tuner/reference_hz", DEFAULT_REFERENCE_HZ))
+
+    @tuner_reference_hz.setter
+    def tuner_reference_hz(self, value: int) -> None:
+        self.store.setValue("tuner/reference_hz", clamp_reference_hz(value))
+
+    @property
+    def tuner_instrument(self) -> str:
+        """Instrumento del afinador: vacío (cromático) o el id de la ficha."""
+        return str(self.store.value("tuner/instrument", ""))
+
+    @tuner_instrument.setter
+    def tuner_instrument(self, value: str) -> None:
+        self.store.setValue("tuner/instrument", value)
+
     def forget_work(self, root: Path) -> None:
         """Borra lo que se recordaba de la obra (posición, velocidad y modo de altura y tempo)."""
         self.store.remove(f"works/{work_key(root)}")
@@ -326,9 +379,12 @@ class AppSettings:
 
 
 class SettingsDialog(QDialog):
-    def __init__(self, settings: AppSettings, parent: QWidget | None = None) -> None:
+    def __init__(self, settings: AppSettings, parent: QWidget | None = None,
+                 audio_input: AudioInput | None = None) -> None:
         super().__init__(parent)
         self.settings = settings
+        self.audio_input = audio_input
+        self.input_latency_ms = settings.input_latency_ms
         self.setWindowTitle(self.tr("Settings"))
         self.setMinimumWidth(460)
         self.language_combo = QComboBox()
@@ -374,6 +430,7 @@ class SettingsDialog(QDialog):
         self.midi_status.setObjectName("Caption")
         self.midi_status.setWordWrap(True)
         self._fill_midi_combos()
+        self._build_audio_input_controls()
         title = QLabel(self.tr("Settings"))
         title.setObjectName("Title")
         form = QFormLayout()
@@ -392,6 +449,9 @@ class SettingsDialog(QDialog):
         form.addRow(self.tr("MIDI keyboard (input)"), self.midi_input_combo)
         form.addRow(self.tr("MIDI output (other hand, key lights)"), self.midi_output_combo)
         form.addRow(self.tr("Key lights channel"), self.midi_guide_spin)
+        if self.audio_input is not None:
+            form.addRow(self.tr("Microphone (input)"), self.input_device_combo)
+            form.addRow(self.tr("Input latency"), self.latency_row)
         hint = QLabel(self.tr("Lookahead is how many seconds of upcoming notes the falling view shows. "
                               "Each work remembers its own once you change it."))
         hint.setObjectName("Caption")
@@ -488,6 +548,83 @@ class SettingsDialog(QDialog):
         self.library_folder = folder
         self.library_edit.setText(str(folder))
         self._show_library_caption()
+
+    def _build_audio_input_controls(self) -> None:
+        """Micrófono del afinador y de la evaluación, y la calibración de su latencia (clics por los parlantes que
+        vuelven por el micrófono)."""
+        self.input_device_combo = QComboBox()
+        self.latency_label = QLabel()
+        self.calibrate_button = QPushButton(self.tr("Calibrate"))
+        self.calibrate_button.clicked.connect(self.calibrate_latency)
+        self.latency_row = QWidget()
+        row_layout = QHBoxLayout(self.latency_row)
+        row_layout.setContentsMargins(0, 0, 0, 0)
+        row_layout.addWidget(self.latency_label, 1)
+        row_layout.addWidget(self.calibrate_button)
+        self._calibration = LatestTask("calibración de la latencia de entrada", self)
+        self._calibration.finished.connect(self._show_calibration_result)
+        self._calibration.failed.connect(self._show_calibration_failure)
+        enable_reset_on_right_click(self.latency_row, self._reset_latency, self.tr("not calibrated"))
+        self._show_latency()
+        if self.audio_input is None:
+            return
+        saved = self.settings.input_device
+        self.input_device_combo.addItem(self.tr("System default"), SYSTEM_DEFAULT_DEVICE)
+        try:
+            names = list(dict.fromkeys(entry.name for entry in self.audio_input.list_devices()))
+        except CodedError as error:
+            names = []
+            self.midi_status.setText(error_text(error.info))
+        for name in names:
+            self.input_device_combo.addItem(name, name)
+        if saved and saved not in names:
+            self.input_device_combo.addItem(self.tr("{port} (not connected)").format(port=saved), saved)
+        self.input_device_combo.setCurrentIndex(max(0, self.input_device_combo.findData(saved)))
+        self.input_device_combo.setToolTip(self.tr("The microphone the tuner listens to."))
+        self.calibrate_button.setToolTip(self.tr("Plays a few clicks through the speakers and measures how long they "
+                                                 "take to come back through the microphone."))
+
+    def _show_latency(self) -> None:
+        if self.input_latency_ms > 0:
+            self.latency_label.setText(self.tr("{ms} ms").format(ms=f"{self.input_latency_ms:.1f}"))
+        else:
+            self.latency_label.setText(self.tr("Not calibrated"))
+
+    def _reset_latency(self) -> None:
+        self.input_latency_ms = 0.0
+        self._show_latency()
+
+    def calibrate_latency(self) -> None:
+        """Mide con el micrófono elegido ahora (sin guardarlo todavía) en segundo plano: dura unos 4 segundos."""
+        if self.audio_input is None or self._calibration.is_running:
+            return
+        self.audio_input.select_device(self.input_device_combo.currentData())
+        self.calibrate_button.setEnabled(False)
+        self.latency_label.setText(self.tr("Measuring..."))
+        self._calibration.start(self._measure_latency, self.audio_input)
+
+    @staticmethod
+    def _measure_latency(audio_input: AudioInput) -> tuple[float, str]:
+        """La latencia en ms y el texto de la falla (vacío si midió); corre en el hilo de fondo."""
+        try:
+            return calibrate_input_latency(audio_input), ""
+        except CodedError as error:
+            return 0.0, error_text(error.info)
+
+    def _show_calibration_result(self, outcome: tuple[float, str]) -> None:
+        latency_ms, failure = outcome
+        if failure:
+            self._show_calibration_failure(failure)
+            return
+        self.input_latency_ms = float(latency_ms)
+        self.midi_status.clear()
+        self.calibrate_button.setEnabled(True)
+        self._show_latency()
+
+    def _show_calibration_failure(self, message: str) -> None:
+        self.calibrate_button.setEnabled(True)
+        self._show_latency()
+        self.midi_status.setText(message)
 
     def _fill_midi_combos(self) -> None:
         """Puertos conectados ahora; la elección guardada se conserva aunque el aparato no esté enchufado."""
@@ -591,6 +728,9 @@ class SettingsDialog(QDialog):
         self.settings.midi_input = self.midi_input_combo.currentData()
         self.settings.midi_output = self.midi_output_combo.currentData()
         self.settings.midi_guide_channel = self.midi_guide_spin.value()
+        if self.audio_input is not None:
+            self.settings.input_device = self.input_device_combo.currentData()
+            self.settings.input_latency_ms = self.input_latency_ms
         self.settings.store.sync()
         self._save_library_folder()
         return has_language_changed
