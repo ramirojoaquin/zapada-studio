@@ -32,14 +32,24 @@ from zapada.lyrics.document import (
 from zapada.lyrics.language import pick_language
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.runtime import locations
-from zapada.runtime.device import cpu_thread_count, select_device
+from zapada.runtime.device import (
+    CPU,
+    CUDA,
+    MPS,
+    cpu_thread_count,
+    empty_cache,
+    read_preference,
+    resolve_backend,
+    select_device,
+)
 from zapada.runtime.resource_budget import read_free_vram_mb, vram_needed_mb
 from zapada.separation import stems
 from zapada.works.work import load_work
 
 MODEL_NAME = "large-v3"
 COMPUTE_TYPE = "int8_float16"
-# Sin GPU NVIDIA (o con "solo CPU") Whisper corre en CPU con pesos int8: float16 no existe allí.
+# Whisper (CTranslate2) solo corre en GPU NVIDIA: en CPU (sin GPU, con "solo CPU", o con una GPU AMD o Intel) usa pesos
+# int8, porque float16 no existe allí. La alineación (torch) sí corre en la GPU que haya.
 CPU_COMPUTE_TYPE = "int8"
 BATCH_SIZE = 4
 SAMPLE_RATE = 16000
@@ -56,10 +66,24 @@ LYRICS_PLAN = (PlannedStep("check-memory", 1, LYRICS_GROUP), PlannedStep("load-m
                PlannedStep("align-words", 2, LYRICS_GROUP), PlannedStep("write-lyrics", 1, LYRICS_GROUP))
 
 
-def require_gpu_memory(needed_mb: int) -> None:
+def plan_devices(torch_module) -> tuple[str, str, str]:
+    """Dispositivo de la alineación, de Whisper y el tipo de cómputo de Whisper.
+
+    Whisper (CTranslate2) corre en la GPU solo si es NVIDIA; en AMD (ROCm) e Intel (XPU) transcribe en CPU y la
+    alineación (torch) va a la GPU que haya.
+    """
+    align_device = select_device(torch_module)
+    if resolve_backend(read_preference(), torch_module) == CUDA:
+        return align_device, CUDA, COMPUTE_TYPE
+    return align_device, CPU, CPU_COMPUTE_TYPE
+
+
+def require_gpu_memory(needed_mb: int, torch_device: str) -> None:
     free = read_free_vram_mb()
     if free is None:
-        raise CodedError("lyrics-no-gpu", "nvidia-smi no responde")
+        if torch_device == MPS:
+            return
+        raise CodedError("lyrics-no-gpu", "la GPU no informa su memoria libre")
     if free < needed_mb:
         raise CodedError("lyrics-low-memory", f"libres {free} MB", free_mb=free, needed_mb=needed_mb)
 
@@ -91,11 +115,10 @@ def ensure_align_model(model: align_models.AlignModel, reporter: ProgressReporte
     return align_models.verify_weights(model, locations.align_models_dir())
 
 
-def free_gpu_memory() -> None:
+def free_gpu_memory(torch_device: str) -> None:
     """Devuelve a la GPU la memoria de los modelos ya soltados (Whisper, antes de cargar el de alineación)."""
     gc.collect()
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
+    empty_cache(torch, torch_device)
 
 
 def run_lyrics(work_dir: Path) -> int:
@@ -109,17 +132,16 @@ def run_lyrics(work_dir: Path) -> int:
     fixed_language = read_fixed_language(document)
     reporter = ProgressReporter()
     reporter.plan(LYRICS_PLAN)
-    device = select_device(torch)
-    is_gpu = device == "cuda"
-    compute_type = COMPUTE_TYPE if is_gpu else CPU_COMPUTE_TYPE
+    align_device, transcribe_device, compute_type = plan_devices(torch)
+    is_transcribing_on_gpu = transcribe_device == CUDA
     with reporter.step("check-memory"):
-        if is_gpu:
-            require_gpu_memory(vram_needed_mb("lyrics"))
-    reporter.device("load-models", "gpu" if is_gpu else "cpu")
+        if is_transcribing_on_gpu:
+            require_gpu_memory(vram_needed_mb("lyrics"), align_device)
+    reporter.device("load-models", "gpu" if is_transcribing_on_gpu else "cpu")
     started = time.perf_counter()
     with reporter.step("load-models"):
-        model = whisperx.load_model(MODEL_NAME, device=device, compute_type=compute_type, language=fixed_language,
-                                    threads=cpu_thread_count() if not is_gpu else 4)
+        model = whisperx.load_model(MODEL_NAME, device=transcribe_device, compute_type=compute_type,
+                                    language=fixed_language, threads=4 if is_transcribing_on_gpu else cpu_thread_count())
     loaded = time.perf_counter()
     audio = whisperx.load_audio(str(stem_file))
     with reporter.step("transcribe-vocals"):
@@ -129,7 +151,7 @@ def run_lyrics(work_dir: Path) -> int:
             language, confidence = detect_language(model, audio)
         transcription = model.transcribe(audio, batch_size=BATCH_SIZE, language=language)
     del model
-    free_gpu_memory()
+    free_gpu_memory(align_device)
     transcribed = time.perf_counter()
     header = LyricsHeader(language, LANGUAGE_FIXED if fixed_language else LANGUAGE_DETECTED, confidence, MODEL_NAME,
                           compute_type, len(audio) / SAMPLE_RATE)
@@ -140,11 +162,13 @@ def run_lyrics(work_dir: Path) -> int:
         lyrics = build_verse_lyrics_document(transcription["segments"], header)
     else:
         model_dir = ensure_align_model(align_model, reporter)
+        if is_transcribing_on_gpu != (align_device != CPU):
+            reporter.device("align-words", "gpu" if align_device != CPU else "cpu")
         with reporter.step("align-words"):
-            if is_gpu:
-                require_gpu_memory(align_model.weights_bytes // (1 << 20) + ALIGN_WORKSPACE_MB)
-            loaded_align_model, metadata = whisperx.load_align_model(language, device, model_name=str(model_dir))
-            aligned = whisperx.align(transcription["segments"], loaded_align_model, metadata, audio, device,
+            if align_device != CPU:
+                require_gpu_memory(align_model.weights_bytes // (1 << 20) + ALIGN_WORKSPACE_MB, align_device)
+            loaded_align_model, metadata = whisperx.load_align_model(language, align_device, model_name=str(model_dir))
+            aligned = whisperx.align(transcription["segments"], loaded_align_model, metadata, audio, align_device,
                                      return_char_alignments=True)
         lyrics = build_lyrics_document(words_from_alignment(aligned), header, align_model.repository)
     aligned_at = time.perf_counter()

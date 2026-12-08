@@ -1,7 +1,7 @@
 """Transcribe audio.wav a notes.json crudo con Transkun (modelo 2.0 incluido en el paquete).
 
 Corre dentro del entorno aislado de engines/transkun. Carga el modelo una sola vez
-y procesa la pieza completa en segmentos por GPU, o por CPU si no hay GPU NVIDIA o la app pide solo CPU
+y procesa la pieza completa en segmentos por GPU, o por CPU si no hay GPU o la app pide solo CPU
 (ZAPADA_DEVICE=cpu; ver zapada.runtime.device). El MIDI final lo escribe notes_io
 desde el entorno raiz, para que todos los MIDI sigan la misma convencion.
 
@@ -25,7 +25,7 @@ import soxr
 import torch
 
 from zapada.progress import PlannedStep, ProgressReporter
-from zapada.runtime.device import select_device
+from zapada.runtime.device import is_gpu_device, peak_memory_mb, select_device
 
 PEDAL_CONTROLLER = 64
 PEDAL_MIN_SECONDS = 0.02
@@ -109,7 +109,7 @@ def main() -> int:
     reporter = ProgressReporter()
     reporter.plan(build_plan(GROUP_BY_SOURCE[args.source]))
     device = select_device(torch)
-    reporter.device("transcribe", "gpu" if device == "cuda" else "cpu")
+    reporter.device("transcribe", "gpu" if is_gpu_device(device) else "cpu")
     torch.set_grad_enabled(False)
     started = time.perf_counter()
     with reporter.step("load-model"):
@@ -144,7 +144,7 @@ def main() -> int:
     payload = {"version": 1, "source": args.source, "notes": notes, "pedal": pedal}
     with reporter.step("write-notes"):
         args.output.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-    peak_gpu_mb = torch.cuda.max_memory_allocated() / 2**20 if device == "cuda" else 0.0
+    peak_gpu_mb = peak_memory_mb(torch, device)
     threads = f" ({torch.get_num_threads()} hilos)" if device == "cpu" else ""
     print(
         f"Transkun en {device}{threads}: modelo {load_seconds:.1f} s, inferencia {infer_seconds:.1f} s "
