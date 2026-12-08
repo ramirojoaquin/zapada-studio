@@ -28,7 +28,8 @@ CORNER_FADE_MS = 160
 def visual_palette() -> VisualPalette:
     """Paleta de las visualizaciones a partir de los tokens del tema."""
     return VisualPalette(
-        right_hand=theme.ACCENT, left_hand=theme.SKY, compare=theme.VIOLET, background=theme.BACKGROUND,
+        right_hand=theme.RIGHT_HAND, left_hand=theme.LEFT_HAND, compare=theme.VIOLET,
+        correct=theme.SUCCESS, wrong=theme.DANGER, background=theme.BACKGROUND,
         text_muted=theme.TEXT_MUTED, white_key=theme.KEY_WHITE, white_key_shade=theme.KEY_WHITE_SHADE,
         black_key=theme.KEY_BLACK, key_label=theme.KEY_LABEL, pedal=theme.TEXT_FAINT,
     )

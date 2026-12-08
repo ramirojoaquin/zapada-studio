@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from dataclasses import asdict, replace
 
-from PySide6.QtWidgets import QInputDialog, QMessageBox
+from PySide6.QtWidgets import QInputDialog, QMessageBox, QWidget
 
 from zapada.app.dialogs.export_dialog import ExportContext, ExportDialog, video_job_label
 from zapada.app.player.listening import ListeningMode
@@ -153,6 +153,23 @@ class WorkActionsMixin:
         self._refresh_transcriptions()
         if self.controller.listening_mode != ListeningMode.ORIGINAL or self._pending_mode is not None:
             self._start_part_render()
+
+    def refresh_palette(self) -> None:
+        """Cambió la paleta de datos (Ajustes o la paleta de comandos): los visores, la barra de estadísticas y el
+        mezclador toman los colores nuevos al instante, sin recargar la obra."""
+        self.stage.refresh_palette()
+        if self.paths is None:
+            self.update()
+            return
+        self.stage_slots.refresh_bars()
+        self._apply_layers()
+        self._apply_tablature()
+        self._apply_family_viewers()
+        self.refresh_statistics()
+        self.mix.refresh_work(self.paths, *self._mix_work_parts())
+        self.multitrack.refresh_work()
+        for widget in self.findChildren(QWidget):
+            widget.update()
 
     def _refresh_viewer_bar(self, viewer: str) -> None:
         self.stage.panes[viewer].bar.refresh_soon()

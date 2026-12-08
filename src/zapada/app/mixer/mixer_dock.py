@@ -153,8 +153,10 @@ class ChannelStrip(QFrame):
                                     lambda: translate("TracksPanel", "off"))
 
     def set_lane(self, lane: LaneContent) -> None:
-        """El contenido nuevo del mismo carril (nombre y estado): la tira y sus controles se conservan."""
+        """El contenido nuevo del mismo carril (nombre, estado y color): la tira y sus controles se conservan."""
         self.lane = lane
+        self.color_bar.setStyleSheet(f"background: {lane.color.name()}; border: none;")
+        self.icon_label.setPixmap(lane.icon.pixmap(QSize(STRIP_ICON_SIZE, STRIP_ICON_SIZE)))
         self.refresh_texts()
 
     def refresh_texts(self) -> None:

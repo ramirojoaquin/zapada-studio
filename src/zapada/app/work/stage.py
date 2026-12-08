@@ -375,6 +375,13 @@ class Stage(QWidget):
                 sizes[2 + position] = size
         return sizes
 
+    def refresh_palette(self) -> None:
+        """Cambió la paleta de datos: el teclado, la cascada y los teclados de pantalla completa vuelven a tomar los
+        colores del tema (el cambio invalida sus cachés de dibujo)."""
+        for widget in (self.keyboard, self.falling, self.overlay_keyboard, self.floating_keyboard.keyboard):
+            widget.set_palette(visual_palette())
+        self.update()
+
     def apply_sizes(self, sizes: list[int]) -> None:
         sizes = sizes if len(sizes) == STAGE_SIZE_COUNT else DEFAULT_SIZES[self.roll_mode]
         self.splitter.setSizes(sizes[:2])

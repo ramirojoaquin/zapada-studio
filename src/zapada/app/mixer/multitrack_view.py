@@ -167,8 +167,13 @@ class LaneHeader(QFrame):
                                     lambda: translate("TracksPanel", "off"))
 
     def set_lane(self, lane: LaneContent) -> None:
-        """El contenido nuevo del mismo carril (nombre, notas, estado): la cabecera y sus controles se conservan."""
+        """El contenido nuevo del mismo carril (nombre, notas, estado, color): la cabecera y sus controles se
+        conservan."""
         self.lane = lane
+        self.color_bar.setStyleSheet(f"background: {lane.color.name()}; border: none;")
+        self.volume.meter.color = lane.color
+        size = STRIP_ICON_SIZE if self.is_strip else LANE_ICON_SIZE
+        self.icon_label.setPixmap(lane.icon.pixmap(QSize(size, size)))
         self.refresh_texts()
 
     def refresh_texts(self) -> None:

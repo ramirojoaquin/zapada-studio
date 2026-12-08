@@ -276,7 +276,7 @@ class SongViewers(QObject):
 
     @staticmethod
     def part_color(part: Part | None) -> QColor:
-        return QColor(theme.ACCENT if is_main_part(part) else track_color(part.track))
+        return QColor(theme.RIGHT_HAND if is_main_part(part) else track_color(part.track))
 
     def _apply_drums(self, part: Part | None, index: HandNoteIndex | None) -> None:
         """Los golpes de la parte; la regla la pone la vista de obra con los compases (`DrumScene.set_measure_times`)."""

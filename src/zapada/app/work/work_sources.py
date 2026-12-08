@@ -365,7 +365,7 @@ class NoteSourcesMixin:
                                                                    instrument, transpose)
             self.tablature.set_tab(tab, instrument.strings)
             self._tab_shift = tab.octave_shift()
-        self.tablature.set_note_color(theme.ACCENT if is_main_part(part) else part_color(part))
+        self.tablature.set_note_color(theme.RIGHT_HAND if is_main_part(part) else part_color(part))
         self.stage.tablature_options.set_instrument(instrument.id)
         self._update_notices()
 
@@ -387,7 +387,7 @@ class NoteSourcesMixin:
                 continue
             part = self.stage_slots.part_of(viewer)
             index = self._first_index if is_main_part(part) else self._track_index(part)
-            color = theme.ACCENT if is_main_part(part) else part_color(part)
+            color = theme.RIGHT_HAND if is_main_part(part) else part_color(part)
             instrument_id = part.instrument if part is not None else "piano"
             if viewer in STRING_VIEWERS:
                 self.strings.apply(viewer, index, instrument_id, transpose, color, self._first_index)

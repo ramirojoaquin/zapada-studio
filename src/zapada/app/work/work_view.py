@@ -229,6 +229,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.stage.set_roll_mode(self.view_settings.roll_mode)
         self.stage.apply_sizes(self.settings.splitter_sizes(self.stage.roll_mode))
         on_language_change(self, self._update_notices)
+        theme.palette_notifier.changed.connect(self.refresh_palette)
 
     def _play_along_track(self) -> str | None:
         """La pista de Yo toco (la parte del usuario en el escenario); None sin mezclador o sin pista elegida."""
