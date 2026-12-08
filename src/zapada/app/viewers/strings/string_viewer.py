@@ -50,7 +50,7 @@ from zapada.app.viewers.strings.tablature import (
 )
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
 from zapada.instruments.bowed import FINGER_SEMITONES, POSITION_SHIFT_SEMITONES, POSITIONS
-from zapada.score.harmony import ChordReading
+from zapada.score.harmony import ChordReading, Key, chord_label
 
 GUITAR_KIND, BASS_KIND, UKULELE_KIND, BOWED_KIND = "guitar", "bass", "ukulele", "bowed"
 FINGERS, NOTES, INTERVALS = "fingers", "notes", "intervals"
@@ -236,6 +236,9 @@ class StringViewerScene(RollLaneScene):
         self.scene = StringScene()
         self.status = ""
         self.labels = FINGERS
+        self._chord_key: Key | None = None
+        self._chord_style = "names"
+        self._is_chord_simplified = False
         self.lane = STRUM_LANE if kind == UKULELE_KIND else NOTE_LANE if kind == BOWED_KIND else TABLATURE_LANE
         self.is_compact = False
         self.window_seconds = DEFAULT_TAB_WINDOW_SECONDS
@@ -259,6 +262,14 @@ class StringViewerScene(RollLaneScene):
         return (self._caption, self._title, self._dot, self._medium, self._big, self._arrows)
 
     # Lo que fija la vista de obra.
+
+    def set_chord_style(self, key: Key | None, style: str, is_simplified: bool) -> None:
+        """Cómo se escriben los acordes del visor: nombres, grados o ambos, y simplificados a la tríada."""
+        self._chord_key, self._chord_style, self._is_chord_simplified = key, style, is_simplified
+        self.update()
+
+    def _chord_text(self, symbol: str) -> str:
+        return chord_label(symbol, self._chord_key, self._chord_style, self._is_chord_simplified)
 
     def set_string_scene(self, scene: StringScene) -> None:
         self.scene = scene
@@ -765,7 +776,7 @@ class StringViewerScene(RollLaneScene):
             following = next_chord(notes, now, chord)
             if following is not None:
                 seconds = max(0.0, float(notes.event_starts[following[0]]) - now)
-                return translate("StringViewer", "Next {chord}, in {seconds} s").format(chord=following[1].symbol,
+                return translate("StringViewer", "Next {chord}, in {seconds} s").format(chord=self._chord_text(following[1].symbol),
                                                                  seconds=f"{seconds:.1f}")
         names = [self._next_note_name(notes.event_notes(event)[0])
                  for event in notes.upcoming_events(now, UPCOMING_NOTES)]
@@ -801,7 +812,7 @@ class StringViewerScene(RollLaneScene):
                 self._big.add_text(batch, note_name(int(notes.pitches[index])), left, top + 40, theme.TEXT, ratio)
                 self._caption.add_text(batch, self._place_text(index), left, top + 64, theme.TEXT_MUTED, ratio)
             return
-        self._big.add_text(batch, chord.symbol, left, top + 40, theme.TEXT, ratio)
+        self._big.add_text(batch, self._chord_text(chord.symbol), left, top + 40, theme.TEXT, ratio)
         quality = QUALITY_LABELS.get(chord.quality)
         if quality:
             self._caption.add_text(batch, QCoreApplication.translate("ChordPanel", quality), left, top + 64,
@@ -812,7 +823,7 @@ class StringViewerScene(RollLaneScene):
         if following is not None:
             self._title.add_text(batch, translate("StringViewer", "Next"), left + 146, top + 96, theme.TEXT_FAINT,
                                  ratio)
-            self._medium.add_text(batch, following[1].symbol, left + 146, top + 116, theme.TEXT_MUTED, ratio)
+            self._medium.add_text(batch, self._chord_text(following[1].symbol), left + 146, top + 116, theme.TEXT_MUTED, ratio)
             self._paint_chord_box(batch, left + 146, top + 148, 60, 60, self._event_shape(following[0]), False, ratio)
         if self.lane == STRUM_LANE and len(self.scene.strums):
             pattern = " ".join({DOWN: "↓", UP: "↑"}.get(slot, "·") for slot in self.scene.strums.pattern)
@@ -838,7 +849,7 @@ class StringViewerScene(RollLaneScene):
             self._title.add_text(batch, translate("StringViewer", "CHORD"), left, top + 104, theme.TEXT_FAINT, ratio)
             if chord is not None:
                 role = interval_label(midi, chord)
-                text = translate("StringViewer", "{chord}: it is {role}").format(chord=chord.symbol,
+                text = translate("StringViewer", "{chord}: it is {role}").format(chord=self._chord_text(chord.symbol),
                                                                                   role=role_name(role))
                 self._medium.add_text(batch, text, left, top + 128, theme.TEXT, ratio)
             else:
@@ -970,7 +981,7 @@ class StringViewerScene(RollLaneScene):
             if x >= lane.left() and x - previous_x >= MIN_CHORD_NAME_GAP:
                 previous_x = x
                 batch.add_rect(x, lane.top() + 4, 1.5, 18, theme.BORDER_STRONG)
-                self._title.add_text(batch, reading.symbol, x + 5, lane.top() + 17, theme.TEXT_MUTED, ratio)
+                self._title.add_text(batch, self._chord_text(reading.symbol), x + 5, lane.top() + 17, theme.TEXT_MUTED, ratio)
 
     def _paint_tab_lane(self, batch: QuadBatch, lane: QRectF, now: float, start: float, end: float,
                         seconds_to_x: float, ratio: float) -> None:

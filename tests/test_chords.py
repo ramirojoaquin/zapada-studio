@@ -12,12 +12,17 @@ from zapada.chords.document import (
     ChordsDocument,
     ChordSegment,
     chord_spans_on_moments,
+    chord_symbols_by_duration,
+    find_chord_at,
     merge_equal_chords,
     read_chords_file,
+    restyle_chords,
     write_chords_file,
 )
 from zapada.errors import CodedError
 from zapada.progress import ProgressReporter
+from zapada.score.harmony import find_key
+from zapada.works.multitrack import ChordSpan
 
 SAMPLE_RATE = 22050
 
@@ -140,3 +145,29 @@ def test_a_bar_with_no_chord_is_left_empty_and_repeats_merge():
 def test_an_empty_document_gives_no_spans():
     assert chord_spans_on_moments([], [0.0, 1.0, 2.0]) == []
     assert ChordsDocument(None, 440.0).chords == []
+
+
+def test_find_chord_at_gives_the_segment_that_sounds_and_none_in_a_gap():
+    segments = [ChordSegment(0.0, 2.0, "C", 0, None, ""), ChordSegment(3.0, 5.0, "Am", 9, None, "m")]
+    assert find_chord_at(segments, 1.0).symbol == "C"
+    assert find_chord_at(segments, 2.5) is None
+    assert find_chord_at(segments, 3.0).symbol == "Am"
+    assert find_chord_at(segments, 9.0) is None
+    assert find_chord_at([], 1.0) is None
+
+
+def test_restyle_chords_writes_degrees_both_and_the_triad_without_touching_the_times():
+    spans = [ChordSpan(0.0, 2.0, "C"), ChordSpan(2.0, 4.0, "Am7")]
+    key = find_key("C major")
+    assert restyle_chords(spans, key, "names", False) == spans
+    assert [span.symbol for span in restyle_chords(spans, key, "degrees", False)] == ["I", "vi7"]
+    assert restyle_chords(spans, key, "both", False)[1].symbol == "Am7 · vi7"
+    assert restyle_chords(spans, key, "names", True)[1].symbol == "Am"
+    assert [(span.start, span.end) for span in restyle_chords(spans, key, "degrees", True)] == [(0.0, 2.0), (2.0, 4.0)]
+
+
+def test_chord_symbols_by_duration_repeats_each_symbol_by_the_seconds_it_sounds():
+    document = ChordsDocument("C major", 440.0, [ChordSegment(0.0, 3.0, "C", 0, None, ""),
+                                                 ChordSegment(3.0, 3.2, "G", 7, None, "")])
+    assert chord_symbols_by_duration(document) == ["C", "C", "C", "G"]
+    assert chord_symbols_by_duration(None) == []

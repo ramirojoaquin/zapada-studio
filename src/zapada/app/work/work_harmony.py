@@ -16,8 +16,9 @@ from zapada.app.tasks.pipeline_runner import CHORDS_STAGE, STRUCTURE_STAGE
 from zapada.app.tasks.step_labels import task_heading
 from zapada.app.tasks.task_session import TaskRequest
 from zapada.app.ui.live_text import translate
-from zapada.chords.document import ChordsDocument, read_chords_file
+from zapada.chords.document import ChordsDocument, chord_symbols_by_duration, document_key, read_chords_file
 from zapada.errors import CodedError
+from zapada.score.harmony import find_key
 from zapada.structure.document import StructureDocument, read_structure_file, write_structure_file
 from zapada.structure.editing import move_boundary, rename_section
 
@@ -62,6 +63,10 @@ class HarmonyMixin:
         view = self.view_settings
         self.multitrack.set_chord_style(view.chord_style, view.is_chord_simplified)
         self.multitrack.set_audio_chords(self.chords_document if view.chord_source == "audio" else None)
+        key = None if self.chords_document is None else document_key(self.chords_document)
+        self.strings.set_chord_style(key or (find_key(view.staff_key) if view.staff_key else None), view.chord_style,
+                                     view.is_chord_simplified)
+        self.strings.set_chord_symbols(chord_symbols_by_duration(self.chords_document), key)
 
     def on_chord_options_chosen(self, source: str, style: str, is_simplified: bool) -> None:
         view = self.view_settings
@@ -133,11 +138,11 @@ class HarmonyMixin:
             other_source = "notes" if view.chord_source == "audio" else "audio"
             entries.append(("harmony:source", translate("Harmony", "Chords from the audio")
                             if other_source == "audio" else translate("Harmony", "Chords from the notes"),
-                            lambda: self.score_view.notes_view.chord_controls.source_control.choose(other_source)))
+                            lambda: self.score_view.notes_view.chord_controls.choose_source(other_source)))
         entries.append(("harmony:degrees", translate("Harmony", "Show chords as degrees"),
-                        lambda: self.score_view.notes_view.chord_controls.style_control.choose("degrees")))
+                        lambda: self.score_view.notes_view.chord_controls.choose_style("degrees")))
         entries.append(("harmony:names", translate("Harmony", "Show chords as names"),
-                        lambda: self.score_view.notes_view.chord_controls.style_control.choose("names")))
+                        lambda: self.score_view.notes_view.chord_controls.choose_style("names")))
         entries.append(("harmony:simplified", translate("Harmony", "Simplify the chords"),
-                        lambda: self.score_view.notes_view.chord_controls.simplified_check.click()))
+                        lambda: self.score_view.notes_view.chord_controls.toggle_simplified()))
         return [PaletteCommand(command_id, label, group, run) for command_id, label, run in entries]

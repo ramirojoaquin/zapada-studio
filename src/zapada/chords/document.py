@@ -127,6 +127,15 @@ def find_chord_at(segments: Sequence[ChordSegment], seconds: float) -> ChordSegm
     return segments[index]
 
 
+def chord_symbols_by_duration(document: ChordsDocument | None) -> list[str]:
+    """Los símbolos de la canción, cada uno repetido tantas veces como segundos suena (al menos 1): lo que más suena
+    pesa más al sugerir la cejilla."""
+    if document is None:
+        return []
+    return [segment.symbol for segment in document.chords
+            for _ in range(max(1, round(segment.end - segment.start)))]
+
+
 def restyle_chords(spans: Sequence[ChordSpan], key: Key | None, style: str, is_simplified: bool) -> list[ChordSpan]:
     """Los mismos tramos con el texto de `chord_label` (nombres, grados o ambos; simplificado a la tríada)."""
     if style == "names" and not is_simplified:

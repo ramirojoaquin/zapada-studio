@@ -9,17 +9,18 @@ cuando cambia algo que las mueve (notas, ficha, afinación, cejilla, posición, 
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import replace
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QHBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 
 from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui import theme
 from zapada.app.ui.controls import FittedComboBox, IconButton, SegmentedControl
 from zapada.app.ui.data_names import instrument_name, relabel_combo, tuning_name
-from zapada.app.ui.live_text import bind_call, bind_tooltip
+from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.strings.string_notes import (
     StringNotes,
@@ -64,6 +65,7 @@ from zapada.app.work.view_state import (
 )
 from zapada.instruments.bowed import POSITIONS
 from zapada.instruments.model import Instrument
+from zapada.score.harmony import CapoSuggestion, Key, suggest_capo
 
 STRING_VIEWER_KINDS = {GUITAR_VIEWER: GUITAR_KIND, BASS_VIEWER: BASS_KIND, UKULELE_VIEWER: UKULELE_KIND,
                        BOWED_VIEWER: BOWED_KIND}
@@ -123,6 +125,7 @@ class StringViewerOptions(QWidget):
     """Las opciones de un visor de cuerdas en su barra. Emite `changed` con las opciones nuevas."""
 
     changed = Signal(object)
+    capo_suggestion_requested = Signal()
 
     def __init__(self, viewer: str, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -144,6 +147,17 @@ class StringViewerOptions(QWidget):
         bind_call(self, self._fill_capo)
         self.capo_combo.activated.connect(lambda index: self._emit(capo=index))
         self.capo_combo.setVisible(self.kind in (GUITAR_KIND, UKULELE_KIND))
+        self.suggest_capo_button = QPushButton()
+        self.suggest_capo_button.setObjectName("SuggestCapo")
+        self.suggest_capo_button.setProperty("variant", "ghost")
+        self.suggest_capo_button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.suggest_capo_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        bind_text(self.suggest_capo_button, lambda: self.tr("Suggest capo"))
+        self.suggest_capo_hint = ""
+        bind_tooltip(self.suggest_capo_button, self._capo_tooltip)
+        self.suggest_capo_button.clicked.connect(self.capo_suggestion_requested)
+        self.suggest_capo_button.setVisible(self.kind in (GUITAR_KIND, UKULELE_KIND))
+        self.suggest_capo_button.setEnabled(False)
         self.position_combo = self._combo(lambda: self.tr("Where on the neck the fingering is built"))
         bind_call(self, self._fill_positions)
         self.position_combo.activated.connect(lambda index: self._emit(position=index))
@@ -170,17 +184,32 @@ class StringViewerOptions(QWidget):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(theme.SPACE_2)
-        for widget in (self.instrument_combo, self.tuning_combo, self.capo_combo, self.position_combo,
-                       self.labels_control, self.lane_control, self.pattern_combo, self.compact_button):
+        for widget in (self.instrument_combo, self.tuning_combo, self.capo_combo, self.suggest_capo_button,
+                       self.position_combo, self.labels_control, self.lane_control, self.pattern_combo, self.compact_button):
             layout.addWidget(widget)
         defaults = StringViewerSettings()
         resets = ((self.instrument_combo, {"instrument": "", "tuning": ""}), (self.tuning_combo, {"tuning": ""}),
-                  (self.capo_combo, {"capo": defaults.capo}), (self.position_combo, {"position": defaults.position}),
+                  (self.capo_combo, {"capo": defaults.capo}), (self.suggest_capo_button, {"capo": defaults.capo}), (self.position_combo, {"position": defaults.position}),
                   (self.labels_control, {"labels": defaults.labels}), (self.lane_control, {"lane": ""}),
                   (self.pattern_combo, {"pattern": defaults.pattern}),
                   (self.compact_button, {"is_compact": defaults.is_compact}))
         for widget, values in resets:
             enable_reset_on_right_click(widget, lambda values=values: self._emit(**values))
+
+    def _capo_tooltip(self) -> str:
+        return self.suggest_capo_hint or self.tr(
+            "Suggest the capo fret that leaves the most chords of the song in open shapes")
+
+    def show_capo_suggestion(self, suggestion: CapoSuggestion | None) -> None:
+        """Habilita el botón si la canción tiene acordes y, tras pedirla, deja en su ayuda qué formas quedan."""
+        self.suggest_capo_button.setEnabled(suggestion is not None)
+        if suggestion is None:
+            self.suggest_capo_hint = ""
+        else:
+            self.suggest_capo_hint = self.tr("Capo {fret}: {shapes} ({open} of {total} chords open)").format(
+                fret=suggestion.fret, shapes=" ".join(suggestion.shapes[:8]), open=suggestion.open_count,
+                total=suggestion.total_count)
+        self.suggest_capo_button.setToolTip(self._capo_tooltip())
 
     def _combo(self, tooltip) -> FittedComboBox:
         combo = FittedComboBox()
@@ -246,8 +275,25 @@ class StringViewers(QObject):
         self._settings: dict[str, StringViewerSettings] = {}
         self._keys: dict[str, tuple] = {}
         self._shifts: dict[str, int] = {}
+        self._capo_suggestion: CapoSuggestion | None = None
         for viewer, control in self.option_widgets.items():
             control.changed.connect(lambda settings, name=viewer: self.change(name, settings))
+            control.capo_suggestion_requested.connect(lambda name=viewer: self.apply_capo_suggestion(name))
+
+    def set_chord_symbols(self, symbols: Sequence[str], key: Key | None) -> None:
+        """Los acordes de la canción (cada símbolo tantas veces como suena) para sugerir la cejilla."""
+        self._capo_suggestion = suggest_capo(symbols, key)
+        for control in self.option_widgets.values():
+            control.show_capo_suggestion(self._capo_suggestion)
+
+    def apply_capo_suggestion(self, viewer: str) -> None:
+        """Pone la cejilla sugerida en el visor."""
+        if self._capo_suggestion is not None:
+            self.change(viewer, replace(self.settings_of(viewer), capo=self._capo_suggestion.fret))
+
+    def set_chord_style(self, key: Key | None, style: str, is_simplified: bool) -> None:
+        for canvas in self.canvases.values():
+            canvas.set_chord_style(key, style, is_simplified)
 
     def settings_of(self, viewer: str) -> StringViewerSettings:
         return self._settings.get(viewer, StringViewerSettings())

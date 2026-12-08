@@ -78,6 +78,18 @@ class ChordControls(QWidget):
         self.style_control.set_current(style)
         self.simplified_check.setChecked(is_simplified)
 
+    def choose_source(self, source: str) -> None:
+        self.source_control.set_current(source)
+        self._emit_changed()
+
+    def choose_style(self, style: str) -> None:
+        self.style_control.set_current(style)
+        self._emit_changed()
+
+    def toggle_simplified(self) -> None:
+        self.simplified_check.setChecked(not self.simplified_check.isChecked())
+        self._emit_changed()
+
     def reset_option(self, name: str) -> None:
         if name == "source":
             self.source_control.set_current(DEFAULT_CHORD_SOURCE)

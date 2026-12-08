@@ -29,8 +29,10 @@ from test_stage_e2e import (  # noqa: F401 (fixtures de la ventana)
 )
 
 from zapada.app.work.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
+from zapada.chords.document import ChordsDocument, ChordSegment, write_chords_file
 from zapada.instruments.catalog import load_catalog
 from zapada.transcription.notes_io import write_notes_file
+from zapada.works.work import WorkPaths
 
 # La menor y do mayor abiertos, rasgueados 2 veces cada uno.
 GUITAR_CHORDS = [[45, 52, 57, 60, 64], [48, 52, 55, 60, 64]]
@@ -204,3 +206,31 @@ def test_el_violin_lee_el_bajo_con_posicion_y_dedo_y_avisa_la_octava(qtbot, wind
     assert view.strings.settings_of("violin").position == 3
     assert options.position_combo.currentIndex() == 3 and options.position_combo.currentText() == "3rd position"
     assert read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).viewer_options["violin"]["instrument"] == "cello"
+
+
+def test_el_boton_de_cejilla_sugiere_el_traste_y_el_clic_derecho_lo_quita(qtbot, window, tmp_path):
+    root = make_strings_work(tmp_path / "banda")
+    paths = WorkPaths(root)
+    paths.analysis_dir.mkdir(parents=True, exist_ok=True)
+    # C, Am, F y G: la F es de cejilla; con el traste 5 quedan G, Em, C y D, todas abiertas.
+    progression = [("C", 0, ""), ("Am", 9, "m"), ("F", 5, ""), ("G", 7, "")]
+    segments = [ChordSegment(index * 5.0, index * 5.0 + 5.0, symbol, root_class, None, suffix)
+                for index, (symbol, root_class, suffix) in enumerate(progression)]
+    write_chords_file(paths.chords_file, ChordsDocument("C major", 440.0, segments))
+    open_work_in_part(qtbot, window, root)
+    view, stage = window.work_view, window.work_view.stage
+    click_in_popup(open_part_menu(qtbot, window, "piano").rows["guitar"])
+    click(window.header.part_buttons[HEADER["viewer"]])
+    menu = view.stage_slots.viewer_menu
+    qtbot.waitUntil(menu.isVisible)
+    click_menu_action(qtbot, menu, menu.action_for("guitar"))
+    widget = stage.strings.canvases["guitar"]
+    qtbot.waitUntil(lambda: len(widget.scene.notes) == len(GUITAR_NOTES), timeout=15000)
+    options = stage.strings.option_widgets["guitar"]
+    assert options.suggest_capo_button.isVisible() and options.suggest_capo_button.isEnabled()
+    assert "G Em C D" in options.suggest_capo_button.toolTip()
+    click(options.suggest_capo_button)
+    assert widget.scene.capo == 5 and options.capo_combo.currentIndex() == 5
+    assert read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).viewer_options["guitar"]["capo"] == 5
+    right_click(options.suggest_capo_button)
+    assert widget.scene.capo == 0 and options.capo_combo.currentIndex() == 0
