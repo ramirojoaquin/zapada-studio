@@ -71,7 +71,8 @@ usa bajo la GPL, que permite el uso comercial.
 | ONNX Runtime | MIT | PyPI |
 | resampy | ISC | PyPI |
 | setuptools | MIT | PyPI |
-| audio-separator 0.47.1 | MIT | PyPI y API de GitHub |
+| audio-separator 0.49.1 | MIT | PyPI y API de GitHub |
+| audioread (lo importa audio-separator) | MIT | PyPI |
 | Music Source Separation Training (ZFTurbo), código de BS-RoFormer en `engines/separation/vendor_msst` | MIT | API de GitHub; `vendor_msst/LICENSE` |
 | BS-RoFormer (Phil Wang) | MIT | API de GitHub de lucidrains/BS-RoFormer |
 | rotary-embedding-torch, PoPE-pytorch, einops, beartype, PyYAML | MIT | PyPI |

@@ -66,25 +66,32 @@ Los comandos son para Ubuntu; en otra distribución los paquetes tienen nombres 
    zapada-studio install-piano-sound
    ```
 
-4. **Motores**, cada uno en su entorno aislado. Instalá solo los que vayas a usar:
+4. **Motores**: todos viven en el mismo entorno de Python que la app (un solo `uv.lock`), cada uno en su propio
+   subproceso. Instalá solo los extras que vayas a usar, más el PyTorch que corresponda a tu equipo:
 
-   | Motor | Para qué | Cómo se instala |
-   | --- | --- | --- |
-   | `engines/transkun` | Audio de piano a MIDI | `cd engines/transkun && uv sync` (sin GPU NVIDIA: `zapada-studio build-transkun-cpu`) |
-   | `engines/pitch` | Notas de una pista separada (SwiftF0 y Basic Pitch) | `cd engines/pitch && uv sync` |
-   | `engines/yourmt3` | Notas del violín y la viola (YourMT3) | `cd engines/yourmt3 && uv sync` (los pesos se bajan en el primer uso) |
-   | `engines/omr` | Partituras: lectura óptica y partitura borrador | `cd engines/omr && uv sync`, Audiveris 5.11 en `engines/omr/vendor/audiveris` y `zapada-studio install-tessdata` (ver [docs/omr.md](docs/omr.md)); MuseScore 4 para el PDF |
-   | `engines/separation` | Separación de instrumentos y detección del modo | Entorno propio con `audio-separator[gpu]==0.47.1`, `einops`, `beartype`, `rotary-embedding-torch` y `PoPE-pytorch`, otro con `transformers` para CLAP; ver abajo |
-   | `engines/lyrics` | Letra de la voz principal | Entorno propio con `whisperx==3.8.6`; ver abajo |
+   | Extra | Para qué |
+   | --- | --- |
+   | `transkun` | Audio de piano a MIDI |
+   | `pitch` | Notas de una pista separada (SwiftF0 y Basic Pitch) |
+   | `yourmt3` | Notas del violín y la viola (YourMT3; los pesos se bajan en el primer uso) |
+   | `omr` | Partitura borrador y pulsos (music21, Beat This). Para leer partituras escaneadas además: Audiveris 5.11 en `engines/omr/vendor/audiveris` y `zapada-studio install-tessdata` (ver [docs/omr.md](docs/omr.md)); MuseScore 4 para el PDF |
+   | `separation` | Separación de instrumentos y detección del modo (audio-separator y CLAP) |
+   | `lyrics` | Letra de la voz principal (WhisperX) |
+   | `engines` | Todos los anteriores |
 
-   La separación y la letra todavía usan entornos externos al repo. Se indican con variables de entorno:
+   | Tu equipo | Comando |
+   | --- | --- |
+   | Linux o Windows con GPU NVIDIA | `uv sync --extra engines --extra cuda` (PyTorch con CUDA 12.6) |
+   | Sin GPU NVIDIA | `uv sync --extra engines --extra cpu` (PyTorch solo CPU, bastante más chico) |
+   | macOS (Apple Silicon) | `uv sync --extra engines` (PyTorch de PyPI, usa MPS) |
+
+   Con un motor suelto: `uv sync --extra transkun --extra cuda`. Sin Hugging Face: ninguna etapa pide token ni que
+   aceptes términos; los pesos se bajan solos de su origen oficial la primera vez y se verifican por sha256.
 
    | Variable | Qué apunta |
    | --- | --- |
-   | `ZAPADA_SEPARATION_PYTHON` | Python del entorno con audio-separator |
-   | `ZAPADA_TAGGING_PYTHON` | Python del entorno con transformers (CLAP) |
-   | `ZAPADA_LYRICS_PYTHON` | Python del entorno con WhisperX |
-   | `ZAPADA_SEPARATOR_MODELS` | Carpeta de los pesos de separación (por omisión `~/.cache/zapada/models`; los pesos se bajan solos de su origen la primera vez y se verifican por sha256) |
+   | `ZAPADA_ENGINE_PYTHON` | Opcional: Python de otro entorno con que correr los motores, en vez del de la app |
+   | `ZAPADA_SEPARATOR_MODELS` | Carpeta de los pesos de separación (por omisión `~/.cache/zapada/models`) |
    | `HF_HOME`, `TORCH_HOME` | Cachés de Hugging Face y de PyTorch |
 
 5. **Acceso desde el menú de aplicaciones** (opcional): `zapada-studio install-desktop`.

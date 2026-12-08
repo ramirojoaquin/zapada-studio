@@ -22,12 +22,15 @@ overrides = [
     { name = "numpy", specifier = "==2.5.5" },
     { name = "tensorflow", marker = "sys_platform == 'never'" },
     { name = "tensorflow-macos", marker = "sys_platform == 'never'" },
-    { name = "torch", specifier = ">=2.14,<2.15" },
-    { name = "torchaudio", specifier = ">=2.11" },
     { name = "torchcodec", specifier = ">=0.8" },
-    { name = "torchvision", specifier = ">=0.29" },
     { name = "transformers", specifier = ">=4.57,<4.58" },
 ]
+
+[[manifest.dependency-metadata]]
+name = "whisperx"
+version = "3.8.6"
+requires-dist = ["ctranslate2>=4.5.0", "faster-whisper>=1.2.0", "nltk>=3.9.1", "numpy>=2.1.0", "omegaconf>=2.3.0", "pandas>=2.2.3", "pyannote-audio>=4.0.0", "huggingface-hub<1.0.0", "torch>=2.8", "torchaudio>=2.8", "torchvision>=0.23", "torchcodec>=0.6", "transformers>=4.48.0", "triton>=3.3.0 ; platform_machine == 'x86_64' and sys_platform == 'linux'"]
+requires-python = ">=3.10, <3.14"
 
 [[package]]
 name = "absl-py"
@@ -104,7 +107,11 @@ version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
-    { name = "torch" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
     { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/90/fa/5c2be1f96dc179f83cdd3bb267edbd1f47d08f756785c016d5c2163901a7/asteroid-filterbanks-0.4.0.tar.gz", hash = "sha256:415f89d1dcf2b13b35f03f7a9370968ac4e6fa6800633c522dac992b283409b9", size = 24599, upload-time = "2021-04-09T20:03:07.456Z" }
@@ -146,12 +153,25 @@ dependencies = [
     { name = "scipy" },
     { name = "six" },
     { name = "soundfile" },
-    { name = "torch" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
     { name = "tqdm" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/3e/ee/167ed7ee5e7dd64e7702b157bdbcc6c0b6619383518d07c4a2943ec6cad9/audio_separator-0.49.1.tar.gz", hash = "sha256:df52cb60887d2debfe6171d1fd3c817ebc3d48985b2338ed2902820ab4d4ba85", size = 384587, upload-time = "2026-12-01T05:18:39.067Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/dc/81/78b6df5084da374cbc10778fc2e5980d0646fd19508a206ef33698288a3c/audio_separator-0.49.1-py3-none-any.whl", hash = "sha256:6c4ef3fba2be3508355c13ab870f9d05733f2e5dcccbb2e0c7d0ceffc961bdf9", size = 450368, upload-time = "2026-12-01T05:18:37.543Z" },
+]
+
+[[package]]
+name = "audioread"
+version = "3.1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/a1/4a/874ecf9b472f998130c2b5e145dcdb9f6131e84786111489103b66772143/audioread-3.1.0.tar.gz", hash = "sha256:1c4ab2f2972764c896a8ac61ac53e261c8d29f0c6ccd652f84e18f08a4cab190", size = 20082, upload-time = "2025-10-26T19:44:13.484Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7e/16/fbe8e1e185a45042f7cd3a282def5bb8d95bb69ab9e9ef6a5368aa17e426/audioread-3.1.0-py3-none-any.whl", hash = "sha256:b30d1df6c5d3de5dcef0fb0e256f6ea17bdcf5f979408df0297d8a408e2971b4", size = 23143, upload-time = "2025-10-26T19:44:12.016Z" },
 ]
 
 [[package]]
@@ -203,8 +223,15 @@ dependencies = [
     { name = "numpy" },
     { name = "rotary-embedding-torch" },
     { name = "soxr" },
-    { name = "torch" },
-    { name = "torchaudio" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchaudio", version = "2.11.0+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torchaudio", version = "2.11.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchaudio", version = "2.11.1", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda') or (extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchaudio", version = "2.11.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/d1/c4/7ce01e047c1e8d99490e95172d710e08901c24fb24e19a5dd4f885177c99/beat_this-1.1.0.tar.gz", hash = "sha256:3017c741f972972a650edcaccfe5760687fe4f5587feaa98896d90f866c2435c", size = 40635, upload-time = "2026-04-14T10:16:39.5Z" }
 wheels = [
@@ -366,13 +393,32 @@ wheels = [
 
 [[package]]
 name = "cuda-bindings"
+version = "12.9.11"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "platform_machine == 'x86_64' and sys_platform == 'linux'",
+]
+dependencies = [
+    { name = "cuda-pathfinder", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ad/b1/b7419d88a8de1ea9c0ff112b82ad58171614b19fc8304e81e53e2a34a364/cuda_bindings-12.9.11-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:81c2cca411b119d80c0e820bf4436dadd45c322ee8a01406de82e0d9dc3c9c03", size = 6064421, upload-time = "2026-11-20T16:52:29.93Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/af/85bb9274e16312be6d0a95f8cf06dc5547da81bdb7b45559dff8ac37ee11/cuda_bindings-12.9.11-cp312-cp312-win_amd64.whl", hash = "sha256:e32b5ed4d584cc9a633fc3f7fa5b7ba145d1c757a392548263446e2f2e127a68", size = 6464022, upload-time = "2026-11-20T16:52:31.48Z" },
+]
+
+[[package]]
+name = "cuda-bindings"
 version = "13.5.1"
 source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "platform_machine == 'x86_64' and sys_platform == 'linux'",
+]
 dependencies = [
-    { name = "cuda-pathfinder" },
+    { name = "cuda-pathfinder", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/84/66/e9c8ab43f7ebeeb0dadf575f76d3a277b7b52157c88c0e1e74a0d9a61611/cuda_bindings-13.5.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:fb2dc7ec757658eaa49cabb6cc940fef6c52e896dfd1c26e13f34f389240e31b", size = 8371525, upload-time = "2026-12-08T01:03:28.746Z" },
+    { url = "https://files.pythonhosted.org/packages/72/1a/bf0f94cc32e3285d75a59365574e824a3d2b9460c6e705c6a7ef58e250b9/cuda_bindings-13.5.1-cp312-cp312-win_amd64.whl", hash = "sha256:48f07db5c8b6181bfb6c8af29fecea42d2d854e99db86db50670f5a0874a16cd", size = 8490455, upload-time = "2026-12-08T01:03:30.424Z" },
 ]
 
 [[package]]
@@ -385,51 +431,97 @@ wheels = [
 
 [[package]]
 name = "cuda-toolkit"
+version = "12.6.3"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "platform_machine == 'x86_64' and sys_platform == 'linux'",
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ad/88/2dbc37975fffb874418b14380418a1b99cb36f2101fd1d08c54e06ee8c95/cuda_toolkit-12.6.3-py2.py3-none-any.whl", hash = "sha256:79d8605baeb6c2f695761e0efb54bc62dbc3c9e32eb0742df7669c07befaa8f7", size = 2288, upload-time = "2025-08-13T02:03:05.283Z" },
+]
+
+[package.optional-dependencies]
+cublas = [
+    { name = "nvidia-cublas-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+]
+cudart = [
+    { name = "nvidia-cuda-runtime-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+]
+cufft = [
+    { name = "nvidia-cufft-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+]
+cufile = [
+    { name = "nvidia-cufile-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+]
+cupti = [
+    { name = "nvidia-cuda-cupti-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+]
+curand = [
+    { name = "nvidia-curand-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+]
+cusolver = [
+    { name = "nvidia-cusolver-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+]
+cusparse = [
+    { name = "nvidia-cusparse-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+]
+nvrtc = [
+    { name = "nvidia-cuda-nvrtc-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+]
+nvtx = [
+    { name = "nvidia-nvtx-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+]
+
+[[package]]
+name = "cuda-toolkit"
 version = "13.0.3.0"
 source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "platform_machine == 'x86_64' and sys_platform == 'linux'",
+]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d1/c7/a79086a62c98befcdb8349656c6f114e2db3b8b2422f6e25c97a7f2a9a3c/cuda_toolkit-13.0.3.0-py2.py3-none-any.whl", hash = "sha256:d693caaa261214ddd7dbb60d68e71cbed884e68c2be7509778f3051da0b91c3f", size = 2512, upload-time = "2026-04-14T00:50:08.173Z" },
 ]
 
 [package.optional-dependencies]
 cublas = [
-    { name = "nvidia-cublas" },
-    { name = "nvidia-cuda-nvrtc" },
+    { name = "nvidia-cublas", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "nvidia-cuda-nvrtc", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 cudart = [
-    { name = "nvidia-cuda-runtime" },
+    { name = "nvidia-cuda-runtime", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 cufft = [
-    { name = "nvidia-cufft" },
-    { name = "nvidia-nvjitlink" },
+    { name = "nvidia-cufft", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "nvidia-nvjitlink", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 cufile = [
-    { name = "nvidia-cufile" },
+    { name = "nvidia-cufile", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 cupti = [
-    { name = "nvidia-cuda-cupti" },
+    { name = "nvidia-cuda-cupti", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 curand = [
-    { name = "nvidia-curand" },
+    { name = "nvidia-curand", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 cusolver = [
-    { name = "nvidia-cublas" },
-    { name = "nvidia-cusolver" },
-    { name = "nvidia-cusparse" },
-    { name = "nvidia-nvjitlink" },
+    { name = "nvidia-cublas", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "nvidia-cusolver", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "nvidia-cusparse", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "nvidia-nvjitlink", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 cusparse = [
-    { name = "nvidia-cusparse" },
-    { name = "nvidia-nvjitlink" },
+    { name = "nvidia-cusparse", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "nvidia-nvjitlink", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 nvjitlink = [
-    { name = "nvidia-nvjitlink" },
+    { name = "nvidia-nvjitlink", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 nvrtc = [
-    { name = "nvidia-cuda-nvrtc" },
+    { name = "nvidia-cuda-nvrtc", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 nvtx = [
-    { name = "nvidia-nvtx" },
+    { name = "nvidia-nvtx", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 
 [[package]]
@@ -479,7 +571,11 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cython" },
     { name = "numpy" },
-    { name = "torch" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda' or sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/5a/fd/4c58807bf855c5929ffa6da55f26dd6b9ae462a4193f5e09cc49fbbfd451/diffq-0.2.4.tar.gz", hash = "sha256:049064861e974ebf00d0badab8b324c775037371419eda3150985b9d477b5bd2", size = 157139, upload-time = "2023-05-05T12:39:43.089Z" }
 
@@ -490,7 +586,9 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cython" },
     { name = "numpy" },
-    { name = "torch" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "extra == 'extra-13-zapada-studio-cpu'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "extra == 'extra-13-zapada-studio-cuda'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/be/96/8ca5acf5ecfd4108aa6f345cef171f2fda0c081cf0e7430671712586f172/diffq_fixed-0.2.4.tar.gz", hash = "sha256:cbc906b76fa23d1cf3c0ae517fbab744d9624980a068fe7fbb00dede1d83208d", size = 189695, upload-time = "2024-11-07T21:33:26.204Z" }
 wheels = [
@@ -522,7 +620,11 @@ wheels = [
 
 [package.optional-dependencies]
 torch = [
-    { name = "torch" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 
 [[package]]
@@ -667,11 +769,11 @@ wheels = [
 
 [[package]]
 name = "idna"
-version = "3.20"
+version = "3.21"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/f5/08/8eea9d4b8302028f3abb2c0813953f7aec26d33b7a8960ed760e65ff29fa/idna-3.20.tar.gz", hash = "sha256:a7db850025b95ded1eae8a46181a1a6c56c92c96f0e2b005d9ff8dc0210cab44", size = 216463, upload-time = "2026-09-17T14:11:04.752Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7b/f2/49de8a3ad60ecb57466235a74f9446cf644604ae187b9d8bde736ba95a62/idna-3.21.tar.gz", hash = "sha256:13c8b14853c5c336eaab526f3390817e9c8fcd8fa175abdd1a7480a5c94f99cb", size = 225738, upload-time = "2026-12-04T01:41:56.416Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl", hash = "sha256:ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c", size = 69583, upload-time = "2026-09-17T14:11:03.168Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/b2/3b613e8a32f9de30d202ae40031f4946248eb716797a3ecb4fc9d9610ef5/idna-3.21-py3-none-any.whl", hash = "sha256:387ab0bbea1ee7a196ea5b24eb007bad0242cc3127fe96713939942bc9e720d7", size = 69750, upload-time = "2026-12-04T01:41:55.252Z" },
 ]
 
 [[package]]
@@ -730,7 +832,11 @@ name = "julius"
 version = "0.2.8"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "torch" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/1d/c6/5c2aea2b11ead1680bb5b17c996def31f8ccade471cada37cdb93855e06f/julius-0.2.8.tar.gz", hash = "sha256:d691e651200930affea4f6c849c26e95fec846087281ae3d1a7757eac90253d5", size = 48081, upload-time = "2026-06-03T16:05:34.52Z" }
 wheels = [
@@ -797,7 +903,11 @@ dependencies = [
     { name = "packaging" },
     { name = "pytorch-lightning" },
     { name = "pyyaml" },
-    { name = "torch" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
     { name = "torchmetrics" },
     { name = "tqdm" },
     { name = "typing-extensions" },
@@ -1052,11 +1162,11 @@ wheels = [
 
 [[package]]
 name = "narwhals"
-version = "2.29.0"
+version = "2.30.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/c4/20/e2cce41bfa17909205b39c8a4aa3ec730d87f1c4e77453efd3f5aaf50b81/narwhals-2.29.0.tar.gz", hash = "sha256:eb19c877d9a705300bcc9414499a07b32a52db703369414e57e474ca5fc63c42", size = 773295, upload-time = "2026-11-17T15:30:43.03Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/21/bd/32c2662552830d075410d310abde00955c1ade094f51e01ad250e15bc42f/narwhals-2.30.0.tar.gz", hash = "sha256:ccd50c05e38f94ced64b2b0835c606d91f28d08b186dbec35e0a43a11a091dd5", size = 796850, upload-time = "2026-11-30T14:49:55.254Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/9e/2b/20b4b463c3795dc390db8fa6ec2b5c3e0aea90a760f813305da4c33dd814/narwhals-2.29.0-py3-none-any.whl", hash = "sha256:1c69b3dc30240f6e848c5a673cafc86affa44184ecce721e25b7194663ad10dc", size = 501718, upload-time = "2026-11-17T15:30:41.263Z" },
+    { url = "https://files.pythonhosted.org/packages/44/ba/8a0631253bf37ddfa3b5723bc1d8f955e77b31ed62ed92698137cc0325ac/narwhals-2.30.0-py3-none-any.whl", hash = "sha256:b46b33de7b34d75af41bfcb1e1c4cebf9f0426e2c5d1a72a88e57adae9ffefba", size = 510243, upload-time = "2026-11-30T14:49:53.301Z" },
 ]
 
 [[package]]
@@ -1131,10 +1241,20 @@ name = "nvidia-cublas"
 version = "13.1.1.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cuda-nvrtc" },
+    { name = "nvidia-cuda-nvrtc", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/3b/cd/154ca20c38269e05eff77c1464e6c1da89f50a6390b565e9d82e06bc11e1/nvidia_cublas-13.1.1.3-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:37936a16db8fe4ac1f065c2139360608a543a09275cb1a1af612e08cfa065436", size = 423138758, upload-time = "2026-04-08T18:46:58.655Z" },
+    { url = "https://files.pythonhosted.org/packages/45/9e/2f562daf80eb8f7a685fb7bea4fda71f6048e4f359d6fdd1b6e70206cb2f/nvidia_cublas-13.1.1.3-py3-none-win_amd64.whl", hash = "sha256:b6cdce694e47ff6aadf0a69df1cab6628d696f5ff56e8d16af50309d855fa20f", size = 404358158, upload-time = "2026-04-08T18:47:26.987Z" },
+]
+
+[[package]]
+name = "nvidia-cublas-cu12"
+version = "12.6.4.1"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/af/eb/ff4b8c503fa1f1796679dce648854d58751982426e4e4b37d6fce49d259c/nvidia_cublas_cu12-12.6.4.1-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:08ed2686e9875d01b58e3cb379c6896df8e76c75e0d4a7f7dace3d7b6d9ef8eb", size = 393138322, upload-time = "2024-11-20T17:40:25.65Z" },
+    { url = "https://files.pythonhosted.org/packages/84/f7/985e9bdbe3e0ac9298fcc8cfa51a392862a46a0ffaccbbd56939b62a9c83/nvidia_cublas_cu12-12.6.4.1-py3-none-win_amd64.whl", hash = "sha256:9e4fa264f4d8a4eb0cdbd34beadc029f453b3bafae02401e999cf3d5a5af75f8", size = 434535301, upload-time = "2024-11-20T17:50:41.681Z" },
 ]
 
 [[package]]
@@ -1143,6 +1263,17 @@ version = "13.0.85"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/33/6d/737d164b4837a9bbd202f5ae3078975f0525a55730fe871d8ed4e3b952b0/nvidia_cuda_cupti-13.0.85-py3-none-manylinux_2_25_x86_64.whl", hash = "sha256:4eb01c08e859bf924d222250d2e8f8b8ff6d3db4721288cf35d14252a4d933c8", size = 10715597, upload-time = "2025-09-04T08:26:51.312Z" },
+    { url = "https://files.pythonhosted.org/packages/ad/df/b74b10025c1205695c5676373f2edd3e87a7202cc62ead0dfbc373b0f6ea/nvidia_cuda_cupti-13.0.85-py3-none-win_amd64.whl", hash = "sha256:683f58d301548deeefcb8f6fac1b8d907691b9d8b18eccab417f51e362102f00", size = 7736776, upload-time = "2025-09-04T08:38:08.38Z" },
+]
+
+[[package]]
+name = "nvidia-cuda-cupti-cu12"
+version = "12.6.80"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/49/60/7b6497946d74bcf1de852a21824d63baad12cd417db4195fc1bfe59db953/nvidia_cuda_cupti_cu12-12.6.80-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:6768bad6cab4f19e8292125e5f1ac8aa7d1718704012a0e3272a6f61c4bce132", size = 8917980, upload-time = "2024-11-20T17:36:04.019Z" },
+    { url = "https://files.pythonhosted.org/packages/a5/24/120ee57b218d9952c379d1e026c4479c9ece9997a4fb46303611ee48f038/nvidia_cuda_cupti_cu12-12.6.80-py3-none-manylinux2014_x86_64.whl", hash = "sha256:a3eff6cdfcc6a4c35db968a06fcadb061cbc7d6dde548609a941ff8701b98b73", size = 8917972, upload-time = "2024-10-01T16:58:06.036Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/81/7796f096afaf726796b1b648f3bc80cafc61fe7f77f44a483c89e6c5ef34/nvidia_cuda_cupti_cu12-12.6.80-py3-none-win_amd64.whl", hash = "sha256:bbe6ae76e83ce5251b56e8c8e61a964f757175682bbad058b170b136266ab00a", size = 5724175, upload-time = "2024-10-01T17:09:47.955Z" },
 ]
 
 [[package]]
@@ -1151,6 +1282,16 @@ version = "13.0.88"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c3/68/483a78f5e8f31b08fb1bb671559968c0ca3a065ac7acabfc7cee55214fd6/nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl", hash = "sha256:ad9b6d2ead2435f11cbb6868809d2adeeee302e9bb94bcf0539c7a40d80e8575", size = 90215200, upload-time = "2025-09-04T08:28:44.204Z" },
+    { url = "https://files.pythonhosted.org/packages/4a/af/345fedb9f4c76c84ab4fa445b36bd4048a4d9db60e6bc76b4f913ff4b852/nvidia_cuda_nvrtc-13.0.88-py3-none-win_amd64.whl", hash = "sha256:6bcd4e7f8e205cbe644f5a98f2f799bef9556fefc89dd786e79a16312ce49872", size = 76807835, upload-time = "2025-09-04T08:39:15.274Z" },
+]
+
+[[package]]
+name = "nvidia-cuda-nvrtc-cu12"
+version = "12.6.85"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f5/31/ffb400c5ae99daf09687aa6c42831c5d824f71c4851363ed2a4a1ac52bab/nvidia_cuda_nvrtc_cu12-12.6.85-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl", hash = "sha256:800927308ccc5dd6246d3f61f7fcef2ed7ec4e59e199090d360d3293f78bd5a2", size = 23649944, upload-time = "2024-11-20T17:38:06.511Z" },
+    { url = "https://files.pythonhosted.org/packages/0c/f7/472414aee887d626373d0b2140a59ac4308e3eaed815060e5410fc83305a/nvidia_cuda_nvrtc_cu12-12.6.85-py3-none-win_amd64.whl", hash = "sha256:a419e2c95e75b88b602f8bb66f82a6c5651e8475a509841c958486b1b71510bf", size = 39026436, upload-time = "2024-11-20T17:49:13.633Z" },
 ]
 
 [[package]]
@@ -1159,6 +1300,29 @@ version = "13.0.96"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/2e/24/d1558f3b68b1d26e706813b1d10aa1d785e4698c425af8db8edc3dced472/nvidia_cuda_runtime-13.0.96-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:7f82250d7782aa23b6cfe765ecc7db554bd3c2870c43f3d1821f1d18aebf0548", size = 2243632, upload-time = "2025-10-09T08:55:36.117Z" },
+    { url = "https://files.pythonhosted.org/packages/b7/94/6b867483bec07da24ffa32736c79fabb94ef3a7af4d787a9d4a974868576/nvidia_cuda_runtime-13.0.96-py3-none-win_amd64.whl", hash = "sha256:f79298c8a098cec150a597c8eba58ecdab96e3bdc4b9bc4f9983635031740492", size = 2927037, upload-time = "2025-10-09T09:04:23.782Z" },
+]
+
+[[package]]
+name = "nvidia-cuda-runtime-cu12"
+version = "12.6.77"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e1/23/e717c5ac26d26cf39a27fbc076240fad2e3b817e5889d671b67f4f9f49c5/nvidia_cuda_runtime_cu12-12.6.77-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:ba3b56a4f896141e25e19ab287cd71e52a6a0f4b29d0d31609f60e3b4d5219b7", size = 897690, upload-time = "2024-11-20T17:35:30.697Z" },
+    { url = "https://files.pythonhosted.org/packages/f0/62/65c05e161eeddbafeca24dc461f47de550d9fa8a7e04eb213e32b55cfd99/nvidia_cuda_runtime_cu12-12.6.77-py3-none-manylinux2014_x86_64.whl", hash = "sha256:a84d15d5e1da416dd4774cb42edf5e954a3e60cc945698dc1d5be02321c44dc8", size = 897678, upload-time = "2024-10-01T16:57:33.821Z" },
+    { url = "https://files.pythonhosted.org/packages/fa/76/4c80fa138333cc975743fd0687a745fccb30d167f906f13c1c7f9a85e5ea/nvidia_cuda_runtime_cu12-12.6.77-py3-none-win_amd64.whl", hash = "sha256:86c58044c824bf3c173c49a2dbc7a6c8b53cb4e4dca50068be0bf64e9dab3f7f", size = 891773, upload-time = "2024-10-01T17:09:26.362Z" },
+]
+
+[[package]]
+name = "nvidia-cudnn-cu12"
+version = "9.10.2.21"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "nvidia-cublas-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ba/51/e123d997aa098c61d029f76663dedbfb9bc8dcf8c60cbd6adbe42f76d049/nvidia_cudnn_cu12-9.10.2.21-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:949452be657fa16687d0930933f032835951ef0892b37d2d53824d1a84dc97a8", size = 706758467, upload-time = "2025-06-06T21:54:08.597Z" },
+    { url = "https://files.pythonhosted.org/packages/3d/90/0bd6e586701b3a890fd38aa71c387dab4883d619d6e5ad912ccbd05bfd67/nvidia_cudnn_cu12-9.10.2.21-py3-none-win_amd64.whl", hash = "sha256:c6288de7d63e6cf62988f0923f96dc339cea362decb1bf5b3141883392a7d65e", size = 692992268, upload-time = "2025-06-06T21:55:18.114Z" },
 ]
 
 [[package]]
@@ -1166,10 +1330,11 @@ name = "nvidia-cudnn-cu13"
 version = "9.24.0.43"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cublas" },
+    { name = "nvidia-cublas", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/5c/ba/791cffd048fe5b044e620df55267e3e95c0e6e07d50b41e377c03dfc910f/nvidia_cudnn_cu13-9.24.0.43-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:71f181cd810e90f9b6023b01186fe82d13d65f0ec098581ee201d39fad769e4b", size = 553099438, upload-time = "2026-07-02T16:27:42.58Z" },
+    { url = "https://files.pythonhosted.org/packages/31/23/1dd3aa15cc4ab62c8fc88f8049ef137bc44c17892f5577bc80d994941f77/nvidia_cudnn_cu13-9.24.0.43-py3-none-win_amd64.whl", hash = "sha256:67a7273b5cf062f9446fd76cf464351a1c0f66501e6cd78f6675c0d604d8ac87", size = 412314771, upload-time = "2026-07-02T16:31:07.973Z" },
 ]
 
 [[package]]
@@ -1177,10 +1342,24 @@ name = "nvidia-cufft"
 version = "12.0.0.61"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-nvjitlink" },
+    { name = "nvidia-nvjitlink", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a8/2f/7b57e29836ea8714f81e9898409196f47d772d5ddedddf1592eadb8ab743/nvidia_cufft-12.0.0.61-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:6c44f692dce8fd5ffd3e3df134b6cdb9c2f72d99cf40b62c32dde45eea9ddad3", size = 214085489, upload-time = "2025-09-04T08:31:56.044Z" },
+    { url = "https://files.pythonhosted.org/packages/85/b2/f8af21a2ed1beed337a6a02c5a28aeb85441f4d578ec3d529543c775ea4b/nvidia_cufft-12.0.0.61-py3-none-win_amd64.whl", hash = "sha256:2abce5b39d2f5ae12730fb7e5db6696533e36c26e2d3e8fd1750bdd2853364eb", size = 213342123, upload-time = "2025-09-04T08:40:51.145Z" },
+]
+
+[[package]]
+name = "nvidia-cufft-cu12"
+version = "11.3.0.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "nvidia-nvjitlink-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8f/16/73727675941ab8e6ffd86ca3a4b7b47065edcca7a997920b831f8147c99d/nvidia_cufft_cu12-11.3.0.4-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:ccba62eb9cef5559abd5e0d54ceed2d9934030f51163df018532142a8ec533e5", size = 200221632, upload-time = "2024-11-20T17:41:32.357Z" },
+    { url = "https://files.pythonhosted.org/packages/60/de/99ec247a07ea40c969d904fc14f3a356b3e2a704121675b75c366b694ee1/nvidia_cufft_cu12-11.3.0.4-py3-none-manylinux2014_x86_64.whl", hash = "sha256:768160ac89f6f7b459bee747e8d175dbf53619cfe74b2a5636264163138013ca", size = 200221622, upload-time = "2024-10-01T17:03:58.79Z" },
+    { url = "https://files.pythonhosted.org/packages/b4/38/36fd800cec8f6e89b7c1576edaaf8076e69ec631644cdbc1b5f2e2b5a9df/nvidia_cufft_cu12-11.3.0.4-py3-none-win_amd64.whl", hash = "sha256:6048ebddfb90d09d2707efb1fd78d4e3a77cb3ae4dc60e19aab6be0ece2ae464", size = 199356881, upload-time = "2024-10-01T17:13:01.861Z" },
 ]
 
 [[package]]
@@ -1192,11 +1371,30 @@ wheels = [
 ]
 
 [[package]]
+name = "nvidia-cufile-cu12"
+version = "1.11.1.6"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b2/66/cc9876340ac68ae71b15c743ddb13f8b30d5244af344ec8322b449e35426/nvidia_cufile_cu12-1.11.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:cc23469d1c7e52ce6c1d55253273d32c565dd22068647f3aa59b3c6b005bf159", size = 1142103, upload-time = "2024-11-20T17:42:11.83Z" },
+]
+
+[[package]]
 name = "nvidia-curand"
 version = "10.4.0.35"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a5/9f/be0a41ca4a4917abf5cb9ae0daff1a6060cc5de950aec0396de9f3b52bc5/nvidia_curand-10.4.0.35-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:1aee33a5da6e1db083fe2b90082def8915f30f3248d5896bcec36a579d941bfc", size = 59544258, upload-time = "2025-08-04T10:22:03.992Z" },
+    { url = "https://files.pythonhosted.org/packages/99/27/72103153b1ffc00e09fdc40ac970235343dcd1ea8bd762e84d2d73219ffa/nvidia_curand-10.4.0.35-py3-none-win_amd64.whl", hash = "sha256:65b1710aa6961d326b411e314b374290904c5ddf41dc3f766ebc3f1d7d4ca69f", size = 55242481, upload-time = "2025-08-04T10:30:41.831Z" },
+]
+
+[[package]]
+name = "nvidia-curand-cu12"
+version = "10.3.7.77"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/73/1b/44a01c4e70933637c93e6e1a8063d1e998b50213a6b65ac5a9169c47e98e/nvidia_curand_cu12-10.3.7.77-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:a42cd1344297f70b9e39a1e4f467a4e1c10f1da54ff7a85c12197f6c652c8bdf", size = 56279010, upload-time = "2024-11-20T17:42:50.958Z" },
+    { url = "https://files.pythonhosted.org/packages/4a/aa/2c7ff0b5ee02eaef890c0ce7d4f74bc30901871c5e45dee1ae6d0083cd80/nvidia_curand_cu12-10.3.7.77-py3-none-manylinux2014_x86_64.whl", hash = "sha256:99f1a32f1ac2bd134897fc7a203f779303261268a65762a623bf30cc9fe79117", size = 56279000, upload-time = "2024-10-01T17:04:45.274Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/a8/0cd0cec757bd4b4b4ef150fca62ec064db7d08a291dced835a0be7d2c147/nvidia_curand_cu12-10.3.7.77-py3-none-win_amd64.whl", hash = "sha256:6d6d935ffba0f3d439b7cd968192ff068fafd9018dbf1b85b37261b13cfc9905", size = 55783873, upload-time = "2024-10-01T17:13:30.377Z" },
 ]
 
 [[package]]
@@ -1204,12 +1402,28 @@ name = "nvidia-cusolver"
 version = "12.0.4.66"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cublas" },
-    { name = "nvidia-cusparse" },
-    { name = "nvidia-nvjitlink" },
+    { name = "nvidia-cublas", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "nvidia-cusparse", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "nvidia-nvjitlink", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/5f/67/cba3777620cdacb99102da4042883709c41c709f4b6323c10781a9c3aa34/nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:0a759da5dea5c0ea10fd307de75cdeb59e7ea4fcb8add0924859b944babf1112", size = 200941980, upload-time = "2025-09-04T08:33:22.767Z" },
+    { url = "https://files.pythonhosted.org/packages/99/ef/332a0101260ca78a1daef046bf0b06199e8ed4dac1d2aa698289c358169c/nvidia_cusolver-12.0.4.66-py3-none-win_amd64.whl", hash = "sha256:16515bd33a8e76bb54d024cfa068fa68d30e80fc34b9e1090813ea9362e0cb65", size = 193551444, upload-time = "2025-09-04T08:41:46.813Z" },
+]
+
+[[package]]
+name = "nvidia-cusolver-cu12"
+version = "11.7.1.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "nvidia-cublas-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "nvidia-cusparse-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "nvidia-nvjitlink-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f0/6e/c2cf12c9ff8b872e92b4a5740701e51ff17689c4d726fca91875b07f655d/nvidia_cusolver_cu12-11.7.1.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:e9e49843a7707e42022babb9bcfa33c29857a93b88020c4e4434656a655b698c", size = 158229790, upload-time = "2024-11-20T17:43:43.211Z" },
+    { url = "https://files.pythonhosted.org/packages/9f/81/baba53585da791d043c10084cf9553e074548408e04ae884cfe9193bd484/nvidia_cusolver_cu12-11.7.1.2-py3-none-manylinux2014_x86_64.whl", hash = "sha256:6cf28f17f64107a0c4d7802be5ff5537b2130bfc112f25d5a30df227058ca0e6", size = 158229780, upload-time = "2024-10-01T17:05:39.875Z" },
+    { url = "https://files.pythonhosted.org/packages/d4/53/fff50a0808df7113d77e3bbc7c2b7eaed6f57d5eb80fbe93ead2aea1e09a/nvidia_cusolver_cu12-11.7.1.2-py3-none-win_amd64.whl", hash = "sha256:6813f9d8073f555444a8705f3ab0296d3e1cb37a16d694c5fc8b862a0d8706d7", size = 149287877, upload-time = "2024-10-01T17:13:49.804Z" },
 ]
 
 [[package]]
@@ -1217,10 +1431,33 @@ name = "nvidia-cusparse"
 version = "12.6.3.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-nvjitlink" },
+    { name = "nvidia-nvjitlink", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/fa/18/623c77619c31d62efd55302939756966f3ecc8d724a14dab2b75f1508850/nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:2b3c89c88d01ee0e477cb7f82ef60a11a4bcd57b6b87c33f789350b59759360b", size = 145942937, upload-time = "2025-09-04T08:33:58.029Z" },
+    { url = "https://files.pythonhosted.org/packages/02/b0/b043d6f3480f102f885cf87fc3ffd3edcb5e23b855025a50e2ef4d059185/nvidia_cusparse-12.6.3.3-py3-none-win_amd64.whl", hash = "sha256:cbcf42feb737bd7ec15b4c0a63e62351886bd3f975027b8815d7f720a2b5ea79", size = 143783033, upload-time = "2025-09-04T08:42:12.391Z" },
+]
+
+[[package]]
+name = "nvidia-cusparse-cu12"
+version = "12.5.4.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "nvidia-nvjitlink-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/06/1e/b8b7c2f4099a37b96af5c9bb158632ea9e5d9d27d7391d7eb8fc45236674/nvidia_cusparse_cu12-12.5.4.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:7556d9eca156e18184b94947ade0fba5bb47d69cec46bf8660fd2c71a4b48b73", size = 216561367, upload-time = "2024-11-20T17:44:54.824Z" },
+    { url = "https://files.pythonhosted.org/packages/43/ac/64c4316ba163e8217a99680c7605f779accffc6a4bcd0c778c12948d3707/nvidia_cusparse_cu12-12.5.4.2-py3-none-manylinux2014_x86_64.whl", hash = "sha256:23749a6571191a215cb74d1cdbff4a86e7b19f1200c071b3fcf844a5bea23a2f", size = 216561357, upload-time = "2024-10-01T17:06:29.861Z" },
+    { url = "https://files.pythonhosted.org/packages/45/ef/876ad8e4260e1128e6d4aac803d9d51baf3791ebdb4a9b8d9b8db032b4b0/nvidia_cusparse_cu12-12.5.4.2-py3-none-win_amd64.whl", hash = "sha256:4acb8c08855a26d737398cba8fb6f8f5045d93f82612b4cfd84645a2332ccf20", size = 213712630, upload-time = "2024-10-01T17:14:23.779Z" },
+]
+
+[[package]]
+name = "nvidia-cusparselt-cu12"
+version = "0.7.1"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/56/79/12978b96bd44274fe38b5dde5cfb660b1d114f70a65ef962bcbbed99b549/nvidia_cusparselt_cu12-0.7.1-py3-none-manylinux2014_x86_64.whl", hash = "sha256:f1bb701d6b930d5a7cea44c19ceb973311500847f81b634d802b7b539dc55623", size = 287193691, upload-time = "2025-02-26T00:15:44.104Z" },
+    { url = "https://files.pythonhosted.org/packages/2f/d8/a6b0d0d0c2435e9310f3e2bb0d9c9dd4c33daef86aa5f30b3681defd37ea/nvidia_cusparselt_cu12-0.7.1-py3-none-win_amd64.whl", hash = "sha256:f67fbb5831940ec829c9117b7f33807db9f9678dc2a617fbe781cac17b4e1075", size = 271020911, upload-time = "2025-02-26T00:14:47.204Z" },
 ]
 
 [[package]]
@@ -1229,6 +1466,15 @@ version = "0.8.1"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/34/7d/2661f2fb3ac4302f3a246f5fc030213ac60c1fe0bce84f9783dbd831dbb7/nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_x86_64.whl", hash = "sha256:786ce87568c303fadb5afcc7102d454cd3040d75f6f8626f5db460d1871f4dd0", size = 170148586, upload-time = "2025-09-05T18:50:50.248Z" },
+    { url = "https://files.pythonhosted.org/packages/31/83/f3647ce26916c94a6ca4ff1810623e2c405cff2dea6e78d29516b2514df9/nvidia_cusparselt_cu13-0.8.1-py3-none-win_amd64.whl", hash = "sha256:dccbd362f91a7b9024d1f55ee9f548ac065027ff15d8c8b0db889ab3a8f31215", size = 156885108, upload-time = "2025-09-05T18:51:35.958Z" },
+]
+
+[[package]]
+name = "nvidia-nccl-cu12"
+version = "2.29.3"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/31/5a/cac7d231f322b66caa16fd4b136ebc8e4b18b2805811c2d58dc47210cdea/nvidia_nccl_cu12-2.29.3-py3-none-manylinux_2_18_x86_64.whl", hash = "sha256:35ad42e7d5d722a83c36a3a478e281c20a5646383deaf1b9ed1a9ab7d61bed53", size = 289760316, upload-time = "2026-02-03T21:11:37.899Z" },
 ]
 
 [[package]]
@@ -1245,6 +1491,24 @@ version = "13.5.79"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b6/09/fe593f429d7ebd80c48f62c2f15b8d73020dff8323e7894aa6daec09653a/nvidia_nvjitlink-13.5.79-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl", hash = "sha256:a5921ccc7a3b110952e60bfac6b4886d296f526d51c07beeef7e51113651dcf0", size = 47296552, upload-time = "2026-12-07T17:12:23.274Z" },
+    { url = "https://files.pythonhosted.org/packages/8c/e0/386cbba6ed9cf24475c44c4e85275c5e3c07fdc7a398c5dc6468cacadb39/nvidia_nvjitlink-13.5.79-py3-none-win_amd64.whl", hash = "sha256:999db16f69b485ca0ce1c81fbdd28a308137662d8f6585790ab75b49510c83b8", size = 42267627, upload-time = "2026-12-07T17:17:07.146Z" },
+]
+
+[[package]]
+name = "nvidia-nvjitlink-cu12"
+version = "12.9.86"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/46/0c/c75bbfb967457a0b7670b8ad267bfc4fffdf341c074e0a80db06c24ccfd4/nvidia_nvjitlink_cu12-12.9.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl", hash = "sha256:e3f1171dbdc83c5932a45f0f4c99180a70de9bd2718c1ab77d14104f6d7147f9", size = 39748338, upload-time = "2025-06-05T20:10:25.613Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/7e/2eecb277d8a98184d881fb98a738363fd4f14577a4d2d7f8264266e82623/nvidia_nvjitlink_cu12-12.9.86-py3-none-win_amd64.whl", hash = "sha256:cc6fcec260ca843c10e34c936921a1c426b351753587fdd638e8cff7b16bb9db", size = 35584936, upload-time = "2025-06-05T20:16:08.525Z" },
+]
+
+[[package]]
+name = "nvidia-nvshmem-cu12"
+version = "3.4.5"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b5/09/6ea3ea725f82e1e76684f0708bbedd871fc96da89945adeba65c3835a64c/nvidia_nvshmem_cu12-3.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:042f2500f24c021db8a06c5eec2539027d57460e1c1a762055a6554f72c369bd", size = 139103095, upload-time = "2025-09-06T00:32:31.266Z" },
 ]
 
 [[package]]
@@ -1261,6 +1525,17 @@ version = "13.0.85"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c2/f3/d86c845465a2723ad7e1e5c36dcd75ddb82898b3f53be47ebd429fb2fa5d/nvidia_nvtx-13.0.85-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:4936d1d6780fbe68db454f5e72a42ff64d1fd6397df9f363ae786930fd5c1cd4", size = 148047, upload-time = "2025-09-04T08:29:01.761Z" },
+    { url = "https://files.pythonhosted.org/packages/d2/50/0e2220f8620a177de994211186ffc5bfa9f2ce1e1282797f8f90096f9f88/nvidia_nvtx-13.0.85-py3-none-win_amd64.whl", hash = "sha256:d66ea44254dd3c6eacc300047af6e1288d2269dd072b417e0adffbf479e18519", size = 137066, upload-time = "2025-09-04T08:39:25.649Z" },
+]
+
+[[package]]
+name = "nvidia-nvtx-cu12"
+version = "12.6.77"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/56/9a/fff8376f8e3d084cd1530e1ef7b879bb7d6d265620c95c1b322725c694f4/nvidia_nvtx_cu12-12.6.77-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:b90bed3df379fa79afbd21be8e04a0314336b8ae16768b58f2d34cb1d04cd7d2", size = 89276, upload-time = "2024-11-20T17:38:27.621Z" },
+    { url = "https://files.pythonhosted.org/packages/9e/4e/0d0c945463719429b7bd21dece907ad0bde437a2ff12b9b12fee94722ab0/nvidia_nvtx_cu12-12.6.77-py3-none-manylinux2014_x86_64.whl", hash = "sha256:6574241a3ec5fdc9334353ab8c479fe75841dbe8f4532a8fc97ce63503330ba1", size = 89265, upload-time = "2024-10-01T17:00:38.172Z" },
+    { url = "https://files.pythonhosted.org/packages/f7/cd/98a447919d4ed14d407ac82b14b0a0c9c1dbfe81099934b1fc3bfd1e6316/nvidia_nvtx_cu12-12.6.77-py3-none-win_amd64.whl", hash = "sha256:2fb11a4af04a5e6c84073e6404d26588a34afd35379f0855a99797897efa75c0", size = 56434, upload-time = "2024-10-01T17:11:13.124Z" },
 ]
 
 [[package]]
@@ -1299,8 +1574,15 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
     { name = "onnx-weekly" },
-    { name = "torch" },
-    { name = "torchvision" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchvision", version = "0.29.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torchvision", version = "0.29.2", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchvision", version = "0.29.2", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda') or (extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchvision", version = "0.29.2+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/1e/bb/6301c1ea4c8f8859aff60d2d58a038fd68f9cdb507d1c60776d4e3b93b1f/onnx2torch_py313-1.6.0.tar.gz", hash = "sha256:d27b54c7e170f12ad252fe186e6cab8f3cade8ee4e596682acc5a3afddadb753", size = 49594, upload-time = "2025-04-11T03:52:32.88Z" }
 wheels = [
@@ -1581,7 +1863,11 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "einops" },
     { name = "einx", extra = ["torch"] },
-    { name = "torch" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
     { name = "torch-einops-utils" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ab/4a/bd75437e55190a9ec068ff5596a8aa73e0c87770a46f4e1c72e67ab25699/pope_pytorch-0.2.2.tar.gz", hash = "sha256:ecc47b6d891ea0e790a31e63bac4d8ab6bec6b8850f4156e169ab34fe2e417ba", size = 17349, upload-time = "2026-11-29T17:50:47.621Z" }
@@ -1672,9 +1958,16 @@ dependencies = [
     { name = "pytorch-metric-learning" },
     { name = "rich" },
     { name = "safetensors" },
-    { name = "torch" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
     { name = "torch-audiomentations" },
-    { name = "torchaudio" },
+    { name = "torchaudio", version = "2.11.0+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torchaudio", version = "2.11.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchaudio", version = "2.11.1", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda') or (extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchaudio", version = "2.11.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
     { name = "torchcodec" },
     { name = "torchmetrics" },
 ]
@@ -1936,7 +2229,11 @@ dependencies = [
     { name = "lightning-utilities" },
     { name = "packaging" },
     { name = "pyyaml" },
-    { name = "torch" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
     { name = "torchmetrics" },
     { name = "tqdm" },
     { name = "typing-extensions" },
@@ -1952,7 +2249,11 @@ version = "3.0.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
-    { name = "torch" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/32/76/baef187d72acf605997f300e38eca9feda1e311ea9c6f389c3921daad991/pytorch_metric_learning-3.0.5.tar.gz", hash = "sha256:b948ebe5964d95b2439bce9167598b89e3b10c0bc0d119bbb1fb822abaefeab0", size = 70670, upload-time = "2026-12-04T22:33:55.998Z" }
 wheels = [
@@ -1964,7 +2265,11 @@ name = "pytorch-ranger"
 version = "0.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "torch" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/bb/32/9269ee5981995e760c3bf51d6cf7f84a2ce051eca2315753910585bce50d/pytorch_ranger-0.1.1.tar.gz", hash = "sha256:aa7115431cef11b57d7dd7bc86e7302a911dae467f62ec5d0b10e1ff744875db", size = 7865, upload-time = "2020-03-30T07:37:22.194Z" }
 wheels = [
@@ -2067,7 +2372,11 @@ version = "0.6.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "einops" },
-    { name = "torch" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/99/7e/8dbb4a950a99ec2f459ec1eb73818c519b56a1fee8a9a98f7a57460a0d5a/rotary_embedding_torch-0.6.5.tar.gz", hash = "sha256:a3623274c559e0215922edc7cd14068d5a64dea1ca469e1ecd642b293ee8af78", size = 7114, upload-time = "2024-08-20T20:52:44.155Z" }
 wheels = [
@@ -2227,16 +2536,16 @@ sdist = { url = "https://files.pythonhosted.org/packages/3d/a2/d8e0d8fd7abf509ea
 
 [[package]]
 name = "soxr"
-version = "1.1.0"
+version = "1.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ed/11/27cebce4a108f77afea7c80545115536b45e3f11ebfb914f638fdd9ba847/soxr-1.1.0.tar.gz", hash = "sha256:9f228ae21c78fa9359ca98d8a5e8e91f30639e438e574133dace62c5b5309e44", size = 173067, upload-time = "2026-05-03T00:15:18.214Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e4/a7/cd99c520343c2e080704912d1cf3c94afcbc4ff1e7c6f3360b9a0d272641/soxr-1.2.0.tar.gz", hash = "sha256:e48aa895fe907029c83b0c3b3e711514d99fc70caf5cb30e85f932b797fefeef", size = 175870, upload-time = "2026-11-29T11:56:19.488Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/03/dc/200013a74641f8774664bbcd2346c695c05c2e300ea792adcb40a293eed0/soxr-1.1.0-cp312-abi3-macosx_11_0_arm64.whl", hash = "sha256:d6a7ad82b8d5f3fcc04b1d2ca055562b96af571e1d4fa7c6c61d0fb509ac43b4", size = 165457, upload-time = "2026-05-03T00:14:56.007Z" },
-    { url = "https://files.pythonhosted.org/packages/5c/f1/0e55195893228609c9a08c3b13b7a83a46c3a992cd00d3304f0f320cfb07/soxr-1.1.0-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:3b033078e86f3c4a658e5697fac8995764fad9e799563616b630136b613167f1", size = 240413, upload-time = "2026-05-03T00:14:59.363Z" },
-    { url = "https://files.pythonhosted.org/packages/b0/4d/621e4150e4815246ad552d215a8a294a90143fedd19ee442cf82d3b3abc8/soxr-1.1.0-cp312-abi3-win_amd64.whl", hash = "sha256:6ae2a174bffea94e8ead857dad85999d3f49f091774dbad5b046c0417d7092f4", size = 174357, upload-time = "2026-05-03T00:15:00.724Z" },
+    { url = "https://files.pythonhosted.org/packages/e4/03/b7b96dbb2ce76f239601f8d294dc305b581c8dbcd7d2e1c26f29578d9ba0/soxr-1.2.0-cp312-abi3-macosx_11_0_arm64.whl", hash = "sha256:0dd13ee4fae09ab295b93378305b925f1c5fa86b55358a8e08c9362425e4c2c0", size = 174594, upload-time = "2026-11-29T11:55:56.712Z" },
+    { url = "https://files.pythonhosted.org/packages/b9/3a/4de87092847c673cb3b23c3cfb490a701e74f60949f9dd9e9aae2ee11796/soxr-1.2.0-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:51ac141ec3da8a540d6c2117d35e64f17d42f16f97961b7e82334504dbfaf2fb", size = 254541, upload-time = "2026-11-29T11:55:59.136Z" },
+    { url = "https://files.pythonhosted.org/packages/6a/3c/e8860e8079f89ca2b73a89b769bc5b495163ce1a0e3e607a184f1b4c55eb/soxr-1.2.0-cp312-abi3-win_amd64.whl", hash = "sha256:a1e43e0fef9b87e58eddf4b760b0b3d5c23a58e29bf2a16b72f6b0b8880ec02c", size = 394527, upload-time = "2026-11-29T11:56:00.338Z" },
 ]
 
 [[package]]
@@ -2336,22 +2645,47 @@ wheels = [
 [[package]]
 name = "torch"
 version = "2.14.1"
-source = { registry = "https://pypi.org/simple" }
+source = { registry = "https://download.pytorch.org/whl/cpu" }
+resolution-markers = [
+    "platform_machine == 'arm64' and sys_platform == 'darwin'",
+]
 dependencies = [
-    { name = "cuda-bindings", marker = "sys_platform == 'linux'" },
-    { name = "cuda-toolkit", extra = ["cublas", "cudart", "cufft", "cufile", "cupti", "curand", "cusolver", "cusparse", "nvjitlink", "nvrtc", "nvtx"], marker = "sys_platform == 'linux'" },
-    { name = "filelock" },
-    { name = "fsspec" },
-    { name = "jinja2" },
-    { name = "networkx" },
-    { name = "nvidia-cudnn-cu13", marker = "sys_platform == 'linux'" },
-    { name = "nvidia-cusparselt-cu13", marker = "sys_platform == 'linux'" },
-    { name = "nvidia-nccl-cu13", marker = "sys_platform == 'linux'" },
-    { name = "nvidia-nvshmem-cu13", marker = "sys_platform == 'linux'" },
-    { name = "setuptools" },
-    { name = "sympy" },
-    { name = "triton", marker = "sys_platform == 'linux'" },
-    { name = "typing-extensions" },
+    { name = "filelock", marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "fsspec", marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "jinja2", marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "networkx", marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "setuptools", marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "sympy", marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "typing-extensions", marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+]
+wheels = [
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.14.1-cp312-cp312-macosx_14_0_arm64.whl", hash = "sha256:9cf3082d25560efb1eef921871595227c0cf305abb7761ca45b6b988ef6cdd45", upload-time = "2026-09-30T19:50:32Z" },
+]
+
+[[package]]
+name = "torch"
+version = "2.14.1"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "platform_machine == 'x86_64' and sys_platform == 'linux'",
+    "platform_machine == 'AMD64' and sys_platform == 'win32'",
+    "platform_machine == 'arm64' and sys_platform == 'darwin'",
+]
+dependencies = [
+    { name = "cuda-bindings", version = "13.5.1", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "cuda-toolkit", version = "13.0.3.0", source = { registry = "https://pypi.org/simple" }, extra = ["cublas", "cudart", "cufft", "cufile", "cupti", "curand", "cusolver", "cusparse", "nvjitlink", "nvrtc", "nvtx"], marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "filelock", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "fsspec", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "jinja2", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "networkx", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "nvidia-cudnn-cu13", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "nvidia-cusparselt-cu13", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "nvidia-nccl-cu13", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "nvidia-nvshmem-cu13", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "setuptools", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "sympy", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "triton", marker = "(sys_platform == 'linux' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "typing-extensions", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/4b/3c/379349820e9a6e713826de3d0b88f07728541bdcabe2a3afd128871cdc4b/torch-2.14.1-cp312-cp312-macosx_14_0_arm64.whl", hash = "sha256:420dbf314c180ee4b86e9bc00aee5746a7d6e5bacdd7df925af671ed393f0b2e", size = 127307099, upload-time = "2026-09-30T17:44:10.421Z" },
@@ -2360,14 +2694,95 @@ wheels = [
 ]
 
 [[package]]
+name = "torch"
+version = "2.14.1+cpu"
+source = { registry = "https://download.pytorch.org/whl/cpu" }
+resolution-markers = [
+    "platform_machine == 'x86_64' and sys_platform == 'linux'",
+    "platform_machine == 'AMD64' and sys_platform == 'win32'",
+]
+dependencies = [
+    { name = "filelock", marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "fsspec", marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "jinja2", marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "networkx", marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "setuptools", marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "sympy", marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "typing-extensions", marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+]
+wheels = [
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:5a6363570c753812540a05eb82380e329469cbe668643e88111414c12627711f", upload-time = "2026-09-30T19:47:44Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp312-cp312-win_amd64.whl", hash = "sha256:c52adc3bd526ff7fc5bdcc58fc4a76e6214d09951b646ffe5256ebd7ba60cef1", upload-time = "2026-09-30T19:47:50Z" },
+]
+
+[[package]]
+name = "torch"
+version = "2.14.1+cu126"
+source = { registry = "https://download.pytorch.org/whl/cu126" }
+resolution-markers = [
+    "platform_machine == 'x86_64' and sys_platform == 'linux'",
+    "platform_machine == 'AMD64' and sys_platform == 'win32'",
+]
+dependencies = [
+    { name = "cuda-bindings", version = "12.9.11", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "cuda-toolkit", version = "12.6.3", source = { registry = "https://pypi.org/simple" }, extra = ["cublas", "cudart", "cufft", "cufile", "cupti", "curand", "cusolver", "cusparse", "nvrtc", "nvtx"], marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "filelock", marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "fsspec", marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "jinja2", marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "networkx", marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "nvidia-cudnn-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "nvidia-cusparselt-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "nvidia-nccl-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "nvidia-nvjitlink-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "nvidia-nvshmem-cu12", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "setuptools", marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "sympy", marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "triton", marker = "(sys_platform == 'linux' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "typing-extensions", marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+]
+wheels = [
+    { url = "https://download-r2.pytorch.org/whl/cu126/torch-2.14.1%2Bcu126-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:75727245346d8f92224a860bf40c56bd681edcfa0456d01d7dfcb0bf6f0cf86c", upload-time = "2026-09-30T19:57:48Z" },
+    { url = "https://download-r2.pytorch.org/whl/cu126/torch-2.14.1%2Bcu126-cp312-cp312-win_amd64.whl", hash = "sha256:97e3bc87ea74367518b740d912a7f5259c25a3c8115bf5916abee1d53ff115a4", upload-time = "2026-09-30T19:59:05Z" },
+]
+
+[[package]]
+name = "torch"
+version = "2.15.0"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "platform_machine == 'arm64' and sys_platform == 'darwin'",
+]
+dependencies = [
+    { name = "filelock", marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "fsspec", marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "jinja2", marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "networkx", marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "setuptools", marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "sympy", marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "typing-extensions", marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/17/24/7b9b755e8c4dd2395c6a94bab6a4ed8aded1735ff2538bc63cbba8abeddd/torch-2.15.0-cp312-cp312-macosx_14_0_arm64.whl", hash = "sha256:593e5fd0c204284890d1c3dff643be34e549e1d24523e13402510f960d4da438", size = 138558517, upload-time = "2026-10-28T15:16:35.918Z" },
+    { url = "https://files.pythonhosted.org/packages/42/43/612036bf387d34afff1ec77d3aabe0d16776f1727b00b8bc4540fe5472b1/torch-2.15.0-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:6d8c86f4e33a9f12a58149bd9b0d64351632b8eb44479be8ff85e5389932dd79", size = 539172785, upload-time = "2026-10-28T15:17:47.95Z" },
+    { url = "https://files.pythonhosted.org/packages/74/0b/a57c0b58a64b7a197dc40fc464bb96c0de867f95a2b1cbb3ec9e54414fde/torch-2.15.0-cp312-cp312-win_amd64.whl", hash = "sha256:f2bd0a3709a7493a6ef2ac5a654111242a854439f7558f910b6b653b56f7504d", size = 126738207, upload-time = "2026-10-28T15:16:40.586Z" },
+]
+
+[[package]]
 name = "torch-audiomentations"
 version = "0.12.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "julius" },
-    { name = "torch" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
     { name = "torch-pitch-shift" },
-    { name = "torchaudio" },
+    { name = "torchaudio", version = "2.11.0+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torchaudio", version = "2.11.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchaudio", version = "2.11.1", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda') or (extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchaudio", version = "2.11.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/31/8d/2f8fd7e34c75f5ee8de4310c3bd3f22270acd44d1f809e2fe7c12fbf35f8/torch_audiomentations-0.12.0.tar.gz", hash = "sha256:b02d4c5eb86376986a53eb405cca5e34f370ea9284411237508e720c529f7888", size = 52094, upload-time = "2025-01-15T09:07:01.071Z" }
 wheels = [
@@ -2380,7 +2795,11 @@ version = "0.2.10"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "einops" },
-    { name = "torch" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/e1/d8/9afcae118d0058e21906031f19936a5f05d58c9b8225b16838c92b49fd03/torch_einops_utils-0.2.10.tar.gz", hash = "sha256:088cb6c436babc7d1a31f849cb4d0bf98369b09c4d80ba21be2d38485cfa4ebc", size = 56722, upload-time = "2026-11-24T17:38:19.521Z" }
 wheels = [
@@ -2393,7 +2812,11 @@ version = "0.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pytorch-ranger" },
-    { name = "torch" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/18/13/c4c0a206131e978d8ceaa095ad1e3153d7daf48efad207b6057efe3491a2/torch-optimizer-0.3.0.tar.gz", hash = "sha256:b2180629df9d6cd7a2aeabe71fa4a872bba938e8e275965092568cd9931b924c", size = 54409, upload-time = "2021-10-31T03:00:22.084Z" }
 wheels = [
@@ -2407,8 +2830,15 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "packaging" },
     { name = "primepy" },
-    { name = "torch" },
-    { name = "torchaudio" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchaudio", version = "2.11.0+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torchaudio", version = "2.11.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchaudio", version = "2.11.1", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda') or (extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchaudio", version = "2.11.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/79/a6/722a832bca75d5079f6731e005b3d0c2eec7c6c6863d030620952d143d57/torch_pitch_shift-1.2.5.tar.gz", hash = "sha256:6e1c7531f08d0f407a4c55e5ff8385a41355c5c5d27ab7fa08632e51defbd0ed", size = 4725, upload-time = "2024-09-25T19:10:12.922Z" }
 wheels = [
@@ -2417,15 +2847,64 @@ wheels = [
 
 [[package]]
 name = "torchaudio"
+version = "2.11.0+cu126"
+source = { registry = "https://download.pytorch.org/whl/cu126" }
+resolution-markers = [
+    "platform_machine == 'x86_64' and sys_platform == 'linux'",
+    "platform_machine == 'AMD64' and sys_platform == 'win32'",
+]
+wheels = [
+    { url = "https://download-r2.pytorch.org/whl/cu126/torchaudio-2.11.0%2Bcu126-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:fe8ba48c690cacc58087603c4d853580006e3d1c0ebe22c0d75f99a004bc981a", upload-time = "2026-03-23T15:50:21Z" },
+    { url = "https://download-r2.pytorch.org/whl/cu126/torchaudio-2.11.0%2Bcu126-cp312-cp312-win_amd64.whl", hash = "sha256:ca5b7815c6952c79c65dce9a78eb96be8b73a8b291f82ca473812a910cdc9fbc", upload-time = "2026-03-23T15:50:21Z" },
+]
+
+[[package]]
+name = "torchaudio"
+version = "2.11.1"
+source = { registry = "https://download.pytorch.org/whl/cpu" }
+resolution-markers = [
+    "platform_machine == 'arm64' and sys_platform == 'darwin'",
+]
+dependencies = [
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+]
+wheels = [
+    { url = "https://download-r2.pytorch.org/whl/cpu/torchaudio-2.11.1-py3-none-macosx_14_0_arm64.whl", hash = "sha256:917667ab3e357d286b0e2405a33dc538e4344d554b72e1b2b03382a4352ca857", upload-time = "2026-10-28T14:19:39Z" },
+]
+
+[[package]]
+name = "torchaudio"
 version = "2.11.1"
 source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "platform_machine == 'x86_64' and sys_platform == 'linux'",
+    "platform_machine == 'AMD64' and sys_platform == 'win32'",
+    "platform_machine == 'arm64' and sys_platform == 'darwin'",
+]
 dependencies = [
-    { name = "torch" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/95/2a/c2b0f44906f8a4e8d90facdf68bc76bb14e72a0cbb9cc0457ca1c2fcd101/torchaudio-2.11.1-py3-none-macosx_14_0_arm64.whl", hash = "sha256:917667ab3e357d286b0e2405a33dc538e4344d554b72e1b2b03382a4352ca857", size = 699189, upload-time = "2026-10-28T15:21:42.129Z" },
     { url = "https://files.pythonhosted.org/packages/e6/ad/b0bf9bfa9db80acf0ce660e01a67b3b735343ab51ce1410b18d2aaed254c/torchaudio-2.11.1-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:0173b5b51e1368aa88de3cbe4e98508b5e9df4d8d59356c4e1fbc830c96191ef", size = 1816417, upload-time = "2026-10-28T15:21:45.007Z" },
     { url = "https://files.pythonhosted.org/packages/6b/9e/549c9bb2d139fe78c90c9381f9ffbfc87232336df4537a65ea31d51fcdee/torchaudio-2.11.1-py3-none-win_amd64.whl", hash = "sha256:46ea71634d181f797370f046075ea982043c228b38d674fd7d9fc1c855a37b6a", size = 334360, upload-time = "2026-10-28T15:21:40.715Z" },
+]
+
+[[package]]
+name = "torchaudio"
+version = "2.11.1+cpu"
+source = { registry = "https://download.pytorch.org/whl/cpu" }
+resolution-markers = [
+    "platform_machine == 'x86_64' and sys_platform == 'linux'",
+    "platform_machine == 'AMD64' and sys_platform == 'win32'",
+]
+dependencies = [
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+]
+wheels = [
+    { url = "https://download-r2.pytorch.org/whl/cpu/torchaudio-2.11.1%2Bcpu-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:fc050a1aeb556f8a7f5ee01531e6ae9f130aed81452da6d9052d3429e3a68d9e", upload-time = "2026-10-28T14:19:39Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torchaudio-2.11.1%2Bcpu-py3-none-win_amd64.whl", hash = "sha256:225163573057c05095824dcb7955b4bf605cae688add842951cba20d54cc4470", upload-time = "2026-10-28T14:19:39Z" },
 ]
 
 [[package]]
@@ -2446,7 +2925,11 @@ dependencies = [
     { name = "lightning-utilities" },
     { name = "numpy" },
     { name = "packaging" },
-    { name = "torch" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/81/34/39b8b749333db56c0585d7a11fa62a283c087bb1dfc897d69fb8cedbefb1/torchmetrics-1.9.0.tar.gz", hash = "sha256:a488609948600df52d3db4fcdab02e62aab2a85ef34da67037dc3e65b8512faa", size = 581765, upload-time = "2026-03-09T17:41:22.443Z" }
 wheels = [
@@ -2455,17 +2938,75 @@ wheels = [
 
 [[package]]
 name = "torchvision"
+version = "0.29.1+cu126"
+source = { registry = "https://download.pytorch.org/whl/cu126" }
+resolution-markers = [
+    "platform_machine == 'x86_64' and sys_platform == 'linux'",
+    "platform_machine == 'AMD64' and sys_platform == 'win32'",
+]
+dependencies = [
+    { name = "numpy", marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "pillow", marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+]
+wheels = [
+    { url = "https://download-r2.pytorch.org/whl/cu126/torchvision-0.29.1%2Bcu126-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:f846900988cbd64b055886c9ad7e7a44606c5710e8272921062c647f237eae34", upload-time = "2026-09-30T15:46:21Z" },
+    { url = "https://download-r2.pytorch.org/whl/cu126/torchvision-0.29.1%2Bcu126-cp312-cp312-win_amd64.whl", hash = "sha256:ab045bfb0ac014b80afb478190d14c6f7d3b57ade0d1fcd6ffc07414a0266b96", upload-time = "2026-09-30T15:46:21Z" },
+]
+
+[[package]]
+name = "torchvision"
+version = "0.29.2"
+source = { registry = "https://download.pytorch.org/whl/cpu" }
+resolution-markers = [
+    "platform_machine == 'arm64' and sys_platform == 'darwin'",
+]
+dependencies = [
+    { name = "numpy", marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "pillow", marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+]
+wheels = [
+    { url = "https://download-r2.pytorch.org/whl/cpu/torchvision-0.29.2-py3-none-macosx_14_0_arm64.whl", hash = "sha256:d412494ff011f24c884a3cffd33eba1cb45a0299d4e26c1e175113f9d3b3ebc7", upload-time = "2026-10-28T14:18:50Z" },
+]
+
+[[package]]
+name = "torchvision"
 version = "0.29.2"
 source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "platform_machine == 'x86_64' and sys_platform == 'linux'",
+    "platform_machine == 'AMD64' and sys_platform == 'win32'",
+    "platform_machine == 'arm64' and sys_platform == 'darwin'",
+]
 dependencies = [
-    { name = "numpy" },
-    { name = "pillow" },
-    { name = "torch" },
+    { name = "numpy", marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda') or (extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "pillow", marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda') or (extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/60/ec/ce97c46e5322b588b95be388f2c21878d014ca20838478e7aab59edd128a/torchvision-0.29.2-py3-none-macosx_14_0_arm64.whl", hash = "sha256:d412494ff011f24c884a3cffd33eba1cb45a0299d4e26c1e175113f9d3b3ebc7", size = 1823414, upload-time = "2026-10-28T15:21:31.892Z" },
     { url = "https://files.pythonhosted.org/packages/92/74/699d28bed7453dbe40b09d37aab8f6cd75f19a77a77d5ab4588a4f3239e7/torchvision-0.29.2-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:0875f7a23bd298813240f716c56df44ce72ddb45146589442a38edd0e1f59637", size = 7585493, upload-time = "2026-10-28T15:21:34.372Z" },
     { url = "https://files.pythonhosted.org/packages/cf/9a/a728c3af061bff5e0c8a8389b6dfe99646f8290a2f6a5f8fb624a0c15b92/torchvision-0.29.2-py3-none-win_amd64.whl", hash = "sha256:5812c312d4401c3587a045fa4c6228d982ebc4faa9b472275d11afe5852e24f9", size = 1379121, upload-time = "2026-10-28T15:21:30.558Z" },
+]
+
+[[package]]
+name = "torchvision"
+version = "0.29.2+cpu"
+source = { registry = "https://download.pytorch.org/whl/cpu" }
+resolution-markers = [
+    "platform_machine == 'x86_64' and sys_platform == 'linux'",
+    "platform_machine == 'AMD64' and sys_platform == 'win32'",
+]
+dependencies = [
+    { name = "numpy", marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "pillow", marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+]
+wheels = [
+    { url = "https://download-r2.pytorch.org/whl/cpu/torchvision-0.29.2%2Bcpu-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:87631236a47be98ab21301e8cb4fc1cbb9325fe0aa7a022e18d2f894087b68c3", upload-time = "2026-10-28T14:18:50Z" },
+    { url = "https://download-r2.pytorch.org/whl/cpu/torchvision-0.29.2%2Bcpu-py3-none-win_amd64.whl", hash = "sha256:84cb034b4ad99ccfda755270f6a7fff8a1c6694450e29880b99e4a60274e800b", upload-time = "2026-10-28T14:18:50Z" },
 ]
 
 [[package]]
@@ -2517,9 +3058,16 @@ dependencies = [
     { name = "sox" },
     { name = "soxr" },
     { name = "tensorboard" },
-    { name = "torch" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
     { name = "torch-optimizer" },
-    { name = "torchaudio" },
+    { name = "torchaudio", version = "2.11.0+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torchaudio", version = "2.11.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchaudio", version = "2.11.1", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda') or (extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchaudio", version = "2.11.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
     { name = "tqdm" },
 ]
 wheels = [
@@ -2623,10 +3171,20 @@ dependencies = [
     { name = "omegaconf" },
     { name = "pandas" },
     { name = "pyannote-audio" },
-    { name = "torch" },
-    { name = "torchaudio" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda' or (sys_platform == 'linux' or sys_platform == 'win32') and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchaudio", version = "2.11.0+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torchaudio", version = "2.11.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchaudio", version = "2.11.1", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda') or (extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchaudio", version = "2.11.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
     { name = "torchcodec" },
-    { name = "torchvision" },
+    { name = "torchvision", version = "0.29.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torchvision", version = "0.29.2", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchvision", version = "0.29.2", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda') or (extra != 'extra-13-zapada-studio-cpu' and extra != 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchvision", version = "0.29.2+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
     { name = "transformers" },
     { name = "triton", marker = "sys_platform == 'linux'" },
 ]
@@ -2656,11 +3214,11 @@ wheels = [
 
 [[package]]
 name = "yt-dlp"
-version = "2026.11.23"
+version = "2026.12.6"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/c4/5a/1b6b13c8bf553841e7deaf204105dc63d4765aca9143def73a130da228c1/yt_dlp-2026.11.23.tar.gz", hash = "sha256:1db83772a8de7855a2dab551a94d7f617c88629dfdf506531c06b369b47f88a4", size = 3051332, upload-time = "2026-11-23T23:50:02.694Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/14/5d/f6f733e90d147668e330c5570315b1bea85182ee8dd879aa6e93588459d5/yt_dlp-2026.12.6.tar.gz", hash = "sha256:3001cfa50c0f272c708a4c4b309fbfd0548334ae85b09d5488e338d878c62a75", size = 3061476, upload-time = "2026-12-06T01:09:19.517Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/30/1e/f4bf64ca733135e609696c6df77a6c22c6d4909b6e293e4563ae51ea335c/yt_dlp-2026.11.23-py3-none-any.whl", hash = "sha256:e9188e0c559905f7ee05acc1ba0b6fb3f310e7565bf6dea5f62b5300e0775e35", size = 3186416, upload-time = "2026-11-23T23:50:00.052Z" },
+    { url = "https://files.pythonhosted.org/packages/0c/76/fe095c284a3f5e2e58d13e3df86a9b0469685e1807472d23a3e8891b7ded/yt_dlp-2026.12.6-py3-none-any.whl", hash = "sha256:68889fa4cd4a5fc89487cd0c53bb7e33ec1ec8213df249604a6a6bb7adde1992", size = 3194206, upload-time = "2026-12-06T01:09:17.258Z" },
 ]
 
 [package.optional-dependencies]
@@ -2678,11 +3236,11 @@ default = [
 
 [[package]]
 name = "yt-dlp-ejs"
-version = "0.8.0"
+version = "0.9.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/d3/e6/cceb9530e8f4e5940f6f7822d90e9d94f1b85343329a16baaf47bbbb3de1/yt_dlp_ejs-0.8.0.tar.gz", hash = "sha256:d5fa1639f63b5c4af8d932495f60689d5370f1a095782c944f7f62a303eb104e", size = 96571, upload-time = "2026-03-17T22:49:19.299Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/27/96/c5f49d5956321b53527da3081dba59f09b9485916e03208a66456045b734/yt_dlp_ejs-0.9.0.tar.gz", hash = "sha256:2a2c83c142f2db31bb088bbd40eb29ea3cd4740d501d7d4d895a7d29f3582561", size = 48644, upload-time = "2026-12-05T23:06:25.014Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e3/bd/520769863744b669440a924271a6159ddd82ad5ae26b4ac4d4b69e9f8d44/yt_dlp_ejs-0.8.0-py3-none-any.whl", hash = "sha256:79300e5fca7f937a1eeede11f0456862c1b41107ce1d726871e0207424f4bdb4", size = 53443, upload-time = "2026-03-17T22:49:17.736Z" },
+    { url = "https://files.pythonhosted.org/packages/96/5b/283da7401a1450e3da44781dc95c6877ffb66769094e4cccf2a3f5443a66/yt_dlp_ejs-0.9.0-py3-none-any.whl", hash = "sha256:26645e3c6ef8cf9fe1ecd99fbbc56c4e2571ee00d0e405bf042b8ceeed55659b", size = 48415, upload-time = "2026-12-05T23:06:23.648Z" },
 ]
 
 [[package]]
@@ -2708,17 +3266,24 @@ dependencies = [
 
 [package.optional-dependencies]
 cpu = [
-    { name = "torch" },
-    { name = "torchaudio" },
-    { name = "torchvision" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torchaudio", version = "2.11.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchaudio", version = "2.11.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torchvision", version = "0.29.2", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cpu') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchvision", version = "0.29.2+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'extra-13-zapada-studio-cpu' or extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda'" },
 ]
 cuda = [
-    { name = "torch" },
-    { name = "torchaudio" },
-    { name = "torchvision" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torchaudio", version = "2.11.0+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torchaudio", version = "2.11.1", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
+    { name = "torchvision", version = "0.29.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32' or extra == 'extra-13-zapada-studio-cpu') and extra == 'extra-13-zapada-studio-cuda'" },
+    { name = "torchvision", version = "0.29.2", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-13-zapada-studio-cuda') or (extra == 'extra-13-zapada-studio-cpu' and extra == 'extra-13-zapada-studio-cuda')" },
 ]
 engines = [
     { name = "audio-separator" },
+    { name = "audioread" },
     { name = "basic-pitch" },
     { name = "beartype" },
     { name = "beat-this" },
@@ -2734,8 +3299,6 @@ engines = [
     { name = "soundfile" },
     { name = "soxr" },
     { name = "swift-f0" },
-    { name = "torch" },
-    { name = "torchaudio" },
     { name = "transformers" },
     { name = "transkun" },
     { name = "whisperx" },
@@ -2756,19 +3319,17 @@ pitch = [
 ]
 separation = [
     { name = "audio-separator" },
+    { name = "audioread" },
     { name = "beartype" },
     { name = "einops" },
     { name = "pope-pytorch" },
     { name = "pyyaml" },
     { name = "rotary-embedding-torch" },
-    { name = "torch" },
     { name = "transformers" },
 ]
 transkun = [
     { name = "soundfile" },
     { name = "soxr" },
-    { name = "torch" },
-    { name = "torchaudio" },
     { name = "transkun" },
 ]
 yourmt3 = [
@@ -2776,8 +3337,6 @@ yourmt3 = [
     { name = "packaging" },
     { name = "pytorch-lightning" },
     { name = "soundfile" },
-    { name = "torch" },
-    { name = "torchaudio" },
     { name = "transformers" },
 ]
 
@@ -2793,6 +3352,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "audio-separator", marker = "extra == 'separation'", specifier = "==0.49.1" },
+    { name = "audioread", marker = "extra == 'separation'" },
     { name = "basic-pitch", marker = "extra == 'pitch'", specifier = "==0.4.0" },
     { name = "beartype", marker = "extra == 'separation'" },
     { name = "beat-this", marker = "extra == 'omr'", specifier = "==1.1.0" },
@@ -2823,17 +3383,12 @@ requires-dist = [
     { name = "soundfile", marker = "extra == 'yourmt3'", specifier = ">=0.14.0" },
     { name = "soxr", marker = "extra == 'transkun'", specifier = ">=1.1.0" },
     { name = "swift-f0", marker = "extra == 'pitch'", specifier = "==0.3.0" },
-    { name = "torch", marker = "sys_platform == 'darwin' and extra == 'cuda'" },
-    { name = "torch", marker = "sys_platform != 'darwin' and extra == 'cuda'", index = "https://download.pytorch.org/whl/cu126", conflict = { package = "zapada-studio", extra = "cuda" } },
-    { name = "torch", marker = "extra == 'cpu'", index = "https://download.pytorch.org/whl/cpu", conflict = { package = "zapada-studio", extra = "cpu" } },
-    { name = "torch", marker = "extra == 'separation'" },
-    { name = "torch", marker = "extra == 'transkun'" },
-    { name = "torch", marker = "extra == 'yourmt3'" },
+    { name = "torch", marker = "sys_platform == 'darwin' and extra == 'cuda'", specifier = ">=2.14,<2.15" },
+    { name = "torch", marker = "sys_platform != 'darwin' and extra == 'cuda'", specifier = ">=2.14,<2.15", index = "https://download.pytorch.org/whl/cu126", conflict = { package = "zapada-studio", extra = "cuda" } },
+    { name = "torch", marker = "extra == 'cpu'", specifier = ">=2.14,<2.15", index = "https://download.pytorch.org/whl/cpu", conflict = { package = "zapada-studio", extra = "cpu" } },
     { name = "torchaudio", marker = "sys_platform == 'darwin' and extra == 'cuda'" },
     { name = "torchaudio", marker = "sys_platform != 'darwin' and extra == 'cuda'", index = "https://download.pytorch.org/whl/cu126", conflict = { package = "zapada-studio", extra = "cuda" } },
     { name = "torchaudio", marker = "extra == 'cpu'", index = "https://download.pytorch.org/whl/cpu", conflict = { package = "zapada-studio", extra = "cpu" } },
-    { name = "torchaudio", marker = "extra == 'transkun'" },
-    { name = "torchaudio", marker = "extra == 'yourmt3'" },
     { name = "torchvision", marker = "sys_platform == 'darwin' and extra == 'cuda'" },
     { name = "torchvision", marker = "sys_platform != 'darwin' and extra == 'cuda'", index = "https://download.pytorch.org/whl/cu126", conflict = { package = "zapada-studio", extra = "cuda" } },
     { name = "torchvision", marker = "extra == 'cpu'", index = "https://download.pytorch.org/whl/cpu", conflict = { package = "zapada-studio", extra = "cpu" } },

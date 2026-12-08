@@ -114,6 +114,7 @@ CREDITS: tuple[Credit, ...] = (
     _engine("resampy", "https://github.com/bmcfee/resampy", "ISC", "resampy"),
     _engine("setuptools", "https://github.com/pypa/setuptools", "MIT", "setuptools"),
     _engine("audio-separator", "https://github.com/nomadkaraoke/python-audio-separator", "MIT", "audio-separator"),
+    _engine("audioread", "https://github.com/beetbox/audioread", "MIT", "audioread"),
     _engine("Music Source Separation Training (ZFTurbo)", "https://github.com/ZFTurbo/Music-Source-Separation-Training",
             "MIT", "music-source-separation-training",
             note=QT_TRANSLATE_NOOP("Credits", "BS-RoFormer code included in the separation engine")),

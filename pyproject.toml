@@ -31,8 +31,6 @@ dependencies = [
 # con este mismo entorno (el torch y el CUDA se instalan una sola vez).
 transkun = [
     "transkun==2.0.1",
-    "torch",
-    "torchaudio",
     "soundfile>=0.14.0",
     "soxr>=1.1.0",
 ]
@@ -49,8 +47,6 @@ pitch = [
     "setuptools==80.9.0",
 ]
 yourmt3 = [
-    "torch",
-    "torchaudio",
     "pytorch-lightning>=2.6.6",
     "transformers",
     "einops>=0.8.2",
@@ -59,7 +55,8 @@ yourmt3 = [
 ]
 separation = [
     "audio-separator==0.49.1",
-    "torch",
+    # audio-separator lo importa (spec_utils) y no lo declara.
+    "audioread",
     "einops>=0.8.2",
     "beartype",
     "rotary-embedding-torch",
@@ -76,8 +73,8 @@ engines = [
 ]
 # Qué PyTorch: `cuda` el de CUDA 12.6 (Linux y Windows con GPU NVIDIA; comparte cuBLAS y cuDNN con CTranslate2 de
 # faster-whisper), `cpu` el de CPU (sin GPU NVIDIA). En macOS ninguno: el de PyPI usa MPS en Apple Silicon.
-cuda = ["torch", "torchaudio", "torchvision"]
-cpu = ["torch", "torchaudio", "torchvision"]
+cuda = ["torch>=2.14,<2.15", "torchaudio", "torchvision"]
+cpu = ["torch>=2.14,<2.15", "torchaudio", "torchvision"]
 
 [project.scripts]
 zapada-studio = "zapada.cli:main"
@@ -109,10 +106,7 @@ environments = [
 ]
 conflicts = [[{ extra = "cpu" }, { extra = "cuda" }]]
 override-dependencies = [
-    # whisperx fija torch~=2.8; el resto de los motores y CTranslate2 4.9 (faster-whisper) andan con el 2.14 de CUDA 12.
-    "torch>=2.14,<2.15",
-    "torchaudio>=2.11",
-    "torchvision>=0.29",
+    # whisperx fija torchcodec<0.8; con el PyTorch 2.14 hace falta el 0.8 en adelante (ver dependency-metadata).
     "torchcodec>=0.8",
     # Basic Pitch 0.4.0 pide TensorFlow en Linux, pero trae el mismo modelo en ONNX: se usa ONNX Runtime (CPU).
     "tensorflow; sys_platform == 'never'",
@@ -121,6 +115,29 @@ override-dependencies = [
     # YourMT3 pedía numpy 1.26 y transformers 4.45; el vendorizado anda con numpy 2 y transformers 4.57.
     "numpy==2.5.5",
     "transformers>=4.57,<4.58",
+]
+
+# whisperx 3.8.6 fija torch~=2.8, torchaudio~=2.8 y torchvision~=0.23. Un override de torch no recibe el índice de PyTorch
+# (uv lo toma de PyPI), así que se publica su metadata con esos topes relajados: es la misma lista que declara en PyPI.
+[[tool.uv.dependency-metadata]]
+name = "whisperx"
+version = "3.8.6"
+requires-python = ">=3.10,<3.14"
+requires-dist = [
+    "ctranslate2>=4.5.0",
+    "faster-whisper>=1.2.0",
+    "nltk>=3.9.1",
+    "numpy>=2.1.0",
+    "omegaconf>=2.3.0",
+    "pandas>=2.2.3",
+    "pyannote-audio>=4.0.0",
+    "huggingface-hub<1.0.0",
+    "torch>=2.8",
+    "torchaudio>=2.8",
+    "torchvision>=0.23",
+    "torchcodec>=0.6",
+    "transformers>=4.48.0",
+    "triton>=3.3.0; sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
 
 [tool.uv.sources]

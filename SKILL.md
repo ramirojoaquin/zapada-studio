@@ -23,13 +23,13 @@ Contrato de archivos: `docs/formats.md`. Guía de la app y atajos: `docs/app.md`
 
 - Obras con proyecto: `<proyectos>/<Nombre>/` (`Video/`, `Transcripcion/`, opcional `Partitura/`). Obras rápidas: `<rápidas>/<id>/`.
 - Proxies regenerables: la carpeta de proxies (docs/formats.md, "Ubicaciones y configuración").
-- Runtimes aislados: `.venv` (app y pipeline liviano), `engines/transkun/.venv` (torch CUDA, 5,7 GB; sin GPU NVIDIA, `zapada-studio build-transkun-cpu` arma uno de torch CPU de 1,2 GB, ver docs/app.md), `engines/omr/.venv` (music21, beat tracking). Pesos en la carpeta de modelos (ver docs/formats.md, "Ubicaciones y configuración").
+- Un solo entorno de Python (`.venv`, `uv sync --extra engines --extra cuda|cpu`) para la app y todos los motores; cada motor corre en su propio subproceso. Pesos en la carpeta de modelos (ver docs/formats.md, "Ubicaciones y configuración").
 
 ## Tests
 
 ```bash
 PYTHONPATH=src uv run --with pytest pytest tests -q
-engines/omr/.venv/bin/python -m pytest tests/test_omr*.py tests/test_score*.py -q
+.venv/bin/python -m pytest tests/test_omr*.py tests/test_score*.py -q
 ```
 
 ## Límites conocidos

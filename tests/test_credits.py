@@ -16,6 +16,8 @@ from zapada.lyrics.align_models import ALIGN_MODELS
 from zapada.model_downloads import load_models
 
 ENGINES_DIRECTORY = Path(__file__).resolve().parents[1] / "engines"
+PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
+NON_ENGINE_EXTRAS = {"cuda", "cpu", "engines"}
 # Herramientas de desarrollo de los motores: no se distribuyen con la app.
 DEVELOPMENT_PACKAGES = {"pytest"}
 # Constantes de engines/ que nombran un modelo o sus pesos (MIX_MODEL, MODEL_NAME, MEGA_CHECKPOINT_NAME, CHECKPOINT).
@@ -61,11 +63,16 @@ def imported_third_party_modules() -> set[str]:
 
 
 def declared_engine_dependencies() -> set[str]:
+    """Las dependencias de los extras de motores del pyproject raíz (todos menos los que eligen el PyTorch, cuda y cpu,
+    y `engines`, que solo junta a los demás)."""
+    with PYPROJECT.open("rb") as handle:
+        extras = tomllib.load(handle)["project"]["optional-dependencies"]
     dependencies = set()
-    for pyproject in ENGINES_DIRECTORY.glob("*/pyproject.toml"):
-        with pyproject.open("rb") as handle:
-            for requirement in tomllib.load(handle)["project"]["dependencies"]:
-                dependencies.add(re.split(r"[<>=!~;\[ ]", requirement, maxsplit=1)[0])
+    for extra, requirements in extras.items():
+        if extra in NON_ENGINE_EXTRAS:
+            continue
+        for requirement in requirements:
+            dependencies.add(re.split(r"[<>=!~;\[ ]", requirement, maxsplit=1)[0])
     return dependencies - DEVELOPMENT_PACKAGES
 
 
