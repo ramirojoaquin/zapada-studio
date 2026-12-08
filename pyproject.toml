@@ -5,6 +5,8 @@ build-backend = "hatchling.build"
 [project]
 name = "zapada-studio"
 version = "0.1.0"
+description = "Sacar temas de oído desde videos, audios, MIDI y partituras"
+readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 authors = [{ name = "Ramiro Gómez Massetti" }]
@@ -25,6 +27,10 @@ dependencies = [
     "verovio==6.4.1",
     "yt-dlp[default]>=2026.11.23",
 ]
+
+[project.urls]
+Homepage = "https://github.com/ramirojoaquin/zapada-studio"
+Issues = "https://github.com/ramirojoaquin/zapada-studio/issues"
 
 [project.optional-dependencies]
 # Un extra por motor, para instalar solo lo que se usa; `engines` los trae todos. Cada motor corre en su propio subproceso
