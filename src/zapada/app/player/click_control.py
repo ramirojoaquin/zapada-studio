@@ -1,0 +1,115 @@
+"""El clic y la cuenta previa desde el controlador del reproductor: ajustes, grilla de pulsos y la espera de la
+cuenta antes de soltar el video. El sonido lo hace el proceso del mezclador (zapada.audio.click), así que el clic
+necesita la mezcla de pistas cargada: sin pistas separadas no hay clic."""
+from __future__ import annotations
+
+from dataclasses import replace
+
+from PySide6.QtCore import QT_TRANSLATE_NOOP
+
+from zapada.audio.click import MAX_COUNT_IN_BARS, ClickGrid, ClickSettings
+
+PERCENT = 100.0
+
+
+class ClickControlMixin:
+    """El clic de PlayerController."""
+
+    def click_settings(self) -> ClickSettings:
+        return self._click_settings
+
+    def has_click_grid(self) -> bool:
+        return self._click_grid is not None and len(self._click_grid) > 0
+
+    def can_click(self) -> bool:
+        """El clic suena si hay pistas separadas cargadas y de dónde sacar el pulso."""
+        return self._is_mix_loaded and self.has_recording and self.has_click_grid()
+
+    def is_click_wanted(self) -> bool:
+        """El clic o la cuenta previa están pedidos y se pueden tocar: el mezclador pasa a ser el reloj."""
+        settings = self._click_settings
+        return (settings.is_enabled or settings.count_in_bars > 0) and self.can_click()
+
+    def is_counting_in(self) -> bool:
+        return self._is_counting_in
+
+    def set_click_grid(self, grid: ClickGrid | None) -> None:
+        self._click_grid = grid
+        self._send_click_grid()
+        self._update_mix_engine()
+        self.click_changed.emit()
+
+    def set_click_settings(self, settings: ClickSettings) -> None:
+        """Aplica los ajustes completos (al abrir una obra); los de a uno pasan por los métodos `set_click_*`."""
+        self._click_settings = settings
+        self._send_click_settings()
+        self._update_mix_engine()
+        self.click_changed.emit()
+
+    def set_click_enabled(self, is_enabled: bool) -> None:
+        self.set_click_settings(replace(self._click_settings, is_enabled=is_enabled))
+
+    def set_click_volume(self, percent: int) -> None:
+        self.set_click_settings(replace(self._click_settings, volume_percent=max(0, min(100, percent))))
+
+    def set_click_muted(self, is_muted: bool) -> None:
+        self.set_click_settings(replace(self._click_settings, is_muted=is_muted))
+
+    def set_count_in_bars(self, bars: int) -> None:
+        self.set_click_settings(replace(self._click_settings, count_in_bars=max(0, min(MAX_COUNT_IN_BARS, bars))))
+
+    def set_click_bpm(self, bpm: float | None) -> None:
+        self.set_click_settings(replace(self._click_settings, bpm=bpm))
+
+    def _send_click_grid(self) -> None:
+        if not self._is_mix_loaded:
+            return
+        grid = self._click_grid
+        if grid is None or len(grid) == 0:
+            self.track_mixer.send("click_grid", None)
+        else:
+            self.track_mixer.send("click_grid", grid.times.tolist(), grid.is_accent.tolist())
+
+    def _send_click_settings(self) -> None:
+        if not self._is_mix_loaded:
+            return
+        settings = self._click_settings
+        amplitude = 0.0 if settings.is_muted else settings.volume_percent / PERCENT
+        self.track_mixer.send("click", settings.is_enabled, amplitude)
+
+    def _send_click_state(self) -> None:
+        self._send_click_grid()
+        self._send_click_settings()
+
+    def _begin_count_in(self) -> bool:
+        """Con la cuenta previa pedida, el video espera pausado y el mezclador cuenta y sigue solo."""
+        bars = self._click_settings.count_in_bars
+        if not (self.is_mix_sounding and bars > 0 and self.can_click()) or self._is_counting_in:
+            return False
+        self._is_counting_in = True
+        self.track_mixer.send("seek", self.clock.now(), False)
+        self.track_mixer.send("count_in", bars)
+        self.click_changed.emit()
+        return True
+
+    def _cancel_count_in(self) -> None:
+        if not self._is_counting_in:
+            return
+        self._is_counting_in = False
+        self.track_mixer.send("play", False)
+        self.click_changed.emit()
+
+    def _forget_count_in(self) -> None:
+        """La mezcla dejó de sonar o falló: la cuenta ya no va a terminar sola."""
+        if self._is_counting_in:
+            self._is_counting_in = False
+            self.click_changed.emit()
+
+    def _on_counted_in(self) -> None:
+        """Terminó la cuenta: el mezclador ya suena y el video arranca con él (sin reiniciar la mezcla)."""
+        if not self._is_counting_in:
+            return
+        self._is_counting_in = False
+        self._is_mix_started_by_count_in = True
+        self._run(QT_TRANSLATE_NOOP("Player", "play"), lambda: setattr(self.player, "pause", False))
+        self.click_changed.emit()

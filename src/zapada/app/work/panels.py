@@ -4,6 +4,7 @@ from __future__ import annotations
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import (
     QFormLayout,
+    QFrame,
     QHBoxLayout,
     QInputDialog,
     QLabel,
@@ -11,6 +12,7 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QSlider,
     QSpinBox,
     QStackedLayout,
@@ -304,6 +306,11 @@ class LoopsPanel(QWidget):
             self.document.delete_loop(loop_id)
 
 
+# Alto que la barra lateral deja ver de la práctica sin desplazarse: lo que sigue (modo espera, clic, historial) se
+# desplaza, así sumar secciones no agranda la ventana.
+PRACTICE_VISIBLE_HEIGHT = 480
+
+
 class PracticePanel(QWidget):
     def __init__(self, controller: PlayerController, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -332,7 +339,8 @@ class PracticePanel(QWidget):
         form.addRow(make_label(lambda: self.tr("Starting speed")), self.start_spin)
         form.addRow(make_label(lambda: self.tr("Increase each time")), self.step_spin)
         form.addRow(make_label(lambda: self.tr("Repetitions per step")), self.repetitions_spin)
-        layout = panel_layout(self)
+        content = QWidget()
+        layout = panel_layout(content)
         layout.addWidget(make_caption(
             lambda: self.tr("Speed goes up one step every N passes of the loop until it reaches 100 %.")
         ))
@@ -341,6 +349,17 @@ class PracticePanel(QWidget):
         layout.addWidget(self.status_label)
         layout.addStretch(1)
         self._layout = layout
+        self.scroll = QScrollArea()
+        self.scroll.setObjectName("TaskScroll")
+        content.setObjectName("TaskRows")
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.scroll.setWidget(content)
+        self.scroll.setMinimumHeight(PRACTICE_VISIBLE_HEIGHT)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(self.scroll)
         self.toggle_button.clicked.connect(self.toggle)
         controller.practice_changed.connect(self.refresh)
         controller.loop_changed.connect(lambda _a, _b: self.refresh())

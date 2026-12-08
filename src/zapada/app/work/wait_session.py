@@ -11,13 +11,23 @@ from PySide6.QtCore import QObject, QTimer, Signal
 from zapada.app.player.controller import PlayerController
 from zapada.app.viewers.piano.keyboard import FEEDBACK_CORRECT, FEEDBACK_WRONG, HandNoteIndex
 from zapada.app.work.key_lights import DEFAULT_GUIDE_CHANNEL, KeyLightScheduler, guide_wire_channel
-from zapada.app.work.wait_mode import AccompanimentScheduler, HandChoice, PressKind, Stats, WaitTracker, build_chords
+from zapada.app.work.wait_mode import (
+    DEFAULT_TOLERANCE_SECONDS,
+    AccompanimentScheduler,
+    HandChoice,
+    PressKind,
+    Stats,
+    WaitTracker,
+    build_chords,
+)
 from zapada.audio.midi_io import AUTO_PORT, NO_PORT, MidiBackend, MidiIO, NoteEvent, RtMidiBackend
 from zapada.errors import CodedError, ErrorInfo
 
 PORT_POLL_INTERVAL_MS = 1500
 FEEDBACK_INTERVAL_MS = 50
 FEEDBACK_HOLD_SECONDS = 0.25
+MILLISECONDS = 1000.0
+DEFAULT_TOLERANCE_MS = round(DEFAULT_TOLERANCE_SECONDS * MILLISECONDS)
 WAIT_INPUT_OWNER = "wait"  # nombre con el que el modo de espera pide el MIDI al servicio
 LIGHTS_INPUT_OWNER = "lights"  # y el de las teclas iluminadas, que solo necesitan la salida
 
@@ -136,6 +146,8 @@ class WaitSession(QObject):
     stats_changed = Signal()
     feedback_changed = Signal(object, object)
     pass_completed = Signal(object)
+    tolerance_changed = Signal()
+    tolerance_edited = Signal(object)  # milisegundos elegidos por la persona; None, volvió al valor por omisión
 
     def __init__(self, controller: PlayerController, midi: MidiService, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -147,6 +159,8 @@ class WaitSession(QObject):
         self.is_enabled = False
         self.is_lighting = False
         self.guide_channel = DEFAULT_GUIDE_CHANNEL
+        self.default_tolerance_ms = DEFAULT_TOLERANCE_MS  # el de los ajustes cuando el tramo no es un loop guardado
+        self.find_loop_tolerance: Callable[[float | None, float | None], int | None] = lambda _start, _end: None
         self._scheduler: AccompanimentScheduler | None = None
         self._lights: KeyLightScheduler | None = None
         self._pressed: dict[int, tuple[int, float | None]] = {}
@@ -209,6 +223,24 @@ class WaitSession(QObject):
         self.guide_channel = channel
         self.on_tick()
         self.state_changed.emit()
+    def tolerance_ms(self) -> int:
+        return round(self.tracker.tolerance_seconds * MILLISECONDS)
+
+    def apply_tolerance(self) -> None:
+        """Pone la tolerancia del loop guardado que coincide con el tramo A-B o, si no hay, la de por omisión."""
+        saved = self.find_loop_tolerance(self.controller.loop_start, self.controller.loop_end)
+        self.tracker.set_tolerance((saved if saved is not None else self.default_tolerance_ms) / MILLISECONDS)
+        self.tolerance_changed.emit()
+
+    def edit_tolerance(self, milliseconds: int | None) -> None:
+        """La persona cambió la tolerancia (None: volvió al valor por omisión); se guarda en el loop o en los ajustes."""
+        self.tracker.set_tolerance((DEFAULT_TOLERANCE_MS if milliseconds is None else milliseconds) / MILLISECONDS)
+        self.tolerance_edited.emit(milliseconds)
+        self.tolerance_changed.emit()
+
+    def streak(self) -> tuple[int, int]:
+        """Racha actual y mejor racha de acordes bien tocados."""
+        return self.tracker.streak, self.tracker.best_streak
 
     def set_hand_choice(self, choice: HandChoice) -> None:
         self.hand_choice = choice
@@ -269,6 +301,7 @@ class WaitSession(QObject):
         return self.tracker.stats
 
     def _on_loop_changed(self, start: float | None, end: float | None) -> None:
+        self.apply_tolerance()
         if not self.is_enabled:
             return
         self.tracker.set_bounds((start, end) if start is not None and end is not None else None)
@@ -324,7 +357,7 @@ class WaitSession(QObject):
                 code, _released = self._pressed[event.pitch]
                 self._pressed[event.pitch] = (code, time.monotonic())
             return
-        result = self.tracker.press(event.pitch)
+        result = self.tracker.press(event.pitch, time.monotonic())
         code = FEEDBACK_WRONG if result.kind == PressKind.WRONG else FEEDBACK_CORRECT
         self._pressed[event.pitch] = (code, None)
         if result.kind != PressKind.IDLE:

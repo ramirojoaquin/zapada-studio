@@ -4,8 +4,8 @@ esperaba el GIL detrás del repintado de Qt y vaciaba el buffer). Sin Qt.
 
 La app manda órdenes por un Pipe de multiprocessing (tuplas: cargar las pistas de una obra, cambiar el juego de pistas
 sin cortar (una unidad curada recuperada o sacada), ganancias, velocidad y altura, loop, volumen, saltar, retener,
-reproducir, cambiar al proxy de Optimizar, abrir y cerrar la salida) y recibe
-respuestas: cargada, falló, salida abierta o cerrada, y unas 30 veces por segundo mientras suena la posición que se
+reproducir, cambiar al proxy de Optimizar, la grilla y los ajustes del clic, la cuenta previa, abrir y cerrar la salida)
+y recibe respuestas: cargada, falló, salida abierta o cerrada, cuenta previa terminada y unas 30 veces por segundo mientras suena la posición que se
 oye (en segundos de la obra, con su instante monotónico, que es el mismo en los dos procesos) y el nivel de cada pista y de la salida, por canal (izquierdo, derecho).
 Si la app muere, el proceso lo nota por el Pipe cerrado o por os.getppid()."""
 from __future__ import annotations
@@ -17,8 +17,11 @@ from collections.abc import Callable
 from multiprocessing.connection import Connection
 from pathlib import Path
 
+import numpy as np
+
 from zapada.app.player.mix_output import MixOutput, open_output_stream
 from zapada.audio.audio_output import limit_realtime_cpu
+from zapada.audio.click import ClickGrid
 from zapada.audio.mix_pipeline import MixPipeline, ProxyPipeline
 from zapada.audio.track_mix import open_sources, track_levels
 from zapada.errors import CodedError
@@ -46,6 +49,7 @@ class MixHost:
         self._audio = (1.0, 0, False)
         self._loop: tuple[float | None, float | None] = (None, None)
         self._proxy: tuple[str, float] | None = None
+        self._click_grid: ClickGrid | None = None
         self._last_report = 0.0
 
     def handle(self, command: tuple) -> tuple | None:
@@ -54,7 +58,8 @@ class MixHost:
             "load": self._load, "unload": self._unload, "sources": self._set_sources, "gains": self._set_gains,
             "audio": self._set_audio,
             "loop": self._set_loop, "master": self._set_master, "seek": self._seek, "hold": self._hold,
-            "play": self._play, "proxy": self._set_proxy, "open": self._open_output, "close": self._close_output,
+            "play": self._play, "proxy": self._set_proxy,
+            "click_grid": self._set_click_grid, "click": self._set_click, "count_in": self._count_in, "open": self._open_output, "close": self._close_output,
         }
         if name not in handlers:
             raise ValueError(f"Orden desconocida para el mezclador: {name}")
@@ -89,6 +94,7 @@ class MixHost:
             return ("failed", error.info)
         self._total_frames = pipeline.total_frames
         self.output = MixOutput(pipeline, stream_factory=self._stream_factory)
+        self.output.click.set_grid(self._click_grid)
         return ("loaded", self._total_frames / sample_rate)
 
     def _unload(self) -> None:
@@ -134,6 +140,7 @@ class MixHost:
 
     def _set_loop(self, start: float | None, end: float | None) -> None:
         self._loop = (start, end)
+        self.output.click.set_loop(start, end)
         self.output.call(lambda pipeline: pipeline.set_loop(self._frame(start), self._frame(end)))
 
     def _set_master(self, amplitude: float) -> None:
@@ -147,6 +154,20 @@ class MixHost:
 
     def _play(self, is_playing: bool) -> None:
         self.output.set_playing(is_playing)
+
+    def _set_click_grid(self, times: list[float] | None, accents: list[bool] | None = None) -> None:
+        """La grilla de pulsos de la obra (segundos y primer tiempo de cada compás); None la quita."""
+        self._click_grid = None if not times else ClickGrid(np.asarray(times, dtype=np.float64),
+                                                            np.asarray(accents, dtype=bool))
+        self.output.click.set_grid(self._click_grid)
+
+    def _set_click(self, is_enabled: bool, amplitude: float) -> None:
+        self.output.click.is_enabled = is_enabled
+        self.output.click.gain = max(0.0, float(amplitude))
+
+    def _count_in(self, bars: int) -> None:
+        """Reproduce con `bars` compases de cuenta previa; al terminar la reproducción sigue y se avisa."""
+        self.output.begin_count_in(bars)
 
     def _set_proxy(self, path: str | None, proxy_speed: float) -> tuple | None:
         """Pasa al proxy (path) o vuelve a la mezcla en vivo (None), desde la posición que suena."""
@@ -184,6 +205,8 @@ class MixHost:
         if self.output is None:
             return None
         self._close_retired(self.output)
+        if self.output.take_count_in_done():
+            return ("counted_in",)
         if not self.output.is_open or not self.output.is_sounding():
             return None
         if now - self._last_report < REPORT_INTERVAL_SECONDS:

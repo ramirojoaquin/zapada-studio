@@ -1,7 +1,7 @@
 """Controles del modo de espera dentro del panel de práctica: activar, mano, estadísticas, resumen y reinicio."""
 from __future__ import annotations
 
-from PySide6.QtWidgets import QComboBox, QFormLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QComboBox, QFormLayout, QLabel, QSpinBox, QVBoxLayout, QWidget
 
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
@@ -9,8 +9,8 @@ from zapada.app.ui.live_text import bind_call, bind_tooltip, on_language_change
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
 from zapada.app.work.panels import make_button, make_caption, make_label
-from zapada.app.work.wait_mode import HandChoice, Stats
-from zapada.app.work.wait_session import WaitSession
+from zapada.app.work.wait_mode import MAX_TOLERANCE_SECONDS, MIN_TOLERANCE_SECONDS, HandChoice, Stats
+from zapada.app.work.wait_session import DEFAULT_TOLERANCE_MS, MILLISECONDS, WaitSession
 
 
 class WaitPanel(QWidget):
@@ -21,6 +21,10 @@ class WaitPanel(QWidget):
         self.hand_combo = QComboBox()
         for choice in HandChoice:
             self.hand_combo.addItem("", choice)
+        self.tolerance_spin = QSpinBox()
+        self.tolerance_spin.setRange(round(MIN_TOLERANCE_SECONDS * MILLISECONDS), round(MAX_TOLERANCE_SECONDS * MILLISECONDS))
+        self.tolerance_spin.setSuffix(" ms")
+        self.tolerance_spin.setValue(DEFAULT_TOLERANCE_MS)
         self.status_label = make_caption("", "Muted")
         self.stats_label = make_caption("", "Muted")
         self.summary_label = make_caption("", "Muted")
@@ -38,6 +42,7 @@ class WaitPanel(QWidget):
         form = QFormLayout()
         form.setSpacing(theme.SPACE_2)
         form.addRow(make_label(lambda: self.tr("Hand to practice")), self.hand_combo)
+        form.addRow(make_label(lambda: self.tr("Tolerance")), self.tolerance_spin)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, theme.SPACE_3, 0, 0)
         layout.setSpacing(theme.SPACE_2)
@@ -56,6 +61,11 @@ class WaitPanel(QWidget):
         layout.addWidget(self.lights_status)
         bind_tooltip(self.toggle_button, lambda: self.tr("Stop at each chord until you play it (W)."))
         self.toggle_button.clicked.connect(self.toggle)
+        bind_tooltip(self.tolerance_spin, lambda: self.tr(
+            "How far apart the notes of a chord may be to count as well played. Saved with the loop that is set."))
+        enable_reset_on_right_click(self.tolerance_spin, lambda: session.edit_tolerance(None), f"{DEFAULT_TOLERANCE_MS} ms")
+        self.tolerance_spin.valueChanged.connect(self._on_tolerance_changed)
+        session.tolerance_changed.connect(self._show_tolerance)
         self.hand_combo.currentIndexChanged.connect(self._on_hand_changed)
         self.reset_button.clicked.connect(self._reset)
         self.lights_button.toggled.connect(session.set_lights_enabled)
@@ -85,6 +95,15 @@ class WaitPanel(QWidget):
         if choice is not None and choice != self.session.hand_choice:
             self.session.set_hand_choice(choice)
 
+    def _on_tolerance_changed(self, milliseconds: int) -> None:
+        if milliseconds != self.session.tolerance_ms():
+            self.session.edit_tolerance(milliseconds)
+
+    def _show_tolerance(self) -> None:
+        self.tolerance_spin.blockSignals(True)
+        self.tolerance_spin.setValue(self.session.tolerance_ms())
+        self.tolerance_spin.blockSignals(False)
+
     def _reset(self) -> None:
         self._summary = ""
         self.session.reset_stats()
@@ -102,6 +121,15 @@ class WaitPanel(QWidget):
                     hand=name, hits=item.hits, wrong=item.wrong, accuracy=round(item.accuracy or 0)))
         return "  ·  ".join(parts) if parts else self.tr("nothing played yet")
 
+    def _score_line(self, stats: Stats) -> str:
+        total = stats.total()
+        if not total.chords_total:
+            return ""
+        current, best = self.session.streak()
+        return self.tr("Chords: {ok} of {total} well played ({accuracy} %)  ·  streak {current} (best {best})").format(
+            ok=total.chords_ok, total=total.chords_total, accuracy=round(total.chord_accuracy or 0), current=current,
+            best=best)
+
     def refresh(self) -> None:
         session = self.session
         self.toggle_button.setText(self.tr("Stop wait mode  (W)") if session.is_enabled else self.tr("Start wait mode  (W)"))
@@ -115,7 +143,8 @@ class WaitPanel(QWidget):
             name = session.midi.input_name()
             self.status_label.setText(self.tr("Keyboard: {port}").format(port=name) if name
                                       else self.tr("No MIDI keyboard connected."))
-        self.stats_label.setText(self._stats_line(session.stats()) if session.is_enabled else "")
+        stats_text = "\n".join(line for line in (self._stats_line(session.stats()), self._score_line(session.stats())) if line)
+        self.stats_label.setText(stats_text if session.is_enabled else "")
         self.summary_label.setText(self._summary if session.is_enabled else "")
         errors = session.midi.errors() if session.is_enabled else []
         self.error_label.setText("\n".join(error_text(error) for error in errors))

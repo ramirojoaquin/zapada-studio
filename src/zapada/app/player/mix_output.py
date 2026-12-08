@@ -20,6 +20,7 @@ from collections.abc import Callable
 import numpy as np
 
 from zapada.audio.audio_output import NORMAL_SCHEDULING, make_thread_realtime
+from zapada.audio.click import ClickTrack
 from zapada.errors import CodedError
 
 logger = logging.getLogger(__name__)
@@ -110,6 +111,8 @@ class MixOutput:
         self._retired: list = []
         self._gain = 1.0
         self._target_gain = 1.0
+        self.click = ClickTrack(pipeline.sample_rate)
+        self._is_count_in_done = False
         self._master_peaks = np.zeros(OUTPUT_CHANNELS, dtype=np.float32)
         # Ancla de lo que se oye: (muestra de la obra, instante monotónico en que suena, velocidad). La primera es la
         # del arranque tras el último corte: antes de ese instante todavía no suena nada nuevo.
@@ -191,6 +194,7 @@ class MixOutput:
         def apply() -> None:
             self._pipeline.seek(frame)
             self._is_holding = is_holding
+            self.click.reset()
 
         self._interrupt(apply)
 
@@ -213,7 +217,29 @@ class MixOutput:
         if is_playing:
             self._resume(lambda: setattr(self, "_is_playing", True))
         else:
-            self._interrupt(lambda: setattr(self, "_is_playing", False))
+            self._interrupt(self._stop_playing)
+
+    def _stop_playing(self) -> None:
+        self._is_playing = False
+        self.click.cancel_count_in()
+
+    def begin_count_in(self, bars: int) -> None:
+        """Empieza a sonar con `bars` compases de cuenta previa: el clic marca el pulso de la obra a la velocidad
+        actual y, al terminar, la reproducción sigue sola (`take_count_in_done` lo avisa). Sin grilla de pulsos no hay
+        cuenta y la reproducción arranca en el acto."""
+        def apply() -> None:
+            self._is_playing = True
+            is_counting = self.click.start_count_in(
+                bars, self._pipeline.media_frame() / self._pipeline.sample_rate, self._pipeline.speed)
+            self._is_count_in_done = not is_counting
+
+        self._resume(apply)
+
+    def take_count_in_done(self) -> bool:
+        """Si terminó (o no hubo) la cuenta previa desde la última consulta."""
+        with self._lock:
+            is_done, self._is_count_in_done = self._is_count_in_done, False
+        return is_done
 
     def set_pipeline(self, pipeline) -> None:
         """Cambia de pipeline (la mezcla en vivo o el proxy) en el acto: las órdenes que siguen ya van al nuevo. Con la
@@ -293,16 +319,21 @@ class MixOutput:
             for action in self._pending:
                 action()
             self._pending.clear()
-            if self.is_sounding() and written < frame_count:
+            if self._is_playing and not self._is_holding and self.click.is_counting_in():
+                written += self.click.render_count_in(out, written)
+                self._is_count_in_done = not self.click.is_counting_in()
+            if self.is_sounding() and written < frame_count and not self.click.is_counting_in():
                 start_at = heard_at + written / self._pipeline.sample_rate
                 frame = self._pipeline.media_frame()
                 if is_restart:
                     self._first_heard = (frame, start_at)
                 self._heard = (frame, start_at, self._pipeline.speed)
                 envelope = np.linspace(self._gain, self._target_gain, frame_count - written, dtype=np.float32)
+                position = self._pipeline.media_frame() / self._pipeline.sample_rate
                 out[:, written:] = self._pipeline.read(frame_count - written) * envelope
                 self._gain = self._target_gain
                 self._was_sounding = True
+                self.click.render(out, position, self._pipeline.speed, written)
                 np.maximum(self._master_peaks, np.abs(out).max(axis=1), out=self._master_peaks)
             else:
                 self._was_sounding = False

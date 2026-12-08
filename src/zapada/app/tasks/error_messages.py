@@ -173,6 +173,10 @@ MESSAGES: dict[str, Callable[[], str]] = {
         "Errors", "The markers file has an unsupported version ({version})"),
     "markers-unreadable": lambda: translate("Errors", "Could not read the markers in {path}"),
     "markers-unsaveable": lambda: translate("Errors", "Could not save the markers in {path}"),
+    "practice-version-unsupported": lambda: translate(
+        "Errors", "The practice history has an unsupported version ({version})"),
+    "practice-unreadable": lambda: translate("Errors", "Could not read the practice history in {path}"),
+    "practice-unsaveable": lambda: translate("Errors", "Could not save the practice history in {path}"),
     "tempo-map-unreadable": lambda: translate("Errors", "Could not read the tempo map {path}"),
     "write-midi-failed": lambda: translate("Errors", "Transkun could not write the MIDI file"),
     "step-not-run": lambda: translate("Errors", "Not run: a step it needs failed"),

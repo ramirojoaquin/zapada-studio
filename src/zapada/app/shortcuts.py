@@ -78,6 +78,8 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
           "ph.lightbulb", True),
     _spec("toggle_fingering", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Piano fingering: on or off"), (),
           "ph.hand-pointing", True),
+    _spec("toggle_click", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Metronome click: on or off"), ("Shift+K",), "ph.music-notes"),
+    _spec("cycle_count_in", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Count-in: off, 1 bar, 2 bars"), (), "ph.timer"),
     _spec("toggle_play_along", TRACKS, QT_TRANSLATE_NOOP("Shortcuts", "Play along: on or off"), ("Y",), "ph.hand",
           True),
     _spec("show_play_along", TRACKS, QT_TRANSLATE_NOOP("Shortcuts", "Choose my part for Play along"), (),
