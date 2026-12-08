@@ -62,7 +62,7 @@ def find_sounding_notes(index: HandNoteIndex, seconds: float, is_transcribed: bo
     if len(positions) == 0:
         return ()
     keep = _keep_audible(index, positions, is_transcribed)
-    pairs = zip(index.pitches[positions][keep].tolist(), index.hands[positions][keep].tolist())
+    pairs = zip(index.pitches[positions][keep].tolist(), index.hands[positions][keep].tolist(), strict=True)
     return tuple(sorted(set(pairs)))
 
 
@@ -98,6 +98,6 @@ def find_held_notes(index: HandNoteIndex, spans: Sequence[tuple[float, float]], 
     keep = _keep_audible(index, positions, is_transcribed)
     sounding = {pitch for pitch, _hand in find_sounding_notes(index, seconds, is_transcribed, minimum_seconds)}
     pairs = {(pitch, hand) for pitch, hand in zip(index.pitches[positions][keep].tolist(),
-                                                  index.hands[positions][keep].tolist()) if pitch not in sounding}
+                                                  index.hands[positions][keep].tolist(), strict=True) if pitch not in sounding}
     by_pitch = {pitch: hand for pitch, hand in sorted(pairs)}
     return tuple(sorted(by_pitch.items()))

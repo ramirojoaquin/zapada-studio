@@ -73,7 +73,7 @@ def notes_to_events(notes: list[tuple[float, float, float]], timestamps: np.ndar
         peaks.append(float(np.max(loudness_db[inside])) if np.any(inside) else -np.inf)
     loudest = max(peaks)
     events = []
-    for (start, end, pitch_hz), peak in zip(notes, peaks):
+    for (start, end, pitch_hz), peak in zip(notes, peaks, strict=True):
         amplitude = 1.0 + (peak - loudest) / DYNAMIC_RANGE_DB if np.isfinite(peak) else MIN_AMPLITUDE
         events.append({"pitch": int(np.floor(hz_to_midi(pitch_hz) + 0.5)), "start": round(float(start), 4),
                        "end": round(float(end), 4), "amplitude": round(float(np.clip(amplitude, MIN_AMPLITUDE, 1.0)), 4)})

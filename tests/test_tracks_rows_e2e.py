@@ -88,7 +88,7 @@ def test_una_fila_por_parte_con_instrumento_y_motor_y_reintentar_la_que_fallo(di
     cola._consume(trabajo, eventos(plan_y_sujetos), is_final=False)
     assert [fila.label.text() for fila in dialogo.step_rows] == ["Bass", "Drums"]
     cola._consume(trabajo, eventos(lambda reporter: reporter.start(primer_paso("bass"))), is_final=False)
-    bajo, bateria = dialogo.step_rows
+    bajo, _bateria = dialogo.step_rows
     assert bajo.row.status == StepStatus.RUNNING
     assert bajo.detail.text().startswith("4-string bass  ·  SwiftF0")
     cola._consume(trabajo, eventos(lambda reporter: reporter.start(primer_paso("drums"))), is_final=False)

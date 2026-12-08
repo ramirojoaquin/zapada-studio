@@ -253,7 +253,7 @@ class TaskProgressDialog(QDialog):
         if keys != self.row_keys:
             self._rebuild(rows)
             self.row_keys = keys
-        for widget, row in zip(self.step_rows, rows):
+        for widget, row in zip(self.step_rows, rows, strict=False):
             widget.refresh(row, now)
         self._refresh_header(now)
         self._refresh_footer()

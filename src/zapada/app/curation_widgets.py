@@ -178,9 +178,6 @@ class CurationSection(QWidget):
         self.setVisible(curation is not None)
         self._retranslate()
 
-    def is_discarded_open(self) -> bool:
-        return self.discarded_toggle.isChecked()
-
     def _on_discarded_toggled(self, is_open: bool) -> None:
         self.discarded_widget.setVisible(is_open)
         self._refresh_toggle_icon()

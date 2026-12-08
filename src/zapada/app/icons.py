@@ -97,7 +97,7 @@ class PaintedIconEngine(QIconEngine):
         painter.end()
         return pixmap
 
-    def clone(self) -> "PaintedIconEngine":
+    def clone(self) -> PaintedIconEngine:
         return PaintedIconEngine(self._painter_function, *self._colors)
 
 

@@ -55,9 +55,7 @@ def is_hiatus(left: str, right: str) -> bool:
         return True
     if left in ACCENTED_WEAK and right in STRONG | WEAK:
         return True
-    if right in ACCENTED_WEAK and left in STRONG | WEAK:
-        return True
-    return False
+    return bool(right in ACCENTED_WEAK and left in STRONG | WEAK)
 
 
 def split_cluster(cluster: list[str]) -> int:

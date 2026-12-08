@@ -79,7 +79,7 @@ class QuadPainter:
                 if mode < MODE_MASK - 0.5:
                     self._paint_shape(painter, row)
                 elif mode < MODE_IMAGE - 0.5:
-                    self._paint_mask(painter, row, key, images[key], int(round(mode - MODE_MASK)))
+                    self._paint_mask(painter, row, key, images[key], round(mode - MODE_MASK))
                 else:
                     self._paint_image(painter, row, key, images[key], mode > MODE_IMAGE_TRANSPOSED - 0.5)
         painter.restore()
@@ -238,7 +238,7 @@ class StackedFrame:
         self.weights = weights
 
     def paint_frame(self, painter: QPainter, rect: QRectF, seconds: float) -> None:
-        for frame, part in zip(self.frames, stacked_rects(rect, self.weights)):
+        for frame, part in zip(self.frames, stacked_rects(rect, self.weights), strict=False):
             if part.height() >= 1:
                 frame.paint_frame(painter, part, seconds)
 
@@ -257,7 +257,7 @@ class SideBySideFrame:
         total = float(sum(self.weights))
         left = rect.left()
         accumulated = 0.0
-        for frame, weight in zip(self.frames, self.weights):
+        for frame, weight in zip(self.frames, self.weights, strict=False):
             accumulated += weight
             right = rect.left() + round(rect.width() * accumulated / total)
             if right - left >= 1:

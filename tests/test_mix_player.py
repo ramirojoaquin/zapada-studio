@@ -1,6 +1,7 @@
 """Mezclador conectado al reproductor, con mpv headless (ao=null) y el mezclador en un hilo con la salida nula:
 "Todo" suena por mpv, cualquier otra mezcla por el motor propio con un solo R3, sincronía tras saltos, proxy de
 Optimizar e invalidación, y estado guardado por obra."""
+import io
 import json
 import logging
 import multiprocessing
@@ -228,7 +229,7 @@ def test_optimize_renders_plays_the_proxy_and_is_invalidated_by_a_change(mix_pla
     assert job.stage == "mix-proxy" and job.arguments[0] == "mix-proxy"
     output = work.mix_proxy_path(paths.root, WORK_ID, controller.current_proxy_key())
     assert job.arguments[job.arguments.index("--output") + 1] == str(output)
-    reporter = ProgressReporter(open(os.devnull, "w"))
+    reporter = ProgressReporter(io.StringIO())
     reporter.start("render-mix")
     render_proxy(paths.root, output, 0.8, 0, False, {"vocals": 0.3, "bass": 1.0, "guitar": 1.0}, reporter)
     job.status, job.is_active = JobStatus.DONE, False

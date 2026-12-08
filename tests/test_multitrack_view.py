@@ -66,7 +66,7 @@ def right_click(widget) -> None:
 
 
 def canvas_point(view: MultitrackView, time: float, y: float) -> QPoint:
-    return QPoint(int(round(view.canvas.x_of(time))), int(y))
+    return QPoint(round(view.canvas.x_of(time)), int(y))
 
 
 def test_headers_emit_mix_changes_with_real_clicks(view, qtbot):

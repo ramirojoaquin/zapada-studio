@@ -15,7 +15,7 @@ from zapada.work import WorkPaths
 ENGINE_DIR = Path(__file__).resolve().parent.parent / "engines" / "separation"
 sys.path.insert(0, str(ENGINE_DIR))
 
-import mega_others  # noqa: E402
+import mega_others
 
 
 def test_the_official_hash_constant_is_a_sha256():

@@ -6,7 +6,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr"))
 
-from omr_tools.pdf2midi import AUDIVERIS_STEPS, AudiverisProgress  # noqa: E402
+from omr_tools.pdf2midi import AUDIVERIS_STEPS, AudiverisProgress
 
 AUDIVERIS_LOG = """INFO  [ref]                      Book 560  | 2 sheets in /tmp/ref.pdf
 INFO  [ref]            StepMonitoring 98   | LOAD

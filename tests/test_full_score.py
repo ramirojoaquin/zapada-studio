@@ -10,10 +10,10 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr"))
 music21 = pytest.importorskip("music21")
 
-from omr_tools.full_score import PartInput, build_full_score, drum_events  # noqa: E402
-from omr_tools.grid import QuantizedNote  # noqa: E402
-from zapada.instruments.catalog import load_catalog  # noqa: E402
-from zapada.score_parts import build_score_part  # noqa: E402
+from omr_tools.full_score import PartInput, build_full_score, drum_events
+from omr_tools.grid import QuantizedNote
+from zapada.instruments.catalog import load_catalog
+from zapada.score_parts import build_score_part
 
 MEASURES = [(0, 4), (4, 4)]
 BEATS = [index * 0.5 for index in range(9)]

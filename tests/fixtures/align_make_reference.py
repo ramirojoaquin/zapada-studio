@@ -12,7 +12,7 @@ from pathlib import Path
 from music21 import chord, clef, meter, note, stream
 
 sys.path.insert(0, str(Path(__file__).parent))
-from score_make_fixture import BARS, warp  # noqa: E402
+from score_make_fixture import BARS, warp
 
 DROP_EVERY = 9
 GRID = 12

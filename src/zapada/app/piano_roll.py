@@ -305,7 +305,7 @@ class PianoRollScene:
                 key_width = KEYBOARD_WIDTH * (0.62 if is_black else 1.0)
                 painter.fillRect(QRectF(0, top, KEYBOARD_WIDTH, row_height), theme.KEY_WHITE_SHADE)
                 painter.fillRect(QRectF(0, top, key_width, row_height), theme.KEY_BLACK if is_black else theme.KEY_WHITE)
-                active = [layer.color for layer, pitches in zip(self.layers, sounding) if pitch in pitches]
+                active = [layer.color for layer, pitches in zip(self.layers, sounding, strict=False) if pitch in pitches]
                 for position, color in enumerate(active):
                     share = row_height / len(active)
                     painter.fillRect(QRectF(0, top + position * share, KEYBOARD_WIDTH, share), color)

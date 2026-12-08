@@ -117,7 +117,7 @@ def started_environment(monkeypatch, queue: JobQueue, root, stage: str) -> dict[
 
     class RecordingProcess(QProcess):
         def setProcessEnvironment(self, environment):
-            captured.update({key: environment.value(key) for key in environment.keys()})
+            captured.update({key: environment.value(key) for key in environment})
 
         def start(self, *_arguments):
             ...

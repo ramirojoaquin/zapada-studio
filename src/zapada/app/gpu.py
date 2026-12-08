@@ -211,7 +211,7 @@ class QuadBatch:
         """Tramos (textura, primera instancia, cantidad) en orden de dibujo."""
         runs: list[list] = []
         start = 0
-        for chunk, key in zip(self._chunks, self._keys):
+        for chunk, key in zip(self._chunks, self._keys, strict=False):
             if runs and (key is None or key == runs[-1][0] or runs[-1][0] is None):
                 if runs[-1][0] is None:
                     runs[-1][0] = key

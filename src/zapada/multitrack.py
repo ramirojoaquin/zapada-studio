@@ -24,6 +24,7 @@ from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.parts import MIX_PART, REASON_SILENT, Part, available_parts
 from zapada.track_notes import DRUM_TRACK
 from zapada.work import WorkPaths
+import itertools
 
 # Cómo se dibuja cada carril (docs/app.md): la voz con su curva y la letra, los teclados con las 2 manos, la guitarra
 # con sus acordes y rasgueos, la batería con una fila por pieza y el resto con un rollo chico en su rango.
@@ -170,7 +171,7 @@ def read_chord_spans(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, 
     que suenan en su centro, leído como lo lee el panel del acorde (harmony.read_chord con la tonalidad). Los tramos
     sin acorde (menos de 3 clases de altura) quedan vacíos y los repetidos se unen."""
     spans: list[ChordSpan] = []
-    for left, right in zip(moments[:-1], moments[1:]):
+    for left, right in itertools.pairwise(moments):
         center = (left + right) / 2
         sounding = pitches[(starts <= center) & (ends > center)]
         if len(set(int(pitch) % 12 for pitch in sounding)) < MIN_CHORD_PITCH_CLASSES:
@@ -263,10 +264,6 @@ class TimeView:
     def shown_seconds(self) -> float:
         whole = max(self.duration, MIN_VIEW_SECONDS)
         return whole if self.seconds <= 0 else min(max(self.seconds, MIN_VIEW_SECONDS), whole)
-
-    def set_duration(self, duration: float) -> None:
-        self.duration = max(0.0, duration)
-        self.start = self.clamp_start(self.start)
 
     def set_seconds(self, seconds: float) -> None:
         """Cuántos segundos se ven; lo que llega a la obra entera vuelve a 0."""

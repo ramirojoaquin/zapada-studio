@@ -286,9 +286,10 @@ class MainWindow(QMainWindow):
         self.toasts.show_message(message, "success")
 
     def sync_checked_actions(self) -> None:
+        states = self.work_view.checked_states()
         for action_id, action in self.actions_by_id.items():
             state = self.settings.parallel_mode == resource_budget.AUTOMATIC \
-                if action_id == "toggle_automatic_parallelism" else self.work_view.checked_state(action_id)
+                if action_id == "toggle_automatic_parallelism" else self.work_view.checked_state(action_id, states)
             if state is not None and action.isCheckable():
                 action.blockSignals(True)
                 action.setChecked(state)

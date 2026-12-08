@@ -24,7 +24,7 @@ def application():
 
 
 def hits_of(rows: list[tuple[float, int, int]]):
-    starts, pitches, velocities = zip(*rows)
+    starts, pitches, velocities = zip(*rows, strict=True)
     return build_drum_hits(np.array(starts), np.array(pitches), np.array(velocities))
 
 

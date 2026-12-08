@@ -10,15 +10,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr
 sys.path.insert(0, str(Path(__file__).resolve().parent / "fixtures"))
 pytest.importorskip("music21")
 
-from omr_tools.align import ONSET_GROUP_SECONDS, align_performance, group_onsets  # noqa: E402
-from omr_tools.build_score import build_score  # noqa: E402
-from omr_tools.grid import quantize_notes  # noqa: E402
-from zapada.hands import split_hands  # noqa: E402
-from omr_tools.score_cli import build_tempo_map  # noqa: E402
-from omr_tools.score_reference import load_reference  # noqa: E402
-from omr_tools.tempo_map import (SOURCE_ALIGNMENT, SOURCE_ALIGNMENT_DOWNBEATS, SOURCE_DOWNBEATS,  # noqa: E402
+from omr_tools.align import ONSET_GROUP_SECONDS, align_performance, group_onsets
+from omr_tools.build_score import build_score
+from omr_tools.grid import quantize_notes
+from zapada.hands import split_hands
+from omr_tools.score_cli import build_tempo_map
+from omr_tools.score_reference import load_reference
+from omr_tools.tempo_map import (SOURCE_ALIGNMENT, SOURCE_ALIGNMENT_DOWNBEATS, SOURCE_DOWNBEATS,
                                  filter_notes_to_span, tempo_map_from_alignment)
-from score_make_fixture import BARS, warp  # noqa: E402
+from score_make_fixture import BARS, warp
 
 FIXTURES = Path(__file__).parent / "fixtures"
 REFERENCE = FIXTURES / "align_reference.musicxml"
@@ -95,7 +95,7 @@ def test_cli_uses_taps_without_a_reference_and_builds_a_score(tmp_path):
     taps = [warp(bar * 4) for bar in range(BARS)]
     work = make_work(tmp_path, with_reference=False, taps=taps)
     notes = fixture_notes()
-    for note, hand in zip(notes, split_hands(notes)):
+    for note, hand in zip(notes, split_hands(notes), strict=True):
         note["hand"] = hand
     tempo_map = build_tempo_map(work, "audio", notes)
     assert tempo_map.source == SOURCE_DOWNBEATS

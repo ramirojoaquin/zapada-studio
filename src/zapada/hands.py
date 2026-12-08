@@ -55,7 +55,7 @@ def split_hands(notes: list[dict]) -> list[str]:
     groups = group_by_onset(notes)
     states: list[dict[int, tuple[float, tuple[float, float], int | None]]] = []
     start_means = (MIDDLE_C - 12.0, MIDDLE_C + 12.0)
-    for group_number, group in enumerate(groups):
+    for group in groups:
         ordered = sorted(group, key=lambda index: notes[index]["pitch"])
         known = {index: notes[index].get("hand") for index in ordered}
         layer: dict[int, tuple[float, tuple[float, float], int | None]] = {}

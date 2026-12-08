@@ -327,7 +327,7 @@ def video_band_height(height: int, has_viewers: bool) -> int:
     """Alto de la franja del video original: toda la imagen sin visores; si no, el 40 % (par, para el 4:2:0)."""
     if not has_viewers:
         return height
-    return int(round(height * VIDEO_BAND_SHARE / 2)) * 2
+    return round(height * VIDEO_BAND_SHARE / 2) * 2
 
 
 def background_video_path(paths: WorkPaths, document: dict) -> Path | None:
@@ -613,7 +613,7 @@ class FramePipe:
                 dead = [worker for worker in self.workers if not worker.is_alive()]
                 if dead:
                     raise CodedError("export-render-failed",
-                                     f"el proceso {dead[0].name} terminó con código {dead[0].exitcode}")
+                                     f"el proceso {dead[0].name} terminó con código {dead[0].exitcode}") from None
 
     def close(self) -> None:
         for _worker in self.workers:

@@ -75,7 +75,7 @@ def build_line_weights(notes: list[dict], lines: list[int], line_count: int, con
     frequencies = np.arange(FFT_SIZE // 2 + 1) * SAMPLE_RATE / FFT_SIZE
     weights = np.zeros((line_count, len(frequencies), frame_count), dtype=np.float32)
     start_time, end_time = first_frame * HOP / SAMPLE_RATE, (first_frame + frame_count) * HOP / SAMPLE_RATE
-    for note, line in zip(notes, lines):
+    for note, line in zip(notes, lines, strict=True):
         if note["end"] <= start_time or note["start"] >= end_time:
             continue
         first = max(first_frame, int(note["start"] * SAMPLE_RATE / HOP))
@@ -172,7 +172,7 @@ def main(arguments: list[str]) -> int:
                     "split_seconds": round(split_seconds, 3), "lines": []}
     renders = []
     for line in range(1, line_count + 1):
-        line_notes = [note for note, assigned in zip(notes, lines) if assigned == line]
+        line_notes = [note for note, assigned in zip(notes, lines, strict=True) if assigned == line]
         (options.output / f"line{line}.notes.json").write_text(json.dumps({"version": 1, "notes": line_notes}))
         synth = render_notes(line_notes, options.instrument, options.output / f"midi_line{line}.wav")
         renders.append(synth)

@@ -46,7 +46,7 @@ def render(widget) -> QImage:
 def test_hand_note_index_conserva_la_mano_y_filtra_como_note_index():
     index = HandNoteIndex(make_notes())
     visible = index.visible(1.2, 1.3)
-    by_pitch = dict(zip(visible.pitches.tolist(), visible.hands.tolist()))
+    by_pitch = dict(zip(visible.pitches.tolist(), visible.hands.tolist(), strict=True))
     assert by_pitch == {60: HAND_RIGHT, 48: HAND_LEFT}
     reference = NoteIndex(make_notes()).visible(1.2, 1.3)
     assert visible.pitches.tolist() == reference.pitches.tolist()

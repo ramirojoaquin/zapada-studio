@@ -27,7 +27,7 @@ from zapada.midi_io import AUTO_PORT, NO_PORT, list_ports, port_identity
 
 ORGANIZATION = "zapada"
 APPLICATION = "zapada"
-SOURCE_CHOICES = ("auto",) + tuple(library.NOTE_SOURCES)
+SOURCE_CHOICES = ("auto", *tuple(library.NOTE_SOURCES))
 FULLSCREEN_KEYBOARD_CHOICES = ("hidden", "overlay", "floating", "below")
 FULLSCREEN_KEYBOARD_LABELS = {
     "hidden": QT_TRANSLATE_NOOP("Settings", "Hidden"),

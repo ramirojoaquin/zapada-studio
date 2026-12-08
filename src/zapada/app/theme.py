@@ -118,7 +118,7 @@ def rgba(color: QColor) -> str:
 def mix_colors(color: QColor, base: QColor, amount: float) -> QColor:
     """`color` puesto con opacidad `amount` sobre `base`, como color opaco."""
     return QColor(*(round(top * amount + bottom * (1 - amount))
-                    for top, bottom in zip(color.getRgb()[:3], base.getRgb()[:3])))
+                    for top, bottom in zip(color.getRgb()[:3], base.getRgb()[:3], strict=False)))
 
 
 # Notas que solo sostiene el pedal derecho: la cabeza lleva el color de la mano al 40 % sobre la superficie y el

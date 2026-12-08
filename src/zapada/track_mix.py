@@ -124,7 +124,7 @@ def render_block(sources: dict[str, StemSource], gains: dict[str, float], start_
     su ganancia y su panorama o, si está en `meter_gains`, con la ganancia con que se oye (la de una unidad curada,
     que suena por diferencia)."""
     mix = np.zeros((2, frame_count), dtype=np.float32)
-    if previous_gains is None and previous_pans is None or ramp_frames <= 0:
+    if (previous_gains is None and previous_pans is None) or ramp_frames <= 0:
         ramp_frames = 0
     for name, source, is_base_term in _terms(sources):
         target = gains.get(name, 0.0)

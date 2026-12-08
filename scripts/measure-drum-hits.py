@@ -67,7 +67,7 @@ def build_reference(seed: int = 7) -> list[tuple[float, int, int]]:
             else:
                 add(bar, step, 42, 85)
         if is_fill:
-            for step, note in zip(range(8, 16), (50, 50, 47, 47, 45, 45, 45, 45)):
+            for step, note in zip(range(8, 16), (50, 50, 47, 47, 45, 45, 45, 45), strict=False):
                 add(bar, step, note, 100)
     return sorted(hits)
 

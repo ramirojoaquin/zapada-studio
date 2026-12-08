@@ -10,7 +10,6 @@ import inspect
 import logging
 import weakref
 from collections.abc import Callable
-from typing import TypeVar
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QPoint, Signal
@@ -24,7 +23,7 @@ from zapada.app.notes_button import NotesStatus, TrackTranscription
 from zapada.app.stage import PIANO_PARTS, Stage
 from zapada.app.view_state import MAX_STAGE_SLOTS, StageSlot
 from zapada.app.viewer_catalog import (
-    PIANO_VIEWER, is_main_part, native_viewer, resolve_part, split_viewer, user_track, viewer_block_reason,
+    PIANO_VIEWER, native_viewer, resolve_part, split_viewer, user_track, viewer_block_reason,
     viewer_choices,
 )
 from zapada.app.viewer_menus import (
@@ -35,12 +34,10 @@ from zapada.parts import Part, available_parts, mix_part
 from zapada.pipeline import TRACK_TRANSCRIPTION_STAGE, TRACKS_TRANSCRIPTION_STAGE
 from zapada.work import WorkPaths
 
-T = TypeVar("T")
-
 logger = logging.getLogger(__name__)
 
 
-def weak_callable(function: Callable[[], T], default: T) -> Callable[[], T]:
+def weak_callable[T](function: Callable[[], T], default: T) -> Callable[[], T]:
     """Llama a `function` sin retener a su dueño si es un método ligado; con el dueño ya liberado devuelve `default`."""
     if not inspect.ismethod(function):
         return function
@@ -133,9 +130,6 @@ class StageSlots(QObject):
         slot = next((slot for slot in self.slots if slot.viewer == viewer), StageSlot(viewer))
         return resolve_part(self.parts, slot, self.play_along_track())
 
-    def is_main(self, viewer: str) -> bool:
-        return is_main_part(self.part_of(viewer))
-
     def my_track(self) -> str:
         return user_track(self.parts, self.play_along_track())
 
@@ -197,7 +191,7 @@ class StageSlots(QObject):
         elif slots:
             part = self.part_of(slots[0].viewer)
             instrument = part.instrument if part is not None else "piano"
-            self.set_slots(slots + [StageSlot(split_viewer(self.slots, instrument), slots[0].part)])
+            self.set_slots([*slots, StageSlot(split_viewer(self.slots, instrument), slots[0].part)])
         else:
             self.set_slots([StageSlot(split_viewer(()))])
 

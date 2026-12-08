@@ -8,6 +8,7 @@ import soundfile
 import zapada.mix_pipeline as mix_pipeline
 from zapada.mix_pipeline import MixPipeline
 from zapada.track_mix import StemSource
+import itertools
 
 RATE = 44100
 BLOCK = 512
@@ -147,7 +148,7 @@ def test_loop_wraps_the_media_time_and_the_audio(tmp_path):
     pipeline.seek(RATE)
     out = read_all(pipeline, int(3.2 * RATE))
     peaks = np.flatnonzero(np.abs(out[0]) > 0.3)
-    groups = [peaks[0], *[later for earlier, later in zip(peaks, peaks[1:]) if later - earlier > RATE // 10]]
+    groups = [peaks[0], *[later for earlier, later in itertools.pairwise(peaks) if later - earlier > RATE // 10]]
     assert len(groups) == 3
     assert np.diff(groups) == pytest.approx([RATE, RATE], abs=RATE * 0.005)
     assert RATE <= pipeline.media_frame() < 2 * RATE

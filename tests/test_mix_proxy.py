@@ -32,7 +32,6 @@ def test_the_key_changes_with_anything_that_changes_the_sound():
 
 
 def test_proxy_path_lives_in_the_proxy_folder_with_the_work_id_and_a_hash_of_its_folder(tmp_path, monkeypatch):
-    from zapada import work
 
     monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     path = mix_proxy_path(tmp_path / "obra", "abc", "0123456789ab")

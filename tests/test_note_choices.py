@@ -99,7 +99,7 @@ def test_each_level_a_note_passes_is_a_contiguous_range_from_the_bottom():
     scores = score_notes(notes, track, source=source)
     for level in range(MIN_LEVEL, MAX_LEVEL + 1):
         kept = gate_notes(notes, track, source=source, strictness=level).notes
-        assert kept == [note_ for note_, score in zip(notes, scores) if score.failed_check(level) is None]
+        assert kept == [note_ for note_, score in zip(notes, scores, strict=True) if score.failed_check(level) is None]
     assert all(DISCARDED_LEVEL <= value <= MAX_LEVEL for score in scores for value in score.to_list())
 
 

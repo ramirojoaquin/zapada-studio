@@ -178,7 +178,7 @@ class WaitTracker:
         """Altura mostrada -> mano de las notas del acorde en espera que faltan por tocar."""
         if self.waiting is None:
             return {}
-        return {pitch + self.transpose: hand for pitch, hand in zip(self.waiting.pitches, self.waiting.hands)
+        return {pitch + self.transpose: hand for pitch, hand in zip(self.waiting.pitches, self.waiting.hands, strict=True)
                 if pitch + self.transpose not in self._matched}
 
     def next_stop_time(self) -> float | None:
@@ -215,7 +215,7 @@ class WaitTracker:
         chord = self.waiting
         if chord is None:
             return PressResult(PressKind.IDLE)
-        hands_by_pitch = {note + self.transpose: hand for note, hand in zip(chord.pitches, chord.hands)}
+        hands_by_pitch = {note + self.transpose: hand for note, hand in zip(chord.pitches, chord.hands, strict=True)}
         if pitch in self._matched:
             return PressResult(PressKind.IDLE)
         if pitch not in hands_by_pitch:

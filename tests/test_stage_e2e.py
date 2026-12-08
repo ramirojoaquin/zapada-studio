@@ -321,7 +321,7 @@ def test_la_tablatura_lee_el_bajo_y_los_visores_vuelven_al_reabrir(qtbot, window
     def sounding() -> list[int]:
         tab = view.tablature.tab_notes
         return [view.tablature.tuning[string] + fret - 12 * octaves
-                for string, fret, octaves in zip(tab.strings, tab.frets, tab.octaves)]
+                for string, fret, octaves in zip(tab.strings, tab.frets, tab.octaves, strict=True)]
 
     assert sounding() == [note["pitch"] for note in BASS_NOTES]
     view.controller.set_transpose(2)

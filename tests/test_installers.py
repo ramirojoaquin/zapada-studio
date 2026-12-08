@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from zapada import engines, installers, locations
+from zapada import installers, locations
 from zapada.errors import CodedError
 from zapada.model_downloads import ModelFile
 

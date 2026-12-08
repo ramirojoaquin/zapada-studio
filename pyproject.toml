@@ -92,6 +92,7 @@ bench = [
 dev = [
     "pytest>=9.2.0",
     "pytest-qt==4.5.0",
+    "ruff>=0.15",
 ]
 
 [tool.pytest.ini_options]
@@ -100,6 +101,25 @@ markers = [
 ]
 # pytest borra el tmp_path de cada prueba que pasa: las pruebas del mezclador generan obras de ~100 MB cada una.
 tmp_path_retention_policy = "failed"
+
+[tool.ruff]
+extend-exclude = ["engines/*/vendor_*"]
+
+[tool.ruff.lint]
+select = ["F", "E9", "B", "UP", "SIM", "PERF", "RUF"]
+ignore = [
+    # Los textos de interfaz llevan comillas tipográficas, × y flechas a propósito.
+    "RUF001", "RUF002", "RUF003",
+]
+
+[tool.ruff.lint.flake8-bugbear]
+# Los Qt rowCount(parent=QModelIndex()) y el estilo del karaoke (dataclass congelada) son valores inmutables.
+extend-immutable-calls = ["PySide6.QtCore.QModelIndex", "zapada.app.karaoke_style.KaraokeStyle"]
+
+[tool.ruff.lint.per-file-ignores]
+# Las fixtures de pytest se importan de otro módulo y se piden por nombre; las clases dobles de prueba guardan estado
+# de clase a propósito; los lambdas de espera corren dentro de la misma vuelta del bucle.
+"tests/**" = ["F811", "RUF012", "B023"]
 
 [tool.uv]
 # Sin esto uv instala las dependencias sin bytecode y, con PYTHONDONTWRITEBYTECODE, nunca se genera: importar numpy,

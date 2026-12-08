@@ -64,7 +64,7 @@ def measure_polyphony(note: np.ndarray, frame_db: np.ndarray) -> float:
 
 def frame_levels(audio: np.ndarray, hop: float, frames: int) -> np.ndarray:
     """El nivel RMS en dB de cada cuadro del modelo (2 saltos de audio desde su inicio)."""
-    width = int(round(2 * hop))
+    width = round(2 * hop)
     levels = np.empty(frames, dtype=np.float64)
     for index in range(frames):
         start = int(index * hop)

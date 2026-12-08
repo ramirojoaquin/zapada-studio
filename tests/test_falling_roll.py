@@ -198,7 +198,7 @@ def build_ballade_like_notes(count=5000, duration=586.0):
     lengths = rng.choice([0.1, 0.25, 0.5, 1.0, 2.5], count, p=[0.3, 0.3, 0.2, 0.15, 0.05])
     pitches = rng.integers(28, 98, count)
     return [{"pitch": int(p), "start": float(s), "end": float(s + l), "velocity": int(v), "hand": "R" if p >= 58 else "L"}
-            for s, l, p, v in zip(starts, lengths, pitches, rng.integers(30, 120, count))]
+            for s, l, p, v in zip(starts, lengths, pitches, rng.integers(30, 120, count), strict=True)]
 
 
 def test_cuadro_de_gpu_a_60_fps_en_1080p_de_ancho_con_5000_notas():

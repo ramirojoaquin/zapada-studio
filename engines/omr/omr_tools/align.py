@@ -166,7 +166,7 @@ def anchors_from_path(path: list[tuple[int, int]], pair_costs: np.ndarray, score
     keep = ~outlier_mask(score_values, times)
     score_values, times = score_values[keep], isotonic_increasing(times[keep])
     unique_score, unique_times = [], []
-    for score_value, time in zip(score_values, times):
+    for score_value, time in zip(score_values, times, strict=True):
         if unique_score and time <= unique_times[-1]:
             continue  # el mapa tiene que ser estrictamente creciente
         unique_score.append(float(score_value))
@@ -200,7 +200,7 @@ def release_collapsed_measures(boundaries: list[float], anchors_score: list[floa
             break
         released.update(collapsed)
         ranges = [(boundaries[index], boundaries[index + 1]) for index in collapsed]
-        kept = [(value, time) for value, time in zip(score_values, times)
+        kept = [(value, time) for value, time in zip(score_values, times, strict=True)
                 if not any(start <= value < end for start, end in ranges)]
         if len(kept) < 2:
             raise ValueError("La alineación quedó colapsada en casi toda la partitura")

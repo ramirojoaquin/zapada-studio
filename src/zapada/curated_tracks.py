@@ -60,7 +60,7 @@ class CuratedUnit:
     is_confirmed: bool = False
     is_recovered: bool = False
     also_in: tuple[str, ...] = ()
-    children: tuple["CuratedUnit", ...] = ()
+    children: tuple[CuratedUnit, ...] = ()
 
 
 @dataclass(frozen=True)

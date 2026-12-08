@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from itertools import product
-from typing import Sequence
+from collections.abc import Sequence
 
 from zapada.instruments.viterbi import cheapest_path
 
@@ -128,7 +128,7 @@ def _alternatives_for_note(
     for position in candidates:
         if position == chosen[note_index] or position.string in used_strings:
             continue
-        event = chosen[:note_index] + (position,) + chosen[note_index + 1 :]
+        event = (*chosen[:note_index], position, *chosen[note_index + 1:])
         options.append((local_cost(event), position))
     options.sort(key=lambda option: option[0])
     return tuple(position for _, position in options[:SUGGESTION_ALTERNATIVES])

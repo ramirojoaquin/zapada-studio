@@ -35,6 +35,7 @@ from zapada.app.roll_lane import FALLING
 from zapada.app.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewer_engine import OffscreenSurface
 from zapada.instruments.percussion import LANES, piece_for_gm_note
+import itertools
 
 # De arriba abajo, como se leen en una partitura de batería (los platillos arriba, el bombo abajo).
 DRUM_LANES = ("crash", "ride", "hihat", "toms", "snare", "kick")
@@ -115,7 +116,7 @@ class DrumHits:
 
     def lane_counts(self) -> dict[str, int]:
         counts = np.bincount(self.lanes, minlength=len(DRUM_LANES)) if len(self) else np.zeros(len(DRUM_LANES))
-        return {lane: int(count) for lane, count in zip(DRUM_LANES, counts)}
+        return {lane: int(count) for lane, count in zip(DRUM_LANES, counts, strict=False)}
 
 
 def build_drum_hits(starts: np.ndarray, pitches: np.ndarray, velocities: np.ndarray) -> DrumHits:
@@ -125,7 +126,7 @@ def build_drum_hits(starts: np.ndarray, pitches: np.ndarray, velocities: np.ndar
     velocities = np.asarray(velocities, dtype=np.int32)
     pieces = [piece_for_gm_note(int(pitch)) for pitch in pitches]
     kept = np.array([piece is not None for piece in pieces], dtype=bool)
-    tom_notes = sorted({int(pitch) for pitch, piece in zip(pitches, pieces) if piece is not None and piece.lane == "toms"},
+    tom_notes = sorted({int(pitch) for pitch, piece in zip(pitches, pieces, strict=False) if piece is not None and piece.lane == "toms"},
                        reverse=True)
     tom_number = {note: number for number, note in enumerate(tom_notes, start=1)}
     order = np.argsort(starts[kept], kind="stable")
@@ -138,7 +139,7 @@ def build_drum_hits(starts: np.ndarray, pitches: np.ndarray, velocities: np.ndar
         lanes=np.array([DRUM_LANES.index(piece.lane) for piece in chosen], dtype=np.int8),
         staff_positions=np.array([piece.staff_position for piece in chosen], dtype=np.int8),
         tom_numbers=np.array([tom_number.get(int(pitch), 0) if piece.lane == "toms" else 0
-                              for piece, pitch in zip(chosen, chosen_pitches)], dtype=np.int8),
+                              for piece, pitch in zip(chosen, chosen_pitches, strict=False)], dtype=np.int8),
         is_open=np.array([piece.id == HIHAT_OPEN_PIECE for piece in chosen], dtype=bool),
         unknown=int(np.count_nonzero(~kept)),
     )
@@ -515,7 +516,7 @@ class DrumScene(ScrollingScene):
         marks = count_marks(self.measure_times, start, end)
         if not marks:
             return
-        eighth_spacing = min((b.time - a.time for a, b in zip(marks, marks[1:])), default=1.0) * seconds_to_x
+        eighth_spacing = min((b.time - a.time for a, b in itertools.pairwise(marks)), default=1.0) * seconds_to_x
         and_text = and_label()
         for mark in marks:
             x = plot.left() + (mark.time - start) * seconds_to_x

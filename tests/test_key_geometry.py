@@ -5,6 +5,7 @@ from zapada.app.key_geometry import (
     GeometryError, KeyGeometry, ManualAlignment, VideoRect, build_geometry, fit_video_rect,
 )
 from zapada.app.note_index import is_black_key
+import itertools
 
 # Teclado de un video de 1920 px: centro de La0 en 3,4 px y paso de 37,35 px por tecla blanca.
 MANUAL = ManualAlignment(-15.275 / 1920, (-15.275 + 52 * 37.35) / 1920)
@@ -18,7 +19,7 @@ def test_modo_completo_llena_el_ancho_con_52_blancas():
     whites = [geometry.key(p) for p in range(21, 109) if not is_black_key(p)]
     assert len(whites) == 52
     assert all(white.width == pytest.approx(20) for white in whites)
-    assert all(a.right == pytest.approx(b.x) for a, b in zip(whites, whites[1:]))
+    assert all(a.right == pytest.approx(b.x) for a, b in itertools.pairwise(whites))
 
 
 def test_teclas_negras_mas_angostas_y_entre_sus_blancas():
@@ -60,7 +61,7 @@ def test_manual_recorta_teclas_fuera_del_area_visible():
     assert not geometry.is_visible(108)
     assert geometry.key(108).width == 0
     assert geometry.key(100).right <= 900
-    assert all(0 <= key.x <= 900 and key.right <= 900 for key in geometry.keys())
+    assert all(0 <= key.x <= 900 and key.right <= 900 for key in geometry)
 
 
 def test_borde_sin_recortar_para_los_tiradores():

@@ -81,6 +81,6 @@ def test_the_proxy_renders_the_curated_units(band):
     reporter.start("render-mix")
     gains = {"bass": 0.0, "guitar": 0.0, "other": 0.0, "other/saxophone": 1.0}
     render_proxy(band.root, output, 1.0, 0, True, gains, reporter)
-    audio, rate = soundfile.read(str(output), dtype="float32")
+    audio, _rate = soundfile.read(str(output), dtype="float32")
     spectrum = np.abs(np.fft.rfft(audio[RATE:2 * RATE, 0] * np.hanning(RATE)))
     assert np.fft.rfftfreq(RATE, 1 / RATE)[np.argmax(spectrum)] == pytest.approx(540, abs=5)

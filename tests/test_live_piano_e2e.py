@@ -55,7 +55,7 @@ class SilentSynth:
 class NullOutput:
     """Salida falsa: guarda la función de render para que la prueba la llame como lo haría el hilo de audio."""
 
-    instances: list["NullOutput"] = []
+    instances: list[NullOutput] = []
 
     def __init__(self, render, sample_rate: int, block_frames: int) -> None:
         self.render = render

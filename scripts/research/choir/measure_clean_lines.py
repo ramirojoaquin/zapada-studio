@@ -63,7 +63,7 @@ def main(arguments: list[str]) -> int:
     conflicts = window_conflicts(mixture, weights, frames_per_window)
     samples_per_window = frames_per_window * HOP
     points = []
-    for line, (reference, estimate) in enumerate(zip(renders, separated.lines)):
+    for line, (reference, estimate) in enumerate(zip(renders, separated.lines, strict=False)):
         for window in range(conflicts.shape[1]):
             part = slice(window * samples_per_window, (window + 1) * samples_per_window)
             energy = float(np.sum(reference[part] ** 2))

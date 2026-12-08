@@ -241,7 +241,7 @@ class JobGroup:
     def overall_fraction(self) -> float:
         weights = [STAGES_BY_ID[job.stage].weight if job.stage in STAGES_BY_ID else 1.0 for job in self.jobs]
         total = sum(weights) or 1.0
-        return sum(weight * (job.overall_fraction() or 0.0) for weight, job in zip(weights, self.jobs)) / total
+        return sum(weight * (job.overall_fraction() or 0.0) for weight, job in zip(weights, self.jobs, strict=False)) / total
 
     def elapsed(self, now: float) -> float | None:
         starts = [job.started_at for job in self.jobs if job.started_at is not None]
@@ -481,24 +481,9 @@ class JobQueue(QObject):
             job.status = JobStatus.CANCELLED
             self._processes[job.id].terminate()
 
-    def cancel_group(self, group: JobGroup) -> None:
-        for job in reversed(group.jobs):
-            self.cancel(job)
-
     def cancel_all(self) -> None:
         for job in list(self.jobs):
             self.cancel(job)
-
-    def clear_finished(self) -> None:
-        """Saca del historial los trabajos terminados; un grupo se va cuando terminaron todos los suyos."""
-        removed = [job for job in self.jobs if not job.is_active and
-                   (job.group_id is None or not self.groups[job.group_id].is_active)]
-        if not removed:
-            return
-        self.jobs = [job for job in self.jobs if job not in removed]
-        for group_id in {job.group_id for job in removed if job.group_id is not None}:
-            self.groups.pop(group_id, None)
-        self.jobs_removed.emit(removed)
 
     def _resource_of(self, job: Job) -> Resource:
         """El recurso del paso; en transcribe-track depende del motor de la ficha (track_notes.ENGINE_RESOURCES)."""

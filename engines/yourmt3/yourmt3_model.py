@@ -21,13 +21,13 @@ import torchaudio
 VENDOR_DIR = Path(__file__).resolve().parent / "vendor_yourmt3"
 sys.path.insert(0, str(VENDOR_DIR))
 
-from config.config import shared_cfg  # noqa: E402
-from model.init_train import update_config  # noqa: E402
-from model.ymt3 import YourMT3  # noqa: E402
-from utils.audio import slice_padded_array  # noqa: E402
-from utils.event2note import merge_zipped_note_events_and_ties_to_notes  # noqa: E402
-from utils.note2event import mix_notes  # noqa: E402
-from utils.task_manager import TaskManager  # noqa: E402
+from config.config import shared_cfg
+from model.init_train import update_config
+from model.ymt3 import YourMT3
+from utils.audio import slice_padded_array
+from utils.event2note import merge_zipped_note_events_and_ties_to_notes
+from utils.note2event import mix_notes
+from utils.task_manager import TaskManager
 
 BATCH_SEGMENTS = 8
 TASK_NAME = "mc13_full_plus_256"

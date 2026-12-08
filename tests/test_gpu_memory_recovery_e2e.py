@@ -9,7 +9,6 @@ import stat
 import sys
 from pathlib import Path
 
-import pytest
 
 from zapada import resource_budget as budget
 from zapada.app import jobs as jobs_module

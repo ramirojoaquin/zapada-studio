@@ -1,7 +1,6 @@
 """Presupuesto de recursos: qué entra a la vez según la VRAM, la RAM y los núcleos libres (simulados)."""
 import sys
 from collections.abc import Callable
-from pathlib import Path
 
 import pytest
 

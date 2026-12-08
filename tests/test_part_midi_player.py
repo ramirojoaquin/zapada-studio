@@ -7,7 +7,6 @@ import pytest
 
 from mix_work import make_mix_work, write_tone
 from test_mix_player import FakeQueue, start_thread_host
-from zapada import work
 from zapada.app.player import ListeningMode, PlayerController, create_mpv
 from zapada.app.track_mixer import TrackMixer
 from zapada.mix_state import part_term

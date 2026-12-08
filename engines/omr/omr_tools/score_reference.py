@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from omr_tools.align import OnsetEvent, group_onsets
+import itertools
 
 METER_TOLERANCE = 0.25  # negras: el contenido real del compás coincide con la métrica escrita
 METER_WINDOW = 3  # compases a cada lado para la métrica más común cuando la escrita no calza
@@ -43,7 +44,7 @@ def infer_numerators(declared: list[float | None], lengths: list[float]) -> list
     """
     rounded = [max(1, round(length)) for length in lengths]
     numerators = []
-    for index, (written, length) in enumerate(zip(declared, lengths)):
+    for index, (written, length) in enumerate(zip(declared, lengths, strict=True)):
         if written is not None and abs(length - written) <= METER_TOLERANCE:
             numerators.append(max(1, round(written)))
         elif index == 0 and written is not None and length < written:
@@ -64,7 +65,7 @@ def fill_missing_measures(numbers: list[int], offsets: list[float], lengths: lis
     measures: list[ReferenceMeasure] = []
     shifts: list[float] = []
     shift = 0.0
-    for index, (number, offset, length, numerator) in enumerate(zip(numbers, offsets, lengths, numerators)):
+    for index, (number, offset, length, numerator) in enumerate(zip(numbers, offsets, lengths, numerators, strict=True)):
         if index > 0 and number > numbers[index - 1] + 1:
             previous = measures[-1]
             for missing in range(numbers[index - 1] + 1, number):
@@ -87,17 +88,17 @@ def load_reference(musicxml_path: Path) -> ScoreReference:
     if len(first_part_measures) < 2:
         raise ValueError(f"{musicxml_path} tiene menos de 2 compases")
     numbers = [measure.number for measure in first_part_measures]
-    if any(later <= earlier for earlier, later in zip(numbers, numbers[1:])):
+    if any(later <= earlier for earlier, later in itertools.pairwise(numbers)):
         raise ValueError(f"La numeración de compases de {musicxml_path} no es creciente: no se puede alinear")
     offsets = [float(measure.offset) for measure in first_part_measures]
-    lengths = [later - earlier for earlier, later in zip(offsets, offsets[1:])]
+    lengths = [later - earlier for earlier, later in itertools.pairwise(offsets)]
     lengths.append(max(float(part.getElementsByClass("Measure")[-1].duration.quarterLength) for part in score.parts))
     declared = []
     for measure in first_part_measures:
         signature = measure.timeSignature or measure.getContextByClass(meter.TimeSignature)
         declared.append(float(signature.barDuration.quarterLength) if signature else None)
     measures, shifts = fill_missing_measures(numbers, offsets, lengths, infer_numerators(declared, lengths))
-    shift_by_number = dict(zip(numbers, shifts))
+    shift_by_number = dict(zip(numbers, shifts, strict=True))
 
     onsets: list[tuple[float, int]] = []
     for part in score.parts:

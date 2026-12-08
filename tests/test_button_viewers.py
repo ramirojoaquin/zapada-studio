@@ -23,6 +23,7 @@ from zapada.app.viewer_engine import QuadFrame, render_frame
 from zapada.instruments import button_accordion
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.notes import parse_note
+import itertools
 
 CATALOG = load_catalog()
 WIDTH, HEIGHT = 1280, 420
@@ -71,7 +72,7 @@ def test_el_camino_de_menor_distancia_elige_botones_vecinos_en_una_escala():
     for system in button_accordion.SYSTEMS:
         path = button_accordion.assign_buttons(scale, system, 5)
         assert [chosen.midi for chosen, _ in path] == scale
-        steps = [button_accordion.hand_distance(first[0], second[0]) for first, second in zip(path, path[1:])]
+        steps = [button_accordion.hand_distance(first[0], second[0]) for first, second in itertools.pairwise(path)]
         assert max(steps) < 3.0
         assert all(chosen.midi == other.midi for chosen, others in path for other in others)
         assert any(others for _, others in path)
@@ -83,7 +84,7 @@ def test_el_camino_de_5_filas_no_se_aleja_mas_que_el_de_3():
 
     def total(row_count):
         path = button_accordion.assign_buttons(pitches, "C", row_count)
-        return sum(button_accordion.hand_distance(first[0], second[0]) for first, second in zip(path, path[1:]))
+        return sum(button_accordion.hand_distance(first[0], second[0]) for first, second in itertools.pairwise(path))
 
     assert total(5) <= total(3)
 
@@ -120,7 +121,7 @@ def test_la_tablatura_del_bandoneon_pone_la_mano_derecha_arriba_y_el_fuelle_en_e
     assert len(lane.rows) == 4 and [row.group for row in lane.rows] == [0, 0, 1, 1]
     notes = [note for step in line.steps for note in step.notes]
     assert len(lane.labels) == len(notes) == len(lane.row_indexes)
-    for note, label, row in zip(notes, lane.labels, lane.row_indexes):
+    for note, label, row in zip(notes, lane.labels, lane.row_indexes, strict=True):
         chosen = note.choice.chosen
         assert label == str(chosen.number) and row == bandoneon_row(note)
         assert (row < 2) == (chosen.hand == "right")

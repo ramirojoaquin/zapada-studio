@@ -22,7 +22,7 @@ from pathlib import Path
 from filelock import FileLock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from zapada import locations, resource_budget  # noqa: E402
+from zapada import locations, resource_budget
 
 CLI_PROGRAM = [sys.executable, "-m", "zapada"]
 GPU_LOCK_VARIABLE = "ZAPADA_GPU_LOCK"

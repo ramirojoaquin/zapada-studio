@@ -76,7 +76,7 @@ def _is_tiny(line: LyricLine) -> bool:
 
 
 def _join(first: LyricLine, second: LyricLine) -> LyricLine:
-    syllables = first.syllables + (replace(second.syllables[0], is_word_start=True),) + second.syllables[1:]
+    syllables = (*first.syllables, replace(second.syllables[0], is_word_start=True), *second.syllables[1:])
     return LyricLine(first.start, max(first.end, second.end), syllables)
 
 
@@ -197,7 +197,7 @@ def _fill_untimed_runs(syllables: list[dict], line_start: float, line_end: float
         letters = [len(syllable["text"]) for syllable in syllables[index:run_end]]
         total = sum(letters) or 1
         cursor = span_start
-        for syllable, count in zip(syllables[index:run_end], letters):
+        for syllable, count in zip(syllables[index:run_end], letters, strict=False):
             length = (span_end - span_start) * count / total
             syllable["start"], syllable["end"] = cursor, cursor + length
             cursor += length

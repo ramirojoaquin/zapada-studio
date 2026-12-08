@@ -90,7 +90,7 @@ class TempoMap:
     def first_bpm(self) -> float:
         return self.points[0][1]
 
-    def scaled(self, factor: float) -> "TempoMap":
+    def scaled(self, factor: float) -> TempoMap:
         return TempoMap([(quarter, bpm * factor) for quarter, bpm in self.points])
 
     def seconds_at(self, quarter: float) -> float:

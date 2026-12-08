@@ -170,7 +170,7 @@ class HandEditor(QObject):
         """Pone esas manos en el índice y en las correcciones. `letters` es la corrección guardada de cada nota
         (None si no tenía): al deshacer vuelve a lo que había, no a una corrección nueva."""
         self._index.set_hands(positions, codes)
-        for position, letter in zip(positions.tolist(), letters):
+        for position, letter in zip(positions.tolist(), letters, strict=False):
             self._overrides.set_hand(int(self._index.pitches[position]), float(self._index.starts[position]), letter)
 
     def _finish(self) -> None:

@@ -690,9 +690,10 @@ class WorkView(QWidget):
             widget.update()
         self.hands_changed.emit()
 
-    def checked_state(self, action_id: str) -> bool | None:
-        """Estado de las acciones que se marcan (encabezado y paleta); None si la acción no se marca."""
-        states = {
+    def checked_states(self) -> dict[str, bool]:
+        """El estado de las acciones que se marcan (encabezado y paleta), todas juntas: quien recorre todas las acciones
+        lo pide una sola vez en vez de rearmarlo por cada una."""
+        return {
             "toggle_video": self.stage.visible_parts["video"],
             "toggle_keyboard": self._is_piano_part_on_stage("keyboard"),
             "toggle_roll": self._is_piano_part_on_stage("roll"),
@@ -721,6 +722,11 @@ class WorkView(QWidget):
             "toggle_spectrogram": self.spectrogram_check.isChecked(),
             **{f"notes_mode_{name}": self.is_notes_mode_on(mode) for name, mode in NOTES_MODE_ACTIONS.items()},
         }
+
+    def checked_state(self, action_id: str, states: dict[str, bool] | None = None) -> bool | None:
+        """Estado de una acción que se marca; None si la acción no se marca. `states` es el resultado ya calculado de
+        `checked_states`."""
+        states = self.checked_states() if states is None else states
         if action_id in states:
             return states[action_id]
         return self.mix.checked_state(action_id)

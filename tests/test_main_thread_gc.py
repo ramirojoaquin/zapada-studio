@@ -17,7 +17,6 @@ from PySide6.QtCore import QCoreApplication, QEvent, QSettings
 from mix_work import make_mix_work
 from test_live_piano_e2e import SilentSynth, start_in_thread
 from test_mix_ui_e2e import click
-from zapada import work
 from zapada.app import main_thread_gc, main_window, player, work_loader
 from zapada.app.jobs import JobQueue
 from zapada.app.live_piano import LivePiano
@@ -215,7 +214,7 @@ def test_a_closed_main_window_with_the_mixer_is_freed_at_once_without_a_collecti
     window.resize(1600, 1000)
     window.show()
     window.open_work(root)
-    qtbot.waitUntil(lambda: not window.work_view.sources_task.is_running, timeout=LOAD_TIMEOUT_MS)
+    qtbot.waitUntil(lambda: not window.work_view.sources_task.is_running, timeout=LOAD_TIMEOUT_MS)  # noqa: F821 (la ventana se borra después)
     qtbot.waitUntil(window.work_view.controller.is_mix_loaded, timeout=LOAD_TIMEOUT_MS)
     sidebar = window.work_view.sidebar
     if sidebar.current_page() != "tracks" or sidebar.is_collapsed():

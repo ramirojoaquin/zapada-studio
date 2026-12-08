@@ -13,7 +13,6 @@ from zapada.app import main_window
 from zapada.app.jobs import JobStatus
 from zapada.app.library_view import EditWorkDialog, LibraryView, menu_button_rect
 from zapada.app.settings import AppSettings
-from zapada.media import MediaKind
 from zapada.work import WorkPaths
 
 

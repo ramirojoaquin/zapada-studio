@@ -99,9 +99,8 @@ def choose_tempo(musicxml: Path) -> TempoChoice:
         if bpm and bpm > 0:
             return TempoChoice(bpm, "metronome")
     for element in root.iter():
-        if element.tag in TEXT_TAGS and element.text:
-            if (choice := tempo_from_word(element.text)) is not None:
-                return choice
+        if element.tag in TEXT_TAGS and element.text and (choice := tempo_from_word(element.text)) is not None:
+            return choice
     return TempoChoice(DEFAULT_BPM, "default")
 
 

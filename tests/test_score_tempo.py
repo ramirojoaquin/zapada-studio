@@ -1,4 +1,5 @@
 """Tempo de una partitura importada: marca de metrónomo, palabra de tempo, 120 por omisión y cambio desde la app."""
+import io
 import json
 import sys
 from pathlib import Path
@@ -7,9 +8,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr"))
 
-from omr_tools.tempo_marking import choose_tempo, tempo_from_word  # noqa: E402
-from zapada.errors import CodedError  # noqa: E402
-from zapada.score_report import measures_repaired, notes_cut, read_report, report_path, write_report  # noqa: E402
+from omr_tools.tempo_marking import choose_tempo, tempo_from_word
+from zapada.errors import CodedError
+from zapada.score_report import measures_repaired, notes_cut, read_report, report_path, write_report
 
 NOTES = "".join("<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>"
                 for _ in range(4))
@@ -113,7 +114,7 @@ def test_write_midi_uses_the_tempo_word_and_set_tempo_overrides_it(tmp_path):
     assert last_end(work) == pytest.approx(4 * 60 / 53, abs=0.02)
     write_report(report_path(outputs.musicxml), {"tempo": summary["tempo"].to_report(), "repair": {"notes_cut": 1}})
 
-    assert set_tempo(work, 60, ProgressReporter(stream=open("/dev/null", "w"))) == "omr"
+    assert set_tempo(work, 60, ProgressReporter(stream=io.StringIO())) == "omr"
     assert last_end(work) == pytest.approx(4.0, abs=0.02)
     report = read_report(report_path(outputs.musicxml))
     assert report["tempo"] == {"bpm": 60.0, "source": "manual"} and report["repair"] == {"notes_cut": 1}
@@ -125,5 +126,5 @@ def test_set_tempo_rejects_a_tempo_out_of_range(tmp_path):
 
     work = make_work(tmp_path)
     with pytest.raises(CodedError) as error:
-        set_tempo(work, 900, ProgressReporter(stream=open("/dev/null", "w")))
+        set_tempo(work, 900, ProgressReporter(stream=io.StringIO()))
     assert error.value.info.code == "tempo-out-of-range"

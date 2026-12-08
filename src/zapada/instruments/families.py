@@ -5,7 +5,7 @@ evento, una tupla con el resultado de cada nota. Agregar un instrumento a una fa
 """
 from __future__ import annotations
 
-from typing import Callable, Sequence
+from collections.abc import Callable, Sequence
 
 from zapada.instruments import bandoneon, bowed, brass, fretted, harmonica, percussion, woodwind
 from zapada.instruments.model import Instrument

@@ -23,7 +23,7 @@ def application():
 
 
 def hits_of(rows: list[tuple[float, int, int]]):
-    starts, pitches, velocities = zip(*rows)
+    starts, pitches, velocities = zip(*rows, strict=True)
     return build_drum_hits(np.array(starts), np.array(pitches), np.array(velocities))
 
 
@@ -72,7 +72,7 @@ def test_la_caida_baja_hasta_apagarse_y_un_golpe_futuro_no_enciende():
 
 def test_los_platillos_duran_mas_y_el_hi_hat_abierto_mas_que_cerrado():
     assert DECAY_SECONDS["crash"] > DECAY_SECONDS["ride"] > DECAY_SECONDS["snare"]
-    assert HIHAT_OPEN_DECAY_SECONDS > DECAY_SECONDS["hihat"]
+    assert DECAY_SECONDS["hihat"] < HIHAT_OPEN_DECAY_SECONDS
     later = 0.25
     closed = state_at([(1.0, HIHAT_CLOSED, 100)], 1.0 + later)
     opened = state_at([(1.0, HIHAT_OPEN, 100)], 1.0 + later)
@@ -95,8 +95,8 @@ def test_el_kit_tiene_tantos_toms_como_la_obra_y_todo_cabe_en_su_lienzo():
         assert sum(shape.lane == "toms" for shape in shapes) == tom_count
         assert {"kick", "snare", "hihat", "ride", "crash"} <= {shape.piece for shape in shapes}
         for shape in shapes:
-            assert 0.0 <= shape.x - shape.rx and shape.x + shape.rx <= KIT_WIDTH, shape
-            assert 0.0 <= shape.y - shape.ry - 1.0 and shape.y + shape.shell + shape.ry <= KIT_HEIGHT, shape
+            assert shape.x - shape.rx >= 0.0 and shape.x + shape.rx <= KIT_WIDTH, shape
+            assert shape.y - shape.ry - 1.0 >= 0.0 and shape.y + shape.shell + shape.ry <= KIT_HEIGHT, shape
 
 
 def test_los_encendidos_cuantizados_cambian_con_la_caida_y_quedan_fijos_sin_golpes():

@@ -205,10 +205,6 @@ def stage_row_label(stage: str) -> str:
     return group_label(stage) if stage in GROUP_LABELS else stage_label(stage)
 
 
-def group_title(label: str) -> str:
-    return QCoreApplication.translate("PipelineRunner", label)
-
-
 def task_heading(stage: str, is_redo: bool) -> str:
     """Título del diálogo de progreso de un paso suelto: lo que el usuario acaba de pedir."""
     if is_redo:
@@ -225,11 +221,6 @@ def task_heading(stage: str, is_redo: bool) -> str:
 LABELED_STAGES = frozenset({"fetch", "transcribe-track"})
 
 
-def job_title(stage: str, label: str) -> str:
-    """Título de un trabajo: el de su paso en el idioma vigente, salvo los de LABELED_STAGES."""
-    return stage_label(stage) if stage in STAGE_LABELS and stage not in LABELED_STAGES else label
-
-
 def step_label(step: str) -> str:
     """Etiqueta traducida de un paso del protocolo; el de una parte (`bass:transcribe`) lleva la de su paso, y un id
     que la app no conoce se muestra tal cual."""
@@ -240,7 +231,7 @@ def step_label(step: str) -> str:
 
 def format_clock(seconds: float) -> str:
     """1:05, 12:40 o 1:02:03 (cifras, sin unidades: va con fuente tabular)."""
-    whole = max(0, int(round(seconds)))
+    whole = max(0, round(seconds))
     hours, rest = divmod(whole, 3600)
     minutes, secs = divmod(rest, 60)
     return f"{hours}:{minutes:02d}:{secs:02d}" if hours else f"{minutes}:{secs:02d}"

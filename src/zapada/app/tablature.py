@@ -194,11 +194,11 @@ def build_tab_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, i
             assigned = None
         else:
             assigned = _assign_segment(groups, neck) if all(groups) else None
-        for event, group, event_index in zip(segment, groups, range(len(segment))):
+        for event, group, event_index in zip(segment, groups, range(len(segment)), strict=False):
             if assigned is not None:
                 positions = {note.midi: (note.position.string, note.position.fret) for note in assigned[event_index]}
             else:
-                positions = {pitch: place for pitch, place in zip(group, _greedy_positions(group, neck))
+                positions = {pitch: place for pitch, place in zip(group, _greedy_positions(group, neck), strict=False)
                              if place is not None}
             taken: set[int] = set()
             for position in event:

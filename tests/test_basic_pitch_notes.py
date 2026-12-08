@@ -32,7 +32,7 @@ def test_joining_leaves_the_input_untouched_and_takes_an_empty_list():
 
 
 def test_the_overtones_are_the_harmonics_2_to_6():
-    assert OVERTONE_SEMITONES == {12, 19, 24, 28, 31}
+    assert {12, 19, 24, 28, 31} == OVERTONE_SEMITONES
 
 
 def test_a_new_attack_note_an_overtone_above_a_louder_note_is_dropped():

@@ -114,7 +114,7 @@ def split_section(paths: WorkPaths, section: str) -> int:
     line_entries = {}
     for line in range(1, line_count + 1):
         track = line_track(section, line)
-        line_notes = [note for note, assigned in zip(notes, lines) if assigned == line]
+        line_notes = [note for note, assigned in zip(notes, lines, strict=True) if assigned == line]
         write_track_notes(track_notes_file(paths, track), track_source(track), line_notes, None)
         write_track_midi(track_midi_file(paths, track), line_notes, MONOPHONIC)
         audio_file = line_audio_file(paths, section, line)

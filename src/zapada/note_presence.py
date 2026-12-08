@@ -41,6 +41,7 @@ import librosa
 import numpy as np
 
 from zapada.note_choices import DISCARDED_LEVEL, MAX_LEVEL, MIN_LEVEL, PresenceScores
+import itertools
 
 # Análisis: mono a 22,05 kHz, cuadros de 512 muestras (23 ms), espectro de 4096 (5,4 Hz por bin).
 SPECTRUM_RATE = 22050
@@ -191,14 +192,14 @@ def find_active_frames(levels: np.ndarray, mix_levels: np.ndarray | None = None,
 def frame_spans(mask: np.ndarray) -> list[tuple[int, int]]:
     """Los tramos de cuadros en True, como (primero, uno después del último)."""
     edges = np.diff(np.concatenate(([0], mask.astype(np.int8), [0])))
-    return list(zip(np.flatnonzero(edges == 1).tolist(), np.flatnonzero(edges == -1).tolist()))
+    return list(zip(np.flatnonzero(edges == 1).tolist(), np.flatnonzero(edges == -1).tolist(), strict=False))
 
 
 def close_gaps(mask: np.ndarray, max_gap_frames: int) -> np.ndarray:
     """Llena los huecos de hasta max_gap_frames cuadros entre dos tramos activos."""
     result = mask.copy()
     spans = frame_spans(mask)
-    for (_, previous_end), (next_start, _) in zip(spans, spans[1:]):
+    for (_, previous_end), (next_start, _) in itertools.pairwise(spans):
         if next_start - previous_end <= max_gap_frames:
             result[previous_end:next_start] = True
     return result
@@ -347,7 +348,7 @@ def score_notes(notes: list[dict], track: TrackAudio, mix_levels: np.ndarray | N
     ficha (track_notes.transcription_family), para el tramo mínimo."""
     silent = silent_levels(notes, track, mix_levels, family)
     scores = []
-    for note, silent_score in zip(notes, silent):
+    for note, silent_score in zip(notes, silent, strict=True):
         spectrum = note_spectrum(note, track)
         scores.append(PresenceScores(silent_score, bleed_level(note, spectrum, source, bleed_below_db),
                                      noise_level(spectrum)))
@@ -360,7 +361,7 @@ def gate_notes(notes: list[dict], track: TrackAudio, mix_levels: np.ndarray | No
     """Las notas que pasan las 3 pruebas en un nivel de exigencia (0, el corte medido) y cuántas no, por prueba."""
     scores = score_notes(notes, track, mix_levels, source, bleed_below_db, family)
     kept, silent, bleed, noise = [], 0, 0, 0
-    for note, score in zip(notes, scores):
+    for note, score in zip(notes, scores, strict=True):
         reason = score.failed_check(strictness)
         if reason is None:
             kept.append(note)

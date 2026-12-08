@@ -182,10 +182,8 @@ class TaskSession(QObject):
         rows: list[TaskRow] = []
         for position, job in enumerate(self.jobs):
             rows.extend(self._job_rows(position, job))
-        for stage in self.pending_stages:
-            rows.append(self._pending_row(stage))
-        for stage in self.expected_stages:
-            rows.append(self._expected_row(stage))
+        rows.extend(self._pending_row(stage) for stage in self.pending_stages)
+        rows.extend(self._expected_row(stage) for stage in self.expected_stages)
         return rows
 
     def _expected_row(self, stage: str) -> TaskRow:
@@ -231,7 +229,7 @@ class TaskSession(QObject):
                    for job in self.jobs]
         weights += [pipeline.STAGES_BY_ID[stage].weight for stage in (*self.pending_stages, *self.expected_stages)]
         total = sum(weights) or 1.0
-        done = sum(weight * (job.overall_fraction() or 0.0) for weight, job in zip(weights, self.jobs))
+        done = sum(weight * (job.overall_fraction() or 0.0) for weight, job in zip(weights, self.jobs, strict=False))
         return done / total
 
     def elapsed(self, now: float) -> float | None:

@@ -187,7 +187,7 @@ class Head:
 
 def frame_features(signal: np.ndarray, sample_rate: int) -> tuple[np.ndarray, np.ndarray]:
     """Nivel RMS en dB por bloque de 0.1 s y potencia por banda logarítmica, de una señal mono."""
-    hop = int(round(sample_rate * HOP_SECONDS))
+    hop = round(sample_rate * HOP_SECONDS)
     frames = (len(signal) - WINDOW_SAMPLES) // hop + 1
     index = np.arange(WINDOW_SAMPLES)[None, :] + hop * np.arange(frames)[:, None]
     spectrum = np.abs(np.fft.rfft(signal[index] * np.hanning(WINDOW_SAMPLES).astype(signal.dtype), axis=1)) ** 2

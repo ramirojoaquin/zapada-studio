@@ -102,7 +102,7 @@ def test_switching_to_a_proxy_keeps_the_position(host, tmp_path):
     assert host.output.media_frame() == pytest.approx(2.0 * RATE, abs=2)
     host.handle(("play", True))
     time.sleep(0.2)
-    name, seconds, _stamp, levels, _master = wait_for_report(host)
+    _name, seconds, _stamp, levels, _master = wait_for_report(host)
     assert seconds > 2.0 and not any(any(pair) for pair in levels.values())
     host.handle(("proxy", None, 1.0))
     host.report(time.monotonic())

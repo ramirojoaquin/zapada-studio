@@ -174,7 +174,7 @@ class KaraokeScene:
         base, fill = self._line_colors(index, current)
         baseline = center_y + (self._metrics.ascent() - self._metrics.descent()) * scale / 2
         pieces = []
-        for syllable, syllable_left in zip(line.syllables, lefts):
+        for syllable, syllable_left in zip(line.syllables, lefts, strict=False):
             x = left + syllable_left * scale
             progress = syllable_fill(syllable, now) if fill is not None else 0.0
             if progress < 1.0:

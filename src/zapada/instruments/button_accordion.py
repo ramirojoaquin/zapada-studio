@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache
 
 from zapada.instruments.viterbi import cheapest_path
 
@@ -53,7 +53,7 @@ class AccordionButton:
     y: float
 
 
-@lru_cache(maxsize=None)
+@cache
 def load_buttons(system: str, row_count: int) -> tuple[AccordionButton, ...]:
     """Los botones de un sistema (C o B) de 3 o 5 filas, por fila y de grave a agudo."""
     if system not in SYSTEMS:
@@ -92,4 +92,4 @@ def assign_buttons(midis: list[int] | tuple[int, ...], system: str = DEFAULT_SYS
         states.append(options)
     chosen = cheapest_path(states, lambda button: 0.0, hand_distance)
     return tuple((options[index], tuple(button for button in options if button is not options[index]))
-                 for options, index in zip(states, chosen))
+                 for options, index in zip(states, chosen, strict=True))

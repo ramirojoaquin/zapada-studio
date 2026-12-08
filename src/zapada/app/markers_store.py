@@ -205,14 +205,6 @@ class MarkersDocument(QObject):
                 self.save()
                 return
 
-    def move_marker(self, marker_id: str, at_seconds: float) -> None:
-        for marker in self.data.markers:
-            if marker.id == marker_id:
-                marker.time = max(0.0, at_seconds)
-                self.data.markers.sort(key=lambda entry: entry.time)
-                self.save()
-                return
-
     def delete_marker(self, marker_id: str) -> None:
         self.data.markers = [marker for marker in self.data.markers if marker.id != marker_id]
         self.save()

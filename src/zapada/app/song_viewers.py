@@ -314,7 +314,7 @@ class SongViewers(QObject):
     def notice(self, viewer: str) -> str:
         """El aviso de la barra de uno de estos visores (vacío si no hay)."""
         is_missing_lyrics = not self.lines and (viewer == KARAOKE_VIEWER
-                                                or viewer == VOICE_VIEWER and self.voice_mode() != "roll")
+                                                or (viewer == VOICE_VIEWER and self.voice_mode() != "roll"))
         if viewer == VOICE_VIEWER and self.voice_notes.octave_shift:
             return self.tr("Octave shift {octaves:+d}: the part does not fit this voice").format(
                 octaves=self.voice_notes.octave_shift)

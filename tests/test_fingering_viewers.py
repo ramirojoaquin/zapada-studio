@@ -211,7 +211,7 @@ def test_una_seccion_en_lineas_apila_un_panel_y_un_carril_por_linea():
     image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, 1.2)
     layout = scene.layout()
     assert len(layout) == 2 and layout[0][1].left() == layout[0][0].right() and layout[1][0].top() == HEIGHT / 2
-    for line, (panel, _lane) in zip((top, bottom), layout):
+    for line, (panel, _lane) in zip((top, bottom), layout, strict=True):
         diagram = panel_rects(QRectF(0, 0, round(panel.width()), round(panel.height())))[1]
         geometry = valve_geometry(diagram.translated(panel.left(), panel.top()), instrument)
         pressed = line.steps[0].fingering.valves

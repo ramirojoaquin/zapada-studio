@@ -45,7 +45,7 @@ MENU_BUTTON_MARGIN = 6
 
 
 def format_duration(seconds: float) -> str:
-    minutes, rest = divmod(int(round(seconds)), 60)
+    minutes, rest = divmod(round(seconds), 60)
     return f"{minutes}:{rest:02d}"
 
 

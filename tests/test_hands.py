@@ -22,7 +22,7 @@ def test_bass_and_melody_are_split_by_register():
         notes.append(make_note(beat * 0.5, 43 if beat % 2 == 0 else 50))
         notes.append(make_note(beat * 0.5 + 0.01, 72 + beat % 3))
     hands = split_hands(sorted(notes, key=lambda note: (note["start"], note["pitch"])))
-    for note, hand in zip(sorted(notes, key=lambda note: (note["start"], note["pitch"])), hands):
+    for note, hand in zip(sorted(notes, key=lambda note: (note["start"], note["pitch"])), hands, strict=True):
         assert hand == ("L" if note["pitch"] < 60 else "R")
 
 
@@ -37,8 +37,8 @@ def test_single_voice_follows_the_register_with_continuity():
 def test_a_wide_chord_does_not_stretch_one_hand():
     chord = [make_note(0.0, pitch) for pitch in (36, 43, 48, 64, 67, 72)]
     hands = split_hands(chord)
-    left = [note["pitch"] for note, hand in zip(chord, hands) if hand == "L"]
-    right = [note["pitch"] for note, hand in zip(chord, hands) if hand == "R"]
+    left = [note["pitch"] for note, hand in zip(chord, hands, strict=True) if hand == "L"]
+    right = [note["pitch"] for note, hand in zip(chord, hands, strict=True) if hand == "R"]
     assert max(left) - min(left) <= 14 and max(right) - min(right) <= 14
     assert max(left) < min(right)
 

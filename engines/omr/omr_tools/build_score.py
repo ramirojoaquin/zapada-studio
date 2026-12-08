@@ -3,11 +3,12 @@ from __future__ import annotations
 
 from fractions import Fraction
 from statistics import median
-from typing import Callable
+from collections.abc import Callable
 
 from music21 import chord, clef, duration, instrument, key, layout, metadata, meter, note, pitch, stream, tempo, tie
 
 from omr_tools.grid import QuantizedNote, notatable_length
+import itertools
 
 TEMPO_CHANGE_RATIO = 0.15
 MAX_FLAT_KEY_SHARPS = 0
@@ -75,8 +76,8 @@ def _split_triplets_at_beats(start: Fraction, end: Fraction) -> list[tuple[Fract
     if not (_is_triplet_position(start) or _is_triplet_position(end)):
         return [(start, end)]
     inner_beats = [Fraction(beat) for beat in range(int(start) + 1, -(-end.numerator // end.denominator))]
-    cuts = [start] + inner_beats + [end]
-    return [(a, b) for a, b in zip(cuts, cuts[1:]) if b > a]
+    cuts = [start, *inner_beats, end]
+    return [(a, b) for a, b in itertools.pairwise(cuts) if b > a]
 
 
 def _grid_segments(start: Fraction, end: Fraction) -> list[tuple[Fraction, Fraction]]:
@@ -86,7 +87,7 @@ def _grid_segments(start: Fraction, end: Fraction) -> list[tuple[Fraction, Fract
     last_beat = Fraction(end.numerator // end.denominator)
     if first_beat <= last_beat:
         cuts = [start, first_beat, last_beat, end]
-        return [(a, b) for a, b in zip(cuts, cuts[1:]) if b > a]
+        return [(a, b) for a, b in itertools.pairwise(cuts) if b > a]
     divisions = 3 if _is_triplet_position(start) else 4
     snapped = Fraction(round(end * divisions), divisions)
     return [(start, snapped)] if snapped > start else [(start, end)]

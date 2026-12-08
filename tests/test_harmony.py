@@ -238,7 +238,7 @@ def test_augmented_fifth_with_seventh_is_not_a_flat_thirteenth(pitches, symbol):
 
 
 def roles_by_name(reading):
-    return [(note.name(), role) for note, role in zip(reading.spelled, reading.roles)]
+    return [(note.name(), role) for note, role in zip(reading.spelled, reading.roles, strict=True)]
 
 
 def test_roles_of_a7_with_pedal_held_notes():

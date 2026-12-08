@@ -52,7 +52,7 @@ from zapada.stems import (
 )
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import mega_others  # noqa: E402  (sin torch: el modelo se importa dentro de run_others)
+import mega_others
 
 # Carpeta de los pesos: la caché XDG de Zapada Studio o ZAPADA_SEPARATOR_MODELS; faltan hasta el primer uso (OSS-06).
 MODEL_DIR = models_directory()
@@ -485,22 +485,21 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
     pass_size = resource_budget.pick_mega_pass_size(resource_budget.read_free_vram_mb() if uses_gpu() else None)
     passes_total = sum(len(chunked(names, pass_size)) for _, names in sources.values())
     started = time.perf_counter()
-    with VramPeak() as vram:
-        with reporter.step("separate-others"):
-            model = MegaModel(checkpoint, config_path, pass_size)
-            done = 0
-            for stem, (audio, names) in sources.items():
-                signal, _ = soundfile.read(str(audio), dtype="float32", always_2d=True)
-                mix = signal.T
-                input_db = curation.signal_level_db(mix)
-                if stem == OTHERS_STEM:
-                    other_input_db = input_db
-                for batch in chunked(names, pass_size):
-                    reporter.subject("separate-others", "heads", batch, done + 1, passes_total)
-                    heads.update(run_pass(model, batch, stem, mix, input_db, stems_dir, th))
-                    done += 1
-                    reporter.update("separate-others", done, passes_total, "blocks")
-                del signal, mix
+    with VramPeak() as vram, reporter.step("separate-others"):
+        model = MegaModel(checkpoint, config_path, pass_size)
+        done = 0
+        for stem, (audio, names) in sources.items():
+            signal, _ = soundfile.read(str(audio), dtype="float32", always_2d=True)
+            mix = signal.T
+            input_db = curation.signal_level_db(mix)
+            if stem == OTHERS_STEM:
+                other_input_db = input_db
+            for batch in chunked(names, pass_size):
+                reporter.subject("separate-others", "heads", batch, done + 1, passes_total)
+                heads.update(run_pass(model, batch, stem, mix, input_db, stems_dir, th))
+                done += 1
+                reporter.update("separate-others", done, passes_total, "blocks")
+            del signal, mix
     separated = {entry.name: entry.rms_dbfs for entry in manifest.stems if entry.name != OTHERS_STEM}
     covered = curation.covered_heads(separated, th.separated_floor_db)
     result = curation.curate(heads, th, covered)

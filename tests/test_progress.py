@@ -37,9 +37,8 @@ def test_reporter_emits_plan_and_step_lifecycle():
 def test_step_context_emits_fail_and_reraises():
     stream = io.StringIO()
     reporter = ProgressReporter(stream)
-    with pytest.raises(RuntimeError):
-        with reporter.step("proxy"):
-            raise RuntimeError("ffmpeg murió")
+    with pytest.raises(RuntimeError), reporter.step("proxy"):
+        raise RuntimeError("ffmpeg murió")
     assert read_events(stream)[-1] == {"event": "fail", "step": "proxy",
                                          "error": {"code": "", "params": {}, "detail": "ffmpeg murió"}}
 

@@ -94,7 +94,7 @@ def test_la_cascada_corre_las_notas_a_la_columna_de_la_tecla_transpuesta(qtbot, 
 
 def test_las_teclas_encendidas_siguen_la_transposicion_y_las_que_salen_del_teclado_se_omiten():
     keyboard = KeyboardWidget()
-    keyboard.set_notes(HandNoteIndex(NOTES + [{"pitch": 108, "start": 2.0, "end": 3.0, "velocity": 80, "hand": "R"}]),
+    keyboard.set_notes(HandNoteIndex([*NOTES, {"pitch": 108, "start": 2.0, "end": 3.0, "velocity": 80, "hand": "R"}]),
                        HandNoteIndex([{"pitch": 50, "start": 2.0, "end": 3.0, "velocity": 80, "hand": "R"}]))
     assert set(keyboard._lit_keys(2.2)) == {60, 108}
     keyboard.set_transpose(2)

@@ -99,7 +99,7 @@ def test_un_dedo_por_traste_desde_la_posicion_de_la_mano():
     positions = hand_positions(events)
     # El do en el 8 deja la mano en la 5.ª (dedo 4), la sigue el 7 y el 5; al aire no la mueve; el 10 la sube al 7.
     assert positions == [5, 5, 5, 5, 7]
-    assert [finger_for(event[0], position) for event, position in zip(events, positions)] == [4, 3, 1, 0, 4]
+    assert [finger_for(event[0], position) for event, position in zip(events, positions, strict=True)] == [4, 3, 1, 0, 4]
 
 
 @pytest.mark.parametrize(("shape", "fingers"), [

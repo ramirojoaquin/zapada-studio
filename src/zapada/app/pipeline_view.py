@@ -62,7 +62,7 @@ def describe_files(paths: list[Path], root: Path) -> str:
     names = [str(path.relative_to(root)) if path.is_relative_to(root) else path.name for path in paths]
     if len(names) > MAX_LISTED_FILES:
         extra = len(names) - MAX_LISTED_FILES
-        names = names[:MAX_LISTED_FILES] + [translate("PipelineView", "{count} more").format(count=extra)]
+        names = [*names[:MAX_LISTED_FILES], translate("PipelineView", "{count} more").format(count=extra)]
     return ", ".join(names)
 
 

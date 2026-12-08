@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Callable
+from collections.abc import Callable
 
 from music21 import clef, instrument, interval, key, layout, metadata, note, percussion, stream, tempo
 

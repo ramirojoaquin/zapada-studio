@@ -72,7 +72,7 @@ def build_word_syllables(word: dict, language: str) -> list[dict]:
         position = end_position
     if any(syllable["interpolated"] for syllable in syllables):
         times = interpolate_syllable_times(word, pieces)
-        for syllable, (start, end) in zip(syllables, times):
+        for syllable, (start, end) in zip(syllables, times, strict=True):
             if syllable["interpolated"]:
                 syllable["start"], syllable["end"] = start, end
     return syllables

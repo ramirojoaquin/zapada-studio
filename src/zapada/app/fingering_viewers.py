@@ -338,7 +338,7 @@ class FingeringScene:
         ratio = self.devicePixelRatioF()
         now = self.clock.now()
         layout = self.layout()
-        for position, (row, (panel_rect, _lane)) in enumerate(zip(self.shown_rows(), layout)):
+        for position, (row, (panel_rect, _lane)) in enumerate(zip(self.shown_rows(), layout, strict=False)):
             self._panels[position].paint(batch, renderer, panel_rect, self.viewer, row.line, row.context, ratio, now)
         panel_rect = layout[0][0]
         if self.show_rings and self.context is not None and panel_rect.height() >= 1:

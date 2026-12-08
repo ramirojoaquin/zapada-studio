@@ -15,10 +15,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr
 
 verovio = pytest.importorskip("verovio")
 
-from omr_tools.musicxml_repair import repair_musicxml  # noqa: E402
-from omr_tools.paths import resolve_omr_outputs  # noqa: E402
-from omr_tools.pdf2midi import write_midi_and_notes  # noqa: E402
-from zapada.verovio_ids import XML_ID_SEED  # noqa: E402
+from omr_tools.musicxml_repair import repair_musicxml
+from omr_tools.paths import resolve_omr_outputs
+from omr_tools.pdf2midi import write_midi_and_notes
+from zapada.verovio_ids import XML_ID_SEED
 
 BEAM_ROLE = ("begin", "continue", "end")
 TUPLET_ROLE = ("start", None, "stop")

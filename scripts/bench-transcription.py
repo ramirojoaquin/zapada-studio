@@ -229,7 +229,7 @@ def measure_annotator_agreement(root: Path) -> dict[str, float]:
         first = track.load_reference()
         second = read_onset_hz_duration(vocadito_notes(root, track.key.split("/")[1], 2), ",")
         notes = [{"start": start, "end": end, "pitch": pitch}
-                 for (start, end), pitch in zip(second.intervals, second.pitches)]
+                 for (start, end), pitch in zip(second.intervals, second.pitches, strict=True)]
         scores.append(score_notes(first, notes))
     return {metric: round(float(np.mean([score[metric] for score in scores])), 3)
             for metric in ("onset_f1", "note_f1", "note_offset_f1")}
@@ -324,9 +324,9 @@ def score_tablature(reference: Reference, instrument: Instrument) -> dict[str, i
                         key=lambda position: int(np.sum((fretted >= position) & (fretted <= position + 3))))
     neck = instrument_neck(instrument, zone=position_zone(best_position))
     with_zone = place_strings(build_tab_notes(starts, ends, pitches, instrument, neck=neck), tuning)
-    counts = {"tab_notes": int(len(pitches)), "tab_compared": 0, "tab_right": 0, "tab_zone_right": 0,
+    counts = {"tab_notes": len(pitches), "tab_compared": 0, "tab_right": 0, "tab_zone_right": 0,
               "tab_lowest_fret_right": 0}
-    for start, pitch, string in zip(starts, pitches, strings):
+    for start, pitch, string in zip(starts, pitches, strings, strict=True):
         key = (round(float(start), 4), int(pitch))
         if key not in automatic or key not in with_zone:
             continue
@@ -342,7 +342,7 @@ def score_tablature(reference: Reference, instrument: Instrument) -> dict[str, i
 def place_strings(tab, tuning: tuple[int, ...]) -> dict[tuple[float, int], int]:
     """(inicio, altura) de cada nota puesta en el mástil a su cuerda."""
     return {(round(float(start), 4), int(tuning[string]) + int(fret)): int(string)
-            for start, string, fret in zip(tab.starts, tab.strings, tab.frets)}
+            for start, string, fret in zip(tab.starts, tab.strings, tab.frets, strict=True)}
 
 
 # --- Motor en procesos paralelos ---

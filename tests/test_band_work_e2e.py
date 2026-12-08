@@ -22,7 +22,7 @@ from zapada.work import WorkPaths
 ENGINE_DIR = Path(__file__).resolve().parent.parent / "engines" / "separation"
 sys.path.insert(0, str(ENGINE_DIR))
 
-import separate  # noqa: E402
+import separate
 
 BAND_WORK = Path(os.environ.get("ZAPADA_E2E_BAND_WORK", "/nonexistent"))
 needs_band_work = pytest.mark.skipif(not (BAND_WORK / "Transcripcion" / "obra.json").is_file(),

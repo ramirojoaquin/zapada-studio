@@ -64,7 +64,7 @@ def main() -> int:
             audio_inputs = processor(audio=[read_window(args.audio, start)], sampling_rate=SAMPLE_RATE, return_tensors="pt")
             embedding = normalized(model.get_audio_features(**audio_inputs))
             probabilities = (model.logit_scale_a.exp() * embedding @ text_embeddings.T).softmax(dim=-1)[0].numpy()
-            per_window.append({group: float(sum(p for p, (name, _) in zip(probabilities, labels) if name == group))
+            per_window.append({group: float(sum(p for p, (name, _) in zip(probabilities, labels, strict=False) if name == group))
                                for group in CLAP_GROUPS})
     scores = {group: float(np.mean([window[group] for window in per_window])) for group in CLAP_GROUPS}
     args.output.write_text(json.dumps({"scores": scores, "windows": per_window, "model": MODEL_NAME,

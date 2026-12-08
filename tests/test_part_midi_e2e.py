@@ -13,7 +13,7 @@ from PySide6.QtCore import QSettings
 from mix_work import make_mix_work
 from test_mix_integration_e2e import TONES, click, controls, open_tracks_panel, play
 from test_part_audio import write_notes
-from zapada import part_audio, work
+from zapada import part_audio
 from zapada.app import main_window, work_loader
 from zapada.app.i18n import install_language
 from zapada.app.player import ListeningMode

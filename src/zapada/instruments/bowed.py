@@ -12,7 +12,7 @@ mano y el cambio de cuerda. Una cuerda al aire no mueve la mano, así que no cue
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Sequence
+from collections.abc import Sequence
 
 from zapada.instruments.viterbi import cheapest_path
 
@@ -97,7 +97,7 @@ def assign_bowed(midis: Sequence[int], open_strings: Sequence[int],
     chosen_indexes = cheapest_path(states, _event_cost, _transition_cost)
     result = []
     previous: BowedPosition | None = None
-    for options, chosen_index in zip(states, chosen_indexes):
+    for options, chosen_index in zip(states, chosen_indexes, strict=True):
         chosen = options[chosen_index]
         others = [option for index, option in enumerate(options) if index != chosen_index]
         others.sort(key=lambda option: _local_cost(option, previous))

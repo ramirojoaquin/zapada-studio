@@ -54,7 +54,7 @@ def build_line_weights(notes: list[dict], lines: list[int], line_count: int, fra
     frequencies = np.fft.rfftfreq(FFT_SIZE, 1 / sample_rate)
     weights = np.zeros((line_count, len(frequencies), frame_count), dtype=np.float32)
     combs: dict[int, np.ndarray] = {}
-    for note, line in zip(notes, lines):
+    for note, line in zip(notes, lines, strict=True):
         first = max(0, int(note["start"] * sample_rate / HOP))
         last = min(frame_count, int(np.ceil(note["end"] * sample_rate / HOP)))
         if last <= first:
