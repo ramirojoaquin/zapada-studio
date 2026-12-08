@@ -192,3 +192,9 @@ sus autores.
 | Krapovickas (2012), Heveling | Solo hechos, nada copiado | consultados para comprobar la disposición del bandoneón |
 | General MIDI Level 1 | Solo hechos, nada copiado | números de nota de la batería |
 | Catálogo de instrumentos y tablas de digitación | GPL-3.0-or-later | elaboración propia, ver [instruments.md](instruments.md) |
+
+### Servicios que se consultan a pedido
+
+| Servicio | Licencia | Fuente consultada |
+| --- | --- | --- |
+| LRCLIB (`https://lrclib.net`), búsqueda de letras | sin confirmar: no se verificó una licencia para los datos, y las letras son de sus autores | solo se consulta cuando el usuario aprieta "Buscar la letra en LRCLIB" (título y artista, nada más); no se copia ni se redistribuye ninguna letra: queda en la carpeta de la obra del usuario |
