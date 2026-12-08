@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -48,6 +49,7 @@ from zapada.works.media_convert import (
     write_through_temporary,
 )
 from zapada.works.media_download import download_stream, fetch_metadata, find_youtube_match, metadata_has_video
+from zapada.works.media_listing import download_thumbnail_bytes
 from zapada.works.pipeline import AUDIO_MILESTONE, fold_pending_mode, update_work_document
 from zapada.works.spotify import SpotifyTrack
 from zapada.works.spotify import fetch_track as fetch_spotify_track
@@ -193,7 +195,7 @@ def create_original_from_file(source: Path, paths: WorkPaths, duration: float | 
 
 def build_work_document(
     work_id: str, title: str, source_url: str, uploader: str, probe_summary: dict, proxy: Path | None,
-    kind: MediaKind = MediaKind.VIDEO, original: str = "Video/original.mkv",
+    kind: MediaKind = MediaKind.VIDEO, original: str = "Video/original.mkv", artist: str = "",
 ) -> dict:
     return {
         "version": 1,
@@ -201,6 +203,7 @@ def build_work_document(
         "title": title,
         "source_url": source_url,
         "uploader": uploader,
+        "artist": artist,
         "duration": probe_summary["duration"],
         "fps": probe_summary["fps"],
         "width": probe_summary["width"],
@@ -223,15 +226,32 @@ def identity_from_file(local_file: Path, title_override: str | None) -> dict:
         "title": title_override or local_file.stem,
         "source_url": local_file.resolve().as_uri(),
         "uploader": "",
+        "artist": "",
     }
 
 
+def artist_from_metadata(metadata: dict) -> str:
+    """El artista que declara el sitio: `artist` (SoundCloud, Bandcamp, YouTube Music), si no `artists` o `creator`.
+    Sin ninguno queda vacío: el canal que subió el video (`uploader`) no es el artista."""
+    artists = metadata.get("artists")
+    if metadata.get("artist"):
+        return str(metadata["artist"])
+    if isinstance(artists, list) and artists:
+        return ", ".join(str(artist) for artist in artists)
+    return str(metadata.get("creator") or "")
+
+
 def identity_from_metadata(source: str, metadata: dict, title_override: str | None) -> dict:
+    """Título, artista y canal de la ficha de yt-dlp. Con `track` y artista (YouTube Music, Bandcamp) el título es el
+    nombre de la canción, sin el "Artista - " ni el "(Official Video)" que suele traer el título del video."""
+    artist = artist_from_metadata(metadata)
+    title = metadata.get("track") if artist and metadata.get("track") else metadata.get("title", metadata["id"])
     return {
         "id": metadata["id"],
-        "title": title_override or metadata.get("title", metadata["id"]),
+        "title": title_override or title,
         "source_url": metadata.get("webpage_url", source),
         "uploader": metadata.get("uploader", ""),
+        "artist": artist,
     }
 
 
@@ -254,7 +274,7 @@ def save_work_file(paths: WorkPaths, identity: dict, summary: dict, proxy: Path 
         with reporter.step("work-file"):
             write_json_atomically(paths.work_file, build_work_document(
                 identity["id"], identity["title"], identity["source_url"], identity["uploader"], summary, proxy,
-                kind=kind, original=original.relative_to(paths.root).as_posix()))
+                kind=kind, original=original.relative_to(paths.root).as_posix(), artist=identity.get("artist", "")))
             fold_pending_mode(paths)
     else:
         reporter.skip("work-file")
@@ -358,15 +378,36 @@ def skip_steps(reporter: ProgressReporter, skipped: tuple[str, ...]) -> None:
 
 def fetch_audio_url_work(source: str, paths: WorkPaths, identity: dict, duration: float | None, force: bool,
                          reporter: ProgressReporter) -> None:
-    """Una URL que solo tiene audio (SoundCloud, Bandcamp...): se baja el audio, sin proxy ni miniatura."""
-    skip_steps(reporter, ("download-video", "merge", "proxy", "thumbnail"))
+    """Una URL que solo tiene audio (SoundCloud, Bandcamp...): se baja el audio, sin proxy; la miniatura es la
+    carátula que da el sitio (COMP-24)."""
+    skip_steps(reporter, ("download-video", "merge", "proxy"))
     original = paths.find_original()
     if original is None or force:
         original = download_audio_original(source, paths, reporter, info_file_for(paths))
     else:
         reporter.skip("download-audio")
+    make_site_thumbnail(info_file_for(paths), library.thumbnail_file(paths), force, reporter)
     info_file_for(paths).unlink(missing_ok=True)
     finish_audio_work(paths, original, identity, force, reporter)
+
+
+def make_site_thumbnail(info_file: Path, target: Path, force: bool, reporter: ProgressReporter) -> None:
+    """La carátula del sitio (`thumbnail` de la ficha de yt-dlp) como miniatura de la obra. Es un adorno: si no hay
+    ficha, enlace o imagen, la obra queda sin miniatura (la biblioteca dibuja el ícono) y el paso no falla."""
+    if not should_run(target, force) or not info_file.is_file():
+        reporter.skip("thumbnail")
+        return
+    with reporter.step("thumbnail"), tempfile.TemporaryDirectory(prefix="zapada-cover-") as folder:
+        try:
+            metadata = json.loads(info_file.read_text(encoding="utf-8"))
+            cover_url = metadata.get("thumbnail") or ""
+            if not cover_url:
+                return
+            cover = Path(folder) / "cover"
+            cover.write_bytes(download_thumbnail_bytes(cover_url))
+            make_thumbnail(cover, target, 0.0, is_still=True)
+        except (FetchError, OSError, ValueError) as error:
+            logger.warning("Sin carátula del sitio para %s: %s", target.parent.parent, error)
 
 
 def download_audio_original(url: str, paths: WorkPaths, reporter: ProgressReporter,
@@ -564,6 +605,7 @@ def fetch_spotify_work(source: str, paths: WorkPaths, title: str | None, force: 
             identity = existing_work or {
                 "id": f"spotify-{track_id}", "title": title or track.display_name,
                 "source_url": f"https://open.spotify.com/track/{track_id}", "uploader": ", ".join(track.artists),
+                "artist": ", ".join(track.artists),
             }
     if needs_download and track is not None:
         with reporter.step("find-youtube"):
