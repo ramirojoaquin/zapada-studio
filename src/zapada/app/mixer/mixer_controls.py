@@ -366,3 +366,162 @@ class PanControl(QWidget):
         painter.drawEllipse(QPointF(self._x_of(self._percent), middle), 4.5, 4.5)
         painter.end()
 
+
+
+class EqKnob(QWidget):
+    """Una perilla del ecualizador de una pista, horizontal y compacta: la barra muestra el nombre y el valor, y se
+    arrastra, se mueve con la rueda y vuelve al valor plano con doble clic o clic derecho.
+
+    Los valores se mueven en pasos de `step`; con `is_logarithmic` el recorrido es logarítmico (frecuencias) y, con
+    `has_off`, el extremo izquierdo apaga el control (valor 0)."""
+
+    value_changed = Signal(float)
+
+    BAR_HEIGHT = 16
+    OFF_FRACTION = 0.04
+
+    def __init__(self, name: str, minimum: float, maximum: float, default: float, formatter,
+                 step: float = 0.5, is_logarithmic: bool = False, has_off: bool = False,
+                 parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.band = name
+        self._minimum = minimum
+        self._maximum = maximum
+        self._default = default
+        self._format = formatter
+        self._step = step
+        self._is_logarithmic = is_logarithmic
+        self._has_off = has_off
+        self._value = default
+        self._label = lambda: name
+        self.setFixedHeight(self.BAR_HEIGHT)
+        self.setMinimumWidth(36)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        bind_call(self, self._refresh_tooltip)
+        enable_reset_on_right_click(self, self.reset, lambda: self._format(self._default))
+
+    def set_label(self, label) -> None:
+        """El nombre que se muestra, como función para que siga al idioma."""
+        self._label = label
+        self._refresh_tooltip()
+        self.update()
+
+    def value(self) -> float:
+        return self._value
+
+    def set_value(self, value: float) -> None:
+        """Pone el valor sin avisar: lo usa quien muestra el estado de la mezcla."""
+        value = self._clamp(value)
+        if value != self._value:
+            self._value = value
+            self.update()
+        self._refresh_tooltip()
+
+    def reset(self) -> None:
+        self._change(self._default)
+
+    def _clamp(self, value: float) -> float:
+        if self._has_off and value <= 0:
+            return 0.0
+        return max(self._minimum, min(self._maximum, value))
+
+    def _fraction_of(self, value: float) -> float:
+        if self._has_off and value <= 0:
+            return 0.0
+        if self._is_logarithmic:
+            span = math.log(self._maximum / self._minimum)
+            fraction = math.log(max(value, self._minimum) / self._minimum) / span
+        else:
+            fraction = (value - self._minimum) / (self._maximum - self._minimum)
+        if self._has_off:
+            return self.OFF_FRACTION + fraction * (1.0 - self.OFF_FRACTION)
+        return fraction
+
+    def _value_at(self, fraction: float) -> float:
+        fraction = max(0.0, min(1.0, fraction))
+        if self._has_off:
+            if fraction <= self.OFF_FRACTION / 2:
+                return 0.0
+            fraction = max(0.0, (fraction - self.OFF_FRACTION) / (1.0 - self.OFF_FRACTION))
+        if self._is_logarithmic:
+            value = self._minimum * math.exp(fraction * math.log(self._maximum / self._minimum))
+        else:
+            value = self._minimum + fraction * (self._maximum - self._minimum)
+        return float(round(value / self._step) * self._step)
+
+    def _x_of(self, value: float) -> float:
+        return self._fraction_of(value) * self.width()
+
+    def _change(self, value: float) -> None:
+        value = self._clamp(value)
+        if value == self._value:
+            return
+        self._value = value
+        self._refresh_tooltip()
+        self.update()
+        self.value_changed.emit(value)
+
+    def _refresh_tooltip(self) -> None:
+        tooltip = translate("Mixer", "{name}: {value}").format(name=self._label(), value=self._format(self._value))
+        hint_lines = self.toolTip().split("\n")[1:]
+        self.setToolTip("\n".join([tooltip, *hint_lines]))
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._change(self._value_at(event.position().x() / max(1, self.width())))
+            return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        if event.buttons() & Qt.MouseButton.LeftButton:
+            self._change(self._value_at(event.position().x() / max(1, self.width())))
+            return
+        super().mouseMoveEvent(event)
+
+    def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.reset()
+            return
+        super().mouseDoubleClickEvent(event)
+
+    def wheelEvent(self, event) -> None:
+        direction = 1 if event.angleDelta().y() > 0 else -1
+        if self._is_logarithmic:
+            self._change(self._value_at(self._fraction_of(self._value) + direction * 0.05))
+        else:
+            self._change(self._value + direction * self._step * 2)
+        event.accept()
+
+    def paintEvent(self, _event) -> None:
+        painter = QPainter(self)
+        painter.fillRect(self.rect(), theme.SURFACE_PRESSED)
+        origin = self._x_of(self._default)
+        current = self._x_of(self._value)
+        if self._value != self._default:
+            painter.fillRect(QRect(round(min(origin, current)), 0, max(1, round(abs(current - origin))),
+                                   self.height()), theme.ACCENT)
+        painter.setPen(theme.TEXT if self._value != self._default else theme.TEXT_MUTED)
+        font = QFont(self.font())
+        font.setPixelSize(10)
+        painter.setFont(font)
+        text_area = self.rect().adjusted(3, 0, -3, 0)
+        painter.drawText(text_area, int(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft), self._label())
+        painter.drawText(text_area, int(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight),
+                         self._format(self._value))
+        painter.end()
+
+
+def gain_text(decibels: float) -> str:
+    """"+3.0 dB" o "0 dB" para una banda del ecualizador."""
+    if not decibels:
+        return translate("Mixer", "0 dB")
+    return translate("Mixer", "{db:+.1f} dB").format(db=decibels)
+
+
+def frequency_text(hertz: float) -> str:
+    """"800 Hz", "1.5 kHz" o "off" para una frecuencia del ecualizador (0 es apagado)."""
+    if hertz <= 0:
+        return translate("Mixer", "off")
+    if hertz >= 1000:
+        return translate("Mixer", "{khz:.1f} kHz").format(khz=hertz / 1000)
+    return translate("Mixer", "{hz:.0f} Hz").format(hz=hertz)
