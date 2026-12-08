@@ -7,7 +7,7 @@ name = "zapada-studio"
 version = "0.1.0"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
-authors = [{ name = "Ramiro Gómez Massetti" }]
+authors = [{ name = "Ramiro Gómez Massetti", email = "contacto@zapada.com.ar" }]
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "filelock==4.3.3",

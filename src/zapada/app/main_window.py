@@ -23,6 +23,7 @@ from zapada.app.error_messages import exception_text
 from zapada.app.file_filters import media_file_filters
 from zapada.app.controls import BadgeButton, ElidedLabel, IconButton, PanelCloseButton, PanelTitleBar
 from zapada.app.help_dialog import HelpDialog
+from zapada.app.problem_report_dialog import ProblemReportDialog
 from zapada.app.i18n import install_language
 from zapada.app.icons import icon
 from zapada.app.job_indicator import JobIndicator
@@ -50,7 +51,7 @@ from zapada.app.workers import wait_for_background_work
 
 GLOBAL_ACTIONS = {"toggle_jobs", "show_help", "quit", "reload_sources", "show_library", "new_from_url",
                   "open_local", "command_palette", "show_settings", "choose_library_folder", "show_about",
-                  "toggle_automatic_parallelism"}
+                  "toggle_automatic_parallelism", "report_problem"}
 # VIS-08: Teclado, Notas y Partitura pasaron a Visor y Dividir (siguen en la paleta y con sus atajos).
 HEADER_PART_ACTIONS = ("toggle_video", "choose_viewer", "toggle_split", "toggle_sidebar")
 
@@ -205,6 +206,7 @@ class MainWindow(QMainWindow):
             "toggle_automatic_parallelism": self.toggle_automatic_parallelism,
             "show_help": self.show_help,
             "show_about": self.show_about,
+            "report_problem": self.show_problem_report,
             "quit": self.close,
         }
         self.actions_by_id: dict[str, QAction] = {}
@@ -397,6 +399,7 @@ class MainWindow(QMainWindow):
     def show_help(self) -> None:
         dialog = HelpDialog(self)
         dialog.about_requested.connect(self.show_about)
+        dialog.report_requested.connect(self.show_problem_report)
         dialog.exec()
 
     def choose_library_folder(self) -> None:
@@ -413,6 +416,9 @@ class MainWindow(QMainWindow):
 
     def show_about(self) -> None:
         AboutDialog(self).exec()
+
+    def show_problem_report(self) -> None:
+        ProblemReportDialog(self).exec()
 
     def show_settings(self) -> None:
         dialog = SettingsDialog(self.settings, self)

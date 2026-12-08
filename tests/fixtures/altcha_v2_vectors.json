@@ -1,0 +1,77 @@
+{
+  "hmacSecret": "clave-de-prueba-no-secreta",
+  "cases": {
+    "sha256_cost_5000": {
+      "challenge": {
+        "parameters": {
+          "algorithm": "PBKDF2/SHA-256",
+          "cost": 5000,
+          "keyLength": 32,
+          "keyPrefix": "19f56b3a936c651a815c2ae9803f3ffd",
+          "nonce": "7358a39f215cd7c9366004c8a5d6a72c",
+          "salt": "203c239c4b75e90279b83b78897e144a"
+        },
+        "signature": "6c2517cc3e6ecc64a9ed6ac7963b8679d6315801eb1e1be98a56da4f45a8ca7c"
+      },
+      "solution": {
+        "counter": 1500,
+        "derivedKey": "19f56b3a936c651a815c2ae9803f3ffdfb4ce2740e438bf190f162b42caafa5d"
+      }
+    },
+    "sha256_cost_100": {
+      "challenge": {
+        "parameters": {
+          "algorithm": "PBKDF2/SHA-256",
+          "cost": 100,
+          "expiresAt": 1796708862,
+          "keyLength": 32,
+          "keyPrefix": "b5aeb3f737387f7742f5cc26bbd81a7f",
+          "nonce": "41c7e1d9d7729ccd32c04dda70cb841a",
+          "salt": "05123e17f2880d17134b7d6ed019a9e7"
+        },
+        "signature": "9ace2616f996b2668659630db3ef522aa66dec5706c52b764a04e35af79668d7"
+      },
+      "solution": {
+        "counter": 37,
+        "derivedKey": "b5aeb3f737387f7742f5cc26bbd81a7f4d59bb7bf55f0e152373800d9ec01567"
+      }
+    },
+    "sha512_cost_100": {
+      "challenge": {
+        "parameters": {
+          "algorithm": "PBKDF2/SHA-512",
+          "cost": 100,
+          "data": {
+            "challengeId": "abc"
+          },
+          "keyLength": 32,
+          "keyPrefix": "a528c9db801c478ef9a39489d4fc7c7b",
+          "nonce": "f34aac25b42b3b368ec5de29e607fd8b",
+          "salt": "8f0d5436fbe41b3913f36b8a92d1a7c3"
+        },
+        "signature": "9ab168adc410b442a368c8e20e2a4576d83d2a4ae93602639915ed580d6ce632"
+      },
+      "solution": {
+        "counter": 12,
+        "derivedKey": "a528c9db801c478ef9a39489d4fc7c7bfa26150eb8d1beade7b395ad1f433a93"
+      }
+    },
+    "sha256_cost_50": {
+      "challenge": {
+        "parameters": {
+          "algorithm": "PBKDF2/SHA-256",
+          "cost": 50,
+          "keyLength": 32,
+          "keyPrefix": "536f280d08fd8c0c27cd085737ef0b07",
+          "nonce": "561a4714623c94264723e4954cbe52b5",
+          "salt": "581274f6b6e1170315bf7b2fcd234de1"
+        },
+        "signature": "02120f1419b6f9306ab3ffe8122ee018b94a4cb699197f2146fde164fcd730fd"
+      },
+      "solution": {
+        "counter": 1,
+        "derivedKey": "536f280d08fd8c0c27cd085737ef0b074fb17aec7c585e5d90307e043611ec45"
+      }
+    }
+  }
+}
