@@ -63,7 +63,7 @@ class FakeQueue(QObject):
 
 @pytest.fixture
 def mix_player(tmp_path, monkeypatch, qtbot):
-    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     paths = make_mix_work(tmp_path / "obra", seconds=8.0, work_id=WORK_ID, with_video=True)
     controller = PlayerController(create_mpv(headless=True), track_mixer=TrackMixer(host_starter=start_thread_host))
     queue = FakeQueue()
@@ -339,7 +339,7 @@ class KillableHosts:
 
 @pytest.fixture
 def killable_player(tmp_path, monkeypatch, qtbot):
-    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     paths = make_mix_work(tmp_path / "obra", seconds=8.0, work_id=WORK_ID, with_video=True)
     hosts = KillableHosts()
     controller = PlayerController(create_mpv(headless=True), track_mixer=TrackMixer(host_starter=hosts))

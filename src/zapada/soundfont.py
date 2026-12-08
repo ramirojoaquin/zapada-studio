@@ -13,11 +13,11 @@ import numpy
 import soundfile
 
 from zapada.errors import CodedError, tail_lines
-from zapada.instrument_sounds import DEFAULT_SOUNDS_DIR, PIANO_SAMPLED_SOUND, sounds_dir
+from zapada import locations
+from zapada.instrument_sounds import PIANO_SAMPLED_SOUND, sounds_dir
 
 PIANO_SFZ_ENV = "ZAPADA_PIANO_SFZ"
-DEFAULT_PIANO_SFZ = DEFAULT_SOUNDS_DIR / PIANO_SAMPLED_SOUND
-SFIZZ_CANDIDATES = (Path.home() / ".local" / "bin" / ("sfizz_render.exe" if sys.platform == "win32" else "sfizz_render"),)
+SFIZZ_PROGRAM = "sfizz_render.exe" if sys.platform == "win32" else "sfizz_render"
 # GeneralUser GS, en la carpeta de sonidos, es el General MIDI preferido (docs/licencias.md); si no está instalado se
 # usan los del sistema.
 GENERALUSER_SOUNDFONT = "gm/generaluser-gs/GeneralUser-GS.sf2"
@@ -38,9 +38,9 @@ PEAK_TARGET = 10 ** (PEAK_TARGET_DBFS / 20)
 
 
 def find_piano_sfz(environ: dict[str, str] | None = None) -> Path | None:
-    """El SFZ del piano abierto: el de ZAPADA_PIANO_SFZ si está definida, si no el de la instalación por defecto."""
+    """El SFZ del piano abierto: el de ZAPADA_PIANO_SFZ si está definida, si no el de la carpeta de sonidos."""
     configured = (os.environ if environ is None else environ).get(PIANO_SFZ_ENV)
-    candidate = Path(configured).expanduser() if configured else DEFAULT_PIANO_SFZ
+    candidate = Path(configured).expanduser() if configured else sounds_dir(environ) / PIANO_SAMPLED_SOUND
     return candidate if candidate.is_file() else None
 
 
@@ -48,7 +48,8 @@ def find_sfizz_render() -> str | None:
     found = shutil.which("sfizz_render")
     if found is not None:
         return found
-    return next((str(candidate) for candidate in SFIZZ_CANDIDATES if candidate.is_file()), None)
+    installed = locations.bin_dir() / SFIZZ_PROGRAM
+    return str(installed) if installed.is_file() else None
 
 
 def find_soundfont_file(environ: dict[str, str] | None = None) -> Path | None:

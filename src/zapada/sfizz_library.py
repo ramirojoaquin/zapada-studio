@@ -9,6 +9,7 @@ import os
 import sys
 from pathlib import Path
 
+from zapada import locations
 from zapada.errors import CodedError
 
 LIBSFIZZ_ENV = "ZAPADA_LIBSFIZZ"
@@ -22,13 +23,15 @@ PROCESS_FREEWHEELING = 1
 FLOAT_POINTER = ctypes.POINTER(ctypes.c_float)
 
 
-def libsfizz_candidates(platform: str | None = None, home: Path | None = None) -> tuple[Path, ...]:
-    """Dónde la deja la instalación por defecto: ~/.local/lib (y ~/.local/bin en Windows, donde las DLL viven junto a los
-    programas), con el nombre de la plataforma."""
+def libsfizz_candidates(platform: str | None = None, bin_directory: Path | None = None,
+                        lib_directory: Path | None = None) -> tuple[Path, ...]:
+    """Dónde la deja la instalación: la carpeta de bibliotecas de zapada.locations (y la de programas en Windows, donde
+    las DLL viven junto a los programas), con el nombre de la plataforma."""
     platform = sys.platform if platform is None else platform
-    home = Path.home() if home is None else home
+    bin_directory = locations.bin_dir() if bin_directory is None else bin_directory
+    lib_directory = locations.lib_dir() if lib_directory is None else lib_directory
     names = LIBSFIZZ_NAMES.get(platform, LIBSFIZZ_NAMES["linux"])
-    folders = (home / ".local" / "bin", home / ".local" / "lib") if platform == "win32" else (home / ".local" / "lib",)
+    folders = (bin_directory, lib_directory) if platform == "win32" else (lib_directory,)
     return tuple(folder / name for folder in folders for name in names)
 
 

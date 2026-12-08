@@ -42,7 +42,7 @@ def english():
 
 @pytest.fixture
 def band_with_bass_notes(tmp_path, monkeypatch) -> Path:
-    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     paths = make_mix_work(tmp_path / "banda", seconds=SECONDS, tones=TONES, work_id="banda-midi", with_video=True)
     write_notes(paths, "bass", [40, 43, 45, 47, 48, 50])
     return paths.root

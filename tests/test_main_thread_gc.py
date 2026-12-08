@@ -171,7 +171,7 @@ def test_mpv_errors_leave_no_cycle_holding_the_caller():
 
 
 def test_closed_work_views_are_collected_only_in_the_main_thread(qtbot, tmp_path, monkeypatch, eager_collection):
-    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     root = make_mix_work(tmp_path / "obra", seconds=4.0, work_id="obra-gc").root
     collecting_threads: list[str] = []
 
@@ -195,7 +195,7 @@ def test_closed_work_views_are_collected_only_in_the_main_thread(qtbot, tmp_path
 def test_a_closed_work_view_is_freed_at_once_without_a_collection(qtbot, tmp_path, monkeypatch):
     """Sin ciclos (lambdas que mencionan a su dueño guardadas en un hijo, observadores de mpv, la escena del teclado
     sobre el video): la vista con el mezclador y el piano en vivo se libera al borrarla, en el hilo principal."""
-    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     root = make_mix_work(tmp_path / "obra", seconds=4.0, work_id="obra-gc").root
     view = open_work_view(qtbot, tmp_path, root)
     with CollectionCounter() as collections:
@@ -209,7 +209,7 @@ def test_a_closed_work_view_is_freed_at_once_without_a_collection(qtbot, tmp_pat
 def test_a_closed_main_window_with_the_mixer_is_freed_at_once_without_a_collection(qtbot, tmp_path, monkeypatch):
     """La ventana principal con una obra de banda con video, el panel Pistas abierto y el reproductor real: al
     cerrarla y borrarla no queda nada esperando al recolector."""
-    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     root = make_mix_work(tmp_path / "banda", seconds=4.0, work_id="banda-gc", with_video=True).root
     window = main_window.MainWindow(settings_in(tmp_path))
     window.resize(1600, 1000)

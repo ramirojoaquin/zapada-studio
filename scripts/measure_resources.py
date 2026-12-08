@@ -3,7 +3,7 @@
 
 Uso: scripts/measure_resources.py --label detect-mode --device auto|cpu --output medidas.jsonl -- detect-mode <obra>
 Todo lo que sigue a `--` son los argumentos de zapada-studio. Un paso en GPU toma el candado compartido de la máquina
-(filelock sobre <ruta local>, que es un flock y convive con el comando flock) mientras corre y lo suelta al terminar. El pico de VRAM es el
+(filelock sobre el archivo de `--lock` o de ZAPADA_GPU_LOCK, que es un flock y convive con el comando flock) mientras corre y lo suelta al terminar. El pico de VRAM es el
 del proceso y los que lanzó (nvidia-smi por pid, cada 0,2 s), sin lo que hagan los demás procesos de la placa (medir la
 placa entera menos la base contaminaba la cifra con el escritorio y otras sesiones); la RAM es la residente más alta de la suma del
 proceso y sus hijos (psutil, cada 0,2 s). Escribe una línea JSON por medición.
@@ -22,10 +22,10 @@ from pathlib import Path
 from filelock import FileLock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from zapada import resource_budget  # noqa: E402
+from zapada import locations, resource_budget  # noqa: E402
 
 CLI_PROGRAM = [sys.executable, "-m", "zapada"]
-DEFAULT_LOCK = Path.home() / "scratch" / "zapada-gpu.lock"
+GPU_LOCK_VARIABLE = "ZAPADA_GPU_LOCK"
 SAMPLE_SECONDS = 0.2
 
 
@@ -69,7 +69,8 @@ def main() -> int:
     parser.add_argument("--label", required=True)
     parser.add_argument("--device", choices=("auto", "cpu"), default="auto")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--lock", type=Path, default=DEFAULT_LOCK)
+    parser.add_argument("--lock", type=Path,
+                        default=Path(os.environ.get(GPU_LOCK_VARIABLE) or locations.resolve(locations.CACHE) / "gpu.lock"))
     parser.add_argument("--env", action="append", default=[], metavar="CLAVE=VALOR")
     parser.add_argument("--audio-seconds", type=float, default=60.0)
     parser.add_argument("arguments", nargs=argparse.REMAINDER)

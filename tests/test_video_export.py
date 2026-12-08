@@ -33,7 +33,7 @@ from zapada.video_export import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-GPU_LOCK = Path.home() / "scratch" / "zapada-gpu.lock"
+GPU_LOCK = Path(os.environ["ZAPADA_GPU_LOCK"]) if os.environ.get("ZAPADA_GPU_LOCK") else None
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -252,7 +252,7 @@ def probe(path: Path) -> dict:
 
 def gpu_lock():
     """El candado de la GPU de la máquina si está libre (si no, la prueba usa libx264)."""
-    if not GPU_LOCK.parent.is_dir() or not video_export.is_nvenc_working():
+    if GPU_LOCK is None or not GPU_LOCK.parent.is_dir() or not video_export.is_nvenc_working():
         return None
     lock = FileLock(GPU_LOCK)
     try:

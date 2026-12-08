@@ -21,7 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
-from zapada import engines, library
+from zapada import engines, library, locations
 from zapada.errors import CodedError, ErrorInfo, tail_lines
 from zapada.media import MediaKind, UrlKind, classify_url, detect_media_kind, is_optical_score, parse_spotify_reference
 from zapada.midi_import import MIDI_SOURCE, import_midi_notes
@@ -32,7 +32,7 @@ from zapada.score_thumbnail import make_score_thumbnail
 from zapada.soundfont import missing_renderer_reason, render_midi_to_wav
 from zapada.spotify import SearchCandidate, SpotifyTrack, pick_best_candidate
 from zapada.spotify import fetch_track as fetch_spotify_track
-from zapada.work import PROXY_ROOT, WorkPaths
+from zapada.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
@@ -134,7 +134,7 @@ def parse_frame_rate(text: str) -> float:
 
 
 def proxy_path_for(work_id: str) -> Path:
-    return PROXY_ROOT / f"{work_id}-720-intra.mp4"
+    return locations.proxies_dir() / f"{work_id}-720-intra.mp4"
 
 
 def write_json_atomically(path: Path, payload: dict) -> None:

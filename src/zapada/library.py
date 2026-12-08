@@ -12,14 +12,13 @@ from pathlib import Path
 from typing import Callable
 from urllib.parse import urlparse
 
+from zapada import locations
 from zapada.errors import CodedError
 from zapada.media import MediaKind, work_kind
-from zapada.work import PROXY_ROOT, WORK_FILE_NAME, WorkPaths, legacy_mix_proxies, mix_proxies
+from zapada.work import WORK_FILE_NAME, WorkPaths, legacy_mix_proxies, mix_proxies
 
 logger = logging.getLogger(__name__)
 
-PROJECTS_ROOT = Path.home() / "projects"
-QUICK_ROOT = Path.home() / "scratch" / "zapada"
 TRANSCRIPTION_DIR_NAME = "Transcripcion"
 NOTE_SOURCES = ("piano-stem", "audio", "notation", "omr", "midi")
 OWNED_FOLDER_NAMES = ("Video", TRANSCRIPTION_DIR_NAME, "Partitura")
@@ -158,13 +157,21 @@ def find_works_in(base: Path, is_quick: bool) -> list[WorkEntry]:
     return entries
 
 
-def find_works(projects_root: Path = PROJECTS_ROOT, quick_root: Path = QUICK_ROOT) -> list[WorkEntry]:
-    """Proyectos primero y obras rápidas después, cada grupo de la más nueva a la más vieja."""
+def find_works(projects_root: Path | None = None, quick_root: Path | None = None) -> list[WorkEntry]:
+    """Proyectos primero y obras rápidas después, cada grupo de la más nueva a la más vieja. Sin carpetas dadas, las de
+    la configuración (zapada.locations)."""
+    projects_root = projects_root or locations.projects_dir()
+    quick_root = quick_root or locations.quick_dir()
     projects = find_works_in(projects_root, is_quick=False)
     quick = find_works_in(quick_root, is_quick=True)
     return sorted(projects, key=lambda entry: entry.created, reverse=True) + sorted(
         quick, key=lambda entry: entry.created, reverse=True
     )
+
+
+def is_quick_work(root: Path) -> bool:
+    """La obra está en la carpeta de obras rápidas."""
+    return root.parent == locations.quick_dir()
 
 
 def sanitize_work_name(name: str) -> str:
@@ -176,24 +183,26 @@ def sanitize_work_name(name: str) -> str:
     return cleaned[:150]
 
 
-def project_dir_for(name: str, projects_root: Path = PROJECTS_ROOT) -> Path:
+def project_dir_for(name: str, projects_root: Path | None = None) -> Path:
     """Carpeta de un proyecto nuevo; rechaza si ya hay una obra con ese nombre."""
-    target = projects_root / sanitize_work_name(name)
+    target = (projects_root or locations.projects_dir()) / sanitize_work_name(name)
     if (target / TRANSCRIPTION_DIR_NAME / WORK_FILE_NAME).exists():
         raise LibraryError("project-exists", path=str(target))
     return target
 
 
-def quick_dir_for(quick_root: Path = QUICK_ROOT) -> Path:
+def quick_dir_for(quick_root: Path | None = None) -> Path:
     """Carpeta única para una obra rápida (fecha y hora más un sufijo corto)."""
     identifier = f"{datetime.now():%Y%m%d-%H%M%S}-{uuid.uuid4().hex[:6]}"
-    return quick_root / identifier
+    return (quick_root or locations.quick_dir()) / identifier
 
 
 def convert_quick_to_project(
-    quick_root_dir: Path, name: str, projects_root: Path = PROJECTS_ROOT, quick_root: Path = QUICK_ROOT
+    quick_root_dir: Path, name: str, projects_root: Path | None = None, quick_root: Path | None = None
 ) -> Path:
-    """Mueve una obra rápida entera a ~/projects/<nombre>; se niega a pisar una carpeta existente."""
+    """Mueve una obra rápida entera a la carpeta de proyectos, con su nombre; se niega a pisar una carpeta existente."""
+    projects_root = projects_root or locations.projects_dir()
+    quick_root = quick_root or locations.quick_dir()
     source = quick_root_dir.resolve()
     if source.parent != quick_root.resolve():
         raise LibraryError("not-quick-work", path=str(source), quick_root=str(quick_root))
@@ -209,7 +218,7 @@ def convert_quick_to_project(
 
 
 def proxy_of(root: Path) -> Path | None:
-    """Proxy de la obra si obra.json lo declara dentro de PROXY_ROOT; cualquier otra ruta no es de la obra."""
+    """Proxy de la obra si obra.json lo declara dentro de la carpeta de proxies; cualquier otra ruta no es de la obra."""
     try:
         document = json.loads(WorkPaths(root).work_file.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
@@ -219,7 +228,7 @@ def proxy_of(root: Path) -> Path | None:
     if not declared:
         return None
     proxy = Path(declared)
-    return proxy if proxy.parent == PROXY_ROOT and proxy.is_file() else None
+    return proxy if proxy.parent == locations.proxies_dir() and proxy.is_file() else None
 
 
 def work_id_of(root: Path) -> str:

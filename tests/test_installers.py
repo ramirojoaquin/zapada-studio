@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from zapada import engines, installers
+from zapada import engines, installers, locations
 from zapada.errors import CodedError
 from zapada.model_downloads import ModelFile
 
@@ -148,7 +148,8 @@ def test_los_comandos_del_cli_llaman_a_cada_instalador(monkeypatch):
 
 
 def test_la_raiz_del_piano_se_puede_cambiar_por_variable(monkeypatch, tmp_path):
-    monkeypatch.delenv(installers.PIANO_ROOT_VARIABLE, raising=False)
-    assert installers.piano_root() == engines.MODELS_DIR / "piano"
-    monkeypatch.setenv(installers.PIANO_ROOT_VARIABLE, str(tmp_path))
-    assert installers.piano_root() == tmp_path
+    monkeypatch.delenv("ZAPADA_PIANO_ROOT", raising=False)
+    monkeypatch.setenv("ZAPADA_DATA_DIR", str(tmp_path / "data"))
+    assert locations.piano_dir() == tmp_path / "data" / "sounds" / "piano"
+    monkeypatch.setenv("ZAPADA_PIANO_ROOT", str(tmp_path))
+    assert locations.piano_dir() == tmp_path

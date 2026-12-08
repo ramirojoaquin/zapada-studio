@@ -18,11 +18,10 @@ import tempfile
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from zapada import engines
+from zapada import engines, locations
 from zapada.errors import CodedError, run_cli
 from zapada.model_downloads import ModelFile, download_model_file, file_sha256
 
-PIANO_ROOT_VARIABLE = "ZAPADA_PIANO_ROOT"
 DOWNLOAD_CONNECTIONS = 16
 PROGRESS_STEP_PERCENT = 10
 
@@ -51,7 +50,8 @@ SFIZZ_COMMON_OPTIONS = ("-DCMAKE_BUILD_TYPE=Release", "-DSFIZZ_JACK=OFF", "-DSFI
                         "-DSFIZZ_PUREDATA=OFF", "-DSFIZZ_TESTS=OFF")
 SFIZZ_WINDOWS_STEP = (
     "En Windows sfizz no se compila desde acá: bajá el instalador oficial de https://github.com/sfztools/sfizz/releases, "
-    "dejá sfizz_render.exe en ~/.local/bin y sfizz.dll en ~/.local/lib (o apuntá ZAPADA_LIBSFIZZ a la DLL).")
+    "dejá sfizz_render.exe en la carpeta de programas y sfizz.dll en la de bibliotecas (ver docs/formats.md, "
+    "Ubicaciones; o apuntá ZAPADA_LIBSFIZZ a la DLL).")
 
 DESKTOP_ENTRY = """[Desktop Entry]
 Type=Application
@@ -101,15 +101,6 @@ def file_digest(path: Path, algorithm: str) -> str:
         for block in iter(lambda: stream.read(1 << 20), b""):
             digest.update(block)
     return digest.hexdigest()
-
-
-def piano_root() -> Path:
-    return Path(os.environ.get(PIANO_ROOT_VARIABLE) or engines.MODELS_DIR / "piano")
-
-
-def local_directory(name: str) -> Path:
-    """~/.local/<name>: donde la instalación deja binarios (bin) y bibliotecas (lib), en las tres plataformas."""
-    return Path.home() / ".local" / name
 
 
 def executable_name(name: str) -> str:
@@ -183,7 +174,7 @@ def build_sfizz(work: Path, build_options: Sequence[str], target: str | None) ->
 
 
 def install_sfizz_render(root: Path) -> Path:
-    destination = local_directory("bin") / executable_name("sfizz_render")
+    destination = locations.bin_dir() / executable_name("sfizz_render")
     if destination.is_file():
         say(f"sfizz_render ya instalado en {destination.parent}")
         return destination
@@ -214,10 +205,10 @@ def install_libsfizz(root: Path) -> Path:
 
 
 def install_piano_sound(root: Path | None = None) -> int:
-    """Salamander Grand Piano V3 (SFZ, CC-BY 3.0) en <ruta local>, el renderizador sfizz_render (BSD-2-Clause,
-    compilado de las fuentes oficiales) en ~/.local/bin y libsfizz en ~/.local/lib. Idempotente. Necesita cmake y un
+    """Salamander Grand Piano V3 (SFZ, CC-BY 3.0) en la carpeta del piano (zapada.locations), el renderizador sfizz_render (BSD-2-Clause,
+    compilado de las fuentes oficiales) en la carpeta de programas y libsfizz en la de bibliotecas (zapada.locations). Idempotente. Necesita cmake y un
     compilador de C++ (y Ninja si está) en Linux y macOS; en Windows solo baja el piano y explica el resto."""
-    root = root or piano_root()
+    root = root or locations.piano_dir()
     root.mkdir(parents=True, exist_ok=True)
     piano = install_salamander(root)
     if sys.platform == "win32":

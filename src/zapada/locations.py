@@ -1,0 +1,256 @@
+"""Dónde guarda Zapada Studio cada cosa: la biblioteca de obras, los modelos y sonidos, las cachés y la configuración.
+
+Es el único lugar que decide rutas (formato en docs/formats.md, "Ubicaciones y configuración"). Cada ubicación sale,
+en este orden, de su variable `ZAPADA_*`, de la tabla `[paths]` de `config.toml` y de su valor por defecto, que da
+`platformdirs` según el sistema. Sin Qt ni torch: lo importan la app, el CLI y los motores (que reciben cada ubicación
+ya resuelta en su variable de entorno, ver `environment_for_engines`). `platformdirs` se importa recién cuando hace
+falta un valor por defecto: un motor con todas sus variables puestas no lo necesita.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import os
+import tempfile
+import tomllib
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from pathlib import Path
+
+logger = logging.getLogger(__name__)
+
+APPLICATION_NAME = "zapada-studio"
+LIBRARY_FOLDER_NAME = "Zapada Studio"
+PROJECTS_FOLDER_NAME = "Projects"
+QUICK_FOLDER_NAME = "Quick"
+CONFIG_DIR_VARIABLE = "ZAPADA_CONFIG_DIR"
+CONFIG_FILE_NAME = "config.toml"
+PATHS_TABLE = "paths"
+
+LIBRARY = "library"
+PROJECTS = "projects"
+QUICK = "quick"
+DATA = "data"
+CACHE = "cache"
+SOUNDS = "sounds"
+PIANO = "piano"
+MODELS = "models"
+ALIGN_MODELS = "align_models"
+TORCH_HOME = "torch_home"
+HF_HOME = "hf_home"
+PROXIES = "proxies"
+OMR_WORK = "omr_work"
+OBSERVED_COSTS = "observed_costs"
+BIN = "bin"
+LIB = "lib"
+
+
+@dataclass(frozen=True)
+class Location:
+    """Una ubicación: su clave en `[paths]`, su variable de entorno y cómo se calcula el valor por defecto a partir de
+    las demás (la función recibe `resolve`)."""
+
+    key: str
+    variable: str
+    default: Callable[[Callable[[str], Path]], Path]
+
+
+def _user_data() -> Path:
+    import platformdirs
+    return platformdirs.user_data_path(APPLICATION_NAME, appauthor=False)
+
+
+def _user_cache() -> Path:
+    import platformdirs
+    return platformdirs.user_cache_path(APPLICATION_NAME, appauthor=False)
+
+
+def _user_documents() -> Path:
+    import platformdirs
+    return platformdirs.user_documents_path()
+
+
+LOCATIONS: tuple[Location, ...] = (
+    Location(LIBRARY, "ZAPADA_LIBRARY_DIR", lambda resolve: _user_documents() / LIBRARY_FOLDER_NAME),
+    Location(PROJECTS, "ZAPADA_PROJECTS_DIR", lambda resolve: resolve(LIBRARY) / PROJECTS_FOLDER_NAME),
+    Location(QUICK, "ZAPADA_QUICK_DIR", lambda resolve: resolve(LIBRARY) / QUICK_FOLDER_NAME),
+    Location(DATA, "ZAPADA_DATA_DIR", lambda resolve: _user_data()),
+    Location(CACHE, "ZAPADA_CACHE_DIR", lambda resolve: _user_cache()),
+    Location(SOUNDS, "ZAPADA_SOUNDS_DIR", lambda resolve: resolve(DATA) / "sounds"),
+    Location(PIANO, "ZAPADA_PIANO_ROOT", lambda resolve: resolve(SOUNDS) / "piano"),
+    Location(MODELS, "ZAPADA_SEPARATOR_MODELS", lambda resolve: resolve(DATA) / "models" / "separation"),
+    Location(ALIGN_MODELS, "ZAPADA_ALIGN_MODELS", lambda resolve: resolve(DATA) / "models" / "align"),
+    Location(TORCH_HOME, "ZAPADA_TORCH_HOME", lambda resolve: resolve(DATA) / "models" / "torch"),
+    Location(HF_HOME, "ZAPADA_HF_HOME", lambda resolve: resolve(DATA) / "models" / "huggingface"),
+    Location(PROXIES, "ZAPADA_PROXY_ROOT", lambda resolve: resolve(CACHE) / "proxies"),
+    Location(OMR_WORK, "ZAPADA_OMR_WORK", lambda resolve: resolve(CACHE) / "omr-work"),
+    Location(OBSERVED_COSTS, "ZAPADA_OBSERVED_COSTS", lambda resolve: resolve(CACHE) / "observed-costs.json"),
+    Location(BIN, "ZAPADA_BIN_DIR", lambda resolve: Path.home() / ".local" / "bin"),
+    Location(LIB, "ZAPADA_LIB_DIR", lambda resolve: Path.home() / ".local" / "lib"),
+)
+LOCATIONS_BY_KEY = {location.key: location for location in LOCATIONS}
+
+
+def config_dir(environ: Mapping[str, str] | None = None) -> Path:
+    """`ZAPADA_CONFIG_DIR` si está, o la carpeta de configuración de la aplicación en el sistema."""
+    configured = (os.environ if environ is None else environ).get(CONFIG_DIR_VARIABLE)
+    if configured:
+        return Path(configured).expanduser()
+    import platformdirs
+    return platformdirs.user_config_path(APPLICATION_NAME, appauthor=False)
+
+
+def config_file(environ: Mapping[str, str] | None = None) -> Path:
+    return config_dir(environ) / CONFIG_FILE_NAME
+
+
+def read_configured_paths(environ: Mapping[str, str] | None = None) -> dict[str, Path]:
+    """Las rutas de `[paths]` de config.toml, ya con `~` expandido. Lo que no sirve (clave desconocida, valor que no es
+    texto, ruta relativa) se ignora y se avisa; un archivo ilegible se ignora entero, también avisando."""
+    path = config_file(environ)
+    try:
+        with path.open("rb") as stream:
+            table = tomllib.load(stream).get(PATHS_TABLE, {})
+    except FileNotFoundError:
+        return {}
+    except (OSError, tomllib.TOMLDecodeError) as error:
+        logger.warning("Configuración ilegible en %s: %s", path, error)
+        return {}
+    if not isinstance(table, dict):
+        logger.warning("La tabla [%s] de %s no es una tabla", PATHS_TABLE, path)
+        return {}
+    configured: dict[str, Path] = {}
+    for key, value in table.items():
+        if key not in LOCATIONS_BY_KEY:
+            logger.warning("Ubicación desconocida %r en %s", key, path)
+        elif not isinstance(value, str) or not Path(value).expanduser().is_absolute():
+            logger.warning("La ubicación %r de %s debe ser una ruta absoluta (texto): %r", key, path, value)
+        else:
+            configured[key] = Path(value).expanduser()
+    return configured
+
+
+def resolve(key: str, environ: Mapping[str, str] | None = None) -> Path:
+    """La ubicación de `key`: su variable, o config.toml, o su valor por defecto (que sigue a las otras ubicaciones)."""
+    environment = os.environ if environ is None else environ
+    configured: dict[str, Path] | None = None
+
+    def lookup(name: str) -> Path:
+        nonlocal configured
+        location = LOCATIONS_BY_KEY[name]
+        from_variable = environment.get(location.variable)
+        if from_variable:
+            return Path(from_variable).expanduser()
+        if configured is None:
+            configured = read_configured_paths(environment)
+        return configured.get(name) or location.default(lookup)
+
+    return lookup(key)
+
+
+def write_configured_paths(paths: Mapping[str, Path], environ: Mapping[str, str] | None = None) -> Path:
+    """Reescribe la tabla `[paths]` de config.toml con `paths` (reemplaza la anterior) de forma atómica."""
+    for key, value in paths.items():
+        if key not in LOCATIONS_BY_KEY:
+            raise KeyError(f"Ubicación desconocida: {key}")
+        if not Path(value).is_absolute():
+            raise ValueError(f"La ubicación {key} debe ser una ruta absoluta: {value}")
+    target = config_file(environ)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    lines = [f"[{PATHS_TABLE}]"] + [f"{key} = {json.dumps(str(value), ensure_ascii=False)}" for key, value in paths.items()]
+    handle, temporary = tempfile.mkstemp(dir=target.parent, prefix=f".{CONFIG_FILE_NAME}.", suffix=".tmp")
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as stream:
+            stream.write("\n".join(lines) + "\n")
+        os.replace(temporary, target)
+    except BaseException:
+        Path(temporary).unlink(missing_ok=True)
+        raise
+    return target
+
+
+def update_configured_paths(changes: Mapping[str, Path | None], environ: Mapping[str, str] | None = None) -> Path:
+    """Cambia unas ubicaciones de config.toml y deja las demás; un valor None vuelve esa ubicación a su valor por
+    defecto (quita la clave)."""
+    paths = read_configured_paths(environ)
+    for key, value in changes.items():
+        if value is None:
+            paths.pop(key, None)
+        else:
+            paths[key] = value
+    return write_configured_paths(paths, environ)
+
+
+def environment_for_engines(environ: Mapping[str, str] | None = None) -> dict[str, str]:
+    """Cada ubicación resuelta en su variable `ZAPADA_*`, más `HF_HOME` y `TORCH_HOME` (salvo que el entorno ya traiga los suyos): lo que reciben los procesos de
+    los motores para leer la misma configuración que la app."""
+    resolved = {location.variable: str(resolve(location.key, environ)) for location in LOCATIONS}
+    environment = os.environ if environ is None else environ
+    for engine_variable, key in (("HF_HOME", HF_HOME), ("TORCH_HOME", TORCH_HOME)):
+        if not environment.get(engine_variable):
+            resolved[engine_variable] = resolved[LOCATIONS_BY_KEY[key].variable]
+    return resolved
+
+
+def library_dir(environ: Mapping[str, str] | None = None) -> Path:
+    return resolve(LIBRARY, environ)
+
+
+def default_library_dir() -> Path:
+    """La carpeta de la biblioteca cuando no hay variable ni config.toml."""
+    return LOCATIONS_BY_KEY[LIBRARY].default(lambda key: resolve(key, {}))
+
+
+def is_library_fixed_by_variable(environ: Mapping[str, str] | None = None) -> bool:
+    """La variable `ZAPADA_LIBRARY_DIR` manda sobre config.toml: si está, elegir otra carpeta no tendría efecto."""
+    return bool((os.environ if environ is None else environ).get(LOCATIONS_BY_KEY[LIBRARY].variable))
+
+
+def set_library_dir(folder: Path | None, environ: Mapping[str, str] | None = None) -> Path:
+    """Elige la carpeta de la biblioteca (None: la de por defecto). Suelta `projects` y `quick` si estaban fijadas, para
+    que las obras nuevas vayan a la carpeta elegida; no mueve ninguna obra."""
+    return update_configured_paths({LIBRARY: folder, PROJECTS: None, QUICK: None}, environ)
+
+
+def projects_dir(environ: Mapping[str, str] | None = None) -> Path:
+    return resolve(PROJECTS, environ)
+
+
+def quick_dir(environ: Mapping[str, str] | None = None) -> Path:
+    return resolve(QUICK, environ)
+
+
+def sounds_dir(environ: Mapping[str, str] | None = None) -> Path:
+    return resolve(SOUNDS, environ)
+
+
+def piano_dir(environ: Mapping[str, str] | None = None) -> Path:
+    return resolve(PIANO, environ)
+
+
+def models_dir(environ: Mapping[str, str] | None = None) -> Path:
+    return resolve(MODELS, environ)
+
+
+def align_models_dir(environ: Mapping[str, str] | None = None) -> Path:
+    return resolve(ALIGN_MODELS, environ)
+
+
+def proxies_dir(environ: Mapping[str, str] | None = None) -> Path:
+    return resolve(PROXIES, environ)
+
+
+def omr_work_dir(environ: Mapping[str, str] | None = None) -> Path:
+    return resolve(OMR_WORK, environ)
+
+
+def observed_costs_file(environ: Mapping[str, str] | None = None) -> Path:
+    return resolve(OBSERVED_COSTS, environ)
+
+
+def bin_dir(environ: Mapping[str, str] | None = None) -> Path:
+    return resolve(BIN, environ)
+
+
+def lib_dir(environ: Mapping[str, str] | None = None) -> Path:
+    return resolve(LIB, environ)

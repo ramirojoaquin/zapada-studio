@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from zapada import engines, fetch, pipeline
+from zapada import engines, fetch, locations, pipeline
 from zapada.media import (
     SCORE_NOTATION_SUFFIXES, SCORE_OPTICAL_SUFFIXES, MediaKind, detect_media_kind, guess_media_kind,
     has_media_suffix, is_optical_score,
@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"
 ENGINE_PYTHON = ROOT / "engines" / "omr" / ".venv" / "bin" / "python"
 AUDIVERIS = ROOT / "engines" / "omr" / "vendor" / "audiveris" / "bin" / "Audiveris"
-MUSESCORE = Path("~/.local/bin/MuseScore4.AppImage")
+MUSESCORE = locations.bin_dir() / "MuseScore4.AppImage"
 FIXTURE_PITCHES = [41, 48, 52, 55, 55, 72, 74, 76, 77, 79, 81, 84, 86]
 RIGHT_HAND_PITCHES = [72, 74, 76, 77, 79, 81, 84, 86]
 
@@ -66,7 +66,7 @@ def read_notes(paths: WorkPaths, source: str) -> list[dict]:
 
 @needs_engine
 def test_fetch_of_a_musicxml_gives_exact_notes_in_both_hands(tmp_path, monkeypatch):
-    monkeypatch.setattr(fetch, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     paths = fetch.fetch_work(str(FIXTURE), tmp_path / "obra")
     document = json.loads(paths.work_file.read_text(encoding="utf-8"))
     assert document["kind"] == "score"
@@ -82,7 +82,7 @@ def test_fetch_of_a_musicxml_gives_exact_notes_in_both_hands(tmp_path, monkeypat
 
 @needs_engine
 def test_a_second_fetch_of_the_same_score_work_skips_the_engine(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(fetch, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     fetch.fetch_work(str(FIXTURE), tmp_path / "obra")
     capsys.readouterr()
     monkeypatch.setattr(fetch, "run_score_engine", lambda *arguments: pytest.fail("el motor no debía correr"))
@@ -91,7 +91,7 @@ def test_a_second_fetch_of_the_same_score_work_skips_the_engine(tmp_path, monkey
 
 @needs_engine
 def test_an_unreadable_score_fails_with_a_coded_error(tmp_path, monkeypatch):
-    monkeypatch.setattr(fetch, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     broken = tmp_path / "roto.musicxml"
     broken.write_text("esto no es XML", encoding="utf-8")
     with pytest.raises(fetch.CodedError) as raised:
@@ -110,7 +110,7 @@ def render_png_from_fixture(target: Path) -> Path:
 
 @needs_audiveris
 def test_fetch_of_a_scanned_png_recognizes_the_notes_with_audiveris(tmp_path, monkeypatch):
-    monkeypatch.setattr(fetch, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     image = render_png_from_fixture(tmp_path / "scan" / "score.png")
     paths = fetch.fetch_work(str(image), tmp_path / "obra")
     document = json.loads(paths.work_file.read_text(encoding="utf-8"))

@@ -206,13 +206,10 @@ def test_verify_reports_a_missing_file_with_its_code(tmp_path, origin):
     assert error.value.info.code == "model-missing"
 
 
-def test_the_models_directory_is_the_xdg_cache_unless_overridden(tmp_path, monkeypatch):
+def test_the_models_directory_follows_the_data_folder_unless_overridden(tmp_path, monkeypatch):
     monkeypatch.delenv("ZAPADA_SEPARATOR_MODELS", raising=False)
-    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
-    assert model_downloads.models_directory() == tmp_path / "cache" / "zapada" / "models"
-    monkeypatch.delenv("XDG_CACHE_HOME")
-    monkeypatch.setenv("HOME", str(tmp_path))
-    assert model_downloads.models_directory() == tmp_path / ".cache" / "zapada" / "models"
+    monkeypatch.setenv("ZAPADA_DATA_DIR", str(tmp_path / "data"))
+    assert model_downloads.models_directory() == tmp_path / "data" / "models" / "separation"
     monkeypatch.setenv("ZAPADA_SEPARATOR_MODELS", str(tmp_path / "mine"))
     assert model_downloads.models_directory() == tmp_path / "mine"
 

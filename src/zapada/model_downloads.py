@@ -1,7 +1,7 @@
 """Pesos de los modelos de separación: manifiesto, descarga del origen en el primer uso y verificación (OSS-06).
 
 La fuente única es `separation_models.json` (modelos, archivos, URL de origen, sha256, tamaño, licencia). Los pesos no
-viajan con el repositorio: la primera separación los baja a la carpeta de modelos (caché XDG, o la que fije
+viajan con el repositorio: la primera separación los baja a la carpeta de modelos (la carpeta `models` de los datos de la app, o la que fije
 `ZAPADA_SEPARATOR_MODELS`), a un `.part` que solo se renombra si el sha256 coincide.
 
 Descarga: si el servidor acepta rangos se baja en trozos por varias conexiones a la vez (el estado de los trozos
@@ -28,10 +28,10 @@ from pathlib import Path
 
 from filelock import FileLock
 
+from zapada import locations
 from zapada.errors import CodedError
 
 MANIFEST_PATH = Path(__file__).with_name("separation_models.json")
-MODELS_DIRECTORY_VARIABLE = "ZAPADA_SEPARATOR_MODELS"
 LOCK_NAME = ".download.lock"
 BLOCK_BYTES = 1 << 20
 CHUNK_BYTES = 16 << 20
@@ -93,12 +93,8 @@ def model_files(*model_ids: str) -> list[ModelFile]:
 
 
 def models_directory() -> Path:
-    """Carpeta de los pesos: `ZAPADA_SEPARATOR_MODELS` si está, o `<caché XDG>/zapada/models`."""
-    override = os.environ.get(MODELS_DIRECTORY_VARIABLE)
-    if override:
-        return Path(override)
-    cache_home = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
-    return Path(cache_home) / "zapada" / "models"
+    """Carpeta de los pesos: la ubicación `models` de zapada.locations."""
+    return locations.models_dir()
 
 
 def file_sha256(path: Path) -> str:

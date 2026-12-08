@@ -188,7 +188,7 @@ def run_fetch(source: Path, work_dir: Path) -> tuple[fetch.WorkPaths, list[dict]
 
 
 def test_fetch_local_file_end_to_end_and_idempotent(sample_clip, tmp_path, monkeypatch):
-    monkeypatch.setattr(fetch, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     monkeypatch.setattr(progress, "MIN_INTERVAL_SECONDS", 0.0)
     work_dir = tmp_path / "obra"
 

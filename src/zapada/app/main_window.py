@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
     QToolButton, QVBoxLayout, QWidget,
 )
 
-from zapada import library, pipeline, resource_budget
+from zapada import legacy_locations, library, locations, pipeline, resource_budget
 from zapada.errors import CodedError
 from zapada.app import theme
 from zapada.app.about_dialog import AboutDialog
@@ -39,6 +39,7 @@ from zapada.app.library_view import (
 from zapada.app.pipeline_runner import PipelineRunner
 from zapada.app.task_progress import TaskProgressDialog
 from zapada.app.task_session import TaskRequest, TaskSession
+from zapada.app.library_folder import ask_library_folder
 from zapada.app.settings import AppSettings, SettingsDialog
 from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, tooltip_for, translated
 from zapada.app.toasts import ToastHost
@@ -48,7 +49,7 @@ from zapada.app.work_view import WorkView
 from zapada.app.workers import wait_for_background_work
 
 GLOBAL_ACTIONS = {"toggle_jobs", "show_help", "quit", "reload_sources", "show_library", "new_from_url",
-                  "open_local", "command_palette", "show_settings", "show_about",
+                  "open_local", "command_palette", "show_settings", "choose_library_folder", "show_about",
                   "toggle_automatic_parallelism"}
 # VIS-08: Teclado, Notas y Partitura pasaron a Visor y Dividir (siguen en la paleta y con sus atajos).
 HEADER_PART_ACTIONS = ("toggle_video", "choose_viewer", "toggle_split", "toggle_sidebar")
@@ -200,6 +201,7 @@ class MainWindow(QMainWindow):
             "open_local": self.start_open_local,
             "command_palette": self.show_palette,
             "show_settings": self.show_settings,
+            "choose_library_folder": self.choose_library_folder,
             "toggle_automatic_parallelism": self.toggle_automatic_parallelism,
             "show_help": self.show_help,
             "show_about": self.show_about,
@@ -396,6 +398,18 @@ class MainWindow(QMainWindow):
         dialog.about_requested.connect(self.show_about)
         dialog.exec()
 
+    def choose_library_folder(self) -> None:
+        """Paleta: elige la carpeta de la biblioteca (proyectos y obras rápidas) sin abrir Settings."""
+        if locations.is_library_fixed_by_variable():
+            self.toasts.show_message(self.tr("The library folder is set by the ZAPADA_LIBRARY_DIR variable."), "error")
+            return
+        folder = ask_library_folder(self)
+        if folder is None:
+            return
+        locations.set_library_dir(None if folder == locations.default_library_dir() else folder)
+        self.library_view.refresh()
+        self.toasts.show_message(self.tr("Library folder: {folder}").format(folder=folder), "success")
+
     def show_about(self) -> None:
         AboutDialog(self).exec()
 
@@ -404,6 +418,8 @@ class MainWindow(QMainWindow):
         if dialog.exec() != SettingsDialog.DialogCode.Accepted:
             return
         has_language_changed = dialog.save()
+        if dialog.has_library_changed:
+            self.library_view.refresh()
         self.queue.reschedule()
         self.sync_checked_actions()
         if has_language_changed:
@@ -526,7 +542,7 @@ class MainWindow(QMainWindow):
         fetch = self.runner.request(root, "fetch", document)
         job = self.queue.enqueue(self.tr("Recreate: {name}").format(name=title), fetch.arguments, root, "fetch",
                                  fetch.before_start, title)
-        request = NewWorkRequest(source, title, root.parent == library.QUICK_ROOT, kind=work_kind(document),
+        request = NewWorkRequest(source, title, library.is_quick_work(root), kind=work_kind(document),
                                  is_video_wanted=pipeline.is_video_wanted(document),
                                  is_lyrics_wanted=pipeline.is_lyrics_wanted(document))
         self._begin_import_session(request, title, root, job)
@@ -681,7 +697,7 @@ class MainWindow(QMainWindow):
         session.is_promotion_pending = False
         target = self._promote_to_project(session.root)
         self.library_view.refresh()
-        entry = library.read_work_entry(target, is_quick=target.parent == library.QUICK_ROOT)
+        entry = library.read_work_entry(target, is_quick=library.is_quick_work(target))
         session.update_work(target, entry.title if entry else session.title)
 
     def _promote_to_project(self, quick_target: Path) -> Path:
@@ -719,6 +735,7 @@ class MainWindow(QMainWindow):
 
 def run() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    legacy_locations.migrate_legacy_locations()
     application = QApplication(sys.argv)
     application.setOrganizationName("zapada")
     application.setApplicationName("zapada")

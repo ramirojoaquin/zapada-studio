@@ -736,7 +736,7 @@ class WorkView(QWidget):
         self.paths, self.work_document = paths, document
         self.note_choices.open_work(paths.root)
         self.undo_order.clear()
-        self.is_quick = paths.root.parent == library.QUICK_ROOT
+        self.is_quick = library.is_quick_work(paths.root)
         self.title_changed.emit(str(document.get("title") or paths.root.name))
         self.stage.set_frame_size(self._frame_size())
         self.actions_panel.set_is_quick(self.is_quick)

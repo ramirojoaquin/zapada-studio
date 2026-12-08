@@ -13,7 +13,7 @@ Contrato de archivos: `docs/formats.md`. Guía de la app y atajos: `docs/app.md`
 | Comando | Qué hace |
 |---|---|
 | `zapada-studio app` | Abre la app (también desde el menú: `zapada-studio install-desktop` instala el lanzador). |
-| `zapada-studio fetch <url\|archivo> <carpeta-obra> [--title T] [--force]` | Baja el video (yt-dlp en paralelo), arma `Video/original.mkv`, el proxy all-intra en `<carpeta de proxies>` y `audio.wav`. Idempotente. |
+| `zapada-studio fetch <url\|archivo> <carpeta-obra> [--title T] [--force]` | Baja el video (yt-dlp en paralelo), arma `Video/original.mkv`, el proxy all-intra en la carpeta de proxies y `audio.wav`. Idempotente. |
 | `zapada-studio transcribe-audio <obra>` | Audio a MIDI con Transkun 2.0.1 (velocidad y pedal). En GPU ~22x tiempo real (medido 60 s en 5 a 7 s); sin GPU NVIDIA o con `ZAPADA_DEVICE=cpu` corre en CPU, ~2x tiempo real con 8 hilos (60 s en 27 s). |
 | `zapada-studio analyze <obra>` | Espectrograma CQT en teselas para el piano roll. |
 | `zapada-studio import-score <archivo> <carpeta>` | Partitura a MusicXML, MIDI, notes.json y PDF: PDF e imágenes con Audiveris 5.11 (JRE propio en `engines/omr/vendor`); MusicXML, mxl, MuseScore, MEI, ABC y Humdrum sin reconocimiento. |
@@ -21,9 +21,9 @@ Contrato de archivos: `docs/formats.md`. Guía de la app y atajos: `docs/app.md`
 
 ## Dónde vive cada cosa
 
-- Obras con proyecto: `~/projects/<Nombre>/` (`Video/`, `Transcripcion/`, opcional `Partitura/`). Obras rápidas: `<ruta local>>/`.
-- Proxies regenerables: `<carpeta de proxies>`.
-- Runtimes aislados: `.venv` (app y pipeline liviano), `engines/transkun/.venv` (torch CUDA, 5,7 GB; sin GPU NVIDIA, `zapada-studio build-transkun-cpu` arma uno de torch CPU de 1,2 GB, ver docs/app.md), `engines/omr/.venv` (music21, beat tracking). Pesos en `<ruta local>`.
+- Obras con proyecto: `<proyectos>/<Nombre>/` (`Video/`, `Transcripcion/`, opcional `Partitura/`). Obras rápidas: `<rápidas>/<id>/`.
+- Proxies regenerables: la carpeta de proxies (docs/formats.md, "Ubicaciones y configuración").
+- Runtimes aislados: `.venv` (app y pipeline liviano), `engines/transkun/.venv` (torch CUDA, 5,7 GB; sin GPU NVIDIA, `zapada-studio build-transkun-cpu` arma uno de torch CPU de 1,2 GB, ver docs/app.md), `engines/omr/.venv` (music21, beat tracking). Pesos en la carpeta de modelos (ver docs/formats.md, "Ubicaciones y configuración").
 
 ## Tests
 

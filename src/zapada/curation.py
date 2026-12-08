@@ -1,7 +1,7 @@
 """Curado de pistas: del resultado crudo del modelo Mega de 53 cabezas a la lista corta que ve un músico.
 
 Funciones puras (sin leer archivos). Las matrices de bandas son potencia por fotograma y banda, con forma
-(fotogramas, bandas). Portado de scratch/separation-test/curate_stems.py con los mismos umbrales (docs/formats.md,
+(fotogramas, bandas). Portado del prototipo de curación con los mismos umbrales (docs/formats.md,
 sección de curación de otros).
 """
 from __future__ import annotations

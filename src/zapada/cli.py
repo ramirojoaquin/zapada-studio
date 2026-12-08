@@ -14,7 +14,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import partial
 
-from zapada import engines, installers
+from zapada import engines, installers, legacy_locations
 
 DESCRIPTION = "zapada-studio: sacar piezas de piano desde videos"
 # Todo motor de PyTorch en la GPU reserva memoria en segmentos expandibles: menos fragmentación y menos fallos por falta
@@ -148,4 +148,5 @@ def main(arguments: Sequence[str] | None = None) -> int:
         parser.print_help(sys.stderr)
         return EXIT_USAGE
     os.environ.setdefault(CUDA_ALLOCATOR_VARIABLE, CUDA_ALLOCATOR_DEFAULT)
+    legacy_locations.migrate_legacy_locations()
     return COMMANDS[received[0]].run(received[1:])

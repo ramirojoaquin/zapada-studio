@@ -2,8 +2,8 @@
 necesitan y los pasos de la línea de comandos que los lanzan (separación, letra, Transkun y OMR).
 
 La tabla `ENGINES` es el único lugar que dice dónde vive el intérprete de cada motor: el `.venv` de su carpeta en
-`engines/` o, para separación, CLAP y letra, el entorno que indican ZAPADA_SEPARATION_PYTHON, ZAPADA_TAGGING_PYTHON y
-ZAPADA_LYRICS_PYTHON. Sin Qt ni torch: lo importan la app, el CLI y las pruebas.
+`engines/` o, para separación, CLAP y letra (que todavía usan entornos externos), el que indican ZAPADA_SEPARATION_PYTHON,
+ZAPADA_TAGGING_PYTHON y ZAPADA_LYRICS_PYTHON. Sin Qt ni torch: lo importan la app, el CLI y las pruebas.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from zapada import notes_io
+from zapada import locations, notes_io
 from zapada.progress import ProgressReporter
 
 # El CLI (`zapada-studio`) se lanza con el mismo Python que la app: no depende de que el script esté en el PATH.
@@ -23,8 +23,6 @@ CLI_PROGRAM = (sys.executable, "-m", "zapada")
 SOURCE_DIR = Path(__file__).resolve().parents[1]
 REPOSITORY_DIR = SOURCE_DIR.parent
 ENGINES_DIR = REPOSITORY_DIR / "engines"
-MODELS_DIR = Path.home() / "infra" / "models"
-TOOLS_DIR = Path.home() / "infra" / "tools"
 
 EXIT_FAILURE = 1
 EXIT_NOT_EXECUTABLE = 126
@@ -64,9 +62,10 @@ class Engine:
         return Path(override) if override else self.default_interpreter
 
 
-def own_venv_engine(name: str) -> Engine:
+def own_venv_engine(name: str, interpreter_variable: str | None = None) -> Engine:
+    """Un motor con el `.venv` de su carpeta; `interpreter_variable` lo reemplaza por el intérprete de otro entorno."""
     directory = ENGINES_DIR / name
-    return Engine(directory, venv_python(directory / ".venv"))
+    return Engine(directory, venv_python(directory / ".venv"), interpreter_variable)
 
 
 ENGINES: dict[str, Engine] = {
@@ -74,12 +73,9 @@ ENGINES: dict[str, Engine] = {
     "yourmt3": own_venv_engine("yourmt3"),
     "pitch": own_venv_engine("pitch"),
     "omr": own_venv_engine("omr"),
-    "separation": Engine(ENGINES_DIR / "separation", venv_python(TOOLS_DIR / "audio-separation" / ".venv"),
-                         "ZAPADA_SEPARATION_PYTHON"),
-    "tagging": Engine(ENGINES_DIR / "separation", venv_python(TOOLS_DIR / "audio-tagging" / ".venv"),
-                      "ZAPADA_TAGGING_PYTHON"),
-    "lyrics": Engine(ENGINES_DIR / "lyrics", venv_python(TOOLS_DIR / "whisper-ffmpeg" / ".venv"),
-                     "ZAPADA_LYRICS_PYTHON"),
+    "separation": own_venv_engine("separation", "ZAPADA_SEPARATION_PYTHON"),
+    "tagging": own_venv_engine("separation", "ZAPADA_TAGGING_PYTHON"),
+    "lyrics": own_venv_engine("lyrics", "ZAPADA_LYRICS_PYTHON"),
 }
 
 
@@ -104,12 +100,12 @@ def prepend_path(first: Path, *others: Path, environ: Mapping[str, str] | None =
 
 def model_environment(environ: Mapping[str, str] | None = None) -> dict[str, str]:
     """El entorno de los motores de IA: el paquete zapada en PYTHONPATH, sin avisos, y las cachés de modelos
-    compartidas (un valor ya definido gana)."""
+    compartidas: cada ubicación de zapada.locations va en su variable ZAPADA_* (más HF_HOME y TORCH_HOME), así los motores
+    leen la misma configuración que la app."""
     base = dict(os.environ if environ is None else environ)
     base["PYTHONPATH"] = prepend_path(SOURCE_DIR, environ=base)
     base["PYTHONWARNINGS"] = "ignore"
-    base.setdefault("HF_HOME", str(MODELS_DIR / "huggingface"))
-    base.setdefault("TORCH_HOME", str(MODELS_DIR / "torch"))
+    base.update(locations.environment_for_engines(base))
     return base
 
 
@@ -141,6 +137,8 @@ def omr_environment(environ: Mapping[str, str] | None = None) -> dict[str, str]:
     directory = ENGINES["omr"].directory
     state = prepare_omr_state()
     base = dict(os.environ if environ is None else environ)
+    # Las ubicaciones se resuelven antes de cambiar XDG_*: el motor no ve el config.toml de la app, solo estas variables.
+    base.update(locations.environment_for_engines(base))
     base["PYTHONPATH"] = prepend_path(directory, SOURCE_DIR, environ=base)
     base["XDG_CONFIG_HOME"] = str(state / "config")
     base["XDG_DATA_HOME"] = str(state / "data")
@@ -153,7 +151,6 @@ def omr_environment(environ: Mapping[str, str] | None = None) -> dict[str, str]:
     elif SYSTEM_TESSDATA.is_dir():
         base.setdefault("TESSDATA_PREFIX", str(SYSTEM_TESSDATA))
     base["QT_QPA_PLATFORM"] = "offscreen"
-    base["TORCH_HOME"] = str(MODELS_DIR / "torch" / "beat_this")
     return base
 
 
@@ -268,7 +265,7 @@ def run_separation(stage: str, arguments: Sequence[str]) -> int:
 
 
 def clap_invocation(audio: Path, output: Path) -> Invocation:
-    """Las puntuaciones de CLAP (el entorno de audio-tagging) de un audio, en un JSON."""
+    """Las puntuaciones de CLAP (el entorno de etiquetado) de un audio, en un JSON."""
     return script_invocation("tagging", "clap_scores.py", [str(audio), str(output)])
 
 
@@ -278,7 +275,7 @@ def excerpt_invocation(audio: Path, start: str, seconds: str, output: Path) -> I
 
 
 def run_lyrics(arguments: Sequence[str]) -> int:
-    """lyrics: la letra de la voz principal con WhisperX large-v3, en el entorno de whisper-ffmpeg (CUDA 12) sin
+    """lyrics: la letra de la voz principal con WhisperX large-v3, en su entorno (CUDA 12) sin
     modificarlo. Sin red: HF_HUB_OFFLINE usa solo modelos ya descargados en la caché; el modelo de alineación de cada
     idioma se baja una vez de su origen oficial, verificado por sha256, a ZAPADA_ALIGN_MODELS (zapada.lyrics)."""
     work_root = work_argument(arguments, "lyrics <carpeta-obra>")

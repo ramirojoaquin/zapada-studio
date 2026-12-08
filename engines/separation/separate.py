@@ -1,4 +1,4 @@
-"""Separa los instrumentos de una obra con audio-separator (corre en el entorno de <ruta local>).
+"""Separa los instrumentos de una obra con audio-separator (corre en el entorno propio de la separación, engines/separation/.venv).
 
 Cinco comandos:
   mix <audio> <carpeta-pistas>       BS-Roformer-SW sobre la mezcla (voz, batería, bajo, guitarra, piano, otros).

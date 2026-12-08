@@ -16,10 +16,11 @@ from pathlib import Path
 
 from filelock import FileLock
 
+from zapada import locations
+
 logger = logging.getLogger(__name__)
 
-OBSERVED_COSTS_ENV = "ZAPADA_OBSERVED_COSTS"
-FILE_NAME = "observed-costs.json"
+OBSERVED_COSTS_ENV = locations.LOCATIONS_BY_KEY[locations.OBSERVED_COSTS].variable
 FORMAT_VERSION = 1
 
 
@@ -34,12 +35,8 @@ class ObservedPeak:
 
 
 def observed_costs_path() -> Path:
-    """`ZAPADA_OBSERVED_COSTS` si está, o `<caché XDG>/zapada/observed-costs.json`."""
-    override = os.environ.get(OBSERVED_COSTS_ENV)
-    if override:
-        return Path(override)
-    cache_home = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
-    return Path(cache_home) / "zapada" / FILE_NAME
+    """La ubicación `observed_costs` de zapada.locations."""
+    return locations.observed_costs_file()
 
 
 def read_observed_peaks(path: Path | None = None) -> dict[str, ObservedPeak]:

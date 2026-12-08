@@ -17,11 +17,12 @@ from zapada.model_downloads import ModelFile, download_model_file
 
 
 def test_libsfizz_se_busca_con_el_nombre_de_cada_plataforma(tmp_path):
-    linux = sfizz_library.libsfizz_candidates("linux", tmp_path)
-    assert linux == (tmp_path / ".local" / "lib" / "libsfizz.so.1", tmp_path / ".local" / "lib" / "libsfizz.so")
-    mac = sfizz_library.libsfizz_candidates("darwin", tmp_path)
+    programs, libraries = tmp_path / "bin", tmp_path / "lib"
+    linux = sfizz_library.libsfizz_candidates("linux", programs, libraries)
+    assert linux == (libraries / "libsfizz.so.1", libraries / "libsfizz.so")
+    mac = sfizz_library.libsfizz_candidates("darwin", programs, libraries)
     assert [path.name for path in mac] == ["libsfizz.1.dylib", "libsfizz.dylib"]
-    windows = sfizz_library.libsfizz_candidates("win32", tmp_path)
+    windows = sfizz_library.libsfizz_candidates("win32", programs, libraries)
     assert {path.parent.name for path in windows} == {"bin", "lib"}
     assert [path.name for path in windows[:2]] == ["sfizz.dll", "libsfizz.dll"]
 
@@ -52,17 +53,17 @@ def test_rubberband_prueba_la_variable_el_sistema_y_los_nombres_de_la_plataforma
     assert rubberband.library_candidates({}, platform)[0] == first_name
 
 
-def test_proxies_en_scratch_solo_en_linux_y_se_cambian_por_variable(tmp_path):
-    code = "from zapada import work; print(work.PROXY_ROOT)"
+def test_proxies_van_a_la_cache_del_sistema_y_se_cambian_por_variable(tmp_path):
+    code = "from zapada import locations; print(locations.proxies_dir())"
     environment = {key: value for key, value in os.environ.items() if key != "ZAPADA_PROXY_ROOT"}
     environment["PYTHONPATH"] = str(Path(__file__).resolve().parents[1] / "src")
+    environment["ZAPADA_CACHE_DIR"] = str(tmp_path / "cache")
     custom = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True,
                             env={**environment, "ZAPADA_PROXY_ROOT": str(tmp_path)}).stdout.strip()
     assert custom == str(tmp_path)
     default = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True,
                              env=environment).stdout.strip()
-    expected = "<carpeta de proxies>" if sys.platform == "linux" else str(Path.home() / "scratch" / "zapada-proxies")
-    assert default == expected
+    assert Path(default) == tmp_path / "cache" / "proxies"
 
 
 def test_el_tope_de_tiempo_real_solo_se_aplica_donde_existe_resource(monkeypatch):

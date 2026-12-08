@@ -49,7 +49,7 @@ def english():
 
 @pytest.fixture
 def band_work(tmp_path, monkeypatch) -> Path:
-    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     return make_mix_work(tmp_path / "banda", seconds=SECONDS, tones=TONES, work_id=WORK_ID, with_video=True).root
 
 

@@ -3,17 +3,13 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from zapada import locations
 from zapada.errors import CodedError
 
-PROXY_ROOT_VARIABLE = "ZAPADA_PROXY_ROOT"
-PROXY_ROOT = Path(os.environ.get(PROXY_ROOT_VARIABLE) or (
-    Path("<carpeta de proxies>") if sys.platform == "linux" else Path.home() / "scratch" / "zapada-proxies"))
 WORK_FILE_NAME = "obra.json"
 # Caracteres hexadecimales del hash de la ruta de la obra en el nombre de sus proxies de Optimizar.
 WORK_PATH_HASH_LENGTH = 10
@@ -30,7 +26,7 @@ def mix_proxy_owner(root: Path, work_id: str) -> str:
 
 def mix_proxy_path(root: Path, work_id: str, key: str) -> Path:
     """Proxy de Optimizar de una obra para una configuración del mezclador (clave de zapada.mix_proxy.proxy_key)."""
-    return PROXY_ROOT / f"{mix_proxy_owner(root, work_id)}-mix-{key}.flac"
+    return locations.proxies_dir() / f"{mix_proxy_owner(root, work_id)}-mix-{key}.flac"
 
 
 def mix_proxies(root: Path, work_id: str) -> list[Path]:
@@ -46,9 +42,10 @@ def legacy_mix_proxies(work_id: str) -> list[Path]:
 
 
 def _proxies_matching(pattern: re.Pattern) -> list[Path]:
-    if not PROXY_ROOT.is_dir():
+    proxies = locations.proxies_dir()
+    if not proxies.is_dir():
         return []
-    return sorted(path for path in PROXY_ROOT.iterdir() if pattern.fullmatch(path.name))
+    return sorted(path for path in proxies.iterdir() if pattern.fullmatch(path.name))
 
 
 @dataclass(frozen=True)

@@ -14,6 +14,16 @@ def silence_audio_device(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def isolate_locations(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory) -> None:
+    """Ninguna prueba lee ni escribe el config.toml ni las carpetas reales de la máquina: la configuración y la
+    caché van a carpetas temporales, y una prueba que necesita otras ubicaciones las fija con su variable ZAPADA_*.
+    Los datos (modelos y sonidos) se leen de donde estén: así las pruebas con medios reales los encuentran."""
+    isolated = tmp_path_factory.mktemp("locations")
+    monkeypatch.setenv("ZAPADA_CONFIG_DIR", str(isolated / "config"))
+    monkeypatch.setenv("ZAPADA_CACHE_DIR", str(isolated / "cache"))
+
+
+@pytest.fixture(autouse=True)
 def isolate_observed_costs(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory) -> None:
     """Ninguna prueba lee ni escribe los costos observados reales de la máquina (caché de la app)."""
     monkeypatch.setenv(OBSERVED_COSTS_ENV, str(tmp_path_factory.mktemp("observed") / "observed-costs.json"))

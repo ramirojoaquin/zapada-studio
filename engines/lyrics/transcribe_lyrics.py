@@ -1,4 +1,4 @@
-"""Letra de la voz principal con WhisperX large-v3 (entorno de whisper-ffmpeg). Contrato en docs/formats.md.
+"""Letra de la voz principal con WhisperX large-v3 (entorno propio de CUDA 12). Contrato en docs/formats.md.
 
 Uso: transcribe_lyrics.py <carpeta-obra>
 Lee la pista lead_vocals de Transcripcion/stems y `lyrics_language` de obra.json (si falta, Whisper detecta el
@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 import gc
-import os
 import sys
 import time
 from pathlib import Path
@@ -18,7 +17,7 @@ from pathlib import Path
 import torch
 import whisperx
 
-from zapada import stems
+from zapada import locations, stems
 from zapada.device import cpu_thread_count, select_device
 from zapada.errors import CodedError, run_cli
 from zapada.lyrics import align_models
@@ -43,7 +42,6 @@ LANGUAGE_WINDOW_SECONDS = 30
 # 1204 MB de pesos y un pico de 2768 MB del proceso al alinear; docs/app.md).
 ALIGN_WORKSPACE_MB = 1600
 # Modelos de alineación bajados de su origen oficial (primer uso de cada idioma); después la etapa no usa la red.
-ALIGN_MODELS_DIR = Path(os.environ.get("ZAPADA_ALIGN_MODELS") or Path.home() / "infra" / "models" / "align")
 LYRICS_GROUP = "lyrics"
 LYRICS_PLAN = (PlannedStep("check-memory", 1, LYRICS_GROUP), PlannedStep("load-models", 2, LYRICS_GROUP),
                PlannedStep("transcribe-vocals", 6, LYRICS_GROUP), PlannedStep("download-model", 2, LYRICS_GROUP),
@@ -75,14 +73,14 @@ def detect_language(model, audio) -> tuple[str, float]:
 
 def ensure_align_model(model: align_models.AlignModel, reporter: ProgressReporter) -> Path:
     """Carpeta del modelo de alineación con sus pesos verificados; el primer uso del idioma lo baja (OSS-06)."""
-    if align_models.is_downloaded(model, ALIGN_MODELS_DIR):
+    if align_models.is_downloaded(model, locations.align_models_dir()):
         reporter.skip("download-model")
     else:
         with reporter.step("download-model"):
             align_models.download_align_model(
-                model, ALIGN_MODELS_DIR,
+                model, locations.align_models_dir(),
                 lambda done, total: reporter.update("download-model", done, total or None, "bytes"))
-    return align_models.verify_weights(model, ALIGN_MODELS_DIR)
+    return align_models.verify_weights(model, locations.align_models_dir())
 
 
 def free_gpu_memory() -> None:

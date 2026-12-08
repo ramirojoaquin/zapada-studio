@@ -34,7 +34,7 @@ def test_the_key_changes_with_anything_that_changes_the_sound():
 def test_proxy_path_lives_in_the_proxy_folder_with_the_work_id_and_a_hash_of_its_folder(tmp_path, monkeypatch):
     from zapada import work
 
-    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     path = mix_proxy_path(tmp_path / "obra", "abc", "0123456789ab")
     assert path.parent == tmp_path / "proxies"
     assert path.name.startswith("abc-") and path.name.endswith("-mix-0123456789ab.flac")
@@ -49,7 +49,7 @@ def test_two_works_with_the_same_id_keep_their_own_proxies(tmp_path, monkeypatch
 
     proxies = tmp_path / "proxies"
     proxies.mkdir()
-    monkeypatch.setattr(work, "PROXY_ROOT", proxies)
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(proxies))
     first, second = tmp_path / "a" / "cancion", tmp_path / "b" / "cancion"
     first_proxy = work.mix_proxy_path(first, "cancion", "111111111111")
     second_proxy = work.mix_proxy_path(second, "cancion", "222222222222")
