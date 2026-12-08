@@ -138,3 +138,24 @@ def test_a_panned_track_sounds_on_one_channel_in_the_levels(host):
     assert left > 0.05 and right == pytest.approx(0.0, abs=1e-6)
     assert master[0] > 0.05 and master[1] == pytest.approx(0.0, abs=1e-6)
     host.handle(("close",))
+
+
+def test_count_in_plays_the_clicks_and_then_reports_counted_in(host):
+    host.handle(("open",))
+    host.handle(("click_grid", [0.0, 0.1, 0.2, 0.3], [True, False, False, False]))
+    host.handle(("click", True, 0.8))
+    host.handle(("seek", 0.0, False))
+    host.handle(("count_in", 1))
+    deadline = time.monotonic() + 3.0
+    report = None
+    while time.monotonic() < deadline and report != ("counted_in",):
+        report = host.report(time.monotonic())
+        time.sleep(0.01)
+    assert report == ("counted_in",)
+
+
+def test_count_in_without_a_grid_starts_playing_at_once(host):
+    host.handle(("open",))
+    host.handle(("seek", 0.0, False))
+    host.handle(("count_in", 2))
+    assert wait_for_report(host)[0] in ("counted_in", "position")

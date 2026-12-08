@@ -4,8 +4,8 @@ esperaba el GIL detrás del repintado de Qt y vaciaba el buffer). Sin Qt.
 
 La app manda órdenes por un Pipe de multiprocessing (tuplas: cargar las pistas de una obra, cambiar el juego de pistas
 sin cortar (una unidad curada recuperada o sacada), ganancias, velocidad y altura, loop, volumen, saltar, retener,
-reproducir, cambiar al proxy de Optimizar, abrir y cerrar la salida) y recibe
-respuestas: cargada, falló, salida abierta o cerrada, y unas 30 veces por segundo mientras suena la posición que se
+reproducir, cambiar al proxy de Optimizar, la grilla y los ajustes del clic, la cuenta previa, abrir y cerrar la salida)
+y recibe respuestas: cargada, falló, salida abierta o cerrada, cuenta previa terminada y unas 30 veces por segundo mientras suena la posición que se
 oye (en segundos de la obra, con su instante monotónico, que es el mismo en los dos procesos) y el nivel de cada pista y de la salida, por canal (izquierdo, derecho).
 Si la app muere, el proceso lo nota por el Pipe cerrado o por os.getppid()."""
 from __future__ import annotations
