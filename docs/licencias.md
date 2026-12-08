@@ -60,6 +60,7 @@ usa bajo la GPL, que permite el uso comercial.
 | Componente | Licencia | Fuente consultada |
 | --- | --- | --- |
 | Transkun 2.0.1 (código y pesos 2.0 incluidos en el paquete) | MIT | PyPI y API de GitHub de Yujia-Yan/Transkun |
+| NNLS Chroma y Chordino (Matthias Mauch; algoritmo portado a NumPy en `zapada.chords`, sin código ni datos del original) | GPL-2.0-or-later | `COPYING` y cabeceras de `NNLSChroma.cpp` y `Chordino.cpp` en c4dm/nnls-chroma |
 | moduleconf | MIT | PyPI |
 | PyTorch | BSD-3-Clause (con partes Apache-2.0, MIT y otras) | PyPI `torch`, `license_expression` |
 | torchaudio | BSD-2-Clause | API de GitHub de pytorch/audio |
