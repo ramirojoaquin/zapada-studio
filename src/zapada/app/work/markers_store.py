@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 
 FORMAT_VERSION = 1
 RELOAD_DELAY_MS = 120
+LOOP_MATCH_SECONDS = 0.001
 
 
 class MarkersError(CodedError):
@@ -36,6 +37,7 @@ class SavedLoop:
     start: float
     end: float
     label: str = ""
+    tolerance_ms: int | None = None  # tolerancia del modo espera en este loop; None usa la de por omisión
 
 
 @dataclass
@@ -73,7 +75,8 @@ def parse_markers_document(document: dict) -> MarkersData:
     ]
     loops = [
         SavedLoop(id=str(entry["id"]), start=float(entry["start"]), end=float(entry["end"]),
-                  label=str(entry.get("label", "")))
+                  label=str(entry.get("label", "")),
+                  tolerance_ms=int(entry["tolerance_ms"]) if entry.get("tolerance_ms") is not None else None)
         for entry in document.get("loops", [])
     ]
     downbeats = [Downbeat(id=str(entry["id"]), time=float(entry["time"])) for entry in document.get("downbeats", [])]
@@ -91,7 +94,8 @@ def build_markers_document(data: MarkersData) -> dict:
             for marker in sorted(data.markers, key=lambda marker: marker.time)
         ],
         "loops": [
-            {"id": loop.id, "start": round(loop.start, 3), "end": round(loop.end, 3), "label": loop.label}
+            {"id": loop.id, "start": round(loop.start, 3), "end": round(loop.end, 3), "label": loop.label,
+             **({"tolerance_ms": loop.tolerance_ms} if loop.tolerance_ms is not None else {})}
             for loop in data.loops
         ],
         "downbeats": [
@@ -220,6 +224,20 @@ class MarkersDocument(QObject):
         for loop in self.data.loops:
             if loop.id == loop_id:
                 loop.label = label
+                self.save()
+                return
+
+    def find_loop(self, start: float, end: float) -> SavedLoop | None:
+        """El loop guardado que coincide con el tramo A-B dado (dentro de 1 ms)."""
+        for loop in self.data.loops:
+            if abs(loop.start - start) <= LOOP_MATCH_SECONDS and abs(loop.end - end) <= LOOP_MATCH_SECONDS:
+                return loop
+        return None
+
+    def set_loop_tolerance(self, loop_id: str, tolerance_ms: int | None) -> None:
+        for loop in self.data.loops:
+            if loop.id == loop_id and loop.tolerance_ms != tolerance_ms:
+                loop.tolerance_ms = tolerance_ms
                 self.save()
                 return
 
