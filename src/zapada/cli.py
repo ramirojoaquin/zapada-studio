@@ -16,7 +16,7 @@ from functools import partial
 
 from zapada import engines, installers, legacy_locations
 
-DESCRIPTION = "zapada-studio: sacar piezas de piano desde videos"
+DESCRIPTION = "zapada-studio: sacar temas de oído desde videos, audios, MIDI y partituras"
 # Todo motor de PyTorch en la GPU reserva memoria en segmentos expandibles: menos fragmentación y menos fallos por falta
 # de memoria al compartir la placa (lo que sugiere el propio error de torch). Un valor del entorno gana.
 CUDA_ALLOCATOR_VARIABLE = "PYTORCH_CUDA_ALLOC_CONF"
