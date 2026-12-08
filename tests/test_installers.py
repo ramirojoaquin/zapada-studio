@@ -149,6 +149,7 @@ def test_los_comandos_del_cli_llaman_a_cada_instalador(monkeypatch):
 
 def test_la_raiz_del_piano_se_puede_cambiar_por_variable(monkeypatch, tmp_path):
     monkeypatch.delenv("ZAPADA_PIANO_ROOT", raising=False)
+    monkeypatch.delenv("ZAPADA_SOUNDS_DIR", raising=False)
     monkeypatch.setenv("ZAPADA_DATA_DIR", str(tmp_path / "data"))
     assert locations.piano_dir() == tmp_path / "data" / "sounds" / "piano"
     monkeypatch.setenv("ZAPADA_PIANO_ROOT", str(tmp_path))
