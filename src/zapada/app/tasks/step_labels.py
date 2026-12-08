@@ -17,6 +17,8 @@ STAGE_LABELS = {
     "transcribe-audio": QT_TRANSLATE_NOOP("Pipeline", "Transcribe audio"),
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("Pipeline", "Transcribe the separated piano"),
     "analyze": QT_TRANSLATE_NOOP("Pipeline", "Analyze spectrogram"),
+    "chords": QT_TRANSLATE_NOOP("Pipeline", "Read the chords from the audio"),
+    "structure": QT_TRANSLATE_NOOP("Pipeline", "Find the song sections"),
     "score": QT_TRANSLATE_NOOP("Pipeline", "Generate score"),
     "import-score": QT_TRANSLATE_NOOP("Pipeline", "Import score"),
     "separate-vocals": QT_TRANSLATE_NOOP("Pipeline", "Separate the lead and backing vocals"),
@@ -37,6 +39,8 @@ ACTIVE_STAGE_LABELS = {
     "transcribe-audio": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing audio"),
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing the piano"),
     "analyze": QT_TRANSLATE_NOOP("ActiveJobs", "Analyzing the spectrogram"),
+    "chords": QT_TRANSLATE_NOOP("ActiveJobs", "Reading the chords"),
+    "structure": QT_TRANSLATE_NOOP("ActiveJobs", "Finding the song sections"),
     "score": QT_TRANSLATE_NOOP("ActiveJobs", "Generating the score"),
     "import-score": QT_TRANSLATE_NOOP("ActiveJobs", "Importing the score"),
     "separate-vocals": QT_TRANSLATE_NOOP("ActiveJobs", "Separating the vocals"),
@@ -105,6 +109,11 @@ STEP_LABELS = {
     "render-audio": QT_TRANSLATE_NOOP("Steps", "Render the audio of the video"),
     "render-frames": QT_TRANSLATE_NOOP("Steps", "Draw and encode the frames"),
     "mux-video": QT_TRANSLATE_NOOP("Steps", "Join the image and the audio"),
+    "chroma": QT_TRANSLATE_NOOP("Steps", "Read the harmony (NNLS Chroma)"),
+    "chords": QT_TRANSLATE_NOOP("Steps", "Choose the chords"),
+    "features": QT_TRANSLATE_NOOP("Steps", "Measure the sound of each bar"),
+    "boundaries": QT_TRANSLATE_NOOP("Steps", "Find where the sections change"),
+    "labels": QT_TRANSLATE_NOOP("Steps", "Name the sections by their repetitions"),
 }
 
 # Filas que ve el usuario: los grupos de pasos que declara cada CLI en su plan (docs/formats.md, campo `group`).
@@ -115,6 +124,8 @@ GROUP_LABELS = {
     "prepare-video": QT_TRANSLATE_NOOP("Groups", "Prepare video"),
     "transcribe-audio": QT_TRANSLATE_NOOP("Groups", "Transcribe audio"),
     "analyze": QT_TRANSLATE_NOOP("Groups", "Analyze spectrogram"),
+    "chords": QT_TRANSLATE_NOOP("Groups", "Read the chords from the audio"),
+    "structure": QT_TRANSLATE_NOOP("Groups", "Find the song sections"),
     "detect-mode": QT_TRANSLATE_NOOP("Groups", "Detect the kind of work"),
     "separate-stems": QT_TRANSLATE_NOOP("Groups", "Separate instruments"),
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("Groups", "Transcribe the separated piano"),

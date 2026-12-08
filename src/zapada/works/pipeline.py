@@ -95,6 +95,10 @@ STAGES: tuple[Stage, ...] = (
           resource=Resource.GPU),
     Stage("score", requires_any=("transcribe-audio", TRACKS_TRANSCRIPTION_STAGE), weight=3),
     Stage("import-score", requires=("fetch",), is_in_remaining=False, weight=3),
+    # Armonía y forma desde el audio (docs/formats.md, "Acordes del audio" y "Estructura"): se piden desde la obra
+    # abierta, no entran en "correr lo que falta".
+    Stage("chords", requires=("fetch",), is_in_remaining=False, weight=1, needs_only_audio=True),
+    Stage("structure", requires=("chords",), is_in_remaining=False, weight=1, needs_only_audio=True),
 )
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
 # Pasos a pedido: se piden desde la obra abierta (Optimizar del mezclador, Transcribir del menú Parte), no entran
@@ -285,6 +289,10 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
         return [paths.curation_file], [paths.stems_manifest_file, paths.stem_file(stems.OTHERS_STEM)]
     if stage == "transcribe-piano-stem":
         return [paths.notes_file(PIANO_STEM_SOURCE), paths.midi_file(PIANO_STEM_SOURCE)], [paths.stem_file(stems.PIANO_STEM)]
+    if stage == "chords":
+        return [paths.chords_file], [paths.audio_file]
+    if stage == "structure":
+        return [paths.structure_file], [paths.chords_file, paths.lyrics_file]
     if stage == "import-score":
         source = imported_score_source(paths)
         return [paths.score_dir / f"{source}.musicxml", paths.score_dir / f"{source}.pdf", paths.notes_file(source),
@@ -306,6 +314,8 @@ REASON_NO_LEAD_VOCALS = "no-lead-vocals"
 REASON_LEAD_VOCALS_SILENT = "lead-vocals-silent"
 REASON_NO_AUDIBLE_TRACKS = "no-audible-tracks"
 
+# Pasos que solo leen el audio de la obra: sin audio (MIDI o partitura sin soundfont) no hay nada que analizar.
+AUDIO_ANALYSIS_STAGES = ("analyze", "chords", "structure")
 # Etapa que separa cada pista madre en sus hijas (stems.SPLIT_SOURCES).
 SPLIT_STAGES = {"separate-vocals": "vocals", "separate-drums": "drums"}
 # Pasos que solo existen en una obra separada (banda con separación hecha o pedida).
@@ -345,9 +355,9 @@ def not_applicable_reason(paths: WorkPaths, stage: str, kind: MediaKind) -> str:
         return REASON_MIDI_NOTES
     if kind == MediaKind.SCORE and stage in ("transcribe-audio", "score"):
         return REASON_SCORE_NOTES
-    if kind == MediaKind.MIDI and stage == "analyze" and not paths.audio_file.is_file():
+    if kind == MediaKind.MIDI and stage in AUDIO_ANALYSIS_STAGES and not paths.audio_file.is_file():
         return REASON_MIDI_NO_AUDIO
-    if kind == MediaKind.SCORE and stage == "analyze" and not paths.audio_file.is_file():
+    if kind == MediaKind.SCORE and stage in AUDIO_ANALYSIS_STAGES and not paths.audio_file.is_file():
         return REASON_SCORE_NO_AUDIO
     return ""
 
