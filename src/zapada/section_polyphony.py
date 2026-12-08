@@ -16,7 +16,7 @@ las 2 octavas, la 17.ª y la 19.ª: un fa6 y un do7 sobre un fa4), que el visor 
 notas de una sección se quitan las que caen uno de esos intervalos arriba de otra más fuerte que suena a la vez
 (`drop_high_overtones`); la octava queda, porque en una sección es un doblaje real (medido en docs/app.md).
 
-Solo usa numpy: lo importa el entorno de engines/pitch y lo prueba el entorno raíz.
+Solo usa numpy: lo importa el motor de altura (extra `pitch`) y lo prueba la app.
 """
 from __future__ import annotations
 

@@ -16,7 +16,7 @@ from zapada.app.settings import AppSettings
 from zapada.score_report import read_report, report_path, write_report
 from zapada.work import WorkPaths
 
-needs_engine = pytest.mark.skipif(not engines.ENGINES["omr"].is_available(), reason="hace falta el entorno de engines/omr")
+needs_engine = pytest.mark.skipif(not engines.ENGINES["omr"].is_available(), reason="falta el extra omr (uv sync --extra engines)")
 
 NOTES = "".join("<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>"
                 for _ in range(4))

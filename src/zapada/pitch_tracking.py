@@ -5,7 +5,7 @@ de SwiftF0 (`segment_notes`) parte esos cuadros en notas con inicio, final y alt
 crudos del motor (`pitch`, `start`, `end`, `amplitude`, los mismos que da Basic Pitch) y a la curva de `pitch_curve`
 de las voces (docs/formats.md). También la banda de búsqueda: el rango de la ficha con medio semitono de margen.
 
-Solo usa numpy: lo importa el entorno de engines/pitch y lo prueba el entorno raíz.
+Solo usa numpy: lo importa el motor de altura (extra `pitch`) y lo prueba la app.
 """
 from __future__ import annotations
 

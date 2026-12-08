@@ -1,6 +1,6 @@
 """Notas de una pista monofónica con SwiftF0 (MIT) y su segmentación en notas (TRN-02), sobre ONNX Runtime en CPU.
 
-Lo usa transcribe_pitch.py (`--engine swift-f0`) dentro del entorno de engines/pitch. El modelo (`model.onnx`, que
+Lo usa transcribe_pitch.py (`--engine swift-f0`) con el entorno único (extra `pitch`). El modelo (`model.onnx`, que
 viene en la rueda de swift-f0) se verifica por sha256 y se carga una sola vez. La altura se busca solo dentro del
 rango de la ficha (con medio semitono de margen): así el seguidor no salta a una octava que el instrumento no
 tiene. La pista se pasa a mono y a 16 kHz y se recorre de a ventanas de 30 s con el flujo de SwiftF0, que da lo

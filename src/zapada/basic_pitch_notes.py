@@ -19,7 +19,7 @@ bajaban la precisión de 0,78 a 0,55 en las escalas de Guitar-TECHS.
 Las 2 dan eventos de la misma nota, que se unen por altura: los que se pisan quedan en uno, del primer inicio al
 último final, con la intensidad mayor.
 
-Solo usa Python: lo importa el entorno de engines/pitch y lo prueba el entorno raíz.
+Solo usa Python: lo importa el motor de altura (extra `pitch`) y lo prueba la app.
 """
 from __future__ import annotations
 

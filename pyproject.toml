@@ -67,6 +67,9 @@ separation = [
 ]
 lyrics = [
     "whisperx==3.8.6",
+    # nltk 3.10 se niega a leer los datos de punkt de una carpeta con permiso de escritura para el grupo (umask 002), que es
+    # donde whisperx los busca para partir la letra en frases; la 3.9 los lee igual.
+    "nltk>=3.9.1,<3.10",
 ]
 engines = [
     "zapada-studio[transkun,omr,pitch,yourmt3,separation,lyrics]",
