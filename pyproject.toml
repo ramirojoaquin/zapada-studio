@@ -9,7 +9,7 @@ description = "Sacar temas de oído desde videos, audios, MIDI y partituras"
 readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
-authors = [{ name = "Ramiro Gómez Massetti" }]
+authors = [{ name = "Ramiro Gómez Massetti", email = "contacto@zapada.com.ar" }]
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "filelock==4.3.3",

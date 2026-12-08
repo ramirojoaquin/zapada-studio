@@ -42,6 +42,7 @@ def build_shortcuts_html() -> str:
 
 class HelpDialog(QDialog):
     about_requested = Signal()
+    report_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -56,6 +57,11 @@ class HelpDialog(QDialog):
         bind_text(self.about_button, lambda: translated(SHORTCUTS_BY_ID["show_about"].label))
         self.about_button.clicked.connect(self.about_requested)
         buttons.addButton(self.about_button, QDialogButtonBox.ButtonRole.HelpRole)
+        self.report_button = QPushButton()
+        self.report_button.setProperty("variant", "ghost")
+        bind_text(self.report_button, lambda: translated(SHORTCUTS_BY_ID["report_problem"].label))
+        self.report_button.clicked.connect(self.report_requested)
+        buttons.addButton(self.report_button, QDialogButtonBox.ButtonRole.HelpRole)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_4, theme.SPACE_4, theme.SPACE_4, theme.SPACE_4)
         layout.addWidget(browser)

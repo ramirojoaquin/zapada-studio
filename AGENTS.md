@@ -47,6 +47,8 @@ pruebas `tests/test_*_e2e.py` manejan la interfaz con clics reales (QtTest).
 src/zapada/
   cli.py, __main__.py   punto de entrada único (`zapada-studio`, `python -m zapada`)
   errors.py, progress.py errores con código estable y protocolo de progreso de los procesos de fondo
+  project.py            datos públicos del proyecto (repositorio, contacto, receptor de reportes, versión)
+  problem_report.py     Reportar un problema sin Qt: diagnóstico anónimo, desafío ALTCHA y envío
   runtime/              motores e instaladores, procesador (GPU o CPU), ubicaciones, descarga de modelos, recursos
   works/                carpeta de obra, biblioteca, importación (fetch y sus descargas y conversiones), modos,
                         pasos del pipeline, partes, multipista sin interfaz, exportación de video
@@ -65,7 +67,7 @@ src/zapada/
     mixer/              mezclador, panel Pistas, Yo toco y vista multipista
     library/            biblioteca e importación
     tasks/              cola de trabajos, panel de trabajos, pasos y errores de los procesos
-    dialogs/            Acerca de, créditos, atajos, exportar video, paleta de comandos
+    dialogs/            Acerca de, créditos, atajos, exportar video, paleta de comandos, Reportar un problema
 engines/                scripts de cada motor de IA y de partituras (corren como subproceso)
 tests/                  pruebas (pytest y pytest-qt)
 scripts/                mediciones y bancos de prueba

@@ -155,6 +155,13 @@ licencia (BS-Roformer-SW, el karaoke de frazer y becruily, DrumSep). Desde el 20
 alineación con licencia libre (el croata sale por versos). Los pesos no vienen en el repositorio: se bajan aparte. Ver
 [docs/licencias.md](docs/licencias.md).
 
+## Contacto y soporte
+
+Para reportar un problema, en la app abrí la paleta de comandos (`Ctrl+K`) y elegí "Report a problem..." (o el botón del
+diálogo de atajos, `F1`). También podés abrir un
+[issue en GitHub](https://github.com/ramirojoaquin/zapada-studio/issues) o escribir a contacto@zapada.com.ar. Es un
+proyecto personal: no hay obligación de dar soporte.
+
 ## Donaciones
 
 Si Zapada Studio te sirve y querés apoyar el proyecto, podés hacerlo en

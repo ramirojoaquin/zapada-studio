@@ -1,11 +1,8 @@
 """Diálogo "About Zapada Studio": autoría, versión, licencia, garantía, donaciones y los créditos de terceros (OSS-08 a OSS-10)."""
 from __future__ import annotations
 
-import tomllib
 from dataclasses import dataclass
 from html import escape
-from importlib import metadata
-from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QSize, Qt
 from PySide6.QtGui import QColor, QIcon, QPalette
@@ -21,28 +18,20 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from zapada import project
 from zapada.app.dialogs.credits import SECTIONS, Credit, credits_in
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, translated
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import bind_call, bind_text
+from zapada.project import PROJECT_ROOT, read_version
 
 AUTHOR = "Ramiro Gómez Massetti"
-PROJECT_ROOT = Path(__file__).resolve().parents[4]
 ICON_PATH = PROJECT_ROOT / "assets" / "zapada.svg"
 ICON_SIZE = 72
 SPONSORS_URL = "https://github.com/sponsors/ramirojoaquin"
 LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 # Alto mínimo de la lista de créditos: si la pantalla es baja, se achica la lista y no se pisa con el resto.
 CREDITS_MINIMUM_HEIGHT = 160
-
-
-def read_version() -> str:
-    """Versión del paquete instalado; si la app corre desde el código fuente, la de pyproject.toml."""
-    try:
-        return metadata.version("zapada-studio")
-    except metadata.PackageNotFoundError:
-        with (PROJECT_ROOT / "pyproject.toml").open("rb") as pyproject:
-            return tomllib.load(pyproject)["project"]["version"]
 
 
 def translate_credit(text: str) -> str:
@@ -117,6 +106,9 @@ class AboutDialog(QDialog):
         bind_text(self.warranty_label, lambda: self.tr(
             "It comes with absolutely no warranty, to the extent permitted by law (GPL section 15). It is a personal "
             "project: there is no obligation to provide support, fixes or updates."))
+        self.contact_label = make_link_label("", f"mailto:{project.CONTACT_EMAIL}")
+        bind_text(self.contact_label, lambda: self.tr("Contact: %1").replace(
+            "%1", link_html(f"mailto:{project.CONTACT_EMAIL}", project.CONTACT_EMAIL)))
         self.donate_label = make_link_label("", SPONSORS_URL)
         bind_text(self.donate_label, lambda: link_html(SPONSORS_URL, self.tr("Support Zapada Studio on GitHub Sponsors")))
         self.donate_note_label = QLabel()
@@ -158,6 +150,7 @@ class AboutDialog(QDialog):
         layout.addLayout(header)
         layout.addWidget(self.license_label)
         layout.addWidget(self.warranty_label)
+        layout.addWidget(self.contact_label)
         layout.addWidget(self.donate_label)
         layout.addWidget(self.donate_note_label)
         layout.addWidget(divider)
