@@ -191,3 +191,25 @@ sus autores.
 | Krapovickas (2012), Heveling | Solo hechos, nada copiado | consultados para comprobar la disposición del bandoneón |
 | General MIDI Level 1 | Solo hechos, nada copiado | números de nota de la batería |
 | Catálogo de instrumentos y tablas de digitación | GPL-3.0-or-later | elaboración propia, ver [instruments.md](instruments.md) |
+
+## Candidatos de la competencia (2026-12-08)
+
+Verificado para los ítems COMP de `docs/spec/requisitos.md` antes de implementarlos. Cuando un componente entre al
+código, pasa a su tabla de arriba y a `credits.py`.
+
+| Componente | Código | Pesos y datos | Fuente consultada | Decisión |
+| --- | --- | --- | --- | --- |
+| NNLS Chroma y Chordino (Matthias Mauch) | GPL-2.0-or-later ("or (at your option) any later version" en las cabeceras) | sin pesos ni datos | `COPYING`, cabeceras de `NNLSChroma.cpp` y `Chordino.cpp` en c4dm/nnls-chroma | Apto: se porta a NumPy para COMP-11 |
+| vamp (host de Python) | MIT | no aplica | PyPI `vamp` 1.1.0 | No hace falta si se porta |
+| BTC (jayg996/BTC-ISMIR19) | MIT | pesos sin licencia declarada; anotaciones Isophonics y UsPop sin licencia visible | API de GitHub y README | No apto |
+| Modelos de Essentia (MTG) | AGPL-3.0 | CC-BY-NC-SA-4.0 | https://essentia.upf.edu/models.html | No apto |
+| crema (bmcfee) | BSD-2-Clause en `LICENSE.md`, ISC en PyPI (contradicción) | pesos `model.h5` sin licencia propia; datos sin confirmar | GitHub bmcfee/crema; PyPI `crema` 0.2.0 | No apto hasta confirmar pesos y datos |
+| All-In-One (allin1) | MIT | pesos sin licencia declarada; madmom trae modelos CC-BY-NC-SA-4.0 | LICENSE y README de mir-aidj/all-in-one; README de CPJKU/madmom | No apto |
+| SongFormer | CC-BY-4.0 | sus pesos CC BY 4.0 (insignia, sin campo en la ficha); carga MuQ, cuyos pesos son CC-BY-NC-4.0 | LICENSE de ASLP-lab/SongFormer; ficha `OpenMuQ/MuQ-large-msd-iter` | No apto |
+| MSAF | MIT | sin pesos | API de GitHub y PyPI `msaf` 0.1.84 | Solo como referencia: no declara Python 3.12 y depende de paquetes viejos |
+| Apollo (JusperLee) | CC-BY-SA-4.0 | CC-BY-SA-4.0, entrenado con MUSDB18 (solo uso académico) | LICENSE, ficha `JusperLee/Apollo`, https://sigsep.github.io/datasets/musdb.html | No apto |
+| DeepFilterNet, resemble-enhance | MIT (y Apache-2.0 en DeepFilterNet) | modelos de voz; datos sin confirmar | PyPI; ficha `ResembleAI/resemble-enhance` | No se usan: son de voz, no de música |
+| noisereduce | MIT | sin pesos | API de GitHub y PyPI `noisereduce` 3.0.3 | Apto para COMP-21 |
+| LRCLIB | servidor MIT | sin licencia de datos ni términos publicados; pide un User-Agent que identifique al cliente y peticiones de a una | https://lrclib.net/docs; github.com/tranxuanthang/lrclib | Solo a pedido del usuario (COMP-16), crédito "sin confirmar" |
+| DAWproject (Bitwig) | MIT | no aplica | API de GitHub de bitwig/dawproject | Apto para COMP-20 |
+| pianoplayer | MIT | no usa datos; el dataset PIG no tiene licencia confirmada | API de GitHub de marcomusy/pianoplayer | Solo como referencia: COMP-10 usa el Viterbi propio |
