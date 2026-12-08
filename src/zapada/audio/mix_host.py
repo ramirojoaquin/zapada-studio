@@ -127,7 +127,7 @@ class MixHost:
         self.output.set_pipeline(pipeline)
         return None
 
-    def _set_audio(self, speed: float, pitch_semitones: int, is_coupled: bool) -> None:
+    def _set_audio(self, speed: float, pitch_semitones: float, is_coupled: bool) -> None:
         self._audio = (speed, pitch_semitones, is_coupled)
         if self._proxy is None:
             self.output.call(lambda pipeline: pipeline.set_audio(speed, pitch_semitones, is_coupled))

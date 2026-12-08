@@ -51,7 +51,7 @@ class WorkActionsMixin:
             has_video=background_video_path(self.paths, read_work_document(self.paths)) is not None,
             loop=(controller.loop_start, controller.loop_end) if has_loop else None,
             speed_percent=controller.independent_speed_percent, transpose=controller.transpose_semitones,
-            is_coupled=controller.is_coupled,
+            fine_semitones=controller.pitch_shift_semitones - controller.transpose_semitones, is_coupled=controller.is_coupled,
             gains=None if controller.is_original_active() else controller.current_source_gains(),
             pans={} if controller.is_original_active() else controller.current_source_pans(),
             roll_mode=self.stage.roll_mode, lookahead_seconds=self.falling.lookahead(),

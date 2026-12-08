@@ -43,23 +43,23 @@ KEY_LENGTH = 12
 GAIN_DIGITS = 4
 
 
-def proxy_key(gains: dict[str, float], speed: float, pitch_semitones: int, is_coupled: bool,
+def proxy_key(gains: dict[str, float], speed: float, pitch_semitones: float, is_coupled: bool,
               manifest_stamp: int, pans: dict[str, float] | None = None) -> str:
     """Clave de la configuración: ganancias (redondeadas), panoramas (solo los que no están al centro, así las claves
     de las mezclas sin panorama no cambian), velocidad, transposición, modo y la fecha del manifiesto."""
     payload = {"gains": {name: round(gain, GAIN_DIGITS) for name, gain in sorted(gains.items())},
-               "speed": round(speed, 6), "pitch": pitch_semitones, "coupled": is_coupled, "stems": manifest_stamp}
+               "speed": round(speed, 6), "pitch": round(float(pitch_semitones), 4), "coupled": is_coupled, "stems": manifest_stamp}
     off_center = {name: round(pan, GAIN_DIGITS) for name, pan in sorted((pans or {}).items()) if pan != 0.0}
     if off_center:
         payload["pans"] = off_center
     return hashlib.sha1(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()[:KEY_LENGTH]
 
 
-def build_arguments(work_root: Path, output: Path, speed: float, pitch_semitones: int, is_coupled: bool,
+def build_arguments(work_root: Path, output: Path, speed: float, pitch_semitones: float, is_coupled: bool,
                     gains: dict[str, float], pans: dict[str, float] | None = None) -> list[str]:
     """Argumentos del CLI para encolar el render."""
     arguments = [STAGE_ID, str(work_root), "--output", str(output), "--speed", repr(speed),
-                 "--pitch", str(pitch_semitones)]
+                 "--pitch", repr(float(pitch_semitones))]
     if is_coupled:
         arguments.append("--coupled")
     for name, gain in sorted(gains.items()):
@@ -97,7 +97,7 @@ class RenderCancelled(Exception):
     """El trabajo se canceló (SIGTERM de la cola): se borra el archivo a medio escribir."""
 
 
-def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: int, is_coupled: bool,
+def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: float, is_coupled: bool,
                  gains: dict[str, float], reporter: ProgressReporter, pans: dict[str, float] | None = None) -> None:
     """Renderiza la mezcla a un temporal junto a `output` y lo renombra al terminar; un corte no deja nada a medias."""
     import soundfile
@@ -146,7 +146,7 @@ def main(arguments: list[str] | None = None) -> int:
     parser.add_argument("work_root", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--speed", type=float, default=1.0)
-    parser.add_argument("--pitch", type=int, default=0)
+    parser.add_argument("--pitch", type=float, default=0.0)
     parser.add_argument("--coupled", action="store_true")
     parser.add_argument("--gain", type=parse_gain, action="append", default=[])
     parser.add_argument("--pan", type=parse_gain, action="append", default=[])

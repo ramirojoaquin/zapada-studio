@@ -25,7 +25,7 @@ class ProxyOptimizationMixin:
         queue.job_finished.connect(self._on_job_finished)
 
     def _proxy_audio(self) -> tuple[float, int, bool]:
-        return self.independent_speed_percent / 100, self.transpose_semitones, self.is_coupled
+        return self.independent_speed_percent / 100, self.pitch_shift_semitones, self.is_coupled
 
     def current_proxy_key(self) -> str:
         speed, pitch, is_coupled = self._proxy_audio()

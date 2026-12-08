@@ -21,7 +21,17 @@ from zapada.app.player.listening import (
 )
 from zapada.app.player.live_piano import LivePiano
 from zapada.app.player.mix_control import MixControlMixin
-from zapada.app.player.pitch_speed import AudioSettings, apply_audio_settings, coupled_speed_percent, plan_audio
+from zapada.app.player.pitch_speed import (
+    DEFAULT_FINE_CENTS,
+    DEFAULT_REFERENCE_HZ,
+    AudioSettings,
+    apply_audio_settings,
+    clamp_fine_cents,
+    clamp_reference_hz,
+    coupled_speed_percent,
+    fine_tuning_semitones,
+    plan_audio,
+)
 from zapada.app.player.practice import LoopBounds, PracticeSession, has_loop_wrapped
 from zapada.app.player.proxy_optimization import ProxyOptimizationMixin
 from zapada.app.player.track_mixer import TrackMixer
@@ -75,6 +85,7 @@ class PlayerController(MixControlMixin, ProxyOptimizationMixin, QObject):
     pause_changed = Signal(bool)
     speed_changed = Signal(int)
     transpose_changed = Signal(int)
+    tuning_changed = Signal(int, int)
     coupling_changed = Signal(bool)
     duration_changed = Signal(float)
     loop_changed = Signal(object, object)
@@ -117,6 +128,8 @@ class PlayerController(MixControlMixin, ProxyOptimizationMixin, QObject):
         self.independent_speed_percent = DEFAULT_SPEED_PERCENT
         self.is_coupled = False
         self.transpose_semitones = DEFAULT_TRANSPOSE_SEMITONES
+        self.fine_cents = DEFAULT_FINE_CENTS
+        self.reference_hz = DEFAULT_REFERENCE_HZ
         self.loop_start: float | None = None
         self.loop_end: float | None = None
         self.practice: PracticeSession | None = None
@@ -368,6 +381,19 @@ class PlayerController(MixControlMixin, ProxyOptimizationMixin, QObject):
             self.live_piano.set_transpose(self.transpose_semitones)
         self.transpose_changed.emit(self.transpose_semitones)
 
+    @property
+    def pitch_shift_semitones(self) -> float:
+        """La altura que se le pide al audio: los semitonos enteros más la afinación fina (cents y La). Los visores
+        usan solo `transpose_semitones`."""
+        return self.transpose_semitones + fine_tuning_semitones(self.fine_cents, self.reference_hz)
+
+    def set_fine_tuning(self, cents: int, reference_hz: int) -> None:
+        """Afinación fina (COMP-03): cents de -50 a +50 y La de referencia de 415 a 466 Hz. Solo mueve el audio."""
+        self.fine_cents = clamp_fine_cents(cents)
+        self.reference_hz = clamp_reference_hz(reference_hz)
+        self._apply_audio()
+        self.tuning_changed.emit(self.fine_cents, self.reference_hz)
+
     def set_coupled(self, is_coupled: bool) -> None:
         """Acopla (o desacopla) altura y tempo. El cambio no mueve la posición: solo cambian velocidad y altura."""
         if is_coupled == self.is_coupled:
@@ -380,13 +406,13 @@ class PlayerController(MixControlMixin, ProxyOptimizationMixin, QObject):
 
     def _apply_audio(self) -> None:
         """Velocidad y altura que corresponden al modo vigente, en mpv, en el reloj visual y en la interfaz."""
-        settings = plan_audio(self.is_coupled, self.independent_speed_percent, self.transpose_semitones)
-        self.speed_percent = (coupled_speed_percent(self.transpose_semitones) if self.is_coupled
+        settings = plan_audio(self.is_coupled, self.independent_speed_percent, self.pitch_shift_semitones)
+        self.speed_percent = (coupled_speed_percent(self.pitch_shift_semitones) if self.is_coupled
                               else self.independent_speed_percent)
         self.clock.set_speed(settings.speed)
         self._apply_mpv_audio()
         if self._is_mix_loaded:
-            self.track_mixer.send("audio", self.independent_speed_percent / 100, self.transpose_semitones,
+            self.track_mixer.send("audio", self.independent_speed_percent / 100, self.pitch_shift_semitones,
                                   self.is_coupled)
             self._invalidate_stale_proxy()
         self.speed_changed.emit(self.speed_percent)
@@ -394,7 +420,7 @@ class PlayerController(MixControlMixin, ProxyOptimizationMixin, QObject):
     def _apply_mpv_audio(self) -> None:
         """Lo que estira mpv. Con la mezcla sonando, nada: el único R3 es el del mezclador y mpv solo remuestrea su
         audio callado a la velocidad (lleva el reloj del video)."""
-        settings = plan_audio(self.is_coupled, self.independent_speed_percent, self.transpose_semitones)
+        settings = plan_audio(self.is_coupled, self.independent_speed_percent, self.pitch_shift_semitones)
         if self.is_mix_sounding:
             settings = AudioSettings(speed=settings.speed, pitch_ratio=1.0, is_pitch_corrected=False)
         self._run(QT_TRANSLATE_NOOP("Player", "change the speed"), lambda: apply_audio_settings(self.player, settings))

@@ -31,11 +31,11 @@ def clamp_speed(speed: float) -> float:
     return max(MIN_SPEED, min(MAX_SPEED, speed))
 
 
-def pitch_scale(semitones: int) -> float:
+def pitch_scale(semitones: float) -> float:
     return 2.0 ** (semitones / 12.0)
 
 
-def mix_speed(user_speed: float, pitch_semitones: int, is_coupled: bool) -> float:
+def mix_speed(user_speed: float, pitch_semitones: float, is_coupled: bool) -> float:
     """Velocidad real de la mezcla: la del usuario, o la que sale de la transposición en el modo acoplado."""
     return pitch_scale(pitch_semitones) if is_coupled else clamp_speed(user_speed)
 
@@ -53,7 +53,7 @@ def apply_fade_in(block: np.ndarray, frames_left: int, fade_frames: int) -> int:
 class StretchStage:
     """Rubber Band R3 en tiempo real con las opciones del modo independiente."""
 
-    def __init__(self, sample_rate: int, speed: float, pitch_semitones: int) -> None:
+    def __init__(self, sample_rate: int, speed: float, pitch_semitones: float) -> None:
         self._stretcher = RealtimeStretcher(sample_rate, CHANNELS, 1.0 / speed, pitch_scale(pitch_semitones),
                                             block_frames=INPUT_BLOCK_FRAMES)
         self._discard_frames = 0
@@ -69,7 +69,7 @@ class StretchStage:
             pad -= count
         self._discard_frames = self._stretcher.start_delay_frames()
 
-    def set_audio(self, speed: float, pitch_semitones: int) -> None:
+    def set_audio(self, speed: float, pitch_semitones: float) -> None:
         self._stretcher.set_time_ratio(1.0 / speed)
         self._stretcher.set_pitch_scale(pitch_scale(pitch_semitones))
 
@@ -142,7 +142,7 @@ class MixPipeline:
     """Mezcla y estira de forma continua; el tiempo de medio sale de las muestras que se entregaron."""
 
     def __init__(self, sources: dict[str, StemSource], sample_rate: int, total_frames: int,
-                 speed: float = 1.0, pitch_semitones: int = 0, is_coupled: bool = False,
+                 speed: float = 1.0, pitch_semitones: float = 0, is_coupled: bool = False,
                  gains: dict[str, float] | None = None, meter_gains: dict[str, float] | None = None,
                  pans: dict[str, float] | None = None) -> None:
         self.sources = sources
@@ -202,7 +202,7 @@ class MixPipeline:
         self.pans = {name: float((pans or {}).get(name, 0.0)) for name in self._term_names(self.sources, gains)}
         self.meter_gains = dict(meter_gains or {})
 
-    def set_audio(self, speed: float, pitch_semitones: int, is_coupled: bool) -> None:
+    def set_audio(self, speed: float, pitch_semitones: float, is_coupled: bool) -> None:
         """Velocidad, transposición y modo. En el independiente el R3 cambia en vivo; pasar de un modo al otro, o cambiar
         la velocidad del acoplado, rehace la etapa desde la posición actual (con la rampa de entrada)."""
         position = self.media_frame()
