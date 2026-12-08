@@ -5,9 +5,11 @@ para la mano izquierda. Toda la interfaz toma los valores de acá: no hay colore
 """
 from __future__ import annotations
 
+from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QColor, QFont, QPalette
 from PySide6.QtWidgets import QApplication
 
+from zapada.app.ui import color_palettes
 from zapada.app.ui.theme_images import write_indicator_marks, write_spin_arrows
 
 # Superficies, de la más profunda a la más elevada.
@@ -37,18 +39,21 @@ DANGER = QColor("#f87171")
 SUCCESS = QColor("#4ade80")
 VIOLET = QColor("#a78bfa")
 
-# Compatibilidad con los nombres anteriores.
+# Colores de datos (manos, fuentes, comparar): objetos propios que `apply_palette` cambia en el lugar, así todo lo que
+# los referencia los toma sin reiniciar. SUCCESS, DANGER y VIOLET también son de datos (aciertos, errores, comparar).
 ACCENT_WARM = ACCENT
-RIGHT_HAND = ACCENT
-LEFT_HAND = SKY
+RIGHT_HAND = QColor(ACCENT)
+LEFT_HAND = QColor(SKY)
+RIGHT_HAND_SOUNDING = QColor("#ffc766")
+LEFT_HAND_SOUNDING = QColor("#7dd3fc")
 PLAYHEAD = QColor("#f8fafc")
 SOURCE_COLORS = {
-    "audio": ACCENT,
-    "notation": ACCENT,
-    "omr": ACCENT,
-    "midi": ACCENT,
+    "audio": RIGHT_HAND,
+    "notation": RIGHT_HAND,
+    "omr": RIGHT_HAND,
+    "midi": RIGHT_HAND,
 }
-COMPARE_SECOND_COLOR = SKY
+COMPARE_SECOND_COLOR = QColor(SKY)
 DOWNBEAT_COLOR = QColor(167, 139, 250, 190)
 LOOP_FILL = QColor(245, 165, 36, 46)
 
@@ -126,6 +131,44 @@ LEFT_HAND_HELD = mix_colors(LEFT_HAND, SURFACE, 0.4)
 RIGHT_HAND_HELD_TEXT = mix_colors(RIGHT_HAND, SURFACE, 0.7)
 LEFT_HAND_HELD_TEXT = mix_colors(LEFT_HAND, SURFACE, 0.7)
 TEXT_HELD = mix_colors(TEXT, SURFACE, 0.7)
+
+
+def _refresh_held_colors() -> None:
+    """Los tonos apagados de las manos se rehacen con los colores vigentes (en el mismo objeto)."""
+    for held, hand, amount in ((RIGHT_HAND_HELD, RIGHT_HAND, 0.4), (LEFT_HAND_HELD, LEFT_HAND, 0.4),
+                               (RIGHT_HAND_HELD_TEXT, RIGHT_HAND, 0.7), (LEFT_HAND_HELD_TEXT, LEFT_HAND, 0.7)):
+        held.setRgb(mix_colors(hand, SURFACE, amount).rgb())
+
+
+class _PaletteNotifier(QObject):
+    """Avisa a las vistas que guardaron un color (íconos, estilos, caches) que la paleta de datos cambió."""
+
+    changed = Signal()
+
+
+palette_notifier = _PaletteNotifier()
+_active_palette = color_palettes.STANDARD
+
+
+def active_palette() -> str:
+    return _active_palette
+
+
+def apply_palette(name: str) -> None:
+    """Pone la paleta de datos `name` (color_palettes.PALETTE_NAMES) en los colores del tema y avisa del cambio."""
+    global _active_palette
+    palette = color_palettes.PALETTES[name]
+    targets = [(RIGHT_HAND, palette.right_hand), (LEFT_HAND, palette.left_hand),
+               (RIGHT_HAND_SOUNDING, palette.right_hand_sounding), (LEFT_HAND_SOUNDING, palette.left_hand_sounding),
+               (COMPARE_SECOND_COLOR, palette.compare_second), (VIOLET, palette.compare),
+               (SUCCESS, palette.success), (DANGER, palette.danger)]
+    targets.extend((TRACK_COLORS[track], value) for track, value in palette.tracks.items())
+    targets.extend((FAMILY_COLORS[family], value) for family, value in palette.families.items())
+    for color, value in targets:
+        color.setRgb(QColor(value).rgb())
+    _refresh_held_colors()
+    _active_palette = name
+    palette_notifier.changed.emit()
 
 
 def with_alpha(color: QColor, alpha: int) -> QColor:
