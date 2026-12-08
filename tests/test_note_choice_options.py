@@ -3,11 +3,12 @@ motor con que corre un trabajo de transcribe-track (zapada.transcription.track_n
 from __future__ import annotations
 
 from test_note_choices import bass_work, transcribe
+
 from zapada.app.i18n import install_language
 from zapada.app.viewers.note_choice_options import EngineOption, engine_label, read_note_choice_state, sensitivity_text
 from zapada.transcription.note_choices import apply_note_choice
-from zapada.works.parts import Part
 from zapada.transcription.track_notes import read_tracks_manifest, record_track, requested_engine
+from zapada.works.parts import Part
 
 
 def bass_part(instrument: str = "bass-4-string", has_notes: bool = True) -> Part:

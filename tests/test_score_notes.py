@@ -13,6 +13,7 @@ pytest.importorskip("verovio")
 from omr_tools.paths import resolve_omr_outputs
 from omr_tools.pdf2midi import write_midi_and_notes
 from omr_tools.score_notes import read_score, strip_repeat_suffix
+
 from zapada.errors import CodedError
 
 ATTRIBUTES = ('<attributes><divisions>2</divisions><time><beats>4</beats><beat-type>4</beat-type></time>'

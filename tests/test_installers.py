@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from zapada.runtime import installers, locations
 from zapada.errors import CodedError
+from zapada.runtime import installers, locations
 from zapada.runtime.model_downloads import ModelFile
 
 

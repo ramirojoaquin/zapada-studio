@@ -7,27 +7,28 @@ import time
 from pathlib import Path
 
 import mpv
-from PySide6.QtCore import QCoreApplication, QObject, QT_TRANSLATE_NOOP, QTimer, Signal
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QObject, QTimer, Signal
 
 from zapada.app.player.clock import PlaybackClock
-from zapada.app.tasks.jobs import JobQueue
-from zapada.app.player.live_piano import LivePiano
-from zapada.app.player.track_mixer import TrackMixer
-from zapada.app.player.pitch_speed import (
-    AudioSettings, apply_audio_settings, coupled_speed_percent, plan_audio,
-)
-from zapada.app.player.practice import LoopBounds, PracticeSession, has_loop_wrapped
-from zapada.separation.curated_tracks import CuratedTracks
-from zapada.audio.mix_state import (
-    NO_CURATION, MixHistory, MixState,
-)
-from zapada.works.work import WorkPaths
 from zapada.app.player.listening import (
-    ListeningMode, DEFAULT_LISTENING_MODE, listening_gains, mpv_volume, live_piano_amplitude, mix_amplitude,
+    DEFAULT_LISTENING_MODE,
+    ListeningMode,
     build_mix_filter,
+    listening_gains,
+    live_piano_amplitude,
+    mix_amplitude,
+    mpv_volume,
 )
+from zapada.app.player.live_piano import LivePiano
 from zapada.app.player.mix_control import MixControlMixin
+from zapada.app.player.pitch_speed import AudioSettings, apply_audio_settings, coupled_speed_percent, plan_audio
+from zapada.app.player.practice import LoopBounds, PracticeSession, has_loop_wrapped
 from zapada.app.player.proxy_optimization import ProxyOptimizationMixin
+from zapada.app.player.track_mixer import TrackMixer
+from zapada.app.tasks.jobs import JobQueue
+from zapada.audio.mix_state import NO_CURATION, MixHistory, MixState
+from zapada.separation.curated_tracks import CuratedTracks
+from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 

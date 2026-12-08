@@ -10,16 +10,16 @@ import numpy as np
 from PySide6.QtCore import QRectF
 from PySide6.QtGui import QColor, QIcon
 
-from zapada.app.ui import theme
-from zapada.app.viewers.drums.drum_viewer import DRUM_LANES, DrumHits, lane_label
-from zapada.app.ui.gpu import QuadBatch, premultiplied
-from zapada.app.viewers.piano.keyboard import HAND_LEFT
 from zapada.app.mixer.lane_transcription import LaneNotes, LaneTranscription
+from zapada.app.ui import theme
+from zapada.app.ui.gpu import QuadBatch, premultiplied
 from zapada.app.ui.live_text import translate
+from zapada.app.viewers.drums.drum_viewer import DRUM_LANES, DrumHits, lane_label
 from zapada.app.viewers.note_index import NoteIndex
+from zapada.app.viewers.piano.keyboard import HAND_LEFT
 from zapada.app.viewers.voice.voice_viewer import PitchCurve
-from zapada.works.multitrack import (DRAWING_DRUMS, DRAWING_GUITAR, DRAWING_KEYS, DRAWING_VOICE, ChordSpan, Strums)
 from zapada.audio.track_peaks import TrackPeaks
+from zapada.works.multitrack import DRAWING_DRUMS, DRAWING_GUITAR, DRAWING_KEYS, DRAWING_VOICE, ChordSpan, Strums
 
 # Un carril de más de este alto dibuja en grande (márgenes, sílabas y puntos más grandes).
 BIG_LANE_HEIGHT = 120
@@ -216,10 +216,7 @@ class LanePaintingMixin:
     def _add_lane_content(self, batch: QuadBatch, lane: LaneContent, rect: QRectF, now: float, opacity: float) -> None:
         is_big = rect.height() > BIG_LANE_HEIGHT
         has_drawing = lane.has_drawing()
-        if has_drawing:
-            wave_alpha = WAVE_ALPHA_BIG if is_big else WAVE_ALPHA
-        else:
-            wave_alpha = WAVE_ALPHA_WITHOUT_NOTES
+        wave_alpha = (WAVE_ALPHA_BIG if is_big else WAVE_ALPHA) if has_drawing else WAVE_ALPHA_WITHOUT_NOTES
         self._add_waveform(batch, lane, rect, wave_alpha, opacity)
         if not has_drawing:
             if lane.transcription.state != LaneNotes.HAS_NOTES:

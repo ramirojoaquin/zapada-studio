@@ -5,11 +5,11 @@ from pathlib import Path
 
 import pytest
 
-from zapada.works import fetch, media_convert, media_download
 from zapada import progress
 from zapada.errors import ErrorInfo
-from zapada.works.media_convert import FetchError
 from zapada.progress import ProgressReporter, parse_line
+from zapada.works import fetch, media_convert, media_download
+from zapada.works.media_convert import FetchError
 
 
 def test_slugify_filename_removes_accents_and_symbols():

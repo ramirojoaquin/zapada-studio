@@ -10,44 +10,57 @@ from pathlib import Path
 from PySide6.QtCore import QFile, QPoint, QRect, Qt, QTimer
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (
-    QApplication, QDockWidget, QFileDialog, QFrame, QHBoxLayout, QMainWindow, QMessageBox, QStackedWidget,
-    QToolButton, QVBoxLayout, QWidget,
+    QApplication,
+    QDockWidget,
+    QFileDialog,
+    QFrame,
+    QHBoxLayout,
+    QMainWindow,
+    QMessageBox,
+    QStackedWidget,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
 )
 
-from zapada.runtime import legacy_locations, locations, resource_budget
-from zapada.works import library, pipeline
-from zapada.errors import CodedError
-from zapada.app.ui import theme
 from zapada.app.dialogs.about_dialog import AboutDialog
 from zapada.app.dialogs.command_palette import CommandPalette
-from zapada.app.tasks.error_messages import exception_text
-from zapada.app.library.file_filters import media_file_filters
-from zapada.app.ui.controls import BadgeButton, ElidedLabel, IconButton, PanelCloseButton, PanelTitleBar
 from zapada.app.dialogs.help_dialog import HelpDialog
 from zapada.app.i18n import install_language
-from zapada.app.ui.icons import icon
+from zapada.app.library.file_filters import media_file_filters
+from zapada.app.library.import_session import ImportSession, NewWorkRequest
+from zapada.app.library.library_folder import ask_library_folder
+from zapada.app.library.library_view import (
+    EditWorkDialog,
+    LibraryView,
+    NewWorkDialog,
+    confirm_work_deletion,
+    confirm_work_recreation,
+)
+from zapada.app.settings import AppSettings, SettingsDialog
+from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, tooltip_for, translated
+from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.job_indicator import JobIndicator
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.jobs_panel import JobsPanel
-from zapada.app.library.import_session import ImportSession, NewWorkRequest
-from zapada.works.media import UrlKind, classify_url, work_kind
-from zapada.works.work import WorkPaths
-from zapada.app.ui.live_text import bind_call
-from zapada.app.ui.main_thread_gc import install_main_thread_collector
-from zapada.app.library.library_view import (
-    EditWorkDialog, LibraryView, NewWorkDialog, confirm_work_deletion, confirm_work_recreation,
-)
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.task_progress import TaskProgressDialog
 from zapada.app.tasks.task_session import TaskRequest, TaskSession
-from zapada.app.library.library_folder import ask_library_folder
-from zapada.app.settings import AppSettings, SettingsDialog
-from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, tooltip_for, translated
+from zapada.app.ui import theme
+from zapada.app.ui.controls import BadgeButton, ElidedLabel, IconButton, PanelCloseButton, PanelTitleBar
+from zapada.app.ui.icons import icon
+from zapada.app.ui.live_text import bind_call
+from zapada.app.ui.main_thread_gc import install_main_thread_collector
 from zapada.app.ui.toasts import ToastHost
-from zapada.app.work.work_loader import shutdown_process_pool, start_process_pool
-from zapada.app.work.score_actions import ScoreActions, ScoreFormat
-from zapada.app.work.work_view import WorkView
 from zapada.app.ui.workers import wait_for_background_work
+from zapada.app.work.score_actions import ScoreActions, ScoreFormat
+from zapada.app.work.work_loader import shutdown_process_pool, start_process_pool
+from zapada.app.work.work_view import WorkView
+from zapada.errors import CodedError
+from zapada.runtime import legacy_locations, locations, resource_budget
+from zapada.works import library, pipeline
+from zapada.works.media import UrlKind, classify_url, work_kind
+from zapada.works.work import WorkPaths
 
 GLOBAL_ACTIONS = {"toggle_jobs", "show_help", "quit", "reload_sources", "show_library", "new_from_url",
                   "open_local", "command_palette", "show_settings", "choose_library_folder", "show_about",

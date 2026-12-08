@@ -15,18 +15,16 @@ from collections.abc import Sequence
 
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QFontMetrics, QPainter, QWheelEvent
-from PySide6.QtWidgets import (
-    QFrame, QHBoxLayout, QLabel, QScrollArea, QSizePolicy, QToolButton, QVBoxLayout, QWidget,
-)
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QScrollArea, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
+from zapada.app.mixer.mixer_controls import ChannelFader, ChannelMeter, PanControl, format_db, pan_text
+from zapada.app.mixer.multitrack_lanes import LaneContent
+from zapada.app.mixer.tracks_panel import make_toggle_letter
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call, bind_text, translate
-from zapada.app.mixer.mixer_controls import ChannelFader, ChannelMeter, PanControl, format_db, pan_text
-from zapada.app.mixer.multitrack_lanes import LaneContent
 from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.mixer.tracks_panel import make_toggle_letter
 from zapada.audio.mix_state import VOLUME_DECIMALS
 
 STRIP_WIDTH = 78

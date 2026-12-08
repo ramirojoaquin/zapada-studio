@@ -7,10 +7,14 @@ import pytest
 from PySide6.QtCore import QMarginsF
 from PySide6.QtGui import QColor, QImage, QPageLayout, QPageSize, QPainter, QPdfWriter
 
-from zapada.works import library
 from zapada.score.score_thumbnail import (
-    ScoreSource, ScoreThumbnailError, choose_source, fit_to_card, make_score_thumbnail,
+    ScoreSource,
+    ScoreThumbnailError,
+    choose_source,
+    fit_to_card,
+    make_score_thumbnail,
 )
+from zapada.works import library
 from zapada.works.work import WorkPaths
 
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"

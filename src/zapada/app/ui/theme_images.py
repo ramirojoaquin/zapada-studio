@@ -7,8 +7,9 @@ from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QPointF, QSize, Qt
-from zapada.runtime import locations
 from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen, QPolygonF
+
+from zapada.runtime import locations
 
 ARROW_SIZE = 10
 INDICATOR_MARK_SIZE = 12  # el interior de la casilla de 14 px, sin su borde de 1 px

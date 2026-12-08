@@ -6,10 +6,10 @@ from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QFont, QFontMetrics, QMouseEvent, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
-from zapada.app.ui import theme
 from zapada.app.player.clock import PlaybackClock
-from zapada.app.work.markers_store import MarkersData
+from zapada.app.ui import theme
 from zapada.app.viewers.piano.piano_roll import format_time
+from zapada.app.work.markers_store import MarkersData
 
 TIMELINE_HEIGHT = 48
 SIDE_MARGIN = 12

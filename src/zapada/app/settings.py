@@ -5,26 +5,40 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QSettings, QT_TRANSLATE_NOOP
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QSettings
 from PySide6.QtWidgets import (
-    QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QSpinBox,
-    QVBoxLayout, QWidget,
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QDoubleSpinBox,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QSpinBox,
+    QVBoxLayout,
+    QWidget,
 )
 
-from zapada.runtime import device, locations, resource_budget
-from zapada.works import library
-from zapada.app.ui import theme
-from zapada.app.tasks.error_messages import error_text
 from zapada.app.i18n import DEFAULT_LANGUAGE, LANGUAGES
 from zapada.app.library.library_folder import ask_library_folder
-from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, KaraokeStyle, style_field_names, style_with
+from zapada.app.tasks.error_messages import error_text
+from zapada.app.ui import theme
 from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change
 from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, KaraokeStyle, style_field_names, style_with
 from zapada.app.work.view_state import (
-    DEFAULT_LOOKAHEAD_SECONDS, MAX_LOOKAHEAD_SECONDS, MIN_LOOKAHEAD_SECONDS, STAGE_SIZE_COUNT, clamp_lookahead,
+    DEFAULT_LOOKAHEAD_SECONDS,
+    MAX_LOOKAHEAD_SECONDS,
+    MIN_LOOKAHEAD_SECONDS,
+    STAGE_SIZE_COUNT,
+    clamp_lookahead,
 )
-from zapada.errors import CodedError
 from zapada.audio.midi_io import AUTO_PORT, NO_PORT, list_ports, port_identity
+from zapada.errors import CodedError
+from zapada.runtime import device, locations, resource_budget
+from zapada.works import library
 
 ORGANIZATION = "zapada"
 APPLICATION = "zapada"

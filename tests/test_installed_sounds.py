@@ -12,10 +12,16 @@ import pytest
 import soundfile
 
 from zapada.audio import instrument_sounds, part_audio
-from zapada.audio.instrument_sounds import FAMILY_SOUNDS, INSTRUMENT_SOUNDS, InstrumentSound, ResolvedSound, sampled_note
+from zapada.audio.instrument_sounds import (
+    FAMILY_SOUNDS,
+    INSTRUMENT_SOUNDS,
+    InstrumentSound,
+    ResolvedSound,
+    sampled_note,
+)
+from zapada.audio.soundfont import find_sfizz_render
 from zapada.instruments import percussion
 from zapada.instruments.catalog import load_catalog
-from zapada.audio.soundfont import find_sfizz_render
 
 RATE = 44100
 NOTE_SECONDS = 1.2

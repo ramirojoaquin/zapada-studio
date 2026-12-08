@@ -17,19 +17,31 @@ from PySide6.QtCore import QCoreApplication, QPointF, QRect, QRectF, QSize, Qt, 
 from PySide6.QtGui import QColor, QFont, QImage, QLinearGradient, QMouseEvent, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
-from zapada.app.ui import theme
 from zapada.app.player.clock import PlaybackClock
+from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, new_layer, premultiplied
 from zapada.app.ui.live_text import on_language_change
-from zapada.app.viewers.viewer_engine import OffscreenSurface
-from zapada.app.viewers.piano.key_geometry import (
-    KeyGeometry, KeyRect, ManualAlignment, VideoRect, build_geometry,
-    KEYBOARD_MODES, GeometryError,
-)
 from zapada.app.viewers.note_index import (
-    HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN, HIGHEST_PITCH, LOWEST_PITCH, NoteArrays, NoteIndex, VisibleNotes, is_black_key,
+    HAND_LEFT,
+    HAND_RIGHT,
+    HAND_UNKNOWN,
+    HIGHEST_PITCH,
+    LOWEST_PITCH,
+    NoteArrays,
+    NoteIndex,
+    VisibleNotes,
+    is_black_key,
 )
-
+from zapada.app.viewers.piano.key_geometry import (
+    KEYBOARD_MODES,
+    GeometryError,
+    KeyGeometry,
+    KeyRect,
+    ManualAlignment,
+    VideoRect,
+    build_geometry,
+)
+from zapada.app.viewers.viewer_engine import OffscreenSurface
 
 # Códigos de "mano" que usa el modo de espera para colorear las teclas tocadas por el usuario.
 FEEDBACK_CORRECT = 3

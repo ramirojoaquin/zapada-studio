@@ -17,8 +17,8 @@ from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QColor, QGuiApplication, QImage, QImageReader, QPainter
 from PySide6.QtSvg import QSvgRenderer
 
-from zapada.works import library
 from zapada.errors import CodedError
+from zapada.works import library
 from zapada.works.media import SCORE_OPTICAL_SUFFIXES
 from zapada.works.work import WorkPaths
 

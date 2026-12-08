@@ -4,24 +4,24 @@ from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import (
-    QFrame, QHBoxLayout, QLabel, QMenu, QSlider, QToolButton, QVBoxLayout, QWidget,
-)
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QSlider, QToolButton, QVBoxLayout, QWidget
 
+from zapada.app.player.transport import shortcut_tip as tip
 from zapada.app.ui import theme
 from zapada.app.ui.compact_bar import CompactBar, OverflowMenu
+from zapada.app.ui.controls import ChipButton, FittedComboBox, IconButton, PanelCloseButton, SegmentedControl
 from zapada.app.ui.data_names import instrument_name, relabel_combo
-from zapada.app.ui.controls import (
-    ChipButton, FittedComboBox, IconButton, PanelCloseButton, SegmentedControl,
-)
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip
-from zapada.app.player.transport import shortcut_tip as tip
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.song_viewer_options import ZoomOptions
 from zapada.app.work.view_state import (
-    DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_NOTES_VISIBLE, DEFAULT_ROLL_MODE,
-    DEFAULT_SPECTROGRAM_OPACITY_PERCENT, DEFAULT_STATISTICS_VISIBLE, MAX_LOOKAHEAD_SECONDS,
+    DEFAULT_LOOKAHEAD_SECONDS,
+    DEFAULT_NOTES_VISIBLE,
+    DEFAULT_ROLL_MODE,
+    DEFAULT_SPECTROGRAM_OPACITY_PERCENT,
+    DEFAULT_STATISTICS_VISIBLE,
+    MAX_LOOKAHEAD_SECONDS,
     MIN_LOOKAHEAD_SECONDS,
 )
 from zapada.instruments.catalog import load_catalog as load_instrument_catalog

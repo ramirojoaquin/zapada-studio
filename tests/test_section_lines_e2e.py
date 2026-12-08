@@ -11,14 +11,20 @@ from pathlib import Path
 import numpy as np
 import pytest
 import soundfile
-from PySide6.QtCore import QSettings
-
-from mix_player_double import FakeMixPlayer
-from test_section_split import SAMPLE_RATE, tone, two_voices
 import test_stage_e2e
+from mix_player_double import FakeMixPlayer
+from PySide6.QtCore import QSettings
+from test_section_split import SAMPLE_RATE, tone, two_voices
 from test_stage_e2e import (
-    bar, click, click_in_popup, click_menu_action, make_band_work, open_part_menu, open_work_in_part,
+    bar,
+    click,
+    click_in_popup,
+    click_menu_action,
+    make_band_work,
+    open_part_menu,
+    open_work_in_part,
 )
+
 from zapada.app import main_window
 from zapada.app.settings import AppSettings
 from zapada.app.work.view_state import StageSlot

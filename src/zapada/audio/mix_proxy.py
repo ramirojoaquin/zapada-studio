@@ -22,15 +22,15 @@ from pathlib import Path
 
 import numpy as np
 
-from zapada.errors import CodedError, ErrorInfo
 from zapada.audio.mix_pipeline import MixPipeline
-from zapada.works.pipeline import MIX_PROXY_STAGE
+from zapada.audio.track_mix import open_sources
+from zapada.errors import CodedError, ErrorInfo
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.separation.curated_tracks import CuratedTracks, read_curated_tracks
-from zapada.transcription.section_split import line_files, section_of
 from zapada.separation.stems import OTHERS_STEM, StemsManifest, read_manifest
+from zapada.transcription.section_split import line_files, section_of
 from zapada.transcription.track_notes import read_tracks_manifest
-from zapada.audio.track_mix import open_sources
+from zapada.works.pipeline import MIX_PROXY_STAGE
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)

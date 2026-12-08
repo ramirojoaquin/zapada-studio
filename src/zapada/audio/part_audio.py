@@ -24,18 +24,28 @@ import mido
 import numpy
 import soundfile
 
-from zapada.separation import stems
-from zapada.errors import CodedError, tail_lines
 from zapada.audio.instrument_sounds import ResolvedSound, resolve_sound, sampled_note, stage_sfz
-from zapada.works.multitrack import build_lanes
-from zapada.transcription.notes_io import (PERCUSSION_CHANNEL, TICKS_PER_BEAT, build_note_track, build_tempo_track,
-                             read_notes_file)
-from zapada.works.parts import available_parts
+from zapada.audio.soundfont import (
+    PEAK_TARGET,
+    build_fluidsynth_command,
+    build_sfizz_command,
+    find_sfizz_render,
+    find_soundfont_file,
+)
+from zapada.errors import CodedError, tail_lines
 from zapada.progress import ProgressReporter
-from zapada.transcription.section_split import line_audio_file
 from zapada.runtime.resource_budget import RAM_MARGIN_MB, read_available_ram_mb
-from zapada.audio.soundfont import (PEAK_TARGET, build_fluidsynth_command, build_sfizz_command, find_sfizz_render,
-                              find_soundfont_file)
+from zapada.separation import stems
+from zapada.transcription.notes_io import (
+    PERCUSSION_CHANNEL,
+    TICKS_PER_BEAT,
+    build_note_track,
+    build_tempo_track,
+    read_notes_file,
+)
+from zapada.transcription.section_split import line_audio_file
+from zapada.works.multitrack import build_lanes
+from zapada.works.parts import available_parts
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)

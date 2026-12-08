@@ -23,22 +23,22 @@ from __future__ import annotations
 
 import argparse
 import json
-from importlib import metadata
 import logging
 import sys
+from importlib import metadata
 from pathlib import Path
 
 import numpy as np
 import onnxruntime
 import soundfile
 import soxr
-
 import swift_f0_notes
-from zapada.transcription.basic_pitch_notes import MIN_NOTE_SECONDS, NOTE_PASSES, ONSET_THRESHOLD, merge_note_passes
+
 from zapada.errors import CodedError, run_cli
-from zapada.runtime.model_downloads import file_sha256
-from zapada.transcription.pitch_curve import build_pitch_curve
 from zapada.progress import ProgressReporter
+from zapada.runtime.model_downloads import file_sha256
+from zapada.transcription.basic_pitch_notes import MIN_NOTE_SECONDS, NOTE_PASSES, ONSET_THRESHOLD, merge_note_passes
+from zapada.transcription.pitch_curve import build_pitch_curve
 from zapada.transcription.section_polyphony import drop_high_overtones, frame_levels, is_section, measure_polyphony
 
 # El paquete avisa al importarse que faltan TensorFlow, CoreML y TFLite: acá se usa solo su modelo ONNX.

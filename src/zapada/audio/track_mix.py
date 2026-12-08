@@ -10,8 +10,8 @@ from pathlib import Path
 
 import numpy as np
 
-from zapada.errors import CodedError
 from zapada.audio.mix_state import base_term
+from zapada.errors import CodedError
 
 # Rampa de los cambios de ganancia: corta para que el cambio se oiga al instante, larga para no hacer clic.
 GAIN_RAMP_SECONDS = 0.01

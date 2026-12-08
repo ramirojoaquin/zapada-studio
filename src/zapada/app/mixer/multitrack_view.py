@@ -18,26 +18,41 @@ import numpy as np
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import (
-    QBoxLayout, QFrame, QHBoxLayout, QLabel, QScrollBar, QSlider, QSizePolicy, QToolButton, QVBoxLayout, QWidget,
+    QBoxLayout,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QScrollBar,
+    QSizePolicy,
+    QSlider,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
 )
 
-from zapada.app.ui import theme
-from zapada.app.player.clock import PlaybackClock
-from zapada.app.ui.controls import ChipButton, ElidedLabel, IconButton
-from zapada.app.ui.icons import icon
-from zapada.app.viewers.score.key_names import key_display_name
-from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.mixer.mixer_controls import ChannelMeter, PanControl
 from zapada.app.mixer.multitrack_canvas import (
-    DEFAULT_LANE_HEIGHT, FITTED_MIN_LANE_HEIGHT, MAX_LANE_HEIGHT, MIN_LANE_HEIGHT, RULER_BARS_HEIGHT, STRIP_LANE_HEIGHT,
-    ZOOM_BUTTON_FACTOR, MultitrackCanvas,
+    DEFAULT_LANE_HEIGHT,
+    FITTED_MIN_LANE_HEIGHT,
+    MAX_LANE_HEIGHT,
+    MIN_LANE_HEIGHT,
+    RULER_BARS_HEIGHT,
+    STRIP_LANE_HEIGHT,
+    ZOOM_BUTTON_FACTOR,
+    MultitrackCanvas,
 )
 from zapada.app.mixer.multitrack_lanes import LaneContent
-from zapada.app.work.panels import make_caption
 from zapada.app.mixer.play_along import ToggleSwitch
-from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.player.transport import shortcut_tip
 from zapada.app.mixer.tracks_panel import MUTE_SOLO_SIZE, TrackVolume, make_toggle_letter
+from zapada.app.player.clock import PlaybackClock
+from zapada.app.player.transport import shortcut_tip
+from zapada.app.ui import theme
+from zapada.app.ui.controls import ChipButton, ElidedLabel, IconButton
+from zapada.app.ui.icons import icon
+from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
+from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.viewers.score.key_names import key_display_name
+from zapada.app.work.panels import make_caption
 from zapada.score.harmony import Key
 from zapada.works.multitrack import ChordSpan
 

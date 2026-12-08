@@ -4,9 +4,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from zapada.errors import CodedError
 from zapada.runtime import locations
 from zapada.runtime.device import select_device
-from zapada.errors import CodedError
 
 CHECKPOINT_NAME = "final0.ckpt"
 

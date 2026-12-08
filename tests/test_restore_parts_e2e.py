@@ -4,14 +4,23 @@ estaban; un visor cerrado vuelve con la franja "Mostrar un visor". El estado se 
 from __future__ import annotations
 
 import pytest
+from curated_work import write_curation
 from PySide6.QtCore import QPoint
 from PySide6.QtWidgets import QApplication
-
-from curated_work import write_curation
 from test_mix_ui_e2e import make_piano_solo_work
 from test_stage_e2e import (
-    HEADER, bar, click, click_menu_action, english, make_band_work, open_lane_part, open_work, process_pool, window,
+    HEADER,
+    bar,
+    click,
+    click_menu_action,
+    english,
+    make_band_work,
+    open_lane_part,
+    open_work,
+    process_pool,
+    window,
 )
+
 from zapada.app.i18n import install_language
 from zapada.app.work.view_state import VIEW_FILE_NAME, VIEWERS, read_view_file
 from zapada.works.work import WorkPaths

@@ -12,10 +12,10 @@ import pytest
 
 from zapada.app.player.clock import ClockState, PlaybackClock
 from zapada.audio.audio_output import make_thread_realtime
-from zapada.errors import CodedError
 from zapada.audio.live_piano_host import PARENT_WATCH_SECONDS, PianoHost, serve_piano
 from zapada.audio.sfizz_library import find_libsfizz
 from zapada.audio.soundfont import find_piano_sfz
+from zapada.errors import CodedError
 
 
 class CountingSynth:

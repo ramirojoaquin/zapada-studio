@@ -1,11 +1,11 @@
 """La etapa lyrics en el pipeline: su lugar en el orden, cuándo no aplica y con qué motivo, y su estado en disco."""
 import json
 
+from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
 from zapada.works import pipeline
 from zapada.works.media import MediaKind
-from zapada.works.modes import MODE_BAND, MODE_PIANO_SOLO, ModeChoice, CHOSEN_BY_USER
+from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, MODE_PIANO_SOLO, ModeChoice
 from zapada.works.pipeline import StageStatus
-from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
 from zapada.works.work import WorkPaths
 
 

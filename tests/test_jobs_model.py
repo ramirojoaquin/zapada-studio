@@ -4,13 +4,19 @@ import json
 
 import pytest
 
-from zapada.errors import NO_ERROR, ErrorInfo
-
-from zapada.runtime.resource_budget import DEFAULT_MANUAL_CPU_JOBS
 from zapada.app.tasks.jobs import (
-    Job, JobQueue, JobRequest, JobStatus, StepStatus, apply_event, dependent_stages, settle_steps,
+    Job,
+    JobQueue,
+    JobRequest,
+    JobStatus,
+    StepStatus,
+    apply_event,
+    dependent_stages,
+    settle_steps,
 )
+from zapada.errors import NO_ERROR, ErrorInfo
 from zapada.progress import PREFIX
+from zapada.runtime.resource_budget import DEFAULT_MANUAL_CPU_JOBS
 
 
 def evento(**campos) -> dict:

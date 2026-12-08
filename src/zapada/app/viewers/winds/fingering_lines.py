@@ -24,7 +24,6 @@ from functools import cache, lru_cache
 
 import numpy as np
 
-from zapada.separation.curated_tracks import HEAD_INSTRUMENTS
 from zapada.instruments import bandoneon, brass, button_accordion, harmonica, woodwind
 from zapada.instruments.bandoneon import BandoneonChoice
 from zapada.instruments.brass import BrassFingering
@@ -34,6 +33,7 @@ from zapada.instruments.fingering_tables import WoodwindFingering
 from zapada.instruments.harmonica import HarmonicaOption
 from zapada.instruments.model import Instrument
 from zapada.instruments.range_rule import RangeAdjustment, fit_to_range
+from zapada.separation.curated_tracks import HEAD_INSTRUMENTS
 
 WOODWIND_VIEWER = "woodwind"
 VALVES_VIEWER = "valves"

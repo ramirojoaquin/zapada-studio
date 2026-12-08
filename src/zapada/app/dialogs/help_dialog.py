@@ -6,9 +6,9 @@ from html import escape
 from PySide6.QtCore import QCoreApplication, Signal
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QPushButton, QTextBrowser, QVBoxLayout, QWidget
 
+from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, display_keys, translated
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import bind_text
-from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, display_keys, translated
 
 
 def build_shortcuts_html() -> str:

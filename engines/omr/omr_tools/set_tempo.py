@@ -10,9 +10,9 @@ from pathlib import Path
 from omr_tools.paths import resolve_omr_outputs
 from omr_tools.pdf2midi import write_midi_and_notes
 from zapada.errors import CodedError, run_cli
-from zapada.works.pipeline import imported_score_source
 from zapada.progress import ProgressReporter
 from zapada.score.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report, report_path, write_report
+from zapada.works.pipeline import imported_score_source
 from zapada.works.work import WorkPaths
 
 

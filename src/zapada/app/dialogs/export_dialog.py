@@ -13,18 +13,28 @@ from pathlib import Path
 
 from PySide6.QtGui import QStandardItemModel
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
-    QPushButton, QVBoxLayout, QWidget,
+    QCheckBox,
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QFileDialog,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
 )
 
+from zapada.app.player.transport import format_precise_time
 from zapada.app.ui import theme
 from zapada.app.ui.controls import SegmentedControl
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.player.transport import format_precise_time
-from zapada.app.work.view_state import VIEWERS, StageSlot
 from zapada.app.viewers.viewer_catalog import native_viewer, viewer_block_reason
 from zapada.app.viewers.viewer_menus import part_name, viewer_label, viewer_reason_text
+from zapada.app.work.view_state import VIEWERS, StageSlot
 from zapada.works.parts import Part
 from zapada.works.video_export import DEFAULT_FPS, DEFAULT_ORIENTATION, FRAME_RATES, ExportRequest
 

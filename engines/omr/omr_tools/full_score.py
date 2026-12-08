@@ -2,9 +2,9 @@
 letra (la voz principal) o su pentagrama de percusión (la batería). Las partes salen de `zapada.score.score_parts`."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from fractions import Fraction
-from collections.abc import Callable
 
 from music21 import clef, instrument, interval, key, layout, metadata, note, percussion, stream, tempo
 

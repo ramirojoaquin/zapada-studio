@@ -11,12 +11,12 @@ import pytest
 from PySide6.QtCore import QSettings
 from PySide6.QtGui import QColor
 
-from zapada.app.ui import theme
-from zapada.app.work import work_loader
 from zapada.app.i18n import install_language
-from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
-from zapada.app.work.notes_statistics import NotesStatisticsBar, compute_statistics, format_duration, pitch_name
 from zapada.app.settings import AppSettings
+from zapada.app.ui import theme
+from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
+from zapada.app.work import work_loader
+from zapada.app.work.notes_statistics import NotesStatisticsBar, compute_statistics, format_duration, pitch_name
 from zapada.app.work.stage_bars import RollToolbar
 from zapada.app.work.view_state import DEFAULT_STATISTICS_VISIBLE, ViewSettings, read_view_file, write_view_file
 

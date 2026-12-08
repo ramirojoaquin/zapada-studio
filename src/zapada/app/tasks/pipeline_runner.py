@@ -10,17 +10,20 @@ from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QObject
 
-from zapada.works import pipeline
-from zapada.app.tasks.jobs import Job, JobGroup, JobQueue, JobRequest
 from zapada.app.settings import AppSettings
-from zapada.app.tasks.task_session import TaskRequest
+from zapada.app.tasks.jobs import Job, JobGroup, JobQueue, JobRequest
 from zapada.app.tasks.step_labels import (
-    IMPORT_WORK_LABEL, REMAINING_STEPS_LABEL, SEPARATE_STEMS_LABEL, stage_label,
+    IMPORT_WORK_LABEL,
+    REMAINING_STEPS_LABEL,
+    SEPARATE_STEMS_LABEL,
+    stage_label,
     task_heading,
 )
+from zapada.app.tasks.task_session import TaskRequest
 from zapada.errors import CodedError
-from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
+from zapada.works import pipeline
 from zapada.works.media import MediaKind, work_kind
+from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
 from zapada.works.pipeline import RemainingPlan, StageState, StageStatus
 from zapada.works.work import WorkPaths
 

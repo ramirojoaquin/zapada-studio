@@ -15,20 +15,32 @@ from pathlib import Path
 from PySide6.QtCore import QObject, QPoint, Signal
 from PySide6.QtWidgets import QWidget
 
+from zapada.app.mixer.lane_transcription import LaneNotes, LaneTranscription, read_lane_transcription
+from zapada.app.mixer.notes_button import NotesStatus, TrackTranscription
 from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
-from zapada.app.mixer.lane_transcription import LaneNotes, LaneTranscription, read_lane_transcription
 from zapada.app.ui.live_text import on_language_change
-from zapada.app.mixer.notes_button import NotesStatus, TrackTranscription
-from zapada.app.work.stage import PIANO_PARTS, Stage
-from zapada.app.work.view_state import MAX_STAGE_SLOTS, StageSlot
 from zapada.app.viewers.viewer_catalog import (
-    PIANO_VIEWER, native_viewer, resolve_part, split_viewer, user_track, viewer_block_reason,
+    PIANO_VIEWER,
+    native_viewer,
+    resolve_part,
+    split_viewer,
+    user_track,
+    viewer_block_reason,
     viewer_choices,
 )
 from zapada.app.viewers.viewer_menus import (
-    PartMenu, PartRowState, StagePartChoice, ViewerMenu, part_icon, part_name, viewer_icon, viewer_label,
+    PartMenu,
+    PartRowState,
+    StagePartChoice,
+    ViewerMenu,
+    part_icon,
+    part_name,
+    viewer_icon,
+    viewer_label,
 )
+from zapada.app.work.stage import PIANO_PARTS, Stage
+from zapada.app.work.view_state import MAX_STAGE_SLOTS, StageSlot
 from zapada.errors import CodedError, ErrorInfo
 from zapada.works.parts import Part, available_parts, mix_part
 from zapada.works.pipeline import TRACK_TRANSCRIPTION_STAGE, TRACKS_TRANSCRIPTION_STAGE

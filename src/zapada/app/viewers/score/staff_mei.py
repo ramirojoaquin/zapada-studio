@@ -8,9 +8,9 @@ SVG se lee dónde quedó cada cabeza de nota, para anotarla al costado.
 Corre en el hilo de la interfaz: grabar un acorde cuesta unos 3 ms y el resultado se guarda por conjunto de notas."""
 from __future__ import annotations
 
-from collections import OrderedDict
 import logging
 import re
+from collections import OrderedDict
 from collections.abc import Sequence
 from dataclasses import dataclass
 from xml.sax.saxutils import quoteattr

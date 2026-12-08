@@ -8,8 +8,8 @@ from dataclasses import replace
 
 import pytest
 from PySide6.QtWidgets import QApplication
-
 from video_work import make_video_work
+
 from zapada.app.viewers.video_frames import OFFSCREEN_VIEWERS, WorkNotes, image_bytes
 from zapada.app.viewers.viewer_catalog import is_pitched_instrument, native_viewer, viewer_block_reason
 from zapada.app.viewers.viewer_engine import render_frame

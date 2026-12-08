@@ -12,22 +12,32 @@ import numpy as np
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QColor
 
-from zapada.app.ui import theme
-from zapada.app.viewers.drums.drum_viewer import DrumHits, build_drum_hits
-from zapada.app.tasks.error_messages import exception_text
-from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
-from zapada.app.viewers.piano.keyboard import HandNoteIndex
-from zapada.app.viewers.voice.lyrics_timeline import LyricLine, read_lyric_lines
 from zapada.app.settings import AppSettings
-from zapada.app.viewers.song_viewer_options import STAFF_PITCH_CONCERT, KaraokeSettingsDialog
+from zapada.app.tasks.error_messages import exception_text
+from zapada.app.ui import theme
 from zapada.app.ui.track_visuals import track_color
-from zapada.app.work.view_state import (
-    NOTES_OPTION, SONG_VIEWER_OPTIONS, ViewerOptions, resolve_voice_mode, song_viewer_option, song_viewer_options,
-)
+from zapada.app.viewers.drums.drum_viewer import DrumHits, build_drum_hits
+from zapada.app.viewers.piano.keyboard import HandNoteIndex
+from zapada.app.viewers.song_viewer_options import STAFF_PITCH_CONCERT, KaraokeSettingsDialog
 from zapada.app.viewers.viewer_catalog import (
-    DRUM_VIEWER, KARAOKE_VIEWER, STAFF_VIEWER, VOICE_VIEWER, find_instrument, is_main_part,
+    DRUM_VIEWER,
+    KARAOKE_VIEWER,
+    STAFF_VIEWER,
+    VOICE_VIEWER,
+    find_instrument,
+    is_main_part,
 )
+from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
+from zapada.app.viewers.voice.lyrics_timeline import LyricLine, read_lyric_lines
 from zapada.app.viewers.voice.voice_viewer import PitchCurve, VoiceNotes, build_voice_notes, read_pitch_curve
+from zapada.app.work.view_state import (
+    NOTES_OPTION,
+    SONG_VIEWER_OPTIONS,
+    ViewerOptions,
+    resolve_voice_mode,
+    song_viewer_option,
+    song_viewer_options,
+)
 from zapada.errors import CodedError
 from zapada.instruments.model import Instrument
 from zapada.works.parts import Part

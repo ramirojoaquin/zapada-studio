@@ -1,8 +1,8 @@
 import mido
 import pytest
 
-from zapada.transcription import notes_io
 from zapada.errors import CodedError
+from zapada.transcription import notes_io
 
 NOTES = [
     {"pitch": 64, "start": 1.0, "end": 1.5, "velocity": 90, "hand": None},

@@ -109,14 +109,20 @@ markers = [
 tmp_path_retention_policy = "failed"
 
 [tool.ruff]
+# El ancho de línea del proyecto: lo usan el orden de imports (I) y las sugerencias que dependen de si algo entra.
+line-length = 120
 extend-exclude = ["engines/*/vendor_*"]
 
 [tool.ruff.lint]
-select = ["F", "E9", "B", "UP", "SIM", "PERF", "RUF"]
+select = ["F", "E9", "I", "B", "UP", "SIM", "PERF", "RUF"]
 ignore = [
     # Los textos de interfaz llevan comillas tipográficas, × y flechas a propósito.
     "RUF001", "RUF002", "RUF003",
 ]
+
+[tool.ruff.lint.isort]
+# Los imports que entran en una línea van en una línea, aunque tengan coma final.
+split-on-trailing-comma = false
 
 [tool.ruff.lint.flake8-bugbear]
 # Los Qt rowCount(parent=QModelIndex()) y el estilo del karaoke (dataclass congelada) son valores inmutables.

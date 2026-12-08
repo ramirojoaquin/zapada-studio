@@ -14,22 +14,33 @@ from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
-from functools import partial
 from enum import Enum
+from functools import partial
 from pathlib import Path
 
 import soundfile
 from PySide6.QtCore import QCoreApplication, QObject, QProcess, QProcessEnvironment, QTimer, Signal
 
-from zapada.runtime import device, engines, observed_costs, resource_budget
 from zapada.errors import EXIT_GPU_MEMORY, GPU_OUT_OF_MEMORY, NO_ERROR, ErrorInfo
-from zapada.works.pipeline import (
-    AUDIO_MILESTONE, STAGES_BY_ID, TRACKS_TRANSCRIPTION_STAGE, Resource, find_stage, prerequisite_stages,
-)
 from zapada.progress import ProtocolError, parse_line
-from zapada.transcription.track_notes import STAGE_ID as TRACK_TRANSCRIPTION_STAGE, backup_track_outputs, track_argument
-from zapada.transcription.track_notes import CHOICE_USER, requested_engine, transcription_resource
+from zapada.runtime import device, engines, observed_costs, resource_budget
+from zapada.transcription.track_notes import (
+    CHOICE_USER,
+    backup_track_outputs,
+    requested_engine,
+    track_argument,
+    transcription_resource,
+)
+from zapada.transcription.track_notes import STAGE_ID as TRACK_TRANSCRIPTION_STAGE
 from zapada.transcription.track_notes import build_arguments as track_arguments
+from zapada.works.pipeline import (
+    AUDIO_MILESTONE,
+    STAGES_BY_ID,
+    TRACKS_TRANSCRIPTION_STAGE,
+    Resource,
+    find_stage,
+    prerequisite_stages,
+)
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)

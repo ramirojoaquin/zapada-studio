@@ -7,8 +7,8 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from zapada.runtime import locations
 from zapada.errors import CodedError
+from zapada.runtime import locations
 
 WORK_FILE_NAME = "obra.json"
 # Caracteres hexadecimales del hash de la ruta de la obra en el nombre de sus proxies de Optimizar.

@@ -11,10 +11,10 @@ import pytest
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 
-from zapada.works import pipeline
 from zapada.app.i18n import install_language
-from zapada.app.tasks.jobs import JobQueue, JobStatus
 from zapada.app.settings import AppSettings
+from zapada.app.tasks.jobs import JobQueue, JobStatus
+from zapada.works import pipeline
 from zapada.works.work import WorkPaths
 
 needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")

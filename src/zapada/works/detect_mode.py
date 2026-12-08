@@ -17,11 +17,11 @@ from pathlib import Path
 
 import soundfile
 
-from zapada.runtime import engines
 from zapada.errors import CodedError, ErrorInfo, run_cli, tail_lines
+from zapada.progress import PlannedStep, ProgressReporter, parse_line
+from zapada.runtime import engines
 from zapada.works.modes import ModeChoice, decide_mode, needs_stem_check, stem_shares
 from zapada.works.pipeline import record_mode
-from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.works.work import WorkPaths
 
 # Largo del tramo que se separa para confirmar el piano solo: alcanza para la proporción de energía y cuesta un

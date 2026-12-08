@@ -18,6 +18,7 @@ las de `instruments/data/percussion_pieces.toml`.
 """
 from __future__ import annotations
 
+import itertools
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -27,7 +28,6 @@ import numpy as np
 import soundfile
 
 from zapada.instruments import percussion
-import itertools
 
 # Pistas de DrumSep y su carril en la tabla de piezas (la pista se llama hi_hat; el carril, hihat).
 LANE_BY_STEM = {"kick": "kick", "snare": "snare", "toms": "toms", "hi_hat": "hihat", "ride": "ride", "crash": "crash"}

@@ -6,7 +6,13 @@ import pytest
 
 from zapada.runtime import resource_budget as budget
 from zapada.runtime.resource_budget import (
-    AUTOMATIC, MANUAL, Machine, ParallelSetting, RunningStep, has_room, read_available_ram_mb,
+    AUTOMATIC,
+    MANUAL,
+    Machine,
+    ParallelSetting,
+    RunningStep,
+    has_room,
+    read_available_ram_mb,
 )
 
 AUTO = ParallelSetting(AUTOMATIC)

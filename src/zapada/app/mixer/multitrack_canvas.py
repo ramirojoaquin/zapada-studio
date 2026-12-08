@@ -26,11 +26,11 @@ from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QMouseEvent, QWheelEvent
 from PySide6.QtWidgets import QWidget
 
-from zapada.app.ui import theme
-from zapada.app.player.clock import PlaybackClock
-from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, premultiplied
-from zapada.works.multitrack import (ChordSpan, TimeView, snap_to_measure)
 from zapada.app.mixer.multitrack_lanes import LaneContent, LanePaintingMixin
+from zapada.app.player.clock import PlaybackClock
+from zapada.app.ui import theme
+from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, premultiplied
+from zapada.works.multitrack import ChordSpan, TimeView, snap_to_measure
 
 # Regla: compases arriba y acordes debajo; con una parte abierta, solo los compases en una regla fina.
 RULER_BARS_HEIGHT = 22

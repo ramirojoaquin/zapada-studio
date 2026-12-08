@@ -18,9 +18,9 @@ from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QPainter, QPaintEvent, QPen
 from PySide6.QtWidgets import QWidget
 
+from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
 from zapada.app.ui.controls import IconButton
-from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call
 from zapada.errors import NO_ERROR, ErrorInfo

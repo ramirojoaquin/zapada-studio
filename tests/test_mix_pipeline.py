@@ -1,4 +1,5 @@
 """Pipeline del mezclador: una sola instancia de Rubber Band, sincronía tras búsqueda, M en vivo y final de la obra."""
+import itertools
 from pathlib import Path
 
 import numpy as np
@@ -8,7 +9,6 @@ import soundfile
 import zapada.audio.mix_pipeline as mix_pipeline
 from zapada.audio.mix_pipeline import MixPipeline
 from zapada.audio.track_mix import StemSource
-import itertools
 
 RATE = 44100
 BLOCK = 512

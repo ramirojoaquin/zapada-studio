@@ -24,13 +24,27 @@ from pathlib import Path
 
 import numpy as np
 
-from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
-from zapada.app.work.view_state import STRING_VIEWERS, VIEWERS, resolve_voice_mode, song_viewer_option, viewer_notes_mode
 from zapada.app.viewers.viewer_catalog import (
-    DRUM_VIEWER, KARAOKE_VIEWER, PIANO_VIEWER, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, VOICE_VIEWER,
-    find_instrument, is_main_part, tablature_instrument,
+    DRUM_VIEWER,
+    KARAOKE_VIEWER,
+    PIANO_VIEWER,
+    ROLL_VIEWER,
+    STAFF_VIEWER,
+    TABLATURE_VIEWER,
+    VOICE_VIEWER,
+    find_instrument,
+    is_main_part,
+    tablature_instrument,
 )
 from zapada.app.viewers.viewer_engine import QuadFrame, SideBySideFrame, StackedFrame, ViewerFrame
+from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
+from zapada.app.work.view_state import (
+    STRING_VIEWERS,
+    VIEWERS,
+    resolve_voice_mode,
+    song_viewer_option,
+    viewer_notes_mode,
+)
 from zapada.app.work.work_loader import NoteSourceData, read_note_source
 from zapada.errors import CodedError
 from zapada.works.parts import Part, available_parts
@@ -102,8 +116,8 @@ class WorkNotes:
 
     def roll_layers(self, part: Part) -> list:
         """Las capas del rollo: las fuentes de la obra pintadas por manos (la parte principal) o la pista en su color."""
-        from zapada.app.viewers.piano.piano_roll import RollLayer
         from zapada.app.ui.track_visuals import source_color
+        from zapada.app.viewers.piano.piano_roll import RollLayer
         from zapada.app.viewers.viewer_menus import part_color, part_name
 
         if is_main_part(part):
@@ -193,9 +207,13 @@ def part_color(part: Part):
 def build_string_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFrame:
     """Un visor de cuerdas con la ficha y las opciones guardadas; el bajo lee el acorde de la fuente principal."""
     from zapada.app.viewers.strings.string_viewer import OffscreenStringViewer
-    from zapada.app.viewers.strings.string_viewer_controls import STRING_VIEWER_KINDS, build_string_scene, show_string_settings
-    from zapada.app.work.view_state import string_viewer_settings
+    from zapada.app.viewers.strings.string_viewer_controls import (
+        STRING_VIEWER_KINDS,
+        build_string_scene,
+        show_string_settings,
+    )
     from zapada.app.viewers.viewer_catalog import string_viewer_instrument
+    from zapada.app.work.view_state import string_viewer_settings
 
     settings = string_viewer_settings(viewer, notes.plan.viewer_options.get(viewer, {}))
     instrument = string_viewer_instrument(viewer, part.instrument, settings.instrument)
@@ -224,9 +242,9 @@ def build_fingering_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFr
 def build_staff_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     """El pentagrama fijo (Notes) de la parte con la tonalidad elegida y la altura escrita o real (VIS-18); la parte
     principal lleva el pedal y dice si sus notas son transcriptas, como en pantalla."""
+    from zapada.app.viewers.score.staff_frame import OffscreenStaff
     from zapada.app.viewers.song_viewers import staff_pitch_offset
     from zapada.app.viewers.sounding_notes import TRANSCRIBED_SOURCES
-    from zapada.app.viewers.score.staff_frame import OffscreenStaff
     from zapada.score.harmony import find_key
 
     plan = notes.plan

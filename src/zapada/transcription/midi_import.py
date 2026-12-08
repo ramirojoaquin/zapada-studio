@@ -7,7 +7,15 @@ from pathlib import Path
 import mido
 
 from zapada.errors import CodedError
-from zapada.transcription.notes_io import MAX_PITCH, apply_saved_hands, MIN_PITCH, SUSTAIN_CONTROLLER, sort_notes, write_midi_file, write_notes_file
+from zapada.transcription.notes_io import (
+    MAX_PITCH,
+    MIN_PITCH,
+    SUSTAIN_CONTROLLER,
+    apply_saved_hands,
+    sort_notes,
+    write_midi_file,
+    write_notes_file,
+)
 
 MIDI_SOURCE = "midi"
 DRUM_CHANNEL = 9

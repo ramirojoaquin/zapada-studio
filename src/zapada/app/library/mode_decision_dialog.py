@@ -11,13 +11,21 @@ from __future__ import annotations
 from PySide6.QtCore import QCoreApplication, Qt
 from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QStackedWidget, QVBoxLayout, QWidget
 
-from zapada.works import pipeline
-from zapada.app.ui import theme
-from zapada.app.player.audio_preview import PREVIEW_SECONDS, AudioPreview
 from zapada.app.library.import_session import ImportSession, ModeQuestion
+from zapada.app.player.audio_preview import PREVIEW_SECONDS, AudioPreview
 from zapada.app.tasks.job_widgets import set_text, small_button
+from zapada.app.ui import theme
 from zapada.app.ui.live_text import bind_text, on_language_change
-from zapada.works.modes import GROUP_BAND, GROUP_ORCHESTRA, GROUP_PIANO, MODE_BAND, MODE_ORCHESTRA, MODE_PIANO_SOLO, MODES
+from zapada.works import pipeline
+from zapada.works.modes import (
+    GROUP_BAND,
+    GROUP_ORCHESTRA,
+    GROUP_PIANO,
+    MODE_BAND,
+    MODE_ORCHESTRA,
+    MODE_PIANO_SOLO,
+    MODES,
+)
 from zapada.works.work import WorkPaths
 
 DIALOG_WIDTH = 520

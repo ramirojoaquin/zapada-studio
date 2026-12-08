@@ -9,8 +9,8 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from zapada.works.media import MediaKind
 from zapada.transcription.midi_quantization import is_quantized
+from zapada.works.media import MediaKind
 
 logger = logging.getLogger(__name__)
 

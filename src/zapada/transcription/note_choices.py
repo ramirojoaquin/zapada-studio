@@ -13,8 +13,16 @@ from pathlib import Path
 
 from zapada.errors import CodedError
 from zapada.transcription.notes_io import write_text_atomically
-from zapada.transcription.track_notes import (MONOPHONIC, candidates_file, read_tracks_manifest, record_track, track_midi_file,
-                                track_notes_file, write_track_midi, write_track_notes)
+from zapada.transcription.track_notes import (
+    MONOPHONIC,
+    candidates_file,
+    read_tracks_manifest,
+    record_track,
+    track_midi_file,
+    track_notes_file,
+    write_track_midi,
+    write_track_notes,
+)
 from zapada.works.work import WorkPaths
 
 # Niveles de exigencia del umbral: de mucho más permisivo a mucho más estricto; 0 es el corte medido (TRN-07). Una

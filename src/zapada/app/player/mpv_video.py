@@ -10,10 +10,8 @@ import mpv
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QGuiApplication, QOpenGLContext
 
+from zapada.app.player.pitch_speed import HIGH_QUALITY_RESAMPLER, STRETCH_FILTER
 from zapada.app.ui.gpu import QuadBatch, QuadRenderer, RhiCanvas
-from zapada.app.player.pitch_speed import (
-    HIGH_QUALITY_RESAMPLER, STRETCH_FILTER,
-)
 
 logger = logging.getLogger(__name__)
 

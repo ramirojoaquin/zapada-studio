@@ -9,24 +9,28 @@ from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, Qt, QTimer, Signal
-from PySide6.QtWidgets import (
-    QFileDialog, QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget,
-)
+from PySide6.QtWidgets import QFileDialog, QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
-from zapada.works import pipeline
-from zapada.app.ui import theme
-from zapada.app.ui.controls import ElidedLabel, IconButton
-from zapada.app.tasks.error_messages import error_text
 from zapada.app.library.file_filters import score_file_filters
-from zapada.app.ui.icons import icon
 from zapada.app.library.import_quality import read_quality
+from zapada.app.tasks.error_messages import error_text
 from zapada.app.tasks.job_widgets import LogView, StepList, make_label, set_property, set_text, small_button
-from zapada.app.ui.live_text import bind_text, on_language_change
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
-from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, format_clock, format_device, format_remaining, stage_label
+from zapada.app.tasks.step_labels import (
+    REMAINING_STEPS_LABEL,
+    format_clock,
+    format_device,
+    format_remaining,
+    stage_label,
+)
+from zapada.app.ui import theme
+from zapada.app.ui.controls import ElidedLabel, IconButton
+from zapada.app.ui.icons import icon
+from zapada.app.ui.live_text import bind_text, on_language_change
 from zapada.lyrics.document import ALIGNMENT_VERSE, read_alignment
+from zapada.works import pipeline
 from zapada.works.pipeline import ON_DEMAND_STAGES, STAGES, StageState, StageStatus
 from zapada.works.work import WorkPaths
 

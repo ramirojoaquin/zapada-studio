@@ -6,23 +6,28 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from gpu_raster import render_scene
 from PySide6.QtCore import QPoint, QPointF, QRectF, QSettings, Qt
-from PySide6.QtGui import QImage
+from PySide6.QtGui import QColor, QImage
 from PySide6.QtTest import QTest
 
-from gpu_raster import render_scene
-from zapada.app.work import work_loader
-from zapada.app.player.clock import PlaybackClock
-from zapada.app.viewers.piano.falling_roll import FallingRollWidget, build_note_quads
 from zapada.app.i18n import install_language
+from zapada.app.player.clock import PlaybackClock
+from zapada.app.settings import AppSettings
+from zapada.app.viewers.piano.falling_roll import FallingRollWidget, build_note_quads
 from zapada.app.viewers.piano.key_geometry import KeyGeometry
 from zapada.app.viewers.piano.keyboard import HandNoteIndex, KeyboardWidget
-from zapada.app.work.notes_statistics import compute_statistics
 from zapada.app.viewers.piano.piano_roll import KEYBOARD_WIDTH, PianoRollWidget, RollLayer
-from zapada.app.settings import AppSettings
 from zapada.app.viewers.piano.spectrogram import SpectrogramInfo, SpectrogramTiles, bin_columns, key_centers
-from zapada.transcription.notes_io import hands_file_for, read_hand_overrides, read_midi_file, write_midi_file, write_notes_file
-from PySide6.QtGui import QColor
+from zapada.app.work import work_loader
+from zapada.app.work.notes_statistics import compute_statistics
+from zapada.transcription.notes_io import (
+    hands_file_for,
+    read_hand_overrides,
+    read_midi_file,
+    write_midi_file,
+    write_notes_file,
+)
 
 NOTES = [
     {"pitch": 48, "start": 1.0, "end": 1.8, "velocity": 80, "hand": "L"},

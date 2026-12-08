@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from PySide6.QtCore import QCoreApplication, QT_TRANSLATE_NOOP
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 EDIT = QT_TRANSLATE_NOOP("Shortcuts", "Edit")
 PLAYBACK = QT_TRANSLATE_NOOP("Shortcuts", "Playback")

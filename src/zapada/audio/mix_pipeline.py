@@ -15,8 +15,8 @@ from pathlib import Path
 
 import numpy as np
 
-from zapada.audio.rubberband import RealtimeStretcher
 from zapada.audio.mix_state import base_term
+from zapada.audio.rubberband import RealtimeStretcher
 from zapada.audio.track_mix import GAIN_RAMP_SECONDS, StemSource, render_block
 
 MIN_SPEED = 0.25

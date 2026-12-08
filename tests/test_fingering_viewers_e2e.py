@@ -12,11 +12,19 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
-
 from test_stage_e2e import (  # noqa: F401 (las fixtures se usan por nombre)
-    bar, click, click_in_popup, click_menu_action, english, make_band_work, open_part_menu, open_work_in_part,
-    process_pool, window,
+    bar,
+    click,
+    click_in_popup,
+    click_menu_action,
+    english,
+    make_band_work,
+    open_part_menu,
+    open_work_in_part,
+    process_pool,
+    window,
 )
+
 from zapada.app.viewers.winds.fingering_lines import OPTION_INSTRUMENT, OPTION_PITCH, PITCH_CONCERT, PITCH_WRITTEN
 from zapada.app.work.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 from zapada.instruments.notes import parse_note

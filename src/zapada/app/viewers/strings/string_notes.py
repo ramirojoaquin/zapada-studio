@@ -23,13 +23,18 @@ from functools import lru_cache
 import numpy as np
 
 from zapada.app.viewers.strings.tablature import (
-    ONSET_TOLERANCE_SECONDS, Neck, build_tab_notes, group_events, most_common_shift, split_segments,
+    ONSET_TOLERANCE_SECONDS,
+    Neck,
+    build_tab_notes,
+    group_events,
+    most_common_shift,
+    split_segments,
 )
-from zapada.score.harmony import ChordReading, read_chord
 from zapada.instruments.bowed import BowedPosition, assign_bowed, bowed_options, highest_bowed_note
 from zapada.instruments.fretted import StringPosition, event_fingers, hand_positions
 from zapada.instruments.model import Instrument
 from zapada.instruments.range_rule import RangeAdjustment, fit_to_range
+from zapada.score.harmony import ChordReading, read_chord
 
 # Grados por distancia en semitones desde la fundamental, para el modo Intervalos y la función del bajo.
 INTERVAL_LABELS = ("R", "b2", "2", "b3", "3", "4", "b5", "5", "#5", "6", "b7", "7")

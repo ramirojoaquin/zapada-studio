@@ -13,8 +13,18 @@ from dataclasses import replace
 from PySide6.QtCore import QEvent, QPoint, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QIcon, QKeyEvent, QPainter
 from PySide6.QtWidgets import (
-    QAbstractButton, QCheckBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea, QSlider,
-    QToolButton, QVBoxLayout, QWidget,
+    QAbstractButton,
+    QCheckBox,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QScrollArea,
+    QSlider,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
 )
 
 from zapada.app.ui import theme
@@ -24,14 +34,28 @@ from zapada.app.ui.icons import icon, solid_icon
 from zapada.app.ui.live_text import bind_call
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.track_visuals import (
-    FAMILIES, family_label, instrument_icon, node_color, node_icon, node_label, part_label, track_icon, track_label,
+    FAMILIES,
+    family_label,
+    instrument_icon,
+    node_color,
+    node_icon,
+    node_label,
+    part_label,
+    track_icon,
+    track_label,
 )
-from zapada.audio.mix_state import (
-    DEFAULT_GUIDE_PERCENT, MAX_GUIDE_PERCENT, MIN_GUIDE_PERCENT, MixState, PartMode,
-)
+from zapada.audio.mix_state import DEFAULT_GUIDE_PERCENT, MAX_GUIDE_PERCENT, MIN_GUIDE_PERCENT, MixState, PartMode
 from zapada.audio.track_tree import (
-    NUMBERED_PART_KEYS, CatalogInstrument, PartChoice, TrackNode, choose_instrument, family_counts, find_node,
-    part_choice, search_instruments, selectable_parts,
+    NUMBERED_PART_KEYS,
+    CatalogInstrument,
+    PartChoice,
+    TrackNode,
+    choose_instrument,
+    family_counts,
+    find_node,
+    part_choice,
+    search_instruments,
+    selectable_parts,
 )
 
 POPOVER_WIDTH = 340

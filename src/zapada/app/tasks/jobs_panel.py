@@ -11,11 +11,11 @@ from pathlib import Path
 from PySide6.QtCore import QCoreApplication, Qt, QTimer, Signal
 from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
-from zapada.app.ui import theme
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.pipeline_view import PipelineView
 from zapada.app.tasks.step_labels import stage_label
+from zapada.app.ui import theme
 
 TICK_MILLISECONDS = 1000
 

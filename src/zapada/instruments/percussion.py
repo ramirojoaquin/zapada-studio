@@ -5,9 +5,9 @@ Una capa de traducción convierte las notas de un e-drum que no sigue GM a notas
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import lru_cache
-from collections.abc import Mapping
 
 from zapada.instruments.catalog import read_data_file
 

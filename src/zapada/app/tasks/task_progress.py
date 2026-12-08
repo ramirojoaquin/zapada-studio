@@ -9,23 +9,21 @@ from __future__ import annotations
 
 import time
 
-from PySide6.QtCore import QCoreApplication, QTimer, Qt, Signal
+from PySide6.QtCore import QCoreApplication, Qt, QTimer, Signal
 from PySide6.QtGui import QFont
-from PySide6.QtWidgets import (
-    QDialog, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget,
-)
+from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
-from zapada.app.ui import theme
-from zapada.app.ui.controls import ElidedLabel
-from zapada.app.tasks.error_messages import error_html
 from zapada.app.library.import_session import ImportSession
-from zapada.app.tasks.job_widgets import make_label, set_property, set_text, small_button, group_detail
-from zapada.app.tasks.jobs import StepStatus
-from zapada.app.ui.live_text import bind_text, on_language_change
 from zapada.app.library.mode_decision_panel import ModeDecisionPanel
+from zapada.app.tasks.error_messages import error_html
+from zapada.app.tasks.job_widgets import group_detail, make_label, set_property, set_text, small_button
+from zapada.app.tasks.jobs import StepStatus
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.tasks.step_labels import format_clock, format_remaining
 from zapada.app.tasks.task_session import TaskRow, TaskSession
+from zapada.app.ui import theme
+from zapada.app.ui.controls import ElidedLabel
+from zapada.app.ui.live_text import bind_text, on_language_change
 
 REFRESH_MILLISECONDS = 1000
 DEFAULT_WIDTH = 560

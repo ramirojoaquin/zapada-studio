@@ -8,7 +8,7 @@ guardado; tests/test_data_names.py comprueba que el cat√°logo y las cabezas est√
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QCoreApplication, QObject, QT_TRANSLATE_NOOP
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QObject
 from PySide6.QtWidgets import QComboBox
 
 from zapada.app.ui.live_text import on_language_change

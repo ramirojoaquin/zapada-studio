@@ -18,11 +18,11 @@ from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QObject, QTimer, Signal
 
-from zapada.works import pipeline
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.task_session import TaskSession
 from zapada.errors import NO_ERROR, CodedError, ErrorInfo
+from zapada.works import pipeline
 from zapada.works.media import MediaKind
 from zapada.works.modes import CHOSEN_BY_USER, MODE_DETECT, ModeChoice, candidate_modes, read_mode
 from zapada.works.work import WorkPaths

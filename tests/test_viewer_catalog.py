@@ -1,11 +1,23 @@
 """Catálogo de visores (VIS-04): el nativo de cada parte, "leer en otro instrumento" con el motivo de lo que no
 sirve, la parte del usuario y el visor que se suma al dividir."""
-from zapada.app.work.view_state import StageSlot
 from zapada.app.viewers.viewer_catalog import (
-    REASON_ALREADY_SHOWN, REASON_NEEDS_HITS, REASON_NEEDS_PITCHES, is_main_part, native_viewer, resolve_part,
-    split_viewer, find_instrument, string_viewer_instrument, string_viewer_instruments, string_viewer_of,
-    tablature_instrument, user_track, viewer_block_reason, viewer_choices,
+    REASON_ALREADY_SHOWN,
+    REASON_NEEDS_HITS,
+    REASON_NEEDS_PITCHES,
+    find_instrument,
+    is_main_part,
+    native_viewer,
+    resolve_part,
+    split_viewer,
+    string_viewer_instrument,
+    string_viewer_instruments,
+    string_viewer_of,
+    tablature_instrument,
+    user_track,
+    viewer_block_reason,
+    viewer_choices,
 )
+from zapada.app.work.view_state import StageSlot
 from zapada.works.parts import Part
 
 

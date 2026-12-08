@@ -11,12 +11,20 @@ from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
-
 from test_fingering_viewers_e2e import SAX_NOTES, make_sax_work, right_click
 from test_stage_e2e import (  # noqa: F401 (las fixtures se usan por nombre)
-    bar, click, click_in_popup, click_menu_action, english, make_band_work, open_part_menu, open_work_in_part,
-    process_pool, window,
+    bar,
+    click,
+    click_in_popup,
+    click_menu_action,
+    english,
+    make_band_work,
+    open_part_menu,
+    open_work_in_part,
+    process_pool,
+    window,
 )
+
 from zapada.app.viewers.winds.fingering_lines import OPTION_RINGS, OPTION_ROWS, OPTION_SYSTEM, RINGS_ON
 from zapada.app.work.view_state import VIEW_FILE_NAME, read_view_file
 

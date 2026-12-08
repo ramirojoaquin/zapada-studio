@@ -22,23 +22,35 @@ from PySide6.QtCore import QCoreApplication, QRectF, QSize, Signal
 from PySide6.QtGui import QColor, QFont, QMouseEvent, QWheelEvent
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
-from zapada.app.ui import theme
-from zapada.app.viewers.score.chord_panel import QUALITY_LABELS
 from zapada.app.player.clock import PlaybackClock
+from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, premultiplied
 from zapada.app.viewers.piano.keyboard import NOTE_NAMES
 from zapada.app.viewers.piano.piano_roll import window_bounds
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes
+from zapada.app.viewers.score.chord_panel import QUALITY_LABELS
 from zapada.app.viewers.strings.string_notes import (
-    DOWN, UP, HarmonyNotes, StringNotes, StrumStrokes, chord_at, chord_at_event, interval_label, next_chord,
+    DOWN,
+    UP,
+    HarmonyNotes,
+    StringNotes,
+    StrumStrokes,
+    chord_at,
+    chord_at_event,
+    interval_label,
+    next_chord,
     read_chord_of,
 )
 from zapada.app.viewers.strings.tablature import (
-    DEFAULT_TAB_WINDOW_SECONDS, MAX_TAB_WINDOW_SECONDS, MIN_TAB_WINDOW_SECONDS, ONSET_TOLERANCE_SECONDS, TAB_ZOOM_FACTOR,
+    DEFAULT_TAB_WINDOW_SECONDS,
+    MAX_TAB_WINDOW_SECONDS,
+    MIN_TAB_WINDOW_SECONDS,
+    ONSET_TOLERANCE_SECONDS,
+    TAB_ZOOM_FACTOR,
 )
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
-from zapada.score.harmony import ChordReading
 from zapada.instruments.bowed import FINGER_SEMITONES, POSITION_SHIFT_SEMITONES, POSITIONS
+from zapada.score.harmony import ChordReading
 
 GUITAR_KIND, BASS_KIND, UKULELE_KIND, BOWED_KIND = "guitar", "bass", "ukulele", "bowed"
 FINGERS, NOTES, INTERVALS = "fingers", "notes", "intervals"

@@ -5,8 +5,8 @@ from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtWidgets import QApplication, QWidget
 
 from zapada.app.player.clock import PlaybackClock
-from zapada.app.player.listening import DEFAULT_LISTENING_MODE, ListeningMode
 from zapada.app.player.controller import DEFAULT_MIX_BALANCE, DEFAULT_SPEED_PERCENT, DEFAULT_VOLUME_PERCENT
+from zapada.app.player.listening import DEFAULT_LISTENING_MODE, ListeningMode
 from zapada.app.player.practice import DEFAULT_REPETITIONS, DEFAULT_START_PERCENT, DEFAULT_STEP_PERCENT
 from zapada.app.ui.reset_default import reset_hint
 from zapada.app.work.view_state import DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_SPECTROGRAM_OPACITY_PERCENT

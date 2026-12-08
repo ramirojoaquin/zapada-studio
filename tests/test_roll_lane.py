@@ -10,8 +10,16 @@ from PySide6.QtWidgets import QApplication
 
 from zapada.app.ui.gpu import QuadBatch
 from zapada.app.viewers.note_index import HIGHEST_PITCH, LOWEST_PITCH
-from zapada.app.viewers.roll_lane import (FALLING, MIN_PITCH_ROWS, SCROLL, RollLane, build_roll_lane_notes, key_columns,
-                                  line_shades, pitch_range)
+from zapada.app.viewers.roll_lane import (
+    FALLING,
+    MIN_PITCH_ROWS,
+    SCROLL,
+    RollLane,
+    build_roll_lane_notes,
+    key_columns,
+    line_shades,
+    pitch_range,
+)
 from zapada.app.viewers.viewer_engine import OffscreenImages
 
 RECT = QRectF(0, 0, 800, 300)

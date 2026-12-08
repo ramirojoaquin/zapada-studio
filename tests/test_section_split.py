@@ -8,9 +8,19 @@ import soundfile
 
 from zapada.instruments.catalog import load_catalog
 from zapada.transcription.section_split import (
-    is_line_track, is_section_instrument, line_audio_file, section_lines_of, split_section,
+    is_line_track,
+    is_section_instrument,
+    line_audio_file,
+    section_lines_of,
+    split_section,
 )
-from zapada.transcription.track_notes import is_curated_unit, read_tracks_manifest, record_track, track_notes_file, write_track_notes
+from zapada.transcription.track_notes import (
+    is_curated_unit,
+    read_tracks_manifest,
+    record_track,
+    track_notes_file,
+    write_track_notes,
+)
 from zapada.works.work import WorkPaths
 
 SAMPLE_RATE = 22050

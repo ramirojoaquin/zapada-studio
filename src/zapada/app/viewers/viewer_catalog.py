@@ -18,13 +18,17 @@ from dataclasses import dataclass
 from functools import cache
 
 from zapada.app.viewers.winds.fingering_lines import (
-    FINGERING_VIEWERS, HARMONICA_VIEWER, VALVES_VIEWER, WOODWIND_VIEWER, fingering_viewer_for,
+    FINGERING_VIEWERS,
+    HARMONICA_VIEWER,
+    VALVES_VIEWER,
+    WOODWIND_VIEWER,
+    fingering_viewer_for,
 )
-from zapada.app.work.view_state import STRING_VIEWERS, StageSlot, VIEWERS
+from zapada.app.work.view_state import STRING_VIEWERS, VIEWERS, StageSlot
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
-from zapada.works.parts import MIX_PART, Part
 from zapada.separation.stems import PIANO_STEM
+from zapada.works.parts import MIX_PART, Part
 
 PIANO_VIEWER, STAFF_VIEWER, ROLL_VIEWER, TABLATURE_VIEWER = VIEWERS[:4]
 GUITAR_VIEWER, BASS_VIEWER, UKULELE_VIEWER, BOWED_VIEWER = STRING_VIEWERS

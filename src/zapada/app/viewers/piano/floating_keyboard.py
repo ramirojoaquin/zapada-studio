@@ -10,8 +10,8 @@ from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPainterPath
 from PySide6.QtWidgets import QWidget
 
-from zapada.app.ui import theme
 from zapada.app.player.clock import PlaybackClock
+from zapada.app.ui import theme
 from zapada.app.ui.controls import IconButton
 from zapada.app.viewers.piano.keyboard import KeyboardWidget, VisualPalette
 
@@ -57,10 +57,7 @@ def default_rect(area_width: float, area_height: float, keyboard_top: float | No
     (lejos de las manos)."""
     width = max(MIN_WIDTH, area_width * DEFAULT_WIDTH_RATIO)
     height = natural_height(width)
-    if keyboard_top is None:
-        y = area_height * 0.08
-    else:
-        y = keyboard_top - height - DEFAULT_GAP
+    y = area_height * 0.08 if keyboard_top is None else keyboard_top - height - DEFAULT_GAP
     return clamp_rect(PanelRect((area_width - width) / 2, y, width, height), area_width, area_height)
 
 

@@ -5,14 +5,12 @@ from __future__ import annotations
 
 from PySide6.QtCore import QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QFont, QGuiApplication, QKeyEvent
-from PySide6.QtWidgets import (
-    QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget,
-)
+from PySide6.QtWidgets import QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.icons import solid_icon
-from zapada.app.viewers.score.key_names import key_display_name
 from zapada.app.ui.live_text import bind_call
+from zapada.app.viewers.score.key_names import key_display_name
 from zapada.score.harmony import ALL_KEYS, Key
 
 # Medidas del selector cerrado y de la grilla abierta (px).

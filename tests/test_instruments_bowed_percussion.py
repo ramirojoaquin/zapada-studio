@@ -1,5 +1,5 @@
 """Cuerdas frotadas (posición y dedo), batería (carriles y notación), regla de rango y despachador por familia."""
-from itertools import product, pairwise
+from itertools import pairwise, product
 
 import pytest
 

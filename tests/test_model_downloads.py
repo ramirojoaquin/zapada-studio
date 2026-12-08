@@ -14,8 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from zapada.runtime import model_downloads
 from zapada.errors import CodedError
+from zapada.runtime import model_downloads
 from zapada.runtime.model_downloads import ModelFile
 
 ENGINE_DIR = Path(__file__).resolve().parent.parent / "engines" / "separation"

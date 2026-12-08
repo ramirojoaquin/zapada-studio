@@ -9,11 +9,9 @@ import shutil
 from pathlib import Path
 
 import pytest
-
-from test_stage_e2e import (  # noqa: F401 (fixtures de la ventana)
-    click_in_popup, english, open_part_menu, open_work_in_part, process_pool, window,
-)
+from test_stage_e2e import click_in_popup, english, open_part_menu, open_work_in_part, process_pool, window  # noqa: F401 (fixtures de la ventana)
 from test_string_viewers_e2e import choose_viewer, make_strings_work
+
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas
 from zapada.app.work.view_state import STRING_VIEWERS, VIEWERS
 

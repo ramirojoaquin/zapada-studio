@@ -10,9 +10,7 @@ from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtSvg import QSvgRenderer
 
 from zapada.app.ui import theme
-from zapada.app.ui.instrument_icons import (
-    FAMILY_ICON_DIR, INSTRUMENT_ICON_DIR, instrument_icon, instrument_icon_path,
-)
+from zapada.app.ui.instrument_icons import FAMILY_ICON_DIR, INSTRUMENT_ICON_DIR, instrument_icon, instrument_icon_path
 
 # Ids del catálogo (docs/spec, VIS-02): 75 instrumentos, 3 de ellos visores genéricos.
 INSTRUMENT_IDS = (

@@ -3,10 +3,10 @@ from PySide6.QtCore import QPoint, QProcess, QRect, QSettings, Qt
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionSpinBox
 
-from zapada.runtime import resource_budget as budget
-from zapada.app.tasks.jobs import JobQueue, JobStatus
 from zapada.app.settings import AppSettings, SettingsDialog
 from zapada.app.shortcuts import SHORTCUTS_BY_ID
+from zapada.app.tasks.jobs import JobQueue, JobStatus
+from zapada.runtime import resource_budget as budget
 
 
 def make_queue(monkeypatch, machine: budget.Machine, setting: budget.ParallelSetting) -> JobQueue:

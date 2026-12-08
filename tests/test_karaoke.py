@@ -9,13 +9,16 @@ from PySide6.QtCore import QSettings
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtWidgets import QApplication
 
+from zapada.app.settings import AppSettings
+from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 from zapada.app.viewers.voice.karaoke import OffscreenKaraoke, line_opacity, scroll_position
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle, style_with
 from zapada.app.viewers.voice.lyrics_timeline import (
-    build_lyric_lines, current_line_index, read_lyric_lines, syllable_fill,
+    build_lyric_lines,
+    current_line_index,
+    read_lyric_lines,
+    syllable_fill,
 )
-from zapada.app.settings import AppSettings
-from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 from zapada.errors import CodedError
 
 WIDTH, HEIGHT = 900, 360

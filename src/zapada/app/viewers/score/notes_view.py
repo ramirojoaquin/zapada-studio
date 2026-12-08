@@ -11,17 +11,27 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton, QWidget
 
 from zapada.app.ui import theme
+from zapada.app.ui.live_text import bind_call
+from zapada.app.viewers.piano.keyboard import HAND_UNKNOWN, HandNoteIndex
 from zapada.app.viewers.score.chord_panel import (
-    FACT_VALUE_SIZE, FACT_VALUE_SIZE_NARROW, SYMBOL_SIZE, SYMBOL_SIZE_NARROW, SYMBOL_SIZE_TALL, ChordFacts, ChordPoster,
+    FACT_VALUE_SIZE,
+    FACT_VALUE_SIZE_NARROW,
+    SYMBOL_SIZE,
+    SYMBOL_SIZE_NARROW,
+    SYMBOL_SIZE_TALL,
+    ChordFacts,
+    ChordPoster,
 )
 from zapada.app.viewers.score.key_names import key_display_name, transpose_key
 from zapada.app.viewers.score.key_picker import KeySelect
-from zapada.app.viewers.piano.keyboard import HAND_UNKNOWN, HandNoteIndex
-from zapada.app.ui.live_text import bind_call
-from zapada.app.viewers.sounding_notes import (
-    DEFAULT_MINIMUM_FIGURE_SECONDS, find_held_notes, find_pedal_start, find_sounding_notes, sort_pedal_spans,
-)
 from zapada.app.viewers.score.static_staff import StaffChord, StaticStaff
+from zapada.app.viewers.sounding_notes import (
+    DEFAULT_MINIMUM_FIGURE_SECONDS,
+    find_held_notes,
+    find_pedal_start,
+    find_sounding_notes,
+    sort_pedal_spans,
+)
 from zapada.app.work.wait_session import MidiService
 from zapada.score.harmony import Key
 from zapada.works.multitrack import estimate_notes_key

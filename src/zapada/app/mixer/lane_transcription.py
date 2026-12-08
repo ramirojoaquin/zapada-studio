@@ -17,8 +17,8 @@ from enum import Enum
 
 from zapada.app.tasks.jobs import FINISHED_STEP_STATUSES, Job, JobStatus, StepProgress, StepStatus
 from zapada.errors import NO_ERROR, ErrorInfo
-from zapada.works.parts import Part
 from zapada.transcription.tracks_transcription import GROUP_PREFIX
+from zapada.works.parts import Part
 
 
 class LaneNotes(Enum):

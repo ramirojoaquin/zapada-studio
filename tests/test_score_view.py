@@ -4,16 +4,15 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QPoint, Qt
+from PySide6.QtGui import QIcon, QImage, QPainter
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from zapada.app.player.clock import PlaybackClock
-from PySide6.QtGui import QIcon, QImage, QPainter
-
-from zapada.app.ui import theme
 from zapada.app.i18n import install_language
-from zapada.score.score_reliability import REASON_TRANSCRIBED_AUDIO
+from zapada.app.player.clock import PlaybackClock
+from zapada.app.ui import theme
 from zapada.app.viewers.score.score_view import OverlaySvgItem, ScoreSources, ScoreView
+from zapada.score.score_reliability import REASON_TRANSCRIBED_AUDIO
 
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"
 
@@ -142,6 +141,7 @@ def test_segmento_apagado_se_ve_mucho_mas_tenue_que_uno_activo(qtbot) -> None:
 def test_part_selector_filters_the_engraved_parts_with_real_clicks(application, tmp_path):
     """Con clics reales: elegir una parte en el combo la graba sola; el clic derecho vuelve a todas."""
     import json
+
     from PySide6.QtCore import QPoint
     from PySide6.QtGui import QContextMenuEvent
     rows = [{"track": "right", "name": "Mano derecha", "parts": [0]},

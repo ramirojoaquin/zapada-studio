@@ -9,8 +9,8 @@ import os
 import sys
 from pathlib import Path
 
-from zapada.runtime import locations
 from zapada.errors import CodedError
+from zapada.runtime import locations
 
 LIBSFIZZ_ENV = "ZAPADA_LIBSFIZZ"
 # Nombre de la biblioteca compartida en cada plataforma (la instala `zapada-studio install-piano-sound`).

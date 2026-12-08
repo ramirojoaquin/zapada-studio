@@ -7,7 +7,13 @@ import pytest
 import soundfile
 
 from zapada.audio.mix_state import (
-    CuratedMix, MixState, TrackSettings, base_term, is_original_mix, source_gains, source_pans,
+    CuratedMix,
+    MixState,
+    TrackSettings,
+    base_term,
+    is_original_mix,
+    source_gains,
+    source_pans,
 )
 from zapada.audio.track_mix import StemSource, render_block
 

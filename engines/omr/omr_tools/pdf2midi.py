@@ -16,8 +16,8 @@ from omr_tools.paths import OmrOutputs
 from omr_tools.score_notes import DEFAULT_VELOCITY, read_score
 from omr_tools.tempo_marking import TempoChoice, choose_tempo, read_tempo_marks
 from zapada.errors import CodedError
-from zapada.transcription.notes_io import MAX_PITCH, MIN_PITCH, TempoMap, write_midi_file, write_notes_file
 from zapada.progress import ProgressReporter
+from zapada.transcription.notes_io import MAX_PITCH, MIN_PITCH, TempoMap, write_midi_file, write_notes_file
 
 ENGINE_DIR = Path(__file__).resolve().parent.parent
 AUDIVERIS_BIN = ENGINE_DIR / "vendor" / "audiveris" / "bin" / "Audiveris"

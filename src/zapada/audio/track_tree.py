@@ -11,10 +11,10 @@ import unicodedata
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
 
-from zapada.separation.curated_tracks import CuratedTracks, CuratedUnit
 from zapada.audio.mix_state import MixPreset, MixState, TrackSettings
-from zapada.transcription.section_split import LINE_SEPARATOR
+from zapada.separation.curated_tracks import CuratedTracks, CuratedUnit
 from zapada.separation.stems import STEMS_FROM_DRUMS, STEMS_FROM_VOCALS, StemsManifest
+from zapada.transcription.section_split import LINE_SEPARATOR
 
 VOCALS = "vocals"
 DRUMS = "drums"

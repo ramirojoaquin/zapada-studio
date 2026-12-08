@@ -1,11 +1,11 @@
 """Interfaz nueva: ajustes, paleta de comandos, idioma, barra lateral, escenario y transporte."""
 import pytest
+from gpu_raster import video_stand_in
 from PySide6.QtCore import QCoreApplication, QSettings
 
-from gpu_raster import video_stand_in
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.dialogs.command_palette import matches, score
 from zapada.app.i18n import install_language
+from zapada.app.player.clock import PlaybackClock
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, tooltip_for
 
@@ -63,6 +63,7 @@ def test_traduccion_al_espanol_completa(qapp):
 
 def test_barra_lateral_se_pliega_y_cambia_de_panel(qtbot):
     from PySide6.QtWidgets import QLabel
+
     from zapada.app.work.sidebar import Sidebar
     barra = Sidebar()
     qtbot.addWidget(barra)
@@ -106,9 +107,10 @@ def test_piano_roll_colorea_por_mano_y_si_no_usa_el_color_de_la_capa():
     import numpy as np
     from PySide6.QtCore import QRectF
     from PySide6.QtGui import QColor
+
     from zapada.app.ui import theme
-    from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
     from zapada.app.viewers.note_index import VisibleNotes
+    from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
     from zapada.app.viewers.piano.piano_roll import UNKNOWN_VELOCITY_ALPHA, build_roll_notes
     capa = QColor("#a78bfa")
     visibles = VisibleNotes(np.array([1.0, 1.0, 1.0, 2.0]), np.array([2.0, 2.0, 2.0, 2.5]), np.array([60, 62, 64, 65]),
@@ -127,6 +129,7 @@ def test_piano_roll_colorea_por_mano_y_si_no_usa_el_color_de_la_capa():
 
 def test_panel_de_marcadores_vacio_muestra_estado_centrado_y_boton_principal(qtbot):
     from PySide6.QtWidgets import QPushButton
+
     from zapada.app.work.panels import MarkersPanel
     panel = MarkersPanel()
     qtbot.addWidget(panel)
@@ -135,8 +138,9 @@ def test_panel_de_marcadores_vacio_muestra_estado_centrado_y_boton_principal(qtb
 
 
 def test_teclado_superpuesto_no_dibuja_teclas_en_reposo(qtbot):
-    from PySide6.QtCore import QSize
     from gpu_raster import render_scene
+    from PySide6.QtCore import QSize
+
     from zapada.app.viewers.piano.keyboard import KeyboardWidget
     teclado = KeyboardWidget()
     qtbot.addWidget(teclado)

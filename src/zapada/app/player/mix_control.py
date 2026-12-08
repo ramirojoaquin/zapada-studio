@@ -9,19 +9,37 @@ from pathlib import Path
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP
 
-from zapada.app.tasks.error_messages import error_text
 from zapada.app.player.listening import ListeningMode, listening_gains
-from zapada.errors import CodedError, ErrorInfo
-from zapada.separation.curated_tracks import CuratedTracks, read_curated_tracks, record_curation_decision
+from zapada.app.tasks.error_messages import error_text
 from zapada.audio.mix_proxy import mix_source_paths
 from zapada.audio.mix_state import (
-    GUIDE_SLIDER, MAX_GUIDE_PERCENT, MAX_PAN_PERCENT, MIN_GUIDE_PERCENT, NO_CURATION, MixPreset, MixState, PartMode,
-    apply_preset, is_original_mix, line_fallback_gains, load_mix_state, meter_gains, part_gains, part_pans, part_term,
+    GUIDE_SLIDER,
+    MAX_GUIDE_PERCENT,
+    MAX_PAN_PERCENT,
+    MIN_GUIDE_PERCENT,
+    NO_CURATION,
+    VOLUME_DECIMALS,
+    MixPreset,
+    MixState,
+    PartMode,
+    apply_preset,
+    is_original_mix,
+    line_fallback_gains,
+    load_mix_state,
+    meter_gains,
+    pan_slider,
+    part_gains,
+    part_pans,
+    part_term,
     save_mix_state,
-    source_gains, pan_slider, source_pans, volume_slider, VOLUME_DECIMALS,
+    source_gains,
+    source_pans,
+    volume_slider,
 )
-from zapada.transcription.section_split import line_files, section_lines_of
+from zapada.errors import CodedError, ErrorInfo
+from zapada.separation.curated_tracks import CuratedTracks, read_curated_tracks, record_curation_decision
 from zapada.separation.stems import OTHERS_STEM, StemsManifest, present_children, read_manifest_or_none
+from zapada.transcription.section_split import line_files, section_lines_of
 from zapada.transcription.track_notes import read_tracks_manifest
 from zapada.works.work import WorkPaths
 

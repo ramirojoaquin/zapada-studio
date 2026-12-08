@@ -1,29 +1,41 @@
 """Acordeón de botones y tablatura de botones (VIS-23, VIS-27): la elección de botón de los sistemas C y B, la
 numeración de la tablatura, el tamaño de los anillos según el tiempo, el carril de tiempo y los cuadros fuera de pantalla
 del bandoneón y del acordeón (sin ventana: QT_QPA_PLATFORM=offscreen)."""
+import itertools
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 from PySide6.QtCore import QRectF
 from PySide6.QtWidgets import QApplication
 
 from zapada.app.ui import theme
+from zapada.app.viewers.time_lane import GUTTER_WIDTH, LaneNotes, LaneRow, TimeLane, bar_rect
+from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 from zapada.app.viewers.winds.approach_rings import (
-    RING_LEAD_SECONDS, RING_START_SCALE, RingTargets, ring_opacity, ring_scale, upcoming_rings,
+    RING_LEAD_SECONDS,
+    RING_START_SCALE,
+    RingTargets,
+    ring_opacity,
+    ring_scale,
+    upcoming_rings,
 )
 from zapada.app.viewers.winds.button_tablature import bandoneon_row, build_lane_notes, build_ring_targets
 from zapada.app.viewers.winds.fingering_diagrams import PanelContext, accordion_geometry, button_places, panel_rects
 from zapada.app.viewers.winds.fingering_lines import (
-    BANDONEON_VIEWER, BUTTON_ACCORDION_VIEWER, OPTION_RINGS, OPTION_ROWS, OPTION_SYSTEM, RINGS_ON,
-    build_bandoneon_line, build_button_accordion_line,
+    BANDONEON_VIEWER,
+    BUTTON_ACCORDION_VIEWER,
+    OPTION_RINGS,
+    OPTION_ROWS,
+    OPTION_SYSTEM,
+    RINGS_ON,
+    build_bandoneon_line,
+    build_button_accordion_line,
 )
 from zapada.app.viewers.winds.fingering_viewers import OffscreenFingering, build_fingering
-from types import SimpleNamespace
-from zapada.app.viewers.time_lane import GUTTER_WIDTH, LaneNotes, LaneRow, TimeLane, bar_rect
-from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 from zapada.instruments import button_accordion
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.notes import parse_note
-import itertools
 
 CATALOG = load_catalog()
 WIDTH, HEIGHT = 1280, 420

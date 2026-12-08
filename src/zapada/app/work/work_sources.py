@@ -8,33 +8,38 @@ from pathlib import Path
 
 import numpy as np
 
-from zapada.works import library
-from zapada.app.ui import theme
+from zapada.app.player.listening import ListeningMode
 from zapada.app.tasks.error_messages import error_text
+from zapada.app.ui import theme
+from zapada.app.ui.live_text import Text, translate
+from zapada.app.ui.track_visuals import source_color
 from zapada.app.viewers.piano.keyboard import HandNoteIndex
 from zapada.app.viewers.piano.piano_roll import RollLayer
-from zapada.app.player.listening import ListeningMode
-from zapada.app.ui.live_text import Text, translate
-from zapada.app.work.notes_statistics import compute_statistics
-from zapada.app.viewers.sounding_notes import TRANSCRIBED_SOURCES
 from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
-from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
-from zapada.app.viewers.strings.tablature import TabNotes, build_tab_notes
-from zapada.app.ui.track_visuals import source_color
+from zapada.app.viewers.sounding_notes import TRANSCRIBED_SOURCES
 from zapada.app.viewers.strings.string_viewer import FAILED_STATUS, LOADING_STATUS, NO_NOTES_STATUS
-from zapada.app.work.view_state import (
-    STRING_VIEWERS,
-)
+from zapada.app.viewers.strings.tablature import TabNotes, build_tab_notes
 from zapada.app.viewers.viewer_catalog import (
-    DRUM_VIEWER, PIANO_VIEWER, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, VOICE_VIEWER,
-    find_instrument, is_main_part, tablature_instrument,
+    DRUM_VIEWER,
+    PIANO_VIEWER,
+    ROLL_VIEWER,
+    STAFF_VIEWER,
+    TABLATURE_VIEWER,
+    VOICE_VIEWER,
+    find_instrument,
+    is_main_part,
+    tablature_instrument,
 )
 from zapada.app.viewers.viewer_menus import part_color, part_name
+from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
+from zapada.app.work.notes_statistics import compute_statistics
+from zapada.app.work.view_state import STRING_VIEWERS
 from zapada.app.work.work_loader import WorkSources, load_work_sources
-from zapada.works.parts import Part, section_line_parts
-from zapada.transcription.hand_overrides import HandOverrideSet
-from zapada.score.score_reliability import REASON_TRANSCRIBED_AUDIO
 from zapada.audio.live_piano import build_piano_events
+from zapada.score.score_reliability import REASON_TRANSCRIBED_AUDIO
+from zapada.transcription.hand_overrides import HandOverrideSet
+from zapada.works import library
+from zapada.works.parts import Part, section_line_parts
 
 logger = logging.getLogger(__name__)
 

@@ -9,12 +9,12 @@ from unittest import mock
 
 import pytest
 from PySide6.QtCore import QSettings
+from test_background_loading import make_work
 
-from zapada.app.work import work_loader
 from zapada.app.i18n import install_language
 from zapada.app.main_window import MainWindow
 from zapada.app.settings import AppSettings
-from test_background_loading import make_work
+from zapada.app.work import work_loader
 
 
 @pytest.fixture(autouse=True)

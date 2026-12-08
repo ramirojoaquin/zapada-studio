@@ -7,9 +7,9 @@ from pathlib import Path
 from PySide6.QtCore import QCoreApplication, QObject, QProcess, Signal
 
 from zapada.app.tasks.error_messages import error_message
+from zapada.audio.soundfont import build_render_command, failure_code, normalize_peak
 from zapada.errors import CodedError
 from zapada.works.pipeline import SCORE_NOTE_SOURCES
-from zapada.audio.soundfont import build_render_command, failure_code, normalize_peak
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)

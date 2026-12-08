@@ -6,43 +6,53 @@ aparte van encima del video. Con el mouse sobre el video aparece un botón de pa
 from __future__ import annotations
 
 from PySide6.QtCore import QSize, Qt, Signal
-from PySide6.QtWidgets import (
-    QFrame, QSplitter,
-    QStackedWidget, QVBoxLayout, QWidget,
-)
+from PySide6.QtWidgets import QFrame, QSplitter, QStackedWidget, QVBoxLayout, QWidget
 
 from zapada.app.player.clock import PlaybackClock
-from zapada.app.ui.controls import (
-    RestorePartButton,
-)
-from zapada.app.viewers.piano.falling_roll import FallingRollWidget
-from zapada.app.viewers.winds.fingering_viewers import FingeringViewers
-from zapada.app.viewers.piano.floating_keyboard import (
-    FloatingKeyboard,
-)
-from zapada.app.viewers.piano.key_geometry import VideoRect, fit_video_rect
-from zapada.app.viewers.piano.keyboard import KeyboardWidget, OverlayKeyboard
+from zapada.app.player.mpv_video import MpvVideoWidget
+from zapada.app.ui.controls import RestorePartButton
+from zapada.app.viewers.drums.drum_viewer import DrumWidget
 from zapada.app.viewers.note_choice_options import NoteChoiceOptions
 from zapada.app.viewers.notes_modes import NotesModeOptions, NotesModes
-from zapada.app.work.notes_statistics import NotesStatisticsBar
+from zapada.app.viewers.piano.falling_roll import FallingRollWidget
+from zapada.app.viewers.piano.floating_keyboard import FloatingKeyboard
+from zapada.app.viewers.piano.key_geometry import VideoRect, fit_video_rect
+from zapada.app.viewers.piano.keyboard import KeyboardWidget, OverlayKeyboard
 from zapada.app.viewers.piano.piano_roll import PianoRollWidget
-from zapada.app.player.mpv_video import MpvVideoWidget
 from zapada.app.viewers.score.score_view import ScoreView
-from zapada.app.viewers.drums.drum_viewer import DrumWidget
-from zapada.app.viewers.song_viewer_options import DrumOptions, KaraokeOptions, StaffPitchOptions, VoiceOptions, ZoomOptions
+from zapada.app.viewers.song_viewer_options import (
+    DrumOptions,
+    KaraokeOptions,
+    StaffPitchOptions,
+    VoiceOptions,
+    ZoomOptions,
+)
 from zapada.app.viewers.strings.string_viewer_controls import StringViewers
 from zapada.app.viewers.strings.tablature import TablatureWidget
-from zapada.app.viewers.voice.voice_panel import VoicePanel
-from zapada.app.viewers.voice.karaoke import KaraokeWidget
-from zapada.app.work.view_state import (
-    DEFAULT_PARTS_VISIBLE, DEFAULT_ROLL_MODE,
-    DEFAULT_STAGE_SLOTS, NOTES_VIEWERS, STAGE_SIZE_COUNT, VIEWERS, StageSlot,
-)
 from zapada.app.viewers.viewer_catalog import (
-    DRUM_VIEWER, KARAOKE_VIEWER, PIANO_VIEWER, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, VOICE_VIEWER,
+    DRUM_VIEWER,
+    KARAOKE_VIEWER,
+    PIANO_VIEWER,
+    ROLL_VIEWER,
+    STAFF_VIEWER,
+    TABLATURE_VIEWER,
+    VOICE_VIEWER,
 )
-from zapada.app.work.video_frame import visual_palette, overlay_keyboard_band, VideoFrame, KeyboardStrip
-from zapada.app.work.stage_bars import SelectionBar, RollToolbar, ViewerBar, TablatureOptions
+from zapada.app.viewers.voice.karaoke import KaraokeWidget
+from zapada.app.viewers.voice.voice_panel import VoicePanel
+from zapada.app.viewers.winds.fingering_viewers import FingeringViewers
+from zapada.app.work.notes_statistics import NotesStatisticsBar
+from zapada.app.work.stage_bars import RollToolbar, SelectionBar, TablatureOptions, ViewerBar
+from zapada.app.work.video_frame import KeyboardStrip, VideoFrame, overlay_keyboard_band, visual_palette
+from zapada.app.work.view_state import (
+    DEFAULT_PARTS_VISIBLE,
+    DEFAULT_ROLL_MODE,
+    DEFAULT_STAGE_SLOTS,
+    NOTES_VIEWERS,
+    STAGE_SIZE_COUNT,
+    VIEWERS,
+    StageSlot,
+)
 
 # Partes del escenario que se muestran u ocultan: el video y, dentro del visor de piano, el teclado y las notas.
 STAGE_PARTS = ("video", "keyboard", "roll")

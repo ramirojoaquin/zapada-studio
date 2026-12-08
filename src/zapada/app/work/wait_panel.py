@@ -3,8 +3,8 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QComboBox, QFormLayout, QLabel, QVBoxLayout, QWidget
 
-from zapada.app.ui import theme
 from zapada.app.tasks.error_messages import error_text
+from zapada.app.ui import theme
 from zapada.app.ui.live_text import bind_call, bind_tooltip, on_language_change
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
 from zapada.app.work.panels import make_button, make_caption, make_label

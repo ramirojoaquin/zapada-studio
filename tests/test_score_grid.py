@@ -5,8 +5,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr"))
 
-from omr_tools.grid import (beat_position, choose_beat_divisions, estimate_fixed_beats, fit_beats_to_notes,
-                            measure_lengths, measure_starts, quantize_notes)
+from omr_tools.grid import (
+    beat_position,
+    choose_beat_divisions,
+    estimate_fixed_beats,
+    fit_beats_to_notes,
+    measure_lengths,
+    measure_starts,
+    quantize_notes,
+)
 
 STEADY_BEATS = [i * 0.5 for i in range(20)]
 

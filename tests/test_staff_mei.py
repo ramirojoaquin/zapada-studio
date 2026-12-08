@@ -7,7 +7,13 @@ import pytest
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
 from zapada.app.viewers.score import staff_mei
 from zapada.app.viewers.score.staff_mei import (
-    TRAILING_SPACE, StaffNote, build_staff_mei, crop_svg_width, is_treble_note, key_signature_text, render_staff,
+    TRAILING_SPACE,
+    StaffNote,
+    build_staff_mei,
+    crop_svg_width,
+    is_treble_note,
+    key_signature_text,
+    render_staff,
 )
 from zapada.score.harmony import find_key, read_chord
 

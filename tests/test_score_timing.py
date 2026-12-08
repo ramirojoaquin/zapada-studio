@@ -5,7 +5,13 @@ import mido
 import pytest
 
 from zapada.app.viewers.score.score_timing import (
-    QuarterClock, ScoreTiming, ScoreTimingError, TempoGrid, grid_clock, midi_clock, read_tempo_grid,
+    QuarterClock,
+    ScoreTiming,
+    ScoreTimingError,
+    TempoGrid,
+    grid_clock,
+    midi_clock,
+    read_tempo_grid,
 )
 
 TIMEMAP = [

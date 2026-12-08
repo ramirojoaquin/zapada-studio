@@ -12,9 +12,9 @@ from pathlib import Path
 import numpy
 import soundfile
 
+from zapada.audio.instrument_sounds import PIANO_SAMPLED_SOUND, sounds_dir
 from zapada.errors import CodedError, tail_lines
 from zapada.runtime import locations
-from zapada.audio.instrument_sounds import PIANO_SAMPLED_SOUND, sounds_dir
 
 PIANO_SFZ_ENV = "ZAPADA_PIANO_SFZ"
 SFIZZ_PROGRAM = "sfizz_render.exe" if sys.platform == "win32" else "sfizz_render"

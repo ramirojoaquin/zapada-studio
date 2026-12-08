@@ -8,12 +8,12 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QFileDialog
 
 from zapada.app import main_window
-from zapada.app.work import score_actions
-from zapada.app.tasks.jobs import JobStatus
-from zapada.app.work.score_actions import ScoreFormat
 from zapada.app.settings import AppSettings
-from zapada.app.work.stage_bars import RollToolbar
+from zapada.app.tasks.jobs import JobStatus
 from zapada.app.tasks.task_session import TaskRequest, TaskSession
+from zapada.app.work import score_actions
+from zapada.app.work.score_actions import ScoreFormat
+from zapada.app.work.stage_bars import RollToolbar
 from zapada.works.work import WorkPaths
 
 

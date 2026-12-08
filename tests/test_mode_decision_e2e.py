@@ -13,23 +13,29 @@ import pytest
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QMessageBox
+from test_instrument_modes_e2e import import_with_mode
 
-from zapada.app.library.mode_decision_dialog import PAGE_CHOOSING, PAGE_DETECTED
-
-from zapada.works import library, pipeline
 from zapada.app import main_window
-from zapada.app.work import work_loader
-from zapada.app.player.audio_preview import PREVIEW_SECONDS, centered_start
 from zapada.app.i18n import install_language
 from zapada.app.library.import_session import ModeQuestion
-from zapada.app.tasks.jobs import JobStatus
 from zapada.app.library.library_view import NewWorkDialog
+from zapada.app.library.mode_decision_dialog import PAGE_CHOOSING, PAGE_DETECTED
+from zapada.app.player.audio_preview import PREVIEW_SECONDS, centered_start
 from zapada.app.settings import AppSettings
+from zapada.app.tasks.jobs import JobStatus
+from zapada.app.work import work_loader
+from zapada.works import library, pipeline
 from zapada.works.modes import (
-    CHOSEN_BY_DETECTION, CHOSEN_BY_USER, MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice, read_mode,
+    CHOSEN_BY_DETECTION,
+    CHOSEN_BY_USER,
+    MODE_BAND,
+    MODE_DETECT,
+    MODE_ORCHESTRA,
+    MODE_PIANO_SOLO,
+    ModeChoice,
+    read_mode,
 )
 from zapada.works.work import WorkPaths
-from test_instrument_modes_e2e import import_with_mode
 
 AUDIO_SECONDS = 30.0
 SAMPLE_RATE = 22050

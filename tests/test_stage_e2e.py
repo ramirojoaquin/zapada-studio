@@ -15,18 +15,19 @@ import sys
 from pathlib import Path
 
 import pytest
+from mix_player_double import FakeMixPlayer
 from PySide6.QtCore import QPoint, QSettings, Qt
 from PySide6.QtGui import QContextMenuEvent, QIcon
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 
-from mix_player_double import FakeMixPlayer
-from zapada.app.tasks import jobs as jobs_module
 from zapada.app import main_window
-from zapada.app.work import work_loader, work_view as work_view_module
 from zapada.app.i18n import install_language
-from zapada.app.tasks.jobs import JobStatus
 from zapada.app.settings import AppSettings
+from zapada.app.tasks import jobs as jobs_module
+from zapada.app.tasks.jobs import JobStatus
+from zapada.app.work import work_loader
+from zapada.app.work import work_view as work_view_module
 from zapada.app.work.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 from zapada.app.work.work_view import WorkView
 from zapada.instruments.catalog import load_catalog
@@ -363,6 +364,7 @@ def test_un_aviso_largo_pasa_a_su_linea_entero_sin_ensanchar_la_barra(qtbot):
     su aviso pedía 1549 px y la ventana con la barra lateral abierta no bajaba de 1918 px. Después se recortaba con
     elipsis; ahora va en la fila si entra y, si no, en su propia línea debajo de los controles, entero."""
     from layout_checks import find_cut_texts
+
     from zapada.app.work.stage import ViewerPane
     pane = ViewerPane("roll", QWidget())
     qtbot.addWidget(pane)

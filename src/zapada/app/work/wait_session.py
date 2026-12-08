@@ -8,11 +8,11 @@ from collections.abc import Callable
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
-from zapada.app.viewers.piano.keyboard import FEEDBACK_CORRECT, FEEDBACK_WRONG, HandNoteIndex
 from zapada.app.player.controller import PlayerController
+from zapada.app.viewers.piano.keyboard import FEEDBACK_CORRECT, FEEDBACK_WRONG, HandNoteIndex
 from zapada.app.work.wait_mode import AccompanimentScheduler, HandChoice, PressKind, Stats, WaitTracker, build_chords
-from zapada.errors import CodedError, ErrorInfo
 from zapada.audio.midi_io import AUTO_PORT, NO_PORT, MidiBackend, MidiIO, NoteEvent, RtMidiBackend
+from zapada.errors import CodedError, ErrorInfo
 
 PORT_POLL_INTERVAL_MS = 1500
 FEEDBACK_INTERVAL_MS = 50

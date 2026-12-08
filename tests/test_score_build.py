@@ -9,8 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr
 music21 = pytest.importorskip("music21")
 
 from omr_tools.build_score import build_score, chords_for_hand, detect_key, spell_pitch
-from omr_tools.grid import (QuantizedNote, fit_beats_to_notes, measure_lengths, measure_starts,
-                            quantize_notes)
+from omr_tools.grid import QuantizedNote, fit_beats_to_notes, measure_lengths, measure_starts, quantize_notes
+
 from zapada.transcription.hands import split_hands
 
 FIXTURE = Path(__file__).parent / "fixtures" / "score_work"
@@ -71,6 +71,7 @@ def test_note_count_is_preserved_for_single_note_hands():
 
 def test_triplet_pieces_are_cut_at_beats():
     from fractions import Fraction
+
     from omr_tools.build_score import _writable_segments
     assert _writable_segments(Fraction(5, 3), Fraction(7, 3)) == [(Fraction(5, 3), Fraction(2)), (Fraction(2), Fraction(7, 3))]
     assert _writable_segments(Fraction(0), Fraction(2, 3)) == [(Fraction(0), Fraction(2, 3))]

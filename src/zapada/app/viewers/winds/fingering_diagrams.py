@@ -17,12 +17,22 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QFontMetricsF, QPainter, QPainterPath, QPen
 
 from zapada.app.ui import theme
-from zapada.app.viewers.winds.fingering_lines import (
-    BANDONEON_VIEWER, BUTTON_ACCORDION_VIEWER, HARMONICA_VIEWER, PITCH_CONCERT, SLIDE_VIEWER, VALVES_VIEWER,
-    WOODWIND_VIEWER, BandoneonStep, BrassStep, ButtonAccordionStep, HarmonicaStep, WoodwindStep,
-)
-from zapada.app.ui.live_text import translate
 from zapada.app.ui.data_names import instrument_name
+from zapada.app.ui.live_text import translate
+from zapada.app.viewers.winds.fingering_lines import (
+    BANDONEON_VIEWER,
+    BUTTON_ACCORDION_VIEWER,
+    HARMONICA_VIEWER,
+    PITCH_CONCERT,
+    SLIDE_VIEWER,
+    VALVES_VIEWER,
+    WOODWIND_VIEWER,
+    BandoneonStep,
+    BrassStep,
+    ButtonAccordionStep,
+    HarmonicaStep,
+    WoodwindStep,
+)
 from zapada.instruments import bandoneon, button_accordion
 from zapada.instruments.bandoneon import DIRECTION_OPEN
 from zapada.instruments.brass import BrassFingering

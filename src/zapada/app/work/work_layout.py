@@ -5,9 +5,7 @@ from __future__ import annotations
 import logging
 
 from PySide6.QtCore import QPoint, QRect, Qt
-from PySide6.QtWidgets import (
-    QGraphicsOpacityEffect, QWidget,
-)
+from PySide6.QtWidgets import QGraphicsOpacityEffect, QWidget
 
 from zapada.app.mixer.mixer_dock import DEFAULT_MIXER_HEIGHT
 from zapada.app.settings import FULLSCREEN_KEYBOARD_CHOICES, FULLSCREEN_KEYBOARD_LABELS, settings_label

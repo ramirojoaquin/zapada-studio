@@ -11,8 +11,8 @@ mano y el cambio de cuerda. Una cuerda al aire no mueve la mano, así que no cue
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 from zapada.instruments.viterbi import cheapest_path
 

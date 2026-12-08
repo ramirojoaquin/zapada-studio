@@ -22,8 +22,8 @@ import yaml
 from zapada.runtime import device as zapada_device
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from vendor_msst.bs_roformer import BSRoformer
 from mega_others import FADE_RATIO, PASS_SIZE, windowing_array
+from vendor_msst.bs_roformer import BSRoformer
 
 MASK_PREFIX = "mask_estimators."
 

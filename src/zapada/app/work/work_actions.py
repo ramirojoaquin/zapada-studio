@@ -5,27 +5,26 @@ from __future__ import annotations
 import logging
 from dataclasses import asdict, replace
 
-from PySide6.QtWidgets import (
-    QInputDialog, QMessageBox,
-)
+from PySide6.QtWidgets import QInputDialog, QMessageBox
 
-from zapada.works import library, pipeline
-from zapada.app.tasks.error_messages import exception_text
 from zapada.app.dialogs.export_dialog import ExportContext, ExportDialog, video_job_label
-from zapada.errors import CodedError
-from zapada.app.tasks.jobs import JobStatus
-from zapada.app.viewers.piano.keyboard import HandNoteIndex
-from zapada.app.tasks.pipeline_view import ask_score_file
 from zapada.app.player.listening import ListeningMode
+from zapada.app.tasks.error_messages import exception_text
+from zapada.app.tasks.jobs import JobStatus
+from zapada.app.tasks.pipeline_view import ask_score_file
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.note_index import build_note_arrays
+from zapada.app.viewers.piano.keyboard import HandNoteIndex
 from zapada.app.work.score_actions import ScoreFormat
 from zapada.app.work.work_loader import assign_hands
+from zapada.errors import CodedError
 from zapada.lyrics.document import read_fixed_language, read_lyrics_language
-from zapada.works.media import MediaKind
 from zapada.score.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report, tempo_bpm
-from zapada.works.video_export import background_video_path, build_arguments as export_arguments
+from zapada.works import library, pipeline
+from zapada.works.media import MediaKind
 from zapada.works.pipeline import EXPORT_VIDEO_STAGE, read_work_document
+from zapada.works.video_export import background_video_path
+from zapada.works.video_export import build_arguments as export_arguments
 
 logger = logging.getLogger(__name__)
 

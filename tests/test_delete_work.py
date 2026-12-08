@@ -7,13 +7,13 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QLabel, QMessageBox
 
-from zapada.works import library
-from zapada.app.library import library_view
 from zapada.app import main_window
 from zapada.app.i18n import install_language
-from zapada.app.tasks.jobs import JobQueue
+from zapada.app.library import library_view
 from zapada.app.library.library_view import LibraryView
 from zapada.app.settings import AppSettings, work_key
+from zapada.app.tasks.jobs import JobQueue
+from zapada.works import library
 
 
 def crear_obra(base: Path, nombre: str, proxy: Path | None = None, extra: str | None = None) -> Path:

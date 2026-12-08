@@ -18,8 +18,8 @@ import tempfile
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from zapada.runtime import engines, locations
 from zapada.errors import CodedError, run_cli
+from zapada.runtime import engines, locations
 from zapada.runtime.model_downloads import ModelFile, download_model_file, file_sha256
 
 DOWNLOAD_CONNECTIONS = 16

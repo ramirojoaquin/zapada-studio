@@ -13,11 +13,21 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QComboBox
-
 from test_stage_e2e import (  # noqa: F401 (fixtures de la ventana)
-    BASS_NOTES, HEADER, bar, click, click_in_popup, click_menu_action, english, make_band_work, open_part_menu,
-    open_work_in_part, process_pool, window,
+    BASS_NOTES,
+    HEADER,
+    bar,
+    click,
+    click_in_popup,
+    click_menu_action,
+    english,
+    make_band_work,
+    open_part_menu,
+    open_work_in_part,
+    process_pool,
+    window,
 )
+
 from zapada.app.work.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 from zapada.instruments.catalog import load_catalog
 from zapada.transcription.notes_io import write_notes_file

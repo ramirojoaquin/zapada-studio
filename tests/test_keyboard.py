@@ -1,18 +1,27 @@
 """KeyboardWidget: teclas encendidas por mano, desvanecimiento, pedal, clics y edición de la alineación."""
 import pytest
+from gpu_raster import render_scene
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 
-from gpu_raster import render_scene
 from zapada.app.player.clock import PlaybackClock
+from zapada.app.viewers.note_index import NoteIndex
 from zapada.app.viewers.piano.key_geometry import KeyGeometry, ManualAlignment, VideoRect
 from zapada.app.viewers.piano.keyboard import (
-    HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN, RELEASE_SECONDS, HandNoteIndex, KeyboardWidget, OverlayKeyboard,
-    VisualPalette, mask_channel, pitch_name, velocity_strength,
+    HAND_LEFT,
+    HAND_RIGHT,
+    HAND_UNKNOWN,
+    RELEASE_SECONDS,
+    HandNoteIndex,
+    KeyboardWidget,
+    OverlayKeyboard,
+    VisualPalette,
+    mask_channel,
+    pitch_name,
+    velocity_strength,
 )
-from zapada.app.viewers.note_index import NoteIndex
 
 # Teclado de un video de 1920 px: centro de La0 en 3,4 px y paso de 37,35 px por tecla blanca.
 MANUAL = ManualAlignment(-15.275 / 1920, (-15.275 + 52 * 37.35) / 1920)

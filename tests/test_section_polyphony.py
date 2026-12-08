@@ -4,8 +4,15 @@ import numpy as np
 import pytest
 
 from zapada.instruments.catalog import load_catalog
-from zapada.transcription.section_polyphony import (MIN_ACTIVE_FRAMES, SECTION_POLYPHONY, drop_high_overtones, frame_levels,
-                                      frame_voices, is_section, measure_polyphony)
+from zapada.transcription.section_polyphony import (
+    MIN_ACTIVE_FRAMES,
+    SECTION_POLYPHONY,
+    drop_high_overtones,
+    frame_levels,
+    frame_voices,
+    is_section,
+    measure_polyphony,
+)
 from zapada.transcription.track_notes import can_be_section, section_mode
 
 FRAMES = 200

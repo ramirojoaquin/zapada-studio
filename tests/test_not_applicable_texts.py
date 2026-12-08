@@ -1,7 +1,7 @@
 import pytest
 
-from zapada.works import pipeline
 from zapada.app.tasks.pipeline_view import not_applicable_texts
+from zapada.works import pipeline
 
 REASONS = sorted(value for name, value in vars(pipeline).items() if name.startswith("REASON_"))
 

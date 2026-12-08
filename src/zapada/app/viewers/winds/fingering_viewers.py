@@ -23,29 +23,60 @@ from PySide6.QtCore import QLocale, QObject, QRectF, QSize, Signal
 from PySide6.QtGui import QColor, QImage, QMouseEvent, QPainter, QWheelEvent
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QSizePolicy, QWidget
 
-from zapada.app.ui import theme
 from zapada.app.player.clock import PlaybackClock
-from zapada.app.ui.data_names import instrument_name, relabel_combo
+from zapada.app.ui import theme
 from zapada.app.ui.controls import ChipButton, FittedComboBox, SegmentedControl
-from zapada.app.viewers.winds.approach_rings import ApproachRings, RingTargets
-from zapada.app.viewers.winds.button_tablature import build_lane_notes, build_ring_targets
-from zapada.app.viewers.winds.fingering_diagrams import (
-    PanelContext, button_places, harmonica_text, paint_panel, valves_text,
-)
-from zapada.app.viewers.winds.fingering_lines import (
-    BANDONEON_VIEWER, BUTTON_ACCORDION_VIEWER, BUTTON_VIEWERS, FINGERING_VIEWERS, HARMONICA_VIEWER, OPTION_INSTRUMENT,
-    OPTION_KEY, OPTION_PITCH, OPTION_RINGS, OPTION_ROWS, OPTION_SYSTEM, PITCH_CONCERT, PITCH_MODES, PITCH_WRITTEN,
-    RINGS_ON, SLIDE_VIEWER, VALVES_VIEWER, WOODWIND_VIEWER, BandoneonStep, BrassStep, ButtonAccordionStep,
-    FingeringLine, WoodwindStep, build_bandoneon_line, build_brass_line, build_button_accordion_line,
-    build_harmonica_line, build_woodwind_line, resolve_instrument, sounding_melody, suggest_key, viewer_instruments,
-)
+from zapada.app.ui.data_names import instrument_name, relabel_combo
 from zapada.app.ui.gpu import LAYER_FORMAT, QuadBatch, RhiCanvas
 from zapada.app.ui.live_text import bind_call, bind_tooltip, on_language_change, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.work.view_state import NOTES_OPTION
 from zapada.app.viewers.roll_lane import FALLING, RollLane, RollNotes, build_roll_lane_notes, line_shades
 from zapada.app.viewers.time_lane import ChipLane, LaneNotes, LaneRow, TimeLane
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
+from zapada.app.viewers.winds.approach_rings import ApproachRings, RingTargets
+from zapada.app.viewers.winds.button_tablature import build_lane_notes, build_ring_targets
+from zapada.app.viewers.winds.fingering_diagrams import (
+    PanelContext,
+    button_places,
+    harmonica_text,
+    paint_panel,
+    valves_text,
+)
+from zapada.app.viewers.winds.fingering_lines import (
+    BANDONEON_VIEWER,
+    BUTTON_ACCORDION_VIEWER,
+    BUTTON_VIEWERS,
+    FINGERING_VIEWERS,
+    HARMONICA_VIEWER,
+    OPTION_INSTRUMENT,
+    OPTION_KEY,
+    OPTION_PITCH,
+    OPTION_RINGS,
+    OPTION_ROWS,
+    OPTION_SYSTEM,
+    PITCH_CONCERT,
+    PITCH_MODES,
+    PITCH_WRITTEN,
+    RINGS_ON,
+    SLIDE_VIEWER,
+    VALVES_VIEWER,
+    WOODWIND_VIEWER,
+    BandoneonStep,
+    BrassStep,
+    ButtonAccordionStep,
+    FingeringLine,
+    WoodwindStep,
+    build_bandoneon_line,
+    build_brass_line,
+    build_button_accordion_line,
+    build_harmonica_line,
+    build_woodwind_line,
+    resolve_instrument,
+    sounding_melody,
+    suggest_key,
+    viewer_instruments,
+)
+from zapada.app.work.view_state import NOTES_OPTION
 from zapada.instruments import button_accordion
 from zapada.instruments.harmonica import KEY_NAMES
 from zapada.instruments.notes import format_note

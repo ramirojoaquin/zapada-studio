@@ -5,17 +5,30 @@ from __future__ import annotations
 from PySide6.QtCore import QEvent, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
-    QAbstractButton, QButtonGroup, QComboBox, QFrame, QHBoxLayout, QLabel, QSizePolicy, QSlider, QToolButton,
-    QToolTip, QWidget,
+    QAbstractButton,
+    QButtonGroup,
+    QComboBox,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QSizePolicy,
+    QSlider,
+    QToolButton,
+    QToolTip,
+    QWidget,
 )
 
+from zapada.app.player.controller import (
+    DEFAULT_SPEED_PERCENT,
+    DEFAULT_VOLUME_PERCENT,
+    MAX_SPEED_PERCENT,
+    MIN_SPEED_PERCENT,
+    SPEED_STEP_PERCENT,
+)
+from zapada.app.shortcuts import SHORTCUTS_BY_ID, display_keys
 from zapada.app.ui import theme
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_text, bind_tooltip, resolve_text, translate
-from zapada.app.player.controller import (
-    DEFAULT_SPEED_PERCENT, DEFAULT_VOLUME_PERCENT, MAX_SPEED_PERCENT, MIN_SPEED_PERCENT, SPEED_STEP_PERCENT,
-)
-from zapada.app.shortcuts import SHORTCUTS_BY_ID, display_keys
 
 SPEED_SLIDER_WIDTH = 120
 SPEED_SLIDER_COMPACT_WIDTH = 72

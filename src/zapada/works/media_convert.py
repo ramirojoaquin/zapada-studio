@@ -10,9 +10,9 @@ import threading
 from collections.abc import Callable
 from pathlib import Path
 
-from zapada.works import library
 from zapada.errors import CodedError, tail_lines
 from zapada.progress import ProgressReporter
+from zapada.works import library
 
 logger = logging.getLogger(__name__)
 

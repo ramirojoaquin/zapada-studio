@@ -19,13 +19,13 @@ import time
 from pathlib import Path
 
 import torch
-
 from note_events import ENGINE, ENGINE_VERSION, MODEL_ID, find_events
 from yourmt3_model import load_model, read_audio, slice_segments, transcribe_segments
-from zapada.runtime.device import select_device
+
 from zapada.errors import run_cli
-from zapada.runtime.model_downloads import ensure_model_files, load_models, models_directory
 from zapada.progress import ProgressReporter
+from zapada.runtime.device import select_device
+from zapada.runtime.model_downloads import ensure_model_files, load_models, models_directory
 
 
 def download_weights(reporter: ProgressReporter) -> Path:

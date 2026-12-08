@@ -10,18 +10,29 @@ from PySide6.QtWidgets import QWidget
 
 from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui.gpu import QuadBatch, TextAtlas, new_layer, premultiplied
-from zapada.app.viewers.piano.key_geometry import KeyGeometry
-from zapada.app.work.hand_editing import (
-    BAND_BORDER_ALPHA, BAND_FILL_ALPHA, HALO_ALPHA, HALO_MARGIN, HandEditor, PointerGesture, halo_rects, lighten,
-    rect_at_point, rects_in_box,
-)
-from zapada.app.viewers.piano.keyboard import HAND_UNKNOWN, VisualScene, VisualWidget, tr
-from zapada.app.viewers.viewer_engine import OffscreenSurface
 from zapada.app.ui.live_text import bind_tooltip
 from zapada.app.viewers.note_index import HIGHEST_PITCH, LOWEST_PITCH, VisibleNotes, transposed_key_index
+from zapada.app.viewers.piano.key_geometry import KeyGeometry
+from zapada.app.viewers.piano.keyboard import HAND_UNKNOWN, VisualScene, VisualWidget, tr
 from zapada.app.viewers.piano.spectrogram import SpectrogramTiles, bin_columns, falling_tiles, key_centers
+from zapada.app.viewers.viewer_engine import OffscreenSurface
+from zapada.app.work.hand_editing import (
+    BAND_BORDER_ALPHA,
+    BAND_FILL_ALPHA,
+    HALO_ALPHA,
+    HALO_MARGIN,
+    HandEditor,
+    PointerGesture,
+    halo_rects,
+    lighten,
+    rect_at_point,
+    rects_in_box,
+)
 from zapada.app.work.view_state import (
-    DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_NOTES_VISIBLE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT, clamp_lookahead,
+    DEFAULT_LOOKAHEAD_SECONDS,
+    DEFAULT_NOTES_VISIBLE,
+    DEFAULT_SPECTROGRAM_OPACITY_PERCENT,
+    clamp_lookahead,
 )
 
 LOOKAHEAD_WHEEL_FACTOR = 1.15

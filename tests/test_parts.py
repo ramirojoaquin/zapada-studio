@@ -3,9 +3,10 @@ import json
 from pathlib import Path
 
 from curated_work import write_curation
-from zapada.works.parts import MIX_PART, available_parts
+
 from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
 from zapada.transcription.track_notes import record_track
+from zapada.works.parts import MIX_PART, available_parts
 from zapada.works.work import WorkPaths
 
 BAND = {"vocals": -20.0, "lead_vocals": -22.0, "backing_vocals": -26.0, "drums": -20.0, "kick": -21.0,

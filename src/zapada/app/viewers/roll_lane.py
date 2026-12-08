@@ -17,8 +17,8 @@ from PySide6.QtGui import QColor, QFont
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, QuadRenderer, TextAtlas, clip_rects, premultiplied, snap_rects
-from zapada.app.viewers.piano.key_geometry import UNIT_LAYOUT
 from zapada.app.viewers.note_index import HIGHEST_PITCH, LOWEST_PITCH, VisibleNotes, is_black_key
+from zapada.app.viewers.piano.key_geometry import UNIT_LAYOUT
 from zapada.app.viewers.piano.piano_roll import PLAYHEAD_FRACTION, build_roll_notes, velocity_alpha, window_bounds
 from zapada.app.work.view_state import ROLL_MODES
 

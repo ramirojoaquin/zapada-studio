@@ -11,8 +11,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 import soundfile
-
 from mix_work import RATE, make_mix_work
+
 from zapada.audio import mix_proxy
 from zapada.audio.mix_proxy import build_arguments, proxy_key, render_proxy
 from zapada.progress import PREFIX, ProgressReporter

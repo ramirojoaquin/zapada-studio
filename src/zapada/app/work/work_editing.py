@@ -4,17 +4,15 @@ from __future__ import annotations
 
 import logging
 
-from PySide6.QtWidgets import (
-    QInputDialog, QMenu,
-)
+from PySide6.QtWidgets import QInputDialog, QMenu
 
-from zapada.app.tasks.error_messages import error_text
-from zapada.errors import ErrorInfo
-from zapada.app.work.hand_editing import HandEditor
-from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT
-from zapada.app.ui.live_text import bind_text, translate
 from zapada.app.player.transport import format_precise_time
+from zapada.app.tasks.error_messages import error_text
+from zapada.app.ui.live_text import bind_text, translate
+from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT
+from zapada.app.work.hand_editing import HandEditor
 from zapada.app.work.undo_order import UndoOrder
+from zapada.errors import ErrorInfo
 
 logger = logging.getLogger(__name__)
 

@@ -9,13 +9,13 @@ import pytest
 from PySide6.QtCore import QPoint, QPointF, QSettings, Qt
 from PySide6.QtTest import QTest
 
-from zapada.app.work import work_loader
-from zapada.app.work.hand_editing import HandEditor
 from zapada.app.i18n import install_language
-from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT, HandNoteIndex
-from zapada.app.viewers.note_index import build_note_arrays
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS_BY_ID
+from zapada.app.viewers.note_index import build_note_arrays
+from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT, HandNoteIndex
+from zapada.app.work import work_loader
+from zapada.app.work.hand_editing import HandEditor
 from zapada.transcription.hand_overrides import HandOverrideSet
 from zapada.transcription.notes_io import hands_file_for, read_hand_overrides, read_midi_file, write_notes_file
 
@@ -214,8 +214,8 @@ def test_menu_contextual_y_el_mid_usa_las_manos_corregidas(qtbot, view, tmp_path
 
 
 def test_esc_con_la_ventana_limpia_la_seleccion_sin_pantalla_completa(qtbot, tmp_path, monkeypatch):
-    from zapada.works import library
     from zapada.app import main_window
+    from zapada.works import library
 
     monkeypatch.setattr(library, "find_works", lambda: [])
     settings = AppSettings(QSettings(str(tmp_path / "ventana.ini"), QSettings.Format.IniFormat))

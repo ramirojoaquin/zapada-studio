@@ -19,6 +19,7 @@ el motor de visores (F10).
 """
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -26,16 +27,15 @@ from PySide6.QtCore import QCoreApplication, QRectF
 from PySide6.QtGui import QColor, QFont, QMouseEvent, QPainter
 from PySide6.QtWidgets import QWidget
 
-from zapada.app.ui import theme
 from zapada.app.player.clock import PlaybackClock
-from zapada.app.viewers.drums.drum_kit import KIT_HEIGHT, KIT_WIDTH, kit_key, kit_state, paint_kit
+from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, TextAtlas, new_layer, premultiplied
+from zapada.app.viewers.drums.drum_kit import KIT_HEIGHT, KIT_WIDTH, kit_key, kit_state, paint_kit
 from zapada.app.viewers.piano.piano_roll import PLAYHEAD_FRACTION
 from zapada.app.viewers.roll_lane import FALLING
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.viewer_engine import OffscreenSurface
 from zapada.instruments.percussion import LANES, piece_for_gm_note
-import itertools
 
 # De arriba abajo, como se leen en una partitura de batería (los platillos arriba, el bombo abajo).
 DRUM_LANES = ("crash", "ride", "hihat", "toms", "snare", "kick")

@@ -16,9 +16,9 @@ from statistics import median
 
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
+from zapada.transcription.track_notes import DRUM_KIT, transcription_family
 from zapada.works.parts import MIX_PART, REASON_SILENT, available_parts
 from zapada.works.pipeline import NOTE_SOURCE_ORDER, score_source
-from zapada.transcription.track_notes import DRUM_KIT, transcription_family
 from zapada.works.work import WorkPaths
 
 SCORE_FAMILY_ORDER = ("woodwind", "brass", "percussion", "voice", "keyboard", "plucked", "bass", "bowed", "generic")

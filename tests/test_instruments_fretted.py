@@ -2,7 +2,14 @@
 import pytest
 
 from zapada.instruments.catalog import load_catalog
-from zapada.instruments.fretted import StringPosition, assign_frets, candidate_positions, event_fingers, finger_for, hand_positions
+from zapada.instruments.fretted import (
+    StringPosition,
+    assign_frets,
+    candidate_positions,
+    event_fingers,
+    finger_for,
+    hand_positions,
+)
 from zapada.instruments.notes import parse_note
 
 STANDARD = load_catalog().get("guitar").strings  # E2 A2 D3 G3 B3 E4

@@ -15,14 +15,21 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QObject, Signal
 
-from zapada.works import pipeline
 from zapada.app.tasks.jobs import (
-    FINISHED_STEP_STATUSES, Job, JobQueue, JobStatus, StepStatus, ThroughputWindow, dependent_stages, elapsed_of,
+    FINISHED_STEP_STATUSES,
+    Job,
+    JobQueue,
+    JobStatus,
+    StepStatus,
+    ThroughputWindow,
+    dependent_stages,
+    elapsed_of,
 )
-from zapada.app.ui.live_text import Text, resolve_text
 from zapada.app.tasks.step_groups import StepGroup, job_groups
 from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, stage_row_label
+from zapada.app.ui.live_text import Text, resolve_text
 from zapada.errors import NO_ERROR, CodedError, ErrorInfo
+from zapada.works import pipeline
 
 if TYPE_CHECKING:
     from zapada.app.tasks.pipeline_runner import PipelineRunner

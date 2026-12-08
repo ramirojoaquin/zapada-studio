@@ -7,66 +7,77 @@ from functools import partial
 from pathlib import Path
 
 from PySide6.QtCore import QEasingCurve, QObject, QPropertyAnimation, Qt, QTimer, Signal
-from PySide6.QtWidgets import (
-    QApplication, QGraphicsOpacityEffect, QHBoxLayout, QSplitter, QVBoxLayout, QWidget,
-)
+from PySide6.QtWidgets import QApplication, QGraphicsOpacityEffect, QHBoxLayout, QSplitter, QVBoxLayout, QWidget
 
-from zapada.works import library
-from zapada.app.ui import theme
-from zapada.app.tasks.error_messages import exception_text
 from zapada.app.dialogs.export_dialog import ExportDialog
 from zapada.app.library.import_quality import read_quality
-from zapada.app.tasks.jobs import JobQueue
-from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT, HandNoteIndex
-from zapada.app.player.clock import PlaybackClock
-from zapada.app.player.live_piano import LivePiano
-from zapada.app.work.markers_store import MarkersDocument
-from zapada.app.player.midi_render import MidiRenderer
-from zapada.app.player.part_render import PartRenderer
 from zapada.app.mixer.mix_view import MixPlayer, MixSection
 from zapada.app.mixer.multitrack_section import MultitrackSection
-from zapada.app.work.wait_panel import WaitPanel
-from zapada.app.work.wait_session import MidiService, WaitSession
-from zapada.app.work.panels import AudioPanel, LoopsPanel, MarkersPanel, PracticePanel, WorkActionsPanel
-from zapada.app.tasks.pipeline_runner import PipelineRunner
-from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.player.clock import PlaybackClock
 from zapada.app.player.controller import DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, PlayerController
 from zapada.app.player.listening import ListeningMode
+from zapada.app.player.live_piano import LivePiano
+from zapada.app.player.midi_render import MidiRenderer
 from zapada.app.player.mpv_video import MpvVideoWidget
+from zapada.app.player.part_render import PartRenderer
+from zapada.app.player.transport import TransportBar
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, translated
-from zapada.app.ui.live_text import translate
-from zapada.app.work.sidebar import Sidebar
+from zapada.app.tasks.error_messages import exception_text
+from zapada.app.tasks.jobs import JobQueue
+from zapada.app.tasks.pipeline_runner import PipelineRunner
+from zapada.app.ui import theme
+from zapada.app.ui.live_text import on_language_change, translate
+from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.ui.workers import LatestTask
+from zapada.app.viewers.note_choice_options import NoteChoiceController
+from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT, HandNoteIndex
 from zapada.app.viewers.song_viewers import SongViewers
 from zapada.app.viewers.sounding_notes import TRANSCRIBED_SOURCES
-from zapada.app.work.video_frame import KEYBOARD_MODES
-from zapada.app.work.stage import PIANO_PARTS, STAGE_PARTS, Stage
-from zapada.app.work.stage_slots import StageSlots
-from zapada.app.viewers.note_choice_options import NoteChoiceController
-from zapada.app.work.score_actions import ScoreActions
-from zapada.app.player.transport import TransportBar
-from zapada.app.work.view_state import (
-    DEFAULT_PARTS_VISIBLE, NOTES_OWN, ROLL_MODES, VIEW_FILE_NAME, VOICE_MODES, ViewSettings, ViewStateError,
-    clamp_lookahead, merge_viewer_options, read_view_file, write_view_file,
-)
 from zapada.app.viewers.viewer_catalog import (
-    KARAOKE_VIEWER, PIANO_VIEWER, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, find_instrument,
+    KARAOKE_VIEWER,
+    PIANO_VIEWER,
+    ROLL_VIEWER,
+    STAFF_VIEWER,
+    TABLATURE_VIEWER,
+    find_instrument,
 )
 from zapada.app.viewers.viewer_menus import part_name
-from zapada.app.ui.live_text import on_language_change
-from zapada.app.ui.workers import LatestTask
-from zapada.works.media import MediaKind
-from zapada.works.parts import MIX_PART
+from zapada.app.work.markers_store import MarkersDocument
+from zapada.app.work.panels import AudioPanel, LoopsPanel, MarkersPanel, PracticePanel, WorkActionsPanel
+from zapada.app.work.score_actions import ScoreActions
+from zapada.app.work.sidebar import Sidebar
+from zapada.app.work.stage import PIANO_PARTS, STAGE_PARTS, Stage
+from zapada.app.work.stage_slots import StageSlots
+from zapada.app.work.video_frame import KEYBOARD_MODES
+from zapada.app.work.view_state import (
+    DEFAULT_PARTS_VISIBLE,
+    NOTES_OWN,
+    ROLL_MODES,
+    VIEW_FILE_NAME,
+    VOICE_MODES,
+    ViewSettings,
+    ViewStateError,
+    clamp_lookahead,
+    merge_viewer_options,
+    read_view_file,
+    write_view_file,
+)
+from zapada.app.work.wait_panel import WaitPanel
+from zapada.app.work.wait_session import MidiService, WaitSession
+from zapada.app.work.work_actions import WorkActionsMixin
+from zapada.app.work.work_editing import HANDS_HISTORY, MIX_HISTORY, WorkEditingMixin
+from zapada.app.work.work_layout import WorkLayoutMixin
+from zapada.app.work.work_listening import ListeningMixin
+from zapada.app.work.work_sources import LoadedSource, NoteSourcesMixin
+from zapada.audio.live_piano import PianoEvents
 from zapada.audio.mix_state import MixPreset
 from zapada.score.harmony import Key, find_key
 from zapada.score.score_reliability import find_unreliable_reason
-from zapada.audio.live_piano import PianoEvents
+from zapada.works import library
+from zapada.works.media import MediaKind
+from zapada.works.parts import MIX_PART
 from zapada.works.work import WorkPaths, load_work
-from zapada.app.work.work_editing import HANDS_HISTORY, MIX_HISTORY, WorkEditingMixin
-from zapada.app.work.work_layout import WorkLayoutMixin
-from zapada.app.work.work_sources import LoadedSource, NoteSourcesMixin
-from zapada.app.work.work_listening import ListeningMixin
-from zapada.app.work.work_actions import WorkActionsMixin
 
 logger = logging.getLogger(__name__)
 NOTES_MODE_ACTIONS = {"own": NOTES_OWN, "scroll": ROLL_MODES[0], "falling": ROLL_MODES[1]}

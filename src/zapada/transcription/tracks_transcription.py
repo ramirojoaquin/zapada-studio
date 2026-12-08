@@ -24,15 +24,21 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
-from zapada.runtime import engines
 from zapada.errors import CodedError, ErrorInfo, run_cli
+from zapada.progress import PlannedStep, ProgressReporter, parse_line
+from zapada.runtime import engines
+from zapada.separation.stems import OTHERS_STEM, PIANO_STEM
+from zapada.transcription.track_notes import (
+    DRUM_HITS,
+    TRANSKUN,
+    is_curated_unit,
+    track_midi_file,
+    track_notes_file,
+    transcription_engine,
+)
+from zapada.transcription.track_transcription import build_plan, find_instrument, transcribe_track
 from zapada.works.parts import MIX_PART, Part, available_parts
 from zapada.works.pipeline import PIANO_STEM_SOURCE, TRACKS_TRANSCRIPTION_STAGE
-from zapada.progress import PlannedStep, ProgressReporter, parse_line
-from zapada.separation.stems import OTHERS_STEM, PIANO_STEM
-from zapada.transcription.track_notes import (DRUM_HITS, TRANSKUN, is_curated_unit, track_midi_file, track_notes_file,
-                                transcription_engine)
-from zapada.transcription.track_transcription import build_plan, find_instrument, transcribe_track
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)

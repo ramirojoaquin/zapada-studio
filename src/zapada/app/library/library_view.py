@@ -8,28 +8,65 @@ import weakref
 from pathlib import Path
 
 from PySide6.QtCore import (
-    QAbstractListModel, QCoreApplication, QModelIndex, QPoint, QProcess, QRect, QRectF, QSize, Qt, QUrl, Signal,
+    QAbstractListModel,
+    QCoreApplication,
+    QModelIndex,
+    QPoint,
+    QProcess,
+    QRect,
+    QRectF,
+    QSize,
+    Qt,
+    QUrl,
+    Signal,
 )
 from PySide6.QtGui import (
-    QAction, QColor, QDesktopServices, QFont, QImage, QKeySequence, QMouseEvent, QPainter, QPainterPath, QPixmap,
+    QAction,
+    QColor,
+    QDesktopServices,
+    QFont,
+    QImage,
+    QKeySequence,
+    QMouseEvent,
+    QPainter,
+    QPainterPath,
+    QPixmap,
 )
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListView, QMenu, QMessageBox, QPushButton,
-    QGroupBox, QRadioButton, QStackedWidget, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QVBoxLayout, QWidget,
+    QApplication,
+    QCheckBox,
+    QDialog,
+    QDialogButtonBox,
+    QFormLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QListView,
+    QMenu,
+    QMessageBox,
+    QPushButton,
+    QRadioButton,
+    QStackedWidget,
+    QStyle,
+    QStyledItemDelegate,
+    QStyleOptionViewItem,
+    QVBoxLayout,
+    QWidget,
 )
 
-from zapada.works import library
-from zapada.runtime import locations
+from zapada.app.library.import_session import NewWorkRequest
+from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from zapada.app.ui import theme
 from zapada.app.ui.icons import icon
-from zapada.app.library.import_session import NewWorkRequest
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, on_language_change
 from zapada.app.ui.reset_default import enable_reset_on_right_click, reset_hint
-from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from zapada.app.ui.workers import KeyedTasks, LatestTask
+from zapada.runtime import locations
+from zapada.score.score_thumbnail import make_score_thumbnail
+from zapada.works import library
 from zapada.works.media import MediaKind, guess_media_kind, has_media_suffix
 from zapada.works.modes import MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO
-from zapada.score.score_thumbnail import make_score_thumbnail
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)

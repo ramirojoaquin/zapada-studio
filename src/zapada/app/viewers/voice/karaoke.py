@@ -22,9 +22,9 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui.gpu import ATLAS_PADDING, QuadBatch, RhiCanvas, TextAtlas
+from zapada.app.viewers.viewer_engine import OffscreenSurface
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
 from zapada.app.viewers.voice.lyrics_timeline import LyricLine, current_line_index, syllable_fill
-from zapada.app.viewers.viewer_engine import OffscreenSurface
 
 SCROLL_SECONDS = 0.5
 LINE_SPACING = 1.7

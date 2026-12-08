@@ -14,16 +14,22 @@ from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QFileDialog, QMessageBox
 
-from zapada.works import library, pipeline
 from zapada.app import main_window
-from zapada.app.work import work_loader
 from zapada.app.library.import_session import ModeQuestion
-from zapada.app.tasks.jobs import JobQueue, JobStatus
 from zapada.app.library.library_view import NewWorkDialog
 from zapada.app.settings import AppSettings
+from zapada.app.tasks.jobs import JobQueue, JobStatus
+from zapada.app.work import work_loader
+from zapada.works import library, pipeline
 from zapada.works.media import MediaKind
 from zapada.works.modes import (
-    CHOSEN_BY_DETECTION, CHOSEN_BY_USER, MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice,
+    CHOSEN_BY_DETECTION,
+    CHOSEN_BY_USER,
+    MODE_BAND,
+    MODE_DETECT,
+    MODE_ORCHESTRA,
+    MODE_PIANO_SOLO,
+    ModeChoice,
     mode_value,
 )
 from zapada.works.work import WorkPaths

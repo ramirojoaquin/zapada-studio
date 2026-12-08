@@ -10,18 +10,18 @@ import json
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QSettings
-
 from mix_work import make_mix_work
+from PySide6.QtCore import QSettings
 from test_mix_ui_e2e import click, drag_slider, mixer_controls, right_click
-from zapada.works import work
+
 from zapada.app import main_window
-from zapada.app.work import work_loader
 from zapada.app.i18n import install_language
-from zapada.app.tasks.jobs import JobStatus
 from zapada.app.settings import AppSettings
+from zapada.app.tasks.jobs import JobStatus
+from zapada.app.work import work_loader
 from zapada.audio.mix_proxy import STAGE_ID as MIX_PROXY_STAGE
 from zapada.audio.mix_state import MixPreset, MixState, PartMode, TrackSettings, load_mix_state
+from zapada.works import work
 from zapada.works.work import WorkPaths
 
 WORK_ID = "banda"

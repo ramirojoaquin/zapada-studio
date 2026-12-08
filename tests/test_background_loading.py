@@ -8,10 +8,10 @@ import pytest
 from PySide6.QtCore import QRectF, QSettings
 from PySide6.QtGui import QColor, QImage
 
-from zapada.works import library
-from zapada.app.work import work_loader
 from zapada.app.settings import AppSettings
 from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
+from zapada.app.work import work_loader
+from zapada.works import library
 from zapada.works.work import WorkPaths
 
 

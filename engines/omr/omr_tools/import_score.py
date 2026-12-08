@@ -21,11 +21,11 @@ from omr_tools.engrave import engrave_pdf, run_musescore
 from omr_tools.musicxml_repair import RepairReport, repair_musicxml
 from omr_tools.paths import resolve_omr_outputs
 from omr_tools.pdf2midi import extract_musicxml, run_audiveris, write_midi_and_notes
-from zapada.runtime import locations
 from zapada.errors import CodedError, ErrorInfo, run_cli
-from zapada.works.media import SCORE_NOTATION_SUFFIXES, SCORE_OPTICAL_SUFFIXES
 from zapada.progress import PlannedStep, ProgressReporter
+from zapada.runtime import locations
 from zapada.score.score_report import report_path, write_report
+from zapada.works.media import SCORE_NOTATION_SUFFIXES, SCORE_OPTICAL_SUFFIXES
 
 OPTICAL_SOURCE = "omr"
 NOTATION_SOURCE = "notation"

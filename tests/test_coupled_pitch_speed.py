@@ -4,18 +4,23 @@ from __future__ import annotations
 import pytest
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
+from test_audio_only_work import make_media_work
 
-from zapada.app.work import work_loader
 from zapada.app.i18n import install_language
-from zapada.app.player.pitch_speed import (
-    HIGH_QUALITY_RESAMPLER, STRETCH_FILTER, apply_audio_settings, coupled_rate, coupled_speed_percent, plan_audio,
-    transpose_to_pitch_ratio,
-)
 from zapada.app.player.controller import PlayerController
 from zapada.app.player.mpv_video import build_mpv_options, create_mpv
+from zapada.app.player.pitch_speed import (
+    HIGH_QUALITY_RESAMPLER,
+    STRETCH_FILTER,
+    apply_audio_settings,
+    coupled_rate,
+    coupled_speed_percent,
+    plan_audio,
+    transpose_to_pitch_ratio,
+)
 from zapada.app.player.practice import PracticeSession
 from zapada.app.settings import AppSettings
-from test_audio_only_work import make_media_work
+from zapada.app.work import work_loader
 
 BUTTON = Qt.MouseButton.LeftButton
 

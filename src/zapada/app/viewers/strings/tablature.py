@@ -20,8 +20,8 @@ from PySide6.QtCore import QRectF, QSize, Signal
 from PySide6.QtGui import QColor, QFont, QMouseEvent, QWheelEvent
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
-from zapada.app.ui import theme
 from zapada.app.player.clock import PlaybackClock
+from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, premultiplied
 from zapada.app.viewers.piano.keyboard import NOTE_NAMES
 from zapada.app.viewers.piano.piano_roll import window_bounds

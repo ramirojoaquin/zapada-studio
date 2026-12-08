@@ -3,20 +3,31 @@ from __future__ import annotations
 
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import (
-    QFormLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QListWidgetItem, QMessageBox,
-    QPushButton, QSlider, QSpinBox, QStackedLayout, QVBoxLayout, QWidget,
+    QFormLayout,
+    QHBoxLayout,
+    QInputDialog,
+    QLabel,
+    QListWidget,
+    QListWidgetItem,
+    QMessageBox,
+    QPushButton,
+    QSlider,
+    QSpinBox,
+    QStackedLayout,
+    QVBoxLayout,
+    QWidget,
 )
 
+from zapada.app.player.controller import DEFAULT_MIX_BALANCE, PlayerController
+from zapada.app.player.practice import DEFAULT_REPETITIONS, DEFAULT_START_PERCENT, DEFAULT_STEP_PERCENT, PracticeSession
+from zapada.app.player.transport import format_precise_time
+from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, stage_label, translate
 from zapada.app.ui import theme
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_text, bind_tooltip, on_language_change
+from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.work.lyrics_language import LyricsLanguageSection
 from zapada.app.work.markers_store import MarkersDocument
-from zapada.app.player.controller import DEFAULT_MIX_BALANCE, PlayerController
-from zapada.app.player.practice import DEFAULT_REPETITIONS, DEFAULT_START_PERCENT, DEFAULT_STEP_PERCENT, PracticeSession
-from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, stage_label, translate
-from zapada.app.player.transport import format_precise_time
 from zapada.works.pipeline import RemainingPlan
 
 STEP_ICONS = {

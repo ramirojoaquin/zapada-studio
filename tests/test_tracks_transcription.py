@@ -6,14 +6,14 @@ import json
 import threading
 
 import pytest
-
 from curated_work import write_curation
 from test_track_transcription import FakeEngine, make_work, raw
-from zapada.works import pipeline
-from zapada.transcription import tracks_transcription
+
 from zapada.errors import CodedError
 from zapada.progress import PREFIX, ProgressReporter
+from zapada.transcription import tracks_transcription
 from zapada.transcription.track_transcription import transcribe_track
+from zapada.works import pipeline
 
 AUDIBLE = -20.0
 BAND_TRACKS = {"piano": AUDIBLE, "bass": AUDIBLE, "lead_vocals": AUDIBLE, "backing_vocals": -70.0, "kick": AUDIBLE,

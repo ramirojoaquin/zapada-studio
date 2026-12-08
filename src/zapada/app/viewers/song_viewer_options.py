@@ -6,18 +6,27 @@ from __future__ import annotations
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QAction, QColor, QIcon, QPixmap
 from PySide6.QtWidgets import (
-    QColorDialog, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QMenu, QPushButton, QSpinBox,
-    QVBoxLayout, QWidget,
+    QColorDialog,
+    QDialog,
+    QDialogButtonBox,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QMenu,
+    QPushButton,
+    QSpinBox,
+    QVBoxLayout,
+    QWidget,
 )
 
+from zapada.app.player.transport import shortcut_tip as tip
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ChipButton, IconButton, SegmentedControl
-from zapada.app.viewers.drums.drum_viewer import DRUM_LANES, DRUM_LAYOUT_LANES, DRUM_LAYOUT_STAFF, lane_label
-from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, LIMITS, KaraokeStyle, style_with
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.viewers.drums.drum_viewer import DRUM_LANES, DRUM_LAYOUT_LANES, DRUM_LAYOUT_STAFF, lane_label
+from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, LIMITS, KaraokeStyle, style_with
 from zapada.app.work.view_state import VOICE_MODE_AUTOMATIC
-from zapada.app.player.transport import shortcut_tip as tip
 
 STAFF_PITCH_WRITTEN = "written"
 STAFF_PITCH_CONCERT = "concert"

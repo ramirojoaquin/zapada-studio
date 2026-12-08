@@ -14,8 +14,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from zapada.errors import tail_lines
-from zapada.works.media_convert import FetchError, run_command
 from zapada.progress import ProgressReporter
+from zapada.works.media_convert import FetchError, run_command
 from zapada.works.spotify import SearchCandidate, SpotifyTrack, pick_best_candidate
 
 logger = logging.getLogger(__name__)

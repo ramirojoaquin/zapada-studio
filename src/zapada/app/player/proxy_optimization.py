@@ -9,7 +9,8 @@ from PySide6.QtCore import QCoreApplication
 
 from zapada.app.tasks.jobs import JobQueue, JobStatus
 from zapada.audio.mix_pipeline import pitch_scale
-from zapada.audio.mix_proxy import STAGE_ID as MIX_PROXY_STAGE, build_arguments, proxy_key
+from zapada.audio.mix_proxy import STAGE_ID as MIX_PROXY_STAGE
+from zapada.audio.mix_proxy import build_arguments, proxy_key
 from zapada.works.work import legacy_mix_proxies, mix_proxies, mix_proxy_path
 
 logger = logging.getLogger(__name__)

@@ -16,21 +16,29 @@ import numpy as np
 import pytest
 from filelock import FileLock, Timeout
 from PySide6.QtWidgets import QApplication
-
 from video_work import make_video_work
-from zapada.runtime import engines
-from zapada.works import video_export
+
 from zapada.app.ui import theme
 from zapada.app.viewers.video_frames import OFFSCREEN_VIEWERS, StageFrames, image_bytes
-from zapada.app.work.view_state import VIEWERS
 from zapada.app.viewers.viewer_engine import SideBySideFrame
 from zapada.app.viewers.voice.voice_viewer import VOICE_BOTH_WEIGHTS
-from zapada.errors import CodedError
+from zapada.app.work.view_state import VIEWERS
 from zapada.audio.mix_state import MixState, TrackSettings, save_mix_state
+from zapada.errors import CodedError
 from zapada.progress import PREFIX
+from zapada.runtime import engines
+from zapada.works import video_export
 from zapada.works.video_export import (
-    ExportRequest, FramePlan, build_arguments, build_plan, encoder_arguments, frame_count, mux_command,
-    request_from_arguments, video_band_height, video_command,
+    ExportRequest,
+    FramePlan,
+    build_arguments,
+    build_plan,
+    encoder_arguments,
+    frame_count,
+    mux_command,
+    request_from_arguments,
+    video_band_height,
+    video_command,
 )
 
 ROOT = Path(__file__).resolve().parents[1]

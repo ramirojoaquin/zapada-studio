@@ -34,6 +34,7 @@ modelos: corre en el entorno raíz, dentro de la etapa transcribe-track.
 """
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -41,7 +42,6 @@ import librosa
 import numpy as np
 
 from zapada.transcription.note_choices import DISCARDED_LEVEL, MAX_LEVEL, MIN_LEVEL, PresenceScores
-import itertools
 
 # Análisis: mono a 22,05 kHz, cuadros de 512 muestras (23 ms), espectro de 4096 (5,4 Hz por bin).
 SPECTRUM_RATE = 22050

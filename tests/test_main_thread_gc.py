@@ -12,18 +12,18 @@ import threading
 import weakref
 
 import pytest
-from PySide6.QtCore import QCoreApplication, QEvent, QSettings
-
 from mix_work import make_mix_work
+from PySide6.QtCore import QCoreApplication, QEvent, QSettings
 from test_live_piano_e2e import SilentSynth, start_in_thread
 from test_mix_ui_e2e import click
-from zapada.app.ui import main_thread_gc
+
 from zapada.app import main_window
 from zapada.app.player import mpv_video
-from zapada.app.work import work_loader
-from zapada.app.tasks.jobs import JobQueue
 from zapada.app.player.live_piano import LivePiano
 from zapada.app.settings import AppSettings
+from zapada.app.tasks.jobs import JobQueue
+from zapada.app.ui import main_thread_gc
+from zapada.app.work import work_loader
 from zapada.app.work.work_view import WorkView
 
 OPEN_CLOSE_ROUNDS = 3

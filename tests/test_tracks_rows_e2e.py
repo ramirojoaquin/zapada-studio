@@ -8,16 +8,16 @@ import pytest
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 
+from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobQueue, JobStatus, StepStatus
 from zapada.app.tasks.jobs_panel import JobsPanel
 from zapada.app.tasks.pipeline_runner import PipelineRunner
-from zapada.app.settings import AppSettings
 from zapada.app.tasks.task_progress import TaskProgressDialog
 from zapada.app.tasks.task_session import TaskSession
-from zapada.works.pipeline import TRACKS_TRANSCRIPTION_STAGE
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.transcription.track_transcription import build_plan
 from zapada.transcription.tracks_transcription import part_group, part_step
+from zapada.works.pipeline import TRACKS_TRANSCRIPTION_STAGE
 from zapada.works.work import WorkPaths
 
 PARTS = [("bass", "bass-4-string", "swift-f0", False), ("drums", "drum-kit", "drum-hits", True)]

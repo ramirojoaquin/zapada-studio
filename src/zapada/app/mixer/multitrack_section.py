@@ -11,30 +11,42 @@ from pathlib import Path
 import numpy as np
 from PySide6.QtCore import QObject, QTimer, Signal
 
-from zapada.app.viewers.drums.drum_viewer import DrumHits
-from zapada.app.tasks.jobs import JobQueue
-from zapada.app.viewers.piano.keyboard import HandNoteIndex
 from zapada.app.mixer.lane_transcription import LaneNotes, LaneTranscription
-from zapada.app.viewers.voice.lyrics_timeline import read_lyric_lines
 from zapada.app.mixer.mix_view import MixSection
 from zapada.app.mixer.mixer_dock import MixerDock
 from zapada.app.mixer.multitrack_lanes import LaneContent, LyricSyllable, build_lyric_syllables
 from zapada.app.mixer.multitrack_view import MultitrackView
 from zapada.app.player.controller import PlayerController
-from zapada.app.viewers.song_viewers import build_part_drum_hits
-from zapada.app.work.stage_slots import StageSlots
-from zapada.app.viewers.viewer_menus import instrument_name, part_color, part_icon, part_name
-from zapada.app.viewers.voice.voice_viewer import PitchCurve, read_pitch_curve
-from zapada.app.work.work_loader import read_note_source
+from zapada.app.tasks.jobs import JobQueue
 from zapada.app.ui.workers import KeyedTasks, LatestTask
-from zapada.errors import CodedError
-from zapada.score.harmony import Key
+from zapada.app.viewers.drums.drum_viewer import DrumHits
+from zapada.app.viewers.piano.keyboard import HandNoteIndex
+from zapada.app.viewers.song_viewers import build_part_drum_hits
+from zapada.app.viewers.viewer_menus import instrument_name, part_color, part_icon, part_name
+from zapada.app.viewers.voice.lyrics_timeline import read_lyric_lines
+from zapada.app.viewers.voice.voice_viewer import PitchCurve, read_pitch_curve
+from zapada.app.work.stage_slots import StageSlots
+from zapada.app.work.work_loader import read_note_source
 from zapada.audio.mix_state import MixState, PartMode
-from zapada.works.multitrack import (DRAWING_DRUMS, DRAWING_GUITAR, DRAWING_VOICE, ChordSpan, Lane, Strums, build_lanes,
-                               chord_moments, find_strums, is_multitrack, read_chord_spans, read_work_chords)
-from zapada.separation.stems import LEAD_VOCALS_STEM
 from zapada.audio.track_peaks import TrackPeaks, level_at, load_track_peaks
 from zapada.audio.track_tree import audible_tracks, find_node, part_choice, track_ids, track_settings, walk
+from zapada.errors import CodedError
+from zapada.score.harmony import Key
+from zapada.separation.stems import LEAD_VOCALS_STEM
+from zapada.works.multitrack import (
+    DRAWING_DRUMS,
+    DRAWING_GUITAR,
+    DRAWING_VOICE,
+    ChordSpan,
+    Lane,
+    Strums,
+    build_lanes,
+    chord_moments,
+    find_strums,
+    is_multitrack,
+    read_chord_spans,
+    read_work_chords,
+)
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)

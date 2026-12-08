@@ -5,8 +5,8 @@ timbre queda como enganche: timbre_score recibe el id del instrumento y devuelve
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 
 from zapada.instruments.catalog import load_fingering_table
 from zapada.instruments.fingering_tables import WoodwindFingering

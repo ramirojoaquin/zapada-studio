@@ -6,8 +6,8 @@ from dataclasses import dataclass
 
 from PySide6.QtCore import QCoreApplication
 
-from zapada.works import pipeline
 from zapada.score.score_report import measures_repaired, notes_cut, read_report
+from zapada.works import pipeline
 from zapada.works.work import WorkPaths
 
 

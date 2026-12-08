@@ -12,11 +12,11 @@ from pathlib import Path
 import pytest
 from PySide6.QtCore import QSettings
 
+from zapada.app.settings import AppSettings
+from zapada.app.tasks.jobs import JobQueue
+from zapada.app.tasks.step_labels import GROUP_LABELS, STEP_LABELS
 from zapada.separation import curation
 from zapada.works import pipeline
-from zapada.app.tasks.jobs import JobQueue
-from zapada.app.settings import AppSettings
-from zapada.app.tasks.step_labels import GROUP_LABELS, STEP_LABELS
 from zapada.works.media import MediaKind
 from zapada.works.pipeline import StageStatus
 from zapada.works.work import WorkPaths

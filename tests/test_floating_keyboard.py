@@ -1,13 +1,22 @@
 """Teclado flotante en pantalla completa, velocidad en línea y botón de pantalla completa del video."""
 import pytest
+from gpu_raster import video_stand_in
 from PySide6.QtCore import QPointF, QSettings
 
-from gpu_raster import video_stand_in
 from zapada.app.player.clock import PlaybackClock
-from zapada.app.viewers.piano.floating_keyboard import (MIN_HEIGHT, MIN_WIDTH, SNAP_DISTANCE, PanelRect,
-                                             clamp_rect, default_rect, denormalize_rect, normalize_rect,
-                                             resize_rect, snap_rect)
 from zapada.app.settings import AppSettings
+from zapada.app.viewers.piano.floating_keyboard import (
+    MIN_HEIGHT,
+    MIN_WIDTH,
+    SNAP_DISTANCE,
+    PanelRect,
+    clamp_rect,
+    default_rect,
+    denormalize_rect,
+    normalize_rect,
+    resize_rect,
+    snap_rect,
+)
 
 
 @pytest.fixture(autouse=True)

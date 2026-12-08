@@ -1,14 +1,7 @@
 """Pruebas de la armonía: ortografía, tonalidades y lectura de acordes."""
 import pytest
 
-from zapada.score.harmony import (
-    ALL_KEYS,
-    Key,
-    estimate_key,
-    find_key,
-    read_chord,
-    spell_pitch,
-)
+from zapada.score.harmony import ALL_KEYS, Key, estimate_key, find_key, read_chord, spell_pitch
 
 C4, E4, G4 = 60, 64, 67
 

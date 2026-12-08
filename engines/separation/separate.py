@@ -40,16 +40,25 @@ from pathlib import Path
 import numpy as np
 import soundfile
 
-from zapada.separation import curation
+from zapada.errors import CodedError, run_cli
+from zapada.progress import PlannedStep, ProgressReporter
 from zapada.runtime import resource_budget
 from zapada.runtime.device import CPU, read_preference, select_device
-from zapada.errors import CodedError, run_cli
 from zapada.runtime.model_downloads import ensure_model_files, missing_model_files, model_files, models_directory
 from zapada.runtime.resource_budget import vram_needed_mb
-from zapada.progress import PlannedStep, ProgressReporter
+from zapada.separation import curation
 from zapada.separation.stems import (
-    SILENCE_DBFS, SKIP_SILENT_DRUMS, SKIP_SILENT_VOCALS, STEM_CHILDREN, STEM_FORMAT, STEMS_FROM_MIX, StemEntry,
-    StemsManifest, is_stem_audible, read_manifest, write_manifest,
+    SILENCE_DBFS,
+    SKIP_SILENT_DRUMS,
+    SKIP_SILENT_VOCALS,
+    STEM_CHILDREN,
+    STEM_FORMAT,
+    STEMS_FROM_MIX,
+    StemEntry,
+    StemsManifest,
+    is_stem_audible,
+    read_manifest,
+    write_manifest,
 )
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))

@@ -11,21 +11,36 @@ from pathlib import Path
 from PySide6.QtCore import QCoreApplication, QSize, Qt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
-    QFileDialog, QFrame, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget,
+    QFileDialog,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QMessageBox,
+    QPlainTextEdit,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
 )
 
+from zapada.app.tasks.error_messages import error_html, exception_text
+from zapada.app.tasks.jobs import Job, JobStatus, StepProgress, StepStatus
+from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
+from zapada.app.tasks.step_groups import StepGroup, job_groups
+from zapada.app.tasks.step_labels import (
+    byte_scale,
+    format_bytes,
+    format_clock,
+    format_device,
+    format_progress_detail,
+    format_remaining,
+    format_subject,
+    step_label,
+)
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton
-from zapada.app.tasks.error_messages import error_html, exception_text
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_text
-from zapada.app.tasks.jobs import Job, JobStatus, StepProgress, StepStatus
-from zapada.app.tasks.step_groups import StepGroup, job_groups
 from zapada.errors import ErrorInfo
-from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
-from zapada.app.tasks.step_labels import (
-    byte_scale, format_bytes, format_clock, format_device, format_progress_detail, format_remaining, format_subject, step_label,
-)
 
 logger = logging.getLogger(__name__)
 LOG_MAX_BLOCKS = 5000

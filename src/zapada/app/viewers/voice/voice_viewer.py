@@ -28,14 +28,14 @@ from PySide6.QtCore import QRectF
 from PySide6.QtGui import QColor, QFont, QMouseEvent
 from PySide6.QtWidgets import QWidget
 
-from zapada.app.ui import theme
 from zapada.app.player.clock import PlaybackClock
+from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, TextAtlas, premultiplied
 from zapada.app.viewers.piano.keyboard import pitch_name
-from zapada.app.viewers.voice.lyrics_timeline import LyricLine, TimedSyllable
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes, line_shades
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
+from zapada.app.viewers.voice.lyrics_timeline import LyricLine, TimedSyllable
 from zapada.errors import CodedError
 from zapada.instruments.model import Instrument
 

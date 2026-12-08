@@ -9,13 +9,12 @@ import stat
 import sys
 from pathlib import Path
 
-
-from zapada.runtime import resource_budget as budget
+from zapada.app.i18n import install_language
 from zapada.app.tasks import jobs as jobs_module
 from zapada.app.tasks.error_messages import error_text
-from zapada.app.i18n import install_language
 from zapada.app.tasks.jobs import JobQueue, JobStatus
 from zapada.app.tasks.pipeline_view import StageRow
+from zapada.runtime import resource_budget as budget
 from zapada.works.pipeline import StageState, StageStatus
 from zapada.works.work import WorkPaths
 

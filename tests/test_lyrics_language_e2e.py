@@ -10,18 +10,18 @@ import json
 from pathlib import Path
 
 import pytest
+from mix_player_double import FakeMixPlayer
+from mix_work import make_mix_work, write_tone
 from PySide6.QtCore import QPoint, QSettings, Qt
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QComboBox, QWidget
 
-from mix_player_double import FakeMixPlayer
-from mix_work import make_mix_work, write_tone
 from zapada.app import main_window
-from zapada.app.work import work_loader
 from zapada.app.i18n import install_language
-from zapada.app.work.lyrics_language import LANGUAGE_NAMES, has_word_alignment, language_name, ordered_languages
 from zapada.app.settings import AppSettings
+from zapada.app.work import work_loader
+from zapada.app.work.lyrics_language import LANGUAGE_NAMES, has_word_alignment, language_name, ordered_languages
 from zapada.app.work.work_view import WorkView
 from zapada.lyrics.align_models import ALIGN_MODELS
 from zapada.lyrics.document import LYRICS_LANGUAGE_KEY, LyricsHeader, build_lyrics_document, write_lyrics_document

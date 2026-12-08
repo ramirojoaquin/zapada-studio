@@ -16,22 +16,35 @@ from pathlib import Path
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QSlider, QWidget
 
-from zapada.app.ui import theme
-from zapada.app.ui.controls import ChipButton, FittedComboBox
 from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.jobs import JobQueue
+from zapada.app.tasks.step_labels import ENGINE_NAMES
+from zapada.app.ui import theme
+from zapada.app.ui.controls import ChipButton, FittedComboBox
 from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.tasks.step_labels import ENGINE_NAMES
 from zapada.app.viewers.viewer_catalog import find_instrument, is_main_part
 from zapada.app.viewers.viewer_menus import part_name
 from zapada.errors import CodedError
-from zapada.transcription.note_choices import (DEFAULT_SENSITIVITY, MAX_LEVEL, MIN_LEVEL, NoteCandidates, apply_note_choice,
-                                 choose_notes, clamp_sensitivity, has_candidates, read_track_candidates)
+from zapada.transcription.note_choices import (
+    DEFAULT_SENSITIVITY,
+    MAX_LEVEL,
+    MIN_LEVEL,
+    NoteCandidates,
+    apply_note_choice,
+    choose_notes,
+    clamp_sensitivity,
+    has_candidates,
+    read_track_candidates,
+)
+from zapada.transcription.track_notes import (
+    available_engines,
+    candidates_file,
+    read_tracks_manifest,
+    transcription_engine,
+)
 from zapada.works.parts import Part
 from zapada.works.pipeline import TRACK_TRANSCRIPTION_STAGE
-from zapada.transcription.track_notes import (available_engines, candidates_file, read_tracks_manifest,
-                                transcription_engine)
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)

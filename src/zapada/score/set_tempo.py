@@ -7,10 +7,10 @@ import sys
 from pathlib import Path
 
 from zapada.errors import CodedError
+from zapada.progress import PlannedStep, ProgressReporter
 from zapada.runtime import engines
 from zapada.works.fetch import GROUP_READ_SCORE, render_midi_audio, run_engine_command
 from zapada.works.pipeline import imported_score_source
-from zapada.progress import PlannedStep, ProgressReporter
 from zapada.works.work import WorkPaths
 
 SET_TEMPO_PLAN = (PlannedStep("write-midi", 2, GROUP_READ_SCORE), PlannedStep("render-midi", 10))

@@ -18,9 +18,15 @@ import soxr
 from swift_f0 import FMAX, FMIN, FRAME_PERIOD, SAMPLE_RATE, PitchResult, SwiftF0, concat, segment_notes
 
 from zapada.errors import CodedError
-from zapada.runtime.model_downloads import file_sha256
-from zapada.transcription.pitch_tracking import build_frame_curve, normalize_peak, notes_to_events, search_band, shift_voicing
 from zapada.progress import ProgressReporter
+from zapada.runtime.model_downloads import file_sha256
+from zapada.transcription.pitch_tracking import (
+    build_frame_curve,
+    normalize_peak,
+    notes_to_events,
+    search_band,
+    shift_voicing,
+)
 
 ENGINE = "swift-f0"
 # El model.onnx de la rueda oficial de swift-f0 0.3.0 en PyPI.

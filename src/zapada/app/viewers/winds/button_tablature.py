@@ -12,11 +12,16 @@ from __future__ import annotations
 
 import numpy as np
 
-from zapada.app.viewers.winds.approach_rings import RingTargets
-from zapada.app.viewers.winds.fingering_diagrams import PanelContext, direction_color
-from zapada.app.viewers.winds.fingering_lines import BANDONEON_VIEWER, BUTTON_ACCORDION_VIEWER, BandoneonNote, FingeringLine
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.time_lane import LaneNotes, LaneRow
+from zapada.app.viewers.winds.approach_rings import RingTargets
+from zapada.app.viewers.winds.fingering_diagrams import PanelContext, direction_color
+from zapada.app.viewers.winds.fingering_lines import (
+    BANDONEON_VIEWER,
+    BUTTON_ACCORDION_VIEWER,
+    BandoneonNote,
+    FingeringLine,
+)
 from zapada.instruments.bandoneon import DIRECTION_CLOSE, DIRECTION_OPEN, HANDS
 
 BANDONEON_DIRECTIONS = (DIRECTION_OPEN, DIRECTION_CLOSE)

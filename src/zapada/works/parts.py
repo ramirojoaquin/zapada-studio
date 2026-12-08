@@ -26,9 +26,17 @@ from pathlib import Path
 
 from zapada.separation import stems
 from zapada.separation.curated_tracks import CuratedUnit, read_curated_tracks
-from zapada.works.pipeline import NOTE_SOURCE_ORDER, PIANO_STEM_SOURCE
 from zapada.transcription.section_split import ORIGIN_SECTION_LINE
-from zapada.transcription.track_notes import CHOICE_SUGGESTED, CHOICE_USER, DRUM_TRACK, STAGE_ID, read_tracks_manifest, track_notes_file, track_source
+from zapada.transcription.track_notes import (
+    CHOICE_SUGGESTED,
+    CHOICE_USER,
+    DRUM_TRACK,
+    STAGE_ID,
+    read_tracks_manifest,
+    track_notes_file,
+    track_source,
+)
+from zapada.works.pipeline import NOTE_SOURCE_ORDER, PIANO_STEM_SOURCE
 from zapada.works.work import WorkPaths
 
 MIX_PART = "mix"

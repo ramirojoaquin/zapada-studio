@@ -17,9 +17,26 @@ from pathlib import Path
 import numpy as np
 from PySide6.QtCore import QCoreApplication, QPointF, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import (
-    QColor, QFont, QFontMetricsF, QGuiApplication, QImage, QPainter, QRhi, QRhiBuffer, QRhiCommandBuffer, QRhiDepthStencilClearValue,
-    QRhiGraphicsPipeline, QRhiSampler, QRhiShaderResourceBinding, QRhiShaderStage, QRhiTexture,
-    QRhiVertexInputAttribute, QRhiVertexInputBinding, QRhiVertexInputLayout, QRhiViewport, QShader,
+    QColor,
+    QFont,
+    QFontMetricsF,
+    QGuiApplication,
+    QImage,
+    QPainter,
+    QRhi,
+    QRhiBuffer,
+    QRhiCommandBuffer,
+    QRhiDepthStencilClearValue,
+    QRhiGraphicsPipeline,
+    QRhiSampler,
+    QRhiShaderResourceBinding,
+    QRhiShaderStage,
+    QRhiTexture,
+    QRhiVertexInputAttribute,
+    QRhiVertexInputBinding,
+    QRhiVertexInputLayout,
+    QRhiViewport,
+    QShader,
 )
 from PySide6.QtWidgets import QLabel, QRhiWidget, QWidget
 

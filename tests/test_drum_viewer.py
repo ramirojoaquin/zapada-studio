@@ -8,7 +8,13 @@ from PySide6.QtWidgets import QApplication
 
 from zapada.app.ui import theme
 from zapada.app.viewers.drums.drum_viewer import (
-    DRUM_LANES, OffscreenDrums, build_drum_hits, count_marks, hit_alpha, hit_scale, is_ghost,
+    DRUM_LANES,
+    OffscreenDrums,
+    build_drum_hits,
+    count_marks,
+    hit_alpha,
+    hit_scale,
+    is_ghost,
 )
 from zapada.app.viewers.piano.piano_roll import window_bounds
 from zapada.app.viewers.viewer_engine import QuadFrame, render_frame

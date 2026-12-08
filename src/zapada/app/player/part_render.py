@@ -7,8 +7,8 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, QProcess, Signal
 
-from zapada.audio import part_audio
 from zapada.app.tasks.jobs import RUN_COMMAND
+from zapada.audio import part_audio
 from zapada.errors import CodedError, ErrorInfo
 from zapada.progress import ProtocolError, parse_line
 

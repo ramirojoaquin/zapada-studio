@@ -19,29 +19,52 @@ from PySide6.QtCore import QByteArray, QPoint, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QPixmap, QWheelEvent
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (
-    QComboBox, QFrame, QGraphicsItem, QGraphicsRectItem, QGraphicsScene, QGraphicsView, QHBoxLayout, QLabel, QPushButton,
-    QStackedWidget, QVBoxLayout, QWidget,
+    QComboBox,
+    QFrame,
+    QGraphicsItem,
+    QGraphicsRectItem,
+    QGraphicsScene,
+    QGraphicsView,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QStackedWidget,
+    QVBoxLayout,
+    QWidget,
 )
 
-from zapada.app.ui import theme
 from zapada.app.player.clock import PlaybackClock
-from zapada.app.ui.controls import IconButton, PanelCloseButton, SegmentedControl
 from zapada.app.tasks.error_messages import error_text
+from zapada.app.ui import theme
+from zapada.app.ui.controls import IconButton, PanelCloseButton, SegmentedControl
 from zapada.app.ui.live_text import bind_call, bind_text
 from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.ui.workers import LatestTask
 from zapada.app.viewers.piano.piano_roll import PLAYHEAD_FRACTION
 from zapada.app.viewers.score.notes_view import NotesView
 from zapada.app.viewers.score.score_engraving import (
-    LAYOUT_NOTES, LAYOUT_PAGES, LAYOUT_STRIP, LAYOUTS, EngravedScore, PageLayout, engrave, tint_notes,
+    LAYOUT_NOTES,
+    LAYOUT_PAGES,
+    LAYOUT_STRIP,
+    LAYOUTS,
+    EngravedScore,
+    PageLayout,
+    engrave,
+    tint_notes,
 )
-from zapada.score.score_reliability import REASON_LIVE_MIDI, REASON_TRANSCRIBED_AUDIO
 from zapada.app.viewers.score.score_timing import (
-    QuarterClock, ScoreTiming, ScoreTimingError, grid_clock, interpolate_anchor, midi_clock, read_tempo_grid,
+    QuarterClock,
+    ScoreTiming,
+    ScoreTimingError,
+    grid_clock,
+    interpolate_anchor,
+    midi_clock,
+    read_tempo_grid,
     strip_repeat_suffix,
 )
 from zapada.app.viewers.sounding_notes import DEFAULT_MINIMUM_FIGURE_SECONDS, minimum_figure_seconds
-from zapada.app.ui.workers import LatestTask
 from zapada.errors import CodedError, ErrorInfo
+from zapada.score.score_reliability import REASON_LIVE_MIDI, REASON_TRANSCRIBED_AUDIO
 from zapada.transcription.notes_io import read_notes_file
 
 logger = logging.getLogger(__name__)

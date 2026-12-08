@@ -44,15 +44,23 @@ import mido
 import mir_eval
 import numpy as np
 
-from zapada.runtime.device import physical_core_count
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.fretted import candidate_positions
 from zapada.instruments.model import Instrument
-from zapada.transcription.track_notes import (BASIC_PITCH, ENGINE_RESOURCES, MONOPHONIC, SWIFT_F0, TRANSKUN, YOURMT3,
-                                transcription_engine, transcription_mode)
-from zapada.works.pipeline import Resource
+from zapada.runtime.device import physical_core_count
 from zapada.transcription.note_choices import reduce_to_one_voice
+from zapada.transcription.track_notes import (
+    BASIC_PITCH,
+    ENGINE_RESOURCES,
+    MONOPHONIC,
+    SWIFT_F0,
+    TRANSKUN,
+    YOURMT3,
+    transcription_engine,
+    transcription_mode,
+)
 from zapada.transcription.track_transcription import events_to_notes, filter_range
+from zapada.works.pipeline import Resource
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 APP_ENGINES = "app"

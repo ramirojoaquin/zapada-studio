@@ -9,8 +9,8 @@ from pathlib import Path
 
 import numpy as np
 import soundfile
-
 from mix_work import RATE, make_mix_work
+
 from zapada.transcription.notes_io import write_notes_file
 from zapada.works.work import WorkPaths
 

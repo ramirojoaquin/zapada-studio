@@ -8,15 +8,15 @@ import time
 import numpy as np
 import pytest
 import soundfile
-
 from curated_work import write_curation
 from mix_work import RATE, make_mix_work, write_tone
-from zapada.separation.curated_tracks import read_curated_tracks
+
 from zapada.audio.mix_host import MixHost
 from zapada.audio.mix_proxy import mix_source_paths, render_proxy
-from zapada.progress import ProgressReporter
-from zapada.separation.stems import read_manifest
 from zapada.audio.track_mix import open_sources, render_block
+from zapada.progress import ProgressReporter
+from zapada.separation.curated_tracks import read_curated_tracks
+from zapada.separation.stems import read_manifest
 
 TONES = {"bass": 110.0, "guitar": 330.0, "other": 500.0}
 

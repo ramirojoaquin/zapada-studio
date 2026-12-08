@@ -34,28 +34,67 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from zapada.transcription import drum_hits, section_split
-from zapada.runtime import engines
-from zapada.separation import stems
-from zapada.separation.curated_tracks import read_curated_tracks
 from zapada.errors import CodedError, run_cli
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
-from zapada.transcription.note_choices import (DEFAULT_SENSITIVITY, NoteCandidates, PresenceScores, candidate_record,
-                                  chosen_fields, clamp_sensitivity, split_candidates,
-                                  write_candidates, write_note_choice)
-from zapada.transcription.note_presence import (BLEED_BELOW_DB, BLEED_SOURCES, MOTHER_BLEED_BELOW_DB, read_levels, read_track_audio,
-                                   score_notes)
+from zapada.progress import PlannedStep, ProgressReporter, parse_line
+from zapada.runtime import engines
+from zapada.separation import stems
+from zapada.separation.curated_tracks import read_curated_tracks
+from zapada.transcription import drum_hits, section_split
+from zapada.transcription.note_choices import (
+    DEFAULT_SENSITIVITY,
+    NoteCandidates,
+    PresenceScores,
+    candidate_record,
+    chosen_fields,
+    clamp_sensitivity,
+    split_candidates,
+    write_candidates,
+    write_note_choice,
+)
+from zapada.transcription.note_presence import (
+    BLEED_BELOW_DB,
+    BLEED_SOURCES,
+    MOTHER_BLEED_BELOW_DB,
+    read_levels,
+    read_track_audio,
+    score_notes,
+)
 from zapada.transcription.notes_io import MAX_PITCH, MIN_PITCH
 from zapada.transcription.pitch_curve import limit_curve
-from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.transcription.section_polyphony import is_section
-from zapada.transcription.track_notes import (CHOICE_USER, DRUM_HITS, DRUM_KIT, DRUM_TRACK, INSTRUMENT_CHOICES, MONOPHONIC, ORIGIN_CURATED_UNIT, ORIGIN_DRUM_PIECES,
-                                ORIGIN_STEM, STAGE_ID, SWIFT_F0, TRANSKUN, YOURMT3, available_engines, can_be_section,
-                                candidates_file, is_curated_unit,
-                                is_drum_track, read_tracks_manifest, record_track, track_midi_file, track_notes_file,
-                                section_mode, track_source, transcription_engine, transcription_family,
-                                transcription_mode, write_track_midi, write_track_notes)
+from zapada.transcription.track_notes import (
+    CHOICE_USER,
+    DRUM_HITS,
+    DRUM_KIT,
+    DRUM_TRACK,
+    INSTRUMENT_CHOICES,
+    MONOPHONIC,
+    ORIGIN_CURATED_UNIT,
+    ORIGIN_DRUM_PIECES,
+    ORIGIN_STEM,
+    STAGE_ID,
+    SWIFT_F0,
+    TRANSKUN,
+    YOURMT3,
+    available_engines,
+    can_be_section,
+    candidates_file,
+    is_curated_unit,
+    is_drum_track,
+    read_tracks_manifest,
+    record_track,
+    section_mode,
+    track_midi_file,
+    track_notes_file,
+    track_source,
+    transcription_engine,
+    transcription_family,
+    transcription_mode,
+    write_track_midi,
+    write_track_notes,
+)
 from zapada.works.work import WorkPaths, load_work
 
 # Versión de la regla de golpes de zapada.transcription.drum_hits: cambia si cambia lo que detecta.

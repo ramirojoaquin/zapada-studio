@@ -10,16 +10,22 @@ from pathlib import Path
 
 import pytest
 
-from zapada.works import detect_mode, modes, pipeline
+from zapada.errors import CodedError
+from zapada.progress import ProgressReporter, parse_line
 from zapada.runtime import engines
 from zapada.separation import stems
-from zapada.errors import CodedError
+from zapada.works import detect_mode, modes, pipeline
 from zapada.works.media import MediaKind
 from zapada.works.modes import (
-    CHOSEN_BY_DETECTION, CHOSEN_BY_USER, MODE_BAND, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice, decide_mode,
+    CHOSEN_BY_DETECTION,
+    CHOSEN_BY_USER,
+    MODE_BAND,
+    MODE_ORCHESTRA,
+    MODE_PIANO_SOLO,
+    ModeChoice,
+    decide_mode,
 )
 from zapada.works.pipeline import StageStatus
-from zapada.progress import ProgressReporter, parse_line
 from zapada.works.work import WorkPaths
 
 TOOL_DIR = Path(__file__).resolve().parent.parent

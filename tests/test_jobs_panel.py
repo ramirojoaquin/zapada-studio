@@ -8,11 +8,11 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFileDialog
 
+from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobQueue, JobStatus
-from zapada.errors import ErrorInfo
 from zapada.app.tasks.jobs_panel import JobsPanel
 from zapada.app.tasks.pipeline_runner import PipelineRunner
-from zapada.app.settings import AppSettings
+from zapada.errors import ErrorInfo
 from zapada.works.work import WorkPaths
 
 

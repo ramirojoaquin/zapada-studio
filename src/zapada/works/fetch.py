@@ -18,23 +18,40 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
-from zapada.runtime import engines, locations
-from zapada.works import library
+from zapada.audio.soundfont import missing_renderer_reason, render_midi_to_wav
 from zapada.errors import CodedError, ErrorInfo, tail_lines
-from zapada.works.media import MediaKind, UrlKind, classify_url, detect_media_kind, is_optical_score, parse_spotify_reference
+from zapada.progress import PlannedStep, ProgressReporter, parse_line
+from zapada.runtime import engines, locations
+from zapada.score.score_thumbnail import make_score_thumbnail
 from zapada.transcription.midi_import import MIDI_SOURCE, import_midi_notes
 from zapada.transcription.notes_io import read_notes_file
-from zapada.works.pipeline import AUDIO_MILESTONE, fold_pending_mode, update_work_document
-from zapada.progress import PlannedStep, ProgressReporter, parse_line
-from zapada.score.score_thumbnail import make_score_thumbnail
-from zapada.audio.soundfont import missing_renderer_reason, render_midi_to_wav
-from zapada.works.spotify import SpotifyTrack, fetch_track as fetch_spotify_track
-from zapada.works.work import WorkPaths
-from zapada.works.media_convert import (
-    FetchError, write_through_temporary, run_ffmpeg_checked, probe_media, summarize_probe, build_merge_command,
-    build_remux_command, build_proxy_command, build_audio_command, build_audio_track_command, make_thumbnail,
+from zapada.works import library
+from zapada.works.media import (
+    MediaKind,
+    UrlKind,
+    classify_url,
+    detect_media_kind,
+    is_optical_score,
+    parse_spotify_reference,
 )
-from zapada.works.media_download import download_stream, fetch_metadata, metadata_has_video, find_youtube_match
+from zapada.works.media_convert import (
+    FetchError,
+    build_audio_command,
+    build_audio_track_command,
+    build_merge_command,
+    build_proxy_command,
+    build_remux_command,
+    make_thumbnail,
+    probe_media,
+    run_ffmpeg_checked,
+    summarize_probe,
+    write_through_temporary,
+)
+from zapada.works.media_download import download_stream, fetch_metadata, find_youtube_match, metadata_has_video
+from zapada.works.pipeline import AUDIO_MILESTONE, fold_pending_mode, update_work_document
+from zapada.works.spotify import SpotifyTrack
+from zapada.works.spotify import fetch_track as fetch_spotify_track
+from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 

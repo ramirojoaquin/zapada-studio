@@ -19,8 +19,8 @@ import numpy as np
 import soundfile
 
 from zapada.errors import CodedError, run_cli
-from zapada.transcription.notes_io import write_text_atomically
 from zapada.progress import PlannedStep, ProgressReporter
+from zapada.transcription.notes_io import write_text_atomically
 from zapada.works.work import WorkPaths
 
 PIXELS_PER_SECOND = 40

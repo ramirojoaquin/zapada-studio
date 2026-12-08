@@ -2,9 +2,7 @@
 import numpy as np
 
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
-from zapada.app.work.wait_mode import (
-    AccompanimentScheduler, HandChoice, PressKind, WaitTracker, build_chords,
-)
+from zapada.app.work.wait_mode import AccompanimentScheduler, HandChoice, PressKind, WaitTracker, build_chords
 
 
 def arreglos(notas):

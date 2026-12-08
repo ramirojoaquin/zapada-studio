@@ -15,14 +15,25 @@ import soundfile
 from zapada.errors import CodedError
 from zapada.instruments.model import Instrument
 from zapada.transcription.line_audio import is_clean_line, separate_lines
+from zapada.transcription.notes_io import write_text_atomically
 from zapada.transcription.section_lines import count_lines, measure_voices, split_lines
 from zapada.transcription.section_polyphony import drop_high_overtones
 from zapada.transcription.track_notes import (
-    DRUM_TRACK, MONOPHONIC, SECTION_FAMILIES, TRACKS_MANIFEST_LOCK, UNIT_SEPARATOR, manifest_file, read_tracks_manifest,
-    track_midi_file, track_notes_file, track_source, transcription_family, write_track_midi, write_track_notes,
+    DRUM_TRACK,
+    MONOPHONIC,
+    SECTION_FAMILIES,
+    TRACKS_MANIFEST_LOCK,
+    UNIT_SEPARATOR,
+    manifest_file,
+    read_tracks_manifest,
+    track_midi_file,
+    track_notes_file,
+    track_source,
+    transcription_family,
+    write_track_midi,
+    write_track_notes,
 )
 from zapada.works.work import WorkPaths
-from zapada.transcription.notes_io import write_text_atomically
 
 LINE_SEPARATOR = "~"
 ORIGIN_SECTION_LINE = "section-line"

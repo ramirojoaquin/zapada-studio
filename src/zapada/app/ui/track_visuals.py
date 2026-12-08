@@ -11,7 +11,7 @@ import logging
 from functools import cache
 from importlib.util import find_spec
 
-from PySide6.QtCore import QCoreApplication, QT_TRANSLATE_NOOP
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 from PySide6.QtGui import QColor, QIcon
 
 from zapada.app.ui import theme

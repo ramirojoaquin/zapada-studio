@@ -12,10 +12,16 @@ from datetime import datetime
 from functools import cache
 from pathlib import Path
 
-from zapada.separation.curation import (AMBIGUOUS, CURATION_VERSION, QUESTION_AMBIGUOUS, TAXONOMY, DoubtQuestion,
-                             parse_question)
-from zapada.errors import CodedError
 from zapada.audio.mix_state import CuratedMix
+from zapada.errors import CodedError
+from zapada.separation.curation import (
+    AMBIGUOUS,
+    CURATION_VERSION,
+    QUESTION_AMBIGUOUS,
+    TAXONOMY,
+    DoubtQuestion,
+    parse_question,
+)
 from zapada.separation.stems import OTHERS_STEM
 
 # Acciones de user_decisions y el par al que pertenece cada una: por cabeza vale la última de cada par.

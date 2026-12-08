@@ -16,9 +16,9 @@ from enum import Enum
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-from zapada.separation import stems
 from zapada.errors import CodedError
 from zapada.lyrics.document import LYRICS_LANGUAGE_KEY, read_fixed_language, read_lyrics_language
+from zapada.separation import stems
 from zapada.works.media import MediaKind
 from zapada.works.modes import MODE_BAND, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice, mode_value
 from zapada.works.work import WorkPaths

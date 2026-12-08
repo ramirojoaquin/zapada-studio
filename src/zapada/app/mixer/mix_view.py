@@ -13,21 +13,29 @@ from typing import Protocol
 from PySide6.QtCore import QObject, QSize, Qt, Signal, SignalInstance
 from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
 
-from zapada.app.ui import theme
 from zapada.app.dialogs.command_palette import PaletteCommand
+from zapada.app.mixer.play_along import PlayAlongControl, PlayAlongPopover
+from zapada.app.mixer.tracks_panel import TracksPanel
+from zapada.app.shortcuts import TRACKS, translated
+from zapada.app.ui import theme
 from zapada.app.ui.data_names import instrument_name
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call
-from zapada.app.mixer.play_along import PlayAlongControl, PlayAlongPopover
-from zapada.app.shortcuts import TRACKS, translated
 from zapada.app.ui.track_visuals import load_catalog, node_icon, part_label, track_label
-from zapada.app.mixer.tracks_panel import TracksPanel
-from zapada.separation.curated_tracks import CuratedTracks, instrument_for_name
 from zapada.audio.mix_state import MixPreset, MixState, PartMode
-from zapada.separation.stems import read_manifest_or_none
 from zapada.audio.track_tree import (
-    CHILDREN_OF, TOP_LEVEL_ORDER, PartChoice, TrackNode, active_preset, build_track_tree, find_node, has_mixer, track_ids,
+    CHILDREN_OF,
+    TOP_LEVEL_ORDER,
+    PartChoice,
+    TrackNode,
+    active_preset,
+    build_track_tree,
+    find_node,
+    has_mixer,
+    track_ids,
 )
+from zapada.separation.curated_tracks import CuratedTracks, instrument_for_name
+from zapada.separation.stems import read_manifest_or_none
 from zapada.works.work import WorkPaths
 
 OPTIMIZE_IDLE = "idle"

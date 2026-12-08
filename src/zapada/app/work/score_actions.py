@@ -15,14 +15,14 @@ from PySide6.QtCore import QCoreApplication, QObject, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QFileDialog, QWidget
 
-from zapada.works import library, pipeline
+from zapada.app.settings import AppSettings
 from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.jobs import Job
 from zapada.app.tasks.pipeline_runner import PipelineRunner
-from zapada.app.viewers.score.score_view import ScoreSources
-from zapada.app.settings import AppSettings
 from zapada.app.tasks.step_labels import GENERATE_SCORE_LABEL, task_heading
 from zapada.app.tasks.task_session import TaskRequest
+from zapada.app.viewers.score.score_view import ScoreSources
+from zapada.works import library, pipeline
 from zapada.works.media import MediaKind, work_kind
 from zapada.works.pipeline import StageStatus
 from zapada.works.work import WorkPaths

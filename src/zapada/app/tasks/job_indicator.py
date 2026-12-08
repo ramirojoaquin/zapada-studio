@@ -11,12 +11,12 @@ from PySide6.QtCore import QRectF, Qt, Signal
 from PySide6.QtGui import QFontMetrics, QPainter
 from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
 
-from zapada.app.ui import theme
-from zapada.app.ui.controls import IconButton
 from zapada.app.tasks.error_messages import error_message
 from zapada.app.tasks.jobs import Job, last_log_line
-from zapada.app.ui.live_text import on_language_change, translate
 from zapada.app.tasks.step_labels import active_job_name
+from zapada.app.ui import theme
+from zapada.app.ui.controls import IconButton
+from zapada.app.ui.live_text import on_language_change, translate
 
 MAX_BUTTON_WIDTH = 300
 BAR_HEIGHT = 2

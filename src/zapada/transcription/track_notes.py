@@ -10,13 +10,19 @@ import threading
 from datetime import datetime
 from pathlib import Path
 
-from zapada.separation import stems
 from zapada.errors import CodedError
-from zapada.instruments.model import Instrument
-from zapada.transcription.notes_io import PERCUSSION_CHANNEL, note_entry, sort_notes, write_midi_file, write_text_atomically
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
-from zapada.works.pipeline import BACKUP_DIR_NAME, TRACK_TRANSCRIPTION_STAGE, Resource
+from zapada.instruments.model import Instrument
+from zapada.separation import stems
+from zapada.transcription.notes_io import (
+    PERCUSSION_CHANNEL,
+    note_entry,
+    sort_notes,
+    write_midi_file,
+    write_text_atomically,
+)
 from zapada.transcription.section_polyphony import is_section
+from zapada.works.pipeline import BACKUP_DIR_NAME, TRACK_TRANSCRIPTION_STAGE, Resource
 from zapada.works.work import WorkPaths
 
 STAGE_ID = TRACK_TRANSCRIPTION_STAGE

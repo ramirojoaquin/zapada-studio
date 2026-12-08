@@ -3,7 +3,15 @@ posición y dedo en las frotadas; lo que suena, el acorde actual y el siguiente;
 import numpy as np
 
 from zapada.app.viewers.strings.string_notes import (
-    DOWN, REST, UP, build_bowed_notes, build_fretted_notes, build_strums, chord_at, interval_label, next_chord,
+    DOWN,
+    REST,
+    UP,
+    build_bowed_notes,
+    build_fretted_notes,
+    build_strums,
+    chord_at,
+    interval_label,
+    next_chord,
 )
 from zapada.app.viewers.strings.tablature import instrument_neck
 from zapada.instruments.catalog import load_catalog

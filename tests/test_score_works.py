@@ -11,8 +11,13 @@ import pytest
 from zapada.runtime import engines, locations
 from zapada.works import fetch, pipeline
 from zapada.works.media import (
-    SCORE_NOTATION_SUFFIXES, SCORE_OPTICAL_SUFFIXES, MediaKind, detect_media_kind, guess_media_kind,
-    has_media_suffix, is_optical_score,
+    SCORE_NOTATION_SUFFIXES,
+    SCORE_OPTICAL_SUFFIXES,
+    MediaKind,
+    detect_media_kind,
+    guess_media_kind,
+    has_media_suffix,
+    is_optical_score,
 )
 from zapada.works.work import WorkPaths
 

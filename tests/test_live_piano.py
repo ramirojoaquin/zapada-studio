@@ -257,8 +257,8 @@ def test_sfizz_toca_las_notas_a_tiempo_y_sin_cambiar_la_altura(sfizz_synth, spee
 
 
 def test_una_biblioteca_que_no_existe_da_un_error_con_codigo(tmp_path):
-    from zapada.errors import CodedError
     from zapada.audio.sfizz_library import load_library
+    from zapada.errors import CodedError
 
     with pytest.raises(CodedError) as raised:
         load_library(tmp_path / "libsfizz.so.1")

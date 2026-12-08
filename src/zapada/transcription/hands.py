@@ -1,7 +1,6 @@
 """Reparto de notas entre mano izquierda y derecha. Lógica pura."""
 from __future__ import annotations
 
-
 ONSET_TOLERANCE = 0.05  # segundos: ataques más cercanos forman un acorde
 MAX_COMFORTABLE_SPAN = 14  # semitonos que abarca una mano sin esfuerzo
 MIDDLE_C = 60

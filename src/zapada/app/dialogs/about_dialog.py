@@ -10,13 +10,21 @@ from pathlib import Path
 from PySide6.QtCore import QCoreApplication, QSize, Qt
 from PySide6.QtGui import QColor, QIcon, QPalette
 from PySide6.QtWidgets import (
-    QDialog, QDialogButtonBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget,
+    QDialog,
+    QDialogButtonBox,
+    QFrame,
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QScrollArea,
+    QVBoxLayout,
+    QWidget,
 )
 
-from zapada.app.ui import theme
 from zapada.app.dialogs.credits import SECTIONS, Credit, credits_in
-from zapada.app.ui.live_text import bind_call, bind_text
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, translated
+from zapada.app.ui import theme
+from zapada.app.ui.live_text import bind_call, bind_text
 
 AUTHOR = "Ramiro Gómez Massetti"
 PROJECT_ROOT = Path(__file__).resolve().parents[4]

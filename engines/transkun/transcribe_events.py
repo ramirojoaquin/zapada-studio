@@ -21,12 +21,17 @@ from pathlib import Path
 import numpy as np
 import soxr
 import torch
+from transcribe_audio import (
+    count_processed_segments,
+    count_segments,
+    load_model,
+    read_stereo_audio,
+    split_notes_and_pedal,
+)
 
-from transcribe_audio import (count_processed_segments, count_segments, load_model, read_stereo_audio,
-                              split_notes_and_pedal)
-from zapada.runtime.device import select_device
 from zapada.errors import run_cli
 from zapada.progress import ProgressReporter
+from zapada.runtime.device import select_device
 
 ENGINE = "transkun"
 MAX_VELOCITY = 127

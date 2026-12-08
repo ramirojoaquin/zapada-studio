@@ -6,22 +6,37 @@ from dataclasses import dataclass
 import numpy as np
 from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import (
-    QColor, QContextMenuEvent, QFont, QFontMetricsF, QImage, QMouseEvent, QPainter, QPen, QWheelEvent,
+    QColor,
+    QContextMenuEvent,
+    QFont,
+    QFontMetricsF,
+    QImage,
+    QMouseEvent,
+    QPainter,
+    QPen,
+    QWheelEvent,
 )
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
-from zapada.app.ui import theme
 from zapada.app.player.clock import PlaybackClock
+from zapada.app.ui import theme
+from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, clip_rects, new_layer, premultiplied, snap_rects
+from zapada.app.viewers.note_index import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, NoteIndex, VisibleNotes, is_black_key
+from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT
+from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
+from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
 from zapada.app.work.hand_editing import (
-    BAND_BORDER_ALPHA, BAND_FILL_ALPHA, HALO_ALPHA, HandEditor, PointerGesture, halo_rects, lighten, rect_at_point,
+    BAND_BORDER_ALPHA,
+    BAND_FILL_ALPHA,
+    HALO_ALPHA,
+    HandEditor,
+    PointerGesture,
+    halo_rects,
+    lighten,
+    rect_at_point,
     rects_in_box,
 )
-from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, clip_rects, new_layer, premultiplied, snap_rects
-from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT
-from zapada.app.viewers.note_index import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, NoteIndex, VisibleNotes, is_black_key
-from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
 from zapada.app.work.view_state import DEFAULT_NOTES_VISIBLE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT
-from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
 
 KEYBOARD_WIDTH = 62
 HEADER_HEIGHT = 18

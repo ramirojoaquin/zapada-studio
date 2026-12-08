@@ -15,9 +15,9 @@ from PySide6.QtCore import QObject, Signal
 
 from zapada.app.player.clock import ClockState, PlaybackClock
 from zapada.app.ui.process_replies import read_replies
-from zapada.errors import ErrorInfo
 from zapada.audio.live_piano import BLOCK_FRAMES, PianoEvents
 from zapada.audio.live_piano_host import run_piano_process
+from zapada.errors import ErrorInfo
 
 logger = logging.getLogger(__name__)
 

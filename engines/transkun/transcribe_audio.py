@@ -24,8 +24,8 @@ import soundfile
 import soxr
 import torch
 
-from zapada.runtime.device import select_device
 from zapada.progress import PlannedStep, ProgressReporter
+from zapada.runtime.device import select_device
 
 PEDAL_CONTROLLER = 64
 PEDAL_MIN_SECONDS = 0.02

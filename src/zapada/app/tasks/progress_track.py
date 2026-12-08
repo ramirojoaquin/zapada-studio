@@ -14,9 +14,9 @@ from PySide6.QtCore import QEasingCurve, QObject, QRectF, QSize, Qt, QTimer, QVa
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
+from zapada.app.tasks.jobs import JobStatus, StepStatus
 from zapada.app.ui import theme
 from zapada.app.ui.icons import solid_icon
-from zapada.app.tasks.jobs import JobStatus, StepStatus
 
 ANIMATION_FPS = 24
 EASE_MILLISECONDS = 320

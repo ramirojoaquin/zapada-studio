@@ -13,22 +13,42 @@ from PySide6.QtCore import QCoreApplication, QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QIcon, QMouseEvent
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QVBoxLayout, QWidget
 
-from zapada.app.ui import theme
-from zapada.app.ui.data_names import instrument_name as translated_instrument_name, unit_name
+from zapada.app.shortcuts import SHORTCUTS_BY_ID, display_keys
 from zapada.app.tasks.error_messages import error_text
-from zapada.app.ui.icons import icon
 from zapada.app.tasks.job_widgets import small_button
+from zapada.app.ui import theme
+from zapada.app.ui.data_names import instrument_name as translated_instrument_name
+from zapada.app.ui.data_names import unit_name
+from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_text, bind_tooltip
 from zapada.app.ui.track_visuals import instrument_icon, track_color, track_label
-from zapada.app.viewers.winds.fingering_lines import (
-    BANDONEON_VIEWER, BUTTON_ACCORDION_VIEWER, HARMONICA_VIEWER, SLIDE_VIEWER, VALVES_VIEWER, WOODWIND_VIEWER,
-)
 from zapada.app.viewers.viewer_catalog import (
-    BASS_VIEWER, BOWED_VIEWER, DRUM_VIEWER, GUITAR_VIEWER, KARAOKE_VIEWER, PIANO_VIEWER, REASON_ALREADY_SHOWN,
-    REASON_NEEDS_HITS, REASON_NEEDS_PITCHES, ROLL_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, UKULELE_VIEWER, VOICE_VIEWER,
-    ViewerChoice, find_instrument, instrument_family,
+    BASS_VIEWER,
+    BOWED_VIEWER,
+    DRUM_VIEWER,
+    GUITAR_VIEWER,
+    KARAOKE_VIEWER,
+    PIANO_VIEWER,
+    REASON_ALREADY_SHOWN,
+    REASON_NEEDS_HITS,
+    REASON_NEEDS_PITCHES,
+    ROLL_VIEWER,
+    STAFF_VIEWER,
+    TABLATURE_VIEWER,
+    UKULELE_VIEWER,
+    VOICE_VIEWER,
+    ViewerChoice,
+    find_instrument,
+    instrument_family,
 )
-from zapada.app.shortcuts import SHORTCUTS_BY_ID, display_keys
+from zapada.app.viewers.winds.fingering_lines import (
+    BANDONEON_VIEWER,
+    BUTTON_ACCORDION_VIEWER,
+    HARMONICA_VIEWER,
+    SLIDE_VIEWER,
+    VALVES_VIEWER,
+    WOODWIND_VIEWER,
+)
 from zapada.errors import ErrorInfo
 from zapada.works.parts import MIX_PART, Part
 

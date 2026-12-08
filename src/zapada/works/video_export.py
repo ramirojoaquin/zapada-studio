@@ -31,20 +31,25 @@ from pathlib import Path
 
 import numpy as np
 
-from zapada.works import library
 from zapada.app.work.view_state import (
-    MAX_STAGE_SLOTS, ROLL_MODES, VIEW_FILE_NAME, VIEWERS, clamp_lookahead, read_view_file,
+    MAX_STAGE_SLOTS,
+    ROLL_MODES,
+    VIEW_FILE_NAME,
+    VIEWERS,
+    clamp_lookahead,
+    read_view_file,
 )
-from zapada.separation.curated_tracks import read_curated_tracks
-from zapada.errors import CodedError, ErrorInfo, tail_lines
 from zapada.audio.mix_pipeline import MixPipeline, mix_speed
 from zapada.audio.mix_proxy import mix_source_paths, parse_gain, write_mix_range
 from zapada.audio.mix_state import NO_CURATION, is_original_mix, load_mix_state, source_gains, source_pans
+from zapada.audio.track_mix import open_sources
+from zapada.errors import CodedError, ErrorInfo, tail_lines
+from zapada.progress import PlannedStep, ProgressReporter
+from zapada.separation.curated_tracks import read_curated_tracks
+from zapada.separation.stems import OTHERS_STEM, read_manifest_or_none
+from zapada.works import library
 from zapada.works.parts import Part, available_parts
 from zapada.works.pipeline import EXPORT_VIDEO_STAGE
-from zapada.progress import PlannedStep, ProgressReporter
-from zapada.separation.stems import OTHERS_STEM, read_manifest_or_none
-from zapada.audio.track_mix import open_sources
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)

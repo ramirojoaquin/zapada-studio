@@ -5,11 +5,10 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-
-from zapada.app.tasks.error_messages import error_text
-from zapada.errors import ErrorInfo
 from zapada.app.player.listening import ListeningMode, listening_label
+from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui.live_text import translate
+from zapada.errors import ErrorInfo
 
 logger = logging.getLogger(__name__)
 

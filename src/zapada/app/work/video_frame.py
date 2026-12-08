@@ -4,24 +4,18 @@ from __future__ import annotations
 
 from PySide6.QtCore import QEasingCurve, QEvent, QPoint, QPropertyAnimation, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QActionGroup
-from PySide6.QtWidgets import (
-    QGraphicsOpacityEffect, QHBoxLayout, QLabel, QMenu, QVBoxLayout, QWidget,
-)
+from PySide6.QtWidgets import QGraphicsOpacityEffect, QHBoxLayout, QLabel, QMenu, QVBoxLayout, QWidget
 
-from zapada.app.ui import theme
 from zapada.app.player.clock import PlaybackClock
-from zapada.app.ui.controls import (
-    IconButton, PanelCloseButton,
-)
-from zapada.app.ui.icons import icon
-from zapada.app.ui.live_text import bind_text, bind_tooltip
-from zapada.app.viewers.piano.floating_keyboard import (
-    FloatingKeyboard, PanelRect, default_rect, denormalize_rect,
-)
-from zapada.app.viewers.piano.key_geometry import VideoRect
-from zapada.app.viewers.piano.keyboard import KeyboardWidget, OverlayKeyboard, VisualPalette
 from zapada.app.player.mpv_video import MpvVideoWidget
 from zapada.app.player.transport import shortcut_tip as tip
+from zapada.app.ui import theme
+from zapada.app.ui.controls import IconButton, PanelCloseButton
+from zapada.app.ui.icons import icon
+from zapada.app.ui.live_text import bind_text, bind_tooltip
+from zapada.app.viewers.piano.floating_keyboard import FloatingKeyboard, PanelRect, default_rect, denormalize_rect
+from zapada.app.viewers.piano.key_geometry import VideoRect
+from zapada.app.viewers.piano.keyboard import KeyboardWidget, OverlayKeyboard, VisualPalette
 
 KEYBOARD_MODES = ("full", "manual")
 OVERLAY_KEYBOARD_FALLBACK = 0.18

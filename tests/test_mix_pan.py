@@ -1,10 +1,16 @@
 """Panorama por pista en el estado de la mezcla: persistencia, valores inválidos y panorama de cada archivo."""
 import pytest
 
-from zapada.errors import CodedError
 from zapada.audio.mix_state import (
-    MixState, TrackSettings, is_original_mix, pan_slider, read_mix_state, source_pans, volume_slider,
+    MixState,
+    TrackSettings,
+    is_original_mix,
+    pan_slider,
+    read_mix_state,
+    source_pans,
+    volume_slider,
 )
+from zapada.errors import CodedError
 
 
 def test_pan_round_trips_and_old_files_without_it_open_centered():

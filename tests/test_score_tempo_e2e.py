@@ -8,11 +8,11 @@ from PySide6.QtCore import QSettings, Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QDoubleSpinBox, QInputDialog, QLabel
 
-from zapada.runtime import engines
 from zapada.app import main_window
-from zapada.app.tasks.jobs import JobStatus
 from zapada.app.library.library_view import NewWorkDialog
 from zapada.app.settings import AppSettings
+from zapada.app.tasks.jobs import JobStatus
+from zapada.runtime import engines
 from zapada.score.score_report import read_report, report_path, write_report
 from zapada.works.work import WorkPaths
 

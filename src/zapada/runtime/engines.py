@@ -15,9 +15,9 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from zapada.progress import ProgressReporter
 from zapada.runtime import locations
 from zapada.transcription import notes_io
-from zapada.progress import ProgressReporter
 
 # El CLI (`zapada-studio`) se lanza con el mismo Python que la app: no depende de que el script esté en el PATH.
 CLI_PROGRAM = (sys.executable, "-m", "zapada")

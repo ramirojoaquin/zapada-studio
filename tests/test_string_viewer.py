@@ -11,7 +11,12 @@ from PySide6.QtWidgets import QApplication
 from zapada.app.ui import theme
 from zapada.app.viewers.strings.string_notes import build_bowed_notes, build_fretted_notes, build_harmony, build_strums
 from zapada.app.viewers.strings.string_viewer import (
-    BASS_KIND, BOWED_KIND, GUITAR_KIND, UKULELE_KIND, OffscreenStringViewer, StringScene,
+    BASS_KIND,
+    BOWED_KIND,
+    GUITAR_KIND,
+    UKULELE_KIND,
+    OffscreenStringViewer,
+    StringScene,
 )
 from zapada.app.viewers.strings.tablature import instrument_neck
 from zapada.app.viewers.viewer_engine import QuadFrame, render_frame

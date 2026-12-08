@@ -17,9 +17,9 @@ from pathlib import Path
 import numpy as np
 
 from zapada.app.viewers.note_index import NoteArrays, build_note_arrays
+from zapada.errors import CodedError, ErrorInfo
 from zapada.transcription.hand_overrides import HandOverrideSet
 from zapada.transcription.hands import split_hands
-from zapada.errors import CodedError, ErrorInfo
 from zapada.transcription.notes_io import hands_file_for, read_hand_overrides, read_notes_file
 
 MAX_PROCESSES = 2

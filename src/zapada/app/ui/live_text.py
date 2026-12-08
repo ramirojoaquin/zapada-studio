@@ -11,7 +11,6 @@ from PySide6.QtCore import QCoreApplication, QObject, Slot
 
 from zapada.app.i18n import notifier
 
-
 type Text = str | Callable[[], str]
 
 

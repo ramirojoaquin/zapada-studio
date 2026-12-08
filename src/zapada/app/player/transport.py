@@ -6,20 +6,25 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QLayout, QMenu, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
-from zapada.app.ui import theme
 from zapada.app.player.clock import PlaybackClock
-from zapada.app.ui.compact_bar import CompactBar
-from zapada.app.ui.controls import (
-    ChipButton, IconButton, PlayButton, SegmentedControl, SpeedControl, Stepper, VolumeControl,
-)
-from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change, translate
-from zapada.app.player.listening import DEFAULT_LISTENING_MODE, ListeningMode, listening_label
 from zapada.app.player.controller import DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, DEFAULT_VOLUME_PERCENT
-from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.player.listening import DEFAULT_LISTENING_MODE, ListeningMode, listening_label
+from zapada.app.player.timeline import TimelineWidget
 from zapada.app.settings import FULLSCREEN_KEYBOARD_CHOICES, FULLSCREEN_KEYBOARD_LABELS, settings_label
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, display_keys, tooltip_for
-from zapada.app.player.timeline import TimelineWidget
-
+from zapada.app.ui import theme
+from zapada.app.ui.compact_bar import CompactBar
+from zapada.app.ui.controls import (
+    ChipButton,
+    IconButton,
+    PlayButton,
+    SegmentedControl,
+    SpeedControl,
+    Stepper,
+    VolumeControl,
+)
+from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change, translate
+from zapada.app.ui.reset_default import enable_reset_on_right_click
 
 COMPACT_LEVELS = 6
 
