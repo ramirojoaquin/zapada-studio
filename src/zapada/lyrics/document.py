@@ -189,6 +189,9 @@ def read_alignment(path: Path) -> str:
     return ALIGNMENT_VERSE if document is not None and document.get("alignment") == ALIGNMENT_VERSE else ALIGNMENT_WORD
 
 
+REPLACE_EDITED_ARGUMENT = "--replace-edited"
+
+
 def read_lyrics_source(path: Path) -> str:
     """La fuente de la letra escrita (`whisper`, `lrclib`, `pasted` o `lrc`); un archivo sin el campo, o ilegible, es de
     Whisper."""
@@ -201,6 +204,13 @@ def is_lyrics_edited(path: Path) -> bool:
     """Si el usuario corrigió la letra escrita a mano (`is_edited`): rehacerla la pisaría."""
     document = read_lyrics_document(path) if path.is_file() else None
     return document is not None and document.get("is_edited") is True
+
+
+def ensure_edited_lyrics_can_be_replaced(path: Path, is_replacing_allowed: bool) -> None:
+    """Una letra corregida a mano no se pisa si quien lo pide no lo dijo con `--replace-edited` (la app lo agrega
+    después de preguntarle al usuario): `lyrics-edited-protected`."""
+    if not is_replacing_allowed and is_lyrics_edited(path):
+        raise CodedError("lyrics-edited-protected", path=str(path))
 
 
 @dataclass(frozen=True)

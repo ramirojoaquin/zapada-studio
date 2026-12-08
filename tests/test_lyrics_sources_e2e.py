@@ -98,10 +98,17 @@ def window(qtbot, tmp_path, monkeypatch):
 
 
 class Enqueued:
-    """Lo que la vista pidió al motor: (etapa, argumentos extra) de cada trabajo de letra encolado."""
+    """Lo que la vista pidió al motor: (etapa, argumentos extra) de cada trabajo de letra encolado, y las veces que la
+    ventana preguntó si se reemplaza la letra corregida (`answer` es lo que contesta el usuario)."""
 
     def __init__(self) -> None:
         self.calls: list[tuple[str, tuple[str, ...]]] = []
+        self.questions = 0
+        self.answer = True
+
+    def ask_lyrics_replacement(self) -> bool:
+        self.questions += 1
+        return self.answer
 
     def run_stage(self, _root, stage, score_file=None, extra_arguments=()):
         self.calls.append((stage, tuple(extra_arguments)))
@@ -134,8 +141,9 @@ def opened(qtbot, window, tmp_path, monkeypatch):
         view.sidebar.show_page("work")
         enqueued = Enqueued()
         monkeypatch.setattr(view.runner, "run_stage", enqueued.run_stage)
-        view.task_requested.disconnect(window.start_task)
-        view.task_requested.connect(lambda request: request.enqueue())
+        monkeypatch.setattr(window, "ask_lyrics_replacement", enqueued.ask_lyrics_replacement)
+        monkeypatch.setattr(window, "_show_task_dialog", lambda _session: None)
+        monkeypatch.setattr(main_window.TaskSession, "from_request", lambda *_arguments: object())
         return view, paths, enqueued
     return open_work
 
@@ -250,38 +258,86 @@ def test_volver_a_whisper_encola_la_letra_sin_argumentos(qtbot, opened):
     view, _paths, enqueued = opened(is_edited=True)
     section = view.actions_panel.lyrics_source
     assert "Corrected by hand" in section.status.text() and section.whisper_button.isEnabled()
-    view.ask_confirmation = lambda _title, _text: True
     click(section.whisper_button)
-    assert enqueued.calls == [("lyrics", ())]
+    assert enqueued.questions == 1 and enqueued.calls == [("lyrics", ())]
 
 
 def test_lo_corregido_no_se_pisa_sin_preguntar(qtbot, opened):
-    view, _paths, enqueued = opened(is_edited=True)
+    view, paths, enqueued = opened(is_edited=True)
     section = view.actions_panel.lyrics_source
-    questions: list[str] = []
-    answer = {"value": False}
-    view.ask_confirmation = lambda title, _text: (questions.append(title), answer["value"])[1]
+    before = paths.lyrics_file.read_bytes()
+    enqueued.answer = False
     click(section.whisper_button)
-    assert questions == ["Replace the corrected lyrics?"] and enqueued.calls == []
-    answer["value"] = True
+    assert enqueued.questions == 1 and enqueued.calls == []
+    enqueued.answer = True
     click(section.whisper_button)
     assert enqueued.calls == [("lyrics", ())]
     # Rehacer la letra desde la lista de pasos también pregunta.
-    answer["value"] = False
+    enqueued.answer = False
     view.run_step("lyrics")
-    assert len(questions) == 3 and len(enqueued.calls) == 1
+    assert enqueued.questions == 3 and len(enqueued.calls) == 1
+    assert paths.lyrics_file.read_bytes() == before
+
+
+def test_elegir_otra_fuente_con_lo_corregido_pregunta_y_si_se_niega_no_encola(qtbot, opened):
+    view, _paths, enqueued = opened(is_edited=True)
+    enqueued.answer = False
+    click(view.actions_panel.lyrics_source.paste_button)
+    QTest.keyClicks(view.paste_dialog.editor, "uno")
+    click(view.paste_dialog.use_button)
+    qtbot.waitUntil(lambda: view.paste_dialog is None)
+    assert enqueued.questions == 1 and enqueued.calls == []
 
 
 def test_sin_correcciones_rehacer_la_letra_no_pregunta(qtbot, opened):
     view, _paths, enqueued = opened(is_edited=False)
-    view.ask_confirmation = lambda *_arguments: pytest.fail("no había nada corregido que pisar")
     view.run_step("lyrics")
-    assert enqueued.calls == [("lyrics", ())]
+    assert enqueued.questions == 0 and enqueued.calls == [("lyrics", ())]
+
+
+def test_hacer_todo_pregunta_si_la_letra_corregida_esta_entre_los_pasos(qtbot, opened, monkeypatch):
+    view, _paths, enqueued = opened(is_edited=True)
+    monkeypatch.setattr(view.runner, "remaining_plan", lambda _root: type("Plan", (), {"steps": ["lyrics"]})())
+    enqueued.answer = False
+    view.run_pipeline()
+    assert enqueued.questions == 1 and enqueued.calls == []
+
+
+def test_rehacer_la_letra_en_el_panel_de_trabajos_pide_confirmacion_y_al_cancelar_queda_intacta(qtbot, opened, window):
+    _view, paths, enqueued = opened(is_edited=True)
+    before = paths.lyrics_file.read_bytes()
+    window.jobs_dock.show()
+    panel = window.jobs_panel.pipeline_view
+    panel.refresh()
+    row = panel.rows["lyrics"]
+    qtbot.waitUntil(row.isVisible)
+    assert row.action.text() == "Redo"
+    enqueued.answer = False
+    click(row.action)
+    assert row.confirm_box.isVisible() and enqueued.questions == 0
+    click(row.confirm_button)
+    assert enqueued.questions == 1, "Redo debe pedir confirmación de la letra corregida"
+    assert enqueued.calls == [] and paths.lyrics_file.read_bytes() == before
+    enqueued.answer = True
+    click(row.action)
+    click(row.confirm_button)
+    assert enqueued.questions == 2 and enqueued.calls == [("lyrics", ())]
+
+
+def test_rehacer_la_letra_sin_correcciones_en_el_panel_de_trabajos_no_pregunta(qtbot, opened, window):
+    _view, _paths, enqueued = opened(is_edited=False)
+    window.jobs_dock.show()
+    panel = window.jobs_panel.pipeline_view
+    panel.refresh()
+    row = panel.rows["lyrics"]
+    qtbot.waitUntil(row.isVisible)
+    click(row.action)
+    click(row.confirm_button)
+    assert enqueued.questions == 0 and enqueued.calls == [("lyrics", ())]
 
 
 def test_clic_derecho_en_el_estado_vuelve_a_whisper(qtbot, opened):
     view, _paths, enqueued = opened(is_edited=True)
-    view.ask_confirmation = lambda _title, _text: True
     right_click(view.actions_panel.lyrics_source.status)
     assert enqueued.calls == [("lyrics", ())]
 

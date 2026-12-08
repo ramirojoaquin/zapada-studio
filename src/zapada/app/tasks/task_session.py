@@ -42,7 +42,9 @@ class TaskRequest:
     """Lo que hace falta para abrir el diálogo de una acción: qué encolar y qué ofrecer al terminar.
 
     `enqueue` encola y devuelve los trabajos (vacío si no había nada que hacer). `final_label` es el texto del botón
-    final del diálogo y `on_finish` lo que hace; con `finishes_itself` se ejecuta solo cuando todo terminó bien."""
+    final del diálogo y `on_finish` lo que hace; con `finishes_itself` se ejecuta solo cuando todo terminó bien.
+    `stages` son los pasos que la acción va a rehacer desde cero: la ventana principal los mira antes de encolar para
+    no pisar una letra corregida sin preguntar."""
 
     root: Path
     title: str
@@ -51,6 +53,7 @@ class TaskRequest:
     final_label: Text | None = None
     on_finish: Callable[[], None] | None = None
     finishes_itself: bool = False
+    stages: tuple[str, ...] = ()
 
 
 @dataclass

@@ -1,18 +1,19 @@
 """Letra de la obra abierta (COMP-16 y COMP-17): elegir su fuente (LRCLIB, texto pegado, archivo `.lrc` o volver a
-Whisper), corregirla en el editor y no pisar lo corregido sin preguntar. Lo que corre en el motor se encola con los
+Whisper), corregirla en el editor. Lo que corre en el motor se encola con los
 argumentos `--provided` y `--realign-verse` de la etapa `lyrics` (docs/formats.md, "Letra")."""
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtWidgets import QFileDialog, QInputDialog, QMessageBox
+from PySide6.QtWidgets import QFileDialog, QInputDialog
 
 from zapada.app.dialogs.command_palette import PaletteCommand
 from zapada.app.dialogs.lyrics_source_dialogs import LrclibSearchDialog, PasteLyricsDialog
 from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.jobs import JobStatus
+from zapada.app.tasks.pipeline_runner import LYRICS_STAGE
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.voice.lyrics_editor import LyricsEditorDialog
 from zapada.app.work.lyrics_language import language_name, ordered_languages
@@ -31,7 +32,6 @@ from zapada.works import pipeline
 logger = logging.getLogger(__name__)
 
 PROVIDED_FILE_NAME = "provided.json"
-LYRICS_STAGE = "lyrics"
 
 
 class LyricsSourceMixin:
@@ -49,21 +49,6 @@ class LyricsSourceMixin:
         section.show_source(source, has_lyrics and is_lyrics_edited(self.paths.lyrics_file), has_lyrics)
         if not has_lyrics and self.lyrics_editor is not None:
             self.lyrics_editor.close()
-
-    # Confirmación antes de pisar lo corregido.
-    def ask_confirmation(self, title: str, text: str) -> bool:
-        return QMessageBox.question(self, title, text) == QMessageBox.StandardButton.Yes
-
-    def confirm_lyrics_replacement(self, steps: Iterable[str]) -> bool:
-        """Si rehacer `steps` va a pisar la letra y esta se corrigió a mano, pregunta; sin correcciones o sin la letra
-        entre los pasos, sigue sin preguntar."""
-        if self.paths is None or LYRICS_STAGE not in steps or not is_lyrics_edited(self.paths.lyrics_file):
-            return True
-        return self.ask_confirmation(
-            translate("WorkView", "Replace the corrected lyrics?"),
-            translate("WorkView", "You corrected these lyrics by hand. Doing the lyrics again replaces them and "
-                                  "the corrections are lost (a copy stays in the backups folder of the work). "
-                                  "Continue?"))
 
     # Elegir la fuente.
     def search_lyrics_online(self) -> None:
@@ -123,7 +108,7 @@ class LyricsSourceMixin:
     def use_provided_lyrics(self, provided: ProvidedLyrics) -> None:
         """Deja la letra elegida para el motor y encola su alineación con la voz. Sin idioma conocido, lo pregunta: el
         modelo de alineación es el del idioma."""
-        if self.paths is None or not self.confirm_lyrics_replacement((LYRICS_STAGE,)):
+        if self.paths is None:
             return
         language = self._known_lyrics_language() or self._ask_lyrics_language()
         if not language:
@@ -139,7 +124,7 @@ class LyricsSourceMixin:
 
     def back_to_whisper(self) -> None:
         """Vuelve a la letra que transcribe Whisper de la voz."""
-        if self.paths is None or not self.confirm_lyrics_replacement((LYRICS_STAGE,)):
+        if self.paths is None:
             return
         self._enqueue_lyrics(())
 

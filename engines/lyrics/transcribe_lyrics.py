@@ -31,6 +31,7 @@ from zapada.lyrics.document import (
     LyricsHeader,
     build_lyrics_document,
     build_verse_lyrics_document,
+    ensure_edited_lyrics_can_be_replaced,
     read_fixed_language,
     read_lyrics_document,
     read_lyrics_language,
@@ -162,9 +163,10 @@ def load_lead_vocals(paths):
     return whisperx.load_audio(str(stem_file))
 
 
-def run_aligned_text(work_dir: Path) -> int:
+def run_aligned_text(work_dir: Path, is_replacing_allowed: bool) -> int:
     """Alinea la letra elegida (lyrics/provided.json) sin transcribir y escribe lyrics.json."""
     paths, document = load_work(work_dir)
+    ensure_edited_lyrics_can_be_replaced(paths.lyrics_file, is_replacing_allowed)
     provided = read_provided(paths.lyrics_file.parent / "provided.json")
     existing = read_lyrics_language(paths.lyrics_file)
     language = read_fixed_language(document) or (existing.code if existing is not None else None)
@@ -225,8 +227,9 @@ def run_realign_verse(work_dir: Path, verse_index: int) -> int:
     return 0
 
 
-def run_lyrics(work_dir: Path) -> int:
+def run_lyrics(work_dir: Path, is_replacing_allowed: bool) -> int:
     paths, document = load_work(work_dir)
+    ensure_edited_lyrics_can_be_replaced(paths.lyrics_file, is_replacing_allowed)
     manifest = stems.read_manifest(paths.stems_manifest_file)
     stem_file = paths.stem_file(stems.LEAD_VOCALS_STEM)
     if manifest.entry(stems.LEAD_VOCALS_STEM) is None or not stem_file.is_file():
@@ -291,12 +294,14 @@ def main() -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--provided", action="store_true", help="alinea la letra de lyrics/provided.json sin transcribir")
     mode.add_argument("--realign-verse", type=int, metavar="N", help="alinea de nuevo el verso N de lyrics.json")
+    parser.add_argument("--replace-edited", action="store_true",
+                        help="permite pisar una letra corregida a mano (sin esto el motor la protege)")
     arguments = parser.parse_args()
     if arguments.provided:
-        return run_aligned_text(arguments.work_dir)
+        return run_aligned_text(arguments.work_dir, arguments.replace_edited)
     if arguments.realign_verse is not None:
         return run_realign_verse(arguments.work_dir, arguments.realign_verse)
-    return run_lyrics(arguments.work_dir)
+    return run_lyrics(arguments.work_dir, arguments.replace_edited)
 
 
 if __name__ == "__main__":

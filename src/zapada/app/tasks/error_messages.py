@@ -82,6 +82,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "lyrics-lead-vocals-silent": lambda: translate("Errors", "The lead vocals track is silent, so there are no lyrics to transcribe"),
     "lyrics-align-model-download": lambda: translate("Errors", "Could not download the model that times the words of the lyrics from {url}: check the internet connection and try again"),
     "lyrics-align-model-hash": lambda: translate("Errors", "The model file {path} is not the official one (its checksum does not match the model at {origin})"),
+    "lyrics-edited-protected": lambda: translate("Errors", "The lyrics in {path} were corrected by hand and are not replaced unless you ask for it"),
     "lyrics-unreadable": lambda: translate("Errors", "Could not read the lyrics file {path}"),
     "lyrics-text-empty": lambda: translate("Errors", "The lyrics text has no lines"),
     "lyrics-file-unreadable": lambda: translate("Errors", "Could not read the lyrics file {path}: it must be a text or .lrc file"),

@@ -282,9 +282,10 @@ def run_lyrics(arguments: Sequence[str]) -> int:
     """lyrics: la letra de la voz principal con WhisperX large-v3, en su entorno (CUDA 12) sin
     modificarlo. Sin red: HF_HUB_OFFLINE usa solo modelos ya descargados en la caché; el modelo de alineación de cada
     idioma se baja una vez de su origen oficial, verificado por sha256, a ZAPADA_ALIGN_MODELS (zapada.lyrics)."""
-    usage = "lyrics <carpeta-obra> [--provided | --realign-verse <n>]"
-    if not 1 <= len(arguments) <= 3 or (len(arguments) == 2 and arguments[1] != "--provided") \
-            or (len(arguments) == 3 and (arguments[1] != "--realign-verse" or not arguments[2].isdigit())):
+    usage = "lyrics <carpeta-obra> [--provided | --realign-verse <n>] [--replace-edited]"
+    options = [argument for argument in arguments[1:] if argument != "--replace-edited"]
+    if not arguments or not 0 <= len(options) <= 2 or (len(options) == 1 and options[0] != "--provided") \
+            or (len(options) == 2 and (options[0] != "--realign-verse" or not options[1].isdigit())):
         print(f"Uso: {usage}", file=sys.stderr)
         return EXIT_FAILURE
     work_root = Path(arguments[0]).resolve()

@@ -72,14 +72,10 @@ class WorkActionsMixin:
     def run_step(self, step: str) -> None:
         if self.paths is None:
             return
-        if self.confirm_lyrics_replacement((step,)):
-            self.task_requested.emit(self.runner.stage_task(self.paths.root, step, self.work_title()))
+        self.task_requested.emit(self.runner.stage_task(self.paths.root, step, self.work_title()))
 
     def run_pipeline(self) -> None:
         if self.paths is None:
-            return
-        plan = pipeline.plan_remaining(self.runner.states(self.paths.root), self.queue.active_stages(self.paths.root))
-        if not self.confirm_lyrics_replacement(plan.steps):
             return
         self.task_requested.emit(self.runner.remaining_task(self.paths.root, self.work_title()))
 

@@ -21,6 +21,7 @@ from zapada.app.tasks.step_labels import (
 )
 from zapada.app.tasks.task_session import TaskRequest
 from zapada.errors import CodedError
+from zapada.lyrics.document import REPLACE_EDITED_ARGUMENT
 from zapada.works import pipeline
 from zapada.works.media import MediaKind, work_kind
 from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
@@ -28,6 +29,8 @@ from zapada.works.pipeline import RemainingPlan, StageState, StageStatus
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
+
+LYRICS_STAGE = "lyrics"
 
 
 def translate(context: str, text: str) -> str:
@@ -74,6 +77,8 @@ class PipelineRunner(QObject):
             is_redo = pipeline.derive_stage_state(paths, stage, True).status in (StageStatus.DONE,
                                                                                  StageStatus.OUTDATED)
             arguments = pipeline.stage_arguments(stage, paths, document, is_redo) + list(extra_arguments)
+            if stage == LYRICS_STAGE and "--realign-verse" not in arguments:
+                arguments.append(REPLACE_EDITED_ARGUMENT)
         return JobRequest(stage_label(stage), arguments, stage, make_backup_hook(paths, stage),
                           str(document.get("title") or root.name))
 
@@ -89,7 +94,8 @@ class PipelineRunner(QObject):
         is_redo = pipeline.derive_stage_state(WorkPaths(root), stage, self.work_kind(root)).status in (
             StageStatus.DONE, StageStatus.OUTDATED)
         return TaskRequest(root, title, lambda: task_heading(stage, is_redo),
-                           lambda: [self.run_stage(root, stage, score_file=score_file, extra_arguments=extra_arguments)])
+                           lambda: [self.run_stage(root, stage, score_file=score_file, extra_arguments=extra_arguments)],
+                           stages=() if "--realign-verse" in extra_arguments else (stage,))
 
     def tempo_task(self, root: Path, title: str, bpm: float, on_finish=None) -> TaskRequest:
         """Cambiar el tempo de una obra de partitura: reescribe el MIDI y las notas y vuelve a renderizar el audio. El
@@ -109,7 +115,8 @@ class PipelineRunner(QObject):
             group = self.run_remaining(root)
             return group.jobs if group is not None else []
 
-        return TaskRequest(root, title, lambda: translate("PipelineRunner", REMAINING_STEPS_LABEL), enqueue)
+        return TaskRequest(root, title, lambda: translate("PipelineRunner", REMAINING_STEPS_LABEL), enqueue,
+                           stages=tuple(self.remaining_plan(root).steps))
 
     def separate_task(self, root: Path, title: str) -> TaskRequest:
         """La acción "Separar instrumentos": la obra pasa a banda (lo anota obra.json) y se encola la separación, la
@@ -121,7 +128,9 @@ class PipelineRunner(QObject):
             group = self.run_full_pipeline(root, steps, title, SEPARATE_STEMS_LABEL)
             return group.jobs
 
-        return TaskRequest(root, title, lambda: translate("TaskProgress", "Separating instruments"), enqueue)
+        is_lyrics_wanted = pipeline.is_lyrics_wanted(pipeline.read_work_document(WorkPaths(root)))
+        return TaskRequest(root, title, lambda: translate("TaskProgress", "Separating instruments"), enqueue,
+                           stages=tuple(pipeline.separation_steps(is_lyrics_wanted)))
 
     def run_remaining(self, root: Path) -> JobGroup | None:
         plan = self.remaining_plan(root)

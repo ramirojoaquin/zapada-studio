@@ -195,3 +195,15 @@ def test_letra_e_importar_partitura_validan_sus_argumentos(capsys, tmp_path):
     assert "corré primero zapada-studio separate-vocals" in capsys.readouterr().err
     assert engines.run_import_score(["solo-uno"]) == engines.EXIT_FAILURE
     assert engines.run_score([]) == engines.EXIT_FAILURE
+
+
+def test_la_letra_acepta_el_indicador_para_pisar_lo_corregido_y_lo_pasa_al_motor(monkeypatch, tmp_path):
+    vocals = tmp_path / "Transcripcion" / "stems" / "lead_vocals.flac"
+    vocals.parent.mkdir(parents=True)
+    vocals.write_bytes(b"")
+    seen = []
+    monkeypatch.setattr(engines, "run_invocation", lambda invocation: seen.append(invocation.command[2:]) or 0)
+    assert engines.run_lyrics([str(tmp_path), "--provided", "--replace-edited"]) == 0
+    assert engines.run_lyrics([str(tmp_path), "--replace-edited"]) == 0
+    assert seen == [[str(tmp_path.resolve()), "--provided", "--replace-edited"], [str(tmp_path.resolve()), "--replace-edited"]]
+    assert engines.run_lyrics([str(tmp_path), "--replace-edited", "--replace-edited", "--provided", "x"]) == engines.EXIT_FAILURE

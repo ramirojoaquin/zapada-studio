@@ -84,7 +84,7 @@ COMMANDS: dict[str, Command] = {
                                partial(engines.run_separation, "separate-vocals")),
     "separate-drums": Command("separate-drums <carpeta-obra>", "Separa la batería en sus 6 piezas (GPU)",
                               partial(engines.run_separation, "separate-drums")),
-    "lyrics": Command("lyrics <carpeta-obra> [--provided | --realign-verse <n>]", "Letra de la voz principal con Whisper (GPU): versos, palabras y sílabas",
+    "lyrics": Command("lyrics <carpeta-obra> [--provided | --realign-verse <n>] [--replace-edited]", "Letra de la voz principal con Whisper (GPU): versos, palabras y sílabas",
                       engines.run_lyrics),
     "separate-others": Command("separate-others <carpeta-obra>", 'Mega de 53 cabezas sobre "otros" y curación (GPU)',
                                partial(engines.run_separation, "separate-others")),
