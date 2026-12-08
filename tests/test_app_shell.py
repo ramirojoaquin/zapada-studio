@@ -130,7 +130,6 @@ def test_panel_de_marcadores_vacio_muestra_estado_centrado_y_boton_principal(qtb
     from zapada.app.panels import MarkersPanel
     panel = MarkersPanel()
     qtbot.addWidget(panel)
-    assert panel.list_area.is_empty_shown()
     agregar = next(boton for boton in panel.findChildren(QPushButton) if boton.text() == "Add here")
     assert agregar.property("variant") == "primary" and not agregar.icon().isNull()
 

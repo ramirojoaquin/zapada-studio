@@ -87,9 +87,6 @@ class ListWithEmptyState(QWidget):
     def set_empty(self, is_empty: bool) -> None:
         self.stack.setCurrentIndex(1 if is_empty else 0)
 
-    def is_empty_shown(self) -> bool:
-        return self.stack.currentIndex() == 1
-
 
 def panel_layout(widget: QWidget) -> QVBoxLayout:
     layout = QVBoxLayout(widget)

@@ -62,7 +62,6 @@ def test_cada_nota_gm_va_a_su_pieza_y_los_toms_se_numeran_del_mas_agudo():
     assert hits.tom_numbers.tolist() == [0, 0, 0, 1, 2, 3, 0]
     assert hits.is_open.tolist() == [False, False, True, False, False, False, False]
     assert is_ghost(hits.velocities).tolist() == [False] * 6 + [True]
-    assert hits.lane_counts() == {"crash": 0, "ride": 0, "hihat": 2, "toms": 3, "snare": 1, "kick": 1}
 
 
 def test_con_2_toms_el_mas_agudo_es_el_1():

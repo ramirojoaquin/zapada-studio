@@ -641,9 +641,3 @@ def write_curation_manifest(path: Path, payload: dict) -> None:
                          + "\n", encoding="utf-8")
     temporary.replace(path)
 
-
-def read_curation_manifest(path: Path) -> dict | None:
-    """El manifiesto v2 si existe; None si la obra no tiene curación (una obra v1 se sigue leyendo sin ese apartado)."""
-    if not path.is_file():
-        return None
-    return json.loads(path.read_text(encoding="utf-8"))

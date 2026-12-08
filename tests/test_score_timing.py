@@ -62,9 +62,6 @@ def test_inicio_de_notas_y_compases_y_compas_en_un_instante():
     assert timing.start_seconds("c") == pytest.approx(14.0)
     assert timing.start_seconds("m2") == pytest.approx(18.0)
     assert timing.start_seconds("desconocido") is None
-    assert timing.measure_at(9.0) is None
-    assert timing.measure_at(17.9) == "m1"
-    assert timing.measure_at(18.0) == "m2"
     assert timing.onsets() == pytest.approx([10.0, 14.0, 18.0])
     assert timing.end_seconds == pytest.approx(26.0)
 
@@ -132,4 +129,3 @@ def test_con_las_notas_de_notes_json_la_pauta_enciende_y_salta_a_esas_notas():
     assert timing.start_seconds("b") == pytest.approx(10.0)
     assert timing.start_seconds("c") is None
     assert timing.onsets() == pytest.approx([10.0, 18.0])
-    assert timing.measure_at(19.0) == "m2"

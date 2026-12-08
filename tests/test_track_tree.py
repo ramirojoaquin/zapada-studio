@@ -4,9 +4,9 @@ from __future__ import annotations
 from zapada.mix_state import MixPreset, MixState, PartMode, TrackSettings, YourPart, meter_gains, source_gains
 from zapada.stems import ALL_STEMS, StemEntry, StemsManifest
 from zapada.track_tree import (
-    NUMBERED_PART_KEYS, OTHER, CatalogInstrument, PartChoice, TrackNode, active_preset, audible_tracks,
+    OTHER, CatalogInstrument, PartChoice, TrackNode, active_preset, audible_tracks,
     build_track_tree, choose_instrument,
-    family_counts, find_node, has_mixer, is_inherited_mute, normalized, numbered_part, search_instruments,
+    family_counts, find_node, has_mixer, is_inherited_mute, normalized, search_instruments,
     selectable_parts, track_ids,
 )
 
@@ -53,9 +53,6 @@ def test_only_the_stems_in_the_manifest_become_tracks_and_notes_mark_the_part():
 def test_numbered_parts_choose_lead_and_backing_instead_of_vocals():
     tree = full_tree()
     assert selectable_parts(tree) == ("lead_vocals", "backing_vocals", "drums", "bass", "guitar", "piano", "other")
-    assert numbered_part(tree, 1) == "lead_vocals" and numbered_part(tree, 3) == "drums"
-    assert numbered_part(tree, NUMBERED_PART_KEYS) == "piano"
-    assert numbered_part(tree, 7) is None and numbered_part(tree, 0) is None
     assert selectable_parts(build_track_tree(manifest("vocals", "bass"))) == ("vocals", "bass")
 
 

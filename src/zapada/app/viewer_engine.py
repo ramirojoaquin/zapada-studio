@@ -295,8 +295,3 @@ def render_frame(frame: ViewerFrame, width: int, height: int, seconds: float, ra
     painter.end()
     return image
 
-
-def render_stage_frame(frames: list[ViewerFrame], weights: list[float], width: int, height: int, seconds: float,
-                       ratio: float = 1.0, background: QColor | None = None) -> QImage:
-    """El cuadro del escenario: los visores (1 o 2) apilados con la proporción del divisor (`split_sizes`)."""
-    return render_frame(StackedFrame(frames, weights), width, height, seconds, ratio, background)

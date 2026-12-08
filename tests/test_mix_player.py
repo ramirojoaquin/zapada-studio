@@ -310,7 +310,6 @@ def test_the_real_mixer_process_starts_loads_and_shuts_down(tmp_path, qtbot):
         mixer.send("load", stem_paths, 44100, {"vocals": 1.0}, (1.0, 0, False))
     assert loaded.args[0] == pytest.approx(2.0)
     mixer.shutdown()
-    assert not mixer.is_started()
 
 
 class KillableHosts:

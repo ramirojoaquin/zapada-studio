@@ -1,5 +1,6 @@
 """Mega de 53 cabezas: verificación del checkpoint oficial (MEGA-02), ventana de solapamiento y la etapa
 separate-others sobre un manifiesto (la pista "otros" silenciosa no aplica; el resto se prueba con el separador de mentira)."""
+import json
 import sys
 from pathlib import Path
 
@@ -48,13 +49,9 @@ def test_separate_others_writes_the_curation_and_reads_back_as_v2(tmp_path):
     paths.stems_dir.mkdir()
     write_manifest(paths.stems_manifest_file, StemsManifest(44100, stems=[StemEntry("other", "other.flac", "m", -20.0)]))
     curation.write_curation_manifest(paths.curation_file, {"units": [], "discarded": [], "folds": [], "questions": []})
-    loaded = curation.read_curation_manifest(paths.curation_file)
+    loaded = json.loads(paths.curation_file.read_text(encoding="utf-8"))
     assert loaded["version"] == curation.CURATION_VERSION == 2
     assert pipeline.derive_stage_state(paths, "separate-others").status == StageStatus.DONE
-
-
-def test_a_work_without_curation_is_read_as_before():
-    assert curation.read_curation_manifest(Path("/nonexistent/curation.json")) is None
 
 
 def test_the_mega_weights_come_from_the_manifest_with_the_official_release():

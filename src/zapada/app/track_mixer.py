@@ -108,9 +108,6 @@ class TrackMixer(QObject):
         except (BrokenPipeError, OSError) as error:
             logger.error("No se pudo hablar con el proceso del mezclador (%s): %s", command[0], error)
 
-    def is_started(self) -> bool:
-        return self._connection is not None
-
     def shutdown(self) -> None:
         self.is_closed = True
         if self._connection is not None:

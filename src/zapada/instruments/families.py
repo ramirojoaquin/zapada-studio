@@ -92,7 +92,3 @@ ALGORITHM_BY_FAMILY: dict[str, FamilyAlgorithm] = {
     "generic": _generic,
 }
 
-
-def play_events(instrument: Instrument, events: Events) -> tuple:
-    """Corre el algoritmo de la familia del instrumento sobre los eventos."""
-    return ALGORITHM_BY_FAMILY[instrument.family](instrument, events)

@@ -514,10 +514,6 @@ class ScoreView(QWidget):
         if reason is not None and self.layout_name != LAYOUT_NOTES:
             self.set_layout(LAYOUT_NOTES)
 
-    @property
-    def unreliable_reason(self) -> str | None:
-        return self._unreliable_reason
-
     def _layout_tooltip(self, layout: str) -> str:
         if layout != LAYOUT_NOTES and self._unreliable_reason == REASON_TRANSCRIBED_AUDIO:
             return self.tr("Audio transcription does not give reliable measures, meter or key.")
@@ -823,10 +819,6 @@ class ScoreView(QWidget):
     @property
     def highlighted_ids(self) -> frozenset[str]:
         return self._highlighted
-
-    @property
-    def page_index(self) -> int:
-        return self._page_index
 
     @property
     def cursor_rect(self) -> QRectF | None:

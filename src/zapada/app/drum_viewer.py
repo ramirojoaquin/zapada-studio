@@ -114,10 +114,6 @@ class DrumHits:
     def __len__(self) -> int:
         return len(self.starts)
 
-    def lane_counts(self) -> dict[str, int]:
-        counts = np.bincount(self.lanes, minlength=len(DRUM_LANES)) if len(self) else np.zeros(len(DRUM_LANES))
-        return {lane: int(count) for lane, count in zip(DRUM_LANES, counts, strict=False)}
-
 
 def build_drum_hits(starts: np.ndarray, pitches: np.ndarray, velocities: np.ndarray) -> DrumHits:
     """Pone cada nota GM en su pieza. Los toms se numeran por altura de su nota GM entre los que tiene la parte."""

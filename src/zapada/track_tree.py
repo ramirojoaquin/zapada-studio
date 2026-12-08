@@ -162,14 +162,6 @@ def selectable_parts(tree: tuple[TrackNode, ...]) -> tuple[str, ...]:
     return tuple(parts)
 
 
-def numbered_part(tree: tuple[TrackNode, ...], number: int) -> str | None:
-    """La pista que elige la tecla `number` (1 a 6) en Yo toco; None si no hay tantas."""
-    parts = selectable_parts(tree)
-    if 1 <= number <= min(NUMBERED_PART_KEYS, len(parts)):
-        return parts[number - 1]
-    return None
-
-
 def find_node(tree: tuple[TrackNode, ...], track: str) -> TrackNode | None:
     """La pista `track` del árbol, madre o hija; None si la obra no la tiene."""
     return next((node for node in walk(tree) if node.id == track), None)

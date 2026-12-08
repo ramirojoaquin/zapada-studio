@@ -8,9 +8,14 @@ from zapada.app.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
 from zapada.app import staff_mei
 from zapada.app.staff_mei import (
     TRAILING_SPACE, StaffNote, build_staff_mei, crop_svg_width, is_treble_note, key_signature_text, render_staff,
-    spell_sounding_notes,
 )
-from zapada.harmony import find_key
+from zapada.harmony import find_key, read_chord
+
+
+def spell_sounding_notes(notes, key):
+    """La ortografía de cada altura leída como acorde (Fa# y no Solb en un acorde de Re mayor), con la escala de la tonalidad."""
+    reading = read_chord([pitch for pitch, _hand in notes], key)
+    return {} if reading is None else {note.midi: note for note in reading.spelled}
 
 
 def staff_notes(pitches_and_hands, key=None):

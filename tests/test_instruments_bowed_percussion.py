@@ -5,7 +5,7 @@ import pytest
 
 from zapada.instruments.bowed import _event_cost, _transition_cost, assign_bowed, bowed_options, highest_bowed_note
 from zapada.instruments.catalog import load_catalog
-from zapada.instruments.families import ALGORITHM_BY_FAMILY, play_events
+from zapada.instruments.families import ALGORITHM_BY_FAMILY
 from zapada.instruments.model import FAMILIES
 from zapada.instruments.notes import format_note, parse_note
 from zapada.instruments.percussion import LANES, default_piece_for_lane, load_pieces, piece_for_gm_note
@@ -96,7 +96,7 @@ def test_cada_familia_tiene_su_algoritmo():
     ],
 )
 def test_el_despachador_devuelve_un_resultado_por_evento(instrument_id, events):
-    result = play_events(CATALOG.get(instrument_id), events)
+    result = ALGORITHM_BY_FAMILY[CATALOG.get(instrument_id).family](CATALOG.get(instrument_id), events)
     assert len(result) == len(events)
     assert all(len(event_result) == len(event) for event_result, event in zip(result, events, strict=True))
 

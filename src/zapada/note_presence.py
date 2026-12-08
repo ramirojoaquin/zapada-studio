@@ -116,16 +116,6 @@ class NoteSpectrum:
     band_power: float
 
 
-@dataclass(frozen=True)
-class PresenceResult:
-    """Las notas que quedan y cuántas se descartaron: fuera de los tramos activos, por sangrado y por ruido."""
-
-    notes: list[dict]
-    dropped_silent: int
-    dropped_bleed: int
-    dropped_noise: int
-
-
 def levels_from_samples(mono: np.ndarray) -> np.ndarray:
     """RMS en dBFS por cuadro de HOP muestras; el último cuadro incompleto no cuenta."""
     count = len(mono) // HOP
@@ -353,22 +343,3 @@ def score_notes(notes: list[dict], track: TrackAudio, mix_levels: np.ndarray | N
         scores.append(PresenceScores(silent_score, bleed_level(note, spectrum, source, bleed_below_db),
                                      noise_level(spectrum)))
     return scores
-
-
-def gate_notes(notes: list[dict], track: TrackAudio, mix_levels: np.ndarray | None = None,
-               source: TrackAudio | None = None, bleed_below_db: float = BLEED_BELOW_DB,
-               family: str = "", strictness: int = 0) -> PresenceResult:
-    """Las notas que pasan las 3 pruebas en un nivel de exigencia (0, el corte medido) y cuántas no, por prueba."""
-    scores = score_notes(notes, track, mix_levels, source, bleed_below_db, family)
-    kept, silent, bleed, noise = [], 0, 0, 0
-    for note, score in zip(notes, scores, strict=True):
-        reason = score.failed_check(strictness)
-        if reason is None:
-            kept.append(note)
-        elif reason == "silent":
-            silent += 1
-        elif reason == "bleed":
-            bleed += 1
-        else:
-            noise += 1
-    return PresenceResult(kept, silent, bleed, noise)

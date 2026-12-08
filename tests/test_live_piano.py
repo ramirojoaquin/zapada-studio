@@ -256,13 +256,6 @@ def test_sfizz_toca_las_notas_a_tiempo_y_sin_cambiar_la_altura(sfizz_synth, spee
     assert abs(frequency - 440.0) < 440.0 * 0.02
 
 
-def test_sfizz_informa_las_voces_activas_y_el_tamano_de_precarga(sfizz_synth):
-    from zapada.live_piano_host import PRELOAD_FRAMES
-
-    assert sfizz_synth.preload_size() == PRELOAD_FRAMES
-    assert sfizz_synth.active_voices() >= 0
-
-
 def test_una_biblioteca_que_no_existe_da_un_error_con_codigo(tmp_path):
     from zapada.errors import CodedError
     from zapada.sfizz_library import load_library

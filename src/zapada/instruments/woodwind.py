@@ -17,11 +17,6 @@ OCTAVE_SHIFT_PENALTY = 0.1  # por nota que hay que correr una octava para que en
 TIMBRE_WEIGHT = 0.5  # peso del puntaje de timbre cuando se conoce (parte de timbre, más adelante)
 
 
-def sounding_from_written(instrument: Instrument, written_midi: int) -> int:
-    """Altura real (sonido) de una nota escrita en ese instrumento."""
-    return written_midi + instrument.transposition
-
-
 def written_from_sounding(instrument: Instrument, sounding_midi: int) -> int:
     """Nota escrita que hay que leer para sonar esa altura real."""
     return sounding_midi - instrument.transposition

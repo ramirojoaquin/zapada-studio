@@ -329,9 +329,6 @@ class KeyboardScene(VisualScene):
         self._style = style
         self.update()
 
-    def style_name(self) -> str:
-        return self._style
-
     def set_pedal(self, spans: list[dict] | None) -> None:
         """Tramos de pedal de notes.json ({"start", "end"}); None o vacío oculta el indicador."""
         self._pedal = sorted((float(span["start"]), float(span["end"])) for span in spans or [])

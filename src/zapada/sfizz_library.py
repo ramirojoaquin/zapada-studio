@@ -61,14 +61,12 @@ def load_library(path: Path) -> ctypes.CDLL:
         "sfizz_set_sample_rate": ([synth, ctypes.c_float], None),
         "sfizz_set_samples_per_block": ([synth, ctypes.c_int], None),
         "sfizz_set_preload_size": ([synth, ctypes.c_uint], None),
-        "sfizz_get_preload_size": ([synth], ctypes.c_uint),
         "sfizz_set_num_voices": ([synth, ctypes.c_int], None),
         "sfizz_set_sample_quality": ([synth, ctypes.c_int, ctypes.c_int], None),
         "sfizz_send_note_on": ([synth, ctypes.c_int, ctypes.c_int, ctypes.c_int], None),
         "sfizz_send_note_off": ([synth, ctypes.c_int, ctypes.c_int, ctypes.c_int], None),
         "sfizz_send_cc": ([synth, ctypes.c_int, ctypes.c_int, ctypes.c_int], None),
         "sfizz_render_block": ([synth, ctypes.POINTER(FLOAT_POINTER), ctypes.c_int, ctypes.c_int], None),
-        "sfizz_get_num_active_voices": ([synth], ctypes.c_int),
     }
     for name, (arguments, result) in signatures.items():
         function = getattr(library, name)
@@ -118,12 +116,6 @@ class SfizzSynth:
     def render_block(self, channels: ctypes.Array, frames: int) -> None:
         """Renderiza `frames` cuadros en los dos canales de `channels` (punteros a float preasignados)."""
         self._render(self._handle, channels, 2, frames)
-
-    def active_voices(self) -> int:
-        return self._library.sfizz_get_num_active_voices(self._handle)
-
-    def preload_size(self) -> int:
-        return self._library.sfizz_get_preload_size(self._handle)
 
     def close(self) -> None:
         if self._handle:
