@@ -185,6 +185,17 @@ class ImportSession(TaskSession):
             self._shown_seconds = seconds
             self.changed.emit()
 
+    def cancel(self) -> None:
+        """Cancela la importación entera: los trabajos activos, lo que faltaba encolar y la espera del modo."""
+        for job in [job for job in self.jobs if job.is_active]:
+            self.queue.cancel(job)
+        self._countdown.stop()
+        self.mode_question = ModeQuestion.NONE
+        self.pending_stages = []
+        self.expected_stages = []
+        self.awaiting_stages.clear()
+        self.changed.emit()
+
     def request_mode_change(self) -> None:
         """"Cambiar el modo" durante la cuenta: la cuenta se frena y la importación espera la elección."""
         if self.mode_question != ModeQuestion.COUNTDOWN:
