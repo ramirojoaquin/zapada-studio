@@ -18,7 +18,7 @@ from zapada.app.lane_transcription import LaneNotes, LaneTranscription
 from zapada.app.lyrics_timeline import read_lyric_lines
 from zapada.app.mix_view import MixSection
 from zapada.app.mixer_dock import MixerDock
-from zapada.app.multitrack_canvas import LaneContent, LyricSyllable, build_lyric_syllables
+from zapada.app.multitrack_lanes import LaneContent, LyricSyllable, build_lyric_syllables
 from zapada.app.multitrack_view import MultitrackView
 from zapada.app.player import PlayerController
 from zapada.app.song_viewers import build_part_drum_hits

@@ -15,7 +15,7 @@ import mpv
 from PySide6.QtCore import QObject, QTimer, Signal
 
 from zapada.app.mix_output import AUDIO_DEVICE_ENV, NULL_AUDIO_DEVICE
-from zapada.app.player import install_cycle_free_mpv_errors, is_headless, log_mpv_message
+from zapada.app.mpv_video import install_cycle_free_mpv_errors, is_headless, log_mpv_message
 
 logger = logging.getLogger(__name__)
 

@@ -268,7 +268,7 @@ def test_una_biblioteca_que_no_existe_da_un_error_con_codigo(tmp_path):
 # Ganancias de cada modo.
 
 def test_las_ganancias_de_cada_modo_de_escucha():
-    from zapada.app.player import ListeningMode, listening_gains, live_piano_amplitude, mpv_volume
+    from zapada.app.listening import ListeningMode, listening_gains, live_piano_amplitude, mpv_volume
 
     assert listening_gains(ListeningMode.ORIGINAL, 0.5, True) == (1.0, 0.0)
     assert listening_gains(ListeningMode.TRANSCRIPTION, 0.5, True) == (0.0, 1.0)

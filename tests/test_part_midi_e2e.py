@@ -16,7 +16,7 @@ from test_part_audio import write_notes
 from zapada import part_audio
 from zapada.app import main_window, work_loader
 from zapada.app.i18n import install_language
-from zapada.app.player import ListeningMode
+from zapada.app.listening import ListeningMode
 from zapada.app.settings import AppSettings
 from zapada.mix_state import part_term
 from zapada.soundfont import find_soundfont_file

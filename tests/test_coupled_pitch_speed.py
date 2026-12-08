@@ -11,7 +11,8 @@ from zapada.app.pitch_speed import (
     HIGH_QUALITY_RESAMPLER, STRETCH_FILTER, apply_audio_settings, coupled_rate, coupled_speed_percent, plan_audio,
     transpose_to_pitch_ratio,
 )
-from zapada.app.player import PlayerController, build_mpv_options, create_mpv
+from zapada.app.player import PlayerController
+from zapada.app.mpv_video import build_mpv_options, create_mpv
 from zapada.app.practice import PracticeSession
 from zapada.app.settings import AppSettings
 from test_audio_only_work import make_media_work

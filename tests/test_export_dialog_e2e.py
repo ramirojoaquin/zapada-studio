@@ -21,7 +21,7 @@ from PySide6.QtWidgets import QApplication, QComboBox, QWidget
 
 from mix_player_double import FakeMixPlayer
 from video_work import make_video_work
-from zapada.app import main_window, theme, work_loader, work_view as work_view_module
+from zapada.app import main_window, theme, work_actions, work_loader, work_view as work_view_module
 from zapada.app.i18n import install_language
 from zapada.app.jobs import JobStatus
 from zapada.app.settings import AppSettings
@@ -52,7 +52,7 @@ def window(qtbot, tmp_path, monkeypatch):
     monkeypatch.setattr(main_window, "WorkView",
                         functools.partial(WorkView, mix_player_factory=lambda parent: FakeMixPlayer(parent)))
     # El trabajo corre de verdad, con libx264 y 2 procesos de dibujo: la prueba no toma la GPU compartida.
-    monkeypatch.setattr(work_view_module, "export_arguments",
+    monkeypatch.setattr(work_actions, "export_arguments",
                         lambda request: build_arguments(replace(request, encoder="libx264", workers=2)))
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     window = main_window.MainWindow(settings)

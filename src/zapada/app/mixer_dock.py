@@ -24,7 +24,7 @@ from zapada.app.controls import ElidedLabel, IconButton
 from zapada.app.icons import icon
 from zapada.app.live_text import bind_call, bind_text, translate
 from zapada.app.mixer_controls import ChannelFader, ChannelMeter, PanControl, format_db, pan_text
-from zapada.app.multitrack_canvas import LaneContent
+from zapada.app.multitrack_lanes import LaneContent
 from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.tracks_panel import make_toggle_letter
 from zapada.mix_state import VOLUME_DECIMALS

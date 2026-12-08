@@ -11,7 +11,7 @@ from zapada.app import main_window, score_actions
 from zapada.app.jobs import JobStatus
 from zapada.app.score_actions import ScoreFormat
 from zapada.app.settings import AppSettings
-from zapada.app.stage import RollToolbar
+from zapada.app.stage_bars import RollToolbar
 from zapada.app.task_session import TaskRequest, TaskSession
 from zapada.work import WorkPaths
 

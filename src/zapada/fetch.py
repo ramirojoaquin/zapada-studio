@@ -13,10 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
-import threading
 import unicodedata
-import urllib.parse
-from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -30,9 +27,13 @@ from zapada.pipeline import AUDIO_MILESTONE, fold_pending_mode, update_work_docu
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.score_thumbnail import make_score_thumbnail
 from zapada.soundfont import missing_renderer_reason, render_midi_to_wav
-from zapada.spotify import SearchCandidate, SpotifyTrack, pick_best_candidate
-from zapada.spotify import fetch_track as fetch_spotify_track
+from zapada.spotify import SpotifyTrack, fetch_track as fetch_spotify_track
 from zapada.work import WorkPaths
+from zapada.media_convert import (
+    FetchError, write_through_temporary, run_ffmpeg_checked, probe_media, summarize_probe, build_merge_command,
+    build_remux_command, build_proxy_command, build_audio_command, build_audio_track_command, make_thumbnail,
+)
+from zapada.media_download import download_stream, fetch_metadata, metadata_has_video, find_youtube_match
 
 logger = logging.getLogger(__name__)
 
@@ -40,23 +41,7 @@ VIDEO_FORMAT = "bestvideo[vcodec^=avc1][height<=1080]/bestvideo[height<=1080]/be
 AUDIO_FORMAT = "bestaudio[acodec=opus]/bestaudio"
 # Original de una obra de solo audio sacada de un archivo de video: su pista de audio, sin recodificar.
 AUDIO_TRACK_ORIGINAL = "original.mka"
-COPYABLE_AUDIO_CODECS = {"opus", "aac", "mp3", "ac3", "eac3", "flac", "alac"}
-HARMLESS_DECODE_MESSAGE = "Error parsing Opus packet header"
-NVM_VERSION_PATTERN = re.compile(r"v(\d+(?:\.\d+)*)")
-PROXY_VIDEO_ARGS = [
-    "-vf", "scale=-2:720", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
-    "-g", "1", "-tune", "fastdecode", "-pix_fmt", "yuv420p",
-]
-YT_DLP_PROGRESS_MARK = "@@yt-dlp"
-YT_DLP_PROGRESS_TEMPLATE = (
-    f"download:{YT_DLP_PROGRESS_MARK} %(progress.downloaded_bytes)s %(progress.total_bytes)s "
-    "%(progress.total_bytes_estimate)s"
-)
-FFMPEG_TIME_KEY = "out_time_us="
 STREAMS = ("video", "audio")
-YOUTUBE_HOSTS = ("youtube.com", "youtu.be", "youtube-nocookie.com")
-MUSIC_SEARCH_URL = "https://music.youtube.com/search?q={query}#songs"
-SEARCH_RESULT_LIMIT = 5
 
 # Grupos de pasos: la interfaz muestra cada grupo como una fila y deja los pasos para desplegar (docs/formats.md).
 GROUP_DOWNLOAD = "download"
@@ -112,10 +97,6 @@ SPOTIFY_PLAN = (
 )
 
 
-class FetchError(CodedError):
-    """Falla explícita de un paso de fetch, con su código (la app arma el mensaje; ver docs/formats.md)."""
-
-
 def slugify_filename(file_name: str) -> str:
     stem = Path(file_name).stem
     ascii_stem = unicodedata.normalize("NFKD", stem).encode("ascii", "ignore").decode("ascii")
@@ -123,14 +104,6 @@ def slugify_filename(file_name: str) -> str:
     if not slug:
         raise FetchError("invalid-work-id", name=file_name)
     return slug
-
-
-def parse_frame_rate(text: str) -> float:
-    numerator, _, denominator = text.partition("/")
-    divisor = float(denominator) if denominator else 1.0
-    if divisor == 0:
-        raise FetchError("invalid-frame-rate", value=text)
-    return round(float(numerator) / divisor, 3)
 
 
 def proxy_path_for(work_id: str) -> Path:
@@ -141,281 +114,6 @@ def write_json_atomically(path: Path, payload: dict) -> None:
     temporary_path = path.with_name(f".{path.name}.part")
     temporary_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     os.replace(temporary_path, path)
-
-
-def run_command(command: list[str], operation: str) -> subprocess.CompletedProcess:
-    """Corre una herramienta externa; `operation` es el id de lo que hace (metadata, probe, ...) para el mensaje."""
-    try:
-        completed = subprocess.run(command, capture_output=True, text=True, check=False)
-    except OSError as error:
-        raise FetchError("command-not-run", str(error), tool=command[0]) from error
-    if completed.returncode != 0:
-        raise FetchError("command-failed", tail_lines(completed.stderr, 5), operation=operation,
-                         exit_code=completed.returncode)
-    return completed
-
-
-def write_through_temporary(final_path: Path, write: Callable[[Path], None]) -> None:
-    """Escribe contra un temporal y lo renombra recién cuando `write` terminó bien."""
-    final_path.parent.mkdir(parents=True, exist_ok=True)
-    temporary_path = final_path.with_name(f".{final_path.stem}.part{final_path.suffix}")
-    try:
-        write(temporary_path)
-        os.replace(temporary_path, final_path)
-    finally:
-        temporary_path.unlink(missing_ok=True)
-
-
-def parse_ffmpeg_progress_line(line: str) -> float | None:
-    """Segundos de medio ya procesados de una línea de `ffmpeg -progress`; None si la línea es otra clave."""
-    if not line.startswith(FFMPEG_TIME_KEY):
-        return None
-    value = line[len(FFMPEG_TIME_KEY):].strip()
-    if not value.lstrip("-").isdigit():
-        return None
-    return max(0.0, int(value) / 1_000_000)
-
-
-def with_ffmpeg_progress(command: list[str]) -> list[str]:
-    """El mismo ffmpeg informando su avance por stdout (pares clave=valor) y sin la línea de estadísticas."""
-    return [command[0], "-nostats", "-progress", "pipe:1", *command[1:]]
-
-
-def run_ffmpeg(command: list[str], step: str, duration: float | None,
-               reporter: ProgressReporter) -> tuple[int, str]:
-    """Corre ffmpeg informando segundos procesados contra `duration`; devuelve el código y su stderr.
-
-    stderr se vacía en un hilo aparte: el Opus de YouTube puede escribir miles de avisos y llenar la tubería.
-    """
-    try:
-        process = subprocess.Popen(with_ffmpeg_progress(command), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                   text=True, errors="replace")
-    except OSError as error:
-        raise FetchError("command-not-run", str(error), tool=command[0]) from error
-    stderr_lines: list[str] = []
-    drain = threading.Thread(target=lambda: stderr_lines.extend(process.stderr), daemon=True)
-    drain.start()
-    total = duration if duration and duration > 0 else None
-    for line in process.stdout:
-        seconds = parse_ffmpeg_progress_line(line)
-        if seconds is not None:
-            reporter.update(step, seconds if total is None else min(seconds, total), total, "seconds")
-    process.wait()
-    drain.join()
-    return process.returncode, "".join(stderr_lines)
-
-
-def run_ffmpeg_checked(command: list[str], step: str, duration: float | None, reporter: ProgressReporter,
-                       decoded_media: str = "") -> None:
-    """ffmpeg que debe terminar bien (el id del paso es la operación del error); con `decoded_media` ("audio" o
-    "video"), además, sin errores de decodificación en su stderr."""
-    returncode, stderr = run_ffmpeg(command, step, duration, reporter)
-    if returncode != 0:
-        raise FetchError("command-failed", tail_lines(stderr, 5), operation=step, exit_code=returncode)
-    if decoded_media:
-        raise_on_decode_errors(stderr, decoded_media)
-
-
-def probe_media(path: Path) -> dict:
-    completed = run_command(
-        ["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", str(path)],
-        "probe",
-    )
-    return json.loads(completed.stdout)
-
-
-def summarize_probe(probe: dict, requires_video: bool = True) -> dict:
-    """Duración y formato de un archivo; sin video (`requires_video` falso) ancho, alto y cuadros quedan en 0."""
-    video = next((stream for stream in probe["streams"] if stream["codec_type"] == "video"
-                  and stream.get("disposition", {}).get("attached_pic") != 1), None)
-    audio = next((stream for stream in probe["streams"] if stream["codec_type"] == "audio"), None)
-    if audio is None:
-        raise FetchError("no-audio-track")
-    if not requires_video:
-        return {"duration": round(float(probe["format"]["duration"]), 3), "fps": 0, "width": 0, "height": 0,
-                "audio_codec": audio["codec_name"]}
-    if video is None:
-        raise FetchError("no-video-track")
-    frame_rate = video.get("avg_frame_rate", "0/0")
-    if frame_rate in ("0/0", "0"):
-        frame_rate = video["r_frame_rate"]
-    return {
-        "duration": round(float(probe["format"]["duration"]), 3),
-        "fps": parse_frame_rate(frame_rate),
-        "width": int(video["width"]),
-        "height": int(video["height"]),
-        "audio_codec": audio["codec_name"],
-    }
-
-
-def find_nvm_node() -> str | None:
-    """Devuelve el node de nvm con la versión más alta, comparada número a número."""
-    versions_root = Path.home() / ".nvm" / "versions" / "node"
-    candidates = []
-    for version_directory in versions_root.glob("v*"):
-        match = NVM_VERSION_PATTERN.fullmatch(version_directory.name)
-        node_path = version_directory / "bin" / "node"
-        if match and node_path.is_file():
-            version = tuple(int(part) for part in match.group(1).split("."))
-            candidates.append((version, node_path))
-    if not candidates:
-        return None
-    return str(max(candidates, key=lambda candidate: candidate[0])[1])
-
-
-def find_js_runtime() -> str:
-    """Devuelve el valor de `--js-runtimes` de yt-dlp, con la ruta absoluta del runtime."""
-    deno_path = shutil.which("deno")
-    if deno_path:
-        return f"deno:{os.path.abspath(deno_path)}"
-    node_path = shutil.which("node")
-    if node_path:
-        return f"node:{os.path.abspath(node_path)}"
-    nvm_node_path = find_nvm_node()
-    if nvm_node_path:
-        return f"node:{nvm_node_path}"
-    raise FetchError("js-runtime-missing")
-
-
-def is_youtube_url(url: str) -> bool:
-    host = (urllib.parse.urlsplit(url).hostname or "").lower()
-    return any(host == name or host.endswith("." + name) for name in YOUTUBE_HOSTS)
-
-
-def js_runtime_arguments(url: str) -> list[str]:
-    """`--js-runtimes` de yt-dlp: YouTube lo exige; el resto de los sitios se baja igual sin Node.js ni Deno."""
-    try:
-        return ["--js-runtimes", find_js_runtime()]
-    except FetchError:
-        if is_youtube_url(url) or url.startswith("ytsearch"):
-            raise
-        return []
-
-
-def build_download_command(url: str, format_selector: str, output_template: Path,
-                           info_file: Path | None = None) -> list[str]:
-    """Con `info_file` (el JSON que escribió la lectura de metadatos) yt-dlp no vuelve a extraer la página: en YouTube
-    cada extracción resuelve de nuevo el desafío de JavaScript. El selector de formato se aplica igual sobre la lista
-    de formatos guardada."""
-    source = ["--load-info-json", str(info_file)] if info_file is not None else [*js_runtime_arguments(url), url]
-    return [
-        sys.executable, "-m", "yt_dlp", "--no-update", "--no-playlist",
-        "-N", "16", "--no-warnings", "--newline", "--progress", "--progress-template", YT_DLP_PROGRESS_TEMPLATE,
-        "-f", format_selector, "-o", str(output_template),
-        "--print", "after_move:%(filepath)s\t%(filesize|0)s",
-        *source,
-    ]
-
-
-def parse_yt_dlp_progress_line(line: str) -> tuple[int, int | None] | None:
-    """(bytes bajados, total) de una línea de la plantilla de progreso; el total es el estimado si no hay exacto.
-
-    None si la línea no es de progreso o todavía no trae bytes.
-    """
-    if not line.startswith(YT_DLP_PROGRESS_MARK + " "):
-        return None
-    fields = line.split()[1:]
-    if len(fields) != 3:
-        return None
-
-    def as_number(text: str) -> int | None:
-        try:
-            return int(float(text))
-        except ValueError:
-            return None
-
-    downloaded, exact, estimate = (as_number(field) for field in fields)
-    if downloaded is None:
-        return None
-    total = exact or estimate
-    return downloaded, total if total and total > 0 else None
-
-
-def parse_download_report(stdout: str) -> tuple[Path, int]:
-    lines = [line for line in stdout.splitlines() if "\t" in line]
-    if not lines:
-        raise FetchError("download-report-missing")
-    file_path, _, expected_size = lines[-1].partition("\t")
-    return Path(file_path), int(expected_size) if expected_size.isdigit() else 0
-
-
-def download_stream(url: str, format_selector: str, stream_name: str, download_dir: Path,
-                    reporter: ProgressReporter, info_file: Path | None = None) -> Path:
-    step = f"download-{stream_name}"
-    command = build_download_command(url, format_selector, download_dir / f"{stream_name}.%(ext)s",
-                                     info_file if info_file is not None and info_file.is_file() else None)
-    try:
-        process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                                   errors="replace")
-    except OSError as error:
-        raise FetchError("command-not-run", str(error), tool="yt-dlp") from error
-    output: list[str] = []
-    for line in process.stdout:
-        progress = parse_yt_dlp_progress_line(line)
-        if progress is None:
-            output.append(line)
-        else:
-            reporter.update(step, progress[0], progress[1], "bytes")
-    process.wait()
-    if process.returncode != 0:
-        raise FetchError("command-failed", tail_lines("".join(output), 5), operation=step,
-                         exit_code=process.returncode)
-    file_path, expected_size = parse_download_report("".join(output))
-    if not file_path.is_file():
-        raise FetchError("download-file-missing", stream=stream_name, path=str(file_path))
-    actual_size = file_path.stat().st_size
-    if expected_size and actual_size != expected_size:
-        raise FetchError("download-incomplete", stream=stream_name, actual_bytes=actual_size,
-                         expected_bytes=expected_size)
-    return file_path
-
-
-def fetch_metadata(url: str, info_file: Path | None = None) -> dict:
-    """Metadatos de la URL; con `info_file` se guarda el mismo JSON para que las descargas lo reusen."""
-    command = [
-        sys.executable, "-m", "yt_dlp", "--no-update", *js_runtime_arguments(url),
-        "--no-playlist", "--no-warnings", "--skip-download", "--dump-single-json", url,
-    ]
-    output = run_command(command, "metadata").stdout
-    if info_file is not None:
-        info_file.parent.mkdir(parents=True, exist_ok=True)
-        info_file.write_text(output, encoding="utf-8")
-    return json.loads(output)
-
-
-def metadata_has_video(metadata: dict) -> bool:
-    """Si el sitio ofrece video: alguna variante con códec de video o con alto; SoundCloud y similares no."""
-    formats = metadata.get("formats") or [metadata]
-    return any(variant.get("vcodec") not in (None, "none") or variant.get("height") for variant in formats)
-
-
-def decode_error_lines(stderr: str) -> list[str]:
-    return [
-        line for line in stderr.splitlines()
-        if line.strip() and HARMLESS_DECODE_MESSAGE not in line
-    ]
-
-
-def raise_on_decode_errors(stderr: str, media: str) -> None:
-    """Los avisos de decodificación (salvo los conocidos del Opus de YouTube) hacen fallar el paso que ya decodificó
-    el archivo entero: el proxy (todo el video) y audio.wav (todo el audio) reemplazan a la verificación aparte."""
-    problems = decode_error_lines(stderr)
-    if problems:
-        raise FetchError("decode-errors", "\n".join(problems[-5:]), media=media)
-
-
-def build_merge_command(video_file: Path, audio_file: Path, destination: Path) -> list[str]:
-    return [
-        "ffmpeg", "-v", "error", "-y", "-i", str(video_file), "-i", str(audio_file),
-        "-map", "0:v:0", "-map", "1:a:0", "-c", "copy", str(destination),
-    ]
-
-
-def build_remux_command(source: Path, destination: Path) -> list[str]:
-    return [
-        "ffmpeg", "-v", "error", "-y", "-i", str(source), "-map", "0:v:0", "-map", "0:a:0",
-        "-c", "copy", str(destination),
-    ]
 
 
 def info_file_for(paths: WorkPaths) -> Path:
@@ -476,26 +174,6 @@ def create_original_from_file(source: Path, paths: WorkPaths, duration: float | 
         audio_future.result()
 
 
-def build_proxy_command(original: Path, audio_codec: str, destination: Path) -> list[str]:
-    audio_args = ["-c:a", "copy"] if audio_codec in COPYABLE_AUDIO_CODECS else ["-c:a", "aac", "-b:a", "192k"]
-    return [
-        "ffmpeg", "-v", "error", "-y", "-i", str(original), "-map", "0:v:0", "-map", "0:a:0",
-        *PROXY_VIDEO_ARGS, *audio_args, "-movflags", "+faststart", str(destination),
-    ]
-
-
-def build_audio_command(original: Path, destination: Path) -> list[str]:
-    return [
-        "ffmpeg", "-v", "error", "-y", "-i", str(original), "-vn", "-map", "0:a:0",
-        "-c:a", "pcm_s16le", "-ar", "44100", "-ac", "2", "-f", "wav", str(destination),
-    ]
-
-
-def build_audio_track_command(source: Path, destination: Path) -> list[str]:
-    """La pista de audio de un video sin recodificar, en un contenedor de solo audio (Matroska acepta cualquier códec)."""
-    return ["ffmpeg", "-v", "error", "-y", "-i", str(source), "-vn", "-map", "0:a:0", "-c:a", "copy", str(destination)]
-
-
 def build_work_document(
     work_id: str, title: str, source_url: str, uploader: str, probe_summary: dict, proxy: Path | None,
     kind: MediaKind = MediaKind.VIDEO, original: str = "Video/original.mkv",
@@ -538,18 +216,6 @@ def identity_from_metadata(source: str, metadata: dict, title_override: str | No
         "source_url": metadata.get("webpage_url", source),
         "uploader": metadata.get("uploader", ""),
     }
-
-
-def make_thumbnail(video: Path, target: Path, duration: float) -> None:
-    """La miniatura de la biblioteca (analysis/thumb.jpg), escrita a un parcial y renombrada al terminar."""
-    target.parent.mkdir(parents=True, exist_ok=True)
-    command = library.build_thumbnail_command("ffmpeg", video, target, library.thumbnail_seconds(duration))
-    partial = library.partial_thumbnail(target)
-    try:
-        run_command(command, "thumbnail")
-        os.replace(partial, target)
-    finally:
-        partial.unlink(missing_ok=True)
 
 
 def extract_audio_wav(paths: WorkPaths, source: Path, duration: float | None, force: bool,
@@ -859,51 +525,6 @@ def render_midi_audio(paths: WorkPaths, force: bool, reporter: ProgressReporter,
                 paths.midi_file(source), destination))
     if paths.audio_file.is_file():
         reporter.ready(AUDIO_READY_MILESTONE)
-
-
-def list_search_candidates(query: str, limit: int) -> list[SearchCandidate]:
-    """Resultados de una búsqueda de yt-dlp sin bajar nada (el título y, si el buscador lo da, la duración)."""
-    command = [
-        sys.executable, "-m", "yt_dlp", "--no-update", "--no-warnings", "--flat-playlist", "--dump-json",
-        "--playlist-end", str(limit), query,
-    ]
-    completed = run_command(command, "youtube-search")
-    candidates = []
-    for line in completed.stdout.splitlines():
-        entry = json.loads(line)
-        url = entry.get("url") or entry.get("webpage_url")
-        if url:
-            duration = float(entry["duration"]) if entry.get("duration") else None
-            candidates.append(SearchCandidate(url, str(entry.get("title", "")), duration))
-    return candidates
-
-
-def measure_candidate(candidate: SearchCandidate) -> SearchCandidate:
-    """YouTube Music no da la duración en la búsqueda: se lee de la ficha de cada resultado."""
-    if candidate.duration is not None:
-        return candidate
-    try:
-        duration = float(fetch_metadata(candidate.url).get("duration") or 0) or None
-    except FetchError as error:
-        logger.warning("Sin duración para %s: %s", candidate.url, error)
-        duration = None
-    return SearchCandidate(candidate.url, candidate.title, duration)
-
-
-def find_youtube_match(track: SpotifyTrack) -> SearchCandidate:
-    """La versión de estudio de la canción: primero las canciones de YouTube Music (audio oficial), después la
-    búsqueda normal de YouTube; gana la que dura lo mismo que en Spotify."""
-    music_url = MUSIC_SEARCH_URL.format(query=urllib.parse.quote(track.search_text))
-    music = list_search_candidates(music_url, SEARCH_RESULT_LIMIT)
-    with ThreadPoolExecutor(max_workers=max(1, len(music))) as executor:
-        match = pick_best_candidate(track, list(executor.map(measure_candidate, music)))
-    if match is None:
-        web = list_search_candidates(f"ytsearch{SEARCH_RESULT_LIMIT}:{track.search_text} official audio",
-                                     SEARCH_RESULT_LIMIT)
-        match = pick_best_candidate(track, web)
-    if match is None:
-        raise FetchError("youtube-match-missing", track=track.display_name)
-    return match
 
 
 def fetch_spotify_work(source: str, paths: WorkPaths, title: str | None, force: bool,

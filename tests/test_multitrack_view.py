@@ -12,9 +12,11 @@ from zapada.app.clock import PlaybackClock
 from zapada.app.drum_viewer import DrumHits
 from zapada.app.gpu import COLOR0, RECT, QuadBatch, premultiplied
 from zapada.app.lane_transcription import LaneNotes, LaneTranscription
-from zapada.app.multitrack_canvas import (CHORD_CELL, CHORD_CELL_CURRENT, CHORD_CELL_ODD, DEFAULT_LANE_HEIGHT,
-                                          RULER_BARS_HEIGHT, RULER_CHORDS_HEIGHT, RULER_MEASURE_LINE,
-                                          STRIP_LANE_HEIGHT, LaneContent, lane_action_text, lane_state_text)
+from zapada.app.multitrack_canvas import (
+    CHORD_CELL, CHORD_CELL_CURRENT, CHORD_CELL_ODD, DEFAULT_LANE_HEIGHT, RULER_BARS_HEIGHT, RULER_CHORDS_HEIGHT,
+    RULER_MEASURE_LINE, STRIP_LANE_HEIGHT,
+)
+from zapada.app.multitrack_lanes import LaneContent, lane_action_text, lane_state_text
 from zapada.app.multitrack_view import MultitrackView
 from zapada.app.note_index import NoteIndex
 from zapada.app.viewer_engine import OffscreenImages

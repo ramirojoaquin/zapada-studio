@@ -5,8 +5,8 @@ from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtWidgets import QApplication, QWidget
 
 from zapada.app.clock import PlaybackClock
-from zapada.app.player import (DEFAULT_LISTENING_MODE, DEFAULT_MIX_BALANCE, DEFAULT_SPEED_PERCENT,
-                                  DEFAULT_VOLUME_PERCENT, ListeningMode)
+from zapada.app.listening import DEFAULT_LISTENING_MODE, ListeningMode
+from zapada.app.player import DEFAULT_MIX_BALANCE, DEFAULT_SPEED_PERCENT, DEFAULT_VOLUME_PERCENT
 from zapada.app.practice import DEFAULT_REPETITIONS, DEFAULT_START_PERCENT, DEFAULT_STEP_PERCENT
 from zapada.app.reset_default import reset_hint
 from zapada.app.view_state import DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_SPECTROGRAM_OPACITY_PERCENT
@@ -76,7 +76,7 @@ def test_que_se_escucha_vuelve_a_original(transporte, qtbot):
 
 
 def test_barra_de_notas_restaura_opacidad_anticipacion_y_vista(qtbot):
-    from zapada.app.stage import RollToolbar
+    from zapada.app.stage_bars import RollToolbar
     barra = RollToolbar()
     qtbot.addWidget(barra)
     barra.spectrogram_slider.setValue(30)

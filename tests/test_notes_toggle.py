@@ -18,7 +18,7 @@ from zapada.app.keyboard import HandNoteIndex
 from zapada.app.piano_roll import PianoRollWidget, RollLayer
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID
-from zapada.app.stage import RollToolbar
+from zapada.app.stage_bars import RollToolbar
 from zapada.app.view_state import (
     DEFAULT_NOTES_VISIBLE, ViewSettings, ViewStateError, read_view_file, write_view_file,
 )

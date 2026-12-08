@@ -7,7 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from zapada.app.player import build_mix_filter, build_mpv_options, create_mpv
+from zapada.app.listening import build_mix_filter
+from zapada.app.mpv_video import build_mpv_options, create_mpv
 
 TEST_WORKS_VARIABLE = "ZAPADA_TEST_WORKS"
 

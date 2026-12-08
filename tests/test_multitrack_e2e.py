@@ -25,8 +25,8 @@ from zapada.app.gpu import QuadBatch
 from zapada.app.i18n import install_language
 from zapada.app.jobs import JobStatus
 from zapada.app.lane_transcription import LaneNotes
-from zapada.app.multitrack_canvas import (DEFAULT_LANE_HEIGHT, RULER_BARS_HEIGHT, STRIP_LANE_HEIGHT, lane_state_text,
-                                                 mine_badge_text)
+from zapada.app.multitrack_canvas import DEFAULT_LANE_HEIGHT, RULER_BARS_HEIGHT, STRIP_LANE_HEIGHT
+from zapada.app.multitrack_lanes import lane_state_text, mine_badge_text
 from zapada.app.view_state import StageSlot
 from zapada.harmony import find_key
 from zapada.multitrack import ChordSpan

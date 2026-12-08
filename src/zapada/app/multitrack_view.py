@@ -29,9 +29,10 @@ from zapada.app.key_names import key_display_name
 from zapada.app.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.mixer_controls import ChannelMeter, PanControl
 from zapada.app.multitrack_canvas import (
-    DEFAULT_LANE_HEIGHT, FITTED_MIN_LANE_HEIGHT, MAX_LANE_HEIGHT, MIN_LANE_HEIGHT, RULER_BARS_HEIGHT,
-    STRIP_LANE_HEIGHT, ZOOM_BUTTON_FACTOR, LaneContent, MultitrackCanvas,
+    DEFAULT_LANE_HEIGHT, FITTED_MIN_LANE_HEIGHT, MAX_LANE_HEIGHT, MIN_LANE_HEIGHT, RULER_BARS_HEIGHT, STRIP_LANE_HEIGHT,
+    ZOOM_BUTTON_FACTOR, MultitrackCanvas,
 )
+from zapada.app.multitrack_lanes import LaneContent
 from zapada.app.panels import make_caption
 from zapada.app.play_along import ToggleSwitch
 from zapada.app.reset_default import enable_reset_on_right_click

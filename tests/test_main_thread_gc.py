@@ -17,7 +17,7 @@ from PySide6.QtCore import QCoreApplication, QEvent, QSettings
 from mix_work import make_mix_work
 from test_live_piano_e2e import SilentSynth, start_in_thread
 from test_mix_ui_e2e import click
-from zapada.app import main_thread_gc, main_window, player, work_loader
+from zapada.app import main_thread_gc, main_window, mpv_video, work_loader
 from zapada.app.jobs import JobQueue
 from zapada.app.live_piano import LivePiano
 from zapada.app.settings import AppSettings
@@ -149,7 +149,7 @@ class MpvOwner:
     """Como PlayerController: crea su mpv headless (sin video ni audio) y lee una propiedad no disponible."""
 
     def __init__(self) -> None:
-        self.player = player.create_mpv(headless=True)
+        self.player = mpv_video.create_mpv(headless=True)
 
     def read_duration(self) -> float | None:
         return self.player.duration

@@ -9,12 +9,12 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QLayout, QMenu, QSizePolicy, 
 from zapada.app import theme
 from zapada.app.clock import PlaybackClock
 from zapada.app.compact_bar import CompactBar
-from zapada.app.controls import ChipButton, IconButton, PlayButton, SegmentedControl, SpeedControl, Stepper, VolumeControl
-from zapada.app.live_text import bind_text, bind_tooltip, on_language_change, translate
-from zapada.app.player import (
-    DEFAULT_LISTENING_MODE, DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, DEFAULT_VOLUME_PERCENT, ListeningMode,
-    listening_label,
+from zapada.app.controls import (
+    ChipButton, IconButton, PlayButton, SegmentedControl, SpeedControl, Stepper, VolumeControl,
 )
+from zapada.app.live_text import bind_text, bind_tooltip, on_language_change, translate
+from zapada.app.listening import DEFAULT_LISTENING_MODE, ListeningMode, listening_label
+from zapada.app.player import DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, DEFAULT_VOLUME_PERCENT
 from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.settings import FULLSCREEN_KEYBOARD_CHOICES, FULLSCREEN_KEYBOARD_LABELS, settings_label
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, display_keys, tooltip_for

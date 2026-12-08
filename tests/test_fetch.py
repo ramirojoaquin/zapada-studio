@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from zapada import fetch, progress
+from zapada import fetch, media_convert, media_download, progress
 from zapada.errors import ErrorInfo
-from zapada.fetch import FetchError
+from zapada.media_convert import FetchError
 from zapada.progress import ProgressReporter, parse_line
 
 
@@ -21,18 +21,18 @@ def test_slugify_filename_rejects_empty_slug():
 
 
 def test_parse_frame_rate():
-    assert fetch.parse_frame_rate("25/1") == 25.0
-    assert fetch.parse_frame_rate("30000/1001") == 29.97
+    assert media_convert.parse_frame_rate("25/1") == 25.0
+    assert media_convert.parse_frame_rate("30000/1001") == 29.97
     with pytest.raises(FetchError):
-        fetch.parse_frame_rate("0/0")
+        media_convert.parse_frame_rate("0/0")
 
 
 def test_parse_download_report_reads_last_report_line():
     stdout = "ruido\n/tmp/a/video.mp4\t12345\n"
-    assert fetch.parse_download_report(stdout) == (Path("/tmp/a/video.mp4"), 12345)
-    assert fetch.parse_download_report("/x/audio.webm\t0\n") == (Path("/x/audio.webm"), 0)
+    assert media_download.parse_download_report(stdout) == (Path("/tmp/a/video.mp4"), 12345)
+    assert media_download.parse_download_report("/x/audio.webm\t0\n") == (Path("/x/audio.webm"), 0)
     with pytest.raises(FetchError):
-        fetch.parse_download_report("nada")
+        media_download.parse_download_report("nada")
 
 
 def fake_which(found: dict):
@@ -47,102 +47,102 @@ def make_nvm_node(home: Path, version: str) -> Path:
 
 
 def test_download_command_uses_required_flags(monkeypatch):
-    monkeypatch.setattr(fetch.shutil, "which", fake_which({"node": "/opt/node/bin/node"}))
-    command = fetch.build_download_command("https://example.com/v", fetch.VIDEO_FORMAT, Path("/t/video.%(ext)s"))
+    monkeypatch.setattr(media_download.shutil, "which", fake_which({"node": "/opt/node/bin/node"}))
+    command = media_download.build_download_command("https://example.com/v", fetch.VIDEO_FORMAT, Path("/t/video.%(ext)s"))
     for flag in ("--no-update", "--no-playlist", "-N", "16", "--newline", "--progress"):
         assert flag in command
-    assert command[command.index("--progress-template") + 1] == fetch.YT_DLP_PROGRESS_TEMPLATE
+    assert command[command.index("--progress-template") + 1] == media_download.YT_DLP_PROGRESS_TEMPLATE
     assert command[-1] == "https://example.com/v"
 
 
 def test_yt_dlp_progress_line_uses_exact_total_then_estimate():
-    assert fetch.parse_yt_dlp_progress_line("@@yt-dlp 1024 252182 NA") == (1024, 252182)
-    assert fetch.parse_yt_dlp_progress_line("@@yt-dlp 2048 NA 900000.5") == (2048, 900000)
-    assert fetch.parse_yt_dlp_progress_line("@@yt-dlp 4096 NA NA") == (4096, None)
+    assert media_download.parse_yt_dlp_progress_line("@@yt-dlp 1024 252182 NA") == (1024, 252182)
+    assert media_download.parse_yt_dlp_progress_line("@@yt-dlp 2048 NA 900000.5") == (2048, 900000)
+    assert media_download.parse_yt_dlp_progress_line("@@yt-dlp 4096 NA NA") == (4096, None)
 
 
 def test_yt_dlp_progress_line_ignores_other_output():
-    assert fetch.parse_yt_dlp_progress_line("[youtube] abc: Downloading webpage") is None
-    assert fetch.parse_yt_dlp_progress_line("@@yt-dlp NA NA NA") is None
-    assert fetch.parse_yt_dlp_progress_line("@@yt-dlp 12") is None
+    assert media_download.parse_yt_dlp_progress_line("[youtube] abc: Downloading webpage") is None
+    assert media_download.parse_yt_dlp_progress_line("@@yt-dlp NA NA NA") is None
+    assert media_download.parse_yt_dlp_progress_line("@@yt-dlp 12") is None
 
 
 def test_ffmpeg_progress_line_reads_out_time():
-    assert fetch.parse_ffmpeg_progress_line("out_time_us=12500000") == 12.5
-    assert fetch.parse_ffmpeg_progress_line("out_time_us=-9000") == 0.0
-    assert fetch.parse_ffmpeg_progress_line("out_time_us=N/A") is None
-    assert fetch.parse_ffmpeg_progress_line("frame=120") is None
+    assert media_convert.parse_ffmpeg_progress_line("out_time_us=12500000") == 12.5
+    assert media_convert.parse_ffmpeg_progress_line("out_time_us=-9000") == 0.0
+    assert media_convert.parse_ffmpeg_progress_line("out_time_us=N/A") is None
+    assert media_convert.parse_ffmpeg_progress_line("frame=120") is None
 
 
 def test_ffmpeg_progress_flags_go_before_the_inputs():
-    command = fetch.with_ffmpeg_progress(["ffmpeg", "-y", "-i", "a.mkv", "b.wav"])
+    command = media_convert.with_ffmpeg_progress(["ffmpeg", "-y", "-i", "a.mkv", "b.wav"])
     assert command[:4] == ["ffmpeg", "-nostats", "-progress", "pipe:1"]
     assert command[4:] == ["-y", "-i", "a.mkv", "b.wav"]
 
 
 def test_download_command_contains_resolved_js_runtime(monkeypatch):
-    monkeypatch.setattr(fetch.shutil, "which", fake_which({"node": "/opt/node/bin/node"}))
-    command = fetch.build_download_command("https://example.com/v", fetch.AUDIO_FORMAT, Path("/t/audio.%(ext)s"))
+    monkeypatch.setattr(media_download.shutil, "which", fake_which({"node": "/opt/node/bin/node"}))
+    command = media_download.build_download_command("https://example.com/v", fetch.AUDIO_FORMAT, Path("/t/audio.%(ext)s"))
     assert command[command.index("--js-runtimes") + 1] == "node:/opt/node/bin/node"
 
 
 def test_find_js_runtime_prefers_deno(monkeypatch):
     monkeypatch.setattr(
-        fetch.shutil, "which", fake_which({"deno": "/opt/deno/bin/deno", "node": "/usr/bin/node"})
+        media_download.shutil, "which", fake_which({"deno": "/opt/deno/bin/deno", "node": "/usr/bin/node"})
     )
-    assert fetch.find_js_runtime() == "deno:/opt/deno/bin/deno"
+    assert media_download.find_js_runtime() == "deno:/opt/deno/bin/deno"
 
 
 def test_find_js_runtime_takes_node_from_path(monkeypatch):
-    monkeypatch.setattr(fetch.shutil, "which", fake_which({"node": "/usr/bin/node"}))
-    assert fetch.find_js_runtime() == "node:/usr/bin/node"
+    monkeypatch.setattr(media_download.shutil, "which", fake_which({"node": "/usr/bin/node"}))
+    assert media_download.find_js_runtime() == "node:/usr/bin/node"
 
 
 def test_find_js_runtime_falls_back_to_highest_nvm_version(monkeypatch, tmp_path):
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setattr(fetch.shutil, "which", fake_which({}))
+    monkeypatch.setattr(media_download.shutil, "which", fake_which({}))
     make_nvm_node(tmp_path, "v24.21.0")
     expected = make_nvm_node(tmp_path, "v24.22.3")
     make_nvm_node(tmp_path, "v9.11.0")
-    assert fetch.find_js_runtime() == f"node:{expected}"
+    assert media_download.find_js_runtime() == f"node:{expected}"
 
 
 def test_find_js_runtime_compares_nvm_versions_numerically(monkeypatch, tmp_path):
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setattr(fetch.shutil, "which", fake_which({}))
+    monkeypatch.setattr(media_download.shutil, "which", fake_which({}))
     make_nvm_node(tmp_path, "v9.11.0")
     expected = make_nvm_node(tmp_path, "v10.2.0")
-    assert fetch.find_js_runtime() == f"node:{expected}"
+    assert media_download.find_js_runtime() == f"node:{expected}"
 
 
 def test_find_js_runtime_raises_when_nothing_is_installed(monkeypatch, tmp_path):
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setattr(fetch.shutil, "which", fake_which({}))
+    monkeypatch.setattr(media_download.shutil, "which", fake_which({}))
     with pytest.raises(FetchError) as caught:
-        fetch.find_js_runtime()
+        media_download.find_js_runtime()
     assert caught.value.info.code == "js-runtime-missing"
 
 
 def test_proxy_command_matches_contract():
-    command = fetch.build_proxy_command(Path("o.mkv"), "opus", Path("p.mp4"))
+    command = media_convert.build_proxy_command(Path("o.mkv"), "opus", Path("p.mp4"))
     joined = " ".join(command)
     assert "-vf scale=-2:720 -c:v libx264 -preset veryfast -crf 18 -g 1 -tune fastdecode -pix_fmt yuv420p" in joined
     assert "-c:a copy -movflags +faststart" in joined
 
 
 def test_proxy_command_reencodes_audio_that_mp4_cannot_copy():
-    command = fetch.build_proxy_command(Path("o.mkv"), "pcm_s16le", Path("p.mp4"))
+    command = media_convert.build_proxy_command(Path("o.mkv"), "pcm_s16le", Path("p.mp4"))
     assert command[command.index("-c:a") + 1] == "aac"
 
 
 def test_audio_command_is_pcm_44100_stereo():
-    joined = " ".join(fetch.build_audio_command(Path("o.mkv"), Path("a.wav")))
+    joined = " ".join(media_convert.build_audio_command(Path("o.mkv"), Path("a.wav")))
     assert "-c:a pcm_s16le -ar 44100 -ac 2" in joined
 
 
 def test_decode_error_lines_ignores_known_opus_warning():
     stderr = "[opus] Error parsing Opus packet header.\nreal failure\n"
-    assert fetch.decode_error_lines(stderr) == ["real failure"]
+    assert media_convert.decode_error_lines(stderr) == ["real failure"]
 
 
 def test_write_json_atomically_leaves_no_temporary(tmp_path):
@@ -155,13 +155,13 @@ def test_write_json_atomically_leaves_no_temporary(tmp_path):
 def test_write_through_temporary_cleans_up_on_failure(tmp_path):
     final = tmp_path / "out.mp4"
     with pytest.raises(FetchError):
-        fetch.write_through_temporary(final, lambda destination: fetch.run_command(["false"], "prueba"))
+        media_convert.write_through_temporary(final, lambda destination: media_convert.run_command(["false"], "prueba"))
     assert list(tmp_path.iterdir()) == []
 
 
 def test_run_command_reports_missing_binary():
     with pytest.raises(FetchError):
-        fetch.run_command(["no-existe-este-binario"], "prueba")
+        media_convert.run_command(["no-existe-este-binario"], "prueba")
 
 
 def test_cli_returns_error_code_for_missing_source(tmp_path, capsys):
@@ -219,31 +219,31 @@ def test_fetch_local_file_end_to_end_and_idempotent(sample_clip, tmp_path, monke
 
 def test_download_command_reuses_the_info_json_instead_of_extracting_again(tmp_path):
     info = tmp_path / "info.json"
-    with_info = fetch.build_download_command("https://youtu.be/x", fetch.AUDIO_FORMAT, tmp_path / "a.%(ext)s", info)
+    with_info = media_download.build_download_command("https://youtu.be/x", fetch.AUDIO_FORMAT, tmp_path / "a.%(ext)s", info)
     assert with_info[with_info.index("--load-info-json") + 1] == str(info)
     assert "https://youtu.be/x" not in with_info and "--js-runtimes" not in with_info
     assert with_info[with_info.index("-f") + 1] == fetch.AUDIO_FORMAT
-    without = fetch.build_download_command("https://youtu.be/x", fetch.AUDIO_FORMAT, tmp_path / "a.%(ext)s")
+    without = media_download.build_download_command("https://youtu.be/x", fetch.AUDIO_FORMAT, tmp_path / "a.%(ext)s")
     assert "--load-info-json" not in without and without[-1] == "https://youtu.be/x"
 
 
 def test_metadata_is_saved_for_the_downloads(tmp_path, monkeypatch):
-    monkeypatch.setattr(fetch, "run_command", lambda command, description: subprocess.CompletedProcess(
+    monkeypatch.setattr(media_download, "run_command", lambda command, description: subprocess.CompletedProcess(
         command, 0, stdout='{"id": "x"}', stderr=""))
     info = tmp_path / "Video" / ".info.json"
-    assert fetch.fetch_metadata("https://youtu.be/x", info) == {"id": "x"}
+    assert media_download.fetch_metadata("https://youtu.be/x", info) == {"id": "x"}
     assert json.loads(info.read_text(encoding="utf-8")) == {"id": "x"}
 
 
 def test_decode_errors_fail_the_step_that_decoded_the_file():
-    fetch.raise_on_decode_errors("[opus] Error parsing Opus packet header.\n", "audio")
+    media_convert.raise_on_decode_errors("[opus] Error parsing Opus packet header.\n", "audio")
     with pytest.raises(FetchError) as caught:
-        fetch.raise_on_decode_errors("[h264] error while decoding MB 3 4\n", "video")
+        media_convert.raise_on_decode_errors("[h264] error while decoding MB 3 4\n", "video")
     assert caught.value.info == ErrorInfo("decode-errors", {"media": "video"}, "[h264] error while decoding MB 3 4")
 
 
 def test_audio_wav_fails_on_a_corrupt_audio_stream(tmp_path, monkeypatch):
-    monkeypatch.setattr(fetch, "run_ffmpeg", lambda *args: (0, "[aac] channel element 0.0 is not allocated\n"))
+    monkeypatch.setattr(media_convert, "run_ffmpeg", lambda *args: (0, "[aac] channel element 0.0 is not allocated\n"))
     paths = fetch.WorkPaths(tmp_path)
     paths.transcription_dir.mkdir(parents=True)
     with pytest.raises(FetchError) as caught:

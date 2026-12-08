@@ -119,7 +119,7 @@ def build_piano_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     from zapada.app.falling_roll import OffscreenFallingRoll
     from zapada.app.keyboard import OffscreenKeyboard
     from zapada.app.piano_roll import OffscreenPianoRoll
-    from zapada.app.stage import visual_palette
+    from zapada.app.video_frame import visual_palette
 
     plan = notes.plan
     if is_main_part(part):

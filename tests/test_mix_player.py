@@ -17,7 +17,8 @@ from PySide6.QtCore import QObject, Signal
 from mix_work import make_mix_work
 from zapada import work
 from zapada.app.jobs import JobStatus
-from zapada.app.player import PlayerController, create_mpv
+from zapada.app.player import PlayerController
+from zapada.app.mpv_video import create_mpv
 from zapada.app.pitch_speed import STRETCH_FILTER_NAME
 from zapada.app.track_mixer import TrackMixer
 from zapada.errors import NO_ERROR
