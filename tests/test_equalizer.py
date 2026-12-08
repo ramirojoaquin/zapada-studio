@@ -6,8 +6,14 @@ import math
 import numpy as np
 import pytest
 
-from zapada.audio.equalizer import (EqSettings, EqualizerBank, chain_from_text, chain_response_db, chain_to_text,
-                                    non_flat)
+from zapada.audio.equalizer import (
+    EqSettings,
+    EqualizerBank,
+    chain_from_text,
+    chain_response_db,
+    chain_to_text,
+    non_flat,
+)
 from zapada.errors import CodedError
 
 SAMPLE_RATE = 48000

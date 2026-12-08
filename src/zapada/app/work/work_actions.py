@@ -54,6 +54,7 @@ class WorkActionsMixin:
             fine_semitones=controller.pitch_shift_semitones - controller.transpose_semitones, is_coupled=controller.is_coupled,
             gains=None if controller.is_original_active() else controller.current_source_gains(),
             pans={} if controller.is_original_active() else controller.current_source_pans(),
+            equalizers={} if controller.is_original_active() else controller.current_source_eqs(),
             roll_mode=self.stage.roll_mode, lookahead_seconds=self.falling.lookahead(),
             piano_sizes=(sizes[2], sizes[3]) if sizes else None, split_sizes=self.view_settings.split_sizes,
             tablature_instrument=self.tablature_instrument_id, sources=tuple(self._shown_sources()),

@@ -29,7 +29,8 @@ class ProxyOptimizationMixin:
 
     def current_proxy_key(self) -> str:
         speed, pitch, is_coupled = self._proxy_audio()
-        return proxy_key(self._mixer_gains(), speed, pitch, is_coupled, self._manifest_stamp, self._mixer_pans())
+        return proxy_key(self._mixer_gains(), speed, pitch, is_coupled, self._manifest_stamp, self._mixer_pans(),
+                         self._mixer_eqs())
 
     def is_optimized(self) -> bool:
         """Suena el proxy de Optimizar (la mezcla ya renderizada) en lugar de la mezcla en vivo."""
@@ -56,7 +57,7 @@ class ProxyOptimizationMixin:
         self._cancel_optimize_job()
         speed, pitch, is_coupled = self._proxy_audio()
         arguments = build_arguments(self._mix_paths.root, path, speed, pitch, is_coupled, self._source_gains(),
-                              self._source_pans())
+                              self._source_pans(), self._source_eqs())
         label = QCoreApplication.translate("Player", "Optimize the mix")
         self._optimize_key = key
         self._optimize_job = self._job_queue.enqueue(label, arguments, self._mix_paths.root, MIX_PROXY_STAGE)

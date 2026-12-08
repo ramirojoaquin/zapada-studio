@@ -35,6 +35,7 @@ from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.viewer_catalog import native_viewer, viewer_block_reason
 from zapada.app.viewers.viewer_menus import part_name, viewer_label, viewer_reason_text
 from zapada.app.work.view_state import VIEWERS, StageSlot
+from zapada.audio.equalizer import EqChain
 from zapada.works.parts import Part
 from zapada.works.video_export import DEFAULT_FPS, DEFAULT_ORIENTATION, FRAME_RATES, ExportRequest
 
@@ -83,6 +84,7 @@ class ExportContext:
     # El aspecto del karaoke de los ajustes de la app (`karaoke_style.KaraokeStyle` como nombre y valor).
     karaoke_style: dict[str, str | int] = field(default_factory=dict)
     output_folder: Path = field(default=VIDEOS_DIR)
+    equalizers: dict[str, EqChain] = field(default_factory=dict)
 
     def part(self, track: str) -> Part | None:
         return next((part for part in self.parts if part.track == track), None)
@@ -354,7 +356,8 @@ class ExportDialog(QDialog):
             has_background_video=self.video_check.isChecked() and context.has_video,
             start_seconds=loop[0] if loop else None, end_seconds=loop[1] if loop else None,
             speed=context.speed_percent / 100, pitch_semitones=context.transpose, fine_semitones=context.fine_semitones, is_coupled=context.is_coupled,
-            gains=context.gains, pans=context.pans or None, is_original_audio=context.gains is None, language=context.language,
+            gains=context.gains, pans=context.pans or None, equalizers=context.equalizers or None,
+            is_original_audio=context.gains is None, language=context.language,
             karaoke_style=context.karaoke_style)
 
     def accept(self) -> None:

@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
+from zapada.audio.equalizer import EqChain, EqualizerBank
 from zapada.audio.mix_state import base_term
 from zapada.audio.rubberband import RealtimeStretcher
 from zapada.audio.track_mix import GAIN_RAMP_SECONDS, StemSource, render_block
@@ -144,7 +145,7 @@ class MixPipeline:
     def __init__(self, sources: dict[str, StemSource], sample_rate: int, total_frames: int,
                  speed: float = 1.0, pitch_semitones: float = 0, is_coupled: bool = False,
                  gains: dict[str, float] | None = None, meter_gains: dict[str, float] | None = None,
-                 pans: dict[str, float] | None = None) -> None:
+                 pans: dict[str, float] | None = None, eqs: dict[str, EqChain] | None = None) -> None:
         self.sources = sources
         self.sample_rate = sample_rate
         self.total_frames = total_frames
@@ -156,6 +157,8 @@ class MixPipeline:
                       for name in self._term_names(sources, gains)}
         self.meter_gains = dict(meter_gains or {})
         self.pans = {name: float((pans or {}).get(name, 0.0)) for name in self._term_names(sources, gains)}
+        self.equalizers = EqualizerBank(sample_rate)
+        self.equalizers.set_chains(eqs)
         self._previous_gains: dict[str, float] | None = None
         self._previous_pans: dict[str, float] | None = None
         self._ramp_frames = max(1, int(GAIN_RAMP_SECONDS * sample_rate))
@@ -192,15 +195,16 @@ class MixPipeline:
         return [*sources, *(base_term(name) for name in sources if gains is not None and base_term(name) in gains)]
 
     def set_gains(self, gains: dict[str, float], meter_gains: dict[str, float] | None = None,
-                  pans: dict[str, float] | None = None) -> None:
+                  pans: dict[str, float] | None = None, eqs: dict[str, EqChain] | None = None) -> None:
         """Ganancias efectivas de cada pista (de mix_state.source_gains), para los vúmetros de las unidades curadas la
-        ganancia con que se oyen (mix_state.meter_gains) y el panorama de cada pista (mix_state.source_pans). Se rampan
-        en el próximo bloque."""
+        ganancia con que se oyen (mix_state.meter_gains), el panorama (mix_state.source_pans) y el ecualizador
+        (mix_state.source_eqs) de cada pista. Se rampan en el próximo bloque."""
         self._previous_gains = dict(self.gains)
         self._previous_pans = dict(self.pans)
         self.gains = {name: float(gains.get(name, 0.0)) for name in self._term_names(self.sources, gains)}
         self.pans = {name: float((pans or {}).get(name, 0.0)) for name in self._term_names(self.sources, gains)}
         self.meter_gains = dict(meter_gains or {})
+        self.equalizers.set_chains(eqs, is_ramped=True)
 
     def set_audio(self, speed: float, pitch_semitones: float, is_coupled: bool) -> None:
         """Velocidad, transposición y modo. En el independiente el R3 cambia en vivo; pasar de un modo al otro, o cambiar
@@ -269,7 +273,8 @@ class MixPipeline:
         count = min(self._stage.wanted_input(), end - self._input_frame)
         block = render_block(self.sources, self.gains, self._input_frame, count,
                              previous_gains=self._previous_gains, ramp_frames=self._ramp_frames, peaks=self._peaks,
-                             meter_gains=self.meter_gains, pans=self.pans, previous_pans=self._previous_pans)
+                             meter_gains=self.meter_gains, pans=self.pans, previous_pans=self._previous_pans,
+                             equalizers=self.equalizers)
         self._previous_gains = None
         self._previous_pans = None
         self._stage.feed(block)

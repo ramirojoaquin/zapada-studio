@@ -39,9 +39,10 @@ from zapada.app.work.view_state import (
     clamp_lookahead,
     read_view_file,
 )
+from zapada.audio.equalizer import EqChain
 from zapada.audio.mix_pipeline import MixPipeline, mix_speed
-from zapada.audio.mix_proxy import mix_source_paths, parse_gain, write_mix_range
-from zapada.audio.mix_state import NO_CURATION, is_original_mix, load_mix_state, source_gains, source_pans
+from zapada.audio.mix_proxy import eq_arguments, mix_source_paths, parse_eq, parse_gain, write_mix_range
+from zapada.audio.mix_state import NO_CURATION, is_original_mix, load_mix_state, source_eqs, source_gains, source_pans
 from zapada.audio.track_mix import open_sources
 from zapada.errors import CodedError, ErrorInfo, tail_lines
 from zapada.progress import PlannedStep, ProgressReporter
@@ -163,6 +164,7 @@ class ExportRequest:
     is_coupled: bool = False
     gains: dict[str, float] | None = None
     pans: dict[str, float] | None = None
+    equalizers: dict[str, EqChain] | None = None
     is_original_audio: bool = False
     encoder: str = "auto"
     workers: int | None = None
@@ -186,6 +188,7 @@ class AudioPlan:
     is_coupled: bool
     output_frames: int
     fine_semitones: float = 0.0
+    equalizers: dict[str, EqChain] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -261,6 +264,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--coupled", action="store_true")
     parser.add_argument("--gain", type=parse_gain, action="append")
     parser.add_argument("--pan", type=parse_gain, action="append")
+    parser.add_argument("--eq", type=parse_eq, action="append")
     parser.add_argument("--original-audio", action="store_true")
     parser.add_argument("--encoder", choices=ENCODERS, default="auto")
     parser.add_argument("--workers", type=int)
@@ -281,7 +285,8 @@ def request_from_arguments(arguments: list[str] | None = None) -> ExportRequest:
         play_along_track=options.play_along_track, has_background_video=options.background_video,
         start_seconds=options.start, end_seconds=options.end, speed=options.speed, pitch_semitones=options.pitch,
         fine_semitones=options.fine, is_coupled=options.coupled, gains=dict(options.gain) if options.gain else None,
-        pans=dict(options.pan) if options.pan else None, is_original_audio=options.original_audio, encoder=options.encoder, workers=options.workers,
+        pans=dict(options.pan) if options.pan else None, equalizers=dict(options.eq) if options.eq else None,
+        is_original_audio=options.original_audio, encoder=options.encoder, workers=options.workers,
         language=options.language, karaoke_style=dict(options.karaoke) if options.karaoke else None)
 
 
@@ -316,6 +321,7 @@ def build_arguments(request: ExportRequest) -> list[str]:
     for name, pan in sorted((request.pans or {}).items()):
         if pan != 0.0:
             arguments += ["--pan", f"{name}={pan!r}"]
+    arguments += eq_arguments(request.equalizers)
     arguments += ["--encoder", request.encoder]
     if request.workers is not None:
         arguments += ["--workers", str(request.workers)]
@@ -378,8 +384,9 @@ def resolve_slots(request: ExportRequest, parts: list[Part], view_slots: list[tu
     return tuple(slots)
 
 
-def saved_mix(paths: WorkPaths, stem_names: tuple[str, ...]) -> tuple[dict[str, float], dict[str, float]] | None:
-    """Las ganancias y los panoramas del estado del mezclador guardado en obra.json (como los arma el reproductor);
+def saved_mix(paths: WorkPaths, stem_names: tuple[str, ...]) -> tuple[dict[str, float], dict[str, float],
+                                                                     dict[str, EqChain]] | None:
+    """Las ganancias, los panoramas y los ecualizadores del estado del mezclador guardado en obra.json (como los arma el reproductor);
     None si suena el original."""
     curated = read_curated_tracks(paths.curation_file) if OTHERS_STEM in stem_names else None
     curated_mix = curated.mix() if curated is not None else NO_CURATION
@@ -390,7 +397,8 @@ def saved_mix(paths: WorkPaths, stem_names: tuple[str, ...]) -> tuple[dict[str, 
         state.your_part.track = None
     if is_original_mix(state, stem_names, curated_mix):
         return None
-    return source_gains(state, stem_names, curated_mix), source_pans(state, stem_names, curated_mix)
+    return (source_gains(state, stem_names, curated_mix), source_pans(state, stem_names, curated_mix),
+            source_eqs(state, stem_names, curated_mix))
 
 
 def plan_audio(request: ExportRequest, paths: WorkPaths) -> AudioPlan:
@@ -403,11 +411,11 @@ def plan_audio(request: ExportRequest, paths: WorkPaths) -> AudioPlan:
     if request.is_original_audio or not stem_names:
         mix = None
     elif request.gains is not None:
-        mix = (request.gains, request.pans or {})
+        mix = (request.gains, request.pans or {}, request.equalizers or {})
     else:
         mix = saved_mix(paths, stem_names)
     if mix is not None:
-        gains, pans = mix
+        gains, pans, eqs = mix
         curated = read_curated_tracks(paths.curation_file) if OTHERS_STEM in stem_names else None
         source_paths = mix_source_paths(paths, manifest, curated)
         sample_rate = manifest.sample_rate
@@ -416,7 +424,7 @@ def plan_audio(request: ExportRequest, paths: WorkPaths) -> AudioPlan:
         if not paths.audio_file.is_file():
             raise CodedError("export-no-audio")
         info = soundfile.info(str(paths.audio_file))
-        source_paths, gains, pans = {"original": str(paths.audio_file)}, {"original": 1.0}, {}
+        source_paths, gains, pans, eqs = {"original": str(paths.audio_file)}, {"original": 1.0}, {}, {}
         sample_rate, total_frames = info.samplerate, info.frames
     if total_frames <= 0:
         raise CodedError("export-no-audio")
@@ -430,7 +438,8 @@ def plan_audio(request: ExportRequest, paths: WorkPaths) -> AudioPlan:
     return AudioPlan(source_paths, {name: float(gains.get(name, 0.0)) for name in source_paths},
                      {name: float(pans.get(name, 0.0)) for name in source_paths}, sample_rate,
                      total_frames, start_frame, end_frame, request.speed, request.pitch_semitones, request.is_coupled,
-                     round((end_frame - start_frame) / speed), request.fine_semitones)
+                     round((end_frame - start_frame) / speed), request.fine_semitones,
+                     {name: eqs[name] for name in source_paths if eqs.get(name)})
 
 
 def build_plan(request: ExportRequest) -> ExportPlan:
@@ -555,7 +564,7 @@ def render_audio(plan: AudioPlan, output: Path, progress: multiprocessing.Value,
         sources = open_sources(plan.source_paths, plan.sample_rate)
         pipeline = MixPipeline(sources, plan.sample_rate, plan.total_frames, plan.speed,
                                plan.pitch_semitones + plan.fine_semitones,
-                               plan.is_coupled, plan.gains, pans=plan.pans)
+                               plan.is_coupled, plan.gains, pans=plan.pans, eqs=plan.equalizers)
         try:
             with soundfile.SoundFile(str(output), "w", plan.sample_rate, 2, "FLOAT", format="WAV") as target:
                 def report(seconds: float) -> None:
