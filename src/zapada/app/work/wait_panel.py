@@ -10,7 +10,7 @@ from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
 from zapada.app.work.panels import make_button, make_caption, make_label
 from zapada.app.work.wait_mode import HandChoice, Stats
-from zapada.app.work.wait_session import WaitSession
+from zapada.app.work.wait_session import INPUT_MIDI, INPUT_PIANO, INPUT_SOURCES, INPUT_VOICE, WaitSession
 
 
 class WaitPanel(QWidget):
@@ -21,6 +21,10 @@ class WaitPanel(QWidget):
         self.hand_combo = QComboBox()
         for choice in HandChoice:
             self.hand_combo.addItem("", choice)
+        # Qué hace avanzar la espera: el teclado MIDI o, si hay entrada de audio, el micrófono (COMP-05).
+        self.source_combo = QComboBox()
+        for source in INPUT_SOURCES:
+            self.source_combo.addItem("", source)
         self.status_label = make_caption("", "Muted")
         self.stats_label = make_caption("", "Muted")
         self.summary_label = make_caption("", "Muted")
@@ -38,12 +42,14 @@ class WaitPanel(QWidget):
         form = QFormLayout()
         form.setSpacing(theme.SPACE_2)
         form.addRow(make_label(lambda: self.tr("Hand to practice")), self.hand_combo)
+        self.source_label = make_label(lambda: self.tr("Advance with"))
+        form.addRow(self.source_label, self.source_combo)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, theme.SPACE_3, 0, 0)
         layout.setSpacing(theme.SPACE_2)
         layout.addWidget(make_caption(lambda: self.tr("WAIT MODE"), "SectionTitle"))
         layout.addWidget(make_caption(
-            lambda: self.tr("Playback stops at each chord of your hand until you play it on the MIDI keyboard.")
+            lambda: self.tr("Playback stops at each chord of your hand until you play it on the MIDI keyboard or sing or play it into the microphone.")
         ))
         layout.addLayout(form)
         layout.addWidget(self.toggle_button)
@@ -57,6 +63,11 @@ class WaitPanel(QWidget):
         bind_tooltip(self.toggle_button, lambda: self.tr("Stop at each chord until you play it (W)."))
         self.toggle_button.clicked.connect(self.toggle)
         self.hand_combo.currentIndexChanged.connect(self._on_hand_changed)
+        self.source_combo.currentIndexChanged.connect(self._on_source_changed)
+        enable_reset_on_right_click(self.source_combo, lambda: self.source_combo.setCurrentIndex(
+            self.source_combo.findData(INPUT_MIDI)), lambda: self.tr("MIDI keyboard"))
+        bind_tooltip(self.source_combo, lambda: self.tr(
+            "What moves the wait forward. The microphone picks up the speakers: use headphones."))
         self.reset_button.clicked.connect(self._reset)
         self.lights_button.toggled.connect(session.set_lights_enabled)
         enable_reset_on_right_click(self.lights_button, lambda: self.lights_button.setChecked(False), lambda: self.tr("off"))
@@ -65,11 +76,20 @@ class WaitPanel(QWidget):
         session.pass_completed.connect(self._show_summary)
         self._summary = ""
         bind_call(self, self._fill_hand_combo)
+        bind_call(self, self._fill_source_combo)
+        has_microphone = session.microphone is not None
+        self.source_label.setVisible(has_microphone)
+        self.source_combo.setVisible(has_microphone)
         self.refresh()
         on_language_change(self, self.refresh)
 
     def toggle(self) -> None:
         self.session.set_enabled(not self.session.is_enabled)
+
+    def toggle_microphone(self) -> None:
+        """Alterna entre el teclado MIDI y el micrófono (voz o instrumento de una nota)."""
+        is_midi = self.session.input_source == INPUT_MIDI
+        self.source_combo.setCurrentIndex(self.source_combo.findData(INPUT_VOICE if is_midi else INPUT_MIDI))
 
     def toggle_lights(self) -> None:
         self.lights_button.toggle()
@@ -79,6 +99,17 @@ class WaitPanel(QWidget):
                  HandChoice.LEFT: self.tr("Left hand")}
         for position in range(self.hand_combo.count()):
             self.hand_combo.setItemText(position, names[self.hand_combo.itemData(position)])
+
+    def _fill_source_combo(self) -> None:
+        names = {INPUT_MIDI: self.tr("MIDI keyboard"), INPUT_VOICE: self.tr("Microphone: voice or single-note instrument"),
+                 INPUT_PIANO: self.tr("Microphone: acoustic piano (experimental)")}
+        for position in range(self.source_combo.count()):
+            self.source_combo.setItemText(position, names[self.source_combo.itemData(position)])
+
+    def _on_source_changed(self) -> None:
+        source = self.source_combo.currentData()
+        if source is not None and source != self.session.input_source:
+            self.session.set_input_source(source)
 
     def _on_hand_changed(self) -> None:
         choice = self.hand_combo.currentData()
@@ -111,6 +142,8 @@ class WaitPanel(QWidget):
             self.status_label.setText(self.tr("There are no notes of this hand in the section."))
         elif session.is_waiting:
             self.status_label.setText(self.tr("Waiting for you to play the chord."))
+        elif session.is_using_microphone():
+            self.status_label.setText(self.tr("Listening to the microphone."))
         else:
             name = session.midi.input_name()
             self.status_label.setText(self.tr("Keyboard: {port}").format(port=name) if name
@@ -118,9 +151,12 @@ class WaitPanel(QWidget):
         self.stats_label.setText(self._stats_line(session.stats()) if session.is_enabled else "")
         self.summary_label.setText(self._summary if session.is_enabled else "")
         errors = session.midi.errors() if session.is_enabled else []
+        if session.is_enabled and session.is_using_microphone() and session.microphone.error:
+            errors = [*errors, session.microphone.error]
         self.error_label.setText("\n".join(error_text(error) for error in errors))
         self.error_label.setVisible(bool(errors))
         self.hand_combo.setCurrentIndex(self.hand_combo.findData(session.hand_choice))
+        self.source_combo.setCurrentIndex(self.source_combo.findData(session.input_source))
         self.lights_button.setChecked(session.is_lighting)
         if session.is_lighting and not session.midi.has_output():
             self.lights_status.setText(self.tr("No MIDI output chosen: pick one in Settings."))

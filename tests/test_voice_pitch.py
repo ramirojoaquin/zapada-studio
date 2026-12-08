@@ -15,8 +15,8 @@ from zapada.audio.voice_pitch import (
     PresenceMatcher,
     SungNoteMatcher,
     SungPitch,
-    deviation_cents,
     detect_present_notes,
+    deviation_cents,
     evaluate_notes,
     fold_to_octave_of,
 )

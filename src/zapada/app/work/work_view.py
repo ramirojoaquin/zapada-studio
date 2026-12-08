@@ -65,13 +65,14 @@ from zapada.app.work.view_state import (
     write_view_file,
 )
 from zapada.app.work.wait_panel import WaitPanel
-from zapada.app.work.wait_session import MidiService, WaitSession
+from zapada.app.work.wait_session import INPUT_MIDI, MicrophoneService, MidiService, WaitSession
 from zapada.app.work.work_actions import WorkActionsMixin
 from zapada.app.work.work_editing import HANDS_HISTORY, MIX_HISTORY, WorkEditingMixin
 from zapada.app.work.work_layout import WorkLayoutMixin
 from zapada.app.work.work_listening import ListeningMixin
 from zapada.app.work.work_lyrics import LyricsSourceMixin
 from zapada.app.work.work_sources import LoadedSource, NoteSourcesMixin
+from zapada.audio.audio_input import AudioInput
 from zapada.audio.live_piano import PianoEvents
 from zapada.audio.mix_state import MixPreset
 from zapada.score.harmony import Key, find_key
@@ -113,7 +114,8 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
     def __init__(self, queue: JobQueue, settings: AppSettings | None = None, runner: PipelineRunner | None = None,
                  parent: QWidget | None = None,
                  live_piano_factory: Callable[[PlaybackClock, QObject], LivePiano] = LivePiano,
-                 mix_player_factory: Callable[[QObject], MixPlayer] | None = None) -> None:
+                 mix_player_factory: Callable[[QObject], MixPlayer] | None = None,
+                 audio_input: AudioInput | None = None) -> None:
         super().__init__(parent)
         self.queue = queue
         self.settings = settings or AppSettings()
@@ -182,7 +184,10 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self._score_unreliable_reason: str | None = None
         self.midi = MidiService(parent=self)
         self.midi.configure(self.settings.midi_input, self.settings.midi_output)
-        self.wait_session = WaitSession(self.controller, self.midi, parent=self)
+        # El micrófono (Mi voz y el modo espera) comparte la entrada de audio de la app; sin ella no hay micrófono.
+        self.microphone = None if audio_input is None else MicrophoneService(
+            audio_input, clock, lambda: self.settings.input_latency_ms / 1000.0, parent=self)
+        self.wait_session = WaitSession(self.controller, self.midi, microphone=self.microphone, parent=self)
         self.wait_session.guide_channel = self.settings.midi_guide_channel
         self.practice_panel = PracticePanel(self.controller)
         self.wait_panel = WaitPanel(self.wait_session)
@@ -199,6 +204,8 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
             self.stage.note_choice_options, self.stage_slots.part_of, self.stage.shown_viewers, queue,
             self.stage_slots.transcribe, self)
         self.song_viewers = SongViewers(self.stage, self.settings, self)
+        if self.microphone is not None:
+            self.song_viewers.attach_microphone(self.microphone, clock)
         self.multitrack = MultitrackSection(self.controller, self.mix, self.stage_slots, queue, self)
         # La parte abierta desde la multipista (vacío: todas las partes en sus carriles).
         self.open_part_track = ""
@@ -485,6 +492,8 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
             "toggle_notes": self.notes_check.toggle,
             "toggle_fingering": self.fingering_check.toggle,
             "toggle_key_lights": self.wait_panel.toggle_lights,
+            "toggle_wait_microphone": self.wait_panel.toggle_microphone,
+            "toggle_my_voice": self.stage.voice_options.my_voice_button.toggle,
             "toggle_spectrogram": self.spectrogram_check.toggle,
             "zoom_in": lambda: self.zoom(1),
             "zoom_out": lambda: self.zoom(-1),
@@ -655,6 +664,8 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
             "toggle_notes": self.notes_check.isChecked(),
             "toggle_fingering": self.fingering_check.isChecked(),
             "toggle_key_lights": self.wait_session.is_lighting,
+            "toggle_wait_microphone": self.wait_session.input_source != INPUT_MIDI,
+            "toggle_my_voice": self.song_viewers.is_my_voice_on(),
             "toggle_spectrogram": self.spectrogram_check.isChecked(),
             **{f"notes_mode_{name}": self.is_notes_mode_on(mode) for name, mode in NOTES_MODE_ACTIONS.items()},
         }

@@ -13,13 +13,18 @@ sílaba actual marcada sobre su barra y el rango de la ficha.
   su tecla (y todas las naturales si el renglón es alto) y la franja celeste del rango queda a su derecha.
 - **Modo** (Rollo, Karaoke o Ambos): lo elige y lo guarda `song_viewers`; la escena solo dibuja el rollo. El karaoke
   es el de `karaoke.py`, al costado (`voice_panel.py` en pantalla y `viewer_engine.SideBySideFrame` en el video).
-- **Opciones**: Letra y Curva original se prenden y apagan; Mi voz (el micrófono) llega más adelante.
+- **Mi voz** (COMP-05): la altura del micrófono en vivo, como una línea gruesa sobre las barras en la grilla. Se
+  ubica en el tiempo en que se cantó (latencia calibrada ya descontada por `MicrophoneService`) y en la octava de la
+  barra que suena (la melodía vale igual una octava arriba o abajo); verde a menos de 50 cents de la nota, rojo si no,
+  blanca donde no hay barra. En el pianoroll (Scroll y Falling) no se dibuja.
+- **Opciones**: Letra, Curva original y Mi voz se prenden y apagan.
 
 Es una escena de la GPU como la tablatura (PERF-06), en su widget QRhi y fuera de pantalla (F10).
 """
 from __future__ import annotations
 
 import json
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -36,6 +41,7 @@ from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_note
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
 from zapada.app.viewers.voice.lyrics_timeline import LyricLine, TimedSyllable
+from zapada.audio.voice_pitch import TOLERANCE_CENTS
 from zapada.errors import CodedError
 from zapada.instruments.model import Instrument
 
@@ -60,6 +66,12 @@ KEY_SEPARATOR = QColor(0, 0, 0, 40)
 # Anchos del rollo y del karaoke cuando se ven juntos (el karaoke al costado, a la derecha).
 VOICE_BOTH_WEIGHTS = (62, 38)
 CURVE_COLOR = QColor(232, 234, 239, 200)
+MY_VOICE_THICKNESS = 3.5
+# Cuántas lecturas se guardan (60 s a 20 por segundo), cuánto puede haber entre 2 para unirlas con una línea y cuánto
+# hacia atrás puede saltar el tiempo (un loop, un clic en la línea de tiempo) sin que se dé por una toma nueva.
+MY_VOICE_MAX_READINGS = 1200
+MY_VOICE_GAP_SECONDS = 0.15
+MY_VOICE_JUMP_BACK_SECONDS = 0.5
 
 
 @dataclass(frozen=True)
@@ -177,6 +189,9 @@ class VoiceScene(ScrollingScene, RollLaneScene):
         self._syllable_starts = np.zeros(0)
         self.is_lyrics_visible = True
         self.is_curve_visible = True
+        self.is_my_voice_visible = False
+        self._my_voice_times: list[float] = []
+        self._my_voice_midis: list[float] = []
         self.note_color = QColor(theme.ACCENT)
         self.roll_lane = RollLane("voice")
         self.notes_mode = ""
@@ -191,6 +206,7 @@ class VoiceScene(ScrollingScene, RollLaneScene):
     def set_voice(self, voice_notes: VoiceNotes, curve: PitchCurve | None) -> None:
         self.voice_notes = voice_notes
         self.curve = curve
+        self.clear_my_voice()
         self._refresh_roll()
         self.update()
 
@@ -227,6 +243,33 @@ class VoiceScene(ScrollingScene, RollLaneScene):
 
     def set_curve_visible(self, is_visible: bool) -> None:
         self.is_curve_visible = is_visible
+        self.update()
+
+    def set_my_voice_visible(self, is_visible: bool) -> None:
+        self.is_my_voice_visible = is_visible
+        if not is_visible:
+            self.clear_my_voice()
+        self.update()
+
+    def clear_my_voice(self) -> None:
+        self._my_voice_times.clear()
+        self._my_voice_midis.clear()
+
+    def my_voice_points(self) -> tuple[np.ndarray, np.ndarray]:
+        """Las lecturas de Mi voz que se guardan: sus tiempos y sus alturas MIDI (NaN: silencio)."""
+        return np.array(self._my_voice_times), np.array(self._my_voice_midis)
+
+    def add_my_voice_point(self, time: float, midi: float) -> None:
+        """Una lectura del micrófono en la posición de la obra (`midi` NaN: silencio). Un salto atrás grande empieza
+        una toma nueva."""
+        if self._my_voice_times and time < self._my_voice_times[-1] - MY_VOICE_JUMP_BACK_SECONDS:
+            self.clear_my_voice()
+        self._my_voice_times.append(time)
+        self._my_voice_midis.append(midi)
+        excess = len(self._my_voice_times) - MY_VOICE_MAX_READINGS
+        if excess > 0:
+            del self._my_voice_times[:excess]
+            del self._my_voice_midis[:excess]
         self.update()
 
     def set_note_color(self, color: QColor) -> None:
@@ -279,6 +322,8 @@ class VoiceScene(ScrollingScene, RollLaneScene):
         self._add_bars(batch, plot, now, start, end, seconds_to_x, current_bar)
         if self.is_curve_visible and self.curve is not None:
             self._add_curve(batch, plot, start, end, seconds_to_x)
+        if self.is_my_voice_visible:
+            self._add_my_voice(batch, plot, start, end, seconds_to_x)
         if self.is_lyrics_visible and self.syllables:
             self._add_lyrics(batch, plot, now, start, end, seconds_to_x, ratio)
         playhead_x = plot.left() + (now - start) * seconds_to_x
@@ -387,6 +432,15 @@ class VoiceScene(ScrollingScene, RollLaneScene):
             batch.add_shapes(glow[None, :], premultiplied(theme.PLAYHEAD), radius=min(6.0, glow[3] / 2))
             batch.add_shapes(rects[row][None, :], premultiplied(self.note_color), radius=min(4.0, bar_height / 2))
 
+    @staticmethod
+    def _segment_rects(xs: np.ndarray, ys: np.ndarray, is_drawn: np.ndarray, thickness: float) -> np.ndarray:
+        """Un rectángulo fino por cada tramo entre 2 puntos (el i y el i + 1) que `is_drawn` marca."""
+        x0, x1 = xs[:-1][is_drawn], xs[1:][is_drawn]
+        y0, y1 = ys[:-1][is_drawn], ys[1:][is_drawn]
+        tops = np.minimum(y0, y1) - thickness / 2
+        heights = np.abs(y1 - y0) + thickness
+        return np.column_stack([x0, tops, np.maximum(x1 - x0, 1.0), heights])
+
     def _add_curve(self, batch: QuadBatch, plot: QRectF, start: float, end: float, seconds_to_x: float) -> None:
         """La curva como tramos: entre 2 puntos con voz, un rectángulo fino que va de uno al otro."""
         times, values = self.curve.window(start, end)
@@ -398,12 +452,45 @@ class VoiceScene(ScrollingScene, RollLaneScene):
         is_drawn = np.isfinite(ys[:-1]) & np.isfinite(ys[1:])
         if not is_drawn.any():
             return
-        x0, x1 = xs[:-1][is_drawn], xs[1:][is_drawn]
-        y0, y1 = ys[:-1][is_drawn], ys[1:][is_drawn]
-        tops = np.minimum(y0, y1) - CURVE_THICKNESS / 2
-        heights = np.abs(y1 - y0) + CURVE_THICKNESS
-        rects = np.column_stack([x0, tops, np.maximum(x1 - x0, 1.0), heights])
-        batch.add_shapes(rects, premultiplied(CURVE_COLOR), radius=CURVE_THICKNESS / 2)
+        batch.add_shapes(self._segment_rects(xs, ys, is_drawn, CURVE_THICKNESS), premultiplied(CURVE_COLOR),
+                         radius=CURVE_THICKNESS / 2)
+
+    def my_voice_placement(self, times: np.ndarray, midis: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Dónde se dibuja cada lectura y cuántos cents se desvía de la barra que suena en ese instante (NaN si no
+        suena ninguna): la altura va en la octava de la barra o, sin barra, en la más cercana al medio de la grilla."""
+        notes = self.voice_notes
+        center = (notes.grid_low + notes.grid_high) / 2
+        targets = np.full(len(times), np.nan)
+        if len(notes):
+            position = np.searchsorted(notes.starts, times, side="right") - 1
+            is_sounding = (position >= 0) & (times < notes.ends[np.maximum(position, 0)])
+            targets[is_sounding] = notes.pitches[position[is_sounding]]
+        reference = np.where(np.isnan(targets), center, targets)
+        shown = midis + OCTAVE * np.round((reference - midis) / OCTAVE)
+        return shown, (shown - targets) * 100.0
+
+    def _add_my_voice(self, batch: QuadBatch, plot: QRectF, start: float, end: float, seconds_to_x: float) -> None:
+        """Mi voz: la línea del micrófono, verde donde está a menos de la tolerancia de la barra, roja donde no y
+        blanca sin barra; los silencios (NaN) y los huecos largos la cortan."""
+        first = bisect_left(self._my_voice_times, start - MY_VOICE_GAP_SECONDS)
+        last = bisect_right(self._my_voice_times, end + MY_VOICE_GAP_SECONDS)
+        if last - first < 2:
+            return
+        times = np.array(self._my_voice_times[first:last])
+        shown, cents = self.my_voice_placement(times, np.array(self._my_voice_midis[first:last]))
+        xs = plot.left() + (times - start) * seconds_to_x
+        ys = np.array([self.pitch_y(value) if np.isfinite(value) else np.nan for value in shown])
+        is_drawn = np.isfinite(ys[:-1]) & np.isfinite(ys[1:]) & (np.diff(times) <= MY_VOICE_GAP_SECONDS)
+        if not is_drawn.any():
+            return
+        segment_cents = cents[1:]
+        is_in_tune = np.abs(segment_cents) <= TOLERANCE_CENTS
+        for color, is_color in ((theme.SUCCESS, is_in_tune), (theme.DANGER, ~is_in_tune & ~np.isnan(segment_cents)),
+                                (theme.TEXT, np.isnan(segment_cents))):
+            mask = is_drawn & is_color
+            if mask.any():
+                batch.add_shapes(self._segment_rects(xs, ys, mask, MY_VOICE_THICKNESS), premultiplied(color),
+                                 radius=MY_VOICE_THICKNESS / 2)
 
     def _add_lyrics(self, batch: QuadBatch, plot: QRectF, now: float, start: float, end: float, seconds_to_x: float,
                     ratio: float, is_on_bars: bool = True) -> None:

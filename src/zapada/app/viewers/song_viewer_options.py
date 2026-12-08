@@ -119,11 +119,12 @@ class DrumOptions(QWidget):
 
 
 class VoiceOptions(QWidget):
-    """Rollo, Karaoke o Ambos; Letra, Curva original, Mi voz (apagado: el micrófono llega más adelante) y el zoom.
+    """Rollo, Karaoke o Ambos; Letra, Curva original, Mi voz (la altura del micrófono, apagado al abrir) y el zoom.
     Con solo el karaoke, lo del rollo se apaga."""
 
     lyrics_toggled = Signal(bool)
     curve_toggled = Signal(bool)
+    my_voice_toggled = Signal(bool)
     mode_chosen = Signal(str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -152,9 +153,11 @@ class VoiceOptions(QWidget):
         enable_reset_on_right_click(self.curve_button, lambda: self.curve_button.setChecked(True),
                                     lambda: self.tr("On"))
         self.my_voice_button = ChipButton(lambda: self.tr("My voice"), "ph.microphone",
-                                          lambda: self.tr("Coming later: sing into the microphone and see your pitch"),
+                                          lambda: self.tr("Sing into the microphone and see your pitch over the bars"),
                                           is_checkable=True)
-        self.my_voice_button.setEnabled(False)
+        self.my_voice_button.toggled.connect(self.my_voice_toggled)
+        enable_reset_on_right_click(self.my_voice_button, lambda: self.my_voice_button.setChecked(False),
+                                    lambda: self.tr("Off"))
         self.zoom = ZoomOptions()
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -166,7 +169,7 @@ class VoiceOptions(QWidget):
         """Marca el modo que se ve (sin avisar) y apaga lo del rollo si no se ve."""
         self.mode_control.set_current(mode)
         is_roll_visible = mode != "karaoke"
-        for widget in (self.lyrics_button, self.curve_button, self.zoom):
+        for widget in (self.lyrics_button, self.curve_button, self.my_voice_button, self.zoom):
             widget.setEnabled(is_roll_visible)
 
     def set_options(self, is_lyrics_visible: bool, is_curve_visible: bool) -> None:

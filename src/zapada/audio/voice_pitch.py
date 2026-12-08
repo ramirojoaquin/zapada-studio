@@ -17,7 +17,8 @@ import numpy as np
 
 from zapada.audio import tuning
 
-# Cada cuánto se mide la altura (s): 20 lecturas por segundo siguen un vibrato (5 a 7 Hz) y cuestan ~12 % de un núcleo.
+# Cada cuánto se mide la altura (s); con bloques de 1024 muestras salen ~15 lecturas por segundo, que siguen un vibrato
+# (5 a 7 Hz) y cuestan ~7 % de un núcleo.
 HOP_SECONDS = 0.05
 # A menos de esto de la nota (cents) la altura cantada vale por acertada.
 TOLERANCE_CENTS = 50.0
