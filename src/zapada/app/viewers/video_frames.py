@@ -201,7 +201,7 @@ def part_color(part: Part):
     from zapada.app.ui import theme
     from zapada.app.viewers.viewer_menus import part_color as track_part_color
 
-    return theme.ACCENT if is_main_part(part) else track_part_color(part)
+    return theme.RIGHT_HAND if is_main_part(part) else track_part_color(part)
 
 
 def build_string_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFrame:

@@ -205,6 +205,8 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
           "ph.folder-open"),
     _spec("toggle_automatic_parallelism", APP, QT_TRANSLATE_NOOP("Shortcuts", "Automatic parallel jobs"), (),
           "ph.stack", is_checkable=True),
+    _spec("toggle_colorblind_palette", APP, QT_TRANSLATE_NOOP("Shortcuts", "Colorblind palette"), (),
+          "ph.palette", is_checkable=True),
     _spec("show_help", APP, QT_TRANSLATE_NOOP("Shortcuts", "Keyboard shortcuts"), ("F1",), "ph.keyboard"),
     _spec("show_about", APP, QT_TRANSLATE_NOOP("Shortcuts", "About Zapada Studio"), (), "ph.info"),
     _spec("report_problem", APP, QT_TRANSLATE_NOOP("Shortcuts", "Report a problem..."), (), "ph.bug"),

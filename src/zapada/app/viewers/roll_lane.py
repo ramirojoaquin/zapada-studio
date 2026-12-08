@@ -185,11 +185,11 @@ class RollLane:
 
     def _tone(self, line: int) -> QColor:
         tones = self.notes.tones
-        return tones[min(line, len(tones) - 1)] if tones else QColor(theme.ACCENT)
+        return tones[min(line, len(tones) - 1)] if tones else QColor(theme.RIGHT_HAND)
 
     def _colors(self, visible: VisibleNotes, lines: np.ndarray, now: float) -> np.ndarray:
         """Colores premultiplicados: el tono de la línea, con la fuerza de la nota y más apagado lo ya tocado."""
-        tones = self.notes.tones or (QColor(theme.ACCENT),)
+        tones = self.notes.tones or (QColor(theme.RIGHT_HAND),)
         bases = np.array([[tone.redF(), tone.greenF(), tone.blueF()] for tone in tones])
         alpha = velocity_alpha(visible.velocities)
         alpha = alpha * np.where(visible.starts <= now, np.where(visible.ends > now, 1.0, ALPHA_PAST), ALPHA_FUTURE)
@@ -238,7 +238,7 @@ class RollLane:
         seconds_to_x = plot.width() / (end - start)
         visible, lines_of = self._visible(start, end)
         if len(visible):
-            rects, _colors = build_roll_notes(visible, None, theme.ACCENT, plot, start, seconds_to_x, row_height,
+            rects, _colors = build_roll_notes(visible, None, theme.RIGHT_HAND, plot, start, seconds_to_x, row_height,
                                               top_pitch=self._high, pitch_count=rows)
             self._add_snapped(batch, rects, self._colors(visible, lines_of, now), plot, ratio, NOTE_RADIUS)
         playhead = plot.left() + (now - start) * seconds_to_x
