@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from zapada.app import theme
+from zapada.app.ui import theme
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 TOKENS_DIRECTORY = REPOSITORY / "assets" / "brand" / "tokens"
