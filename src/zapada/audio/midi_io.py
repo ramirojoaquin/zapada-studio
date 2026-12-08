@@ -22,6 +22,9 @@ NOTE_OFF = 0x80
 NOTE_ON = 0x90
 CONTROL_CHANGE = 0xB0
 ALL_NOTES_OFF = 123
+SUSTAIN_CONTROLLER = 64
+SUSTAIN_THRESHOLD = 64  # desde este valor el pedal sostiene; por debajo suelta (el medio pedal viaja entero en PedalEvent)
+CHANNEL_COUNT = 16
 # Clientes que nunca se listan ni se eligen solos: el monitor de actividad conectado al piano real.
 HIDDEN_PORT_PREFIXES = ("aw-watcher",)
 # Puertos que existen en toda máquina pero no son un teclado: no se eligen solos.
@@ -36,16 +39,64 @@ class NoteEvent:
     velocity: int
 
 
-def parse_message(message: list[int] | tuple[int, ...]) -> NoteEvent | None:
-    """Nota encendida o apagada de un mensaje MIDI; cualquier otro mensaje (pedal, reloj) es None."""
+@dataclass(frozen=True)
+class PedalEvent:
+    """Pedal de sostenido (CC64) con su valor de 0 a 127: 0 suelto, 127 a fondo y lo del medio, medio pedal."""
+
+    value: int
+
+    @property
+    def is_down(self) -> bool:
+        return self.value >= SUSTAIN_THRESHOLD
+
+
+def parse_message(message: list[int] | tuple[int, ...]) -> NoteEvent | PedalEvent | None:
+    """Nota o pedal de sostenido de un mensaje MIDI; cualquier otro mensaje (reloj, otros controles) es None."""
     if len(message) < 3:
         return None
     kind = message[0] & 0xF0
+    if kind == CONTROL_CHANGE:
+        return PedalEvent(message[2]) if message[1] == SUSTAIN_CONTROLLER else None
     if kind == NOTE_ON and message[2] > 0:
         return NoteEvent(True, message[1], message[2])
     if kind in (NOTE_OFF, NOTE_ON):
         return NoteEvent(False, message[1], message[2])
     return None
+
+
+class SustainTracker:
+    """Aplica el pedal a las notas que llegan del teclado: con el pedal apretado, soltar una tecla no apaga la nota
+    hasta que se suelta el pedal (o hasta que se vuelve a tocar). Lógica pura, sin hilos ni puertos."""
+
+    def __init__(self) -> None:
+        self._level = 0
+        self._sustained: set[int] = set()
+
+    @property
+    def is_pedal_down(self) -> bool:
+        return self._level >= SUSTAIN_THRESHOLD
+
+    def process(self, event: NoteEvent | PedalEvent) -> list[NoteEvent]:
+        """Las notas que de verdad cambian de estado por este mensaje."""
+        if isinstance(event, PedalEvent):
+            was_down = self.is_pedal_down
+            self._level = event.value
+            if not (was_down and not self.is_pedal_down):
+                return []
+            released = [NoteEvent(False, pitch, 0) for pitch in sorted(self._sustained)]
+            self._sustained.clear()
+            return released
+        if event.is_on:
+            self._sustained.discard(event.pitch)
+            return [event]
+        if self.is_pedal_down:
+            self._sustained.add(event.pitch)
+            return []
+        return [event]
+
+    def reset(self) -> None:
+        self._level = 0
+        self._sustained.clear()
 
 
 def note_message(event: NoteEvent, channel: int = 0) -> list[int]:
@@ -181,9 +232,13 @@ class MidiIO:
     puerto (sin dirección); `refresh()` reconcilia lo elegido con lo que hay conectado y se llama por reloj.
     La salida nunca se elige sola: manda notas a un aparato real y solo lo hace si el usuario la eligió."""
 
-    def __init__(self, backend: MidiBackend, on_note: Callable[[NoteEvent], None]) -> None:
+    def __init__(self, backend: MidiBackend, on_note: Callable[[NoteEvent], None],
+                 on_pedal: Callable[[PedalEvent], None] | None = None) -> None:
         self._backend = backend
         self._on_note = on_note
+        self._on_pedal = on_pedal
+        self._sustain = SustainTracker()
+        self._channels_sent: set[int] = {0}
         self.input_choice = AUTO_PORT
         self.output_choice = NO_PORT
         self.input_name = ""
@@ -282,19 +337,24 @@ class MidiIO:
 
     def _deliver(self, message: list[int]) -> None:
         event = parse_message(message)
-        if event is not None:
-            self._on_note(event)
+        if event is None:
+            return
+        if isinstance(event, PedalEvent) and self._on_pedal is not None:
+            self._on_pedal(event)
+        for note in self._sustain.process(event):
+            self._on_note(note)
 
     def has_output(self) -> bool:
         return self._output is not None
 
-    def send(self, event: NoteEvent) -> None:
-        """Manda una nota a la salida abierta; sin salida no hace nada. Una falla de envío cierra la salida con
-        error para que `refresh()` la reabra."""
+    def send(self, event: NoteEvent, channel: int = 0) -> None:
+        """Manda una nota a la salida abierta, por el canal pedido (0 a 15); sin salida no hace nada. Una falla de
+        envío cierra la salida con error para que `refresh()` la reabra."""
         if self._output is None:
             return
+        self._channels_sent.add(channel)
         try:
-            self._output.send(note_message(event))
+            self._output.send(note_message(event, channel))
         except (OSError, RuntimeError, SystemError) as error:
             lost = port_identity(self.output_name)
             self._close_output()
@@ -302,11 +362,12 @@ class MidiIO:
             logger.error("Falló el envío MIDI a %s: %s", lost, error)
 
     def silence_output(self) -> None:
-        """Apaga todas las notas de la salida (corte de pausa, salto o cierre)."""
+        """Apaga todas las notas de la salida, en cada canal por el que se mandó algo (corte de pausa, salto o cierre)."""
         if self._output is None:
             return
         try:
-            self._output.send(all_notes_off_message())
+            for channel in sorted(self._channels_sent):
+                self._output.send(all_notes_off_message(channel))
         except (OSError, RuntimeError, SystemError) as error:
             logger.error("Falló el corte de notas MIDI: %s", error)
 
@@ -315,6 +376,7 @@ class MidiIO:
             self._input.close()
         self._input = None
         self.input_name = ""
+        self._sustain.reset()
 
     def _close_output(self) -> None:
         if self._output is not None:

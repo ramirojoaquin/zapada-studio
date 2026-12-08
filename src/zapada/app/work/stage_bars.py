@@ -16,6 +16,7 @@ from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.song_viewer_options import ZoomOptions
 from zapada.app.work.view_state import (
+    DEFAULT_FINGERING_VISIBLE,
     DEFAULT_LOOKAHEAD_SECONDS,
     DEFAULT_NOTES_VISIBLE,
     DEFAULT_ROLL_MODE,
@@ -119,6 +120,8 @@ class RollToolbar(CompactBar):
         self.compare_combo.setEnabled(False)
         self.notes_check = ChipButton(lambda: self.tr("Notes"), "ph.music-notes", lambda: tip("toggle_notes"), True)
         self.notes_check.setChecked(DEFAULT_NOTES_VISIBLE)
+        self.fingering_check = ChipButton(lambda: self.tr("Fingers"), "ph.hand", lambda: tip("toggle_fingering"), True)
+        self.fingering_check.setChecked(DEFAULT_FINGERING_VISIBLE)
         self.spectrogram_check = ChipButton(lambda: self.tr("Spectrogram"), "ph.waves", lambda: tip("toggle_spectrogram"), True)
         self.spectrogram_slider = QSlider(Qt.Orientation.Horizontal)
         self.spectrogram_slider.setRange(10, 100)
@@ -178,7 +181,7 @@ class RollToolbar(CompactBar):
         layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_3, theme.SPACE_1)
         layout.setSpacing(theme.SPACE_2)
         for widget in (self.source_caption, self.source_combo, self.compare_check, self.compare_combo,
-                       self.notes_check, self.spectrogram_check, self.spectrogram_slider):
+                       self.notes_check, self.fingering_check, self.spectrogram_check, self.spectrogram_slider):
             layout.addWidget(widget)
         layout.addStretch(1)
         layout.addWidget(self.score_button)
@@ -193,6 +196,8 @@ class RollToolbar(CompactBar):
         self.lookahead_slider.valueChanged.connect(lambda value: self.lookahead_requested.emit(value / 2))
         enable_reset_on_right_click(
             self.notes_check, lambda: self.notes_check.setChecked(DEFAULT_NOTES_VISIBLE), self.tr("shown"))
+        enable_reset_on_right_click(
+            self.fingering_check, lambda: self.fingering_check.setChecked(DEFAULT_FINGERING_VISIBLE), self.tr("hidden"))
         enable_reset_on_right_click(
             self.menu_button, lambda: self.statistics_action.setChecked(DEFAULT_STATISTICS_VISIBLE),
             lambda: self.tr("Statistics bar shown"))
@@ -212,7 +217,7 @@ class RollToolbar(CompactBar):
     def apply_compact_level(self, level: int) -> None:
         self.source_caption.setVisible(level < 1)
         self.lookahead_caption.setVisible(level < 1 and self.view_mode.current() == "falling")
-        for chip in (self.compare_check, self.notes_check, self.spectrogram_check):
+        for chip in (self.compare_check, self.notes_check, self.fingering_check, self.spectrogram_check):
             chip.set_icon_only(level >= 2)
         self.score_button.set_icon_only(level >= 3)
         self.view_mode.set_icon_only(level >= 3)

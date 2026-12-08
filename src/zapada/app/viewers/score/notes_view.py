@@ -87,6 +87,7 @@ class NotesView(QWidget):
         self._is_live_allowed = True
         self._is_listening = False
         self._live_pitches: set[int] = set()
+        self._is_live_pedal_down = False
         self._build_interface()
         bind_call(self, self._refresh_texts)
 
@@ -197,6 +198,7 @@ class NotesView(QWidget):
         for pitch in self._live_pitches:
             sounding.setdefault(pitch, HAND_UNKNOWN)
             held.pop(pitch, None)
+        is_pedal_down = is_pedal_down or self._is_live_pedal_down
         return StaffChord(tuple(sorted(sounding.items())), tuple(sorted(held.items())),
                           transpose_key(self._key, self._transpose), is_pedal_down)
 
@@ -211,6 +213,7 @@ class NotesView(QWidget):
     def attach_midi(self, midi: MidiService) -> None:
         self._midi = midi
         midi.note_received.connect(self._on_live_note)
+        midi.pedal_changed.connect(self._on_live_pedal)
 
     def set_live_allowed(self, is_allowed: bool) -> None:
         """Falso mientras el modo de espera usa el teclado: ahí el pentagrama no escucha."""
@@ -230,9 +233,16 @@ class NotesView(QWidget):
             self._midi.acquire_input(LIVE_INPUT_OWNER)
         else:
             self._midi.release_input(LIVE_INPUT_OWNER)
-            if self._live_pitches:
+            if self._live_pitches or self._is_live_pedal_down:
                 self._live_pitches.clear()
+                self._is_live_pedal_down = False
                 self._refresh_notes()
+
+    def _on_live_pedal(self, event) -> None:
+        if not self._is_listening or event.is_down == self._is_live_pedal_down:
+            return
+        self._is_live_pedal_down = event.is_down
+        self._refresh_notes()
 
     def _on_live_note(self, event) -> None:
         if not self._is_listening:

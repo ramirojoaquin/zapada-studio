@@ -22,6 +22,15 @@ from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, clip_rects, new_layer, premultiplied, snap_rects
 from zapada.app.viewers.note_index import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, NoteIndex, VisibleNotes, is_black_key
+from zapada.app.viewers.piano.finger_labels import (
+    DIGIT_WIDTH,
+    FINGER_COLOR,
+    FINGER_FONT_PIXELS,
+    MIN_LABELED_NOTE_HEIGHT,
+    MIN_LABELED_NOTE_WIDTH,
+    finger_font,
+    fingers_at,
+)
 from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT
 from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
@@ -152,6 +161,8 @@ class PianoRollScene(RollLaneScene):
         self._label_font = QFont()
         self._label_font.setPixelSize(10)
         self._labels = TextAtlas(self._label_font, "roll.labels")
+        self.is_fingering_visible = False
+        self._finger_labels = TextAtlas(finger_font(), "roll.fingers")
 
     def set_editor(self, editor: HandEditor) -> None:
         """Con editor, las notas de la primera fuente se pueden elegir con el mouse."""
@@ -234,6 +245,11 @@ class PianoRollScene(RollLaneScene):
 
     def set_spectrogram_visible(self, is_visible: bool) -> None:
         self.is_spectrogram_visible = is_visible
+        self.update()
+
+    def set_fingering_visible(self, is_visible: bool) -> None:
+        """Muestra el dedo sugerido al comienzo de cada nota (COMP-10)."""
+        self.is_fingering_visible = is_visible
         self.update()
 
     def set_notes_visible(self, is_visible: bool) -> None:
@@ -353,7 +369,7 @@ class PianoRollScene(RollLaneScene):
         self._add_grid_and_ranges(batch, plot, start, end, seconds_to_x)
         if self.is_notes_visible:
             for layer in self.layers:
-                self._add_notes(batch, layer, plot, start, end, seconds_to_x, row_height)
+                self._add_notes(batch, renderer, layer, plot, start, end, seconds_to_x, row_height)
         self._add_band(batch, plot)
         self._add_header(batch, renderer, plot, start, end, seconds_to_x)
         self._keyboard_image(renderer, plot, row_height, now)
@@ -397,7 +413,7 @@ class PianoRollScene(RollLaneScene):
                   for rect in dashed_line(plot.left() + (marker_time - start) * seconds_to_x, plot)]
         self._add_snapped(batch, dashes, premultiplied(theme.ACCENT_WARM), plot)
 
-    def _add_notes(self, batch: QuadBatch, layer: RollLayer, plot: QRectF, start: float, end: float,
+    def _add_notes(self, batch: QuadBatch, renderer, layer: RollLayer, plot: QRectF, start: float, end: float,
                    seconds_to_x: float, row_height: float) -> None:
         positions = layer.index.visible_positions(start, end)
         if len(positions) == 0:
@@ -413,6 +429,28 @@ class PianoRollScene(RollLaneScene):
                 self._add_snapped(batch, halo_rects(rects[selected]), np.full(4, HALO_ALPHA, dtype=np.float32), plot)
                 colors[selected] = lighten(colors[selected])
         self._add_snapped(batch, rects, colors, plot)
+        if layer.is_hand_colored:
+            self._add_fingers(batch, renderer, layer, positions, rects, plot)
+
+    def _add_fingers(self, batch: QuadBatch, renderer, layer: RollLayer, positions: np.ndarray, rects: np.ndarray,
+                     plot: QRectF) -> None:
+        """El dedo sugerido al comienzo de cada nota que cabe entera en el área de las notas."""
+        if not self.is_fingering_visible:
+            return
+        fingers = fingers_at(layer.index, positions)
+        if fingers is None:
+            return
+        ratio = self.devicePixelRatioF()
+        labeled = 0
+        for (x, y, width, note_height), finger in zip(rects.tolist(), fingers.tolist(), strict=True):
+            if finger == 0 or width < MIN_LABELED_NOTE_WIDTH or note_height < MIN_LABELED_NOTE_HEIGHT or x < plot.left() \
+                    or x + width > plot.right() or y < plot.top() or y + note_height > plot.bottom():
+                continue
+            self._finger_labels.add_text(batch, str(finger), x + (width - DIGIT_WIDTH) / 2,
+                                         y + (note_height + FINGER_FONT_PIXELS * 0.7) / 2, FINGER_COLOR, ratio)
+            labeled += 1
+        if labeled:
+            self._finger_labels.register(renderer)
 
     def _add_band(self, batch: QuadBatch, plot: QRectF) -> None:
         """El rectángulo de selección mientras se arrastra."""

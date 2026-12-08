@@ -28,6 +28,7 @@ from zapada.app.ui import color_palettes, theme
 from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, KaraokeStyle, style_field_names, style_with
+from zapada.app.work.key_lights import DEFAULT_GUIDE_CHANNEL, FIRST_GUIDE_CHANNEL, LAST_GUIDE_CHANNEL
 from zapada.app.work.view_state import (
     DEFAULT_LOOKAHEAD_SECONDS,
     MAX_LOOKAHEAD_SECONDS,
@@ -274,6 +275,16 @@ class AppSettings:
         self.store.setValue("midi/output", value)
 
     @property
+    def midi_guide_channel(self) -> int:
+        """Canal (1 a 16) por el que se mandan las teclas iluminadas a la salida MIDI elegida."""
+        value = self.store.value("midi/guide_channel", DEFAULT_GUIDE_CHANNEL, type=int)
+        return min(max(int(value), FIRST_GUIDE_CHANNEL), LAST_GUIDE_CHANNEL)
+
+    @midi_guide_channel.setter
+    def midi_guide_channel(self, value: int) -> None:
+        self.store.setValue("midi/guide_channel", int(value))
+
+    @property
     def jobs_visible(self) -> bool:
         return str(self.store.value("view/jobs_visible", "false")).lower() == "true"
 
@@ -356,6 +367,9 @@ class SettingsDialog(QDialog):
         self._build_library_controls()
         self.midi_input_combo = QComboBox()
         self.midi_output_combo = QComboBox()
+        self.midi_guide_spin = QSpinBox()
+        self.midi_guide_spin.setRange(FIRST_GUIDE_CHANNEL, LAST_GUIDE_CHANNEL)
+        self.midi_guide_spin.setValue(self.settings.midi_guide_channel)
         self.midi_status = QLabel()
         self.midi_status.setObjectName("Caption")
         self.midi_status.setWordWrap(True)
@@ -376,7 +390,8 @@ class SettingsDialog(QDialog):
         form.addRow(self.manual_gpu_label, self.manual_gpu_spin)
         form.addRow(self.manual_cpu_label, self.manual_cpu_spin)
         form.addRow(self.tr("MIDI keyboard (input)"), self.midi_input_combo)
-        form.addRow(self.tr("MIDI output (other hand)"), self.midi_output_combo)
+        form.addRow(self.tr("MIDI output (other hand, key lights)"), self.midi_output_combo)
+        form.addRow(self.tr("Key lights channel"), self.midi_guide_spin)
         hint = QLabel(self.tr("Lookahead is how many seconds of upcoming notes the falling view shows. "
                               "Each work remembers its own once you change it."))
         hint.setObjectName("Caption")
@@ -495,8 +510,12 @@ class SettingsDialog(QDialog):
                 combo.addItem(self.tr("{port} (not connected)").format(port=saved), saved)
             combo.setCurrentIndex(max(0, combo.findData(saved)))
         self.midi_input_combo.setToolTip(self.tr("Your MIDI keyboard, used by the wait mode in the Practice panel."))
-        self.midi_output_combo.setToolTip(self.tr("Where the hand you are not practicing is played, for example your "
-                                                  "digital piano. None keeps it silent."))
+        self.midi_output_combo.setToolTip(self.tr("Where the hand you are not practicing is played and where the key "
+                                                  "lights are sent, for example your digital piano. None sends nothing."))
+        self.midi_guide_spin.setToolTip(self.tr("MIDI channel (1 to 16) on which your keyboard lights its keys. Check "
+                                                "your keyboard manual: it depends on the brand and model."))
+        enable_reset_on_right_click(self.midi_guide_spin, lambda: self.midi_guide_spin.setValue(DEFAULT_GUIDE_CHANNEL),
+                                    str(DEFAULT_GUIDE_CHANNEL))
 
     def _build_parallel_controls(self) -> None:
         """Trabajos en paralelo: automático (por omisión) o manual con cupos de GPU y de CPU. Los cupos solo valen en
@@ -571,6 +590,7 @@ class SettingsDialog(QDialog):
         self.settings.manual_cpu_jobs = self.manual_cpu_spin.value()
         self.settings.midi_input = self.midi_input_combo.currentData()
         self.settings.midi_output = self.midi_output_combo.currentData()
+        self.settings.midi_guide_channel = self.midi_guide_spin.value()
         self.settings.store.sync()
         self._save_library_folder()
         return has_language_changed

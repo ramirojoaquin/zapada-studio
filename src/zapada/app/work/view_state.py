@@ -24,6 +24,7 @@ DEFAULT_SCORE_LAYOUT = "notes"
 DEFAULT_PARTS_VISIBLE = {"video": True, "keyboard": True, "roll": True, "score": False}
 DEFAULT_SPECTROGRAM_OPACITY_PERCENT = 75
 DEFAULT_NOTES_VISIBLE = True
+DEFAULT_FINGERING_VISIBLE = False
 DEFAULT_STATISTICS_VISIBLE = True
 MIN_LOOKAHEAD_SECONDS = 1.0
 MAX_LOOKAHEAD_SECONDS = 12.0
@@ -298,6 +299,7 @@ class ViewSettings:
     lookahead_seconds: float = DEFAULT_LOOKAHEAD_SECONDS
     roll_mode: str = DEFAULT_ROLL_MODE
     is_notes_visible: bool = DEFAULT_NOTES_VISIBLE
+    is_fingering_visible: bool = DEFAULT_FINGERING_VISIBLE
     is_statistics_visible: bool = DEFAULT_STATISTICS_VISIBLE
     panels: dict[str, bool] = field(default_factory=dict)
     score_layout: str = DEFAULT_SCORE_LAYOUT
@@ -336,6 +338,9 @@ def parse_view_document(document: dict) -> ViewSettings:
     is_notes_visible = roll.get("notes_visible", defaults.is_notes_visible)
     if not isinstance(is_notes_visible, bool):
         raise ViewStateError("view-field-invalid", field="roll.notes_visible", value=repr(is_notes_visible))
+    is_fingering_visible = roll.get("fingering_visible", defaults.is_fingering_visible)
+    if not isinstance(is_fingering_visible, bool):
+        raise ViewStateError("view-field-invalid", field="roll.fingering_visible", value=repr(is_fingering_visible))
     is_statistics_visible = roll.get("statistics_visible", defaults.is_statistics_visible)
     if not isinstance(is_statistics_visible, bool):
         raise ViewStateError("view-field-invalid", field="roll.statistics_visible", value=repr(is_statistics_visible))
@@ -377,6 +382,7 @@ def parse_view_document(document: dict) -> ViewSettings:
         raise ViewStateError("view-field-invalid", field="stage.multitrack.mixer.height", value=repr(mixer_height))
     return ViewSettings(keyboard_mode=mode, manual_alignment=manual, lookahead_seconds=lookahead,
                         roll_mode=roll_mode, is_notes_visible=is_notes_visible,
+                        is_fingering_visible=is_fingering_visible,
                         is_statistics_visible=is_statistics_visible, panels=panels, score_layout=score_layout,
                         staff_key=staff_key, stage_slots=stage_slots, split_sizes=split_sizes,
                         tablature_instrument=tablature_instrument, viewer_options=viewer_options,
@@ -393,6 +399,7 @@ def build_view_document(settings: ViewSettings) -> dict:
         "keyboard": keyboard,
         "roll": {"mode": settings.roll_mode, "lookahead_seconds": round(clamp_lookahead(settings.lookahead_seconds), 2),
                  "notes_visible": settings.is_notes_visible,
+                 "fingering_visible": settings.is_fingering_visible,
                  "statistics_visible": settings.is_statistics_visible},
         "panels": dict(settings.panels),
         "score_layout": settings.score_layout,

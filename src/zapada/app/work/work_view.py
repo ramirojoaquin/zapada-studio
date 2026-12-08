@@ -168,6 +168,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.compare_check = toolbar.compare_check
         self.compare_combo = toolbar.compare_combo
         self.notes_check = toolbar.notes_check
+        self.fingering_check = toolbar.fingering_check
         self.spectrogram_check = toolbar.spectrogram_check
         self.spectrogram_slider = toolbar.spectrogram_slider
         self.statistics_bar = self.stage.statistics_bar
@@ -179,6 +180,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.midi = MidiService(parent=self)
         self.midi.configure(self.settings.midi_input, self.settings.midi_output)
         self.wait_session = WaitSession(self.controller, self.midi, parent=self)
+        self.wait_session.guide_channel = self.settings.midi_guide_channel
         self.practice_panel = PracticePanel(self.controller)
         self.wait_panel = WaitPanel(self.wait_session)
         self.wait_session.feedback_changed.connect(self._on_feedback_changed)
@@ -348,6 +350,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.compare_combo.activated.connect(lambda _index: self._on_source_choice_changed())
         self.compare_check.toggled.connect(self._on_compare_toggled)
         self.notes_check.toggled.connect(self._on_notes_toggled)
+        self.fingering_check.toggled.connect(self._on_fingering_toggled)
         self.stage.roll_toolbar.statistics_toggled.connect(self._on_statistics_toggled)
         self.spectrogram_check.toggled.connect(self._on_spectrogram_toggled)
         self.spectrogram_slider.valueChanged.connect(self._on_spectrogram_opacity_changed)
@@ -467,6 +470,8 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
             "cycle_source": self.cycle_source,
             "toggle_compare": self.compare_check.toggle,
             "toggle_notes": self.notes_check.toggle,
+            "toggle_fingering": self.fingering_check.toggle,
+            "toggle_key_lights": self.wait_panel.toggle_lights,
             "toggle_spectrogram": self.spectrogram_check.toggle,
             "zoom_in": lambda: self.zoom(1),
             "zoom_out": lambda: self.zoom(-1),
@@ -631,6 +636,8 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
             "align_keyboard": self.keyboard.is_alignment_editing(),
             "toggle_compare": self.compare_check.isChecked(),
             "toggle_notes": self.notes_check.isChecked(),
+            "toggle_fingering": self.fingering_check.isChecked(),
+            "toggle_key_lights": self.wait_session.is_lighting,
             "toggle_spectrogram": self.spectrogram_check.isChecked(),
             **{f"notes_mode_{name}": self.is_notes_mode_on(mode) for name, mode in NOTES_MODE_ACTIONS.items()},
         }
@@ -758,6 +765,10 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.notes_check.blockSignals(False)
         self.roll.set_notes_visible(view.is_notes_visible)
         self.falling.set_notes_visible(view.is_notes_visible)
+        self.fingering_check.blockSignals(True)
+        self.fingering_check.setChecked(view.is_fingering_visible)
+        self.fingering_check.blockSignals(False)
+        self._apply_fingering_visible(view.is_fingering_visible)
         statistics_action = self.stage.roll_toolbar.statistics_action
         statistics_action.blockSignals(True)
         statistics_action.setChecked(view.is_statistics_visible)
@@ -797,6 +808,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
             self.stage.notes_modes.options())
         self.view_settings.roll_mode = self.stage.roll_mode
         self.view_settings.is_notes_visible = self.notes_check.isChecked()
+        self.view_settings.is_fingering_visible = self.fingering_check.isChecked()
         self.view_settings.is_statistics_visible = self.stage.roll_toolbar.statistics_action.isChecked()
         self.view_settings.lookahead_seconds = self.falling.lookahead()
         try:
@@ -901,6 +913,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         if self.controller.is_terminated:
             return
         self.wait_session.set_enabled(False)
+        self.wait_session.set_lights_enabled(False)
         self.close_work()
         self.video.release_render_context()
         self.controller.shutdown()

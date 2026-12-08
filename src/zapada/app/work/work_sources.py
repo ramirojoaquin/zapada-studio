@@ -475,6 +475,18 @@ class NoteSourcesMixin:
         self._save_view_settings()
         self.state_changed.emit()
 
+    def _on_fingering_toggled(self, is_checked: bool) -> None:
+        self._apply_fingering_visible(is_checked)
+        self._save_view_settings()
+        self.state_changed.emit()
+
+    def _apply_fingering_visible(self, is_visible: bool) -> None:
+        """El dedo sugerido en las notas que caen, en el rollo y en todos los teclados (COMP-10)."""
+        self.roll.set_fingering_visible(is_visible)
+        self.falling.set_fingering_visible(is_visible)
+        for widget in self.stage.note_keyboards():
+            widget.set_fingering_visible(is_visible)
+
     def _on_spectrogram_toggled(self, is_checked: bool) -> None:
         self.roll.set_spectrogram_visible(is_checked)
         self.falling.set_spectrogram_visible(is_checked)
