@@ -80,10 +80,54 @@ lyrics = [
 engines = [
     "zapada-studio[transkun,omr,pitch,yourmt3,separation,lyrics]",
 ]
-# Qué PyTorch: `cuda` el de CUDA 12.6 (Linux y Windows con GPU NVIDIA; comparte cuBLAS y cuDNN con CTranslate2 de
-# faster-whisper), `cpu` el de CPU (sin GPU NVIDIA). En macOS ninguno: el de PyPI usa MPS en Apple Silicon.
+# Qué PyTorch (uno solo por entorno): `cuda` el de CUDA 12.6 (Linux y Windows con GPU NVIDIA; comparte cuBLAS y cuDNN con
+# CTranslate2 de faster-whisper), `rocm` el de ROCm 7.14 (Linux con GPU AMD RX 7000 o 9000), `xpu` el de Intel (Linux y
+# Windows con Arc o Core Ultra con Arc), `cpu` el de CPU (sin GPU compatible; también AMD en Windows, que aún no tiene rueda
+# de PyTorch 2.14). En macOS ninguno: el de PyPI usa MPS en Apple Silicon.
 cuda = ["torch>=2.14,<2.15", "torchaudio", "torchvision"]
 cpu = ["torch>=2.14,<2.15", "torchaudio", "torchvision"]
+rocm = [
+    "torch>=2.14,<2.15; sys_platform == 'linux'",
+    "torchaudio; sys_platform == 'linux'",
+    "torchvision; sys_platform == 'linux'",
+    "triton-rocm; sys_platform == 'linux'",
+    # El PyTorch de ROCm pide el SDK de ROCm (`rocm[device-all,libraries]`) y uv solo lleva al índice de PyTorch los paquetes
+    # que figuran acá, así que se listan todos (el SDK y el código de cada familia de GPU AMD).
+    "rocm[device-all,libraries]==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-core==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-libraries==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1010==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1011==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1012==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1030==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1031==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1032==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1033==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1034==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1035==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1036==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1100==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1101==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1102==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1103==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1150==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1151==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1152==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1153==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1200==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1201==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1250==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx908==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx90a==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx942==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx950==7.14.*; sys_platform == 'linux'",
+]
+xpu = [
+    "torch>=2.14,<2.15; sys_platform != 'darwin'",
+    "torchaudio; sys_platform != 'darwin'",
+    "torchvision; sys_platform != 'darwin'",
+    "triton-xpu; sys_platform != 'darwin'",
+]
 
 [project.scripts]
 zapada-studio = "zapada.cli:main"
@@ -142,7 +186,7 @@ environments = [
     "sys_platform == 'win32' and platform_machine == 'AMD64'",
     "sys_platform == 'darwin' and platform_machine == 'arm64'",
 ]
-conflicts = [[{ extra = "cpu" }, { extra = "cuda" }]]
+conflicts = [[{ extra = "cpu" }, { extra = "cuda" }, { extra = "rocm" }, { extra = "xpu" }]]
 override-dependencies = [
     # whisperx fija torchcodec<0.8; con el PyTorch 2.14 hace falta el 0.8 en adelante (ver dependency-metadata).
     "torchcodec>=0.8",
@@ -175,22 +219,59 @@ requires-dist = [
     "torchvision>=0.23",
     "torchcodec>=0.6",
     "transformers>=4.48.0",
-    "triton>=3.3.0; sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
 
 [tool.uv.sources]
 torch = [
     { index = "pytorch-cpu", extra = "cpu" },
     { index = "pytorch-cu126", extra = "cuda", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" },
+    { index = "pytorch-xpu", extra = "xpu", marker = "sys_platform != 'darwin'" },
 ]
 torchaudio = [
     { index = "pytorch-cpu", extra = "cpu" },
     { index = "pytorch-cu126", extra = "cuda", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" },
+    { index = "pytorch-xpu", extra = "xpu", marker = "sys_platform != 'darwin'" },
 ]
 torchvision = [
     { index = "pytorch-cpu", extra = "cpu" },
     { index = "pytorch-cu126", extra = "cuda", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" },
+    { index = "pytorch-xpu", extra = "xpu", marker = "sys_platform != 'darwin'" },
 ]
+
+# triton lo trae cada PyTorch con su nombre propio (triton-rocm, triton-xpu) desde el mismo índice que él.
+triton-rocm = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-core = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-libraries = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1010 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1011 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1012 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1030 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1031 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1032 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1033 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1034 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1035 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1036 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1100 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1101 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1102 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1103 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1150 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1151 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1152 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1153 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1200 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1201 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1250 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx908 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx90a = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx942 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx950 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+triton-xpu = [{ index = "pytorch-xpu", extra = "xpu", marker = "sys_platform != 'darwin'" }]
 
 [[tool.uv.index]]
 name = "pytorch-cu126"
@@ -200,4 +281,14 @@ explicit = true
 [[tool.uv.index]]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-rocm"
+url = "https://download.pytorch.org/whl/rocm7.14"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-xpu"
+url = "https://download.pytorch.org/whl/xpu"
 explicit = true
