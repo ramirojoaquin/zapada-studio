@@ -3,6 +3,7 @@ entorno de los motores. Contrato en docs/formats.md, "Ubicaciones y configuraci√
 from __future__ import annotations
 
 import json
+import sys
 import tomllib
 from pathlib import Path
 
@@ -116,3 +117,15 @@ def test_un_motor_con_ese_entorno_resuelve_lo_mismo_sin_config_toml(environment,
     exported[locations.CONFIG_DIR_VARIABLE] = str(tmp_path / "otra-carpeta-vacia")
     for location in locations.LOCATIONS:
         assert locations.resolve(location.key, exported) == locations.resolve(location.key, environment)
+
+
+def test_programas_y_bibliotecas_viven_bajo_la_carpeta_de_datos(environment, tmp_path):
+    environment[locations.LOCATIONS_BY_KEY[locations.DATA].variable] = str(tmp_path / "datos")
+    assert locations.bin_dir(environment) == tmp_path / "datos" / "bin"
+    assert locations.lib_dir(environment) == tmp_path / "datos" / "lib"
+
+
+def test_el_nombre_de_la_carpeta_sigue_la_costumbre_del_sistema():
+    expected = "zapada-studio" if sys.platform.startswith("linux") else "Zapada Studio"
+    assert locations.APPLICATION_NAME == expected
+    assert locations.OTHER_APPLICATION_NAME != expected

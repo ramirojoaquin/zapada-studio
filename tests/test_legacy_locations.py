@@ -112,3 +112,30 @@ def test_con_la_configuracion_migrada_la_biblioteca_lista_las_mismas_obras(home,
     assert locations.projects_dir(environment) == home.joinpath(*legacy_locations.LEGACY_PROJECTS)
     found = library.find_works(locations.projects_dir(environment)) + library.find_works(locations.quick_dir(environment))
     assert sorted(entry.root.name for entry in found) == ["a", "b", "c"]
+
+
+def test_las_carpetas_viejas_de_programas_y_bibliotecas_se_apuntan_si_tienen_sfizz(home, environment, root):
+    local = home.joinpath(*legacy_locations.LEGACY_LOCAL)
+    (local / "bin").mkdir(parents=True)
+    (local / "lib").mkdir()
+    assert legacy_locations.migrate_legacy_locations(home, environment, root) is None
+    (local / "bin" / "sfizz_render").write_bytes(b"")
+    (local / "lib" / "libsfizz.so.1").write_bytes(b"")
+    legacy_locations.migrate_legacy_locations(home, environment, root)
+    assert locations.read_configured_paths(environment) == {locations.BIN: local / "bin", locations.LIB: local / "lib"}
+
+
+def test_una_configuracion_guardada_con_el_otro_nombre_de_carpeta_se_recupera(home, tmp_path, root, monkeypatch):
+    monkeypatch.delenv(locations.CONFIG_DIR_VARIABLE, raising=False)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg-config"))
+    monkeypatch.setenv("HOME", str(home))
+    environment = {"XDG_CACHE_HOME": str(home / "cache-xdg")}
+    other = locations.system_config_dir(locations.OTHER_APPLICATION_NAME)
+    assert other != locations.system_config_dir()
+    other.mkdir(parents=True)
+    chosen = tmp_path / "elegida"
+    (other / locations.CONFIG_FILE_NAME).write_text(f'[paths]\nlibrary = "{chosen}"\n', encoding="utf-8")
+    written = legacy_locations.migrate_legacy_locations(home, environment, root)
+    assert written == locations.system_config_dir() / locations.CONFIG_FILE_NAME
+    assert locations.read_configured_paths(environment) == {locations.LIBRARY: chosen}
+    assert (other / locations.CONFIG_FILE_NAME).exists()

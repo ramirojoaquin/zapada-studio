@@ -28,6 +28,9 @@ LEGACY_ALIGN = "align"
 LEGACY_TORCH = "torch"
 LEGACY_HUGGINGFACE = "huggingface"
 WORK_FILE = ("Transcripcion", "obra.json")
+LEGACY_LOCAL = (".local",)
+LEGACY_BIN_PROGRAMS = ("sfizz_render", "sfizz_render.exe", "MuseScore4.AppImage")
+LEGACY_LIB_PATTERN = "libsfizz*"
 
 
 def holds_works(folder: Path) -> bool:
@@ -46,6 +49,33 @@ def legacy_proxies_folder(home: Path, root: Path | None = None) -> Path:
     return home.joinpath(*LEGACY_PROXIES)
 
 
+def holds_programs(folder: Path) -> bool:
+    """La carpeta tiene alguno de los programas que dejaba la instalación anterior."""
+    return any((folder / program).is_file() for program in LEGACY_BIN_PROGRAMS)
+
+
+def holds_libraries(folder: Path) -> bool:
+    """La carpeta tiene la biblioteca de sfizz que dejaba la instalación anterior."""
+    try:
+        return any(folder.glob(LEGACY_LIB_PATTERN))
+    except OSError:
+        return False
+
+
+def find_other_name_paths(environ: Mapping[str, str] | None = None) -> dict[str, Path]:
+    """Las rutas de `[paths]` de un config.toml guardado bajo el otro nombre de carpeta de la aplicación (`zapada-studio`
+    en Linux, `Zapada Studio` en Windows y macOS): así una configuración escrita con el nombre anterior sigue valiendo.
+    Con `ZAPADA_CONFIG_DIR` no hay otro nombre que mirar."""
+    environment = dict(os.environ if environ is None else environ)
+    if environment.get(locations.CONFIG_DIR_VARIABLE):
+        return {}
+    other = locations.system_config_dir(locations.OTHER_APPLICATION_NAME)
+    if other == locations.config_dir(environment):
+        return {}
+    environment[locations.CONFIG_DIR_VARIABLE] = str(other)
+    return locations.read_configured_paths(environment)
+
+
 def find_legacy_paths(home: Path | None = None, environ: Mapping[str, str] | None = None,
                       root: Path | None = None) -> dict[str, Path]:
     """Las ubicaciones heredadas que existen en esta máquina, por clave de `[paths]`."""
@@ -62,6 +92,8 @@ def find_legacy_paths(home: Path | None = None, environ: Mapping[str, str] | Non
         locations.ALIGN_MODELS: (resources / LEGACY_ALIGN, Path.is_dir),
         locations.TORCH_HOME: (resources / LEGACY_TORCH, Path.is_dir),
         locations.HF_HOME: (resources / LEGACY_HUGGINGFACE, Path.is_dir),
+        locations.BIN: (home.joinpath(*LEGACY_LOCAL, "bin"), holds_programs),
+        locations.LIB: (home.joinpath(*LEGACY_LOCAL, "lib"), holds_libraries),
     }
     return {key: folder for key, (folder, exists) in candidates.items() if exists(folder)}
 
@@ -72,7 +104,7 @@ def migrate_legacy_locations(home: Path | None = None, environ: Mapping[str, str
     archivo escrito, o None si no hizo nada."""
     if locations.config_file(environ).exists():
         return None
-    legacy = find_legacy_paths(home, environ, root)
+    legacy = {**find_legacy_paths(home, environ, root), **find_other_name_paths(environ)}
     if not legacy:
         return None
     written = locations.write_configured_paths(legacy, environ)

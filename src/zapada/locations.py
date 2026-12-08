@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import sys
 import tempfile
 import tomllib
 from collections.abc import Callable, Mapping
@@ -19,7 +20,11 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-APPLICATION_NAME = "zapada-studio"
+# Cada sistema nombra su carpeta como acostumbra: minúsculas con guion en Linux, el nombre del producto en Windows y macOS.
+LINUX_APPLICATION_NAME = "zapada-studio"
+DESKTOP_APPLICATION_NAME = "Zapada Studio"
+APPLICATION_NAME = LINUX_APPLICATION_NAME if sys.platform.startswith("linux") else DESKTOP_APPLICATION_NAME
+OTHER_APPLICATION_NAME = DESKTOP_APPLICATION_NAME if APPLICATION_NAME == LINUX_APPLICATION_NAME else LINUX_APPLICATION_NAME
 LIBRARY_FOLDER_NAME = "Zapada Studio"
 PROJECTS_FOLDER_NAME = "Projects"
 QUICK_FOLDER_NAME = "Quick"
@@ -85,10 +90,16 @@ LOCATIONS: tuple[Location, ...] = (
     Location(PROXIES, "ZAPADA_PROXY_ROOT", lambda resolve: resolve(CACHE) / "proxies"),
     Location(OMR_WORK, "ZAPADA_OMR_WORK", lambda resolve: resolve(CACHE) / "omr-work"),
     Location(OBSERVED_COSTS, "ZAPADA_OBSERVED_COSTS", lambda resolve: resolve(CACHE) / "observed-costs.json"),
-    Location(BIN, "ZAPADA_BIN_DIR", lambda resolve: Path.home() / ".local" / "bin"),
-    Location(LIB, "ZAPADA_LIB_DIR", lambda resolve: Path.home() / ".local" / "lib"),
+    Location(BIN, "ZAPADA_BIN_DIR", lambda resolve: resolve(DATA) / "bin"),
+    Location(LIB, "ZAPADA_LIB_DIR", lambda resolve: resolve(DATA) / "lib"),
 )
 LOCATIONS_BY_KEY = {location.key: location for location in LOCATIONS}
+
+
+def system_config_dir(application_name: str = APPLICATION_NAME) -> Path:
+    """La carpeta de configuración que da el sistema para `application_name` (sin mirar `ZAPADA_CONFIG_DIR`)."""
+    import platformdirs
+    return platformdirs.user_config_path(application_name, appauthor=False)
 
 
 def config_dir(environ: Mapping[str, str] | None = None) -> Path:
@@ -96,8 +107,7 @@ def config_dir(environ: Mapping[str, str] | None = None) -> Path:
     configured = (os.environ if environ is None else environ).get(CONFIG_DIR_VARIABLE)
     if configured:
         return Path(configured).expanduser()
-    import platformdirs
-    return platformdirs.user_config_path(APPLICATION_NAME, appauthor=False)
+    return system_config_dir()
 
 
 def config_file(environ: Mapping[str, str] | None = None) -> Path:
