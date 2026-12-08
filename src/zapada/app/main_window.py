@@ -403,7 +403,8 @@ class MainWindow(QMainWindow):
         """La paleta con las acciones fijas y, con una obra abierta, las que dependen de ella (la curación de Otros).
         Se borra al cerrarse: sus acciones propias viven con ella."""
         is_work_shown = self.stack.currentWidget() is self.work_view
-        commands = self.work_view.mix.palette_commands() if is_work_shown else []
+        commands = (self.work_view.mix.palette_commands() + self.work_view.lyrics_palette_commands()
+                    if is_work_shown else [])
         palette = CommandPalette(self.actions_by_id, self, commands)
         palette.place_over(self)
         if palette.exec() == CommandPalette.DialogCode.Accepted and palette.chosen is not None:

@@ -145,22 +145,22 @@
 <context>
     <name>AudioPanel</name>
     <message>
-        <location filename="../work/panels.py" line="388"/>
+        <location filename="../work/panels.py" line="389"/>
         <source>Choose MIDI or Both in the bar below to hear the selected source.</source>
         <translation>Elegí MIDI o Ambos en la barra de abajo para escuchar la fuente elegida.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="393"/>
+        <location filename="../work/panels.py" line="394"/>
         <source>Original</source>
         <translation>Original</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="395"/>
+        <location filename="../work/panels.py" line="396"/>
         <source>MIDI</source>
         <translation>MIDI</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="397"/>
+        <location filename="../work/panels.py" line="398"/>
         <source>BALANCE IN BOTH</source>
         <translation>BALANCE EN AMBOS</translation>
     </message>
@@ -407,159 +407,169 @@
         <translation>Datos de los instrumentos</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="31"/>
+        <location filename="../dialogs/credits.py" line="27"/>
+        <source>Online services (only when you ask)</source>
+        <translation>Servicios en línea (solo cuando los pedís)</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="32"/>
         <source>No license declared</source>
         <translation>Sin licencia declarada</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="32"/>
+        <location filename="../dialogs/credits.py" line="33"/>
         <source>Restricted access</source>
         <translation>Acceso restringido</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="33"/>
+        <location filename="../dialogs/credits.py" line="34"/>
         <source>Facts only, nothing copied</source>
         <translation>Solo hechos, nada copiado</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="101"/>
+        <location filename="../dialogs/credits.py" line="102"/>
         <source>Piano and guitar transcription, code and the included 2.0 weights</source>
         <translation>Transcripción de piano y de guitarra, código y los pesos 2.0 incluidos</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="103"/>
+        <location filename="../dialogs/credits.py" line="104"/>
         <source>Notes of violin and viola, code included in the engine</source>
         <translation>Notas de violín y viola, código incluido en el motor</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="111"/>
+        <location filename="../dialogs/credits.py" line="112"/>
         <source>Notes of a separated track, code and the included ONNX model</source>
         <translation>Notas de una pista separada, código y modelo ONNX incluido</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="113"/>
+        <location filename="../dialogs/credits.py" line="114"/>
         <source>Notes of voices, bass, brass, cello and double bass, code and ONNX model</source>
         <translation>Notas de voces, bajo, metales, violonchelo y contrabajo, código y modelo ONNX</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="122"/>
+        <location filename="../dialogs/credits.py" line="123"/>
         <source>BS-RoFormer code included in the separation engine</source>
         <translation>Código de BS-RoFormer incluido en el motor de separación</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="142"/>
+        <location filename="../dialogs/credits.py" line="143"/>
         <source>Beat tracking, code and published weights</source>
         <translation>Detección de pulsos, código y pesos publicados</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="147"/>
+        <location filename="../dialogs/credits.py" line="148"/>
         <source>6 stem separation; the original repository is no longer online</source>
         <translation>Separación en 6 pistas; el repositorio original ya no está en línea</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="150"/>
+        <location filename="../dialogs/credits.py" line="151"/>
         <source>Lead and backing vocals</source>
         <translation>Voz principal y coros</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="154"/>
+        <location filename="../dialogs/credits.py" line="155"/>
         <source>6 drum pieces; the original repository is no longer online</source>
         <translation>6 piezas de batería; el repositorio original ya no está en línea</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="158"/>
+        <location filename="../dialogs/credits.py" line="159"/>
         <source>Instruments inside &quot;other&quot;</source>
         <translation>Instrumentos dentro de &quot;otros&quot;</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="161"/>
+        <location filename="../dialogs/credits.py" line="162"/>
         <source>Mode detection</source>
         <translation>Detección del modo</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="163"/>
+        <location filename="../dialogs/credits.py" line="164"/>
         <source>Lyrics</source>
         <translation>Letra</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="167"/>
+        <location filename="../dialogs/credits.py" line="168"/>
         <source>Voice activity in WhisperX</source>
         <translation>Actividad de voz en WhisperX</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="170"/>
+        <location filename="../dialogs/credits.py" line="171"/>
         <source>Notes of bowed strings</source>
         <translation>Notas de las cuerdas frotadas</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="203"/>
+        <location filename="../dialogs/credits.py" line="204"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>Soundfont General MIDI para los instrumentos sin muestras</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="205"/>
+        <location filename="../dialogs/credits.py" line="206"/>
         <source>System soundfont, used if GeneralUser GS is not installed</source>
         <translation>Soundfont del sistema, se usa si GeneralUser GS no está instalado</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="207"/>
+        <location filename="../dialogs/credits.py" line="208"/>
         <source>Orchestral instruments</source>
         <translation>Instrumentos de orquesta</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="209"/>
+        <location filename="../dialogs/credits.py" line="210"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
         <translation>Arpa, clave, flauta dulce, xilófono y vibráfono</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="211"/>
+        <location filename="../dialogs/credits.py" line="212"/>
         <source>Drums and percussion</source>
         <translation>Batería y percusión</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="213"/>
+        <location filename="../dialogs/credits.py" line="214"/>
         <source>Saxophones</source>
         <translation>Saxofones</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="216"/>
+        <location filename="../dialogs/credits.py" line="217"/>
         <source>Electric basses</source>
         <translation>Bajos eléctricos</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="218"/>
+        <location filename="../dialogs/credits.py" line="219"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>Guitarras, mandolina y bouzouki</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="220"/>
+        <location filename="../dialogs/credits.py" line="221"/>
         <source>Synthesizer</source>
         <translation>Sintetizador</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="222"/>
+        <location filename="../dialogs/credits.py" line="223"/>
         <source>Double bass</source>
         <translation>Contrabajo</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="227"/>
+        <location filename="../dialogs/credits.py" line="228"/>
         <source>Drawn for Zapada Studio</source>
         <translation>Dibujados para Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="233"/>
+        <location filename="../dialogs/credits.py" line="234"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>Consultados para comprobar la disposición del bandoneón</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="235"/>
+        <location filename="../dialogs/credits.py" line="236"/>
         <source>Drum note numbers</source>
         <translation>Números de nota de la batería</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="238"/>
+        <location filename="../dialogs/credits.py" line="239"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>Escritos para Zapada Studio, a revisar con un músico</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="242"/>
+        <source>Lyrics search, only when you press Search lyrics on LRCLIB</source>
+        <translation>Búsqueda de letras, solo cuando apretás Buscar la letra en LRCLIB</translation>
     </message>
 </context>
 <context>
@@ -4097,54 +4107,122 @@
 <context>
     <name>LoopsPanel</name>
     <message>
-        <location filename="../work/panels.py" line="227"/>
+        <location filename="../work/panels.py" line="228"/>
         <source>Save current loop</source>
         <translation>Guardar loop actual</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="228"/>
+        <location filename="../work/panels.py" line="229"/>
         <source>Save the current A-B loop with a name  (Shift+L)</source>
         <translation>Guardar el loop A-B actual con un nombre  (Shift+L)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="230"/>
+        <location filename="../work/panels.py" line="231"/>
         <source>Play</source>
         <translation>Reproducir</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="231"/>
+        <location filename="../work/panels.py" line="232"/>
         <source>Rename</source>
         <translation>Renombrar</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="232"/>
+        <location filename="../work/panels.py" line="233"/>
         <source>Delete</source>
         <translation>Borrar</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="235"/>
+        <location filename="../work/panels.py" line="236"/>
         <source>No saved loops. Set A and B (L key) and save it here.</source>
         <translation>No hay loops guardados. Marcá A y B (tecla L) y guardalo acá.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="269"/>
+        <location filename="../work/panels.py" line="270"/>
         <source>{start} to {end}   {label}</source>
         <translation>{start} a {end}   {label}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="271"/>
+        <location filename="../work/panels.py" line="272"/>
         <source>(untitled)</source>
         <translation>(sin nombre)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="296"/>
+        <location filename="../work/panels.py" line="297"/>
         <source>Rename loop</source>
         <translation>Renombrar loop</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="296"/>
+        <location filename="../work/panels.py" line="297"/>
         <source>Name:</source>
         <translation>Nombre:</translation>
+    </message>
+</context>
+<context>
+    <name>LyricsEditor</name>
+    <message>
+        <location filename="../viewers/voice/lyrics_editor.py" line="210"/>
+        <source>Edit lyrics</source>
+        <translation>Editar la letra</translation>
+    </message>
+    <message>
+        <location filename="../viewers/voice/lyrics_editor.py" line="226"/>
+        <source>Undo</source>
+        <translation>Deshacer</translation>
+    </message>
+    <message>
+        <location filename="../viewers/voice/lyrics_editor.py" line="227"/>
+        <source>Merge with next</source>
+        <translation>Unir con el siguiente</translation>
+    </message>
+    <message>
+        <location filename="../viewers/voice/lyrics_editor.py" line="228"/>
+        <source>Split at cursor</source>
+        <translation>Partir en el cursor</translation>
+    </message>
+    <message>
+        <location filename="../viewers/voice/lyrics_editor.py" line="229"/>
+        <source>Realign verse</source>
+        <translation>Alinear de nuevo el verso</translation>
+    </message>
+    <message>
+        <location filename="../viewers/voice/lyrics_editor.py" line="230"/>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+    <message>
+        <location filename="../viewers/voice/lyrics_editor.py" line="231"/>
+        <source>Joins this verse and the next one into one</source>
+        <translation>Une este verso y el siguiente en uno solo</translation>
+    </message>
+    <message>
+        <location filename="../viewers/voice/lyrics_editor.py" line="232"/>
+        <source>Splits the verse before the word where the text cursor is</source>
+        <translation>Parte el verso antes de la palabra donde está el cursor del texto</translation>
+    </message>
+    <message>
+        <location filename="../viewers/voice/lyrics_editor.py" line="234"/>
+        <source>Times this verse again against the voice, around where it is now (uses the GPU)</source>
+        <translation>Vuelve a poner en tiempo este verso con la voz, cerca de donde está ahora (usa la GPU)</translation>
+    </message>
+    <message>
+        <location filename="../viewers/voice/lyrics_editor.py" line="301"/>
+        <source>There are no verses left.</source>
+        <translation>No quedan versos.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/voice/lyrics_editor.py" line="310"/>
+        <source>Drag the verse or its edges, or a word, on the strip. The marked verses (*) changed their text: realign them with the voice.</source>
+        <translation>Arrastrá el verso, sus bordes o una palabra en la tira. Los versos marcados (*) cambiaron su texto: alinealos de nuevo con la voz.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/voice/lyrics_editor.py" line="313"/>
+        <source>Drag the verse or its edges, or a word, on the strip.</source>
+        <translation>Arrastrá el verso, sus bordes o una palabra en la tira.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/voice/lyrics_editor.py" line="329"/>
+        <source>Could not save the lyrics: {error}</source>
+        <translation>No se pudo guardar la letra: {error}</translation>
     </message>
 </context>
 <context>
@@ -4192,6 +4270,212 @@
     </message>
 </context>
 <context>
+    <name>LyricsSource</name>
+    <message>
+        <location filename="../work/lyrics_source.py" line="20"/>
+        <source>Whisper (transcribed from the voice)</source>
+        <translation>Whisper (transcrita de la voz)</translation>
+    </message>
+    <message>
+        <location filename="../work/lyrics_source.py" line="21"/>
+        <source>LRCLIB, aligned with the voice</source>
+        <translation>LRCLIB, alineada con la voz</translation>
+    </message>
+    <message>
+        <location filename="../work/lyrics_source.py" line="22"/>
+        <source>pasted text, aligned with the voice</source>
+        <translation>texto pegado, alineado con la voz</translation>
+    </message>
+    <message>
+        <location filename="../work/lyrics_source.py" line="23"/>
+        <source>.lrc file, aligned with the voice</source>
+        <translation>archivo .lrc, alineado con la voz</translation>
+    </message>
+    <message>
+        <location filename="../work/lyrics_source.py" line="41"/>
+        <source>LYRICS SOURCE</source>
+        <translation>FUENTE DE LA LETRA</translation>
+    </message>
+    <message>
+        <location filename="../work/lyrics_source.py" line="46"/>
+        <location filename="../work/work_lyrics.py" line="222"/>
+        <source>Search lyrics on LRCLIB...</source>
+        <translation>Buscar la letra en LRCLIB...</translation>
+    </message>
+    <message>
+        <location filename="../work/lyrics_source.py" line="47"/>
+        <source>Looks the lyrics up on LRCLIB (only the title and the artist you see go out) and times them against the voice on this computer</source>
+        <translation>Busca la letra en LRCLIB (solo salen el título y el artista que ves) y la pone en tiempo con la voz en esta computadora</translation>
+    </message>
+    <message>
+        <location filename="../work/lyrics_source.py" line="50"/>
+        <location filename="../work/work_lyrics.py" line="223"/>
+        <source>Paste lyrics...</source>
+        <translation>Pegar la letra...</translation>
+    </message>
+    <message>
+        <location filename="../work/lyrics_source.py" line="51"/>
+        <source>Uses the text you paste as the lyrics and times it against the voice</source>
+        <translation>Usa el texto que pegues como letra y lo pone en tiempo con la voz</translation>
+    </message>
+    <message>
+        <location filename="../work/lyrics_source.py" line="53"/>
+        <location filename="../work/work_lyrics.py" line="224"/>
+        <source>Open .lrc file...</source>
+        <translation>Abrir archivo .lrc...</translation>
+    </message>
+    <message>
+        <location filename="../work/lyrics_source.py" line="54"/>
+        <source>Uses the lyrics of a .lrc (or text) file and times them against the voice</source>
+        <translation>Usa la letra de un archivo .lrc (o de texto) y la pone en tiempo con la voz</translation>
+    </message>
+    <message>
+        <location filename="../work/lyrics_source.py" line="57"/>
+        <location filename="../work/work_lyrics.py" line="225"/>
+        <source>Back to Whisper lyrics</source>
+        <translation>Volver a la letra de Whisper</translation>
+    </message>
+    <message>
+        <location filename="../work/lyrics_source.py" line="58"/>
+        <source>Transcribes the lyrics from the voice again, replacing the current ones</source>
+        <translation>Vuelve a transcribir la letra de la voz y reemplaza la actual</translation>
+    </message>
+    <message>
+        <location filename="../work/lyrics_source.py" line="61"/>
+        <location filename="../work/work_lyrics.py" line="228"/>
+        <source>Edit lyrics...</source>
+        <translation>Editar la letra...</translation>
+    </message>
+    <message>
+        <location filename="../work/lyrics_source.py" line="62"/>
+        <source>Corrects the text, drags the times, realigns a verse, merges and splits verses</source>
+        <translation>Corrige el texto, arrastra los tiempos, alinea de nuevo un verso, une y parte versos</translation>
+    </message>
+    <message>
+        <location filename="../work/lyrics_source.py" line="67"/>
+        <source>Lyrics from {service}</source>
+        <translation>Letra de {service}</translation>
+    </message>
+    <message>
+        <location filename="../work/lyrics_source.py" line="81"/>
+        <source>Whisper lyrics</source>
+        <translation>Letra de Whisper</translation>
+    </message>
+    <message>
+        <location filename="../work/lyrics_source.py" line="97"/>
+        <source>No lyrics yet</source>
+        <translation>Todavía no hay letra</translation>
+    </message>
+    <message>
+        <location filename="../work/lyrics_source.py" line="99"/>
+        <source>Current lyrics: {source}</source>
+        <translation>Letra actual: {source}</translation>
+    </message>
+    <message>
+        <location filename="../work/lyrics_source.py" line="101"/>
+        <source>Corrected by hand: redoing the lyrics would replace the corrections</source>
+        <translation>Corregida a mano: rehacer la letra pisaría las correcciones</translation>
+    </message>
+    <message>
+        <location filename="../work/work_lyrics.py" line="220"/>
+        <source>Lyrics</source>
+        <translation>Letra</translation>
+    </message>
+    <message>
+        <location filename="../work/work_lyrics.py" line="230"/>
+        <source>Undo lyrics correction</source>
+        <translation>Deshacer la corrección de la letra</translation>
+    </message>
+    <message>
+        <location filename="../work/work_lyrics.py" line="232"/>
+        <source>Realign the selected verse</source>
+        <translation>Alinear de nuevo el verso elegido</translation>
+    </message>
+</context>
+<context>
+    <name>LyricsSourceDialog</name>
+    <message>
+        <location filename="../dialogs/lyrics_source_dialogs.py" line="43"/>
+        <source>instrumental</source>
+        <translation>instrumental</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/lyrics_source_dialogs.py" line="45"/>
+        <source>with times</source>
+        <translation>con tiempos</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/lyrics_source_dialogs.py" line="47"/>
+        <source>text only</source>
+        <translation>solo texto</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/lyrics_source_dialogs.py" line="58"/>
+        <source>Search lyrics on LRCLIB</source>
+        <translation>Buscar la letra en LRCLIB</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/lyrics_source_dialogs.py" line="69"/>
+        <source>Search</source>
+        <translation>Buscar</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/lyrics_source_dialogs.py" line="73"/>
+        <source>Only the title and the artist above are sent to LRCLIB, and only when you press Search.</source>
+        <translation>Solo el título y el artista de arriba se envían a LRCLIB, y solo cuando apretás Buscar.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/lyrics_source_dialogs.py" line="78"/>
+        <source>Use these lyrics</source>
+        <translation>Usar esta letra</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/lyrics_source_dialogs.py" line="85"/>
+        <source>Title</source>
+        <translation>Título</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/lyrics_source_dialogs.py" line="86"/>
+        <source>Artist</source>
+        <translation>Artista</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/lyrics_source_dialogs.py" line="106"/>
+        <source>Type the title of the song first.</source>
+        <translation>Escribí primero el título de la canción.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/lyrics_source_dialogs.py" line="111"/>
+        <source>Searching...</source>
+        <translation>Buscando...</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/lyrics_source_dialogs.py" line="133"/>
+        <source>LRCLIB has no lyrics for that title and artist.</source>
+        <translation>LRCLIB no tiene letra para ese título y artista.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/lyrics_source_dialogs.py" line="135"/>
+        <source>{count} results. The ones closest in length to this work come first.</source>
+        <translation>{count} resultados. Primero van los de duración más parecida a esta obra.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/lyrics_source_dialogs.py" line="169"/>
+        <source>Paste lyrics</source>
+        <translation>Pegar la letra</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/lyrics_source_dialogs.py" line="173"/>
+        <source>One verse per line. Lines with [mm:ss.xx] marks keep those times.</source>
+        <translation>Un verso por línea. Las líneas con marcas [mm:ss.xx] conservan esos tiempos.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/lyrics_source_dialogs.py" line="176"/>
+        <source>Use this text</source>
+        <translation>Usar este texto</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <location filename="../main_window.py" line="183"/>
@@ -4200,7 +4484,7 @@
         <translation>Trabajos</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="450"/>
+        <location filename="../main_window.py" line="451"/>
         <source>Settings saved.</source>
         <translation>Ajustes guardados.</translation>
     </message>
@@ -4220,106 +4504,106 @@
         <translation>Trabajos en paralelo: automático.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="422"/>
+        <location filename="../main_window.py" line="423"/>
         <source>The library folder is set by the ZAPADA_LIBRARY_DIR variable.</source>
         <translation>La carpeta de la biblioteca la fija la variable ZAPADA_LIBRARY_DIR.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="429"/>
+        <location filename="../main_window.py" line="430"/>
         <source>Library folder: {folder}</source>
         <translation>Carpeta de la biblioteca: {folder}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="483"/>
+        <location filename="../main_window.py" line="484"/>
         <source>Open work</source>
         <translation>Abrir obra</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="483"/>
+        <location filename="../main_window.py" line="484"/>
         <source>Could not open the work:
 {error}</source>
         <translation>No se pudo abrir la obra:
 {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="498"/>
+        <location filename="../main_window.py" line="499"/>
         <source>Delete work</source>
         <translation>Borrar obra</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="499"/>
-        <location filename="../main_window.py" line="548"/>
+        <location filename="../main_window.py" line="500"/>
+        <location filename="../main_window.py" line="549"/>
         <source>&quot;{title}&quot; has jobs in progress. Wait for them to finish or cancel them first.</source>
         <translation>&quot;{title}&quot; tiene trabajos en marcha. Esperá a que terminen o cancelalos primero.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="510"/>
+        <location filename="../main_window.py" line="511"/>
         <source>Could not move &quot;{title}&quot; to the trash: {error}</source>
         <translation>No se pudo mover &quot;{title}&quot; a la papelera: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="515"/>
+        <location filename="../main_window.py" line="516"/>
         <source>&quot;{title}&quot; moved to the trash.</source>
         <translation>&quot;{title}&quot; se movió a la papelera.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="534"/>
+        <location filename="../main_window.py" line="535"/>
         <source>Could not save the changes: {error}</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="545"/>
+        <location filename="../main_window.py" line="546"/>
         <source>Recreate work</source>
         <translation>Recrear obra</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="556"/>
+        <location filename="../main_window.py" line="557"/>
         <source>The original source of &quot;{title}&quot; is not available ({source}), so it cannot be recreated. Nothing was changed.</source>
         <translation>La fuente original de &quot;{title}&quot; no está disponible ({source}), así que no se puede recrear. No se cambió nada.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="557"/>
+        <location filename="../main_window.py" line="558"/>
         <source>no source recorded</source>
         <translation>no hay fuente registrada</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="564"/>
+        <location filename="../main_window.py" line="565"/>
         <source>Recreate: {name}</source>
         <translation>Recrear: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="666"/>
+        <location filename="../main_window.py" line="667"/>
         <source>There is nothing in progress for this work.</source>
         <translation>No hay nada en curso para esta obra.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="580"/>
+        <location filename="../main_window.py" line="581"/>
         <source>Open local file</source>
         <translation>Abrir archivo local</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="617"/>
+        <location filename="../main_window.py" line="618"/>
         <source>Import: {name}</source>
         <translation>Importar: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="589"/>
-        <location filename="../main_window.py" line="605"/>
+        <location filename="../main_window.py" line="590"/>
+        <location filename="../main_window.py" line="606"/>
         <source>New work</source>
         <translation>Nueva obra</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="591"/>
+        <location filename="../main_window.py" line="592"/>
         <source>The URL or the file is missing.</source>
         <translation>Falta la URL o el archivo.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="595"/>
+        <location filename="../main_window.py" line="596"/>
         <source>Only single Spotify tracks can be imported, not albums, playlists or artists. Paste the link of one track.</source>
         <translation>Solo se pueden importar canciones sueltas de Spotify, no álbumes, listas ni artistas. Pegá el enlace de una canción.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="606"/>
+        <location filename="../main_window.py" line="607"/>
         <source>Could not prepare the folder for the new work.
 
 Details: {detail}</source>
@@ -4328,27 +4612,27 @@ Details: {detail}</source>
 Detalle: {detail}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="686"/>
+        <location filename="../main_window.py" line="687"/>
         <source>Job failed: {label}</source>
         <translation>Falló el trabajo: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="687"/>
+        <location filename="../main_window.py" line="688"/>
         <source>Show details</source>
         <translation>Ver detalle</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="689"/>
+        <location filename="../main_window.py" line="690"/>
         <source>Job finished: {label}</source>
         <translation>Terminó el trabajo: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="733"/>
+        <location filename="../main_window.py" line="734"/>
         <source>Create project</source>
         <translation>Crear proyecto</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="734"/>
+        <location filename="../main_window.py" line="735"/>
         <source>Could not create the project: the work stays as a quick work in {path}.
 
 Details: {error}</source>
@@ -4357,12 +4641,12 @@ Details: {error}</source>
 Detalle: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="741"/>
+        <location filename="../main_window.py" line="742"/>
         <source>Quit</source>
         <translation>Salir</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="741"/>
+        <location filename="../main_window.py" line="742"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>Hay trabajos en curso. Si salís se cancelan. ¿Salir igual?</translation>
     </message>
@@ -4370,73 +4654,73 @@ Detalle: {error}</translation>
 <context>
     <name>MarkersPanel</name>
     <message>
-        <location filename="../work/panels.py" line="117"/>
+        <location filename="../work/panels.py" line="118"/>
         <source>Add here</source>
         <translation>Agregar acá</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="118"/>
+        <location filename="../work/panels.py" line="119"/>
         <source>Marker at the current position  (M)</source>
         <translation>Marcador en la posición actual  (M)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="119"/>
+        <location filename="../work/panels.py" line="120"/>
         <source>Rename</source>
         <translation>Renombrar</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="120"/>
+        <location filename="../work/panels.py" line="121"/>
         <source>Delete</source>
         <translation>Borrar</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="123"/>
+        <location filename="../work/panels.py" line="124"/>
         <source>No markers yet. Press M while playing to drop one.</source>
         <translation>Todavía no hay marcadores. Apretá M mientras suena para poner uno.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="132"/>
+        <location filename="../work/panels.py" line="133"/>
         <source>Double click a marker to jump to it.</source>
         <translation>Doble clic en un marcador para saltar ahí.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="134"/>
+        <location filename="../work/panels.py" line="135"/>
         <source>BARS</source>
         <translation>COMPASES</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="137"/>
-        <location filename="../work/panels.py" line="207"/>
+        <location filename="../work/panels.py" line="138"/>
+        <location filename="../work/panels.py" line="208"/>
         <source>Clear bars</source>
         <translation>Borrar compases</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="137"/>
+        <location filename="../work/panels.py" line="138"/>
         <source>Delete every marked bar (B marks one, Shift+B undoes)</source>
         <translation>Borra todos los compases marcados (B marca uno, Shift+B deshace)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="161"/>
+        <location filename="../work/panels.py" line="162"/>
         <source>1 bar marked</source>
         <translation>1 compás marcado</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="161"/>
+        <location filename="../work/panels.py" line="162"/>
         <source>{count} bars marked</source>
         <translation>{count} compases marcados</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="199"/>
+        <location filename="../work/panels.py" line="200"/>
         <source>Rename marker</source>
         <translation>Renombrar marcador</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="199"/>
+        <location filename="../work/panels.py" line="200"/>
         <source>Name:</source>
         <translation>Nombre:</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="208"/>
+        <location filename="../work/panels.py" line="209"/>
         <source>Delete the {count} marked bars?</source>
         <translation>¿Borrar los {count} compases marcados?</translation>
     </message>
@@ -5859,57 +6143,57 @@ Detalle: {error}</translation>
 <context>
     <name>PracticePanel</name>
     <message>
-        <location filename="../work/panels.py" line="331"/>
+        <location filename="../work/panels.py" line="332"/>
         <source>Starting speed</source>
         <translation>Velocidad inicial</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="332"/>
+        <location filename="../work/panels.py" line="333"/>
         <source>Increase each time</source>
         <translation>Aumento por paso</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="333"/>
+        <location filename="../work/panels.py" line="334"/>
         <source>Repetitions per step</source>
         <translation>Repeticiones por paso</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="336"/>
+        <location filename="../work/panels.py" line="337"/>
         <source>Speed goes up one step every N passes of the loop until it reaches 100 %.</source>
         <translation>La velocidad sube un paso cada N pasadas del loop hasta llegar al 100 %.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="359"/>
+        <location filename="../work/panels.py" line="360"/>
         <source>First set an A-B loop (L key, twice) or pick a saved one.</source>
         <translation>Primero marcá un loop A-B (tecla L, dos veces) o elegí uno guardado.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="363"/>
+        <location filename="../work/panels.py" line="364"/>
         <source>Stop practice  (P)</source>
         <translation>Parar práctica  (P)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="363"/>
+        <location filename="../work/panels.py" line="364"/>
         <source>Start practice  (P)</source>
         <translation>Empezar práctica  (P)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="367"/>
+        <location filename="../work/panels.py" line="368"/>
         <source>Ready to start.</source>
         <translation>Listo para empezar.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="367"/>
+        <location filename="../work/panels.py" line="368"/>
         <source>Set an A-B loop (L key) and start.</source>
         <translation>Marcá un loop A-B (tecla L) y empezá.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="370"/>
+        <location filename="../work/panels.py" line="371"/>
         <source>Practice finished: you completed every repetition at 100 %.</source>
         <translation>Práctica terminada: completaste todas las repeticiones al 100 %.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="372"/>
+        <location filename="../work/panels.py" line="373"/>
         <source>Speed {speed} %  ·  repetition {current} of {total}</source>
         <translation>Velocidad {speed} %  ·  repetición {current} de {total}</translation>
     </message>
@@ -8955,87 +9239,87 @@ Hacé clic para probar de nuevo.</translation>
 <context>
     <name>WorkActionsPanel</name>
     <message>
-        <location filename="../work/panels.py" line="433"/>
+        <location filename="../work/panels.py" line="434"/>
         <source>SINGLE STEPS</source>
         <translation>PASOS SUELTOS</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="450"/>
+        <location filename="../work/panels.py" line="454"/>
         <source>SCORE</source>
         <translation>PARTITURA</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="430"/>
+        <location filename="../work/panels.py" line="431"/>
         <source>STEPS</source>
         <translation>PASOS</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="440"/>
+        <location filename="../work/panels.py" line="441"/>
         <source>Separate instruments</source>
         <translation>Separar instrumentos</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="441"/>
+        <location filename="../work/panels.py" line="442"/>
         <source>Separates the vocals, drums, bass, guitar and piano into their own tracks and transcribes the piano alone, so the score does not mix in the other instruments</source>
         <translation>Separa la voz, la batería, el bajo, la guitarra y el piano en pistas propias y transcribe solo el piano, para que la partitura no mezcle los otros instrumentos</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="451"/>
+        <location filename="../work/panels.py" line="455"/>
         <source>Import score...</source>
         <translation>Importar partitura...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="452"/>
+        <location filename="../work/panels.py" line="456"/>
         <source>Reads a printed or scanned score (PDF or image) with optical recognition, or a digital score (MusicXML, MuseScore, MEI, ABC, Humdrum), into MusicXML and MIDI</source>
         <translation>Lee una partitura impresa o escaneada (PDF o imagen) con reconocimiento óptico, o una partitura digital (MusicXML, MuseScore, MEI, ABC, Humdrum), y la pasa a MusicXML y MIDI</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="456"/>
+        <location filename="../work/panels.py" line="460"/>
         <source>Tempo...</source>
         <translation>Tempo...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="457"/>
+        <location filename="../work/panels.py" line="461"/>
         <source>Changes the playback tempo of this score (beats per minute) and renders the notes and the audio again</source>
         <translation>Cambia el tempo de reproducción de esta partitura (negras por minuto) y vuelve a generar las notas y el audio</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="461"/>
+        <location filename="../work/panels.py" line="465"/>
         <source>Convert to project...</source>
         <translation>Convertir en proyecto...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="466"/>
+        <location filename="../work/panels.py" line="470"/>
         <source>VIDEO</source>
         <translation>VIDEO</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="468"/>
+        <location filename="../work/panels.py" line="472"/>
         <source>Export video...</source>
         <translation>Exportar video...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="469"/>
+        <location filename="../work/panels.py" line="473"/>
         <source>Makes an MP4 video with the viewers and the current mix, speed and transposition, for example a karaoke without your instrument</source>
         <translation>Arma un video MP4 con los visores y la mezcla, la velocidad y la transposición actuales, por ejemplo un karaoke sin tu instrumento</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="492"/>
+        <location filename="../work/panels.py" line="496"/>
         <source>Runs in order: {steps}</source>
         <translation>Corre en orden: {steps}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="495"/>
+        <location filename="../work/panels.py" line="499"/>
         <source>Nothing else to run: the missing steps are already in the Jobs panel</source>
         <translation>No queda nada por correr: los pasos que faltaban ya están en el panel de trabajos</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="498"/>
+        <location filename="../work/panels.py" line="502"/>
         <source>Nothing can run now: {steps} wait for a step that cannot run (see the Jobs panel)</source>
         <translation>Ahora no se puede correr nada: {steps} esperan un paso que no puede correr (mirá el panel de trabajos)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="502"/>
+        <location filename="../work/panels.py" line="506"/>
         <source>Nothing is missing: every step of this work is done</source>
         <translation>No falta nada: todos los pasos de esta obra están hechos</translation>
     </message>
@@ -9081,27 +9365,27 @@ Hacé clic para probar de nuevo.</translation>
 <context>
     <name>WorkView</name>
     <message>
-        <location filename="../work/work_view.py" line="239"/>
+        <location filename="../work/work_view.py" line="241"/>
         <source>Markers</source>
         <translation>Marcadores</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="240"/>
+        <location filename="../work/work_view.py" line="242"/>
         <source>Loops</source>
         <translation>Loops</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="241"/>
+        <location filename="../work/work_view.py" line="243"/>
         <source>Practice</source>
         <translation>Práctica</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="242"/>
+        <location filename="../work/work_view.py" line="244"/>
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="243"/>
+        <location filename="../work/work_view.py" line="245"/>
         <source>Work</source>
         <translation>Obra</translation>
     </message>
@@ -9136,27 +9420,27 @@ Hacé clic para probar de nuevo.</translation>
         <translation>No hay nada para rehacer</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="732"/>
+        <location filename="../work/work_view.py" line="740"/>
         <source>Could not read the saved view: {error}</source>
         <translation>No se pudo leer la vista guardada: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="805"/>
+        <location filename="../work/work_view.py" line="813"/>
         <source>Could not save the view: {error}</source>
         <translation>No se pudo guardar la vista: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="856"/>
+        <location filename="../work/work_view.py" line="864"/>
         <source>The audio of this work was not found. Run zapada-studio fetch again.</source>
         <translation>No se encontró el audio de esta obra. Corré zapada-studio fetch de nuevo.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="868"/>
+        <location filename="../work/work_view.py" line="876"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>Falta el proxy de edición: se reproduce el original (los pasos de cuadro no van a ser instantáneos).</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="872"/>
+        <location filename="../work/work_view.py" line="880"/>
         <source>The video of this work was not found (proxy {proxy}). Run zapada-studio fetch again.</source>
         <translation>No se encontró el video de esta obra (proxy {proxy}). Corré zapada-studio fetch de nuevo.</translation>
     </message>
@@ -9196,12 +9480,12 @@ Hacé clic para probar de nuevo.</translation>
         <translation>Nombre del loop:</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1089"/>
+        <location filename="../work/work_view.py" line="1097"/>
         <source>Keyboard: full width</source>
         <translation>Teclado: ancho completo</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1090"/>
+        <location filename="../work/work_view.py" line="1098"/>
         <source>Keyboard: manual alignment</source>
         <translation>Teclado: alineación manual</translation>
     </message>
@@ -9243,22 +9527,22 @@ Hacé clic para probar de nuevo.</translation>
         <translation>No se pudieron cargar las notas: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="891"/>
+        <location filename="../work/work_view.py" line="899"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Install fluidsynth and a General MIDI soundfont, then import the file again.</source>
         <translation>Esta obra no tiene audio renderizado: se muestran las notas pero no hay sonido. Instalá fluidsynth y un soundfont General MIDI, y volvé a importar el archivo.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="238"/>
+        <location filename="../work/work_view.py" line="240"/>
         <source>Tracks</source>
         <translation>Pistas</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="390"/>
+        <location filename="../work/work_view.py" line="392"/>
         <source>the instrument of the part</source>
         <translation>el instrumento de la parte</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="576"/>
+        <location filename="../work/work_view.py" line="584"/>
         <source>Notes of {track} on the stage</source>
         <translation>Notas de {track} en el escenario</translation>
     </message>
@@ -9329,38 +9613,38 @@ Hacé clic para probar de nuevo.</translation>
         <translation>MIDI de &quot;{source}&quot; listo ({file}, en la caché de la obra).</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="129"/>
+        <location filename="../work/work_actions.py" line="136"/>
         <source>Could not save the lyrics language: {error}</source>
         <translation>No se pudo guardar el idioma de la letra: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="216"/>
+        <location filename="../work/work_actions.py" line="224"/>
         <source>Tempo</source>
         <translation>Tempo</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="224"/>
+        <location filename="../work/work_actions.py" line="232"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Negras por minuto:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="235"/>
+        <location filename="../work/work_actions.py" line="243"/>
         <source>Convert to project</source>
         <translation>Convertir en proyecto</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="219"/>
-        <location filename="../work/work_actions.py" line="238"/>
+        <location filename="../work/work_actions.py" line="227"/>
+        <location filename="../work/work_actions.py" line="246"/>
         <source>This work has jobs in progress: wait for them to finish.</source>
         <translation>Esta obra tiene trabajos en curso: esperá a que terminen.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="241"/>
+        <location filename="../work/work_actions.py" line="249"/>
         <source>Project name:</source>
         <translation>Nombre del proyecto:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="248"/>
+        <location filename="../work/work_actions.py" line="256"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -9369,7 +9653,7 @@ Details: {detail}</source>
 Detalle: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="252"/>
+        <location filename="../work/work_actions.py" line="260"/>
         <source>Work converted to a project: {path}</source>
         <translation>Obra convertida en proyecto: {path}</translation>
     </message>
@@ -9377,6 +9661,41 @@ Detalle: {detail}</translation>
         <location filename="../work/work_actions.py" line="66"/>
         <source>Exporting the video to {path}: follow it in the Jobs panel</source>
         <translation>Exportando el video a {path}: seguilo en el panel de trabajos</translation>
+    </message>
+    <message>
+        <location filename="../work/work_lyrics.py" line="63"/>
+        <source>Replace the corrected lyrics?</source>
+        <translation>¿Reemplazar la letra corregida?</translation>
+    </message>
+    <message>
+        <location filename="../work/work_lyrics.py" line="64"/>
+        <source>You corrected these lyrics by hand. Doing the lyrics again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
+        <translation>Corregiste esta letra a mano. Rehacer la letra la reemplaza y se pierden las correcciones (queda una copia en la carpeta de copias de la obra). ¿Continuar?</translation>
+    </message>
+    <message>
+        <location filename="../work/work_lyrics.py" line="104"/>
+        <source>Open lyrics file</source>
+        <translation>Abrir archivo de letra</translation>
+    </message>
+    <message>
+        <location filename="../work/work_lyrics.py" line="105"/>
+        <source>Lyrics (*.lrc *.txt);;All files (*)</source>
+        <translation>Letras (*.lrc *.txt);;Todos los archivos (*)</translation>
+    </message>
+    <message>
+        <location filename="../work/work_lyrics.py" line="160"/>
+        <source>Language of the lyrics</source>
+        <translation>Idioma de la letra</translation>
+    </message>
+    <message>
+        <location filename="../work/work_lyrics.py" line="161"/>
+        <source>Pick the language of the lyrics: the words are timed with the model of that language.</source>
+        <translation>Elegí el idioma de la letra: las palabras se ponen en tiempo con el modelo de ese idioma.</translation>
+    </message>
+    <message>
+        <location filename="../work/work_lyrics.py" line="171"/>
+        <source>Lyrics: {error}</source>
+        <translation>Letra: {error}</translation>
     </message>
 </context>
 </TS>

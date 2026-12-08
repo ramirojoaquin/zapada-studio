@@ -27,6 +27,7 @@ from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_text, bind_tooltip, on_language_change
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.work.lyrics_language import LyricsLanguageSection
+from zapada.app.work.lyrics_source import LyricsSourceSection
 from zapada.app.work.markers_store import MarkersDocument
 from zapada.works.pipeline import RemainingPlan
 
@@ -446,6 +447,9 @@ class WorkActionsPanel(QWidget):
         self.lyrics_language = LyricsLanguageSection()
         self.lyrics_language.hide()
         layout.addWidget(self.lyrics_language)
+        self.lyrics_source = LyricsSourceSection()
+        self.lyrics_source.hide()
+        layout.addWidget(self.lyrics_source)
         layout.addSpacing(theme.SPACE_2)
         layout.addWidget(make_caption(lambda: self.tr("SCORE"), "SectionTitle"))
         self.import_button = make_button(lambda: self.tr("Import score..."),

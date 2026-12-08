@@ -69,6 +69,7 @@ from zapada.app.work.work_actions import WorkActionsMixin
 from zapada.app.work.work_editing import HANDS_HISTORY, MIX_HISTORY, WorkEditingMixin
 from zapada.app.work.work_layout import WorkLayoutMixin
 from zapada.app.work.work_listening import ListeningMixin
+from zapada.app.work.work_lyrics import LyricsSourceMixin
 from zapada.app.work.work_sources import LoadedSource, NoteSourcesMixin
 from zapada.audio.live_piano import PianoEvents
 from zapada.audio.mix_state import MixPreset
@@ -96,7 +97,8 @@ SIDEBAR_PAGES = (
 )
 
 
-class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMixin, WorkActionsMixin, QWidget):
+class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMixin, WorkActionsMixin,
+               LyricsSourceMixin, QWidget):
     library_requested = Signal()
     task_requested = Signal(object)
     message_posted = Signal(str)
@@ -396,6 +398,12 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.actions_panel.tempo_requested.connect(self.change_tempo)
         self.actions_panel.separate_requested.connect(self.separate_instruments)
         self.actions_panel.lyrics_language.language_chosen.connect(self.set_lyrics_language)
+        source_section = self.actions_panel.lyrics_source
+        source_section.search_requested.connect(self.search_lyrics_online)
+        source_section.paste_requested.connect(self.paste_lyrics)
+        source_section.file_requested.connect(self.open_lyrics_file)
+        source_section.whisper_requested.connect(self.back_to_whisper)
+        source_section.edit_requested.connect(self.edit_lyrics)
         self.score_actions = ScoreActions(self.runner, self.settings, self)
         self.score_actions.task_requested.connect(self.task_requested)
         self.score_actions.message_posted.connect(lambda text, _kind: self.message_posted.emit(text))
