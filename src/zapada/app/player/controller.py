@@ -9,6 +9,7 @@ from pathlib import Path
 import mpv
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QObject, QTimer, Signal
 
+from zapada.app.player.click_control import ClickControlMixin
 from zapada.app.player.clock import PlaybackClock
 from zapada.app.player.listening import (
     DEFAULT_LISTENING_MODE,
@@ -26,6 +27,7 @@ from zapada.app.player.practice import LoopBounds, PracticeSession, has_loop_wra
 from zapada.app.player.proxy_optimization import ProxyOptimizationMixin
 from zapada.app.player.track_mixer import TrackMixer
 from zapada.app.tasks.jobs import JobQueue
+from zapada.audio.click import ClickGrid, ClickSettings
 from zapada.audio.mix_state import NO_CURATION, MixHistory, MixState
 from zapada.separation.curated_tracks import CuratedTracks
 from zapada.works.work import WorkPaths
@@ -68,7 +70,7 @@ def silent_source_url(duration: float) -> str:
     return f"av://lavfi:anullsrc=r={SILENT_SAMPLE_RATE}:cl=mono:d={duration:.3f}"
 
 
-class PlayerController(MixControlMixin, ProxyOptimizationMixin, QObject):
+class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixin, QObject):
     """Envuelve una instancia de mpv: transporte, velocidad, transposición, loop A-B y práctica."""
 
     position_changed = Signal(float)
@@ -80,6 +82,7 @@ class PlayerController(MixControlMixin, ProxyOptimizationMixin, QObject):
     loop_changed = Signal(object, object)
     file_loaded = Signal()
     practice_changed = Signal()
+    click_changed = Signal()
     error_occurred = Signal(str)
     listening_changed = Signal()
     # Mezclador de pistas (API para la interfaz, docs/app.md): el estado nuevo tras cada cambio, el nivel de cada pista
@@ -148,6 +151,10 @@ class PlayerController(MixControlMixin, ProxyOptimizationMixin, QObject):
         self._sent_part_renders: dict[str, Path] = {}
         self._mix_restarts: list[float] = []
         self.is_mix_sounding = False
+        self._click_settings = ClickSettings()
+        self._click_grid: ClickGrid | None = None
+        self._is_counting_in = False
+        self._is_mix_started_by_count_in = False
         self._is_switching_to_original = False
         self._is_waiting_for_restart = False
         self._mpv_time: tuple[float, float] | None = None
@@ -171,6 +178,7 @@ class PlayerController(MixControlMixin, ProxyOptimizationMixin, QObject):
         self.track_mixer.loaded.connect(self._on_mix_loaded)
         self.track_mixer.failed.connect(self._on_mix_failed)
         self.track_mixer.ended.connect(self._on_mix_process_ended)
+        self.track_mixer.counted_in.connect(self._on_counted_in)
         self.track_mixer.position_reported.connect(self._on_mix_position)
         self._restart_observed.connect(self._release_mix_hold)
         self._time_observed.connect(self._on_time_observed)
@@ -228,6 +236,8 @@ class PlayerController(MixControlMixin, ProxyOptimizationMixin, QObject):
             if is_paused:
                 self.track_mixer.send("play", False)
                 self._clear_levels()
+            elif self._is_mix_started_by_count_in:
+                self._is_mix_started_by_count_in = False
             else:
                 # La mezcla arranca donde quedó el reloj en la pausa (mpv lo llevó, cuadro a cuadro incluido).
                 self.track_mixer.send("seek", self.clock.now(), False)
@@ -321,9 +331,15 @@ class PlayerController(MixControlMixin, ProxyOptimizationMixin, QObject):
         return self.clock.now()
 
     def toggle_pause(self) -> None:
+        if self._is_counting_in:
+            self._cancel_count_in()
+            return
+        if self.is_paused() and self._begin_count_in():
+            return
         self._run(QT_TRANSLATE_NOOP("Player", "pause"), lambda: setattr(self.player, "pause", self.clock.is_playing))
 
     def pause(self) -> None:
+        self._cancel_count_in()
         self._run(QT_TRANSLATE_NOOP("Player", "pause"), lambda: setattr(self.player, "pause", True))
 
     def resume(self) -> None:

@@ -49,6 +49,7 @@ class TrackMixer(QObject):
     opened = Signal(float)
     position_reported = Signal(float, float, dict, tuple)
     ended = Signal()
+    counted_in = Signal()
     _replied = Signal(object)
 
     def __init__(self, parent: QObject | None = None, host_starter: Callable[[], HostLink] = start_mix_process) -> None:
@@ -77,6 +78,8 @@ class TrackMixer(QObject):
             self.loaded.emit(arguments[0])
         elif name == "failed":
             self.failed.emit(arguments[0])
+        elif name == "counted_in":
+            self.counted_in.emit()
         elif name == "opened":
             self.output_latency, scheduling = arguments
             logger.info("Salida de la mezcla abierta: latencia %.1f ms, %s", self.output_latency * 1000, scheduling)

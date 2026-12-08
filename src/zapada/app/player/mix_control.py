@@ -454,6 +454,7 @@ class MixControlMixin:
             return
         self._is_mix_loaded = True
         self.track_mixer.send("loop", *self._mix_loop())
+        self._send_click_state()
         if self._sent_part_renders != self._part_renders:
             self._send_mixer_sources()
         self._apply_levels()
@@ -462,6 +463,7 @@ class MixControlMixin:
     def _on_mix_failed(self, info: ErrorInfo) -> None:
         """El mezclador no puede sonar (pistas ilegibles, sin dispositivo, proceso caído): vuelve el original."""
         logger.error("Mezclador de pistas no disponible: %s", info)
+        self._forget_count_in()
         if self.is_mix_sounding:
             self._stop_mix()
             self._switch_timer.stop()
@@ -502,6 +504,8 @@ class MixControlMixin:
             return False
         if self.is_part_midi_wanted():
             return True
+        if self.is_click_wanted() and self.listening_gains()[0] > 0.0:
+            return True
         if self.is_original_active():
             return False
         if not self.is_live_piano_ready() and self.listening_mode != ListeningMode.ORIGINAL:
@@ -532,6 +536,7 @@ class MixControlMixin:
         """De la mezcla al original: mpv vuelve a poner su estiramiento callado y, pasado ORIGINAL_SWITCH_SECONDS, se
         oye mpv y la mezcla se apaga."""
         self.is_mix_sounding = False
+        self._forget_count_in()
         self._is_switching_to_original = True
         self._is_waiting_for_restart = False
         self._hold_timer.stop()

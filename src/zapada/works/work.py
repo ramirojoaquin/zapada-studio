@@ -79,6 +79,11 @@ class WorkPaths:
         return self.transcription_dir / "markers.json"
 
     @property
+    def practice_file(self) -> Path:
+        """Historial de práctica y ajustes del clic de la obra (docs/formats.md, "practice.json")."""
+        return self.transcription_dir / "practice.json"
+
+    @property
     def audio_file(self) -> Path:
         return self.transcription_dir / "audio.wav"
 
