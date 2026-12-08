@@ -6,10 +6,11 @@ símbolo, la ortografía y los grados salgan igual que con los acordes de las no
 """
 from __future__ import annotations
 
+import bisect
 import itertools
 import json
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
@@ -17,7 +18,7 @@ import numpy as np
 from zapada.chords.chordino import A_PITCH_CLASS, RawChord
 from zapada.chords.nnls_chroma import NnlsChroma
 from zapada.errors import CodedError
-from zapada.score.harmony import Key, estimate_key, find_key, read_chord
+from zapada.score.harmony import Key, chord_label, estimate_key, find_key, read_chord
 from zapada.transcription.notes_io import write_text_atomically
 from zapada.works.multitrack import ChordSpan
 
@@ -116,6 +117,21 @@ def read_chords_file(path: Path) -> ChordsDocument:
 
 def document_key(document: ChordsDocument) -> Key | None:
     return None if document.key is None else find_key(document.key)
+
+
+def find_chord_at(segments: Sequence[ChordSegment], seconds: float) -> ChordSegment | None:
+    """El tramo que suena en `seconds` (los tramos están ordenados y no se solapan); None en un hueco."""
+    index = bisect.bisect_right([segment.start for segment in segments], seconds) - 1
+    if index < 0 or seconds >= segments[index].end:
+        return None
+    return segments[index]
+
+
+def restyle_chords(spans: Sequence[ChordSpan], key: Key | None, style: str, is_simplified: bool) -> list[ChordSpan]:
+    """Los mismos tramos con el texto de `chord_label` (nombres, grados o ambos; simplificado a la tríada)."""
+    if style == "names" and not is_simplified:
+        return list(spans)
+    return [replace(span, symbol=chord_label(span.symbol, key, style, is_simplified)) for span in spans]
 
 
 def chord_spans_on_moments(segments: Sequence[ChordSegment], moments: Sequence[float]) -> list[ChordSpan]:

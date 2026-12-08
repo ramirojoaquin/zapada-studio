@@ -99,6 +99,7 @@ class ChordPoster(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._reading: ChordReading | None = None
+        self._label = ""
         self._symbol_size = SYMBOL_SIZE
         self.symbol_label = QLabel()
         self.symbol_label.setTextInteractionFlags(Qt.TextInteractionFlag.NoTextInteraction)
@@ -126,8 +127,16 @@ class ChordPoster(QWidget):
     def reading(self) -> ChordReading | None:
         return self._reading
 
-    def show_reading(self, reading: ChordReading | None) -> None:
+    def show_reading(self, reading: ChordReading | None, label: str = "") -> None:
+        """La lectura de las notas, con `label` como texto del símbolo (grados, simplificado); sin él, el de la lectura."""
         self._reading = reading
+        self._label = label
+        self._refresh_texts()
+
+    def show_label(self, label: str) -> None:
+        """Un acorde del audio: solo su texto, sin calidad (no hay notas que leer); vacío es sin acorde."""
+        self._reading = None
+        self._label = label
         self._refresh_texts()
 
     def set_symbol_size(self, pixel_size: int) -> None:
@@ -150,13 +159,14 @@ class ChordPoster(QWidget):
 
     def _refresh_texts(self) -> None:
         reading = self._reading
+        is_shown = reading is not None or bool(self._label)
         self.empty_label.setText(self.tr("No notes"))
         self.hint_label.setText(self.tr("Play the work or your MIDI keyboard."))
-        self.empty_label.setVisible(reading is None)
-        self.hint_label.setVisible(reading is None)
-        self.symbol_label.setVisible(reading is not None)
+        self.empty_label.setVisible(not is_shown)
+        self.hint_label.setVisible(not is_shown)
+        self.symbol_label.setVisible(is_shown)
         self.quality_label.setVisible(reading is not None)
-        self.symbol_label.setText("" if reading is None else reading.symbol)
+        self.symbol_label.setText(self._label or ("" if reading is None else reading.symbol))
         self.quality_label.setText("" if reading is None else describe_quality(reading))
         self._fit_symbol()
 

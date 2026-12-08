@@ -54,6 +54,7 @@ from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.score.key_names import key_display_name
 from zapada.app.work.panels import make_caption
 from zapada.score.harmony import Key
+from zapada.structure.document import Section
 from zapada.works.multitrack import ChordSpan
 
 # Ancho mínimo de las cabeceras (el del mockup); crece si un nombre con su instrumento no entra en la primera línea.
@@ -294,6 +295,8 @@ class MultitrackView(QWidget):
     transcribe_requested = Signal(str)
     seek_requested = Signal(float)
     loop_requested = Signal(float, float)
+    section_rename_requested = Signal(int)
+    section_boundary_moved = Signal(int, float)
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -310,11 +313,14 @@ class MultitrackView(QWidget):
                                             lambda: translate("Multitrack", "A-B loop: drag"), "CornerLabel")
         self.corner_chords = self._corner_row(lambda: translate("Multitrack", "Chords"), self._key_name,
                                               "CornerTitle")
+        self.corner_sections = self._corner_row(lambda: translate("Multitrack", "Sections"),
+                                                lambda: translate("Multitrack", "Click: loop"), "CornerLabel")
         corner_layout = QVBoxLayout(self.corner)
         corner_layout.setContentsMargins(theme.SPACE_2, 0, theme.SPACE_2, 0)
         corner_layout.setSpacing(0)
         corner_layout.addWidget(self.corner_bars)
         corner_layout.addWidget(self.corner_chords)
+        corner_layout.addWidget(self.corner_sections)
         self.header_column = _HeaderColumn(self)
         column = QWidget()
         column.setFixedWidth(HEADER_WIDTH)
@@ -340,6 +346,8 @@ class MultitrackView(QWidget):
         self.canvas.view_changed.connect(self._on_view_changed)
         self.canvas.seek_requested.connect(self.seek_requested)
         self.canvas.loop_requested.connect(self.loop_requested)
+        self.canvas.section_rename_requested.connect(self.section_rename_requested)
+        self.canvas.section_boundary_moved.connect(self.section_boundary_moved)
         self.canvas.open_requested.connect(self.open_requested)
         self.canvas.transcribe_requested.connect(self.transcribe_requested)
         self.canvas.selection_changed.connect(self._refresh_highlights)
@@ -487,6 +495,12 @@ class MultitrackView(QWidget):
         self._refresh_corner()
         self._relayout()
 
+    def set_sections(self, sections: Sequence[Section]) -> None:
+        """La fila de secciones de la canción; sin secciones la fila no se muestra."""
+        self.canvas.sections = list(sections)
+        self._refresh_corner()
+        self._relayout()
+
     def set_loop(self, loop: tuple[float, float] | None) -> None:
         self.canvas.loop = loop
         self.canvas.update()
@@ -619,7 +633,10 @@ class MultitrackView(QWidget):
         has_chords = bool(self.canvas.chords) and not self.canvas.is_strip
         self.corner_bars.setFixedHeight(self.canvas.ruler_height() if self.canvas.is_strip else RULER_BARS_HEIGHT)
         self.corner_chords.setVisible(has_chords)
-        self.corner_chords.setFixedHeight(self.canvas.ruler_height() - RULER_BARS_HEIGHT if has_chords else 0)
+        self.corner_chords.setFixedHeight(self.canvas.chords_row_height())
+        has_sections = self.canvas.sections_row_height() > 0
+        self.corner_sections.setVisible(has_sections)
+        self.corner_sections.setFixedHeight(self.canvas.sections_row_height())
         self.corner_bars.detail_label.setVisible(not self.canvas.is_strip)
         self.corner.setFixedHeight(self.canvas.ruler_height())
 

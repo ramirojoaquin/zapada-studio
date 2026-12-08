@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton, QWidget
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import bind_call
 from zapada.app.viewers.piano.keyboard import HAND_UNKNOWN, HandNoteIndex
+from zapada.app.viewers.score.chord_controls import ChordControls
 from zapada.app.viewers.score.chord_panel import (
     FACT_VALUE_SIZE,
     FACT_VALUE_SIZE_NARROW,
@@ -32,8 +33,10 @@ from zapada.app.viewers.sounding_notes import (
     find_sounding_notes,
     sort_pedal_spans,
 )
+from zapada.app.work.view_state import DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE
 from zapada.app.work.wait_session import MidiService
-from zapada.score.harmony import Key
+from zapada.chords.document import ChordsDocument, document_key, find_chord_at
+from zapada.score.harmony import Key, chord_label
 from zapada.works.multitrack import estimate_notes_key
 
 logger = logging.getLogger(__name__)
@@ -70,6 +73,8 @@ class NotesView(QWidget):
     """El acorde anotado. `header_controls` (usar la sugerida y el selector de tonalidad) lo pone el visor en su barra."""
 
     key_changed = Signal(object)  # Key | None, solo cuando la persona la elige (selector o "Usar")
+    analyze_chords_requested = Signal()
+    chord_options_changed = Signal(str, str, bool)  # fuente, estilo y simplificado, solo cuando la persona los elige
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -82,6 +87,10 @@ class NotesView(QWidget):
         self._key: Key | None = None
         self._suggested: Key | None = None
         self._transpose = 0
+        self._chords: ChordsDocument | None = None
+        self._chord_source = DEFAULT_CHORD_SOURCE
+        self._chord_style = DEFAULT_CHORD_STYLE
+        self._is_chord_simplified = False
         self._seconds = 0.0
         self._midi: MidiService | None = None
         self._is_live_allowed = True
@@ -105,6 +114,11 @@ class NotesView(QWidget):
         controls_layout = QHBoxLayout(self.header_controls)
         controls_layout.setContentsMargins(0, 0, 0, 0)
         controls_layout.setSpacing(CONTROLS_SPACING)
+        self.chord_controls = ChordControls()
+        self.chord_controls.changed.connect(self._on_chord_options_chosen)
+        self.chord_controls.analyze_requested.connect(self.analyze_chords_requested)
+        self.chord_controls.set_has_chords(False)
+        controls_layout.addWidget(self.chord_controls)
         controls_layout.addWidget(self.use_button)
         controls_layout.addWidget(self.key_select)
         self.poster = ChordPoster()
@@ -202,12 +216,46 @@ class NotesView(QWidget):
         return StaffChord(tuple(sorted(sounding.items())), tuple(sorted(held.items())),
                           transpose_key(self._key, self._transpose), is_pedal_down)
 
+    def set_chords(self, document: ChordsDocument | None) -> None:
+        """Los acordes leídos del audio (analysis/chords.json); None si la obra no los tiene."""
+        self._chords = document
+        self.chord_controls.set_has_chords(document is not None)
+        self._refresh_notes()
+
+    def set_chord_options(self, source: str, style: str, is_simplified: bool) -> None:
+        """Las opciones guardadas de la obra; no avisan (solo la elección de la persona avisa)."""
+        self._chord_source, self._chord_style, self._is_chord_simplified = source, style, is_simplified
+        self.chord_controls.show_options(source, style, is_simplified)
+        self._refresh_notes()
+
+    @property
+    def is_audio_chords_shown(self) -> bool:
+        return self._chord_source == "audio" and self._chords is not None
+
+    def _on_chord_options_chosen(self, source: str, style: str, is_simplified: bool) -> None:
+        self.set_chord_options(source, style, is_simplified)
+        self.chord_options_changed.emit(source, style, is_simplified)
+
+    def _chord_key(self) -> Key | None:
+        """La tonalidad para los grados: la elegida; si no, la del audio o la sugerida por las notas."""
+        if self._key is not None:
+            return transpose_key(self._key, self._transpose)
+        return document_key(self._chords) if self._chords is not None else self._suggested
+
     def _refresh_notes(self) -> None:
+        if self.is_audio_chords_shown:
+            segment = find_chord_at(self._chords.chords, self._seconds)
+            self.poster.show_label("" if segment is None else chord_label(
+                segment.symbol, self._chord_key(), self._chord_style, self._is_chord_simplified))
+            self.facts.show_reading(None, 0, 0)
+            return
         chord = self._find_chord()
         if not self.staff.set_chord(chord):
             return
         reading = self.staff.reading
-        self.poster.show_reading(reading)
+        label = "" if reading is None else chord_label(reading.symbol, self._chord_key(), self._chord_style,
+                                                        self._is_chord_simplified)
+        self.poster.show_reading(reading, label)
         self.facts.show_reading(reading, len(chord.sounding), len(chord.held))
 
     def attach_midi(self, midi: MidiService) -> None:

@@ -68,6 +68,7 @@ from zapada.app.work.wait_panel import WaitPanel
 from zapada.app.work.wait_session import MidiService, WaitSession
 from zapada.app.work.work_actions import WorkActionsMixin
 from zapada.app.work.work_editing import HANDS_HISTORY, MIX_HISTORY, WorkEditingMixin
+from zapada.app.work.work_harmony import HarmonyMixin
 from zapada.app.work.work_layout import WorkLayoutMixin
 from zapada.app.work.work_listening import ListeningMixin
 from zapada.app.work.work_lyrics import LyricsSourceMixin
@@ -99,7 +100,7 @@ SIDEBAR_PAGES = (
 
 
 class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMixin, WorkActionsMixin,
-               LyricsSourceMixin, QWidget):
+               LyricsSourceMixin, HarmonyMixin, QWidget):
     library_requested = Signal()
     task_requested = Signal(object)
     message_posted = Signal(str)
@@ -338,6 +339,10 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.score_view.generate_requested.connect(self._generate_score_for_view)
         self.score_view.layout_chosen.connect(self._on_score_layout_chosen)
         self.score_view.key_changed.connect(self._on_staff_key_changed)
+        self.score_view.analyze_chords_requested.connect(self.analyze_chords)
+        self.score_view.chord_options_changed.connect(self.on_chord_options_chosen)
+        self.multitrack.view.section_rename_requested.connect(self.rename_section_at)
+        self.multitrack.view.section_boundary_moved.connect(self.move_section_boundary)
         self.timeline.seek_requested.connect(controller.seek)
         self.markers_panel.jump_requested.connect(controller.seek)
         self.markers_panel.add_requested.connect(self.add_marker_here)
@@ -732,6 +737,8 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.multitrack.open_work(paths)
         self.open_part_track = self.view_settings.open_part_track
         self._update_measures()
+        self.apply_chord_view_settings()
+        self.load_harmony()
         self._apply_work_layout()
         self._refresh_transcriptions()
         self._my_track = self.stage_slots.my_track()

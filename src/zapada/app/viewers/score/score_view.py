@@ -284,6 +284,8 @@ class ScoreView(QWidget):
     generate_requested = Signal()
     close_requested = Signal()
     layout_chosen = Signal(str)  # solo cuando la persona pulsa Notes, Pages o Strip (no al restaurar la vista)
+    analyze_chords_requested = Signal()
+    chord_options_changed = Signal(str, str, bool)
     key_changed = Signal(object)  # la tonalidad que la persona eligió en el pentagrama fijo: Key o None
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
@@ -350,6 +352,8 @@ class ScoreView(QWidget):
         self.part_selector.hide()
         self.notes_view = NotesView()
         self.notes_view.key_changed.connect(self.key_changed)
+        self.notes_view.analyze_chords_requested.connect(self.analyze_chords_requested)
+        self.notes_view.chord_options_changed.connect(self.chord_options_changed)
         self.bar_separator = QFrame()
         self.bar_separator.setFixedSize(1, BAR_SEPARATOR_HEIGHT)
         self.bar_separator.setStyleSheet(f"background: {theme.BORDER.name()};")
@@ -553,6 +557,13 @@ class ScoreView(QWidget):
         """Las notas de la fuente principal de la obra (de las que salen el pentagrama fijo y la tonalidad sugerida) y
         sus tramos de pedal derecho."""
         self.notes_view.set_source(index, is_transcribed, pedal)
+
+    def set_chords(self, document) -> None:
+        """Los acordes leídos del audio (o None si la obra no los tiene) para la vista Notes."""
+        self.notes_view.set_chords(document)
+
+    def set_chord_options(self, source: str, style: str, is_simplified: bool) -> None:
+        self.notes_view.set_chord_options(source, style, is_simplified)
 
     def set_staff_key(self, key) -> None:
         self.notes_view.set_key(key)
