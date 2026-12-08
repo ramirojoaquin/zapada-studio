@@ -8,10 +8,19 @@ import time
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from zapada.app import mixer_controls
 from zapada.app.i18n import install_language
-from zapada.app.mixer_controls import (ChannelFader, ChannelMeter, PanControl, format_db, meter_fraction, pan_text,
-                                       percent_to_db, percent_to_position, position_to_percent)
+from zapada.app.mixer import mixer_controls
+from zapada.app.mixer.mixer_controls import (
+    ChannelFader,
+    ChannelMeter,
+    PanControl,
+    format_db,
+    meter_fraction,
+    pan_text,
+    percent_to_db,
+    percent_to_position,
+    position_to_percent,
+)
 
 
 @pytest.fixture(autouse=True)

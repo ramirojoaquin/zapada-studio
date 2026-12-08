@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from zapada import legacy_locations, locations
+from zapada.runtime import legacy_locations, locations
 
 
 @pytest.fixture
@@ -103,7 +103,7 @@ def test_es_idempotente_y_no_toca_los_datos(home, environment, root):
 
 
 def test_con_la_configuracion_migrada_la_biblioteca_lista_las_mismas_obras(home, environment, root):
-    from zapada import library
+    from zapada.works import library
 
     for name in ("a", "b"):
         make_work(home.joinpath(*legacy_locations.LEGACY_PROJECTS), name)

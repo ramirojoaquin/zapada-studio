@@ -11,22 +11,34 @@ import mido
 import numpy as np
 import pytest
 import soundfile
-
 from curated_work import write_curation
-from zapada import engines, track_transcription
+
 from zapada.errors import CodedError
-from zapada.notes_io import read_midi_file
 from zapada.instruments.catalog import load_catalog
-from zapada.pitch_curve import build_pitch_curve, frame_pitches, limit_curve
 from zapada.progress import PREFIX, ProgressReporter
-from zapada.section_polyphony import SECTION_POLYPHONY
-from zapada.stems import StemEntry, StemsManifest, write_manifest
-from zapada.track_notes import (backup_track_outputs, build_arguments, read_tracks_manifest, record_track,
-                                track_argument, transcription_mode)
-from zapada.note_choices import reduce_to_one_voice
-from zapada.track_transcription import (EngineRequest, engine_command, filter_range, transcribe_track,
-                                        velocity_from_amplitude)
-from zapada.work import WorkPaths
+from zapada.runtime import engines
+from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
+from zapada.transcription import track_transcription
+from zapada.transcription.note_choices import reduce_to_one_voice
+from zapada.transcription.notes_io import read_midi_file
+from zapada.transcription.pitch_curve import build_pitch_curve, frame_pitches, limit_curve
+from zapada.transcription.section_polyphony import SECTION_POLYPHONY
+from zapada.transcription.track_notes import (
+    backup_track_outputs,
+    build_arguments,
+    read_tracks_manifest,
+    record_track,
+    track_argument,
+    transcription_mode,
+)
+from zapada.transcription.track_transcription import (
+    EngineRequest,
+    engine_command,
+    filter_range,
+    transcribe_track,
+    velocity_from_amplitude,
+)
+from zapada.works.work import WorkPaths
 
 RATE = 44100
 DRUM_PIECES = ("kick", "snare", "toms", "hi_hat", "ride", "crash")

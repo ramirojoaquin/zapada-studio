@@ -16,20 +16,29 @@ import numpy as np
 import pytest
 from filelock import FileLock, Timeout
 from PySide6.QtWidgets import QApplication
-
 from video_work import make_video_work
-from zapada import engines, video_export
-from zapada.app import theme
-from zapada.app.video_frames import OFFSCREEN_VIEWERS, StageFrames, image_bytes
-from zapada.app.view_state import VIEWERS
-from zapada.app.viewer_engine import SideBySideFrame
-from zapada.app.voice_viewer import VOICE_BOTH_WEIGHTS
+
+from zapada.app.ui import theme
+from zapada.app.viewers.video_frames import OFFSCREEN_VIEWERS, StageFrames, image_bytes
+from zapada.app.viewers.viewer_engine import SideBySideFrame
+from zapada.app.viewers.voice.voice_viewer import VOICE_BOTH_WEIGHTS
+from zapada.app.work.view_state import VIEWERS
+from zapada.audio.mix_state import MixState, TrackSettings, save_mix_state
 from zapada.errors import CodedError
-from zapada.mix_state import MixState, TrackSettings, save_mix_state
 from zapada.progress import PREFIX
-from zapada.video_export import (
-    ExportRequest, FramePlan, build_arguments, build_plan, encoder_arguments, frame_count, mux_command,
-    request_from_arguments, video_band_height, video_command,
+from zapada.runtime import engines
+from zapada.works import video_export
+from zapada.works.video_export import (
+    ExportRequest,
+    FramePlan,
+    build_arguments,
+    build_plan,
+    encoder_arguments,
+    frame_count,
+    mux_command,
+    request_from_arguments,
+    video_band_height,
+    video_command,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -177,8 +186,8 @@ def test_la_transposicion_corre_las_teclas_encendidas(work, tmp_path):
 def test_los_visores_de_cuerdas_y_de_digitacion_se_exportan_con_sus_opciones_guardadas(work, tmp_path):
     """F9a y F9b en el video: cada visor de las 2 familias tiene su escena fuera de pantalla, lee la parte con las
     opciones de view.json (`stage.viewer_options`) y su cuadro depende solo del tiempo."""
-    from zapada.app.fingering_lines import FINGERING_VIEWERS
-    from zapada.app.view_state import STRING_VIEWERS
+    from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
+    from zapada.app.work.view_state import STRING_VIEWERS
 
     view_path = work.transcription_dir / "view.json"
     view = json.loads(view_path.read_text(encoding="utf-8"))
@@ -308,7 +317,7 @@ def test_cancelar_el_trabajo_no_deja_nada_a_medio_escribir(tmp_path):
 
 
 def test_el_cli_falla_con_un_error_del_protocolo_si_el_visor_no_se_puede_exportar(work, tmp_path):
-    result = subprocess.run([sys.executable, "-m", "zapada.video_export", str(work.root), "--output",
+    result = subprocess.run([sys.executable, "-m", "zapada.works.video_export", str(work.root), "--output",
                              str(tmp_path / "x.mp4"), "--viewer", "banjo"], capture_output=True, text=True,
                             env={**os.environ, "PYTHONPATH": str(ROOT / "src")}, check=False)
     assert result.returncode == 1

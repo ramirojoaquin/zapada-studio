@@ -4,18 +4,19 @@ rotulan en inglés y pasan a español al cambiar el idioma, sin reabrir la obra 
 from __future__ import annotations
 
 import pytest
-from PySide6.QtCore import QSettings
-from PySide6.QtWidgets import QLabel
-
 from curated_work import write_curation
 from mix_work import make_mix_work
+from PySide6.QtCore import QSettings
+from PySide6.QtWidgets import QLabel
 from test_curated_tracks_e2e import SECONDS, WORK_ID, panel, rows
 from test_mix_integration_e2e import TONES, open_band_work, open_tracks_panel
 from test_mix_ui_e2e import click
 from test_stage_e2e import open_lane_part, open_part_menu
-from zapada.app import main_window, work_loader
+
+from zapada.app import main_window
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
+from zapada.app.work import work_loader
 
 
 @pytest.fixture(scope="module", autouse=True)

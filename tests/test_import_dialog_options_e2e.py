@@ -10,23 +10,24 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from mix_player_double import FakeMixPlayer
+from mix_work import make_mix_work, write_tone
 from PySide6.QtCore import QPoint, QSettings, Qt, QTimer
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QFileDialog, QMessageBox
 
-from mix_player_double import FakeMixPlayer
-from mix_work import make_mix_work, write_tone
-from zapada import fetch, library, pipeline
-from zapada.app import main_window, work_loader
+from zapada.app import main_window
 from zapada.app.i18n import install_language
-from zapada.app.jobs import JobStatus
-from zapada.app.library_view import NewWorkDialog
+from zapada.app.library.library_view import NewWorkDialog
 from zapada.app.settings import AppSettings
-from zapada.app.work_view import WorkView
-from zapada.media import MediaKind
-from zapada.modes import CHOSEN_BY_USER, MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice
-from zapada.work import WorkPaths
+from zapada.app.tasks.jobs import JobStatus
+from zapada.app.work import work_loader
+from zapada.app.work.work_view import WorkView
+from zapada.works import fetch, library, pipeline
+from zapada.works.media import MediaKind
+from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice
+from zapada.works.work import WorkPaths
 
 LEFT = Qt.MouseButton.LeftButton
 needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")

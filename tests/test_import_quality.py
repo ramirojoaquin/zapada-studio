@@ -1,7 +1,7 @@
 """Informe de calidad de la lectura óptica: textos y lectura desde score/<fuente>.report.json."""
-from zapada.app.import_quality import ImportQuality, read_quality
-from zapada.score_report import write_report
-from zapada.work import WorkPaths
+from zapada.app.library.import_quality import ImportQuality, read_quality
+from zapada.score.score_report import write_report
+from zapada.works.work import WorkPaths
 
 
 def test_hay_aviso_solo_si_se_cortaron_notas():

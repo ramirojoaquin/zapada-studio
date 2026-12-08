@@ -17,10 +17,10 @@ import pytest
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 
-from zapada.app import work_loader
 from zapada.app.settings import AppSettings
+from zapada.app.work import work_loader
+from zapada.audio.live_piano_host import serve_piano
 from zapada.errors import CodedError
-from zapada.live_piano_host import serve_piano
 
 needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
 
@@ -102,9 +102,9 @@ def start_in_thread(loader):
 
 
 def make_view(qtbot, tmp_path, loader):
-    from zapada.app.jobs import JobQueue
-    from zapada.app.live_piano import LivePiano
-    from zapada.app.work_view import WorkView
+    from zapada.app.player.live_piano import LivePiano
+    from zapada.app.tasks.jobs import JobQueue
+    from zapada.app.work.work_view import WorkView
 
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     widget = WorkView(JobQueue(), settings,

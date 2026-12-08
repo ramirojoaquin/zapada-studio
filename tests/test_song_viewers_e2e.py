@@ -12,25 +12,34 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from mix_player_double import FakeMixPlayer
 from PySide6.QtCore import QPoint, QSettings, Qt
 from PySide6.QtGui import QColor, QContextMenuEvent, QImage, QPainter
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QSpinBox
-
-from mix_player_double import FakeMixPlayer
 from test_stage_e2e import (  # noqa: F401 (process_pool y english son fixtures autouse del módulo)
-    bar, click, click_in_popup, click_menu_action, english, make_band_work, open_part_menu, open_work_in_part, process_pool,
+    bar,
+    click,
+    click_in_popup,
+    click_menu_action,
+    english,
+    make_band_work,
+    open_part_menu,
+    open_work_in_part,
+    process_pool,
 )
-from zapada.app import main_window, theme
-from zapada.app.drum_viewer import DRUM_LANES
-from zapada.app.gpu import QuadBatch
-from zapada.app.karaoke_style import KaraokeStyle
-from zapada.app.piano_roll import window_bounds
+
+from zapada.app import main_window
 from zapada.app.settings import AppSettings
-from zapada.app.view_state import VIEW_FILE_NAME, read_view_file
-from zapada.app.viewer_engine import OffscreenImages, QuadPainter
-from zapada.app.work_view import WorkView
-from zapada.notes_io import write_notes_file
+from zapada.app.ui import theme
+from zapada.app.ui.gpu import QuadBatch
+from zapada.app.viewers.drums.drum_viewer import DRUM_LANES
+from zapada.app.viewers.piano.piano_roll import window_bounds
+from zapada.app.viewers.viewer_engine import OffscreenImages, QuadPainter
+from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
+from zapada.app.work.view_state import VIEW_FILE_NAME, read_view_file
+from zapada.app.work.work_view import WorkView
+from zapada.transcription.notes_io import write_notes_file
 
 DRUM_NOTES = [{"pitch": pitch, "start": start, "end": start + 0.1, "velocity": 110, "hand": None}
               for start, pitch in ((1.0, 36), (1.5, 42), (2.0, 38), (2.5, 46), (3.0, 50), (3.2, 45))]

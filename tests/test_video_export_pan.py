@@ -1,7 +1,8 @@
 """El panorama en el video exportado: lo guardado en obra.json y lo pedido por el CLI llegan al plan de audio."""
 from mix_work import make_mix_work
-from zapada.mix_state import MixState, TrackSettings, save_mix_state
-from zapada.video_export import ExportRequest, plan_audio, saved_mix
+
+from zapada.audio.mix_state import MixState, TrackSettings, save_mix_state
+from zapada.works.video_export import ExportRequest, plan_audio, saved_mix
 
 TONES = {"vocals": 220.0, "bass": 110.0, "drums": 330.0}
 

@@ -1,5 +1,5 @@
 """Pruebas del reparto de manos (lógica pura)."""
-from zapada.hands import group_by_onset, split_hands
+from zapada.transcription.hands import group_by_onset, split_hands
 
 
 def make_note(start, pitch, hand=None):

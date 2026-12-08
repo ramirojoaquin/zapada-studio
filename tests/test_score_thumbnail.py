@@ -7,11 +7,15 @@ import pytest
 from PySide6.QtCore import QMarginsF
 from PySide6.QtGui import QColor, QImage, QPageLayout, QPageSize, QPainter, QPdfWriter
 
-from zapada import library
-from zapada.score_thumbnail import (
-    ScoreSource, ScoreThumbnailError, choose_source, fit_to_card, make_score_thumbnail,
+from zapada.score.score_thumbnail import (
+    ScoreSource,
+    ScoreThumbnailError,
+    choose_source,
+    fit_to_card,
+    make_score_thumbnail,
 )
-from zapada.work import WorkPaths
+from zapada.works import library
+from zapada.works.work import WorkPaths
 
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"
 
@@ -127,7 +131,7 @@ def test_miniatura_desde_un_musicxml_trae_tinta_sobre_blanco(tmp_path):
 
 
 def test_la_biblioteca_genera_la_miniatura_de_una_obra_de_partitura_existente(qtbot, tmp_path):
-    from zapada.app.library_view import LibraryView
+    from zapada.app.library.library_view import LibraryView
     paths = make_work(tmp_path / "quick", "original.pdf")
     write_pdf(paths.video_dir / "original.pdf")
     (paths.root / "Transcripcion" / "obra.json").write_text(json.dumps(

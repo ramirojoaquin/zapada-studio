@@ -6,21 +6,25 @@ import json
 from pathlib import Path
 
 import pytest
+from gpu_raster import render_scene
 from PySide6.QtCore import QPoint, QSettings
 from PySide6.QtGui import QColor, QContextMenuEvent
 from PySide6.QtWidgets import QApplication
 
-from gpu_raster import render_scene
-from zapada.app import work_loader
-from zapada.app.clock import PlaybackClock
-from zapada.app.falling_roll import FallingRollWidget
-from zapada.app.keyboard import HandNoteIndex
-from zapada.app.piano_roll import PianoRollWidget, RollLayer
+from zapada.app.player.clock import PlaybackClock
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID
-from zapada.app.stage import RollToolbar
-from zapada.app.view_state import (
-    DEFAULT_NOTES_VISIBLE, ViewSettings, ViewStateError, read_view_file, write_view_file,
+from zapada.app.viewers.piano.falling_roll import FallingRollWidget
+from zapada.app.viewers.piano.keyboard import HandNoteIndex
+from zapada.app.viewers.piano.piano_roll import PianoRollWidget, RollLayer
+from zapada.app.work import work_loader
+from zapada.app.work.stage_bars import RollToolbar
+from zapada.app.work.view_state import (
+    DEFAULT_NOTES_VISIBLE,
+    ViewSettings,
+    ViewStateError,
+    read_view_file,
+    write_view_file,
 )
 
 NOTES = [{"pitch": 60, "start": 2.0, "end": 3.0, "velocity": 100, "hand": "R"}]
@@ -123,8 +127,8 @@ def make_work(root: Path) -> Path:
 
 @pytest.fixture
 def view(qtbot, tmp_path):
-    from zapada.app.jobs import JobQueue
-    from zapada.app.work_view import WorkView
+    from zapada.app.tasks.jobs import JobQueue
+    from zapada.app.work.work_view import WorkView
 
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     widget = WorkView(JobQueue(), settings)

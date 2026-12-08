@@ -7,7 +7,8 @@ import sys
 
 import pytest
 
-from zapada import cli, engines
+from zapada import cli
+from zapada.runtime import engines
 
 STEP_IDS = (
     "fetch", "app", "analyze", "set-tempo", "score", "import-score", "mix-proxy", "separate-stems", "separate-vocals",

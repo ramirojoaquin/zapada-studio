@@ -6,15 +6,19 @@ import pytest
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 
-from zapada.app.jobs import JobQueue
-from zapada.app.jobs_panel import JobsPanel
-from zapada.app.pipeline_runner import PipelineRunner
 from zapada.app.settings import AppSettings
-from zapada.lyrics.document import (LyricsHeader, build_lyrics_document, build_verse_lyrics_document,
-                                    write_lyrics_document)
-from zapada.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
-from zapada.stems import StemEntry, StemsManifest, write_manifest
-from zapada.work import WorkPaths
+from zapada.app.tasks.jobs import JobQueue
+from zapada.app.tasks.jobs_panel import JobsPanel
+from zapada.app.tasks.pipeline_runner import PipelineRunner
+from zapada.lyrics.document import (
+    LyricsHeader,
+    build_lyrics_document,
+    build_verse_lyrics_document,
+    write_lyrics_document,
+)
+from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
+from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
+from zapada.works.work import WorkPaths
 
 
 def make_band_work_with_lyrics(tmp_path, language: str) -> WorkPaths:

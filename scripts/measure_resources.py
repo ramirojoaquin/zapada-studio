@@ -13,16 +13,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 import threading
 import time
-import subprocess
 from pathlib import Path
 
 from filelock import FileLock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from zapada import locations, resource_budget
+from zapada.runtime import locations, resource_budget
 
 CLI_PROGRAM = [sys.executable, "-m", "zapada"]
 GPU_LOCK_VARIABLE = "ZAPADA_GPU_LOCK"

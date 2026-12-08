@@ -2,9 +2,14 @@
 import numpy as np
 import pytest
 
-from zapada.app.key_geometry import KeyGeometry, ManualAlignment, VideoRect
-from zapada.app.spectrogram import (
-    SpectrogramInfo, bin_columns, bin_pitches, falling_tiles, key_centers, time_to_y,
+from zapada.app.viewers.piano.key_geometry import KeyGeometry, ManualAlignment, VideoRect
+from zapada.app.viewers.piano.spectrogram import (
+    SpectrogramInfo,
+    bin_columns,
+    bin_pitches,
+    falling_tiles,
+    key_centers,
+    time_to_y,
 )
 
 INFO = SpectrogramInfo(duration=120.0, pixels_per_second=40.0, tile_seconds=60.0, tiles=("a.png", "b.png"))

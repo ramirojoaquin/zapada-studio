@@ -12,8 +12,9 @@ from pathlib import Path
 import pytest
 from filelock import FileLock, Timeout
 
-from zapada import audio_output, observed_costs, rubberband, sfizz_library
-from zapada.model_downloads import ModelFile, download_model_file
+from zapada.audio import audio_output, rubberband, sfizz_library
+from zapada.runtime import observed_costs
+from zapada.runtime.model_downloads import ModelFile, download_model_file
 
 
 def test_libsfizz_se_busca_con_el_nombre_de_cada_plataforma(tmp_path):
@@ -54,7 +55,7 @@ def test_rubberband_prueba_la_variable_el_sistema_y_los_nombres_de_la_plataforma
 
 
 def test_proxies_van_a_la_cache_del_sistema_y_se_cambian_por_variable(tmp_path):
-    code = "from zapada import locations; print(locations.proxies_dir())"
+    code = "from zapada.runtime import locations; print(locations.proxies_dir())"
     environment = {key: value for key, value in os.environ.items() if key != "ZAPADA_PROXY_ROOT"}
     environment["PYTHONPATH"] = str(Path(__file__).resolve().parents[1] / "src")
     environment["ZAPADA_CACHE_DIR"] = str(tmp_path / "cache")
@@ -81,7 +82,7 @@ def test_el_tope_de_tiempo_real_solo_se_aplica_donde_existe_resource(monkeypatch
 @pytest.mark.skipif(sys.platform != "linux", reason="RLIMIT_RTTIME es de Linux")
 def test_el_tope_de_tiempo_real_se_fija_en_linux():
     """En un proceso aparte: bajar el límite duro no se puede deshacer."""
-    code = ("import resource; from zapada import audio_output; "
+    code = ("import resource; from zapada.audio import audio_output; "
             "print(audio_output.limit_realtime_cpu(500000), resource.getrlimit(resource.RLIMIT_RTTIME))")
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True,
                             env={**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1] / "src")})

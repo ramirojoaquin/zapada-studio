@@ -6,20 +6,34 @@ from pathlib import Path
 
 import numpy as np
 import soundfile
-
 from curated_work import write_curation
-from zapada.app.jobs import Job, JobStatus, StepProgress, StepStatus
-from zapada.app.lane_transcription import LaneNotes, read_lane_transcription
+
+from zapada.app.mixer.lane_transcription import LaneNotes, read_lane_transcription
+from zapada.app.tasks.jobs import Job, JobStatus, StepProgress, StepStatus
+from zapada.audio.track_peaks import PEAKS_PER_SECOND, load_track_peaks, peaks_file, read_valid_peaks
 from zapada.errors import ErrorInfo
-from zapada.harmony import find_key
-from zapada.multitrack import (DEFAULT_RANGE, DRAWING_DRUMS, DRAWING_GUITAR, DRAWING_KEYS, DRAWING_MELODIC,
-                               DRAWING_VOICE, MIN_VIEW_SECONDS, TimeView, build_lanes, chord_moments, find_strums,
-                               instrument_drawing, is_multitrack, read_chord_spans, read_work_chords,
-                               snap_to_measure)
-from zapada.parts import Part
-from zapada.stems import StemEntry, StemsManifest, write_manifest
-from zapada.track_peaks import PEAKS_PER_SECOND, load_track_peaks, peaks_file, read_valid_peaks
-from zapada.work import WorkPaths
+from zapada.score.harmony import find_key
+from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
+from zapada.works.multitrack import (
+    DEFAULT_RANGE,
+    DRAWING_DRUMS,
+    DRAWING_GUITAR,
+    DRAWING_KEYS,
+    DRAWING_MELODIC,
+    DRAWING_VOICE,
+    MIN_VIEW_SECONDS,
+    TimeView,
+    build_lanes,
+    chord_moments,
+    find_strums,
+    instrument_drawing,
+    is_multitrack,
+    read_chord_spans,
+    read_work_chords,
+    snap_to_measure,
+)
+from zapada.works.parts import Part
+from zapada.works.work import WorkPaths
 
 RATE = 8000
 BAND = {"vocals": -20.0, "lead_vocals": -22.0, "backing_vocals": -26.0, "drums": -20.0, "kick": -21.0,
@@ -208,8 +222,8 @@ def test_loop_ends_snap_to_a_close_measure():
 
 
 def test_a_broken_curve_or_lyrics_file_only_costs_that_lane_its_layer(tmp_path, caplog):
-    from zapada.app.multitrack_section import load_lanes_notes
-    from zapada.notes_io import write_notes_file
+    from zapada.app.mixer.multitrack_section import load_lanes_notes
+    from zapada.transcription.notes_io import write_notes_file
 
     paths = make_work(tmp_path, BAND)
     notes = [{"pitch": 60, "start": 0.0, "end": 0.5, "velocity": 80, "hand": None}]

@@ -3,9 +3,9 @@ import json
 import os
 from datetime import datetime
 
-from zapada import pipeline
-from zapada.pipeline import StageStatus
-from zapada.work import WorkPaths
+from zapada.works import pipeline
+from zapada.works.pipeline import StageStatus
+from zapada.works.work import WorkPaths
 
 
 def escribir(path, texto="x", mtime=None):

@@ -8,13 +8,13 @@ from dataclasses import replace
 
 import pytest
 from PySide6.QtWidgets import QApplication
-
 from video_work import make_video_work
-from zapada.app.video_frames import OFFSCREEN_VIEWERS, WorkNotes, image_bytes
-from zapada.app.viewer_catalog import is_pitched_instrument, native_viewer, viewer_block_reason
-from zapada.app.viewer_engine import render_frame
+
+from zapada.app.viewers.video_frames import OFFSCREEN_VIEWERS, WorkNotes, image_bytes
+from zapada.app.viewers.viewer_catalog import is_pitched_instrument, native_viewer, viewer_block_reason
+from zapada.app.viewers.viewer_engine import render_frame
 from zapada.instruments.catalog import load_catalog
-from zapada.video_export import ExportRequest, build_plan
+from zapada.works.video_export import ExportRequest, build_plan
 
 WIDTH, HEIGHT = 640, 360
 

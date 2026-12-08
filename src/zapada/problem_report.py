@@ -21,7 +21,7 @@ from typing import Any
 from urllib.parse import quote, urlencode
 
 from zapada import project
-from zapada.engines import ENGINES
+from zapada.runtime.engines import ENGINES
 
 DESCRIPTION_MIN_LENGTH = 10
 DESCRIPTION_MAX_LENGTH = 5000

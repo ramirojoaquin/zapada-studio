@@ -6,8 +6,8 @@ from pathlib import Path
 import numpy as np
 import soundfile
 
-from zapada.stems import StemEntry, StemsManifest, write_manifest
-from zapada.work import WorkPaths
+from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
+from zapada.works.work import WorkPaths
 
 RATE = 44100
 TONES = {"vocals": 220.0, "bass": 110.0, "guitar": 330.0}

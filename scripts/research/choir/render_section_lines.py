@@ -3,7 +3,7 @@
     PYTHONPATH=src .venv/bin/python scripts/research/choir/render_section_lines.py <notas.json> <audio> \
         <basic_pitch.npz> <instrumento> <salida> [--window inicio fin]
 
-Para cada línea (zapada.section_lines): sus notas en JSON y MIDI, su síntesis con el sonido de la ficha (el mismo que
+Para cada línea (zapada.transcription.section_lines): sus notas en JSON y MIDI, su síntesis con el sonido de la ficha (el mismo que
 el render `<pista>#midi` de la app) y su audio separado con una máscara armónica guiada por las notas: en cada cuadro
 de la STFT del audio, cada nota que suena aporta un peine de armónicos sobre su altura fina (el contorno de Basic
 Pitch, 3 bins por semitono, buscado a 1 semitono de la nota); cada línea se lleva la parte de la energía que le toca
@@ -29,10 +29,10 @@ import numpy as np
 import soundfile
 from scipy.signal import istft, stft
 
-from zapada.instrument_sounds import resolve_sound
-from zapada.part_audio import build_part_command, build_part_midi
-from zapada.section_lines import count_lines, measure_voices, split_lines
-from zapada.section_polyphony import drop_high_overtones
+from zapada.audio.instrument_sounds import resolve_sound
+from zapada.audio.part_audio import build_part_command, build_part_midi
+from zapada.transcription.section_lines import count_lines, measure_voices, split_lines
+from zapada.transcription.section_polyphony import drop_high_overtones
 
 SAMPLE_RATE = 44100
 FFT_SIZE = 4096

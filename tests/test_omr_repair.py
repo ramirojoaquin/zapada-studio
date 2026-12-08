@@ -6,12 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr"))
 
-from omr_tools.musicxml_repair import (
-    infer_measure_lengths,
-    meter_for_length,
-    read_measure,
-    repair_musicxml,
-)
+from omr_tools.musicxml_repair import infer_measure_lengths, meter_for_length, read_measure, repair_musicxml
 
 FULL_4 = Fraction(1)
 FULL_6_4 = Fraction(3, 2)

@@ -5,10 +5,10 @@ from pathlib import Path
 import pytest
 
 from zapada.instruments.catalog import DATA_DIRECTORY, load_catalog
-from zapada.instruments.model import FAMILIES, InstrumentDataError, TRANSPOSITION_VALUES
+from zapada.instruments.model import FAMILIES, TRANSPOSITION_VALUES, InstrumentDataError
 from zapada.instruments.notes import parse_note
-from zapada.multitrack import DRAWING_GUITAR, DRAWING_MELODIC, instrument_drawing
-from zapada.track_transcription import filter_range
+from zapada.transcription.track_transcription import filter_range
+from zapada.works.multitrack import DRAWING_GUITAR, DRAWING_MELODIC, instrument_drawing
 
 CATALOG = load_catalog()
 

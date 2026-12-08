@@ -10,6 +10,8 @@ import json
 import sys
 from pathlib import Path
 
+from music21 import key
+
 from omr_tools.align import ONSET_GROUP_SECONDS, align_performance, group_onsets
 from omr_tools.beats import load_or_track_beats
 from omr_tools.build_score import detect_key
@@ -17,19 +19,36 @@ from omr_tools.engrave import engrave_pdf
 from omr_tools.full_score import PartInput, build_full_score
 from omr_tools.grid import estimate_fixed_beats, quantize_notes
 from omr_tools.lyric_notes import attach_lyrics
-from music21 import key
-from zapada.lyrics.document import read_lyrics_document
-from zapada.score_parts import (PIANO_TRACK, STAFF_GRAND, STAFF_PERCUSSION, ScorePart, build_score_part,
-                                known_instrument, select_score_parts)
-from zapada.work import WorkPaths
-from zapada.hands import split_hands
-from zapada.notes_io import apply_saved_hands
-from zapada.errors import CodedError, run_cli
-from zapada.progress import PlannedStep, ProgressReporter
 from omr_tools.score_reference import load_reference
-from omr_tools.tempo_map import (SOURCE_ALIGNMENT, SOURCE_ALIGNMENT_DOWNBEATS, SOURCE_BEAT_TRACKER, SOURCE_DOWNBEATS,
-                                 SOURCE_FIXED, TempoMap, filter_notes_to_span, read_downbeats, save_tempo_map,
-                                 tempo_map_from_alignment, tempo_map_from_beat_tracker, tempo_map_from_downbeats)
+from omr_tools.tempo_map import (
+    SOURCE_ALIGNMENT,
+    SOURCE_ALIGNMENT_DOWNBEATS,
+    SOURCE_BEAT_TRACKER,
+    SOURCE_DOWNBEATS,
+    SOURCE_FIXED,
+    TempoMap,
+    filter_notes_to_span,
+    read_downbeats,
+    save_tempo_map,
+    tempo_map_from_alignment,
+    tempo_map_from_beat_tracker,
+    tempo_map_from_downbeats,
+)
+from zapada.errors import CodedError, run_cli
+from zapada.lyrics.document import read_lyrics_document
+from zapada.progress import PlannedStep, ProgressReporter
+from zapada.score.score_parts import (
+    PIANO_TRACK,
+    STAFF_GRAND,
+    STAFF_PERCUSSION,
+    ScorePart,
+    build_score_part,
+    known_instrument,
+    select_score_parts,
+)
+from zapada.transcription.hands import split_hands
+from zapada.transcription.notes_io import apply_saved_hands
+from zapada.works.work import WorkPaths
 
 SOURCE_ORDER = ("piano-stem", "audio", "midi")
 PARTS_VERSION = 1
@@ -133,7 +152,7 @@ def output_name(transcription_dir: Path, requested: str | None) -> str:
 
 def parts_for(work_root: Path, name: str, requested: str | None) -> list[ScorePart]:
     """Las partes de la partitura: una fuente pedida a mano da la partitura de siempre, de piano; si no, una parte por
-    pista transcrita (zapada.score_parts)."""
+    pista transcrita (zapada.score.score_parts)."""
     if requested:
         piano = known_instrument(PIANO_TRACK)
         return [build_score_part(PIANO_TRACK, name, piano.name, piano)]

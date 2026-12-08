@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from zapada import installers, locations
 from zapada.errors import CodedError
-from zapada.model_downloads import ModelFile
+from zapada.runtime import installers, locations
+from zapada.runtime.model_downloads import ModelFile
 
 
 def make_tar(path: Path, mode: str, files: dict[str, bytes]) -> None:
@@ -118,6 +118,15 @@ def test_las_fuentes_a_traducir_excluyen_las_de_su_propia_tr_y_suman_las_visuali
         (tmp_path / name).write_text("", encoding="utf-8")
     names = [path.name for path in installers.translation_sources(tmp_path)]
     assert names == ["jobs.py", "main_window.py", "visualization_strings.py"]
+
+
+def test_las_fuentes_a_traducir_incluyen_los_subpaquetes_una_sola_vez(tmp_path):
+    for relative in ("main_window.py", "work/work_view.py", "viewers/piano/keyboard.py",
+                     "i18n/visualization_strings.py"):
+        (tmp_path / relative).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / relative).write_text("", encoding="utf-8")
+    sources = [path.relative_to(tmp_path).as_posix() for path in installers.translation_sources(tmp_path)]
+    assert sources == ["main_window.py", "work/work_view.py", "i18n/visualization_strings.py"]
 
 
 def test_el_avance_de_una_descarga_se_imprime_cada_10_por_ciento(capsys):

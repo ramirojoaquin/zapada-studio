@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from zapada import drum_hits
+from zapada.transcription import drum_hits
 
 RATE = 44100
 SECONDS = 4.0

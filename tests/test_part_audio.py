@@ -10,18 +10,25 @@ import numpy
 import pytest
 import soundfile
 
-from zapada import instrument_sounds, part_audio
-from zapada.instrument_sounds import (FAMILY_SOUNDS, INSTRUMENT_SOUNDS, PERCUSSION, SOUNDS_DIR_ENV, gm,
-                                      instrument_sound, resolve_sound)
-from zapada.instrument_sounds import ResolvedSound
+from zapada.audio import instrument_sounds, part_audio
+from zapada.audio.instrument_sounds import (
+    FAMILY_SOUNDS,
+    INSTRUMENT_SOUNDS,
+    PERCUSSION,
+    SOUNDS_DIR_ENV,
+    ResolvedSound,
+    gm,
+    instrument_sound,
+    resolve_sound,
+)
+from zapada.audio.mix_state import CuratedMix, MixState, PartMode, TrackSettings, YourPart, part_gains, part_pans
+from zapada.audio.soundfont import PEAK_TARGET, find_sfizz_render, find_soundfont_file
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.model import FAMILIES
-from zapada.mix_state import CuratedMix, MixState, PartMode, TrackSettings, YourPart, part_gains, part_pans
-from zapada.notes_io import PERCUSSION_CHANNEL, write_notes_file
-from zapada.soundfont import PEAK_TARGET, find_sfizz_render, find_soundfont_file
-from zapada.stems import StemEntry, StemsManifest, write_manifest
-from zapada.track_notes import track_notes_file, track_source
-from zapada.work import WorkPaths
+from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
+from zapada.transcription.notes_io import PERCUSSION_CHANNEL, write_notes_file
+from zapada.transcription.track_notes import track_notes_file, track_source
+from zapada.works.work import WorkPaths
 
 RATE = 22050
 SECONDS = 2.0

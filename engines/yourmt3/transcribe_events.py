@@ -1,8 +1,8 @@
 """Notas de una pista de cuerdas frotadas con YourMT3, para la etapa transcribe-track (TRN-06).
 
-Corre dentro del entorno aislado de engines/yourmt3: baja los pesos en el primer uso (zapada.model_downloads, con su
+Corre dentro del entorno aislado de engines/yourmt3: baja los pesos en el primer uso (zapada.runtime.model_downloads, con su
 sha256 fijado en separation_models.json), carga el modelo una sola vez, en la GPU si hay o en CPU con
-ZAPADA_DEVICE=cpu, y escribe los eventos crudos que espera zapada.track_transcription (los mismos que engines/pitch y
+ZAPADA_DEVICE=cpu, y escribe los eventos crudos que espera zapada.transcription.track_transcription (los mismos que engines/pitch y
 engines/transkun: `pitch`, `start`, `end` y `amplitude`; ver note_events.py). El rango de la ficha lo aplica la etapa
 en el entorno raíz.
 
@@ -19,13 +19,13 @@ import time
 from pathlib import Path
 
 import torch
-
 from note_events import ENGINE, ENGINE_VERSION, MODEL_ID, find_events
 from yourmt3_model import load_model, read_audio, slice_segments, transcribe_segments
-from zapada.device import select_device
+
 from zapada.errors import run_cli
-from zapada.model_downloads import ensure_model_files, load_models, models_directory
 from zapada.progress import ProgressReporter
+from zapada.runtime.device import select_device
+from zapada.runtime.model_downloads import ensure_model_files, load_models, models_directory
 
 
 def download_weights(reporter: ProgressReporter) -> Path:

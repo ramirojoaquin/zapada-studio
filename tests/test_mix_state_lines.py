@@ -4,9 +4,19 @@ from __future__ import annotations
 
 import pytest
 
-from zapada.mix_state import (
-    CuratedMix, MixState, PartMode, TrackSettings, YourPart, base_term, is_original_mix, line_fallback_gains,
-    meter_gains, part_gains, source_gains, source_pans,
+from zapada.audio.mix_state import (
+    CuratedMix,
+    MixState,
+    PartMode,
+    TrackSettings,
+    YourPart,
+    base_term,
+    is_original_mix,
+    line_fallback_gains,
+    meter_gains,
+    part_gains,
+    source_gains,
+    source_pans,
 )
 
 STEMS = ("vocals", "drums", "bass", "guitar", "piano", "other", "lead_vocals", "backing_vocals")

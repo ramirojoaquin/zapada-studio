@@ -3,17 +3,17 @@ from __future__ import annotations
 
 import numpy as np
 import soundfile
-
-from zapada.mix_proxy import mix_source_paths
-from zapada.multitrack import build_lanes
-from zapada.part_audio import list_note_parts
-from zapada.parts import REASON_LINE, available_parts
-from zapada.section_split import line_files, section_lines_of, split_section
-from zapada.stems import StemEntry, StemsManifest, write_manifest
-from zapada.track_notes import read_tracks_manifest, record_track, track_notes_file, write_track_notes
-from zapada.track_tree import build_track_tree, find_node, selectable_parts
-from zapada.work import WorkPaths
 from test_section_split import tone
+
+from zapada.audio.mix_proxy import mix_source_paths
+from zapada.audio.part_audio import list_note_parts
+from zapada.audio.track_tree import build_track_tree, find_node, selectable_parts
+from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
+from zapada.transcription.section_split import line_files, section_lines_of, split_section
+from zapada.transcription.track_notes import read_tracks_manifest, record_track, track_notes_file, write_track_notes
+from zapada.works.multitrack import build_lanes
+from zapada.works.parts import REASON_LINE, available_parts
+from zapada.works.work import WorkPaths
 
 SAMPLE_RATE = 22050
 SECTION = "backing_vocals"

@@ -1,14 +1,14 @@
 """Arma la partitura (music21) desde notas cuantizadas: dos manos, compases, tonalidad y tempo."""
 from __future__ import annotations
 
+import itertools
+from collections.abc import Callable
 from fractions import Fraction
 from statistics import median
-from collections.abc import Callable
 
 from music21 import chord, clef, duration, instrument, key, layout, metadata, meter, note, pitch, stream, tempo, tie
 
 from omr_tools.grid import QuantizedNote, notatable_length
-import itertools
 
 TEMPO_CHANGE_RATIO = 0.15
 MAX_FLAT_KEY_SHARPS = 0

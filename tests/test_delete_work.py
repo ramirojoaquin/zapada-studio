@@ -7,12 +7,13 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QLabel, QMessageBox
 
-from zapada import library
-from zapada.app import library_view, main_window
+from zapada.app import main_window
 from zapada.app.i18n import install_language
-from zapada.app.jobs import JobQueue
-from zapada.app.library_view import LibraryView
+from zapada.app.library import library_view
+from zapada.app.library.library_view import LibraryView
 from zapada.app.settings import AppSettings, work_key
+from zapada.app.tasks.jobs import JobQueue
+from zapada.works import library
 
 
 def crear_obra(base: Path, nombre: str, proxy: Path | None = None, extra: str | None = None) -> Path:
@@ -219,7 +220,7 @@ def test_el_toast_de_un_error_de_biblioteca_sigue_el_idioma(qtbot, ventana, tmp_
 
 
 def test_manda_a_la_papelera_los_proxies_de_optimizar_de_la_obra(tmp_path, proxies, monkeypatch):
-    from zapada import work
+    from zapada.works import work
 
     monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(proxies))
     root = crear_obra(tmp_path / "quick", "q1")

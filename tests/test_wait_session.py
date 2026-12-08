@@ -7,17 +7,23 @@ import os
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QObject, Signal
-
 from gpu_raster import render_scene
-from zapada.app import theme
-from zapada.app.keyboard import FEEDBACK_CORRECT, FEEDBACK_WRONG, HAND_RIGHT, HandNoteIndex, KeyboardWidget
-from zapada.app.panels import PracticePanel
-from zapada.app.wait_mode import HandChoice
-from zapada.app.wait_panel import WaitPanel
-from zapada.app.wait_session import MidiService, WaitSession
-from zapada.midi_io import AUTO_PORT
+from PySide6.QtCore import QObject, Signal
 from test_midi_io import FakeBackend
+
+from zapada.app.ui import theme
+from zapada.app.viewers.piano.keyboard import (
+    FEEDBACK_CORRECT,
+    FEEDBACK_WRONG,
+    HAND_RIGHT,
+    HandNoteIndex,
+    KeyboardWidget,
+)
+from zapada.app.work.panels import PracticePanel
+from zapada.app.work.wait_mode import HandChoice
+from zapada.app.work.wait_panel import WaitPanel
+from zapada.app.work.wait_session import MidiService, WaitSession
+from zapada.audio.midi_io import AUTO_PORT
 
 KEYBOARD_PORT = "Mi Teclado:Mi Teclado MIDI 1 24:0"
 OUTPUT_PORT = "Salida de prueba:Salida de prueba 30:0"

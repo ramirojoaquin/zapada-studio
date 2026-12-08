@@ -22,7 +22,7 @@ Set propio de Zapada Studio: un SVG por instrumento del catálogo, con el mismo 
 
 - `<id>.svg`: un instrumento. El id es el del catálogo, en inglés y en kebab-case (`alto-sax`, `guitar-7-string`).
 - `families/<family-id>.svg`: una familia (`keyboard`, `fretted`, `bowed`, `woodwind`, `brass`, `harmonica`, `percussion`, `voice`, `generic`).
-- Si un instrumento no tiene dibujo propio, `instrument_icon` en `src/zapada/app/instrument_icons.py` usa el de su familia.
+- Si un instrumento no tiene dibujo propio, `instrument_icon` en `src/zapada/app/ui/instrument_icons.py` usa el de su familia.
 
 ## Cómo agregar un instrumento
 

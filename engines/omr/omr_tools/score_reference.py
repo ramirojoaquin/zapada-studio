@@ -6,12 +6,12 @@ partitura deja lugar al material que la interpretación sí toca.
 """
 from __future__ import annotations
 
+import itertools
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
 from omr_tools.align import OnsetEvent, group_onsets
-import itertools
 
 METER_TOLERANCE = 0.25  # negras: el contenido real del compás coincide con la métrica escrita
 METER_WINDOW = 3  # compases a cada lado para la métrica más común cuando la escrita no calza

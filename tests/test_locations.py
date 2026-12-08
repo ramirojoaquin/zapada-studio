@@ -1,4 +1,4 @@
-"""Ubicaciones de la app (zapada.locations): prioridad variable, archivo y defecto; claves derivadas; escritura atómica y
+"""Ubicaciones de la app (zapada.runtime.locations): prioridad variable, archivo y defecto; claves derivadas; escritura atómica y
 entorno de los motores. Contrato en docs/formats.md, "Ubicaciones y configuración". Todo en carpetas temporales."""
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from zapada import locations
+from zapada.runtime import locations
 
 
 @pytest.fixture

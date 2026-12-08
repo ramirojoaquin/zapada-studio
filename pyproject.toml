@@ -5,6 +5,8 @@ build-backend = "hatchling.build"
 [project]
 name = "zapada-studio"
 version = "0.1.0"
+description = "Sacar temas de oído desde videos, audios, MIDI y partituras"
+readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 authors = [{ name = "Ramiro Gómez Massetti", email = "contacto@zapada.com.ar" }]
@@ -25,6 +27,10 @@ dependencies = [
     "verovio==6.4.1",
     "yt-dlp[default]>=2026.11.23",
 ]
+
+[project.urls]
+Homepage = "https://github.com/ramirojoaquin/zapada-studio"
+Issues = "https://github.com/ramirojoaquin/zapada-studio/issues"
 
 [project.optional-dependencies]
 # Un extra por motor, para instalar solo lo que se usa; `engines` los trae todos. Cada motor corre en su propio subproceso
@@ -103,18 +109,24 @@ markers = [
 tmp_path_retention_policy = "failed"
 
 [tool.ruff]
+# El ancho de línea del proyecto: lo usan el orden de imports (I) y las sugerencias que dependen de si algo entra.
+line-length = 120
 extend-exclude = ["engines/*/vendor_*"]
 
 [tool.ruff.lint]
-select = ["F", "E9", "B", "UP", "SIM", "PERF", "RUF"]
+select = ["F", "E9", "I", "B", "UP", "SIM", "PERF", "RUF"]
 ignore = [
     # Los textos de interfaz llevan comillas tipográficas, × y flechas a propósito.
     "RUF001", "RUF002", "RUF003",
 ]
 
+[tool.ruff.lint.isort]
+# Los imports que entran en una línea van en una línea, aunque tengan coma final.
+split-on-trailing-comma = false
+
 [tool.ruff.lint.flake8-bugbear]
 # Los Qt rowCount(parent=QModelIndex()) y el estilo del karaoke (dataclass congelada) son valores inmutables.
-extend-immutable-calls = ["PySide6.QtCore.QModelIndex", "zapada.app.karaoke_style.KaraokeStyle"]
+extend-immutable-calls = ["PySide6.QtCore.QModelIndex", "zapada.app.viewers.voice.karaoke_style.KaraokeStyle"]
 
 [tool.ruff.lint.per-file-ignores]
 # Las fixtures de pytest se importan de otro módulo y se piden por nombre; las clases dobles de prueba guardan estado

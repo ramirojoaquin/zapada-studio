@@ -44,7 +44,7 @@ def load_basic_pitch(threads: int) -> EngineRun:
     from basic_pitch import FilenameSuffix, build_icassp_2022_model_path
 
     from zapada.errors import CodedError
-    from zapada.model_downloads import file_sha256
+    from zapada.runtime.model_downloads import file_sha256
 
     path = Path(build_icassp_2022_model_path(FilenameSuffix.onnx))
     if not path.is_file() or file_sha256(path) != transcribe_pitch.MODEL_SHA256:
@@ -87,7 +87,7 @@ def load_transkun(threads: int) -> EngineRun:
     import transcribe_audio
     import transcribe_events
 
-    from zapada.device import select_device
+    from zapada.runtime.device import select_device
 
     device = select_device(torch)
     torch.set_grad_enabled(False)
@@ -110,7 +110,7 @@ def load_yourmt3(threads: int) -> EngineRun:
     import yourmt3_model
     from note_events import find_events
 
-    from zapada.device import select_device
+    from zapada.runtime.device import select_device
 
     device = select_device(torch)
     model = yourmt3_model.load_model(transcribe_events.download_weights(silent_reporter()), device)
@@ -133,7 +133,7 @@ def main(arguments: list[str]) -> int:
     parser.add_argument("--engine", choices=sorted(ENGINES), default="basic-pitch")
     parser.add_argument("--threads", type=int, default=1, help="hilos de ONNX Runtime de este proceso")
     options = parser.parse_args(arguments)
-    from zapada.resource_budget import read_peak_resident_mb
+    from zapada.runtime.resource_budget import read_peak_resident_mb
 
     started = time.monotonic()
     run = ENGINES[options.engine](options.threads)

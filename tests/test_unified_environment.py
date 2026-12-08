@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from zapada import engines
+from zapada.runtime import engines
 
 APP_ENVIRONMENT = {**os.environ, "QT_QPA_PLATFORM": "offscreen", "PYTHONPATH": str(engines.SOURCE_DIR)}
 
@@ -26,15 +26,15 @@ def test_la_app_arranca_sin_importar_torch():
 
 
 def test_el_cli_y_la_tabla_de_motores_no_importan_torch():
-    result = run_python("import sys, zapada.cli, zapada.engines\nassert 'torch' not in sys.modules", APP_ENVIRONMENT)
+    result = run_python("import sys, zapada.cli, zapada.runtime.engines\nassert 'torch' not in sys.modules", APP_ENVIRONMENT)
     assert result.returncode == 0, result.stderr
 
 
 @pytest.mark.skipif(not engines.ENGINES["omr"].is_available(), reason="falta el extra omr (uv sync --extra engines)")
 def test_la_etapa_score_encuentra_librosa_y_music21_en_el_mismo_entorno():
-    """El bug del entorno separado: omr_tools.score_cli importa zapada.line_audio, que importa librosa."""
+    """El bug del entorno separado: omr_tools.score_cli importa zapada.transcription.line_audio, que importa librosa."""
     path = engines.prepend_path(engines.ENGINES["omr"].directory, engines.SOURCE_DIR, environ=APP_ENVIRONMENT)
-    result = run_python("import librosa, music21, beat_this, omr_tools.score_cli, zapada.line_audio",
+    result = run_python("import librosa, music21, beat_this, omr_tools.score_cli, zapada.transcription.line_audio",
                         {**APP_ENVIRONMENT, "PYTHONPATH": path})
     assert result.returncode == 0, result.stderr
 

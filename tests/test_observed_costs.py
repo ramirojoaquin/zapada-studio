@@ -5,10 +5,11 @@ from pathlib import Path
 
 import pytest
 
-from zapada import observed_costs, resource_budget as budget
 from zapada.errors import EXIT_GPU_MEMORY, GPU_OUT_OF_MEMORY, CodedError, ErrorInfo, run_cli
-from zapada.observed_costs import ObservedPeak, read_observed_peaks, record_observed_peak
-from zapada.resource_budget import AUTOMATIC, Machine, ParallelSetting, RunningStep, has_room
+from zapada.runtime import observed_costs
+from zapada.runtime import resource_budget as budget
+from zapada.runtime.observed_costs import ObservedPeak, read_observed_peaks, record_observed_peak
+from zapada.runtime.resource_budget import AUTOMATIC, Machine, ParallelSetting, RunningStep, has_room
 
 AUTO = ParallelSetting(AUTOMATIC)
 

@@ -11,13 +11,14 @@ import pytest
 from PySide6.QtCore import QSettings
 from PySide6.QtGui import QColor
 
-from zapada.app import theme, work_loader
 from zapada.app.i18n import install_language
-from zapada.app.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
-from zapada.app.notes_statistics import NotesStatisticsBar, compute_statistics, format_duration, pitch_name
 from zapada.app.settings import AppSettings
-from zapada.app.stage import RollToolbar
-from zapada.app.view_state import DEFAULT_STATISTICS_VISIBLE, ViewSettings, read_view_file, write_view_file
+from zapada.app.ui import theme
+from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
+from zapada.app.work import work_loader
+from zapada.app.work.notes_statistics import NotesStatisticsBar, compute_statistics, format_duration, pitch_name
+from zapada.app.work.stage_bars import RollToolbar
+from zapada.app.work.view_state import DEFAULT_STATISTICS_VISIBLE, ViewSettings, read_view_file, write_view_file
 
 AUDIO_NOTES = [
     {"pitch": 33, "start": 1.0, "end": 2.0, "velocity": 80, "hand": "L"},
@@ -55,8 +56,8 @@ def make_work(root: Path) -> Path:
 
 @pytest.fixture
 def view(qtbot, tmp_path):
-    from zapada.app.jobs import JobQueue
-    from zapada.app.work_view import WorkView
+    from zapada.app.tasks.jobs import JobQueue
+    from zapada.app.work.work_view import WorkView
 
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     widget = WorkView(JobQueue(), settings)

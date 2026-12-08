@@ -8,14 +8,28 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr"))
 
-from omr_tools.align import (OnsetEvent, align_performance, chroma_features, collapsed_measures,
-                             group_onsets, isotonic_increasing, map_score_to_time, release_collapsed_measures,
-                             subsequence_dtw)
-from omr_tools.score_reference import (ReferenceMeasure, ScoreReference, fill_missing_measures,
-                                       infer_numerators)
-from omr_tools.tempo_map import (SOURCE_ALIGNMENT_DOWNBEATS, SOURCE_DOWNBEATS, assign_taps_to_measures,
-                                 filter_notes_to_span, local_correction, read_downbeats, tempo_map_from_alignment,
-                                 tempo_map_from_downbeats)
+from omr_tools.align import (
+    OnsetEvent,
+    align_performance,
+    chroma_features,
+    collapsed_measures,
+    group_onsets,
+    isotonic_increasing,
+    map_score_to_time,
+    release_collapsed_measures,
+    subsequence_dtw,
+)
+from omr_tools.score_reference import ReferenceMeasure, ScoreReference, fill_missing_measures, infer_numerators
+from omr_tools.tempo_map import (
+    SOURCE_ALIGNMENT_DOWNBEATS,
+    SOURCE_DOWNBEATS,
+    assign_taps_to_measures,
+    filter_notes_to_span,
+    local_correction,
+    read_downbeats,
+    tempo_map_from_alignment,
+    tempo_map_from_downbeats,
+)
 
 SCALE = [60, 62, 64, 65, 67, 69, 71, 72]
 

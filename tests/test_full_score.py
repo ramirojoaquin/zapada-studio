@@ -12,8 +12,9 @@ music21 = pytest.importorskip("music21")
 
 from omr_tools.full_score import PartInput, build_full_score, drum_events
 from omr_tools.grid import QuantizedNote
+
 from zapada.instruments.catalog import load_catalog
-from zapada.score_parts import build_score_part
+from zapada.score.score_parts import build_score_part
 
 MEASURES = [(0, 4), (4, 4)]
 BEATS = [index * 0.5 for index in range(9)]

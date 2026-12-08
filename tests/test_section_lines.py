@@ -1,5 +1,5 @@
-"""Reparto de una sección en líneas (zapada.section_lines)."""
-from zapada.section_lines import count_lines, count_voices, measure_voices, split_lines
+"""Reparto de una sección en líneas (zapada.transcription.section_lines)."""
+from zapada.transcription.section_lines import count_lines, count_voices, measure_voices, split_lines
 
 
 def note(pitch: int, start: float, end: float, velocity: int = 80) -> dict:

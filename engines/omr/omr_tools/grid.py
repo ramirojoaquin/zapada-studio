@@ -1,6 +1,7 @@
 """Cuadrícula de pulsos y cuantización rítmica. Lógica pura, sin dependencias externas."""
 from __future__ import annotations
 
+import itertools
 import math
 from bisect import bisect_right
 from dataclasses import dataclass
@@ -8,7 +9,6 @@ from fractions import Fraction
 from statistics import median
 
 from zapada.errors import CodedError
-import itertools
 
 MIN_DURATION = Fraction(1, 4)  # una semicorchea, en negras
 DUPLE_DIVISIONS = 4

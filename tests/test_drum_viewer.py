@@ -6,12 +6,18 @@ import pytest
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtWidgets import QApplication
 
-from zapada.app import theme
-from zapada.app.drum_viewer import (
-    DRUM_LANES, OffscreenDrums, build_drum_hits, count_marks, hit_alpha, hit_scale, is_ghost,
+from zapada.app.ui import theme
+from zapada.app.viewers.drums.drum_viewer import (
+    DRUM_LANES,
+    OffscreenDrums,
+    build_drum_hits,
+    count_marks,
+    hit_alpha,
+    hit_scale,
+    is_ghost,
 )
-from zapada.app.piano_roll import window_bounds
-from zapada.app.viewer_engine import QuadFrame, render_frame
+from zapada.app.viewers.piano.piano_roll import window_bounds
+from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 
 WIDTH, HEIGHT = 1000, 400
 NOW = 2.0

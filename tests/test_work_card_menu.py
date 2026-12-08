@@ -8,12 +8,12 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox
 
-from zapada import library
 from zapada.app import main_window
-from zapada.app.jobs import JobStatus
-from zapada.app.library_view import EditWorkDialog, LibraryView, menu_button_rect
+from zapada.app.library.library_view import EditWorkDialog, LibraryView, menu_button_rect
 from zapada.app.settings import AppSettings
-from zapada.work import WorkPaths
+from zapada.app.tasks.jobs import JobStatus
+from zapada.works import library
+from zapada.works.work import WorkPaths
 
 
 def crear_obra(base: Path, nombre: str, source_url: str = "https://example.com/v", kind: str = "video",

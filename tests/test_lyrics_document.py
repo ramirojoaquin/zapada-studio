@@ -3,9 +3,19 @@ import json
 import pytest
 
 from zapada.lyrics.document import (
-    ALIGNMENT_VERSE, ALIGNMENT_WORD, LANGUAGE_DETECTED, LANGUAGE_FIXED, LyricsHeader, LyricsLanguage,
-    build_lyrics_document, build_verse_lyrics_document, build_word_syllables, fill_verse_syllables, read_alignment,
-    read_lyrics_language, write_lyrics_document,
+    ALIGNMENT_VERSE,
+    ALIGNMENT_WORD,
+    LANGUAGE_DETECTED,
+    LANGUAGE_FIXED,
+    LyricsHeader,
+    LyricsLanguage,
+    build_lyrics_document,
+    build_verse_lyrics_document,
+    build_word_syllables,
+    fill_verse_syllables,
+    read_alignment,
+    read_lyrics_language,
+    write_lyrics_document,
 )
 
 SPANISH_MODEL = "jonatasgrosman/wav2vec2-large-xlsr-53-spanish"

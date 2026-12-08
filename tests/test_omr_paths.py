@@ -2,7 +2,6 @@
 import sys
 from pathlib import Path
 
-
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr"))
 
 from omr_tools.paths import resolve_omr_outputs

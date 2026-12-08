@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 ENGINE = "yourmt3"
-# El modelo en el manifiesto de pesos (zapada/separation_models.json).
+# El modelo en el manifiesto de pesos (zapada/runtime/separation_models.json).
 MODEL_ID = "yourmt3-moe-multi"
 # El modelo (YPTF.MoE+Multi noPS) y el commit del Space de donde sale el código (vendor_yourmt3/README.md).
 ENGINE_VERSION = "moe-multi-nops+space-5e66c1e"

@@ -14,18 +14,25 @@ from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QFileDialog, QMessageBox
 
-from zapada import library, pipeline
-from zapada.app import main_window, work_loader
-from zapada.app.import_session import ModeQuestion
-from zapada.app.jobs import JobQueue, JobStatus
-from zapada.app.library_view import NewWorkDialog
+from zapada.app import main_window
+from zapada.app.library.import_session import ModeQuestion
+from zapada.app.library.library_view import NewWorkDialog
 from zapada.app.settings import AppSettings
-from zapada.media import MediaKind
-from zapada.modes import (
-    CHOSEN_BY_DETECTION, CHOSEN_BY_USER, MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice,
+from zapada.app.tasks.jobs import JobQueue, JobStatus
+from zapada.app.work import work_loader
+from zapada.works import library, pipeline
+from zapada.works.media import MediaKind
+from zapada.works.modes import (
+    CHOSEN_BY_DETECTION,
+    CHOSEN_BY_USER,
+    MODE_BAND,
+    MODE_DETECT,
+    MODE_ORCHESTRA,
+    MODE_PIANO_SOLO,
+    ModeChoice,
     mode_value,
 )
-from zapada.work import WorkPaths
+from zapada.works.work import WorkPaths
 
 SOURCE_URL = "https://example.com/video"
 
@@ -232,7 +239,7 @@ def make_audio_work(root: Path) -> Path:
 
 @needs_ffmpeg
 def test_separate_instruments_button_queues_the_stems_pipeline(qtbot, tmp_path):
-    from zapada.app.work_view import WorkView
+    from zapada.app.work.work_view import WorkView
 
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     queue = JobQueue()
@@ -259,7 +266,7 @@ def test_separate_instruments_button_queues_the_stems_pipeline(qtbot, tmp_path):
 
 @needs_ffmpeg
 def test_separate_instruments_button_is_hidden_when_the_work_already_has_stems(qtbot, tmp_path):
-    from zapada.app.work_view import WorkView
+    from zapada.app.work.work_view import WorkView
 
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     view = WorkView(JobQueue(), settings)
@@ -276,7 +283,7 @@ def test_separate_instruments_button_is_hidden_when_the_work_already_has_stems(q
 
 
 def test_separate_instruments_is_not_offered_for_score_works(qtbot):
-    from zapada.app.panels import WorkActionsPanel
+    from zapada.app.work.panels import WorkActionsPanel
 
     panel = WorkActionsPanel()
     qtbot.addWidget(panel)

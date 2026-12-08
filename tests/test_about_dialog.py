@@ -8,14 +8,14 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from zapada import project
-from zapada.app import work_loader
-from zapada.app.about_dialog import SPONSORS_URL, AboutDialog, read_version
-from zapada.app.command_palette import CommandPalette
-from zapada.app.credits import CREDITS
-from zapada.app.help_dialog import HelpDialog
+from zapada.app.dialogs.about_dialog import SPONSORS_URL, AboutDialog, read_version
+from zapada.app.dialogs.command_palette import CommandPalette
+from zapada.app.dialogs.credits import CREDITS
+from zapada.app.dialogs.help_dialog import HelpDialog
 from zapada.app.i18n import install_language
 from zapada.app.main_window import MainWindow
 from zapada.app.settings import AppSettings
+from zapada.app.work import work_loader
 
 
 @pytest.fixture(autouse=True)

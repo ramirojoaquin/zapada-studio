@@ -7,19 +7,31 @@ import json
 import pytest
 from PySide6.QtCore import QSettings
 
-from zapada import pipeline
-from zapada.app.audio_preview import PREVIEW_SECONDS, centered_start
-from zapada.app.step_labels import stage_row_label
-from zapada.app.import_session import ImportSession, ModeQuestion, NewWorkRequest
-from zapada.app.jobs import JobQueue, JobStatus, StepStatus
-from zapada.app.mode_decision_dialog import detection_reason, mode_effect
-from zapada.app.pipeline_runner import PipelineRunner
+from zapada.app.library.import_session import ImportSession, ModeQuestion, NewWorkRequest
+from zapada.app.library.mode_decision_dialog import detection_reason, mode_effect
+from zapada.app.player.audio_preview import PREVIEW_SECONDS, centered_start
 from zapada.app.settings import AppSettings
-from zapada.modes import (
-    CHOSEN_BY_DETECTION, CHOSEN_BY_USER, DOUBTFUL_MARGIN, GROUP_BAND, GROUP_ORCHESTRA, GROUP_PIANO, MODE_BAND,
-    MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice, candidate_modes, decide_mode, read_mode,
+from zapada.app.tasks.jobs import JobQueue, JobStatus, StepStatus
+from zapada.app.tasks.pipeline_runner import PipelineRunner
+from zapada.app.tasks.step_labels import stage_row_label
+from zapada.works import pipeline
+from zapada.works.modes import (
+    CHOSEN_BY_DETECTION,
+    CHOSEN_BY_USER,
+    DOUBTFUL_MARGIN,
+    GROUP_BAND,
+    GROUP_ORCHESTRA,
+    GROUP_PIANO,
+    MODE_BAND,
+    MODE_DETECT,
+    MODE_ORCHESTRA,
+    MODE_PIANO_SOLO,
+    ModeChoice,
+    candidate_modes,
+    decide_mode,
+    read_mode,
 )
-from zapada.work import WorkPaths
+from zapada.works.work import WorkPaths
 
 
 def clap(piano: float = 0.0, orchestra: float = 0.0, band: float = 0.0) -> dict[str, float]:

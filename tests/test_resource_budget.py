@@ -4,9 +4,15 @@ from collections.abc import Callable
 
 import pytest
 
-from zapada import resource_budget as budget
-from zapada.resource_budget import (
-    AUTOMATIC, MANUAL, Machine, ParallelSetting, RunningStep, has_room, read_available_ram_mb,
+from zapada.runtime import resource_budget as budget
+from zapada.runtime.resource_budget import (
+    AUTOMATIC,
+    MANUAL,
+    Machine,
+    ParallelSetting,
+    RunningStep,
+    has_room,
+    read_available_ram_mb,
 )
 
 AUTO = ParallelSetting(AUTOMATIC)

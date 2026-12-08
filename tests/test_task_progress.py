@@ -6,15 +6,15 @@ import pytest
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QMessageBox
 
-from zapada.app.task_progress import TaskProgressDialog
-from zapada.app.import_session import ImportSession, NewWorkRequest
-from zapada.app.jobs import JobQueue, JobStatus, StepStatus
-from zapada.modes import MODE_PIANO_SOLO
-from zapada.errors import ErrorInfo
+from zapada.app.library.import_session import ImportSession, NewWorkRequest
 from zapada.app.main_window import MainWindow
-from zapada.app.pipeline_runner import PipelineRunner
 from zapada.app.settings import AppSettings
-from zapada.work import WorkPaths
+from zapada.app.tasks.jobs import JobQueue, JobStatus, StepStatus
+from zapada.app.tasks.pipeline_runner import PipelineRunner
+from zapada.app.tasks.task_progress import TaskProgressDialog
+from zapada.errors import ErrorInfo
+from zapada.works.modes import MODE_PIANO_SOLO
+from zapada.works.work import WorkPaths
 
 PLAN = ["metadata", "download-video", "merge"]
 

@@ -11,8 +11,8 @@ from PySide6.QtWidgets import QMessageBox
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
-from zapada.app.jobs import JobStatus, apply_event
 from zapada.app.settings import AppSettings
+from zapada.app.tasks.jobs import JobStatus, apply_event
 from zapada.errors import ErrorInfo
 
 

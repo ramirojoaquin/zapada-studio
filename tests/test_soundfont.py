@@ -6,7 +6,7 @@ import numpy
 import pytest
 import soundfile
 
-from zapada import soundfont
+from zapada.audio import soundfont
 from zapada.errors import CodedError
 
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from PySide6.QtCore import QSize
 from PySide6.QtWidgets import QHBoxLayout, QLabel
 
-from zapada.app.compact_bar import CompactBar
+from zapada.app.ui.compact_bar import CompactBar
 
 MEASURED_WIDTH = 50
 SETTLED_WIDTH = 80

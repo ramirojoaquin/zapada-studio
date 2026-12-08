@@ -45,7 +45,7 @@ def _settle_windows() -> None:
     Los widgets se importan acá para que el idioma se pueda instalar sin interfaz (sin QApplication no hay ventanas)."""
     from PySide6.QtWidgets import QApplication
 
-    from zapada.app.compact_bar import settle_layouts
+    from zapada.app.ui.compact_bar import settle_layouts
 
     application = QCoreApplication.instance()
     if not isinstance(application, QApplication):

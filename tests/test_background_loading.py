@@ -8,11 +8,11 @@ import pytest
 from PySide6.QtCore import QRectF, QSettings
 from PySide6.QtGui import QColor, QImage
 
-from zapada import library
-from zapada.app import work_loader
 from zapada.app.settings import AppSettings
-from zapada.app.spectrogram import SpectrogramTiles
-from zapada.work import WorkPaths
+from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
+from zapada.app.work import work_loader
+from zapada.works import library
+from zapada.works.work import WorkPaths
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -36,8 +36,8 @@ def make_work(root: Path, note_count: int, broken_source: str = "") -> Path:
 
 @pytest.fixture
 def view(qtbot, tmp_path):
-    from zapada.app.jobs import JobQueue
-    from zapada.app.work_view import WorkView
+    from zapada.app.tasks.jobs import JobQueue
+    from zapada.app.work.work_view import WorkView
 
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     widget = WorkView(JobQueue(), settings)
@@ -112,7 +112,7 @@ def test_las_teselas_se_cargan_en_segundo_plano(qtbot, tmp_path):
 
 
 def test_la_biblioteca_busca_y_lee_miniaturas_en_segundo_plano(qtbot, tmp_path, monkeypatch):
-    from zapada.app.library_view import LibraryView
+    from zapada.app.library.library_view import LibraryView
 
     root = make_work(tmp_path / "obra", note_count=1)
     thumbnail = library.thumbnail_file(WorkPaths(root))
@@ -133,7 +133,7 @@ def test_la_biblioteca_busca_y_lee_miniaturas_en_segundo_plano(qtbot, tmp_path, 
 
 
 def test_una_biblioteca_ilegible_se_avisa(qtbot, monkeypatch):
-    from zapada.app.library_view import LibraryView
+    from zapada.app.library.library_view import LibraryView
 
     def broken() -> list:
         raise PermissionError("sin permiso para leer ~/projects")

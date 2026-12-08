@@ -4,10 +4,24 @@ tabla no cubre o deja en duda, sin inventar nada."""
 import numpy as np
 import pytest
 
-from zapada.app.fingering_lines import (
-    BANDONEON_VIEWER, BUTTON_ACCORDION_VIEWER, FINGERING_VIEWERS, HARMONICA_VIEWER, SLIDE_VIEWER, VALVES_VIEWER, WOODWIND_VIEWER,
-    build_bandoneon_line, build_brass_line, build_button_accordion_line, build_harmonica_line, build_woodwind_line, fingering_viewer_for,
-    melody_notes, resolve_instrument, suggest_key, viewer_instruments,
+from zapada.app.viewers.winds.fingering_lines import (
+    BANDONEON_VIEWER,
+    BUTTON_ACCORDION_VIEWER,
+    FINGERING_VIEWERS,
+    HARMONICA_VIEWER,
+    SLIDE_VIEWER,
+    VALVES_VIEWER,
+    WOODWIND_VIEWER,
+    build_bandoneon_line,
+    build_brass_line,
+    build_button_accordion_line,
+    build_harmonica_line,
+    build_woodwind_line,
+    fingering_viewer_for,
+    melody_notes,
+    resolve_instrument,
+    suggest_key,
+    viewer_instruments,
 )
 from zapada.instruments.bandoneon import DIRECTION_CLOSE, DIRECTION_OPEN
 from zapada.instruments.catalog import load_catalog

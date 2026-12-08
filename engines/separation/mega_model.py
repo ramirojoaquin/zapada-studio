@@ -19,11 +19,11 @@ import torch
 import torch.nn as nn
 import yaml
 
-from zapada import device as zapada_device
+from zapada.runtime import device as zapada_device
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from vendor_msst.bs_roformer import BSRoformer
 from mega_others import FADE_RATIO, PASS_SIZE, windowing_array
+from vendor_msst.bs_roformer import BSRoformer
 
 MASK_PREFIX = "mask_estimators."
 
@@ -42,7 +42,7 @@ def head_weights(state: dict[str, torch.Tensor], index: int) -> dict[str, torch.
 
 class MegaModel:
     """Tronco BS-Roformer con las máscaras de las cabezas de la pasada actual; la pasada cambia con prune. En GPU va
-    en fp16; sin GPU NVIDIA (o con ZAPADA_DEVICE=cpu) en fp32 con los hilos de zapada.device. `pass_size` son las
+    en fp16; sin GPU NVIDIA (o con ZAPADA_DEVICE=cpu) en fp32 con los hilos de zapada.runtime.device. `pass_size` son las
     ranuras de máscara (cabezas por pasada); los bloques entran de a uno (de a varios no acelera: medido en docs/app.md)."""
 
     def __init__(self, checkpoint: Path, config_path: Path, pass_size: int = PASS_SIZE) -> None:

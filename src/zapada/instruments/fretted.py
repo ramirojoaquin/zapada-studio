@@ -6,9 +6,9 @@ son las demás posiciones posibles, ordenadas por cuánto empeoran el camino.
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from itertools import product
-from collections.abc import Sequence
 
 from zapada.instruments.viterbi import cheapest_path
 

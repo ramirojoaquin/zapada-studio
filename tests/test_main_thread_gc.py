@@ -1,4 +1,4 @@
-"""La basura cíclica con objetos Qt se recolecta solo en el hilo principal (app/main_thread_gc.py), y la vista de obra
+"""La basura cíclica con objetos Qt se recolecta solo en el hilo principal (app/ui/main_thread_gc.py), y la vista de obra
 y la ventana principal cerradas no dejan ciclos: se liberan en el acto, en el hilo principal.
 
 El escenario que tiraba la suite con segfault: una vista de obra con el mezclador (su proceso y el hilo que lee sus
@@ -12,16 +12,19 @@ import threading
 import weakref
 
 import pytest
-from PySide6.QtCore import QCoreApplication, QEvent, QSettings
-
 from mix_work import make_mix_work
+from PySide6.QtCore import QCoreApplication, QEvent, QSettings
 from test_live_piano_e2e import SilentSynth, start_in_thread
 from test_mix_ui_e2e import click
-from zapada.app import main_thread_gc, main_window, player, work_loader
-from zapada.app.jobs import JobQueue
-from zapada.app.live_piano import LivePiano
+
+from zapada.app import main_window
+from zapada.app.player import mpv_video
+from zapada.app.player.live_piano import LivePiano
 from zapada.app.settings import AppSettings
-from zapada.app.work_view import WorkView
+from zapada.app.tasks.jobs import JobQueue
+from zapada.app.ui import main_thread_gc
+from zapada.app.work import work_loader
+from zapada.app.work.work_view import WorkView
 
 OPEN_CLOSE_ROUNDS = 3
 ALLOCATIONS_PER_ROUND = 200_000
@@ -149,7 +152,7 @@ class MpvOwner:
     """Como PlayerController: crea su mpv headless (sin video ni audio) y lee una propiedad no disponible."""
 
     def __init__(self) -> None:
-        self.player = player.create_mpv(headless=True)
+        self.player = mpv_video.create_mpv(headless=True)
 
     def read_duration(self) -> float | None:
         return self.player.duration

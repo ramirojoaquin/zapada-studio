@@ -17,17 +17,25 @@ from pathlib import Path
 import torch
 import whisperx
 
-from zapada import locations, stems
-from zapada.device import cpu_thread_count, select_device
 from zapada.errors import CodedError, run_cli
 from zapada.lyrics import align_models
 from zapada.lyrics.alignment import words_from_alignment
+from zapada.lyrics.document import (
+    LANGUAGE_DETECTED,
+    LANGUAGE_FIXED,
+    LyricsHeader,
+    build_lyrics_document,
+    build_verse_lyrics_document,
+    read_fixed_language,
+    write_lyrics_document,
+)
 from zapada.lyrics.language import pick_language
-from zapada.lyrics.document import (LANGUAGE_DETECTED, LANGUAGE_FIXED, LyricsHeader, build_lyrics_document,
-                                    build_verse_lyrics_document, read_fixed_language, write_lyrics_document)
 from zapada.progress import PlannedStep, ProgressReporter
-from zapada.resource_budget import read_free_vram_mb, vram_needed_mb
-from zapada.work import load_work
+from zapada.runtime import locations
+from zapada.runtime.device import cpu_thread_count, select_device
+from zapada.runtime.resource_budget import read_free_vram_mb, vram_needed_mb
+from zapada.separation import stems
+from zapada.works.work import load_work
 
 MODEL_NAME = "large-v3"
 COMPUTE_TYPE = "int8_float16"

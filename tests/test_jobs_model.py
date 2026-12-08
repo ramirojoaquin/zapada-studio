@@ -4,13 +4,19 @@ import json
 
 import pytest
 
-from zapada.errors import NO_ERROR, ErrorInfo
-
-from zapada.resource_budget import DEFAULT_MANUAL_CPU_JOBS
-from zapada.app.jobs import (
-    Job, JobQueue, JobRequest, JobStatus, StepStatus, apply_event, dependent_stages, settle_steps,
+from zapada.app.tasks.jobs import (
+    Job,
+    JobQueue,
+    JobRequest,
+    JobStatus,
+    StepStatus,
+    apply_event,
+    dependent_stages,
+    settle_steps,
 )
+from zapada.errors import NO_ERROR, ErrorInfo
 from zapada.progress import PREFIX
+from zapada.runtime.resource_budget import DEFAULT_MANUAL_CPU_JOBS
 
 
 def evento(**campos) -> dict:
@@ -327,8 +333,8 @@ def test_solo_cpu_vale_aunque_haya_gpu(qapp):
 
 
 def test_el_evento_device_queda_en_el_paso_y_se_muestra(qapp):
-    from zapada.app.job_widgets import group_detail, step_detail
-    from zapada.app.step_groups import job_groups
+    from zapada.app.tasks.job_widgets import group_detail, step_detail
+    from zapada.app.tasks.step_groups import job_groups
 
     job = Job(1, "Transcribir", ["transcribe-audio"], status=JobStatus.RUNNING)
     apply_event(job, evento(event="plan", steps=[{"id": "load-model", "group": "transcribe-audio"},
@@ -382,7 +388,7 @@ def test_transcribir_una_pista_espera_a_la_separacion_de_su_obra(cola_sin_proces
 
 
 def test_antes_de_transcribir_de_nuevo_se_respaldan_las_notas_de_la_pista(cola_sin_procesos, tmp_path):
-    from zapada.work import WorkPaths
+    from zapada.works.work import WorkPaths
 
     paths = WorkPaths(tmp_path)
     paths.midi_dir.mkdir(parents=True)
@@ -394,7 +400,7 @@ def test_antes_de_transcribir_de_nuevo_se_respaldan_las_notas_de_la_pista(cola_s
 
 
 def test_otro_motor_se_encola_con_su_argumento_y_respalda_sus_candidatos(cola_sin_procesos, tmp_path):
-    from zapada.work import WorkPaths
+    from zapada.works.work import WorkPaths
 
     paths = WorkPaths(tmp_path)
     paths.midi_dir.mkdir(parents=True)
@@ -418,7 +424,7 @@ def test_transkun_pedido_en_una_pista_espera_a_la_gpu(cola_sin_procesos, tmp_pat
 
 
 def test_el_avance_por_pistas_se_lee_como_pista_de_total(qapp):
-    from zapada.app.step_labels import format_progress_detail, step_label
+    from zapada.app.tasks.step_labels import format_progress_detail, step_label
 
     assert format_progress_detail(2, 6, "tracks", None, True) == "Track 2 of 6"
     assert step_label("detect-hits") == "Detect the drum hits"

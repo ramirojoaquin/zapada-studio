@@ -4,16 +4,16 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from zapada import locations
-from zapada.device import select_device
 from zapada.errors import CodedError
+from zapada.runtime import locations
+from zapada.runtime.device import select_device
 
 CHECKPOINT_NAME = "final0.ckpt"
 
 
 def track_beats(audio_path: Path) -> tuple[list[float], list[float]]:
     """Pulsos y tiempos fuertes en segundos. Corre en la GPU si hay una y la app no pidió solo CPU
-    (ZAPADA_DEVICE, ver zapada.device); en CPU usa los hilos medidos y baja la prioridad del proceso."""
+    (ZAPADA_DEVICE, ver zapada.runtime.device); en CPU usa los hilos medidos y baja la prioridad del proceso."""
     import torch
     from beat_this.inference import File2Beats
 

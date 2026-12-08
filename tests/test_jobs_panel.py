@@ -8,12 +8,12 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFileDialog
 
-from zapada.app.jobs import JobQueue, JobStatus
-from zapada.errors import ErrorInfo
-from zapada.app.jobs_panel import JobsPanel
-from zapada.app.pipeline_runner import PipelineRunner
 from zapada.app.settings import AppSettings
-from zapada.work import WorkPaths
+from zapada.app.tasks.jobs import JobQueue, JobStatus
+from zapada.app.tasks.jobs_panel import JobsPanel
+from zapada.app.tasks.pipeline_runner import PipelineRunner
+from zapada.errors import ErrorInfo
+from zapada.works.work import WorkPaths
 
 
 def escribir(path, texto="x", mtime=None):
@@ -261,11 +261,11 @@ def test_mostrar_el_progreso_de_la_importacion_solo_con_un_fetch_activo(panel, o
 def test_la_biblioteca_repinta_solo_cuando_cambia_el_pixel(qtbot):
     from pathlib import Path
 
-    from zapada.app.library_view import LibraryModel
+    from zapada.app.library.library_view import LibraryModel
     modelo = LibraryModel()
     cambios = []
     modelo.dataChanged.connect(lambda first, _last: cambios.append(first.row()))
-    from zapada import library
+    from zapada.works import library
     raiz = Path("/obras/a")
     modelo.set_entries([library.WorkEntry(raiz, "A", False, 10.0, "")])
     modelo.set_activity({raiz: 0.5})

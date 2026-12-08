@@ -2,6 +2,7 @@
 los tiempos fuertes marcados en la app o el seguimiento de pulsos, en ese orden de prioridad."""
 from __future__ import annotations
 
+import itertools
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -9,12 +10,10 @@ from statistics import median
 
 import numpy as np
 
-from zapada.errors import CodedError
-
 from omr_tools.align import Alignment, map_score_to_time
 from omr_tools.grid import beat_position, fit_beats_to_notes, measure_lengths, measure_starts
 from omr_tools.score_reference import ScoreReference
-import itertools
+from zapada.errors import CodedError
 
 SOURCE_ALIGNMENT = "alignment"
 SOURCE_ALIGNMENT_DOWNBEATS = "alignment+downbeats"

@@ -14,20 +14,23 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from mix_player_double import FakeMixPlayer
 from PySide6.QtCore import QPoint, QSettings, Qt
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QComboBox, QWidget
-
-from mix_player_double import FakeMixPlayer
 from video_work import make_video_work
-from zapada.app import main_window, theme, work_loader, work_view as work_view_module
+
+from zapada.app import main_window
 from zapada.app.i18n import install_language
-from zapada.app.jobs import JobStatus
 from zapada.app.settings import AppSettings
-from zapada.app.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
-from zapada.app.work_view import WorkView
-from zapada.video_export import build_arguments
+from zapada.app.tasks.jobs import JobStatus
+from zapada.app.ui import theme
+from zapada.app.work import work_actions, work_loader
+from zapada.app.work import work_view as work_view_module
+from zapada.app.work.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
+from zapada.app.work.work_view import WorkView
+from zapada.works.video_export import build_arguments
 
 LEFT = Qt.MouseButton.LeftButton
 STAGE = [{"viewer": "piano", "part": ""}, {"viewer": "tablature", "part": "bass"}]
@@ -52,7 +55,7 @@ def window(qtbot, tmp_path, monkeypatch):
     monkeypatch.setattr(main_window, "WorkView",
                         functools.partial(WorkView, mix_player_factory=lambda parent: FakeMixPlayer(parent)))
     # El trabajo corre de verdad, con libx264 y 2 procesos de dibujo: la prueba no toma la GPU compartida.
-    monkeypatch.setattr(work_view_module, "export_arguments",
+    monkeypatch.setattr(work_actions, "export_arguments",
                         lambda request: build_arguments(replace(request, encoder="libx264", workers=2)))
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     window = main_window.MainWindow(settings)

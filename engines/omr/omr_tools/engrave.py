@@ -5,8 +5,8 @@ import os
 import subprocess
 from pathlib import Path
 
-from zapada import locations
 from zapada.errors import CodedError
+from zapada.runtime import locations
 
 MUSESCORE_PROGRAM = "MuseScore4.AppImage"
 ENGRAVE_TIMEOUT_SECONDS = 900

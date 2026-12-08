@@ -5,9 +5,10 @@ from __future__ import annotations
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QMessageBox
 
-from zapada.app import jobs, main_window
-from zapada.app.jobs import JobStatus
+from zapada.app import main_window
 from zapada.app.settings import AppSettings
+from zapada.app.tasks import jobs
+from zapada.app.tasks.jobs import JobStatus
 
 
 def test_a_job_that_fails_to_start_leaves_no_active_job_and_closing_never_asks(qtbot, tmp_path, monkeypatch):
