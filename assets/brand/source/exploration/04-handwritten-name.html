@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Zapada Studio · Zapada a mano</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat+Brush&family=Kalam&family=Gochi+Hand&family=Sedgwick+Ave+Display&family=Knewave&family=Mansalva&family=Kaushan+Script&family=Yellowtail&family=Covered+By+Your+Grace&family=Rock+Salt&family=Nanum+Brush+Script&family=Reenie+Beanie&family=Just+Another+Hand&family=Gloria+Hallelujah&family=Rubik+Scribble&family=Outfit:wght@400&family=Lexend:wght@400&family=Plus+Jakarta+Sans:wght@400&family=Space+Grotesk:wght@400&family=Manrope:wght@500&family=JetBrains+Mono:wght@400&display=block">
+<style>
+:root{--sf:'Inter Display';--sw:400}
+body{margin:0;background:#0e1014;color:#e8eaef;font:15px/1.55 Inter,system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:44px 24px 80px}
+h1{font:700 34px/1.1 "Inter Display",Inter,sans-serif;margin:0 0 8px;letter-spacing:-.02em}
+.lead{color:#b8c0d4;max-width:860px;margin:0 0 20px}
+.ctl{position:sticky;top:0;z-index:5;background:#0e1014ee;backdrop-filter:blur(8px);border-bottom:1px solid #232733;margin:0 -24px 24px;padding:12px 24px;display:flex;gap:10px 26px;flex-wrap:wrap;align-items:center}
+.ctl label{display:flex;align-items:center;gap:8px;font-size:14px;color:#b8c0d4}
+.ctl select{background:#1c2029;color:#e8eaef;border:1px solid #2a2f3a;border-radius:8px;padding:5px 8px;font:14px Inter}
+.ctl input[type=range]{width:130px;accent-color:#f5a524} .ctl output{min-width:38px;color:#e8eaef;font-variant-numeric:tabular-nums}
+.seg{display:flex;background:#1c2029;border-radius:99px;padding:3px} .seg button{all:unset;cursor:pointer;font-size:13px;padding:4px 12px;border-radius:99px;color:#b8c0d4} .seg button.on{background:#f5a524;color:#1c1405}
+.code{margin-left:auto;font-size:13px;color:#f5a524}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:20px}
+.card{background:#161920;border:1px solid #232733;border-radius:18px;padding:22px}
+.head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+h2{font:600 18px "Inter Display",Inter;margin:0} .head span{color:#8b95a8;font-size:13px}
+.lk{display:flex;align-items:center;gap:16px;padding:18px 22px;border-radius:14px;margin-bottom:8px;min-height:62px}
+.lk.mini{min-height:0;padding:10px 16px;gap:9px;margin:0}
+.dark{background:#0e1014} .light{background:#f3f4f7;color:#14161a}
+.ic{display:inline-flex;line-height:0;flex:none}
+.wm{display:flex;align-items:baseline;gap:.32em;white-space:nowrap;line-height:1}
+.z{font-size:calc(36px*var(--k));font-weight:400}
+.s{font-family:var(--sf);font-weight:var(--sw);font-size:28px;letter-spacing:-.01em}
+.wm.sm .z{font-size:calc(17px*var(--k))} .wm.sm .s{font-size:13px}
+body.amber .z{color:#f5a524}
+body.caps .s{text-transform:uppercase;letter-spacing:.32em;font-size:15px} body.caps .wm.sm .s{font-size:8px}
+body.stack .wm{flex-direction:column;align-items:flex-start;gap:4px}
+body.stack .s{text-transform:uppercase;letter-spacing:.55em;font-size:12px;margin-left:.15em} body.stack .wm.sm .s{font-size:6.5px;letter-spacing:.45em}
+.note{color:#6c7380;font-size:13px;margin-top:28px;max-width:900px}
+</style></head><body><main>
+<h1>Zapada Studio · Zapada a mano</h1>
+<p class="lead">"Zapada" con trazo humano, lo que se improvisa: sacar una parte y tocar lo que quieras. "Studio" ordenado, lo estructurado: la transcripción, la partitura, el análisis. 16 letras manuscritas para Zapada; arriba elegís la fuente de Studio, cómo se acomodan, el color y la redondez del ícono. Decime el número y lo que marca la barra a la derecha.</p>
+<div class="ctl">
+<label>Studio <select id="sf"><option value="Inter Display|400">Inter Display</option><option value="Outfit|400">Outfit</option><option value="Lexend|400">Lexend</option><option value="Plus Jakarta Sans|400">Plus Jakarta Sans</option><option value="Space Grotesk|400">Space Grotesk</option><option value="Manrope|500">Manrope</option><option value="JetBrains Mono|400">JetBrains Mono</option></select></label>
+<div class="seg" id="lay"><button data-v="" class="on">En línea</button><button data-v="caps">Línea en mayúsculas</button><button data-v="stack">Apilado</button></div>
+<div class="seg" id="col"><button data-v="" class="on">Zapada blanca</button><button data-v="amber">Zapada ámbar</button></div>
+<label>Notas <input id="rn" type="range" min="0" max="100" value="78"><output id="on"></output></label>
+<label>Fondo <input id="rb" type="range" min="0" max="64" value="28"><output id="ob"></output></label>
+<span class="code" id="code"></span>
+</div>
+<div class="grid"><section class="card"><div class="head"><h2>1 · Permanent Marker</h2><span>Fibrón grueso, como escrito en la cinta de una consola.</span></div>
+<div class="lk dark"><span class="ic" data-s="54" data-b="1"></span><span class="wm"><span class="z" style="font-family:'Permanent Marker';--k:1.0">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk light"><span class="ic" data-s="54" data-b="0"></span><span class="wm"><span class="z" style="font-family:'Permanent Marker';--k:1.0">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk mini dark"><span class="ic" data-s="22" data-b="0"></span><span class="wm sm"><span class="z" style="font-family:'Permanent Marker';--k:1.0">Zapada</span><span class="s">Studio</span></span></div></section><section class="card"><div class="head"><h2>2 · Caveat Brush</h2><span>Pincel rápido, suelto y legible.</span></div>
+<div class="lk dark"><span class="ic" data-s="54" data-b="1"></span><span class="wm"><span class="z" style="font-family:'Caveat Brush';--k:1.25">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk light"><span class="ic" data-s="54" data-b="0"></span><span class="wm"><span class="z" style="font-family:'Caveat Brush';--k:1.25">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk mini dark"><span class="ic" data-s="22" data-b="0"></span><span class="wm sm"><span class="z" style="font-family:'Caveat Brush';--k:1.25">Zapada</span><span class="s">Studio</span></span></div></section><section class="card"><div class="head"><h2>3 · Kalam</h2><span>Lapicera, prolija pero humana.</span></div>
+<div class="lk dark"><span class="ic" data-s="54" data-b="1"></span><span class="wm"><span class="z" style="font-family:'Kalam';--k:1.05">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk light"><span class="ic" data-s="54" data-b="0"></span><span class="wm"><span class="z" style="font-family:'Kalam';--k:1.05">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk mini dark"><span class="ic" data-s="22" data-b="0"></span><span class="wm sm"><span class="z" style="font-family:'Kalam';--k:1.05">Zapada</span><span class="s">Studio</span></span></div></section><section class="card"><div class="head"><h2>4 · Gochi Hand</h2><span>Marcador escolar, relajada.</span></div>
+<div class="lk dark"><span class="ic" data-s="54" data-b="1"></span><span class="wm"><span class="z" style="font-family:'Gochi Hand';--k:1.15">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk light"><span class="ic" data-s="54" data-b="0"></span><span class="wm"><span class="z" style="font-family:'Gochi Hand';--k:1.15">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk mini dark"><span class="ic" data-s="22" data-b="0"></span><span class="wm sm"><span class="z" style="font-family:'Gochi Hand';--k:1.15">Zapada</span><span class="s">Studio</span></span></div></section><section class="card"><div class="head"><h2>5 · Sedgwick Ave Display</h2><span>Trazo de grafiti, con mucha onda.</span></div>
+<div class="lk dark"><span class="ic" data-s="54" data-b="1"></span><span class="wm"><span class="z" style="font-family:'Sedgwick Ave Display';--k:1.15">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk light"><span class="ic" data-s="54" data-b="0"></span><span class="wm"><span class="z" style="font-family:'Sedgwick Ave Display';--k:1.15">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk mini dark"><span class="ic" data-s="22" data-b="0"></span><span class="wm sm"><span class="z" style="font-family:'Sedgwick Ave Display';--k:1.15">Zapada</span><span class="s">Studio</span></span></div></section><section class="card"><div class="head"><h2>6 · Knewave</h2><span>Pincel gordo con movimiento, muy enérgica.</span></div>
+<div class="lk dark"><span class="ic" data-s="54" data-b="1"></span><span class="wm"><span class="z" style="font-family:'Knewave';--k:0.95">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk light"><span class="ic" data-s="54" data-b="0"></span><span class="wm"><span class="z" style="font-family:'Knewave';--k:0.95">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk mini dark"><span class="ic" data-s="22" data-b="0"></span><span class="wm sm"><span class="z" style="font-family:'Knewave';--k:0.95">Zapada</span><span class="s">Studio</span></span></div></section><section class="card"><div class="head"><h2>7 · Mansalva</h2><span>Pincel seco, irregular, artesanal.</span></div>
+<div class="lk dark"><span class="ic" data-s="54" data-b="1"></span><span class="wm"><span class="z" style="font-family:'Mansalva';--k:1.15">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk light"><span class="ic" data-s="54" data-b="0"></span><span class="wm"><span class="z" style="font-family:'Mansalva';--k:1.15">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk mini dark"><span class="ic" data-s="22" data-b="0"></span><span class="wm sm"><span class="z" style="font-family:'Mansalva';--k:1.15">Zapada</span><span class="s">Studio</span></span></div></section><section class="card"><div class="head"><h2>8 · Kaushan Script</h2><span>Caligrafía con pincel, ligada y con ritmo.</span></div>
+<div class="lk dark"><span class="ic" data-s="54" data-b="1"></span><span class="wm"><span class="z" style="font-family:'Kaushan Script';--k:1.0">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk light"><span class="ic" data-s="54" data-b="0"></span><span class="wm"><span class="z" style="font-family:'Kaushan Script';--k:1.0">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk mini dark"><span class="ic" data-s="22" data-b="0"></span><span class="wm sm"><span class="z" style="font-family:'Kaushan Script';--k:1.0">Zapada</span><span class="s">Studio</span></span></div></section><section class="card"><div class="head"><h2>9 · Yellowtail</h2><span>Cursiva fluida, estilo firma retro.</span></div>
+<div class="lk dark"><span class="ic" data-s="54" data-b="1"></span><span class="wm"><span class="z" style="font-family:'Yellowtail';--k:1.15">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk light"><span class="ic" data-s="54" data-b="0"></span><span class="wm"><span class="z" style="font-family:'Yellowtail';--k:1.15">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk mini dark"><span class="ic" data-s="22" data-b="0"></span><span class="wm sm"><span class="z" style="font-family:'Yellowtail';--k:1.15">Zapada</span><span class="s">Studio</span></span></div></section><section class="card"><div class="head"><h2>10 · Covered By Your Grace</h2><span>Birome apurada, anotación al margen.</span></div>
+<div class="lk dark"><span class="ic" data-s="54" data-b="1"></span><span class="wm"><span class="z" style="font-family:'Covered By Your Grace';--k:1.25">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk light"><span class="ic" data-s="54" data-b="0"></span><span class="wm"><span class="z" style="font-family:'Covered By Your Grace';--k:1.25">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk mini dark"><span class="ic" data-s="22" data-b="0"></span><span class="wm sm"><span class="z" style="font-family:'Covered By Your Grace';--k:1.25">Zapada</span><span class="s">Studio</span></span></div></section><section class="card"><div class="head"><h2>11 · Rock Salt</h2><span>Marcador gastado, rockera y sucia.</span></div>
+<div class="lk dark"><span class="ic" data-s="54" data-b="1"></span><span class="wm"><span class="z" style="font-family:'Rock Salt';--k:0.78">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk light"><span class="ic" data-s="54" data-b="0"></span><span class="wm"><span class="z" style="font-family:'Rock Salt';--k:0.78">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk mini dark"><span class="ic" data-s="22" data-b="0"></span><span class="wm sm"><span class="z" style="font-family:'Rock Salt';--k:0.78">Zapada</span><span class="s">Studio</span></span></div></section><section class="card"><div class="head"><h2>12 · Nanum Brush Script</h2><span>Pincel fino, como un apunte en la partitura.</span></div>
+<div class="lk dark"><span class="ic" data-s="54" data-b="1"></span><span class="wm"><span class="z" style="font-family:'Nanum Brush Script';--k:1.55">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk light"><span class="ic" data-s="54" data-b="0"></span><span class="wm"><span class="z" style="font-family:'Nanum Brush Script';--k:1.55">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk mini dark"><span class="ic" data-s="22" data-b="0"></span><span class="wm sm"><span class="z" style="font-family:'Nanum Brush Script';--k:1.55">Zapada</span><span class="s">Studio</span></span></div></section><section class="card"><div class="head"><h2>13 · Reenie Beanie</h2><span>Birome desprolija, muy de cuaderno.</span></div>
+<div class="lk dark"><span class="ic" data-s="54" data-b="1"></span><span class="wm"><span class="z" style="font-family:'Reenie Beanie';--k:1.55">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk light"><span class="ic" data-s="54" data-b="0"></span><span class="wm"><span class="z" style="font-family:'Reenie Beanie';--k:1.55">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk mini dark"><span class="ic" data-s="22" data-b="0"></span><span class="wm sm"><span class="z" style="font-family:'Reenie Beanie';--k:1.55">Zapada</span><span class="s">Studio</span></span></div></section><section class="card"><div class="head"><h2>14 · Just Another Hand</h2><span>Letra alta y angosta, nota rápida.</span></div>
+<div class="lk dark"><span class="ic" data-s="54" data-b="1"></span><span class="wm"><span class="z" style="font-family:'Just Another Hand';--k:1.55">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk light"><span class="ic" data-s="54" data-b="0"></span><span class="wm"><span class="z" style="font-family:'Just Another Hand';--k:1.55">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk mini dark"><span class="ic" data-s="22" data-b="0"></span><span class="wm sm"><span class="z" style="font-family:'Just Another Hand';--k:1.55">Zapada</span><span class="s">Studio</span></span></div></section><section class="card"><div class="head"><h2>15 · Gloria Hallelujah</h2><span>Cómic manuscrito, juguetona.</span></div>
+<div class="lk dark"><span class="ic" data-s="54" data-b="1"></span><span class="wm"><span class="z" style="font-family:'Gloria Hallelujah';--k:0.92">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk light"><span class="ic" data-s="54" data-b="0"></span><span class="wm"><span class="z" style="font-family:'Gloria Hallelujah';--k:0.92">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk mini dark"><span class="ic" data-s="22" data-b="0"></span><span class="wm sm"><span class="z" style="font-family:'Gloria Hallelujah';--k:0.92">Zapada</span><span class="s">Studio</span></span></div></section><section class="card"><div class="head"><h2>16 · Rubik Scribble</h2><span>Letra de palo rellena a garabatos.</span></div>
+<div class="lk dark"><span class="ic" data-s="54" data-b="1"></span><span class="wm"><span class="z" style="font-family:'Rubik Scribble';--k:0.95">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk light"><span class="ic" data-s="54" data-b="0"></span><span class="wm"><span class="z" style="font-family:'Rubik Scribble';--k:0.95">Zapada</span><span class="s">Studio</span></span></div>
+<div class="lk mini dark"><span class="ic" data-s="22" data-b="0"></span><span class="wm sm"><span class="z" style="font-family:'Rubik Scribble';--k:0.95">Zapada</span><span class="s">Studio</span></span></div></section></div>
+<p class="note">Esto marca la dirección. Para la versión final conviene que "Zapada" sea un trazo dibujado una sola vez (a mano tuya o calcado de la fuente elegida y retocado), así el logo no se parece a ninguna fuente de catálogo; "Studio" queda en la fuente elegida, pasada a curvas.</p>
+</main>
+<script>
+const S=[[26,26,76,16,'#f5a524'],[72,47,30,10,'#38bdf8'],[49,59,30,10,'#38bdf8'],[26,71,30,10,'#38bdf8'],[26,86,76,16,'#f5a524']];
+const st={n:78,b:28,f:'Inter Display',lay:'',col:''};
+const svg=(s,bare)=>{const g=S.map(([x,y,w,h,c])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${(st.n/100*h/2).toFixed(2)}" fill="${c}"/>`).join('');
+ return bare?`<svg viewBox="16 16 96 96" width="${s}" height="${s}">${g}</svg>`:`<svg viewBox="0 0 128 128" width="${s}" height="${s}"><rect width="128" height="128" rx="${st.b}" fill="#0e1014"/>${g}</svg>`;};
+const names={'':'en línea',caps:'línea en mayúsculas',stack:'apilado'};
+function draw(){document.querySelectorAll('.ic').forEach(e=>e.innerHTML=svg(+e.dataset.s,e.dataset.b==='1'));
+ on.textContent=st.n+'%';ob.textContent=st.b;document.body.className=[st.lay,st.col].join(' ');
+ code.textContent=`Studio ${st.f} · ${names[st.lay]} · ${st.col?'ámbar':'blanca'} · notas ${st.n}% · fondo ${st.b}`;}
+sf.onchange=()=>{const [f,w]=sf.value.split('|');st.f=f;document.documentElement.style.setProperty('--sf',`'${f}'`);document.documentElement.style.setProperty('--sw',w);draw()};
+const seg=(id,key)=>document.getElementById(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;st[key]=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
+seg('lay','lay');seg('col','col');
+rn.oninput=()=>{st.n=+rn.value;draw()};rb.oninput=()=>{st.b=+rb.value;draw()};
+draw();
+</script></body></html>

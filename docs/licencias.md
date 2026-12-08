@@ -185,6 +185,7 @@ sus autores.
 | Black and Blue Basses, Shinyguitar, Caveman Cosmonaut (Karoryfer Samples) | CC0-1.0 | `LICENSE` de cada repo de sfzinstruments/karoryfer.* |
 | Double bass (dsmolken) | CC0-1.0 | `LICENSE` de sfzinstruments/dsmolken.double-bass |
 | Inter (Rasmus Andersson) | OFL-1.1 | API de GitHub de rsms/inter (fuente del sistema, no viene en el repo) |
+| Caveat Brush (Pablo Impallari) | OFL-1.1 | `OFL.txt` de google/fonts (`ofl/caveatbrush`), copiado junto a la fuente en `assets/brand/source/fonts/`. Sus contornos forman la palabra "Zapada" y las 2 notas naranjas del logo |
 | Phosphor Icons (vía QtAwesome) | MIT | README de QtAwesome; API de GitHub de phosphor-icons/core |
 | Íconos de instrumentos de Zapada Studio | GPL-3.0-or-later | dibujados para Zapada Studio (`assets/instruments/README.md`) |
 | Omar Caccia, disposición del bandoneón de 142 voces | CC-BY-4.0 | el PDF: "Bandoneon 142 Keyboards Layout © by Omar Caccia is licensed under CC BY 4.0" |

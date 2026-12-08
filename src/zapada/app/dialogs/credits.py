@@ -221,6 +221,7 @@ CREDITS: tuple[Credit, ...] = (
     Credit("Double bass (dsmolken)", "https://github.com/sfzinstruments/dsmolken.double-bass", "CC0-1.0",
            SECTION_SOUNDS, note=QT_TRANSLATE_NOOP("Credits", "Double bass")),
     Credit("Inter (Rasmus Andersson)", "https://rsms.me/inter/", "OFL-1.1", SECTION_SOUNDS),
+    Credit("Caveat Brush (Pablo Impallari)", "https://fonts.google.com/specimen/Caveat+Brush", "OFL-1.1", SECTION_SOUNDS),
     Credit("Phosphor Icons", "https://phosphoricons.com", "MIT", SECTION_SOUNDS),
     Credit("Zapada Studio instrument icons", REPOSITORY_URL, "GPL-3.0-or-later", SECTION_SOUNDS,
            note=QT_TRANSLATE_NOOP("Credits", "Drawn for Zapada Studio")),

@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Zapada Studio · trazos de la Z de Caveat Brush</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&display=block">
+<style>
+body{margin:0;background:#0e1014;color:#e8eaef;font:15px/1.55 Inter,system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:44px 24px 80px}
+h1{font:700 34px/1.1 "Inter Display",Inter,sans-serif;margin:0 0 8px;letter-spacing:-.02em}
+.lead{color:#b8c0d4;max-width:880px;margin:0 0 20px}
+.ref{display:flex;gap:28px;align-items:center;background:#161920;border:1px solid #232733;border-radius:18px;padding:18px 26px;margin-bottom:22px}
+.ref .big{font-family:'Caveat Brush';font-size:120px;line-height:1;color:#f5a524}.ref p{color:#8b95a8;font-size:13px;margin:0;max-width:560px}
+.ctl{position:sticky;top:0;z-index:5;background:#0e1014ee;backdrop-filter:blur(8px);border-bottom:1px solid #232733;margin:0 -24px 24px;padding:12px 24px;display:flex;gap:10px 26px;flex-wrap:wrap;align-items:center}
+.ctl label{display:flex;align-items:center;gap:8px;font-size:14px;color:#b8c0d4}
+.ctl input[type=range]{width:150px;accent-color:#f5a524}.ctl output{min-width:44px;color:#e8eaef;font-variant-numeric:tabular-nums}
+.seg{display:flex;background:#1c2029;border-radius:99px;padding:3px}.seg button{all:unset;cursor:pointer;font-size:13px;padding:4px 12px;border-radius:99px;color:#b8c0d4}.seg button.on{background:#f5a524;color:#1c1405}
+.btn{all:unset;cursor:pointer;font-size:13px;padding:5px 14px;border-radius:99px;background:#1c2029;color:#e8eaef}.btn:hover{background:#2a2f3a}
+.code{margin-left:auto;font-size:13px;color:#f5a524}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:20px}
+.card{background:#161920;border:1px solid #232733;border-radius:18px;padding:22px}
+.head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+h2{font:600 18px "Inter Display",Inter;margin:0}.head span{color:#8b95a8;font-size:13px}
+.top{display:flex;gap:20px;align-items:center;margin-bottom:10px}
+.sizes{display:flex;align-items:flex-end;gap:14px;padding:12px 16px;border-radius:12px;margin-bottom:8px}
+.lk{display:flex;align-items:center;gap:16px;padding:16px 22px;border-radius:14px;margin-bottom:8px}
+.lk.mini{padding:9px 16px;gap:9px;margin:0}
+.dark{background:#0e1014}.light{background:#f3f4f7;color:#14161a}
+.ic{display:inline-flex;line-height:0;flex:none}
+.wm{display:flex;align-items:baseline;gap:.32em;white-space:nowrap;line-height:1}
+.z{font-family:'Caveat Brush';font-size:45px}.s{font-family:'Inter Display';font-weight:400;font-size:28px;letter-spacing:-.01em}
+.wm.sm .z{font-size:21px}.wm.sm .s{font-size:13px}
+.note{color:#6c7380;font-size:13px;margin-top:28px;max-width:900px}
+</style></head><body><main>
+<h1>Zapada Studio · trazos de la Z de la letra</h1>
+<p class="lead">Ahora los trazos naranjas salen de la propia Caveat Brush, la letra de "Zapada": en las 4 primeras son literalmente sus trazos (la Z, el signo igual, el guion largo), y la 6 los imita con un generador, así quedan como dibujo propio. Las celestes pueden quedar prolijas o ser guiones de la misma letra.</p>
+<div class="ref"><span class="big">Z = —</span><p>La referencia: borde facetado con tramos rectos (no ondulado), arranque redondo y cargado a la izquierda, final más fino y cortado a la derecha, y los trazos suben apenas hacia la derecha.</p></div>
+<div class="ctl">
+<div class="seg" id="blue"><button data-v="0" class="on">Celestes prolijas</button><button data-v="1">Celestes con guiones de la letra</button></div>
+<label>Intensidad (6) <input id="amp" type="range" min="0" max="250" value="100"><output id="oa"></output></label>
+<button class="btn" id="roll">Otra tirada (6)</button>
+<span class="code" id="code"></span>
+</div>
+<div class="grid" id="grid"></div>
+<p class="note">Para la versión final, las variantes 2 a 5 llevan los contornos de Caveat Brush pasados a curvas (su licencia OFL permite usarlos en un logo); la 6 es un trazado propio y no depende de la fuente.</p>
+</main>
+<script>
+const AMB='#f5a524',SKY='#38bdf8',BG='#0e1014',FS=600,FONT='Caveat Brush';
+const st={blue:0,amp:100,seed:3};
+const M={};
+// mide la tinta real de un caracter dibujándolo en un canvas: caja y ancho por fila, relativo al origen del texto
+function measure(ch){const c=document.createElement('canvas');c.width=1400;c.height=1100;const g=c.getContext('2d');g.font=`${FS}px "${FONT}"`;g.fillStyle='#000';const ox=300,oy=800;g.fillText(ch,ox,oy);
+ const d=g.getImageData(0,0,c.width,c.height).data,rows=[];let x0=1e9,y0=1e9,x1=-1,y1=-1;
+ for(let y=0;y<c.height;y++){let mn=1e9,mx=-1,n=0;for(let x=0;x<c.width;x++){if(d[(y*c.width+x)*4+3]>110){n++;if(x<mn)mn=x;if(x>mx)mx=x;}}
+  rows.push({n,mn:mn-ox,mx:mx-ox});if(n){y0=Math.min(y0,y);y1=y;x0=Math.min(x0,mn);x1=Math.max(x1,mx);}}
+ return {x0:x0-ox,x1:x1-ox+1,y0:y0-oy,y1:y1-oy+1,rows,oy};}
+function region(m,ya,yb){let x0=1e9,x1=-1e9;for(let y=ya;y<yb;y++){const r=m.rows[y+m.oy];if(r&&r.n){x0=Math.min(x0,r.mn);x1=Math.max(x1,r.mx+1);}}return {x0,x1,y0:ya,y1:yb};}
+function bands(){const z=M.Z,W=z.x1-z.x0,row=y=>z.rows[y+z.oy],mid=Math.round((z.y0+z.y1)/2);
+ // trazo de arriba: filas que todavía tocan el lado izquierdo; trazo de abajo: filas que tocan el lado derecho
+ let a=z.y0;for(let y=z.y0;y<mid;y++){const r=row(y);if(r.n&&r.mn<z.x0+W*.35)a=y+1;}
+ let b=z.y1;for(let y=z.y1-1;y>mid;y--){const r=row(y);if(r.n&&r.mx>z.x1-W*.35)b=y;}
+ M.cutTop=a;M.cutBot=b;
+ const e=M['='];let y=e.y0;while(e.rows[y+e.oy].n)y++;let y2=y;while(!e.rows[y2+e.oy].n)y2++;M.eqGap=[y,y2];}
+let uid=0;
+// dibuja una porción (ya..yb) del caracter ajustada al rectángulo destino
+function piece(ch,ya,yb,t,color,flip){const m=M[ch],r=region(m,ya,yb),sx=t.w/(r.x1-r.x0),sy=t.h/(r.y1-r.y0),id='k'+(++uid);
+ let tr=`translate(${(t.x-r.x0*sx).toFixed(3)} ${(t.y-r.y0*sy).toFixed(3)}) scale(${sx.toFixed(5)} ${sy.toFixed(5)})`;
+ if(flip)tr=`translate(${(2*t.x+t.w).toFixed(2)} 0) scale(-1 1) `+tr;
+ return `<clipPath id="${id}"><rect x="${r.x0-5}" y="${ya}" width="${r.x1-r.x0+10}" height="${yb-ya}"/></clipPath><g transform="${tr}"><text font-family="${FONT}" font-size="${FS}" fill="${color}" clip-path="url(#${id})">${ch}</text></g>`;}
+const TOP={x:26,y:26,w:76,h:17},BOT={x:26,y:85,w:76,h:17},BL=[{x:72,y:47,w:30,h:10},{x:49,y:59,w:30,h:10},{x:26,y:71,w:30,h:10}];
+const pill=(t,c)=>`<rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" rx="${t.h/2}" fill="${c}"/>`;
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// trazo facetado al estilo Caveat: tramos rectos, arranque redondo y cargado, final angosto y cortado, sube hacia la derecha
+function caveatStroke(t,A,r,rise){const n=9,top=[],bot=[];
+ for(let i=0;i<=n;i++){const u=i/n,x=t.x+t.h*.35+u*(t.w-t.h*.55),cy=t.y+t.h/2-rise*A*(u-.5)+(r()-.5)*A*1.2,th=t.h*(1.08-.3*u)*(1+(r()-.5)*.12*A);
+  top.push([x+(r()-.5)*A*2,cy-th/2+(r()-.5)*A*1.1]);bot.push([x+(r()-.5)*A*2,cy+th/2+(r()-.5)*A*1.1]);}
+ const s=top[0],sb=bot[0],rad=(sb[1]-s[1])/2,cx=s[0],cy=(s[1]+sb[1])/2,cap=[];
+ for(let k=1;k<6;k++){const a=-Math.PI/2-k*Math.PI/6;cap.push([cx+Math.cos(a)*rad*(1+(r()-.5)*.2*A),cy+Math.sin(a)*rad*(1+(r()-.5)*.2*A)]);}
+ const e=top[n],eb=bot[n],ch=(eb[1]-e[1])*.28;
+ const pts=[...top.slice(0,n),[e[0]-ch*.3,e[1]],[e[0]+ch*.8,e[1]+ch],[eb[0]+ch*.6,eb[1]-ch*.7],[eb[0]-ch*.4,eb[1]],...bot.slice(0,n).reverse(),...cap.reverse().map(p=>p)];
+ return `<path d="M${pts.map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join('L')}Z" fill="${AMB}" stroke="${AMB}" stroke-width=".6" stroke-linejoin="round"/>`;}
+function blues(){return st.blue?BL.map((t,i)=>piece('-',M['-'].y0,M['-'].y1,t,SKY,i===1)).join(''):BL.map(t=>pill(t,SKY)).join('');}
+const V=[
+ {name:'Prolija',desc:'la de referencia',draw:()=>pill({x:26,y:26,w:76,h:16},AMB)+pill({x:26,y:86,w:76,h:16},AMB)+blues()},
+ {name:'Los trazos de la Z',desc:'el trazo de arriba y el de abajo son los de la Z de Zapada, recortados',draw:()=>piece('Z',M.Z.y0,M.cutTop,TOP,AMB)+piece('Z',M.cutBot,M.Z.y1,BOT,AMB)+blues()},
+ {name:'La Z entera',desc:'la Z de la letra tal cual, con la diagonal en celeste',draw:()=>{const z=M.Z,s=78/(z.y1-z.y0),w=(z.x1-z.x0)*s,tx=64-w/2-z.x0*s,ty=25-z.y0*s,
+   c=(ya,yb,col)=>{const id='k'+(++uid);return `<clipPath id="${id}"><rect x="${z.x0-10}" y="${ya}" width="${z.x1-z.x0+20}" height="${yb-ya}"/></clipPath><text font-family="${FONT}" font-size="${FS}" fill="${col}" clip-path="url(#${id})">Z</text>`;};
+   return `<g transform="translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${s.toFixed(5)})">${c(z.y0-2,M.cutTop,AMB)}${c(M.cutTop,M.cutBot,SKY)}${c(M.cutBot,z.y1+2,AMB)}</g>`;}},
+ {name:'Signo igual',desc:'las 2 rayas del = de la letra, separadas',draw:()=>{const e=M['='];return piece('=',e.y0,M.eqGap[0],TOP,AMB)+piece('=',M.eqGap[1],e.y1,BOT,AMB)+blues();}},
+ {name:'Guion largo',desc:'el guion largo de la letra, el de abajo espejado',draw:()=>{const e=M['—'];return piece('—',e.y0,e.y1,TOP,AMB)+piece('—',e.y0,e.y1,BOT,AMB,true)+blues();}},
+ {name:'Al estilo Caveat',desc:'trazo propio que imita la letra: facetado, arranque redondo, final cortado',draw:(r)=>caveatStroke(TOP,st.amp/100,r,3)+caveatStroke(BOT,st.amp/100,r,4)+blues()},
+];
+const tile=(i,s)=>`<svg viewBox="0 0 128 128" width="${s}" height="${s}"><rect width="128" height="128" rx="64" fill="${BG}"/>${V[i].draw(rng(st.seed*977+i))}</svg>`;
+const bare=(i,s)=>`<svg viewBox="16 16 96 96" width="${s}" height="${s}" overflow="visible">${V[i].draw(rng(st.seed*977+i))}</svg>`;
+const wm=sm=>`<span class="wm${sm?' sm':''}"><span class="z">Zapada</span><span class="s">Studio</span></span>`;
+function draw(){grid.innerHTML=V.map((v,i)=>{const sz=[16,24,32,48,64].map(s=>tile(i,s)).join('');
+  return `<section class="card"><div class="head"><h2>${i+1} · ${v.name}</h2><span>${v.desc}</span></div>
+  <div class="top"><span class="ic">${tile(i,170)}</span><div style="flex:1"><div class="sizes dark">${sz}</div><div class="sizes light">${sz}</div></div></div>
+  <div class="lk dark"><span class="ic">${bare(i,56)}</span>${wm()}</div>
+  <div class="lk light"><span class="ic">${tile(i,56)}</span>${wm()}</div>
+  <div class="lk mini dark"><span class="ic">${tile(i,22)}</span>${wm(1)}</div></section>`;}).join('');
+ oa.textContent=st.amp+'%';code.textContent=`celestes ${st.blue?'con guiones':'prolijas'} · intensidad ${st.amp}% · tirada ${st.seed}`;}
+amp.oninput=()=>{st.amp=+amp.value;draw()};roll.onclick=()=>{st.seed++;draw()};
+document.getElementById('blue').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.blue=+b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
+document.fonts.load(`${FS}px "${FONT}"`,'Z=—-').then(()=>{['Z','=','—','-'].forEach(c=>M[c]=measure(c));bands();draw();});
+</script></body></html>
