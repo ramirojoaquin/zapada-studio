@@ -208,3 +208,24 @@ def test_los_tiempos_fuertes_se_leen_de_markers_json(tmp_path):
     assert read_downbeats(tmp_path / "falta.json") == [] and read_downbeats(None) == []
     path.write_text("{")
     assert read_downbeats(path) == []
+
+
+def test_armar_con_tempo_constante_deja_el_cursor_casi_exacto_desde_los_dos_origenes():
+    """Con tempo constante (100 por minuto, empezando a los 3 s) el armado no debe agregar error propio: la cifra de
+    2,85 compases que se midió en el rubato es la de NO armar (una recta sola), no la del armado."""
+    def seconds_of(quarters):
+        return 3.0 + np.asarray(quarters, dtype=float) * 0.6
+
+    def worst_error(clock):
+        starts = seconds_of(MEASURE_QUARTERS)
+        return max(abs(measure_position(clock, MEASURE_QUARTERS, float(seconds))
+                       - float(np.interp(seconds, starts, np.arange(MEASURES))))
+                   for seconds in np.linspace(starts[0], starts[-1], 2000))
+
+    from_downbeats = arm_from_downbeats(MEASURES, list(seconds_of(MEASURE_QUARTERS)))
+    beats = tuple(float(value) for value in seconds_of(np.arange(0, MEASURES * QUARTERS_PER_MEASURE + 1.0)))
+    grid = TempoGrid(beats, tuple((index * QUARTERS_PER_MEASURE, QUARTERS_PER_MEASURE) for index in range(MEASURES)))
+    from_grid = arm_from_grid(MEASURES, grid)
+    assert len(from_downbeats) == MEASURES and len(from_grid) == MEASURES
+    assert worst_error(sync_clock(from_downbeats, MEASURE_QUARTERS)) < 0.05
+    assert worst_error(sync_clock(from_grid, MEASURE_QUARTERS)) < 0.05
