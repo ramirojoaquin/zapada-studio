@@ -216,11 +216,6 @@ def task_heading(stage: str, is_redo: bool) -> str:
     return translate("TaskProgress", "Running: {step}").format(step=stage_label(stage))
 
 
-# Pasos cuyo trabajo conserva el título con que se encoló: la importación lleva el nombre del video y la
-# transcripción de una pista, el de la parte.
-LABELED_STAGES = frozenset({"fetch", "transcribe-track"})
-
-
 def step_label(step: str) -> str:
     """Etiqueta traducida de un paso del protocolo; el de una parte (`bass:transcribe`) lleva la de su paso, y un id
     que la app no conoce se muestra tal cual."""

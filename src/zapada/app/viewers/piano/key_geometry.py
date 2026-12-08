@@ -19,7 +19,6 @@ WHITE_KEY_COUNT = 52
 # Posición del centro de la tecla negra respecto al límite entre sus dos blancas, en anchos de blanca.
 BLACK_OFFSET_FRACTIONS = {1: -0.083, 3: 0.096, 6: -0.141, 8: -0.006, 10: 0.134}
 
-KeyboardMode = Literal["full", "manual"]
 KEYBOARD_MODES: tuple[str, ...] = ("full", "manual")
 
 

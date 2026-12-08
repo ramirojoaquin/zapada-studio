@@ -35,9 +35,6 @@ DEFAULT_TABLATURE_INSTRUMENT = "guitar"
 ONSET_TOLERANCE_SECONDS = 0.03
 SEGMENT_GAP_SECONDS = 0.5
 MAX_SEGMENT_EVENTS = 48
-# En un acorde de más de 3 notas, cada nota prueba solo sus 3 posiciones de traste más bajo (6 notas con 6
-# posiciones cada una serían 46656 combinaciones por evento).
-MAX_CHORD_CANDIDATES = 3
 CROWDED_CHORD_NOTES = 3
 DEFAULT_TAB_WINDOW_SECONDS = 6.0
 MIN_TAB_WINDOW_SECONDS = 2.0

@@ -22,8 +22,6 @@ BAND_LOW_HZ = 50.0
 BAND_HIGH_HZ = 16000.0
 WINDOW_SAMPLES = 8192
 
-STEM_LABELS = {"other": "Otros", "piano": "Piano", "bass": "Bajo"}
-
 FAMILY_NAMES = {
     "keyboard": "Teclados",
     "fretted": "Cuerdas con trastes",
@@ -118,7 +116,6 @@ SEPARATED_COVERS: dict[str, list[str]] = {
     "vocals": ["vocal", "lead-vocal", "back-vocal"],
     "drums": ["drums", "kick", "snare", "hh", "toms"],
 }
-SEPARATED_LABELS = {"bass": "Bajo", "piano": "Piano", "guitar": "Guitarra", "vocals": "Voz", "drums": "Batería"}
 
 # Cabezas cuyo nombre no alcanza para saber qué instrumento es: se pregunta al usuario o queda dudoso.
 AMBIGUOUS: dict[str, dict] = {

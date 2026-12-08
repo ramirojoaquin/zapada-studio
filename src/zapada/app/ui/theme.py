@@ -33,7 +33,6 @@ ACCENT_PRESSED = QColor("#d98c12")
 ACCENT_SOFT = QColor(245, 165, 36, 36)
 ON_ACCENT = QColor("#1c1405")
 SKY = QColor("#38bdf8")
-SKY_SOFT = QColor(56, 189, 248, 40)
 DANGER = QColor("#f87171")
 SUCCESS = QColor("#4ade80")
 VIOLET = QColor("#a78bfa")
@@ -52,7 +51,6 @@ SOURCE_COLORS = {
 COMPARE_SECOND_COLOR = SKY
 DOWNBEAT_COLOR = QColor(167, 139, 250, 190)
 LOOP_FILL = QColor(245, 165, 36, 46)
-SAVED_LOOP_FILL = QColor(74, 222, 128, 40)
 
 # Pistas del mezclador: un color por pista, el mismo en el panel Pistas, Yo toco y el encabezado. Las piezas de la
 # batería van en violetas y los coros en el rosa claro de la voz.

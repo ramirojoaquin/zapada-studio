@@ -59,7 +59,6 @@ VIDEO_FORMAT = "bestvideo[vcodec^=avc1][height<=1080]/bestvideo[height<=1080]/be
 AUDIO_FORMAT = "bestaudio[acodec=opus]/bestaudio"
 # Original de una obra de solo audio sacada de un archivo de video: su pista de audio, sin recodificar.
 AUDIO_TRACK_ORIGINAL = "original.mka"
-STREAMS = ("video", "audio")
 
 # Grupos de pasos: la interfaz muestra cada grupo como una fila y deja los pasos para desplegar (docs/formats.md).
 GROUP_DOWNLOAD = "download"
