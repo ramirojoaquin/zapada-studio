@@ -31,6 +31,10 @@ WORK_FILE = ("Transcripcion", "obra.json")
 LEGACY_LOCAL = (".local",)
 LEGACY_BIN_PROGRAMS = ("sfizz_render", "sfizz_render.exe", "MuseScore4.AppImage")
 LEGACY_LIB_PATTERN = "libsfizz*"
+# Ubicaciones que se sumaron después de la primera versión de la migración: un config.toml ya escrito puede no tenerlas.
+# Las demás no se completan en un config.toml existente porque quien las soltó a propósito (por ejemplo al elegir otra
+# biblioteca) las perdería de nuevo en cada arranque.
+LATE_KEYS = (locations.BIN, locations.LIB)
 
 
 def holds_works(folder: Path) -> bool:
@@ -100,10 +104,18 @@ def find_legacy_paths(home: Path | None = None, environ: Mapping[str, str] | Non
 
 def migrate_legacy_locations(home: Path | None = None, environ: Mapping[str, str] | None = None,
                              root: Path | None = None) -> Path | None:
-    """Escribe config.toml con las ubicaciones heredadas si todavía no hay uno y hay algo que apuntar. Devuelve el
-    archivo escrito, o None si no hizo nada."""
+    """Escribe config.toml con las ubicaciones heredadas si todavía no hay uno y hay algo que apuntar. Si ya hay uno,
+    solo le suma las claves de `LATE_KEYS` que falten y cuya carpeta heredada existe, sin tocar ninguna clave escrita.
+    Devuelve el archivo escrito, o None si no hizo nada."""
     if locations.config_file(environ).exists():
-        return None
+        configured = locations.read_configured_paths(environ)
+        missing = {key: folder for key, folder in find_legacy_paths(home, environ, root).items()
+                   if key in LATE_KEYS and key not in configured}
+        if not missing:
+            return None
+        written = locations.write_configured_paths({**configured, **missing}, environ)
+        logger.info("Ubicaciones de versiones anteriores sumadas a %s: %s", written, ", ".join(sorted(missing)))
+        return written
     legacy = {**find_legacy_paths(home, environ, root), **find_other_name_paths(environ)}
     if not legacy:
         return None

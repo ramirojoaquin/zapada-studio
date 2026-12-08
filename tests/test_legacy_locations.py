@@ -139,3 +139,33 @@ def test_una_configuracion_guardada_con_el_otro_nombre_de_carpeta_se_recupera(ho
     assert written == locations.system_config_dir() / locations.CONFIG_FILE_NAME
     assert locations.read_configured_paths(environment) == {locations.LIBRARY: chosen}
     assert (other / locations.CONFIG_FILE_NAME).exists()
+
+
+def make_legacy_programs(home: Path) -> tuple[Path, Path]:
+    """Las carpetas viejas de programas y bibliotecas, con lo que dejaba la instalación anterior."""
+    bin_folder = home.joinpath(*legacy_locations.LEGACY_LOCAL, "bin")
+    lib_folder = home.joinpath(*legacy_locations.LEGACY_LOCAL, "lib")
+    bin_folder.mkdir(parents=True)
+    lib_folder.mkdir(parents=True)
+    (bin_folder / "sfizz_render").write_bytes(b"x")
+    (lib_folder / "libsfizz.so").write_bytes(b"x")
+    return bin_folder, lib_folder
+
+
+def test_con_config_toml_suma_solo_bin_y_lib_que_faltan(home, environment, root, tmp_path):
+    bin_folder, lib_folder = make_legacy_programs(home)
+    make_work(home.joinpath(*legacy_locations.LEGACY_PROJECTS))
+    chosen = tmp_path / "elegida"
+    locations.write_configured_paths({locations.LIBRARY: chosen}, environment)
+    assert legacy_locations.migrate_legacy_locations(home, environment, root) == locations.config_file(environment)
+    assert locations.read_configured_paths(environment) == {
+        locations.LIBRARY: chosen, locations.BIN: bin_folder, locations.LIB: lib_folder}
+    assert legacy_locations.migrate_legacy_locations(home, environment, root) is None
+
+
+def test_con_config_toml_no_pisa_una_clave_ya_escrita(home, environment, root, tmp_path):
+    _, lib_folder = make_legacy_programs(home)
+    own_bin = tmp_path / "mi-bin"
+    locations.write_configured_paths({locations.BIN: own_bin}, environment)
+    legacy_locations.migrate_legacy_locations(home, environment, root)
+    assert locations.read_configured_paths(environment) == {locations.BIN: own_bin, locations.LIB: lib_folder}
