@@ -3,11 +3,16 @@ reproducción, manda la mano que no se practica a la salida MIDI y avisa de las 
 que iluminar. La lógica está en `wait_mode.py` y `midi_io.py`, sin Qt."""
 from __future__ import annotations
 
+import logging
+import queue
+import threading
 import time
 from collections.abc import Callable
 
+import numpy as np
 from PySide6.QtCore import QObject, QTimer, Signal
 
+from zapada.app.player.clock import PlaybackClock
 from zapada.app.player.controller import PlayerController
 from zapada.app.viewers.piano.keyboard import FEEDBACK_CORRECT, FEEDBACK_WRONG, HandNoteIndex
 from zapada.app.work.key_lights import DEFAULT_GUIDE_CHANNEL, KeyLightScheduler, guide_wire_channel
@@ -20,8 +25,13 @@ from zapada.app.work.wait_mode import (
     WaitTracker,
     build_chords,
 )
+from zapada.audio.audio_input import AudioInput
 from zapada.audio.midi_io import AUTO_PORT, NO_PORT, MidiBackend, MidiIO, NoteEvent, RtMidiBackend
+from zapada.audio.tuning import PitchDetector
+from zapada.audio.voice_pitch import MatchKind, PitchAnalyzer, PresenceMatcher, SungNoteMatcher, SungPitch
 from zapada.errors import CodedError, ErrorInfo
+
+logger = logging.getLogger(__name__)
 
 PORT_POLL_INTERVAL_MS = 1500
 FEEDBACK_INTERVAL_MS = 50
@@ -30,6 +40,16 @@ MILLISECONDS = 1000.0
 DEFAULT_TOLERANCE_MS = round(DEFAULT_TOLERANCE_SECONDS * MILLISECONDS)
 WAIT_INPUT_OWNER = "wait"  # nombre con el que el modo de espera pide el MIDI al servicio
 LIGHTS_INPUT_OWNER = "lights"  # y el de las teclas iluminadas, que solo necesitan la salida
+VOICE_INPUT_OWNER = "voice"  # el visor de voz ("Mi voz") y el modo de espera comparten el mismo micrófono
+# Con qué se toca en el modo de espera: el teclado MIDI, el micrófono con una parte de una sola voz (voz, vientos,
+# cuerdas) o el micrófono con un piano acústico (por bloques, experimental). El teclado MIDI sirve siempre.
+INPUT_MIDI = "midi"
+INPUT_VOICE = "voice"
+INPUT_PIANO = "piano"
+INPUT_SOURCES = (INPUT_MIDI, INPUT_VOICE, INPUT_PIANO)
+# Bloques de audio que esperan al análisis: si se acumulan más (la máquina no da abasto) se descartan los viejos.
+MAX_PENDING_BLOCKS = 40
+STOP_JOIN_SECONDS = 2.0
 
 
 class MidiService(QObject):
@@ -136,6 +156,105 @@ class MidiService(QObject):
             self._io.silence_output()
 
 
+class MicrophoneService(QObject):
+    """El micrófono de la práctica: abre la entrada de audio compartida (`AudioInput`, un solo dispositivo) mientras
+    alguien lo pide ("Mi voz", el modo de espera) y mide la altura en un hilo aparte, sin trabar el hilo de audio ni la
+    interfaz. `pitch_received` llega en el hilo de la interfaz con la lectura en la posición de la obra (descontada la
+    latencia calibrada)."""
+
+    pitch_received = Signal(object)
+    status_changed = Signal()
+    _reading_from_thread = Signal(object)
+
+    def __init__(self, audio_input: AudioInput, clock: PlaybackClock, latency_seconds: Callable[[], float],
+                 parent: QObject | None = None) -> None:
+        super().__init__(parent)
+        self.audio_input = audio_input
+        self.clock = clock
+        self._latency_seconds = latency_seconds
+        self._detector = PitchDetector()  # se carga una vez y queda cargado mientras la app viva
+        self._owners: set[str] = set()
+        self._blocks: queue.Queue = queue.Queue()
+        self._thread: threading.Thread | None = None
+        self._candidates: tuple[int, ...] = ()
+        self.error = ErrorInfo()
+        self._reading_from_thread.connect(self._on_reading)
+
+    def is_listening(self) -> bool:
+        return bool(self._owners)
+
+    def set_candidates(self, candidates: tuple[int, ...]) -> None:
+        """Notas esperadas del piano acústico (vacío: se mide una sola altura)."""
+        self._candidates = candidates
+
+    def acquire(self, owner: str) -> bool:
+        """Pide el micrófono; False si no se pudo abrir (queda el error en `error`)."""
+        if owner in self._owners:
+            return True
+        if not self._owners:
+            self._start()
+            if self._thread is None:
+                return False
+        self._owners.add(owner)
+        self.status_changed.emit()
+        return True
+
+    def release(self, owner: str) -> None:
+        if owner not in self._owners:
+            return
+        self._owners.discard(owner)
+        if not self._owners:
+            self._stop()
+        self.status_changed.emit()
+
+    def _start(self) -> None:
+        self.error = ErrorInfo()
+        try:
+            self.audio_input.subscribe(self._on_block)
+        except CodedError as error:
+            self.error = error.info
+            self.status_changed.emit()
+            return
+        self._blocks = queue.Queue()
+        self._thread = threading.Thread(target=self._run, args=(self._blocks,), name="microphone-pitch", daemon=True)
+        self._thread.start()
+
+    def _stop(self) -> None:
+        self.audio_input.unsubscribe(self._on_block)
+        thread, self._thread = self._thread, None
+        if thread is not None:
+            self._blocks.put(None)
+            thread.join(STOP_JOIN_SECONDS)
+        self._candidates = ()
+
+    def _on_block(self, block: np.ndarray, sample_rate: int) -> None:
+        """Corre en el hilo de audio: solo encola el bloque con su instante de llegada."""
+        if self._blocks.qsize() > MAX_PENDING_BLOCKS:
+            try:
+                self._blocks.get_nowait()
+            except queue.Empty:
+                logger.debug("el análisis del micrófono ya había vaciado la cola")
+        self._blocks.put((block, sample_rate, time.monotonic()))
+
+    def _run(self, blocks: queue.Queue) -> None:
+        analyzer = PitchAnalyzer(self._detector)
+        while True:
+            pending = blocks.get()
+            if pending is None:
+                return
+            block, sample_rate, arrival = pending
+            analyzer.latency_seconds = self._latency_seconds()
+            reading = analyzer.push(block, sample_rate, arrival, self._candidates)
+            if reading is not None:
+                self._reading_from_thread.emit(reading)
+
+    def _on_reading(self, reading: SungPitch) -> None:
+        """Pasa el instante de la lectura (reloj monotónico) a la posición de la obra con la velocidad de ahora."""
+        state = self.clock.state()
+        position = self.clock.now() - (time.monotonic() - reading.time) * state.speed
+        self.pitch_received.emit(SungPitch(position, reading.midi, reading.level_db, reading.present))
+
+
 class WaitSession(QObject):
     """Una práctica con teclado: reproduce hasta el próximo acorde de la mano practicada, espera a que se toque y
     sigue. La grabación queda callada; la otra mano suena por la salida MIDI si hay una elegida. Las teclas iluminadas
@@ -149,10 +268,15 @@ class WaitSession(QObject):
     tolerance_changed = Signal()
     tolerance_edited = Signal(object)  # milisegundos elegidos por la persona; None, volvió al valor por omisión
 
-    def __init__(self, controller: PlayerController, midi: MidiService, parent: QObject | None = None) -> None:
+    def __init__(self, controller: PlayerController, midi: MidiService, parent: QObject | None = None,
+                 microphone: MicrophoneService | None = None) -> None:
         super().__init__(parent)
         self.controller = controller
         self.midi = midi
+        self.microphone = microphone
+        self.input_source = INPUT_MIDI
+        self._voice_matcher = SungNoteMatcher()
+        self._piano_matcher = PresenceMatcher()
         self._index: HandNoteIndex | None = None
         self.tracker = WaitTracker()
         self.hand_choice = HandChoice.BOTH
@@ -168,6 +292,9 @@ class WaitSession(QObject):
         self._feedback_timer.setInterval(FEEDBACK_INTERVAL_MS)
         self._feedback_timer.timeout.connect(self._tick_feedback)
         midi.note_received.connect(self._on_note)
+        if microphone is not None:
+            microphone.pitch_received.connect(self._on_sung_pitch)
+            microphone.status_changed.connect(self.state_changed)
         midi.status_changed.connect(self.state_changed)
         controller.position_changed.connect(self._on_position)
         controller.pause_changed.connect(self._on_pause_changed)
@@ -185,6 +312,7 @@ class WaitSession(QObject):
         if is_enabled:
             self.controller.set_silenced(True)
             self.midi.acquire_input(WAIT_INPUT_OWNER, with_output=True)
+            self._acquire_microphone()
             self._on_loop_changed(self.controller.loop_start, self.controller.loop_end)
             self.tracker.set_transpose(self.controller.transpose_semitones)
             self.rebuild()
@@ -197,8 +325,36 @@ class WaitSession(QObject):
             self._pressed.clear()
             self.tracker.waiting = None
             self.midi.release_input(WAIT_INPUT_OWNER)
+            self._release_microphone()
             self.feedback_changed.emit({}, {})
         self.state_changed.emit()
+
+    def set_input_source(self, source: str) -> None:
+        """Con qué se toca: el teclado MIDI (siempre sirve), además el micrófono con una parte de una sola voz, o con un
+        piano acústico (experimental). Sin micrófono en la app, solo el teclado MIDI."""
+        if source not in INPUT_SOURCES or (self.microphone is None and source != INPUT_MIDI) \
+                or source == self.input_source:
+            return
+        self.input_source = source
+        self._voice_matcher.reset()
+        self._piano_matcher.reset()
+        if self.is_enabled:
+            self._release_microphone()
+            self._acquire_microphone()
+            self._emit_feedback()
+        self.state_changed.emit()
+
+    def is_using_microphone(self) -> bool:
+        return self.is_enabled and self.input_source != INPUT_MIDI
+
+    def _acquire_microphone(self) -> None:
+        if self.input_source != INPUT_MIDI and self.microphone is not None:
+            self.microphone.acquire(WAIT_INPUT_OWNER)
+
+    def _release_microphone(self) -> None:
+        if self.microphone is not None:
+            self.microphone.release(WAIT_INPUT_OWNER)
+            self.microphone.set_candidates(())
 
     def set_lights_enabled(self, is_lighting: bool) -> None:
         """Prende o apaga "Iluminar teclas". Apagada por omisión; sin salida MIDI elegida no manda nada."""
@@ -357,9 +513,28 @@ class WaitSession(QObject):
                 code, _released = self._pressed[event.pitch]
                 self._pressed[event.pitch] = (code, time.monotonic())
             return
-        result = self.tracker.press(event.pitch, time.monotonic())
+        self._apply_press(event.pitch, None)
+
+    def _on_sung_pitch(self, sung: SungPitch) -> None:
+        """Una lectura del micrófono: si la nota cantada o tocada coincide con una que se espera (a menos de 50 cents,
+        sin importar la octava), vale como una tecla; si es otra y se sostiene, como una equivocada."""
+        if not self.is_using_microphone():
+            return
+        expected = tuple(self.tracker.expected_pitches())
+        if self.input_source == INPUT_PIANO:
+            for pitch in self._piano_matcher.update(sung, expected):
+                self._apply_press(pitch, time.monotonic())
+            return
+        match = self._voice_matcher.update(sung, expected)
+        if match.kind != MatchKind.NONE and match.note is not None:
+            self._apply_press(match.note, time.monotonic())
+
+    def _apply_press(self, pitch: int, released_at: float | None) -> None:
+        """Una nota tocada (del teclado o del micrófono): la cuenta el seguimiento, la marca en el teclado y, si
+        completa el acorde, sigue la reproducción. `released_at` es cuándo se soltó (el micrófono no tiene soltar)."""
+        result = self.tracker.press(pitch, time.monotonic())
         code = FEEDBACK_WRONG if result.kind == PressKind.WRONG else FEEDBACK_CORRECT
-        self._pressed[event.pitch] = (code, None)
+        self._pressed[pitch] = (code, released_at)
         if result.kind != PressKind.IDLE:
             self.stats_changed.emit()
         self._emit_feedback()
@@ -379,4 +554,7 @@ class WaitSession(QObject):
 
     def _emit_feedback(self) -> None:
         pressed = {pitch: code for pitch, (code, _released) in self._pressed.items()}
-        self.feedback_changed.emit(pressed, self.tracker.expected_pitches() if self.is_enabled else {})
+        expected = self.tracker.expected_pitches() if self.is_enabled else {}
+        if self.microphone is not None and self.input_source == INPUT_PIANO:
+            self.microphone.set_candidates(tuple(expected))
+        self.feedback_changed.emit(pressed, expected)

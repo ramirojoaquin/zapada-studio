@@ -238,7 +238,7 @@ def test_la_voz_marca_la_silaba_actual_sobre_su_barra(qtbot, window, tmp_path):
     click(stage.voice_options.lyrics_button)
     assert not voice.is_lyrics_visible
     assert read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).viewer_options["voice"] == {"lyrics": False}
-    assert not stage.voice_options.my_voice_button.isEnabled()
+    assert stage.voice_options.my_voice_button.isEnabled() and not stage.voice_options.my_voice_button.isChecked()
 
 
 def open_voice(qtbot, window, root: Path) -> None:

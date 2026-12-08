@@ -194,3 +194,51 @@ def test_una_seccion_en_lineas_pinta_cada_linea_con_su_tono():
     for pitch, shade in ((67, shades[0]), (60, shades[1])):
         color = image.pixelColor(x, round(scene.pitch_y(pitch)))
         assert abs(color.red() - shade.red()) + abs(color.green() - shade.green()) < 30, pitch
+
+
+def sing_on_scene(scene: OffscreenVoice, midi: float, first: float, last: float) -> None:
+    for time in np.arange(first, last, 0.05):
+        scene.add_my_voice_point(float(time), midi)
+
+
+def is_near(color: QColor, reference: QColor) -> bool:
+    return abs(color.red() - reference.red()) + abs(color.green() - reference.green()) + abs(color.blue() - reference.blue()) < 110
+
+
+def has_color_near(image: QImage, scene: OffscreenVoice, seconds: float, midi: float, reference: QColor) -> bool:
+    x, y = x_of(scene, seconds), round(scene.pitch_y(midi))
+    return any(is_near(image.pixelColor(x, y + offset), reference) for offset in range(-4, 5))
+
+
+def test_mi_voz_es_verde_afinada_y_roja_desafinada_y_se_apaga():
+    scene = voice_scene()
+    scene.set_my_voice_visible(True)
+    sing_on_scene(scene, 64.2, 2.05, 2.4)
+    sing_on_scene(scene, 64.8, 2.4, 2.75)
+    image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, NOW)
+    assert has_color_near(image, scene, 2.3, 64.2, theme.SUCCESS)
+    assert has_color_near(image, scene, 2.6, 64.8, theme.DANGER)
+    scene.set_my_voice_visible(False)
+    off = render_frame(QuadFrame(scene), WIDTH, HEIGHT, NOW)
+    assert not is_near(off.pixelColor(x_of(scene, 2.3), round(scene.pitch_y(64.2))), theme.SUCCESS)
+
+
+def test_mi_voz_se_dibuja_en_la_octava_de_la_barra_y_calcula_el_desvio_en_cents():
+    scene = voice_scene()
+    shown, cents = scene.my_voice_placement(np.array([2.5, 3.5, 0.2]), np.array([52.3, 67.0 + 12 + 0.4, 62.0]))
+    assert shown[0] == pytest.approx(64.3) and cents[0] == pytest.approx(30)
+    assert shown[1] == pytest.approx(67.4) and cents[1] == pytest.approx(40)
+    assert np.isnan(cents[2])
+
+
+def test_mi_voz_corta_los_silencios_y_empieza_una_toma_nueva_al_saltar_atras():
+    scene = voice_scene()
+    scene.set_my_voice_visible(True)
+    sing_on_scene(scene, 64.0, 2.05, 2.3)
+    scene.add_my_voice_point(2.35, float("nan"))
+    sing_on_scene(scene, 64.0, 2.4, 2.7)
+    image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, NOW)
+    assert has_color_near(image, scene, 2.15, 64.0, theme.SUCCESS)
+    assert not has_color_near(image, scene, 2.33, 64.0, theme.SUCCESS)
+    scene.add_my_voice_point(0.5, 64.0)
+    assert len(scene._my_voice_times) == 1

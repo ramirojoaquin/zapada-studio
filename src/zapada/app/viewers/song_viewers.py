@@ -12,8 +12,9 @@ import numpy as np
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QColor
 
+from zapada.app.player.clock import PlaybackClock
 from zapada.app.settings import AppSettings
-from zapada.app.tasks.error_messages import exception_text
+from zapada.app.tasks.error_messages import error_text, exception_text
 from zapada.app.ui import theme
 from zapada.app.ui.track_visuals import track_color
 from zapada.app.viewers.drums.drum_viewer import DrumHits, build_drum_hits
@@ -38,6 +39,7 @@ from zapada.app.work.view_state import (
     song_viewer_option,
     song_viewer_options,
 )
+from zapada.app.work.wait_session import VOICE_INPUT_OWNER, MicrophoneService
 from zapada.errors import CodedError
 from zapada.instruments.model import Instrument
 from zapada.works.parts import Part
@@ -111,6 +113,8 @@ class SongViewers(QObject):
         self._curve_cache: dict[Path, tuple[int | None, PitchCurve | None]] = {}
         self.voice_notes = VoiceNotes()
         self.staff_part: Part | None = None
+        self.microphone: MicrophoneService | None = None
+        self.clock: PlaybackClock | None = None
         self.settings_dialog: KaraokeSettingsDialog | None = None
         self.stage.karaoke.set_style(settings.karaoke_style)
         self.stage.voice_karaoke.set_style(settings.karaoke_style)
@@ -126,6 +130,7 @@ class SongViewers(QObject):
         stage.voice_options.mode_chosen.connect(self._on_voice_mode)
         stage.voice_options.lyrics_toggled.connect(self._on_voice_lyrics)
         stage.voice_options.curve_toggled.connect(self._on_voice_curve)
+        stage.voice_options.my_voice_toggled.connect(self._on_my_voice)
         stage.voice_options.zoom.zoom_in_button.clicked.connect(lambda: stage.voice.zoom(1))
         stage.voice_options.zoom.zoom_out_button.clicked.connect(lambda: stage.voice.zoom(-1))
         stage.karaoke_options.settings_button.clicked.connect(self.show_karaoke_settings)
@@ -205,6 +210,36 @@ class SongViewers(QObject):
     def _on_voice_curve(self, is_visible: bool) -> None:
         self.stage.voice.set_curve_visible(is_visible)
         self._change_option(VOICE_VIEWER, "original_curve", is_visible)
+
+    def attach_microphone(self, microphone: MicrophoneService, clock: PlaybackClock) -> None:
+        """El micrófono de la práctica y el reloj de la obra: Mi voz dibuja sus lecturas mientras suena."""
+        self.microphone = microphone
+        self.clock = clock
+        microphone.pitch_received.connect(self._on_sung_pitch)
+
+    def is_my_voice_on(self) -> bool:
+        return self.stage.voice_options.my_voice_button.isChecked()
+
+    def _on_my_voice(self, is_visible: bool) -> None:
+        """Mi voz: abre el micrófono (uno solo, compartido con el modo espera) o lo suelta; si no se puede abrir, se
+        apaga y avisa."""
+        voice = self.stage.voice
+        if self.microphone is None:
+            return
+        if is_visible and not self.microphone.acquire(VOICE_INPUT_OWNER):
+            self.message_posted.emit(error_text(self.microphone.error) if self.microphone.error else self.tr("The microphone could not be opened"))
+            button = self.stage.voice_options.my_voice_button
+            button.blockSignals(True)
+            button.setChecked(False)
+            button.blockSignals(False)
+            return
+        voice.set_my_voice_visible(is_visible)
+        if not is_visible:
+            self.microphone.release(VOICE_INPUT_OWNER)
+
+    def _on_sung_pitch(self, sung) -> None:
+        if self.is_my_voice_on() and self.clock is not None and self.clock.state().is_playing:
+            self.stage.voice.add_my_voice_point(sung.time, sung.midi)
 
     def _on_staff_pitch(self, pitch: str) -> None:
         self._change_option(STAFF_VIEWER, "pitch", pitch)

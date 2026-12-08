@@ -166,7 +166,7 @@ class MainWindow(QMainWindow):
         self.runner = PipelineRunner(self.queue, self.settings, self)
         self.import_batch = ImportBatch(self.queue, self._start_batched_import, self)
         self.library_view = LibraryView()
-        self.work_view = WorkView(self.queue, self.settings, self.runner)
+        self.work_view = WorkView(self.queue, self.settings, self.runner, audio_input=self.audio_input)
         self.stack = QStackedWidget()
         self.stack.addWidget(self.library_view)
         self.stack.addWidget(self.work_view)
