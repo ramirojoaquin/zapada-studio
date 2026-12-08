@@ -87,7 +87,7 @@ def refine_frequency(window: np.ndarray, sample_rate: int, coarse_hz: float) -> 
     más fuerte entre los primeros (cerca de donde caería según `coarse_hz`), se le interpola el pico y se divide por
     su número de orden."""
     length = len(window)
-    spectrum = np.abs(np.fft.rfft(window * np.hanning(length), n=_padded_length(length)))
+    spectrum = np.abs(np.fft.rfft(window * np.hanning(length), n=padded_length(length)))
     bin_hz = sample_rate / ((len(spectrum) - 1) * 2)
     margin = 2.0 ** (PEAK_SEARCH_CENTS / (CENTS_PER_SEMITONE * SEMITONES_PER_OCTAVE))
     best: tuple[float, float] | None = None
@@ -105,7 +105,7 @@ def refine_frequency(window: np.ndarray, sample_rate: int, coarse_hz: float) -> 
     return coarse_hz if best is None else best[1]
 
 
-def _padded_length(length: int) -> int:
+def padded_length(length: int) -> int:
     return 1 << math.ceil(math.log2(length * ZERO_PADDING_FACTOR))
 
 
