@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import weakref
 from collections.abc import Callable
 from functools import partial
 from pathlib import Path
@@ -188,7 +189,10 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.practice_journal = PracticeJournal(self.controller, self.wait_session, parent=self)
         self.click_panel = ClickPanel(self.controller, self.practice_journal)
         self._click_inputs: tuple | None = None
-        self.wait_session.find_loop_tolerance = self._find_loop_tolerance
+        # Sin retener a la vista (un método ligado guardado en un hijo la deja en un ciclo).
+        find_tolerance = weakref.WeakMethod(self._find_loop_tolerance)
+        self.wait_session.find_loop_tolerance = (
+            lambda start, end: method(start, end) if (method := find_tolerance()) is not None else None)
         self.wait_session.tolerance_edited.connect(self._save_tolerance)
         self.controller.click_changed.connect(self._save_click_settings)
         self.click_panel.bpm_edited.connect(self._refresh_click_grid)
