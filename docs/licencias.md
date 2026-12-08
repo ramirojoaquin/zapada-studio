@@ -73,6 +73,7 @@ usa bajo la GPL, que permite el uso comercial.
 | setuptools | MIT | PyPI |
 | audio-separator 0.49.1 | MIT | PyPI y API de GitHub |
 | audioread (lo importa audio-separator) | MIT | PyPI |
+| NLTK (lo usa whisperx para segmentar la letra; fijado en menos de 3.10) | Apache-2.0 | PyPI `nltk` |
 | Music Source Separation Training (ZFTurbo), código de BS-RoFormer en `engines/separation/vendor_msst` | MIT | API de GitHub; `vendor_msst/LICENSE` |
 | BS-RoFormer (Phil Wang) | MIT | API de GitHub de lucidrains/BS-RoFormer |
 | rotary-embedding-torch, PoPE-pytorch, einops, beartype, PyYAML | MIT | PyPI |
