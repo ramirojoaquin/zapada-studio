@@ -17,14 +17,14 @@ from zapada.work import WorkPaths
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"
-ENGINE_PYTHON = ROOT / "engines" / "omr" / ".venv" / "bin" / "python"
+HAS_OMR_ENGINE = engines.ENGINES["omr"].is_available()
 AUDIVERIS = ROOT / "engines" / "omr" / "vendor" / "audiveris" / "bin" / "Audiveris"
 MUSESCORE = locations.bin_dir() / "MuseScore4.AppImage"
 FIXTURE_PITCHES = [41, 48, 52, 55, 55, 72, 74, 76, 77, 79, 81, 84, 86]
 RIGHT_HAND_PITCHES = [72, 74, 76, 77, 79, 81, 84, 86]
 
-needs_engine = pytest.mark.skipif(not ENGINE_PYTHON.is_file(), reason="hace falta el entorno de engines/omr")
-needs_audiveris = pytest.mark.skipif(not (ENGINE_PYTHON.is_file() and AUDIVERIS.exists() and MUSESCORE.is_file()),
+needs_engine = pytest.mark.skipif(not HAS_OMR_ENGINE, reason="hace falta el entorno de engines/omr")
+needs_audiveris = pytest.mark.skipif(not (HAS_OMR_ENGINE and AUDIVERIS.exists() and MUSESCORE.is_file()),
                                      reason="hacen falta Audiveris y MuseScore")
 
 

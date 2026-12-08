@@ -61,6 +61,10 @@ class Engine:
         override = (os.environ if environ is None else environ).get(self.interpreter_variable or "")
         return Path(override) if override else self.default_interpreter
 
+    def is_available(self, environ: Mapping[str, str] | None = None) -> bool:
+        """Si el intérprete del motor existe en esta máquina (en cualquier sistema: la ruta sale de `interpreter`)."""
+        return self.interpreter(environ).is_file()
+
 
 def own_venv_engine(name: str, interpreter_variable: str | None = None) -> Engine:
     """Un motor con el `.venv` de su carpeta; `interpreter_variable` lo reemplaza por el intérprete de otro entorno."""
