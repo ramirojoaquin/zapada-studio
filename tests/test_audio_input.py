@@ -1,0 +1,110 @@
+import numpy as np
+import pytest
+from fake_audio_input import FakeInputBackend
+
+from zapada.audio import latency_calibration, tuning
+from zapada.audio.audio_input import AudioInput
+from zapada.errors import CodedError
+
+SAMPLE_RATE = 48_000
+
+
+def sine(frequency_hz: float, seconds: float = 0.25, amplitude: float = 0.3) -> np.ndarray:
+    time = np.arange(int(SAMPLE_RATE * seconds)) / SAMPLE_RATE
+    return (amplitude * np.sin(2 * np.pi * frequency_hz * time)).astype(np.float32)
+
+
+@pytest.mark.parametrize("base_hz", [82.41, 110.0, 440.0, 1000.0])
+@pytest.mark.parametrize("offset_cents", [-30, 0, 12])
+def test_detector_reads_cents_within_2(base_hz, offset_cents):
+    frequency = base_hz * 2 ** (offset_cents / 1200)
+    reading = tuning.PitchDetector().detect(sine(frequency), SAMPLE_RATE)
+    assert reading is not None
+    assert abs(tuning.cents_between(reading.frequency_hz, frequency)) < 2.0
+    expected_note, expected_cents = tuning.nearest_note(frequency)
+    assert reading.midi_note == expected_note
+    assert reading.cents == pytest.approx(expected_cents, abs=2.0)
+
+
+def test_detector_reads_note_cents_of_a_string_like_tone():
+    frequency = 110.0 * 2 ** (-20 / 1200)
+    time = np.arange(int(SAMPLE_RATE * 0.25)) / SAMPLE_RATE
+    tone = sum(0.2 / order * np.sin(2 * np.pi * frequency * order * time) for order in range(1, 6))
+    reading = tuning.PitchDetector().detect(tone.astype(np.float32), SAMPLE_RATE)
+    assert reading is not None and reading.midi_note == 45
+    assert reading.cents == pytest.approx(-20.0, abs=2.0)
+
+
+def test_detector_ignores_silence_and_noise_floor():
+    detector = tuning.PitchDetector()
+    assert detector.detect(np.zeros(12_000, dtype=np.float32), SAMPLE_RATE) is None
+    quiet = np.random.default_rng(0).normal(0, 1e-4, 12_000).astype(np.float32)
+    assert detector.detect(quiet, SAMPLE_RATE) is None
+
+
+def test_reference_changes_the_nearest_note_cents():
+    note, cents = tuning.nearest_note(432.0, reference_hz=432.0)
+    assert note == 69 and abs(cents) < 0.01
+    note, cents = tuning.nearest_note(432.0)
+    assert note == 69 and cents == pytest.approx(-31.77, abs=0.05)
+
+
+def test_note_name_and_nearest_target():
+    assert tuning.note_name(69) == "A4" and tuning.note_name(40) == "E2"
+    note, cents = tuning.nearest_target(112.0, (40, 45, 50))
+    assert note == 45 and cents == pytest.approx(tuning.cents_between(112.0, 110.0), abs=0.01)
+
+
+def test_stability_tracker_needs_steady_readings():
+    tracker = tuning.StabilityTracker()
+    for _ in range(5):
+        tracker.add(45, 1.0)
+    assert tracker.is_stable
+    tracker.add(45, 20.0)
+    assert not tracker.is_stable
+    tracker.add(None)
+    assert not tracker.is_stable
+
+
+@pytest.mark.parametrize("delay_ms", [0.0, 23.4, 87.65, 140.0])
+def test_calibration_measures_injected_delay_within_2_ms(delay_ms):
+    audio_input = AudioInput(FakeInputBackend(loopback_delay_ms=delay_ms))
+    assert latency_calibration.calibrate_input_latency(audio_input) == pytest.approx(delay_ms, abs=2.0)
+
+
+def test_calibration_fails_when_nothing_is_heard():
+    with pytest.raises(CodedError) as caught:
+        latency_calibration.measure_latency_ms(np.zeros(SAMPLE_RATE * 4, dtype=np.float32))
+    assert caught.value.info.code == "latency-not-heard"
+
+
+def test_audio_input_keeps_a_single_stream_and_closes_with_last_listener():
+    backend = FakeInputBackend()
+    audio_input = AudioInput(backend)
+    received_first, received_second = [], []
+
+    def first(block, rate):
+        received_first.append(len(block))
+
+    def second(block, rate):
+        received_second.append(len(block))
+
+    audio_input.subscribe(first)
+    audio_input.subscribe(second)
+    assert backend.running_streams == 1
+    backend.active_stream.push(np.zeros(2048, dtype=np.float32))
+    assert received_first == received_second == [1024, 1024]
+    audio_input.unsubscribe(first)
+    assert backend.running_streams == 1
+    audio_input.unsubscribe(second)
+    assert backend.running_streams == 0
+
+
+def test_select_device_reopens_and_loopback_restores_stream():
+    backend = FakeInputBackend()
+    audio_input = AudioInput(backend)
+    audio_input.subscribe(lambda block, rate: None)
+    audio_input.select_device("Otro micrófono falso")
+    assert backend.running_streams == 1 and backend.active_stream.device_name == "Otro micrófono falso"
+    audio_input.record_loopback(np.zeros(100, dtype=np.float32), SAMPLE_RATE)
+    assert backend.running_streams == 1
