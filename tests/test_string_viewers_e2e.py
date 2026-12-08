@@ -18,9 +18,9 @@ from test_stage_e2e import (  # noqa: F401 (fixtures de la ventana)
     BASS_NOTES, HEADER, bar, click, click_in_popup, click_menu_action, english, make_band_work, open_part_menu,
     open_work_in_part, process_pool, window,
 )
-from zapada.app.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
+from zapada.app.work.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 from zapada.instruments.catalog import load_catalog
-from zapada.notes_io import write_notes_file
+from zapada.transcription.notes_io import write_notes_file
 
 # La menor y do mayor abiertos, rasgueados 2 veces cada uno.
 GUITAR_CHORDS = [[45, 52, 57, 60, 64], [48, 52, 55, 60, 64]]

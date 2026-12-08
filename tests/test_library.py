@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from zapada import library
+from zapada.works import library
 
 
 def crear_obra(base: Path, nombre: str, titulo: str, con_notas: bool = False) -> Path:
@@ -77,7 +77,7 @@ def test_convert_quick_to_project_rechaza_carpeta_fuera_de_rapidas(tmp_path):
 
 
 def test_miniatura_va_a_analysis_y_se_escribe_en_un_parcial(tmp_path):
-    from zapada.work import WorkPaths
+    from zapada.works.work import WorkPaths
     destino = library.thumbnail_file(WorkPaths(tmp_path / "obra"))
     assert destino.name == "thumb.jpg" and destino.parent.name == "analysis"
     comando = library.build_thumbnail_command("ffmpeg", tmp_path / "v.mp4", destino, 12.345)

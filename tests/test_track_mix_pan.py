@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 import soundfile
 
-from zapada.track_mix import StemSource, pan_gains, render_block
+from zapada.audio.track_mix import StemSource, pan_gains, render_block
 
 SAMPLE_RATE = 44100
 

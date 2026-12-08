@@ -5,9 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from zapada import fetch, media_convert, media_download, progress
+from zapada.works import fetch, media_convert, media_download
+from zapada import progress
 from zapada.errors import ErrorInfo
-from zapada.media_convert import FetchError
+from zapada.works.media_convert import FetchError
 from zapada.progress import ProgressReporter, parse_line
 
 

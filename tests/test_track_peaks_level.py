@@ -1,6 +1,6 @@
 import numpy as np
 
-from zapada.track_peaks import TrackPeaks, level_at
+from zapada.audio.track_peaks import TrackPeaks, level_at
 
 
 def make_peaks():

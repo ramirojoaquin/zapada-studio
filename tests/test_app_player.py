@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from zapada.app.listening import build_mix_filter
-from zapada.app.mpv_video import build_mpv_options, create_mpv
+from zapada.app.player.listening import build_mix_filter
+from zapada.app.player.mpv_video import build_mpv_options, create_mpv
 
 TEST_WORKS_VARIABLE = "ZAPADA_TEST_WORKS"
 
@@ -60,7 +60,7 @@ def test_mpv_headless_carga_salta_y_avanza_cuadros():
 
 
 def test_un_salto_que_mpv_rechaza_llega_como_error_a_la_interfaz(qtbot):
-    from zapada.app.player import PlayerController
+    from zapada.app.player.controller import PlayerController
     reproductor = create_mpv(headless=True)
     controlador = PlayerController(reproductor)
     try:

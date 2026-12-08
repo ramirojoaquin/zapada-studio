@@ -1,0 +1,169 @@
+"""Ediciones del usuario en la vista de obra: manos de las notas, marcadores, compases, loops guardados y alineación del
+teclado, con el deshacer compartido con el mezclador."""
+from __future__ import annotations
+
+import logging
+
+from PySide6.QtWidgets import (
+    QInputDialog, QMenu,
+)
+
+from zapada.app.tasks.error_messages import error_text
+from zapada.errors import ErrorInfo
+from zapada.app.work.hand_editing import HandEditor
+from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT
+from zapada.app.ui.live_text import bind_text, translate
+from zapada.app.player.transport import format_precise_time
+from zapada.app.work.undo_order import UndoOrder
+
+logger = logging.getLogger(__name__)
+
+# Las historias que comparten Ctrl+Z: las manos de las notas y el mezclador.
+HANDS_HISTORY = "hands"
+MIX_HISTORY = "mix"
+
+
+class WorkEditingMixin:
+    """Las ediciones de WorkView: lo que el usuario cambia de la obra a mano."""
+
+    def _build_hand_editing(self) -> None:
+        """Selección de notas y corrección de manos: el editor es de esta vista y lo comparten el rollo, la cascada
+        y la barra de selección."""
+        self.hand_editor = HandEditor(self)
+        self.roll.set_editor(self.hand_editor)
+        self.falling.set_editor(self.hand_editor)
+        bar = self.stage.selection_bar
+        bar.left_requested.connect(lambda: self.move_selection_to_hand(HAND_LEFT))
+        bar.right_requested.connect(lambda: self.move_selection_to_hand(HAND_RIGHT))
+        bar.swap_requested.connect(self.swap_selection_hands)
+        bar.clear_requested.connect(self.hand_editor.clear)
+        self.hand_editor.selection_changed.connect(self._update_selection_bar)
+        self.hand_editor.hands_changed.connect(self._on_hands_changed)
+        self.hand_editor.save_failed.connect(lambda error: self.message_posted.emit(
+            translate("WorkView", "Could not save the hand changes: {error}").format(error=error)))
+        self.undo_order = UndoOrder({HANDS_HISTORY: self.hand_editor, MIX_HISTORY: self.mix})
+        self.mix.edited.connect(self._note_mix_edit)
+        self.hand_menu = QMenu(self)
+        for text, handler in (
+                (lambda: translate("WorkView", "Move to left hand"), lambda: self.move_selection_to_hand(HAND_LEFT)),
+                (lambda: translate("WorkView", "Move to right hand"), lambda: self.move_selection_to_hand(HAND_RIGHT)),
+                (lambda: translate("WorkView", "Swap hands"), self.swap_selection_hands)):
+            action = self.hand_menu.addAction("")
+            bind_text(action, text)
+            action.triggered.connect(handler)
+        for widget in (self.roll, self.falling):
+            widget.context_menu_requested.connect(self.hand_menu.popup)
+
+    def move_selection_to_hand(self, code: int) -> None:
+        if self.hand_editor.move_selection(code):
+            self.undo_order.note_edit(HANDS_HISTORY)
+
+    def swap_selection_hands(self) -> None:
+        if self.hand_editor.swap_selection():
+            self.undo_order.note_edit(HANDS_HISTORY)
+
+    def _note_mix_edit(self) -> None:
+        self.undo_order.note_edit(MIX_HISTORY)
+
+    def undo(self, history: str | None = None) -> None:
+        """Ctrl+Z: deshace el último cambio de la sesión, de las manos o del mezclador (o el de la historia pedida desde
+        la paleta)."""
+        if self.undo_order.undo(history) is None:
+            self.message_posted.emit(translate("WorkView", "Nothing to undo"))
+
+    def redo(self, history: str | None = None) -> None:
+        if self.undo_order.redo(history) is None:
+            self.message_posted.emit(translate("WorkView", "Nothing to redo"))
+
+    def hand_counts(self) -> tuple[int, int]:
+        """Notas de la izquierda y de la derecha en la fuente que se puede corregir (0, 0 si no hay)."""
+        index = self.hand_editor.index
+        return index.hand_counts() if index is not None else (0, 0)
+
+    def _update_selection_bar(self) -> None:
+        editor = self.hand_editor
+        left, right = editor.selected_hand_counts()
+        self.stage.selection_bar.set_selection(editor.count(), left, right)
+
+    def _on_hands_changed(self) -> None:
+        self.wait_session.rebuild()
+        self._update_selection_bar()
+        self.refresh_statistics()
+        for widget in (*self.stage.visual_widgets(), self.stage.floating_keyboard.keyboard):
+            widget.update()
+        self.hands_changed.emit()
+
+    def add_marker_here(self, ask_label: bool = False) -> None:
+        if self.markers is None:
+            return
+        label = ""
+        position = self.controller.current_time()
+        if ask_label:
+            label, accepted = QInputDialog.getText(self, translate("WorkView", "New marker"),
+                                                   translate("WorkView", "Marker name:"))
+            if not accepted:
+                return
+        marker = self.markers.add_marker(position, label.strip())
+        self.markers_panel.select_marker(marker.id)
+        self.message_posted.emit(
+            translate("WorkView", "Marker added at {time}").format(time=format_precise_time(position)))
+
+    def add_downbeat_here(self) -> None:
+        if self.markers is None:
+            return
+        self.markers.add_downbeat(self.controller.current_time())
+
+    def undo_downbeat(self) -> None:
+        if self.markers is None:
+            return
+        if self.markers.undo_downbeat() is None:
+            self.message_posted.emit(translate("WorkView", "There are no marked bars to undo."))
+
+    def jump_previous_marker(self) -> None:
+        target = None if self.markers is None else self.markers.previous_marker_time(self.controller.current_time())
+        self.controller.seek(0.0 if target is None else target)
+
+    def jump_next_marker(self) -> None:
+        target = None if self.markers is None else self.markers.next_marker_time(self.controller.current_time())
+        if target is not None:
+            self.controller.seek(target)
+
+    def save_current_loop(self) -> None:
+        if self.markers is None:
+            return
+        if not self.controller.has_loop():
+            self.message_posted.emit(translate("WorkView", "There is no A-B loop to save: set A and B with the L key."))
+            return
+        label, accepted = QInputDialog.getText(self, translate("WorkView", "Save loop"),
+                                               translate("WorkView", "Loop name:"))
+        if accepted:
+            self.markers.add_loop(self.controller.loop_start, self.controller.loop_end, label.strip())
+            self.sidebar.show_page("loops")
+
+    def set_alignment_editing(self, is_editing: bool) -> None:
+        """Al alinear se pasa a modo manual, partiendo de lo que se ve; las manijas quedan en el teclado."""
+        if is_editing:
+            self.show_part("keyboard")
+            if self.view_settings.keyboard_mode != "manual":
+                self.view_settings.manual_alignment = self.keyboard.current_alignment()
+                self.stage.set_manual_alignment(self.view_settings.manual_alignment)
+                self.set_keyboard_mode("manual")
+        self.keyboard.set_alignment_editing(is_editing)
+        self.stage.keyboard_strip.set_aligning(is_editing)
+        if is_editing:
+            self.message_posted.emit(translate("WorkView", "Drag the handles to align the keyboard with the video."))
+        self.state_changed.emit()
+
+    def _on_alignment_committed(self, alignment) -> None:
+        self.view_settings.manual_alignment = alignment
+        self.stage.set_manual_alignment(alignment)
+        self._save_view_settings()
+
+    def reset_alignment(self) -> None:
+        self.view_settings.manual_alignment = None
+        self.stage.set_manual_alignment(None)
+        self.set_keyboard_mode("full")
+        self.message_posted.emit(translate("WorkView", "Keyboard alignment reset to full width."))
+
+    def _on_markers_error(self, error: ErrorInfo) -> None:
+        self.message_posted.emit(error_text(error))

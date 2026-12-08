@@ -2,7 +2,7 @@
 
 Corre dentro del entorno aislado de engines/transkun con las mismas funciones que transcribe_audio.py (el modelo 2.0
 incluido en el paquete, cargado una sola vez, en la GPU si hay o en CPU con ZAPADA_DEVICE=cpu). Escribe los eventos
-crudos que espera zapada.track_transcription, los mismos que da engines/pitch (`pitch`, `start`, `end` y
+crudos que espera zapada.transcription.track_transcription, los mismos que da engines/pitch (`pitch`, `start`, `end` y
 `amplitude`, la intensidad de Transkun sobre 127); el rango de la ficha lo aplica la etapa en el entorno raíz y la
 cuerda y el traste de cada nota los calculan los visores (VIS-11). El pedal no se usa.
 
@@ -24,7 +24,7 @@ import torch
 
 from transcribe_audio import (count_processed_segments, count_segments, load_model, read_stereo_audio,
                               split_notes_and_pedal)
-from zapada.device import select_device
+from zapada.runtime.device import select_device
 from zapada.errors import run_cli
 from zapada.progress import ProgressReporter
 

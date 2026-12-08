@@ -18,8 +18,8 @@ from test_curation_palette_e2e import run_from_palette
 from test_mix_ui_e2e import click, press_shortcut, right_click
 from test_multitrack_e2e import (band_work, english, header, is_muted, is_soloed,  # noqa: F401
                                  multitrack, open_band_work, process_pool, state, window)
-from zapada.work import WorkPaths
-from zapada.app.view_state import VIEW_FILE_NAME, read_view_file
+from zapada.works.work import WorkPaths
+from zapada.app.work.view_state import VIEW_FILE_NAME, read_view_file
 
 LEFT = Qt.MouseButton.LeftButton
 NO_MODIFIER = Qt.KeyboardModifier.NoModifier

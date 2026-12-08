@@ -6,12 +6,13 @@ from pathlib import Path
 
 import numpy as np
 
-from zapada import curation, pipeline
-from zapada.model_downloads import load_models
-from zapada.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
-from zapada.pipeline import StageStatus
-from zapada.stems import StemEntry, StemsManifest, write_manifest
-from zapada.work import WorkPaths
+from zapada.separation import curation
+from zapada.works import pipeline
+from zapada.runtime.model_downloads import load_models
+from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
+from zapada.works.pipeline import StageStatus
+from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
+from zapada.works.work import WorkPaths
 
 ENGINE_DIR = Path(__file__).resolve().parent.parent / "engines" / "separation"
 sys.path.insert(0, str(ENGINE_DIR))

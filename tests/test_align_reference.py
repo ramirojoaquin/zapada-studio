@@ -13,7 +13,7 @@ pytest.importorskip("music21")
 from omr_tools.align import ONSET_GROUP_SECONDS, align_performance, group_onsets
 from omr_tools.build_score import build_score
 from omr_tools.grid import quantize_notes
-from zapada.hands import split_hands
+from zapada.transcription.hands import split_hands
 from omr_tools.score_cli import build_tempo_map
 from omr_tools.score_reference import load_reference
 from omr_tools.tempo_map import (SOURCE_ALIGNMENT, SOURCE_ALIGNMENT_DOWNBEATS, SOURCE_DOWNBEATS,

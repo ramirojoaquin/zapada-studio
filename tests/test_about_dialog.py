@@ -7,11 +7,11 @@ from PySide6.QtCore import QSettings, Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from zapada.app import work_loader
-from zapada.app.about_dialog import SPONSORS_URL, AboutDialog, read_version
-from zapada.app.command_palette import CommandPalette
-from zapada.app.credits import CREDITS
-from zapada.app.help_dialog import HelpDialog
+from zapada.app.work import work_loader
+from zapada.app.dialogs.about_dialog import SPONSORS_URL, AboutDialog, read_version
+from zapada.app.dialogs.command_palette import CommandPalette
+from zapada.app.dialogs.credits import CREDITS
+from zapada.app.dialogs.help_dialog import HelpDialog
 from zapada.app.i18n import install_language
 from zapada.app.main_window import MainWindow
 from zapada.app.settings import AppSettings
@@ -144,7 +144,7 @@ def test_la_version_se_lee_del_paquete_con_el_nombre_de_distribucion_nuevo(monke
         requested.append(name)
         return "9.9.9"
 
-    monkeypatch.setattr("zapada.app.about_dialog.metadata.version", fake_version)
+    monkeypatch.setattr("zapada.app.dialogs.about_dialog.metadata.version", fake_version)
     assert read_version() == "9.9.9"
     assert requested == ["zapada-studio"]
 
@@ -155,5 +155,5 @@ def test_la_version_cae_a_pyproject_si_el_paquete_no_esta_instalado(monkeypatch)
     def missing_version(name):
         raise metadata.PackageNotFoundError(name)
 
-    monkeypatch.setattr("zapada.app.about_dialog.metadata.version", missing_version)
+    monkeypatch.setattr("zapada.app.dialogs.about_dialog.metadata.version", missing_version)
     assert read_version() == "0.1.0"

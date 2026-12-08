@@ -15,9 +15,9 @@ pytest.importorskip("verovio")
 
 from omr_tools.paths import resolve_omr_outputs
 from omr_tools.pdf2midi import write_midi_and_notes
-from zapada.app.clock import PlaybackClock
-from zapada.app.score_timing import ScoreTiming, strip_repeat_suffix
-from zapada.app.score_view import ScoreSources, ScoreView, build_clock
+from zapada.app.player.clock import PlaybackClock
+from zapada.app.viewers.score.score_timing import ScoreTiming, strip_repeat_suffix
+from zapada.app.viewers.score.score_view import ScoreSources, ScoreView, build_clock
 
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"
 

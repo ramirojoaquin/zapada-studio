@@ -10,7 +10,7 @@ from unittest import mock
 import pytest
 from PySide6.QtCore import QSettings
 
-from zapada.app import work_loader
+from zapada.app.work import work_loader
 from zapada.app.i18n import install_language
 from zapada.app.main_window import MainWindow
 from zapada.app.settings import AppSettings

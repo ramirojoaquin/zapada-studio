@@ -13,10 +13,10 @@ import pytest
 import soundfile
 
 from mix_work import RATE, make_mix_work
-from zapada import mix_proxy
-from zapada.mix_proxy import build_arguments, proxy_key, render_proxy
+from zapada.audio import mix_proxy
+from zapada.audio.mix_proxy import build_arguments, proxy_key, render_proxy
 from zapada.progress import PREFIX, ProgressReporter
-from zapada.work import mix_proxy_path
+from zapada.works.work import mix_proxy_path
 
 SOURCE_ROOT = Path(__file__).resolve().parents[1] / "src"
 
@@ -44,7 +44,7 @@ def test_proxy_path_lives_in_the_proxy_folder_with_the_work_id_and_a_hash_of_its
 def test_two_works_with_the_same_id_keep_their_own_proxies(tmp_path, monkeypatch):
     """Dos obras importadas del mismo archivo en carpetas distintas: cada una lista y borra solo lo suyo; los proxies
     con el nombre anterior (solo el id) cuentan como restos de cualquiera de las dos."""
-    from zapada import work
+    from zapada.works import work
 
     proxies = tmp_path / "proxies"
     proxies.mkdir()
@@ -107,7 +107,7 @@ def test_cancelling_removes_the_half_written_file(tmp_path):
     output = tmp_path / "proxies" / "obra-mix-x.flac"
     environment = {**os.environ, "PYTHONPATH": str(SOURCE_ROOT)}
     process = subprocess.Popen(
-        [sys.executable, "-m", "zapada.mix_proxy", str(paths.root), "--output", str(output), "--speed", "0.5"],
+        [sys.executable, "-m", "zapada.audio.mix_proxy", str(paths.root), "--output", str(output), "--speed", "0.5"],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=environment)
     for line in process.stdout:
         if '"event": "progress"' in line:

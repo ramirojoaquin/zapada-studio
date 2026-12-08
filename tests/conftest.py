@@ -26,9 +26,9 @@ load_environment_file(Path(__file__).resolve().parent.parent / ".env")
 # config.toml real de la máquina y decidiría distinto que la prueba, que corre aislada.
 os.environ.setdefault("ZAPADA_CONFIG_DIR", tempfile.mkdtemp(prefix="zapada-tests-config-"))
 
-from zapada.app.main_thread_gc import install_main_thread_collector
-from zapada.observed_costs import OBSERVED_COSTS_ENV
-from zapada.app.mix_output import AUDIO_DEVICE_ENV, NULL_AUDIO_DEVICE
+from zapada.app.ui.main_thread_gc import install_main_thread_collector
+from zapada.runtime.observed_costs import OBSERVED_COSTS_ENV
+from zapada.app.player.mix_output import AUDIO_DEVICE_ENV, NULL_AUDIO_DEVICE
 
 
 @pytest.fixture(autouse=True)

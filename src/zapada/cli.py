@@ -2,7 +2,7 @@
 
 Cada comando es un paso del pipeline y su nombre es el id que usan la app y la documentación. Los que corren en el
 entorno de la app (fetch, analyze, ...) ejecutan su módulo igual que `python -m zapada.<módulo>`; los que corren en el
-entorno de un motor (separación, letra, Transkun, OMR) lo lanzan con el intérprete de la tabla de zapada.engines.
+entorno de un motor (separación, letra, Transkun, OMR) lo lanzan con el intérprete de la tabla de zapada.runtime.engines.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import partial
 
-from zapada import engines, installers, legacy_locations
+from zapada.runtime import engines, installers, legacy_locations
 
 DESCRIPTION = "zapada-studio: sacar temas de oído desde videos, audios, MIDI y partituras"
 # Todo motor de PyTorch en la GPU reserva memoria en segmentos expandibles: menos fragmentación y menos fallos por falta
@@ -65,7 +65,7 @@ def module_command(usage: str, summary: str, module: str) -> Command:
 
 COMMANDS: dict[str, Command] = {
     "fetch": module_command("fetch <url|archivo> <carpeta-obra> [--title T]",
-                            "Baja el video, arma proxy all-intra y audio.wav", "zapada.fetch"),
+                            "Baja el video, arma proxy all-intra y audio.wav", "zapada.works.fetch"),
     "app": module_command("app", "Abre la app de escritorio (biblioteca, reproductor, piano roll)", "zapada.app"),
     "transcribe-audio": Command("transcribe-audio <carpeta-obra>", "Audio a MIDI (Transkun, GPU)",
                                 engines.run_transkun),
@@ -74,7 +74,7 @@ COMMANDS: dict[str, Command] = {
                                      engines.run_transkun_piano_stem),
     "detect-mode": module_command("detect-mode <carpeta-obra>",
                                   "Detecta el modo (piano solo, banda u orquesta) y lo guarda en obra.json",
-                                  "zapada.detect_mode"),
+                                  "zapada.works.detect_mode"),
     "separate-stems": Command("separate-stems <carpeta-obra>",
                               "Separa los instrumentos en Transcripcion/stems (GPU)",
                               partial(engines.run_separation, "separate-stems")),
@@ -86,27 +86,27 @@ COMMANDS: dict[str, Command] = {
                       engines.run_lyrics),
     "separate-others": Command("separate-others <carpeta-obra>", 'Mega de 53 cabezas sobre "otros" y curación (GPU)',
                                partial(engines.run_separation, "separate-others")),
-    "analyze": module_command("analyze <carpeta-obra>", "Espectrograma CQT para la app", "zapada.analyze"),
+    "analyze": module_command("analyze <carpeta-obra>", "Espectrograma CQT para la app", "zapada.audio.analyze"),
     "import-score": Command("import-score <archivo> <carpeta-salida>",
                             "Partitura (PDF, imagen o notación digital) a MusicXML y MIDI", engines.run_import_score),
     "set-tempo": module_command("set-tempo <carpeta-obra> <negras-por-minuto>",
                                 "Cambia el tempo de una obra de partitura y vuelve a renderizar su audio",
-                                "zapada.set_tempo"),
+                                "zapada.score.set_tempo"),
     "score": Command("score <carpeta-obra> [fuente]", "MIDI a MusicXML y PDF (borrador)", engines.run_score),
     "mix-proxy": module_command("mix-proxy <carpeta-obra> --output <archivo> ...",
-                                "Renderiza la mezcla de pistas actual a un proxy (Optimizar)", "zapada.mix_proxy"),
+                                "Renderiza la mezcla de pistas actual a un proxy (Optimizar)", "zapada.audio.mix_proxy"),
     "transcribe-track": module_command(
         "transcribe-track <carpeta-obra> --track <pista> --instrument <id> [--engine <motor>]",
-        "Notas de una pista separada según su instrumento", "zapada.track_transcription"),
+        "Notas de una pista separada según su instrumento", "zapada.transcription.track_transcription"),
     "transcribe-tracks": module_command("transcribe-tracks <carpeta-obra> [--redo]",
                                         "Notas de todas las pistas separadas, después de toda la separación",
-                                        "zapada.tracks_transcription"),
+                                        "zapada.transcription.tracks_transcription"),
     "export-video": module_command("export-video <carpeta-obra> --output <archivo.mp4> ...",
                                    "Video MP4 de los visores con la mezcla actual (docs/formats.md)",
-                                   "zapada.video_export"),
+                                   "zapada.works.video_export"),
     "render-parts": module_command("render-parts <carpeta-obra> [--part <pista>]",
                                    "Audio MIDI de cada parte con el sonido de su instrumento (caché en midi/renders)",
-                                   "zapada.part_audio"),
+                                   "zapada.audio.part_audio"),
     "install-piano-sound": Command("install-piano-sound",
                                    "Instala el piano abierto (Salamander) y compila sfizz (Linux y macOS)",
                                    installers.run_install_piano_sound),

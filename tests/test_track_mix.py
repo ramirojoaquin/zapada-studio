@@ -6,7 +6,7 @@ import pytest
 import soundfile
 
 from zapada.errors import CodedError
-from zapada.track_mix import StemSource, open_sources, render_block, track_levels
+from zapada.audio.track_mix import StemSource, open_sources, render_block, track_levels
 
 SAMPLE_RATE = 44100
 

@@ -3,8 +3,8 @@ from PySide6.QtCore import QPoint, QProcess, QRect, QSettings, Qt
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionSpinBox
 
-from zapada import resource_budget as budget
-from zapada.app.jobs import JobQueue, JobStatus
+from zapada.runtime import resource_budget as budget
+from zapada.app.tasks.jobs import JobQueue, JobStatus
 from zapada.app.settings import AppSettings, SettingsDialog
 from zapada.app.shortcuts import SHORTCUTS_BY_ID
 
@@ -122,7 +122,7 @@ def started_environment(monkeypatch, queue: JobQueue, root, stage: str) -> dict[
         def start(self, *_arguments):
             ...
 
-    monkeypatch.setattr("zapada.app.jobs.QProcess", RecordingProcess)
+    monkeypatch.setattr("zapada.app.tasks.jobs.QProcess", RecordingProcess)
     job = enqueue(queue, root, stage)
     assert job.status == JobStatus.RUNNING
     return captured

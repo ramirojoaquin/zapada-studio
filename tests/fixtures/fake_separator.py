@@ -1,7 +1,7 @@
 """Separador de mentira para probar la etapa de separación sin modelos ni GPU: habla el mismo protocolo que
 engines/separation/separate.py y deja las mismas pistas y el mismo manifiesto, con tonos en lugar de música.
 
-Lo invoca zapada.engines a través de ZAPADA_ENGINE_PYTHON (un envoltorio que descarta el primer
+Lo invoca zapada.runtime.engines a través de ZAPADA_ENGINE_PYTHON (un envoltorio que descarta el primer
 argumento, la ruta de separate.py). Variables: FAKE_SEPARATOR_<PIANO|VOCALS|DRUMS>_DBFS, nivel de esa pista;
 FAKE_SEPARATOR_FAIL, un código de error que se informa en lugar de separar."""
 from __future__ import annotations
@@ -13,10 +13,10 @@ from pathlib import Path
 import numpy as np
 import soundfile
 
-from zapada import curation
+from zapada.separation import curation
 from zapada.errors import CodedError, run_cli
 from zapada.progress import PlannedStep, ProgressReporter
-from zapada.stems import (
+from zapada.separation.stems import (
     OTHERS_STEM, SKIP_SILENT_DRUMS, SKIP_SILENT_VOCALS, STEMS_FROM_DRUMS, STEMS_FROM_MIX, STEMS_FROM_VOCALS, StemEntry,
     StemsManifest, is_stem_audible, read_manifest, write_manifest,
 )

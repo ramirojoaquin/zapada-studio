@@ -8,7 +8,7 @@ import pytest
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QCheckBox, QDialog, QRadioButton, QVBoxLayout
 
-from zapada.app import theme
+from zapada.app.ui import theme
 
 
 def rule_body(style_sheet: str, selector: str) -> str:

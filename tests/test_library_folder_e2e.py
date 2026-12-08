@@ -9,8 +9,8 @@ from PySide6.QtCore import QPoint, QSettings, Qt
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtWidgets import QApplication
 
-from zapada import locations
-from zapada.app import library_folder
+from zapada.runtime import locations
+from zapada.app.library import library_folder
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings, SettingsDialog
 

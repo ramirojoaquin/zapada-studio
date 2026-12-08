@@ -5,8 +5,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from zapada.app.clock import ClockState
-from zapada.live_piano import (
+from zapada.app.player.clock import ClockState
+from zapada.audio.live_piano import (
     BLOCK_FRAMES,
     SAMPLE_RATE,
     LivePianoEngine,
@@ -14,7 +14,7 @@ from zapada.live_piano import (
     render_offline,
     wrap_into_loop,
 )
-from zapada.sfizz_library import ALL_SOUND_OFF_CONTROLLER, SUSTAIN_CONTROLLER
+from zapada.audio.sfizz_library import ALL_SOUND_OFF_CONTROLLER, SUSTAIN_CONTROLLER
 
 
 class FakeSynth:
@@ -204,9 +204,9 @@ def test_sin_eventos_no_toca_nada():
 # Sintetizador real: libsfizz y el piano abierto instalados por zapada-studio install-piano-sound.
 
 def real_synth():
-    from zapada.live_piano_host import load_sfizz_synth
-    from zapada.sfizz_library import find_libsfizz
-    from zapada.soundfont import find_piano_sfz
+    from zapada.audio.live_piano_host import load_sfizz_synth
+    from zapada.audio.sfizz_library import find_libsfizz
+    from zapada.audio.soundfont import find_piano_sfz
 
     if find_libsfizz() is None or find_piano_sfz() is None:
         pytest.skip("hacen falta libsfizz y el piano abierto (zapada-studio install-piano-sound)")
@@ -258,7 +258,7 @@ def test_sfizz_toca_las_notas_a_tiempo_y_sin_cambiar_la_altura(sfizz_synth, spee
 
 def test_una_biblioteca_que_no_existe_da_un_error_con_codigo(tmp_path):
     from zapada.errors import CodedError
-    from zapada.sfizz_library import load_library
+    from zapada.audio.sfizz_library import load_library
 
     with pytest.raises(CodedError) as raised:
         load_library(tmp_path / "libsfizz.so.1")
@@ -268,7 +268,7 @@ def test_una_biblioteca_que_no_existe_da_un_error_con_codigo(tmp_path):
 # Ganancias de cada modo.
 
 def test_las_ganancias_de_cada_modo_de_escucha():
-    from zapada.app.listening import ListeningMode, listening_gains, live_piano_amplitude, mpv_volume
+    from zapada.app.player.listening import ListeningMode, listening_gains, live_piano_amplitude, mpv_volume
 
     assert listening_gains(ListeningMode.ORIGINAL, 0.5, True) == (1.0, 0.0)
     assert listening_gains(ListeningMode.TRANSCRIPTION, 0.5, True) == (0.0, 1.0)

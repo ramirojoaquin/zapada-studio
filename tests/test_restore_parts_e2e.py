@@ -13,8 +13,8 @@ from test_stage_e2e import (
     HEADER, bar, click, click_menu_action, english, make_band_work, open_lane_part, open_work, process_pool, window,
 )
 from zapada.app.i18n import install_language
-from zapada.app.view_state import VIEW_FILE_NAME, VIEWERS, read_view_file
-from zapada.work import WorkPaths
+from zapada.app.work.view_state import VIEW_FILE_NAME, VIEWERS, read_view_file
+from zapada.works.work import WorkPaths
 
 __all__ = ["english", "process_pool", "window"]
 

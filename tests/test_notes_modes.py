@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 from PySide6.QtWidgets import QApplication, QWidget
 
-from zapada.app.notes_modes import OWN_LABELS, NotesModeOptions, NotesModes
-from zapada.app.view_state import NOTES_MODES, NOTES_OPTION, NOTES_OWN, NOTES_VIEWERS
+from zapada.app.viewers.notes_modes import OWN_LABELS, NotesModeOptions, NotesModes
+from zapada.app.work.view_state import NOTES_MODES, NOTES_OPTION, NOTES_OWN, NOTES_VIEWERS
 
 
 class Canvas(QWidget):

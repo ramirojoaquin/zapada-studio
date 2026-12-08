@@ -4,7 +4,7 @@ import json
 import mido
 import pytest
 
-from zapada.app.score_timing import (
+from zapada.app.viewers.score.score_timing import (
     QuarterClock, ScoreTiming, ScoreTimingError, TempoGrid, grid_clock, midi_clock, read_tempo_grid,
 )
 
@@ -102,7 +102,7 @@ def test_leer_el_mapa_de_tempo_y_sus_errores(tmp_path):
 
 
 def test_interpolate_anchor_advances_linearly_between_notes_of_the_same_system():
-    from zapada.app.score_timing import interpolate_anchor
+    from zapada.app.viewers.score.score_timing import interpolate_anchor
     times = [0.0, 2.0, 4.0]
     anchors = [(100.0, 0), (200.0, 0), (400.0, 1)]
     assert interpolate_anchor(times, anchors, -1.0) == (100.0, 0)

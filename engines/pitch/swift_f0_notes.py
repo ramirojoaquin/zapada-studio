@@ -5,7 +5,7 @@ viene en la rueda de swift-f0) se verifica por sha256 y se carga una sola vez. L
 rango de la ficha (con medio semitono de margen): así el seguidor no salta a una octava que el instrumento no
 tiene. La pista se pasa a mono y a 16 kHz y se recorre de a ventanas de 30 s con el flujo de SwiftF0, que da lo
 mismo que procesarla entera (comprobado cuadro por cuadro) y permite informar el avance. `segment_notes` (de la
-misma biblioteca) parte los cuadros en notas; zapada.pitch_tracking las pasa a eventos y arma la curva de las voces.
+misma biblioteca) parte los cuadros en notas; zapada.transcription.pitch_tracking las pasa a eventos y arma la curva de las voces.
 """
 from __future__ import annotations
 
@@ -18,8 +18,8 @@ import soxr
 from swift_f0 import FMAX, FMIN, FRAME_PERIOD, SAMPLE_RATE, PitchResult, SwiftF0, concat, segment_notes
 
 from zapada.errors import CodedError
-from zapada.model_downloads import file_sha256
-from zapada.pitch_tracking import build_frame_curve, normalize_peak, notes_to_events, search_band, shift_voicing
+from zapada.runtime.model_downloads import file_sha256
+from zapada.transcription.pitch_tracking import build_frame_curve, normalize_peak, notes_to_events, search_band, shift_voicing
 from zapada.progress import ProgressReporter
 
 ENGINE = "swift-f0"

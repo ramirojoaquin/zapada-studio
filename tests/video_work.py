@@ -11,8 +11,8 @@ import numpy as np
 import soundfile
 
 from mix_work import RATE, make_mix_work
-from zapada.notes_io import write_notes_file
-from zapada.work import WorkPaths
+from zapada.transcription.notes_io import write_notes_file
+from zapada.works.work import WorkPaths
 
 TONES = {"vocals": 220.0, "bass": 110.0, "piano": 440.0}
 

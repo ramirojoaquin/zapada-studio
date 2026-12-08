@@ -7,9 +7,9 @@ import time
 import pytest
 
 from mix_work import RATE, make_mix_work
-from zapada.mix_host import MixHost, serve_mix
-from zapada.rubberband import open_stretcher_count
-from zapada.stems import read_manifest
+from zapada.audio.mix_host import MixHost, serve_mix
+from zapada.audio.rubberband import open_stretcher_count
+from zapada.separation.stems import read_manifest
 
 
 def stem_paths_of(paths) -> dict[str, str]:

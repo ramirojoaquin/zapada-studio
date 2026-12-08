@@ -12,13 +12,14 @@ from pathlib import Path
 import pytest
 from PySide6.QtCore import QSettings
 
-from zapada import curation, pipeline
-from zapada.app.jobs import JobQueue
+from zapada.separation import curation
+from zapada.works import pipeline
+from zapada.app.tasks.jobs import JobQueue
 from zapada.app.settings import AppSettings
-from zapada.app.step_labels import GROUP_LABELS, STEP_LABELS
-from zapada.media import MediaKind
-from zapada.pipeline import StageStatus
-from zapada.work import WorkPaths
+from zapada.app.tasks.step_labels import GROUP_LABELS, STEP_LABELS
+from zapada.works.media import MediaKind
+from zapada.works.pipeline import StageStatus
+from zapada.works.work import WorkPaths
 
 ENGINE_DIR = Path(__file__).resolve().parent.parent / "engines" / "separation"
 sys.path.insert(0, str(ENGINE_DIR))
@@ -40,7 +41,7 @@ def test_every_separation_step_and_group_has_its_label(plan):
 
 @needs_band_work
 def test_a_band_work_after_the_whole_chain_has_every_stage_settled_and_opens(qtbot, tmp_path):
-    from zapada.app.work_view import WorkView
+    from zapada.app.work.work_view import WorkView
 
     root = shutil.copytree(BAND_WORK, tmp_path / "obra")
     paths = WorkPaths(root)

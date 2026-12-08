@@ -7,22 +7,22 @@ from PySide6.QtGui import QColor, QContextMenuEvent, QIcon
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from zapada.app import theme
-from zapada.app.clock import PlaybackClock
-from zapada.app.drum_viewer import DrumHits
-from zapada.app.gpu import COLOR0, RECT, QuadBatch, premultiplied
-from zapada.app.lane_transcription import LaneNotes, LaneTranscription
-from zapada.app.multitrack_canvas import (
+from zapada.app.ui import theme
+from zapada.app.player.clock import PlaybackClock
+from zapada.app.viewers.drums.drum_viewer import DrumHits
+from zapada.app.ui.gpu import COLOR0, RECT, QuadBatch, premultiplied
+from zapada.app.mixer.lane_transcription import LaneNotes, LaneTranscription
+from zapada.app.mixer.multitrack_canvas import (
     CHORD_CELL, CHORD_CELL_CURRENT, CHORD_CELL_ODD, DEFAULT_LANE_HEIGHT, RULER_BARS_HEIGHT, RULER_CHORDS_HEIGHT,
     RULER_MEASURE_LINE, STRIP_LANE_HEIGHT,
 )
-from zapada.app.multitrack_lanes import LaneContent, lane_action_text, lane_state_text
-from zapada.app.multitrack_view import MultitrackView
-from zapada.app.note_index import NoteIndex
-from zapada.app.viewer_engine import OffscreenImages
-from zapada.harmony import find_key
-from zapada.multitrack import ChordSpan
-from zapada.track_peaks import TrackPeaks
+from zapada.app.mixer.multitrack_lanes import LaneContent, lane_action_text, lane_state_text
+from zapada.app.mixer.multitrack_view import MultitrackView
+from zapada.app.viewers.note_index import NoteIndex
+from zapada.app.viewers.viewer_engine import OffscreenImages
+from zapada.score.harmony import find_key
+from zapada.works.multitrack import ChordSpan
+from zapada.audio.track_peaks import TrackPeaks
 
 DURATION = 60.0
 

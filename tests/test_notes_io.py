@@ -1,7 +1,7 @@
 import mido
 import pytest
 
-from zapada import notes_io
+from zapada.transcription import notes_io
 from zapada.errors import CodedError
 
 NOTES = [

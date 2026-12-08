@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from zapada import engines
-from zapada.notes_io import write_notes_file
+from zapada.runtime import engines
+from zapada.transcription.notes_io import write_notes_file
 
 
 def test_la_tabla_trae_los_siete_motores_y_todos_corren_con_el_python_de_la_app():

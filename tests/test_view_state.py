@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-from zapada.app.key_geometry import ManualAlignment
-from zapada.app.view_state import (
+from zapada.app.viewers.piano.key_geometry import ManualAlignment
+from zapada.app.work.view_state import (
     StageSlot, StringViewerSettings, ViewSettings, ViewStateError, build_view_document, read_view_file,
     resolve_voice_mode, song_viewer_option, string_viewer_options, string_viewer_settings, viewer_notes_mode,
     write_view_file,

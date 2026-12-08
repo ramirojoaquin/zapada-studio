@@ -3,7 +3,7 @@ import json
 import numpy as np
 import soundfile
 
-from zapada import analyze
+from zapada.audio import analyze
 
 
 def tone(frequency, seconds, rate=22050):

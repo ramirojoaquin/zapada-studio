@@ -7,7 +7,7 @@ Corre en el entorno de engines/pitch:
 Dos medidas independientes:
 - notas: cuántas notas del archivo de notas de la pista suenan a la vez, en una grilla de 50 ms;
 - audio: las voces por cuadro de la salida "nota" de Basic Pitch sobre el audio de la pista, con la misma regla que
-  zapada.section_polyphony.frame_voices (máximos locales que no son vecinos ni armónicos de uno más fuerte).
+  zapada.transcription.section_polyphony.frame_voices (máximos locales que no son vecinos ni armónicos de uno más fuerte).
 
 Escribe <salida>/measure.json (resumen, curva por segundo y los tramos de más voces) y <salida>/basic_pitch.npz (las
 salidas "nota", "inicio" y "contorno" del modelo, para la transcripción y la máscara armónica).
@@ -25,7 +25,7 @@ import transcribe_pitch
 from basic_pitch.constants import ANNOTATIONS_FPS, AUDIO_SAMPLE_RATE
 
 from zapada.progress import ProgressReporter
-from zapada.section_polyphony import ACTIVE_BELOW_PEAK_DB, PEAK_THRESHOLD, frame_levels, frame_voices
+from zapada.transcription.section_polyphony import ACTIVE_BELOW_PEAK_DB, PEAK_THRESHOLD, frame_levels, frame_voices
 
 GRID_SECONDS = 0.05
 WINDOW_SECONDS = 45

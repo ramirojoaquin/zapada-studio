@@ -1,20 +1,20 @@
 """Notas de una pista separada con Basic Pitch (Spotify, Apache 2.0) o SwiftF0 (MIT), sobre ONNX Runtime en CPU.
 
-Corre dentro del entorno aislado de engines/pitch; el motor de cada ficha lo elige zapada.track_notes
+Corre dentro del entorno aislado de engines/pitch; el motor de cada ficha lo elige zapada.transcription.track_notes
 (`transcription_engine`) y llega con `--engine`. El modelo se carga una sola vez.
 
 - `basic-pitch` (por omisión): lee la pista, la pasa a mono a 22050 Hz, la corta en las ventanas de 2 s con
   solapamiento que espera el modelo y las procesa por tandas. De las salidas del modelo (inicio de nota, nota y
-  contorno) arma los eventos con la función de Basic Pitch, en las 2 pasadas de zapada.basic_pitch_notes, y, para
-  la voz, la curva de altura continua (zapada.pitch_curve).
+  contorno) arma los eventos con la función de Basic Pitch, en las 2 pasadas de zapada.transcription.basic_pitch_notes, y, para
+  la voz, la curva de altura continua (zapada.transcription.pitch_curve).
 - `swift-f0`: seguidor de tono más su segmentación en notas, buscando la altura dentro de `--low` y `--high` (el
   rango de la ficha); ver swift_f0_notes.py.
 - `--section-check` (las cabezas curadas de cuerdas frotadas y vientos): pasa primero el modelo de Basic Pitch y mide
-  la polifonía (zapada.section_polyphony); si la pista es una sección da las notas de Basic Pitch, si no las del motor
+  la polifonía (zapada.transcription.section_polyphony); si la pista es una sección da las notas de Basic Pitch, si no las del motor
   pedido, y la medida sale en `polyphony`.
 
 Escribe los eventos crudos en JSON: el filtro de rango, la voz única y la intensidad los aplica
-zapada.track_transcription en el entorno raíz (docs/formats.md, "Notas por pista").
+zapada.transcription.track_transcription en el entorno raíz (docs/formats.md, "Notas por pista").
 
 El avance sale por el protocolo de zapada.progress (el que lanza el motor pone src/ en el PYTHONPATH). El plan lo
 anuncia quien lanza el motor; acá solo se informan los pasos load-model, read-audio, transcribe y find-notes.
@@ -34,12 +34,12 @@ import soundfile
 import soxr
 
 import swift_f0_notes
-from zapada.basic_pitch_notes import MIN_NOTE_SECONDS, NOTE_PASSES, ONSET_THRESHOLD, merge_note_passes
+from zapada.transcription.basic_pitch_notes import MIN_NOTE_SECONDS, NOTE_PASSES, ONSET_THRESHOLD, merge_note_passes
 from zapada.errors import CodedError, run_cli
-from zapada.model_downloads import file_sha256
-from zapada.pitch_curve import build_pitch_curve
+from zapada.runtime.model_downloads import file_sha256
+from zapada.transcription.pitch_curve import build_pitch_curve
 from zapada.progress import ProgressReporter
-from zapada.section_polyphony import drop_high_overtones, frame_levels, is_section, measure_polyphony
+from zapada.transcription.section_polyphony import drop_high_overtones, frame_levels, is_section, measure_polyphony
 
 # El paquete avisa al importarse que faltan TensorFlow, CoreML y TFLite: acá se usa solo su modelo ONNX.
 logging.getLogger().setLevel(logging.ERROR)
@@ -100,7 +100,7 @@ def run_model(session: onnxruntime.InferenceSession, windows: np.ndarray, sample
 
 
 def find_events(model_output: dict[str, np.ndarray]) -> list[dict]:
-    """Los eventos de las 2 pasadas de zapada.basic_pitch_notes (NOTE_PASSES) sobre la misma salida del modelo, unidos
+    """Los eventos de las 2 pasadas de zapada.transcription.basic_pitch_notes (NOTE_PASSES) sobre la misma salida del modelo, unidos
     con su regla (merge_note_passes)."""
     passes = []
     for frame_threshold, has_melodia in NOTE_PASSES:
@@ -139,7 +139,7 @@ def swift_f0_payload(frames: swift_f0_notes.PitchResult, has_curve: bool) -> dic
 
 
 def model_polyphony(model_output: dict[str, np.ndarray], audio: np.ndarray) -> float:
-    """La polifonía de la pista (zapada.section_polyphony) sobre la salida "nota" del modelo y el nivel de cada cuadro."""
+    """La polifonía de la pista (zapada.transcription.section_polyphony) sobre la salida "nota" del modelo y el nivel de cada cuadro."""
     note = model_output["note"]
     return measure_polyphony(note, frame_levels(audio, AUDIO_SAMPLE_RATE / ANNOTATIONS_FPS, note.shape[0]))
 
@@ -170,7 +170,7 @@ def transcribe_swift_f0(audio_path: Path, output_path: Path, has_curve: bool, lo
 def transcribe_checking_section(audio_path: Path, output_path: Path, engine: str, has_curve: bool, low: int | None,
                                 high: int | None, reporter: ProgressReporter) -> None:
     """Con `--section-check`: mide la polifonía con Basic Pitch y, si la pista es una sección, da sus notas sin los
-    armónicos altos (zapada.section_polyphony) aunque el motor pedido sea SwiftF0; si es una línea sola, da las del
+    armónicos altos (zapada.transcription.section_polyphony) aunque el motor pedido sea SwiftF0; si es una línea sola, da las del
     motor pedido. La medida va en `polyphony`."""
     with reporter.step("load-model"):
         session = load_model()

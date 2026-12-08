@@ -21,11 +21,11 @@ from test_stage_e2e import (
 )
 from zapada.app import main_window
 from zapada.app.settings import AppSettings
-from zapada.app.view_state import StageSlot
-from zapada.app.work_view import WorkView
-from zapada.section_split import split_section
-from zapada.track_notes import record_track, track_notes_file, write_track_notes
-from zapada.work import WorkPaths
+from zapada.app.work.view_state import StageSlot
+from zapada.app.work.work_view import WorkView
+from zapada.transcription.section_split import split_section
+from zapada.transcription.track_notes import record_track, track_notes_file, write_track_notes
+from zapada.works.work import WorkPaths
 
 # Las fixtures de test_stage_e2e (la ventana y el inglés automático), que pytest encuentra por nombre en el módulo.
 english = test_stage_e2e.english

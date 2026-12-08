@@ -1,7 +1,7 @@
-"""Audio de cada línea por máscara armónica (zapada.line_audio)."""
+"""Audio de cada línea por máscara armónica (zapada.transcription.line_audio)."""
 import numpy as np
 
-from zapada.line_audio import CLEAN_CONFLICT_SHARE, is_clean_line, separate_lines
+from zapada.transcription.line_audio import CLEAN_CONFLICT_SHARE, is_clean_line, separate_lines
 
 SAMPLE_RATE = 22050
 

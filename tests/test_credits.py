@@ -1,5 +1,5 @@
 """Créditos de Acerca de (OSS-10): cada motor, dependencia y modelo de engines/ y cada fuente externa de las fichas
-de instrumentos tiene que figurar en zapada.app.credits."""
+de instrumentos tiene que figurar en zapada.app.dialogs.credits."""
 from __future__ import annotations
 
 import ast
@@ -10,10 +10,10 @@ from pathlib import Path
 
 import pytest
 
-from zapada.app.credits import CREDITS, NO_LICENSE, SECTION_ALIGNMENT, SECTIONS, credits_in
+from zapada.app.dialogs.credits import CREDITS, NO_LICENSE, SECTION_ALIGNMENT, SECTIONS, credits_in
 from zapada.instruments.catalog import load_catalog
 from zapada.lyrics.align_models import ALIGN_MODELS
-from zapada.model_downloads import load_models
+from zapada.runtime.model_downloads import load_models
 
 ENGINES_DIRECTORY = Path(__file__).resolve().parents[1] / "engines"
 PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
@@ -78,7 +78,7 @@ def declared_engine_dependencies() -> set[str]:
 
 def model_names_in_engines() -> set[str]:
     """Valores de las constantes de modelo de engines/ (un str, o el nombre de archivo de un Path("...")) y los pesos
-    del manifiesto de separación (zapada/separation_models.json)."""
+    del manifiesto de separación (zapada/runtime/separation_models.json)."""
     names = {model.weights.name for model in load_models().values()}
     for path in engine_python_files():
         for node in ast.parse(path.read_text(encoding="utf-8")).body:

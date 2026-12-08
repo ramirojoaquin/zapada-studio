@@ -10,15 +10,17 @@ from pathlib import Path
 
 import pytest
 
-from zapada import detect_mode, engines, modes, pipeline, stems
+from zapada.works import detect_mode, modes, pipeline
+from zapada.runtime import engines
+from zapada.separation import stems
 from zapada.errors import CodedError
-from zapada.media import MediaKind
-from zapada.modes import (
+from zapada.works.media import MediaKind
+from zapada.works.modes import (
     CHOSEN_BY_DETECTION, CHOSEN_BY_USER, MODE_BAND, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice, decide_mode,
 )
-from zapada.pipeline import StageStatus
+from zapada.works.pipeline import StageStatus
 from zapada.progress import ProgressReporter, parse_line
-from zapada.work import WorkPaths
+from zapada.works.work import WorkPaths
 
 TOOL_DIR = Path(__file__).resolve().parent.parent
 FAKE_SEPARATOR = TOOL_DIR / "tests" / "fixtures" / "fake_separator.py"

@@ -6,23 +6,23 @@ from PySide6.QtCore import QPointF, QRectF
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtWidgets import QApplication
 
-from zapada.app import theme
-from zapada.app.clock import PlaybackClock
-from zapada.app.fingering_diagrams import (
+from zapada.app.ui import theme
+from zapada.app.player.clock import PlaybackClock
+from zapada.app.viewers.winds.fingering_diagrams import (
     OPENING_COLOR, PanelContext, bandoneon_geometry, harmonica_geometry, info_lines, panel_rects, slide_geometry,
     valve_geometry, woodwind_geometry,
 )
-from zapada.app.fingering_lines import (
+from zapada.app.viewers.winds.fingering_lines import (
     BANDONEON_VIEWER, HARMONICA_VIEWER, OPTION_INSTRUMENT, OPTION_KEY, PITCH_CONCERT, PITCH_WRITTEN, SLIDE_VIEWER,
     VALVES_VIEWER, WOODWIND_VIEWER, build_bandoneon_line, build_brass_line, build_harmonica_line, build_woodwind_line,
 )
-from zapada.app.fingering_viewers import FingeringRow, FingeringViewers, OffscreenFingering
-from zapada.app.keyboard import HandNoteIndex
-from zapada.app.gpu import QuadBatch
-from zapada.app.time_lane import (
+from zapada.app.viewers.winds.fingering_viewers import FingeringRow, FingeringViewers, OffscreenFingering
+from zapada.app.viewers.piano.keyboard import HandNoteIndex
+from zapada.app.ui.gpu import QuadBatch
+from zapada.app.viewers.time_lane import (
     CHIP_LANE_FRACTION, CHIP_LANE_MAX_HEIGHT, CHIP_LANE_MIN_HEIGHT, ChipLane, LaneNotes, LaneRow,
 )
-from zapada.app.viewer_engine import QuadFrame, render_frame
+from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.notes import parse_note
 

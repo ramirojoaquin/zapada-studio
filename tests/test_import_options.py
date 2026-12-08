@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from zapada import fetch, pipeline
-from zapada.media import MediaKind
-from zapada.modes import CHOSEN_BY_USER, MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice
-from zapada.work import WorkPaths
+from zapada.works import fetch, pipeline
+from zapada.works.media import MediaKind
+from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice
+from zapada.works.work import WorkPaths
 
 needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
 

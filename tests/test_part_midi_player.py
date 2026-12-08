@@ -7,11 +7,11 @@ import pytest
 
 from mix_work import make_mix_work, write_tone
 from test_mix_player import FakeQueue, start_thread_host
-from zapada.app.listening import ListeningMode
-from zapada.app.player import PlayerController
-from zapada.app.mpv_video import create_mpv
-from zapada.app.track_mixer import TrackMixer
-from zapada.mix_state import part_term
+from zapada.app.player.listening import ListeningMode
+from zapada.app.player.controller import PlayerController
+from zapada.app.player.mpv_video import create_mpv
+from zapada.app.player.track_mixer import TrackMixer
+from zapada.audio.mix_state import part_term
 
 WORK_ID = "obra-midi"
 SECONDS = 6.0

@@ -6,10 +6,10 @@ import numpy as np
 import pytest
 import soundfile
 
-from zapada.mix_state import (
+from zapada.audio.mix_state import (
     CuratedMix, MixState, TrackSettings, base_term, is_original_mix, source_gains, source_pans,
 )
-from zapada.track_mix import StemSource, render_block
+from zapada.audio.track_mix import StemSource, render_block
 
 SAMPLE_RATE = 44100
 FRAMES = 4000

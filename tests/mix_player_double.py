@@ -8,15 +8,15 @@ from dataclasses import replace
 
 from PySide6.QtCore import QObject, Signal
 
-from zapada.curated_tracks import CuratedTracks, read_curated_tracks, record_curation_decision
+from zapada.separation.curated_tracks import CuratedTracks, read_curated_tracks, record_curation_decision
 from zapada.errors import CodedError
-from zapada.mix_state import (
+from zapada.audio.mix_state import (
     GUIDE_SLIDER, NO_CURATION, MixHistory, MixPreset, MixState, PartMode, TrackSettings, apply_preset, load_mix_state,
     meter_gains, save_mix_state, source_gains, pan_slider, volume_slider,
 )
-from zapada.stems import read_manifest_or_none
-from zapada.track_tree import active_preset
-from zapada.work import WorkPaths
+from zapada.separation.stems import read_manifest_or_none
+from zapada.audio.track_tree import active_preset
+from zapada.works.work import WorkPaths
 
 
 class FakeMixPlayer(QObject):

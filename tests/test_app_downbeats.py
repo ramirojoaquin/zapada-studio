@@ -5,11 +5,11 @@ import logging
 import pytest
 from PySide6.QtWidgets import QMessageBox
 
-from zapada.app.markers_store import MarkersDocument, read_markers_file
-from zapada.app.panels import MarkersPanel
+from zapada.app.work.markers_store import MarkersDocument, read_markers_file
+from zapada.app.work.panels import MarkersPanel
 from zapada.app.shortcuts import SHORTCUTS
-from zapada.app.timeline import TimelineWidget
-from zapada.app.clock import PlaybackClock
+from zapada.app.player.timeline import TimelineWidget
+from zapada.app.player.clock import PlaybackClock
 from zapada.app.i18n import install_language
 
 
@@ -123,8 +123,8 @@ def test_atajos_de_compases_estan_en_la_tabla():
 
 
 def test_atajo_b_agrega_un_compas_en_la_ventana(qtbot, tmp_path, monkeypatch):
-    from zapada.app.jobs import JobQueue
-    from zapada.app.work_view import WorkView
+    from zapada.app.tasks.jobs import JobQueue
+    from zapada.app.work.work_view import WorkView
 
     vista = WorkView(JobQueue())
     qtbot.addWidget(vista)
@@ -141,8 +141,8 @@ def test_atajo_b_agrega_un_compas_en_la_ventana(qtbot, tmp_path, monkeypatch):
 
 
 def test_cerrar_dos_veces_no_pausa_mpv_terminado(qtbot, caplog):
-    from zapada.app.jobs import JobQueue
-    from zapada.app.work_view import WorkView
+    from zapada.app.tasks.jobs import JobQueue
+    from zapada.app.work.work_view import WorkView
 
     vista = WorkView(JobQueue())
     qtbot.addWidget(vista)

@@ -2,7 +2,7 @@
 
 Cada pista pasa por lo mismo que en `zapada-studio transcribe-track`: el motor de su ficha según la tabla de la app
 (`track_notes.transcription_engine`: SwiftF0, Basic Pitch o YourMT3), por scripts/bench-pitch-worker.py, que usa las
-funciones de cada motor, y después, en este proceso, las reglas de zapada.track_transcription (notas desde los
+funciones de cada motor, y después, en este proceso, las reglas de zapada.transcription.track_transcription (notas desde los
 eventos, rango de la ficha y una sola voz en los monofónicos). La ficha es la que elegiría el usuario: la del
 instrumento grabado o, si hay varias candidatas (voz, saxo), la que cubre más notas de la anotación.
 
@@ -44,15 +44,15 @@ import mido
 import mir_eval
 import numpy as np
 
-from zapada.device import physical_core_count
+from zapada.runtime.device import physical_core_count
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.fretted import candidate_positions
 from zapada.instruments.model import Instrument
-from zapada.track_notes import (BASIC_PITCH, ENGINE_RESOURCES, MONOPHONIC, SWIFT_F0, TRANSKUN, YOURMT3,
+from zapada.transcription.track_notes import (BASIC_PITCH, ENGINE_RESOURCES, MONOPHONIC, SWIFT_F0, TRANSKUN, YOURMT3,
                                 transcription_engine, transcription_mode)
-from zapada.pipeline import Resource
-from zapada.note_choices import reduce_to_one_voice
-from zapada.track_transcription import events_to_notes, filter_range
+from zapada.works.pipeline import Resource
+from zapada.transcription.note_choices import reduce_to_one_voice
+from zapada.transcription.track_transcription import events_to_notes, filter_range
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 APP_ENGINES = "app"
@@ -275,7 +275,7 @@ def choose_instrument(track: Track, reference: Reference, catalog) -> Instrument
 
 
 def apply_app_rules(events: list[dict], instrument: Instrument) -> list[dict]:
-    """Lo mismo que zapada.track_transcription.transcribe_track hace con los eventos de una pista con altura."""
+    """Lo mismo que zapada.transcription.track_transcription.transcribe_track hace con los eventos de una pista con altura."""
     notes, _ = filter_range(events_to_notes(events), instrument.range_low, instrument.range_high)
     return reduce_to_one_voice(notes) if transcription_mode(instrument) == MONOPHONIC else notes
 
@@ -306,8 +306,8 @@ def score_tablature(reference: Reference, instrument: Instrument) -> dict[str, i
     del traste más bajo, para dar contexto. Solo cuentan las notas cuya cuerda anotada da un traste posible en la
     ficha (la pastilla a veces marca una nota más grave que la cuerda al aire: un error de seguimiento)."""
     # Importan Qt: solo cuando hay guitarra.
-    from zapada.app.string_viewer_controls import position_zone
-    from zapada.app.tablature import build_tab_notes, instrument_neck
+    from zapada.app.viewers.strings.string_viewer_controls import position_zone
+    from zapada.app.viewers.strings.tablature import build_tab_notes, instrument_neck
 
     tuning = instrument.strings
     all_pitches = np.round(reference.pitches).astype(int)

@@ -1,9 +1,9 @@
 """Árbol de pistas del mezclador y reglas de Yo toco, sin Qt."""
 from __future__ import annotations
 
-from zapada.mix_state import MixPreset, MixState, PartMode, TrackSettings, YourPart, meter_gains, source_gains
-from zapada.stems import ALL_STEMS, StemEntry, StemsManifest
-from zapada.track_tree import (
+from zapada.audio.mix_state import MixPreset, MixState, PartMode, TrackSettings, YourPart, meter_gains, source_gains
+from zapada.separation.stems import ALL_STEMS, StemEntry, StemsManifest
+from zapada.audio.track_tree import (
     OTHER, CatalogInstrument, PartChoice, TrackNode, active_preset, audible_tracks,
     build_track_tree, choose_instrument,
     family_counts, find_node, has_mixer, is_inherited_mute, normalized, search_instruments,

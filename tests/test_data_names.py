@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from zapada.app import data_names
+from zapada.app.ui import data_names
 from zapada.app.i18n import install_language
-from zapada.curated_tracks import CuratedUnit
-from zapada.curation import AMBIGUOUS, TAXONOMY, DoubtQuestion
+from zapada.separation.curated_tracks import CuratedUnit
+from zapada.separation.curation import AMBIGUOUS, TAXONOMY, DoubtQuestion
 from zapada.instruments.catalog import load_catalog
 
 

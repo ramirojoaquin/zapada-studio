@@ -1,0 +1,456 @@
+"""El dibujo de cada carril de la vista multipista según la familia de su instrumento: la onda, las notas (voz con su
+curva y sus sílabas, las 2 manos, rollo melódico, rasgueos de la guitarra, filas de la batería), el estado de un
+carril sin notas con su botón, el carril de Yo toco y la franja de una parte abierta."""
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+
+import numpy as np
+from PySide6.QtCore import QRectF
+from PySide6.QtGui import QColor, QIcon
+
+from zapada.app.ui import theme
+from zapada.app.viewers.drums.drum_viewer import DRUM_LANES, DrumHits, lane_label
+from zapada.app.ui.gpu import QuadBatch, premultiplied
+from zapada.app.viewers.piano.keyboard import HAND_LEFT
+from zapada.app.mixer.lane_transcription import LaneNotes, LaneTranscription
+from zapada.app.ui.live_text import translate
+from zapada.app.viewers.note_index import NoteIndex
+from zapada.app.viewers.voice.voice_viewer import PitchCurve
+from zapada.works.multitrack import (DRAWING_DRUMS, DRAWING_GUITAR, DRAWING_KEYS, DRAWING_VOICE, ChordSpan, Strums)
+from zapada.audio.track_peaks import TrackPeaks
+
+# Un carril de más de este alto dibuja en grande (márgenes, sílabas y puntos más grandes).
+BIG_LANE_HEIGHT = 120
+# Sílabas y acordes de la guitarra entran desde este alto de carril.
+MIN_TEXT_LANE_HEIGHT = 46
+WAVE_COLUMN = 2.0
+WAVE_ALPHA = 0.11
+WAVE_ALPHA_BIG = 0.07
+WAVE_ALPHA_WITHOUT_NOTES = 0.32
+WAVE_ALPHA_STRIP = 0.22
+MUTED_LANE_OPACITY = 0.38
+STRIP_OTHER_OPACITY = 0.6
+STRIKE_SECONDS = 0.12
+DRUM_FULL_VELOCITY = 110
+STATE_TEXT_LEFT = 14.0
+BUTTON_HEIGHT = 22.0
+BUTTON_PADDING = 10.0
+LANE_BACKGROUND = QColor("#111317")
+LANE_BACKGROUND_ODD = QColor("#121519")
+LANE_SELECTED = QColor("#171b21")
+MINE_BACKGROUND = QColor("#16150f")
+OPEN_FILL = QColor(245, 165, 36, 26)
+MEASURE_LINE = QColor(167, 139, 250, 46)
+DRUM_ROW_LINE = QColor(255, 255, 255, 8)
+DRUM_LABEL_BACKGROUND = QColor(20, 23, 28, 217)
+BADGE_FILL = QColor(245, 165, 36, 41)
+PITCH_CURVE_ALPHA = 0.75
+RIGHT_HAND_SOUNDING = QColor("#ffc766")
+LEFT_HAND_SOUNDING = QColor("#7dd3fc")
+WHITE = QColor("#ffffff")
+STRUM_FILL_ALPHA = 0.16
+STRUM_EDGE_ALPHA = 0.85
+DRUM_ROW_TRACKS = {"crash": "crash", "ride": "ride", "hihat": "hi_hat", "toms": "toms", "snare": "snare",
+                   "kick": "kick"}
+
+
+@dataclass(frozen=True)
+class LyricSyllable:
+    """Una sílaba de la letra para el pie del carril de la voz, con el guion si la palabra sigue."""
+
+    start: float
+    end: float
+    label: str
+
+
+@dataclass
+class LaneContent:
+    """Lo que dibuja un carril: la pista, sus nombres para la cabecera (funciones que los arman en el idioma vigente,
+    para que cambien al cambiar el idioma), color, dibujo y rango, y los datos que vayan llegando (onda, notas, golpes,
+    curva, letra, acordes y rasgueos de la guitarra, estado de la transcripción)."""
+
+    track: str
+    title: Callable[[], str]
+    subtitle: Callable[[], str]
+    color: QColor
+    icon: QIcon
+    drawing: str
+    range_low: int
+    range_high: int
+    can_transcribe: bool = True
+    peaks: TrackPeaks | None = None
+    notes: NoteIndex | None = None
+    drum_hits: DrumHits | None = None
+    pitch_curve: PitchCurve | None = None
+    syllables: list[LyricSyllable] = field(default_factory=list)
+    chords: list[ChordSpan] = field(default_factory=list)
+    strums: Strums | None = None
+    transcription: LaneTranscription = field(default_factory=lambda: LaneTranscription(LaneNotes.MISSING))
+
+    def has_drawing(self) -> bool:
+        """Tiene algo que dibujar encima de la onda."""
+        if self.drawing == DRAWING_DRUMS:
+            return self.drum_hits is not None and len(self.drum_hits) > 0
+        return self.notes is not None and len(self.notes) > 0
+
+
+def build_lyric_syllables(syllables: Sequence) -> list[LyricSyllable]:
+    """Las sílabas de la letra (TimedSyllable) con su guion cuando la palabra sigue en la próxima."""
+    found: list[LyricSyllable] = []
+    for position, syllable in enumerate(syllables):
+        is_word_end = position + 1 >= len(syllables) or syllables[position + 1].is_word_start
+        found.append(LyricSyllable(syllable.start, syllable.end, syllable.text if is_word_end else f"{syllable.text}-"))
+    return found
+
+
+def with_opacity(color: QColor, opacity: float) -> tuple[float, float, float, float]:
+    red, green, blue, alpha = premultiplied(color)
+    return (red * opacity, green * opacity, blue * opacity, alpha * opacity)
+
+
+def tinted(color: QColor, alpha: float) -> QColor:
+    found = QColor(color)
+    found.setAlphaF(max(0.0, min(1.0, alpha)))
+    return found
+
+
+def lane_state_text(transcription: LaneTranscription) -> str:
+    if transcription.state == LaneNotes.QUEUED:
+        return translate("Multitrack", "Queued for transcription")
+    if transcription.state == LaneNotes.RUNNING:
+        return translate("Multitrack", "Transcribing... {percent} %").format(
+            percent=round(transcription.fraction * 100))
+    if transcription.state == LaneNotes.FAILED:
+        return translate("Multitrack", "Could not transcribe")
+    return translate("Multitrack", "No notes yet")
+
+
+def lane_action_text(transcription: LaneTranscription) -> str:
+    """El botón del carril sin notas: Reintentar si falló, Transcribir si nunca se pidió, ninguno en curso."""
+    if transcription.state == LaneNotes.FAILED:
+        return translate("Multitrack", "Retry")
+    if transcription.state == LaneNotes.MISSING:
+        return translate("Multitrack", "Transcribe")
+    return ""
+
+
+def mine_badge_text(guide_percent: int | None) -> str:
+    """"Silenciada" solo con la parte en MUTED; en GUIDE, la guía con su porcentaje."""
+    if guide_percent is None:
+        return translate("Multitrack", "Muted: you play it")
+    return translate("Multitrack", "Guide, {percent} %").format(percent=guide_percent)
+
+
+class LanePaintingMixin:
+    """El dibujo de los carriles de MultitrackCanvas."""
+
+    def _add_lane(self, batch: QuadBatch, lane: LaneContent, position: int, rect: QRectF, now: float) -> None:
+        is_mine = lane.track == self.mine_track and not self.is_strip
+        is_open = self.is_strip and lane.track == self.open_track
+        if is_open:
+            background = OPEN_FILL
+        elif is_mine:
+            background = MINE_BACKGROUND
+        elif lane.track == self.selected_track and not self.is_strip:
+            background = LANE_SELECTED
+        else:
+            background = LANE_BACKGROUND_ODD if position % 2 else LANE_BACKGROUND
+        batch.add_rect(rect.x(), rect.y(), rect.width(), rect.height(), background)
+        self._add_measure_lines(batch, rect)
+        if lane.track not in self.audible_tracks:
+            opacity = MUTED_LANE_OPACITY
+        elif self.is_strip and not is_open:
+            opacity = STRIP_OTHER_OPACITY
+        else:
+            opacity = 1.0
+        if self.is_strip:
+            self._add_strip_lane(batch, lane, rect, opacity)
+        else:
+            self._add_lane_content(batch, lane, rect, now, opacity)
+        batch.add_rect(rect.x(), rect.bottom(), rect.width(), 1.0, theme.BORDER)
+        if is_open:
+            for x, y, edge_width, edge_height in ((0.0, rect.y(), rect.width(), 1.0),
+                                                  (0.0, rect.bottom() - 1.0, rect.width(), 1.0),
+                                                  (0.0, rect.y(), 1.0, rect.height()),
+                                                  (rect.right() - 1.0, rect.y(), 1.0, rect.height())):
+                batch.add_rect(x, y, edge_width, edge_height, theme.ACCENT)
+        if is_mine:
+            self._add_mine_badge(batch, rect)
+
+    def _add_measure_lines(self, batch: QuadBatch, rect: QRectF) -> None:
+        start, end = self._visible_window()
+        visible = self.measure_times[(self.measure_times >= start) & (self.measure_times <= end)]
+        if not len(visible):
+            return
+        xs = np.round((visible - self.time_view.start) / self.time_view.shown_seconds() * rect.width())
+        rects = np.column_stack([xs, np.full(len(xs), rect.y()), np.ones(len(xs)), np.full(len(xs), rect.height())])
+        batch.add_shapes(rects, premultiplied(MEASURE_LINE))
+
+    def _add_waveform(self, batch: QuadBatch, lane: LaneContent, rect: QRectF, alpha: float, opacity: float) -> None:
+        if lane.peaks is None or not len(lane.peaks.peaks):
+            return
+        peaks = lane.peaks.peaks
+        rate = lane.peaks.peaks_per_second
+        width = rect.width()
+        seconds_per_pixel = self.time_view.shown_seconds() / max(1.0, width)
+        columns = np.arange(0.0, width, WAVE_COLUMN)
+        firsts = np.floor((self.time_view.start + columns * seconds_per_pixel) * rate).astype(np.int64)
+        valid = (firsts >= 0) & (firsts < len(peaks))
+        if not valid.any():
+            return
+        columns, firsts = columns[valid], firsts[valid]
+        last = min(len(peaks), int(np.floor((self.time_view.start + (columns[-1] + WAVE_COLUMN) * seconds_per_pixel)
+                                            * rate)) + 1)
+        first = int(firsts[0])
+        end = min(len(peaks), max(last, int(firsts[-1]) + 1))
+        visible = np.append(peaks[first:end], np.float32(0.0))
+        values = np.maximum.reduceat(visible, np.append(firsts - first, end - first))[:-1]
+        amplitude = np.maximum(0.5, values * (rect.height() / 2 - 3))
+        middle = rect.y() + rect.height() / 2
+        rects = np.column_stack([columns, middle - amplitude, np.full(len(columns), WAVE_COLUMN - 0.5),
+                                 amplitude * 2])
+        batch.add_shapes(rects, with_opacity(tinted(lane.color, alpha), opacity))
+
+    def _add_lane_content(self, batch: QuadBatch, lane: LaneContent, rect: QRectF, now: float, opacity: float) -> None:
+        is_big = rect.height() > BIG_LANE_HEIGHT
+        has_drawing = lane.has_drawing()
+        if has_drawing:
+            wave_alpha = WAVE_ALPHA_BIG if is_big else WAVE_ALPHA
+        else:
+            wave_alpha = WAVE_ALPHA_WITHOUT_NOTES
+        self._add_waveform(batch, lane, rect, wave_alpha, opacity)
+        if not has_drawing:
+            if lane.transcription.state != LaneNotes.HAS_NOTES:
+                self._add_lane_state(batch, lane, rect)
+            return
+        pad = 14.0 if is_big else 4.0
+        if lane.drawing == DRAWING_VOICE:
+            syllable_height = (30.0 if is_big else 13.0) if rect.height() >= MIN_TEXT_LANE_HEIGHT and lane.syllables \
+                else 0.0
+            roll = QRectF(rect.x(), rect.y() + pad, rect.width(), rect.height() - pad * 2 - syllable_height)
+            self._add_voice_notes(batch, lane, roll, now, opacity)
+            if lane.pitch_curve is not None:
+                self._add_pitch_curve(batch, lane, roll, is_big, opacity)
+            if syllable_height:
+                self._add_syllables(lane, rect.bottom() - syllable_height / 2 - (4.0 if is_big else 1.0), now)
+        elif lane.drawing == DRAWING_KEYS:
+            roll = rect.adjusted(0.0, pad, 0.0, -pad)
+            self._add_hand_notes(batch, lane, roll, now, opacity)
+        elif lane.drawing == DRAWING_GUITAR:
+            chord_height = (26.0 if is_big else 13.0) if rect.height() >= MIN_TEXT_LANE_HEIGHT and lane.chords else 0.0
+            roll = QRectF(rect.x(), rect.y() + chord_height + pad, rect.width(),
+                          rect.height() - chord_height - pad * 2)
+            if chord_height:
+                self._add_lane_chords(lane, QRectF(rect.x(), rect.y() + 1.0, rect.width(), chord_height), now)
+            self._add_strums(batch, lane, roll, now, opacity)
+            self._add_melodic_notes(batch, lane, roll, now, opacity)
+        elif lane.drawing == DRAWING_DRUMS:
+            self._add_drum_rows(batch, lane, rect, now, is_big, opacity)
+        else:
+            roll = rect.adjusted(0.0, pad, 0.0, -pad)
+            self._add_melodic_notes(batch, lane, roll, now, opacity)
+
+    def _visible_notes(self, lane: LaneContent):
+        start, end = self._visible_window()
+        positions = lane.notes.visible_positions(start, end)
+        return positions, lane.notes.take(positions)
+
+    def _note_rects(self, lane: LaneContent, roll: QRectF, starts, ends, pitches) -> np.ndarray:
+        span = lane.range_high - lane.range_low + 1
+        row = roll.height() / span
+        bar_height = min(max(row, 2.0), 9.0)
+        clipped = np.clip(pitches, lane.range_low, lane.range_high)
+        seconds = self.time_view.shown_seconds()
+        x0 = np.maximum(roll.x(), (starts - self.time_view.start) / seconds * roll.width())
+        x1 = np.minimum(roll.right(), (ends - self.time_view.start) / seconds * roll.width())
+        ys = roll.y() + (lane.range_high - clipped) * row + (row - bar_height) / 2
+        return np.column_stack([x0, ys, np.maximum(1.5, x1 - x0 - 0.5), np.full(len(starts), bar_height)])
+
+    def _add_notes(self, batch: QuadBatch, rects: np.ndarray, colors: np.ndarray) -> None:
+        if len(rects):
+            batch.add_shapes(rects, colors, radius=float(min(2.0, rects[0, 3] / 2)))
+
+    def _pick_colors(self, choices: list[tuple[np.ndarray, QColor]], default: QColor, count: int,
+                     opacity: float) -> np.ndarray:
+        """Un color por nota: el primero de `choices` cuya máscara la elige, si no `default`."""
+        colors = np.tile(np.array(with_opacity(default, opacity), dtype=np.float32), (count, 1))
+        for mask, color in reversed(choices):
+            colors[mask] = with_opacity(color, opacity)
+        return colors
+
+    def _add_voice_notes(self, batch: QuadBatch, lane: LaneContent, roll: QRectF, now: float, opacity: float) -> None:
+        _positions, visible = self._visible_notes(lane)
+        sounding = (visible.starts <= now) & (visible.ends > now)
+        played = visible.ends <= now
+        colors = self._pick_colors([(sounding, theme.mix_colors(WHITE, lane.color, 0.7)),
+                                    (played, tinted(lane.color, 0.55))], lane.color, len(visible.starts), opacity)
+        self._add_notes(batch, self._note_rects(lane, roll, visible.starts, visible.ends, visible.pitches), colors)
+
+    def _add_pitch_curve(self, batch: QuadBatch, lane: LaneContent, roll: QRectF, is_big: bool,
+                         opacity: float) -> None:
+        start, end = self._visible_window()
+        times, midi = lane.pitch_curve.window(start, end)
+        keep = ~np.isnan(midi) & (midi >= lane.range_low - 1) & (midi <= lane.range_high + 1)
+        times, midi = times[keep], midi[keep]
+        stride = max(1, int(len(times) // max(1.0, roll.width())))
+        times, midi = times[::stride], midi[::stride]
+        if not len(times):
+            return
+        size = 2.2 if is_big else 1.4
+        span = lane.range_high - lane.range_low + 1
+        xs = (times - self.time_view.start) / self.time_view.shown_seconds() * roll.width()
+        ys = roll.y() + (lane.range_high - midi) / span * roll.height() + roll.height() / span / 2
+        rects = np.column_stack([xs - size / 2, ys - size / 2, np.full(len(xs), size), np.full(len(xs), size)])
+        batch.add_shapes(rects, with_opacity(tinted(lane.color, PITCH_CURVE_ALPHA), opacity))
+
+    def _add_syllables(self, lane: LaneContent, middle: float, now: float) -> None:
+        start, end = self._visible_window(margin=1.0)
+        baseline = self._centered_baseline(self._small, middle)
+        last_end = -np.inf
+        for syllable in lane.syllables:
+            if syllable.start < start:
+                continue
+            if syllable.start > end:
+                break
+            x = self.x_of(syllable.start)
+            if x < last_end + 3 or x < 0:
+                continue
+            if syllable.start <= now < syllable.end:
+                color = theme.ACCENT
+            else:
+                color = theme.TEXT_FAINT if syllable.end <= now else theme.TEXT_MUTED
+            self._text(self._small, syllable.label, x, baseline, color)
+            last_end = x + self._text_width(self._small, syllable.label)
+
+    def _add_hand_notes(self, batch: QuadBatch, lane: LaneContent, roll: QRectF, now: float, opacity: float) -> None:
+        _positions, visible = self._visible_notes(lane)
+        sounding = (visible.starts <= now) & (visible.ends > now)
+        hands = getattr(visible, "hands", None)
+        is_left = np.zeros(len(visible.starts), dtype=bool) if hands is None else hands == HAND_LEFT
+        colors = self._pick_colors([(sounding & is_left, LEFT_HAND_SOUNDING), (sounding, RIGHT_HAND_SOUNDING),
+                                    (is_left, theme.LEFT_HAND)], theme.RIGHT_HAND, len(visible.starts), opacity)
+        self._add_notes(batch, self._note_rects(lane, roll, visible.starts, visible.ends, visible.pitches), colors)
+
+    def _add_melodic_notes(self, batch: QuadBatch, lane: LaneContent, roll: QRectF, now: float,
+                           opacity: float) -> None:
+        _positions, visible = self._visible_notes(lane)
+        sounding = (visible.starts <= now) & (visible.ends > now)
+        colors = self._pick_colors([(sounding, theme.mix_colors(WHITE, lane.color, 0.7))], lane.color,
+                                   len(visible.starts), opacity)
+        self._add_notes(batch, self._note_rects(lane, roll, visible.starts, visible.ends, visible.pitches), colors)
+
+    def _add_strums(self, batch: QuadBatch, lane: LaneContent, roll: QRectF, now: float, opacity: float) -> None:
+        strums = lane.strums
+        if strums is None or not len(strums):
+            return
+        start, end = self._visible_window()
+        visible = (strums.ends > start) & (strums.starts < end)
+        if not visible.any():
+            return
+        starts, ends = strums.starts[visible], strums.ends[visible]
+        span = lane.range_high - lane.range_low + 1
+        row = roll.height() / span
+        seconds = self.time_view.shown_seconds()
+        x0 = (starts - self.time_view.start) / seconds * roll.width()
+        x1 = (ends - self.time_view.start) / seconds * roll.width()
+        y0 = roll.y() + (lane.range_high - np.clip(strums.highs[visible], lane.range_low, lane.range_high)) * row
+        y1 = roll.y() + (lane.range_high - np.clip(strums.lows[visible], lane.range_low, lane.range_high) + 1) * row
+        blocks = np.column_stack([x0, y0, np.maximum(2.0, x1 - x0 - 1.0), y1 - y0])
+        batch.add_shapes(blocks, with_opacity(tinted(lane.color, STRUM_FILL_ALPHA), opacity), radius=2.0)
+        sounding = (starts <= now) & (ends > now)
+        edges = np.column_stack([x0, y0, np.full(len(x0), 2.0), y1 - y0])
+        colors = self._pick_colors([(sounding, theme.mix_colors(WHITE, lane.color, 0.7))],
+                                   tinted(lane.color, STRUM_EDGE_ALPHA), len(x0), opacity)
+        batch.add_shapes(edges, colors)
+
+    def _add_lane_chords(self, lane: LaneContent, rect: QRectF, now: float) -> None:
+        self._add_chord_names(lane.chords, rect, now, self._small_bold, has_cells=False, batch=None)
+
+    def _add_drum_rows(self, batch: QuadBatch, lane: LaneContent, rect: QRectF, now: float, is_big: bool,
+                       opacity: float) -> None:
+        rows = len(DRUM_LANES)
+        pad = 10.0 if is_big else 3.0
+        row_height = (rect.height() - pad * 2) / rows
+        separators = np.array([[rect.x(), rect.y() + pad + row * row_height, rect.width(), 1.0]
+                               for row in range(1, rows)])
+        batch.add_shapes(separators, premultiplied(DRUM_ROW_LINE))
+        hits = lane.drum_hits
+        start, end = self._visible_window(margin=0.1)
+        first = int(np.searchsorted(hits.starts, start, side="left"))
+        last = int(np.searchsorted(hits.starts, end, side="right"))
+        times = hits.starts[first:last]
+        rows_of_hits = hits.lanes[first:last].astype(np.int64)
+        velocities = hits.velocities[first:last].astype(np.float64)
+        largest = min(row_height * 0.48, 9.0 if is_big else 4.0)
+        radii = np.maximum(1.0, largest * (0.35 + 0.65 * np.minimum(1.0, velocities / DRUM_FULL_VELOCITY)))
+        xs = (times - self.time_view.start) / self.time_view.shown_seconds() * rect.width()
+        ys = rect.y() + pad + rows_of_hits * row_height + row_height / 2
+        dots = np.column_stack([xs - radii, ys - radii, radii * 2, radii * 2])
+        row_colors = np.array([with_opacity(theme.TRACK_COLORS[DRUM_ROW_TRACKS[name]], opacity) for name in DRUM_LANES],
+                              dtype=np.float32)
+        colors = row_colors[rows_of_hits] if len(rows_of_hits) else np.zeros((0, 4), dtype=np.float32)
+        is_lit = (now - times >= 0) & (now - times < STRIKE_SECONDS)
+        colors[is_lit] = with_opacity(WHITE, opacity)
+        if len(dots):
+            batch.add_shapes(dots, colors, radius=radii)
+        if row_height < 7:
+            return
+        label_height = min(row_height, 14.0)
+        for row, name in enumerate(DRUM_LANES):
+            middle = rect.y() + pad + row * row_height + row_height / 2
+            label = lane_label(name)
+            batch.add_rect(rect.x(), middle - label_height / 2, self._text_width(self._small, label) + 12.0,
+                           label_height, DRUM_LABEL_BACKGROUND)
+            self._text(self._small, label, rect.x() + 5.0, self._centered_baseline(self._small, middle + 0.5),
+                       theme.TEXT_FAINT)
+
+    def _add_lane_state(self, batch: QuadBatch, lane: LaneContent, rect: QRectF) -> None:
+        middle = rect.y() + rect.height() / 2
+        message = lane_state_text(lane.transcription)
+        self._text(self._state, message, STATE_TEXT_LEFT, self._centered_baseline(self._state, middle),
+                   theme.TEXT_MUTED)
+        action = lane_action_text(lane.transcription) if lane.can_transcribe else ""
+        if not action:
+            return
+        left = STATE_TEXT_LEFT + self._text_width(self._state, message) + 16.0
+        label = f"+ {action}" if lane.transcription.state == LaneNotes.MISSING else action
+        width = self._text_width(self._button, label) + BUTTON_PADDING * 2
+        button = QRectF(left, middle - BUTTON_HEIGHT / 2, width, BUTTON_HEIGHT)
+        batch.add_rect(button.x(), button.y(), button.width(), button.height(), theme.BORDER_STRONG, radius=6.0)
+        batch.add_rect(button.x() + 1, button.y() + 1, button.width() - 2, button.height() - 2,
+                       theme.SURFACE_RAISED, radius=5.0)
+        self._text(self._button, label, left + BUTTON_PADDING, self._centered_baseline(self._button, middle),
+                   theme.TEXT)
+        self._buttons.append((button, lane.track))
+
+    def _add_mine_badge(self, batch: QuadBatch, rect: QRectF) -> None:
+        label = mine_badge_text(self.mine_guide_percent)
+        width = self._text_width(self._small_bold, label) + 12.0
+        left = rect.right() - width - 8.0
+        batch.add_rect(left, rect.y() + 5.0, width, 16.0, BADGE_FILL, radius=8.0)
+        self._text(self._small_bold, label, left + 6.0, self._centered_baseline(self._small_bold, rect.y() + 13.5),
+                   theme.ACCENT)
+
+    def _add_strip_lane(self, batch: QuadBatch, lane: LaneContent, rect: QRectF, opacity: float) -> None:
+        self._add_waveform(batch, lane, rect, WAVE_ALPHA_STRIP, opacity)
+        seconds = self.time_view.shown_seconds()
+        color = theme.ACCENT if lane.drawing == DRAWING_KEYS else lane.color
+        if lane.drawing == DRAWING_DRUMS and lane.drum_hits is not None and len(lane.drum_hits):
+            start, end = self._visible_window(margin=0.1)
+            hits = lane.drum_hits
+            first = int(np.searchsorted(hits.starts, start, side="left"))
+            last = int(np.searchsorted(hits.starts, end, side="right"))
+            xs = (hits.starts[first:last] - self.time_view.start) / seconds * rect.width()
+            ys = rect.y() + 2 + (len(DRUM_LANES) - 1 - hits.lanes[first:last]) / len(DRUM_LANES) * (rect.height() - 4)
+            batch.add_shapes(np.column_stack([xs, ys, np.full(len(xs), 1.5), np.full(len(xs), 1.5)]),
+                             with_opacity(color, opacity))
+        elif lane.notes is not None and len(lane.notes):
+            _positions, visible = self._visible_notes(lane)
+            span = lane.range_high - lane.range_low + 1
+            xs = (visible.starts - self.time_view.start) / seconds * rect.width()
+            ys = rect.y() + 2 + (lane.range_high - np.clip(visible.pitches, lane.range_low, lane.range_high)) / span \
+                * (rect.height() - 4)
+            widths = np.maximum(1.0, (visible.ends - visible.starts) / seconds * rect.width())
+            batch.add_shapes(np.column_stack([xs, ys, widths, np.full(len(xs), 1.5)]), with_opacity(color, opacity))

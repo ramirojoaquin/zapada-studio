@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from zapada.note_presence import BLEED_BELOW_DB, TrackAudio, score_notes
+from zapada.transcription.note_presence import BLEED_BELOW_DB, TrackAudio, score_notes
 
 
 @dataclass(frozen=True)

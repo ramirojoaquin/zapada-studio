@@ -11,11 +11,11 @@ import pytest
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 
-from zapada import pipeline
+from zapada.works import pipeline
 from zapada.app.i18n import install_language
-from zapada.app.jobs import JobQueue, JobStatus
+from zapada.app.tasks.jobs import JobQueue, JobStatus
 from zapada.app.settings import AppSettings
-from zapada.work import WorkPaths
+from zapada.works.work import WorkPaths
 
 needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
 NOTES = [{"start": index * 0.25, "end": index * 0.25 + 0.2, "pitch": 50 + index, "velocity": 64, "hand": None}
@@ -50,7 +50,7 @@ def make_piano_work(root: Path) -> Path:
 @pytest.fixture
 def opened(qtbot, tmp_path):
     """La vista de obra con la obra abierta, el panel Obra a la vista y una cola que no arranca procesos."""
-    from zapada.app.work_view import WorkView
+    from zapada.app.work.work_view import WorkView
 
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     queue = JobQueue()

@@ -12,8 +12,9 @@ from pathlib import Path
 import pytest
 from filelock import FileLock, Timeout
 
-from zapada import audio_output, observed_costs, rubberband, sfizz_library
-from zapada.model_downloads import ModelFile, download_model_file
+from zapada.audio import audio_output, rubberband, sfizz_library
+from zapada.runtime import observed_costs
+from zapada.runtime.model_downloads import ModelFile, download_model_file
 
 
 def test_libsfizz_se_busca_con_el_nombre_de_cada_plataforma(tmp_path):

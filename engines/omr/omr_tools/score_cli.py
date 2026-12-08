@@ -19,11 +19,11 @@ from omr_tools.grid import estimate_fixed_beats, quantize_notes
 from omr_tools.lyric_notes import attach_lyrics
 from music21 import key
 from zapada.lyrics.document import read_lyrics_document
-from zapada.score_parts import (PIANO_TRACK, STAFF_GRAND, STAFF_PERCUSSION, ScorePart, build_score_part,
+from zapada.score.score_parts import (PIANO_TRACK, STAFF_GRAND, STAFF_PERCUSSION, ScorePart, build_score_part,
                                 known_instrument, select_score_parts)
-from zapada.work import WorkPaths
-from zapada.hands import split_hands
-from zapada.notes_io import apply_saved_hands
+from zapada.works.work import WorkPaths
+from zapada.transcription.hands import split_hands
+from zapada.transcription.notes_io import apply_saved_hands
 from zapada.errors import CodedError, run_cli
 from zapada.progress import PlannedStep, ProgressReporter
 from omr_tools.score_reference import load_reference
@@ -133,7 +133,7 @@ def output_name(transcription_dir: Path, requested: str | None) -> str:
 
 def parts_for(work_root: Path, name: str, requested: str | None) -> list[ScorePart]:
     """Las partes de la partitura: una fuente pedida a mano da la partitura de siempre, de piano; si no, una parte por
-    pista transcrita (zapada.score_parts)."""
+    pista transcrita (zapada.score.score_parts)."""
     if requested:
         piano = known_instrument(PIANO_TRACK)
         return [build_score_part(PIANO_TRACK, name, piano.name, piano)]

@@ -2,7 +2,7 @@
 import pytest
 
 from zapada.errors import CodedError
-from zapada.mix_state import (
+from zapada.audio.mix_state import (
     MixState, TrackSettings, is_original_mix, pan_slider, read_mix_state, source_pans, volume_slider,
 )
 

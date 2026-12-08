@@ -1,6 +1,6 @@
 """Partitura a MusicXML, MIDI, notes.json y PDF grabado: reconocimiento óptico o notación digital.
 
-Dos familias, por la extensión del archivo (listas en zapada.media):
+Dos familias, por la extensión del archivo (listas en zapada.works.media):
 - Impresa o escaneada (PDF, png, jpg, tif): Audiveris reconoce las notas; fuente de notas "omr".
 - Notación digital (MusicXML, mxl, MuseScore, MEI, ABC, Humdrum): trae las notas exactas, no hay reconocimiento;
   fuente de notas "notation". MusicXML se copia tal cual, MuseScore convierte sus propios formatos y music21 lee el resto.
@@ -21,11 +21,11 @@ from omr_tools.engrave import engrave_pdf, run_musescore
 from omr_tools.musicxml_repair import RepairReport, repair_musicxml
 from omr_tools.paths import resolve_omr_outputs
 from omr_tools.pdf2midi import extract_musicxml, run_audiveris, write_midi_and_notes
-from zapada import locations
+from zapada.runtime import locations
 from zapada.errors import CodedError, ErrorInfo, run_cli
-from zapada.media import SCORE_NOTATION_SUFFIXES, SCORE_OPTICAL_SUFFIXES
+from zapada.works.media import SCORE_NOTATION_SUFFIXES, SCORE_OPTICAL_SUFFIXES
 from zapada.progress import PlannedStep, ProgressReporter
-from zapada.score_report import report_path, write_report
+from zapada.score.score_report import report_path, write_report
 
 OPTICAL_SOURCE = "omr"
 NOTATION_SOURCE = "notation"

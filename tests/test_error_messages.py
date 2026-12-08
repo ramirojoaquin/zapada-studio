@@ -10,20 +10,20 @@ import pytest
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QLabel
 
-from zapada.app import error_messages
-from zapada.app.error_messages import (
+from zapada.app.tasks import error_messages
+from zapada.app.tasks.error_messages import (
     DECODE_ERRORS, MESSAGES, OPERATIONS, error_html, error_message, error_text, exception_text)
 from zapada.app.i18n import install_language
-from zapada.app.task_progress import TaskProgressDialog
-from zapada.app.import_session import ImportSession, NewWorkRequest
-from zapada.app.jobs import JobQueue, JobStatus
-from zapada.app.jobs_panel import JobsPanel
-from zapada.app.pipeline_runner import PipelineRunner
+from zapada.app.tasks.task_progress import TaskProgressDialog
+from zapada.app.library.import_session import ImportSession, NewWorkRequest
+from zapada.app.tasks.jobs import JobQueue, JobStatus
+from zapada.app.tasks.jobs_panel import JobsPanel
+from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.settings import AppSettings
 from zapada.errors import CodedError, ErrorInfo
-from zapada.library import LibraryError
+from zapada.works.library import LibraryError
 from zapada.progress import PREFIX, ProgressReporter, parse_line
-from zapada.work import WorkPaths
+from zapada.works.work import WorkPaths
 
 PLACEHOLDER = re.compile(r"{(\w+)}")
 

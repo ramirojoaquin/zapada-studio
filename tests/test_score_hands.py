@@ -10,11 +10,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr
 pytest.importorskip("music21")
 
 from omr_tools.score_cli import assign_hands
-from zapada import pipeline
-from zapada.hand_overrides import HandOverride, HandOverrideSet
-from zapada.media import MediaKind
-from zapada.notes_io import hands_file_for, write_hand_overrides
-from zapada.work import WorkPaths
+from zapada.works import pipeline
+from zapada.transcription.hand_overrides import HandOverride, HandOverrideSet
+from zapada.works.media import MediaKind
+from zapada.transcription.notes_io import hands_file_for, write_hand_overrides
+from zapada.works.work import WorkPaths
 
 
 def make_notes() -> list[dict]:

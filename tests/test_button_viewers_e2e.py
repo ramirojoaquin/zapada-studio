@@ -17,8 +17,8 @@ from test_stage_e2e import (  # noqa: F401 (las fixtures se usan por nombre)
     bar, click, click_in_popup, click_menu_action, english, make_band_work, open_part_menu, open_work_in_part,
     process_pool, window,
 )
-from zapada.app.fingering_lines import OPTION_RINGS, OPTION_ROWS, OPTION_SYSTEM, RINGS_ON
-from zapada.app.view_state import VIEW_FILE_NAME, read_view_file
+from zapada.app.viewers.winds.fingering_lines import OPTION_RINGS, OPTION_ROWS, OPTION_SYSTEM, RINGS_ON
+from zapada.app.work.view_state import VIEW_FILE_NAME, read_view_file
 
 
 def open_button_viewer(qtbot, window, viewer: str, root: Path):

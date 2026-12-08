@@ -18,18 +18,20 @@ from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionSlider, QWidget
 
 from mix_player_double import FakeMixPlayer
 from test_curation_palette_e2e import run_from_palette
-from zapada.app import main_window, mix_view, work_loader, work_view as work_view_module
+from zapada.app import main_window
+from zapada.app.mixer import mix_view
+from zapada.app.work import work_loader, work_view as work_view_module
 from zapada.app.i18n import install_language
-from zapada.app.jobs import JobStatus, StepProgress, StepStatus
-from zapada.app.notes_button import NotesStatus, TrackTranscription
+from zapada.app.tasks.jobs import JobStatus, StepProgress, StepStatus
+from zapada.app.mixer.notes_button import NotesStatus, TrackTranscription
 from zapada.app.settings import AppSettings
-from zapada.app.work_view import WorkView
+from zapada.app.work.work_view import WorkView
 from zapada.errors import ErrorInfo
-from zapada.mix_state import MixPreset, MixState, PartMode, TrackSettings, YourPart, load_mix_state, save_mix_state
-from zapada.notes_io import write_notes_file
-from zapada.track_notes import record_track, track_notes_file, write_track_notes
-from zapada.track_tree import CatalogInstrument
-from zapada.work import WorkPaths
+from zapada.audio.mix_state import MixPreset, MixState, PartMode, TrackSettings, YourPart, load_mix_state, save_mix_state
+from zapada.transcription.notes_io import write_notes_file
+from zapada.transcription.track_notes import record_track, track_notes_file, write_track_notes
+from zapada.audio.track_tree import CatalogInstrument
+from zapada.works.work import WorkPaths
 
 FIXTURES = Path(__file__).parent / "fixtures"
 LEFT = Qt.MouseButton.LeftButton

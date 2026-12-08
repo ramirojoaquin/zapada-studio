@@ -15,18 +15,18 @@ import pytest
 from PySide6.QtCore import QObject, Signal
 
 from mix_work import make_mix_work
-from zapada import work
-from zapada.app.jobs import JobStatus
-from zapada.app.player import PlayerController
-from zapada.app.mpv_video import create_mpv
-from zapada.app.pitch_speed import STRETCH_FILTER_NAME
-from zapada.app.track_mixer import TrackMixer
+from zapada.works import work
+from zapada.app.tasks.jobs import JobStatus
+from zapada.app.player.controller import PlayerController
+from zapada.app.player.mpv_video import create_mpv
+from zapada.app.player.pitch_speed import STRETCH_FILTER_NAME
+from zapada.app.player.track_mixer import TrackMixer
 from zapada.errors import NO_ERROR
-from zapada.mix_host import MixHost, serve_mix
-from zapada.mix_proxy import render_proxy
-from zapada.mix_state import MixPreset, PartMode, TrackSettings, load_mix_state
+from zapada.audio.mix_host import MixHost, serve_mix
+from zapada.audio.mix_proxy import render_proxy
+from zapada.audio.mix_state import MixPreset, PartMode, TrackSettings, load_mix_state
 from zapada.progress import ProgressReporter
-from zapada.rubberband import open_stretcher_count
+from zapada.audio.rubberband import open_stretcher_count
 
 logger = logging.getLogger(__name__)
 

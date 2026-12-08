@@ -7,13 +7,14 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QFileDialog
 
-from zapada.app import main_window, score_actions
-from zapada.app.jobs import JobStatus
-from zapada.app.score_actions import ScoreFormat
+from zapada.app import main_window
+from zapada.app.work import score_actions
+from zapada.app.tasks.jobs import JobStatus
+from zapada.app.work.score_actions import ScoreFormat
 from zapada.app.settings import AppSettings
-from zapada.app.stage_bars import RollToolbar
-from zapada.app.task_session import TaskRequest, TaskSession
-from zapada.work import WorkPaths
+from zapada.app.work.stage_bars import RollToolbar
+from zapada.app.tasks.task_session import TaskRequest, TaskSession
+from zapada.works.work import WorkPaths
 
 
 def crear_obra(base: Path, nombre: str, con_midi: bool = True) -> Path:
@@ -187,8 +188,8 @@ def test_una_obra_de_partitura_exporta_la_que_ya_tiene_sin_encolar_nada(ventana,
 
 
 def test_el_paso_en_curso_muestra_con_que_procesador_corre(ventana):
-    from zapada.app.jobs import Job, StepProgress, StepStatus
-    from zapada.app.pipeline_view import describe_running
+    from zapada.app.tasks.jobs import Job, StepProgress, StepStatus
+    from zapada.app.tasks.pipeline_view import describe_running
 
     job = Job(id=1, label="x", arguments=[], status=JobStatus.RUNNING)
     job.steps = [StepProgress(id="transcribe-audio", status=StepStatus.RUNNING, device="cpu")]

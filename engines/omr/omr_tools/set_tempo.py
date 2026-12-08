@@ -1,6 +1,6 @@
 """Cambia el tempo de una obra de partitura ya importada: reescribe el MIDI y notes.json desde su MusicXML (sin volver a
 leer la imagen) y deja el tempo en el informe score/<fuente>.report.json. El audio lo vuelve a renderizar
-zapada.set_tempo, que llama a este comando."""
+zapada.score.set_tempo, que llama a este comando."""
 from __future__ import annotations
 
 import argparse
@@ -10,10 +10,10 @@ from pathlib import Path
 from omr_tools.paths import resolve_omr_outputs
 from omr_tools.pdf2midi import write_midi_and_notes
 from zapada.errors import CodedError, run_cli
-from zapada.pipeline import imported_score_source
+from zapada.works.pipeline import imported_score_source
 from zapada.progress import ProgressReporter
-from zapada.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report, report_path, write_report
-from zapada.work import WorkPaths
+from zapada.score.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report, report_path, write_report
+from zapada.works.work import WorkPaths
 
 
 def set_tempo(work_root: Path, bpm: float, reporter: ProgressReporter) -> str:

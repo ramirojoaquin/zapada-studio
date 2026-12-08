@@ -6,7 +6,7 @@ import numpy as np
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QWidget
 
-from zapada.app.gpu import COLOR0, COLOR1, COLOR2, MODE, MODE_IMAGE, MODE_MASK, RECT, SHAPE, UV, QuadBatch
+from zapada.app.ui.gpu import COLOR0, COLOR1, COLOR2, MODE, MODE_IMAGE, MODE_MASK, RECT, SHAPE, UV, QuadBatch
 
 
 class CapturingRenderer:

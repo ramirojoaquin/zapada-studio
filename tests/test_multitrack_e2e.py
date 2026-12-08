@@ -20,22 +20,24 @@ from PySide6.QtWidgets import QApplication
 from mix_work import make_mix_work
 from test_curation_palette_e2e import run_from_palette
 from test_mix_ui_e2e import click, drag_slider, make_piano_solo_work, press_shortcut, right_click
-from zapada.app import jobs as jobs_module, main_window, work_loader, work_view as work_view_module
-from zapada.app.gpu import QuadBatch
+from zapada.app.tasks import jobs as jobs_module
+from zapada.app import main_window
+from zapada.app.work import work_loader, work_view as work_view_module
+from zapada.app.ui.gpu import QuadBatch
 from zapada.app.i18n import install_language
-from zapada.app.jobs import JobStatus
-from zapada.app.lane_transcription import LaneNotes
-from zapada.app.multitrack_canvas import DEFAULT_LANE_HEIGHT, RULER_BARS_HEIGHT, STRIP_LANE_HEIGHT
-from zapada.app.multitrack_lanes import lane_state_text, mine_badge_text
-from zapada.app.view_state import StageSlot
-from zapada.harmony import find_key
-from zapada.multitrack import ChordSpan
-from zapada.mix_state import PartMode
+from zapada.app.tasks.jobs import JobStatus
+from zapada.app.mixer.lane_transcription import LaneNotes
+from zapada.app.mixer.multitrack_canvas import DEFAULT_LANE_HEIGHT, RULER_BARS_HEIGHT, STRIP_LANE_HEIGHT
+from zapada.app.mixer.multitrack_lanes import lane_state_text, mine_badge_text
+from zapada.app.work.view_state import StageSlot
+from zapada.score.harmony import find_key
+from zapada.works.multitrack import ChordSpan
+from zapada.audio.mix_state import PartMode
 from zapada.app.settings import AppSettings
-from zapada.app.view_state import VIEW_FILE_NAME, read_view_file
-from zapada.app.viewer_engine import OffscreenImages
-from zapada.notes_io import write_notes_file
-from zapada.pipeline import TRACKS_TRANSCRIPTION_STAGE
+from zapada.app.work.view_state import VIEW_FILE_NAME, read_view_file
+from zapada.app.viewers.viewer_engine import OffscreenImages
+from zapada.transcription.notes_io import write_notes_file
+from zapada.works.pipeline import TRACKS_TRANSCRIPTION_STAGE
 
 SECONDS = 20.0
 TONES = {name: 110.0 + 40.0 * index for index, name in enumerate(
@@ -55,7 +57,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, {source!r})
-from zapada.notes_io import write_notes_file
+from zapada.transcription.notes_io import write_notes_file
 from zapada.progress import PlannedStep, ProgressReporter
 
 arguments = sys.argv[1:]

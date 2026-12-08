@@ -2,7 +2,7 @@
 
 Corre dentro del entorno propio de etiquetado (CLAP general de LAION). Mide 6 ventanas de 10 s repartidas
 por toda la pieza a 48 kHz y promedia la probabilidad de cada grupo (la suma de la de sus etiquetas).
-Uso: clap_scores.py <audio> <salida.json>. Las etiquetas salen de zapada.modes.CLAP_LABELS.
+Uso: clap_scores.py <audio> <salida.json>. Las etiquetas salen de zapada.works.modes.CLAP_LABELS.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import numpy as np
 import torch
 from transformers import ClapModel, ClapProcessor
 
-from zapada.modes import CLAP_GROUPS, CLAP_LABELS
+from zapada.works.modes import CLAP_GROUPS, CLAP_LABELS
 
 MODEL_NAME = "laion/larger_clap_general"
 SAMPLE_RATE = 48000

@@ -18,4 +18,4 @@ scipy, scikit-learn, torchmetrics, requests ni tqdm):
 - `model/init_train.py`: solo queda `update_config`; se quitó `initialize_trainer` (Trainer, WandbLogger y callbacks).
 - `model/RoPE/RoPE.py` y `model/positional_encoding.py`: se quitaron las funciones de prueba que usaban matplotlib.
 
-Los pesos (`last.ckpt`) no están aquí: se bajan en el primer uso (ver `src/zapada/separation_models.json`).
+Los pesos (`last.ckpt`) no están aquí: se bajan en el primer uso (ver `src/zapada/runtime/separation_models.json`).

@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr
 
 from omr_tools.tempo_marking import choose_tempo, tempo_from_word
 from zapada.errors import CodedError
-from zapada.score_report import measures_repaired, notes_cut, read_report, report_path, write_report
+from zapada.score.score_report import measures_repaired, notes_cut, read_report, report_path, write_report
 
 NOTES = "".join("<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>"
                 for _ in range(4))

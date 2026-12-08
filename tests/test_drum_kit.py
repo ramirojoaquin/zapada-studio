@@ -6,11 +6,11 @@ import pytest
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtWidgets import QApplication
 
-from zapada.app.drum_kit import (
+from zapada.app.viewers.drums.drum_kit import (
     DECAY_SECONDS, HIHAT_OPEN_DECAY_SECONDS, KIT_HEIGHT, KIT_WIDTH, KitState, kit_shapes, kit_state, light_levels,
 )
-from zapada.app.drum_viewer import DRUM_LANES, OffscreenDrums, build_drum_hits
-from zapada.app.viewer_engine import QuadFrame, render_frame
+from zapada.app.viewers.drums.drum_viewer import DRUM_LANES, OffscreenDrums, build_drum_hits
+from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 
 WIDTH, HEIGHT = 1000, 400
 COLOR = QColor("#f59e0b")

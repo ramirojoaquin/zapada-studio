@@ -1,10 +1,10 @@
-"""Ronda 11 D (investigación): de qué conflicto para arriba una línea separada con zapada.line_audio deja de ser limpia.
+"""Ronda 11 D (investigación): de qué conflicto para arriba una línea separada con zapada.transcription.line_audio deja de ser limpia.
 
     PYTHONPATH=src .venv/bin/python scripts/research/choir/measure_clean_lines.py <renders de la sección> <instrumento> \
         <audio de la sección>
 
 Lee las líneas que dejó render_section_lines.py (line<N>.notes.json), sintetiza cada una con la ficha, separa la
-mezcla sintética con zapada.line_audio (alturas nominales, sin contorno) y mide en ventanas de WINDOW_SECONDS, por
+mezcla sintética con zapada.transcription.line_audio (alturas nominales, sin contorno) y mide en ventanas de WINDOW_SECONDS, por
 línea, el SDR contra su síntesis sola y la parte de su energía en conflicto. Separa también el audio real con el mismo
 módulo (el que usa la app). Escribe <renders>/clean.json.
 """
@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from render_section_lines import SAMPLE_RATE, render_notes
 
-from zapada.line_audio import CONFLICT_RATIO, FFT_SIZE, HOP, build_line_weights, separate_lines
+from zapada.transcription.line_audio import CONFLICT_RATIO, FFT_SIZE, HOP, build_line_weights, separate_lines
 
 WINDOW_SECONDS = 5.0
 

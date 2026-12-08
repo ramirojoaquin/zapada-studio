@@ -12,13 +12,13 @@ import pytest
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 
-from zapada.app import work_loader, work_view as work_view_module
+from zapada.app.work import work_loader, work_view as work_view_module
 from zapada.app.i18n import install_language
 from zapada.app.main_window import MainWindow
-from zapada.app.piano_roll import PLAYHEAD_FRACTION
+from zapada.app.viewers.piano.piano_roll import PLAYHEAD_FRACTION
 from zapada.app.settings import AppSettings
-from zapada.app.view_state import VIEW_FILE_NAME, read_view_file
-from zapada.notes_io import write_notes_file
+from zapada.app.work.view_state import VIEW_FILE_NAME, read_view_file
+from zapada.transcription.notes_io import write_notes_file
 
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"
 NOTES = [{"pitch": 60, "start": 1.0, "end": 1.8, "velocity": 80, "hand": "R"},

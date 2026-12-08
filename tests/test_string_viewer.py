@@ -8,13 +8,13 @@ import pytest
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtWidgets import QApplication
 
-from zapada.app import theme
-from zapada.app.string_notes import build_bowed_notes, build_fretted_notes, build_harmony, build_strums
-from zapada.app.string_viewer import (
+from zapada.app.ui import theme
+from zapada.app.viewers.strings.string_notes import build_bowed_notes, build_fretted_notes, build_harmony, build_strums
+from zapada.app.viewers.strings.string_viewer import (
     BASS_KIND, BOWED_KIND, GUITAR_KIND, UKULELE_KIND, OffscreenStringViewer, StringScene,
 )
-from zapada.app.tablature import instrument_neck
-from zapada.app.viewer_engine import QuadFrame, render_frame
+from zapada.app.viewers.strings.tablature import instrument_neck
+from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.notes import parse_note
 

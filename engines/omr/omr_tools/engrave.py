@@ -5,7 +5,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from zapada import locations
+from zapada.runtime import locations
 from zapada.errors import CodedError
 
 MUSESCORE_PROGRAM = "MuseScore4.AppImage"

@@ -1,0 +1,110 @@
+"""Controles del modo de espera dentro del panel de práctica: activar, mano, estadísticas, resumen y reinicio."""
+from __future__ import annotations
+
+from PySide6.QtWidgets import QComboBox, QFormLayout, QLabel, QVBoxLayout, QWidget
+
+from zapada.app.ui import theme
+from zapada.app.tasks.error_messages import error_text
+from zapada.app.ui.live_text import bind_call, bind_tooltip, on_language_change
+from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
+from zapada.app.work.panels import make_button, make_caption, make_label
+from zapada.app.work.wait_mode import HandChoice, Stats
+from zapada.app.work.wait_session import WaitSession
+
+
+class WaitPanel(QWidget):
+    def __init__(self, session: WaitSession, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.session = session
+        self.toggle_button = make_button("", "", "ph.keyboard", "primary")
+        self.hand_combo = QComboBox()
+        for choice in HandChoice:
+            self.hand_combo.addItem("", choice)
+        self.status_label = make_caption("", "Muted")
+        self.stats_label = make_caption("", "Muted")
+        self.summary_label = make_caption("", "Muted")
+        self.error_label = QLabel()
+        self.error_label.setObjectName("Muted")
+        self.error_label.setWordWrap(True)
+        self.error_label.setStyleSheet(f"color: {theme.DANGER.name()};")
+        self.reset_button = make_button(lambda: self.tr("Reset counts"), lambda: self.tr("Clear hits and wrong notes."),
+                                        "ph.arrow-counter-clockwise")
+        form = QFormLayout()
+        form.setSpacing(theme.SPACE_2)
+        form.addRow(make_label(lambda: self.tr("Hand to practice")), self.hand_combo)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, theme.SPACE_3, 0, 0)
+        layout.setSpacing(theme.SPACE_2)
+        layout.addWidget(make_caption(lambda: self.tr("WAIT MODE"), "SectionTitle"))
+        layout.addWidget(make_caption(
+            lambda: self.tr("Playback stops at each chord of your hand until you play it on the MIDI keyboard.")
+        ))
+        layout.addLayout(form)
+        layout.addWidget(self.toggle_button)
+        layout.addWidget(self.status_label)
+        layout.addWidget(self.stats_label)
+        layout.addWidget(self.summary_label)
+        layout.addWidget(self.reset_button)
+        layout.addWidget(self.error_label)
+        bind_tooltip(self.toggle_button, lambda: self.tr("Stop at each chord until you play it (W)."))
+        self.toggle_button.clicked.connect(self.toggle)
+        self.hand_combo.currentIndexChanged.connect(self._on_hand_changed)
+        self.reset_button.clicked.connect(self._reset)
+        session.state_changed.connect(self.refresh)
+        session.stats_changed.connect(self.refresh)
+        session.pass_completed.connect(self._show_summary)
+        self._summary = ""
+        bind_call(self, self._fill_hand_combo)
+        self.refresh()
+        on_language_change(self, self.refresh)
+
+    def toggle(self) -> None:
+        self.session.set_enabled(not self.session.is_enabled)
+
+    def _fill_hand_combo(self) -> None:
+        names = {HandChoice.BOTH: self.tr("Both hands"), HandChoice.RIGHT: self.tr("Right hand"),
+                 HandChoice.LEFT: self.tr("Left hand")}
+        for position in range(self.hand_combo.count()):
+            self.hand_combo.setItemText(position, names[self.hand_combo.itemData(position)])
+
+    def _on_hand_changed(self) -> None:
+        choice = self.hand_combo.currentData()
+        if choice is not None and choice != self.session.hand_choice:
+            self.session.set_hand_choice(choice)
+
+    def _reset(self) -> None:
+        self._summary = ""
+        self.session.reset_stats()
+
+    def _show_summary(self, stats: Stats) -> None:
+        self._summary = self.tr("Section done: {line}").format(line=self._stats_line(stats))
+        self.refresh()
+
+    def _stats_line(self, stats: Stats) -> str:
+        parts = []
+        for hand, name in ((HAND_RIGHT, self.tr("Right hand")), (HAND_LEFT, self.tr("Left hand"))):
+            item = stats.hand(hand)
+            if item.hits or item.wrong:
+                parts.append(self.tr("{hand}: {hits} hits, {wrong} wrong, {accuracy} %").format(
+                    hand=name, hits=item.hits, wrong=item.wrong, accuracy=round(item.accuracy or 0)))
+        return "  ·  ".join(parts) if parts else self.tr("nothing played yet")
+
+    def refresh(self) -> None:
+        session = self.session
+        self.toggle_button.setText(self.tr("Stop wait mode  (W)") if session.is_enabled else self.tr("Start wait mode  (W)"))
+        if not session.is_enabled:
+            self.status_label.setText(self.tr("Off. The recording plays normally."))
+        elif not session.has_chords():
+            self.status_label.setText(self.tr("There are no notes of this hand in the section."))
+        elif session.is_waiting:
+            self.status_label.setText(self.tr("Waiting for you to play the chord."))
+        else:
+            name = session.midi.input_name()
+            self.status_label.setText(self.tr("Keyboard: {port}").format(port=name) if name
+                                      else self.tr("No MIDI keyboard connected."))
+        self.stats_label.setText(self._stats_line(session.stats()) if session.is_enabled else "")
+        self.summary_label.setText(self._summary if session.is_enabled else "")
+        errors = session.midi.errors() if session.is_enabled else []
+        self.error_label.setText("\n".join(error_text(error) for error in errors))
+        self.error_label.setVisible(bool(errors))
+        self.hand_combo.setCurrentIndex(self.hand_combo.findData(session.hand_choice))

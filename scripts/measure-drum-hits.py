@@ -1,4 +1,4 @@
-"""Mide el detector de golpes de batería (zapada.drum_hits) contra una referencia con golpes conocidos.
+"""Mide el detector de golpes de batería (zapada.transcription.drum_hits) contra una referencia con golpes conocidos.
 
 Arma 32 compases a 112 negras por minuto con bombo, caja (con notas fantasma), hi-hat cerrado y abierto, 3 toms,
 ride y crash; los renderiza pieza por pieza con FluidSynth (canal 10, General MIDI) con cada banco de sonidos pedido,
@@ -23,7 +23,7 @@ import mido
 import numpy as np
 import soundfile
 
-from zapada import drum_hits
+from zapada.transcription import drum_hits
 
 BEATS_PER_MINUTE = 112
 BARS = 32

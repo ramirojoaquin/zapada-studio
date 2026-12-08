@@ -3,9 +3,9 @@ import json
 
 import pytest
 
-from zapada.app.jobs import JobQueue, JobStatus, StepStatus
+from zapada.app.tasks.jobs import JobQueue, JobStatus, StepStatus
 from zapada.errors import ErrorInfo
-from zapada.app.step_groups import job_groups
+from zapada.app.tasks.step_groups import job_groups
 
 
 def evento(**campos):

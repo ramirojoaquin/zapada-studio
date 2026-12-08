@@ -7,11 +7,11 @@ from __future__ import annotations
 
 import numpy as np
 
-from zapada import resource_budget
-from zapada.model_downloads import load_models
+from zapada.runtime import resource_budget
+from zapada.runtime.model_downloads import load_models
 
-# Los pesos del Mega (origen, sha256, tamaño y licencia) están en zapada/separation_models.json; bajarlos y
-# verificarlos es zapada.model_downloads (OSS-06). Nunca se baja de mirrors de terceros ni se usan los checkpoints por
+# Los pesos del Mega (origen, sha256, tamaño y licencia) están en zapada/runtime/separation_models.json; bajarlos y
+# verificarlos es zapada.runtime.model_downloads (OSS-06). Nunca se baja de mirrors de terceros ni se usan los checkpoints por
 # cabeza de Hugging Face (sin licencia).
 MEGA_MODEL_ID = "mvsep-mega-53"
 MEGA_CHECKPOINT = load_models()[MEGA_MODEL_ID].weights

@@ -14,9 +14,9 @@ from pathlib import Path
 
 import pytest
 
-from zapada import model_downloads
+from zapada.runtime import model_downloads
 from zapada.errors import CodedError
-from zapada.model_downloads import ModelFile
+from zapada.runtime.model_downloads import ModelFile
 
 ENGINE_DIR = Path(__file__).resolve().parent.parent / "engines" / "separation"
 CHUNK = 1 << 16

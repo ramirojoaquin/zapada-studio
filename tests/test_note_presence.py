@@ -10,12 +10,12 @@ import soundfile
 from curated_work import write_curation
 from presence_gate import gate_notes
 from test_track_transcription import RATE, FakeEngine, make_work, raw
-from zapada import note_presence
-from zapada.note_presence import (FRAME_SECONDS, SPECTRUM_RATE, analyze_samples, find_active_frames, frame_spans,
+from zapada.transcription import note_presence
+from zapada.transcription.note_presence import (FRAME_SECONDS, SPECTRUM_RATE, analyze_samples, find_active_frames, frame_spans,
                                   levels_from_samples, read_levels)
 from zapada.progress import ProgressReporter
-from zapada.track_transcription import transcribe_track
-from zapada.work import WorkPaths
+from zapada.transcription.track_transcription import transcribe_track
+from zapada.works.work import WorkPaths
 
 
 def note(pitch: int, start: float, end: float) -> dict:

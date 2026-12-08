@@ -5,9 +5,9 @@ import numpy as np
 import pytest
 import soundfile
 
-import zapada.mix_pipeline as mix_pipeline
-from zapada.mix_pipeline import MixPipeline
-from zapada.track_mix import StemSource
+import zapada.audio.mix_pipeline as mix_pipeline
+from zapada.audio.mix_pipeline import MixPipeline
+from zapada.audio.track_mix import StemSource
 import itertools
 
 RATE = 44100
@@ -189,7 +189,7 @@ def test_switching_modes_keeps_the_position(two_tracks):
 
 
 def test_proxy_pipeline_maps_proxy_frames_to_media_time(tmp_path):
-    from zapada.mix_pipeline import ProxyPipeline
+    from zapada.audio.mix_pipeline import ProxyPipeline
 
     write_impulse(tmp_path / "proxy.wav", 2.5, 5.0)
     pipeline = ProxyPipeline(tmp_path / "proxy.wav", RATE, RATE * 4, proxy_speed=0.8)

@@ -3,8 +3,8 @@ import pytest
 from PySide6.QtCore import QPointF, QSettings
 
 from gpu_raster import video_stand_in
-from zapada.app.clock import PlaybackClock
-from zapada.app.floating_keyboard import (MIN_HEIGHT, MIN_WIDTH, SNAP_DISTANCE, PanelRect,
+from zapada.app.player.clock import PlaybackClock
+from zapada.app.viewers.piano.floating_keyboard import (MIN_HEIGHT, MIN_WIDTH, SNAP_DISTANCE, PanelRect,
                                              clamp_rect, default_rect, denormalize_rect, normalize_rect,
                                              resize_rect, snap_rect)
 from zapada.app.settings import AppSettings
@@ -91,7 +91,7 @@ def test_ajustes_guardan_la_geometria_del_teclado_flotante(tmp_path):
 
 
 def test_velocidad_en_linea_vuelve_a_100_y_respeta_los_pasos(qtbot):
-    from zapada.app.controls import SpeedControl
+    from zapada.app.ui.controls import SpeedControl
     control = SpeedControl()
     qtbot.addWidget(control)
     pedidos = []
@@ -109,7 +109,7 @@ def test_velocidad_en_linea_vuelve_a_100_y_respeta_los_pasos(qtbot):
 
 
 def test_transporte_se_compacta_en_pantallas_angostas(qtbot):
-    from zapada.app.transport import TransportBar
+    from zapada.app.player.transport import TransportBar
     barra = TransportBar(PlaybackClock())
     qtbot.addWidget(barra)
     barra.resize(2400, 64)
@@ -124,7 +124,7 @@ def test_transporte_se_compacta_en_pantallas_angostas(qtbot):
 
 def test_transporte_se_compacta_si_un_rotulo_crece_sin_cambiar_el_ancho(qtbot):
     """El texto del loop agranda la fila sin un cambio de tamaño de la barra: igual se compacta y nada se pisa."""
-    from zapada.app.transport import TransportBar
+    from zapada.app.player.transport import TransportBar
     barra = TransportBar(PlaybackClock())
     qtbot.addWidget(barra)
     barra.resize(2400, 64)
@@ -143,7 +143,7 @@ def test_transporte_se_compacta_si_un_rotulo_crece_sin_cambiar_el_ancho(qtbot):
 
 
 def test_teclado_flotante_solo_en_pantalla_completa_separada(qtbot):
-    from zapada.app.stage import Stage
+    from zapada.app.work.stage import Stage
     escenario = Stage(video_stand_in(), PlaybackClock())
     qtbot.addWidget(escenario)
     assert escenario.floating_keyboard.isHidden()
@@ -157,7 +157,7 @@ def test_teclado_flotante_solo_en_pantalla_completa_separada(qtbot):
 
 
 def test_boton_de_pantalla_completa_aparece_al_pasar_el_mouse(qtbot):
-    from zapada.app.stage import Stage
+    from zapada.app.work.stage import Stage
     escenario = Stage(video_stand_in(), PlaybackClock())
     qtbot.addWidget(escenario)
     escenario.show()
@@ -169,7 +169,7 @@ def test_boton_de_pantalla_completa_aparece_al_pasar_el_mouse(qtbot):
 
 
 def test_cabecera_del_panel_flotante_siempre_a_la_vista(qtbot):
-    from zapada.app.stage import Stage
+    from zapada.app.work.stage import Stage
     escenario = Stage(video_stand_in(), PlaybackClock())
     qtbot.addWidget(escenario)
     escenario.resize(1200, 700)
@@ -182,7 +182,7 @@ def test_cabecera_del_panel_flotante_siempre_a_la_vista(qtbot):
 
 
 def test_control_del_teclado_en_la_barra_tiene_rotulo_y_no_se_compacta(qtbot):
-    from zapada.app.transport import COMPACT_LEVELS, TransportBar
+    from zapada.app.player.transport import COMPACT_LEVELS, TransportBar
     barra = TransportBar(PlaybackClock())
     qtbot.addWidget(barra)
     barra.set_overlay(True)
@@ -194,7 +194,7 @@ def test_control_del_teclado_en_la_barra_tiene_rotulo_y_no_se_compacta(qtbot):
 
 
 def _escenario_pantalla_completa(qtbot, ancho=1920, alto=1080):
-    from zapada.app.stage import Stage
+    from zapada.app.work.stage import Stage
     escenario = Stage(video_stand_in(), PlaybackClock())
     qtbot.addWidget(escenario)
     escenario.resize(ancho, alto)
@@ -214,7 +214,7 @@ def test_las_teclas_del_panel_llegan_de_borde_a_borde_y_hasta_abajo(qtbot):
 
 
 def test_transporte_a_1920_en_pantalla_completa_muestra_velocidad_completa_y_chip(qtbot):
-    from zapada.app.transport import TransportBar
+    from zapada.app.player.transport import TransportBar
     barra = TransportBar(PlaybackClock())
     qtbot.addWidget(barra)
     barra.set_keyboard_placement("floating")
@@ -229,7 +229,7 @@ def test_transporte_a_1920_en_pantalla_completa_muestra_velocidad_completa_y_chi
 
 
 def test_transporte_en_pantalla_completa_nunca_oculta_el_deslizador_de_velocidad(qtbot):
-    from zapada.app.transport import COMPACT_LEVELS, TransportBar
+    from zapada.app.player.transport import COMPACT_LEVELS, TransportBar
     barra = TransportBar(PlaybackClock())
     qtbot.addWidget(barra)
     barra.set_overlay(True)
@@ -242,7 +242,7 @@ def test_transporte_en_pantalla_completa_nunca_oculta_el_deslizador_de_velocidad
 
 
 def test_transporte_recalcula_la_compactacion_al_cambiar_el_rotulo_del_chip(qtbot):
-    from zapada.app.transport import TransportBar
+    from zapada.app.player.transport import TransportBar
     barra = TransportBar(PlaybackClock())
     qtbot.addWidget(barra)
     barra.set_overlay(True)

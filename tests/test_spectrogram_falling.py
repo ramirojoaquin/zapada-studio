@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from zapada.app.key_geometry import KeyGeometry, ManualAlignment, VideoRect
-from zapada.app.spectrogram import (
+from zapada.app.viewers.piano.key_geometry import KeyGeometry, ManualAlignment, VideoRect
+from zapada.app.viewers.piano.spectrogram import (
     SpectrogramInfo, bin_columns, bin_pitches, falling_tiles, key_centers, time_to_y,
 )
 

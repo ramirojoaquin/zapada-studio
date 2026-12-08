@@ -8,12 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from zapada import engines, fetch, locations, pipeline
-from zapada.media import (
+from zapada.runtime import engines, locations
+from zapada.works import fetch, pipeline
+from zapada.works.media import (
     SCORE_NOTATION_SUFFIXES, SCORE_OPTICAL_SUFFIXES, MediaKind, detect_media_kind, guess_media_kind,
     has_media_suffix, is_optical_score,
 )
-from zapada.work import WorkPaths
+from zapada.works.work import WorkPaths
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"

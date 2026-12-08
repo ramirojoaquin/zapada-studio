@@ -6,9 +6,9 @@ import numpy as np
 import pytest
 import soundfile
 
-from zapada.app.mix_output import AUDIO_DEVICE_ENV, MixOutput, NullStream, open_output_stream
-from zapada.mix_pipeline import MixPipeline
-from zapada.track_mix import StemSource
+from zapada.app.player.mix_output import AUDIO_DEVICE_ENV, MixOutput, NullStream, open_output_stream
+from zapada.audio.mix_pipeline import MixPipeline
+from zapada.audio.track_mix import StemSource
 
 RATE = 44100
 BLOCK = 512
@@ -201,7 +201,7 @@ class ThreadedDeviceStream:
 def test_every_start_raises_the_priority_of_the_current_callback_thread(tmp_path, monkeypatch):
     """Pausa y play repetidos (cerrar y volver a abrir la salida): cada arranque pasa a tiempo real el hilo del callback
     de ese flujo, no el del anterior, que ya no existe (ProcessLookupError que mató al mezclador)."""
-    import zapada.app.mix_output as mix_output
+    import zapada.app.player.mix_output as mix_output
 
     requested: list[int] = []
 
@@ -222,7 +222,7 @@ def test_every_start_raises_the_priority_of_the_current_callback_thread(tmp_path
 def test_a_thread_that_is_gone_does_not_kill_the_process(monkeypatch, caplog):
     import os
 
-    from zapada.audio_output import NORMAL_SCHEDULING, make_thread_realtime
+    from zapada.audio.audio_output import NORMAL_SCHEDULING, make_thread_realtime
 
     def gone(*_arguments):
         raise ProcessLookupError(3, "No such process")

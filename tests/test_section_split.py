@@ -1,4 +1,4 @@
-"""Partir una sección transcripta en líneas (zapada.section_split): archivos, tracks.json y vuelta a 1 línea."""
+"""Partir una sección transcripta en líneas (zapada.transcription.section_split): archivos, tracks.json y vuelta a 1 línea."""
 from __future__ import annotations
 
 import json
@@ -7,11 +7,11 @@ import numpy as np
 import soundfile
 
 from zapada.instruments.catalog import load_catalog
-from zapada.section_split import (
+from zapada.transcription.section_split import (
     is_line_track, is_section_instrument, line_audio_file, section_lines_of, split_section,
 )
-from zapada.track_notes import is_curated_unit, read_tracks_manifest, record_track, track_notes_file, write_track_notes
-from zapada.work import WorkPaths
+from zapada.transcription.track_notes import is_curated_unit, read_tracks_manifest, record_track, track_notes_file, write_track_notes
+from zapada.works.work import WorkPaths
 
 SAMPLE_RATE = 22050
 SECTION = "other/trumpet"

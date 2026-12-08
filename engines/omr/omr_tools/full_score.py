@@ -1,5 +1,5 @@
 """La partitura de todas las instrumentos de una obra: una parte por pista transcrita, con su clave, su tono escrito, su
-letra (la voz principal) o su pentagrama de percusión (la batería). Las partes salen de `zapada.score_parts`."""
+letra (la voz principal) o su pentagrama de percusión (la batería). Las partes salen de `zapada.score.score_parts`."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -11,7 +11,7 @@ from music21 import clef, instrument, interval, key, layout, metadata, note, per
 from omr_tools.build_score import build_part, tempo_marks
 from omr_tools.grid import QuantizedNote, notatable_length
 from zapada.instruments.percussion import piece_for_gm_note
-from zapada.score_parts import STAFF_GRAND, STAFF_PERCUSSION, ClefSpec, ScorePart
+from zapada.score.score_parts import STAFF_GRAND, STAFF_PERCUSSION, ClefSpec, ScorePart
 
 CYMBAL_LANES = frozenset({"crash", "ride", "hihat"})
 OPEN_HIHAT_PIECE = "hihat_open"

@@ -2,8 +2,8 @@
 import logging
 import random
 
-from zapada.media import MediaKind
-from zapada.score_reliability import (
+from zapada.works.media import MediaKind
+from zapada.score.score_reliability import (
     REASON_LIVE_MIDI, REASON_TRANSCRIBED_AUDIO, find_unreliable_reason,
 )
 from test_midi_quantization import grid_onsets, write_midi

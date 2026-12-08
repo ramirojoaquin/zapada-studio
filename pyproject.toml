@@ -114,7 +114,7 @@ ignore = [
 
 [tool.ruff.lint.flake8-bugbear]
 # Los Qt rowCount(parent=QModelIndex()) y el estilo del karaoke (dataclass congelada) son valores inmutables.
-extend-immutable-calls = ["PySide6.QtCore.QModelIndex", "zapada.app.karaoke_style.KaraokeStyle"]
+extend-immutable-calls = ["PySide6.QtCore.QModelIndex", "zapada.app.viewers.voice.karaoke_style.KaraokeStyle"]
 
 [tool.ruff.lint.per-file-ignores]
 # Las fixtures de pytest se importan de otro módulo y se piden por nombre; las clases dobles de prueba guardan estado

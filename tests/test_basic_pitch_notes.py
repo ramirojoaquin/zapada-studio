@@ -1,6 +1,6 @@
 """Las notas de Basic Pitch (TRN-02): las 2 pasadas sobre la salida del modelo y la unión de sus eventos por altura.
 Ver docs/app.md, "Cobertura de las notas de Basic Pitch"."""
-from zapada.basic_pitch_notes import (ATTACK_FRAME_THRESHOLD, FRAME_THRESHOLD, NOTE_PASSES, ONSET_THRESHOLD,
+from zapada.transcription.basic_pitch_notes import (ATTACK_FRAME_THRESHOLD, FRAME_THRESHOLD, NOTE_PASSES, ONSET_THRESHOLD,
                                       OVERTONE_SEMITONES, join_overlapping_events, merge_note_passes)
 
 

@@ -6,13 +6,13 @@ import os
 import pytest
 
 from test_parts import BAND, make_work
-from zapada import pipeline
+from zapada.works import pipeline
 from zapada.instruments.catalog import load_catalog
-from zapada.score_parts import (SCORE_FAMILY_ORDER, STAFF_GRAND, STAFF_PERCUSSION, STAFF_SINGLE, ClefSpec,
+from zapada.score.score_parts import (SCORE_FAMILY_ORDER, STAFF_GRAND, STAFF_PERCUSSION, STAFF_SINGLE, ClefSpec,
                                 build_score_part, clef_for, order_key, score_family, select_score_parts,
                                 split_transposition)
-from zapada.track_notes import record_track
-from zapada.work import WorkPaths
+from zapada.transcription.track_notes import record_track
+from zapada.works.work import WorkPaths
 
 
 def instrument(identifier: str):

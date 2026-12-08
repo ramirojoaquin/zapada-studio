@@ -14,8 +14,8 @@ from test_stage_e2e import (  # noqa: F401 (fixtures de la ventana)
     click_in_popup, english, open_part_menu, open_work_in_part, process_pool, window,
 )
 from test_string_viewers_e2e import choose_viewer, make_strings_work
-from zapada.app.gpu import QuadBatch, RhiCanvas
-from zapada.app.view_state import STRING_VIEWERS, VIEWERS
+from zapada.app.ui.gpu import QuadBatch, RhiCanvas
+from zapada.app.work.view_state import STRING_VIEWERS, VIEWERS
 
 SAMPLE_TIMES = (0.0, 0.6, 1.2, 2.0, 4.0, 9.0)
 REAL_WORK = Path(os.environ["ZAPADA_REAL_WORK"]) if os.environ.get("ZAPADA_REAL_WORK") else None
@@ -103,7 +103,7 @@ def painted_without_error(canvas, caplog, allowed: str = "No hay proxy") -> None
 def test_la_guitarra_dice_cargando_mientras_se_leen_las_notas_de_su_parte(qtbot, window, tmp_path, monkeypatch, caplog):
     import threading
 
-    from zapada.app import work_sources
+    from zapada.app.work import work_sources
 
     make_strings_work(tmp_path / "obra")
     open_work_in_part(qtbot, window, tmp_path / "obra")
@@ -128,7 +128,7 @@ def test_la_guitarra_dice_cargando_mientras_se_leen_las_notas_de_su_parte(qtbot,
 
 
 def test_la_guitarra_dice_que_no_se_pudo_cargar_si_la_lectura_falla(qtbot, window, tmp_path, monkeypatch, caplog):
-    from zapada.app import work_sources
+    from zapada.app.work import work_sources
 
     make_strings_work(tmp_path / "obra")
     open_work_in_part(qtbot, window, tmp_path / "obra")

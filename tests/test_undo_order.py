@@ -1,5 +1,5 @@
 """Orden de Ctrl+Z entre las manos y el mezclador: deshace lo último que se hizo, sea de la historia que sea."""
-from zapada.app.undo_order import UndoOrder
+from zapada.app.work.undo_order import UndoOrder
 
 
 class CountingHistory:

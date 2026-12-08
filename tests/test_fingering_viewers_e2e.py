@@ -17,10 +17,10 @@ from test_stage_e2e import (  # noqa: F401 (las fixtures se usan por nombre)
     bar, click, click_in_popup, click_menu_action, english, make_band_work, open_part_menu, open_work_in_part,
     process_pool, window,
 )
-from zapada.app.fingering_lines import OPTION_INSTRUMENT, OPTION_PITCH, PITCH_CONCERT, PITCH_WRITTEN
-from zapada.app.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
+from zapada.app.viewers.winds.fingering_lines import OPTION_INSTRUMENT, OPTION_PITCH, PITCH_CONCERT, PITCH_WRITTEN
+from zapada.app.work.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 from zapada.instruments.notes import parse_note
-from zapada.notes_io import write_notes_file
+from zapada.transcription.notes_io import write_notes_file
 
 SAX_NOTES = [{"pitch": parse_note(name), "start": 0.5 + index * 0.5, "end": 0.9 + index * 0.5, "velocity": 90,
               "hand": None} for index, name in enumerate(("C#4", "E4", "G4", "A4", "C5"))]

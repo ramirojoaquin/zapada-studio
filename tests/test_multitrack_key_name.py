@@ -1,11 +1,11 @@
 """La tonalidad del carril Acordes se nombra en el idioma vigente y se rehace al cambiarlo."""
 import pytest
 
-from zapada.app.clock import PlaybackClock
+from zapada.app.player.clock import PlaybackClock
 from zapada.app.i18n import install_language
-from zapada.app.multitrack_view import MultitrackView
-from zapada.harmony import find_key
-from zapada.multitrack import ChordSpan
+from zapada.app.mixer.multitrack_view import MultitrackView
+from zapada.score.harmony import find_key
+from zapada.works.multitrack import ChordSpan
 
 
 @pytest.fixture(autouse=True)

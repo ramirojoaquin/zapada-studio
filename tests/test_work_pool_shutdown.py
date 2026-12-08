@@ -13,7 +13,7 @@ import time
 import psutil
 import pytest
 
-from zapada.app import work_loader
+from zapada.app.work import work_loader
 
 ABRUPT_PARENT_CODE = (
     "import json, multiprocessing.resource_tracker as tracker, time\n"

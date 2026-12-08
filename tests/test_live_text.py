@@ -2,7 +2,7 @@
 from PySide6.QtWidgets import QLabel
 
 from zapada.app.i18n import install_language
-from zapada.app.live_text import _Binding, bind_text, translate
+from zapada.app.ui.live_text import _Binding, bind_text, translate
 
 
 def test_el_registro_usa_un_slot_declarado_y_no_un_metaobjeto_dinamico(qtbot):

@@ -5,8 +5,9 @@ from __future__ import annotations
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QMessageBox
 
-from zapada.app import jobs, main_window
-from zapada.app.jobs import JobStatus
+from zapada.app.tasks import jobs
+from zapada.app import main_window
+from zapada.app.tasks.jobs import JobStatus
 from zapada.app.settings import AppSettings
 
 

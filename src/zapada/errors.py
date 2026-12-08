@@ -1,6 +1,6 @@
 """Errores estructurados de los procesos de fondo: un código estable, parámetros y el texto crudo de la herramienta.
 
-El texto para el usuario no se arma acá: la app lo traduce a partir del código (`zapada.app.error_messages`).
+El texto para el usuario no se arma acá: la app lo traduce a partir del código (`zapada.app.tasks.error_messages`).
 Solo usa la biblioteca estándar para que lo importen todos los entornos (la raíz, engines/transkun y engines/omr).
 Contrato del código y de la carga del protocolo en docs/formats.md.
 """
