@@ -6,6 +6,7 @@ import logging
 
 from PySide6.QtWidgets import QInputDialog, QMenu
 
+from zapada.app.dialogs.command_palette import PaletteCommand
 from zapada.app.player.transport import format_precise_time
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui.live_text import bind_text, translate
@@ -16,9 +17,10 @@ from zapada.errors import ErrorInfo
 
 logger = logging.getLogger(__name__)
 
-# Las historias que comparten Ctrl+Z: las manos de las notas y el mezclador.
+# Las historias que comparten Ctrl+Z: las manos de las notas, el mezclador y las anclas de la partitura.
 HANDS_HISTORY = "hands"
 MIX_HISTORY = "mix"
+SYNC_HISTORY = "sync"
 
 
 class WorkEditingMixin:
@@ -39,8 +41,11 @@ class WorkEditingMixin:
         self.hand_editor.hands_changed.connect(self._on_hands_changed)
         self.hand_editor.save_failed.connect(lambda error: self.message_posted.emit(
             translate("WorkView", "Could not save the hand changes: {error}").format(error=error)))
-        self.undo_order = UndoOrder({HANDS_HISTORY: self.hand_editor, MIX_HISTORY: self.mix})
+        self.undo_order = UndoOrder({HANDS_HISTORY: self.hand_editor, MIX_HISTORY: self.mix,
+                                     SYNC_HISTORY: self.score_view})
         self.mix.edited.connect(self._note_mix_edit)
+        self.score_view.sync_edited.connect(lambda: self.undo_order.note_edit(SYNC_HISTORY))
+        self.score_view.sync_message.connect(self.message_posted)
         self.hand_menu = QMenu(self)
         for text, handler in (
                 (lambda: translate("WorkView", "Move to left hand"), lambda: self.move_selection_to_hand(HAND_LEFT)),
@@ -59,6 +64,20 @@ class WorkEditingMixin:
     def swap_selection_hands(self) -> None:
         if self.hand_editor.swap_selection():
             self.undo_order.note_edit(HANDS_HISTORY)
+
+    def score_sync_palette_commands(self) -> list[PaletteCommand]:
+        """Las acciones de sincronía de la partitura para la paleta, con el deshacer y rehacer de sus anclas."""
+        commands = self.score_view.sync_palette_commands()
+        if not commands:
+            return []
+        group = translate("ScoreView", "Score sync")
+        return [
+            *commands,
+            PaletteCommand("score_sync:undo", translate("ScoreView", "Undo the last anchor change"), group,
+                           lambda: self.undo(SYNC_HISTORY)),
+            PaletteCommand("score_sync:redo", translate("ScoreView", "Redo the last anchor change"), group,
+                           lambda: self.redo(SYNC_HISTORY)),
+        ]
 
     def _note_mix_edit(self) -> None:
         self.undo_order.note_edit(MIX_HISTORY)
