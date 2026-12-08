@@ -40,10 +40,10 @@ def test_un_desafio_que_no_se_reconoce_es_un_error_de_captcha():
 
 def test_el_diagnostico_no_trae_rutas_personales_ni_variables_de_entorno(monkeypatch):
     monkeypatch.setenv("ZAPADA_SECRETO_DE_PRUEBA", "valor-que-no-debe-salir")
-    monkeypatch.setattr(problem_report, "read_gpu", lambda: {"name": "GPU de prueba", "driver": "1.2"})
+    monkeypatch.setattr(problem_report, "read_gpu", lambda: {"backend": "rocm", "name": "GPU de prueba", "driver": "1.2"})
     diagnostics = problem_report.collect_diagnostics()
-    assert set(diagnostics) == {"app_version", "os", "python", "pyside6", "gpu", "engines"}
-    assert diagnostics["gpu"] == {"name": "GPU de prueba", "driver": "1.2"}
+    assert set(diagnostics) == {"app_version", "os", "python", "pyside6", "gpu", "torch", "engines"}
+    assert diagnostics["gpu"] == {"backend": "rocm", "name": "GPU de prueba", "driver": "1.2"}
     assert set(diagnostics["engines"]) == set(problem_report.ENGINES)
     text = json.dumps(diagnostics)
     assert "valor-que-no-debe-salir" not in text
@@ -58,13 +58,26 @@ def test_anonimiza_el_home_y_el_usuario(monkeypatch):
     assert problem_report.anonymize_value({"a": ["/home/maria/x"], "n": 3}) == {"a": ["~/x"], "n": 3}
 
 
-def test_sin_gpu_nvidia_el_diagnostico_sigue_funcionando(monkeypatch):
-    def missing(*_arguments, **_keywords):
-        raise FileNotFoundError("nvidia-smi")
-
-    monkeypatch.setattr(problem_report.subprocess, "run", missing)
+def test_sin_gpu_el_diagnostico_sigue_funcionando(monkeypatch):
+    monkeypatch.setattr(problem_report.device, "run_tool", lambda command: None)
+    monkeypatch.setattr(problem_report.device, "is_apple_silicon", lambda: False)
+    monkeypatch.setattr(problem_report.device, "has_nvidia_driver", lambda: False)
+    monkeypatch.setattr(problem_report.device, "read_torch_build", lambda: None)
     assert problem_report.read_gpu() is None
     assert problem_report.collect_diagnostics()["gpu"] is None
+
+
+@pytest.mark.parametrize("build, tool_output, expected_backend", [
+    ("2.14.1+cu126", "NVIDIA GeForce RTX 3070, 595.71", "cuda"),
+    ("2.14.1+rocm7.14", json.dumps({"card0": {"Card Series": "AMD Radeon RX 7900 XTX"}}), "rocm"),
+    ("2.14.1+xpu", json.dumps({"device_list": [{"device_name": "Intel Arc A770"}]}), "xpu")])
+def test_el_diagnostico_dice_el_backend_y_el_nombre_de_la_placa_de_cada_marca(monkeypatch, build, tool_output, expected_backend):
+    monkeypatch.setattr(problem_report.device, "read_torch_build", lambda: build)
+    monkeypatch.setattr(problem_report.device, "run_tool", lambda command: tool_output)
+    gpu = problem_report.collect_diagnostics()["gpu"]
+    assert gpu["backend"] == expected_backend
+    assert gpu["name"]
+    assert problem_report.collect_diagnostics()["torch"] == build
 
 
 def test_envia_el_reporte_con_el_contrato_del_receptor(report_server):

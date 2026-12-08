@@ -112,7 +112,7 @@ class AppSettings:
     @property
     def transcription_device(self) -> str:
         """Procesador de la transcripción y del seguimiento de pulsos: `auto` (GPU si hay) o `cpu`."""
-        return self._text("processing/device", device.AUTO, device.DEVICE_CHOICES)
+        return self._text("processing/device", device.AUTO, device.SETTING_CHOICES)
 
     @transcription_device.setter
     def transcription_device(self, value: str) -> None:
@@ -329,7 +329,7 @@ class SettingsDialog(QDialog):
             self.fullscreen_combo.addItem(settings_label(FULLSCREEN_KEYBOARD_LABELS[code]), code)
         self.fullscreen_combo.setCurrentIndex(self.fullscreen_combo.findData(settings.fullscreen_keyboard))
         self.device_combo = QComboBox()
-        for code in device.DEVICE_CHOICES:
+        for code in device.SETTING_CHOICES:
             self.device_combo.addItem("", code)
         self.device_combo.setCurrentIndex(self.device_combo.findData(settings.transcription_device))
         on_language_change(self.device_combo, self._apply_device_labels)
@@ -502,8 +502,8 @@ class SettingsDialog(QDialog):
                 index, settings_label(PARALLEL_LABELS[self.parallel_combo.itemData(index)]))
 
     def _device_tooltip(self) -> str:
-        return self.tr("Transcription and beat tracking use the NVIDIA GPU when there is one. "
-                       "CPU only is slower but works on any computer.")
+        return self.tr("Transcription, beat tracking, separation and lyrics use the GPU when there is one "
+                       "(NVIDIA, AMD, Intel or Apple). CPU only is slower but works on any computer.")
 
     def _apply_device_labels(self) -> None:
         for index in range(self.device_combo.count()):

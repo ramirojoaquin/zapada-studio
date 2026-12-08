@@ -542,22 +542,22 @@
         <translation>Contrabajo</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="226"/>
+        <location filename="../dialogs/credits.py" line="227"/>
         <source>Drawn for Zapada Studio</source>
         <translation>Dibujados para Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="232"/>
+        <location filename="../dialogs/credits.py" line="233"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>Consultados para comprobar la disposición del bandoneón</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="234"/>
+        <location filename="../dialogs/credits.py" line="235"/>
         <source>Drum note numbers</source>
         <translation>Números de nota de la batería</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="237"/>
+        <location filename="../dialogs/credits.py" line="238"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>Escritos para Zapada Studio, a revisar con un músico</translation>
     </message>
@@ -1634,8 +1634,8 @@
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="75"/>
-        <source>Separating instruments needs the NVIDIA GPU, which is not available (or the processor is set to CPU only)</source>
-        <translation>Separar instrumentos necesita la GPU NVIDIA, que no está disponible (o el procesador está en solo CPU)</translation>
+        <source>Separating instruments needs a GPU that reports its free memory, and none is available (or the processor is set to CPU only)</source>
+        <translation>Separar instrumentos necesita una GPU que informe su memoria libre, y no hay ninguna disponible (o el procesador está en solo CPU)</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="76"/>
@@ -1649,8 +1649,8 @@
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="78"/>
-        <source>Transcribing the lyrics needs the NVIDIA GPU, which is not available</source>
-        <translation>Transcribir la letra necesita la GPU NVIDIA, que no está disponible</translation>
+        <source>Transcribing the lyrics needs a GPU that reports its free memory, and none is available</source>
+        <translation>Transcribir la letra necesita una GPU que informe su memoria libre, y no hay ninguna disponible</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="79"/>
@@ -6482,8 +6482,8 @@ Las obras que ya existen no se mueven.</translation>
     </message>
     <message>
         <location filename="../settings.py" line="505"/>
-        <source>Transcription and beat tracking use the NVIDIA GPU when there is one. CPU only is slower but works on any computer.</source>
-        <translation>La transcripción y el seguimiento de pulsos usan la GPU NVIDIA cuando hay una. Solo CPU es más lento pero funciona en cualquier computadora.</translation>
+        <source>Transcription, beat tracking, separation and lyrics use the GPU when there is one (NVIDIA, AMD, Intel or Apple). CPU only is slower but works on any computer.</source>
+        <translation>La transcripción, el seguimiento de pulsos, la separación y la letra usan la GPU cuando hay una (NVIDIA, AMD, Intel o Apple). Solo CPU es más lento pero funciona en cualquier computadora.</translation>
     </message>
 </context>
 <context>

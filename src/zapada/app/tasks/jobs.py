@@ -52,7 +52,7 @@ THROUGHPUT_WINDOW_SECONDS = 30.0
 MIN_THROUGHPUT_SPAN_SECONDS = 3.0
 # Recursos (zapada.runtime.resource_budget): en automático la cola arranca pasos mientras entren en la VRAM, la RAM y los núcleos
 # libres de la máquina; en manual, a lo sumo MANUAL_GPU_JOBS de IA y MANUAL_CPU_JOBS de CPU (por omisión 1 y 3). Si un
-# paso de IA corre en CPU (sin GPU NVIDIA o con "solo CPU") ocupa el cupo de IA igual y usa varios hilos de la máquina:
+# paso de IA corre en CPU (sin GPU o con "solo CPU") ocupa el cupo de IA igual y usa varios hilos de la máquina:
 # mientras corre, en manual el resto de los pasos de CPU baja a este tope para no dejar sin aire a la interfaz (en
 # automático lo resuelve la cuenta de núcleos).
 MAX_CPU_JOBS_BESIDE_CPU_TRANSCRIPTION = 1
@@ -397,7 +397,7 @@ class JobQueue(QObject):
 
     def __init__(self, parent: QObject | None = None, clock: Callable[[], float] = time.monotonic,
                  device_preference: Callable[[], str] = lambda: device.AUTO,
-                 has_gpu: Callable[[], bool] = device.has_nvidia_driver,
+                 has_gpu: Callable[[], bool] = device.has_gpu_driver,
                  parallel_setting: Callable[[], resource_budget.ParallelSetting] = lambda: resource_budget.MANUAL_DEFAULT,
                  read_machine: Callable[[], resource_budget.Machine] = resource_budget.read_machine,
                  read_step_usage: Callable[[int], tuple[int, int]] = resource_budget.read_step_usage,
@@ -411,7 +411,7 @@ class JobQueue(QObject):
         self.clock = clock
         self.parallel_setting = parallel_setting
         self.read_machine = read_machine
-        self.device_preference = device_preference
+        self.device_preference = lambda: device.merge_preference(device_preference())
         self.has_gpu = has_gpu
         self.jobs: list[Job] = []
         self.groups: dict[int, JobGroup] = {}
@@ -509,7 +509,7 @@ class JobQueue(QObject):
         return stage.resource if stage is not None else Resource.CPU
 
     def _is_cpu_transcription(self, job: Job, preference: str) -> bool:
-        """Un paso de IA (el del recurso GPU) que va a correr en CPU: sin GPU NVIDIA o con "solo CPU"."""
+        """Un paso de IA (el del recurso GPU) que va a correr en CPU: sin GPU o con "solo CPU"."""
         return self._resource_of(job) == Resource.GPU and device.resolves_to_cpu(preference, self.has_gpu())
 
     def _cost_of(self, job: Job) -> tuple[resource_budget.StepCost, bool]:
