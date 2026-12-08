@@ -16,7 +16,7 @@ las 2 octavas, la 17.ª y la 19.ª: un fa6 y un do7 sobre un fa4), que el visor 
 notas de una sección se quitan las que caen uno de esos intervalos arriba de otra más fuerte que suena a la vez
 (`drop_high_overtones`); la octava queda, porque en una sección es un doblaje real (medido en docs/app.md).
 
-Solo usa numpy: lo importa el entorno de engines/pitch y lo prueba el entorno raíz.
+Solo usa numpy: lo importa el motor de altura (extra `pitch`) y lo prueba la app.
 """
 from __future__ import annotations
 
@@ -64,7 +64,7 @@ def measure_polyphony(note: np.ndarray, frame_db: np.ndarray) -> float:
 
 def frame_levels(audio: np.ndarray, hop: float, frames: int) -> np.ndarray:
     """El nivel RMS en dB de cada cuadro del modelo (2 saltos de audio desde su inicio)."""
-    width = int(round(2 * hop))
+    width = round(2 * hop)
     levels = np.empty(frames, dtype=np.float64)
     for index in range(frames):
         start = int(index * hop)

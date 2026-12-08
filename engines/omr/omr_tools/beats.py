@@ -4,10 +4,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from zapada import locations
 from zapada.device import select_device
 from zapada.errors import CodedError
 
-CHECKPOINT = Path("<ruta local>")
+CHECKPOINT_NAME = "final0.ckpt"
 
 
 def track_beats(audio_path: Path) -> tuple[list[float], list[float]]:
@@ -16,9 +17,10 @@ def track_beats(audio_path: Path) -> tuple[list[float], list[float]]:
     import torch
     from beat_this.inference import File2Beats
 
-    if not CHECKPOINT.is_file():
-        raise CodedError("beat-model-missing", path=str(CHECKPOINT))
-    tracker = File2Beats(checkpoint_path=str(CHECKPOINT), device=select_device(torch), dbn=False)
+    checkpoint = locations.resolve(locations.TORCH_HOME) / "beat_this" / CHECKPOINT_NAME
+    if not checkpoint.is_file():
+        raise CodedError("beat-model-missing", path=str(checkpoint))
+    tracker = File2Beats(checkpoint_path=str(checkpoint), device=select_device(torch), dbn=False)
     beats, downbeats = tracker(str(audio_path))
     return [float(value) for value in beats], [float(value) for value in downbeats]
 

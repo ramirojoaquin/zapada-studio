@@ -1002,7 +1002,7 @@ class Stage(QWidget):
         """Las alturas de los 2 visores cuando el escenario está dividido; None si no lo está."""
         if len(self.slots) < 2:
             return None
-        sizes = dict(zip(VIEWERS, self._viewer_sizes()))
+        sizes = dict(zip(VIEWERS, self._viewer_sizes(), strict=False))
         return sizes[self.slots[0].viewer], sizes[self.slots[1].viewer]
 
     def apply_split_sizes(self, split: tuple[int, int]) -> None:
@@ -1032,7 +1032,7 @@ class Stage(QWidget):
             sizes[0] = video_size
         if self.slots and viewers_size > 0:
             sizes[1] = viewers_size
-        for position, (name, size) in enumerate(zip(PIANO_PART_ORDER[self.roll_mode], self.piano_splitter.sizes())):
+        for position, (name, size) in enumerate(zip(PIANO_PART_ORDER[self.roll_mode], self.piano_splitter.sizes(), strict=False)):
             if self.is_part_shown(name) and size > 0:
                 sizes[2 + position] = size
         return sizes

@@ -18,7 +18,7 @@ def test_two_distant_lines_separate_and_add_up():
     notes = [{"pitch": 72, "start": 0.0, "end": 2.0}, {"pitch": 55, "start": 0.0, "end": 2.0}]
     separated = separate_lines(audio, SAMPLE_RATE, notes, [1, 2], 2)
     middle = slice(SAMPLE_RATE // 2, 3 * SAMPLE_RATE // 2)
-    for estimate, reference in zip(separated.lines, (high, low)):
+    for estimate, reference in zip(separated.lines, (high, low), strict=True):
         error = np.sum((estimate[middle, 0] - reference[middle]) ** 2)
         assert 10 * np.log10(np.sum(reference[middle] ** 2) / error) > 10
     total = sum(separated.lines) + separated.residual

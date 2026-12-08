@@ -6,14 +6,13 @@ El registro vive en un QObject hijo de la pieza: si la pieza se destruye, la con
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import TypeAlias
 
 from PySide6.QtCore import QCoreApplication, QObject, Slot
 
 from zapada.app.i18n import notifier
 
 
-Text: TypeAlias = "str | Callable[[], str]"
+type Text = str | Callable[[], str]
 
 
 def translate(context: str, text: str, disambiguation: str | None = None) -> str:

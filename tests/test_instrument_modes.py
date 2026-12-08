@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from zapada import detect_mode, modes, pipeline, stems
+from zapada import detect_mode, engines, modes, pipeline, stems
 from zapada.errors import CodedError
 from zapada.media import MediaKind
 from zapada.modes import (
@@ -96,9 +96,11 @@ def test_a_document_without_a_valid_mode_has_none():
 def fake_engine(clap: dict, energy: dict | None):
     calls: list[str] = []
 
-    def run(command: list[str]) -> None:
-        calls.append(command[1])
-        if command[1] == "clap":
+    def run(invocation: engines.Invocation) -> None:
+        command = invocation.command
+        step = "clap" if Path(command[1]).name == "clap_scores.py" else command[2]
+        calls.append(step)
+        if step == "clap":
             Path(command[-1]).write_text(json.dumps({"scores": clap}), encoding="utf-8")
         else:
             Path(command[-1]).write_text(json.dumps({"energy": energy}), encoding="utf-8")
@@ -279,13 +281,13 @@ def fake_environment(tmp_path):
     wrapper.write_text(f"#!/usr/bin/env bash\nshift\nexec {sys.executable} {FAKE_SEPARATOR} \"$@\"\n",
                        encoding="utf-8")
     wrapper.chmod(0o755)
-    environment = {**os.environ, "ZAPADA_SEPARATION_PYTHON": str(wrapper), "PYTHONPATH": str(TOOL_DIR / "src")}
+    environment = {**os.environ, engines.ENGINE_INTERPRETER_VARIABLE: str(wrapper), "PYTHONPATH": str(TOOL_DIR / "src")}
     environment.pop("FAKE_SEPARATOR_FAIL", None)
     return environment
 
 
 def run_stage(stage: str, paths: WorkPaths, environment: dict) -> subprocess.CompletedProcess:
-    return subprocess.run([str(TOOL_DIR / "run.sh"), stage, str(paths.root)], env=environment,
+    return subprocess.run(engines.cli_command(stage, str(paths.root)), env=environment,
                           capture_output=True, text=True, check=False)
 
 

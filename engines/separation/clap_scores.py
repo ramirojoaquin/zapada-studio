@@ -1,6 +1,6 @@
 """Probabilidad de cada grupo de etiquetas (piano, orquesta, muchos instrumentos) con CLAP, para detectar el modo.
 
-Corre dentro del entorno de <ruta local> (CLAP general de LAION). Mide 6 ventanas de 10 s repartidas
+Corre dentro del entorno propio de etiquetado (CLAP general de LAION). Mide 6 ventanas de 10 s repartidas
 por toda la pieza a 48 kHz y promedia la probabilidad de cada grupo (la suma de la de sus etiquetas).
 Uso: clap_scores.py <audio> <salida.json>. Las etiquetas salen de zapada.modes.CLAP_LABELS.
 """
@@ -64,7 +64,7 @@ def main() -> int:
             audio_inputs = processor(audio=[read_window(args.audio, start)], sampling_rate=SAMPLE_RATE, return_tensors="pt")
             embedding = normalized(model.get_audio_features(**audio_inputs))
             probabilities = (model.logit_scale_a.exp() * embedding @ text_embeddings.T).softmax(dim=-1)[0].numpy()
-            per_window.append({group: float(sum(p for p, (name, _) in zip(probabilities, labels) if name == group))
+            per_window.append({group: float(sum(p for p, (name, _) in zip(probabilities, labels, strict=False) if name == group))
                                for group in CLAP_GROUPS})
     scores = {group: float(np.mean([window[group] for window in per_window])) for group in CLAP_GROUPS}
     args.output.write_text(json.dumps({"scores": scores, "windows": per_window, "model": MODEL_NAME,

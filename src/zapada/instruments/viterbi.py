@@ -1,12 +1,10 @@
 """Camino de menor costo sobre eventos (Viterbi). Lo usan las cuerdas con trastes y las cuerdas frotadas. Lógica pura."""
 from __future__ import annotations
 
-from typing import Callable, Sequence, TypeVar
-
-State = TypeVar("State")
+from collections.abc import Callable, Sequence
 
 
-def cheapest_path(
+def cheapest_path[State](
     states: Sequence[Sequence[State]],
     event_cost: Callable[[State], float],
     transition_cost: Callable[[State, State], float],

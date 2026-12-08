@@ -82,9 +82,8 @@ def test_un_error_de_biblioteca_se_traduce_y_otro_se_muestra_tal_cual(qapp, span
 def test_el_protocolo_lleva_el_error_estructurado_de_ida_y_vuelta():
     stream = io.StringIO()
     reporter = ProgressReporter(stream)
-    with pytest.raises(CodedError):
-        with reporter.step("proxy"):
-            raise CodedError("command-failed", "ffmpeg: no space", operation="proxy", exit_code=1)
+    with pytest.raises(CodedError), reporter.step("proxy"):
+        raise CodedError("command-failed", "ffmpeg: no space", operation="proxy", exit_code=1)
     line = stream.getvalue().strip().splitlines()[-1]
     event = parse_line(line)
     assert event["error"] == {"code": "command-failed", "params": {"operation": "proxy", "exit_code": 1},

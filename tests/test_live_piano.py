@@ -88,9 +88,9 @@ def test_cada_nota_suena_en_su_muestra_a_la_velocidad_del_reloj(speed):
     onsets = [(message[1], message[2]) for message in synth.of_kind("on")]
     offsets = [(message[1], message[2]) for message in synth.of_kind("off")]
     assert [note for _, note in onsets] == [60, 64]
-    for (sample, _), song_time in zip(onsets, (0.5, 1.25)):
+    for (sample, _), song_time in zip(onsets, (0.5, 1.25), strict=True):
         assert abs(sample - song_time / speed * SAMPLE_RATE) <= 1
-    for (sample, _), song_time in zip(offsets, (0.9, 1.5)):
+    for (sample, _), song_time in zip(offsets, (0.9, 1.5), strict=True):
         assert abs(sample - song_time / speed * SAMPLE_RATE) <= 1
 
 
@@ -175,7 +175,7 @@ def test_el_pedal_baja_y_sube_en_su_muestra():
 
 
 def test_transponer_suelta_la_nota_enviada_y_corre_las_siguientes():
-    engine, synth, clock = make_engine([(0.1, 1.0, 60), (0.5, 0.6, 67)])
+    engine, synth, _clock = make_engine([(0.1, 1.0, 60), (0.5, 0.6, 67)])
     render_blocks(engine, 0, 20)
     engine.post_transpose(2)
     render_blocks(engine, 20, 100)
@@ -201,7 +201,7 @@ def test_sin_eventos_no_toca_nada():
     assert synth.of_kind("on") == []
 
 
-# Sintetizador real: libsfizz y el piano abierto instalados por scripts/install-piano-sound.sh.
+# Sintetizador real: libsfizz y el piano abierto instalados por zapada-studio install-piano-sound.
 
 def real_synth():
     from zapada.live_piano_host import load_sfizz_synth
@@ -209,7 +209,7 @@ def real_synth():
     from zapada.soundfont import find_piano_sfz
 
     if find_libsfizz() is None or find_piano_sfz() is None:
-        pytest.skip("hacen falta libsfizz y el piano abierto (scripts/install-piano-sound.sh)")
+        pytest.skip("hacen falta libsfizz y el piano abierto (zapada-studio install-piano-sound)")
     return load_sfizz_synth()
 
 
@@ -228,9 +228,9 @@ def detect_onsets(audio: np.ndarray, window: int = 240) -> list[float]:
     floor = energy.max() * 1e-4
     onsets = []
     for index in range(1, count):
-        if energy[index] > floor and energy[index] > 8 * energy[index - 1] + 1e-12:
-            if not onsets or index * window / SAMPLE_RATE - onsets[-1] > 0.1:
-                onsets.append(index * window / SAMPLE_RATE)
+        is_attack = energy[index] > floor and energy[index] > 8 * energy[index - 1] + 1e-12
+        if is_attack and (not onsets or index * window / SAMPLE_RATE - onsets[-1] > 0.1):
+            onsets.append(index * window / SAMPLE_RATE)
     return onsets
 
 
@@ -249,18 +249,11 @@ def test_sfizz_toca_las_notas_a_tiempo_y_sin_cambiar_la_altura(sfizz_synth, spee
     audio = render_offline(engine, clock, 2.8 / speed)
     onsets = detect_onsets(audio)
     assert len(onsets) == 3
-    for onset, song_time in zip(onsets, (0.5, 1.5, 2.5)):
+    for onset, song_time in zip(onsets, (0.5, 1.5, 2.5), strict=True):
         assert abs(onset - song_time / speed) <= 0.015
     first = int(onsets[0] * SAMPLE_RATE)
     frequency = dominant_frequency(audio[first:first + SAMPLE_RATE // 4])
     assert abs(frequency - 440.0) < 440.0 * 0.02
-
-
-def test_sfizz_informa_las_voces_activas_y_el_tamano_de_precarga(sfizz_synth):
-    from zapada.live_piano_host import PRELOAD_FRAMES
-
-    assert sfizz_synth.preload_size() == PRELOAD_FRAMES
-    assert sfizz_synth.active_voices() >= 0
 
 
 def test_una_biblioteca_que_no_existe_da_un_error_con_codigo(tmp_path):

@@ -157,7 +157,7 @@ def test_every_drum_note_the_app_uses_sounds(tmp_path: Path) -> None:
     assert completed.returncode == 0 and "missing" not in (completed.stdout + completed.stderr).lower()
     samples, _ = soundfile.read(wav_path, dtype="float32", always_2d=True)
     silent = []
-    for piece, index in zip(pieces, range(len(pieces))):
+    for piece, index in zip(pieces, range(len(pieces)), strict=True):
         start = int((0.3 + index * NOTE_SPACING) * RATE)
         if float(numpy.sqrt(numpy.mean(samples[start:start + int(1.0 * RATE)] ** 2))) < MINIMUM_RMS:
             silent.append(piece.id)

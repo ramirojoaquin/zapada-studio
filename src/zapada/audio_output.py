@@ -6,6 +6,7 @@ from __future__ import annotations
 import logging
 import os
 import subprocess
+import sys
 import threading
 import time
 from collections.abc import Callable
@@ -24,12 +25,31 @@ OUTPUT_LATENCY = "low"
 REALTIME_PRIORITY = 70
 CALLBACK_THREAD_WAIT_SECONDS = 1.0
 NORMAL_SCHEDULING = "normal"
+# Tope de CPU continua de un hilo de tiempo real (lo exige rtkit, y si el hilo de audio se colgara el kernel corta el
+# proceso de audio en vez de la máquina).
+REALTIME_CPU_LIMIT_MICROSECONDS = 200_000
+
+
+def limit_realtime_cpu(microseconds: int = REALTIME_CPU_LIMIT_MICROSECONDS) -> bool:
+    """Pone el tope de CPU continua de tiempo real (RLIMIT_RTTIME) al proceso de audio. Solo existe en Linux: en macOS
+    y Windows no hay equivalente, el proceso corre sin ese tope (el hilo de audio igual intenta subir de prioridad en
+    make_thread_realtime). Devuelve si lo aplicó."""
+    try:
+        import resource
+        limit = resource.RLIMIT_RTTIME
+    except (ImportError, AttributeError):
+        return False
+    resource.setrlimit(limit, (microseconds, microseconds))
+    return True
 
 
 def make_thread_realtime(thread_id: int, priority: int = REALTIME_PRIORITY) -> str:
     """Pasa el hilo a SCHED_FIFO: directo si el límite RLIMIT_RTPRIO del usuario lo permite (grupo audio), si no por
     rtkit (el servicio de PipeWire para esto, por D-Bus). Devuelve cómo quedó; si no se pudo, sigue con prioridad
     normal y lo registra."""
+    if not hasattr(os, "sched_setscheduler"):
+        logger.warning("Sin tiempo real para el audio: %s no ofrece SCHED_FIFO", sys.platform)
+        return NORMAL_SCHEDULING
     try:
         os.sched_setscheduler(thread_id, os.SCHED_FIFO, os.sched_param(priority))
         return f"SCHED_FIFO {priority}"

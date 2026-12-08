@@ -36,7 +36,7 @@ def starts_of(hits: list[drum_hits.DrumHit]) -> list[float]:
 
 def assert_near(found: list[float], expected: list[float], tolerance: float = 0.02) -> None:
     assert len(found) == len(expected)
-    assert all(abs(a - b) <= tolerance for a, b in zip(sorted(found), sorted(expected)))
+    assert all(abs(a - b) <= tolerance for a, b in zip(sorted(found), sorted(expected), strict=True))
 
 
 def test_each_hit_lands_on_its_time_with_its_general_midi_note():

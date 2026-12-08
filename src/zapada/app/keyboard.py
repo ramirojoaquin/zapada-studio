@@ -329,9 +329,6 @@ class KeyboardScene(VisualScene):
         self._style = style
         self.update()
 
-    def style_name(self) -> str:
-        return self._style
-
     def set_pedal(self, spans: list[dict] | None) -> None:
         """Tramos de pedal de notes.json ({"start", "end"}); None o vacío oculta el indicador."""
         self._pedal = sorted((float(span["start"]), float(span["end"])) for span in spans or [])
@@ -485,7 +482,7 @@ class KeyboardScene(VisualScene):
         visible = self._index.visible(now - RELEASE_SECONDS, now)
         hands = visible_hands(visible)
         for position, (start, end, pitch, velocity) in enumerate(zip(
-            visible.starts.tolist(), visible.ends.tolist(), visible.pitches.tolist(), visible.velocities.tolist()
+            visible.starts.tolist(), visible.ends.tolist(), visible.pitches.tolist(), visible.velocities.tolist(), strict=True
         )):
             pitch += self.transpose_semitones
             if start > now or not LOWEST_PITCH <= pitch <= HIGHEST_PITCH:
@@ -607,7 +604,7 @@ class KeyboardScene(VisualScene):
     def _paint_handles(self, painter: QPainter) -> None:
         palette = self._palette
         height = float(self.height())
-        for side, edge in self._handle_positions().items():
+        for edge in self._handle_positions().values():
             x = min(max(edge, HANDLE_RADIUS), self.width() - HANDLE_RADIUS)
             painter.setPen(QPen(palette.handle, 2))
             painter.drawLine(QPointF(x, 0), QPointF(x, height))

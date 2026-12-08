@@ -115,9 +115,8 @@ def kit_shapes(tom_count: int) -> list[KitShape]:
         radius = min(10.0, 34.0 / rack_count)
         spacing = min(2.2 * radius, 36.0 / (rack_count - 1)) if rack_count > 1 else 0.0
         left = 52.0 - spacing * (rack_count - 1) / 2
-        for index in range(rack_count):
-            shapes.append(KitShape(tom_piece(index + 1), "toms", "drum", left + index * spacing, 38.0, radius,
-                                   radius * 0.4, shell=radius * 0.6))
+        shapes.extend(KitShape(tom_piece(index + 1), "toms", "drum", left + index * spacing, 38.0, radius,
+                               radius * 0.4, shell=radius * 0.6) for index in range(rack_count))
     shapes.append(KitShape("kick", "kick", "kick", 52.0, 60.0, KICK_RADIUS, KICK_RADIUS))
     shapes.append(KitShape("snare", "snare", "drum", 27.0, 55.0, 11.0, 4.4, shell=6.0))
     if floor_count:

@@ -2,7 +2,7 @@
 del usuario (señales, guardado y actualización de la reproducción o de la vista)."""
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 from PySide6.QtCore import QCoreApplication, QEvent, QObject
 from PySide6.QtGui import QContextMenuEvent

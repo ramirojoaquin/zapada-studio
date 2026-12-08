@@ -1,6 +1,6 @@
 """Audio MIDI de cada parte de punta a punta: la ventana principal con el reproductor real (mpv con ao=null) y el
 mezclador con la salida nula (conftest.py, ZAPADA_AUDIO_DEVICE=null) sobre una obra de banda donde el bajo ya tiene
-notas. Con clics reales se pasa a MIDI, `./run.sh render-parts` renderiza el bajo con FluidSynth en segundo plano y
+notas. Con clics reales se pasa a MIDI, `zapada-studio render-parts` renderiza el bajo con FluidSynth en segundo plano y
 el S del bajo deja sonando solo su render en el mezclador."""
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from PySide6.QtCore import QSettings
 from mix_work import make_mix_work
 from test_mix_integration_e2e import TONES, click, controls, open_tracks_panel, play
 from test_part_audio import write_notes
-from zapada import part_audio, work
+from zapada import part_audio
 from zapada.app import main_window, work_loader
 from zapada.app.i18n import install_language
 from zapada.app.player import ListeningMode
@@ -42,7 +42,7 @@ def english():
 
 @pytest.fixture
 def band_with_bass_notes(tmp_path, monkeypatch) -> Path:
-    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     paths = make_mix_work(tmp_path / "banda", seconds=SECONDS, tones=TONES, work_id="banda-midi", with_video=True)
     write_notes(paths, "bass", [40, 43, 45, 47, 48, 50])
     return paths.root

@@ -69,7 +69,7 @@ def right_click(widget) -> None:
 def sounding_pitches(widget) -> list[int]:
     notes = widget.scene.notes
     return [widget.scene.tuning[string] + fret - 12 * octaves
-            for string, fret, octaves in zip(notes.strings, notes.frets, notes.octaves)]
+            for string, fret, octaves in zip(notes.strings, notes.frets, notes.octaves, strict=True)]
 
 
 def test_el_bajo_se_ve_en_su_visor_con_nota_dedo_y_acorde(qtbot, window, tmp_path):
@@ -170,7 +170,7 @@ def test_el_ukelele_rasguea_los_acordes_y_lee_en_otra_ficha(qtbot, window, tmp_p
     choose_in_combo(options.instrument_combo, "charango")
     assert widget.scene.tuning == load_catalog().get("charango").strings
     assert all(widget.scene.tuning[string] + fret == pitch for string, fret, pitch in
-               zip(widget.scene.notes.strings, widget.scene.notes.frets, widget.scene.notes.pitches))
+               zip(widget.scene.notes.strings, widget.scene.notes.frets, widget.scene.notes.pitches, strict=True))
     right_click(options.instrument_combo)
     assert widget.scene.tuning == load_catalog().get("ukulele").strings
 

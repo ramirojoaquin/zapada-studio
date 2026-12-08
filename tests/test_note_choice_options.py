@@ -65,7 +65,7 @@ def test_engine_labels_and_sensitivity_texts(qapp):
 def test_the_engine_of_a_job_is_the_requested_one_or_the_recommended_for_its_sheet():
     base = ["transcribe-track", "/obra", "--track", "bass", "--instrument", "bass-4-string"]
     assert requested_engine(base) == "swift-f0"
-    assert requested_engine(base + ["--engine", "transkun"]) == "transkun"
+    assert requested_engine([*base, "--engine", "transkun"]) == "transkun"
     assert requested_engine(["transcribe-track", "/obra", "--track", "guitar", "--instrument", "guitar"]) == \
         "basic-pitch"
     assert requested_engine(["transcribe-track", "/obra", "--track", "x", "--instrument", "no-such-sheet"]) is None

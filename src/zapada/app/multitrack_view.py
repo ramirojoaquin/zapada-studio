@@ -623,7 +623,7 @@ class MultitrackView(QWidget):
         self.scroll_bar.setRange(0, maximum)
         self.scroll_bar.setPageStep(max(1, self.canvas.height() - self.canvas.ruler_height()))
         self.scroll_bar.setSingleStep(max(1, self.canvas.row_height() // 2))
-        self.scroll_bar.setValue(int(round(self.canvas.scroll_y)))
+        self.scroll_bar.setValue(round(self.canvas.scroll_y))
         self.scroll_bar.blockSignals(False)
         self.scroll_bar.setVisible(maximum > 0)
 
@@ -639,7 +639,7 @@ class MultitrackView(QWidget):
     def _refresh_labels(self) -> None:
         self.height_label.setText(f"{self.canvas.lane_height} px")
         self.zoom_label.setText(translate("Multitrack", "{seconds} s").format(
-            seconds=int(round(self.canvas.time_view.shown_seconds()))))
+            seconds=round(self.canvas.time_view.shown_seconds())))
 
     def _refresh_highlights(self, _track: str = "") -> None:
         for track, header in self.headers.items():

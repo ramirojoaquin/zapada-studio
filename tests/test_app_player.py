@@ -1,4 +1,7 @@
-"""mpv headless: carga el proxy de la obra Chopin (solo lectura), salta, avanza cuadros y lee time-pos."""
+"""mpv headless: carga el proxy de una obra real (solo lectura), salta, avanza cuadros y lee time-pos. La carpeta con
+obras reales sale de ZAPADA_TEST_WORKS; sin ella la prueba se omite."""
+import json
+import os
 import time
 from pathlib import Path
 
@@ -6,7 +9,19 @@ import pytest
 
 from zapada.app.player import build_mix_filter, build_mpv_options, create_mpv
 
-CHOPIN = Path("~/projects/Chopin - Balada 1/Transcripcion/obra.json")
+TEST_WORKS_VARIABLE = "ZAPADA_TEST_WORKS"
+
+
+def find_real_proxy() -> Path | None:
+    """El proxy de la primera obra de ZAPADA_TEST_WORKS que lo tenga en disco."""
+    folder = os.environ.get(TEST_WORKS_VARIABLE)
+    if not folder:
+        return None
+    for work_file in sorted(Path(folder).glob("*/Transcripcion/obra.json")):
+        proxy = json.loads(work_file.read_text(encoding="utf-8")).get("proxy")
+        if proxy and Path(proxy).is_file():
+            return Path(proxy)
+    return None
 
 
 def test_mpv_no_carga_config_ni_scripts():
@@ -19,13 +34,9 @@ def test_filtro_de_mezcla_usa_amix():
     assert "amix" in build_mix_filter(1, 2, 0.5)
 
 
-@pytest.mark.skipif(not CHOPIN.is_file(), reason="no está la obra de ejemplo")
+@pytest.mark.skipif(find_real_proxy() is None, reason="ZAPADA_TEST_WORKS no apunta a una carpeta con obras que tengan proxy")
 def test_mpv_headless_carga_salta_y_avanza_cuadros():
-    import json
-
-    proxy = json.loads(CHOPIN.read_text())["proxy"]
-    if not Path(proxy).is_file():
-        pytest.skip("no está el proxy")
+    proxy = str(find_real_proxy())
     reproductor = create_mpv(headless=True)
     try:
         reproductor.loadfile(proxy)

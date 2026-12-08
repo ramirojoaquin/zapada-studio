@@ -81,7 +81,7 @@ def rasterize(batch: QuadBatch, images: dict[str, QImage], width: float, height:
                 ty = np.clip((v * texture.shape[0]).astype(int), 0, texture.shape[0] - 1)
                 sample = texture[ty, tx]
                 if mode < MODE_IMAGE - 0.5:
-                    channel = int(round(mode - MODE_MASK))
+                    channel = round(mode - MODE_MASK)
                     color = _gradient(row, py) * sample[..., channel:channel + 1]
                 else:
                     color = sample * row[COLOR0][3]

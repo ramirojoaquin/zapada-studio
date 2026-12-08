@@ -57,7 +57,7 @@ def proxy_key(gains: dict[str, float], speed: float, pitch_semitones: int, is_co
 
 def build_arguments(work_root: Path, output: Path, speed: float, pitch_semitones: int, is_coupled: bool,
                     gains: dict[str, float], pans: dict[str, float] | None = None) -> list[str]:
-    """Argumentos de run.sh para encolar el render."""
+    """Argumentos del CLI para encolar el render."""
     arguments = [STAGE_ID, str(work_root), "--output", str(output), "--speed", repr(speed),
                  "--pitch", str(pitch_semitones)]
     if is_coupled:

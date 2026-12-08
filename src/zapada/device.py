@@ -1,8 +1,8 @@
 """Procesador de los motores de IA (Transkun, Beat This): GPU NVIDIA si hay, o solo CPU.
 
 La app pasa la preferencia del usuario a los procesos de los motores en la variable ZAPADA_DEVICE (`auto` o `cpu`);
-los motores la leen acá. Solo usa la biblioteca estándar (torch llega como argumento) para que lo importen todos los
-entornos: la raíz, engines/transkun y engines/omr.
+los motores la leen acá. Solo usa la biblioteca estándar y psutil (torch llega como argumento) para que lo importen
+todos los entornos: la raíz, engines/transkun y engines/omr.
 
 Hilos en CPU, medidos con 60 s de audio en un CPU de 12 núcleos (12 núcleos, 24 hilos): 4 hilos 40,9 s, 8 hilos 27,2 s,
 12 hilos 28,2 s, 24 hilos más lento todavía (docs/app.md). Pasado cierto punto más hilos no ayudan, así que se usan
@@ -12,9 +12,11 @@ from __future__ import annotations
 
 import os
 import shutil
+import sys
 from collections.abc import Mapping
-from pathlib import Path
 from typing import Any
+
+import psutil
 
 DEVICE_ENV = "ZAPADA_DEVICE"
 AUTO = "auto"
@@ -24,7 +26,6 @@ DEVICE_CHOICES = (AUTO, CPU)
 MAX_CPU_THREADS = 8
 # Prioridad de un proceso de IA en CPU: cede ante la interfaz y el resto del escritorio.
 CPU_NICENESS = 10
-SYSFS_CPU = Path("/sys/devices/system/cpu")
 
 
 def read_preference(environ: Mapping[str, str] | None = None) -> str:
@@ -35,7 +36,7 @@ def read_preference(environ: Mapping[str, str] | None = None) -> str:
 
 def has_nvidia_driver() -> bool:
     """Si la máquina tiene el controlador de NVIDIA: lo decide la app sin cargar torch."""
-    return Path("/proc/driver/nvidia/version").exists() or shutil.which("nvidia-smi") is not None
+    return shutil.which("nvidia-smi") is not None
 
 
 def resolves_to_cpu(preference: str, has_gpu: bool) -> bool:
@@ -43,28 +44,18 @@ def resolves_to_cpu(preference: str, has_gpu: bool) -> bool:
 
 
 def available_cpus() -> list[int]:
-    """Los CPU lógicos que este proceso puede usar (respeta taskset y los límites del contenedor)."""
-    if hasattr(os, "sched_getaffinity"):
-        return sorted(os.sched_getaffinity(0))
-    return list(range(os.cpu_count() or 1))
-
-
-def _core_key(cpu: int) -> tuple[str, str] | None:
-    """Identifica el núcleo físico de un CPU lógico (dos hilos del mismo núcleo comparten la clave); None si el
-    sistema no lo informa."""
-    topology = SYSFS_CPU / f"cpu{cpu}" / "topology"
+    """Los CPU lógicos que este proceso puede usar (respeta taskset y los límites del contenedor donde el sistema
+    informa la afinidad: Linux y Windows)."""
     try:
-        return ((topology / "physical_package_id").read_text().strip(), (topology / "core_id").read_text().strip())
-    except OSError:
-        return None
+        return sorted(psutil.Process().cpu_affinity())
+    except (AttributeError, psutil.Error):
+        return list(range(os.cpu_count() or 1))
 
 
 def physical_core_count() -> int:
-    cpus = available_cpus()
-    keys = [_core_key(cpu) for cpu in cpus]
-    if any(key is None for key in keys):
-        return len(cpus)
-    return len(set(keys))
+    """Núcleos físicos que puede usar este proceso: los de la máquina (psutil), sin pasar de los CPU disponibles."""
+    available = len(available_cpus())
+    return max(1, min(psutil.cpu_count(logical=False) or available, available))
 
 
 def cpu_thread_count(physical_cores: int | None = None) -> int:
@@ -80,6 +71,14 @@ def select_device(torch: Any) -> str:
     if not is_cpu:
         return "cuda"
     torch.set_num_threads(cpu_thread_count())
-    if hasattr(os, "nice"):
-        os.nice(CPU_NICENESS)
+    lower_priority()
     return CPU
+
+
+def lower_priority() -> None:
+    """Baja la prioridad de este proceso: nice en POSIX y BELOW_NORMAL_PRIORITY_CLASS en Windows."""
+    process = psutil.Process()
+    if sys.platform == "win32":
+        process.nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
+    else:
+        process.nice(process.nice() + CPU_NICENESS)

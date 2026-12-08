@@ -29,7 +29,7 @@ from zapada.instruments import bandoneon, brass, button_accordion, harmonica, wo
 from zapada.instruments.bandoneon import BandoneonChoice
 from zapada.instruments.brass import BrassFingering
 from zapada.instruments.button_accordion import AccordionButton
-from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
+from zapada.instruments.catalog import load_catalog
 from zapada.instruments.fingering_tables import WoodwindFingering
 from zapada.instruments.harmonica import HarmonicaOption
 from zapada.instruments.model import Instrument
@@ -205,13 +205,6 @@ class FingeringLine:
         return tuple(pairs)
 
 
-def find_catalog_instrument(instrument_id: str) -> Instrument | None:
-    try:
-        return load_catalog().get(instrument_id)
-    except InstrumentNotFoundError:
-        return None
-
-
 def is_valve_brass(instrument: Instrument) -> bool:
     return instrument.family == "brass" and instrument.valves is not None
 
@@ -294,7 +287,7 @@ def melody_notes(starts: np.ndarray, ends: np.ndarray,
     group_firsts = np.flatnonzero(is_new)
     group_ends = np.append(group_firsts[1:], len(order))
     chosen = np.array([order[first + int(np.argmax(pitches[order[first:last]]))]
-                       for first, last in zip(group_firsts, group_ends)], dtype=np.int64)
+                       for first, last in zip(group_firsts, group_ends, strict=False)], dtype=np.int64)
     melody_starts = sorted_starts[group_firsts]
     melody_ends = ends[chosen].copy()
     melody_ends[:-1] = np.minimum(melody_ends[:-1], melody_starts[1:])

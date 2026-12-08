@@ -27,6 +27,7 @@ import numpy as np
 import soundfile
 
 from zapada.instruments import percussion
+import itertools
 
 # Pistas de DrumSep y su carril en la tabla de piezas (la pista se llama hi_hat; el carril, hihat).
 LANE_BY_STEM = {"kick": "kick", "snare": "snare", "toms": "toms", "hi_hat": "hihat", "ride": "ride", "crash": "crash"}
@@ -170,7 +171,7 @@ def spectral_profile(window: np.ndarray, edges: np.ndarray) -> np.ndarray:
     if window.size == 0:
         return np.zeros(PROFILE_BANDS)
     power = np.abs(np.fft.rfft(window * np.hanning(window.size), n=PROFILE_FFT)) ** 2
-    bands = np.array([power[low:max(high, low + 1)].sum() for low, high in zip(edges, edges[1:])])
+    bands = np.array([power[low:max(high, low + 1)].sum() for low, high in itertools.pairwise(edges)])
     decibels = 10 * np.log10(bands + 1e-12)
     return decibels - decibels.mean()
 
@@ -194,7 +195,7 @@ def louder_neighbors(candidates: dict[str, Candidates], stem: str) -> list[tuple
     ninguna le gana por BLEED_MARGIN_DB o más, (None, 0)."""
     own = candidates[stem]
     neighbors: list[tuple[str | None, float]] = []
-    for onset, level in zip(own.onsets, own.levels):
+    for onset, level in zip(own.onsets, own.levels, strict=True):
         best_stem, best_margin = None, 0.0
         for other, found in candidates.items():
             if other == stem or found.onsets.size == 0:
@@ -295,8 +296,8 @@ def hat_sustain_db(envelope: np.ndarray, frames_per_second: float, onset: float,
     """Cuántos dB cae la banda aguda de un golpe de hi-hat desde su pico (primeros HAT_PEAK_SECONDS) hasta
     HAT_SUSTAIN_SECONDS después, o hasta poco antes del golpe siguiente si llega antes. El cerrado se apaga enseguida
     (cae mucho); el abierto sigue sonando (cae poco)."""
-    first = int(round(onset * frames_per_second))
-    peak_end = first + max(1, int(round(HAT_PEAK_SECONDS * frames_per_second)))
+    first = round(onset * frames_per_second)
+    peak_end = first + max(1, round(HAT_PEAK_SECONDS * frames_per_second))
     if first >= len(envelope):
         return 0.0
     peak = float(envelope[first:peak_end].max())
@@ -304,7 +305,7 @@ def hat_sustain_db(envelope: np.ndarray, frames_per_second: float, onset: float,
     if next_onset is not None:
         measured = min(measured, next_onset - HAT_BEFORE_NEXT_SECONDS)
     elapsed = max(measured - onset, HAT_PEAK_SECONDS)
-    frame = min(len(envelope) - 1, int(round((onset + elapsed) * frames_per_second)))
+    frame = min(len(envelope) - 1, round((onset + elapsed) * frames_per_second))
     drop = peak - float(envelope[max(peak_end, frame - 1):frame + 2].mean()) if frame >= peak_end else 0.0
     # Un golpe medido antes de tiempo (el siguiente llega pronto) cae menos: se lleva la caída a HAT_SUSTAIN_SECONDS.
     return drop * HAT_SUSTAIN_SECONDS / elapsed
@@ -363,11 +364,11 @@ def name_hits(samples: np.ndarray, sample_rate: int, stem: str, found: Candidate
         envelope, frames_per_second = high_band_envelope(samples, sample_rate)
         following = [*found.onsets[1:], None]
         gm_notes = [HAT_OPEN_NOTE if is_open_hat(hat_sustain_db(envelope, frames_per_second, onset, next_onset))
-                    else HAT_CLOSED_NOTE for onset, next_onset in zip(found.onsets, following)]
+                    else HAT_CLOSED_NOTE for onset, next_onset in zip(found.onsets, following, strict=False)]
     else:
         gm_notes = [percussion.default_piece_for_lane(lane).gm_note] * found.onsets.size
     return [DrumHit(round(float(onset), 4), note, float(level))
-            for onset, note, level in zip(found.onsets, gm_notes, found.levels)]
+            for onset, note, level in zip(found.onsets, gm_notes, found.levels, strict=True)]
 
 
 def detect_kit_hits(stems: dict[str, tuple[np.ndarray, int]],

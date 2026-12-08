@@ -104,7 +104,7 @@ def build_tempo_map(transcription_dir: Path, source: str, notes: list[dict]) -> 
 def assign_hands(notes_path: Path, notes: list[dict]) -> list[dict]:
     """Notas con su mano: las correcciones guardadas en la app (`<fuente>.hands.json`) mandan y el resto se reparte."""
     corrected = apply_saved_hands(notes_path, notes)
-    return [dict(note, hand=hand) for note, hand in zip(corrected, split_hands(corrected))]
+    return [dict(note, hand=hand) for note, hand in zip(corrected, split_hands(corrected), strict=True)]
 
 
 def load_part_notes(transcription_dir: Path, part: ScorePart, lyrics: dict | None) -> list[dict]:
@@ -175,7 +175,7 @@ def draft_score(transcription_dir: Path, name: str, parts: list[ScorePart], titl
         pitched = [note for entry in inputs if entry.part.staff != STAFF_PERCUSSION for note in entry.notes]
         tonality = detect_key(pitched) if pitched else key.Key("C")
         score, rows = build_full_score(inputs, tempo_map.measures, tempo_map.beats, title, tonality)
-        for row, entry in zip(rows, inputs):
+        for row, entry in zip(rows, inputs, strict=False):
             row["notes"] = len(entry.notes)
 
     score_dir = transcription_dir / "score"

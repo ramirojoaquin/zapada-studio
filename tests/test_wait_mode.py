@@ -32,7 +32,7 @@ def test_agrupa_notas_cercanas_en_un_acorde():
 
 def test_filtra_por_mano():
     assert [c.pitches for c in acordes(HandChoice.LEFT)] == [(48,), (50,)]
-    assert [c.pitches for c in acordes(HandChoice.BOTH)][0] == (48, 60, 64)
+    assert next(c.pitches for c in acordes(HandChoice.BOTH)) == (48, 60, 64)
 
 
 def tracker(mano=HandChoice.RIGHT):

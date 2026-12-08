@@ -8,10 +8,10 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr"))
 music21 = pytest.importorskip("music21")
 
-from omr_tools.build_score import build_score, chords_for_hand, detect_key, spell_pitch  # noqa: E402
-from omr_tools.grid import (QuantizedNote, fit_beats_to_notes, measure_lengths, measure_starts,  # noqa: E402
+from omr_tools.build_score import build_score, chords_for_hand, detect_key, spell_pitch
+from omr_tools.grid import (QuantizedNote, fit_beats_to_notes, measure_lengths, measure_starts,
                             quantize_notes)
-from zapada.hands import split_hands  # noqa: E402
+from zapada.hands import split_hands
 
 FIXTURE = Path(__file__).parent / "fixtures" / "score_work"
 
@@ -19,7 +19,7 @@ FIXTURE = Path(__file__).parent / "fixtures" / "score_work"
 def load_fixture_score():
     beats_doc = json.loads((FIXTURE / "Transcripcion" / "score" / "audio.beats.json").read_text())
     notes = json.loads((FIXTURE / "Transcripcion" / "midi" / "audio.notes.json").read_text())["notes"]
-    for note, hand in zip(notes, split_hands(notes)):
+    for note, hand in zip(notes, split_hands(notes), strict=True):
         note["hand"] = hand
     beats = fit_beats_to_notes(notes, beats_doc["beats"])
     quantized = quantize_notes(notes, beats)

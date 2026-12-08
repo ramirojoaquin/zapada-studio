@@ -19,7 +19,7 @@ import verovio
 
 from zapada.app.note_index import HAND_LEFT, HAND_RIGHT
 from zapada.app.score_engraving import RESOURCE_PATH, EngravingError, convert_svg
-from zapada.harmony import Key, SpelledNote, read_chord
+from zapada.harmony import Key, SpelledNote
 
 logger = logging.getLogger(__name__)
 
@@ -70,15 +70,6 @@ def is_treble_note(midi: int, hand: int) -> bool:
     if hand == HAND_LEFT:
         return False
     return midi >= TREBLE_LOWEST_PITCH
-
-
-def spell_sounding_notes(notes: Sequence[tuple[int, int]], key: Key | None) -> dict[int, SpelledNote]:
-    """Ortografía de cada altura que suena, leída como acorde para que sus notas se escriban bien (Fa# y no Solb en
-    un acorde de Re mayor); con tonalidad, la de su escala."""
-    reading = read_chord([pitch for pitch, _hand in notes], key)
-    if reading is None:
-        return {}
-    return {note.midi: note for note in reading.spelled}
 
 
 def key_signature_text(key: Key | None) -> str:

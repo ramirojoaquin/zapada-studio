@@ -1,7 +1,7 @@
 """Curado de pistas: del resultado crudo del modelo Mega de 53 cabezas a la lista corta que ve un músico.
 
 Funciones puras (sin leer archivos). Las matrices de bandas son potencia por fotograma y banda, con forma
-(fotogramas, bandas). Portado de scratch/separation-test/curate_stems.py con los mismos umbrales (docs/formats.md,
+(fotogramas, bandas). Portado del prototipo de curación con los mismos umbrales (docs/formats.md,
 sección de curación de otros).
 """
 from __future__ import annotations
@@ -187,7 +187,7 @@ class Head:
 
 def frame_features(signal: np.ndarray, sample_rate: int) -> tuple[np.ndarray, np.ndarray]:
     """Nivel RMS en dB por bloque de 0.1 s y potencia por banda logarítmica, de una señal mono."""
-    hop = int(round(sample_rate * HOP_SECONDS))
+    hop = round(sample_rate * HOP_SECONDS)
     frames = (len(signal) - WINDOW_SAMPLES) // hop + 1
     index = np.arange(WINDOW_SAMPLES)[None, :] + hop * np.arange(frames)[:, None]
     spectrum = np.abs(np.fft.rfft(signal[index] * np.hanning(WINDOW_SAMPLES).astype(signal.dtype), axis=1)) ** 2
@@ -641,9 +641,3 @@ def write_curation_manifest(path: Path, payload: dict) -> None:
                          + "\n", encoding="utf-8")
     temporary.replace(path)
 
-
-def read_curation_manifest(path: Path) -> dict | None:
-    """El manifiesto v2 si existe; None si la obra no tiene curación (una obra v1 se sigue leyendo sin ese apartado)."""
-    if not path.is_file():
-        return None
-    return json.loads(path.read_text(encoding="utf-8"))

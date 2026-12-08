@@ -28,7 +28,7 @@ def pitch_name(pitch: int) -> str:
 
 
 def format_duration(seconds: float) -> str:
-    total = int(round(seconds))
+    total = round(seconds)
     minutes, remainder = divmod(total, 60)
     return f"{minutes}:{remainder:02d}"
 

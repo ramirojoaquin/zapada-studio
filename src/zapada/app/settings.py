@@ -7,13 +7,15 @@ from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QSettings, QT_TRANSLATE_NOOP
 from PySide6.QtWidgets import (
-    QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QLabel, QSpinBox, QVBoxLayout, QWidget,
+    QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QSpinBox,
+    QVBoxLayout, QWidget,
 )
 
-from zapada import device, library, resource_budget
+from zapada import device, library, locations, resource_budget
 from zapada.app import theme
 from zapada.app.error_messages import error_text
 from zapada.app.i18n import DEFAULT_LANGUAGE, LANGUAGES
+from zapada.app.library_folder import ask_library_folder
 from zapada.app.karaoke_style import COLOR_FIELDS, KaraokeStyle, style_field_names, style_with
 from zapada.app.live_text import bind_text, bind_tooltip, on_language_change
 from zapada.app.reset_default import enable_reset_on_right_click
@@ -25,7 +27,7 @@ from zapada.midi_io import AUTO_PORT, NO_PORT, list_ports, port_identity
 
 ORGANIZATION = "zapada"
 APPLICATION = "zapada"
-SOURCE_CHOICES = ("auto",) + tuple(library.NOTE_SOURCES)
+SOURCE_CHOICES = ("auto", *tuple(library.NOTE_SOURCES))
 FULLSCREEN_KEYBOARD_CHOICES = ("hidden", "overlay", "floating", "below")
 FULLSCREEN_KEYBOARD_LABELS = {
     "hidden": QT_TRANSLATE_NOOP("Settings", "Hidden"),
@@ -322,6 +324,7 @@ class SettingsDialog(QDialog):
         bind_tooltip(device_label, self._device_tooltip)
         bind_tooltip(self.device_combo, self._device_tooltip)
         self._build_parallel_controls()
+        self._build_library_controls()
         self.midi_input_combo = QComboBox()
         self.midi_output_combo = QComboBox()
         self.midi_status = QLabel()
@@ -333,6 +336,8 @@ class SettingsDialog(QDialog):
         form = QFormLayout()
         form.setSpacing(theme.SPACE_3)
         form.addRow(self.tr("Language"), self.language_combo)
+        form.addRow(self.tr("Library folder"), self.library_row)
+        form.addRow("", self.library_caption)
         form.addRow(self.tr("Default notes source"), self.source_combo)
         form.addRow(self.tr("Falling notes lookahead"), self.lookahead_spin)
         form.addRow(self.tr("Keyboard in fullscreen"), self.fullscreen_combo)
@@ -359,6 +364,53 @@ class SettingsDialog(QDialog):
         layout.addWidget(hint)
         layout.addStretch(1)
         layout.addWidget(buttons)
+
+    def _build_library_controls(self) -> None:
+        """La carpeta de la biblioteca: donde van los proyectos y las obras rápidas. Se elige con un selector de carpetas;
+        clic derecho vuelve a la de por defecto. Si ZAPADA_LIBRARY_DIR manda, el selector queda apagado."""
+        self.library_folder = locations.library_dir()
+        self._saved_library_folder = self.library_folder
+        self.has_library_changed = False
+        self.library_edit = QLineEdit(str(self.library_folder))
+        self.library_edit.setReadOnly(True)
+        self.library_button = QPushButton(self.tr("Choose..."))
+        self.library_button.clicked.connect(self.choose_library_folder)
+        self.library_row = QWidget()
+        row = QHBoxLayout(self.library_row)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(self.library_edit, 1)
+        row.addWidget(self.library_button)
+        self.library_caption = QLabel()
+        self.library_caption.setObjectName("Caption")
+        self.library_caption.setWordWrap(True)
+        if locations.is_library_fixed_by_variable():
+            self.library_row.setEnabled(False)
+            self.library_row.setToolTip(self.tr("Set by the ZAPADA_LIBRARY_DIR environment variable."))
+        self._show_library_caption()
+        enable_reset_on_right_click(self.library_row, self.reset_library_folder, lambda: str(locations.default_library_dir()))
+
+    def _show_library_caption(self) -> None:
+        """Dónde quedan los proyectos y las obras rápidas: las carpetas reales, no un nombre fijo."""
+        if self.library_folder == self._saved_library_folder:
+            projects, quick = locations.projects_dir(), locations.quick_dir()
+        else:
+            projects = self.library_folder / locations.PROJECTS_FOLDER_NAME
+            quick = self.library_folder / locations.QUICK_FOLDER_NAME
+        self.library_caption.setText(self.tr("Projects: {projects}\nQuick works: {quick}\nExisting works are not moved.")
+                                     .format(projects=projects, quick=quick))
+
+    def choose_library_folder(self) -> None:
+        folder = ask_library_folder(self)
+        if folder is not None:
+            self._set_library_folder(folder)
+
+    def reset_library_folder(self) -> None:
+        self._set_library_folder(locations.default_library_dir())
+
+    def _set_library_folder(self, folder: Path) -> None:
+        self.library_folder = folder
+        self.library_edit.setText(str(folder))
+        self._show_library_caption()
 
     def _fill_midi_combos(self) -> None:
         """Puertos conectados ahora; la elección guardada se conserva aunque el aparato no esté enchufado."""
@@ -457,4 +509,13 @@ class SettingsDialog(QDialog):
         self.settings.midi_input = self.midi_input_combo.currentData()
         self.settings.midi_output = self.midi_output_combo.currentData()
         self.settings.store.sync()
+        self._save_library_folder()
         return has_language_changed
+
+    def _save_library_folder(self) -> None:
+        """Escribe la carpeta elegida en config.toml; las obras que ya existen se quedan donde están."""
+        if self.library_folder == self._saved_library_folder or not self.library_row.isEnabled():
+            return
+        is_default = self.library_folder == locations.default_library_dir()
+        locations.set_library_dir(None if is_default else self.library_folder)
+        self.has_library_changed = True

@@ -86,11 +86,7 @@ class TempoMap:
             span = self._quarters[index] - self._quarters[index - 1]
             self._seconds.append(self._seconds[-1] + span * 60.0 / self.points[index - 1][1])
 
-    @property
-    def first_bpm(self) -> float:
-        return self.points[0][1]
-
-    def scaled(self, factor: float) -> "TempoMap":
+    def scaled(self, factor: float) -> TempoMap:
         return TempoMap([(quarter, bpm * factor) for quarter, bpm in self.points])
 
     def seconds_at(self, quarter: float) -> float:

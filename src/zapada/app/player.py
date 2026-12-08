@@ -1267,7 +1267,7 @@ class PlayerController(QObject):
         self.clock.observe(seconds, stamp)
         stereo = {name: self._track_level(levels, name) for name in self.mix_track_ids()}
         for parent, children in present_children(self._stem_names).items() if self._sent_part_renders else ():
-            stereo[parent] = tuple(max(pair) for pair in zip(stereo[parent], *(stereo[child] for child in children)))
+            stereo[parent] = tuple(max(pair) for pair in zip(stereo[parent], *(stereo[child] for child in children), strict=False))
         self.track_levels_changed.emit({name: max(pair) for name, pair in stereo.items()})
         self.track_stereo_levels_changed.emit(stereo)
         self.master_levels_changed.emit(master)

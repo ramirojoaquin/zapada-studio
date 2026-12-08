@@ -690,9 +690,10 @@ class WorkView(QWidget):
             widget.update()
         self.hands_changed.emit()
 
-    def checked_state(self, action_id: str) -> bool | None:
-        """Estado de las acciones que se marcan (encabezado y paleta); None si la acción no se marca."""
-        states = {
+    def checked_states(self) -> dict[str, bool]:
+        """El estado de las acciones que se marcan (encabezado y paleta), todas juntas: quien recorre todas las acciones
+        lo pide una sola vez en vez de rearmarlo por cada una."""
+        return {
             "toggle_video": self.stage.visible_parts["video"],
             "toggle_keyboard": self._is_piano_part_on_stage("keyboard"),
             "toggle_roll": self._is_piano_part_on_stage("roll"),
@@ -721,6 +722,11 @@ class WorkView(QWidget):
             "toggle_spectrogram": self.spectrogram_check.isChecked(),
             **{f"notes_mode_{name}": self.is_notes_mode_on(mode) for name, mode in NOTES_MODE_ACTIONS.items()},
         }
+
+    def checked_state(self, action_id: str, states: dict[str, bool] | None = None) -> bool | None:
+        """Estado de una acción que se marca; None si la acción no se marca. `states` es el resultado ya calculado de
+        `checked_states`."""
+        states = self.checked_states() if states is None else states
         if action_id in states:
             return states[action_id]
         return self.mix.checked_state(action_id)
@@ -736,7 +742,7 @@ class WorkView(QWidget):
         self.paths, self.work_document = paths, document
         self.note_choices.open_work(paths.root)
         self.undo_order.clear()
-        self.is_quick = paths.root.parent == library.QUICK_ROOT
+        self.is_quick = library.is_quick_work(paths.root)
         self.title_changed.emit(str(document.get("title") or paths.root.name))
         self.stage.set_frame_size(self._frame_size())
         self.actions_panel.set_is_quick(self.is_quick)
@@ -941,7 +947,7 @@ class WorkView(QWidget):
         if kind in (MediaKind.MIDI, MediaKind.SCORE):
             self._explain_missing_audio()
         else:
-            self.message_posted.emit(self.tr("The audio of this work was not found. Run ./run.sh fetch again."))
+            self.message_posted.emit(self.tr("The audio of this work was not found. Run zapada-studio fetch again."))
         return None
 
     def _resolve_video(self, paths: WorkPaths, document: dict) -> Path | None:
@@ -958,7 +964,7 @@ class WorkView(QWidget):
             logger.warning("Sin proxy %s, se reproduce el original %s", proxy, original)
             return original
         self.message_posted.emit(self.tr("The video of this work was not found (proxy {proxy}). "
-                                         "Run ./run.sh fetch again.").format(proxy=proxy))
+                                         "Run zapada-studio fetch again.").format(proxy=proxy))
         logger.error("No hay proxy ni original para %s", paths.root)
         return None
 

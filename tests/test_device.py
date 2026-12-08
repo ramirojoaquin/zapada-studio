@@ -38,16 +38,64 @@ def test_hilos_de_cpu_son_los_nucleos_fisicos_menos_uno_con_tope(cores, expected
     assert device.cpu_thread_count(cores) == expected
 
 
-def test_nucleos_fisicos_no_cuentan_los_hilos_de_smt(monkeypatch):
+def test_nucleos_fisicos_son_los_de_psutil_sin_pasar_de_los_cpu_disponibles(monkeypatch):
     monkeypatch.setattr(device, "available_cpus", lambda: [0, 1, 2, 3])
-    monkeypatch.setattr(device, "_core_key", lambda cpu: ("0", str(cpu // 2)))
+    monkeypatch.setattr(device.psutil, "cpu_count", lambda logical: 2)
     assert device.physical_core_count() == 2
+    monkeypatch.setattr(device, "available_cpus", lambda: [0])
+    assert device.physical_core_count() == 1
 
 
-def test_sin_topologia_se_cuentan_los_cpu_disponibles(monkeypatch):
+def test_sin_dato_de_nucleos_fisicos_se_cuentan_los_cpu_disponibles(monkeypatch):
     monkeypatch.setattr(device, "available_cpus", lambda: [0, 1, 2])
-    monkeypatch.setattr(device, "_core_key", lambda cpu: None)
+    monkeypatch.setattr(device.psutil, "cpu_count", lambda logical: None)
     assert device.physical_core_count() == 3
+
+
+def test_sin_afinidad_de_cpu_se_usan_todos_los_logicos(monkeypatch):
+    class WithoutAffinity:
+        def cpu_affinity(self):
+            raise AttributeError("macOS no informa la afinidad")
+
+    monkeypatch.setattr(device.psutil, "Process", WithoutAffinity)
+    monkeypatch.setattr(os, "cpu_count", lambda: 4)
+    assert device.available_cpus() == [0, 1, 2, 3]
+
+
+def test_el_controlador_de_nvidia_se_decide_solo_por_nvidia_smi(monkeypatch):
+    monkeypatch.setattr(device.shutil, "which", lambda name: "/usr/bin/nvidia-smi")
+    assert device.has_nvidia_driver()
+    monkeypatch.setattr(device.shutil, "which", lambda name: None)
+    assert not device.has_nvidia_driver()
+
+
+class FakeProcess:
+    def __init__(self) -> None:
+        self.priorities: list[int] = []
+        self.current = 0
+
+    def nice(self, value: int | None = None) -> int:
+        if value is None:
+            return self.current
+        self.priorities.append(value)
+        return value
+
+
+def test_bajar_la_prioridad_en_posix_suma_el_nice(monkeypatch):
+    process = FakeProcess()
+    monkeypatch.setattr(device.sys, "platform", "linux")
+    monkeypatch.setattr(device.psutil, "Process", lambda: process)
+    device.lower_priority()
+    assert process.priorities == [device.CPU_NICENESS]
+
+
+def test_bajar_la_prioridad_en_windows_usa_la_clase_below_normal(monkeypatch):
+    process = FakeProcess()
+    monkeypatch.setattr(device.sys, "platform", "win32")
+    monkeypatch.setattr(device.psutil, "Process", lambda: process)
+    monkeypatch.setattr(device.psutil, "BELOW_NORMAL_PRIORITY_CLASS", 16384, raising=False)
+    device.lower_priority()
+    assert process.priorities == [16384]
 
 
 def test_resuelve_a_cpu_si_se_pide_o_no_hay_gpu():
@@ -67,7 +115,7 @@ def test_select_device_en_cpu_fija_los_hilos_y_baja_la_prioridad(monkeypatch):
     monkeypatch.setenv(device.DEVICE_ENV, "cpu")
     monkeypatch.setattr(device, "physical_core_count", lambda: 6)
     niceness = []
-    monkeypatch.setattr(os, "nice", niceness.append)
+    monkeypatch.setattr(device, "lower_priority", lambda: niceness.append(device.CPU_NICENESS))
     torch = FakeTorch(is_cuda=True)
     assert device.select_device(torch) == "cpu"
     assert torch.threads == 5

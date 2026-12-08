@@ -236,7 +236,7 @@ class GroupRow(QFrame):
 
     def refresh(self, group: StepGroup, now: float) -> None:
         self.header.refresh_group(group, now)
-        for row, step in zip(self.step_rows, group.visible_steps):
+        for row, step in zip(self.step_rows, group.visible_steps, strict=False):
             row.refresh(step, now)
 
 
@@ -265,7 +265,7 @@ class StepList(QWidget):
         set_text(self.placeholder, translate("Jobs", "Waiting to start") if job.status == JobStatus.QUEUED else
                  translate("Jobs", "Waiting for the step plan..."))
         current = next((group for group in reversed(groups) if group.status == StepStatus.RUNNING), None)
-        for row, group in zip(self.rows, groups):
+        for row, group in zip(self.rows, groups, strict=False):
             row.refresh(group, now)
             set_property(row, "current", group is current)
 

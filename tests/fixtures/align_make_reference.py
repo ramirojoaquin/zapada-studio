@@ -2,7 +2,7 @@
 
 Desarma el rubato de la fixture (invierte su mapa de pulsos a segundos) y redondea a doceavos de negra,
 así entran corcheas, semicorcheas y el tresillo. Para parecerse a un OMR real se omite 1 de cada 9 notas.
-Uso (entorno del motor, con music21): engines/omr/.venv/bin/python tests/fixtures/align_make_reference.py
+Uso (entorno único con el extra omr): .venv/bin/python tests/fixtures/align_make_reference.py
 """
 import json
 import sys
@@ -12,7 +12,7 @@ from pathlib import Path
 from music21 import chord, clef, meter, note, stream
 
 sys.path.insert(0, str(Path(__file__).parent))
-from score_make_fixture import BARS, warp  # noqa: E402
+from score_make_fixture import BARS, warp
 
 DROP_EVERY = 9
 GRID = 12

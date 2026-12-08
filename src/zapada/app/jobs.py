@@ -1,4 +1,4 @@
-"""Cola de trabajos en segundo plano: cada paso del pipeline corre como subproceso de run.sh (QProcess).
+"""Cola de trabajos en segundo plano: cada paso del pipeline corre como subproceso del CLI (`python -m zapada <paso>`, QProcess).
 
 El progreso llega por el protocolo de zapada.progress (docs/formats.md): el plan de pasos del trabajo y, por
 paso, inicio, avance medido, fin, salto o falla. Acá vive el modelo (Job, StepProgress, JobGroup), puro y
@@ -21,7 +21,7 @@ from pathlib import Path
 import soundfile
 from PySide6.QtCore import QCoreApplication, QObject, QProcess, QProcessEnvironment, QTimer, Signal
 
-from zapada import device, observed_costs, resource_budget
+from zapada import device, engines, observed_costs, resource_budget
 from zapada.errors import EXIT_GPU_MEMORY, GPU_OUT_OF_MEMORY, NO_ERROR, ErrorInfo
 from zapada.pipeline import (
     AUDIO_MILESTONE, STAGES_BY_ID, TRACKS_TRANSCRIPTION_STAGE, Resource, find_stage, prerequisite_stages,
@@ -34,7 +34,8 @@ from zapada.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
-RUN_SCRIPT = Path(__file__).resolve().parents[3] / "run.sh"
+# La orden que corre un paso: el CLI de este mismo Python (`zapada-studio <paso>`); los argumentos del trabajo la siguen.
+RUN_COMMAND = list(engines.CLI_PROGRAM)
 LOG_LIMIT_CHARACTERS = 200_000
 THROUGHPUT_WINDOW_SECONDS = 30.0
 MIN_THROUGHPUT_SPAN_SECONDS = 3.0
@@ -211,6 +212,16 @@ class Job:
         return self.throughput.remaining(now)
 
 
+def elapsed_of(jobs: list[Job], is_active: bool, now: float) -> float | None:
+    """Del primer arranque al último fin de `jobs` (hasta `now` mientras siga activo); None si ninguno arrancó."""
+    starts = [job.started_at for job in jobs if job.started_at is not None]
+    if not starts:
+        return None
+    ends = [job.finished_at for job in jobs if job.finished_at is not None]
+    end = now if is_active or not ends else max(ends)
+    return end - min(starts)
+
+
 @dataclass
 class JobGroup:
     """Varios pasos de una misma obra encolados juntos ("correr lo que falta"): una barra general entre todos."""
@@ -240,15 +251,10 @@ class JobGroup:
     def overall_fraction(self) -> float:
         weights = [STAGES_BY_ID[job.stage].weight if job.stage in STAGES_BY_ID else 1.0 for job in self.jobs]
         total = sum(weights) or 1.0
-        return sum(weight * (job.overall_fraction() or 0.0) for weight, job in zip(weights, self.jobs)) / total
+        return sum(weight * (job.overall_fraction() or 0.0) for weight, job in zip(weights, self.jobs, strict=False)) / total
 
     def elapsed(self, now: float) -> float | None:
-        starts = [job.started_at for job in self.jobs if job.started_at is not None]
-        if not starts:
-            return None
-        ends = [job.finished_at for job in self.jobs if job.finished_at is not None]
-        end = now if self.is_active or not ends else max(ends)
-        return end - min(starts)
+        return elapsed_of(self.jobs, self.is_active, now)
 
     def remaining(self, now: float) -> float | None:
         if self.status != JobStatus.RUNNING:
@@ -480,24 +486,9 @@ class JobQueue(QObject):
             job.status = JobStatus.CANCELLED
             self._processes[job.id].terminate()
 
-    def cancel_group(self, group: JobGroup) -> None:
-        for job in reversed(group.jobs):
-            self.cancel(job)
-
     def cancel_all(self) -> None:
         for job in list(self.jobs):
             self.cancel(job)
-
-    def clear_finished(self) -> None:
-        """Saca del historial los trabajos terminados; un grupo se va cuando terminaron todos los suyos."""
-        removed = [job for job in self.jobs if not job.is_active and
-                   (job.group_id is None or not self.groups[job.group_id].is_active)]
-        if not removed:
-            return
-        self.jobs = [job for job in self.jobs if job not in removed]
-        for group_id in {job.group_id for job in removed if job.group_id is not None}:
-            self.groups.pop(group_id, None)
-        self.jobs_removed.emit(removed)
 
     def _resource_of(self, job: Job) -> Resource:
         """El recurso del paso; en transcribe-track depende del motor de la ficha (track_notes.ENGINE_RESOURCES)."""
@@ -617,8 +608,8 @@ class JobQueue(QObject):
         self._processes[job.id] = process
         self._pending_text[job.id] = ""
         self.job_changed.emit(job)
-        logger.info("Trabajo %s: %s %s", job.id, RUN_SCRIPT, job.arguments)
-        process.start(str(RUN_SCRIPT), job.arguments)
+        logger.info("Trabajo %s: %s %s", job.id, RUN_COMMAND, job.arguments)
+        process.start(RUN_COMMAND[0], [*RUN_COMMAND[1:], *job.arguments])
         self._usage_timer.start()
 
     def _mega_pass_size(self, job: Job, others: list[Job]) -> int:
@@ -698,9 +689,9 @@ class JobQueue(QObject):
 
     def _on_error(self, job: Job, error: QProcess.ProcessError) -> None:
         if error == QProcess.ProcessError.FailedToStart and job.id in self._processes:
-            job.error = ErrorInfo("start-failed", {"script": str(RUN_SCRIPT)})
+            job.error = ErrorInfo("start-failed", {"script": RUN_COMMAND[0]})
             job.log += f"\n{job.error}\n"
-            logger.error("No se pudo iniciar el trabajo %s (%s)", job.id, RUN_SCRIPT)
+            logger.error("No se pudo iniciar el trabajo %s (%s)", job.id, RUN_COMMAND)
             self._finish(job, JobStatus.FAILED, exit_code=None)
 
     def _on_finished(self, job: Job, exit_code: int) -> None:

@@ -1,5 +1,5 @@
 """Cambia el tempo de una obra de partitura: el motor OMR reescribe el MIDI y notes.json desde el MusicXML y acá se vuelve
-a renderizar el audio.wav. Corre como trabajo de la cola (./run.sh set-tempo <carpeta-obra> <negras-por-minuto>)."""
+a renderizar el audio.wav. Corre como trabajo de la cola (zapada-studio set-tempo <carpeta-obra> <negras-por-minuto>)."""
 from __future__ import annotations
 
 import argparse
@@ -7,12 +7,12 @@ import sys
 from pathlib import Path
 
 from zapada.errors import CodedError
-from zapada.fetch import GROUP_READ_SCORE, SCORE_ENGINE, render_midi_audio, run_engine_command
+from zapada import engines
+from zapada.fetch import GROUP_READ_SCORE, render_midi_audio, run_engine_command
 from zapada.pipeline import imported_score_source
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.work import WorkPaths
 
-SET_TEMPO_ENGINE = SCORE_ENGINE.with_name("set-tempo.sh")
 SET_TEMPO_PLAN = (PlannedStep("write-midi", 2, GROUP_READ_SCORE), PlannedStep("render-midi", 10))
 
 
@@ -20,7 +20,7 @@ def set_score_tempo(work_root: Path, bpm: float, reporter: ProgressReporter | No
     reporter = reporter or ProgressReporter()
     paths = WorkPaths(work_root.expanduser().resolve())
     reporter.plan(SET_TEMPO_PLAN)
-    run_engine_command([str(SET_TEMPO_ENGINE), str(paths.root), str(bpm)], reporter)
+    run_engine_command(engines.omr_invocation("set_tempo", [str(paths.root), str(bpm)]), reporter)
     render_midi_audio(paths, True, reporter, imported_score_source(paths))
 
 

@@ -43,10 +43,10 @@ from zapada.section_polyphony import drop_high_overtones, frame_levels, is_secti
 
 # El paquete avisa al importarse que faltan TensorFlow, CoreML y TFLite: acá se usa solo su modelo ONNX.
 logging.getLogger().setLevel(logging.ERROR)
-from basic_pitch import FilenameSuffix, build_icassp_2022_model_path  # noqa: E402
-from basic_pitch.constants import ANNOTATIONS_FPS, AUDIO_N_SAMPLES, AUDIO_SAMPLE_RATE, FFT_HOP  # noqa: E402
-from basic_pitch.inference import unwrap_output  # noqa: E402
-from basic_pitch.note_creation import model_frames_to_time, model_output_to_notes  # noqa: E402
+from basic_pitch import FilenameSuffix, build_icassp_2022_model_path
+from basic_pitch.constants import ANNOTATIONS_FPS, AUDIO_N_SAMPLES, AUDIO_SAMPLE_RATE, FFT_HOP
+from basic_pitch.inference import unwrap_output
+from basic_pitch.note_creation import model_frames_to_time, model_output_to_notes
 
 BASIC_PITCH = "basic-pitch"
 # El modelo nmp.onnx de la rueda oficial de basic-pitch 0.4.0 en PyPI.
@@ -93,7 +93,7 @@ def run_model(session: onnxruntime.InferenceSession, windows: np.ndarray, sample
     total = len(windows)
     for first in range(0, total, BATCH_WINDOWS):
         results = session.run([OUTPUT_NAMES[name] for name in names], {INPUT_NAME: windows[first:first + BATCH_WINDOWS]})
-        for name, result in zip(names, results):
+        for name, result in zip(names, results, strict=False):
             outputs[name].append(result)
         reporter.update("transcribe", min(total, first + BATCH_WINDOWS), total, "segments")
     return {name: unwrap_output(np.concatenate(parts), sample_count, OVERLAP_FRAMES) for name, parts in outputs.items()}

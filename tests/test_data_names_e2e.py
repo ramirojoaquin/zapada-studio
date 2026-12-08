@@ -13,7 +13,6 @@ from test_curated_tracks_e2e import SECONDS, WORK_ID, panel, rows
 from test_mix_integration_e2e import TONES, open_band_work, open_tracks_panel
 from test_mix_ui_e2e import click
 from test_stage_e2e import open_lane_part, open_part_menu
-from zapada import work
 from zapada.app import main_window, work_loader
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
@@ -34,7 +33,7 @@ def english():
 
 @pytest.fixture
 def window(qtbot, tmp_path, monkeypatch):
-    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     paths = make_mix_work(tmp_path / "banda", seconds=SECONDS, tones=TONES, work_id=WORK_ID, with_video=True)
     write_curation(paths, SECONDS)
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))

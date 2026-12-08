@@ -2,7 +2,7 @@
 la multipista con el reproductor real (mpv con ao=null), cada control de las cabeceras cambia la misma mezcla que el
 panel Pistas (Ctrl+Z incluido), la regla lleva el cabezal y arma el loop, zoom, alto y seguir cabezal; abrir una parte
 (Abrir, doble clic, franja), la ruta, el menú Visor, Dividir, Escape y la parte abierta guardada en view.json; los 4
-estados del carril sin notas siguen a la cola con un run.sh simulado; y una obra de 1 instrumento abre en su visor."""
+estados del carril sin notas siguen a la cola con un motor simulado; y una obra de 1 instrumento abre en su visor."""
 from __future__ import annotations
 
 import stat
@@ -20,7 +20,6 @@ from PySide6.QtWidgets import QApplication
 from mix_work import make_mix_work
 from test_curation_palette_e2e import run_from_palette
 from test_mix_ui_e2e import click, drag_slider, make_piano_solo_work, press_shortcut, right_click
-from zapada import work
 from zapada.app import jobs as jobs_module, main_window, work_loader, work_view as work_view_module
 from zapada.app.gpu import QuadBatch
 from zapada.app.i18n import install_language
@@ -49,7 +48,7 @@ LEFT = Qt.MouseButton.LeftButton
 NO_MODIFIER = Qt.KeyboardModifier.NoModifier
 CONTROL = Qt.KeyboardModifier.ControlModifier
 SOURCE_ROOT = Path(__file__).resolve().parents[1] / "src"
-# run.sh simulado: anuncia el paso, avanza a la mitad y espera `release`; la guitarra falla, el resto deja sus notas.
+# motor simulado: anuncia el paso, avanza a la mitad y espera `release`; la guitarra falla, el resto deja sus notas.
 FAKE_ENGINE = '''#!{python}
 import sys
 import time
@@ -92,7 +91,7 @@ def english(monkeypatch):
 
 @pytest.fixture
 def band_work(tmp_path, monkeypatch) -> Path:
-    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     paths = make_mix_work(tmp_path / "banda", seconds=SECONDS, tones=TONES, work_id="banda")
     notes_file = paths.notes_file("piano-stem")
     notes_file.parent.mkdir(parents=True, exist_ok=True)
@@ -104,11 +103,11 @@ def band_work(tmp_path, monkeypatch) -> Path:
 def engine(tmp_path, monkeypatch) -> Path:
     """Instala el motor simulado y devuelve el archivo que lo deja terminar."""
     release = tmp_path / "release"
-    script = tmp_path / "run.sh"
+    script = tmp_path / "fake_engine.py"
     script.write_text(FAKE_ENGINE.format(python=sys.executable, source=str(SOURCE_ROOT), release=str(release),
                                          notes=BASS_NOTES), encoding="utf-8")
     script.chmod(script.stat().st_mode | stat.S_IXUSR)
-    monkeypatch.setattr(jobs_module, "RUN_SCRIPT", script)
+    monkeypatch.setattr(jobs_module, "RUN_COMMAND", [sys.executable, str(script)])
     return release
 
 
@@ -158,11 +157,11 @@ def paint(window) -> None:
 def lane_point(window, track: str, time: float) -> QPoint:
     canvas = multitrack(window).canvas
     position = [lane.track for lane in canvas.lanes].index(track)
-    return QPoint(int(round(canvas.x_of(time))), int(canvas.lane_top(position) + canvas.row_height() / 2))
+    return QPoint(round(canvas.x_of(time)), int(canvas.lane_top(position) + canvas.row_height() / 2))
 
 
 def ruler_point(window, time: float) -> QPoint:
-    return QPoint(int(round(multitrack(window).canvas.x_of(time))), RULER_BARS_HEIGHT // 2)
+    return QPoint(round(multitrack(window).canvas.x_of(time)), RULER_BARS_HEIGHT // 2)
 
 
 def bar(window, index: int = 0):
@@ -588,21 +587,21 @@ def test_loop_handles_chords_row_drag_scroll_scrollbar_strip_header_and_the_part
     qtbot.waitUntil(lambda: canvas.loop is not None, timeout=3000)
     start, end = canvas.loop
     y = RULER_BARS_HEIGHT // 2
-    x_start = int(round(canvas.x_of(start))) + 2
+    x_start = round(canvas.x_of(start)) + 2
     QTest.mousePress(canvas, LEFT, NO_MODIFIER, QPoint(x_start, y))
     QTest.mouseMove(canvas, QPoint(x_start - 60, y))
     QTest.mouseRelease(canvas, LEFT, NO_MODIFIER, QPoint(x_start - 60, y))
     qtbot.waitUntil(lambda: canvas.loop is not None and canvas.loop[0] < start - 0.5, timeout=3000)
     assert abs(canvas.loop[1] - end) < 0.3
     start, end = canvas.loop
-    x_end = int(round(canvas.x_of(end))) - 2
+    x_end = round(canvas.x_of(end)) - 2
     QTest.mousePress(canvas, LEFT, NO_MODIFIER, QPoint(x_end, y))
     QTest.mouseMove(canvas, QPoint(x_end + 60, y))
     QTest.mouseRelease(canvas, LEFT, NO_MODIFIER, QPoint(x_end + 60, y))
     qtbot.waitUntil(lambda: canvas.loop is not None and canvas.loop[1] > end + 0.5, timeout=3000)
     assert abs(canvas.loop[0] - start) < 0.3
     start, end = canvas.loop
-    middle = int(round(canvas.x_of((start + end) / 2)))
+    middle = round(canvas.x_of((start + end) / 2))
     QTest.mousePress(canvas, LEFT, NO_MODIFIER, QPoint(middle, y))
     QTest.mouseMove(canvas, QPoint(middle + 80, y))
     QTest.mouseRelease(canvas, LEFT, NO_MODIFIER, QPoint(middle + 80, y))
@@ -615,7 +614,7 @@ def test_loop_handles_chords_row_drag_scroll_scrollbar_strip_header_and_the_part
     # Clic en la fila de acordes lleva el cabezal al inicio del acorde.
     lanes.set_chords([ChordSpan(8.0, 12.0, "Am7"), ChordSpan(12.0, 16.0, "C")], find_key("A minor"))
     QApplication.processEvents()
-    QTest.mouseClick(canvas, LEFT, NO_MODIFIER, QPoint(int(round(canvas.x_of(14.0))), RULER_BARS_HEIGHT + 4))
+    QTest.mouseClick(canvas, LEFT, NO_MODIFIER, QPoint(round(canvas.x_of(14.0)), RULER_BARS_HEIGHT + 4))
     assert abs(view.controller.clock.now() - 12.0) < 0.3
 
     # Arrastrar el canvas corre la ventana de tiempo.

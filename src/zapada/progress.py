@@ -231,9 +231,9 @@ def parse_line(line: str) -> dict | None:
         return event
     if event["event"] == "device" and event.get("device") not in DEVICES:
         raise ProtocolError(f"Procesador inválido: {line[len(PREFIX):][:80]}")
-    if event["event"] == "progress":
-        if event.get("unit") not in UNITS or not isinstance(event.get("done"), (int, float)):
-            raise ProtocolError(f"Progreso inválido: {line[len(PREFIX):][:80]}")
+    if event["event"] == "progress" and (
+            event.get("unit") not in UNITS or not isinstance(event.get("done"), (int, float))):
+        raise ProtocolError(f"Progreso inválido: {line[len(PREFIX):][:80]}")
     return event
 
 

@@ -7,6 +7,7 @@ import json
 import numpy as np
 import pytest
 
+from presence_gate import PresenceResult, gate_notes
 from test_note_presence import noise, note, played, silence, write_stem
 from test_track_transcription import RATE, FakeEngine, make_work, raw
 from zapada.errors import CodedError
@@ -15,8 +16,8 @@ from zapada.note_choices import (DISCARDED_LEVEL, MAX_LEVEL, MIN_LEVEL, NoteCand
                                  apply_note_choice, choose_notes, has_candidates, read_candidates,
                                  reduce_to_one_voice, split_candidates, write_candidates)
 from zapada.note_presence import (BLEED_BELOW_DB, DEFAULT_MIN_SPAN_SECONDS, MAX_FLATNESS_DB, MIN_HARMONIC_SNR_DB,
-                                  MIN_SPAN_SECONDS, MIN_STABLE_SHARE, NoteSpectrum, PresenceResult, analyze_samples,
-                                  band_power_of, find_active_frames, gate_notes, is_note_present, noise_level,
+                                  MIN_SPAN_SECONDS, MIN_STABLE_SHARE, NoteSpectrum, analyze_samples,
+                                  band_power_of, find_active_frames, is_note_present, noise_level,
                                   note_spectrum, score_notes)
 from zapada.notes_io import read_midi_file
 from zapada.pipeline import Resource
@@ -99,7 +100,7 @@ def test_each_level_a_note_passes_is_a_contiguous_range_from_the_bottom():
     scores = score_notes(notes, track, source=source)
     for level in range(MIN_LEVEL, MAX_LEVEL + 1):
         kept = gate_notes(notes, track, source=source, strictness=level).notes
-        assert kept == [note_ for note_, score in zip(notes, scores) if score.failed_check(level) is None]
+        assert kept == [note_ for note_, score in zip(notes, scores, strict=True) if score.failed_check(level) is None]
     assert all(DISCARDED_LEVEL <= value <= MAX_LEVEL for score in scores for value in score.to_list())
 
 

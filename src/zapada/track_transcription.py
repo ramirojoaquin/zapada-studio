@@ -1,6 +1,6 @@
 """Etapa transcribe-track (TRN-06): las notas de una pista separada, a pedido, según la ficha de su instrumento.
 
-`./run.sh transcribe-track <obra> --track <pista> --instrument <id-de-ficha>` escribe
+`zapada-studio transcribe-track <obra> --track <pista> --instrument <id-de-ficha>` escribe
 `Transcripcion/midi/track-<pista>.notes.json`, el mismo contenido en `track-<pista>.mid` y su entrada en `Transcripcion/midi/tracks.json` (docs/formats.md, "Notas
 por pista"), con su origen: la pista de stems.json, las piezas de la batería o la unidad curada de Otros
 (`--track other/saxophone`, su archivo de curation.json). Según la ficha:
@@ -34,7 +34,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from zapada import drum_hits, section_split, stems
+from zapada import drum_hits, engines, section_split, stems
 from zapada.curated_tracks import read_curated_tracks
 from zapada.errors import CodedError, run_cli
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
@@ -59,10 +59,9 @@ from zapada.work import WorkPaths, load_work
 # Versión de la regla de golpes de zapada.drum_hits: cambia si cambia lo que detecta.
 DRUM_ENGINE_VERSION = "2"
 MAX_VELOCITY = 127
-PITCH_ENGINE_DIR = Path(__file__).resolve().parents[2] / "engines" / "pitch"
-TRANSKUN_ENGINE_DIR = Path(__file__).resolve().parents[2] / "engines" / "transkun"
-YOURMT3_ENGINE_DIR = Path(__file__).resolve().parents[2] / "engines" / "yourmt3"
-SOURCE_DIR = Path(__file__).resolve().parents[1]
+PITCH_ENGINE_DIR = engines.ENGINES["pitch"].directory
+TRANSKUN_ENGINE_DIR = engines.ENGINES["transkun"].directory
+YOURMT3_ENGINE_DIR = engines.ENGINES["yourmt3"].directory
 EVENTS_ENGINE_DIRS = {TRANSKUN: TRANSKUN_ENGINE_DIR, YOURMT3: YOURMT3_ENGINE_DIR}
 ENGINE_DETAIL_LINES = 20
 
@@ -116,7 +115,7 @@ def engine_command(request: EngineRequest) -> tuple[Path, list[str]]:
         options += ["--section-check"] if request.checks_section else []
         options += ["--low", str(request.range_low)] if request.range_low is not None else []
         options += ["--high", str(request.range_high)] if request.range_high is not None else []
-    python = directory / ".venv" / "bin" / "python"
+    python = engines.engine_interpreter()
     return directory, [str(python), str(directory / script), str(request.audio), str(request.output), *options]
 
 
@@ -127,7 +126,7 @@ def run_note_engine(request: EngineRequest, reporter: ProgressReporter) -> dict:
     if not Path(command[0]).is_file():
         raise CodedError("command-not-run", command[0], tool=f"engines/{directory.name}")
     environment = {**os.environ, "PYTHONWARNINGS": "ignore",
-                   "PYTHONPATH": os.pathsep.join(filter(None, (str(SOURCE_DIR), os.environ.get("PYTHONPATH"))))}
+                   "PYTHONPATH": engines.prepend_path(engines.SOURCE_DIR)}
     current_step, has_failed = "load-model", False
     last_lines: deque[str] = deque(maxlen=ENGINE_DETAIL_LINES)
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,

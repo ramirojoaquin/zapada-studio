@@ -42,7 +42,7 @@ def load_measure_times(path: Path) -> tuple[np.ndarray, np.ndarray]:
 def assign_hands(notes: list[dict]) -> list[dict]:
     """La mano de cada nota; si el archivo no la trae, se reparte por altura (zapada.hands)."""
     if notes and not all(note.get("hand") in ("L", "R") for note in notes):
-        return [dict(note, hand=hand) for note, hand in zip(notes, split_hands(notes))]
+        return [dict(note, hand=hand) for note, hand in zip(notes, split_hands(notes), strict=True)]
     return notes
 
 

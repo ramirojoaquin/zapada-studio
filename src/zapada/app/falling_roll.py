@@ -351,7 +351,7 @@ class FallingRollScene(VisualScene):
         batch.add_shapes(lines, premultiplied(self._palette.measure_line))
         if spacing >= MIN_MEASURE_LABEL_SPACING:
             ratio = self.devicePixelRatioF()
-            for position, y in zip(range(first, last), ys.tolist()):
+            for position, y in zip(range(first, last), ys.tolist(), strict=False):
                 self._labels.add_text(batch, str(int(self._measure_numbers[position])), 5.0, y - 3,
                                       self._palette.text_muted, ratio)
             self._labels.register(renderer)

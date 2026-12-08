@@ -12,7 +12,7 @@ from PySide6.QtCore import QCoreApplication, Qt, QTimer, Signal
 from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
 from zapada.app import theme
-from zapada.app.jobs import Job, JobGroup, JobQueue, JobStatus
+from zapada.app.jobs import Job, JobQueue, JobStatus
 from zapada.app.pipeline_runner import PipelineRunner
 from zapada.app.pipeline_view import PipelineView
 from zapada.app.step_labels import stage_label
@@ -147,10 +147,6 @@ class JobsPanel(QWidget):
         if job.work_root is not None and job.work_root != self.pipeline_view.root:
             self.set_work(job.work_root, job_work_title(job))
         self.pipeline_view.reveal_job(job, open_log)
-
-    def reveal_group(self, group: JobGroup) -> None:
-        if group.jobs:
-            self.reveal_job(group.jobs[0])
 
     def showEvent(self, event) -> None:
         super().showEvent(event)

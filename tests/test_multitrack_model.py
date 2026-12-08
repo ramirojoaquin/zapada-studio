@@ -136,7 +136,7 @@ def make_part(track="bass", has_notes=False) -> Part:
 def make_tracks_job(job_id, status, step_statuses, done=None) -> Job:
     job = Job(job_id, "transcribe-tracks", [], status=status, stage="transcribe-tracks")
     job.steps = [StepProgress(f"bass:{name}", 1.0, "track:bass", step_status)
-                 for name, step_status in zip(("read-audio", "transcribe", "write-notes"), step_statuses)]
+                 for name, step_status in zip(("read-audio", "transcribe", "write-notes"), step_statuses, strict=True)]
     job.steps.append(StepProgress("guitar:transcribe", 1.0, "track:guitar", StepStatus.RUNNING))
     if done is not None:
         job.steps[1].done, job.steps[1].total = done, 100

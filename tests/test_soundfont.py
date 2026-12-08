@@ -88,7 +88,7 @@ def test_un_wav_en_silencio_no_se_toca(tmp_path):
 
 
 @pytest.mark.skipif(soundfont.find_piano_sfz() is None or soundfont.find_sfizz_render() is None,
-                    reason="el piano abierto no está instalado (scripts/install-piano-sound.sh)")
+                    reason="el piano abierto no está instalado (zapada-studio install-piano-sound)")
 def test_render_de_dos_notas_con_el_piano_abierto(tmp_path):
     midi = tmp_path / "two.mid"
     track = mido.MidiTrack([

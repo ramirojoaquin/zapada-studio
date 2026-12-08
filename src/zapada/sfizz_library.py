@@ -1,16 +1,21 @@
-"""Enlace ctypes con libsfizz (la biblioteca compartida de sfizz 1.2.3, compilada por scripts/install-piano-sound.sh):
+"""Enlace ctypes con libsfizz (la biblioteca compartida de sfizz 1.2.3, compilada por `zapada-studio install-piano-sound`):
 el piano en tiempo real. Sin Qt: ctypes suelta el GIL mientras corre cada función de C, así cargar el SFZ o renderizar
 un bloque no frena a la interfaz."""
 from __future__ import annotations
 
 import ctypes
+import ctypes.util
 import os
+import sys
 from pathlib import Path
 
+from zapada import locations
 from zapada.errors import CodedError
 
 LIBSFIZZ_ENV = "ZAPADA_LIBSFIZZ"
-LIBSFIZZ_CANDIDATES = (Path.home() / ".local/lib/libsfizz.so.1",)
+# Nombre de la biblioteca compartida en cada plataforma (la instala `zapada-studio install-piano-sound`).
+LIBSFIZZ_NAMES = {"linux": ("libsfizz.so.1", "libsfizz.so"), "darwin": ("libsfizz.1.dylib", "libsfizz.dylib"),
+                  "win32": ("sfizz.dll", "libsfizz.dll")}
 SUSTAIN_CONTROLLER = 64
 ALL_SOUND_OFF_CONTROLLER = 120
 PROCESS_LIVE = 0
@@ -18,11 +23,28 @@ PROCESS_FREEWHEELING = 1
 FLOAT_POINTER = ctypes.POINTER(ctypes.c_float)
 
 
+def libsfizz_candidates(platform: str | None = None, bin_directory: Path | None = None,
+                        lib_directory: Path | None = None) -> tuple[Path, ...]:
+    """Dónde la deja la instalación: la carpeta de bibliotecas de zapada.locations (y la de programas en Windows, donde
+    las DLL viven junto a los programas), con el nombre de la plataforma."""
+    platform = sys.platform if platform is None else platform
+    bin_directory = locations.bin_dir() if bin_directory is None else bin_directory
+    lib_directory = locations.lib_dir() if lib_directory is None else lib_directory
+    names = LIBSFIZZ_NAMES.get(platform, LIBSFIZZ_NAMES["linux"])
+    folders = (bin_directory, lib_directory) if platform == "win32" else (lib_directory,)
+    return tuple(folder / name for folder in folders for name in names)
+
+
 def find_libsfizz(environ: dict[str, str] | None = None) -> Path | None:
-    """La biblioteca de ZAPADA_LIBSFIZZ si está definida, si no la de la instalación por defecto."""
+    """La biblioteca de ZAPADA_LIBSFIZZ si está definida; si no la de la instalación por defecto y, a falta de ella, la
+    que el sistema encuentre con ctypes.util.find_library."""
     configured = (os.environ if environ is None else environ).get(LIBSFIZZ_ENV)
-    candidates = (Path(configured).expanduser(),) if configured else LIBSFIZZ_CANDIDATES
-    return next((candidate for candidate in candidates if candidate.is_file()), None)
+    candidates = (Path(configured).expanduser(),) if configured else libsfizz_candidates()
+    installed = next((candidate for candidate in candidates if candidate.is_file()), None)
+    if installed is not None or configured:
+        return installed
+    system = ctypes.util.find_library("sfizz")
+    return Path(system) if system else None
 
 
 def load_library(path: Path) -> ctypes.CDLL:
@@ -39,14 +61,12 @@ def load_library(path: Path) -> ctypes.CDLL:
         "sfizz_set_sample_rate": ([synth, ctypes.c_float], None),
         "sfizz_set_samples_per_block": ([synth, ctypes.c_int], None),
         "sfizz_set_preload_size": ([synth, ctypes.c_uint], None),
-        "sfizz_get_preload_size": ([synth], ctypes.c_uint),
         "sfizz_set_num_voices": ([synth, ctypes.c_int], None),
         "sfizz_set_sample_quality": ([synth, ctypes.c_int, ctypes.c_int], None),
         "sfizz_send_note_on": ([synth, ctypes.c_int, ctypes.c_int, ctypes.c_int], None),
         "sfizz_send_note_off": ([synth, ctypes.c_int, ctypes.c_int, ctypes.c_int], None),
         "sfizz_send_cc": ([synth, ctypes.c_int, ctypes.c_int, ctypes.c_int], None),
         "sfizz_render_block": ([synth, ctypes.POINTER(FLOAT_POINTER), ctypes.c_int, ctypes.c_int], None),
-        "sfizz_get_num_active_voices": ([synth], ctypes.c_int),
     }
     for name, (arguments, result) in signatures.items():
         function = getattr(library, name)
@@ -96,12 +116,6 @@ class SfizzSynth:
     def render_block(self, channels: ctypes.Array, frames: int) -> None:
         """Renderiza `frames` cuadros en los dos canales de `channels` (punteros a float preasignados)."""
         self._render(self._handle, channels, 2, frames)
-
-    def active_voices(self) -> int:
-        return self._library.sfizz_get_num_active_voices(self._handle)
-
-    def preload_size(self) -> int:
-        return self._library.sfizz_get_preload_size(self._handle)
 
     def close(self) -> None:
         if self._handle:

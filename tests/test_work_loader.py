@@ -37,7 +37,7 @@ def test_los_procesos_dejan_margen_en_la_maquina():
 
 
 def test_los_arreglos_dan_el_mismo_indice_que_las_notas():
-    notes = [dict(note, hand=hand) for note, hand in zip(NOTES, ("L", "R"))]
+    notes = [dict(note, hand=hand) for note, hand in zip(NOTES, ("L", "R"), strict=True)]
     direct = HandNoteIndex(notes)
     rebuilt = HandNoteIndex.from_arrays(build_note_arrays(notes))
     assert len(rebuilt) == len(direct) == 2

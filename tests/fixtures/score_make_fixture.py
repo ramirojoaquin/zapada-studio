@@ -18,7 +18,6 @@ def warp(beat_position: float) -> float:
 
 def build_notes() -> list[dict]:
     notes = []
-    bass_pattern = [43, 50, 58, 62]  # sol2 re3 sib3 re4, corcheas en la izquierda
     chord_degrees = [(43, 50, 58, 62), (39, 46, 55, 58), (38, 45, 54, 57), (43, 50, 58, 62)]
     melody = [74, 72, 70, 69, 67, 69, 70, 72, 74, 77, 76, 74, 72, 70, 69, 67]
     for bar in range(BARS):

@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr"))
 
-from omr_tools.lyric_notes import attach_lyrics, syllable_texts  # noqa: E402
+from omr_tools.lyric_notes import attach_lyrics, syllable_texts
 
 
 def syllable(text: str, start: float) -> dict:

@@ -26,12 +26,12 @@ def test_three_part_chords_make_three_lines_highest_first():
     notes = chords([76, 67, 60])
     assert count_lines(notes) == 3
     lines = split_lines(notes, 3)
-    by_pitch = {pitch: {line for item, line in zip(notes, lines) if item["pitch"] == pitch} for pitch in (76, 67, 60)}
+    by_pitch = {pitch: {line for item, line in zip(notes, lines, strict=True) if item["pitch"] == pitch} for pitch in (76, 67, 60)}
     assert by_pitch == {76: {1}, 67: {2}, 60: {3}}
 
 
 def test_measure_voices_shares_add_up():
-    shares = measure_voices(chords([76, 67]) + [note(70, 25, 30)])
+    shares = measure_voices([*chords([76, 67]), note(70, 25, 30)])
     assert abs(sum(shares.values()) - 1) < 0.01
     assert shares["2"] > shares["1"]
 

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from zapada import fetch, pipeline
+from zapada import engines, fetch, locations, pipeline
 from zapada.media import (
     SCORE_NOTATION_SUFFIXES, SCORE_OPTICAL_SUFFIXES, MediaKind, detect_media_kind, guess_media_kind,
     has_media_suffix, is_optical_score,
@@ -17,14 +17,14 @@ from zapada.work import WorkPaths
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"
-ENGINE_PYTHON = ROOT / "engines" / "omr" / ".venv" / "bin" / "python"
+HAS_OMR_ENGINE = engines.ENGINES["omr"].is_available()
 AUDIVERIS = ROOT / "engines" / "omr" / "vendor" / "audiveris" / "bin" / "Audiveris"
-MUSESCORE = Path("~/.local/bin/MuseScore4.AppImage")
+MUSESCORE = locations.bin_dir() / "MuseScore4.AppImage"
 FIXTURE_PITCHES = [41, 48, 52, 55, 55, 72, 74, 76, 77, 79, 81, 84, 86]
 RIGHT_HAND_PITCHES = [72, 74, 76, 77, 79, 81, 84, 86]
 
-needs_engine = pytest.mark.skipif(not ENGINE_PYTHON.is_file(), reason="hace falta el entorno de engines/omr")
-needs_audiveris = pytest.mark.skipif(not (ENGINE_PYTHON.is_file() and AUDIVERIS.exists() and MUSESCORE.is_file()),
+needs_engine = pytest.mark.skipif(not HAS_OMR_ENGINE, reason="falta el extra omr (uv sync --extra engines)")
+needs_audiveris = pytest.mark.skipif(not (HAS_OMR_ENGINE and AUDIVERIS.exists() and MUSESCORE.is_file()),
                                      reason="hacen falta Audiveris y MuseScore")
 
 
@@ -66,7 +66,7 @@ def read_notes(paths: WorkPaths, source: str) -> list[dict]:
 
 @needs_engine
 def test_fetch_of_a_musicxml_gives_exact_notes_in_both_hands(tmp_path, monkeypatch):
-    monkeypatch.setattr(fetch, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     paths = fetch.fetch_work(str(FIXTURE), tmp_path / "obra")
     document = json.loads(paths.work_file.read_text(encoding="utf-8"))
     assert document["kind"] == "score"
@@ -82,7 +82,7 @@ def test_fetch_of_a_musicxml_gives_exact_notes_in_both_hands(tmp_path, monkeypat
 
 @needs_engine
 def test_a_second_fetch_of_the_same_score_work_skips_the_engine(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(fetch, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     fetch.fetch_work(str(FIXTURE), tmp_path / "obra")
     capsys.readouterr()
     monkeypatch.setattr(fetch, "run_score_engine", lambda *arguments: pytest.fail("el motor no debía correr"))
@@ -91,7 +91,7 @@ def test_a_second_fetch_of_the_same_score_work_skips_the_engine(tmp_path, monkey
 
 @needs_engine
 def test_an_unreadable_score_fails_with_a_coded_error(tmp_path, monkeypatch):
-    monkeypatch.setattr(fetch, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     broken = tmp_path / "roto.musicxml"
     broken.write_text("esto no es XML", encoding="utf-8")
     with pytest.raises(fetch.CodedError) as raised:
@@ -102,17 +102,15 @@ def test_an_unreadable_score_fails_with_a_coded_error(tmp_path, monkeypatch):
 def render_png_from_fixture(target: Path) -> Path:
     """Imagen de la partitura de prueba, grabada por MuseScore (300 dpi, la resolución que Audiveris espera)."""
     target.parent.mkdir(parents=True, exist_ok=True)
-    engine_dir = ROOT / "engines" / "omr"
     # El entorno del motor mantiene lo que escriben Qt y MuseScore fuera de ~
-    subprocess.run(["bash", "-c", 'ENGINE_DIR="$1"; source "$1/env.sh"; exec "$2" -r 300 -o "$3" "$4"', "_",
-                    str(engine_dir), str(MUSESCORE), str(target), str(FIXTURE)],
+    subprocess.run([str(MUSESCORE), "-r", "300", "-o", str(target), str(FIXTURE)], env=engines.omr_environment(),
                    check=True, capture_output=True, timeout=180)
     return next(target.parent.glob(f"{target.stem}*.png"))
 
 
 @needs_audiveris
 def test_fetch_of_a_scanned_png_recognizes_the_notes_with_audiveris(tmp_path, monkeypatch):
-    monkeypatch.setattr(fetch, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     image = render_png_from_fixture(tmp_path / "scan" / "score.png")
     paths = fetch.fetch_work(str(image), tmp_path / "obra")
     document = json.loads(paths.work_file.read_text(encoding="utf-8"))

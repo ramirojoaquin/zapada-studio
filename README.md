@@ -30,7 +30,7 @@ notas, separa los instrumentos y te deja practicar con la obra a la velocidad y 
 
 ## Requisitos
 
-- **Linux.** Se desarrolla y se prueba en Ubuntu 26.04 con Python 3.12. No hay versión para Windows ni macOS.
+- **Linux.** Se desarrolla y se prueba en Ubuntu 26.04 con Python 3.12. No hay versión para Windows ni macOS, pero el código ya no depende de Linux: un solo comando (`zapada-studio`), candados con `filelock`, `psutil` en vez de /proc y `os.nice`, y las bibliotecas nativas se buscan por plataforma (o con `ZAPADA_LIBRUBBERBAND` y `ZAPADA_LIBSFIZZ`). Diferencias conocidas en Windows: no existe el tope `RLIMIT_RTTIME` del audio en vivo, cancelar un trabajo termina el proceso del CLI sin reenviar la señal, `install-desktop` no aplica y `install-piano-sound` baja el piano pero deja la compilación de sfizz como paso manual (lo imprime).
 - **GPU NVIDIA para separar instrumentos y sacar la letra.** Los modelos de separación y WhisperX corren en CUDA; se
   probaron con una RTX 3070 de 8 GB. Sin GPU NVIDIA la app funciona igual para todo lo demás: la transcripción de piano
   y el seguimiento de pulsos corren en CPU (unas 2 veces más rápido que el tiempo real, con 8 hilos).
@@ -54,7 +54,7 @@ Los comandos son para Ubuntu; en otra distribución los paquetes tienen nombres 
    git clone https://github.com/ramirojoaquin/zapada.git
    cd zapada
    uv sync
-   ./run.sh app
+   zapada-studio app
    ```
 
    Con esto ya se abre la app, se crean obras desde un video, un audio o un MIDI y se practica con ellas.
@@ -63,46 +63,63 @@ Los comandos son para Ubuntu; en otra distribución los paquetes tienen nombres 
    Necesita `aria2`, `cmake`, `ninja-build` y `g++`. Sin esto, los MIDI suenan con el soundfont del sistema.
 
    ```bash
-   scripts/install-piano-sound.sh
+   zapada-studio install-piano-sound
    ```
 
-4. **Motores**, cada uno en su entorno aislado. Instalá solo los que vayas a usar:
+4. **Motores**: todos viven en el mismo entorno de Python que la app (un solo `uv.lock`), cada uno en su propio
+   subproceso. Instalá solo los extras que vayas a usar, más el PyTorch que corresponda a tu equipo:
 
-   | Motor | Para qué | Cómo se instala |
-   | --- | --- | --- |
-   | `engines/transkun` | Audio de piano a MIDI | `cd engines/transkun && uv sync` (sin GPU NVIDIA: `scripts/build-transkun-cpu.sh`) |
-   | `engines/pitch` | Notas de una pista separada (SwiftF0 y Basic Pitch) | `cd engines/pitch && uv sync` |
-   | `engines/yourmt3` | Notas del violín y la viola (YourMT3) | `cd engines/yourmt3 && uv sync` (los pesos se bajan en el primer uso) |
-   | `engines/omr` | Partituras: lectura óptica y partitura borrador | `cd engines/omr && uv sync`, Audiveris 5.11 en `engines/omr/vendor/audiveris` y `engines/omr/install-tessdata.sh` (ver [docs/omr.md](docs/omr.md)); MuseScore 4 para el PDF |
-   | `engines/separation` | Separación de instrumentos y detección del modo | Entorno propio con `audio-separator[gpu]==0.47.1`, `einops`, `beartype`, `rotary-embedding-torch` y `PoPE-pytorch`, otro con `transformers` para CLAP; ver abajo |
-   | `engines/lyrics` | Letra de la voz principal | Entorno propio con `whisperx==3.8.6`; ver abajo |
+   | Extra | Para qué |
+   | --- | --- |
+   | `transkun` | Audio de piano a MIDI |
+   | `pitch` | Notas de una pista separada (SwiftF0 y Basic Pitch) |
+   | `yourmt3` | Notas del violín y la viola (YourMT3; los pesos se bajan en el primer uso) |
+   | `omr` | Partitura borrador y pulsos (music21, Beat This). Para leer partituras escaneadas además: Audiveris 5.11 en `engines/omr/vendor/audiveris` y `zapada-studio install-tessdata` (ver [docs/omr.md](docs/omr.md)); MuseScore 4 para el PDF |
+   | `separation` | Separación de instrumentos y detección del modo (audio-separator y CLAP) |
+   | `lyrics` | Letra de la voz principal (WhisperX) |
+   | `engines` | Todos los anteriores |
 
-   La separación y la letra todavía usan entornos externos al repo. Se indican con variables de entorno:
+   | Tu equipo | Comando |
+   | --- | --- |
+   | Linux o Windows con GPU NVIDIA | `uv sync --extra engines --extra cuda` (PyTorch con CUDA 12.6) |
+   | Sin GPU NVIDIA | `uv sync --extra engines --extra cpu` (PyTorch solo CPU, bastante más chico) |
+   | macOS (Apple Silicon) | `uv sync --extra engines` (PyTorch de PyPI, usa MPS) |
+
+   Con un motor suelto: `uv sync --extra transkun --extra cuda`. Sin Hugging Face: ninguna etapa pide token ni que
+   aceptes términos; los pesos se bajan solos de su origen oficial la primera vez y se verifican por sha256.
 
    | Variable | Qué apunta |
    | --- | --- |
-   | `ZAPADA_SEPARATION_PYTHON` | Python del entorno con audio-separator |
-   | `ZAPADA_TAGGING_PYTHON` | Python del entorno con transformers (CLAP) |
-   | `ZAPADA_LYRICS_PYTHON` | Python del entorno con WhisperX |
-   | `ZAPADA_SEPARATOR_MODELS` | Carpeta de los pesos de separación (por omisión `~/.cache/zapada/models`; los pesos se bajan solos de su origen la primera vez y se verifican por sha256) |
+   | `ZAPADA_ENGINE_PYTHON` | Opcional: Python de otro entorno con que correr los motores, en vez del de la app |
+   | `ZAPADA_SEPARATOR_MODELS` | Carpeta de los pesos de separación (por omisión `<datos>/models/separation`) |
    | `HF_HOME`, `TORCH_HOME` | Cachés de Hugging Face y de PyTorch |
 
-5. **Acceso desde el menú de aplicaciones** (opcional): `scripts/install-desktop.sh`.
+   **Dónde guarda Zapada Studio cada cosa** (valores por defecto que da `platformdirs`; se cambian desde los ajustes,
+   con `config.toml` o con las variables `ZAPADA_*`, ver [docs/formats.md](docs/formats.md)). Los programas
+   (`sfizz_render`) y las bibliotecas (`libsfizz`) que deja la instalación van a `<datos>/bin` y `<datos>/lib`:
+
+   | Sistema | Carpeta de la aplicación | Datos (`data`) | Configuración (`config.toml`) | Caché (`cache`) | Biblioteca (`library`) |
+   |---|---|---|---|---|---|
+   | Linux | `zapada-studio` | `~/.local/share/zapada-studio` | `~/.config/zapada-studio` | `~/.cache/zapada-studio` | `~/Documents/Zapada Studio` |
+   | Windows | `Zapada Studio` | `%LOCALAPPDATA%\Zapada Studio` | `%LOCALAPPDATA%\Zapada Studio` | `%LOCALAPPDATA%\Zapada Studio\Cache` | `%USERPROFILE%\Documents\Zapada Studio` |
+   | macOS | `Zapada Studio` | `~/Library/Application Support/Zapada Studio` | `~/Library/Application Support/Zapada Studio` | `~/Library/Caches/Zapada Studio` | `~/Documents/Zapada Studio` |
+
+5. **Acceso desde el menú de aplicaciones** (opcional): `zapada-studio install-desktop`.
 
 ## Uso desde la terminal
 
-Todo lo que hace la app también se puede correr a mano con `./run.sh`:
+Todo lo que hace la app también se puede correr a mano con `zapada-studio`:
 
 | Comando | Qué hace |
 | --- | --- |
-| `./run.sh app` | Abre la app |
-| `./run.sh fetch <url o archivo> <carpeta-obra>` | Crea una obra: baja el video, arma el proxy y el audio |
-| `./run.sh transcribe-audio <carpeta-obra>` | Audio de piano a MIDI (Transkun) |
-| `./run.sh separate-stems <carpeta-obra>` | Separa los instrumentos |
-| `./run.sh lyrics <carpeta-obra>` | Saca la letra de la voz principal |
-| `./run.sh import-score <archivo> <carpeta>` | Partitura a MusicXML, MIDI y PDF |
+| `zapada-studio app` | Abre la app |
+| `zapada-studio fetch <url o archivo> <carpeta-obra>` | Crea una obra: baja el video, arma el proxy y el audio |
+| `zapada-studio transcribe-audio <carpeta-obra>` | Audio de piano a MIDI (Transkun) |
+| `zapada-studio separate-stems <carpeta-obra>` | Separa los instrumentos |
+| `zapada-studio lyrics <carpeta-obra>` | Saca la letra de la voz principal |
+| `zapada-studio import-score <archivo> <carpeta>` | Partitura a MusicXML, MIDI y PDF |
 
-`./run.sh` sin argumentos lista todos. La guía completa de la app y sus atajos está en [docs/app.md](docs/app.md) y el
+`zapada-studio` sin argumentos lista todos. La guía completa de la app y sus atajos está en [docs/app.md](docs/app.md) y el
 formato de las carpetas de obra en [docs/formats.md](docs/formats.md).
 
 ## Pruebas

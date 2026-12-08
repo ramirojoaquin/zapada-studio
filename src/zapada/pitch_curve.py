@@ -6,7 +6,7 @@ ese corrimiento salían 0,35 semitonos arriba. Por cuadro, la altura es el prome
 máximo pesado por su probabilidad (así sale con decimales, en fracciones de semitono); un cuadro cuyo máximo no llega
 al umbral no tiene voz. La curva se guarda con paso fijo, tomando el cuadro más cercano a cada punto.
 
-Solo usa numpy: lo importa también el entorno de engines/pitch.
+Solo usa numpy: lo importa también el motor de altura (extra `pitch`).
 """
 from __future__ import annotations
 

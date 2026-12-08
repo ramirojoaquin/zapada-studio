@@ -4,7 +4,7 @@ import pytest
 from zapada.instruments.brass import piston_fingerings, slide_fingerings
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.notes import parse_note
-from zapada.instruments.woodwind import TIMBRE_WEIGHT, sounding_from_written, suggest_saxophones, written_from_sounding
+from zapada.instruments.woodwind import TIMBRE_WEIGHT, suggest_saxophones, written_from_sounding
 
 CATALOG = load_catalog()
 TRUMPET_BASE = parse_note("Bb3")  # segundo armónico del tubo abierto de la trompeta en Sib
@@ -44,7 +44,6 @@ def test_trombon_primera_posicion_con_el_tercer_armonico():
 
 def test_clarinete_en_sib_suena_un_tono_abajo_de_lo_escrito():
     clarinet = CATALOG.get("clarinet-bb")
-    assert sounding_from_written(clarinet, parse_note("C4")) == parse_note("Bb3")
     assert written_from_sounding(clarinet, parse_note("Bb3")) == parse_note("C4")
 
 

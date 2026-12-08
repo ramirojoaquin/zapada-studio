@@ -190,10 +190,10 @@ class LivePianoEngine:
         end = self._song_position(state, heard_at + frames / self.sample_rate)
         self._was_playing = True
         cursor = self._cursor
-        if cursor is None or start < cursor - BACKWARD_TOLERANCE_SECONDS or start > cursor + FORWARD_JUMP_SECONDS:
-            if not (self._loop is not None and cursor is not None and self._is_loop_wrap(cursor, start)):
-                cursor = self._restart_point(state, start)
-                self._restart_at(cursor)
+        is_jump = cursor is None or start < cursor - BACKWARD_TOLERANCE_SECONDS or start > cursor + FORWARD_JUMP_SECONDS
+        if is_jump and not (self._loop is not None and cursor is not None and self._is_loop_wrap(cursor, start)):
+            cursor = self._restart_point(state, start)
+            self._restart_at(cursor)
         samples_per_second = self.sample_rate / state.speed
         if end >= cursor and not (self._loop is not None and end < start):
             self._dispatch(cursor, end, start, samples_per_second, frames)
@@ -238,7 +238,7 @@ class LivePianoEngine:
         kinds = events.kinds[begin:stop].tolist()
         values = events.values[begin:stop].tolist()
         velocities = events.velocities[begin:stop].tolist()
-        for position, kind, value, velocity in zip(times, kinds, values, velocities):
+        for position, kind, value, velocity in zip(times, kinds, values, velocities, strict=True):
             offset = min(max(int((position - block_start) * samples_per_second), 0), frames - 1)
             if kind == EVENT_NOTE_ON:
                 self._note_on(offset, value, velocity)
@@ -302,7 +302,7 @@ class LivePianoEngine:
 def render_offline(engine: LivePianoEngine, clock, seconds: float, start_stamp: float = 0.0) -> np.ndarray:
     """Renderiza `seconds` de tiempo real por la misma ruta que el hilo de audio, bloque a bloque, con el reloj
     corriendo desde `start_stamp`. Para pruebas, mediciones y para escuchar el resultado sin abrir un dispositivo."""
-    frames = int(round(seconds * engine.sample_rate))
+    frames = round(seconds * engine.sample_rate)
     output = np.zeros((frames, 2), dtype=np.float32)
     block = engine.max_block_frames
     for first in range(0, frames, block):

@@ -5,7 +5,7 @@ y procesa la pieza completa en segmentos por GPU, o por CPU si no hay GPU NVIDIA
 (ZAPADA_DEVICE=cpu; ver zapada.device). El MIDI final lo escribe notes_io
 desde el entorno raiz, para que todos los MIDI sigan la misma convencion.
 
-El avance sale por el protocolo de zapada.progress (run.sh pone src/ en el PYTHONPATH):
+El avance sale por el protocolo de zapada.progress (zapada.engines pone src/ en el PYTHONPATH):
 segmentos de Transkun procesados contra el total que resulta del largo del audio.
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ from zapada.progress import PlannedStep, ProgressReporter
 
 PEDAL_CONTROLLER = 64
 PEDAL_MIN_SECONDS = 0.02
-# El MIDI lo escribe run.sh con notes_io desde el entorno raiz; el paso write-midi lo informa run.sh.
+# El MIDI lo escribe zapada.engines.write_midi con notes_io desde el entorno raiz; el paso write-midi lo informa zapada.engines.write_midi.
 # Fuente de las notas y grupo de pasos de cada entrada: la mezcla (audio.wav) o la pista de piano separada.
 GROUP_BY_SOURCE = {"audio": "transcribe-audio", "piano-stem": "transcribe-piano-stem"}
 

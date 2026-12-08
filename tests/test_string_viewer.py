@@ -243,7 +243,7 @@ def test_la_velocity_viaja_con_cada_nota_hasta_las_cuerdas():
     starts = np.array([0.0, 0.0, 1.0])
     velocities = np.array([100, 50, 70])
     notes = build_fretted_notes(starts, starts + 0.5, pitches, guitar, 0, neck, velocities)
-    assert {int(p): int(v) for p, v in zip(notes.pitches, notes.velocities)} == {55: 100, 50: 50, 64: 70}
+    assert {int(p): int(v) for p, v in zip(notes.pitches, notes.velocities, strict=True)} == {55: 100, 50: 50, 64: 70}
     violin = CATALOG.get("violin")
     bowed = build_bowed_notes(starts[[0, 2]], starts[[0, 2]] + 0.5, np.array([parse_note("A4"), parse_note("B4")]),
                               violin, 0, 0, np.array([90, 40]))

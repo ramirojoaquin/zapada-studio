@@ -2,8 +2,6 @@
 así que cerrar la ventana no abre la pregunta modal "hay trabajos en curso" y la prueba no se cuelga."""
 from __future__ import annotations
 
-from pathlib import Path
-
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QMessageBox
 
@@ -18,7 +16,7 @@ def test_a_job_that_fails_to_start_leaves_no_active_job_and_closing_never_asks(q
     window = main_window.MainWindow(settings)
     qtbot.addWidget(window)
     window.show()
-    monkeypatch.setattr(jobs, "RUN_SCRIPT", Path("/nonexistent/zapada-tool"))
+    monkeypatch.setattr(jobs, "RUN_COMMAND", ["/nonexistent/zapada-tool"])
     questions = []
     monkeypatch.setattr(QMessageBox, "question", lambda *arguments, **keywords: questions.append(arguments))
     job = window.queue.enqueue("Herramienta inexistente", ["transcribe-audio", str(tmp_path)], tmp_path,

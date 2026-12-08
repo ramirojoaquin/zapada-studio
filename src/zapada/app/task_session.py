@@ -17,7 +17,7 @@ from PySide6.QtCore import QObject, Signal
 
 from zapada import pipeline
 from zapada.app.jobs import (
-    FINISHED_STEP_STATUSES, Job, JobQueue, JobStatus, StepStatus, ThroughputWindow, dependent_stages,
+    FINISHED_STEP_STATUSES, Job, JobQueue, JobStatus, StepStatus, ThroughputWindow, dependent_stages, elapsed_of,
 )
 from zapada.app.live_text import Text, resolve_text
 from zapada.app.step_groups import StepGroup, job_groups
@@ -182,10 +182,8 @@ class TaskSession(QObject):
         rows: list[TaskRow] = []
         for position, job in enumerate(self.jobs):
             rows.extend(self._job_rows(position, job))
-        for stage in self.pending_stages:
-            rows.append(self._pending_row(stage))
-        for stage in self.expected_stages:
-            rows.append(self._expected_row(stage))
+        rows.extend(self._pending_row(stage) for stage in self.pending_stages)
+        rows.extend(self._expected_row(stage) for stage in self.expected_stages)
         return rows
 
     def _expected_row(self, stage: str) -> TaskRow:
@@ -231,16 +229,11 @@ class TaskSession(QObject):
                    for job in self.jobs]
         weights += [pipeline.STAGES_BY_ID[stage].weight for stage in (*self.pending_stages, *self.expected_stages)]
         total = sum(weights) or 1.0
-        done = sum(weight * (job.overall_fraction() or 0.0) for weight, job in zip(weights, self.jobs))
+        done = sum(weight * (job.overall_fraction() or 0.0) for weight, job in zip(weights, self.jobs, strict=False))
         return done / total
 
     def elapsed(self, now: float) -> float | None:
-        starts = [job.started_at for job in self.jobs if job.started_at is not None]
-        if not starts:
-            return None
-        ends = [job.finished_at for job in self.jobs if job.finished_at is not None]
-        end = now if self.is_active or not ends else max(ends)
-        return end - min(starts)
+        return elapsed_of(self.jobs, self.is_active, now)
 
     def remaining(self, now: float) -> float | None:
         return self.throughput.remaining(now) if self.is_active else None

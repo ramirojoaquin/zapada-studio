@@ -14,6 +14,7 @@ from zapada.errors import CodedError
 from omr_tools.align import Alignment, map_score_to_time
 from omr_tools.grid import beat_position, fit_beats_to_notes, measure_lengths, measure_starts
 from omr_tools.score_reference import ScoreReference
+import itertools
 
 SOURCE_ALIGNMENT = "alignment"
 SOURCE_ALIGNMENT_DOWNBEATS = "alignment+downbeats"
@@ -45,7 +46,7 @@ class TempoMap:
             "beats": [round(value, 4) for value in self.beats],
             "measures": [
                 {"number": number, "time": round(self.beats[start], 4), "start_beat": start, "beats": length}
-                for number, (start, length) in zip(self.numbers, self.measures)
+                for number, (start, length) in zip(self.numbers, self.measures, strict=False)
             ],
             **self.details,
         }
@@ -193,10 +194,10 @@ def tempo_map_from_downbeats(taps: list[float], tracked_beats: list[float], trac
     continuation = [value for value in tracked_downbeats if value > taps[-1] + 0.5 * last_tap_period]
     starts = list(taps) + continuation
     final_end = starts[-1] + (starts[-1] - starts[-2])
-    boundaries = starts + [final_end]
+    boundaries = [*starts, final_end]
     numerators: list[int] = []
     inner_beats: list[list[float] | None] = []
-    for start, end in zip(boundaries, boundaries[1:]):
+    for start, end in itertools.pairwise(boundaries):
         inside = tracked[(tracked >= start) & (tracked <= end)]
         period = float(np.median(np.diff(inside))) if len(inside) >= 3 else global_period
         numerator = max(1, round((end - start) / period))

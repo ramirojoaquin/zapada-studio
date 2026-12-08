@@ -18,8 +18,7 @@ from zapada.app.gpu import QuadBatch, RhiCanvas
 from zapada.app.view_state import STRING_VIEWERS, VIEWERS
 
 SAMPLE_TIMES = (0.0, 0.6, 1.2, 2.0, 4.0, 9.0)
-REAL_WORK = Path(os.environ.get(
-    "ZAPADA_REAL_WORK", "<ruta local>"))
+REAL_WORK = Path(os.environ["ZAPADA_REAL_WORK"]) if os.environ.get("ZAPADA_REAL_WORK") else None
 
 
 def pick_part(qtbot, window, track: str) -> None:
@@ -74,7 +73,7 @@ def test_todos_los_visores_en_cada_parte_dibujan_sin_errores(qtbot, window, tmp_
     assert sweep(qtbot, window, caplog, VIEWERS) > 0
 
 
-@pytest.mark.skipif(not REAL_WORK.is_dir(), reason="falta la copia de la obra real")
+@pytest.mark.skipif(REAL_WORK is None or not REAL_WORK.is_dir(), reason="ZAPADA_REAL_WORK no apunta a la copia de una obra real")
 def test_la_obra_real_dibuja_todos_los_visores_en_cada_parte(qtbot, window, tmp_path, caplog):
     root = shutil.copytree(REAL_WORK, tmp_path / "obra",
                            ignore=shutil.ignore_patterns("*.flac", "original.mkv", "audio.wav"))

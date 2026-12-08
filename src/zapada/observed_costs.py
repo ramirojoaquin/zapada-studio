@@ -3,11 +3,10 @@
 La tabla de `resource_budget.GPU_STEP_COSTS` sale de mediciones en otra obra y otra carga de la máquina; lo que la cola
 ve correr acá es más fiel. Por paso se guarda el mayor pico visto de VRAM y de RAM (y la duración del audio con la que
 se vio el de VRAM), y `resource_budget.step_cost` admite pasos con el mayor entre la tabla y lo observado. Formato en
-docs/formats.md ("Costos observados"). Solo usa la biblioteca estándar (la leen los motores y la app).
+docs/formats.md ("Costos observados"). Solo usa la biblioteca estándar y filelock (la leen los motores y la app).
 """
 from __future__ import annotations
 
-import fcntl
 import json
 import logging
 import os
@@ -15,10 +14,13 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from filelock import FileLock
+
+from zapada import locations
+
 logger = logging.getLogger(__name__)
 
-OBSERVED_COSTS_ENV = "ZAPADA_OBSERVED_COSTS"
-FILE_NAME = "observed-costs.json"
+OBSERVED_COSTS_ENV = locations.LOCATIONS_BY_KEY[locations.OBSERVED_COSTS].variable
 FORMAT_VERSION = 1
 
 
@@ -33,12 +35,8 @@ class ObservedPeak:
 
 
 def observed_costs_path() -> Path:
-    """`ZAPADA_OBSERVED_COSTS` si está, o `<caché XDG>/zapada/observed-costs.json`."""
-    override = os.environ.get(OBSERVED_COSTS_ENV)
-    if override:
-        return Path(override)
-    cache_home = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
-    return Path(cache_home) / "zapada" / FILE_NAME
+    """La ubicación `observed_costs` de zapada.locations."""
+    return locations.observed_costs_file()
 
 
 def read_observed_peaks(path: Path | None = None) -> dict[str, ObservedPeak]:
@@ -63,8 +61,7 @@ def record_observed_peak(stage: str, vram_mb: int, ram_mb: int, audio_seconds: f
     escriben a la vez: el archivo se lee, se combina y se reemplaza bajo un candado."""
     path = path or observed_costs_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.with_suffix(".lock").open("w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with FileLock(path.with_suffix(".lock")):
         peaks = read_observed_peaks(path)
         previous = peaks.get(stage)
         if previous is None:

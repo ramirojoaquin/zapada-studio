@@ -13,7 +13,7 @@ import pytest
 import soundfile
 
 from curated_work import write_curation
-from zapada import track_transcription
+from zapada import engines, track_transcription
 from zapada.errors import CodedError
 from zapada.notes_io import read_midi_file
 from zapada.instruments.catalog import load_catalog
@@ -324,16 +324,16 @@ def pitch_request(folder: Path, engine: str = "basic-pitch") -> EngineRequest:
     return EngineRequest(engine, folder / "a.flac", folder / "out.json", None, None, False)
 
 
-def write_fake_engine(engine_dir: Path, body: str) -> None:
-    python = engine_dir / ".venv" / "bin" / "python"
-    python.parent.mkdir(parents=True)
+def write_fake_engine(engine_dir: Path, body: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    python = engine_dir / "fake-python"
     python.write_text("#!/bin/sh\n" + body, encoding="utf-8")
     python.chmod(python.stat().st_mode | stat.S_IEXEC)
+    monkeypatch.setenv(engines.ENGINE_INTERPRETER_VARIABLE, str(python))
 
 
 def test_an_engine_that_dies_without_reporting_fails_its_current_step(tmp_path, monkeypatch):
     write_fake_engine(tmp_path, f"echo '{PREFIX}{{\"event\": \"start\", \"step\": \"transcribe\"}}'\n"
-                                "echo 'sin memoria'\nexit 3\n")
+                                "echo 'sin memoria'\nexit 3\n", monkeypatch)
     monkeypatch.setattr(track_transcription, "PITCH_ENGINE_DIR", tmp_path)
     stream = io.StringIO()
     with pytest.raises(CodedError) as caught:
@@ -349,7 +349,7 @@ def test_an_engine_that_dies_without_reporting_fails_its_current_step(tmp_path, 
 def test_an_engine_that_reports_its_own_failure_is_not_reported_twice(tmp_path, monkeypatch):
     failure = {"event": "fail", "step": "load-model",
                "error": {"code": "pitch-model-invalid", "params": {"path": "x"}, "detail": ""}}
-    write_fake_engine(tmp_path, f"echo '{PREFIX}{json.dumps(failure)}'\nexit 1\n")
+    write_fake_engine(tmp_path, f"echo '{PREFIX}{json.dumps(failure)}'\nexit 1\n", monkeypatch)
     monkeypatch.setattr(track_transcription, "PITCH_ENGINE_DIR", tmp_path)
     stream = io.StringIO()
     with pytest.raises(CodedError):
@@ -360,12 +360,13 @@ def test_an_engine_that_reports_its_own_failure_is_not_reported_twice(tmp_path, 
 
 def test_a_missing_engine_environment_is_reported(tmp_path, monkeypatch):
     monkeypatch.setattr(track_transcription, "PITCH_ENGINE_DIR", tmp_path)
+    monkeypatch.setenv(engines.ENGINE_INTERPRETER_VARIABLE, str(tmp_path / "no-existe"))
     with pytest.raises(CodedError) as caught:
         track_transcription.run_note_engine(pitch_request(tmp_path), ProgressReporter(io.StringIO()))
     assert caught.value.info.code == "command-not-run"
 
 
-@pytest.mark.skipif(not (track_transcription.PITCH_ENGINE_DIR / ".venv" / "bin" / "python").is_file(),
+@pytest.mark.skipif(not engines.ENGINES["pitch"].is_available(),
                     reason="engines/pitch no está instalado")
 @pytest.mark.parametrize("engine", ["basic-pitch", "swift-f0"])
 def test_the_real_engine_finds_a_held_tone(tmp_path, engine):
@@ -511,7 +512,7 @@ def test_the_section_check_reaches_the_pitch_engine_command(tmp_path):
     assert "--section-check" not in command
 
 
-@pytest.mark.skipif(not (track_transcription.PITCH_ENGINE_DIR / ".venv" / "bin" / "python").is_file(),
+@pytest.mark.skipif(not engines.ENGINES["pitch"].is_available(),
                     reason="engines/pitch no está instalado")
 @pytest.mark.parametrize("frequencies, engine, is_section", [
     ((220.0,), "swift-f0", False),
@@ -571,7 +572,7 @@ def plucked_string(frequency: float, seconds: float) -> np.ndarray:
     return 0.3 * output
 
 
-@pytest.mark.skipif(not (track_transcription.TRANSKUN_ENGINE_DIR / ".venv" / "bin" / "python").is_file(),
+@pytest.mark.skipif(not engines.ENGINES["transkun"].is_available(),
                     reason="engines/transkun no está instalado")
 def test_the_real_transkun_engine_finds_a_plucked_string(tmp_path, monkeypatch):
     monkeypatch.setenv("ZAPADA_DEVICE", "cpu")

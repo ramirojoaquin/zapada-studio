@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
     QGroupBox, QRadioButton, QStackedWidget, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QVBoxLayout, QWidget,
 )
 
-from zapada import library
+from zapada import library, locations
 from zapada.app import theme
 from zapada.app.icons import icon
 from zapada.app.import_session import NewWorkRequest
@@ -45,7 +45,7 @@ MENU_BUTTON_MARGIN = 6
 
 
 def format_duration(seconds: float) -> str:
-    minutes, rest = divmod(int(round(seconds)), 60)
+    minutes, rest = divmod(round(seconds), 60)
     return f"{minutes}:{rest:02d}"
 
 
@@ -474,8 +474,7 @@ class LibraryView(QWidget):
         new_button.clicked.connect(self.new_from_url_requested)
         local_button.clicked.connect(self.open_local_requested)
         self.search_edit.textChanged.connect(lambda _text: self._apply_filter())
-        self.grid.activated.connect(self._open_index)
-        self.grid.doubleClicked.connect(self._open_index)
+        self.grid.activated.connect(self._open_index)  # un doble clic y Enter emiten activated: una sola apertura
         self.grid.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.grid.customContextMenuRequested.connect(self._show_card_menu)
         self.grid.menu_button_clicked.connect(self._show_card_menu_below_button)
@@ -493,7 +492,7 @@ class LibraryView(QWidget):
     def set_activity(self, activity: dict[Path, float | None], importing: dict[Path, str]) -> None:
         """activity: avance por obra con trabajos en marcha; importing: obras que se están bajando, con su
         título, que todavía no están en la biblioteca."""
-        pending = [library.WorkEntry(root, title, root.parent == library.QUICK_ROOT, 0.0, "")
+        pending = [library.WorkEntry(root, title, library.is_quick_work(root), 0.0, "")
                    for root, title in importing.items()]
         self.model.set_pending(pending)
         self.model.set_activity(activity)
@@ -681,8 +680,8 @@ class NewWorkDialog(QDialog):
         self.source_edit.setPlaceholderText("https://..." if is_url else "/path/to/file.mp4")
         self.name_edit = QLineEdit()
         self.name_edit.setPlaceholderText(self.tr("Empty: the title of the source is used"))
-        self.quick_radio = QRadioButton(self.tr("Quick, without a project (<ruta local>)"))
-        self.project_radio = QRadioButton(self.tr("Create a project in ~/projects"))
+        self.quick_radio = QRadioButton(self.tr("Quick, without a project ({folder})").format(folder=locations.quick_dir()))
+        self.project_radio = QRadioButton(self.tr("Create a project in {folder}").format(folder=locations.projects_dir()))
         self.quick_radio.setChecked(True)
         for radio in (self.quick_radio, self.project_radio):
             enable_reset_on_right_click(radio, lambda: self.quick_radio.setChecked(True),

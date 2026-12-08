@@ -149,7 +149,6 @@ class ScoreTiming:
                 self._changes.append((tuple(entry.get("off", ())), starting))
         if notes is not None:
             self._read_notes(notes)
-        self._measure_times = [seconds for _id, seconds in self.measures]
         self._measure_starts = dict(self.measures)
         self._replayed = 0
         self._active: set[str] = set()
@@ -193,10 +192,6 @@ class ScoreTiming:
         """Segundo de audio en que empieza una nota o un compás; None si el elemento no suena."""
         start = self._starts.get(element_id)
         return self._measure_starts.get(element_id) if start is None else start
-
-    def measure_at(self, seconds: float) -> str | None:
-        index = bisect_right(self._measure_times, seconds) - 1
-        return self.measures[index][0] if index >= 0 else None
 
     def onsets(self) -> list[float]:
         """Los instantes en que empieza alguna nota, en orden."""

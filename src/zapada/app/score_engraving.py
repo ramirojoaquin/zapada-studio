@@ -199,9 +199,7 @@ def select_parts(musicxml: Path, indices: tuple[int, ...]) -> bytes:
         if part.get("id") not in keep:
             root.remove(part)
     for entry in list(part_list):
-        if entry.tag == "score-part" and entry.get("id") not in keep:
-            part_list.remove(entry)
-        elif entry.tag == "part-group" and len(keep) < 2:
+        if (entry.tag == "score-part" and entry.get("id") not in keep) or (entry.tag == "part-group" and len(keep) < 2):
             part_list.remove(entry)
     return ElementTree.tostring(root, encoding="utf-8", xml_declaration=True)
 

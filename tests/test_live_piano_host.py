@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import multiprocessing
 import os
-import resource
+import sys
 import threading
 import time
 
@@ -156,7 +156,16 @@ def test_el_proceso_real_carga_el_piano_y_termina_con_shutdown():
         connection.close()
 
 
-@pytest.mark.skipif(resource.getrlimit(resource.RLIMIT_RTPRIO)[0] < 70, reason="el usuario no tiene RLIMIT_RTPRIO")
+def has_realtime_priority() -> bool:
+    """Solo Linux permite SCHED_FIFO con el límite RLIMIT_RTPRIO del usuario (grupo audio)."""
+    if sys.platform != "linux":
+        return False
+    import resource
+
+    return resource.getrlimit(resource.RLIMIT_RTPRIO)[0] >= 70
+
+
+@pytest.mark.skipif(not has_realtime_priority(), reason="el usuario no tiene RLIMIT_RTPRIO")
 def test_un_hilo_pasa_a_tiempo_real():
     thread_id: list[int] = []
     release = threading.Event()

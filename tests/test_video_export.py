@@ -1,10 +1,9 @@
 """Exportación de video (VID-01 a VID-04): el armado de los cuadros (tiempo de cada cuadro, franja del video, visores
-apilados, transposición), el pedido de ida y vuelta por run.sh, la elección de visores y de audio, y el trabajo
+apilados, transposición), el pedido de ida y vuelta por el CLI, la elección de visores y de audio, y el trabajo
 entero sobre una obra de 5 s que deja un MP4 válido (NVENC si la GPU está libre, si no libx264) o que se cancela
 sin dejar intermedios."""
 from __future__ import annotations
 
-import fcntl
 import json
 import os
 import signal
@@ -15,10 +14,11 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from filelock import FileLock, Timeout
 from PySide6.QtWidgets import QApplication
 
 from video_work import make_video_work
-from zapada import video_export
+from zapada import engines, video_export
 from zapada.app import theme
 from zapada.app.video_frames import OFFSCREEN_VIEWERS, StageFrames, image_bytes
 from zapada.app.view_state import VIEWERS
@@ -33,7 +33,7 @@ from zapada.video_export import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-GPU_LOCK = Path.home() / "scratch" / "zapada-gpu.lock"
+GPU_LOCK = Path(os.environ["ZAPADA_GPU_LOCK"]) if os.environ.get("ZAPADA_GPU_LOCK") else None
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -252,19 +252,18 @@ def probe(path: Path) -> dict:
 
 def gpu_lock():
     """El candado de la GPU de la máquina si está libre (si no, la prueba usa libx264)."""
-    if not GPU_LOCK.parent.is_dir() or not video_export.is_nvenc_working():
+    if GPU_LOCK is None or not GPU_LOCK.parent.is_dir() or not video_export.is_nvenc_working():
         return None
-    handle = GPU_LOCK.open("a")
+    lock = FileLock(GPU_LOCK)
     try:
-        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        handle.close()
+        lock.acquire(blocking=False)
+    except Timeout:
         return None
-    return handle
+    return lock
 
 
 def run_export(arguments: list[str]) -> subprocess.CompletedProcess:
-    return subprocess.run([str(ROOT / "run.sh"), *arguments], capture_output=True, text=True, timeout=300,
+    return subprocess.run([*engines.CLI_PROGRAM, *arguments], capture_output=True, text=True, timeout=300,
                           env={**os.environ, "QT_QPA_PLATFORM": "offscreen"}, check=False)
 
 
@@ -279,7 +278,7 @@ def test_el_trabajo_deja_un_mp4_valido_de_una_obra_de_5_segundos(tmp_path):
             pitch_semitones=-1, encoder=encoder)))
     finally:
         if lock is not None:
-            lock.close()
+            lock.release()
     assert result.returncode == 0, result.stdout[-2000:]
     events = [json.loads(line[len(PREFIX):]) for line in result.stdout.splitlines() if line.startswith(PREFIX)]
     assert [event["step"] for event in events if event["event"] == "done"][-1] == "mux-video"
@@ -295,7 +294,7 @@ def test_el_trabajo_deja_un_mp4_valido_de_una_obra_de_5_segundos(tmp_path):
 def test_cancelar_el_trabajo_no_deja_nada_a_medio_escribir(tmp_path):
     work = make_video_work(tmp_path / "larga", 20.0)
     output = tmp_path / "videos" / "larga.mp4"
-    process = subprocess.Popen([str(ROOT / "run.sh"), *build_arguments(ExportRequest(
+    process = subprocess.Popen([*engines.CLI_PROGRAM, *build_arguments(ExportRequest(
         work.root, output, fps=60, encoder="libx264", workers=1))], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         text=True, env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
     for line in process.stdout:

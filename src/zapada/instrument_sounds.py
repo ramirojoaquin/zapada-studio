@@ -3,17 +3,17 @@ instrumento").
 
 Cada ficha (o, si la ficha es genérica, la familia de su parte) tiene un sonido: un instrumento muestreado en SFZ, que
 se renderiza con sfizz, y como respaldo siempre disponible un programa General MIDI, que se renderiza con FluidSynth y
-el soundfont del sistema. El SFZ se busca bajo la carpeta de sonidos (`ZAPADA_SOUNDS_DIR`, por omisión
-`<ruta local>`), en `<familia>/<biblioteca>/<archivo>.sfz`: instalar una biblioteca es copiarla ahí, sin tocar más que el
+el soundfont del sistema. El SFZ se busca bajo la carpeta de sonidos (la ubicación `sounds` de
+zapada.locations), en `<familia>/<biblioteca>/<archivo>.sfz`: instalar una biblioteca es copiarla ahí, sin tocar más que el
 segundo argumento de gm() en INSTRUMENT_SOUNDS (o FAMILY_SOUNDS). Sin Qt."""
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass
 from pathlib import Path
 
-SOUNDS_DIR_ENV = "ZAPADA_SOUNDS_DIR"
-DEFAULT_SOUNDS_DIR = Path.home() / "zapada-data"
+from zapada import locations
+
+SOUNDS_DIR_ENV = locations.LOCATIONS_BY_KEY[locations.SOUNDS].variable
 PIANO_SAMPLED_SOUND = "piano/salamander-grand-piano-v3/SalamanderGrandPianoV3.sfz"
 
 
@@ -222,8 +222,7 @@ def stage_sfz(sound: ResolvedSound, scratch: Path, environ: dict[str, str] | Non
 
 
 def sounds_dir(environ: dict[str, str] | None = None) -> Path:
-    configured = (os.environ if environ is None else environ).get(SOUNDS_DIR_ENV)
-    return Path(configured).expanduser() if configured else DEFAULT_SOUNDS_DIR
+    return locations.sounds_dir(environ)
 
 
 def instrument_sound(instrument_id: str, family: str = "") -> InstrumentSound:

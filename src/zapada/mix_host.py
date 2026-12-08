@@ -12,13 +12,13 @@ from __future__ import annotations
 
 import logging
 import os
-import resource
 import time
 from collections.abc import Callable
 from multiprocessing.connection import Connection
 from pathlib import Path
 
 from zapada.app.mix_output import MixOutput, open_output_stream
+from zapada.audio_output import limit_realtime_cpu
 from zapada.errors import CodedError
 from zapada.mix_pipeline import MixPipeline, ProxyPipeline
 from zapada.stems import present_children
@@ -28,7 +28,6 @@ logger = logging.getLogger(__name__)
 
 REPORT_INTERVAL_SECONDS = 1.0 / 30.0
 PARENT_WATCH_SECONDS = 0.5
-REALTIME_CPU_LIMIT_MICROSECONDS = 200_000
 
 
 class MixHost:
@@ -229,5 +228,5 @@ def serve_mix(connection: Connection, parent_pid: int, host: MixHost) -> None:
 
 def run_mix_process(connection: Connection, parent_pid: int) -> None:
     """Punto de entrada del proceso del mezclador (multiprocessing "spawn")."""
-    resource.setrlimit(resource.RLIMIT_RTTIME, (REALTIME_CPU_LIMIT_MICROSECONDS, REALTIME_CPU_LIMIT_MICROSECONDS))
+    limit_realtime_cpu()
     serve_mix(connection, parent_pid, MixHost())

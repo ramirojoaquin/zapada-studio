@@ -45,7 +45,7 @@ from zapada.app.reset_default import enable_reset_on_right_click
 from zapada.app.view_state import NOTES_OPTION
 from zapada.app.roll_lane import FALLING, RollLane, RollNotes, build_roll_lane_notes, line_shades
 from zapada.app.time_lane import ChipLane, LaneNotes, LaneRow, TimeLane
-from zapada.app.viewer_engine import OffscreenSurface
+from zapada.app.viewer_engine import OffscreenSurface, RollLaneScene
 from zapada.instruments import button_accordion
 from zapada.instruments.harmonica import KEY_NAMES
 from zapada.instruments.notes import format_note
@@ -200,7 +200,7 @@ class FingeringPanel:
         batch.add_image(self.key, rect.left(), rect.top(), round(rect.width()), round(rect.height()))
 
 
-class FingeringScene:
+class FingeringScene(RollLaneScene):
     """Un visor de digitación: el panel del instrumento (`FingeringPanel`) y su carril de tiempo (`time_lane`, con la
     interfaz de `TimeLane`), que van aparte para poder cambiar el carril sin tocar el panel. Con una sección partida
     en líneas, un panel por línea a la izquierda (la más aguda arriba) y un renglón del carril por línea a la
@@ -256,13 +256,6 @@ class FingeringScene:
     def lane(self) -> TimeLane | ChipLane | RollLane:
         """El carril que se ve: el propio del visor o, con Scroll o Falling elegido, el rollo."""
         return self.roll_lane if self.notes_mode else self.time_lane
-
-    def set_notes_mode(self, mode: str) -> None:
-        """Cómo se ven las notas: "" el carril propio del visor, o el rollo en Scroll o Falling (VIS-28)."""
-        self.notes_mode = mode
-        if mode:
-            self.roll_lane.set_mode(mode)
-        self.update()
 
     def _refresh_lane(self) -> None:
         if self.has_buttons:
@@ -338,7 +331,7 @@ class FingeringScene:
         ratio = self.devicePixelRatioF()
         now = self.clock.now()
         layout = self.layout()
-        for position, (row, (panel_rect, _lane)) in enumerate(zip(self.shown_rows(), layout)):
+        for position, (row, (panel_rect, _lane)) in enumerate(zip(self.shown_rows(), layout, strict=False)):
             self._panels[position].paint(batch, renderer, panel_rect, self.viewer, row.line, row.context, ratio, now)
         panel_rect = layout[0][0]
         if self.show_rings and self.context is not None and panel_rect.height() >= 1:

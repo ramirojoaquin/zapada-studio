@@ -1,4 +1,4 @@
-"""Separa los instrumentos de una obra con audio-separator (corre en el entorno de <ruta local>).
+"""Separa los instrumentos de una obra con audio-separator (corre con el entorno único, extra `separation`).
 
 Cinco comandos:
   mix <audio> <carpeta-pistas>       BS-Roformer-SW sobre la mezcla (voz, batería, bajo, guitarra, piano, otros).
@@ -27,9 +27,7 @@ import json
 import logging
 import math
 import os
-import resource
 import shutil
-import subprocess
 import sys
 import tempfile
 import threading
@@ -54,7 +52,7 @@ from zapada.stems import (
 )
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import mega_others  # noqa: E402  (sin torch: el modelo se importa dentro de run_others)
+import mega_others
 
 # Carpeta de los pesos: la caché XDG de Zapada Studio o ZAPADA_SEPARATOR_MODELS; faltan hasta el primer uso (OSS-06).
 MODEL_DIR = models_directory()
@@ -121,16 +119,6 @@ def pass_count(model_name: str) -> int | None:
     return VOCALS_PASSES if model_name == VOCALS_MODEL else None
 
 
-def free_vram_mb() -> int | None:
-    """Memoria libre de la GPU 0 según nvidia-smi; None si no hay GPU NVIDIA que responda."""
-    try:
-        result = subprocess.run(["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
-                                capture_output=True, text=True, check=True, timeout=20)
-        return int(result.stdout.strip().splitlines()[0])
-    except (OSError, subprocess.SubprocessError, ValueError, IndexError):
-        return None
-
-
 class VramPeak:
     """Muestrea la VRAM de este proceso mientras corre un bloque y guarda el pico.
 
@@ -159,14 +147,9 @@ class VramPeak:
             time.sleep(VRAM_SAMPLE_SECONDS)
 
 
-def peak_rss_mb() -> int:
-    """Pico de memoria residente de este proceso (VmHWM), en MB."""
-    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
-
-
 def uses_gpu() -> bool:
     """Si la separación corre en la GPU: no, con la preferencia "solo CPU" o sin GPU NVIDIA que responda."""
-    return read_preference() != CPU and free_vram_mb() is not None
+    return read_preference() != CPU and resource_budget.read_free_vram_mb() is not None
 
 
 def device_label() -> str:
@@ -186,7 +169,7 @@ def require_gpu_memory(needed_mb: int) -> None:
     """En GPU falla con un error claro si la memoria libre no alcanza; en CPU no pide VRAM."""
     if not uses_gpu():
         return
-    free = free_vram_mb()
+    free = resource_budget.read_free_vram_mb()
     if free < needed_mb:
         raise CodedError("separation-low-memory", f"libres {free} MB", free_mb=free, needed_mb=needed_mb)
 
@@ -349,7 +332,7 @@ def run_split(stems_dir: Path, source: str) -> int:
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
     print(f"{split.stage}: {time.perf_counter() - started:.1f} s, omitidos {manifest.skipped_models}, "
-          f"pico de GPU {peak} MB, pico de RAM {peak_rss_mb()} MB", file=sys.stderr)
+          f"pico de GPU {peak} MB, pico de RAM {resource_budget.read_peak_resident_mb()} MB", file=sys.stderr)
     return 0
 
 
@@ -359,7 +342,7 @@ def wait_for_free_vram(needed_mb: int) -> None:
         return
     waited = 0
     while True:
-        free = free_vram_mb()
+        free = resource_budget.read_free_vram_mb()
         if free is None:
             raise CodedError("separation-no-gpu", "nvidia-smi no responde")
         if free >= needed_mb:
@@ -489,7 +472,7 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
     download_models(reporter, [MEGA_MODEL_ID], MEGA_DIR)
     with reporter.step("check-memory"):
         require_gpu_memory(vram_needed_mb("separate-others", resource_budget.pick_mega_pass_size(
-            free_vram_mb() if uses_gpu() else None)))
+            resource_budget.read_free_vram_mb() if uses_gpu() else None)))
     from mega_model import MegaModel, read_head_names
     head_names = read_head_names(config_path)
     reporter.device("separate-others", device_label())
@@ -499,25 +482,24 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
     th = curation.Thresholds()
     heads: dict[str, curation.Head] = {}
     other_input_db = SILENCE_DBFS
-    pass_size = resource_budget.pick_mega_pass_size(free_vram_mb() if uses_gpu() else None)
+    pass_size = resource_budget.pick_mega_pass_size(resource_budget.read_free_vram_mb() if uses_gpu() else None)
     passes_total = sum(len(chunked(names, pass_size)) for _, names in sources.values())
     started = time.perf_counter()
-    with VramPeak() as vram:
-        with reporter.step("separate-others"):
-            model = MegaModel(checkpoint, config_path, pass_size)
-            done = 0
-            for stem, (audio, names) in sources.items():
-                signal, _ = soundfile.read(str(audio), dtype="float32", always_2d=True)
-                mix = signal.T
-                input_db = curation.signal_level_db(mix)
-                if stem == OTHERS_STEM:
-                    other_input_db = input_db
-                for batch in chunked(names, pass_size):
-                    reporter.subject("separate-others", "heads", batch, done + 1, passes_total)
-                    heads.update(run_pass(model, batch, stem, mix, input_db, stems_dir, th))
-                    done += 1
-                    reporter.update("separate-others", done, passes_total, "blocks")
-                del signal, mix
+    with VramPeak() as vram, reporter.step("separate-others"):
+        model = MegaModel(checkpoint, config_path, pass_size)
+        done = 0
+        for stem, (audio, names) in sources.items():
+            signal, _ = soundfile.read(str(audio), dtype="float32", always_2d=True)
+            mix = signal.T
+            input_db = curation.signal_level_db(mix)
+            if stem == OTHERS_STEM:
+                other_input_db = input_db
+            for batch in chunked(names, pass_size):
+                reporter.subject("separate-others", "heads", batch, done + 1, passes_total)
+                heads.update(run_pass(model, batch, stem, mix, input_db, stems_dir, th))
+                done += 1
+                reporter.update("separate-others", done, passes_total, "blocks")
+            del signal, mix
     separated = {entry.name: entry.rms_dbfs for entry in manifest.stems if entry.name != OTHERS_STEM}
     covered = curation.covered_heads(separated, th.separated_floor_db)
     result = curation.curate(heads, th, covered)
@@ -532,7 +514,7 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
                                    {name: path for name, (path, _) in sources.items() if name != OTHERS_STEM})
         curation.write_curation_manifest(stems_dir / curation.CURATION_FILE_NAME, payload)
     print(f"Otros: {time.perf_counter() - started:.1f} s, cabezas {len(heads)}, pico de GPU {vram.peak} MB, "
-          f"pico de RAM {peak_rss_mb()} MB", file=sys.stderr)
+          f"pico de RAM {resource_budget.read_peak_resident_mb()} MB", file=sys.stderr)
     return 0
 
 

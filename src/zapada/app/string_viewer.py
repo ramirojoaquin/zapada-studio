@@ -36,7 +36,7 @@ from zapada.app.string_notes import (
 from zapada.app.tablature import (
     DEFAULT_TAB_WINDOW_SECONDS, MAX_TAB_WINDOW_SECONDS, MIN_TAB_WINDOW_SECONDS, ONSET_TOLERANCE_SECONDS, TAB_ZOOM_FACTOR,
 )
-from zapada.app.viewer_engine import OffscreenSurface
+from zapada.app.viewer_engine import OffscreenSurface, RollLaneScene
 from zapada.harmony import ChordReading
 from zapada.instruments.bowed import FINGER_SEMITONES, POSITION_SHIFT_SEMITONES, POSITIONS
 
@@ -214,7 +214,7 @@ class LaneBoxes:
             atlas.add_text(batch, text, x, baseline, ink, ratio)
 
 
-class StringViewerScene:
+class StringViewerScene(RollLaneScene):
     """Escena de un visor de cuerdas. No es un widget: usa width(), height(), devicePixelRatioF() y update() de su
     superficie."""
 
@@ -251,14 +251,6 @@ class StringViewerScene:
     def set_string_scene(self, scene: StringScene) -> None:
         self.scene = scene
         self._refresh_roll()
-        self.update()
-
-    def set_notes_mode(self, mode: str) -> None:
-        """Cómo se ven las notas: "" el carril propio (tablatura, rasgueo o notas) o el rollo en Scroll o Falling
-        (VIS-28)."""
-        self.notes_mode = mode
-        if mode:
-            self.roll_lane.set_mode(mode)
         self.update()
 
     def _refresh_roll(self) -> None:

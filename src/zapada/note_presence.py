@@ -39,9 +39,9 @@ from pathlib import Path
 
 import librosa
 import numpy as np
-from scipy.ndimage import maximum_filter1d, percentile_filter
 
 from zapada.note_choices import DISCARDED_LEVEL, MAX_LEVEL, MIN_LEVEL, PresenceScores
+import itertools
 
 # Análisis: mono a 22,05 kHz, cuadros de 512 muestras (23 ms), espectro de 4096 (5,4 Hz por bin).
 SPECTRUM_RATE = 22050
@@ -116,16 +116,6 @@ class NoteSpectrum:
     band_power: float
 
 
-@dataclass(frozen=True)
-class PresenceResult:
-    """Las notas que quedan y cuántas se descartaron: fuera de los tramos activos, por sangrado y por ruido."""
-
-    notes: list[dict]
-    dropped_silent: int
-    dropped_bleed: int
-    dropped_noise: int
-
-
 def levels_from_samples(mono: np.ndarray) -> np.ndarray:
     """RMS en dBFS por cuadro de HOP muestras; el último cuadro incompleto no cuenta."""
     count = len(mono) // HOP
@@ -161,6 +151,9 @@ def frames_for(seconds: float) -> int:
 
 def frame_thresholds(levels: np.ndarray) -> np.ndarray:
     """El umbral de apertura de cada cuadro (ver el docstring del módulo, prueba 1)."""
+    # scipy.ndimage tarda unos 190 ms en importarse y la app solo lo necesita al analizar una pista, no al arrancar.
+    from scipy.ndimage import maximum_filter1d, percentile_filter
+
     floor = percentile_filter(levels, FLOOR_PERCENTILE, size=frames_for(FLOOR_WINDOW_SECONDS), mode="nearest")
     peak = maximum_filter1d(levels, size=frames_for(PEAK_WINDOW_SECONDS), mode="nearest")
     floor_term = np.minimum(floor + FLOOR_MARGIN_DB, peak - FLOOR_CAP_DB)
@@ -189,14 +182,14 @@ def find_active_frames(levels: np.ndarray, mix_levels: np.ndarray | None = None,
 def frame_spans(mask: np.ndarray) -> list[tuple[int, int]]:
     """Los tramos de cuadros en True, como (primero, uno después del último)."""
     edges = np.diff(np.concatenate(([0], mask.astype(np.int8), [0])))
-    return list(zip(np.flatnonzero(edges == 1).tolist(), np.flatnonzero(edges == -1).tolist()))
+    return list(zip(np.flatnonzero(edges == 1).tolist(), np.flatnonzero(edges == -1).tolist(), strict=False))
 
 
 def close_gaps(mask: np.ndarray, max_gap_frames: int) -> np.ndarray:
     """Llena los huecos de hasta max_gap_frames cuadros entre dos tramos activos."""
     result = mask.copy()
     spans = frame_spans(mask)
-    for (_, previous_end), (next_start, _) in zip(spans, spans[1:]):
+    for (_, previous_end), (next_start, _) in itertools.pairwise(spans):
         if next_start - previous_end <= max_gap_frames:
             result[previous_end:next_start] = True
     return result
@@ -345,27 +338,8 @@ def score_notes(notes: list[dict], track: TrackAudio, mix_levels: np.ndarray | N
     ficha (track_notes.transcription_family), para el tramo mínimo."""
     silent = silent_levels(notes, track, mix_levels, family)
     scores = []
-    for note, silent_score in zip(notes, silent):
+    for note, silent_score in zip(notes, silent, strict=True):
         spectrum = note_spectrum(note, track)
         scores.append(PresenceScores(silent_score, bleed_level(note, spectrum, source, bleed_below_db),
                                      noise_level(spectrum)))
     return scores
-
-
-def gate_notes(notes: list[dict], track: TrackAudio, mix_levels: np.ndarray | None = None,
-               source: TrackAudio | None = None, bleed_below_db: float = BLEED_BELOW_DB,
-               family: str = "", strictness: int = 0) -> PresenceResult:
-    """Las notas que pasan las 3 pruebas en un nivel de exigencia (0, el corte medido) y cuántas no, por prueba."""
-    scores = score_notes(notes, track, mix_levels, source, bleed_below_db, family)
-    kept, silent, bleed, noise = [], 0, 0, 0
-    for note, score in zip(notes, scores):
-        reason = score.failed_check(strictness)
-        if reason is None:
-            kept.append(note)
-        elif reason == "silent":
-            silent += 1
-        elif reason == "bleed":
-            bleed += 1
-        else:
-            noise += 1
-    return PresenceResult(kept, silent, bleed, noise)

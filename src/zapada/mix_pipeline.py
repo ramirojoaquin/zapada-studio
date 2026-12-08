@@ -221,9 +221,6 @@ class MixPipeline:
     def set_speed(self, speed: float) -> None:
         self.set_audio(speed, self.pitch_semitones, self.is_coupled)
 
-    def set_pitch(self, semitones: int) -> None:
-        self.set_audio(self.user_speed, semitones, self.is_coupled)
-
     def set_loop(self, start_frame: int | None, end_frame: int | None) -> None:
         """Loop A-B en muestras de la obra (None lo quita). Como en mpv, vuelve a A solo si la reproducción está antes
         de B; si la entrada ya pasó B (lo que está dentro del estirador), vuelve a A desde ya."""

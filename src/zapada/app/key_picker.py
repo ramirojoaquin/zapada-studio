@@ -171,7 +171,7 @@ class KeyPopup(QFrame):
         self._rows: list[list[QPushButton]] = [[self.none_button]]
         if self.use_button is not None:
             self._rows.append([self.use_button])
-        for row, (major, minor) in enumerate(zip(MAJOR_KEYS, MINOR_KEYS), start=1):
+        for row, (major, minor) in enumerate(zip(MAJOR_KEYS, MINOR_KEYS, strict=False), start=1):
             signature = build_muted_label()
             signature.setText(describe_signature(major))
             signature.setContentsMargins(8, 0, 0, 0)

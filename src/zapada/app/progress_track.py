@@ -267,7 +267,7 @@ class StatusGlyph(AnimatedWidget):
         painter.setPen(pen)
         if self.fraction is None:
             angle = (time.monotonic() % SPIN_SECONDS) / SPIN_SECONDS * 360
-            painter.drawArc(ring, int((90 - angle) * 16), int(-100 * 16))
+            painter.drawArc(ring, int((90 - angle) * 16), -100 * 16)
         else:
             span = max(0.02, self.fraction) * 360
             painter.drawArc(ring, 90 * 16, int(-span * 16))

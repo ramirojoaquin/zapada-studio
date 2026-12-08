@@ -8,6 +8,7 @@ from fractions import Fraction
 from statistics import median
 
 from zapada.errors import CodedError
+import itertools
 
 MIN_DURATION = Fraction(1, 4)  # una semicorchea, en negras
 DUPLE_DIVISIONS = 4
@@ -77,7 +78,7 @@ def quantize_notes(notes: list[dict], beats: list[float]) -> list[QuantizedNote]
     divisions_by_beat = {beat: choose_beat_divisions(values) for beat, values in fractions_by_beat.items()}
 
     quantized = []
-    for note, onset_position in zip(notes, onset_positions):
+    for note, onset_position in zip(notes, onset_positions, strict=True):
         divisions = divisions_by_beat[int(onset_position // 1)]
         start = quantize_position(onset_position, divisions)
         end_position = beat_position(note["end"], beats)
@@ -156,7 +157,7 @@ def is_writable(start: Fraction, end: Fraction) -> bool:
     if end <= start:
         return False
     cuts = [start] + [Fraction(beat) for beat in range(math.floor(start) + 1, math.ceil(end))] + [end]
-    for piece_start, piece_end in zip(cuts, cuts[1:]):
+    for piece_start, piece_end in itertools.pairwise(cuts):
         grids = {_grid_of(piece_start), _grid_of(piece_end)} - {None}
         if len(grids) > 1 or (piece_end - piece_start).denominator not in NOTATABLE_DENOMINATORS:
             return False

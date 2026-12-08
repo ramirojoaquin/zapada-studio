@@ -7,7 +7,6 @@ import pytest
 
 from mix_work import make_mix_work, write_tone
 from test_mix_player import FakeQueue, start_thread_host
-from zapada import work
 from zapada.app.player import ListeningMode, PlayerController, create_mpv
 from zapada.app.track_mixer import TrackMixer
 from zapada.mix_state import part_term
@@ -18,7 +17,7 @@ SECONDS = 6.0
 
 @pytest.fixture
 def midi_player(tmp_path, monkeypatch, qtbot):
-    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     paths = make_mix_work(tmp_path / "obra", seconds=SECONDS, work_id=WORK_ID, with_video=True)
     renders = {"bass": paths.midi_dir / "renders" / "bass.midi.wav"}
     renders["bass"].parent.mkdir(parents=True)

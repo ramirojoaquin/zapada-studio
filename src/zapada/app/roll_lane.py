@@ -266,7 +266,7 @@ class RollLane:
                 self._add_snapped(batch, np.array([[left, top, width, row_height]]),
                                   premultiplied(self._tone(int(line))), gutter, ratio)
         if row_height >= MIN_LABEL_ROW:
-            for pitch, top in zip(pitches, tops):
+            for pitch, top in zip(pitches, tops, strict=False):
                 if pitch % 12 == 0:
                     self._labels.add_text(batch, f"C{pitch // 12 - 1}", left + width - 22.0, top + row_height - 1.0,
                                           theme.KEY_LABEL, ratio)

@@ -5,9 +5,10 @@ import os
 import subprocess
 from pathlib import Path
 
+from zapada import locations
 from zapada.errors import CodedError
 
-DEFAULT_MUSESCORE = Path("~/.local/bin/MuseScore4.AppImage")
+MUSESCORE_PROGRAM = "MuseScore4.AppImage"
 ENGRAVE_TIMEOUT_SECONDS = 900
 LOG_ERROR_MARKERS = ("failed load notation", "failed convert")
 
@@ -18,7 +19,7 @@ def engrave_pdf(musicxml_path: Path, pdf_path: Path) -> None:
 
 def run_musescore(source_path: Path, target_path: Path) -> None:
     """MuseScore elige el formato de salida por la extensión de `target_path` (pdf, musicxml, mxl...)."""
-    musescore = Path(os.environ.get("MUSESCORE_BIN", DEFAULT_MUSESCORE))
+    musescore = Path(os.environ.get("MUSESCORE_BIN") or locations.bin_dir() / MUSESCORE_PROGRAM)
     if not musescore.is_file():
         raise CodedError("musescore-missing", path=str(musescore))
     target_path.parent.mkdir(parents=True, exist_ok=True)

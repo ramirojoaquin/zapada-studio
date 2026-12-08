@@ -56,7 +56,7 @@ class Resource(Enum):
 
 @dataclass(frozen=True)
 class Stage:
-    """Un paso del pipeline; su id es el comando de run.sh. `needs_only_audio`: de `fetch` solo necesita audio.wav
+    """Un paso del pipeline; su id es el comando del CLI (zapada-studio). `needs_only_audio`: de `fetch` solo necesita audio.wav
     (el hito AUDIO_MILESTONE), no la obra completa, así que puede arrancar mientras fetch sigue con el video."""
 
     id: str
@@ -526,7 +526,7 @@ def local_source(document: dict) -> Path | None:
 
 
 def stage_arguments(stage: str, paths: WorkPaths, document: dict, is_redo: bool) -> list[str]:
-    """Argumentos de run.sh para correr un paso de la obra. import-score necesita el archivo de la partitura y lo arma la app."""
+    """Argumentos del CLI para correr un paso de la obra. import-score necesita el archivo de la partitura y lo arma la app."""
     if stage == "fetch":
         source = local_source(document)
         arguments = ["fetch", str(source) if source else str(document["source_url"]), str(paths.root),

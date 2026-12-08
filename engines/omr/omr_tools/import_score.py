@@ -10,7 +10,6 @@ El avance sale por el protocolo de zapada.progress. MuseScore no informa avance 
 from __future__ import annotations
 
 import argparse
-import os
 import shutil
 import sys
 import tempfile
@@ -22,6 +21,7 @@ from omr_tools.engrave import engrave_pdf, run_musescore
 from omr_tools.musicxml_repair import RepairReport, repair_musicxml
 from omr_tools.paths import resolve_omr_outputs
 from omr_tools.pdf2midi import extract_musicxml, run_audiveris, write_midi_and_notes
+from zapada import locations
 from zapada.errors import CodedError, ErrorInfo, run_cli
 from zapada.media import SCORE_NOTATION_SUFFIXES, SCORE_OPTICAL_SUFFIXES
 from zapada.progress import PlannedStep, ProgressReporter
@@ -111,7 +111,7 @@ def engrave_reporting(reporter: ProgressReporter, musicxml: Path) -> ErrorInfo |
 
 def convert_optical(score_path: Path, output_dir: Path, reporter: ProgressReporter, is_work_folder: bool) -> dict:
     outputs = resolve_omr_outputs(output_dir, OPTICAL_SOURCE, is_work_folder)
-    scratch_root = Path(os.environ.get("ZAPADA_SCRATCH", "<ruta local>"))
+    scratch_root = locations.omr_work_dir()
     scratch_root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=scratch_root, prefix="omr-") as work_name:
         with reporter.step("audiveris"):

@@ -22,8 +22,8 @@ import yaml
 from zapada import device as zapada_device
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from vendor_msst.bs_roformer import BSRoformer  # noqa: E402
-from mega_others import FADE_RATIO, PASS_SIZE, windowing_array  # noqa: E402
+from vendor_msst.bs_roformer import BSRoformer
+from mega_others import FADE_RATIO, PASS_SIZE, windowing_array
 
 MASK_PREFIX = "mask_estimators."
 
@@ -71,7 +71,7 @@ class MegaModel:
         if len(head_names) > len(self.slots):
             raise ValueError(f"una pasada tiene hasta {len(self.slots)} cabezas, no {len(head_names)}")
         state = torch.load(self.checkpoint, map_location="cpu", weights_only=True, mmap=True)
-        for slot, name in zip(self.slots, head_names):
+        for slot, name in zip(self.slots, head_names, strict=False):
             slot.load_state_dict(head_weights(state, self.head_names.index(name)))
         del state
         self.model.mask_estimators = nn.ModuleList(self.slots[:len(head_names)])
@@ -95,7 +95,7 @@ class MegaModel:
         length = mix.shape[-1]
         padded = np.pad(mix, ((0, 0), (border, border)), mode="reflect") if length > 2 * border else mix
         window = torch.from_numpy(windowing_array(chunk_size, fade_size))
-        result = torch.zeros((len(self.active_names),) + padded.shape, dtype=torch.float32)
+        result = torch.zeros((len(self.active_names), *padded.shape), dtype=torch.float32)
         # El peso de la ventana es el mismo para todas las cabezas y canales: alcanza un vector por muestra.
         counter = torch.zeros(padded.shape[-1], dtype=torch.float32)
         starts = list(range(0, padded.shape[-1], step))
@@ -118,4 +118,4 @@ class MegaModel:
         sources = result.numpy()
         if length > 2 * border:
             sources = sources[..., border:-border]
-        return dict(zip(self.active_names, sources))
+        return dict(zip(self.active_names, sources, strict=False))

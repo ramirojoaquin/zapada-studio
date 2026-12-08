@@ -134,11 +134,11 @@ def build_fretted_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarra
     shown = tuning[tab.strings] + tab.frets
     event_starts, event_first = _events_of(tab.starts)
     places = [StringPosition(int(string), int(fret), int(fret) == neck.capo)
-              for string, fret in zip(tab.strings, tab.frets)]
+              for string, fret in zip(tab.strings, tab.frets, strict=True)]
     events = [places[event_first[event]:event_first[event + 1]] for event in range(len(event_starts))]
     positions = hand_positions(events)
     hand = np.repeat(np.asarray(positions, dtype=np.int16), np.diff(event_first))
-    fingers = [finger for event, position in zip(events, positions) for finger in event_fingers(event, position)]
+    fingers = [finger for event, position in zip(events, positions, strict=True) for finger in event_fingers(event, position)]
     return _finish(tab.starts, tab.ends, shown, tab.strings, tab.frets, fingers, hand, tab.octaves, tab.dropped,
                    tab.velocities)
 
@@ -183,7 +183,7 @@ def build_bowed_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray,
     for segment in split_segments([event[-1:] for event in line], onsets, line_ends):
         tops = [int(event[0]) for event in segment]
         chosen = assign_bowed([int(fitted[position]) for position in tops], open_strings, fixed_position)
-        for top, options in zip(tops, chosen):
+        for top, options in zip(tops, chosen, strict=False):
             add(top, float(onsets[top]), float(line_ends[top]), options[0])
             below = attack_of[top][:-1][::-1]
             double_stop = find_double_stop(below[fitted[below] < fitted[top]], fitted, open_strings, options[0])
@@ -303,7 +303,7 @@ def interval_label(midi: int, chord: ChordReading | None) -> str:
     """El grado de la nota en el acorde ("R", "3", "b7"...), o vacío sin acorde."""
     if chord is None or chord.root is None:
         return ""
-    for spelled, role in zip(chord.spelled, chord.roles):
+    for spelled, role in zip(chord.spelled, chord.roles, strict=True):
         if spelled.midi % 12 == midi % 12 and role:
             return role
     return INTERVAL_LABELS[(midi - chord.root.midi) % 12]
@@ -352,7 +352,7 @@ def build_strums(notes: StringNotes, pattern_mode: str) -> StrumStrokes:
     else:
         is_down = slots % 2 == 0
     bars: dict[int, list[str]] = {}
-    for slot, down in zip(slots, is_down):
+    for slot, down in zip(slots, is_down, strict=False):
         bar = bars.setdefault(int(slot) // STRUM_SLOTS_PER_BAR, [REST] * STRUM_SLOTS_PER_BAR)
         bar[int(slot) % STRUM_SLOTS_PER_BAR] = DOWN if down else UP
     pattern = Counter(tuple(bar) for bar in bars.values()).most_common(1)[0][0]

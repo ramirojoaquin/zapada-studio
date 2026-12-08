@@ -1,8 +1,9 @@
 """Obra de banda de punta a punta: cada paso que anuncian las etapas de separación tiene su texto en el panel de
-trabajos, y una obra que pasó por la cadena real (separate-stems hasta separate-others, por ./run.sh) queda con cada
+trabajos, y una obra que pasó por la cadena real (separate-stems hasta separate-others, por `zapada-studio`) queda con cada
 etapa hecha o "no aplica" con su motivo, y la app la abre (headless).
 
 La obra real se pasa con ZAPADA_E2E_BAND_WORK (se copia a una carpeta temporal: la prueba no toca la original)."""
+import json
 import os
 import shutil
 import sys
@@ -22,7 +23,7 @@ from zapada.work import WorkPaths
 ENGINE_DIR = Path(__file__).resolve().parent.parent / "engines" / "separation"
 sys.path.insert(0, str(ENGINE_DIR))
 
-import separate  # noqa: E402
+import separate
 
 BAND_WORK = Path(os.environ.get("ZAPADA_E2E_BAND_WORK", "/nonexistent"))
 needs_band_work = pytest.mark.skipif(not (BAND_WORK / "Transcripcion" / "obra.json").is_file(),
@@ -48,7 +49,7 @@ def test_a_band_work_after_the_whole_chain_has_every_stage_settled_and_opens(qtb
         assert state.status in (StageStatus.DONE, StageStatus.NOT_APPLICABLE), stage
         assert state.status == StageStatus.DONE or state.reason, stage
     if pipeline.derive_stage_state(paths, "separate-others", MediaKind.AUDIO).status == StageStatus.DONE:
-        manifest = curation.read_curation_manifest(paths.curation_file)
+        manifest = json.loads(paths.curation_file.read_text(encoding="utf-8"))
         assert manifest["version"] == curation.CURATION_VERSION
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     view = WorkView(JobQueue(), settings)

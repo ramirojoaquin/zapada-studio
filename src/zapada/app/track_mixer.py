@@ -12,6 +12,7 @@ from multiprocessing.connection import Connection
 
 from PySide6.QtCore import QObject, Signal
 
+from zapada.app.process_replies import read_replies
 from zapada.mix_host import run_mix_process
 
 logger = logging.getLogger(__name__)
@@ -64,18 +65,9 @@ class TrackMixer(QObject):
             return False
         if self._connection is None:
             self._connection, self._finish = self._host_starter()
-            threading.Thread(target=self._read_replies, args=(self._connection,), name="respuestas-del-mezclador",
+            threading.Thread(target=read_replies, args=(self._connection, self._replied.emit), name="respuestas-del-mezclador",
                              daemon=True).start()
         return True
-
-    def _read_replies(self, connection: Connection) -> None:
-        while True:
-            try:
-                reply = connection.recv()
-            except (EOFError, OSError):
-                self._replied.emit(("ended",))
-                return
-            self._replied.emit(reply)
 
     def _on_reply(self, reply: tuple) -> None:
         name, *arguments = reply
@@ -115,9 +107,6 @@ class TrackMixer(QObject):
             self._connection.send(command)
         except (BrokenPipeError, OSError) as error:
             logger.error("No se pudo hablar con el proceso del mezclador (%s): %s", command[0], error)
-
-    def is_started(self) -> bool:
-        return self._connection is not None
 
     def shutdown(self) -> None:
         self.is_closed = True

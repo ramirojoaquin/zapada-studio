@@ -66,14 +66,6 @@ def _check_pitch(pitch: int) -> None:
         raise GeometryError(f"Altura fuera de rango (21 a 108): {pitch}")
 
 
-def white_key_index(pitch: int) -> int:
-    """Cuántas teclas blancas hay antes de la tecla blanca `pitch` (La0 es 0)."""
-    _check_pitch(pitch)
-    if is_black_key(pitch):
-        raise GeometryError(f"La altura {pitch} es una tecla negra")
-    return sum(1 for candidate in range(LOWEST_PITCH, pitch) if not is_black_key(candidate))
-
-
 def unit_left_edge(pitch: int) -> float:
     _check_pitch(pitch)
     return UNIT_LAYOUT[pitch - LOWEST_PITCH][0]
@@ -126,7 +118,7 @@ class ManualAlignment:
             raise GeometryError("right_x debe ser mayor que left_x")
 
     @classmethod
-    def from_dict(cls, document: dict) -> "ManualAlignment":
+    def from_dict(cls, document: dict) -> ManualAlignment:
         try:
             return cls(
                 left_x=float(document["left_x"]), right_x=float(document["right_x"]),
@@ -150,10 +142,10 @@ class ManualAlignment:
         scale = (self.right_x - self.left_x) / (unit_right_edge(self.right_pitch) - unit_left)
         return self.left_x - unit_left * scale, scale
 
-    def with_left(self, left_x: float) -> "ManualAlignment":
+    def with_left(self, left_x: float) -> ManualAlignment:
         return ManualAlignment(left_x, self.right_x, self.left_pitch, self.right_pitch)
 
-    def with_right(self, right_x: float) -> "ManualAlignment":
+    def with_right(self, right_x: float) -> ManualAlignment:
         return ManualAlignment(self.left_x, right_x, self.left_pitch, self.right_pitch)
 
 
@@ -182,11 +174,11 @@ class KeyGeometry:
         return KeyRect(left, right - left, is_black)
 
     @classmethod
-    def full(cls, width: float) -> "KeyGeometry":
+    def full(cls, width: float) -> KeyGeometry:
         return cls(width, 0.0, width / WHITE_KEY_COUNT, "full")
 
     @classmethod
-    def manual(cls, width: float, alignment: ManualAlignment, video_rect: VideoRect) -> "KeyGeometry":
+    def manual(cls, width: float, alignment: ManualAlignment, video_rect: VideoRect) -> KeyGeometry:
         origin, scale = alignment.unit_origin()
         return cls(width, video_rect.x + origin * video_rect.width, scale * video_rect.width, "manual")
 

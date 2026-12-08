@@ -81,7 +81,7 @@ def run_audiveris(score_path: Path, work_dir: Path, reporter: ProgressReporter) 
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                           errors="replace") as process:
         for line in process.stdout:
-            tail = (tail + [line.rstrip()])[-LOG_TAIL_LINES:]
+            tail = ([*tail, line.rstrip()])[-LOG_TAIL_LINES:]
             if progress.read_line(line):
                 reporter.update("audiveris", progress.sheets_done, progress.sheet_count, "sheets")
     exported = sorted(work_dir.glob("*.mxl"))

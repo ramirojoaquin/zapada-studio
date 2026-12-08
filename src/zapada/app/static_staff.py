@@ -250,7 +250,7 @@ class StaticStaff(QWidget):
         target = self.staff_rect()
         scale = target.height() / drawing.height
         hands = dict(self._chord.sounding + self._chord.held)
-        roles = dict(zip((note.midi for note in reading.spelled), reading.roles))
+        roles = dict(zip((note.midi for note in reading.spelled), reading.roles, strict=True))
         names = {note.midi: note.name() for note in reading.spelled}
         right_edge = target.left() + max(x + drawing.head_width for x, _y in drawing.heads.values()) * scale
         labels = [NoteLabel(target.top() + y * scale, names[midi], roles.get(midi, ""),
@@ -290,7 +290,7 @@ class StaticStaff(QWidget):
         bend_x = start_x + GUIDE_BEND * (end_x - start_x)
         name_metrics = QFontMetricsF(self._name_font)
         role_metrics = QFontMetricsF(self._role_font)
-        for label, label_y in zip(labels, positions):
+        for label, label_y in zip(labels, positions, strict=False):
             guide = QPainterPath(QPointF(start_x, label.head_y))
             guide.lineTo(bend_x, label.head_y)
             guide.lineTo(end_x, label_y)

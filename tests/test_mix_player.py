@@ -1,6 +1,7 @@
 """Mezclador conectado al reproductor, con mpv headless (ao=null) y el mezclador en un hilo con la salida nula:
 "Todo" suena por mpv, cualquier otra mezcla por el motor propio con un solo R3, sincronía tras saltos, proxy de
 Optimizar e invalidación, y estado guardado por obra."""
+import io
 import json
 import logging
 import multiprocessing
@@ -63,7 +64,7 @@ class FakeQueue(QObject):
 
 @pytest.fixture
 def mix_player(tmp_path, monkeypatch, qtbot):
-    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     paths = make_mix_work(tmp_path / "obra", seconds=8.0, work_id=WORK_ID, with_video=True)
     controller = PlayerController(create_mpv(headless=True), track_mixer=TrackMixer(host_starter=start_thread_host))
     queue = FakeQueue()
@@ -228,7 +229,7 @@ def test_optimize_renders_plays_the_proxy_and_is_invalidated_by_a_change(mix_pla
     assert job.stage == "mix-proxy" and job.arguments[0] == "mix-proxy"
     output = work.mix_proxy_path(paths.root, WORK_ID, controller.current_proxy_key())
     assert job.arguments[job.arguments.index("--output") + 1] == str(output)
-    reporter = ProgressReporter(open(os.devnull, "w"))
+    reporter = ProgressReporter(io.StringIO())
     reporter.start("render-mix")
     render_proxy(paths.root, output, 0.8, 0, False, {"vocals": 0.3, "bass": 1.0, "guitar": 1.0}, reporter)
     job.status, job.is_active = JobStatus.DONE, False
@@ -309,7 +310,6 @@ def test_the_real_mixer_process_starts_loads_and_shuts_down(tmp_path, qtbot):
         mixer.send("load", stem_paths, 44100, {"vocals": 1.0}, (1.0, 0, False))
     assert loaded.args[0] == pytest.approx(2.0)
     mixer.shutdown()
-    assert not mixer.is_started()
 
 
 class KillableHosts:
@@ -339,7 +339,7 @@ class KillableHosts:
 
 @pytest.fixture
 def killable_player(tmp_path, monkeypatch, qtbot):
-    monkeypatch.setattr(work, "PROXY_ROOT", tmp_path / "proxies")
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     paths = make_mix_work(tmp_path / "obra", seconds=8.0, work_id=WORK_ID, with_video=True)
     hosts = KillableHosts()
     controller = PlayerController(create_mpv(headless=True), track_mixer=TrackMixer(host_starter=hosts))

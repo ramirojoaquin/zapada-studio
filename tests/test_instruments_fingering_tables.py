@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from zapada.instruments.catalog import DATA_DIRECTORY, load_catalog, load_fingering_table
-from zapada.instruments.families import play_events
+from zapada.instruments.families import ALGORITHM_BY_FAMILY
 from zapada.instruments.model import InstrumentDataError
 from zapada.instruments.notes import format_note, parse_note
 from zapada.instruments.woodwind import woodwind_fingerings
@@ -202,8 +202,8 @@ def test_clarinete_en_sib_busca_la_nota_escrita_un_tono_arriba():
 
 def test_el_despachador_de_maderas_devuelve_la_digitacion_de_la_nota_ajustada():
     tenor = CATALOG.get("tenor-sax")
-    ((note,),) = play_events(tenor, [[parse_note("C3")]])
-    sounding, written, fit, fingerings = note
+    ((note,),) = ALGORITHM_BY_FAMILY[tenor.family](tenor, [[parse_note("C3")]])
+    sounding, written, _fit, fingerings = note
     assert (sounding, written) == (parse_note("C3"), parse_note("D4"))
     assert fingerings[0].keys == {"lh1", "lh2", "lh3", "rh1", "rh2", "rh3"}
 

@@ -99,7 +99,7 @@ def main(arguments: list[str]) -> int:
     np.savez_compressed(options.output / "basic_pitch.npz", **model_output)
     levels = frame_levels(audio, AUDIO_SAMPLE_RATE / ANNOTATIONS_FPS, note.shape[0])
     active = (levels > levels.max() - ACTIVE_BELOW_PEAK_DB) & (note.max(axis=1) >= PEAK_THRESHOLD)
-    audio_voices = np.array([frame_voices(frame) if is_active else 0 for frame, is_active in zip(note, active)])
+    audio_voices = np.array([frame_voices(frame) if is_active else 0 for frame, is_active in zip(note, active, strict=False)])
 
     note_voices = count_note_voices(notes, duration)
     note_curve = measure_per_second(note_voices, 1 / GRID_SECONDS, seconds)

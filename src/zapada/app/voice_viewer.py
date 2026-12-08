@@ -35,7 +35,7 @@ from zapada.app.keyboard import pitch_name
 from zapada.app.lyrics_timeline import LyricLine, TimedSyllable
 from zapada.app.roll_lane import FALLING, RollLane, build_roll_lane_notes, line_shades
 from zapada.app.scrolling_scene import ScrollingCanvas, ScrollingScene
-from zapada.app.viewer_engine import OffscreenSurface
+from zapada.app.viewer_engine import OffscreenSurface, RollLaneScene
 from zapada.errors import CodedError
 from zapada.instruments.model import Instrument
 
@@ -162,7 +162,7 @@ def flatten_syllables(lines: list[LyricLine]) -> list[TimedSyllable]:
     return sorted((syllable for line in lines for syllable in line.syllables), key=lambda syllable: syllable.start)
 
 
-class VoiceScene(ScrollingScene):
+class VoiceScene(ScrollingScene, RollLaneScene):
     """Grilla de altura con las barras, la curva y la letra que pasan por el cabezal. No es un widget."""
 
     label_column_width = LABEL_COLUMN_WIDTH
@@ -192,14 +192,6 @@ class VoiceScene(ScrollingScene):
         self.voice_notes = voice_notes
         self.curve = curve
         self._refresh_roll()
-        self.update()
-
-    def set_notes_mode(self, mode: str) -> None:
-        """"" es la grilla de la voz; Scroll o Falling, el pianoroll de los demás visores con un tono por línea
-        (VIS-28). En Falling las notas caen sobre un teclado de abajo y la letra queda en el karaoke."""
-        self.notes_mode = mode
-        if mode:
-            self.roll_lane.set_mode(mode)
         self.update()
 
     def _refresh_roll(self) -> None:

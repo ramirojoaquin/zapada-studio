@@ -13,11 +13,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr
 
 pytest.importorskip("verovio")
 
-from omr_tools.paths import resolve_omr_outputs  # noqa: E402
-from omr_tools.pdf2midi import write_midi_and_notes  # noqa: E402
-from zapada.app.clock import PlaybackClock  # noqa: E402
-from zapada.app.score_timing import ScoreTiming, strip_repeat_suffix  # noqa: E402
-from zapada.app.score_view import ScoreSources, ScoreView, build_clock  # noqa: E402
+from omr_tools.paths import resolve_omr_outputs
+from omr_tools.pdf2midi import write_midi_and_notes
+from zapada.app.clock import PlaybackClock
+from zapada.app.score_timing import ScoreTiming, strip_repeat_suffix
+from zapada.app.score_view import ScoreSources, ScoreView, build_clock
 
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"
 

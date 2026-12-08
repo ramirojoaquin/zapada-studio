@@ -1,20 +1,18 @@
 """Pesos de los modelos de separación: manifiesto, descarga del origen en el primer uso y verificación (OSS-06).
 
 La fuente única es `separation_models.json` (modelos, archivos, URL de origen, sha256, tamaño, licencia). Los pesos no
-viajan con el repositorio: la primera separación los baja a la carpeta de modelos (caché XDG, o la que fije
+viajan con el repositorio: la primera separación los baja a la carpeta de modelos (la carpeta `models` de los datos de la app, o la que fije
 `ZAPADA_SEPARATOR_MODELS`), a un `.part` que solo se renombra si el sha256 coincide.
 
 Descarga: si el servidor acepta rangos se baja en trozos por varias conexiones a la vez (el estado de los trozos
 completos queda junto al `.part`, así un corte se retoma sin repetir lo hecho); si no, por una sola conexión que
 retoma desde lo bajado cuando puede. Cada trozo se reintenta con espera creciente y, si el origen falla del todo, se
-prueba la URL siguiente del archivo. Solo usa la biblioteca estándar: lo importan los motores y la app.
+prueba la URL siguiente del archivo. Solo usa la biblioteca estándar y filelock: lo importan los motores y la app.
 """
 from __future__ import annotations
 
-import fcntl
 import hashlib
 import json
-import os
 import shutil
 import threading
 import time
@@ -27,10 +25,12 @@ from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
+from filelock import FileLock
+
+from zapada import locations
 from zapada.errors import CodedError
 
 MANIFEST_PATH = Path(__file__).with_name("separation_models.json")
-MODELS_DIRECTORY_VARIABLE = "ZAPADA_SEPARATOR_MODELS"
 LOCK_NAME = ".download.lock"
 BLOCK_BYTES = 1 << 20
 CHUNK_BYTES = 16 << 20
@@ -92,12 +92,8 @@ def model_files(*model_ids: str) -> list[ModelFile]:
 
 
 def models_directory() -> Path:
-    """Carpeta de los pesos: `ZAPADA_SEPARATOR_MODELS` si está, o `<caché XDG>/zapada/models`."""
-    override = os.environ.get(MODELS_DIRECTORY_VARIABLE)
-    if override:
-        return Path(override)
-    cache_home = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
-    return Path(cache_home) / "zapada" / "models"
+    """Carpeta de los pesos: la ubicación `models` de zapada.locations."""
+    return locations.models_dir()
 
 
 def file_sha256(path: Path) -> str:
@@ -201,8 +197,9 @@ def _write_state(partial: Path, size: int, completed: set[int]) -> None:
     temporary.replace(_state_path(partial))
 
 
-def _download_chunk(url: str, descriptor: int, start: int, end: int, progress: _Progress) -> None:
-    """Baja los bytes [start, end] y los escribe en su lugar; un reintento descuenta lo que ya había contado."""
+def _download_chunk(url: str, partial: Path, start: int, end: int, progress: _Progress) -> None:
+    """Baja los bytes [start, end] y los escribe en su lugar (cada trozo abre su propio archivo: os.pwrite no existe en
+    Windows); un reintento descuenta lo que ya había contado."""
     counted = 0
 
     def fetch() -> None:
@@ -211,11 +208,12 @@ def _download_chunk(url: str, descriptor: int, start: int, end: int, progress: _
             progress.add(-counted)
             counted = 0
         position = start
-        with _open(url, (start, end)) as response:
+        with _open(url, (start, end)) as response, partial.open("r+b") as target:
             if response.status != 206:
                 raise urllib.error.URLError(f"el servidor no respondió el rango {start}-{end}")
+            target.seek(start)
             for block in iter(lambda: response.read(BLOCK_BYTES), b""):
-                os.pwrite(descriptor, block, position)
+                target.write(block)
                 position += len(block)
                 counted += len(block)
                 progress.add(len(block))
@@ -233,29 +231,26 @@ def _download_parallel(url: str, partial: Path, size: int, progress_callback: Pr
     done = sum(end - start + 1 for index, start, end in chunks if index in completed)
     progress = _Progress(progress_callback, size, done)
     progress_callback(done, size)
-    descriptor = os.open(partial, os.O_RDWR | os.O_CREAT)
     state_lock = threading.Lock()
+    with partial.open("ab") as created:
+        created.truncate(size)
+
+    def run(chunk: tuple[int, int, int]) -> None:
+        index, start, end = chunk
+        _download_chunk(url, partial, start, end, progress)
+        with state_lock:
+            completed.add(index)
+            _write_state(partial, size, completed)
+
+    pending = [chunk for chunk in chunks if chunk[0] not in completed]
+    pool = ThreadPoolExecutor(max_workers=max(1, connections))
     try:
-        os.ftruncate(descriptor, size)
-
-        def run(chunk: tuple[int, int, int]) -> None:
-            index, start, end = chunk
-            _download_chunk(url, descriptor, start, end, progress)
-            with state_lock:
-                completed.add(index)
-                _write_state(partial, size, completed)
-
-        pending = [chunk for chunk in chunks if chunk[0] not in completed]
-        pool = ThreadPoolExecutor(max_workers=max(1, connections))
-        try:
-            for future in [pool.submit(run, chunk) for chunk in pending]:
-                future.result()
-        except BaseException:
-            pool.shutdown(wait=True, cancel_futures=True)
-            raise
-        pool.shutdown()
-    finally:
-        os.close(descriptor)
+        for future in [pool.submit(run, chunk) for chunk in pending]:
+            future.result()
+    except BaseException:
+        pool.shutdown(wait=True, cancel_futures=True)
+        raise
+    pool.shutdown()
 
 
 def _download_sequential(url: str, partial: Path, size: int, is_resumable: bool,
@@ -324,12 +319,8 @@ def download_model_file(model_file: ModelFile, directory: Path, on_bytes: Progre
 def _directory_lock(directory: Path) -> Iterator[None]:
     """Un solo proceso baja a la vez a una carpeta: el segundo espera y después encuentra los archivos listos."""
     directory.mkdir(parents=True, exist_ok=True)
-    with (directory / LOCK_NAME).open("w") as lock_file:
-        fcntl.flock(lock_file, fcntl.LOCK_EX)
-        try:
-            yield
-        finally:
-            fcntl.flock(lock_file, fcntl.LOCK_UN)
+    with FileLock(directory / LOCK_NAME):
+        yield
 
 
 def missing_model_files(directory: Path, files: list[ModelFile]) -> list[ModelFile]:

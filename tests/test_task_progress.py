@@ -11,7 +11,6 @@ from zapada.app.import_session import ImportSession, NewWorkRequest
 from zapada.app.jobs import JobQueue, JobStatus, StepStatus
 from zapada.modes import MODE_PIANO_SOLO
 from zapada.errors import ErrorInfo
-from zapada.app.library_view import NewWorkDialog
 from zapada.app.main_window import MainWindow
 from zapada.app.pipeline_runner import PipelineRunner
 from zapada.app.settings import AppSettings

@@ -6,7 +6,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QPointF, QSize, QStandardPaths, Qt
+from PySide6.QtCore import QPointF, QSize, Qt
+from zapada import locations
 from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen, QPolygonF
 
 ARROW_SIZE = 10
@@ -61,8 +62,7 @@ def _paint_dot(color: QColor) -> Callable[[QPainter, float], None]:
 
 
 def _cache_folder(name: str) -> Path:
-    base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.CacheLocation)
-    folder = Path(base or Path.home() / ".cache" / "zapada") / name
+    folder = locations.resolve(locations.CACHE) / "theme" / name
     folder.mkdir(parents=True, exist_ok=True)
     return folder
 

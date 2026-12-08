@@ -13,7 +13,7 @@ un visor y `render_stage_frame` la del escenario (1 o 2 visores apilados con la 
 """
 from __future__ import annotations
 
-from typing import Protocol
+from typing import Any, Protocol
 
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt
@@ -79,7 +79,7 @@ class QuadPainter:
                 if mode < MODE_MASK - 0.5:
                     self._paint_shape(painter, row)
                 elif mode < MODE_IMAGE - 0.5:
-                    self._paint_mask(painter, row, key, images[key], int(round(mode - MODE_MASK)))
+                    self._paint_mask(painter, row, key, images[key], round(mode - MODE_MASK))
                 else:
                     self._paint_image(painter, row, key, images[key], mode > MODE_IMAGE_TRANSPOSED - 0.5)
         painter.restore()
@@ -173,6 +173,21 @@ class OffscreenImages:
         self.images.pop(key, None)
 
 
+class RollLaneScene:
+    """Lo común de las escenas que pueden mostrar sus notas en el rollo de `roll_lane.RollLane` (VIS-28): "" es el carril
+    propio del visor (grilla, tablatura, notas o pianoroll de 88 teclas con sus capas) y Scroll o Falling, el rollo de
+    los demás visores. La escena crea `roll_lane` y `notes_mode` y usa update() de la superficie que la dibuja."""
+
+    roll_lane: Any
+    notes_mode: str
+
+    def set_notes_mode(self, mode: str) -> None:
+        self.notes_mode = mode
+        if mode:
+            self.roll_lane.set_mode(mode)
+        self.update()
+
+
 class OffscreenSurface:
     """Superficie de una escena fuera de pantalla: el tamaño y la densidad del cuadro que se pide y un reloj propio
     detenido en el tiempo del cuadro. Imita la parte de QWidget que usan las escenas."""
@@ -238,7 +253,7 @@ class StackedFrame:
         self.weights = weights
 
     def paint_frame(self, painter: QPainter, rect: QRectF, seconds: float) -> None:
-        for frame, part in zip(self.frames, stacked_rects(rect, self.weights)):
+        for frame, part in zip(self.frames, stacked_rects(rect, self.weights), strict=False):
             if part.height() >= 1:
                 frame.paint_frame(painter, part, seconds)
 
@@ -257,7 +272,7 @@ class SideBySideFrame:
         total = float(sum(self.weights))
         left = rect.left()
         accumulated = 0.0
-        for frame, weight in zip(self.frames, self.weights):
+        for frame, weight in zip(self.frames, self.weights, strict=False):
             accumulated += weight
             right = rect.left() + round(rect.width() * accumulated / total)
             if right - left >= 1:
@@ -295,8 +310,3 @@ def render_frame(frame: ViewerFrame, width: int, height: int, seconds: float, ra
     painter.end()
     return image
 
-
-def render_stage_frame(frames: list[ViewerFrame], weights: list[float], width: int, height: int, seconds: float,
-                       ratio: float = 1.0, background: QColor | None = None) -> QImage:
-    """El cuadro del escenario: los visores (1 o 2) apilados con la proporción del divisor (`split_sizes`)."""
-    return render_frame(StackedFrame(frames, weights), width, height, seconds, ratio, background)

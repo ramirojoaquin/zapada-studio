@@ -1,16 +1,23 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
 [project]
 name = "zapada-studio"
 version = "0.1.0"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 authors = [{ name = "Ramiro Gómez Massetti" }]
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.13"
 dependencies = [
+    "filelock==4.3.3",
     "librosa==1.0.1",
     "mido==1.3.3",
     "mpv==1.0.8",
     "numpy==2.5.5",
     "opencv-python-headless==5.1.0.95",
+    "platformdirs==4.14.9",
+    "psutil==7.2.2",
     "pyside6==6.12.0",
     "python-rtmidi>=1.5.8",
     "qtawesome==1.4.2",
@@ -19,6 +26,65 @@ dependencies = [
     "yt-dlp[default]>=2026.11.23",
 ]
 
+[project.optional-dependencies]
+# Un extra por motor, para instalar solo lo que se usa; `engines` los trae todos. Cada motor corre en su propio subproceso
+# con este mismo entorno (el torch y el CUDA se instalan una sola vez).
+transkun = [
+    "transkun==2.0.1",
+    "soundfile>=0.14.0",
+    "soxr>=1.1.0",
+]
+omr = [
+    "music21==10.5.2",
+    "beat-this==1.1.0",
+    "soundfile>=0.14.0",
+]
+pitch = [
+    "basic-pitch==0.4.0",
+    "onnxruntime==1.32.0",
+    "swift-f0==0.3.0",
+    # resampy (que usa Basic Pitch para remuestrear) importa pkg_resources, que la 84 de setuptools ya no trae.
+    "setuptools==80.9.0",
+]
+yourmt3 = [
+    "pytorch-lightning>=2.6.6",
+    "transformers",
+    "einops>=0.8.2",
+    "packaging>=26.4",
+    "soundfile>=0.14.0",
+]
+separation = [
+    "audio-separator==0.49.1",
+    # audio-separator lo importa (spec_utils) y no lo declara.
+    "audioread",
+    "einops>=0.8.2",
+    "beartype",
+    "rotary-embedding-torch",
+    "PoPE-pytorch",
+    "pyyaml",
+    # CLAP (etiquetado de instrumentos)
+    "transformers",
+]
+lyrics = [
+    "whisperx==3.8.6",
+    # nltk 3.10 se niega a leer los datos de punkt de una carpeta con permiso de escritura para el grupo (umask 002), que es
+    # donde whisperx los busca para partir la letra en frases; la 3.9 los lee igual.
+    "nltk>=3.9.1,<3.10",
+]
+engines = [
+    "zapada-studio[transkun,omr,pitch,yourmt3,separation,lyrics]",
+]
+# Qué PyTorch: `cuda` el de CUDA 12.6 (Linux y Windows con GPU NVIDIA; comparte cuBLAS y cuDNN con CTranslate2 de
+# faster-whisper), `cpu` el de CPU (sin GPU NVIDIA). En macOS ninguno: el de PyPI usa MPS en Apple Silicon.
+cuda = ["torch>=2.14,<2.15", "torchaudio", "torchvision"]
+cpu = ["torch>=2.14,<2.15", "torchaudio", "torchvision"]
+
+[project.scripts]
+zapada-studio = "zapada.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/zapada"]
+
 [dependency-groups]
 bench = [
     "mir-eval==0.8.2",
@@ -26,8 +92,100 @@ bench = [
 dev = [
     "pytest>=9.2.0",
     "pytest-qt==4.5.0",
+    "ruff>=0.15",
 ]
 
 [tool.pytest.ini_options]
+markers = [
+    "needs_media: necesita GPU, mpv, modelos o herramientas instaladas aparte (se omite en CI)",
+]
 # pytest borra el tmp_path de cada prueba que pasa: las pruebas del mezclador generan obras de ~100 MB cada una.
 tmp_path_retention_policy = "failed"
+
+[tool.ruff]
+extend-exclude = ["engines/*/vendor_*"]
+
+[tool.ruff.lint]
+select = ["F", "E9", "B", "UP", "SIM", "PERF", "RUF"]
+ignore = [
+    # Los textos de interfaz llevan comillas tipográficas, × y flechas a propósito.
+    "RUF001", "RUF002", "RUF003",
+]
+
+[tool.ruff.lint.flake8-bugbear]
+# Los Qt rowCount(parent=QModelIndex()) y el estilo del karaoke (dataclass congelada) son valores inmutables.
+extend-immutable-calls = ["PySide6.QtCore.QModelIndex", "zapada.app.karaoke_style.KaraokeStyle"]
+
+[tool.ruff.lint.per-file-ignores]
+# Las fixtures de pytest se importan de otro módulo y se piden por nombre; las clases dobles de prueba guardan estado
+# de clase a propósito; los lambdas de espera corren dentro de la misma vuelta del bucle.
+"tests/**" = ["F811", "RUF012", "B023"]
+
+[tool.uv]
+# Sin esto uv instala las dependencias sin bytecode y, con PYTHONDONTWRITEBYTECODE, nunca se genera: importar numpy,
+# scipy y Qt tarda 3 veces más y la app arranca 0,4 s más lenta.
+compile-bytecode = true
+environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+]
+conflicts = [[{ extra = "cpu" }, { extra = "cuda" }]]
+override-dependencies = [
+    # whisperx fija torchcodec<0.8; con el PyTorch 2.14 hace falta el 0.8 en adelante (ver dependency-metadata).
+    "torchcodec>=0.8",
+    # Basic Pitch 0.4.0 pide TensorFlow en Linux, pero trae el mismo modelo en ONNX: se usa ONNX Runtime (CPU).
+    "tensorflow; sys_platform == 'never'",
+    "tensorflow-macos; sys_platform == 'never'",
+    "coremltools; sys_platform == 'never'",
+    # YourMT3 pedía numpy 1.26 y transformers 4.45; el vendorizado anda con numpy 2 y transformers 4.57.
+    "numpy==2.5.5",
+    "transformers>=4.57,<4.58",
+]
+
+# whisperx 3.8.6 fija torch~=2.8, torchaudio~=2.8 y torchvision~=0.23. Un override de torch no recibe el índice de PyTorch
+# (uv lo toma de PyPI), así que se publica su metadata con esos topes relajados: es la misma lista que declara en PyPI.
+[[tool.uv.dependency-metadata]]
+name = "whisperx"
+version = "3.8.6"
+requires-python = ">=3.10,<3.14"
+requires-dist = [
+    "ctranslate2>=4.5.0",
+    "faster-whisper>=1.2.0",
+    "nltk>=3.9.1",
+    "numpy>=2.1.0",
+    "omegaconf>=2.3.0",
+    "pandas>=2.2.3",
+    "pyannote-audio>=4.0.0",
+    "huggingface-hub<1.0.0",
+    "torch>=2.8",
+    "torchaudio>=2.8",
+    "torchvision>=0.23",
+    "torchcodec>=0.6",
+    "transformers>=4.48.0",
+    "triton>=3.3.0; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "cuda", marker = "sys_platform != 'darwin'" },
+]
+torchaudio = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "cuda", marker = "sys_platform != 'darwin'" },
+]
+torchvision = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "cuda", marker = "sys_platform != 'darwin'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

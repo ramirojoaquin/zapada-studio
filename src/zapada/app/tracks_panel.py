@@ -531,9 +531,6 @@ class TracksPanel(QWidget):
         self.optimize_notice.setVisible(state == "invalidated")
         self._retranslate()
 
-    def optimize_state(self) -> str:
-        return self._optimize_state
-
     def _on_optimize_clicked(self) -> None:
         self.set_optimize_state("running")
         self.optimize_requested.emit()

@@ -151,7 +151,7 @@ def test_cpu_parts_run_at_the_same_time(tmp_path, monkeypatch):
 
 
 def test_a_failing_part_does_not_stop_the_others_and_fails_the_stage(tmp_path, fake_engines, monkeypatch):
-    engine, _ = fake_engines
+    _engine, _ = fake_engines
     paths = make_work(tmp_path / "obra", {"bass": AUDIBLE, "lead_vocals": AUDIBLE})
     working = tracks_transcription.transcribe_track
 

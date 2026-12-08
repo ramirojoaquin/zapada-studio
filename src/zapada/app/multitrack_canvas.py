@@ -172,7 +172,7 @@ def lane_state_text(transcription: LaneTranscription) -> str:
         return translate("Multitrack", "Queued for transcription")
     if transcription.state == LaneNotes.RUNNING:
         return translate("Multitrack", "Transcribing... {percent} %").format(
-            percent=int(round(transcription.fraction * 100)))
+            percent=round(transcription.fraction * 100))
     if transcription.state == LaneNotes.FAILED:
         return translate("Multitrack", "Could not transcribe")
     return translate("Multitrack", "No notes yet")
@@ -791,7 +791,7 @@ class MultitrackCanvas(RhiCanvas):
         lines = np.column_stack([xs, np.full(len(xs), rect.y() + inset), np.ones(len(xs)),
                                  np.full(len(xs), rect.height() - inset)])
         batch.add_shapes(lines, premultiplied(RULER_MEASURE_LINE))
-        for position, x in zip(visible.tolist(), xs.tolist()):
+        for position, x in zip(visible.tolist(), xs.tolist(), strict=False):
             if x - last_label > MIN_LABEL_SPACING:
                 number = int(self.measure_numbers[position]) if position < len(self.measure_numbers) else position + 1
                 self._text(self._bars, str(number), x + 4.0, baseline, theme.TEXT_MUTED)

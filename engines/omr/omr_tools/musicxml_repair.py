@@ -438,10 +438,10 @@ def _rewrite_without_ratio(group: TupletGroup, room: int, divisions: int) -> boo
     """Reescribe el grupo como figuras comunes: tal cual o con la última nota estirada hasta lo siguiente de la voz."""
     durations = [event.duration for event in group.events]
     for extra in (0, room):
-        planned = durations[:-1] + [durations[-1] + extra]
+        planned = [*durations[:-1], durations[-1] + extra]
         figures = [figure_for_duration(Fraction(duration, 4 * divisions)) for duration in planned]
         if all(figures) and all(element.find("type") is not None for event in group.events for element in event.elements):
-            for event, duration, figure in zip(group.events, planned, figures):
+            for event, duration, figure in zip(group.events, planned, figures, strict=False):
                 event.duration = duration
                 for element in event.elements:
                     _set_figure(element, duration, *figure)
@@ -676,7 +676,7 @@ def infer_part_tuplets(contents: list[MeasureContent], declared_meters: list[tup
     """Tresillos implícitos por compás, tomando como largo de referencia el compás declarado (el último que se leyó)."""
     explicit_seen = False
     created: list[int] = []
-    for content, meter in zip(contents, declared_meters):
+    for content, meter in zip(contents, declared_meters, strict=False):
         count = 0
         if meter is not None:
             count = infer_implicit_tuplets(content, Fraction(*meter), explicit_seen)
@@ -707,7 +707,7 @@ def read_part(part: ET.Element) -> tuple[list[MeasureContent], list[Fraction | N
 def has_overflowing_voice(contents: list[MeasureContent], declared_meters: list[tuple[int, int] | None]) -> bool:
     return any(
         meter is not None and end > Fraction(*meter) * content.divisions * 4
-        for content, meter in zip(contents, declared_meters) for end in content.voice_ends().values()
+        for content, meter in zip(contents, declared_meters, strict=False) for end in content.voice_ends().values()
     )
 
 
@@ -725,7 +725,7 @@ def repair_part(part: ET.Element) -> RepairReport:
     lengths = infer_measure_lengths(voice_ends, declared)
 
     current_meter: tuple[int, int] | None = None
-    for index, (measure, content, length) in enumerate(zip(measures, contents, lengths)):
+    for index, (measure, content, length) in enumerate(zip(measures, contents, lengths, strict=False)):
         meter = meter_for_length(length, declared_meters[index])
         if meter != current_meter:
             set_time_signature(measure, *meter)

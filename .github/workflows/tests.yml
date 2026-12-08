@@ -1,0 +1,33 @@
+name: Pruebas
+
+# Solo a pedido: la suite corre en Ubuntu, Windows y macOS sin GPU, mpv ni modelos. Un solo entorno con todos los
+# motores (`engines`): PyTorch de CPU en Ubuntu y Windows (`cpu`, sin CUDA), el de PyPI en macOS.
+on:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            extras: --extra engines --extra cpu
+          - os: windows-latest
+            extras: --extra engines --extra cpu
+          - os: macos-latest
+            extras: --extra engines
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Instalar Python 3.12 y las dependencias
+        run: uv sync --locked --python 3.12 ${{ matrix.extras }}
+      - name: Ruff
+        if: matrix.os == 'ubuntu-latest'
+        run: uv run ruff check src engines scripts tests
+      - name: Pruebas (sin las que necesitan GPU, mpv o modelos)
+        run: uv run pytest -q -m "not needs_media"

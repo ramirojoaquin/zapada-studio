@@ -1,6 +1,6 @@
 """Etapa transcribe-tracks: las notas de todas las pistas con sonido, después de toda la separación.
 
-`./run.sh transcribe-tracks <obra> [--redo]` transcribe cada parte que lista el menú Parte (zapada.parts) y se puede
+`zapada-studio transcribe-tracks <obra> [--redo]` transcribe cada parte que lista el menú Parte (zapada.parts) y se puede
 transcribir: el piano con Transkun (sus notas de siempre, `piano-stem.notes.json`, las que lee la partitura), la
 batería por golpes sobre sus 6 piezas y el resto con el motor de su familia (track_notes.ENGINE_BY_FAMILY), cada una
 con la ficha de Part.instrument. Las unidades curadas de Otros reemplazan a la pista `other` (ya la cubren); sin
@@ -24,6 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
+from zapada import engines
 from zapada.errors import CodedError, ErrorInfo, run_cli
 from zapada.parts import MIX_PART, Part, available_parts
 from zapada.pipeline import PIANO_STEM_SOURCE, TRACKS_TRANSCRIPTION_STAGE
@@ -39,9 +40,8 @@ logger = logging.getLogger(__name__)
 STAGE_ID = TRACKS_TRANSCRIPTION_STAGE
 GROUP_PREFIX = "track:"
 STEP_SEPARATOR = ":"
-# Los pasos del piano son los de engines/transkun/transcribe_audio.py, más write-midi que informa su run.sh.
+# Los pasos del piano son los de engines/transkun/transcribe_audio.py, más write-midi que informa el CLI (zapada.engines.run_transkun).
 PIANO_STEPS = (("load-model", 2), ("read-audio", 1), ("transcribe", 30), ("write-notes", 1), ("write-midi", 1))
-TRANSKUN_RUNNER = Path(__file__).resolve().parents[2] / "engines" / "transkun" / "run.sh"
 # Partes de CPU a la vez. Medido en docs/app.md ("Transcribir las notas"): cada motor de CPU ya usa varios núcleos.
 # La cola (modo automático) la cambia con ZAPADA_TRACK_PARTS según los núcleos y la RAM libres (resource_budget).
 CPU_PARALLEL_PARTS = 3
@@ -166,7 +166,7 @@ def run_piano(work_root: Path, reporter: ProgressReporter) -> None:
     """Las notas del piano separado con el mismo runner de transcribe-piano-stem, reenviando sus eventos."""
     current_step, has_failed = PIANO_STEPS[0][0], False
     last_lines: deque[str] = deque(maxlen=ENGINE_DETAIL_LINES)
-    with subprocess.Popen([str(TRANSKUN_RUNNER), str(work_root), PIANO_STEM_SOURCE], stdout=subprocess.PIPE,
+    with subprocess.Popen(engines.cli_command("transcribe-piano-stem", str(work_root)), stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT, text=True, env=os.environ.copy()) as engine:
         for line in engine.stdout:
             event = parse_line(line)

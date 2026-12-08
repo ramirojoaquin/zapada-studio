@@ -131,11 +131,11 @@ def split_lines(notes: list[dict], line_count: int) -> list[int]:
         best: tuple[float, tuple[int, ...]] | None = None
         for lines in combinations_with_replacement(range(line_count), len(members)):
             total = DIVISI_COST * (len(lines) - len(set(lines)))
-            for member, line in zip(members, lines):
+            for member, line in zip(members, lines, strict=True):
                 total += cost(ordered[member]["pitch"], ordered[member]["start"], line)
             if best is None or total < best[0]:
                 best = (total, lines)
-        for member, line in zip(members, best[1]):
+        for member, line in zip(members, best[1], strict=True):
             note = ordered[member]
             assigned[order[member]] = line + 1
             last_pitch[line] = note["pitch"]

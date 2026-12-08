@@ -457,7 +457,7 @@ def test_the_fader_handle_at_0_db_leaves_the_scale_readable(qtbot, window, band_
         scale_pixels = [image.pixelColor(x, y) for y in range(image.height()) for x in range(0, handle_left - 1)]
         assert sum(pixel != background for pixel in scale_pixels) > 0
         top, bottom = fader._track_bounds()
-        zero_row = range(max(bottom - round((bottom - top)) - 6, 0), bottom - (bottom - top) + 6)
+        zero_row = range(max(bottom - round(bottom - top) - 6, 0), bottom - (bottom - top) + 6)
         marks = [x for x in range(fader.tick_left(), fader.tick_left() + fader.TICK_LENGTH)
                  if any(image.pixelColor(x, y) != background for y in zero_row)]
         assert len(marks) == fader.TICK_LENGTH

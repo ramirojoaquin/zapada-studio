@@ -115,7 +115,7 @@ class KeyEstimate:
 def estimate_key(pitches: Sequence[int], weights: Sequence[float]) -> KeyEstimate | None:
     """Tonalidad más probable del pasaje; `weights` son las duraciones. None sin notas o sin peso."""
     histogram = np.zeros(12)
-    for pitch, weight in zip(pitches, weights):
+    for pitch, weight in zip(pitches, weights, strict=True):
         histogram[pitch % 12] += weight
     if histogram.sum() <= 0 or np.std(histogram) == 0:
         return None
@@ -345,7 +345,7 @@ def _spell_chord_tones(root_pitch_class: int, roles: dict[int, _Role], key: Key 
     dobles alteraciones de las que el acorde pide, se reescribe la raíz enarmónicamente."""
     best: dict[int, tuple[str, int]] = {}
     best_cost = (True, 99)
-    for root_letter, root_alter in _candidate_spellings(root_pitch_class, preferred_spelling(root_pitch_class, key)):
+    for root_letter, _root_alter in _candidate_spellings(root_pitch_class, preferred_spelling(root_pitch_class, key)):
         tones: dict[int, tuple[str, int]] = {}
         for offset, (_, letter_steps) in roles.items():
             letter = LETTERS[(LETTERS.index(root_letter) + letter_steps) % 7]

@@ -6,7 +6,7 @@ timbre queda como enganche: timbre_score recibe el id del instrumento y devuelve
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable, Sequence
+from collections.abc import Callable, Sequence
 
 from zapada.instruments.catalog import load_fingering_table
 from zapada.instruments.fingering_tables import WoodwindFingering
@@ -15,11 +15,6 @@ from zapada.instruments.range_rule import RangeAdjustment, fit_to_range
 
 OCTAVE_SHIFT_PENALTY = 0.1  # por nota que hay que correr una octava para que entre
 TIMBRE_WEIGHT = 0.5  # peso del puntaje de timbre cuando se conoce (parte de timbre, más adelante)
-
-
-def sounding_from_written(instrument: Instrument, written_midi: int) -> int:
-    """Altura real (sonido) de una nota escrita en ese instrumento."""
-    return written_midi + instrument.transposition
 
 
 def written_from_sounding(instrument: Instrument, sounding_midi: int) -> int:
