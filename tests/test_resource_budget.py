@@ -1,8 +1,10 @@
 """Presupuesto de recursos: qué entra a la vez según la VRAM, la RAM y los núcleos libres (simulados)."""
+import json
 import sys
 from collections.abc import Callable
 
 import pytest
+from fake_torch import FakeTorch
 
 from zapada.runtime import resource_budget as budget
 from zapada.runtime.resource_budget import (
@@ -187,3 +189,67 @@ def test_las_partes_de_cpu_siguen_a_los_nucleos_y_a_la_ram_libre():
     tight = base + budget.RAM_MARGIN_MB + 2 * budget.TRACK_PART_RAM_MB
     assert budget.pick_track_parts(budget.Machine(8000, tight, 24), base) == 2
     assert budget.pick_track_parts(budget.Machine(8000, 100, 24), base) == 1
+
+
+@pytest.mark.parametrize("backend, expected", [("cuda", (6144, 8192)), ("rocm", (6144, 8192)), ("xpu", (10240, 16384))])
+def test_un_proceso_con_torch_lee_la_vram_libre_y_total_de_torch_en_cada_backend(monkeypatch, backend, expected):
+    monkeypatch.setitem(sys.modules, "torch", FakeTorch(backend))
+    assert budget.read_vram_mb() == expected
+    assert budget.read_free_vram_mb() == expected[0]
+
+
+@pytest.mark.parametrize("backend", ["mps", "cpu"])
+def test_con_torch_en_apple_o_en_cpu_no_hay_lectura_de_vram(monkeypatch, backend):
+    monkeypatch.setitem(sys.modules, "torch", FakeTorch(backend))
+    assert budget.read_vram_mb() is None
+
+
+def test_la_app_sin_torch_usa_nvidia_smi_en_nvidia_y_rocm_smi_en_amd(monkeypatch):
+    monkeypatch.delitem(sys.modules, "torch", raising=False)
+    monkeypatch.setattr(budget, "read_nvidia_vram_mb", lambda: (7000, 8192))
+    monkeypatch.setattr(budget, "read_amd_vram_mb", lambda: (20000, 24576))
+    monkeypatch.setattr(budget.device, "installed_backend", lambda: "cuda")
+    assert budget.read_vram_mb() == (7000, 8192)
+    monkeypatch.setattr(budget.device, "installed_backend", lambda: "rocm")
+    assert budget.read_vram_mb() == (20000, 24576)
+
+
+def test_la_app_sin_herramienta_de_vram_en_intel_no_tiene_lectura_y_el_presupuesto_es_conservador(monkeypatch):
+    monkeypatch.delitem(sys.modules, "torch", raising=False)
+    monkeypatch.setattr(budget.device, "installed_backend", lambda: "xpu")
+    assert budget.read_vram_mb() is None
+    cost = budget.step_cost("transcribe-audio", True, False)
+    assert not has_room(cost, True, [gpu_step("separate-stems")], machine(free_vram_mb=None), AUTO, False)
+    assert has_room(cost, True, [], machine(free_vram_mb=None), AUTO, False)
+
+
+def test_un_motor_sin_torch_cargado_lo_importa_si_la_herramienta_no_responde(monkeypatch):
+    monkeypatch.setattr(budget.device, "installed_backend", lambda: "xpu")
+    monkeypatch.delitem(sys.modules, "torch", raising=False)
+    imported = []
+    original_import = __import__
+
+    def fake_import(name, *arguments, **keywords):
+        if name == "torch":
+            imported.append(name)
+            return FakeTorch("xpu")
+        return original_import(name, *arguments, **keywords)
+
+    monkeypatch.setattr("builtins.__import__", fake_import)
+    assert budget.read_vram_mb(can_import_torch=True) == (10240, 16384)
+    assert imported == ["torch"]
+
+
+def test_rocm_smi_informa_bytes_totales_y_usados(monkeypatch):
+    report = {"card0": {"VRAM Total Memory (B)": str(24 << 30), "VRAM Total Used Memory (B)": str(4 << 30)}}
+    result = type("Result", (), {"stdout": json.dumps(report)})
+    monkeypatch.setattr(budget.subprocess, "run", lambda *arguments, **keywords: result)
+    assert budget.read_amd_vram_mb() == (20480, 24576)
+
+
+def test_sin_rocm_smi_la_lectura_de_vram_de_amd_es_none(monkeypatch):
+    def missing(*_arguments, **_keywords):
+        raise FileNotFoundError("rocm-smi")
+
+    monkeypatch.setattr(budget.subprocess, "run", missing)
+    assert budget.read_amd_vram_mb() is None

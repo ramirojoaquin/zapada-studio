@@ -24,7 +24,7 @@ from yourmt3_model import load_model, read_audio, slice_segments, transcribe_seg
 
 from zapada.errors import run_cli
 from zapada.progress import ProgressReporter
-from zapada.runtime.device import select_device
+from zapada.runtime.device import is_gpu_device, peak_memory_mb, select_device
 from zapada.runtime.model_downloads import ensure_model_files, load_models, models_directory
 
 
@@ -38,7 +38,7 @@ def download_weights(reporter: ProgressReporter) -> Path:
 
 def transcribe(audio_path: Path, output_path: Path, reporter: ProgressReporter) -> None:
     device = select_device(torch)
-    reporter.device("transcribe", "gpu" if device == "cuda" else "cpu")
+    reporter.device("transcribe", "gpu" if is_gpu_device(device) else "cpu")
     started = time.perf_counter()
     with reporter.step("load-model"):
         model = load_model(download_weights(reporter), device)
@@ -59,7 +59,7 @@ def transcribe(audio_path: Path, output_path: Path, reporter: ProgressReporter) 
         temporary.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
         temporary.replace(output_path)
     # La medición de cada corrida queda en el log del trabajo.
-    peak_gpu_mb = torch.cuda.max_memory_allocated() / 2**20 if device == "cuda" else 0.0
+    peak_gpu_mb = peak_memory_mb(torch, device)
     seconds = segments.shape[0] * segments.shape[2] / model.audio_cfg["sample_rate"]
     print(f"YourMT3 en {device}: modelo {load_seconds:.1f} s, inferencia {infer_seconds:.1f} s para {seconds:.1f} s de "
           f"audio, {len(events)} notas, pico GPU {peak_gpu_mb:.0f} MB", file=sys.stderr)

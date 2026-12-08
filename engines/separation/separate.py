@@ -43,7 +43,15 @@ import soundfile
 from zapada.errors import CodedError, run_cli
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.runtime import resource_budget
-from zapada.runtime.device import CPU, read_preference, select_device
+from zapada.runtime.device import (
+    CPU,
+    MPS,
+    empty_cache,
+    read_preference,
+    resolve_backend,
+    select_device,
+    torch_device_name,
+)
 from zapada.runtime.model_downloads import ensure_model_files, missing_model_files, model_files, models_directory
 from zapada.runtime.resource_budget import vram_needed_mb
 from zapada.separation import curation
@@ -132,7 +140,7 @@ def pass_count(model_name: str) -> int | None:
 class VramPeak:
     """Muestrea la VRAM de este proceso mientras corre un bloque y guarda el pico.
 
-    Mide lo que usa este proceso según nvidia-smi por pid: restar la base de la placa entera mezclaba lo que hacen el
+    Mide lo que usa este proceso según nvidia-smi por pid (solo NVIDIA; en AMD e Intel queda en 0 y manda la tabla): restar la base de la placa entera mezclaba lo que hacen el
     escritorio y los otros pasos en marcha."""
 
     def __init__(self) -> None:
@@ -157,9 +165,23 @@ class VramPeak:
             time.sleep(VRAM_SAMPLE_SECONDS)
 
 
+def gpu_backend() -> str:
+    """El backend de la separación: el que torch ve según la preferencia (cuda, rocm, xpu o mps), o `cpu` con "solo
+    CPU" y sin GPU que torch vea. El motor ya usa torch, así que acá se importa."""
+    if read_preference() == CPU:
+        return CPU
+    import torch
+    return resolve_backend(read_preference(), torch)
+
+
 def uses_gpu() -> bool:
-    """Si la separación corre en la GPU: no, con la preferencia "solo CPU" o sin GPU NVIDIA que responda."""
-    return read_preference() != CPU and resource_budget.read_free_vram_mb() is not None
+    return gpu_backend() != CPU
+
+
+def read_free_vram_if_gpu() -> int | None:
+    """VRAM libre en MB si la separación corre en una GPU que la informa; None en CPU y en Apple (mps), que comparte
+    la memoria con el sistema y no la informa."""
+    return resource_budget.read_free_vram_mb(can_import_torch=True) if uses_gpu() else None
 
 
 def device_label() -> str:
@@ -167,19 +189,21 @@ def device_label() -> str:
 
 
 def prepare_device() -> None:
-    """En CPU esconde la GPU a torch (antes de que lo cargue audio-separator), fija los hilos y baja la prioridad."""
+    """En CPU esconde la GPU a torch (antes de que lo cargue audio-separator; `CUDA_VISIBLE_DEVICES` vale para NVIDIA y
+    `HIP_VISIBLE_DEVICES` para AMD), fija los hilos y baja la prioridad."""
     if uses_gpu():
         return
     os.environ["CUDA_VISIBLE_DEVICES"] = ""
+    os.environ["HIP_VISIBLE_DEVICES"] = ""
     import torch
     select_device(torch)
 
 
 def require_gpu_memory(needed_mb: int) -> None:
     """En GPU falla con un error claro si la memoria libre no alcanza; en CPU no pide VRAM."""
-    if not uses_gpu():
+    free = read_free_vram_if_gpu()
+    if free is None:
         return
-    free = resource_budget.read_free_vram_mb()
     if free < needed_mb:
         raise CodedError("separation-low-memory", f"libres {free} MB", free_mb=free, needed_mb=needed_mb)
 
@@ -211,19 +235,25 @@ def route_block_progress(on_block: Callable[[int, int], None]) -> None:
 def build_separator(output_dir: Path, passes: int | None = None):
     """Separador de audio-separator. `passes` fija las pasadas (overlap) del modelo MDXC; None deja el default del
     modelo (inference.num_overlap de su YAML), que es lo que se quiere evitar para el karaoke."""
+    import torch
     from audio_separator.separator import Separator
     mdxc_params = dict(MDXC_DEFAULT_PARAMS, **({"overlap": passes} if passes is not None else {}))
-    return Separator(model_file_dir=str(MODEL_DIR), output_dir=str(output_dir), output_format=STEM_FORMAT.upper(),
-                     sample_rate=SAMPLE_RATE, normalization_threshold=1.0, log_level=logging.WARNING,
-                     mdxc_params=mdxc_params)
+    separator = Separator(model_file_dir=str(MODEL_DIR), output_dir=str(output_dir), output_format=STEM_FORMAT.upper(),
+                          sample_rate=SAMPLE_RATE, normalization_threshold=1.0, log_level=logging.WARNING,
+                          mdxc_params=mdxc_params)
+    # audio-separator elige solo entre CUDA (NVIDIA y AMD con ROCm), Apple y CPU: no conoce xpu (Intel) y en Apple
+    # ignoraría "solo CPU". El dispositivo que decide zapada.runtime.device manda; en NVIDIA y CPU coincide con el suyo.
+    wanted = torch.device(torch_device_name(gpu_backend()))
+    if separator.torch_device is None or separator.torch_device.type != wanted.type:
+        separator.torch_device = wanted
+    return separator
 
 
 def release_gpu_memory() -> None:
     """Devuelve la memoria de GPU que tenía el modelo ya soltado: el siguiente modelo parte de una GPU libre."""
     import torch
     gc.collect()
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
+    empty_cache(torch, torch_device_name(gpu_backend()))
 
 
 def separate_with(model_name: str, audio: Path, output_dir: Path, names: dict[str, str],
@@ -352,9 +382,11 @@ def wait_for_free_vram(needed_mb: int) -> None:
         return
     waited = 0
     while True:
-        free = resource_budget.read_free_vram_mb()
+        free = resource_budget.read_free_vram_mb(can_import_torch=True)
         if free is None:
-            raise CodedError("separation-no-gpu", "nvidia-smi no responde")
+            if gpu_backend() == MPS:
+                return
+            raise CodedError("separation-no-gpu", "la GPU no informa su memoria libre")
         if free >= needed_mb:
             return
         if waited >= VRAM_MAX_WAIT_SECONDS:
@@ -482,7 +514,7 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
     download_models(reporter, [MEGA_MODEL_ID], MEGA_DIR)
     with reporter.step("check-memory"):
         require_gpu_memory(vram_needed_mb("separate-others", resource_budget.pick_mega_pass_size(
-            resource_budget.read_free_vram_mb() if uses_gpu() else None)))
+            read_free_vram_if_gpu())))
     from mega_model import MegaModel, read_head_names
     head_names = read_head_names(config_path)
     reporter.device("separate-others", device_label())
@@ -492,7 +524,7 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
     th = curation.Thresholds()
     heads: dict[str, curation.Head] = {}
     other_input_db = SILENCE_DBFS
-    pass_size = resource_budget.pick_mega_pass_size(resource_budget.read_free_vram_mb() if uses_gpu() else None)
+    pass_size = resource_budget.pick_mega_pass_size(read_free_vram_if_gpu())
     passes_total = sum(len(chunked(names, pass_size)) for _, names in sources.values())
     started = time.perf_counter()
     with VramPeak() as vram, reporter.step("separate-others"):

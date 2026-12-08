@@ -31,3 +31,24 @@ jobs:
         run: uv run ruff check src engines scripts tests
       - name: Pruebas (sin las que necesitan GPU, mpv o modelos)
         run: uv run pytest -q -m "not needs_media"
+
+  # El PyTorch de AMD (ROCm, Linux) y el de Intel (XPU, Windows) no se instalan en los runners, que no tienen esas
+  # placas: se verifica que el lock los resuelva completos, sin bajar las ruedas.
+  accelerator-locks:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: lock ROCm en Linux
+            os: ubuntu-latest
+            extra: rocm
+          - name: lock XPU en Windows
+            os: windows-latest
+            extra: xpu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Resolver el extra sin instalarlo
+        run: uv sync --locked --python 3.12 --extra engines --extra ${{ matrix.extra }} --dry-run

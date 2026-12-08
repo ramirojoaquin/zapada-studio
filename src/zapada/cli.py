@@ -21,6 +21,8 @@ DESCRIPTION = "zapada-studio: sacar temas de oído desde videos, audios, MIDI y 
 # de memoria al compartir la placa (lo que sugiere el propio error de torch). Un valor del entorno gana.
 CUDA_ALLOCATOR_VARIABLE = "PYTORCH_CUDA_ALLOC_CONF"
 CUDA_ALLOCATOR_DEFAULT = "expandable_segments:True"
+# En Apple (mps) una operación que la GPU no implementa cae en CPU en lugar de fallar.
+MPS_FALLBACK_VARIABLE = "PYTORCH_ENABLE_MPS_FALLBACK"
 HELP_WORDS = ("-h", "--help", "help")
 EXIT_USAGE = 1
 
@@ -145,5 +147,6 @@ def main(arguments: Sequence[str] | None = None) -> int:
         parser.print_help(sys.stderr)
         return EXIT_USAGE
     os.environ.setdefault(CUDA_ALLOCATOR_VARIABLE, CUDA_ALLOCATOR_DEFAULT)
+    os.environ.setdefault(MPS_FALLBACK_VARIABLE, "1")
     legacy_locations.migrate_legacy_locations()
     return COMMANDS[received[0]].run(received[1:])

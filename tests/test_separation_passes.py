@@ -18,6 +18,8 @@ def separate_module(monkeypatch):
     created = []
 
     class FakeSeparator:
+        torch_device = None
+
         def __init__(self, **kwargs):
             created.append(kwargs)
 

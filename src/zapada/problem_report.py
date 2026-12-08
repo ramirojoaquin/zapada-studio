@@ -11,7 +11,6 @@ import hashlib
 import json
 import platform
 import re
-import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -21,6 +20,7 @@ from typing import Any
 from urllib.parse import quote, urlencode
 
 from zapada import project
+from zapada.runtime import device
 from zapada.runtime.engines import ENGINES
 
 DESCRIPTION_MIN_LENGTH = 10
@@ -28,7 +28,6 @@ DESCRIPTION_MAX_LENGTH = 5000
 EMAIL_MAX_LENGTH = 254
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 REQUEST_TIMEOUT_SECONDS = 20
-NVIDIA_SMI_TIMEOUT_SECONDS = 3
 # Contador máximo que se prueba al resolver: el receptor sortea hasta 2000, así que pasarse es un desafío ajeno o roto.
 SOLVE_COUNTER_LIMIT = 200_000
 HOME_PLACEHOLDER = "~"
@@ -85,14 +84,8 @@ def anonymize_value(value: Any) -> Any:
 
 
 def read_gpu() -> dict[str, str] | None:
-    """Nombre y driver de la GPU 0 según nvidia-smi; None si no hay GPU NVIDIA que responda."""
-    try:
-        result = subprocess.run(["nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"],
-                                capture_output=True, text=True, check=True, timeout=NVIDIA_SMI_TIMEOUT_SECONDS)
-        name, driver = (field.strip() for field in result.stdout.strip().splitlines()[0].split(",", 1))
-        return {"name": name, "driver": driver}
-    except (OSError, subprocess.SubprocessError, ValueError, IndexError):
-        return None
+    """Backend (cuda, rocm, xpu o mps), nombre y driver de la GPU que usan los motores; None si no hay."""
+    return device.read_gpu()
 
 
 def read_package_version(name: str) -> str | None:
@@ -112,6 +105,7 @@ def collect_diagnostics() -> dict[str, Any]:
         "python": sys.version.split()[0],
         "pyside6": read_package_version("PySide6"),
         "gpu": read_gpu(),
+        "torch": device.read_torch_build(),
         "engines": {name: engine.is_available() for name, engine in ENGINES.items()},
     }
     return anonymize_value(diagnostics)

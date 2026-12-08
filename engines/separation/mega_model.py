@@ -25,6 +25,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mega_others import FADE_RATIO, PASS_SIZE, windowing_array
 from vendor_msst.bs_roformer import BSRoformer
 
+# Dispositivos que corren el modelo en media precisión; Apple (mps) queda en fp32 hasta medirlo.
+HALF_PRECISION_DEVICES = (zapada_device.CUDA, zapada_device.XPU)
+
 MASK_PREFIX = "mask_estimators."
 
 
@@ -42,7 +45,8 @@ def head_weights(state: dict[str, torch.Tensor], index: int) -> dict[str, torch.
 
 class MegaModel:
     """Tronco BS-Roformer con las máscaras de las cabezas de la pasada actual; la pasada cambia con prune. En GPU va
-    en fp16; sin GPU NVIDIA (o con ZAPADA_DEVICE=cpu) en fp32 con los hilos de zapada.runtime.device. `pass_size` son las
+    en fp16 (NVIDIA, AMD e Intel); en Apple (mps) y sin GPU (o con ZAPADA_DEVICE=cpu) en fp32, en CPU con los hilos de
+    zapada.runtime.device. `pass_size` son las
     ranuras de máscara (cabezas por pasada); los bloques entran de a uno (de a varios no acelera: medido en docs/app.md)."""
 
     def __init__(self, checkpoint: Path, config_path: Path, pass_size: int = PASS_SIZE) -> None:
@@ -51,10 +55,10 @@ class MegaModel:
         self.head_names = read_head_names(config_path)
         self.inference = config["inference"]
         self.device = zapada_device.select_device(torch)
-        self.is_cuda = self.device == "cuda"
+        self.is_half = self.device in HALF_PRECISION_DEVICES
         with torch.device(self.device):
             self.model = BSRoformer(**dict(config["model"], num_stems=pass_size))
-        if self.is_cuda:
+        if self.is_half:
             self.model.half()
         self.model.eval()
         self.slots = list(self.model.mask_estimators)
@@ -79,11 +83,10 @@ class MegaModel:
         self.active_names = list(head_names)
 
     def release_heads(self) -> None:
-        """Termina la pasada y libera la caché de CUDA (las ranuras quedan para la próxima)."""
+        """Termina la pasada y libera la caché de la GPU (las ranuras quedan para la próxima)."""
         self.model.mask_estimators = nn.ModuleList(self.slots)
         self.active_names = []
-        if self.is_cuda:
-            torch.cuda.empty_cache()
+        zapada_device.empty_cache(torch, self.device)
 
     def separate(self, mix: np.ndarray) -> dict[str, np.ndarray]:
         """Separa `mix` (canales, muestras) en las cabezas activas, con bloques solapados y fundido (inferencia genérica)."""
@@ -99,7 +102,7 @@ class MegaModel:
         # El peso de la ventana es el mismo para todas las cabezas y canales: alcanza un vector por muestra.
         counter = torch.zeros(padded.shape[-1], dtype=torch.float32)
         starts = list(range(0, padded.shape[-1], step))
-        autocast = torch.autocast("cuda", dtype=torch.float16, enabled=self.is_cuda)
+        autocast = torch.autocast(self.device, dtype=torch.float16, enabled=self.is_half)
         with torch.inference_mode(), autocast:
             for position in starts:
                 part = torch.from_numpy(padded[:, position:position + chunk_size]).float()
