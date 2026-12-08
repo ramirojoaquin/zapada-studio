@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QComboBox, QFormLayout, QLabel, QVBoxLayout, QWidg
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import bind_call, bind_tooltip, on_language_change
+from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
 from zapada.app.work.panels import make_button, make_caption, make_label
 from zapada.app.work.wait_mode import HandChoice, Stats
@@ -29,6 +30,11 @@ class WaitPanel(QWidget):
         self.error_label.setStyleSheet(f"color: {theme.DANGER.name()};")
         self.reset_button = make_button(lambda: self.tr("Reset counts"), lambda: self.tr("Clear hits and wrong notes."),
                                         "ph.arrow-counter-clockwise")
+        self.lights_button = make_button(lambda: self.tr("Light the keys"),
+                                         lambda: self.tr("Light on your keyboard the notes of the hand you practice."),
+                                         "ph.lightbulb")
+        self.lights_button.setCheckable(True)
+        self.lights_status = make_caption("", "Muted")
         form = QFormLayout()
         form.setSpacing(theme.SPACE_2)
         form.addRow(make_label(lambda: self.tr("Hand to practice")), self.hand_combo)
@@ -46,10 +52,14 @@ class WaitPanel(QWidget):
         layout.addWidget(self.summary_label)
         layout.addWidget(self.reset_button)
         layout.addWidget(self.error_label)
+        layout.addWidget(self.lights_button)
+        layout.addWidget(self.lights_status)
         bind_tooltip(self.toggle_button, lambda: self.tr("Stop at each chord until you play it (W)."))
         self.toggle_button.clicked.connect(self.toggle)
         self.hand_combo.currentIndexChanged.connect(self._on_hand_changed)
         self.reset_button.clicked.connect(self._reset)
+        self.lights_button.toggled.connect(session.set_lights_enabled)
+        enable_reset_on_right_click(self.lights_button, lambda: self.lights_button.setChecked(False), lambda: self.tr("off"))
         session.state_changed.connect(self.refresh)
         session.stats_changed.connect(self.refresh)
         session.pass_completed.connect(self._show_summary)
@@ -60,6 +70,9 @@ class WaitPanel(QWidget):
 
     def toggle(self) -> None:
         self.session.set_enabled(not self.session.is_enabled)
+
+    def toggle_lights(self) -> None:
+        self.lights_button.toggle()
 
     def _fill_hand_combo(self) -> None:
         names = {HandChoice.BOTH: self.tr("Both hands"), HandChoice.RIGHT: self.tr("Right hand"),
@@ -108,3 +121,11 @@ class WaitPanel(QWidget):
         self.error_label.setText("\n".join(error_text(error) for error in errors))
         self.error_label.setVisible(bool(errors))
         self.hand_combo.setCurrentIndex(self.hand_combo.findData(session.hand_choice))
+        self.lights_button.setChecked(session.is_lighting)
+        if session.is_lighting and not session.midi.has_output():
+            self.lights_status.setText(self.tr("No MIDI output chosen: pick one in Settings."))
+        elif session.is_lighting:
+            self.lights_status.setText(self.tr("Lighting the keys of the hand to practice (channel {channel}).").format(
+                channel=session.guide_channel))
+        else:
+            self.lights_status.setText("")

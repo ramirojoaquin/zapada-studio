@@ -447,6 +447,7 @@ class MainWindow(QMainWindow):
             install_language(self.settings.language)
         self.work_view.set_keyboard_placement(self.settings.fullscreen_keyboard)
         self.work_view.midi.configure(self.settings.midi_input, self.settings.midi_output)
+        self.work_view.wait_session.set_guide_channel(self.settings.midi_guide_channel)
         self.toasts.show_message(self.tr("Settings saved."), "success")
 
     def set_fullscreen(self, is_fullscreen: bool) -> None:

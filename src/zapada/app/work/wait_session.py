@@ -10,6 +10,7 @@ from PySide6.QtCore import QObject, QTimer, Signal
 
 from zapada.app.player.controller import PlayerController
 from zapada.app.viewers.piano.keyboard import FEEDBACK_CORRECT, FEEDBACK_WRONG, HandNoteIndex
+from zapada.app.work.key_lights import DEFAULT_GUIDE_CHANNEL, KeyLightScheduler, guide_wire_channel
 from zapada.app.work.wait_mode import AccompanimentScheduler, HandChoice, PressKind, Stats, WaitTracker, build_chords
 from zapada.audio.midi_io import AUTO_PORT, NO_PORT, MidiBackend, MidiIO, NoteEvent, RtMidiBackend
 from zapada.errors import CodedError, ErrorInfo
@@ -18,6 +19,7 @@ PORT_POLL_INTERVAL_MS = 1500
 FEEDBACK_INTERVAL_MS = 50
 FEEDBACK_HOLD_SECONDS = 0.25
 WAIT_INPUT_OWNER = "wait"  # nombre con el que el modo de espera pide el MIDI al servicio
+LIGHTS_INPUT_OWNER = "lights"  # y el de las teclas iluminadas, que solo necesitan la salida
 
 
 class MidiService(QObject):
@@ -25,8 +27,10 @@ class MidiService(QObject):
     `note_received` llega siempre en el hilo de la interfaz aunque rtmidi llame desde el suyo."""
 
     note_received = Signal(object)
+    pedal_changed = Signal(object)
     status_changed = Signal()
     _note_from_thread = Signal(object)
+    _pedal_from_thread = Signal(object)
 
     def __init__(self, backend_factory: Callable[[], MidiBackend] = RtMidiBackend, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -37,6 +41,7 @@ class MidiService(QObject):
         self._output_choice = NO_PORT
         self._owners: dict[str, bool] = {}  # quién tiene la entrada abierta y si pidió también la salida
         self._note_from_thread.connect(self.note_received)
+        self._pedal_from_thread.connect(self.pedal_changed)
         self._poll_timer = QTimer(self)
         self._poll_timer.setInterval(PORT_POLL_INTERVAL_MS)
         self._poll_timer.timeout.connect(self.refresh)
@@ -61,7 +66,7 @@ class MidiService(QObject):
             return
         if self._io is None:
             try:
-                self._io = MidiIO(self._backend_factory(), self._note_from_thread.emit)
+                self._io = MidiIO(self._backend_factory(), self._note_from_thread.emit, self._pedal_from_thread.emit)
             except CodedError as error:
                 self._unavailable = error.info
                 self.status_changed.emit()
@@ -112,9 +117,9 @@ class MidiService(QObject):
     def has_output(self) -> bool:
         return self._io is not None and self._io.has_output()
 
-    def send(self, event: NoteEvent) -> None:
+    def send(self, event: NoteEvent, channel: int = 0) -> None:
         if self._io is not None:
-            self._io.send(event)
+            self._io.send(event, channel)
 
     def silence_output(self) -> None:
         if self._io is not None:
@@ -123,7 +128,9 @@ class MidiService(QObject):
 
 class WaitSession(QObject):
     """Una práctica con teclado: reproduce hasta el próximo acorde de la mano practicada, espera a que se toque y
-    sigue. La grabación queda callada; la otra mano suena por la salida MIDI si hay una elegida."""
+    sigue. La grabación queda callada; la otra mano suena por la salida MIDI si hay una elegida. Las teclas iluminadas
+    (COMP-09) son una opción aparte, con o sin modo de espera: prenden por el canal de guía las notas de la mano que
+    se practica, en la misma salida y solo si el usuario la eligió."""
 
     state_changed = Signal()
     stats_changed = Signal()
@@ -138,7 +145,10 @@ class WaitSession(QObject):
         self.tracker = WaitTracker()
         self.hand_choice = HandChoice.BOTH
         self.is_enabled = False
+        self.is_lighting = False
+        self.guide_channel = DEFAULT_GUIDE_CHANNEL
         self._scheduler: AccompanimentScheduler | None = None
+        self._lights: KeyLightScheduler | None = None
         self._pressed: dict[int, tuple[int, float | None]] = {}
         self._feedback_timer = QTimer(self)
         self._feedback_timer.setInterval(FEEDBACK_INTERVAL_MS)
@@ -176,10 +186,35 @@ class WaitSession(QObject):
             self.feedback_changed.emit({}, {})
         self.state_changed.emit()
 
+    def set_lights_enabled(self, is_lighting: bool) -> None:
+        """Prende o apaga "Iluminar teclas". Apagada por omisión; sin salida MIDI elegida no manda nada."""
+        if is_lighting == self.is_lighting:
+            return
+        self.is_lighting = is_lighting
+        if is_lighting:
+            self.midi.acquire_input(LIGHTS_INPUT_OWNER, with_output=True)
+            self._rebuild_lights()
+            self.on_tick()
+        else:
+            self._silence_lights()
+            self._lights = None
+            self.midi.release_input(LIGHTS_INPUT_OWNER)
+        self.state_changed.emit()
+
+    def set_guide_channel(self, channel: int) -> None:
+        """Canal de guía (1 a 16) de las luces del teclado; las prendidas se apagan en el canal anterior."""
+        if channel == self.guide_channel:
+            return
+        self._silence_lights()
+        self.guide_channel = channel
+        self.on_tick()
+        self.state_changed.emit()
+
     def set_hand_choice(self, choice: HandChoice) -> None:
         self.hand_choice = choice
         if self.is_enabled:
             self.rebuild()
+        self._rebuild_lights()
         self.state_changed.emit()
 
     def set_notes(self, index: HandNoteIndex | None) -> None:
@@ -188,7 +223,9 @@ class WaitSession(QObject):
         self.rebuild()
 
     def rebuild(self) -> None:
-        """Rehace los acordes y el acompañamiento con las notas y manos de hoy (también tras corregir manos)."""
+        """Rehace los acordes, el acompañamiento y las luces con las notas y manos de hoy (también tras corregir
+        manos)."""
+        self._rebuild_lights()
         if not self.is_enabled:
             return
         self._send_all(self._scheduler.silence() if self._scheduler else [])
@@ -201,6 +238,25 @@ class WaitSession(QObject):
             self._scheduler = AccompanimentScheduler(index.starts, index.ends, index.pitches, index.velocities,
                                                      index.hands, self.hand_choice)
         self.state_changed.emit()
+
+    def _rebuild_lights(self) -> None:
+        if not self.is_lighting:
+            return
+        self._silence_lights()
+        index = self._index
+        if index is None or len(index) == 0:
+            self._lights = None
+            return
+        self._lights = KeyLightScheduler(index.starts, index.ends, index.pitches, index.velocities, index.hands,
+                                         self.hand_choice)
+        self.on_tick()
+
+    def _silence_lights(self) -> None:
+        if self._lights is None:
+            return
+        events = self._lights.silence()
+        if self.midi.has_output():
+            self._send_all(events, guide_wire_channel(self.guide_channel))
 
     def has_chords(self) -> bool:
         return self.tracker.has_chords()
@@ -242,17 +298,23 @@ class WaitSession(QObject):
         self.on_tick()
 
     def on_tick(self) -> None:
-        """Con el reloj de la vista: manda las notas de la mano que no se practica."""
-        if not self.is_enabled or self._scheduler is None or not self.midi.has_output():
+        """Con el reloj de la vista: manda las notas de la mano que no se practica y las luces del teclado."""
+        if not self.midi.has_output():
+            if self._lights is not None:
+                self._lights.silence()  # la salida se perdió o no se eligió: nada que apagar y nada prendido
             return
         clock = self.controller.clock
-        events = self._scheduler.advance(clock.now(), clock.is_playing, self.controller.transpose_semitones,
-                                         self.tracker.next_stop_time())
-        self._send_all(events)
+        if self.is_enabled and self._scheduler is not None:
+            events = self._scheduler.advance(clock.now(), clock.is_playing, self.controller.transpose_semitones,
+                                             self.tracker.next_stop_time())
+            self._send_all(events)
+        if self.is_lighting and self._lights is not None:
+            self._send_all(self._lights.update(clock.now(), self.controller.transpose_semitones),
+                           guide_wire_channel(self.guide_channel))
 
-    def _send_all(self, events: list[NoteEvent]) -> None:
+    def _send_all(self, events: list[NoteEvent], channel: int = 0) -> None:
         for event in events:
-            self.midi.send(event)
+            self.midi.send(event, channel)
 
     def _on_note(self, event: NoteEvent) -> None:
         if not self.is_enabled:
