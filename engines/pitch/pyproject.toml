@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Motor de transcripción por pista (Basic Pitch y SwiftF0 con ONNX Runtime) aislado en su propio entorno"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "filelock==4.3.3",
     "basic-pitch==0.4.0",
     "onnxruntime==1.32.0",
     "swift-f0==0.3.0",

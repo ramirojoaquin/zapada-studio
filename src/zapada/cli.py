@@ -14,7 +14,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import partial
 
-from zapada import engines
+from zapada import engines, installers
 
 DESCRIPTION = "zapada-studio: sacar piezas de piano desde videos"
 # Todo motor de PyTorch en la GPU reserva memoria en segmentos expandibles: menos fragmentación y menos fallos por falta
@@ -107,6 +107,18 @@ COMMANDS: dict[str, Command] = {
     "render-parts": module_command("render-parts <carpeta-obra> [--part <pista>]",
                                    "Audio MIDI de cada parte con el sonido de su instrumento (caché en midi/renders)",
                                    "zapada.part_audio"),
+    "install-piano-sound": Command("install-piano-sound",
+                                   "Instala el piano abierto (Salamander) y compila sfizz (Linux y macOS)",
+                                   installers.run_install_piano_sound),
+    "install-tessdata": Command("install-tessdata", "Instala el modelo de texto completo de Audiveris (tessdata)",
+                                installers.run_install_tessdata),
+    "install-desktop": Command("install-desktop", "Instala el lanzador en el menú de aplicaciones (solo Linux)",
+                               installers.run_install_desktop),
+    "build-transkun-cpu": Command("build-transkun-cpu [carpeta-del-entorno]",
+                                  "Arma el entorno de Transkun con PyTorch solo para CPU (sin GPU NVIDIA)",
+                                  installers.run_build_transkun_cpu),
+    "update-translations": Command("update-translations", "Extrae los textos de la interfaz y compila el .qm (desarrollo)",
+                                   installers.run_update_translations),
 }
 
 

@@ -1,5 +1,5 @@
 """Obra de banda de punta a punta: cada paso que anuncian las etapas de separación tiene su texto en el panel de
-trabajos, y una obra que pasó por la cadena real (separate-stems hasta separate-others, por ./run.sh) queda con cada
+trabajos, y una obra que pasó por la cadena real (separate-stems hasta separate-others, por `zapada-studio`) queda con cada
 etapa hecha o "no aplica" con su motivo, y la app la abre (headless).
 
 La obra real se pasa con ZAPADA_E2E_BAND_WORK (se copia a una carpeta temporal: la prueba no toca la original)."""

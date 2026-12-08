@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy
@@ -16,7 +17,7 @@ from zapada.instrument_sounds import DEFAULT_SOUNDS_DIR, PIANO_SAMPLED_SOUND, so
 
 PIANO_SFZ_ENV = "ZAPADA_PIANO_SFZ"
 DEFAULT_PIANO_SFZ = DEFAULT_SOUNDS_DIR / PIANO_SAMPLED_SOUND
-SFIZZ_CANDIDATES = (Path.home() / ".local/bin/sfizz_render",)
+SFIZZ_CANDIDATES = (Path.home() / ".local" / "bin" / ("sfizz_render.exe" if sys.platform == "win32" else "sfizz_render"),)
 # GeneralUser GS, en la carpeta de sonidos, es el General MIDI preferido (docs/licencias.md); si no está instalado se
 # usan los del sistema.
 GENERALUSER_SOUNDFONT = "gm/generaluser-gs/GeneralUser-GS.sf2"

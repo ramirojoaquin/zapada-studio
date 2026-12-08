@@ -1,4 +1,4 @@
-"""Idioma de la interfaz: inglés en el código, español desde i18n/zapada_es.qm (scripts/update-translations.sh)."""
+"""Idioma de la interfaz: inglés en el código, español desde i18n/zapada_es.qm (zapada-studio update-translations)."""
 from __future__ import annotations
 
 import logging

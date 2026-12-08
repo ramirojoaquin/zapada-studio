@@ -7,7 +7,8 @@ from pathlib import Path
 from zapada.device import select_device
 from zapada.errors import CodedError
 
-CHECKPOINT = Path("<ruta local>")
+CHECKPOINT_NAME = "final0.ckpt"
+CHECKPOINT = Path.home() / "infra" / "models" / "torch" / "beat_this" / CHECKPOINT_NAME
 
 
 def track_beats(audio_path: Path) -> tuple[list[float], list[float]]:

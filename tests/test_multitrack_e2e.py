@@ -2,7 +2,7 @@
 la multipista con el reproductor real (mpv con ao=null), cada control de las cabeceras cambia la misma mezcla que el
 panel Pistas (Ctrl+Z incluido), la regla lleva el cabezal y arma el loop, zoom, alto y seguir cabezal; abrir una parte
 (Abrir, doble clic, franja), la ruta, el menú Visor, Dividir, Escape y la parte abierta guardada en view.json; los 4
-estados del carril sin notas siguen a la cola con un run.sh simulado; y una obra de 1 instrumento abre en su visor."""
+estados del carril sin notas siguen a la cola con un motor simulado; y una obra de 1 instrumento abre en su visor."""
 from __future__ import annotations
 
 import stat
@@ -49,7 +49,7 @@ LEFT = Qt.MouseButton.LeftButton
 NO_MODIFIER = Qt.KeyboardModifier.NoModifier
 CONTROL = Qt.KeyboardModifier.ControlModifier
 SOURCE_ROOT = Path(__file__).resolve().parents[1] / "src"
-# run.sh simulado: anuncia el paso, avanza a la mitad y espera `release`; la guitarra falla, el resto deja sus notas.
+# motor simulado: anuncia el paso, avanza a la mitad y espera `release`; la guitarra falla, el resto deja sus notas.
 FAKE_ENGINE = '''#!{python}
 import sys
 import time
@@ -104,11 +104,11 @@ def band_work(tmp_path, monkeypatch) -> Path:
 def engine(tmp_path, monkeypatch) -> Path:
     """Instala el motor simulado y devuelve el archivo que lo deja terminar."""
     release = tmp_path / "release"
-    script = tmp_path / "run.sh"
+    script = tmp_path / "fake_engine.py"
     script.write_text(FAKE_ENGINE.format(python=sys.executable, source=str(SOURCE_ROOT), release=str(release),
                                          notes=BASS_NOTES), encoding="utf-8")
     script.chmod(script.stat().st_mode | stat.S_IXUSR)
-    monkeypatch.setattr(jobs_module, "RUN_SCRIPT", script)
+    monkeypatch.setattr(jobs_module, "RUN_COMMAND", [sys.executable, str(script)])
     return release
 
 

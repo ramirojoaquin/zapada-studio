@@ -63,17 +63,17 @@ Los comandos son para Ubuntu; en otra distribución los paquetes tienen nombres 
    Necesita `aria2`, `cmake`, `ninja-build` y `g++`. Sin esto, los MIDI suenan con el soundfont del sistema.
 
    ```bash
-   scripts/install-piano-sound.sh
+   zapada-studio install-piano-sound
    ```
 
 4. **Motores**, cada uno en su entorno aislado. Instalá solo los que vayas a usar:
 
    | Motor | Para qué | Cómo se instala |
    | --- | --- | --- |
-   | `engines/transkun` | Audio de piano a MIDI | `cd engines/transkun && uv sync` (sin GPU NVIDIA: `scripts/build-transkun-cpu.sh`) |
+   | `engines/transkun` | Audio de piano a MIDI | `cd engines/transkun && uv sync` (sin GPU NVIDIA: `zapada-studio build-transkun-cpu`) |
    | `engines/pitch` | Notas de una pista separada (SwiftF0 y Basic Pitch) | `cd engines/pitch && uv sync` |
    | `engines/yourmt3` | Notas del violín y la viola (YourMT3) | `cd engines/yourmt3 && uv sync` (los pesos se bajan en el primer uso) |
-   | `engines/omr` | Partituras: lectura óptica y partitura borrador | `cd engines/omr && uv sync`, Audiveris 5.11 en `engines/omr/vendor/audiveris` y `engines/omr/install-tessdata.sh` (ver [docs/omr.md](docs/omr.md)); MuseScore 4 para el PDF |
+   | `engines/omr` | Partituras: lectura óptica y partitura borrador | `cd engines/omr && uv sync`, Audiveris 5.11 en `engines/omr/vendor/audiveris` y `zapada-studio install-tessdata` (ver [docs/omr.md](docs/omr.md)); MuseScore 4 para el PDF |
    | `engines/separation` | Separación de instrumentos y detección del modo | Entorno propio con `audio-separator[gpu]==0.47.1`, `einops`, `beartype`, `rotary-embedding-torch` y `PoPE-pytorch`, otro con `transformers` para CLAP; ver abajo |
    | `engines/lyrics` | Letra de la voz principal | Entorno propio con `whisperx==3.8.6`; ver abajo |
 
@@ -87,11 +87,11 @@ Los comandos son para Ubuntu; en otra distribución los paquetes tienen nombres 
    | `ZAPADA_SEPARATOR_MODELS` | Carpeta de los pesos de separación (por omisión `~/.cache/zapada/models`; los pesos se bajan solos de su origen la primera vez y se verifican por sha256) |
    | `HF_HOME`, `TORCH_HOME` | Cachés de Hugging Face y de PyTorch |
 
-5. **Acceso desde el menú de aplicaciones** (opcional): `scripts/install-desktop.sh`.
+5. **Acceso desde el menú de aplicaciones** (opcional): `zapada-studio install-desktop`.
 
 ## Uso desde la terminal
 
-Todo lo que hace la app también se puede correr a mano con `./run.sh`:
+Todo lo que hace la app también se puede correr a mano con `zapada-studio`:
 
 | Comando | Qué hace |
 | --- | --- |
@@ -102,7 +102,7 @@ Todo lo que hace la app también se puede correr a mano con `./run.sh`:
 | `zapada-studio lyrics <carpeta-obra>` | Saca la letra de la voz principal |
 | `zapada-studio import-score <archivo> <carpeta>` | Partitura a MusicXML, MIDI y PDF |
 
-`./run.sh` sin argumentos lista todos. La guía completa de la app y sus atajos está en [docs/app.md](docs/app.md) y el
+`zapada-studio` sin argumentos lista todos. La guía completa de la app y sus atajos está en [docs/app.md](docs/app.md) y el
 formato de las carpetas de obra en [docs/formats.md](docs/formats.md).
 
 ## Pruebas

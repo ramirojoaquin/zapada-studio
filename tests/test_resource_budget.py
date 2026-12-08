@@ -1,4 +1,5 @@
 """Presupuesto de recursos: qué entra a la vez según la VRAM, la RAM y los núcleos libres (simulados)."""
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -89,13 +90,82 @@ def test_manual_baja_a_1_de_cpu_con_una_transcripcion_en_cpu():
     assert not has_room(cpu, False, [RunningStep(cpu, False, 1.0)], machine(), setting, True)
 
 
-def test_lee_la_ram_disponible_de_meminfo(tmp_path: Path):
-    meminfo = tmp_path / "meminfo"
-    meminfo.write_text("MemTotal: 32000000 kB\nMemAvailable: 2097152 kB\n", encoding="ascii")
-    assert read_available_ram_mb(meminfo) == 2048
-    meminfo.write_text("MemTotal: 1 kB\n", encoding="ascii")
-    with pytest.raises(ValueError):
-        read_available_ram_mb(meminfo)
+def test_lee_la_ram_disponible_de_psutil(monkeypatch):
+    class Memory:
+        available = 2048 << 20
+
+    monkeypatch.setattr(budget.psutil, "virtual_memory", lambda: Memory())
+    assert read_available_ram_mb() == 2048
+
+
+def test_el_arbol_de_procesos_incluye_los_descendientes(monkeypatch):
+    class Child:
+        def __init__(self, pid: int) -> None:
+            self.pid = pid
+
+    class Parent:
+        def __init__(self, pid: int) -> None:
+            assert pid == 10
+
+        def children(self, recursive: bool) -> list[Child]:
+            assert recursive
+            return [Child(11), Child(12)]
+
+    monkeypatch.setattr(budget.psutil, "Process", Parent)
+    assert budget.read_process_tree(10) == {10, 11, 12}
+
+
+def test_un_proceso_que_ya_no_existe_no_suma_memoria_ni_hijos(monkeypatch):
+    def gone(pid: int):
+        raise budget.psutil.NoSuchProcess(pid)
+
+    monkeypatch.setattr(budget.psutil, "Process", gone)
+    assert budget.read_process_tree(10) == {10}
+    assert budget.read_resident_mb(10) == 0
+
+
+@pytest.mark.parametrize("platform, peak_wset, max_rss, expected", [
+    ("win32", 300 << 20, None, 300),
+    ("linux", None, 2048, 2),
+    ("darwin", None, 5 << 20, 5),
+])
+def test_el_pico_de_ram_se_lee_segun_la_plataforma(monkeypatch, platform, peak_wset, max_rss, expected):
+    class Info:
+        pass
+
+    info = Info()
+    info.peak_wset = peak_wset
+
+    class Self:
+        pid = 1
+
+        def memory_info(self) -> Info:
+            return info
+
+    class Usage:
+        ru_maxrss = max_rss
+
+    monkeypatch.setattr(budget.sys, "platform", platform)
+    monkeypatch.setattr(budget.psutil, "Process", lambda *arguments: Self())
+    fake_resource = type("FakeResource", (), {"RUSAGE_SELF": 0, "getrusage": staticmethod(lambda who: Usage())})
+    monkeypatch.setitem(sys.modules, "resource", fake_resource)
+    assert budget.read_peak_resident_mb() == expected
+
+
+def test_sin_resource_el_pico_es_la_memoria_residente(monkeypatch):
+    class Info:
+        rss = 64 << 20
+
+    class Self:
+        pid = 1
+
+        def memory_info(self) -> Info:
+            return Info()
+
+    monkeypatch.setattr(budget.sys, "platform", "linux")
+    monkeypatch.setattr(budget.psutil, "Process", lambda *arguments: Self())
+    monkeypatch.setitem(sys.modules, "resource", None)
+    assert budget.read_peak_resident_mb() == 64
 
 
 def test_todo_paso_de_ia_de_la_cola_tiene_costo_medido():

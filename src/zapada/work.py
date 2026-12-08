@@ -3,13 +3,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 from zapada.errors import CodedError
 
-PROXY_ROOT = Path("<carpeta de proxies>")
+PROXY_ROOT_VARIABLE = "ZAPADA_PROXY_ROOT"
+PROXY_ROOT = Path(os.environ.get(PROXY_ROOT_VARIABLE) or (
+    Path("<carpeta de proxies>") if sys.platform == "linux" else Path.home() / "scratch" / "zapada-proxies"))
 WORK_FILE_NAME = "obra.json"
 # Caracteres hexadecimales del hash de la ruta de la obra en el nombre de sus proxies de Optimizar.
 WORK_PATH_HASH_LENGTH = 10

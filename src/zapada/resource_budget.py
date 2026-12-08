@@ -2,7 +2,7 @@
 
 Cada paso del pipeline pide una VRAM, una RAM y unos núcleos (de las mediciones de docs/app.md, "Recursos por paso",
 con margen). La cola arranca un paso solo si lo que pide entra en lo que la máquina tiene libre en ese momento:
-VRAM libre según nvidia-smi (sin cargar torch), RAM disponible según /proc/meminfo y núcleos físicos. Lo que ya usan
+VRAM libre según nvidia-smi (sin cargar torch), RAM disponible según psutil y núcleos físicos. Lo que ya usan
 otros procesos (el escritorio, otras sesiones) no está disponible: se lee de la máquina, no se supone. Sin Qt ni
 torch, para que lo importen la app y las pruebas.
 
@@ -13,9 +13,10 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
-from pathlib import Path
+import psutil
 
 from zapada import device
 from zapada.observed_costs import ObservedPeak, read_observed_peaks
@@ -51,8 +52,11 @@ MANUAL_TRACK_PARTS = 3
 MAX_TRACK_PARTS = 6
 # RAM que suma cada parte de CPU en marcha (SwiftF0, Basic Pitch, golpes) sobre la base del paso.
 TRACK_PART_RAM_MB = 600
-MEMINFO = Path("/proc/meminfo")
-PROC = Path("/proc")
+BYTES_PER_MB = 1 << 20
+# ru_maxrss: kilobytes en Linux, bytes en macOS.
+MAX_RSS_BYTES_PER_UNIT = {"darwin": 1}
+MAX_RSS_DEFAULT_BYTES_PER_UNIT = 1024
+NVIDIA_SMI_TIMEOUT_SECONDS = 20
 
 
 @dataclass(frozen=True)
@@ -128,21 +132,20 @@ class RunningStep:
 
 
 def read_free_vram_mb() -> int | None:
-    """Memoria libre de la GPU 0 según nvidia-smi; None si no hay GPU NVIDIA que responda."""
+    """Memoria libre de la GPU 0 según nvidia-smi; None si no hay GPU NVIDIA que responda. Es la única consulta de
+    VRAM libre: la usan la cola y los motores."""
     try:
         result = subprocess.run(["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
-                                capture_output=True, text=True, check=True, timeout=10)
+                                capture_output=True, text=True, check=True, timeout=NVIDIA_SMI_TIMEOUT_SECONDS)
         return int(result.stdout.strip().splitlines()[0])
     except (OSError, subprocess.SubprocessError, ValueError, IndexError):
         return None
 
 
-def read_available_ram_mb(meminfo: Path = MEMINFO) -> int:
-    """MemAvailable de /proc/meminfo en MB (lo que se puede pedir sin empujar al sistema a la swap)."""
-    for line in meminfo.read_text(encoding="ascii").splitlines():
-        if line.startswith("MemAvailable:"):
-            return int(line.split()[1]) // 1024
-    raise ValueError(f"{meminfo} no informa MemAvailable")
+def read_available_ram_mb() -> int:
+    """RAM que se puede pedir sin empujar al sistema a la swap, en MB (MemAvailable en Linux; el equivalente de psutil
+    en Windows y macOS)."""
+    return psutil.virtual_memory().available // BYTES_PER_MB
 
 
 def read_gpu_memory_by_pid() -> dict[int, int]:
@@ -156,35 +159,34 @@ def read_gpu_memory_by_pid() -> dict[int, int]:
         return {}
 
 
-def read_process_tree(root_pid: int, proc: Path = PROC) -> set[int]:
-    """El proceso y todos sus descendientes (el paso y lo que lanza), según /proc."""
-    parents: dict[int, int] = {}
-    for entry in proc.iterdir():
-        if not entry.name.isdigit():
-            continue
-        try:
-            stat = (entry / "stat").read_text(encoding="utf-8")
-            parents[int(entry.name)] = int(stat[stat.rindex(")") + 2:].split()[1])
-        except (OSError, ValueError, IndexError):
-            continue
-    tree = {root_pid}
-    grew = True
-    while grew:
-        children = {pid for pid, parent in parents.items() if parent in tree} - tree
-        grew = bool(children)
-        tree |= children
-    return tree
-
-
-def read_resident_mb(pid: int, proc: Path = PROC) -> int:
-    """Memoria residente (VmRSS) de un proceso en MB; 0 si ya no existe."""
+def read_process_tree(root_pid: int) -> set[int]:
+    """El proceso y todos sus descendientes (el paso y lo que lanza); solo el propio si ya no existe."""
     try:
-        for line in (proc / str(pid) / "status").read_text(encoding="ascii").splitlines():
-            if line.startswith("VmRSS:"):
-                return int(line.split()[1]) // 1024
-    except (OSError, ValueError):
+        return {root_pid, *(child.pid for child in psutil.Process(root_pid).children(recursive=True))}
+    except psutil.Error:
+        return {root_pid}
+
+
+def read_resident_mb(pid: int) -> int:
+    """Memoria residente de un proceso en MB; 0 si ya no existe."""
+    try:
+        return psutil.Process(pid).memory_info().rss // BYTES_PER_MB
+    except psutil.Error:
         return 0
-    return 0
+
+
+def read_peak_resident_mb() -> int:
+    """Pico de memoria residente de este proceso en MB: peak_wset en Windows, ru_maxrss donde existe `resource`
+    (Linux y macOS), y la residente actual si no hay ninguno."""
+    process = psutil.Process()
+    if sys.platform == "win32":
+        return process.memory_info().peak_wset // BYTES_PER_MB
+    try:
+        import resource
+    except ImportError:
+        return read_resident_mb(process.pid)
+    units = MAX_RSS_BYTES_PER_UNIT.get(sys.platform, MAX_RSS_DEFAULT_BYTES_PER_UNIT)
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * units // BYTES_PER_MB
 
 
 def read_step_usage(pid: int) -> tuple[int, int]:

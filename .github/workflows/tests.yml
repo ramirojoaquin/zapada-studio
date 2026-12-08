@@ -1,0 +1,23 @@
+name: Pruebas
+
+# Solo a pedido: la suite corre en Ubuntu, Windows y macOS sin GPU, mpv ni modelos.
+on:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Instalar Python 3.12 y las dependencias
+        run: uv sync --python 3.12
+      - name: Pruebas (sin las que necesitan GPU, mpv o modelos)
+        run: uv run pytest -q -m "not needs_media"

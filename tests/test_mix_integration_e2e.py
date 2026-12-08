@@ -3,7 +3,7 @@ proceso con la salida nula (conftest.py), sobre una obra de banda con pistas sin
 
 Cada paso se hace con clics reales y verifica tres cosas: el estado del mezclador en el reproductor, que obra.json lo
 guardó igual y que al volver a abrir la obra se restaura idéntico. También que los vúmetros reciben niveles mientras
-suena la mezcla y que Optimizar corre como trabajo real (run.sh mix-proxy) visible en el panel de trabajos."""
+suena la mezcla y que Optimizar corre como trabajo real (zapada-studio mix-proxy) visible en el panel de trabajos."""
 from __future__ import annotations
 
 import json

@@ -6,11 +6,17 @@ from __future__ import annotations
 
 import ctypes
 import ctypes.util
+import os
+import sys
 from ctypes import POINTER, c_double, c_float, c_int, c_size_t, c_uint, c_void_p
 
 from zapada.errors import CodedError
 
-LIBRARY_NAME = "librubberband.so.3"
+LIBRARY_ENV = "ZAPADA_LIBRUBBERBAND"
+# Nombre de la biblioteca compartida en cada plataforma, si find_library no la encuentra.
+LIBRARY_NAMES = {"linux": ("librubberband.so.3", "librubberband.so"),
+                 "darwin": ("librubberband.3.dylib", "librubberband.dylib"),
+                 "win32": ("rubberband.dll", "librubberband-3.dll")}
 # Opciones de rubberband-c.h. Las del modo independiente de la app: R3, calidad alta de altura, fase laminar,
 # formantes desplazados, transitorios mixtos y ventana estándar. ProcessRealTime es el modo de entrada continua.
 OPTION_PROCESS_REALTIME = 0x00000001
@@ -34,16 +40,32 @@ def open_stretcher_count() -> int:
     return _open_count
 
 
+def library_candidates(environ: dict[str, str] | None = None, platform: str | None = None) -> list[str]:
+    """Qué intentar abrir, en orden: ZAPADA_LIBRUBBERBAND, lo que ctypes.util.find_library encuentra y los nombres de la
+    plataforma."""
+    configured = (os.environ if environ is None else environ).get(LIBRARY_ENV)
+    found = ctypes.util.find_library("rubberband")
+    names = LIBRARY_NAMES.get(sys.platform if platform is None else platform, LIBRARY_NAMES["linux"])
+    return [candidate for candidate in (configured, found, *names) if candidate]
+
+
+def open_library() -> ctypes.CDLL:
+    """Abre la primera candidata que el sistema carga; lanza CodedError con el error de la última si ninguna."""
+    last_error: OSError | None = None
+    for candidate in library_candidates():
+        try:
+            return ctypes.CDLL(candidate)
+        except OSError as error:
+            last_error = error
+    raise CodedError("mix-stretch-unavailable", str(last_error))
+
+
 def load_library() -> ctypes.CDLL:
     """Carga la biblioteca una vez y declara las firmas de la API que usa la app; lanza CodedError si falta."""
     global _library
     if _library is not None:
         return _library
-    path = ctypes.util.find_library("rubberband") or LIBRARY_NAME
-    try:
-        library = ctypes.CDLL(path)
-    except OSError as error:
-        raise CodedError("mix-stretch-unavailable", str(error)) from error
+    library = open_library()
     library.rubberband_new.restype = c_void_p
     library.rubberband_new.argtypes = [c_uint, c_uint, c_int, c_double, c_double]
     library.rubberband_delete.argtypes = [c_void_p]

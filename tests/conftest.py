@@ -25,3 +25,20 @@ def main_thread_collector(qapp):
     recolecta solo en el hilo principal, cuando una prueba espera eventos."""
     return install_main_thread_collector(qapp)
 
+
+# Módulos que corren contra lo que no hay en un servidor de CI: motores instalados, obras reales, GPU, mpv, sfizz o
+# Audiveris. Se marcan acá, en un solo lugar, y `pytest -m "not needs_media"` los omite.
+MEDIA_MODULES = frozenset({
+    "test_app_player", "test_band_work_e2e", "test_basic_pitch_real_works", "test_cello_real_work",
+    "test_curation_folds", "test_doubt_questions_e2e", "test_guitar_real_work", "test_installed_sounds",
+    "test_live_piano_e2e", "test_live_piano_host", "test_note_choices_e2e", "test_pitch_tracking",
+    "test_playback_open_e2e", "test_score_tempo_e2e", "test_score_works", "test_v1_tour_e2e", "test_video_export",
+    "test_viewers_sweep_e2e", "test_wind_violin_real_works",
+})
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    for item in items:
+        if item.module.__name__.rpartition(".")[2] in MEDIA_MODULES:
+            item.add_marker(pytest.mark.needs_media)
+

@@ -11,7 +11,6 @@ from __future__ import annotations
 import argparse
 import gc
 import os
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -28,7 +27,7 @@ from zapada.lyrics.language import pick_language
 from zapada.lyrics.document import (LANGUAGE_DETECTED, LANGUAGE_FIXED, LyricsHeader, build_lyrics_document,
                                     build_verse_lyrics_document, read_fixed_language, write_lyrics_document)
 from zapada.progress import PlannedStep, ProgressReporter
-from zapada.resource_budget import vram_needed_mb
+from zapada.resource_budget import read_free_vram_mb, vram_needed_mb
 from zapada.work import load_work
 
 MODEL_NAME = "large-v3"
@@ -44,25 +43,17 @@ LANGUAGE_WINDOW_SECONDS = 30
 # 1204 MB de pesos y un pico de 2768 MB del proceso al alinear; docs/app.md).
 ALIGN_WORKSPACE_MB = 1600
 # Modelos de alineación bajados de su origen oficial (primer uso de cada idioma); después la etapa no usa la red.
-ALIGN_MODELS_DIR = Path(os.environ.get("ZAPADA_ALIGN_MODELS", "<ruta local>"))
+ALIGN_MODELS_DIR = Path(os.environ.get("ZAPADA_ALIGN_MODELS") or Path.home() / "infra" / "models" / "align")
 LYRICS_GROUP = "lyrics"
 LYRICS_PLAN = (PlannedStep("check-memory", 1, LYRICS_GROUP), PlannedStep("load-models", 2, LYRICS_GROUP),
                PlannedStep("transcribe-vocals", 6, LYRICS_GROUP), PlannedStep("download-model", 2, LYRICS_GROUP),
                PlannedStep("align-words", 2, LYRICS_GROUP), PlannedStep("write-lyrics", 1, LYRICS_GROUP))
 
 
-def free_vram_mb() -> int:
-    """Memoria libre de la GPU 0 según nvidia-smi; lanza CodedError si no hay GPU NVIDIA que responda."""
-    try:
-        result = subprocess.run(["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
-                                capture_output=True, text=True, check=True, timeout=20)
-        return int(result.stdout.strip().splitlines()[0])
-    except (OSError, subprocess.SubprocessError, ValueError, IndexError) as error:
-        raise CodedError("lyrics-no-gpu", str(error)) from error
-
-
 def require_gpu_memory(needed_mb: int) -> None:
-    free = free_vram_mb()
+    free = read_free_vram_mb()
+    if free is None:
+        raise CodedError("lyrics-no-gpu", "nvidia-smi no responde")
     if free < needed_mb:
         raise CodedError("lyrics-low-memory", f"libres {free} MB", free_mb=free, needed_mb=needed_mb)
 

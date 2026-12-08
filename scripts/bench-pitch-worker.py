@@ -24,7 +24,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import resource
 import sys
 import time
 from collections.abc import Callable
@@ -134,6 +133,8 @@ def main(arguments: list[str]) -> int:
     parser.add_argument("--engine", choices=sorted(ENGINES), default="basic-pitch")
     parser.add_argument("--threads", type=int, default=1, help="hilos de ONNX Runtime de este proceso")
     options = parser.parse_args(arguments)
+    from zapada.resource_budget import read_peak_resident_mb
+
     started = time.monotonic()
     run = ENGINES[options.engine](options.threads)
     load_seconds = time.monotonic() - started
@@ -143,7 +144,7 @@ def main(arguments: list[str]) -> int:
         events, audio_seconds = run(request)
         answer = {"key": request["key"], "events": events, "audio_seconds": audio_seconds,
                   "seconds": time.monotonic() - started, "load_seconds": load_seconds,
-                  "peak_rss_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024}
+                  "peak_rss_mb": read_peak_resident_mb()}
         sys.stdout.write(json.dumps(answer) + "\n")
         sys.stdout.flush()
         load_seconds = 0.0

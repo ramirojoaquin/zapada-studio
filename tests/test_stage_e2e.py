@@ -2,7 +2,7 @@
 proporción guardada por obra, el menú Parte con "Transcribe" (encola transcribe-track con un motor simulado y se ve en
 el panel de trabajos con su avance y Cancelar), "Back to my part" y los visores guardados por obra.
 
-El reproductor de la mezcla es un doble (tests/mix_player_double.py) y run.sh se reemplaza por un script que habla el
+El reproductor de la mezcla es un doble (tests/mix_player_double.py) y el CLI se reemplaza por un script que habla el
 protocolo de progreso y escribe las notas de la pista cuando la prueba lo deja: nada abre un dispositivo de sonido ni
 corre un modelo."""
 from __future__ import annotations
@@ -40,7 +40,7 @@ BASS_NOTES = [{"pitch": pitch, "start": 0.5 + index, "end": 1.3 + index, "veloci
 # Posición de cada botón en el encabezado (VIS-08): video, Visor, Dividir y barra lateral.
 HEADER = {"video": 0, "viewer": 1, "split": 2, "sidebar": 3}
 FAKE_ENGINE = '''#!{python}
-"""run.sh simulado: anuncia el paso, avanza a la mitad y espera el archivo `release` para escribir las notas."""
+"""motor simulado: anuncia el paso, avanza a la mitad y espera el archivo `release` para escribir las notas."""
 import shutil
 import sys
 import time
@@ -84,11 +84,11 @@ def engine(tmp_path, monkeypatch) -> Path:
     release = tmp_path / "release"
     notes = tmp_path / "bass.notes.json"
     write_notes_file(notes, "track-bass", BASS_NOTES, [])
-    script = tmp_path / "run.sh"
+    script = tmp_path / "fake_engine.py"
     script.write_text(FAKE_ENGINE.format(python=sys.executable, source=str(SOURCE_ROOT), release=str(release),
                                          notes=str(notes)), encoding="utf-8")
     script.chmod(script.stat().st_mode | stat.S_IXUSR)
-    monkeypatch.setattr(jobs_module, "RUN_SCRIPT", script)
+    monkeypatch.setattr(jobs_module, "RUN_COMMAND", [sys.executable, str(script)])
     return release
 
 

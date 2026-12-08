@@ -10,15 +10,15 @@ from __future__ import annotations
 
 import logging
 import os
-import resource
 import time
 from collections.abc import Callable
 from multiprocessing.connection import Connection
 
 from zapada.app.clock import ClockState
-from zapada.audio_output import SoundDeviceOutput
+from zapada.audio_output import SoundDeviceOutput, limit_realtime_cpu
 from zapada.errors import CodedError
 from zapada.live_piano import BLOCK_FRAMES, SAMPLE_RATE, LivePianoEngine
+from zapada.resource_budget import read_peak_resident_mb
 from zapada.sfizz_library import SfizzSynth, find_libsfizz, load_library
 from zapada.soundfont import PIANO_POLYPHONY, PIANO_RESAMPLING_QUALITY, find_piano_sfz
 
@@ -28,9 +28,6 @@ logger = logging.getLogger(__name__)
 # de sobra para que el hilo de lectura de sfizz llegue con el FLAC siguiente.
 PRELOAD_FRAMES = 8192
 PARENT_WATCH_SECONDS = 0.5
-# Tope de CPU continua de un hilo de tiempo real (lo exige rtkit, y si el hilo de audio se colgara el kernel corta el
-# proceso del piano en vez de la máquina).
-REALTIME_CPU_LIMIT_MICROSECONDS = 200_000
 
 
 def load_sfizz_synth() -> SfizzSynth:
@@ -124,14 +121,14 @@ def serve_piano(connection: Connection, parent_pid: int, synth_loader: Callable[
     """Carga el piano, avisa si quedó listo o por qué no, y atiende órdenes hasta "shutdown", el cierre del Pipe o la
     muerte de la app. Corre en el proceso del piano (y en un hilo en las pruebas)."""
     began = time.perf_counter()
-    resident_before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    resident_before = read_peak_resident_mb()
     try:
         synth = synth_loader()
     except CodedError as error:
         connection.send(("failed", error.info))
         return
-    resident_after = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    connection.send(("ready", time.perf_counter() - began, (resident_after - resident_before) * 1024.0))
+    resident_after = read_peak_resident_mb()
+    connection.send(("ready", time.perf_counter() - began, (resident_after - resident_before) * float(1 << 20)))
     host = PianoHost(synth, output_factory)
     try:
         while True:
@@ -154,5 +151,5 @@ def serve_piano(connection: Connection, parent_pid: int, synth_loader: Callable[
 
 def run_piano_process(connection: Connection, parent_pid: int) -> None:
     """Punto de entrada del proceso del piano (multiprocessing "spawn")."""
-    resource.setrlimit(resource.RLIMIT_RTTIME, (REALTIME_CPU_LIMIT_MICROSECONDS, REALTIME_CPU_LIMIT_MICROSECONDS))
+    limit_realtime_cpu()
     serve_piano(connection, parent_pid, load_sfizz_synth, SoundDeviceOutput)

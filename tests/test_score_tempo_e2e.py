@@ -8,6 +8,7 @@ from PySide6.QtCore import QSettings, Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QDoubleSpinBox, QInputDialog, QLabel
 
+from zapada import engines
 from zapada.app import main_window
 from zapada.app.jobs import JobStatus
 from zapada.app.library_view import NewWorkDialog
@@ -17,7 +18,6 @@ from zapada.work import WorkPaths
 
 ROOT = Path(__file__).resolve().parent.parent
 ENGINE_PYTHON = ROOT / "engines" / "omr" / ".venv" / "bin" / "python"
-SET_TEMPO_ENGINE = ROOT / "engines" / "omr" / "set-tempo.sh"
 needs_engine = pytest.mark.skipif(not ENGINE_PYTHON.is_file(), reason="hace falta el entorno de engines/omr")
 
 NOTES = "".join("<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>"
@@ -49,8 +49,9 @@ def read_work_report(root: Path) -> dict:
 
 def run_engine_set_tempo(root: Path, bpm: str) -> None:
     """Lo que hace el trabajo `set-tempo` en el motor (reescribe el MIDI y el informe); el audio no se renderiza."""
-    subprocess.run([str(SET_TEMPO_ENGINE), str(root), bpm], check=True, capture_output=True, stdin=subprocess.DEVNULL,
-                   timeout=90)
+    invocation = engines.omr_invocation("set_tempo", [str(root), bpm])
+    subprocess.run(invocation.command, env=invocation.environment, check=True, capture_output=True,
+                   stdin=subprocess.DEVNULL, timeout=90)
 
 
 @pytest.fixture

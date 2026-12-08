@@ -23,7 +23,7 @@ from zapada.work import WorkPaths
 SOURCE_ROOT = Path(__file__).resolve().parents[1] / "src"
 RAW_TORCH_TEXT = "CUDA out of memory. Tried to allocate 566.00 MiB. GPU 0 has a total capacity of 7.71 GiB"
 FAKE_ENGINE = '''#!{python}
-"""run.sh simulado: separate-others se queda sin memoria las veces que dice `failures` (cuenta en un archivo)."""
+"""motor simulado: separate-others se queda sin memoria las veces que dice `failures` (cuenta en un archivo)."""
 import sys
 import time
 from pathlib import Path
@@ -52,12 +52,12 @@ reporter.done(stage)
 
 
 def make_queue(monkeypatch, tmp_path: Path, failures: int) -> tuple[JobQueue, Path, list]:
-    engine = tmp_path / "run.sh"
+    engine = tmp_path / "fake_engine.py"
     counter = tmp_path / "runs.txt"
     engine.write_text(FAKE_ENGINE.format(python=sys.executable, source=str(SOURCE_ROOT), counter=str(counter),
                                          failures=failures, raw=RAW_TORCH_TEXT), encoding="utf-8")
     engine.chmod(engine.stat().st_mode | stat.S_IXUSR)
-    monkeypatch.setattr(jobs_module, "RUN_SCRIPT", engine)
+    monkeypatch.setattr(jobs_module, "RUN_COMMAND", [sys.executable, str(engine)])
     monkeypatch.setattr(jobs_module, "USAGE_SAMPLE_MILLISECONDS", 100)
     recorded: list = []
     queue = JobQueue(parallel_setting=lambda: budget.ParallelSetting(budget.AUTOMATIC),

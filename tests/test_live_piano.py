@@ -201,7 +201,7 @@ def test_sin_eventos_no_toca_nada():
     assert synth.of_kind("on") == []
 
 
-# Sintetizador real: libsfizz y el piano abierto instalados por scripts/install-piano-sound.sh.
+# Sintetizador real: libsfizz y el piano abierto instalados por zapada-studio install-piano-sound.
 
 def real_synth():
     from zapada.live_piano_host import load_sfizz_synth
@@ -209,7 +209,7 @@ def real_synth():
     from zapada.soundfont import find_piano_sfz
 
     if find_libsfizz() is None or find_piano_sfz() is None:
-        pytest.skip("hacen falta libsfizz y el piano abierto (scripts/install-piano-sound.sh)")
+        pytest.skip("hacen falta libsfizz y el piano abierto (zapada-studio install-piano-sound)")
     return load_sfizz_synth()
 
 

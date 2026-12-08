@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from zapada import fetch, pipeline
+from zapada import engines, fetch, pipeline
 from zapada.media import (
     SCORE_NOTATION_SUFFIXES, SCORE_OPTICAL_SUFFIXES, MediaKind, detect_media_kind, guess_media_kind,
     has_media_suffix, is_optical_score,
@@ -102,10 +102,8 @@ def test_an_unreadable_score_fails_with_a_coded_error(tmp_path, monkeypatch):
 def render_png_from_fixture(target: Path) -> Path:
     """Imagen de la partitura de prueba, grabada por MuseScore (300 dpi, la resolución que Audiveris espera)."""
     target.parent.mkdir(parents=True, exist_ok=True)
-    engine_dir = ROOT / "engines" / "omr"
     # El entorno del motor mantiene lo que escriben Qt y MuseScore fuera de ~
-    subprocess.run(["bash", "-c", 'ENGINE_DIR="$1"; source "$1/env.sh"; exec "$2" -r 300 -o "$3" "$4"', "_",
-                    str(engine_dir), str(MUSESCORE), str(target), str(FIXTURE)],
+    subprocess.run([str(MUSESCORE), "-r", "300", "-o", str(target), str(FIXTURE)], env=engines.omr_environment(),
                    check=True, capture_output=True, timeout=180)
     return next(target.parent.glob(f"{target.stem}*.png"))
 

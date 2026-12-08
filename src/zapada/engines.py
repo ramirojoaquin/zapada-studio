@@ -137,7 +137,7 @@ def prepare_omr_state() -> Path:
 def omr_environment(environ: Mapping[str, str] | None = None) -> dict[str, str]:
     """El entorno común de import-score, score y set-tempo: Audiveris, la JVM, Qt y MuseScore escriben dentro del motor.
     Audiveris pide el motor legacy de Tesseract: el eng.traineddata completo va en vendor/tessdata
-    (scripts/install-tessdata.py); si falta se usa el del sistema, que solo trae LSTM y lo deja sin leer texto."""
+    (`zapada-studio install-tessdata`); si falta se usa el del sistema, que solo trae LSTM y lo deja sin leer texto."""
     directory = ENGINES["omr"].directory
     state = prepare_omr_state()
     base = dict(os.environ if environ is None else environ)

@@ -1,16 +1,20 @@
-"""Enlace ctypes con libsfizz (la biblioteca compartida de sfizz 1.2.3, compilada por scripts/install-piano-sound.sh):
+"""Enlace ctypes con libsfizz (la biblioteca compartida de sfizz 1.2.3, compilada por `zapada-studio install-piano-sound`):
 el piano en tiempo real. Sin Qt: ctypes suelta el GIL mientras corre cada función de C, así cargar el SFZ o renderizar
 un bloque no frena a la interfaz."""
 from __future__ import annotations
 
 import ctypes
+import ctypes.util
 import os
+import sys
 from pathlib import Path
 
 from zapada.errors import CodedError
 
 LIBSFIZZ_ENV = "ZAPADA_LIBSFIZZ"
-LIBSFIZZ_CANDIDATES = (Path.home() / ".local/lib/libsfizz.so.1",)
+# Nombre de la biblioteca compartida en cada plataforma (la instala `zapada-studio install-piano-sound`).
+LIBSFIZZ_NAMES = {"linux": ("libsfizz.so.1", "libsfizz.so"), "darwin": ("libsfizz.1.dylib", "libsfizz.dylib"),
+                  "win32": ("sfizz.dll", "libsfizz.dll")}
 SUSTAIN_CONTROLLER = 64
 ALL_SOUND_OFF_CONTROLLER = 120
 PROCESS_LIVE = 0
@@ -18,11 +22,26 @@ PROCESS_FREEWHEELING = 1
 FLOAT_POINTER = ctypes.POINTER(ctypes.c_float)
 
 
+def libsfizz_candidates(platform: str | None = None, home: Path | None = None) -> tuple[Path, ...]:
+    """Dónde la deja la instalación por defecto: ~/.local/lib (y ~/.local/bin en Windows, donde las DLL viven junto a los
+    programas), con el nombre de la plataforma."""
+    platform = sys.platform if platform is None else platform
+    home = Path.home() if home is None else home
+    names = LIBSFIZZ_NAMES.get(platform, LIBSFIZZ_NAMES["linux"])
+    folders = (home / ".local" / "bin", home / ".local" / "lib") if platform == "win32" else (home / ".local" / "lib",)
+    return tuple(folder / name for folder in folders for name in names)
+
+
 def find_libsfizz(environ: dict[str, str] | None = None) -> Path | None:
-    """La biblioteca de ZAPADA_LIBSFIZZ si está definida, si no la de la instalación por defecto."""
+    """La biblioteca de ZAPADA_LIBSFIZZ si está definida; si no la de la instalación por defecto y, a falta de ella, la
+    que el sistema encuentre con ctypes.util.find_library."""
     configured = (os.environ if environ is None else environ).get(LIBSFIZZ_ENV)
-    candidates = (Path(configured).expanduser(),) if configured else LIBSFIZZ_CANDIDATES
-    return next((candidate for candidate in candidates if candidate.is_file()), None)
+    candidates = (Path(configured).expanduser(),) if configured else libsfizz_candidates()
+    installed = next((candidate for candidate in candidates if candidate.is_file()), None)
+    if installed is not None or configured:
+        return installed
+    system = ctypes.util.find_library("sfizz")
+    return Path(system) if system else None
 
 
 def load_library(path: Path) -> ctypes.CDLL:

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from zapada.errors import CodedError
 
-DEFAULT_MUSESCORE = Path("~/.local/bin/MuseScore4.AppImage")
+DEFAULT_MUSESCORE = Path.home() / ".local" / "bin" / "MuseScore4.AppImage"
 ENGRAVE_TIMEOUT_SECONDS = 900
 LOG_ERROR_MARKERS = ("failed load notation", "failed convert")
 

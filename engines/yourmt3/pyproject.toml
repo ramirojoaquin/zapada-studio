@@ -4,6 +4,8 @@ version = "0.1.0"
 description = "Motor de transcripcion de audio a notas (YourMT3, YPTF.MoE+Multi noPS) aislado en su propio entorno"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "filelock==4.3.3",
+    "psutil==7.2.2",
     "torch",
     "torchaudio",
     "pytorch-lightning>=2.6.6",

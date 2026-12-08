@@ -10,6 +10,7 @@ import subprocess
 import sys
 import time
 
+import psutil
 import pytest
 
 from zapada.app import work_loader
@@ -28,11 +29,9 @@ ABRUPT_PARENT_CODE = (
 def is_gone(pid: int) -> bool:
     """Un proceso terminado cuenta como ido aunque su padre aún no lo haya recogido (estado zombi)."""
     try:
-        with open(f"/proc/{pid}/stat", encoding="utf-8") as stat:
-            state = stat.read().rsplit(")", 1)[1].split()[0]
-    except FileNotFoundError:
+        return psutil.Process(pid).status() == psutil.STATUS_ZOMBIE
+    except psutil.NoSuchProcess:
         return True
-    return state == "Z"
 
 
 def test_al_cerrar_el_pool_no_queda_ningun_trabajador_vivo():
@@ -48,6 +47,7 @@ def test_al_cerrar_el_pool_no_queda_ningun_trabajador_vivo():
             os.kill(process.pid, 0)
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="select y SIGKILL sobre tuberías son de POSIX")
 def test_si_la_app_muere_de_golpe_sus_trabajadores_y_el_rastreador_mueren():
     parent = subprocess.Popen([sys.executable, "-c", ABRUPT_PARENT_CODE], stdout=subprocess.PIPE, text=True)
     try:
