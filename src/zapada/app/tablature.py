@@ -26,7 +26,7 @@ from zapada.app.gpu import QuadBatch, RhiCanvas, TextAtlas, premultiplied
 from zapada.app.keyboard import NOTE_NAMES
 from zapada.app.piano_roll import window_bounds
 from zapada.app.roll_lane import RollLane, build_roll_lane_notes
-from zapada.app.viewer_engine import OffscreenSurface
+from zapada.app.viewer_engine import OffscreenSurface, RollLaneScene
 from zapada.instruments.fretted import assign_frets, candidate_positions, prefer_zone
 from zapada.instruments.model import Instrument
 from zapada.instruments.range_rule import RangeAdjustment, fit_to_range
@@ -221,7 +221,7 @@ def string_label(midi: int) -> str:
     return NOTE_NAMES[midi % 12]
 
 
-class TablatureScene:
+class TablatureScene(RollLaneScene):
     """Carriles de las cuerdas (la más aguda arriba, como se lee una tablatura) y las notas que pasan por el cabezal.
     No es un widget: usa width(), height(), devicePixelRatioF() y update() de su superficie."""
 
@@ -242,13 +242,6 @@ class TablatureScene:
         self.tab_notes = tab_notes
         self.tuning = tuning
         self._refresh_roll()
-        self.update()
-
-    def set_notes_mode(self, mode: str) -> None:
-        """"" es la tablatura; Scroll o Falling, el pianoroll de los demás visores (VIS-28)."""
-        self.notes_mode = mode
-        if mode:
-            self.roll_lane.set_mode(mode)
         self.update()
 
     def _refresh_roll(self) -> None:

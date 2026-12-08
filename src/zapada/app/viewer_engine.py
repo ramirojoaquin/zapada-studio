@@ -13,7 +13,7 @@ un visor y `render_stage_frame` la del escenario (1 o 2 visores apilados con la 
 """
 from __future__ import annotations
 
-from typing import Protocol
+from typing import Any, Protocol
 
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt
@@ -171,6 +171,21 @@ class OffscreenImages:
 
     def discard_image(self, key: str) -> None:
         self.images.pop(key, None)
+
+
+class RollLaneScene:
+    """Lo común de las escenas que pueden mostrar sus notas en el rollo de `roll_lane.RollLane` (VIS-28): "" es el carril
+    propio del visor (grilla, tablatura, notas o pianoroll de 88 teclas con sus capas) y Scroll o Falling, el rollo de
+    los demás visores. La escena crea `roll_lane` y `notes_mode` y usa update() de la superficie que la dibuja."""
+
+    roll_lane: Any
+    notes_mode: str
+
+    def set_notes_mode(self, mode: str) -> None:
+        self.notes_mode = mode
+        if mode:
+            self.roll_lane.set_mode(mode)
+        self.update()
 
 
 class OffscreenSurface:

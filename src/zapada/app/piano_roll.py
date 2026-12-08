@@ -21,7 +21,7 @@ from zapada.app.keyboard import HAND_LEFT, HAND_RIGHT
 from zapada.app.note_index import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, NoteIndex, VisibleNotes, is_black_key
 from zapada.app.spectrogram import SpectrogramTiles
 from zapada.app.view_state import DEFAULT_NOTES_VISIBLE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT
-from zapada.app.viewer_engine import OffscreenSurface
+from zapada.app.viewer_engine import OffscreenSurface, RollLaneScene
 
 KEYBOARD_WIDTH = 62
 HEADER_HEIGHT = 18
@@ -109,7 +109,7 @@ def build_roll_notes(visible: VisibleNotes, hands: np.ndarray | None, layer_colo
     return rects, colors
 
 
-class PianoRollScene:
+class PianoRollScene(RollLaneScene):
     """Rollo horizontal sin widget: se dibuja en su widget QRhi o fuera de pantalla (motor de visores). Usa
     width(), height(), devicePixelRatioF() y update() de la superficie que lo dibuja."""
 
@@ -185,14 +185,6 @@ class PianoRollScene:
     def set_layers(self, layers: list[RollLayer]) -> None:
         self.layers = layers
         self._refresh_roll_lane()
-        self.update()
-
-    def set_notes_mode(self, mode: str) -> None:
-        """"" es el rollo de 88 teclas con sus capas; Scroll o Falling, el pianoroll de los demás visores con el
-        mismo color por capa y sin la edición ni el espectrograma (VIS-28)."""
-        self.notes_mode = mode
-        if mode:
-            self.roll_lane.set_mode(mode)
         self.update()
 
     def _refresh_roll_lane(self) -> None:
