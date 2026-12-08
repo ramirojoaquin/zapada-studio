@@ -2,8 +2,8 @@
 
 Cada ancla dice en qué segundo de la grabación empieza un compás de la partitura. Entre dos anclas el tiempo corre
 lineal en negras, y fuera de ellas sigue la pendiente del tramo más cercano, así que el cursor interpola. La tabla se
-arma sola con los pulsos detectados (`<fuente>.tempo.json` o los tiempos fuertes de `<fuente>.beats.json`), se corrige
-con toques mientras suena o arrastrando un ancla, y guarda su historia para deshacer y rehacer. Sin Qt.
+arma sola con los pulsos detectados (`<fuente>.tempo.json` o los tiempos fuertes de `markers.json`), se corrige
+con toques mientras suena o arrastrando un ancla, y guarda su historia para deshacer y rehacer.
 Formato del archivo en docs/formats.md ("score/<fuente>.sync.json").
 """
 from __future__ import annotations
@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from zapada.app.viewers.score.score_timing import QuarterClock, TempoGrid
+from zapada.app.work.markers_store import read_markers_file
 from zapada.errors import CodedError
 
 logger = logging.getLogger(__name__)
@@ -75,12 +76,12 @@ def write_sync_file(path: Path, measure_count: int, anchors: Iterable[SyncAnchor
 
 
 def read_downbeats(path: Path | None) -> list[float]:
-    """Los tiempos fuertes (segundos) de `<fuente>.beats.json`; vacío si no hay archivo o no se puede leer (se registra)."""
-    if path is None or not Path(path).is_file():
+    """Los tiempos fuertes (segundos) marcados en `markers.json`; vacío si no hay archivo o no se puede leer (se registra)."""
+    if path is None:
         return []
     try:
-        return [float(value) for value in json.loads(Path(path).read_text(encoding="utf-8"))["downbeats"]]
-    except (OSError, ValueError, KeyError, TypeError) as error:
+        return sorted(downbeat.time for downbeat in read_markers_file(Path(path)).downbeats)
+    except CodedError as error:
         logger.warning("No se pudieron leer los tiempos fuertes de %s: %s", path, error)
         return []
 

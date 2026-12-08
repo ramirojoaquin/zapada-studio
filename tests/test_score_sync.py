@@ -84,7 +84,7 @@ def test_armar_desde_los_tiempos_fuertes_con_rubato_deja_el_cursor_a_menos_de_un
 
 
 def test_armar_desde_el_mapa_de_tempo_sigue_el_rubato_y_exige_los_mismos_compases():
-    truth = rubato_seconds(np.array(MEASURE_QUARTERS + [MEASURES * QUARTERS_PER_MEASURE]))
+    truth = rubato_seconds(np.array([*MEASURE_QUARTERS, MEASURES * QUARTERS_PER_MEASURE]))
     beats = tuple(float(value) for value in rubato_seconds(np.arange(0, MEASURES * QUARTERS_PER_MEASURE + 1.0)))
     grid = TempoGrid(beats, tuple((index * QUARTERS_PER_MEASURE, QUARTERS_PER_MEASURE) for index in range(MEASURES)))
     anchors = arm_from_grid(MEASURES, grid)
@@ -200,9 +200,10 @@ def test_no_poder_guardar_da_un_error_con_codigo(tmp_path):
     assert error.value.info.code == "score-sync-unsaveable"
 
 
-def test_los_tiempos_fuertes_se_leen_de_beats_json(tmp_path):
-    path = tmp_path / "audio.beats.json"
-    path.write_text('{"version": 1, "beats": [1, 2], "downbeats": [1.5, 3.5]}')
+def test_los_tiempos_fuertes_se_leen_de_markers_json(tmp_path):
+    path = tmp_path / "markers.json"
+    path.write_text('{"version": 1, "markers": [], "loops": [], '
+                    '"downbeats": [{"id": "d-2", "time": 3.5}, {"id": "d-1", "time": 1.5}]}')
     assert read_downbeats(path) == [1.5, 3.5]
     assert read_downbeats(tmp_path / "falta.json") == [] and read_downbeats(None) == []
     path.write_text("{")
