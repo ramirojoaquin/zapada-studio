@@ -221,7 +221,7 @@ CREDITS: tuple[Credit, ...] = (
            SECTION_SOUNDS, note=QT_TRANSLATE_NOOP("Credits", "Double bass")),
     Credit("Inter (Rasmus Andersson)", "https://rsms.me/inter/", "OFL-1.1", SECTION_SOUNDS),
     Credit("Phosphor Icons", "https://phosphoricons.com", "MIT", SECTION_SOUNDS),
-    Credit("Zapada Studio instrument icons", "https://github.com/ramirojoaquin/zapada", "GPL-3.0-or-later", SECTION_SOUNDS,
+    Credit("Zapada Studio instrument icons", "https://github.com/ramirojoaquin/zapada-studio", "GPL-3.0-or-later", SECTION_SOUNDS,
            note=QT_TRANSLATE_NOOP("Credits", "Drawn for Zapada Studio")),
     # Datos de las fichas de instrumentos
     Credit("Omar Caccia, 142 voice bandoneon layout",
@@ -231,7 +231,7 @@ CREDITS: tuple[Credit, ...] = (
            note=QT_TRANSLATE_NOOP("Credits", "Consulted to check the bandoneon layout")),
     Credit("General MIDI Level 1 (MIDI Association)", "https://midi.org/general-midi", FACTS_ONLY,
            SECTION_INSTRUMENT_DATA, note=QT_TRANSLATE_NOOP("Credits", "Drum note numbers")),
-    Credit("Zapada Studio instrument catalog and fingering tables", "https://github.com/ramirojoaquin/zapada",
+    Credit("Zapada Studio instrument catalog and fingering tables", "https://github.com/ramirojoaquin/zapada-studio",
            "GPL-3.0-or-later", SECTION_INSTRUMENT_DATA,
            note=QT_TRANSLATE_NOOP("Credits", "Written for Zapada Studio, to be reviewed by a musician")),
 )

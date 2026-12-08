@@ -51,8 +51,8 @@ Los comandos son para Ubuntu; en otra distribución los paquetes tienen nombres 
 2. **El código y la app:**
 
    ```bash
-   git clone https://github.com/ramirojoaquin/zapada.git
-   cd zapada
+   git clone https://github.com/ramirojoaquin/zapada-studio.git
+   cd zapada-studio
    uv sync
    zapada-studio app
    ```
