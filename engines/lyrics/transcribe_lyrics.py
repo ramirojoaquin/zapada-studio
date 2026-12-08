@@ -24,6 +24,7 @@ import whisperx
 from zapada.errors import CodedError, run_cli
 from zapada.lyrics import align_models
 from zapada.lyrics.alignment import words_from_alignment
+from zapada.lyrics.chunked_alignment import ChunkedEmissionModel
 from zapada.lyrics.document import (
     LANGUAGE_DETECTED,
     LANGUAGE_FIXED,
@@ -143,9 +144,9 @@ def align_segments(segments: list[dict], audio, language: str, align_model: alig
         if align_device != CPU:
             require_gpu_memory(align_model.weights_bytes // (1 << 20) + ALIGN_WORKSPACE_MB, align_device)
         loaded_align_model, metadata = whisperx.load_align_model(language, align_device, model_name=str(model_dir))
-        aligned = whisperx.align(segments, loaded_align_model, metadata, audio, align_device,
-                                 return_char_alignments=True)
-    del loaded_align_model
+        chunked_model = ChunkedEmissionModel(loaded_align_model, metadata["type"])
+        aligned = whisperx.align(segments, chunked_model, metadata, audio, align_device, return_char_alignments=True)
+    del loaded_align_model, chunked_model
     free_gpu_memory(align_device)
     return aligned
 
