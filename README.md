@@ -128,7 +128,8 @@ formato de las carpetas de obra en [docs/formats.md](docs/formats.md).
 PYTHONPATH=src QT_QPA_PLATFORM=offscreen uv run pytest -q
 ```
 
-Las pruebas corren sin ventana y sin GPU.
+Las pruebas corren sin ventana y sin GPU. Para contribuir: [CONTRIBUTING.md](CONTRIBUTING.md); la estructura del código
+y las reglas del proyecto están en [AGENTS.md](AGENTS.md).
 
 ## Licencia
 
