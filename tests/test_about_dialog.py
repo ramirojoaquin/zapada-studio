@@ -7,6 +7,7 @@ from PySide6.QtCore import QSettings, Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
+from zapada import project
 from zapada.app import work_loader
 from zapada.app.about_dialog import SPONSORS_URL, AboutDialog, read_version
 from zapada.app.command_palette import CommandPalette
@@ -57,7 +58,8 @@ def test_el_dialogo_muestra_autor_version_y_componentes(qtbot):
     assert len(dialog.credit_rows) == len(CREDITS)
     assert len(dialog.link_labels) == sum(1 for credit in CREDITS if credit.url)
     assert all(link.openExternalLinks() and "http" in link.text() for link in dialog.link_labels)
-    assert "@" not in " ".join(label.text() for label in dialog.findChildren(type(dialog.author_label)))
+    texts = " ".join(label.text() for label in dialog.findChildren(type(dialog.author_label)))
+    assert texts.replace(project.CONTACT_EMAIL, "").count("@") == 0
 
 
 def test_el_dialogo_cambia_de_idioma_en_vivo(qtbot):
@@ -144,7 +146,7 @@ def test_la_version_se_lee_del_paquete_con_el_nombre_de_distribucion_nuevo(monke
         requested.append(name)
         return "9.9.9"
 
-    monkeypatch.setattr("zapada.app.about_dialog.metadata.version", fake_version)
+    monkeypatch.setattr("zapada.project.metadata.version", fake_version)
     assert read_version() == "9.9.9"
     assert requested == ["zapada-studio"]
 
@@ -155,5 +157,5 @@ def test_la_version_cae_a_pyproject_si_el_paquete_no_esta_instalado(monkeypatch)
     def missing_version(name):
         raise metadata.PackageNotFoundError(name)
 
-    monkeypatch.setattr("zapada.app.about_dialog.metadata.version", missing_version)
+    monkeypatch.setattr("zapada.project.metadata.version", missing_version)
     assert read_version() == "0.1.0"
