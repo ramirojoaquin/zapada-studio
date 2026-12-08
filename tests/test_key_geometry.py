@@ -61,7 +61,7 @@ def test_manual_recorta_teclas_fuera_del_area_visible():
     assert not geometry.is_visible(108)
     assert geometry.key(108).width == 0
     assert geometry.key(100).right <= 900
-    assert all(0 <= key.x <= 900 and key.right <= 900 for key in geometry)
+    assert all(0 <= key.x <= 900 and key.right <= 900 for key in geometry.keys())  # noqa: SIM118 (KeyGeometry no es un dict)
 
 
 def test_borde_sin_recortar_para_los_tiradores():
