@@ -280,3 +280,16 @@ def test_importando_queda_mostrar_progreso_y_lo_demas_deshabilitado(qtbot, venta
     assert accion(menu, "Show import progress").isEnabled()
     for texto in ("Open", "Edit...", "Recreate..."):
         assert not accion(menu, texto).isEnabled()
+
+
+def test_doble_clic_en_una_tarjeta_abre_la_obra_una_sola_vez(qtbot, ventana, tmp_path):
+    crear_obra(tmp_path / "quick", "Una")
+    refrescar(qtbot, ventana, 1)
+    mostrar(qtbot, ventana)
+    aperturas = []
+    ventana.library_view.open_requested.connect(aperturas.append)
+    grid = ventana.library_view.grid
+    centro = grid.visualRect(ventana.library_view.model.index(0)).center()
+    QTest.mouseClick(grid.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, centro)
+    QTest.mouseDClick(grid.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, centro)
+    assert len(aperturas) == 1

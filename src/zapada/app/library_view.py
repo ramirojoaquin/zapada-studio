@@ -474,8 +474,7 @@ class LibraryView(QWidget):
         new_button.clicked.connect(self.new_from_url_requested)
         local_button.clicked.connect(self.open_local_requested)
         self.search_edit.textChanged.connect(lambda _text: self._apply_filter())
-        self.grid.activated.connect(self._open_index)
-        self.grid.doubleClicked.connect(self._open_index)
+        self.grid.activated.connect(self._open_index)  # un doble clic y Enter emiten activated: una sola apertura
         self.grid.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.grid.customContextMenuRequested.connect(self._show_card_menu)
         self.grid.menu_button_clicked.connect(self._show_card_menu_below_button)
