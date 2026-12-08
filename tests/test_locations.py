@@ -127,5 +127,5 @@ def test_programas_y_bibliotecas_viven_bajo_la_carpeta_de_datos(environment, tmp
 
 def test_el_nombre_de_la_carpeta_sigue_la_costumbre_del_sistema():
     expected = "zapada-studio" if sys.platform.startswith("linux") else "Zapada Studio"
-    assert locations.APPLICATION_NAME == expected
-    assert locations.OTHER_APPLICATION_NAME != expected
+    assert expected == locations.APPLICATION_NAME
+    assert expected != locations.OTHER_APPLICATION_NAME

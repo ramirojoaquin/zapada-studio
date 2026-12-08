@@ -212,6 +212,16 @@ class Job:
         return self.throughput.remaining(now)
 
 
+def elapsed_of(jobs: list[Job], is_active: bool, now: float) -> float | None:
+    """Del primer arranque al último fin de `jobs` (hasta `now` mientras siga activo); None si ninguno arrancó."""
+    starts = [job.started_at for job in jobs if job.started_at is not None]
+    if not starts:
+        return None
+    ends = [job.finished_at for job in jobs if job.finished_at is not None]
+    end = now if is_active or not ends else max(ends)
+    return end - min(starts)
+
+
 @dataclass
 class JobGroup:
     """Varios pasos de una misma obra encolados juntos ("correr lo que falta"): una barra general entre todos."""
@@ -244,12 +254,7 @@ class JobGroup:
         return sum(weight * (job.overall_fraction() or 0.0) for weight, job in zip(weights, self.jobs, strict=False)) / total
 
     def elapsed(self, now: float) -> float | None:
-        starts = [job.started_at for job in self.jobs if job.started_at is not None]
-        if not starts:
-            return None
-        ends = [job.finished_at for job in self.jobs if job.finished_at is not None]
-        end = now if self.is_active or not ends else max(ends)
-        return end - min(starts)
+        return elapsed_of(self.jobs, self.is_active, now)
 
     def remaining(self, now: float) -> float | None:
         if self.status != JobStatus.RUNNING:

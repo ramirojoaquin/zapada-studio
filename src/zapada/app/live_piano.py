@@ -14,6 +14,7 @@ from multiprocessing.connection import Connection
 from PySide6.QtCore import QObject, Signal
 
 from zapada.app.clock import ClockState, PlaybackClock
+from zapada.app.process_replies import read_replies
 from zapada.errors import ErrorInfo
 from zapada.live_piano import BLOCK_FRAMES, PianoEvents
 from zapada.live_piano_host import run_piano_process
@@ -94,7 +95,7 @@ class LivePiano(QObject):
             return
         self.state = LivePianoState.LOADING
         self._connection, self._finish = self._host_starter()
-        threading.Thread(target=self._read_replies, args=(self._connection,), name="respuestas-del-piano",
+        threading.Thread(target=read_replies, args=(self._connection, self._replied.emit), name="respuestas-del-piano",
                          daemon=True).start()
         self.clock.listener = self._send_clock
         self._send_clock(self.clock.state(), self.clock.duration)
@@ -102,15 +103,6 @@ class LivePiano(QObject):
         self._send(("transpose", self.transpose))
         self._send(("loop", self.loop))
         self._send(("gain", self.gain))
-
-    def _read_replies(self, connection: Connection) -> None:
-        while True:
-            try:
-                reply = connection.recv()
-            except (EOFError, OSError):
-                self._replied.emit(("ended",))
-                return
-            self._replied.emit(reply)
 
     def _on_reply(self, reply: tuple) -> None:
         name, *arguments = reply

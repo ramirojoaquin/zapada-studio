@@ -17,7 +17,7 @@ from PySide6.QtCore import QObject, Signal
 
 from zapada import pipeline
 from zapada.app.jobs import (
-    FINISHED_STEP_STATUSES, Job, JobQueue, JobStatus, StepStatus, ThroughputWindow, dependent_stages,
+    FINISHED_STEP_STATUSES, Job, JobQueue, JobStatus, StepStatus, ThroughputWindow, dependent_stages, elapsed_of,
 )
 from zapada.app.live_text import Text, resolve_text
 from zapada.app.step_groups import StepGroup, job_groups
@@ -233,12 +233,7 @@ class TaskSession(QObject):
         return done / total
 
     def elapsed(self, now: float) -> float | None:
-        starts = [job.started_at for job in self.jobs if job.started_at is not None]
-        if not starts:
-            return None
-        ends = [job.finished_at for job in self.jobs if job.finished_at is not None]
-        end = now if self.is_active or not ends else max(ends)
-        return end - min(starts)
+        return elapsed_of(self.jobs, self.is_active, now)
 
     def remaining(self, now: float) -> float | None:
         return self.throughput.remaining(now) if self.is_active else None
