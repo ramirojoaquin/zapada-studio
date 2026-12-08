@@ -191,10 +191,12 @@ def build_audio_track_command(source: Path, destination: Path) -> list[str]:
     return ["ffmpeg", "-v", "error", "-y", "-i", str(source), "-vn", "-map", "0:a:0", "-c:a", "copy", str(destination)]
 
 
-def make_thumbnail(video: Path, target: Path, duration: float) -> None:
-    """La miniatura de la biblioteca (analysis/thumb.jpg), escrita a un parcial y renombrada al terminar."""
+def make_thumbnail(video: Path, target: Path, duration: float, is_still: bool = False) -> None:
+    """La miniatura de la biblioteca (analysis/thumb.jpg), escrita a un parcial y renombrada al terminar. Una imagen
+    (`is_still`, la carátula de un sitio) se escala entera: no hay un cuadro del 20 % que elegir."""
     target.parent.mkdir(parents=True, exist_ok=True)
-    command = library.build_thumbnail_command("ffmpeg", video, target, library.thumbnail_seconds(duration))
+    seconds = 0.0 if is_still else library.thumbnail_seconds(duration)
+    command = library.build_thumbnail_command("ffmpeg", video, target, seconds)
     partial = library.partial_thumbnail(target)
     try:
         run_command(command, "thumbnail")

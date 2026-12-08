@@ -11,6 +11,8 @@ from pathlib import Path
 from PySide6.QtCore import QCoreApplication, Qt, QTimer, Signal
 from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
+from zapada.app.library.import_batch import ImportBatch
+from zapada.app.tasks.import_queue_strip import ImportQueueStrip
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.pipeline_view import PipelineView
@@ -135,6 +137,12 @@ class JobsPanel(QWidget):
         self.timer.timeout.connect(self._tick)
         queue.job_added.connect(self._sync_timer)
         queue.job_finished.connect(self._sync_timer)
+
+    def set_batch(self, batch: ImportBatch) -> None:
+        """Muestra arriba la cola de importación (lo que corre y lo que espera, con su "Cancelar")."""
+        self.import_queue = ImportQueueStrip(batch)
+        self.layout().insertWidget(0, self.import_queue)
+        self.import_queue.refresh()
 
     def set_work(self, root: Path | None, title: str = "") -> None:
         self.pipeline_view.set_work(root, title)

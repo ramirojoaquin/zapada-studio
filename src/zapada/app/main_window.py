@@ -29,6 +29,7 @@ from zapada.app.dialogs.help_dialog import HelpDialog
 from zapada.app.dialogs.problem_report_dialog import ProblemReportDialog
 from zapada.app.i18n import install_language
 from zapada.app.library.file_filters import media_file_filters
+from zapada.app.library.import_batch import ImportBatch
 from zapada.app.library.import_session import ImportSession, NewWorkRequest
 from zapada.app.library.library_folder import ask_library_folder
 from zapada.app.library.library_view import (
@@ -65,7 +66,8 @@ from zapada.works.work import WorkPaths
 
 GLOBAL_ACTIONS = {"toggle_jobs", "show_help", "quit", "reload_sources", "show_library", "new_from_url",
                   "open_local", "command_palette", "show_settings", "choose_library_folder", "show_about",
-                  "toggle_automatic_parallelism", "toggle_colorblind_palette", "report_problem"}
+                  "toggle_automatic_parallelism", "toggle_colorblind_palette", "report_problem", "search_youtube",
+                  "cancel_import_queue"}
 # VIS-08: Teclado, Notas y Partitura pasaron a Visor y Dividir (siguen en la paleta y con sus atajos).
 HEADER_PART_ACTIONS = ("toggle_video", "choose_viewer", "toggle_split", "toggle_sidebar")
 
@@ -157,6 +159,7 @@ class MainWindow(QMainWindow):
         self.queue = JobQueue(self, device_preference=lambda: settings.transcription_device,
                               parallel_setting=lambda: settings.parallel_setting)
         self.runner = PipelineRunner(self.queue, self.settings, self)
+        self.import_batch = ImportBatch(self.queue, self._start_batched_import, self)
         self.library_view = LibraryView()
         self.work_view = WorkView(self.queue, self.settings, self.runner)
         self.stack = QStackedWidget()
@@ -179,6 +182,7 @@ class MainWindow(QMainWindow):
         central_layout.addWidget(self.stack, 1)
         self.setCentralWidget(central)
         self.jobs_panel = JobsPanel(self.queue, self.runner)
+        self.jobs_panel.set_batch(self.import_batch)
         self.jobs_dock = QDockWidget(self)
         bind_call(self.jobs_dock, lambda: self.jobs_dock.setWindowTitle(self.tr("Jobs")))
         self.jobs_dock.setObjectName("JobsDock")
@@ -214,6 +218,8 @@ class MainWindow(QMainWindow):
             "show_library": self.show_library,
             "new_from_url": self.start_new_from_url,
             "open_local": self.start_open_local,
+            "search_youtube": self.start_search_youtube,
+            "cancel_import_queue": self.import_batch.cancel_all,
             "command_palette": self.show_palette,
             "show_settings": self.show_settings,
             "choose_library_folder": self.choose_library_folder,
@@ -487,6 +493,7 @@ class MainWindow(QMainWindow):
         if self.work_view.is_fullscreen:
             self.set_fullscreen(False)
         self.work_view.close_work()
+        self.queue.set_priority_root(None)
         self.library_view.refresh()
         self.stack.setCurrentWidget(self.library_view)
         self.header.set_work_mode(False)
@@ -503,6 +510,7 @@ class MainWindow(QMainWindow):
                 error=exception_text(error)))
             return
         self.stack.setCurrentWidget(self.work_view)
+        self.queue.set_priority_root(self.work_view.paths.root)
         self.jobs_panel.set_work(self.work_view.paths.root, str(self.work_view.work_document.get("title") or ""))
         self._update_action_state()
         self.sync_checked_actions()
@@ -537,17 +545,17 @@ class MainWindow(QMainWindow):
         return next((entry for entry in self.library_view.entries if entry.root == root), None)
 
     def edit_work(self, root: Path) -> None:
-        """Cambia el título de la obra (en obra.json)."""
+        """Cambia el título y el artista de la obra (en obra.json)."""
         root = Path(root)
         entry = self._entry_for(root)
         if entry is None or self.queue.has_active_jobs(root):
             return
-        dialog = EditWorkDialog(entry.title, self)
+        dialog = EditWorkDialog(entry.title, entry.artist, self)
         if dialog.exec() != EditWorkDialog.DialogCode.Accepted:
             return
         try:
-            if dialog.title() != entry.title:
-                library.rename_work(root, dialog.title())
+            if dialog.title() != entry.title or dialog.artist() != entry.artist:
+                library.rename_work(root, dialog.title(), dialog.artist())
         except library.LibraryError as error:
             logger.error("No se pudo cambiar el título de %s: %s", root, error)
             self.toasts.show_message(lambda failure=error: self.tr("Could not save the changes: {error}").format(
@@ -600,24 +608,39 @@ class MainWindow(QMainWindow):
         if path:
             self._ask_new_work(is_url=False, source=path)
 
-    def _ask_new_work(self, is_url: bool, source: str = "") -> None:
+    def start_search_youtube(self) -> None:
+        """Paleta: el cuadro de obra nueva con el cursor en el buscador de YouTube."""
+        self._ask_new_work(is_url=True, focus_search=True)
+
+    def _ask_new_work(self, is_url: bool, source: str = "", focus_search: bool = False) -> None:
         dialog = NewWorkDialog(source, is_url, self)
+        if focus_search and dialog.search_panel is not None:
+            dialog.search_panel.search_edit.setFocus()
         if dialog.exec() != NewWorkDialog.DialogCode.Accepted:
             return
-        request = dialog.request()
+        requests = dialog.requests()
         title = self.tr("New work")
-        if not request.source:
+        if not requests[0].source:
             QMessageBox.warning(self, title, self.tr("The URL or the file is missing."))
             return
-        if classify_url(request.source) == UrlKind.SPOTIFY_COLLECTION:
+        if any(classify_url(request.source) == UrlKind.SPOTIFY_COLLECTION for request in requests):
             QMessageBox.warning(self, title, self.tr(
                 "Only single Spotify tracks can be imported, not albums, playlists or artists. "
                 "Paste the link of one track."))
             return
-        self.start_import(request)
+        if len(requests) == 1 and not self.import_batch.is_busy:
+            self.start_import(requests[0])
+        else:
+            self.import_batch.add(requests)
 
-    def start_import(self, request: NewWorkRequest) -> ImportSession | None:
-        """Encola el fetch de una obra nueva y abre el diálogo de progreso; el pipeline sigue solo al terminar."""
+    def _start_batched_import(self, request: NewWorkRequest) -> ImportSession | None:
+        """Arranca la obra que le toca a la cola de importación: su diálogo de progreso solo se abre si hay que decidir
+        el modo."""
+        return self.start_import(request, is_dialog_shown=False)
+
+    def start_import(self, request: NewWorkRequest, is_dialog_shown: bool = True) -> ImportSession | None:
+        """Encola el fetch de una obra nueva y abre el diálogo de progreso (salvo en una cola de varias obras, donde
+        solo se abre si hay que decidir el modo); el pipeline sigue solo al terminar."""
         try:
             target = self._target_folder(request)
         except library.LibraryError as error:
@@ -635,14 +658,15 @@ class MainWindow(QMainWindow):
         title = request.name or request.source
         label = self.tr("Import: {name}").format(name=title)
         job = self.queue.enqueue(label, arguments, target, "fetch", work_title=title)
-        return self._begin_import_session(request, title, target, job)
+        return self._begin_import_session(request, title, target, job, is_dialog_shown)
 
-    def _begin_import_session(self, request: NewWorkRequest, title: str, target: Path, job: Job) -> ImportSession:
+    def _begin_import_session(self, request: NewWorkRequest, title: str, target: Path, job: Job,
+                              is_dialog_shown: bool = True) -> ImportSession:
         """Arma la sesión de una importación (nueva o una obra recreada) y abre su diálogo de progreso."""
         session = ImportSession(self.queue, self.runner, request, title, target, job, self)
         session.is_promotion_pending = not request.is_quick and not request.name
         session.on_finish = lambda: self.open_work(session.root)
-        self._show_task_dialog(session)
+        self._show_task_dialog(session, is_dialog_shown)
         return session
 
     def start_task(self, request: TaskRequest) -> TaskSession | None:
@@ -661,11 +685,12 @@ class MainWindow(QMainWindow):
         self._show_task_dialog(session)
         return session
 
-    def _show_task_dialog(self, session: TaskSession) -> None:
+    def _show_task_dialog(self, session: TaskSession, is_shown: bool = True) -> None:
         dialog = TaskProgressDialog(session, self)
         self.task_sessions.append(session)
         self.task_dialogs[session] = dialog
-        dialog.show()
+        if is_shown:
+            dialog.show()
 
     def _forget_finished_tasks(self, root: Path) -> None:
         """Las acciones ya terminadas de la obra y cuyo diálogo está cerrado no se guardan: solo la importación

@@ -55,6 +55,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from zapada.app.library.import_search import ImportSearchPanel
 from zapada.app.library.import_session import NewWorkRequest
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from zapada.app.ui import theme
@@ -66,6 +67,7 @@ from zapada.runtime import locations
 from zapada.score.score_thumbnail import make_score_thumbnail
 from zapada.works import library
 from zapada.works.media import MediaKind, guess_media_kind, has_media_suffix
+from zapada.works.media_listing import ListedEntry
 from zapada.works.modes import MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO
 from zapada.works.work import WorkPaths
 
@@ -88,8 +90,8 @@ def format_duration(seconds: float) -> str:
 
 
 def entry_matches(entry: library.WorkEntry, query: str) -> bool:
-    """Búsqueda por palabras: cada una tiene que aparecer en el título o en las fuentes."""
-    haystack = f"{entry.title} {' '.join(entry.sources)}".lower()
+    """Búsqueda por palabras: cada una tiene que aparecer en el título, el artista o las fuentes."""
+    haystack = f"{entry.title} {entry.artist} {' '.join(entry.sources)}".lower()
     return all(word in haystack for word in query.lower().split())
 
 
@@ -276,6 +278,8 @@ class WorkCardDelegate(QStyledItemDelegate):
             text = translate("LibraryView", "Importing")
             return f"{text}  ·  {fraction:.0%}" if fraction is not None else f"{text}..."
         kind = translate("LibraryView", "Quick") if entry.is_quick else translate("LibraryView", "Project")
+        if entry.artist:
+            kind = f"{entry.artist}  ·  {kind}"
         if is_active:
             status = translate("LibraryView", "working")
             return f"{kind}  ·  {status} {fraction:.0%}" if fraction is not None else f"{kind}  ·  {status}..."
@@ -763,6 +767,11 @@ class NewWorkDialog(QDialog):
         layout.setContentsMargins(theme.SPACE_5, theme.SPACE_5, theme.SPACE_5, theme.SPACE_4)
         layout.setSpacing(theme.SPACE_3)
         layout.addLayout(form)
+        self.search_panel: ImportSearchPanel | None = None
+        if is_url:
+            self.search_panel = ImportSearchPanel(lambda: self.source_edit.text())
+            self.search_panel.selection_changed.connect(self._update_options)
+            layout.addWidget(self.search_panel)
         if not is_url:
             hint = QLabel(self.tr("MusicXML and MuseScore files are exact; PDFs and images are read optically and "
                                   "may have mistakes."))
@@ -791,7 +800,7 @@ class NewWorkDialog(QDialog):
 
     def _update_options(self) -> None:
         """Lo que no aplica a la fuente o al modo queda deshabilitado, con un tooltip que dice por qué."""
-        has_video = self.source_kind() == MediaKind.VIDEO
+        has_video = self.source_kind() == MediaKind.VIDEO or bool(self.checked_entries())
         no_video_reason = "" if has_video else self.tr("This source has no video, so there is nothing to choose.")
         for radio, explanation in ((self.video_radio, ""), (self.audio_only_radio, self.audio_only_hint)):
             radio.setEnabled(has_video)
@@ -819,6 +828,22 @@ class NewWorkDialog(QDialog):
     def mode(self) -> str:
         return next(mode for mode, radio in self.mode_radios.items() if radio.isChecked())
 
+    def checked_entries(self) -> list[ListedEntry]:
+        return self.search_panel.checked_entries() if self.search_panel is not None else []
+
+    def requests(self) -> list[NewWorkRequest]:
+        """Una obra por cada resultado o canción marcada; sin marcas, la de la URL o el archivo escritos. Con una sola
+        marcada, el nombre escrito vale para ella."""
+        entries = self.checked_entries()
+        if not entries:
+            return [self.request()]
+        is_video_wanted = not self.audio_only_radio.isChecked()
+        name = self.name_edit.text().strip() if len(entries) == 1 else ""
+        return [NewWorkRequest(entry.url, name or entry.title, self.quick_radio.isChecked(),
+                               kind=MediaKind.VIDEO if is_video_wanted else MediaKind.AUDIO, mode=self.mode(),
+                               is_video_wanted=is_video_wanted, is_lyrics_wanted=self.lyrics_check.isChecked())
+                for entry in entries]
+
     def request(self) -> NewWorkRequest:
         """Una fuente con video que se importa como solo audio pasa a ser de tipo audio; la elección del video solo
         cuenta si la fuente lo tiene."""
@@ -833,13 +858,16 @@ class NewWorkDialog(QDialog):
 class EditWorkDialog(QDialog):
     """Cambia el título de una obra."""
 
-    def __init__(self, title: str, parent: QWidget | None = None) -> None:
+    def __init__(self, title: str, artist: str = "", parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("Edit work"))
         self.title_edit = QLineEdit(title)
+        self.artist_edit = QLineEdit(artist)
+        self.artist_edit.setPlaceholderText(self.tr("Unknown"))
         form = QFormLayout()
         form.setSpacing(theme.SPACE_3)
         form.addRow(self.tr("Title"), self.title_edit)
+        form.addRow(self.tr("Artist"), self.artist_edit)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         self.ok_button = buttons.button(QDialogButtonBox.StandardButton.Ok)
         self.ok_button.setProperty("variant", "primary")
@@ -859,6 +887,9 @@ class EditWorkDialog(QDialog):
 
     def title(self) -> str:
         return self.title_edit.text().strip()
+
+    def artist(self) -> str:
+        return self.artist_edit.text().strip()
 
 
 def confirm_work_recreation(title: str, parent: QWidget | None = None) -> bool:

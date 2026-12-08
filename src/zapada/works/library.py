@@ -46,6 +46,7 @@ class WorkEntry:
     kind: MediaKind = MediaKind.VIDEO
     source_url: str = ""
     original: Path | None = None
+    artist: str = ""
 
     @property
     def paths(self) -> WorkPaths:
@@ -81,11 +82,13 @@ def read_work_entry(root: Path, is_quick: bool) -> WorkEntry | None:
         kind=work_kind(document),
         source_url=str(document.get("source_url") or ""),
         original=root / document["original"] if document.get("original") else None,
+        artist=str(document.get("artist") or ""),
     )
 
 
-def rename_work(root: Path, title: str) -> None:
-    """Cambia el título de la obra en obra.json (escritura atómica); un título vacío es un error."""
+def rename_work(root: Path, title: str, artist: str | None = None) -> None:
+    """Cambia el título (y, si se da, el artista) de la obra en obra.json (escritura atómica); un título vacío es un
+    error."""
     title = title.strip()
     if not title:
         raise LibraryError("title-empty")
@@ -93,6 +96,8 @@ def rename_work(root: Path, title: str) -> None:
     try:
         document = json.loads(work_file.read_text(encoding="utf-8"))
         document["title"] = title
+        if artist is not None:
+            document["artist"] = artist.strip()
         temporary = work_file.with_name(f".{work_file.name}.part")
         temporary.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         temporary.replace(work_file)

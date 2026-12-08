@@ -420,6 +420,13 @@ class JobQueue(QObject):
         self._processes: dict[int, QProcess] = {}
         self._pending_text: dict[int, str] = {}
         self._is_scheduling = False
+        # La obra abierta pasa primero entre lo que espera en la cola (COMP-22); lo que ya corre no se interrumpe.
+        self.priority_root: Path | None = None
+
+    def set_priority_root(self, root: Path | None) -> None:
+        if root != self.priority_root:
+            self.priority_root = root
+            self._schedule()
 
     def enqueue(self, label: str, arguments: list[str], work_root: Path | None = None, stage: str = "",
                 before_start: Callable[[Job], None] | None = None, work_title: str = "") -> Job:
@@ -563,6 +570,12 @@ class JobQueue(QObject):
                 return True
         return False
 
+    def _queue_order(self) -> list[Job]:
+        """Orden de llegada, con los trabajos de la obra abierta primero (el orden entre los demás no cambia)."""
+        if self.priority_root is None:
+            return self.jobs
+        return sorted(self.jobs, key=lambda job: job.work_root != self.priority_root)
+
     def _schedule(self) -> None:
         """Arranca, en orden de cola, todo lo que tenga lugar en su recurso y no espere a otro. Reentrante: un
         trabajo que falla al arrancar vuelve a llamar acá y el ciclo de afuera sigue."""
@@ -572,7 +585,7 @@ class JobQueue(QObject):
         try:
             while True:
                 running = self.running_jobs()
-                job = next((queued for queued in self.jobs if queued.status == JobStatus.QUEUED
+                job = next((queued for queued in self._queue_order() if queued.status == JobStatus.QUEUED
                             and self._has_free_slot(queued, running) and not self._is_blocked(queued)), None)
                 if job is None:
                     return
