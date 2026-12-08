@@ -39,7 +39,6 @@ from pathlib import Path
 
 import librosa
 import numpy as np
-from scipy.ndimage import maximum_filter1d, percentile_filter
 
 from zapada.note_choices import DISCARDED_LEVEL, MAX_LEVEL, MIN_LEVEL, PresenceScores
 
@@ -161,6 +160,9 @@ def frames_for(seconds: float) -> int:
 
 def frame_thresholds(levels: np.ndarray) -> np.ndarray:
     """El umbral de apertura de cada cuadro (ver el docstring del módulo, prueba 1)."""
+    # scipy.ndimage tarda unos 190 ms en importarse y la app solo lo necesita al analizar una pista, no al arrancar.
+    from scipy.ndimage import maximum_filter1d, percentile_filter
+
     floor = percentile_filter(levels, FLOOR_PERCENTILE, size=frames_for(FLOOR_WINDOW_SECONDS), mode="nearest")
     peak = maximum_filter1d(levels, size=frames_for(PEAK_WINDOW_SECONDS), mode="nearest")
     floor_term = np.minimum(floor + FLOOR_MARGIN_DB, peak - FLOOR_CAP_DB)

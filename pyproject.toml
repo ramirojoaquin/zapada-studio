@@ -102,6 +102,9 @@ markers = [
 tmp_path_retention_policy = "failed"
 
 [tool.uv]
+# Sin esto uv instala las dependencias sin bytecode y, con PYTHONDONTWRITEBYTECODE, nunca se genera: importar numpy,
+# scipy y Qt tarda 3 veces más y la app arranca 0,4 s más lenta.
+compile-bytecode = true
 environments = [
     "sys_platform == 'linux' and platform_machine == 'x86_64'",
     "sys_platform == 'win32' and platform_machine == 'AMD64'",
