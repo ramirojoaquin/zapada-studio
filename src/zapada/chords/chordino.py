@@ -165,5 +165,5 @@ def estimate_chords(chroma: NnlsChroma, duration: float) -> list[RawChord]:
         if state.root < 0:
             continue
         end = duration if last >= len(path) else float(chroma.times[last])
-        spans.append(RawChord(float(chroma.times[first]), end, state))
+        spans.append(RawChord(0.0 if not spans and first <= 1 else float(chroma.times[first]), end, state))
     return spans

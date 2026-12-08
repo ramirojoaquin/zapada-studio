@@ -39,6 +39,8 @@ SILENCE_FACTOR = 2.0 / 16384.0
 # Notas cuyo espectro entra en la estimación de la afinación (las 54 más graves, como en el original).
 TUNING_TONE_COUNT = 54
 BATCH_FRAMES = 64
+# Con una ventana de 1,5 s el cuadro "ve" un acorde nuevo antes de que empiece: se atrasa su sello de tiempo.
+TIME_OFFSET_SAMPLES = BLOCK_SIZE // 3
 
 # Ventana de los graves (primeras 37 notas, del original) y de los agudos (coseno elevado sobre las 84 notas).
 BASS_WINDOW = np.zeros(NOTE_COUNT)
@@ -243,5 +245,5 @@ def compute_nnls_chroma(samples: np.ndarray, sample_rate: int, is_local_tuning: 
     tuning, tuning_hz = estimate_tuning(spectrogram, is_local_tuning)
     whitened = tune_and_whiten(spectrogram, tuning, whitening)
     bass, treble = solve_note_activations(whitened)
-    times = np.arange(len(spectrogram)) * STEP_SIZE / SAMPLE_RATE
+    times = (np.arange(len(spectrogram)) * STEP_SIZE + TIME_OFFSET_SAMPLES) / SAMPLE_RATE
     return NnlsChroma(times, bass, treble, tuning_hz)
