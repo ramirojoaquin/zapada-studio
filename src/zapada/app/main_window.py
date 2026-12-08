@@ -46,7 +46,7 @@ from zapada.app.tasks.error_messages import error_text, exception_text
 from zapada.app.tasks.job_indicator import JobIndicator
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.jobs_panel import JobsPanel
-from zapada.app.tasks.pipeline_runner import PipelineRunner
+from zapada.app.tasks.pipeline_runner import LYRICS_STAGE, PipelineRunner
 from zapada.app.tasks.task_progress import TaskProgressDialog
 from zapada.app.tasks.task_session import TaskRequest, TaskSession
 from zapada.app.ui import color_palettes, theme
@@ -61,6 +61,7 @@ from zapada.app.work.work_loader import shutdown_process_pool, start_process_poo
 from zapada.app.work.work_view import WorkView
 from zapada.audio.audio_input import AudioInput, SoundDeviceBackend
 from zapada.errors import CodedError
+from zapada.lyrics.document import is_lyrics_edited
 from zapada.runtime import legacy_locations, locations, resource_budget
 from zapada.works import library, pipeline
 from zapada.works.media import UrlKind, classify_url, work_kind
@@ -433,7 +434,8 @@ class MainWindow(QMainWindow):
         """La paleta con las acciones fijas y, con una obra abierta, las que dependen de ella (la curación de Otros).
         Se borra al cerrarse: sus acciones propias viven con ella."""
         is_work_shown = self.stack.currentWidget() is self.work_view
-        commands = self.work_view.mix.palette_commands() if is_work_shown else []
+        commands = (self.work_view.mix.palette_commands() + self.work_view.lyrics_palette_commands()
+                    if is_work_shown else [])
         palette = CommandPalette(self.actions_by_id, self, commands)
         palette.place_over(self)
         if palette.exec() == CommandPalette.DialogCode.Accepted and palette.chosen is not None:
@@ -691,6 +693,8 @@ class MainWindow(QMainWindow):
     def start_task(self, request: TaskRequest) -> TaskSession | None:
         """Encola lo que pide una acción (generar la partitura, rehacer un paso...) y abre su diálogo de progreso,
         el mismo que el de una importación. Si no hay nada que encolar no abre nada; si falla, lo dice."""
+        if not self._confirm_lyrics_replacement(request):
+            return None
         self._forget_finished_tasks(request.root)
         try:
             jobs = request.enqueue()
@@ -703,6 +707,20 @@ class MainWindow(QMainWindow):
         session = TaskSession.from_request(self.queue, self.runner, request, jobs, self)
         self._show_task_dialog(session)
         return session
+
+    def _confirm_lyrics_replacement(self, request: TaskRequest) -> bool:
+        """Único paso por el que pasan las acciones que rehacen la letra (el botón Rehacer del panel de trabajos, el
+        panel Obra, la paleta, "Hacer todo"): si la letra se corrigió a mano y la acción la va a pisar, pregunta."""
+        if LYRICS_STAGE not in request.stages or not is_lyrics_edited(WorkPaths(request.root).lyrics_file):
+            return True
+        return self.ask_lyrics_replacement()
+
+    def ask_lyrics_replacement(self) -> bool:
+        return QMessageBox.question(
+            self, self.tr("Replace the corrected lyrics?"),
+            self.tr("You corrected these lyrics by hand. Doing the lyrics again replaces them and the corrections are "
+                    "lost (a copy stays in the backups folder of the work). Continue?")
+        ) == QMessageBox.StandardButton.Yes
 
     def _show_task_dialog(self, session: TaskSession, is_shown: bool = True) -> None:
         dialog = TaskProgressDialog(session, self)

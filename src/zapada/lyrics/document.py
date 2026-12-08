@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from zapada.errors import CodedError
+from zapada.lyrics.sources import SOURCE_WHISPER
 from zapada.lyrics.syllables import syllabify_for_language
 from zapada.lyrics.verses import split_into_verses
 
@@ -114,10 +115,12 @@ class LyricsHeader:
     model: str
     compute_type: str
     duration_seconds: float
+    source: str = SOURCE_WHISPER
+    lrclib_id: int | None = None
 
     def to_payload(self, alignment: str, align_model: str | None) -> dict:
         return {
-            "version": LYRICS_FORMAT_VERSION, "language": self.language, "language_source": self.language_source,
+            "version": LYRICS_FORMAT_VERSION, "source": self.source, "lrclib_id": self.lrclib_id, "is_edited": False, "language": self.language, "language_source": self.language_source,
             "language_confidence": self.language_confidence, "model": self.model, "compute_type": self.compute_type,
             "duration_seconds": round(self.duration_seconds, 1), "alignment": alignment, "align_model": align_model,
         }
@@ -184,6 +187,30 @@ def read_alignment(path: Path) -> str:
     archivo ilegible se toma como por palabra: el aviso de "por versos" no aparece."""
     document = read_lyrics_document(path)
     return ALIGNMENT_VERSE if document is not None and document.get("alignment") == ALIGNMENT_VERSE else ALIGNMENT_WORD
+
+
+REPLACE_EDITED_ARGUMENT = "--replace-edited"
+
+
+def read_lyrics_source(path: Path) -> str:
+    """La fuente de la letra escrita (`whisper`, `lrclib`, `pasted` o `lrc`); un archivo sin el campo, o ilegible, es de
+    Whisper."""
+    document = read_lyrics_document(path) if path.is_file() else None
+    source = document.get("source") if document is not None else None
+    return source if isinstance(source, str) and source else SOURCE_WHISPER
+
+
+def is_lyrics_edited(path: Path) -> bool:
+    """Si el usuario corrigió la letra escrita a mano (`is_edited`): rehacerla la pisaría."""
+    document = read_lyrics_document(path) if path.is_file() else None
+    return document is not None and document.get("is_edited") is True
+
+
+def ensure_edited_lyrics_can_be_replaced(path: Path, is_replacing_allowed: bool) -> None:
+    """Una letra corregida a mano no se pisa si quien lo pide no lo dijo con `--replace-edited` (la app lo agrega
+    después de preguntarle al usuario): `lyrics-edited-protected`."""
+    if not is_replacing_allowed and is_lyrics_edited(path):
+        raise CodedError("lyrics-edited-protected", path=str(path))
 
 
 @dataclass(frozen=True)

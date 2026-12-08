@@ -24,8 +24,9 @@ SECTION_ALIGNMENT = QT_TRANSLATE_NOOP("Credits", "Lyrics alignment models (one p
 SECTION_DATASETS = QT_TRANSLATE_NOOP("Credits", "Training data of the models")
 SECTION_SOUNDS = QT_TRANSLATE_NOOP("Credits", "Sounds, fonts and icons")
 SECTION_INSTRUMENT_DATA = QT_TRANSLATE_NOOP("Credits", "Instrument data")
+SECTION_SERVICES = QT_TRANSLATE_NOOP("Credits", "Online services (only when you ask)")
 SECTIONS = (SECTION_APPLICATION, SECTION_ENGINES, SECTION_MODELS, SECTION_ALIGNMENT, SECTION_DATASETS, SECTION_SOUNDS,
-            SECTION_INSTRUMENT_DATA)
+            SECTION_INSTRUMENT_DATA, SECTION_SERVICES)
 
 # Licencias que no son un identificador SPDX: se traducen al mostrarlas.
 NO_LICENSE = QT_TRANSLATE_NOOP("Credits", "No license declared")
@@ -236,6 +237,9 @@ CREDITS: tuple[Credit, ...] = (
     Credit("Zapada Studio instrument catalog and fingering tables", REPOSITORY_URL,
            "GPL-3.0-or-later", SECTION_INSTRUMENT_DATA,
            note=QT_TRANSLATE_NOOP("Credits", "Written for Zapada Studio, to be reviewed by a musician")),
+    # Servicios que se consultan solo a pedido
+    Credit("LRCLIB", "https://lrclib.net", NO_LICENSE, SECTION_SERVICES, is_verified=False,
+           note=QT_TRANSLATE_NOOP("Credits", "Lyrics search, only when you press Search lyrics on LRCLIB")),
 )
 
 

@@ -108,7 +108,10 @@ class WorkActionsMixin:
         separar (no en piano solo ni orquesta). Muestra lo fijado en obra.json y con qué idioma se hizo la letra."""
         section = self.actions_panel.lyrics_language
         state = pipeline.derive_stage_state(self.paths, "lyrics", self.runner.work_kind(self.paths.root))
-        section.setVisible(state.reason not in (pipeline.REASON_NOT_AUDIO, pipeline.REASON_MODE_NO_SEPARATION))
+        is_possible = state.reason not in (pipeline.REASON_NOT_AUDIO, pipeline.REASON_MODE_NO_SEPARATION)
+        section.setVisible(is_possible)
+        self.actions_panel.lyrics_source.setVisible(is_possible)
+        self.refresh_lyrics_source()
         try:
             fixed_language = read_fixed_language(pipeline.read_work_document(self.paths))
         except CodedError as error:
@@ -139,6 +142,7 @@ class WorkActionsMixin:
             self._refresh_transcriptions()
             return
         self._refresh_after_new_notes()
+        self.reload_lyrics_after_job(job)
 
     def _refresh_after_new_notes(self) -> None:
         """Las notas de la obra cambiaron en disco (terminó un trabajo o se eligió otra sensibilidad o motor de una

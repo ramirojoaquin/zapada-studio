@@ -214,3 +214,9 @@ código, pasa a su tabla de arriba y a `credits.py`.
 | LRCLIB | servidor MIT | sin licencia de datos ni términos publicados; pide un User-Agent que identifique al cliente y peticiones de a una | https://lrclib.net/docs; github.com/tranxuanthang/lrclib | Solo a pedido del usuario (COMP-16), crédito "sin confirmar" |
 | DAWproject (Bitwig) | MIT | no aplica | API de GitHub de bitwig/dawproject | Apto para COMP-20 |
 | pianoplayer | MIT | no usa datos; el dataset PIG no tiene licencia confirmada | API de GitHub de marcomusy/pianoplayer | Solo como referencia: COMP-10 usa el Viterbi propio |
+
+### Servicios que se consultan a pedido
+
+| Servicio | Licencia | Fuente consultada |
+| --- | --- | --- |
+| LRCLIB (`https://lrclib.net`), búsqueda de letras | sin confirmar: no se verificó una licencia para los datos, y las letras son de sus autores | solo se consulta cuando el usuario aprieta "Buscar la letra en LRCLIB" (título y artista, nada más); no se copia ni se redistribuye ninguna letra: queda en la carpeta de la obra del usuario |

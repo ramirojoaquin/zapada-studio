@@ -282,14 +282,19 @@ def run_lyrics(arguments: Sequence[str]) -> int:
     """lyrics: la letra de la voz principal con WhisperX large-v3, en su entorno (CUDA 12) sin
     modificarlo. Sin red: HF_HUB_OFFLINE usa solo modelos ya descargados en la caché; el modelo de alineación de cada
     idioma se baja una vez de su origen oficial, verificado por sha256, a ZAPADA_ALIGN_MODELS (zapada.lyrics)."""
-    work_root = work_argument(arguments, "lyrics <carpeta-obra>")
-    if work_root is None:
+    usage = "lyrics <carpeta-obra> [--provided | --realign-verse <n>] [--replace-edited]"
+    options = [argument for argument in arguments[1:] if argument != "--replace-edited"]
+    if not arguments or not 0 <= len(options) <= 2 or (len(options) == 1 and options[0] != "--provided") \
+            or (len(options) == 2 and (options[0] != "--realign-verse" or not options[1].isdigit())):
+        print(f"Uso: {usage}", file=sys.stderr)
         return EXIT_FAILURE
+    work_root = Path(arguments[0]).resolve()
     if not require_file(work_root / "Transcripcion" / "stems" / "lead_vocals.flac", "separate-vocals"):
         return EXIT_FAILURE
     environment = model_environment()
     environment["HF_HUB_OFFLINE"] = "1"
-    return run_invocation(script_invocation("lyrics", "transcribe_lyrics.py", [str(work_root)], environment))
+    return run_invocation(script_invocation("lyrics", "transcribe_lyrics.py",
+                                            [str(work_root), *arguments[1:]], environment))
 
 
 def run_import_score(arguments: Sequence[str]) -> int:
