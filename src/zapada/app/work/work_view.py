@@ -475,6 +475,8 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
             "clear_loop": controller.clear_loop,
             "toggle_practice": self.practice_panel.toggle,
             "toggle_wait_mode": self.wait_panel.toggle,
+            "toggle_click": self.click_panel.toggle_click,
+            "cycle_count_in": self.click_panel.cycle_count_in,
             "cycle_listening": self.cycle_listening_mode,
             "cycle_source": self.cycle_source,
             "toggle_compare": self.compare_check.toggle,

@@ -78,6 +78,13 @@ class ClickPanel(QWidget):
             self.count_in_combo.setItemText(position, names[self.count_in_combo.itemData(position)])
         self.bpm_spin.setSpecialValueText(self.tr("Auto"))
 
+    def toggle_click(self) -> None:
+        self.controller.set_click_enabled(not self.controller.click_settings().is_enabled)
+
+    def cycle_count_in(self) -> None:
+        bars = self.controller.click_settings().count_in_bars
+        self.controller.set_count_in_bars((bars + 1) % (MAX_COUNT_IN_BARS + 1))
+
     def _on_bpm_changed(self, bpm: int) -> None:
         self.controller.set_click_bpm(None if bpm == AUTOMATIC_BPM else float(max(round(MIN_BPM), bpm)))
         self.bpm_edited.emit()
