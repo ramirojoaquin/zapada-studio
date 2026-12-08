@@ -118,8 +118,16 @@ class MicrophoneScene:
         self.panel.show()
         self.backend = backend
 
-    def sing(self, midi: float) -> None:
-        self.backend.active_stream.push(np.concatenate([silence(), sine(midi), silence()]))
+    def sing(self, midi: float, qtbot) -> None:
+        """Entrega la toma de a unos bloques y espera a que el análisis vacíe la cola antes de seguir: así no se
+        descartan bloques por la carga de la máquina y el resultado no depende de la velocidad del hilo de análisis."""
+        stream = self.backend.active_stream
+        samples = np.concatenate([silence(), sine(midi), silence()])
+        step = stream._block_frames * 8
+        for start in range(0, len(samples), step):
+            stream.push(samples[start:start + step])
+            while self.microphone._blocks.qsize() > 0:
+                qtbot.wait(2)
 
 
 @pytest.fixture
@@ -142,10 +150,10 @@ def test_la_espera_con_micrófono_avanza_con_la_nota_afinada_y_se_queda_con_la_e
     mic_scene.controller.play_to(1.0)
     assert mic_scene.session.is_waiting and mic_scene.session.tracker.expected_pitches() == {60: HAND_RIGHT}
     mic_scene.controller.log.clear()
-    mic_scene.sing(62.0)
+    mic_scene.sing(62.0, qtbot)
     qtbot.waitUntil(lambda: mic_scene.session.stats().hand(HAND_RIGHT).wrong == 1, timeout=5000)
     assert mic_scene.session.is_waiting and "resume" not in mic_scene.controller.log
-    mic_scene.sing(60.2)
+    mic_scene.sing(60.2, qtbot)
     qtbot.waitUntil(lambda: "resume" in mic_scene.controller.log, timeout=5000)
     assert not mic_scene.session.is_waiting
     stats = mic_scene.session.stats().hand(HAND_RIGHT)
@@ -156,10 +164,10 @@ def test_la_espera_con_micrófono_acepta_otra_octava_y_rechaza_setenta_cents(qtb
     choose_microphone(mic_scene)
     mic_scene.session.set_enabled(True)
     mic_scene.controller.play_to(1.0)
-    mic_scene.sing(60.7 - 12)
+    mic_scene.sing(60.7 - 12, qtbot)
     qtbot.waitUntil(lambda: mic_scene.session.stats().hand(HAND_RIGHT).wrong == 1, timeout=5000)
     assert mic_scene.session.is_waiting
-    mic_scene.sing(60.0 - 12 + 0.3)
+    mic_scene.sing(60.0 - 12 + 0.3, qtbot)
     qtbot.waitUntil(lambda: not mic_scene.session.is_waiting, timeout=5000)
     assert mic_scene.session.stats().hand(HAND_RIGHT).hits == 1
 

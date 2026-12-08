@@ -147,7 +147,33 @@ def test_una_nota_larga_cuenta_una_sola_vez_y_el_silencio_la_libera():
     matcher = SungNoteMatcher()
     assert sum(step.kind == MatchKind.HIT for step in feed(matcher, [60.1] * 12, [60])) == 1
     matcher.update(SungPitch(0.0, math.nan), [60])
+    matcher.update(SungPitch(0.0, math.nan), [60])
     assert feed(matcher, [60.1] * 3, [60])[-1].kind == MatchKind.HIT
+
+
+def test_una_lectura_suelta_sin_altura_no_corta_una_nota_sostenida():
+    matcher = SungNoteMatcher()
+    nan = SungPitch(0.0, math.nan)
+    kinds = [matcher.update(nan if index in (4, 7, 11) else sung(48.7), [60]).kind for index in range(14)]
+    assert kinds.count(MatchKind.WRONG) == 1 and kinds.count(MatchKind.HIT) == 0
+
+
+@pytest.mark.parametrize("frequency", [82.0, 98.0, 110.0])
+@pytest.mark.parametrize("is_voice", [False, True])
+def test_un_grave_sostenido_dos_segundos_cuenta_una_sola_nota(frequency, is_voice):
+    elapsed = np.arange(int(2.0 * SAMPLE_RATE)) / SAMPLE_RATE
+    wave = np.sin(2 * np.pi * frequency * elapsed)
+    if is_voice:
+        wave = 0.7 * (wave + 0.5 * np.sin(4 * np.pi * frequency * elapsed) + 0.3 * np.sin(6 * np.pi * frequency * elapsed))
+    pad = np.zeros(int(0.4 * SAMPLE_RATE))
+    times, midis = analyze(np.concatenate([pad, 0.25 * wave, pad]).astype(np.float32))
+    midi = tuning.frequency_to_midi(frequency)
+    expected = round(midi)
+    matcher = SungNoteMatcher()
+    kinds = [matcher.update(SungPitch(time, float(value)), [expected]).kind for time, value in zip(times, midis, strict=True)]
+    assert kinds.count(MatchKind.HIT) == 1 and kinds.count(MatchKind.WRONG) == 0
+    held = midis[(times > 0.9) & (times < 2.2)]
+    assert np.isfinite(held).sum() >= len(held) - 1
 
 
 def test_una_nota_equivocada_cuenta_un_error_y_la_correcta_despues_acierta():

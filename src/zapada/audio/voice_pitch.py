@@ -28,6 +28,9 @@ HOLD_READINGS = 3
 HOLD_SPREAD_CENTS = 120.0
 # Una nota ya dada no vuelve a valer hasta que el sonido cambie en más de esto (cents) o haya un silencio.
 RELEASE_CENTS = 100.0
+# Lecturas sin altura seguidas que cuentan como silencio: una suelta (el detector duda con un seno puro o un grave) no
+# corta una nota sostenida ni suma un error de más.
+SILENCE_READINGS = 2
 CENTS_PER_OCTAVE = 1200.0
 # Piano acústico (experimental): un parcial cuenta si su pico supera tantas veces la mediana de su banda, y cuántas
 # lecturas seguidas hacen falta para darlo por tocado.
@@ -152,22 +155,27 @@ class SungNoteMatcher:
     """Hace avanzar el modo espera con una melodía de una voz: una nota esperada se acierta cuando las últimas
     `HOLD_READINGS` lecturas, con su mediana a menos de `tolerance_cents` de ella, se sostienen. Una nota que ya dio
     resultado no vuelve a contar hasta que el sonido se corra o haya un silencio (una nota larga no suma aciertos ni
-    errores de más); un silencio reinicia todo."""
+    errores de más); un silencio (`SILENCE_READINGS` lecturas sin altura seguidas) reinicia todo."""
 
     def __init__(self, tolerance_cents: float = TOLERANCE_CENTS, is_octave_free: bool = True) -> None:
         self.tolerance_cents = tolerance_cents
         self.is_octave_free = is_octave_free
         self._recent: deque[float] = deque(maxlen=HOLD_READINGS)
         self._latched: float | None = None
+        self._unvoiced_run = 0
 
     def reset(self) -> None:
         self._recent.clear()
         self._latched = None
+        self._unvoiced_run = 0
 
     def update(self, sung: SungPitch, expected: Iterable[int]) -> Match:
         if not sung.is_voiced:
-            self.reset()
+            self._unvoiced_run += 1
+            if self._unvoiced_run >= SILENCE_READINGS:
+                self.reset()
             return NO_MATCH
+        self._unvoiced_run = 0
         self._recent.append(sung.midi)
         if len(self._recent) < HOLD_READINGS:
             return NO_MATCH

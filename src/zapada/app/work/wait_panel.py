@@ -35,6 +35,9 @@ class WaitPanel(QWidget):
         self.tolerance_spin.setValue(DEFAULT_TOLERANCE_MS)
         # Qué hace avanzar la espera: el teclado MIDI o, si hay entrada de audio, el micrófono (COMP-05).
         self.source_combo = QComboBox()
+        # Los nombres son largos: el combo se achica al ancho del panel en vez de ensancharlo.
+        self.source_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.source_combo.setMinimumContentsLength(12)
         for source in INPUT_SOURCES:
             self.source_combo.addItem("", source)
         self.status_label = make_caption("", "Muted")
