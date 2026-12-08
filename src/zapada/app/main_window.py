@@ -27,6 +27,7 @@ from zapada.app.dialogs.about_dialog import AboutDialog
 from zapada.app.dialogs.command_palette import CommandPalette
 from zapada.app.dialogs.help_dialog import HelpDialog
 from zapada.app.dialogs.problem_report_dialog import ProblemReportDialog
+from zapada.app.dialogs.tuner_dialog import TunerDialog
 from zapada.app.i18n import install_language
 from zapada.app.library.file_filters import media_file_filters
 from zapada.app.library.import_session import ImportSession, NewWorkRequest
@@ -40,7 +41,7 @@ from zapada.app.library.library_view import (
 )
 from zapada.app.settings import AppSettings, SettingsDialog
 from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, tooltip_for, translated
-from zapada.app.tasks.error_messages import exception_text
+from zapada.app.tasks.error_messages import error_text, exception_text
 from zapada.app.tasks.job_indicator import JobIndicator
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.jobs_panel import JobsPanel
@@ -57,6 +58,7 @@ from zapada.app.ui.workers import wait_for_background_work
 from zapada.app.work.score_actions import ScoreActions, ScoreFormat
 from zapada.app.work.work_loader import shutdown_process_pool, start_process_pool
 from zapada.app.work.work_view import WorkView
+from zapada.audio.audio_input import AudioInput, SoundDeviceBackend
 from zapada.errors import CodedError
 from zapada.runtime import legacy_locations, locations, resource_budget
 from zapada.works import library, pipeline
@@ -65,7 +67,7 @@ from zapada.works.work import WorkPaths
 
 GLOBAL_ACTIONS = {"toggle_jobs", "show_help", "quit", "reload_sources", "show_library", "new_from_url",
                   "open_local", "command_palette", "show_settings", "choose_library_folder", "show_about",
-                  "toggle_automatic_parallelism", "report_problem"}
+                  "toggle_automatic_parallelism", "report_problem", "show_tuner", "calibrate_input_latency"}
 # VIS-08: Teclado, Notas y Partitura pasaron a Visor y Dividir (siguen en la paleta y con sus atajos).
 HEADER_PART_ACTIONS = ("toggle_video", "choose_viewer", "toggle_split", "toggle_sidebar")
 
@@ -148,9 +150,11 @@ def move_path_to_trash(path: Path) -> bool:
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, settings: AppSettings | None = None) -> None:
+    def __init__(self, settings: AppSettings | None = None, audio_input: AudioInput | None = None) -> None:
         super().__init__()
         self.settings = settings or AppSettings()
+        self.audio_input = audio_input or AudioInput(SoundDeviceBackend(), self.settings.input_device)
+        self.tuner_dialog: TunerDialog | None = None
         self.setWindowTitle("Zapada Studio")
         self.resize(1500, 900)
         settings = self.settings
@@ -216,6 +220,8 @@ class MainWindow(QMainWindow):
             "open_local": self.start_open_local,
             "command_palette": self.show_palette,
             "show_settings": self.show_settings,
+            "show_tuner": self.show_tuner,
+            "calibrate_input_latency": lambda: self.show_settings(calibrate=True),
             "choose_library_folder": self.choose_library_folder,
             "toggle_automatic_parallelism": self.toggle_automatic_parallelism,
             "show_help": self.show_help,
@@ -434,8 +440,17 @@ class MainWindow(QMainWindow):
     def show_problem_report(self) -> None:
         ProblemReportDialog(self).exec()
 
-    def show_settings(self) -> None:
-        dialog = SettingsDialog(self.settings, self)
+    def show_tuner(self) -> None:
+        if self.tuner_dialog is None:
+            self.tuner_dialog = TunerDialog(self.settings, self.audio_input, self)
+        self.tuner_dialog.show()
+        self.tuner_dialog.raise_()
+        self.tuner_dialog.activateWindow()
+
+    def show_settings(self, calibrate: bool = False) -> None:
+        dialog = SettingsDialog(self.settings, self, self.audio_input)
+        if calibrate:
+            QTimer.singleShot(0, dialog.calibrate_latency)
         if dialog.exec() != SettingsDialog.DialogCode.Accepted:
             return
         has_language_changed = dialog.save()
@@ -447,6 +462,10 @@ class MainWindow(QMainWindow):
             install_language(self.settings.language)
         self.work_view.set_keyboard_placement(self.settings.fullscreen_keyboard)
         self.work_view.midi.configure(self.settings.midi_input, self.settings.midi_output)
+        try:
+            self.audio_input.select_device(self.settings.input_device)
+        except CodedError as error:
+            self.toasts.show_message(error_text(error.info), "error")
         self.toasts.show_message(self.tr("Settings saved."), "success")
 
     def set_fullscreen(self, is_fullscreen: bool) -> None:
@@ -749,6 +768,9 @@ class MainWindow(QMainWindow):
         self._is_closing = True
         self.library_view.thumbnails.stop()
         self.work_view.shutdown()
+        if self.tuner_dialog is not None:
+            self.tuner_dialog.close()
+        self.audio_input.close()
         wait_for_background_work()
         shutdown_process_pool()
         super().closeEvent(event)
