@@ -1,0 +1,67 @@
+"""La tira "Clic" del mezclador: el metrónomo como una pista más, con su interruptor, M y volumen. El panel solo muestra
+y pide; quien la usa (MixSection) habla con el reproductor."""
+from __future__ import annotations
+
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QToolButton, QWidget
+
+from zapada.app.mixer.tracks_panel import TrackVolume, make_toggle_letter
+from zapada.app.ui import theme
+from zapada.app.ui.live_text import bind_call, bind_text, translate
+from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.audio.click import DEFAULT_CLICK_VOLUME_PERCENT, ClickSettings
+
+
+class ClickStrip(QFrame):
+    enabled_requested = Signal(bool)
+    mute_requested = Signal(bool)
+    volume_requested = Signal(int)
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("TrackRow")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self._can_click = False
+        self.power_button = QToolButton()
+        self.power_button.setObjectName("ClickPower")
+        self.power_button.setCheckable(True)
+        self.power_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.power_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        bind_text(self.power_button, lambda: translate("ClickStrip", "Click"))
+        self.mute_button = make_toggle_letter(lambda: translate("TracksPanel", "M", "mute"), "MuteButton",
+                                              lambda: translate("ClickStrip", "Mute the click"))
+        self.volume = TrackVolume(theme.ACCENT, default_percent=DEFAULT_CLICK_VOLUME_PERCENT)
+        self.volume.meter.hide()
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_1, 3, theme.SPACE_1, 3)
+        layout.setSpacing(theme.SPACE_1)
+        layout.addWidget(self.power_button)
+        layout.addStretch(1)
+        layout.addWidget(self.mute_button)
+        layout.addWidget(self.volume)
+        self.power_button.toggled.connect(self.enabled_requested)
+        self.mute_button.toggled.connect(self.mute_requested)
+        self.volume.volume_changed.connect(self.volume_requested)
+        enable_reset_on_right_click(self.mute_button, lambda: self.mute_button.setChecked(False),
+                                    lambda: translate("TracksPanel", "off"))
+        bind_call(self, self._refresh_tooltip)
+
+    def apply(self, settings: ClickSettings, can_click: bool) -> None:
+        """Pone la tira al día con el reproductor sin emitir pedidos; sin pistas separadas o sin pulso queda apagada."""
+        self._can_click = can_click
+        for button, is_checked in ((self.power_button, settings.is_enabled), (self.mute_button, settings.is_muted)):
+            button.blockSignals(True)
+            button.setChecked(is_checked)
+            button.blockSignals(False)
+        self.volume.set_volume(settings.volume_percent)
+        for child in (self.power_button, self.mute_button, self.volume):
+            child.setEnabled(can_click)
+        self._refresh_tooltip()
+
+    def _refresh_tooltip(self) -> None:
+        if self._can_click:
+            self.power_button.setToolTip(translate("ClickStrip", "Metronome click over the music, following the tempo of the work"))
+        else:
+            self.power_button.setToolTip(translate(
+                "ClickStrip", "The click needs the separated tracks and a tempo (mark the bars or detect them)"))
+        self.setToolTip(self.power_button.toolTip())

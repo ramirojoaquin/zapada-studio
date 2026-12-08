@@ -14,6 +14,7 @@ from PySide6.QtCore import QObject, QSize, Qt, Signal, SignalInstance
 from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
 
 from zapada.app.dialogs.command_palette import PaletteCommand
+from zapada.app.mixer.click_strip import ClickStrip
 from zapada.app.mixer.play_along import PlayAlongControl, PlayAlongPopover
 from zapada.app.mixer.tracks_panel import TracksPanel
 from zapada.app.shortcuts import TRACKS, translated
@@ -22,6 +23,7 @@ from zapada.app.ui.data_names import instrument_name
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call
 from zapada.app.ui.track_visuals import load_catalog, node_icon, part_label, track_label
+from zapada.audio.click import ClickSettings
 from zapada.audio.mix_state import MixPreset, MixState, PartMode
 from zapada.audio.track_tree import (
     CHILDREN_OF,
@@ -59,6 +61,7 @@ class MixPlayer(Protocol):
     optimize_invalidated: SignalInstance
     optimize_ready: SignalInstance
     optimize_stopped: SignalInstance
+    click_changed: SignalInstance
 
     def open_mix(self, paths: WorkPaths, work_id: str) -> None: ...
     def reload_mix_if_stems_changed(self) -> None: ...
@@ -86,6 +89,11 @@ class MixPlayer(Protocol):
     def can_redo_mix(self) -> bool: ...
     def undo_mix(self) -> bool: ...
     def redo_mix(self) -> bool: ...
+    def click_settings(self) -> ClickSettings: ...
+    def can_click(self) -> bool: ...
+    def set_click_enabled(self, is_enabled: bool) -> None: ...
+    def set_click_volume(self, percent: int) -> None: ...
+    def set_click_muted(self, is_muted: bool) -> None: ...
 
 
 class WorkChips(QWidget):
@@ -184,6 +192,8 @@ class MixSection(QObject):
         self._has_score = False
         self._is_available = False
         self.panel = TracksPanel()
+        self.click_strip = ClickStrip()
+        self.panel.add_footer(self.click_strip)
         self.control = PlayAlongControl()
         self.popover = PlayAlongPopover(self.control)
         self.chips = WorkChips()
@@ -209,6 +219,10 @@ class MixSection(QObject):
         panel.solo_requested.connect(player.set_track_solo)
         panel.volume_requested.connect(lambda track, percent: player.set_track_gain(track, percent / 100))
         panel.curation_requested.connect(self.decide_curation)
+        self.click_strip.enabled_requested.connect(player.set_click_enabled)
+        self.click_strip.mute_requested.connect(player.set_click_muted)
+        self.click_strip.volume_requested.connect(player.set_click_volume)
+        player.click_changed.connect(self._show_click)
         player.curation_changed.connect(self._on_curation_changed)
         player.mix_edited.connect(self.edited)
         self.control.enabled_toggled.connect(self.set_enabled)
@@ -226,6 +240,9 @@ class MixSection(QObject):
         player.optimize_invalidated.connect(self._on_optimize_invalidated)
         player.optimize_ready.connect(lambda: panel.set_optimize_state(OPTIMIZE_READY))
         player.optimize_stopped.connect(lambda: panel.set_optimize_state(OPTIMIZE_IDLE))
+
+    def _show_click(self) -> None:
+        self.click_strip.apply(self.player.click_settings(), self.player.can_click())
 
     # Obra
 
@@ -303,6 +320,7 @@ class MixSection(QObject):
         self.panel.apply_state(state)
         self.panel.set_original_active(self.player.is_original_active())
         self._show_part_midi()
+        self._show_click()
         node = find_node(self.tree, state.your_part.track) if state.your_part.track is not None else None
         self.control.apply(state, functools.partial(your_part_name, self.tree, state.your_part.track, state.your_part.instrument),
                            node_icon(node) if node is not None and node.unit is not None else None)

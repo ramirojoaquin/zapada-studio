@@ -8,6 +8,7 @@ from dataclasses import replace
 
 from PySide6.QtCore import QObject, Signal
 
+from zapada.audio.click import ClickSettings
 from zapada.audio.mix_state import (
     GUIDE_SLIDER,
     NO_CURATION,
@@ -44,6 +45,7 @@ class FakeMixPlayer(QObject):
     optimize_invalidated = Signal()
     optimize_ready = Signal()
     optimize_stopped = Signal()
+    click_changed = Signal()
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -58,6 +60,8 @@ class FakeMixPlayer(QObject):
         self.optimize_count = 0
         self.is_optimize_possible = True
         self.is_part_midi_playing = False
+        self.click = ClickSettings()
+        self.is_click_possible = True
 
     def open_mix(self, paths: WorkPaths, work_id: str) -> None:
         self.close_mix()
@@ -191,6 +195,27 @@ class FakeMixPlayer(QObject):
 
     def is_original_active(self) -> bool:
         return active_preset(self.state) == MixPreset.ALL
+
+    def click_settings(self) -> ClickSettings:
+        return self.click
+
+    def can_click(self) -> bool:
+        return self.is_click_possible
+
+    def set_click_enabled(self, is_enabled: bool) -> None:
+        self.click = replace(self.click, is_enabled=is_enabled)
+        self.calls.append(("set_click_enabled", is_enabled))
+        self.click_changed.emit()
+
+    def set_click_volume(self, percent: int) -> None:
+        self.click = replace(self.click, volume_percent=percent)
+        self.calls.append(("set_click_volume", percent))
+        self.click_changed.emit()
+
+    def set_click_muted(self, is_muted: bool) -> None:
+        self.click = replace(self.click, is_muted=is_muted)
+        self.calls.append(("set_click_muted", is_muted))
+        self.click_changed.emit()
 
     def is_optimized(self) -> bool:
         return False

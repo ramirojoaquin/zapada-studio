@@ -92,15 +92,17 @@ class TrackMeter(QWidget):
 
 
 class TrackVolume(QWidget):
-    """Volumen de la pista (0 a 100 %) con el vúmetro debajo; clic derecho vuelve a 100 %."""
+    """Volumen de la pista (0 a 100 %) con el vúmetro debajo; clic derecho vuelve al valor por omisión (100 %, o el que
+    pida quien lo usa)."""
 
     volume_changed = Signal(int)
 
-    def __init__(self, color: QColor, parent: QWidget | None = None) -> None:
+    def __init__(self, color: QColor, parent: QWidget | None = None,
+                 default_percent: int = DEFAULT_VOLUME_PERCENT) -> None:
         super().__init__(parent)
         self.slider = QSlider(Qt.Orientation.Horizontal)
         self.slider.setRange(0, 100)
-        self.slider.setValue(DEFAULT_VOLUME_PERCENT)
+        self.slider.setValue(default_percent)
         self.slider.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.meter = TrackMeter(color)
         layout = QVBoxLayout(self)
@@ -111,8 +113,7 @@ class TrackVolume(QWidget):
         self.setFixedWidth(VOLUME_WIDTH)
         self.slider.valueChanged.connect(self._on_value_changed)
         bind_call(self, self._refresh_tooltip)
-        enable_reset_on_right_click(self.slider, lambda: self.slider.setValue(DEFAULT_VOLUME_PERCENT),
-                                    f"{DEFAULT_VOLUME_PERCENT} %")
+        enable_reset_on_right_click(self.slider, lambda: self.slider.setValue(default_percent), f"{default_percent} %")
 
     def set_compact(self, is_compact: bool) -> None:
         """Compacto (la franja de carriles): solo el deslizador, sin vúmetro y bajo, para entrar en una fila fina."""
@@ -372,6 +373,7 @@ class TracksPanel(QWidget):
         layout.addWidget(self.presets)
         layout.addWidget(self.source_label)
         layout.addWidget(self.scroll, 1)
+        self._footer_position = layout.count()
         layout.addWidget(self.optimize_notice)
         layout.addWidget(self.optimize_button)
         layout.addWidget(self.optimize_status)
@@ -381,6 +383,11 @@ class TracksPanel(QWidget):
         # Familias curadas que el usuario plegó en la sesión: solo esconden filas, no se guardan en la obra.
         self._folded_families: set[str] = set()
         bind_call(self, self._retranslate)
+
+    def add_footer(self, widget: QWidget) -> None:
+        """Una tira fija bajo la lista de pistas, antes de Optimizar (la del clic)."""
+        self.layout().insertWidget(self._footer_position, widget)
+        self._footer_position += 1
 
     # Árbol y estado
 

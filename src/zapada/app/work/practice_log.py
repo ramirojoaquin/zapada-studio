@@ -83,7 +83,7 @@ def summarize_loops(entries: list[PracticeEntry]) -> list[LoopSummary]:
     groups: list[tuple[tuple[float, float] | None, list[PracticeEntry]]] = []
     for entry in entries:
         for loop, members in groups:
-            if _is_same_loop(loop, entry.loop):
+            if is_same_loop(loop, entry.loop):
                 members.append(entry)
                 break
         else:
@@ -99,7 +99,7 @@ def summarize_loops(entries: list[PracticeEntry]) -> list[LoopSummary]:
     return summaries
 
 
-def _is_same_loop(first: tuple[float, float] | None, second: tuple[float, float] | None) -> bool:
+def is_same_loop(first: tuple[float, float] | None, second: tuple[float, float] | None) -> bool:
     if first is None or second is None:
         return first is second
     return abs(first[0] - second[0]) <= LOOP_MATCH_SECONDS and abs(first[1] - second[1]) <= LOOP_MATCH_SECONDS
