@@ -19,7 +19,7 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui import theme
-from zapada.app.ui.gpu import QuadBatch, RhiCanvas, new_layer, premultiplied
+from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, new_layer, premultiplied
 from zapada.app.ui.live_text import on_language_change
 from zapada.app.viewers.note_index import (
     HAND_LEFT,
@@ -32,6 +32,14 @@ from zapada.app.viewers.note_index import (
     VisibleNotes,
     is_black_key,
 )
+from zapada.app.viewers.piano.finger_labels import (
+    DIGIT_WIDTH,
+    FINGER_COLOR,
+    FINGER_KEY_COLOR,
+    MIN_KEY_WIDTH,
+    finger_font,
+    fingers_at,
+)
 from zapada.app.viewers.piano.key_geometry import (
     KEYBOARD_MODES,
     GeometryError,
@@ -42,6 +50,7 @@ from zapada.app.viewers.piano.key_geometry import (
     build_geometry,
 )
 from zapada.app.viewers.viewer_engine import OffscreenSurface
+from zapada.instruments.piano_fingering import suggest_fingering
 
 # Códigos de "mano" que usa el modo de espera para colorear las teclas tocadas por el usuario.
 FEEDBACK_CORRECT = 3
@@ -110,6 +119,7 @@ class HandNoteIndex(NoteIndex):
     def _assign(self, arrays: NoteArrays) -> None:
         super()._assign(arrays)
         self.hands = arrays.hands
+        self._fingers: np.ndarray | None = None
 
     def take(self, positions: np.ndarray) -> HandVisibleNotes:
         return HandVisibleNotes(super().take(positions), self.hands[positions])
@@ -117,6 +127,14 @@ class HandNoteIndex(NoteIndex):
     def set_hands(self, positions: np.ndarray, codes: np.ndarray | int) -> None:
         """Cambia la mano de las notas en esas posiciones, en el mismo arreglo (los dibujos la leen en cada cuadro)."""
         self.hands[positions] = codes
+        self._fingers = None
+
+    def fingers(self) -> np.ndarray:
+        """Dedo sugerido (1 a 5; 0 sin dedo) de cada nota. Se calcula la primera vez que se pide y otra vez si cambia
+        la mano de alguna nota."""
+        if self._fingers is None:
+            self._fingers = suggest_fingering(self.starts, self.ends, self.pitches, self.hands)
+        return self._fingers
 
     def hand_counts(self) -> tuple[int, int]:
         """Notas de la mano izquierda y de la derecha."""
@@ -333,6 +351,13 @@ class KeyboardScene(VisualScene):
         self._label_font.setPixelSize(9)
         self._feedback_pressed: dict[int, int] = {}
         self._feedback_expected: dict[int, int] = {}
+        self.is_fingering_visible = False
+        self._finger_labels = TextAtlas(finger_font(), texture_prefix + ".fingers")
+
+    def set_fingering_visible(self, is_visible: bool) -> None:
+        """Muestra el dedo sugerido sobre las teclas que suenan (COMP-10)."""
+        self.is_fingering_visible = is_visible
+        self.update()
 
     def set_style(self, style: str) -> None:
         """"normal" (teclado opaco) u "overlay" (translúcido, para dibujar sobre el teclado del video)."""
@@ -551,11 +576,40 @@ class KeyboardScene(VisualScene):
                 bottom = self._black_bottom() - 4 if rect.is_black else height - 1
                 rects.append((rect.x + 1.5, bottom - 5, max(1.0, rect.width - 3), 4.0))
             batch.add_shapes(np.array(rects), premultiplied(self._palette.compare))
+        self._add_fingers(batch, renderer, geometry, now)
         if self._pedal and self._style == "normal":
             color = QColor(self._palette.pedal) if self.is_pedal_down(now) else QColor(255, 255, 255, 22)
             batch.add_rect(0.0, 0.0, width, 1.0, color)
         if self._is_editing:
             self._add_handles(batch, renderer)
+
+    def _add_fingers(self, batch: QuadBatch, renderer, geometry: KeyGeometry, now: float) -> None:
+        """El dedo sugerido en el borde de abajo de cada tecla que suena."""
+        index = self._index
+        if not self.is_fingering_visible or index is None or len(index) == 0:
+            return
+        positions = index.visible_positions(now, now)
+        fingers = fingers_at(index, positions)
+        if fingers is None:
+            return
+        ratio = self.devicePixelRatioF()
+        height = float(self.height())
+        labeled = 0
+        for position, finger in zip(positions.tolist(), fingers.tolist(), strict=True):
+            pitch = int(index.pitches[position]) + self.transpose_semitones
+            if finger == 0 or index.starts[position] > now or not LOWEST_PITCH <= pitch <= HIGHEST_PITCH:
+                continue
+            if not geometry.is_visible(pitch):
+                continue
+            rect = geometry.key(pitch)
+            if rect.width < MIN_KEY_WIDTH:
+                continue
+            bottom = self._black_bottom() if rect.is_black else height
+            self._finger_labels.add_text(batch, str(finger), rect.x + (rect.width - DIGIT_WIDTH) / 2, bottom - 8,
+                                         FINGER_COLOR if rect.is_black else FINGER_KEY_COLOR, ratio)
+            labeled += 1
+        if labeled:
+            self._finger_labels.register(renderer)
 
     def _add_lit_keys(self, batch: QuadBatch, geometry: KeyGeometry, pitches: list[int],
                       lit: dict[int, tuple[int, float]], width: float, height: float) -> None:
