@@ -8,6 +8,7 @@ Escribe en la carpeta de trabajo (nunca dentro del repositorio) y imprime una ta
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import subprocess
 import sys
@@ -94,7 +95,7 @@ def same_chord(found: str, truth: str, is_triad_only: bool) -> bool:
 def accuracy(spans, moments: list[float], chords: tuple[str, ...], seconds_per_chord: float, is_triad_only: bool) -> float:
     """Fracción de los tramos de la grilla de la app cuyo acorde coincide con el verdadero."""
     hits = 0
-    for left, right in zip(moments[:-1], moments[1:], strict=True):
+    for left, right in itertools.pairwise(moments):
         index = min(int(((left + right) / 2) / seconds_per_chord), len(chords) - 1)
         found = next((span.symbol for span in spans if span.start <= left + 1e-6 and span.end >= right - 1e-6), None)
         hits += found is not None and same_chord(found, chords[index], is_triad_only)
