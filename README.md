@@ -79,11 +79,19 @@ Los comandos son para Ubuntu; en otra distribución los paquetes tienen nombres 
    | `lyrics` | Letra de la voz principal (WhisperX) |
    | `engines` | Todos los anteriores |
 
-   | Tu equipo | Comando |
-   | --- | --- |
-   | Linux o Windows con GPU NVIDIA | `uv sync --extra engines --extra cuda` (PyTorch con CUDA 12.6) |
-   | Sin GPU NVIDIA | `uv sync --extra engines --extra cpu` (PyTorch solo CPU, bastante más chico) |
-   | macOS (Apple Silicon) | `uv sync --extra engines` (PyTorch de PyPI, usa MPS) |
+   | Tu equipo | Comando | Qué acelera |
+   | --- | --- | --- |
+   | Linux o Windows con GPU NVIDIA | `uv sync --extra engines --extra cuda` (PyTorch con CUDA 12.6) | Todo (CUDA) |
+   | Linux con AMD Radeon RX 7000 o 9000 | `uv sync --extra engines --extra rocm` (PyTorch con ROCm 7.14) | Todo menos la transcripción de la letra, que corre en CPU (Whisper solo usa NVIDIA); la alineación de la letra sí va a la GPU |
+   | Windows con AMD | `uv sync --extra engines --extra cpu` | Por ahora solo CPU: PyTorch para ROCm todavía no se publica para Windows |
+   | Intel Arc, o Core Ultra con gráficos Arc (Linux o Windows) | `uv sync --extra engines --extra xpu` (PyTorch con XPU) | Todo menos la transcripción de la letra, que corre en CPU |
+   | macOS (Apple Silicon) | `uv sync --extra engines` (PyTorch de PyPI, usa MPS) | Todo menos lo que MPS no implementa, que cae a CPU |
+   | Sin GPU | `uv sync --extra engines --extra cpu` (PyTorch solo CPU, bastante más chico) | Nada: todo en CPU, más lento |
+
+   Los extras `cpu`, `cuda`, `rocm` y `xpu` son excluyentes: se instala uno solo. Si la GPU no se detecta o el motor no la
+   soporta, ese paso cae a CPU sin fallar. `ZAPADA_DEVICE` fuerza el procesador (`auto`, `cpu`, `cuda`, `rocm`, `xpu`
+   o `mps`; ver [docs/app.md](docs/app.md)). Las ramas AMD e Intel están probadas con un PyTorch simulado y con el
+   `uv.lock`; todavía no se corrieron en una placa AMD o Intel real.
 
    Con un motor suelto: `uv sync --extra transkun --extra cuda`. Sin Hugging Face: ninguna etapa pide token ni que
    aceptes términos; los pesos se bajan solos de su origen oficial la primera vez y se verifican por sha256.
