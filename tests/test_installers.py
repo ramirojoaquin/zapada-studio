@@ -120,12 +120,6 @@ def test_las_fuentes_a_traducir_excluyen_las_de_su_propia_tr_y_suman_las_visuali
     assert names == ["jobs.py", "main_window.py", "visualization_strings.py"]
 
 
-def test_el_entorno_de_transkun_en_cpu_no_pisa_uno_existente(tmp_path, capsys):
-    (tmp_path / "venv").mkdir()
-    assert installers.build_transkun_cpu([str(tmp_path / "venv")]) == 1
-    assert "Ya existe" in capsys.readouterr().err
-
-
 def test_el_avance_de_una_descarga_se_imprime_cada_10_por_ciento(capsys):
     report = installers.progress_printer("modelo")
     for done in (1, 5, 9, 10, 15, 100):
@@ -140,11 +134,9 @@ def test_los_comandos_del_cli_llaman_a_cada_instalador(monkeypatch):
     monkeypatch.setattr(installers, "install_tessdata", lambda: calls.append("tessdata"))
     monkeypatch.setattr(installers, "install_desktop", lambda: calls.append("desktop") or 0)
     monkeypatch.setattr(installers, "update_translations", lambda: calls.append("translations") or 0)
-    monkeypatch.setattr(installers, "build_transkun_cpu", lambda arguments: calls.append(("cpu", list(arguments))) or 0)
     assert [installers.run_install_piano_sound([]), installers.run_install_tessdata([]),
-            installers.run_install_desktop([]), installers.run_update_translations([]),
-            installers.run_build_transkun_cpu(["x"])] == [0] * 5
-    assert calls == ["piano", "tessdata", "desktop", "translations", ("cpu", ["x"])]
+            installers.run_install_desktop([]), installers.run_update_translations([])] == [0] * 4
+    assert calls == ["piano", "tessdata", "desktop", "translations"]
 
 
 def test_la_raiz_del_piano_se_puede_cambiar_por_variable(monkeypatch, tmp_path):

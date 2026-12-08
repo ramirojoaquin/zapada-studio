@@ -115,7 +115,7 @@ def engine_command(request: EngineRequest) -> tuple[Path, list[str]]:
         options += ["--section-check"] if request.checks_section else []
         options += ["--low", str(request.range_low)] if request.range_low is not None else []
         options += ["--high", str(request.range_high)] if request.range_high is not None else []
-    python = engines.venv_python(directory / ".venv")
+    python = engines.engine_interpreter()
     return directory, [str(python), str(directory / script), str(request.audio), str(request.output), *options]
 
 

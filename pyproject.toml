@@ -8,7 +8,7 @@ version = "0.1.0"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 authors = [{ name = "Ramiro Gómez Massetti" }]
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.13"
 dependencies = [
     "filelock==4.3.3",
     "librosa==1.0.1",
@@ -25,6 +25,59 @@ dependencies = [
     "verovio==6.4.1",
     "yt-dlp[default]>=2026.11.23",
 ]
+
+[project.optional-dependencies]
+# Un extra por motor, para instalar solo lo que se usa; `engines` los trae todos. Cada motor corre en su propio subproceso
+# con este mismo entorno (el torch y el CUDA se instalan una sola vez).
+transkun = [
+    "transkun==2.0.1",
+    "torch",
+    "torchaudio",
+    "soundfile>=0.14.0",
+    "soxr>=1.1.0",
+]
+omr = [
+    "music21==10.5.2",
+    "beat-this==1.1.0",
+    "soundfile>=0.14.0",
+]
+pitch = [
+    "basic-pitch==0.4.0",
+    "onnxruntime==1.32.0",
+    "swift-f0==0.3.0",
+    # resampy (que usa Basic Pitch para remuestrear) importa pkg_resources, que la 84 de setuptools ya no trae.
+    "setuptools==80.9.0",
+]
+yourmt3 = [
+    "torch",
+    "torchaudio",
+    "pytorch-lightning>=2.6.6",
+    "transformers",
+    "einops>=0.8.2",
+    "packaging>=26.4",
+    "soundfile>=0.14.0",
+]
+separation = [
+    "audio-separator==0.49.1",
+    "torch",
+    "einops>=0.8.2",
+    "beartype",
+    "rotary-embedding-torch",
+    "PoPE-pytorch",
+    "pyyaml",
+    # CLAP (etiquetado de instrumentos)
+    "transformers",
+]
+lyrics = [
+    "whisperx==3.8.6",
+]
+engines = [
+    "zapada-studio[transkun,omr,pitch,yourmt3,separation,lyrics]",
+]
+# Qué PyTorch: `cuda` el de CUDA 12.6 (Linux y Windows con GPU NVIDIA; comparte cuBLAS y cuDNN con CTranslate2 de
+# faster-whisper), `cpu` el de CPU (sin GPU NVIDIA). En macOS ninguno: el de PyPI usa MPS en Apple Silicon.
+cuda = ["torch", "torchaudio", "torchvision"]
+cpu = ["torch", "torchaudio", "torchvision"]
 
 [project.scripts]
 zapada-studio = "zapada.cli:main"
@@ -47,3 +100,49 @@ markers = [
 ]
 # pytest borra el tmp_path de cada prueba que pasa: las pruebas del mezclador generan obras de ~100 MB cada una.
 tmp_path_retention_policy = "failed"
+
+[tool.uv]
+environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+]
+conflicts = [[{ extra = "cpu" }, { extra = "cuda" }]]
+override-dependencies = [
+    # whisperx fija torch~=2.8; el resto de los motores y CTranslate2 4.9 (faster-whisper) andan con el 2.14 de CUDA 12.
+    "torch>=2.14,<2.15",
+    "torchaudio>=2.11",
+    "torchvision>=0.29",
+    "torchcodec>=0.8",
+    # Basic Pitch 0.4.0 pide TensorFlow en Linux, pero trae el mismo modelo en ONNX: se usa ONNX Runtime (CPU).
+    "tensorflow; sys_platform == 'never'",
+    "tensorflow-macos; sys_platform == 'never'",
+    "coremltools; sys_platform == 'never'",
+    # YourMT3 pedía numpy 1.26 y transformers 4.45; el vendorizado anda con numpy 2 y transformers 4.57.
+    "numpy==2.5.5",
+    "transformers>=4.57,<4.58",
+]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "cuda", marker = "sys_platform != 'darwin'" },
+]
+torchaudio = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "cuda", marker = "sys_platform != 'darwin'" },
+]
+torchvision = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "cuda", marker = "sys_platform != 'darwin'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

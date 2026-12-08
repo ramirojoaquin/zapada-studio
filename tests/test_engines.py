@@ -14,27 +14,26 @@ from zapada import engines
 from zapada.notes_io import write_notes_file
 
 
-def test_el_interprete_del_entorno_depende_de_la_plataforma(monkeypatch):
-    monkeypatch.setattr(sys, "platform", "win32")
-    assert engines.venv_python(Path("motor") / ".venv") == Path("motor") / ".venv" / "Scripts" / "python.exe"
-    monkeypatch.setattr(sys, "platform", "linux")
-    assert engines.venv_python(Path("motor") / ".venv") == Path("motor") / ".venv" / "bin" / "python"
-    monkeypatch.setattr(sys, "platform", "darwin")
-    assert engines.venv_python(Path("motor") / ".venv") == Path("motor") / ".venv" / "bin" / "python"
-
-
-def test_la_tabla_trae_los_siete_motores_con_su_variable():
+def test_la_tabla_trae_los_siete_motores_y_todos_corren_con_el_python_de_la_app():
     assert set(engines.ENGINES) == {"transkun", "yourmt3", "pitch", "omr", "separation", "tagging", "lyrics"}
-    assert engines.ENGINES["separation"].interpreter_variable == "ZAPADA_SEPARATION_PYTHON"
-    assert engines.ENGINES["tagging"].interpreter_variable == "ZAPADA_TAGGING_PYTHON"
-    assert engines.ENGINES["lyrics"].interpreter_variable == "ZAPADA_LYRICS_PYTHON"
-    assert engines.ENGINES["transkun"].interpreter_variable is None
+    for engine in engines.ENGINES.values():
+        assert engine.interpreter({}) == Path(sys.executable)
+        assert engine.directory.is_dir()
+        assert engine.required_modules
 
 
-def test_la_variable_del_motor_reemplaza_el_interprete_por_omision():
-    engine = engines.ENGINES["separation"]
-    assert engine.interpreter({}) == engine.default_interpreter
-    assert engine.interpreter({"ZAPADA_SEPARATION_PYTHON": "/otro/python"}) == Path("/otro/python")
+def test_un_motor_esta_disponible_si_estan_sus_modulos_o_si_existe_el_otro_python(tmp_path):
+    present = engines.Engine(tmp_path, ("json", "os"))
+    missing = engines.Engine(tmp_path, ("json", "modulo_que_no_existe"))
+    assert present.is_available({}) and not missing.is_available({})
+    other = {engines.ENGINE_INTERPRETER_VARIABLE: str(tmp_path / "python")}
+    assert not present.is_available(other)
+    (tmp_path / "python").write_text("", encoding="utf-8")
+    assert missing.is_available(other)
+
+
+def test_la_variable_del_motor_reemplaza_el_python_de_la_app():
+    assert engines.ENGINES["lyrics"].interpreter({engines.ENGINE_INTERPRETER_VARIABLE: "/otro/python"}) == Path("/otro/python")
 
 
 def test_el_cli_se_lanza_con_el_mismo_python_de_la_app():
@@ -56,7 +55,7 @@ def test_el_entorno_de_los_modelos_pone_zapada_en_el_pythonpath_sin_pisar_las_ca
 
 
 def test_el_entorno_del_omr_lleva_todo_adentro_del_motor(tmp_path, monkeypatch):
-    monkeypatch.setattr(engines, "ENGINES", {**engines.ENGINES, "omr": engines.Engine(tmp_path, tmp_path / "python")})
+    monkeypatch.setattr(engines, "ENGINES", {**engines.ENGINES, "omr": engines.Engine(tmp_path, ())})
     environment = engines.omr_environment({})
     state = tmp_path / "state"
     assert environment["XDG_CONFIG_HOME"] == str(state / "config")
@@ -69,7 +68,7 @@ def test_el_entorno_del_omr_lleva_todo_adentro_del_motor(tmp_path, monkeypatch):
 
 
 def test_el_omr_usa_el_tessdata_instalado_y_si_no_el_del_sistema(tmp_path, monkeypatch):
-    monkeypatch.setattr(engines, "ENGINES", {**engines.ENGINES, "omr": engines.Engine(tmp_path, tmp_path / "python")})
+    monkeypatch.setattr(engines, "ENGINES", {**engines.ENGINES, "omr": engines.Engine(tmp_path, ())})
     monkeypatch.setattr(engines, "SYSTEM_TESSDATA", tmp_path / "sistema")
     assert "TESSDATA_PREFIX" not in engines.omr_environment({})
     (tmp_path / "sistema").mkdir()

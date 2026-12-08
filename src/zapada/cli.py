@@ -114,9 +114,6 @@ COMMANDS: dict[str, Command] = {
                                 installers.run_install_tessdata),
     "install-desktop": Command("install-desktop", "Instala el lanzador en el menú de aplicaciones (solo Linux)",
                                installers.run_install_desktop),
-    "build-transkun-cpu": Command("build-transkun-cpu [carpeta-del-entorno]",
-                                  "Arma el entorno de Transkun con PyTorch solo para CPU (sin GPU NVIDIA)",
-                                  installers.run_build_transkun_cpu),
     "update-translations": Command("update-translations", "Extrae los textos de la interfaz y compila el .qm (desarrollo)",
                                    installers.run_update_translations),
 }

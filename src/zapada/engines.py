@@ -1,12 +1,12 @@
 """Los motores de IA y de partituras de Zapada Studio: qué intérprete y qué script corre cada uno, el entorno que
 necesitan y los pasos de la línea de comandos que los lanzan (separación, letra, Transkun y OMR).
 
-La tabla `ENGINES` es el único lugar que dice dónde vive el intérprete de cada motor: el `.venv` de su carpeta en
-`engines/` o, para separación, CLAP y letra (que todavía usan entornos externos), el que indican ZAPADA_SEPARATION_PYTHON,
-ZAPADA_TAGGING_PYTHON y ZAPADA_LYRICS_PYTHON. Sin Qt ni torch: lo importan la app, el CLI y las pruebas.
+La tabla `ENGINES` es el único lugar que dice dónde vive cada motor; todos corren con el intérprete de la app (un solo
+entorno de Python, `uv sync --extra engines`). Sin Qt ni torch: lo importan la app, el CLI y las pruebas.
 """
 from __future__ import annotations
 
+import importlib.util
 import os
 import signal
 import subprocess
@@ -23,6 +23,8 @@ CLI_PROGRAM = (sys.executable, "-m", "zapada")
 SOURCE_DIR = Path(__file__).resolve().parents[1]
 REPOSITORY_DIR = SOURCE_DIR.parent
 ENGINES_DIR = REPOSITORY_DIR / "engines"
+
+ENGINE_INTERPRETER_VARIABLE = "ZAPADA_ENGINE_PYTHON"
 
 EXIT_FAILURE = 1
 EXIT_NOT_EXECUTABLE = 126
@@ -42,44 +44,41 @@ OMR_STATE_FOLDERS = ("config", "data", "cache", "prefs", "javacpp", "documents")
 SYSTEM_TESSDATA = Path("/usr/share/tesseract-ocr/5/tessdata")
 
 
-def venv_python(venv_directory: Path) -> Path:
-    """El intérprete de un entorno virtual: bin/python en Linux y macOS, Scripts/python.exe en Windows."""
-    if sys.platform == "win32":
-        return venv_directory / "Scripts" / "python.exe"
-    return venv_directory / "bin" / "python"
+def engine_interpreter(environ: Mapping[str, str] | None = None) -> Path:
+    """El Python de los motores: el de la app, o el de ENGINE_INTERPRETER_VARIABLE si está definida (corre los motores en
+    otro entorno, y las pruebas lo usan para poner un motor de mentira)."""
+    override = (os.environ if environ is None else environ).get(ENGINE_INTERPRETER_VARIABLE)
+    return Path(override) if override else Path(sys.executable)
 
 
 @dataclass(frozen=True)
 class Engine:
-    """Un motor: la carpeta de sus scripts, el intérprete por omisión y la variable del entorno que lo reemplaza."""
+    """Un motor: la carpeta de sus scripts y los módulos de Python que necesita (el extra de `pyproject.toml` que los
+    instala lleva su nombre). Todos corren con el mismo entorno de Python que la app, cada uno en su propio subproceso
+    (así liberan la memoria de la GPU al terminar)."""
 
     directory: Path
-    default_interpreter: Path
-    interpreter_variable: str | None = None
+    required_modules: tuple[str, ...]
 
     def interpreter(self, environ: Mapping[str, str] | None = None) -> Path:
-        override = (os.environ if environ is None else environ).get(self.interpreter_variable or "")
-        return Path(override) if override else self.default_interpreter
+        return engine_interpreter(environ)
 
     def is_available(self, environ: Mapping[str, str] | None = None) -> bool:
-        """Si el intérprete del motor existe en esta máquina (en cualquier sistema: la ruta sale de `interpreter`)."""
-        return self.interpreter(environ).is_file()
-
-
-def own_venv_engine(name: str, interpreter_variable: str | None = None) -> Engine:
-    """Un motor con el `.venv` de su carpeta; `interpreter_variable` lo reemplaza por el intérprete de otro entorno."""
-    directory = ENGINES_DIR / name
-    return Engine(directory, venv_python(directory / ".venv"), interpreter_variable)
+        """Si el motor puede correr acá: con otro intérprete, que exista; con el de la app, que estén instalados sus
+        módulos (sin importarlos: importar torch tarda segundos)."""
+        if (os.environ if environ is None else environ).get(ENGINE_INTERPRETER_VARIABLE):
+            return self.interpreter(environ).is_file()
+        return all(importlib.util.find_spec(module) is not None for module in self.required_modules)
 
 
 ENGINES: dict[str, Engine] = {
-    "transkun": own_venv_engine("transkun"),
-    "yourmt3": own_venv_engine("yourmt3"),
-    "pitch": own_venv_engine("pitch"),
-    "omr": own_venv_engine("omr"),
-    "separation": own_venv_engine("separation", "ZAPADA_SEPARATION_PYTHON"),
-    "tagging": own_venv_engine("separation", "ZAPADA_TAGGING_PYTHON"),
-    "lyrics": own_venv_engine("lyrics", "ZAPADA_LYRICS_PYTHON"),
+    "transkun": Engine(ENGINES_DIR / "transkun", ("transkun", "torch")),
+    "yourmt3": Engine(ENGINES_DIR / "yourmt3", ("torch", "pytorch_lightning", "transformers")),
+    "pitch": Engine(ENGINES_DIR / "pitch", ("basic_pitch", "swift_f0", "onnxruntime")),
+    "omr": Engine(ENGINES_DIR / "omr", ("music21", "beat_this")),
+    "separation": Engine(ENGINES_DIR / "separation", ("audio_separator", "torch")),
+    "tagging": Engine(ENGINES_DIR / "separation", ("transformers", "torch")),
+    "lyrics": Engine(ENGINES_DIR / "lyrics", ("whisperx",)),
 }
 
 

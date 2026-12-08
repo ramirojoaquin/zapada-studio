@@ -249,30 +249,6 @@ def install_desktop() -> int:
     return 0
 
 
-def build_transkun_cpu(arguments: Sequence[str]) -> int:
-    """Arma el entorno de Transkun con PyTorch solo para CPU (sin las ruedas de NVIDIA CUDA): para computadoras sin GPU
-    NVIDIA. Uso: build-transkun-cpu [carpeta-del-entorno] (por omisión engines/transkun/.venv). Instala lo mismo que
-    engines/transkun/pyproject.toml con el índice CPU de PyTorch (uv pip --torch-backend cpu; `uv sync` todavía no lo
-    admite). No toca pyproject.toml ni uv.lock. Se niega a pisar un entorno que ya existe."""
-    engine_directory = engines.ENGINES["transkun"].directory
-    venv_directory = Path(arguments[0]) if arguments else engine_directory / ".venv"
-    if shutil.which("uv") is None:
-        print("Falta uv: https://docs.astral.sh/uv/", file=sys.stderr)
-        return 1
-    if venv_directory.exists():
-        print(f"Ya existe {venv_directory}: borralo a mano o elegí otra carpeta", file=sys.stderr)
-        return 1
-    python = engines.venv_python(venv_directory)
-    version = (engine_directory / ".python-version").read_text(encoding="utf-8").strip()
-    run_tool(["uv", "venv", "--python", version, venv_directory])
-    run_tool(["uv", "pip", "install", "--python", python, "--torch-backend", "cpu", "-r",
-              engine_directory / "pyproject.toml"])
-    run_tool([python, "-c", "import torch; print('PyTorch', torch.__version__, '| CUDA disponible:', torch.cuda.is_available())"])
-    size = sum(path.stat().st_size for path in venv_directory.rglob("*") if path.is_file())
-    say(f"{venv_directory}: {size >> 20} MB")
-    return 0
-
-
 def translation_sources(application_directory: Path) -> list[Path]:
     """Los .py de la app cuyos textos se extraen: keyboard.py y falling_roll.py usan su propia tr() y se extraen de
     i18n/visualization_strings.py."""
@@ -320,10 +296,6 @@ def run_install_tessdata(arguments: Sequence[str]) -> int:
 
 def run_install_desktop(arguments: Sequence[str]) -> int:
     return run_installer(install_desktop)
-
-
-def run_build_transkun_cpu(arguments: Sequence[str]) -> int:
-    return run_installer(lambda: build_transkun_cpu(arguments))
 
 
 def run_update_translations(arguments: Sequence[str]) -> int:
