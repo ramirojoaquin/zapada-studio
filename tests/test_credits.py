@@ -17,7 +17,7 @@ from zapada.runtime.model_downloads import load_models
 
 ENGINES_DIRECTORY = Path(__file__).resolve().parents[1] / "engines"
 PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
-NON_ENGINE_EXTRAS = {"cuda", "cpu", "engines"}
+NON_ENGINE_EXTRAS = {"cuda", "cpu", "rocm", "xpu", "engines"}
 # Herramientas de desarrollo de los motores: no se distribuyen con la app.
 DEVELOPMENT_PACKAGES = {"pytest"}
 # Constantes de engines/ que nombran un modelo o sus pesos (MIX_MODEL, MODEL_NAME, MEGA_CHECKPOINT_NAME, CHECKPOINT).

@@ -2,7 +2,7 @@
 
 Cada paso del pipeline pide una VRAM, una RAM y unos núcleos (de las mediciones de docs/app.md, "Recursos por paso",
 con margen). La cola arranca un paso solo si lo que pide entra en lo que la máquina tiene libre en ese momento:
-VRAM libre según nvidia-smi (sin cargar torch), RAM disponible según psutil y núcleos físicos. Lo que ya usan
+VRAM libre según torch si el proceso ya lo tiene o según nvidia-smi y rocm-smi (la app no carga torch), RAM disponible según psutil y núcleos físicos. Lo que ya usan
 otros procesos (el escritorio, otras sesiones) no está disponible: se lee de la máquina, no se supone. Sin Qt ni
 torch, para que lo importen la app y las pruebas.
 
@@ -11,11 +11,13 @@ RAMP_SECONDS se le reserva lo que pide. Pasado ese tiempo ya está en la lectura
 """
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
+from typing import Any
 
 import psutil
 
@@ -57,7 +59,7 @@ BYTES_PER_MB = 1 << 20
 # ru_maxrss: kilobytes en Linux, bytes en macOS.
 MAX_RSS_BYTES_PER_UNIT = {"darwin": 1}
 MAX_RSS_DEFAULT_BYTES_PER_UNIT = 1024
-NVIDIA_SMI_TIMEOUT_SECONDS = 20
+GPU_QUERY_TIMEOUT_SECONDS = 20
 
 
 @dataclass(frozen=True)
@@ -100,7 +102,7 @@ DEFAULT_CPU_AI_RAM_MB = 4000
 
 @dataclass(frozen=True)
 class Machine:
-    """Lo libre ahora: VRAM (None si no hay GPU NVIDIA que responda), RAM disponible y núcleos físicos."""
+    """Lo libre ahora: VRAM (None si no hay GPU que responda), RAM disponible y núcleos físicos."""
 
     free_vram_mb: int | None
     free_ram_mb: int
@@ -132,15 +134,55 @@ class RunningStep:
     age_seconds: float
 
 
-def read_free_vram_mb() -> int | None:
-    """Memoria libre de la GPU 0 según nvidia-smi; None si no hay GPU NVIDIA que responda. Es la única consulta de
-    VRAM libre: la usan la cola y los motores."""
+def read_nvidia_vram_mb() -> tuple[int, int] | None:
     try:
-        result = subprocess.run(["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
-                                capture_output=True, text=True, check=True, timeout=NVIDIA_SMI_TIMEOUT_SECONDS)
-        return int(result.stdout.strip().splitlines()[0])
+        result = subprocess.run(["nvidia-smi", "--query-gpu=memory.free,memory.total", "--format=csv,noheader,nounits"],
+                                capture_output=True, text=True, check=True, timeout=GPU_QUERY_TIMEOUT_SECONDS)
+        free, total = (int(value) for value in result.stdout.strip().splitlines()[0].split(","))
+        return free, total
     except (OSError, subprocess.SubprocessError, ValueError, IndexError):
         return None
+
+
+def read_amd_vram_mb() -> tuple[int, int] | None:
+    """(libre, total) de la GPU AMD 0 según rocm-smi, que informa bytes totales y usados."""
+    try:
+        result = subprocess.run(["rocm-smi", "--showmeminfo", "vram", "--json"],
+                                capture_output=True, text=True, check=True, timeout=GPU_QUERY_TIMEOUT_SECONDS)
+        report = json.loads(result.stdout)
+        card = next(value for key, value in sorted(report.items()) if key.startswith("card"))
+        total, used = int(card["VRAM Total Memory (B)"]), int(card["VRAM Total Used Memory (B)"])
+        return (total - used) // BYTES_PER_MB, total // BYTES_PER_MB
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, StopIteration, AttributeError):
+        return None
+
+
+def read_torch_vram_mb(torch: Any) -> tuple[int, int] | None:
+    backend = device.detect_backend(torch)
+    return None if backend == device.CPU else device.read_torch_memory_mb(torch, device.torch_device_name(backend))
+
+
+def read_vram_mb(can_import_torch: bool = False) -> tuple[int, int] | None:
+    """(libre, total) en MB de la GPU 0; None si no hay GPU o no se puede medir. Es la única consulta de VRAM: la usan
+    la cola y los motores. Un proceso que ya cargó torch (los motores) le pregunta a torch, que sirve para NVIDIA, AMD e
+    Intel; la app, que no puede importarlo, usa la herramienta del fabricante (nvidia-smi, rocm-smi). Donde no hay
+    herramienta (Intel) la app no tiene lectura y la cola corre un paso de IA a la vez; un motor que no tiene torch
+    cargado todavía lo importa con `can_import_torch`."""
+    torch = sys.modules.get("torch")
+    if torch is not None:
+        return read_torch_vram_mb(torch)
+    backend = device.installed_backend()
+    reading = {device.CUDA: read_nvidia_vram_mb, device.ROCM: read_amd_vram_mb}.get(backend, lambda: None)()
+    if reading is None and can_import_torch and backend in device.GPU_BACKENDS:
+        import torch as imported_torch
+        return read_torch_vram_mb(imported_torch)
+    return reading
+
+
+def read_free_vram_mb(can_import_torch: bool = False) -> int | None:
+    """Memoria libre de la GPU 0 en MB; None si no hay GPU que responda (ver `read_vram_mb`)."""
+    reading = read_vram_mb(can_import_torch)
+    return None if reading is None else reading[0]
 
 
 def read_available_ram_mb() -> int:
@@ -198,13 +240,13 @@ def read_step_usage(pid: int) -> tuple[int, int]:
 
 
 def read_machine() -> Machine:
-    return Machine(read_free_vram_mb() if device.has_nvidia_driver() else None, read_available_ram_mb(),
+    return Machine(read_free_vram_mb() if device.has_gpu_driver() else None, read_available_ram_mb(),
                    device.physical_core_count())
 
 
 def step_cost(stage: str, is_gpu_resource: bool, is_on_cpu: bool, pass_size: int = MEGA_BASE_PASS_SIZE) -> StepCost:
     """Lo que pide un paso. `is_gpu_resource`: es de IA (el recurso GPU de la cola); `is_on_cpu`: va a correr en CPU
-    (sin GPU NVIDIA o con "solo CPU"), donde pide hilos y RAM en lugar de VRAM."""
+    (sin GPU o con "solo CPU"), donde pide hilos y RAM en lugar de VRAM."""
     if not is_gpu_resource:
         return CPU_STEP_COST
     if not is_on_cpu:
