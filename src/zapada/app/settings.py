@@ -5,17 +5,19 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QSettings
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QSettings, Qt
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
     QDoubleSpinBox,
     QFormLayout,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QLineEdit,
     QPushButton,
+    QScrollArea,
     QSpinBox,
     QVBoxLayout,
     QWidget,
@@ -480,15 +482,30 @@ class SettingsDialog(QDialog):
         buttons.button(QDialogButtonBox.StandardButton.Save).setProperty("variant", "primary")
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
+        content = QWidget()
+        content_layout = QVBoxLayout(content)
+        content_layout.setContentsMargins(0, 0, theme.SPACE_3, 0)
+        content_layout.setSpacing(theme.SPACE_4)
+        content_layout.addWidget(title)
+        content_layout.addLayout(groups)
+        content_layout.addWidget(self.midi_status)
+        content_layout.addWidget(hint)
+        content_layout.addStretch(1)
+        # Con la pantalla baja el contenido se desplaza en vez de apretar los controles hasta cortarles el texto.
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        scroll.setWidget(content)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_5, theme.SPACE_5, theme.SPACE_5, theme.SPACE_4)
         layout.setSpacing(theme.SPACE_4)
-        layout.addWidget(title)
-        layout.addLayout(groups)
-        layout.addWidget(self.midi_status)
-        layout.addWidget(hint)
-        layout.addStretch(1)
+        layout.addWidget(scroll, 1)
         layout.addWidget(buttons)
+        screen = self.screen()
+        available_height = screen.availableGeometry().height() if screen is not None else 800
+        wanted_height = content.sizeHint().height() + buttons.sizeHint().height() + theme.SPACE_5 * 2 + theme.SPACE_4
+        self.resize(max(self.sizeHint().width(), self.minimumWidth()), min(wanted_height, int(available_height * 0.9)))
 
     @staticmethod
     def _section_title(text: str) -> QLabel:
