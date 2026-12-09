@@ -112,6 +112,8 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
     _spec("back_to_my_part", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Back to my part"), (), "ph.user-focus"),
     _spec("show_all_parts", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Multitrack: back to all the parts"),
           ("Ctrl+Shift+8",), "ph.stack"),
+    _spec("show_chord_sheet", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Chord sheet"), ("Ctrl+Shift+C",),
+          "ph.file-text"),
     _spec("open_selected_part", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Multitrack: open the selected part"),
           ("Ctrl+Shift+9",), "ph.arrow-square-out"),
     _spec("toggle_follow_playhead", VIEW, QT_TRANSLATE_NOOP("Shortcuts", "Multitrack: follow the playhead"), (),
