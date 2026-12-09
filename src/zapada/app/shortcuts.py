@@ -224,6 +224,8 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
     _spec("show_tuner", APP, QT_TRANSLATE_NOOP("Shortcuts", "Tuner"), ("Ctrl+T",), "ph.microphone"),
     _spec("calibrate_input_latency", APP, QT_TRANSLATE_NOOP("Shortcuts", "Calibrate the input latency"), (),
           "ph.timer"),
+    _spec("calibrate_input_latency_by_tapping", APP,
+          QT_TRANSLATE_NOOP("Shortcuts", "Calibrate the input latency by tapping"), (), "ph.hand-pointing"),
     _spec("show_help", APP, QT_TRANSLATE_NOOP("Shortcuts", "Keyboard shortcuts"), ("F1",), "ph.keyboard"),
     _spec("show_about", APP, QT_TRANSLATE_NOOP("Shortcuts", "About Zapada Studio"), (), "ph.info"),
     _spec("report_problem", APP, QT_TRANSLATE_NOOP("Shortcuts", "Report a problem..."), (), "ph.bug"),

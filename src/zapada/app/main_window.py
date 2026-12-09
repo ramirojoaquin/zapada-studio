@@ -70,7 +70,8 @@ from zapada.works.work import WorkPaths
 GLOBAL_ACTIONS = {"toggle_jobs", "show_help", "quit", "reload_sources", "show_library", "new_from_url",
                   "open_local", "command_palette", "show_settings", "choose_library_folder", "show_about",
                   "toggle_automatic_parallelism", "toggle_colorblind_palette", "report_problem", "search_youtube",
-                  "cancel_import_queue", "show_tuner", "calibrate_input_latency"}
+                  "cancel_import_queue", "show_tuner", "calibrate_input_latency",
+                  "calibrate_input_latency_by_tapping"}
 # VIS-08: Teclado, Notas y Partitura pasaron a Visor y Dividir (siguen en la paleta y con sus atajos).
 HEADER_PART_ACTIONS = ("toggle_video", "choose_viewer", "toggle_split", "toggle_sidebar")
 
@@ -229,6 +230,7 @@ class MainWindow(QMainWindow):
             "show_settings": self.show_settings,
             "show_tuner": self.show_tuner,
             "calibrate_input_latency": lambda: self.show_settings(calibrate=True),
+            "calibrate_input_latency_by_tapping": lambda: self.show_settings(tap_calibrate=True),
             "choose_library_folder": self.choose_library_folder,
             "toggle_automatic_parallelism": self.toggle_automatic_parallelism,
             "toggle_colorblind_palette": self.toggle_colorblind_palette,
@@ -474,10 +476,12 @@ class MainWindow(QMainWindow):
         self.tuner_dialog.raise_()
         self.tuner_dialog.activateWindow()
 
-    def show_settings(self, calibrate: bool = False) -> None:
-        dialog = SettingsDialog(self.settings, self, self.audio_input)
+    def show_settings(self, calibrate: bool = False, tap_calibrate: bool = False) -> None:
+        dialog = SettingsDialog(self.settings, self, self.audio_input, self.work_view.midi)
         if calibrate:
             QTimer.singleShot(0, dialog.calibrate_latency)
+        if tap_calibrate:
+            QTimer.singleShot(0, dialog.calibrate_latency_by_tapping)
         if dialog.exec() != SettingsDialog.DialogCode.Accepted:
             return
         has_language_changed = dialog.save()

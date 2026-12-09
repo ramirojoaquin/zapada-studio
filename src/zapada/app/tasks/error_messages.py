@@ -194,6 +194,10 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "audio-input-device-failed": lambda: translate("Errors", "Could not open the microphone"),
     "latency-not-heard": lambda: translate(
         "Errors", "The microphone did not pick up the calibration clicks: raise the volume or move it closer"),
+    "tap-latency-few-taps": lambda: translate(
+        "Errors", "Too few regular taps: tap along with every click, and try again"),
+    "tap-latency-implausible": lambda: translate(
+        "Errors", "The taps came before the click or too long after it: tap exactly with the click"),
     "backup-failed": lambda: translate("Errors", "Could not back up the previous results"),
     "track-missing": lambda: translate("Errors", "The work has no separated track \"{track}\""),
     "track-silent": lambda: translate("Errors", "The track \"{track}\" is silent: there is nothing to transcribe"),
