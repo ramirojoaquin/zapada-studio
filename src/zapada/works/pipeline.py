@@ -95,10 +95,10 @@ STAGES: tuple[Stage, ...] = (
           resource=Resource.GPU),
     Stage("score", requires_any=("transcribe-audio", TRACKS_TRANSCRIPTION_STAGE), weight=3),
     Stage("import-score", requires=("fetch",), is_in_remaining=False, weight=3),
-    # Armonía y forma desde el audio (docs/formats.md, "Acordes del audio" y "Estructura"): se piden desde la obra
-    # abierta, no entran en "correr lo que falta".
-    Stage("chords", requires=("fetch",), is_in_remaining=False, weight=1, needs_only_audio=True),
-    Stage("structure", requires=("chords",), is_in_remaining=False, weight=1, needs_only_audio=True),
+    # Armonía y forma desde el audio (docs/formats.md, "Acordes del audio" y "Estructura"): son baratas y no usan la
+    # GPU, así que entran en "correr lo que falta" (y se piden también desde la regla de la multipista).
+    Stage("chords", requires=("fetch",), weight=1, needs_only_audio=True),
+    Stage("structure", requires=("chords",), weight=1, needs_only_audio=True),
 )
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
 # Pasos a pedido: se piden desde la obra abierta (Optimizar del mezclador, Transcribir del menú Parte), no entran

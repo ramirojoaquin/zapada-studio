@@ -53,9 +53,17 @@ def test_lo_que_falta_respeta_las_dependencias(tmp_path):
     paths = obra_importada(tmp_path)
     estados = pipeline.derive_stage_states(paths)
     plan = pipeline.plan_remaining(estados, set())
-    assert plan.steps == ["transcribe-audio", "analyze", "score"]
+    assert plan.steps == ["transcribe-audio", "analyze", "score", "chords", "structure"]
     en_cola = pipeline.plan_remaining(estados, {"transcribe-audio"})
-    assert en_cola.steps == ["analyze", "score"]
+    assert en_cola.steps == ["analyze", "score", "chords", "structure"]
+
+
+def test_los_acordes_y_las_secciones_entran_en_lo_que_falta_y_no_se_repiten(tmp_path):
+    paths = obra_importada(tmp_path)
+    paths.chords_file.parent.mkdir(parents=True, exist_ok=True)
+    escribir(paths.chords_file, "{}", 3000)
+    plan = pipeline.plan_remaining(pipeline.derive_stage_states(paths), set())
+    assert "chords" not in plan.steps and "structure" in plan.steps
 
 
 def test_falta_lo_que_necesita_un_paso(tmp_path):
