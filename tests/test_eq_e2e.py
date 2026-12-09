@@ -26,7 +26,7 @@ def open_eq(qtbot, window, track: str = "piano"):
     open_mixer(qtbot, window)
     tile = strip(window, track)
     click(tile.eq_button)
-    qtbot.waitUntil(tile.eq_panel.isVisible, timeout=3000)
+    qtbot.waitUntil(tile.eq_popover.isVisible, timeout=3000)
     return tile
 
 
@@ -38,15 +38,15 @@ def saved_eq(window, track: str = "piano"):
     return state(window).settings(track).eq
 
 
-def test_the_eq_panel_is_hidden_until_the_eq_button_is_clicked(qtbot, window, band_work):
+def test_the_eq_popover_is_hidden_until_the_eq_button_is_clicked(qtbot, window, band_work):
     open_band_work(qtbot, window, band_work)
     open_mixer(qtbot, window)
     tile = strip(window, "piano")
-    assert not tile.eq_panel.isVisible()
+    assert not tile.eq_popover.isVisible()
     click(tile.eq_button)
-    assert tile.eq_panel.isVisible()
+    assert tile.eq_popover.isVisible()
     click(tile.eq_button)
-    assert not tile.eq_panel.isVisible()
+    assert not tile.eq_popover.isVisible()
 
 
 @pytest.mark.parametrize("band", list(BANDS))

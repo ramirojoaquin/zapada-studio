@@ -255,6 +255,7 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
         if self.microphone is not None:
             self.song_viewers.attach_microphone(self.microphone, clock)
         self.multitrack = MultitrackSection(self.controller, self.mix, self.stage_slots, queue, self)
+        self.multitrack.dock.set_takes_available(self.takes is not None)
         # La parte abierta desde la multipista (vacío: todas las partes en sus carriles).
         self.open_part_track = ""
         self.has_video = False
@@ -768,30 +769,36 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
         """La tira de tomas y su sesión: la tira pide, la sesión graba y el reproductor mezcla."""
         if self.takes is None:
             return
-        strip, takes, controller = self.takes_strip, self.takes, self.controller
-        strip.record_requested.connect(takes.toggle_recording)
-        strip.mute_requested.connect(controller.set_track_muted)
-        strip.solo_requested.connect(controller.set_track_solo)
-        strip.volume_requested.connect(lambda term, percent: controller.set_track_gain(term, percent / 100))
-        strip.pan_requested.connect(lambda term, percent: controller.set_track_pan(term, percent / 100))
-        strip.camera_selected.connect(self._on_take_camera_selected)
-        strip.rename_requested.connect(takes.rename)
-        strip.delete_requested.connect(takes.delete)
-        takes.takes_changed.connect(lambda: strip.set_takes(takes.takes()))
-        takes.recording_changed.connect(strip.set_recording)
+        takes, controller = self.takes, self.controller
+        for strip in self._takes_strips():
+            strip.record_requested.connect(takes.toggle_recording)
+            strip.mute_requested.connect(controller.set_track_muted)
+            strip.solo_requested.connect(controller.set_track_solo)
+            strip.volume_requested.connect(lambda term, percent: controller.set_track_gain(term, percent / 100))
+            strip.pan_requested.connect(lambda term, percent: controller.set_track_pan(term, percent / 100))
+            strip.camera_selected.connect(self._on_take_camera_selected)
+            strip.rename_requested.connect(takes.rename)
+            strip.delete_requested.connect(takes.delete)
+            takes.takes_changed.connect(lambda strip=strip: strip.set_takes(takes.takes()))
+            takes.recording_changed.connect(strip.set_recording)
+            controller.mix_state_changed.connect(strip.apply_state)
+            self.mix.availability_changed.connect(strip.set_can_record)
         takes.recording_changed.connect(lambda _is_recording: self.state_changed.emit())
         takes.error_occurred.connect(self.message_posted)
-        controller.mix_state_changed.connect(strip.apply_state)
-        self.mix.availability_changed.connect(strip.set_can_record)
+
+    def _takes_strips(self) -> tuple[TakesStrip, ...]:
+        """La tira de tomas del panel Pistas y la del mezclador acoplado: muestran las mismas tomas."""
+        return self.takes_strip, self.multitrack.dock.takes_strip
 
     def _open_takes(self, paths: WorkPaths) -> None:
         if self.takes is None:
             return
         self.takes.open_work(paths)
-        self.takes_strip.set_can_record(self.mix.is_available())
-        self.takes_strip.set_cameras([] if self.takes.camera is None else self.takes.camera.devices(),
-                                     self.settings.take_camera_id)
-        self.takes_strip.set_takes(self.takes.takes())
+        cameras = [] if self.takes.camera is None else self.takes.camera.devices()
+        for strip in self._takes_strips():
+            strip.set_can_record(self.mix.is_available())
+            strip.set_cameras(cameras, self.settings.take_camera_id)
+            strip.set_takes(self.takes.takes())
 
     def _on_take_camera_selected(self, camera_id: str) -> None:
         self.settings.take_camera_id = camera_id

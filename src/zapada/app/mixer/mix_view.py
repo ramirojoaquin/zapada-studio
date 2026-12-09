@@ -193,6 +193,7 @@ class MixSection(QObject):
         self._is_available = False
         self.panel = TracksPanel()
         self.click_strip = ClickStrip()
+        self._extra_click_strips: list[ClickStrip] = []
         self.panel.add_footer(self.click_strip)
         self.control = PlayAlongControl()
         self.popover = PlayAlongPopover(self.control)
@@ -241,8 +242,17 @@ class MixSection(QObject):
         player.optimize_ready.connect(lambda: panel.set_optimize_state(OPTIMIZE_READY))
         player.optimize_stopped.connect(lambda: panel.set_optimize_state(OPTIMIZE_IDLE))
 
+    def add_click_strip(self, strip: ClickStrip) -> None:
+        """Otra tira del metrónomo (la del mezclador acoplado): pide lo mismo y muestra el mismo estado."""
+        strip.enabled_requested.connect(self.player.set_click_enabled)
+        strip.mute_requested.connect(self.player.set_click_muted)
+        strip.volume_requested.connect(self.player.set_click_volume)
+        self._extra_click_strips.append(strip)
+        self._show_click()
+
     def _show_click(self) -> None:
-        self.click_strip.apply(self.player.click_settings(), self.player.can_click())
+        for strip in (self.click_strip, *self._extra_click_strips):
+            strip.apply(self.player.click_settings(), self.player.can_click())
 
     # Obra
 

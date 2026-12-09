@@ -17,6 +17,8 @@ from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QFontMetrics, QPainter, QWheelEvent
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QScrollArea, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
+from zapada.app.mixer.eq_popover import EqPopover
+from zapada.app.mixer.click_strip import ClickStrip
 from zapada.app.mixer.mixer_controls import (
     ChannelFader,
     ChannelMeter,
@@ -28,11 +30,12 @@ from zapada.app.mixer.mixer_controls import (
     pan_text,
 )
 from zapada.app.mixer.multitrack_lanes import LaneContent
+from zapada.app.mixer.takes_strip import TakesStrip
 from zapada.app.mixer.tracks_panel import make_toggle_letter
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton
 from zapada.app.ui.icons import icon
-from zapada.app.ui.live_text import bind_call, bind_text, translate
+from zapada.app.ui.live_text import Text, bind_call, bind_text, resolve_text, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.audio.equalizer import (
     DEFAULT_MID_HZ,
@@ -47,6 +50,8 @@ from zapada.audio.equalizer import (
 from zapada.audio.mix_state import VOLUME_DECIMALS
 
 STRIP_WIDTH = 78
+CLICK_COLUMN_WIDTH = 168
+TAKES_COLUMN_WIDTH = 330
 MASTER_WIDTH = 92
 STRIP_ICON_SIZE = 16
 STRIP_BUTTON_SIZE = QSize(30, 22)
@@ -120,17 +125,10 @@ class ChannelStrip(QFrame):
             button.setFixedSize(STRIP_BUTTON_SIZE)
         self.eq_button = QToolButton()
         self.eq_button.setObjectName("StripEq")
-        self.eq_button.setCheckable(True)
         self.eq_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.eq_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.eq_knobs = self._make_eq_knobs()
-        self.eq_panel = QWidget()
-        eq_layout = QVBoxLayout(self.eq_panel)
-        eq_layout.setContentsMargins(0, 0, 0, 0)
-        eq_layout.setSpacing(1)
-        for knob in self.eq_knobs.values():
-            eq_layout.addWidget(knob)
-        self.eq_panel.setVisible(False)
+        self.eq_popover = EqPopover(self.eq_knobs, self)
         self.fader = ChannelFader(digits=VOLUME_DECIMALS)
         self.meter = ChannelMeter()
         self.mine_button = QToolButton()
@@ -167,7 +165,6 @@ class ChannelStrip(QFrame):
         layout.addWidget(self.pan_label)
         layout.addLayout(buttons)
         layout.addWidget(self.eq_button)
-        layout.addWidget(self.eq_panel)
         layout.addLayout(level, 1)
         layout.addWidget(self.mine_button)
         layout.addWidget(self.open_button)
@@ -178,7 +175,8 @@ class ChannelStrip(QFrame):
         self.solo_button.toggled.connect(lambda checked: self.solo_toggled.emit(self.track, checked))
         self.fader.value_changed.connect(lambda value: self.volume_changed.emit(self.track, value))
         self.pan.value_changed.connect(self._on_pan_changed)
-        self.eq_button.toggled.connect(self.eq_panel.setVisible)
+        self.eq_button.clicked.connect(self._toggle_eq_popover)
+        self.eq_popover.flat_requested.connect(lambda: self.eq_reset_requested.emit(self.track))
         for band, knob in self.eq_knobs.items():
             knob.value_changed.connect(lambda value, band=band: self.eq_changed.emit(self.track, band, value))
         self.mine_button.toggled.connect(lambda checked: self.mine_toggled.emit(self.track, checked))
@@ -192,6 +190,12 @@ class ChannelStrip(QFrame):
                                     lambda: translate("TracksPanel", "off"))
         enable_reset_on_right_click(self.eq_button, lambda: self.eq_reset_requested.emit(self.track),
                                     lambda: translate("Mixer", "flat"))
+
+    def _toggle_eq_popover(self) -> None:
+        if self.eq_popover.isVisible():
+            self.eq_popover.hide()
+        else:
+            self.eq_popover.show_beside(self.eq_button)
 
     @staticmethod
     def _make_eq_knobs() -> dict[str, EqKnob]:
@@ -256,15 +260,47 @@ class ChannelStrip(QFrame):
         for band, value in (("low", eq.low_db), ("mid", eq.mid_db), ("mid_hz", eq.mid_hz), ("high", eq.high_db),
                             ("high_pass", eq.high_pass_hz)):
             self.eq_knobs[band].set_value(value)
+        self._show_eq_state(eq != FLAT_EQ)
         self.name_label.setProperty("dimmed", is_muted)
         self.name_label.style().polish(self.name_label)
 
+    def _show_eq_state(self, is_active: bool) -> None:
+        """El botón EQ con acento mientras la pista esté ecualizada, también con la ventanita cerrada."""
+        self.eq_button.setProperty("active", is_active)
+        self.eq_button.style().unpolish(self.eq_button)
+        self.eq_button.style().polish(self.eq_button)
+
     def set_available(self, is_available: bool) -> None:
         self._is_available = is_available
-        for widget in (self.mute_button, self.solo_button, self.pan, self.mine_button, self.eq_button,
-                       self.eq_panel):
+        for widget in (self.mute_button, self.solo_button, self.pan, self.mine_button, self.eq_button):
             widget.setEnabled(is_available)
         self.fader.setEnabled(is_available and not self._is_muted)
+
+
+class ToolColumn(QFrame):
+    """Una columna del mezclador acoplado para una tira de otra clase (Metrónomo, Tomas): un título y la tira tal cual
+    la usa el panel Pistas, con desplazamiento vertical si tiene más filas de las que entran."""
+
+    def __init__(self, width: int, title: Text, content: QWidget, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("ChannelStrip")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.setFixedWidth(width)
+        self.title_label = QLabel()
+        self.title_label.setObjectName("StripName")
+        self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        bind_text(self.title_label, title)
+        self.title_label.setVisible(bool(resolve_text(title)))
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        scroll.setWidget(content)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_1, theme.SPACE_2, theme.SPACE_1, theme.SPACE_1)
+        layout.setSpacing(theme.SPACE_1)
+        layout.addWidget(self.title_label)
+        layout.addWidget(scroll, 1)
 
 
 class MasterStrip(QFrame):
@@ -355,6 +391,13 @@ class MixerDock(QFrame):
         self.strip_row = QHBoxLayout()
         self.strip_row.setContentsMargins(0, 0, 0, 0)
         self.strip_row.setSpacing(1)
+        self.click_strip = ClickStrip()
+        self.takes_strip = TakesStrip()
+        self.click_column = ToolColumn(CLICK_COLUMN_WIDTH, lambda: translate("Mixer", "Metronome"), self.click_strip)
+        self.takes_column = ToolColumn(TAKES_COLUMN_WIDTH, "", self.takes_strip)
+        self.takes_column.hide()
+        self.strip_row.addWidget(self.click_column)
+        self.strip_row.addWidget(self.takes_column)
         self.strip_row.addStretch(1)
         holder = QWidget()
         holder.setObjectName("MixerStrips")
@@ -429,6 +472,10 @@ class MixerDock(QFrame):
             self.strips[lane.track] = strip
             self.strip_row.insertWidget(position, strip)
             strip.show()
+
+    def set_takes_available(self, is_available: bool) -> None:
+        """Sin entrada de audio no hay tomas: la columna se oculta (igual que la tira del panel Pistas)."""
+        self.takes_column.setVisible(is_available)
 
     def _make_strip(self, lane: LaneContent) -> ChannelStrip:
         strip = ChannelStrip(lane)

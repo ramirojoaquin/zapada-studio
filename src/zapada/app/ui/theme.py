@@ -577,6 +577,12 @@ QToolButton#StripMine {{
     background: {bg}; border: 1px solid {border_strong}; border-radius: 5px; padding: 0 6px; color: {muted};
     font-size: {caption}px; font-weight: 600;
 }}
+QToolButton#StripEq {{
+    background: {bg}; border: 1px solid {border_strong}; border-radius: 5px; padding: 0 6px; color: {muted};
+    font-size: {caption}px; font-weight: 600;
+}}
+QToolButton#StripEq:hover {{ color: {text}; }}
+QToolButton#StripEq[active="true"] {{ background: {accent_soft}; border-color: {accent}; color: {accent}; }}
 QToolButton#StripMine:hover {{ color: {text}; }}
 QToolButton#StripMine:checked {{ background: {accent_soft}; border-color: {accent}; color: {accent}; }}
 #MultitrackCorner {{ background: {surface}; border-bottom: 1px solid {border}; border-right: 1px solid {border}; }}
