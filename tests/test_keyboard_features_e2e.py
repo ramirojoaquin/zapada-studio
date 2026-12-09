@@ -50,8 +50,8 @@ def test_dedos_con_clic_clic_derecho_paleta_y_guardado(qtbot, window, tmp_path):
     assert not check.isChecked()
     assert not work_view.falling.is_fingering_visible and not work_view.roll.is_fingering_visible
 
-    shown = run_from_palette(window, "fingering", "Piano fingering: on or off")
-    assert "Piano fingering: on or off" in shown
+    shown = run_from_palette(window, "fingers", "Fingers on the piano: on or off")
+    assert "Fingers on the piano: on or off" in shown
     assert check.isChecked() and work_view.roll.is_fingering_visible
 
     work_view._save_view_settings()
@@ -79,8 +79,8 @@ def test_iluminar_teclas_con_clic_clic_derecho_y_paleta(qtbot, window, tmp_path)
     right_click(button)
     assert not button.isChecked() and not session.is_lighting
 
-    shown = run_from_palette(window, "light the keys", "Light the keys on my keyboard: on or off")
-    assert "Light the keys on my keyboard: on or off" in shown
+    shown = run_from_palette(window, "light the keys", "Light the keys: on or off")
+    assert "Light the keys: on or off" in shown
     assert session.is_lighting and button.isChecked()
     session.set_lights_enabled(False)
 

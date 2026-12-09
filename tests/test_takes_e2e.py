@@ -37,7 +37,7 @@ TONE_HZ = 880.0
 TAKE_SECONDS = 0.8
 CHUNK_SECONDS = 0.1
 LATENCY_MS = 40.0
-PALETTE_LABEL = "Record myself playing along: on or off"
+PALETTE_LABEL = "Record a take: start or stop"
 
 
 @pytest.fixture(scope="module", autouse=True)
