@@ -20,7 +20,7 @@ from zapada.works.work import WorkPaths
 needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
 NOTES = [{"start": index * 0.25, "end": index * 0.25 + 0.2, "pitch": 50 + index, "velocity": 64, "hand": None}
          for index in range(6)]
-MISSING_TOOLTIP = "Runs in order: Analyze spectrogram, Generate score"
+MISSING_TOOLTIP = "Runs in order: Analyze spectrogram, Generate score, Read the chords from the audio, Find the song sections"
 
 
 @pytest.fixture(autouse=True)
@@ -79,7 +79,7 @@ def test_complete_missing_steps_is_off_with_its_reason_when_nothing_is_missing(o
     QTest.mouseClick(button, Qt.MouseButton.LeftButton)
     assert len(requests) == 1
     jobs = requests[0].enqueue()
-    assert [job.stage for job in jobs] == ["analyze", "score"]
+    assert [job.stage for job in jobs] == ["analyze", "score", "chords", "structure"]
     assert not button.isEnabled()
     assert button.toolTip() == "Nothing else to run: the missing steps are already in the Jobs panel"
 
