@@ -8,6 +8,7 @@ from dataclasses import asdict, replace
 from PySide6.QtWidgets import QInputDialog, QMessageBox, QWidget
 
 from zapada.app.dialogs.audio_export_dialog import AudioExportContext, AudioExportDialog, audio_job_label
+from zapada.app.dialogs.clean_audio_dialog import CleanAudioDialog, clean_job_label
 from zapada.app.dialogs.export_dialog import ExportContext, ExportDialog, video_job_label
 from zapada.app.player.listening import ListeningMode
 from zapada.app.tasks.error_messages import exception_text
@@ -24,8 +25,9 @@ from zapada.score.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report,
 from zapada.works import library, pipeline
 from zapada.works.audio_export import available_tracks
 from zapada.works.audio_export import build_arguments as audio_export_arguments
+from zapada.works.clean_audio import build_arguments as clean_audio_arguments
 from zapada.works.media import MediaKind
-from zapada.works.pipeline import EXPORT_AUDIO_STAGE, EXPORT_VIDEO_STAGE, read_work_document
+from zapada.works.pipeline import CLEAN_AUDIO_STAGE, EXPORT_AUDIO_STAGE, EXPORT_VIDEO_STAGE, read_work_document
 from zapada.works.video_export import background_video_path
 from zapada.works.video_export import build_arguments as export_arguments
 
@@ -97,6 +99,21 @@ class WorkActionsMixin:
         self.message_posted.emit(translate(
             "WorkView", "Exporting the audio to {path}: follow it in the Jobs panel").format(path=request.output_dir))
 
+    def open_clean_audio_dialog(self) -> None:
+        """Limpiar audio (COMP-21): el diálogo con A/B y descartar; "Limpiar" encola el trabajo clean-audio y, cuando
+        termina, el diálogo se refresca (`_on_job_finished`). La limpieza va aparte: el original no se toca."""
+        if self.paths is None:
+            return
+        is_running = CLEAN_AUDIO_STAGE in self.queue.active_stages(self.paths.root)
+        self.clean_audio_dialog = CleanAudioDialog(self.paths, is_running, self)
+        self.clean_audio_dialog.clean_requested.connect(self._enqueue_clean_audio)
+        self.clean_audio_dialog.open()
+
+    def _enqueue_clean_audio(self, options) -> None:
+        self.queue.enqueue(clean_job_label(self.work_title()), clean_audio_arguments(options, self.paths.root),
+                           self.paths.root, CLEAN_AUDIO_STAGE, work_title=self.work_title())
+        self.clean_audio_dialog.set_is_running(True)
+
     def work_title(self) -> str:
         return str(self.work_document.get("title") or self.paths.root.name) if self.paths is not None else ""
 
@@ -167,6 +184,10 @@ class WorkActionsMixin:
 
     def _on_job_finished(self, job) -> None:
         if self.paths is None or job.work_root != self.paths.root:
+            return
+        if job.stage == CLEAN_AUDIO_STAGE:
+            if self.clean_audio_dialog is not None:
+                self.clean_audio_dialog.set_is_running(False)
             return
         if job.status != JobStatus.DONE:
             self._refresh_missing_steps()

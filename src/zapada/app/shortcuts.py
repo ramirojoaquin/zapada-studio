@@ -208,6 +208,7 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
     _spec("cancel_import_queue", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Cancel the import queue"), (), "ph.x-circle"),
     _spec("export_video", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Export video"), ("Ctrl+E",), "ph.film-strip"),
     _spec("export_audio", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Export audio"), ("Ctrl+Shift+E",), "ph.speaker-high"),
+    _spec("clean_audio", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Clean the audio"), ("Ctrl+Shift+L",), "ph.eraser"),
     _spec("command_palette", APP, QT_TRANSLATE_NOOP("Shortcuts", "Command palette"), ("Ctrl+K",), "ph.command"),
     _spec("show_settings", APP, QT_TRANSLATE_NOOP("Shortcuts", "Settings"), ("Ctrl+,",), "ph.gear-six"),
     _spec("choose_library_folder", APP, QT_TRANSLATE_NOOP("Shortcuts", "Choose the library folder"), (),
