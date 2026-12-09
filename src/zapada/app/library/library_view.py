@@ -55,7 +55,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from zapada.app.library.import_search import ImportSearchPanel
+from zapada.app.library.import_search import ImportSearchPanel, looks_like_url
 from zapada.app.library.import_session import NewWorkRequest
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from zapada.app.ui import brand, theme
@@ -464,8 +464,8 @@ class LibraryView(QWidget):
         self.search_edit.addAction(icon("ph.magnifying-glass"), QLineEdit.ActionPosition.LeadingPosition)
         self.search_edit.setClearButtonEnabled(True)
         self.search_edit.setMaximumWidth(320)
-        new_button = QPushButton(icon("ph.link", theme.ON_ACCENT, theme.ON_ACCENT), "")
-        bind_text(new_button, lambda: self.tr("New from URL"))
+        new_button = QPushButton(icon("ph.plus", theme.ON_ACCENT, theme.ON_ACCENT), "")
+        bind_text(new_button, lambda: self.tr("New work"))
         new_button.setProperty("variant", "primary")
         bind_tooltip(new_button, lambda: tooltip_for(SHORTCUTS_BY_ID["new_from_url"]))
         local_button = QPushButton(icon("ph.folder-open"), "")
@@ -504,6 +504,21 @@ class LibraryView(QWidget):
         self.empty_hint.setObjectName("Muted")
         self.empty_hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.empty_hint.setWordWrap(True)
+        self.empty_new_button = QPushButton(icon("ph.plus", theme.ON_ACCENT, theme.ON_ACCENT), "")
+        bind_text(self.empty_new_button, lambda: self.tr("New work"))
+        self.empty_new_button.setProperty("variant", "primary")
+        bind_tooltip(self.empty_new_button, lambda: tooltip_for(SHORTCUTS_BY_ID["new_from_url"]))
+        self.empty_local_button = QPushButton(icon("ph.folder-open"), "")
+        bind_text(self.empty_local_button, lambda: self.tr("Open local file"))
+        bind_tooltip(self.empty_local_button, lambda: tooltip_for(SHORTCUTS_BY_ID["open_local"]))
+        self.empty_buttons = QWidget()
+        empty_buttons_layout = QHBoxLayout(self.empty_buttons)
+        empty_buttons_layout.setContentsMargins(0, 0, 0, 0)
+        empty_buttons_layout.setSpacing(theme.SPACE_3)
+        empty_buttons_layout.addStretch(1)
+        empty_buttons_layout.addWidget(self.empty_new_button)
+        empty_buttons_layout.addWidget(self.empty_local_button)
+        empty_buttons_layout.addStretch(1)
         empty_icon = QLabel()
         empty_icon.setPixmap(brand.mark_pixmap(EMPTY_MARK_HEIGHT, brand.screen_pixel_ratio()))
         empty_icon.setAccessibleName("Zapada Studio")
@@ -511,7 +526,7 @@ class LibraryView(QWidget):
         empty = QWidget()
         empty_layout = QVBoxLayout(empty)
         empty_layout.addStretch(1)
-        for widget in (empty_icon, self.empty_title, self.empty_hint):
+        for widget in (empty_icon, self.empty_title, self.empty_hint, self.empty_buttons):
             empty_layout.addWidget(widget)
         empty_layout.addStretch(2)
         self.body = QStackedWidget()
@@ -524,6 +539,8 @@ class LibraryView(QWidget):
         layout.addWidget(self.body, 1)
         new_button.clicked.connect(self.new_from_url_requested)
         local_button.clicked.connect(self.open_local_requested)
+        self.empty_new_button.clicked.connect(self.new_from_url_requested)
+        self.empty_local_button.clicked.connect(self.open_local_requested)
         package_button.clicked.connect(self.import_package_requested)
         self.search_edit.textChanged.connect(lambda _text: self._apply_filter())
         self.grid.activated.connect(self._open_index)  # un doble clic y Enter emiten activated: una sola apertura
@@ -578,9 +595,10 @@ class LibraryView(QWidget):
             self.count_label.setText(self.tr("1 work"))
         else:
             self.count_label.setText(self.tr("{count} works").format(count=count) if count else "")
+        self.empty_buttons.setVisible(not self.entries)
         if not self.entries:
             self.empty_title.setText(self.tr("No works yet"))
-            self.empty_hint.setText(self.tr("Create one from a URL or open a local file. "
+            self.empty_hint.setText(self.tr("Create one from a link or a search, or open a local file. "
                                             "You can also drop a link, a video, an audio, a MIDI or a score here."))
         elif not visible:
             self.empty_title.setText(self.tr("Nothing matches \"{query}\"").format(query=query))
@@ -727,9 +745,10 @@ class NewWorkDialog(QDialog):
     def __init__(self, source: str = "", is_url: bool = True, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.is_url = is_url
-        self.setWindowTitle(self.tr("New work from URL") if is_url else self.tr("Open local file"))
+        self.setWindowTitle(self.tr("New work") if is_url else self.tr("Open local file"))
         self.source_edit = QLineEdit(source)
-        self.source_edit.setPlaceholderText("https://..." if is_url else "/path/to/file.mp4")
+        if not is_url:
+            self.source_edit.setPlaceholderText("/path/to/file.mp4")
         self.name_edit = QLineEdit()
         self.name_edit.setPlaceholderText(self.tr("Empty: the title of the source is used"))
         self.quick_radio = QRadioButton(self.tr("Quick, without a project ({folder})").format(folder=locations.quick_dir()))
@@ -767,7 +786,8 @@ class NewWorkDialog(QDialog):
         self.mode_hint.setObjectName("Caption")
         form = QFormLayout()
         form.setSpacing(theme.SPACE_3)
-        form.addRow(self.tr("URL") if is_url else self.tr("File"), self.source_edit)
+        if not is_url:
+            form.addRow(self.tr("File"), self.source_edit)
         form.addRow(self.tr("Name"), self.name_edit)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         buttons.button(QDialogButtonBox.StandardButton.Ok).setProperty("variant", "primary")
@@ -776,12 +796,12 @@ class NewWorkDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_5, theme.SPACE_5, theme.SPACE_5, theme.SPACE_4)
         layout.setSpacing(theme.SPACE_3)
-        layout.addLayout(form)
         self.search_panel: ImportSearchPanel | None = None
         if is_url:
-            self.search_panel = ImportSearchPanel(lambda: self.source_edit.text())
+            self.search_panel = ImportSearchPanel(lambda: self.source_edit.text(), self.source_edit)
             self.search_panel.selection_changed.connect(self._update_options)
             layout.addWidget(self.search_panel)
+        layout.addLayout(form)
         if not is_url:
             hint = QLabel(self.tr("MusicXML and MuseScore files are exact; PDFs and images are read optically and "
                                   "may have mistakes."))
@@ -794,7 +814,9 @@ class NewWorkDialog(QDialog):
         layout.addWidget(self._group(self.tr("What is in the recording"), *self.mode_radios.values()))
         layout.addWidget(self.mode_hint)
         layout.addWidget(buttons)
-        self.setMinimumWidth(520)
+        self.setMinimumWidth(640)
+        self.ok_button = buttons.button(QDialogButtonBox.StandardButton.Ok)
+        self.source_edit.setFocus()
         self.source_edit.textChanged.connect(self._update_options)
         for radio in self.mode_radios.values():
             radio.toggled.connect(self._update_options)
@@ -810,6 +832,7 @@ class NewWorkDialog(QDialog):
 
     def _update_options(self) -> None:
         """Lo que no aplica a la fuente o al modo queda deshabilitado, con un tooltip que dice por qué."""
+        self._update_ok_button()
         has_video = self.source_kind() == MediaKind.VIDEO or bool(self.checked_entries())
         no_video_reason = "" if has_video else self.tr("This source has no video, so there is nothing to choose.")
         for radio, explanation in ((self.video_radio, ""), (self.audio_only_radio, self.audio_only_hint)):
@@ -826,6 +849,15 @@ class NewWorkDialog(QDialog):
             lyrics_reason = self.tr("This mode does not separate the voice, so there are no lyrics to transcribe. "
                                     "Choose \"Band\" or \"Detect it for me\" to have them.")
         self.lyrics_check.setToolTip(self._with_reset_hint(lyrics_reason, self.tr("checked")))
+
+    def _update_ok_button(self) -> None:
+        """En el cuadro de la URL, Aceptar pide una dirección o resultados marcados: un texto suelto solo se busca."""
+        if not self.is_url:
+            return
+        is_ready = looks_like_url(self.source_edit.text()) or bool(self.checked_entries())
+        self.ok_button.setEnabled(is_ready)
+        self.ok_button.setToolTip("" if is_ready else self.tr(
+            "Paste a URL, or search and tick the results you want."))
 
     @staticmethod
     def _with_reset_hint(reason: str, default_text: str) -> str:

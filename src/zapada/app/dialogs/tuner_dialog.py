@@ -16,7 +16,7 @@ from zapada.app.settings import AppSettings
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
 from zapada.app.ui.controls import Stepper
-from zapada.app.ui.live_text import bind_call, bind_tooltip, translate
+from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.workers import LatestTask
 from zapada.audio import tuning
@@ -99,6 +99,11 @@ class TunerDialog(QDialog):
         bind_call(self, lambda: self.setWindowTitle(translate("TunerDialog", "Tuner")))
 
     def _build_ui(self) -> None:
+        self.heading = QLabel()
+        self.heading.setObjectName("Title")
+        bind_text(self.heading, lambda: translate("TunerDialog", "Tuner"))
+        self.microphone_label = QLabel()
+        self.microphone_label.setObjectName("Caption")
         self.note_label = QLabel("-")
         self.note_label.setObjectName("TunerNote")
         self.note_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -137,6 +142,8 @@ class TunerDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_5, theme.SPACE_5, theme.SPACE_5, theme.SPACE_4)
         layout.setSpacing(theme.SPACE_3)
+        layout.addWidget(self.heading)
+        layout.addWidget(self.microphone_label)
         layout.addWidget(self.note_label)
         layout.addWidget(self.meter)
         layout.addWidget(self.cents_label)
@@ -194,8 +201,14 @@ class TunerDialog(QDialog):
     def _step_reference(self, direction: int) -> None:
         self.set_reference(self.reference_hz + direction)
 
+    def _show_microphone(self) -> None:
+        name = self.audio_input.device_name
+        self.microphone_label.setText(translate("TunerDialog", "Microphone: {name}").format(
+            name=name or translate("TunerDialog", "system default")))
+
     def showEvent(self, event) -> None:
         super().showEvent(event)
+        self._show_microphone()
         self.start_listening()
 
     def hideEvent(self, event) -> None:

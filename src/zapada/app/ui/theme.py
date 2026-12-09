@@ -454,15 +454,15 @@ QCheckBox, QRadioButton {{ spacing: 8px; }}
 QCheckBox:focus, QRadioButton:focus {{ color: {accent}; }}
 /* El indicador lleva su borde en todos los estados (sin tildar se ve sobre el fondo oscuro); tildado conserva la
    tilde o el punto claro de siempre, sin relleno. */
-QCheckBox::indicator, QRadioButton::indicator {{
+QCheckBox::indicator, QRadioButton::indicator, QListView::indicator {{
     width: 14px; height: 14px; background: {bg}; border: 1px solid {faint};
 }}
-QCheckBox::indicator {{ border-radius: 4px; }}
+QCheckBox::indicator, QListView::indicator {{ border-radius: 4px; }}
 QRadioButton::indicator {{ border-radius: 8px; }}
-QCheckBox::indicator:unchecked, QRadioButton::indicator:unchecked {{ image: none; }}
+QCheckBox::indicator:unchecked, QRadioButton::indicator:unchecked, QListView::indicator:unchecked {{ image: none; }}
 QCheckBox::indicator:hover, QRadioButton::indicator:hover {{ border-color: {muted}; }}
 QCheckBox::indicator:focus, QRadioButton::indicator:focus {{ border-color: {accent}; }}
-QCheckBox::indicator:checked {{ image: url({check}); }}
+QCheckBox::indicator:checked, QListView::indicator:checked {{ image: url({check}); }}
 QRadioButton::indicator:checked {{ image: url({dot}); }}
 QCheckBox::indicator:disabled, QRadioButton::indicator:disabled {{ background: transparent; border-color: {border_strong}; }}
 QCheckBox::indicator:checked:disabled {{ image: url({check_disabled}); }}
@@ -577,6 +577,12 @@ QToolButton#StripMine {{
     background: {bg}; border: 1px solid {border_strong}; border-radius: 5px; padding: 0 6px; color: {muted};
     font-size: {caption}px; font-weight: 600;
 }}
+QToolButton#StripEq {{
+    background: {bg}; border: 1px solid {border_strong}; border-radius: 5px; padding: 0 6px; color: {muted};
+    font-size: {caption}px; font-weight: 600;
+}}
+QToolButton#StripEq:hover {{ color: {text}; }}
+QToolButton#StripEq[active="true"] {{ background: {accent_soft}; border-color: {accent}; color: {accent}; }}
 QToolButton#StripMine:hover {{ color: {text}; }}
 QToolButton#StripMine:checked {{ background: {accent_soft}; border-color: {accent}; color: {accent}; }}
 #MultitrackCorner {{ background: {surface}; border-bottom: 1px solid {border}; border-right: 1px solid {border}; }}

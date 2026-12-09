@@ -209,6 +209,16 @@ def head_name(head: str, stored_name: str = "") -> str:
     return _translate(source) if source else stored_name or head
 
 
+def track_name(track: str) -> str:
+    """El nombre de una pista separada (una cabeza del modelo o una ficha del catálogo) en el idioma vigente; nunca el
+    identificador crudo: sin nombre conocido, el id con espacios y la primera letra en mayúscula."""
+    if track in HEAD_NAMES:
+        return head_name(track)
+    if track in INSTRUMENT_NAMES:
+        return instrument_name(track)
+    return track.replace("_", " ").capitalize()
+
+
 def tuning_name(stored_name: str) -> str:
     source = TUNING_NAMES.get(stored_name)
     return _translate(source) if source else stored_name

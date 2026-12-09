@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QPushButton,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -46,6 +47,7 @@ from zapada.works.video_export import (
     ExportRequest,
 )
 
+MINIMUM_WIDTH = 680
 VIDEOS_DIR = Path.home() / "videos"
 NO_VIEWER = ""
 RANGE_WHOLE, RANGE_LOOP = "whole", "loop"
@@ -175,7 +177,7 @@ class ExportDialog(QDialog):
         self.setObjectName("ExportDialog")
         self.context = context
         self.defaults = context.default_viewers()
-        self.setMinimumWidth(520)
+        self.setMinimumWidth(MINIMUM_WIDTH)
         bind_call(self, lambda: self.setWindowTitle(translate("ExportDialog", "Export video")))
         title = QLabel()
         title.setObjectName("Title")
@@ -194,11 +196,13 @@ class ExportDialog(QDialog):
         self.video_check = QCheckBox()
         bind_text(self.video_check, lambda: translate("ExportDialog", "Show the original video above the viewers"))
         self.video_check.setEnabled(context.has_video)
+        self.video_check.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred)
         bind_tooltip(self.video_check, lambda: "" if context.has_video else translate(
             "ExportDialog", "This work has no video"))
         self.take_video_check = QCheckBox()
         bind_text(self.take_video_check, lambda: translate("ExportDialog", "Show the camera video of the takes"))
         self.take_video_check.setEnabled(context.has_take_video)
+        self.take_video_check.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred)
         bind_tooltip(self.take_video_check, lambda: "" if context.has_take_video else translate(
             "ExportDialog", "None of the takes has a camera video"))
         self.take_video_corner = SegmentedControl()
@@ -211,11 +215,11 @@ class ExportDialog(QDialog):
             self.take_video_corner.add_option(corner, corner_texts[corner])
         self.take_video_corner.setEnabled(False)
         self.take_video_row = QWidget()
-        take_video_layout = QHBoxLayout(self.take_video_row)
+        take_video_layout = QVBoxLayout(self.take_video_row)
         take_video_layout.setContentsMargins(0, 0, 0, 0)
-        take_video_layout.setSpacing(theme.SPACE_3)
+        take_video_layout.setSpacing(theme.SPACE_2)
         take_video_layout.addWidget(self.take_video_check)
-        take_video_layout.addWidget(self.take_video_corner, 1)
+        take_video_layout.addWidget(self.take_video_corner)
         self.range = SegmentedControl()
         self.range.add_option(RANGE_WHOLE, lambda: translate("ExportDialog", "Whole work"))
         self.range.add_option(RANGE_LOOP, self._loop_text, lambda: "" if context.loop else translate(
@@ -274,6 +278,8 @@ class ExportDialog(QDialog):
             row.viewer_combo.currentIndexChanged.connect(self.validate)
             row.part_combo.currentIndexChanged.connect(self.validate)
         self.output_edit.textChanged.connect(self.validate)
+        self.output_edit.textChanged.connect(self.output_edit.setToolTip)
+        self.output_edit.setToolTip(self.output_edit.text())
         self.video_check.toggled.connect(self.validate)
         self.take_video_check.toggled.connect(self.take_video_corner.setEnabled)
         bind_call(self, self.validate)

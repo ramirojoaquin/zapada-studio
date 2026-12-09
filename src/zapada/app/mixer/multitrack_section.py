@@ -226,6 +226,7 @@ class MultitrackSection(QObject):
         dock.eq_reset_requested.connect(player.reset_track_eq)
         dock.mine_toggled.connect(self.set_mine)
         dock.open_requested.connect(self.open_requested)
+        self.mix.add_click_strip(dock.click_strip)
         view.open_requested.connect(self.open_requested)
         view.annotation_requested.connect(self.annotation_requested)
         view.transcribe_requested.connect(self.transcribe_requested)

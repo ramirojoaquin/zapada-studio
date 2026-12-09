@@ -134,6 +134,7 @@ class CleanAudioDialog(QDialog):
         self.report_label.setVisible(has_result)
         for widget in (self.ab, self.listen_button, self.discard_button):
             widget.setEnabled(has_result and not self.is_running)
+            widget.setToolTip("" if has_result else translate("CleanAudioDialog", "Clean the audio first"))
         if not has_result:
             self.preview.stop()
         self._refresh_listen_button()

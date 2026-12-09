@@ -76,6 +76,8 @@ class TapCalibrationDialog(QDialog):
         self._build_ui()
 
     def _build_ui(self) -> None:
+        heading = QLabel(self.tr("Calibrate the latency by tapping"))
+        heading.setObjectName("Title")
         intro = QLabel(self.tr("Press Start and tap along with the click, as exactly as you can. The first taps and "
                                "the stray ones are discarded and the median is the input latency."))
         intro.setWordWrap(True)
@@ -106,6 +108,7 @@ class TapCalibrationDialog(QDialog):
         row.addWidget(self.source_combo, 1)
         row.addWidget(self.start_button)
         layout = QVBoxLayout(self)
+        layout.addWidget(heading)
         layout.addWidget(intro)
         layout.addLayout(row)
         layout.addWidget(self.tap_button)

@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
 from zapada.app.player.transport import format_precise_time
 from zapada.app.ui import theme
 from zapada.app.ui.controls import SegmentedControl
+from zapada.app.ui.data_names import track_name
 from zapada.app.ui.live_text import bind_call, bind_text, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.audio.equalizer import EqChain
@@ -87,7 +88,8 @@ class AudioExportDialog(QDialog):
         tracks_layout.setSpacing(theme.SPACE_1)
         tracks_layout.addWidget(self.mix_check)
         for track in context.tracks:
-            check = QCheckBox(track)
+            check = QCheckBox()
+            bind_text(check, lambda track=track: track_name(track))
             self.track_checks[track] = check
             check.toggled.connect(self.validate)
             tracks_layout.addWidget(check)
@@ -97,8 +99,9 @@ class AudioExportDialog(QDialog):
         self.format.set_current(DEFAULT_FORMAT)
         self.range = SegmentedControl()
         self.range.add_option(RANGE_WHOLE, lambda: translate("AudioExportDialog", "Whole work"))
-        self.range.add_option(RANGE_LOOP, self._loop_text)
+        self.range.add_option(RANGE_LOOP, self._loop_text, self._loop_tooltip)
         self.range.button(RANGE_LOOP).setEnabled(context.loop is not None)
+
         self.folder_edit = QLineEdit(str(context.output_folder))
         self.choose_button = QPushButton()
         bind_text(self.choose_button, lambda: translate("AudioExportDialog", "Choose..."))
@@ -173,6 +176,11 @@ class AudioExportDialog(QDialog):
         start, end = self.context.loop
         return translate("AudioExportDialog", "Loop {start} to {end}").format(
             start=format_precise_time(start), end=format_precise_time(end))
+
+    def _loop_tooltip(self) -> str:
+        if self.context.loop is None:
+            return translate("AudioExportDialog", "Mark an A-B loop first (press L)")
+        return ""
 
     def _mix_text(self) -> str:
         context = self.context

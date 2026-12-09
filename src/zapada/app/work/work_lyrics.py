@@ -54,7 +54,7 @@ class LyricsSourceMixin:
     def search_lyrics_online(self) -> None:
         if self.paths is None:
             return
-        dialog = LrclibSearchDialog(self.work_title(), str(self.work_document.get("uploader") or ""),
+        dialog = LrclibSearchDialog(self.work_title(), str(self.work_document.get("artist") or self.work_document.get("uploader") or ""),
                                     float(self.work_document.get("duration") or 0.0) or None, parent=self)
         dialog.finished.connect(lambda code: self._on_search_finished(dialog, code))
         self.search_dialog = dialog
@@ -165,7 +165,7 @@ class LyricsSourceMixin:
             self.lyrics_editor.activateWindow()
             return
         try:
-            editor = LyricsEditorDialog(self.paths.lyrics_file, self)
+            editor = LyricsEditorDialog(self.paths.lyrics_file, self.work_title(), self)
         except CodedError as error:
             self._report_lyrics_error(error)
             return
