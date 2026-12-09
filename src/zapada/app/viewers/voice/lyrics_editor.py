@@ -204,7 +204,7 @@ class LyricsEditorDialog(QDialog):
     changed = Signal()
     realign_requested = Signal(int)
 
-    def __init__(self, lyrics_file: Path, parent: QWidget | None = None) -> None:
+    def __init__(self, lyrics_file: Path, work_title: str = "", parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("LyricsEditor")
         self.setWindowTitle(translate("LyricsEditor", "Edit lyrics"))
@@ -228,6 +228,11 @@ class LyricsEditorDialog(QDialog):
         self.split_button = self._button("LyricsEditorSplit", translate("LyricsEditor", "Split at cursor"))
         self.realign_button = self._button("LyricsEditorRealign", translate("LyricsEditor", "Realign verse"))
         self.close_button = self._button("LyricsEditorClose", translate("LyricsEditor", "Close"))
+        self.heading = QLabel(translate("LyricsEditor", "Lyrics of {work}").format(work=work_title)
+                              if work_title else translate("LyricsEditor", "Edit lyrics"))
+        self.heading.setObjectName("Title")
+        self.undo_button.setToolTip(translate("LyricsEditor", "Undoes the last correction ({shortcut})").format(
+            shortcut=QKeySequence(QKeySequence.StandardKey.Undo).toString(QKeySequence.SequenceFormat.NativeText)))
         self.merge_button.setToolTip(translate("LyricsEditor", "Joins this verse and the next one into one"))
         self.split_button.setToolTip(translate("LyricsEditor", "Splits the verse before the word where the text "
                                                               "cursor is"))
@@ -240,6 +245,7 @@ class LyricsEditorDialog(QDialog):
         row.addWidget(self.close_button)
         layout = QVBoxLayout(self)
         layout.setSpacing(theme.SPACE_2)
+        layout.addWidget(self.heading)
         layout.addWidget(self.verse_list, 1)
         layout.addWidget(self.text_edit)
         layout.addWidget(self.timeline)

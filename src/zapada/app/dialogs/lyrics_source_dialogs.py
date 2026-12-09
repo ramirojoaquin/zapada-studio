@@ -56,6 +56,8 @@ class LrclibSearchDialog(QDialog):
         super().__init__(parent)
         self.setObjectName("LrclibSearchDialog")
         self.setWindowTitle(translate("LyricsSourceDialog", "Search lyrics on LRCLIB"))
+        self.heading = QLabel(translate("LyricsSourceDialog", "Search the lyrics on LRCLIB"))
+        self.heading.setObjectName("Title")
         self.setMinimumWidth(560)
         self._duration = duration
         self._client = client or LrclibClient()
@@ -70,6 +72,13 @@ class LrclibSearchDialog(QDialog):
         self.search_button.setObjectName("LrclibSearch")
         self.results = QListWidget()
         self.results.setObjectName("LrclibResults")
+        self.results_hint = QLabel(translate(
+            "LyricsSourceDialog", "Check the title and the artist, then press Search. The lyrics that match show up "
+                                  "here, the closest in length to this work first."))
+        self.results_hint.setObjectName("Caption")
+        self.results_hint.setWordWrap(True)
+        self.results_hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.results.setMinimumHeight(140)
         self.status = QLabel(translate("LyricsSourceDialog", "Only the title and the artist above are sent to "
                                                               "LRCLIB, and only when you press Search."))
         self.status.setObjectName("Caption")
@@ -86,9 +95,12 @@ class LrclibSearchDialog(QDialog):
         form.addRow(translate("LyricsSourceDialog", "Artist"), self.artist_edit)
         layout = QVBoxLayout(self)
         layout.setSpacing(theme.SPACE_2)
+        layout.addWidget(self.heading)
         layout.addLayout(form)
         layout.addWidget(self.search_button)
-        layout.addWidget(self.results)
+        layout.addWidget(self.results_hint, 1)
+        layout.addWidget(self.results, 1)
+        self.results.hide()
         layout.addWidget(self.status)
         layout.addWidget(self.buttons)
         self.search_button.clicked.connect(self.search)
@@ -106,6 +118,8 @@ class LrclibSearchDialog(QDialog):
             self.status.setText(translate("LyricsSourceDialog", "Type the title of the song first."))
             return
         self.results.clear()
+        self.results_hint.hide()
+        self.results.show()
         self.use_button.setEnabled(False)
         self.search_button.setEnabled(False)
         self.status.setText(translate("LyricsSourceDialog", "Searching..."))
