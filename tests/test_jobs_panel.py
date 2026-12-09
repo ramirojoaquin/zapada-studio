@@ -102,7 +102,7 @@ def test_correr_lo_que_falta_encola_los_pasos_y_la_fila_muestra_el_avance(panel,
     panel.set_work(obra.root, "Nocturno")
     panel.pipeline_view.remaining_button.click()
     etapas = [job.stage for job in panel.queue.jobs]
-    assert etapas == ["analyze", "score"]
+    assert etapas == ["analyze", "score", "chords", "structure"]
     assert not panel.pipeline_view.remaining_button.isVisible()
     assert panel.pipeline_view.rows["score"].status.text() == "Queued"
     analisis = panel.queue.jobs[0]

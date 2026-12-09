@@ -22,15 +22,16 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from PySide6.QtCore import QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QFontMetricsF, QMouseEvent, QWheelEvent
-from PySide6.QtWidgets import QWidget
+from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QFontMetricsF, QHelpEvent, QMouseEvent, QWheelEvent
+from PySide6.QtWidgets import QMenu, QToolTip, QWidget
 
 from zapada.app.mixer.multitrack_lanes import LaneContent, LanePaintingMixin
 from zapada.app.mixer.section_names import section_text
 from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, premultiplied
+from zapada.app.ui.live_text import translate
 from zapada.structure.document import Section
 from zapada.works.annotations import Annotation
 from zapada.works.multitrack import ChordSpan, TimeView, snap_to_measure
@@ -65,10 +66,19 @@ RULER_LOOP_FILL = QColor(245, 165, 36, 46)
 LANE_LOOP_FILL = QColor(245, 165, 36, 14)
 LOOP_EDGE = QColor(245, 165, 36, 140)
 HANDLE_TEXT = QColor("#1c1405")
-# Anotaciones en la regla: franja en el pie de la fila de compases; un punto es una marca de ANNOTATION_POINT_WIDTH.
+# Anotaciones en la regla: una marca del alto de la fila de compases con las primeras palabras de su texto si entran;
+# un tramo suma un relleno translúcido. Un punto se agarra en ANNOTATION_POINT_WIDTH y se dibuja más fino.
 ANNOTATION_COLOR = QColor(96, 165, 250)
-ANNOTATION_STRIP_HEIGHT = 7.0
+ANNOTATION_FILL = QColor(96, 165, 250, 64)
 ANNOTATION_POINT_WIDTH = 7.0
+ANNOTATION_MARK_WIDTH = 3.0
+ANNOTATION_LABEL_INSET = 6.0
+ANNOTATION_LABEL_MAX_WIDTH = 150.0
+# Las filas vacías de acordes y secciones piden su lectura con un botón dibujado (la clave llega a `harmony_requested`).
+CHORDS_ROW_KEY = "@chords"
+SECTIONS_ROW_KEY = "@structure"
+HARMONY_ROW_KEYS = (CHORDS_ROW_KEY, SECTIONS_ROW_KEY)
+HARMONY_BUTTON_LEFT = 6.0
 CHORD_CELL = QColor(255, 255, 255, 11)
 CHORD_CELL_ODD = QColor(255, 255, 255, 6)
 CHORD_CELL_CURRENT = QColor(245, 165, 36, 31)
@@ -123,6 +133,8 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
     section_rename_requested = Signal(int)  # índice de la sección
     section_boundary_moved = Signal(int, float)  # índice del límite (entre la sección i y la i + 1) y su tiempo nuevo
     annotation_requested = Signal(str)
+    annotation_add_requested = Signal(float)  # segundo de la regla donde se pidió una anotación nueva
+    harmony_requested = Signal(str)  # CHORDS_ROW_KEY o SECTIONS_ROW_KEY
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -137,6 +149,9 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         self.sections: list[Section] = []
         self.loop: tuple[float, float] | None = None
         self.annotations: list[Annotation] = []
+        # Lo que muestra una fila vacía mientras corre su trabajo: la clave de la fila y el texto con el avance.
+        self.harmony_status: dict[str, str] = {}
+        self.ruler_menu: QMenu | None = None
         self.audible_tracks: set[str] = set()
         self.mine_track = ""
         self.mine_guide_percent: int | None = None
@@ -170,10 +185,10 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         return RULER_BARS_HEIGHT + self.chords_row_height() + self.sections_row_height()
 
     def chords_row_height(self) -> int:
-        return 0 if self.is_strip or not self.chords else RULER_CHORDS_HEIGHT
+        return 0 if self.is_strip or not self.lanes else RULER_CHORDS_HEIGHT
 
     def sections_row_height(self) -> int:
-        return 0 if self.is_strip or not self.sections else RULER_SECTIONS_HEIGHT
+        return 0 if self.is_strip or not self.lanes else RULER_SECTIONS_HEIGHT
 
     def sections_top(self) -> float:
         return float(RULER_BARS_HEIGHT + self.chords_row_height())
@@ -349,24 +364,69 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
             return left, max(self.x_of(annotation.end), left + ANNOTATION_POINT_WIDTH)
         return left - ANNOTATION_POINT_WIDTH / 2, left + ANNOTATION_POINT_WIDTH / 2
 
-    def _add_annotations(self, batch: QuadBatch, rect: QRectF) -> None:
-        top = rect.bottom() - ANNOTATION_STRIP_HEIGHT - 1.0
-        for annotation in self.annotations:
+    def _annotation_label(self, annotation: Annotation, left: float, right: float, next_left: float) -> str:
+        """Las primeras palabras del texto que entran junto a la marca (con "…" si hay más); vacío si ni la primera
+        entra. Un tramo usa su ancho; un punto, hasta la marca que sigue."""
+        available = right - left if annotation.is_range else min(next_left - left, ANNOTATION_LABEL_MAX_WIDTH)
+        available -= ANNOTATION_LABEL_INSET + 4.0
+        words = annotation.text.split()
+        label = ""
+        for count in range(1, len(words) + 1):
+            candidate = " ".join(words[:count])
+            if self._text_width(self._small, candidate) > available:
+                break
+            label = candidate
+        if label and label != " ".join(words) and self._text_width(self._small, f"{label}…") <= available:
+            label = f"{label}…"
+        return label
+
+    def _annotation_marks(self) -> list[tuple[Annotation, float, float, str]]:
+        """Cada anotación a la vista con su borde izquierdo y derecho en píxeles y el texto que se le muestra (sin
+        texto en la regla fina de la franja)."""
+        ordered = sorted(self.annotations, key=lambda annotation: annotation.start)
+        marks = []
+        for position, annotation in enumerate(ordered):
             left, right = self._annotation_span(annotation)
-            if right < rect.x() or left > rect.right():
+            if right < 0.0 or left > self.width():
                 continue
-            batch.add_rect(left, top, right - left, ANNOTATION_STRIP_HEIGHT, ANNOTATION_COLOR, radius=2.0)
+            next_left = self._annotation_span(ordered[position + 1])[0] if position + 1 < len(ordered) else np.inf
+            label = "" if self.is_strip else self._annotation_label(annotation, left, right, next_left)
+            marks.append((annotation, left, right, label))
+        return marks
+
+    def _add_annotations(self, batch: QuadBatch, rect: QRectF) -> None:
+        height = rect.height() - 1.0
+        baseline = self._centered_baseline(self._small, rect.y() + height / 2 + 0.5)
+        for annotation, left, right, label in self._annotation_marks():
+            if annotation.is_range:
+                batch.add_rect(left, rect.y(), right - left, height, ANNOTATION_FILL)
+                batch.add_rect(left, rect.y(), ANNOTATION_MARK_WIDTH, height, ANNOTATION_COLOR)
+            else:
+                batch.add_rect((left + right - ANNOTATION_MARK_WIDTH) / 2, rect.y(), ANNOTATION_MARK_WIDTH, height,
+                               ANNOTATION_COLOR)
+            if label:
+                x = (left if annotation.is_range else right - 4.0) + ANNOTATION_LABEL_INSET
+                batch.add_rect(x - 3.0, rect.y() + 3.0, self._text_width(self._small, label) + 6.0, height - 6.0,
+                               theme.SURFACE)
+                self._text(self._small, label, x, baseline, theme.TEXT)
 
     def annotation_at(self, point: QPointF) -> str:
-        """El id de la anotación bajo el punto de la regla ("" si no hay ninguna)."""
+        """El id de la anotación bajo el punto de la fila de compases ("" si no hay ninguna)."""
         bars_bottom = float(STRIP_RULER_HEIGHT if self.is_strip else RULER_BARS_HEIGHT)
-        if not bars_bottom - ANNOTATION_STRIP_HEIGHT - 2.0 <= point.y() < bars_bottom:
+        if not 0.0 <= point.y() < bars_bottom:
             return ""
-        for annotation in reversed(self.annotations):
-            left, right = self._annotation_span(annotation)
+        for annotation, left, right, _label in reversed(self._annotation_marks()):
             if left <= point.x() <= right:
                 return annotation.id
         return ""
+
+    def annotation_tooltip_at(self, point: QPointF) -> str:
+        """El texto de la anotación bajo el punto con su autor en otra línea; vacío si no hay."""
+        annotation_id = self.annotation_at(point)
+        annotation = next((found for found in self.annotations if found.id == annotation_id), None)
+        if annotation is None:
+            return ""
+        return f"{annotation.text}\n{annotation.author}" if annotation.author else annotation.text
 
     def _add_playhead(self, batch: QuadBatch, rect: QRectF, now: float) -> None:
         x = self.x_of(now)
@@ -394,14 +454,35 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         self._add_annotations(batch, bars)
         if not self.is_strip:
             self._add_loop_handles(batch, bars)
-        if self.chords and not self.is_strip:
+        if self.chords_row_height() > 0:
             chords = QRectF(0.0, bars_height, width, float(RULER_CHORDS_HEIGHT))
             batch.add_rect(0.0, chords.y(), width, chords.height(), theme.BACKGROUND)
-            self._add_chord_names(self.chords, chords, now, self._chord, has_cells=True, batch=batch)
+            if self.chords:
+                self._add_chord_names(self.chords, chords, now, self._chord, has_cells=True, batch=batch)
+            else:
+                self._add_empty_harmony_row(batch, chords, CHORDS_ROW_KEY,
+                                            translate("Multitrack", "Read chords from the audio"))
             batch.add_rect(0.0, chords.y(), width, 1.0, theme.BORDER)
-        if self.sections and not self.is_strip:
-            self._add_sections(batch, QRectF(0.0, self.sections_top(), width, float(RULER_SECTIONS_HEIGHT)))
+        if self.sections_row_height() > 0:
+            sections = QRectF(0.0, self.sections_top(), width, float(RULER_SECTIONS_HEIGHT))
+            if self.sections:
+                self._add_sections(batch, sections)
+            else:
+                batch.add_rect(0.0, sections.y(), width, sections.height(), theme.BACKGROUND)
+                self._add_empty_harmony_row(batch, sections, SECTIONS_ROW_KEY,
+                                            translate("Multitrack", "Find the sections"))
+                batch.add_rect(0.0, sections.y(), width, 1.0, theme.BORDER)
         batch.add_rect(0.0, self.ruler_height() - 1.0, width, 1.0, theme.BORDER)
+
+    def _add_empty_harmony_row(self, batch: QuadBatch, rect: QRectF, key: str, action: str) -> None:
+        """Una fila de acordes o de secciones sin datos: el botón para pedirlos o, mientras corre su trabajo, el avance."""
+        middle = rect.y() + rect.height() / 2
+        status = self.harmony_status.get(key, "")
+        if status:
+            self._text(self._state, status, HARMONY_BUTTON_LEFT + 2.0,
+                       self._centered_baseline(self._state, middle + 0.5), theme.TEXT_MUTED)
+            return
+        self._add_button(batch, f"+ {action}", HARMONY_BUTTON_LEFT, middle, key, height=rect.height() - 4.0)
 
     def _add_sections(self, batch: QuadBatch, rect: QRectF) -> None:
         """La fila de secciones: una celda por sección (el color es el de su grupo) con su nombre; el límite que se
@@ -442,8 +523,10 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         lines = np.column_stack([xs, np.full(len(xs), rect.y() + inset), np.ones(len(xs)),
                                  np.full(len(xs), rect.height() - inset)])
         batch.add_shapes(lines, premultiplied(RULER_MEASURE_LINE))
+        covered = [(left, right + self._text_width(self._small, label) + ANNOTATION_LABEL_INSET + 6.0 if label else right)
+                   for _annotation, left, right, label in self._annotation_marks()]
         for position, x in zip(visible.tolist(), xs.tolist(), strict=False):
-            if x - last_label > MIN_LABEL_SPACING:
+            if x - last_label > MIN_LABEL_SPACING and not any(left - 4.0 <= x <= right for left, right in covered):
                 number = int(self.measure_numbers[position]) if position < len(self.measure_numbers) else position + 1
                 self._text(self._bars, str(number), x + 4.0, baseline, theme.TEXT_MUTED)
                 last_label = x
@@ -494,7 +577,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         return list(self._buttons)
 
     def _is_in_chord_row(self, y: float) -> bool:
-        return not self.is_strip and bool(self.chords) and RULER_BARS_HEIGHT <= y < self.ruler_height()
+        return self.chords_row_height() > 0 and RULER_BARS_HEIGHT <= y < self.sections_top()
 
     def _is_in_sections_row(self, y: float) -> bool:
         return self.sections_row_height() > 0 and self.sections_top() <= y < self.ruler_height()
@@ -529,18 +612,21 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         return snap_to_measure(time, self.measure_times)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
+        if event.button() == Qt.MouseButton.RightButton and event.position().y() < self.ruler_height():
+            self._show_ruler_menu(event.position(), event.globalPosition().toPoint())
+            return
         if event.button() != Qt.MouseButton.LeftButton:
             super().mousePressEvent(event)
             return
         point = event.position()
         track = self.button_at(point)
         if track:
-            self.transcribe_requested.emit(track)
+            (self.harmony_requested if track in HARMONY_ROW_KEYS else self.transcribe_requested).emit(track)
             return
         if point.y() < self.ruler_height():
             time = self.time_at(point.x())
             annotation_id = self.annotation_at(point)
-            if annotation_id:
+            if annotation_id and self._loop_part_at(point.x()) not in ("start", "end"):
                 self.annotation_requested.emit(annotation_id)
                 return
             if self._is_in_sections_row(point.y()):
@@ -561,6 +647,29 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
             self._loop_drag = _LoopDrag(kind, point.x(), time, start, end)
             return
         self._pan_drag = _PanDrag(point.x(), point.y(), self.time_view.start)
+
+    def _show_ruler_menu(self, point: QPointF, global_point: QPoint) -> None:
+        """El clic derecho sobre la regla ofrece agregar una anotación en ese instante (ajustado al compás)."""
+        if self.is_strip:
+            return
+        time = self._snapped(self.time_at(point.x()), Qt.KeyboardModifier.NoModifier)
+        menu = QMenu(self)
+        action = menu.addAction(translate("Multitrack", "Add an annotation here"))
+        action.triggered.connect(lambda: self.annotation_add_requested.emit(time))
+        menu.aboutToHide.connect(menu.deleteLater)
+        self.ruler_menu = menu
+        menu.popup(global_point)
+
+    def event(self, event: QEvent) -> bool:
+        if event.type() == QEvent.Type.ToolTip and isinstance(event, QHelpEvent):
+            text = self.annotation_tooltip_at(QPointF(event.pos()))
+            if text:
+                QToolTip.showText(event.globalPos(), text, self)
+            else:
+                QToolTip.hideText()
+                event.ignore()
+            return True
+        return super().event(event)
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
         point = event.position()

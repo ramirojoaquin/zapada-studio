@@ -582,6 +582,10 @@ QToolButton#StripMine:checked {{ background: {accent_soft}; border-color: {accen
 #MultitrackCorner {{ background: {surface}; border-bottom: 1px solid {border}; border-right: 1px solid {border}; }}
 QLabel#CornerLabel {{ color: {faint}; font-size: {caption}px; }}
 QLabel#CornerTitle {{ color: {muted}; font-size: {caption}px; font-weight: 600; }}
+QToolButton#CornerMenuButton {{
+    color: {muted}; font-size: {caption}px; font-weight: 600; padding: 1px 4px; border-radius: 4px;
+}}
+QToolButton#CornerMenuButton:hover {{ background: {hover}; color: {text}; }}
 QFrame#QuestionCard {{
     background: {accent_faint}; border: 1px solid {accent_line}; border-radius: {radius_small}px;
 }}

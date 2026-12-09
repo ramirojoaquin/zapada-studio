@@ -25,8 +25,8 @@ from PySide6.QtWidgets import (
     QGraphicsRectItem,
     QGraphicsScene,
     QGraphicsView,
-    QHBoxLayout,
     QLabel,
+    QMenu,
     QPushButton,
     QStackedWidget,
     QVBoxLayout,
@@ -37,12 +37,13 @@ from zapada.app.dialogs.command_palette import PaletteCommand
 from zapada.app.player.clock import PlaybackClock
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
-from zapada.app.ui.controls import IconButton, PanelCloseButton, SegmentedControl
+from zapada.app.ui.controls import ChipButton, IconButton, PanelCloseButton, SegmentedControl
 from zapada.app.ui.live_text import bind_call, bind_text, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.workers import LatestTask
 from zapada.app.viewers.piano.piano_roll import PLAYHEAD_FRACTION
 from zapada.app.viewers.score.notes_view import NotesView
+from zapada.app.viewers.score.score_bar import ScoreBar
 from zapada.app.viewers.score.score_engraving import (
     LAYOUT_NOTES,
     LAYOUT_PAGES,
@@ -462,15 +463,18 @@ class ScoreView(QWidget):
         self.bar_separator = QFrame()
         self.bar_separator.setFixedSize(1, BAR_SEPARATOR_HEIGHT)
         self.bar_separator.setStyleSheet(f"background: {theme.BORDER.name()};")
-        bar = QWidget()
-        self.bar_layout = QHBoxLayout(bar)
-        self.bar_layout.setSpacing(theme.SPACE_2)
-        for widget in (self.layout_control, self.part_selector, self.previous_button, self.page_label, self.next_button):
+        self._build_sync_chip()
+        bar = ScoreBar(self.layout_control, self.sync_chip, self.sync_label)
+        self.bar_layout = bar.bar_layout
+        for widget in (self.layout_control, self.part_selector, self.previous_button, self.page_label, self.next_button,
+                       self.sync_chip, self.sync_menu_button, self.sync_label):
             self.bar_layout.addWidget(widget)
         self.bar_layout.addStretch(1)
         self.bar_layout.addWidget(self.zoom_out_button)
         self.bar_layout.addWidget(self.zoom_in_button)
+        self.bar_layout.addWidget(bar.more_button)
         self.bar_layout.addWidget(self.notes_view.header_controls)
+        bar.register_overflow([self.zoom_out_button, self.zoom_in_button, self.notes_view.header_controls])
         self.bar_layout.addSpacing(theme.SPACE_1)
         self.bar_layout.addWidget(self.bar_separator)
         self.bar_layout.addSpacing(theme.SPACE_1)
@@ -511,7 +515,44 @@ class ScoreView(QWidget):
         bind_text(self.generate_button, lambda: self.tr("Create score"))
         self._show_state("empty")
 
+    def _build_sync_chip(self) -> None:
+        """El chip Sincronizar de la barra (con Páginas o Tira), su menú de anclas y cuántas hay."""
+        self.sync_chip = ChipButton(lambda: self.tr("Sync"), "ph.arrows-left-right",
+                                    lambda: self.tr("Click each measure as it starts, or drag its anchors"),
+                                    is_checkable=True)
+        self.sync_chip.setObjectName("ScoreSyncChip")
+        self.sync_chip.clicked.connect(self.set_syncing)
+        enable_reset_on_right_click(self.sync_chip, lambda: self.set_syncing(False), lambda: self.tr("not syncing"))
+        self.sync_menu_button = IconButton("ph.caret-down", lambda: self.tr("Sync options"), size=28)
+        self.sync_menu_button.setObjectName("ScoreSyncMenu")
+        self.sync_menu = QMenu(self.sync_menu_button)
+        for name, label, action in (
+                ("arm_action", lambda: self.tr("Build from the beats"), self.arm_sync),
+                ("tap_action", lambda: self.tr("Mark the next measure"), self.tap_next_measure),
+                ("clear_action", lambda: self.tr("Clear the anchors"), self.clear_sync)):
+            menu_action = self.sync_menu.addAction("")
+            bind_text(menu_action, label)
+            menu_action.triggered.connect(lambda _checked=False, run=action: run())
+            setattr(self, f"sync_{name}", menu_action)
+        self.sync_menu_button.clicked.connect(
+            lambda: self.sync_menu.popup(self.sync_menu_button.mapToGlobal(QPoint(0, self.sync_menu_button.height()))))
+        self.sync_label = QLabel()
+        self.sync_label.setObjectName("Caption")
+        self.sync_label.hide()
+
+    def _refresh_sync_chip(self) -> None:
+        """El chip sigue al modo de sincronía; solo se ofrece con una partitura grabada en Páginas o Tira."""
+        is_offered = self._table is not None and self._state == "ready" and self.layout_name != LAYOUT_NOTES
+        self.sync_chip.setVisible(is_offered)
+        self.sync_menu_button.setVisible(is_offered)
+        self.sync_chip.setChecked(self._is_syncing)
+        count = len(self._table.anchors) if self._table is not None else 0
+        has_label = is_offered and (self._is_syncing or count > 0)
+        self.sync_label.setText(self.tr("{count} anchors").format(count=count) if has_label else "")
+        self.sync_label.setVisible(has_label and not self.bar.sync_label.property("is_compact"))
+
     def _refresh_texts(self) -> None:
+        self._refresh_sync_chip()
         total = len(self._current.engraved.pages) if self._current else 0
         self.page_label.setText(self.tr("Page {page} of {total}").format(page=self._page_index + 1, total=total)
                                 if total > 1 else "")
@@ -539,6 +580,7 @@ class ScoreView(QWidget):
             widget.setVisible(not is_notes)
             widget.setEnabled(is_ready)
         self.part_selector.setVisible(len(self.part_rows) > 1 and not is_notes)
+        self._refresh_sync_chip()
         self._arrange_bar(is_notes)
 
     def _arrange_bar(self, is_notes: bool) -> None:
@@ -1147,6 +1189,7 @@ class ScoreView(QWidget):
         return True
 
     def _refresh_handles(self) -> None:
+        self._refresh_sync_chip()
         for handle in self._handles:
             self.scene.removeItem(handle)
         self._handles.clear()

@@ -53,6 +53,7 @@ from zapada.app.viewers.viewer_catalog import (
     string_viewer_instruments,
 )
 from zapada.app.work.view_state import (
+    CAPO_VIEWERS,
     MAX_CAPO_FRET,
     MAX_POSITION,
     STRUM_LANE,
@@ -157,7 +158,6 @@ class StringViewerOptions(QWidget):
         bind_tooltip(self.suggest_capo_button, self._capo_tooltip)
         self.suggest_capo_button.clicked.connect(self.capo_suggestion_requested)
         self.suggest_capo_button.setVisible(self.kind in (GUITAR_KIND, UKULELE_KIND))
-        self.suggest_capo_button.setEnabled(False)
         self.position_combo = self._combo(lambda: self.tr("Where on the neck the fingering is built"))
         bind_call(self, self._fill_positions)
         self.position_combo.activated.connect(lambda index: self._emit(position=index))
@@ -198,11 +198,11 @@ class StringViewerOptions(QWidget):
 
     def _capo_tooltip(self) -> str:
         return self.suggest_capo_hint or self.tr(
-            "Suggest the capo fret that leaves the most chords of the song in open shapes")
+            "Suggest the capo fret that leaves the most chords of the song in open shapes. "
+            "If the chords are not read yet, they are read from the audio first.")
 
     def show_capo_suggestion(self, suggestion: CapoSuggestion | None) -> None:
-        """Habilita el botón si la canción tiene acordes y, tras pedirla, deja en su ayuda qué formas quedan."""
-        self.suggest_capo_button.setEnabled(suggestion is not None)
+        """Deja en la ayuda del botón qué formas quedan con la cejilla sugerida; sin acordes, el botón los pide."""
         if suggestion is None:
             self.suggest_capo_hint = ""
         else:
@@ -267,6 +267,7 @@ class StringViewers(QObject):
     avisa que cambió una opción: la vista de obra vuelve a aplicar los visores y guarda."""
 
     options_changed = Signal()
+    chords_requested = Signal()  # se pidió sugerir la cejilla y todavía no hay acordes: que se lean del audio
 
     def __init__(self, clock: PlaybackClock, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -276,6 +277,8 @@ class StringViewers(QObject):
         self._keys: dict[str, tuple] = {}
         self._shifts: dict[str, int] = {}
         self._capo_suggestion: CapoSuggestion | None = None
+        self._is_capo_pending = False  # esperando los acordes para poner la cejilla sugerida
+        self.capo = 0  # la cejilla de la obra: la comparten la guitarra, el ukelele y la hoja de acordes
         for viewer, control in self.option_widgets.items():
             control.changed.connect(lambda settings, name=viewer: self.change(name, settings))
             control.capo_suggestion_requested.connect(lambda name=viewer: self.apply_capo_suggestion(name))
@@ -285,27 +288,44 @@ class StringViewers(QObject):
         self._capo_suggestion = suggest_capo(symbols, key)
         for control in self.option_widgets.values():
             control.show_capo_suggestion(self._capo_suggestion)
+        if self._is_capo_pending and self._capo_suggestion is not None:
+            self._is_capo_pending = False
+            self.set_capo(self._capo_suggestion.fret)
 
-    def apply_capo_suggestion(self, viewer: str) -> None:
-        """Pone la cejilla sugerida en el visor."""
+    def apply_capo_suggestion(self, _viewer: str) -> None:
+        """Pone la cejilla sugerida; si todavía no hay acordes, los pide y la pone cuando llegan."""
         if self._capo_suggestion is not None:
-            self.change(viewer, replace(self.settings_of(viewer), capo=self._capo_suggestion.fret))
+            self.set_capo(self._capo_suggestion.fret)
+        else:
+            self._is_capo_pending = True
+            self.chords_requested.emit()
 
     def set_chord_style(self, key: Key | None, style: str, is_simplified: bool) -> None:
         for canvas in self.canvases.values():
             canvas.set_chord_style(key, style, is_simplified)
 
     def settings_of(self, viewer: str) -> StringViewerSettings:
-        return self._settings.get(viewer, StringViewerSettings())
+        settings = self._settings.get(viewer, StringViewerSettings())
+        return replace(settings, capo=self.capo) if viewer in CAPO_VIEWERS else settings
+
+    def set_capo(self, fret: int) -> None:
+        """Cambia la cejilla de la obra en todos los visores que la usan."""
+        fret = max(0, min(MAX_CAPO_FRET, fret))
+        if fret != self.capo:
+            self.capo = fret
+            self.options_changed.emit()
 
     def options(self) -> ViewerOptions:
         """Las opciones elegidas (sin las de omisión) para view.json `stage.viewer_options`."""
-        chosen = {viewer: string_viewer_options(settings) for viewer, settings in self._settings.items()}
+        chosen = {viewer: string_viewer_options(replace(settings, capo=0))
+                  for viewer, settings in self._settings.items()}
         return {viewer: values for viewer, values in chosen.items() if values}
 
-    def set_options(self, options: ViewerOptions) -> None:
-        """Las opciones guardadas de la obra que se abre (las que faltan, por omisión); las de un visor que no es de
-        cuerdas se ignoran."""
+    def set_options(self, options: ViewerOptions, capo: int = 0) -> None:
+        """Las opciones guardadas de la obra que se abre (las que faltan, por omisión) y su cejilla; las de un visor
+        que no es de cuerdas se ignoran."""
+        self.capo = capo
+        self._is_capo_pending = False
         self._settings = {viewer: string_viewer_settings(viewer, values) for viewer, values in options.items()
                           if viewer in STRING_VIEWER_KINDS}
         self._keys.clear()
@@ -313,6 +333,8 @@ class StringViewers(QObject):
 
     def change(self, viewer: str, settings: StringViewerSettings) -> None:
         """Una opción cambiada en la barra."""
+        if viewer in CAPO_VIEWERS and settings.capo != self.capo:
+            self.capo = settings.capo
         self._settings[viewer] = settings
         self.options_changed.emit()
 

@@ -231,6 +231,6 @@ def test_el_boton_de_cejilla_sugiere_el_traste_y_el_clic_derecho_lo_quita(qtbot,
     assert "G Em C D" in options.suggest_capo_button.toolTip()
     click(options.suggest_capo_button)
     assert widget.scene.capo == 5 and options.capo_combo.currentIndex() == 5
-    assert read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).viewer_options["guitar"]["capo"] == 5
+    assert read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).chord_capo == 5
     right_click(options.suggest_capo_button)
     assert widget.scene.capo == 0 and options.capo_combo.currentIndex() == 0

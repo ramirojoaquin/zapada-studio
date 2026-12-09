@@ -376,6 +376,26 @@ def test_las_opciones_de_acordes_van_y_vuelven_y_las_de_omision_son_audio_nombre
     assert (saved.chord_source, saved.chord_style, saved.is_chord_simplified) == ("notes", "both", True)
 
 
+def test_la_cejilla_de_la_obra_va_y_vuelve_y_una_invalida_falla(tmp_path):
+    path = tmp_path / "view.json"
+    settings = read_view_file(path)
+    assert settings.chord_capo == 0
+    settings.chord_capo = 3
+    write_view_file(path, settings)
+    assert read_view_file(path).chord_capo == 3
+    path.write_text(json.dumps({"version": 1, "chords": {"capo": 13}}), encoding="utf-8")
+    with pytest.raises(ViewStateError) as raised:
+        read_view_file(path)
+    assert raised.value.info.code == "view-field-invalid"
+
+
+def test_un_view_json_anterior_toma_la_cejilla_de_la_guitarra(tmp_path):
+    path = tmp_path / "view.json"
+    document = {"version": 1, "stage": {"viewer_options": {"guitar": {"capo": 2}}}}
+    path.write_text(json.dumps(document), encoding="utf-8")
+    assert read_view_file(path).chord_capo == 2
+
+
 @pytest.mark.parametrize("chords", [{"source": "radio"}, {"style": "latin"}, {"simplified": "yes"}, "names"])
 def test_una_opcion_de_acordes_invalida_falla_con_view_state_error(tmp_path, chords):
     path = tmp_path / "view.json"

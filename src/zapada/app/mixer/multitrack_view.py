@@ -16,12 +16,13 @@ from collections.abc import Sequence
 
 import numpy as np
 from PySide6.QtCore import QSize, Qt, Signal
-from PySide6.QtGui import QMouseEvent
+from PySide6.QtGui import QAction, QActionGroup, QMouseEvent
 from PySide6.QtWidgets import (
     QBoxLayout,
     QFrame,
     QHBoxLayout,
     QLabel,
+    QMenu,
     QScrollBar,
     QSizePolicy,
     QSlider,
@@ -32,11 +33,13 @@ from PySide6.QtWidgets import (
 
 from zapada.app.mixer.mixer_controls import ChannelMeter, PanControl
 from zapada.app.mixer.multitrack_canvas import (
+    CHORDS_ROW_KEY,
     DEFAULT_LANE_HEIGHT,
     FITTED_MIN_LANE_HEIGHT,
     MAX_LANE_HEIGHT,
     MIN_LANE_HEIGHT,
     RULER_BARS_HEIGHT,
+    SECTIONS_ROW_KEY,
     STRIP_LANE_HEIGHT,
     ZOOM_BUTTON_FACTOR,
     MultitrackCanvas,
@@ -53,6 +56,7 @@ from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translat
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.score.key_names import key_display_name
 from zapada.app.work.panels import make_caption
+from zapada.app.work.view_state import DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE
 from zapada.score.harmony import Key
 from zapada.structure.document import Section
 from zapada.works.annotations import Annotation
@@ -283,6 +287,9 @@ class _HeaderColumn(QWidget):
         self._view.place_headers()
 
 
+DEFAULT_CHORD_OPTIONS = (DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE, False)
+
+
 class MultitrackView(QWidget):
     """Barra, cabeceras y lienzo de la multipista. Emite lo que pide la persona."""
 
@@ -299,6 +306,10 @@ class MultitrackView(QWidget):
     section_rename_requested = Signal(int)
     section_boundary_moved = Signal(int, float)
     annotation_requested = Signal(str)
+    annotation_add_requested = Signal(float)
+    harmony_requested = Signal(str)  # CHORDS_ROW_KEY o SECTIONS_ROW_KEY: leer o buscar (otra vez)
+    chord_options_requested = Signal(str, str, bool)  # fuente, estilo y si se simplifica
+    chord_sheet_requested = Signal()
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -317,6 +328,8 @@ class MultitrackView(QWidget):
                                               "CornerTitle")
         self.corner_sections = self._corner_row(lambda: translate("Multitrack", "Sections"),
                                                 lambda: translate("Multitrack", "Click: loop"), "CornerLabel")
+        self._build_chords_menu()
+        self._build_sections_menu()
         corner_layout = QVBoxLayout(self.corner)
         corner_layout.setContentsMargins(theme.SPACE_2, 0, theme.SPACE_2, 0)
         corner_layout.setSpacing(0)
@@ -351,6 +364,8 @@ class MultitrackView(QWidget):
         self.canvas.section_rename_requested.connect(self.section_rename_requested)
         self.canvas.section_boundary_moved.connect(self.section_boundary_moved)
         self.canvas.annotation_requested.connect(self.annotation_requested)
+        self.canvas.annotation_add_requested.connect(self.annotation_add_requested)
+        self.canvas.harmony_requested.connect(self.harmony_requested)
         self.canvas.open_requested.connect(self.open_requested)
         self.canvas.transcribe_requested.connect(self.transcribe_requested)
         self.canvas.selection_changed.connect(self._refresh_highlights)
@@ -430,6 +445,7 @@ class MultitrackView(QWidget):
     def _corner_row(self, title, detail, title_name: str) -> QWidget:
         row = QWidget()
         title_label = make_caption(title, title_name)
+        row.title_label = title_label
         detail_label = make_caption(detail, "CornerLabel")
         layout = QHBoxLayout(row)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -438,6 +454,104 @@ class MultitrackView(QWidget):
         layout.addWidget(detail_label)
         row.detail_label = detail_label
         return row
+
+    def _swap_corner_title_for_menu_button(self, row: QWidget, title, tooltip) -> QToolButton:
+        """El rótulo de una fila de la esquina pasa a ser un botón que abre su menú de opciones."""
+        button = QToolButton()
+        button.setObjectName("CornerMenuButton")
+        button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        button.setCursor(Qt.CursorShape.PointingHandCursor)
+        button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        bind_text(button, lambda: f"{title()} ▾")
+        bind_tooltip(button, tooltip)
+        layout = row.layout()
+        layout.replaceWidget(row.title_label, button)
+        row.title_label.hide()
+        row.menu_button = button
+        return button
+
+    def _build_chords_menu(self) -> None:
+        """El menú del rótulo Acordes: de dónde salen, cómo se escriben, simplificar, leer de nuevo y la hoja."""
+        button = self._swap_corner_title_for_menu_button(
+            self.corner_chords, lambda: translate("Multitrack", "Chords"),
+            lambda: translate("Multitrack", "Chord options: source, names or degrees, simplify"))
+        menu = QMenu(button)
+        self.chords_menu = menu
+        self.chord_source_actions: dict[str, QAction] = {}
+        self.chord_style_actions: dict[str, QAction] = {}
+        source_group, style_group = QActionGroup(menu), QActionGroup(menu)
+        bind_text(menu.addSection(""), lambda: translate("Multitrack", "Source"))
+        for value, label in (("audio", lambda: translate("Multitrack", "Audio")),
+                             ("notes", lambda: translate("Multitrack", "Notes"))):
+            self.chord_source_actions[value] = self._add_chord_choice(menu, source_group, label)
+        bind_text(menu.addSection(""), lambda: translate("Multitrack", "Written as"))
+        for value, label in (("names", lambda: translate("Multitrack", "Names")),
+                             ("degrees", lambda: translate("Multitrack", "Degrees")),
+                             ("both", lambda: translate("Multitrack", "Both"))):
+            self.chord_style_actions[value] = self._add_chord_choice(menu, style_group, label)
+        menu.addSeparator()
+        self.chord_simplify_action = menu.addAction("")
+        self.chord_simplify_action.setCheckable(True)
+        bind_text(self.chord_simplify_action, lambda: translate("Multitrack", "Simplify"))
+        self.read_chords_action = menu.addAction("")
+        bind_text(self.read_chords_action, lambda: translate("Multitrack", "Read again"))
+        self.read_chords_action.triggered.connect(lambda: self.harmony_requested.emit(CHORDS_ROW_KEY))
+        self.chord_sheet_action = menu.addAction("")
+        bind_text(self.chord_sheet_action, lambda: translate("Multitrack", "Chord sheet"))
+        self.chord_sheet_action.triggered.connect(self.chord_sheet_requested)
+        for action in (*self.chord_source_actions.values(), *self.chord_style_actions.values(),
+                       self.chord_simplify_action):
+            action.triggered.connect(self._emit_chord_options)
+        button.setMenu(menu)
+        enable_reset_on_right_click(button, lambda: self._choose_chord_options(*DEFAULT_CHORD_OPTIONS),
+                                    lambda: translate("Multitrack", "audio, names, not simplified"))
+
+    @staticmethod
+    def _add_chord_choice(menu: QMenu, group: QActionGroup, label) -> QAction:
+        action = menu.addAction("")
+        action.setCheckable(True)
+        group.addAction(action)
+        bind_text(action, label)
+        return action
+
+    def chord_options(self) -> tuple[str, str, bool]:
+        """Lo marcado en el menú de acordes: fuente, estilo y si se simplifica."""
+        source = next(value for value, action in self.chord_source_actions.items() if action.isChecked())
+        style = next(value for value, action in self.chord_style_actions.items() if action.isChecked())
+        return source, style, self.chord_simplify_action.isChecked()
+
+    def show_chord_options(self, source: str, style: str, is_simplified: bool, has_audio_chords: bool) -> None:
+        """Marca en el menú lo guardado, sin avisar; la fuente Audio solo se ofrece con acordes leídos del audio."""
+        self.chord_source_actions[source].setChecked(True)
+        self.chord_source_actions["audio"].setEnabled(has_audio_chords)
+        self.chord_style_actions[style].setChecked(True)
+        self.chord_simplify_action.setChecked(is_simplified)
+
+    def _choose_chord_options(self, source: str, style: str, is_simplified: bool) -> None:
+        self.show_chord_options(source, style, is_simplified, self.chord_source_actions["audio"].isEnabled())
+        self._emit_chord_options()
+
+    def _emit_chord_options(self, *_ignored) -> None:
+        self.chord_options_requested.emit(*self.chord_options())
+
+    def _build_sections_menu(self) -> None:
+        button = self._swap_corner_title_for_menu_button(
+            self.corner_sections, lambda: translate("Multitrack", "Sections"), lambda: translate(
+                "Multitrack", "Click: loop · double click: rename · drag an edge to move it"))
+        menu = QMenu(button)
+        self.sections_menu = menu
+        self.find_sections_action = menu.addAction("")
+        bind_text(self.find_sections_action, lambda: translate("Multitrack", "Find again"))
+        self.find_sections_action.triggered.connect(lambda: self.harmony_requested.emit(SECTIONS_ROW_KEY))
+        button.setMenu(menu)
+        self.corner_sections.detail_label.hide()
+
+    def set_harmony_progress(self, status: dict[str, str]) -> None:
+        """Lo que dicen las filas vacías de acordes y de secciones mientras su trabajo corre (clave de la fila y
+        texto); una fila que no está en `status` vuelve a mostrar su botón."""
+        if status != self.canvas.harmony_status:
+            self.canvas.harmony_status = dict(status)
+            self.canvas.update()
 
     def _retranslate(self) -> None:
         self.title_label.setText(translate("Multitrack", "All parts"))
@@ -450,6 +564,7 @@ class MultitrackView(QWidget):
         """Con los mismos carriles (cada `refresh_work`) las cabeceras se reusan y el alto elegido se mantiene; con
         otro conjunto se rearman y, si el alto seguía repartido solo, se vuelve a repartir."""
         self.canvas.lanes = list(lanes)
+        self._refresh_corner()
         if [lane.track for lane in lanes] == list(self.headers):
             for lane in lanes:
                 self.headers[lane.track].set_lane(lane)
@@ -637,7 +752,7 @@ class MultitrackView(QWidget):
         self.canvas.lane_height = fitted
 
     def _refresh_corner(self) -> None:
-        has_chords = bool(self.canvas.chords) and not self.canvas.is_strip
+        has_chords = self.canvas.chords_row_height() > 0
         self.corner_bars.setFixedHeight(self.canvas.ruler_height() if self.canvas.is_strip else RULER_BARS_HEIGHT)
         self.corner_chords.setVisible(has_chords)
         self.corner_chords.setFixedHeight(self.canvas.chords_row_height())

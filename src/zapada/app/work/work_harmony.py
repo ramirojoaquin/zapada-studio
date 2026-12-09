@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QInputDialog
 
 from zapada.app.dialogs.chord_sheet_dialog import ChordSheetDialog, SheetSource
 from zapada.app.dialogs.command_palette import PaletteCommand
+from zapada.app.mixer.multitrack_canvas import CHORDS_ROW_KEY
 from zapada.app.mixer.section_names import section_base_name
 from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.jobs import JobStatus
@@ -35,6 +36,19 @@ class HarmonyMixin:
     chords_document: ChordsDocument | None = None
     structure_document: StructureDocument | None = None
     chord_sheet_dialog: ChordSheetDialog | None = None
+
+    def connect_harmony_ruler(self) -> None:
+        """Los botones y menús de acordes y secciones de la regla de la multipista piden lo mismo que la paleta."""
+        view = self.multitrack.view
+        view.harmony_requested.connect(self.request_harmony_from_ruler)
+        view.chord_options_requested.connect(
+            lambda source, style, is_simplified: self.on_chord_options_chosen(source, style, is_simplified))
+        view.chord_sheet_requested.connect(self.show_chord_sheet)
+        view.annotation_add_requested.connect(self.add_annotation_at)
+
+    def request_harmony_from_ruler(self, row_key: str) -> None:
+        """Un botón o menú de la regla pide leer los acordes o buscar las secciones."""
+        (self.analyze_chords if row_key == CHORDS_ROW_KEY else self.analyze_structure)()
 
     # Lectura de los archivos -------------------------------------------------------------------------------------
     def load_harmony(self) -> None:
@@ -67,6 +81,8 @@ class HarmonyMixin:
     def _apply_chord_options(self) -> None:
         view = self.view_settings
         self.multitrack.set_chord_style(view.chord_style, view.is_chord_simplified)
+        self.multitrack.view.show_chord_options(view.chord_source, view.chord_style, view.is_chord_simplified,
+                                                self.chords_document is not None)
         self.multitrack.set_audio_chords(self.chords_document if view.chord_source == "audio" else None)
         key = None if self.chords_document is None else document_key(self.chords_document)
         self.strings.set_chord_style(key or (find_key(view.staff_key) if view.staff_key else None), view.chord_style,
@@ -116,13 +132,21 @@ class HarmonyMixin:
             dialog.position_provider = self.controller.current_time
             dialog.style_chosen.connect(lambda style, is_simplified: self.on_chord_options_chosen(
                 self.view_settings.chord_source, style, is_simplified))
+            dialog.capo_chosen.connect(self.strings.set_capo)
+            dialog.analyze_requested.connect(self.analyze_chords)
             self.chord_sheet_dialog = dialog
+        self.chord_sheet_dialog.show_capo(self.strings.capo)
         self.chord_sheet_dialog.show_style(self.view_settings.chord_style, self.view_settings.is_chord_simplified)
         self.chord_sheet_dialog.set_transpose(self.controller.transpose_semitones)
         self.refresh_chord_sheet()
         self.chord_sheet_dialog.show()
         self.chord_sheet_dialog.raise_()
         self.chord_sheet_dialog.activateWindow()
+
+    def sync_chord_sheet_capo(self) -> None:
+        """La cejilla de la obra cambió (en un visor de cuerdas o al sugerirla): la hoja abierta la toma."""
+        if self.chord_sheet_dialog is not None:
+            self.chord_sheet_dialog.show_capo(self.strings.capo)
 
     def refresh_chord_sheet(self) -> None:
         """Si la hoja está abierta, la rehace con los acordes, las secciones y la letra que hay en disco."""

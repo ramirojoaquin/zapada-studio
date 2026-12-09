@@ -236,3 +236,33 @@ def test_the_palette_commands_tap_the_next_measure_and_toggle_the_mode(view):
     assert view.sync_anchors == () and view.can_undo()
     commands["score_sync:toggle"].run()
     assert not view.is_syncing and not view.anchor_handles
+
+
+def test_the_sync_chip_turns_the_mode_on_and_off_and_shows_the_anchor_count(view, application):
+    chip = view.sync_chip
+    assert chip.isVisible() and not chip.isChecked() and not view.sync_label.isVisible()
+    QTest.mouseClick(chip, Qt.MouseButton.LeftButton)
+    assert view._is_syncing and chip.isChecked()
+    wait_for(application, lambda: view.sync_label.text() != "")
+    assert view.sync_label.text() == f"{len(view.sync_anchors)} anchors"
+    QTest.mouseClick(chip, Qt.MouseButton.LeftButton)
+    assert not view._is_syncing and not chip.isChecked()
+
+
+def test_the_sync_menu_arms_marks_and_clears_the_anchors(view):
+    view.set_syncing(True)
+    view.clock.jump(2.0)
+    QTest.mouseClick(view.sync_menu_button, Qt.MouseButton.LeftButton)
+    assert view.sync_menu.isVisible()
+    QTest.mouseClick(view.sync_menu, Qt.MouseButton.LeftButton,
+                     pos=view.sync_menu.actionGeometry(view.sync_tap_action).center())
+    assert view.sync_anchors
+    QTest.mouseClick(view.sync_menu_button, Qt.MouseButton.LeftButton)
+    QTest.mouseClick(view.sync_menu, Qt.MouseButton.LeftButton,
+                     pos=view.sync_menu.actionGeometry(view.sync_clear_action).center())
+    assert not view.sync_anchors
+
+
+def test_the_sync_chip_is_hidden_in_notes(view):
+    view.set_layout("notes")
+    assert not view.sync_chip.isVisible() and not view.sync_menu_button.isVisible()

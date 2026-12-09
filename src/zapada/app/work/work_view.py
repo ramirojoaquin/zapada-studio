@@ -408,8 +408,11 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
         self.score_view.key_changed.connect(self._on_staff_key_changed)
         self.score_view.analyze_chords_requested.connect(self.analyze_chords)
         self.score_view.chord_options_changed.connect(self.on_chord_options_chosen)
+        self.strings.options_changed.connect(self.sync_chord_sheet_capo)
+        self.strings.chords_requested.connect(self.analyze_chords)
         self.multitrack.view.section_rename_requested.connect(self.rename_section_at)
         self.multitrack.view.section_boundary_moved.connect(self.move_section_boundary)
+        self.connect_harmony_ruler()
         self.timeline.seek_requested.connect(controller.seek)
         self.markers_panel.jump_requested.connect(controller.seek)
         self.markers_panel.add_requested.connect(self.add_marker_here)
@@ -912,7 +915,7 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
             self.stage.visible_parts.update({part: True for part in PIANO_PARTS})
         self.tablature_instrument_id = view.tablature_instrument if find_instrument(view.tablature_instrument) else ""
         self._tab_key = None
-        self.strings.set_options(view.viewer_options)
+        self.strings.set_options(view.viewer_options, view.chord_capo)
         self.fingering.set_options(view.viewer_options)
         self.stage_slots.open_work(self.paths.root, view.stage_slots)
         self.song_viewers.set_options(view.viewer_options)
@@ -963,6 +966,7 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
         self.view_settings.viewer_options = merge_viewer_options(
             self.strings.options(), self.fingering.options(), self.song_viewers.options(),
             self.stage.notes_modes.options())
+        self.view_settings.chord_capo = self.strings.capo
         self.view_settings.roll_mode = self.stage.roll_mode
         self.view_settings.is_notes_visible = self.notes_check.isChecked()
         self.view_settings.is_fingering_visible = self.fingering_check.isChecked()

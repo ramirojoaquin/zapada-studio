@@ -105,10 +105,11 @@ def chords_text(symbols: Sequence[str], options: ChordOptions) -> str:
     return CHORD_SEPARATOR.join(chord_text(symbol, options) for symbol in symbols)
 
 
-def key_text(options: ChordOptions) -> str:
-    """La tonalidad con la que se toca (la del audio transportada y con la cejilla puesta); vacía sin tonalidad."""
+def key_text(options: ChordOptions, key_name: Callable[[Key], str] = Key.label) -> str:
+    """La tonalidad con la que se toca (la del audio transportada y con la cejilla puesta), escrita con `key_name`;
+    vacía sin tonalidad."""
     key = shift_key(options.key, options.semitones - options.capo)
-    return "" if key is None else key.label()
+    return "" if key is None else key_name(key)
 
 
 def syllable_offsets(line: LyricLine) -> list[int]:
@@ -263,13 +264,14 @@ def section_title(section: SheetSection, name_of: Callable[[Section], str]) -> s
 
 
 def sheet_to_text(sheet: Sequence[SheetSection], options: ChordOptions, name_of: Callable[[Section], str],
-                  title: str = "", capo_label: str = "") -> str:
+                  title: str = "", capo_label: str = "", key_name: Callable[[Key], str] = Key.label,
+                  footer: str = "") -> str:
     """La hoja como texto plano: título, tonalidad y cejilla, y por sección `[Nombre]` y sus renglones (la línea de
-    acordes y debajo la letra)."""
+    acordes y debajo la letra); `footer` cierra la hoja."""
     out: list[str] = []
     if title:
         out.append(title)
-    key = key_text(options)
+    key = key_text(options, key_name)
     if key:
         out.append(key)
     if options.capo and capo_label:
@@ -289,6 +291,8 @@ def sheet_to_text(sheet: Sequence[SheetSection], options: ChordOptions, name_of:
                 out.append(row.rstrip())
             out.append(line.text)
         out.append("")
+    if footer:
+        out.append(footer)
     return "\n".join(out).rstrip("\n") + "\n"
 
 

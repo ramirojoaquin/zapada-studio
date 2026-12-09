@@ -413,14 +413,21 @@ class LanePaintingMixin:
             return
         left = STATE_TEXT_LEFT + self._text_width(self._state, message) + 16.0
         label = f"+ {action}" if lane.transcription.state == LaneNotes.MISSING else action
+        self._add_button(batch, label, left, middle, lane.track)
+
+    def _add_button(self, batch: QuadBatch, label: str, left: float, middle: float, key: str,
+                    height: float = BUTTON_HEIGHT) -> QRectF:
+        """Un botón dibujado (borde, relleno y texto) con su esquina izquierda en `left` y centrado en `middle`; queda
+        en `_buttons` con `key` para que el clic lo encuentre."""
         width = self._text_width(self._button, label) + BUTTON_PADDING * 2
-        button = QRectF(left, middle - BUTTON_HEIGHT / 2, width, BUTTON_HEIGHT)
+        button = QRectF(left, middle - height / 2, width, height)
         batch.add_rect(button.x(), button.y(), button.width(), button.height(), theme.BORDER_STRONG, radius=6.0)
         batch.add_rect(button.x() + 1, button.y() + 1, button.width() - 2, button.height() - 2,
                        theme.SURFACE_RAISED, radius=5.0)
         self._text(self._button, label, left + BUTTON_PADDING, self._centered_baseline(self._button, middle),
                    theme.TEXT)
-        self._buttons.append((button, lane.track))
+        self._buttons.append((button, key))
+        return button
 
     def _add_mine_badge(self, batch: QuadBatch, rect: QRectF) -> None:
         label = mine_badge_text(self.mine_guide_percent)
