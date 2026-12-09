@@ -10,8 +10,9 @@ from PySide6.QtCore import QObject, Signal
 
 from zapada.app.player.controller import PlayerController
 from zapada.app.tasks.error_messages import error_text
+from zapada.app.work.take_camera import CameraBackend
 from zapada.audio.audio_input import AudioInput
-from zapada.audio.takes import Take, TakeRecorder, delete_take, rename_take, save_take
+from zapada.audio.takes import CapturedVideo, Take, TakeRecorder, delete_take, rename_take, save_take
 from zapada.errors import CodedError, ErrorInfo
 from zapada.separation.stems import read_manifest_or_none
 from zapada.works.work import WorkPaths
@@ -19,6 +20,7 @@ from zapada.works.work import WorkPaths
 logger = logging.getLogger(__name__)
 
 NORMAL_SPEED_PERCENT = 100
+PENDING_VIDEO_NAME = ".recording-video.mp4"
 
 
 class TakesSession(QObject):
@@ -30,10 +32,14 @@ class TakesSession(QObject):
     error_occurred = Signal(str)
 
     def __init__(self, controller: PlayerController, audio_input: AudioInput, latency_ms: Callable[[], float],
+                 camera: CameraBackend | None = None, camera_id: Callable[[], str] = lambda: "",
                  parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.controller = controller
         self._latency_ms = latency_ms
+        self.camera = camera
+        self._camera_id = camera_id
+        self._pending_video: CapturedVideo | None = None
         self._recorder = TakeRecorder(audio_input, controller.current_time)
         self._paths: WorkPaths | None = None
 
@@ -43,6 +49,7 @@ class TakesSession(QObject):
     def close_work(self) -> None:
         if self._recorder.is_recording:
             self._recorder.stop()
+            self._discard_video()
             self.recording_changed.emit(False)
         self._paths = None
 
@@ -77,6 +84,7 @@ class TakesSession(QObject):
             return
         if self.controller.is_paused():
             self.controller.toggle_pause()
+        self._start_video()
         self.recording_changed.emit(True)
 
     def stop_recording(self) -> None:
@@ -84,18 +92,51 @@ class TakesSession(QObject):
         if not self._recorder.is_recording or self._paths is None:
             return
         capture = self._recorder.stop()
+        video = self._finish_video()
         self.recording_changed.emit(False)
         paths = self._paths
         number = len(self.controller.takes()) + 1
         try:
             manifest_rate = self._work_sample_rate(paths)
             save_take(paths, self.tr("Take {number}").format(number=number), capture, self._latency_ms(),
-                      manifest_rate, datetime.now())
+                      manifest_rate, datetime.now(), video)
         except CodedError as error:
             logger.error("No se pudo guardar la toma de %s: %s", paths.root, error.info)
+            if video is not None:
+                video.path.unlink(missing_ok=True)
             self._report(error.info)
             return
         self._reload()
+
+    def _start_video(self) -> None:
+        """Con una cámara elegida, graba su video junto con la toma. Si no abre, la toma sigue solo con el audio."""
+        camera_id = self._camera_id()
+        if self.camera is None or not camera_id:
+            return
+        path = self._paths.takes_dir / PENDING_VIDEO_NAME
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            self.camera.start(camera_id, path)
+        except (CodedError, OSError) as error:
+            logger.error("No se pudo abrir la cámara %s: %s", camera_id, error)
+            self._report(error.info if isinstance(error, CodedError) else ErrorInfo("camera-unavailable"))
+            return
+        self._pending_video = CapturedVideo(path, self.controller.current_time())
+
+    def _finish_video(self) -> CapturedVideo | None:
+        video, self._pending_video = self._pending_video, None
+        if video is None or self.camera is None:
+            return None
+        if not self.camera.stop():
+            video.path.unlink(missing_ok=True)
+            self._report(ErrorInfo("camera-failed"))
+            return None
+        return video
+
+    def _discard_video(self) -> None:
+        video = self._finish_video()
+        if video is not None:
+            video.path.unlink(missing_ok=True)
 
     def rename(self, take_id: str, name: str) -> None:
         name = name.strip()

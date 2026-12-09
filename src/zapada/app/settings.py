@@ -290,6 +290,15 @@ class AppSettings:
         self.store.setValue("audio/input_latency_ms", round(float(value), 1))
 
     @property
+    def take_camera_id(self) -> str:
+        """La cámara con que se graban las tomas (COMP-04); vacío es sin cámara."""
+        return str(self.store.value("camera/take_device", ""))
+
+    @take_camera_id.setter
+    def take_camera_id(self, value: str) -> None:
+        self.store.setValue("camera/take_device", value)
+
+    @property
     def tuner_reference_hz(self) -> int:
         """La de referencia del afinador, en Hz (415 a 466)."""
         return clamp_reference_hz(self._float("tuner/reference_hz", DEFAULT_REFERENCE_HZ))

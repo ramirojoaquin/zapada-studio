@@ -207,6 +207,11 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "take-needs-mix": lambda: translate("Errors", "Recording needs the separated tracks of the work"),
     "take-needs-normal-speed": lambda: translate(
         "Errors", "Record at 100 % speed and without transposing, so the take stays in time with the work"),
+    "camera-unavailable": lambda: translate(
+        "Errors", "Could not open the camera: the take is recorded with the audio only"),
+    "camera-failed": lambda: translate(
+        "Errors", "The camera recording failed: the take was saved with the audio only"),
+    "export-no-take-video": lambda: translate("Errors", "None of the takes has a camera video to show"),
     "backup-failed": lambda: translate("Errors", "Could not back up the previous results"),
     "track-missing": lambda: translate("Errors", "The work has no separated track \"{track}\""),
     "track-silent": lambda: translate("Errors", "The track \"{track}\" is silent: there is nothing to transcribe"),

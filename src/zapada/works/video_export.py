@@ -42,7 +42,7 @@ from zapada.app.work.view_state import (
 from zapada.audio.mix_pipeline import MixPipeline, mix_speed
 from zapada.audio.mix_proxy import mix_source_paths, parse_gain, write_mix_range
 from zapada.audio.mix_state import NO_CURATION, is_original_mix, load_mix_state, source_gains, source_pans
-from zapada.audio.takes import read_takes, take_sources
+from zapada.audio.takes import read_takes, take_sources, take_videos
 from zapada.audio.track_mix import open_sources
 from zapada.errors import CodedError, ErrorInfo, tail_lines
 from zapada.progress import PlannedStep, ProgressReporter
@@ -65,6 +65,11 @@ DEFAULT_ORIENTATION = "landscape"
 FRAME_RATES = (30, 60)
 DEFAULT_FPS = 30
 ENCODERS = ("auto", "nvenc", "libx264")
+# Recuadro con el video de la cámara de las tomas: la esquina, su ancho (parte del ancho del cuadro) y el margen.
+TAKE_VIDEO_CORNERS = ("bottom-right", "bottom-left", "top-right", "top-left")
+DEFAULT_TAKE_VIDEO_CORNER = "bottom-right"
+TAKE_VIDEO_WIDTH_SHARE = 0.3
+TAKE_VIDEO_MARGIN_SHARE = 0.02
 NVENC_ENCODER = "h264_nvenc"
 X264_ENCODER = "libx264"
 # La franja del video original arriba de los visores, como el escenario en pantalla (video 270 y visores 404).
@@ -155,6 +160,8 @@ class ExportRequest:
     tablature_instrument: str | None = None
     play_along_track: str | None = None
     has_background_video: bool = False
+    # Esquina del recuadro con el video de la cámara de las tomas; vacío es sin recuadro.
+    take_video_corner: str = ""
     start_seconds: float | None = None
     end_seconds: float | None = None
     speed: float = 1.0
@@ -190,11 +197,22 @@ class AudioPlan:
 
 
 @dataclass(frozen=True)
+class TakeVideoPlan:
+    """El video de una toma que entra en el recuadro: el archivo y el segundo de la obra en que empieza (puede ser
+    negativo por la latencia de la cámara)."""
+
+    path: Path
+    start_seconds: float
+
+
+@dataclass(frozen=True)
 class ExportPlan:
     frames: FramePlan
     audio: AudioPlan
     background_video: Path | None
     duration_seconds: float
+    take_videos: tuple[TakeVideoPlan, ...] = ()
+    take_video_corner: str = ""
     encoder: str = X264_ENCODER
     worker_count: int = 1
     temporary_files: dict[str, Path] = field(default_factory=dict)
@@ -254,6 +272,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--tablature-instrument")
     parser.add_argument("--play-along-track")
     parser.add_argument("--background-video", action="store_true")
+    parser.add_argument("--take-video", choices=TAKE_VIDEO_CORNERS, help="esquina del recuadro con la cámara de las tomas")
     parser.add_argument("--start", type=float)
     parser.add_argument("--end", type=float)
     parser.add_argument("--speed", type=float, default=1.0)
@@ -280,6 +299,7 @@ def request_from_arguments(arguments: list[str] | None = None) -> ExportRequest:
         roll_mode=options.roll_mode, lookahead_seconds=options.lookahead, source=options.source,
         compare=options.compare, tablature_instrument=options.tablature_instrument,
         play_along_track=options.play_along_track, has_background_video=options.background_video,
+        take_video_corner=options.take_video or "",
         start_seconds=options.start, end_seconds=options.end, speed=options.speed, pitch_semitones=options.pitch,
         fine_semitones=options.fine, is_coupled=options.coupled, gains=dict(options.gain) if options.gain else None,
         pans=dict(options.pan) if options.pan else None, is_original_audio=options.original_audio, encoder=options.encoder, workers=options.workers,
@@ -306,6 +326,8 @@ def build_arguments(request: ExportRequest) -> list[str]:
     arguments += [item for flag, value in numbers if value is not None for item in (flag, repr(float(value)))]
     if request.has_background_video:
         arguments.append("--background-video")
+    if request.take_video_corner:
+        arguments += ["--take-video", request.take_video_corner]
     arguments += ["--speed", repr(float(request.speed)), "--pitch", str(request.pitch_semitones),
                   "--fine", repr(float(request.fine_semitones))]
     if request.is_coupled:
@@ -438,6 +460,18 @@ def plan_audio(request: ExportRequest, paths: WorkPaths) -> AudioPlan:
                      round((end_frame - start_frame) / speed), request.fine_semitones)
 
 
+def plan_take_videos(request: ExportRequest, paths: WorkPaths, audio: AudioPlan) -> tuple[TakeVideoPlan, ...]:
+    """Los videos de cámara de las tomas que suenan en la mezcla, para el recuadro. Sin ninguno, `export-no-take-video`."""
+    if not request.take_video_corner:
+        return ()
+    takes = [take for take in read_takes(paths) if audio.gains.get(take.term, 0.0) > 0.0]
+    plans = tuple(TakeVideoPlan(path, take.video_start_seconds) for take in takes
+                  if (path := take_videos(paths, [take]).get(take.term)) is not None)
+    if not plans:
+        raise CodedError("export-no-take-video")
+    return plans
+
+
 def build_plan(request: ExportRequest) -> ExportPlan:
     """Resuelve todo lo que no vino en el pedido (view.json, obra.json, las fuentes de la obra) y valida."""
     paths = WorkPaths(Path(request.work_root).expanduser().resolve())
@@ -480,6 +514,7 @@ def build_plan(request: ExportRequest) -> ExportPlan:
                  "audio": output.with_name(f".{output.stem}.audio.wav"),
                  "part": output.with_name(f".{output.stem}.part.mp4")}
     return ExportPlan(frames, audio, background, frames.frame_count / request.fps,
+                      take_videos=plan_take_videos(request, paths, audio), take_video_corner=request.take_video_corner,
                       temporary_files=temporary)
 
 
@@ -519,20 +554,53 @@ COLOR_ARGUMENTS = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_
 TO_YUV_FILTER = "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"
 
 
+def take_video_position(corner: str) -> tuple[str, str]:
+    """Las expresiones x e y de `overlay` para una esquina, con el margen en proporción al ancho (`W`, `w`, `H`, `h` son
+    los del cuadro y los del recuadro)."""
+    margin = f"W*{TAKE_VIDEO_MARGIN_SHARE}"
+    x = f"W-w-{margin}" if corner.endswith("right") else margin
+    y = f"H-h-{margin}" if corner.startswith("bottom") else margin
+    return x, y
+
+
+def take_video_chain(source: str, take: TakeVideoPlan, frames: FramePlan) -> str:
+    """El filtro que lleva el video de una toma al tiempo del video exportado: recorta lo que quedó antes del tramo
+    (por la latencia o por el inicio del rango), lo retrasa hasta donde empieza en la obra, lo acelera con la
+    velocidad y lo achica al ancho del recuadro."""
+    cut = max(0.0, frames.start_seconds - take.start_seconds)
+    delay = max(0.0, take.start_seconds - frames.start_seconds) / frames.speed
+    width = round(frames.width * TAKE_VIDEO_WIDTH_SHARE / 2) * 2
+    trim = f"trim=start={cut:.6f}," if cut > 0 else ""
+    return (f"{source}{trim}setpts=(PTS-STARTPTS)/{frames.speed!r}+{delay:.6f}/TB,fps={frames.fps},"
+            f"scale={width}:-2")
+
+
 def video_command(plan: ExportPlan, output: Path) -> list[str]:
-    """ffmpeg que recibe los cuadros BGRA por stdin y, si hay, pone el video original en la franja de arriba."""
+    """ffmpeg que recibe los cuadros BGRA por stdin, pone el video original en la franja de arriba (si hay) y el
+    recuadro con la cámara de las tomas (si se pidió)."""
     frames = plan.frames
     command = ["ffmpeg", "-hide_banner", "-nostdin", "-v", "error", "-y",
                "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{frames.width}x{frames.height}", "-r", str(frames.fps),
                "-i", "-"]
+    steps: list[str] = []
+    last = "[0:v]"
+    next_input = 1
     if plan.background_video is not None:
         band = frames.video_band_height
         command += ["-ss", f"{frames.start_seconds:.6f}", "-i", str(plan.background_video)]
-        graph = (f"[1:v]setpts=(PTS-STARTPTS)/{frames.speed!r},fps={frames.fps},"
-                 f"scale={frames.width}:{band}:force_original_aspect_ratio=decrease:force_divisible_by=2,"
-                 f"pad={frames.width}:{band}:(ow-iw)/2:(oh-ih)/2:color={BACKGROUND_COLOR}[band];"
-                 f"[0:v][band]overlay=0:0:eof_action=pass,{TO_YUV_FILTER}[out]")
-        command += ["-filter_complex", graph, "-map", "[out]"]
+        steps.append(f"[1:v]setpts=(PTS-STARTPTS)/{frames.speed!r},fps={frames.fps},"
+                     f"scale={frames.width}:{band}:force_original_aspect_ratio=decrease:force_divisible_by=2,"
+                     f"pad={frames.width}:{band}:(ow-iw)/2:(oh-ih)/2:color={BACKGROUND_COLOR}[band]")
+        steps.append(f"{last}[band]overlay=0:0:eof_action=pass[base]")
+        last, next_input = "[base]", 2
+    x, y = take_video_position(plan.take_video_corner or DEFAULT_TAKE_VIDEO_CORNER)
+    for index, take in enumerate(plan.take_videos):
+        command += ["-i", str(take.path)]
+        steps.append(f"{take_video_chain(f'[{next_input + index}:v]', take, frames)}[take{index}]")
+        steps.append(f"{last}[take{index}]overlay={x}:{y}:eof_action=pass[with{index}]")
+        last = f"[with{index}]"
+    if steps:
+        command += ["-filter_complex", ";".join(steps) + f";{last}{TO_YUV_FILTER}[out]", "-map", "[out]"]
     else:
         command += ["-vf", TO_YUV_FILTER]
     command += ["-frames:v", str(frames.frame_count), *encoder_arguments(plan.encoder, frames.fps), *COLOR_ARGUMENTS,

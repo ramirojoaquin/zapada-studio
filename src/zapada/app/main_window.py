@@ -57,6 +57,7 @@ from zapada.app.ui.main_thread_gc import install_main_thread_collector
 from zapada.app.ui.toasts import ToastHost
 from zapada.app.ui.workers import wait_for_background_work
 from zapada.app.work.score_actions import ScoreActions, ScoreFormat
+from zapada.app.work.take_camera import CameraBackend, QtCameraBackend
 from zapada.app.work.work_loader import shutdown_process_pool, start_process_pool
 from zapada.app.work.work_view import WorkView
 from zapada.audio.audio_input import AudioInput, SoundDeviceBackend
@@ -154,7 +155,8 @@ def move_path_to_trash(path: Path) -> bool:
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, settings: AppSettings | None = None, audio_input: AudioInput | None = None) -> None:
+    def __init__(self, settings: AppSettings | None = None, audio_input: AudioInput | None = None,
+                 camera_backend: CameraBackend | None = None) -> None:
         super().__init__()
         self.settings = settings or AppSettings()
         self.audio_input = audio_input or AudioInput(SoundDeviceBackend(), self.settings.input_device)
@@ -167,7 +169,8 @@ class MainWindow(QMainWindow):
         self.runner = PipelineRunner(self.queue, self.settings, self)
         self.import_batch = ImportBatch(self.queue, self._start_batched_import, self)
         self.library_view = LibraryView()
-        self.work_view = WorkView(self.queue, self.settings, self.runner, audio_input=self.audio_input)
+        self.work_view = WorkView(self.queue, self.settings, self.runner, audio_input=self.audio_input,
+                                  camera_backend=camera_backend or QtCameraBackend())
         self.stack = QStackedWidget()
         self.stack.addWidget(self.library_view)
         self.stack.addWidget(self.work_view)

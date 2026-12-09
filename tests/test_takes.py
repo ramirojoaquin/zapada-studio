@@ -13,9 +13,11 @@ from zapada.audio.audio_input import BLOCK_FRAMES, AudioInput
 from zapada.audio.latency_calibration import SAMPLE_RATE, calibrate_input_latency, make_click, measure_click_delay
 from zapada.audio.takes import (
     CapturedTake,
+    CapturedVideo,
     TakeRecorder,
     TakesError,
     align_capture,
+    align_video_start,
     delete_take,
     estimate_start_seconds,
     new_take_id,
@@ -24,6 +26,7 @@ from zapada.audio.takes import (
     save_take,
     take_sources,
     take_term,
+    take_videos,
     write_takes,
 )
 from zapada.works.work import WorkPaths
@@ -195,3 +198,30 @@ def test_recorder_end_to_end_with_calibrated_latency(paths):
     take = save_take(paths, "Toma 1", recorder.stop(), calibrated_ms, WORK_RATE, CREATED)
     found = click_work_seconds(paths.takes_dir / take.file, WORK_RATE)
     assert abs(found - CLICK_WORK_SECONDS) * 1000 < TOLERANCE_MS
+
+
+@pytest.mark.parametrize(("position", "latency_ms", "expected"), [(2.0, 40.0, 1.96), (0.0, 40.0, -0.04), (3.5, 0.0, 3.5),
+                                                                  (1.0, -20.0, 1.0)])
+def test_the_camera_start_is_moved_earlier_by_the_calibrated_latency(position, latency_ms, expected):
+    assert align_video_start(position, latency_ms / 1000) == pytest.approx(expected)
+
+
+def test_a_take_with_video_keeps_it_next_to_the_audio_and_deleting_it_removes_both(paths):
+    capture = CapturedTake(np.full(4800, 0.1, dtype=np.float32), SAMPLE_RATE, 2.0)
+    paths.takes_dir.mkdir(parents=True, exist_ok=True)
+    pending = paths.takes_dir / ".recording-video.mp4"
+    pending.write_bytes(b"video")
+    take = save_take(paths, "Toma 1", capture, 40.0, WORK_RATE, CREATED, CapturedVideo(pending, 2.0))
+    assert take.video_file == f"{take.id}.mp4" and take.video_start_seconds == pytest.approx(1.96)
+    assert not pending.exists() and (paths.takes_dir / take.video_file).read_bytes() == b"video"
+    assert read_takes(paths)[0] == take
+    assert take_videos(paths, [take]) == {take_term(take.id): paths.takes_dir / take.video_file}
+    delete_take(paths, take.id)
+    assert not (paths.takes_dir / take.video_file).exists() and not (paths.takes_dir / take.file).exists()
+
+
+def test_a_take_without_video_writes_no_video_fields(paths):
+    capture = CapturedTake(np.full(4800, 0.1, dtype=np.float32), SAMPLE_RATE, 0.0)
+    take = save_take(paths, "Toma 1", capture, 0.0, WORK_RATE, CREATED)
+    assert "video" not in paths.takes_file.read_text(encoding="utf-8")
+    assert not take.has_video and take_videos(paths, [take]) == {}

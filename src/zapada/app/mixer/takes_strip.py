@@ -3,13 +3,15 @@ volumen y borrar (con confirmación). Solo muestra y pide; quien la usa (WorkVie
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QVBoxLayout, QWidget
 
+from zapada.app.mixer.mixer_controls import PanControl
 from zapada.app.mixer.tracks_panel import TrackVolume, make_toggle_letter
 from zapada.app.ui import theme
 from zapada.app.ui.controls import IconButton
-from zapada.app.ui.live_text import bind_call, bind_text, translate
+from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.work.take_camera import CameraDevice
 from zapada.audio.mix_state import MixState
 from zapada.audio.takes import Take
 from zapada.audio.track_tree import track_settings
@@ -21,6 +23,7 @@ class TakeRow(QFrame):
     mute_toggled = Signal(str, bool)
     solo_toggled = Signal(str, bool)
     volume_changed = Signal(str, int)
+    pan_changed = Signal(str, int)
     rename_requested = Signal(str, str)
     delete_requested = Signal(str)
 
@@ -37,6 +40,7 @@ class TakeRow(QFrame):
                                               lambda: translate("TakesStrip", "Play only this take"))
         self.volume = TrackVolume(theme.ACCENT)
         self.volume.set_compact(True)
+        self.pan = PanControl()
         self.delete_button = IconButton("ph.trash", lambda: translate("TakesStrip", "Delete this take"))
         self.delete_button.setObjectName("TakeDelete")
         layout = QHBoxLayout(self)
@@ -46,11 +50,13 @@ class TakeRow(QFrame):
         layout.addWidget(self.mute_button)
         layout.addWidget(self.solo_button)
         layout.addWidget(self.volume)
+        layout.addWidget(self.pan)
         layout.addWidget(self.delete_button)
         self.name_edit.editingFinished.connect(self._on_name_edited)
         self.mute_button.toggled.connect(lambda is_muted: self.mute_toggled.emit(take.term, is_muted))
         self.solo_button.toggled.connect(lambda is_solo: self.solo_toggled.emit(take.term, is_solo))
         self.volume.volume_changed.connect(lambda percent: self.volume_changed.emit(take.term, percent))
+        self.pan.value_changed.connect(lambda percent: self.pan_changed.emit(take.term, percent))
         self.delete_button.clicked.connect(self._on_delete_clicked)
         enable_reset_on_right_click(self.mute_button, lambda: self.mute_button.setChecked(False),
                                     lambda: translate("TracksPanel", "off"))
@@ -65,6 +71,7 @@ class TakeRow(QFrame):
             button.setChecked(is_checked)
             button.blockSignals(False)
         self.volume.set_volume(settings.volume_percent)
+        self.pan.set_value(settings.pan_percent)
 
     def _on_name_edited(self) -> None:
         name = self.name_edit.text().strip()
@@ -89,6 +96,8 @@ class TakesStrip(QFrame):
     mute_requested = Signal(str, bool)
     solo_requested = Signal(str, bool)
     volume_requested = Signal(str, int)
+    pan_requested = Signal(str, int)
+    camera_selected = Signal(str)
     rename_requested = Signal(str, str)
     delete_requested = Signal(str)
 
@@ -112,6 +121,20 @@ class TakesStrip(QFrame):
         header.addWidget(self.record_button)
         header.addWidget(self.title_label)
         header.addWidget(self.record_label, 1)
+        self.camera_label = QLabel()
+        self.camera_label.setObjectName("TrackDetail")
+        bind_text(self.camera_label, lambda: translate("TakesStrip", "Camera"))
+        self.camera_combo = QComboBox()
+        self.camera_combo.setObjectName("TakeCamera")
+        bind_tooltip(self.camera_combo, lambda: translate(
+            "TakesStrip", "Also record this camera's video with each take; it can be added to the exported video"))
+        self.camera_row = QWidget()
+        camera_layout = QHBoxLayout(self.camera_row)
+        camera_layout.setContentsMargins(theme.SPACE_1, 0, theme.SPACE_1, 0)
+        camera_layout.setSpacing(theme.SPACE_1)
+        camera_layout.addWidget(self.camera_label)
+        camera_layout.addWidget(self.camera_combo, 1)
+        self.camera_row.setVisible(False)
         self.rows_layout = QVBoxLayout()
         self.rows_layout.setContentsMargins(0, 0, 0, 0)
         self.rows_layout.setSpacing(2)
@@ -119,9 +142,28 @@ class TakesStrip(QFrame):
         layout.setContentsMargins(0, theme.SPACE_1, 0, 0)
         layout.setSpacing(2)
         layout.addLayout(header)
+        layout.addWidget(self.camera_row)
         layout.addLayout(self.rows_layout)
         self.record_button.clicked.connect(self.record_requested)
+        self.camera_combo.activated.connect(lambda index: self.camera_selected.emit(self.camera_combo.itemData(index)))
+        enable_reset_on_right_click(self.camera_combo, self._reset_camera, lambda: translate("TakesStrip", "no camera"))
         bind_call(self, self._retranslate)
+
+    def set_cameras(self, devices: list[CameraDevice], selected_id: str) -> None:
+        """La lista de cámaras para elegir (sin ninguna conectada, la fila se oculta); `selected_id` vacío es sin cámara."""
+        self.camera_combo.blockSignals(True)
+        self.camera_combo.clear()
+        self.camera_combo.addItem(translate("TakesStrip", "No camera"), "")
+        for device in devices:
+            self.camera_combo.addItem(device.name, device.id)
+        self.camera_combo.setCurrentIndex(max(0, self.camera_combo.findData(selected_id)))
+        self.camera_combo.blockSignals(False)
+        self.camera_row.setVisible(bool(devices))
+
+    def _reset_camera(self) -> None:
+        if self.camera_combo.currentIndex() != 0:
+            self.camera_combo.setCurrentIndex(0)
+            self.camera_selected.emit("")
 
     def set_can_record(self, can_record: bool) -> None:
         self._can_record = can_record
@@ -134,6 +176,7 @@ class TakesStrip(QFrame):
         self.record_button.setChecked(is_recording)
         self.record_button.blockSignals(False)
         self.record_button.setEnabled(self._can_record or is_recording)
+        self.camera_combo.setEnabled(not is_recording)
         self._retranslate()
 
     def set_takes(self, takes: list[Take]) -> None:
@@ -148,6 +191,7 @@ class TakesStrip(QFrame):
                 row.mute_toggled.connect(self.mute_requested)
                 row.solo_toggled.connect(self.solo_requested)
                 row.volume_changed.connect(self.volume_requested)
+                row.pan_changed.connect(self.pan_requested)
                 row.rename_requested.connect(self.rename_requested)
                 row.delete_requested.connect(self.delete_requested)
                 self.rows[take.id] = row
@@ -169,3 +213,5 @@ class TakesStrip(QFrame):
     def _retranslate(self) -> None:
         self.record_label.setText(translate("TakesStrip", "Recording...") if self._is_recording else "")
         self.record_button.setToolTip(self._record_tooltip())
+        if self.camera_combo.count():
+            self.camera_combo.setItemText(0, translate("TakesStrip", "No camera"))

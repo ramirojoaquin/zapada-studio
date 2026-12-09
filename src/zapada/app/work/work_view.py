@@ -54,6 +54,7 @@ from zapada.app.work.score_actions import ScoreActions
 from zapada.app.work.sidebar import Sidebar
 from zapada.app.work.stage import PIANO_PARTS, STAGE_PARTS, Stage
 from zapada.app.work.stage_slots import StageSlots
+from zapada.app.work.take_camera import CameraBackend
 from zapada.app.work.takes_session import TakesSession
 from zapada.app.work.video_frame import KEYBOARD_MODES
 from zapada.app.work.view_state import (
@@ -122,7 +123,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
                  parent: QWidget | None = None,
                  live_piano_factory: Callable[[PlaybackClock, QObject], LivePiano] = LivePiano,
                  mix_player_factory: Callable[[QObject], MixPlayer] | None = None,
-                 audio_input: AudioInput | None = None) -> None:
+                 audio_input: AudioInput | None = None, camera_backend: CameraBackend | None = None) -> None:
         super().__init__(parent)
         self.queue = queue
         self.settings = settings or AppSettings()
@@ -221,7 +222,8 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         # Grabarse tocando (COMP-04): sin entrada de audio no hay tomas ni tira.
         self.takes_strip = TakesStrip()
         self.takes = None if audio_input is None else TakesSession(
-            self.controller, audio_input, lambda: self.settings.input_latency_ms, self)
+            self.controller, audio_input, lambda: self.settings.input_latency_ms, camera_backend,
+            lambda: self.settings.take_camera_id, self)
         if self.takes is not None:
             self.mix.panel.add_footer(self.takes_strip)
         self.stage_slots = StageSlots(self.stage, queue, self._play_along_track, self.work_title, self)
@@ -717,6 +719,8 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         strip.mute_requested.connect(controller.set_track_muted)
         strip.solo_requested.connect(controller.set_track_solo)
         strip.volume_requested.connect(lambda term, percent: controller.set_track_gain(term, percent / 100))
+        strip.pan_requested.connect(lambda term, percent: controller.set_track_pan(term, percent / 100))
+        strip.camera_selected.connect(self._on_take_camera_selected)
         strip.rename_requested.connect(takes.rename)
         strip.delete_requested.connect(takes.delete)
         takes.takes_changed.connect(lambda: strip.set_takes(takes.takes()))
@@ -731,7 +735,12 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
             return
         self.takes.open_work(paths)
         self.takes_strip.set_can_record(self.mix.is_available())
+        self.takes_strip.set_cameras([] if self.takes.camera is None else self.takes.camera.devices(),
+                                     self.settings.take_camera_id)
         self.takes_strip.set_takes(self.takes.takes())
+
+    def _on_take_camera_selected(self, camera_id: str) -> None:
+        self.settings.take_camera_id = camera_id
 
     def toggle_take_recording(self) -> None:
         if self.takes is not None:

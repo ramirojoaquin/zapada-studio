@@ -46,6 +46,13 @@ class Take:
     duration_seconds: float
     latency_ms: float
     sample_rate: int
+    # El video de la cámara (opcional): archivo relativo a la carpeta de tomas y segundo de la obra en que empieza.
+    video_file: str = ""
+    video_start_seconds: float = 0.0
+
+    @property
+    def has_video(self) -> bool:
+        return bool(self.video_file)
 
     @property
     def term(self) -> str:
@@ -62,6 +69,14 @@ class CapturedTake:
     start_seconds: float
 
 
+@dataclass(frozen=True)
+class CapturedVideo:
+    """El video grabado de una toma: el archivo temporal y la posición de la obra en que se pidió empezar."""
+
+    path: Path
+    position_seconds: float
+
+
 def take_term(take_id: str) -> str:
     return TAKE_PREFIX + take_id
 
@@ -72,6 +87,16 @@ def is_take_term(name: str) -> bool:
 
 def take_path(paths: WorkPaths, take: Take) -> Path:
     return paths.takes_dir / take.file
+
+
+def take_video_path(paths: WorkPaths, take: Take) -> Path:
+    return paths.takes_dir / take.video_file
+
+
+def take_videos(paths: WorkPaths, takes: list[Take]) -> dict[str, Path]:
+    """Video de cada toma que lo tiene y está en disco, por su nombre en el mezclador."""
+    return {take.term: take_video_path(paths, take) for take in takes
+            if take.has_video and take_video_path(paths, take).is_file()}
 
 
 def take_sources(paths: WorkPaths, takes: list[Take]) -> dict[str, Path]:
@@ -109,6 +134,13 @@ def align_capture(capture: CapturedTake, latency_seconds: float) -> tuple[np.nda
     return samples, start
 
 
+def align_video_start(position_seconds: float, latency_seconds: float) -> float:
+    """El segundo de la obra en que empieza el video de la cámara. Como el audio, lo que la persona hace al compás del
+    segundo t de la obra llega a la imagen en t más la latencia de captura: el video se corre esa latencia hacia
+    adelante en la obra para que su imagen y su sonido queden a tiempo. Puede dar negativo (el export recorta)."""
+    return position_seconds - max(0.0, latency_seconds)
+
+
 def resample_mono(samples: np.ndarray, sample_rate: int, target_rate: int) -> np.ndarray:
     if sample_rate == target_rate or len(samples) == 0:
         return samples
@@ -128,7 +160,8 @@ def read_takes(paths: WorkPaths) -> list[Take]:
             raise TakesError("takes-version-unsupported", str(document["version"]), path=str(path))
         return [Take(str(entry["id"]), str(entry["name"]), str(entry["file"]), str(entry["created_at"]),
                      float(entry["start_seconds"]), float(entry["duration_seconds"]), float(entry["latency_ms"]),
-                     int(entry["sample_rate"])) for entry in document["takes"]]
+                     int(entry["sample_rate"]), str(entry.get("video_file", "")),
+                     float(entry.get("video_start_seconds", 0.0))) for entry in document["takes"]]
     except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
         raise TakesError("takes-unreadable", str(error), path=str(path)) from error
 
@@ -140,7 +173,9 @@ def write_takes(paths: WorkPaths, takes: list[Take]) -> None:
     document = {"version": FORMAT_VERSION, "takes": [
         {"id": take.id, "name": take.name, "file": take.file, "created_at": take.created_at,
          "start_seconds": round(take.start_seconds, 4), "duration_seconds": round(take.duration_seconds, 4),
-         "latency_ms": round(take.latency_ms, 2), "sample_rate": take.sample_rate} for take in takes]}
+         "latency_ms": round(take.latency_ms, 2), "sample_rate": take.sample_rate,
+         **({"video_file": take.video_file, "video_start_seconds": round(take.video_start_seconds, 4)}
+            if take.has_video else {})} for take in takes]}
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary.write_text(json.dumps(document, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -150,9 +185,10 @@ def write_takes(paths: WorkPaths, takes: list[Take]) -> None:
 
 
 def save_take(paths: WorkPaths, name: str, capture: CapturedTake, latency_ms: float, work_sample_rate: int,
-              created: datetime) -> Take:
+              created: datetime, video: CapturedVideo | None = None) -> Take:
     """Alinea la captura, la lleva a la frecuencia de la mezcla, la escribe con el silencio de adelante y la suma a
-    takes.json. Lanza `take-empty` si no quedó nada que guardar."""
+    takes.json. Con `video`, lo mueve junto al audio (mismo id) y guarda su inicio alineado con la latencia. Lanza
+    `take-empty` si no quedó nada que guardar."""
     import soundfile
 
     samples, start_seconds = align_capture(capture, latency_ms / MILLISECONDS)
@@ -174,8 +210,16 @@ def save_take(paths: WorkPaths, name: str, capture: CapturedTake, latency_ms: fl
     except (OSError, RuntimeError) as error:
         temporary.unlink(missing_ok=True)
         raise TakesError("takes-unsaveable", str(error), path=str(path)) from error
+    video_file, video_start = "", 0.0
+    if video is not None:
+        video_file = f"{take_id}{video.path.suffix}"
+        video_start = align_video_start(video.position_seconds, latency_ms / MILLISECONDS)
+        try:
+            video.path.replace(paths.takes_dir / video_file)
+        except OSError as error:
+            raise TakesError("takes-unsaveable", str(error), path=str(paths.takes_dir / video_file)) from error
     take = Take(take_id, name, file_name, created.isoformat(timespec="seconds"), start_seconds,
-                len(samples) / work_sample_rate, latency_ms, work_sample_rate)
+                len(samples) / work_sample_rate, latency_ms, work_sample_rate, video_file, video_start)
     write_takes(paths, [*takes, take])
     return take
 
@@ -199,6 +243,8 @@ def delete_take(paths: WorkPaths, take_id: str) -> list[Take]:
     write_takes(paths, remaining)
     try:
         take_path(paths, doomed).unlink(missing_ok=True)
+        if doomed.has_video:
+            take_video_path(paths, doomed).unlink(missing_ok=True)
     except OSError as error:
         raise TakesError("takes-unsaveable", str(error), path=str(take_path(paths, doomed))) from error
     return remaining

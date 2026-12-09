@@ -12,7 +12,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 from fake_audio_input import FakeInputBackend
-from PySide6.QtCore import QSettings, Qt, QTimer
+from fake_camera import FAKE_CAMERA, FakeCameraBackend
+from PySide6.QtCore import QPoint, QSettings, Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QMessageBox
 from test_curation_palette_e2e import run_from_palette
@@ -28,7 +29,7 @@ from zapada.app.work import work_actions, work_loader
 from zapada.app.work import work_view as work_view_module
 from zapada.audio.audio_input import AudioInput
 from zapada.audio.takes import read_takes
-from zapada.works.video_export import build_arguments
+from zapada.works.video_export import TAKE_VIDEO_CORNERS, build_arguments
 
 INPUT_RATE = 48_000
 SECONDS = 5.0
@@ -59,12 +60,17 @@ def backend() -> FakeInputBackend:
 
 
 @pytest.fixture
-def window(qtbot, tmp_path, monkeypatch, backend):
+def camera() -> FakeCameraBackend:
+    return FakeCameraBackend()
+
+
+@pytest.fixture
+def window(qtbot, tmp_path, monkeypatch, backend, camera):
     monkeypatch.setattr(work_actions, "export_arguments",
                         lambda request: build_arguments(replace(request, encoder="libx264", workers=2)))
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     settings.input_latency_ms = LATENCY_MS
-    window = main_window.MainWindow(settings, AudioInput(backend))
+    window = main_window.MainWindow(settings, AudioInput(backend), camera)
     qtbot.addWidget(window)
     window.resize(1600, 1000)
     window.show()
@@ -212,3 +218,114 @@ def test_recording_two_takes_editing_them_and_exporting_the_one_that_stays(qtbot
     outside = band_level(samples, end + 0.3, end + 1.0)
     assert inside > 0.05 > outside * 5, (inside, outside)
     assert json.loads((view.paths.takes_file).read_text(encoding="utf-8"))["version"] == 1
+
+
+def exported_channel(path: Path, channel: int, sample_rate: int = 44_100) -> np.ndarray:
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-vn", "-af", f"pan=mono|c0=c{channel}", "-ar",
+                          str(sample_rate), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, dtype=np.float32)
+
+
+def pixel_at(path: Path, seconds: float, x: int, y: int) -> tuple[int, int, int]:
+    """El color (R, G, B) de un punto del cuadro más cercano a `seconds` del MP4 exportado."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{seconds:.3f}", "-i", str(path), "-frames:v", "1",
+                          "-vf", f"format=rgb24,crop=1:1:{x}:{y}", "-f", "rawvideo", "-"],
+                         capture_output=True, check=True).stdout
+    assert len(raw) == 3, f"sin cuadro en {seconds}"
+    return raw[0], raw[1], raw[2]
+
+
+def is_camera_green(color: tuple[int, int, int]) -> bool:
+    red, green, blue = color
+    return green > 180 and red < 90 and blue < 90
+
+
+def test_recording_with_the_camera_panning_it_and_exporting_the_box(qtbot, window, backend, camera, tmp_path):
+    root = make_video_work(tmp_path / "obra", SECONDS, stage=[{"viewer": "piano", "part": ""}]).root
+    window.open_work(root)
+    view = window.work_view
+    controller = view.controller
+    qtbot.waitUntil(lambda: not view.sources_task.is_running, timeout=15000)
+    qtbot.waitUntil(controller.is_mix_loaded, timeout=15000)
+    qtbot.waitUntil(lambda: controller.clock.duration > SECONDS - 1, timeout=15000)
+    view.sidebar.show_page("tracks")
+    strip = view.takes_strip
+
+    # La cámara se elige en el combo; el clic derecho vuelve a "sin cámara"; sin elegir, la toma no lleva video.
+    assert strip.camera_row.isVisible() and strip.camera_combo.currentIndex() == 0
+    controller.seek(1.0)
+    record_a_take(qtbot, window, backend)
+    assert not read_takes(view.paths)[0].has_video and not camera.started
+    strip.camera_combo.setCurrentIndex(1)
+    strip.camera_combo.activated.emit(1)
+    assert view.settings.take_camera_id == FAKE_CAMERA.id
+    right_click(strip.camera_combo)
+    assert strip.camera_combo.currentIndex() == 0 and view.settings.take_camera_id == ""
+    strip.camera_combo.setCurrentIndex(1)
+    strip.camera_combo.activated.emit(1)
+
+    # Con la cámara elegida, la toma guarda su video junto al audio, con el inicio corrido por la latencia.
+    controller.seek(2.0)
+    record_a_take(qtbot, window, backend)
+    assert camera.started == [FAKE_CAMERA.id]
+    takes = read_takes(view.paths)
+    take = takes[1]
+    video_path = view.paths.takes_dir / take.video_file
+    assert take.has_video and video_path.is_file() and take.video_file == f"{take.id}.mp4"
+    assert 1.9 < take.video_start_seconds < 2.4 and abs(take.video_start_seconds - 2.0) > LATENCY_MS / 1000 - 0.03
+    assert not list(view.paths.takes_dir.glob(".recording-video*"))
+
+    # Una cámara que no abre no frena la toma: queda con el audio solo y se avisa.
+    camera.is_broken = True
+    posted: list[str] = []
+    view.message_posted.connect(posted.append)
+    record_a_take(qtbot, window, backend)
+    assert not read_takes(view.paths)[2].has_video and any("camera" in text.lower() for text in posted)
+    camera.is_broken = False
+
+    # Panorama de la toma: un clic en el extremo izquierdo, el clic derecho lo centra, otra vez a la izquierda.
+    row = strip.rows[take.id]
+    left_edge = QPoint(row.pan.MARGIN, row.pan.height() // 2)
+    click(row.pan, left_edge)
+    assert controller.mix_state().tracks[take.term].pan_percent == -100
+    right_click(row.pan)
+    assert row.pan.value() == 0 and take.term not in controller.mix_state().tracks
+    click(row.pan, left_edge)
+    assert controller.mix_state().tracks[take.term].pan_percent == -100
+    for other in (takes[0], read_takes(view.paths)[2]):
+        click(strip.rows[other.id].mute_button)
+
+    # El diálogo: la casilla y la esquina valen para el pedido, y el clic derecho los reinicia.
+    controller.pause()
+    dialog = open_dialog_from_work_panel(qtbot, window)
+    assert dialog.take_video_check.isEnabled() and not dialog.take_video_corner.isEnabled()
+    assert dialog.request().take_video_corner == ""
+    click(dialog.take_video_check)
+    assert dialog.take_video_corner.isEnabled() and dialog.request().take_video_corner == "bottom-right"
+    click(dialog.take_video_corner.button("top-left"))
+    assert dialog.request().take_video_corner == "top-left"
+    right_click(dialog.take_video_corner)
+    assert dialog.take_video_corner.current() == "bottom-right"
+    assert set(TAKE_VIDEO_CORNERS) == {"bottom-right", "bottom-left", "top-right", "top-left"}
+    output = tmp_path / "videos" / "con-recuadro.mp4"
+    replace_text(dialog.output_edit, str(output))
+    click(dialog.export_button)
+    qtbot.waitUntil(lambda: not dialog.isVisible())
+    job = window.queue.last_job(root, "export-video")
+    assert job is not None
+    qtbot.waitUntil(lambda: job.status in (JobStatus.DONE, JobStatus.FAILED), timeout=180000)
+    assert job.status == JobStatus.DONE, job.log[-2000:]
+
+    # Cuadros: el recuadro (abajo a la derecha) es el verde de la cámara mientras dura el video y no antes ni después.
+    seconds = float(subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video_path)],
+        capture_output=True, text=True, check=True).stdout)
+    probe = (1594, 826)
+    assert is_camera_green(pixel_at(output, take.video_start_seconds + 0.3, *probe))
+    assert not is_camera_green(pixel_at(output, take.video_start_seconds - 0.4, *probe))
+    assert not is_camera_green(pixel_at(output, take.video_start_seconds + seconds + 0.5, *probe))
+
+    # Panorama exportado: el tono de la toma suena por la izquierda y no por la derecha.
+    start, end = take.start_seconds + 0.1, take.start_seconds + take.duration_seconds - 0.1
+    assert band_level(exported_channel(output, 0), start, end) > 0.03
+    assert band_level(exported_channel(output, 1), start, end) < 0.01
