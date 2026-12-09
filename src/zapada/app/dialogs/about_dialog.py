@@ -4,19 +4,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from html import escape
 
-from PySide6.QtCore import QCoreApplication, QSize, Qt
+from PySide6.QtCore import QCoreApplication, Qt
 from PySide6.QtGui import QColor, QPalette
-from PySide6.QtWidgets import (
-    QDialog,
-    QDialogButtonBox,
-    QFrame,
-    QGridLayout,
-    QHBoxLayout,
-    QLabel,
-    QScrollArea,
-    QVBoxLayout,
-    QWidget,
-)
+from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFrame, QGridLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
 from zapada import project
 from zapada.app.dialogs.credits import SECTIONS, Credit, credits_in
@@ -26,8 +16,7 @@ from zapada.app.ui.live_text import bind_call, bind_text
 from zapada.project import read_version
 
 AUTHOR = "Ramiro Gómez Massetti"
-ICON_SIZE = 72
-WORDMARK_HEIGHT = 36
+WORDMARK_HEIGHT = 48
 SPONSORS_URL = "https://github.com/sponsors/ramirojoaquin"
 LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 # Alto mínimo de la lista de créditos: si la pantalla es baja, se achica la lista y no se pisa con el resto.
@@ -71,9 +60,6 @@ class AboutDialog(QDialog):
         bind_call(self, lambda: self.setWindowTitle(translated(SHORTCUTS_BY_ID["show_about"].label)))
         self.setMinimumWidth(640)
 
-        self.icon_label = QLabel()
-        self.icon_label.setPixmap(brand.app_icon().pixmap(QSize(ICON_SIZE, ICON_SIZE)))
-        self.icon_label.setFixedSize(ICON_SIZE, ICON_SIZE)
         self.wordmark_label = brand.WordmarkLabel(WORDMARK_HEIGHT)
         self.version_label = QLabel()
         self.version_label.setObjectName("Muted")
@@ -85,15 +71,9 @@ class AboutDialog(QDialog):
 
         identity = QVBoxLayout()
         identity.setSpacing(theme.SPACE_1)
-        identity.addStretch(1)
         identity.addWidget(self.wordmark_label, 0, Qt.AlignmentFlag.AlignLeft)
         for label in (self.version_label, self.author_label, self.copyright_label):
             identity.addWidget(label)
-        identity.addStretch(1)
-        header = QHBoxLayout()
-        header.setSpacing(theme.SPACE_4)
-        header.addWidget(self.icon_label)
-        header.addLayout(identity, 1)
 
         self.license_label = make_link_label("", LICENSE_URL)
         self.license_label.setWordWrap(True)
@@ -147,7 +127,7 @@ class AboutDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_5, theme.SPACE_5, theme.SPACE_5, theme.SPACE_4)
         layout.setSpacing(theme.SPACE_3)
-        layout.addLayout(header)
+        layout.addLayout(identity)
         layout.addWidget(self.license_label)
         layout.addWidget(self.warranty_label)
         layout.addWidget(self.contact_label)
