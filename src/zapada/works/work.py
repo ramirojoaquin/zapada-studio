@@ -84,6 +84,15 @@ class WorkPaths:
         return self.transcription_dir / "practice.json"
 
     @property
+    def takes_file(self) -> Path:
+        """Manifiesto de las tomas grabadas sobre la obra (docs/formats.md, "takes.json")."""
+        return self.transcription_dir / "takes.json"
+
+    @property
+    def takes_dir(self) -> Path:
+        return self.transcription_dir / "takes"
+
+    @property
     def audio_file(self) -> Path:
         return self.transcription_dir / "audio.wav"
 
