@@ -1,20 +1,40 @@
-"""Los textos atados al idioma: se rehacen al cambiarlo y su registro no arma un metaobjeto por instancia."""
-from PySide6.QtWidgets import QLabel
+"""Los textos atados al idioma: se rehacen al cambiar el idioma y el registro no deja objetos Qt hijos."""
+from PySide6.QtCore import QCoreApplication, QEvent, QObject
+from PySide6.QtWidgets import QFrame, QLabel, QPushButton, QVBoxLayout
 
 from zapada.app.i18n import install_language
-from zapada.app.ui.live_text import _Binding, bind_text, translate
+from zapada.app.ui import live_text
+from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change, translate
 
 
-def test_el_registro_usa_un_slot_declarado_y_no_un_metaobjeto_dinamico(qtbot):
-    # Un slot sin @Slot le arma a cada instancia su metaobjeto dinámico (__METAOBJECT__): con miles de filas del menú
-    # Parte rehechas por deleteLater, ese camino dejaba un envoltorio liberado registrado en Shiboken (segfault).
+class TextRow(QFrame):
+    """Como una fila del menú Parte: varios textos vivos que mencionan a sus widgets."""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        layout = QVBoxLayout(self)
+        for index in range(3):
+            label = QLabel()
+            button = QPushButton()
+            bind_text(label, lambda index=index: f"texto {index}")
+            bind_text(button, lambda index=index: f"botón {index}")
+            bind_tooltip(button, lambda index=index: f"ayuda {index}")
+            layout.addWidget(label)
+            layout.addWidget(button)
+
+
+def delete_now(widget: QObject) -> None:
+    widget.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
+def test_el_registro_no_deja_objetos_hijos(qtbot):
+    # Un QObject hijo por texto (con su función que menciona al dueño) terminaba en un segfault al borrar la pieza:
+    # el último decref del envoltorio del dueño caía adentro del propio borrado de Qt.
     label = QLabel()
     qtbot.addWidget(label)
     bind_text(label, lambda: translate("Viewers", "Part"))
-    bindings = label.findChildren(_Binding)
-    assert len(bindings) == 1
-    assert "__METAOBJECT__" not in bindings[0].__dict__
-    assert bindings[0].metaObject().indexOfSlot("reapply()") >= 0
+    assert label.findChildren(QObject) == []
 
 
 def test_el_texto_se_rehace_al_cambiar_el_idioma(qtbot):
@@ -28,3 +48,54 @@ def test_el_texto_se_rehace_al_cambiar_el_idioma(qtbot):
         assert label.text() == "Part"
     finally:
         install_language("en")
+
+
+def test_las_funciones_se_sueltan_al_borrar_el_dueno(qtbot):
+    row = TextRow()
+    owner_keys = {id(child) for child in row.findChildren(QLabel) + row.findChildren(QPushButton)}
+    assert owner_keys <= set(live_text._applies_by_owner)
+    delete_now(row)
+    del row
+    assert not owner_keys & set(live_text._applies_by_owner)
+
+
+def test_un_dueno_borrado_no_se_rehace_ni_rompe_al_cambiar_el_idioma(qtbot):
+    calls = []
+    owner = QLabel()
+    on_language_change(owner, lambda: calls.append("rehecho"))
+    delete_now(owner)
+    del owner
+    try:
+        install_language("es")
+    finally:
+        install_language("en")
+    assert calls == []
+
+
+def test_borrar_filas_con_textos_vivos_no_deja_registros(qtbot):
+    # Rehacer filas en cada actualización (menú Parte) no puede dejar registros ni envoltorios a medio liberar.
+    delete_now(QLabel())
+    before = len(live_text._applies_by_owner)
+    for _ in range(50):
+        rows = [TextRow() for _ in range(10)]
+        for row in rows:
+            delete_now(row)
+        del rows, row
+    assert len(live_text._applies_by_owner) == before
+
+
+def test_el_fallo_de_un_texto_no_corta_a_los_demas(qtbot, caplog):
+    label = QLabel()
+    qtbot.addWidget(label)
+
+    def broken() -> None:
+        raise ValueError("falla a propósito")
+
+    on_language_change(label, broken)
+    bind_text(label, lambda: translate("Viewers", "Part"))
+    try:
+        install_language("es")
+        assert label.text() == "Parte"
+    finally:
+        install_language("en")
+    assert "No se pudo rehacer un texto" in caplog.text

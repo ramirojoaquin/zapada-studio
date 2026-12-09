@@ -1,15 +1,18 @@
 """Textos que se rehacen solos al cambiar el idioma: cada pieza de la interfaz registra cómo se arma su texto
 (una función que llama a tr()) y se vuelve a aplicar cuando i18n.install_language avisa del cambio.
 
-El registro vive en un QObject hijo de la pieza: si la pieza se destruye, la conexión se corta sola.
+El registro vive en el módulo y se suelta cuando la pieza se destruye (señal `destroyed`).
 """
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 
-from PySide6.QtCore import QCoreApplication, QObject, Slot
+from PySide6.QtCore import QCoreApplication, QObject
 
 from zapada.app.i18n import notifier
+
+logger = logging.getLogger(__name__)
 
 type Text = str | Callable[[], str]
 
@@ -23,25 +26,53 @@ def translate(context: str, text: str, disambiguation: str | None = None) -> str
     return QCoreApplication.translate(context, text, disambiguation)
 
 
-class _Binding(QObject):
-    """El slot va declarado con @Slot: conectar un método sin declarar hace que PySide le arme a cada instancia su
-    propio metaobjeto dinámico (`__METAOBJECT__` en el __dict__ del envoltorio). Con miles de estos objetos creados y
-    destruidos por deleteLater (las filas del menú Parte se rehacen en cada actualización), ese camino terminaba en
-    un envoltorio liberado que Shiboken seguía teniendo registrado, y el destructor de Qt lo tocaba: segfault."""
+_applies_by_owner: dict[int, list[Callable[[], None]]] = {}
+_is_listening = False
 
-    def __init__(self, owner: QObject, apply: Callable[[], None]) -> None:
-        super().__init__(owner)
-        self._apply = apply
-        notifier.changed.connect(self.reapply)
 
-    @Slot()
-    def reapply(self) -> None:
-        self._apply()
+def _reapply_all() -> None:
+    """Rehace cada texto registrado; el fallo de uno se registra y no corta a los demás."""
+    for applies in list(_applies_by_owner.values()):
+        for apply in list(applies):
+            try:
+                apply()
+            except Exception:
+                logger.exception("No se pudo rehacer un texto al cambiar el idioma")
+
+
+def _listen_once() -> None:
+    global _is_listening
+    if not _is_listening:
+        _is_listening = True
+        notifier.changed.connect(_reapply_all)
+
+
+def _forget_when_destroyed(owner: QObject, key: int) -> None:
+    """Suelta los registros de `owner` cuando Qt lo destruye. La señal `destroyed` se conecta a una función sin
+    parámetros y sin mención del dueño: así PySide no arma un envoltorio del objeto a medio destruir."""
+
+    def forget() -> None:
+        _applies_by_owner.pop(key, None)
+
+    owner.destroyed.connect(forget)
 
 
 def on_language_change(owner: QObject, apply: Callable[[], None]) -> None:
-    """Llama a `apply` cada vez que cambia el idioma, mientras `owner` exista (no la llama ahora)."""
-    _Binding(owner, apply)
+    """Llama a `apply` cada vez que cambia el idioma, mientras `owner` exista (no la llama ahora).
+
+    El registro no es un QObject hijo del dueño. Antes cada texto armaba un hijo que guardaba `apply`, una función que
+    casi siempre menciona al dueño: el último decref del envoltorio del dueño caía adentro del propio borrado de Qt
+    (al soltar los hijos), Shiboken seguía usando datos ya liberados del envoltorio y el proceso terminaba con
+    segfault en Shiboken::BindingManager::unregisterWrapper. Ahora las funciones viven en un registro del módulo y
+    se sueltan cuando `owner` emite `destroyed`, con el envoltorio del dueño ya cerrado."""
+    _listen_once()
+    key = id(owner)
+    applies = _applies_by_owner.get(key)
+    if applies is None:
+        _applies_by_owner[key] = [apply]
+        _forget_when_destroyed(owner, key)
+    else:
+        applies.append(apply)
 
 
 def bind_call(owner: QObject, apply: Callable[[], None]) -> None:
