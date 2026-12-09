@@ -8,6 +8,7 @@ zapada.runtime.locations), en `<familia>/<biblioteca>/<archivo>.sfz`: instalar u
 segundo argumento de gm() en INSTRUMENT_SOUNDS (o FAMILY_SOUNDS). Sin Qt."""
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -200,24 +201,40 @@ def sampled_note(sound: InstrumentSound, pitch: int) -> int:
     return mapped + sound.note_offset
 
 
+RAM_PRELOAD_HINT = "<control>\nhint_ram_based=1\n"
+
+
 def stage_sfz(sound: ResolvedSound, scratch: Path, environ: dict[str, str] | None = None) -> Path:
-    """El SFZ listo para sfizz. Las bibliotecas Karoryfer esperan la variable `$sample_dir` que da Sforzando y sus SFZ
-    se incluyen entre sí por rutas relativas al archivo raíz (y algunas buscan las muestras en `../<carpeta>`): se arma en
-    `scratch` un SFZ raíz con la variable definida, sus hermanos (archivos y carpetas) y las muestras enlazados. Las
-    demás se usan donde están."""
-    if sound.sfz is None or not sound.sound.samples_dir:
-        raise ValueError("el sonido no necesita preparación")
-    samples = sounds_dir(environ) / sound.sound.samples_dir
-    staged = scratch / "sfz" / sound.sfz.parent.name
+    """El SFZ listo para sfizz, armado en `scratch` con el SFZ raíz, sus hermanos (archivos y carpetas) y las carpetas
+    vecinas de su carpeta enlazados, porque los SFZ se incluyen entre sí por rutas relativas al archivo raíz y algunos
+    buscan las muestras en `../<carpeta>`. Dos cambios al texto:
+
+    - `hint_ram_based=1` carga las muestras enteras en memoria. Por omisión sfizz lee solo el comienzo de cada una
+      (8192 cuadros) y el resto en un hilo de fondo; `sfizz_render` no espera a ese hilo, así que con la máquina
+      cargada una nota podía cortarse a los 0,19 s y salir con otra altura. Con la muestra entera el audio no depende
+      del reloj.
+    - Las bibliotecas Karoryfer esperan la variable `$sample_dir` que da Sforzando: se define con su `samples_dir`."""
+    if sound.sfz is None:
+        raise ValueError("el sonido no tiene SFZ para preparar")
+    staged_root = scratch / "sfz" / hashlib.sha1(str(sound.sfz).encode("utf-8")).hexdigest()[:12]
+    staged = staged_root / sound.sfz.parent.name
     root = staged / sound.sfz.name
     if root.is_file():
         return root
     staged.mkdir(parents=True, exist_ok=True)
-    (staged.parent / samples.name).symlink_to(samples)
+    for neighbor in sound.sfz.parent.parent.iterdir():
+        if neighbor != sound.sfz.parent:
+            (staged_root / neighbor.name).symlink_to(neighbor)
     for sibling in sound.sfz.parent.iterdir():
         if sibling != sound.sfz:
             (staged / sibling.name).symlink_to(sibling)
-    root.write_text(f"#define $sample_dir {samples}\n" + sound.sfz.read_text(encoding="utf-8"), encoding="utf-8")
+    preamble = RAM_PRELOAD_HINT
+    if sound.sound.samples_dir:
+        samples = sounds_dir(environ) / sound.sound.samples_dir
+        if not (staged_root / samples.name).exists():
+            (staged_root / samples.name).symlink_to(samples)
+        preamble = f"#define $sample_dir {samples}\n" + preamble
+    root.write_text(preamble + sound.sfz.read_text(encoding="utf-8"), encoding="utf-8")
     return root
 
 
