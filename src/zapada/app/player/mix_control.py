@@ -36,6 +36,7 @@ from zapada.audio.mix_state import (
     source_pans,
     volume_slider,
 )
+from zapada.audio.takes import Take, read_takes, take_sources
 from zapada.errors import CodedError, ErrorInfo
 from zapada.separation.curated_tracks import CuratedTracks, read_curated_tracks, record_curation_decision
 from zapada.separation.stems import OTHERS_STEM, StemsManifest, present_children, read_manifest_or_none
@@ -72,6 +73,7 @@ class MixControlMixin:
         manifest = read_manifest_or_none(paths.stems_manifest_file)
         stems = [] if manifest is None else [stem for stem in manifest.stems if (paths.stems_dir / stem.file).is_file()]
         self._stem_names = tuple(stem.name for stem in stems)
+        self._read_takes()
         self._read_curation()
         self.mix_state_changed.emit(self._mix_state.copy())
         if not stems:
@@ -89,6 +91,7 @@ class MixControlMixin:
     def _mixer_sources(self, manifest: StemsManifest) -> dict[str, str]:
         """Los archivos del mezclador: las pistas separadas y curadas y el audio MIDI de cada parte."""
         sources = mix_source_paths(self._mix_paths, manifest, self._curated, self._line_files)
+        sources.update({term: str(path) for term, path in self._take_files.items()})
         sources.update({part_term(track): str(path) for track, path in self._sent_part_renders.items()})
         return sources
 
@@ -141,7 +144,7 @@ class MixControlMixin:
         if self._curated is not None:
             self._curated_mix = self._curated.mix()
         self._read_section_lines()
-        present = set(self.mix_track_ids())
+        present = set(self.known_track_ids())
         self._mix_state.tracks = {name: settings for name, settings in self._mix_state.tracks.items()
                                   if name in present}
         if self._mix_state.your_part.track not in (None, *present):
@@ -184,7 +187,7 @@ class MixControlMixin:
         self._read_section_lines()
         if (self._curated_mix.lines, self._curated_mix.dirty_lines, self._line_files) == before:
             return
-        present = set(self.mix_track_ids())
+        present = set(self.known_track_ids())
         self._mix_state.tracks = {name: settings for name, settings in self._mix_state.tracks.items()
                                   if name in present}
         if self._mix_state.your_part.track not in (None, *present):
@@ -213,6 +216,7 @@ class MixControlMixin:
         self._is_mix_loaded = False
         self._active_proxy = None
         self._part_renders, self._sent_part_renders = {}, {}
+        self._takes, self._take_files = [], {}
         self._mix_paths, self._work_id, self._stem_names = None, "", ()
         self._curated, self._curated_mix = None, NO_CURATION
         self._mix_state = MixState()
@@ -230,6 +234,51 @@ class MixControlMixin:
         """Las pistas del mezclador: las separadas, las unidades curadas de Otros y las líneas de cada sección."""
         return (*self._stem_names, *self._curated_mix.parents, *self._curated_mix.lines)
 
+    def known_track_ids(self) -> tuple[str, ...]:
+        """Las pistas del mezclador y las tomas grabadas: todo lo que puede tener su M, S y volumen en obra.json."""
+        return (*self.mix_track_ids(), *self._take_files)
+
+    def _gain_names(self) -> tuple[str, ...]:
+        """Las fuentes que entran a las ganancias: las pistas separadas y las tomas (una toma con S calla el resto)."""
+        return (*self._stem_names, *self._take_files)
+
+    def takes(self) -> list[Take]:
+        """Las tomas de la obra abierta cuyo archivo está en disco."""
+        return [take for take in self._takes if take.term in self._take_files]
+
+    def _read_takes(self) -> None:
+        """Lee takes.json de la obra abierta. Uno ilegible se avisa y la obra sigue sin tomas."""
+        self._takes, self._take_files = [], {}
+        if self._mix_paths is None:
+            return
+        try:
+            self._takes = read_takes(self._mix_paths)
+        except CodedError as error:
+            logger.error("No se pudieron leer las tomas de %s: %s", self._mix_paths.root, error.info)
+            self._report_error(error.info)
+            return
+        self._take_files = take_sources(self._mix_paths, self._takes)
+
+    def reload_takes(self) -> None:
+        """Tras grabar, renombrar o borrar una toma: relee takes.json, olvida el estado de las que ya no están y, si
+        cambiaron los archivos, se los manda al mezclador."""
+        if self._mix_paths is None:
+            return
+        previous_files = dict(self._take_files)
+        self._read_takes()
+        present = set(self.known_track_ids())
+        state = self._mix_state.copy()
+        state.tracks = {name: settings for name, settings in state.tracks.items() if name in present}
+        if self._is_mix_loaded and self._take_files != previous_files:
+            self._send_mixer_sources()
+            self._invalidate_stale_proxy()
+        self._mix_state = state
+        self._save_timer.start()
+        self._apply_levels()
+        self._update_mix_engine()
+        self.mix_state_changed.emit(state.copy())
+        self.listening_changed.emit()
+
     def curated_tracks(self) -> CuratedTracks | None:
         """La curación de Otros de la obra abierta, con las decisiones del usuario; None si no tiene."""
         return self._curated
@@ -240,7 +289,7 @@ class MixControlMixin:
     def is_original_active(self) -> bool:
         """Suena el audio original: no hay pistas separadas o el estado del mezclador deja todo como en la grabación
         (TRK-05). No depende de qué se escucha (Original, MIDI o Ambos)."""
-        return is_original_mix(self._mix_state, self._stem_names, self._curated_mix)
+        return not self._take_files and is_original_mix(self._mix_state, self._stem_names, self._curated_mix)
 
     def set_track_gain(self, track_id: str, gain: float) -> None:
         """Volumen de una pista, de 0 a 1."""
@@ -325,7 +374,7 @@ class MixControlMixin:
         self._change_mix(changed, is_user_edit=False)
 
     def _check_track(self, track_id: str) -> None:
-        if track_id not in self.mix_track_ids():
+        if track_id not in self.known_track_ids():
             raise ValueError(f"La obra no tiene la pista {track_id!r}")
 
     def _change_track(self, track_id: str, change, slider: str = "") -> None:
@@ -356,7 +405,7 @@ class MixControlMixin:
         después) se olvidan, y la parte de Yo toco también si era una de ellas."""
         if state is None:
             return False
-        present = set(self.mix_track_ids())
+        present = set(self.known_track_ids())
         state.tracks = {name: settings for name, settings in state.tracks.items() if name in present}
         if state.your_part.track not in (None, *present):
             state.your_part.track, state.your_part.instrument = None, None
@@ -378,10 +427,10 @@ class MixControlMixin:
         self.mix_state_changed.emit(state.copy())
 
     def _source_gains(self) -> dict[str, float]:
-        return source_gains(self._mix_state, self._stem_names, self._curated_mix)
+        return source_gains(self._mix_state, self._gain_names(), self._curated_mix)
 
     def _source_pans(self) -> dict[str, float]:
-        return source_pans(self._mix_state, self._stem_names, self._curated_mix)
+        return source_pans(self._mix_state, self._gain_names(), self._curated_mix)
 
     def current_source_pans(self) -> dict[str, float]:
         """El panorama de cada archivo de la mezcla de hoy (de -1 a 1; lo usan Optimizar y la exportación de video)."""
@@ -396,7 +445,7 @@ class MixControlMixin:
         return self._meter_gains()
 
     def _meter_gains(self) -> dict[str, float]:
-        return meter_gains(self._mix_state, self._stem_names, self._curated_mix)
+        return meter_gains(self._mix_state, self._gain_names(), self._curated_mix)
 
     def _listening_shares(self) -> tuple[float, float]:
         """Cuánto suenan las pistas grabadas y el audio MIDI de las partes en el mezclador."""
@@ -410,29 +459,29 @@ class MixControlMixin:
         state = self._mix_state if state is None else state
         recorded_share, midi_share = self._listening_shares()
         gains = {name: gain * recorded_share
-                 for name, gain in source_gains(state, self._stem_names, self._curated_mix).items()}
-        for track, gain in part_gains(state, self._stem_names, self._sent_part_renders, self._curated_mix).items():
+                 for name, gain in source_gains(state, self._gain_names(), self._curated_mix).items()}
+        for track, gain in part_gains(state, self._gain_names(), self._sent_part_renders, self._curated_mix).items():
             gains[part_term(track)] = gain * midi_share
         # Yo toco en una línea que no es limpia: las hermanas suenan en MIDI en lugar de la grabación de la sección.
-        for track, gain in line_fallback_gains(state, self._stem_names, self._curated_mix).items():
+        for track, gain in line_fallback_gains(state, self._gain_names(), self._curated_mix).items():
             if track in self._sent_part_renders:
                 gains[part_term(track)] = gains.get(part_term(track), 0.0) + gain * recorded_share
         return gains
 
     def needs_line_fallback(self) -> bool:
         """Yo toco eligió una línea que no es limpia: las hermanas necesitan su audio MIDI."""
-        return bool(line_fallback_gains(self._mix_state, self._stem_names, self._curated_mix))
+        return bool(line_fallback_gains(self._mix_state, self._gain_names(), self._curated_mix))
 
     def _mixer_meter_gains(self, state: MixState | None = None) -> dict[str, float]:
         state = self._mix_state if state is None else state
         recorded_share = self._listening_shares()[0]
         return {name: gain * recorded_share
-                for name, gain in meter_gains(state, self._stem_names, self._curated_mix).items()}
+                for name, gain in meter_gains(state, self._gain_names(), self._curated_mix).items()}
 
     def _mixer_pans(self, state: MixState | None = None) -> dict[str, float]:
         state = self._mix_state if state is None else state
-        pans = source_pans(state, self._stem_names, self._curated_mix)
-        for track, pan in part_pans(state, self._stem_names, self._sent_part_renders, self._curated_mix).items():
+        pans = source_pans(state, self._gain_names(), self._curated_mix)
+        for track, pan in part_pans(state, self._gain_names(), self._sent_part_renders, self._curated_mix).items():
             pans[part_term(track)] = pan
         return pans
 

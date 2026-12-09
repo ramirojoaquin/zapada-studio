@@ -39,6 +39,7 @@ from zapada.app.player.track_mixer import TrackMixer
 from zapada.app.tasks.jobs import JobQueue
 from zapada.audio.click import ClickGrid, ClickSettings
 from zapada.audio.mix_state import NO_CURATION, MixHistory, MixState
+from zapada.audio.takes import Take
 from zapada.separation.curated_tracks import CuratedTracks
 from zapada.works.work import WorkPaths
 
@@ -162,6 +163,9 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         # Audio MIDI de cada parte (zapada.audio.part_audio): el que hay y el que ya tiene el proceso del mezclador.
         self._part_renders: dict[str, Path] = {}
         self._sent_part_renders: dict[str, Path] = {}
+        # Tomas grabadas sobre la obra (zapada.audio.takes): las de takes.json y su archivo por nombre en el mezclador.
+        self._takes: list[Take] = []
+        self._take_files: dict[str, Path] = {}
         self._mix_restarts: list[float] = []
         self.is_mix_sounding = False
         self._click_settings = ClickSettings()

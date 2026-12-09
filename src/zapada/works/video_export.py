@@ -42,6 +42,7 @@ from zapada.app.work.view_state import (
 from zapada.audio.mix_pipeline import MixPipeline, mix_speed
 from zapada.audio.mix_proxy import mix_source_paths, parse_gain, write_mix_range
 from zapada.audio.mix_state import NO_CURATION, is_original_mix, load_mix_state, source_gains, source_pans
+from zapada.audio.takes import read_takes, take_sources
 from zapada.audio.track_mix import open_sources
 from zapada.errors import CodedError, ErrorInfo, tail_lines
 from zapada.progress import PlannedStep, ProgressReporter
@@ -384,13 +385,15 @@ def saved_mix(paths: WorkPaths, stem_names: tuple[str, ...]) -> tuple[dict[str, 
     curated = read_curated_tracks(paths.curation_file) if OTHERS_STEM in stem_names else None
     curated_mix = curated.mix() if curated is not None else NO_CURATION
     state = load_mix_state(paths)
-    present = {*stem_names, *curated_mix.parents}
+    take_terms = tuple(take_sources(paths, read_takes(paths)))
+    names = (*stem_names, *take_terms)
+    present = {*names, *curated_mix.parents}
     state.tracks = {name: settings for name, settings in state.tracks.items() if name in present}
     if state.your_part.track not in (None, *present):
         state.your_part.track = None
-    if is_original_mix(state, stem_names, curated_mix):
+    if not take_terms and is_original_mix(state, stem_names, curated_mix):
         return None
-    return source_gains(state, stem_names, curated_mix), source_pans(state, stem_names, curated_mix)
+    return source_gains(state, names, curated_mix), source_pans(state, names, curated_mix)
 
 
 def plan_audio(request: ExportRequest, paths: WorkPaths) -> AudioPlan:
@@ -411,7 +414,9 @@ def plan_audio(request: ExportRequest, paths: WorkPaths) -> AudioPlan:
         curated = read_curated_tracks(paths.curation_file) if OTHERS_STEM in stem_names else None
         source_paths = mix_source_paths(paths, manifest, curated)
         sample_rate = manifest.sample_rate
+        # Las tomas no alargan el video: la duración es la de las pistas de la obra.
         total_frames = max((soundfile.info(path).frames for path in source_paths.values()), default=0)
+        source_paths.update({term: str(path) for term, path in take_sources(paths, read_takes(paths)).items()})
     else:
         if not paths.audio_file.is_file():
             raise CodedError("export-no-audio")

@@ -80,6 +80,8 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
           (), "ph.microphone", True),
     _spec("toggle_my_voice", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "My voice (microphone pitch over the bars): on or off"),
           (), "ph.microphone", True),
+    _spec("toggle_take_recording", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Record myself playing along: on or off"),
+          (), "ph.record", True),
     _spec("toggle_fingering", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Piano fingering: on or off"), (),
           "ph.hand-pointing", True),
     _spec("toggle_click", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Metronome click: on or off"), ("Shift+K",), "ph.music-notes"),

@@ -14,6 +14,7 @@ from zapada.app.dialogs.export_dialog import ExportDialog
 from zapada.app.library.import_quality import read_quality
 from zapada.app.mixer.mix_view import MixPlayer, MixSection
 from zapada.app.mixer.multitrack_section import MultitrackSection
+from zapada.app.mixer.takes_strip import TakesStrip
 from zapada.app.player.clock import PlaybackClock
 from zapada.app.player.controller import DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, PlayerController
 from zapada.app.player.listening import ListeningMode
@@ -53,6 +54,7 @@ from zapada.app.work.score_actions import ScoreActions
 from zapada.app.work.sidebar import Sidebar
 from zapada.app.work.stage import PIANO_PARTS, STAGE_PARTS, Stage
 from zapada.app.work.stage_slots import StageSlots
+from zapada.app.work.takes_session import TakesSession
 from zapada.app.work.video_frame import KEYBOARD_MODES
 from zapada.app.work.view_state import (
     DEFAULT_PARTS_VISIBLE,
@@ -216,6 +218,12 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.actions_panel = WorkActionsPanel()
         # El reproductor de la mezcla es el de la obra; las pruebas de la interfaz pasan un doble por mix_player_factory.
         self.mix = MixSection(self.controller if mix_player_factory is None else mix_player_factory(self), self)
+        # Grabarse tocando (COMP-04): sin entrada de audio no hay tomas ni tira.
+        self.takes_strip = TakesStrip()
+        self.takes = None if audio_input is None else TakesSession(
+            self.controller, audio_input, lambda: self.settings.input_latency_ms, self)
+        if self.takes is not None:
+            self.mix.panel.add_footer(self.takes_strip)
         self.stage_slots = StageSlots(self.stage, queue, self._play_along_track, self.work_title, self)
         self.note_choices = NoteChoiceController(
             self.stage.note_choice_options, self.stage_slots.part_of, self.stage.shown_viewers, queue,
@@ -460,6 +468,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.mix.transcribe_requested.connect(self.stage_slots.transcribe)
         self.mix.score_requested.connect(lambda: self.show_part("score"))
         self.mix.message_posted.connect(self.message_posted)
+        self._connect_takes()
         self.mix.state_changed.connect(self.state_changed)
         self.mix.state_changed.connect(self._on_my_part_maybe_changed)
         self.mix.curation_changed.connect(self._on_curation_changed)
@@ -513,6 +522,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
             "toggle_key_lights": self.wait_panel.toggle_lights,
             "toggle_wait_microphone": self.wait_panel.toggle_microphone,
             "toggle_my_voice": self.stage.voice_options.my_voice_button.toggle,
+            "toggle_take_recording": self.toggle_take_recording,
             "toggle_spectrogram": self.spectrogram_check.toggle,
             "zoom_in": lambda: self.zoom(1),
             "zoom_out": lambda: self.zoom(-1),
@@ -685,6 +695,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
             "toggle_key_lights": self.wait_session.is_lighting,
             "toggle_wait_microphone": self.wait_session.input_source != INPUT_MIDI,
             "toggle_my_voice": self.song_viewers.is_my_voice_on(),
+            "toggle_take_recording": self.takes is not None and self.takes.is_recording(),
             "toggle_spectrogram": self.spectrogram_check.isChecked(),
             **{f"notes_mode_{name}": self.is_notes_mode_on(mode) for name, mode in NOTES_MODE_ACTIONS.items()},
         }
@@ -696,6 +707,35 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         if action_id in states:
             return states[action_id]
         return self.mix.checked_state(action_id)
+
+    def _connect_takes(self) -> None:
+        """La tira de tomas y su sesión: la tira pide, la sesión graba y el reproductor mezcla."""
+        if self.takes is None:
+            return
+        strip, takes, controller = self.takes_strip, self.takes, self.controller
+        strip.record_requested.connect(takes.toggle_recording)
+        strip.mute_requested.connect(controller.set_track_muted)
+        strip.solo_requested.connect(controller.set_track_solo)
+        strip.volume_requested.connect(lambda term, percent: controller.set_track_gain(term, percent / 100))
+        strip.rename_requested.connect(takes.rename)
+        strip.delete_requested.connect(takes.delete)
+        takes.takes_changed.connect(lambda: strip.set_takes(takes.takes()))
+        takes.recording_changed.connect(strip.set_recording)
+        takes.recording_changed.connect(lambda _is_recording: self.state_changed.emit())
+        takes.error_occurred.connect(self.message_posted)
+        controller.mix_state_changed.connect(strip.apply_state)
+        self.mix.availability_changed.connect(strip.set_can_record)
+
+    def _open_takes(self, paths: WorkPaths) -> None:
+        if self.takes is None:
+            return
+        self.takes.open_work(paths)
+        self.takes_strip.set_can_record(self.mix.is_available())
+        self.takes_strip.set_takes(self.takes.takes())
+
+    def toggle_take_recording(self) -> None:
+        if self.takes is not None:
+            self.takes.toggle_recording()
 
     def _is_piano_part_on_stage(self, part: str) -> bool:
         return PIANO_VIEWER in self.stage.shown_viewers() and self.stage.visible_parts[part]
@@ -760,6 +800,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self._on_markers_changed()
         self._refresh_score_sources()
         self.mix.open_work(paths, library.work_id_of(paths.root), *self._mix_work_parts())
+        self._open_takes(paths)
         self.multitrack.open_work(paths)
         self.open_part_track = self.view_settings.open_part_track
         self._update_measures()
@@ -947,6 +988,8 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.controller.pause()
         self.practice_journal.close()
         self.part_renderer.cancel()
+        if self.takes is not None:
+            self.takes.close_work()
         self.mix.close_work()
         self.multitrack.close_work()
         self.note_choices.open_work(None)
