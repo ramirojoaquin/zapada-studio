@@ -28,6 +28,7 @@ STAGE_LABELS = {
     "transcribe-tracks": QT_TRANSLATE_NOOP("Pipeline", "Transcribe the notes"),
     "export-video": QT_TRANSLATE_NOOP("Pipeline", "Export video"),
     "export-audio": QT_TRANSLATE_NOOP("Pipeline", "Export audio"),
+    "clean-audio": QT_TRANSLATE_NOOP("Pipeline", "Clean the audio"),
 }
 
 # Nombre corto de lo que hace un trabajo en curso, en gerundio, para el indicador de la barra superior.
@@ -48,6 +49,7 @@ ACTIVE_STAGE_LABELS = {
     "transcribe-tracks": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing the notes"),
     "export-video": QT_TRANSLATE_NOOP("ActiveJobs", "Exporting the video"),
     "export-audio": QT_TRANSLATE_NOOP("ActiveJobs", "Exporting the audio"),
+    "clean-audio": QT_TRANSLATE_NOOP("ActiveJobs", "Cleaning the audio"),
 }
 
 STEP_LABELS = {

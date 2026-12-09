@@ -79,6 +79,7 @@ CREDITS: tuple[Credit, ...] = (
     _app("mpv (libmpv)", "https://mpv.io", "GPL-2.0-or-later / LGPL-2.1-or-later", "libmpv"),
     _app("python-mpv", "https://github.com/jaseg/python-mpv", "GPL-2.0-or-later OR LGPL-2.1-or-later", "mpv"),
     _app("Rubber Band Library", "https://breakfastquay.com/rubberband/", "GPL-2.0-or-later", "rubberband"),
+    _app("noisereduce", "https://github.com/timsainb/noisereduce", "MIT", "noisereduce"),
     _app("FFmpeg", "https://ffmpeg.org", "LGPL-2.1-or-later / GPL-2.0-or-later", "ffmpeg"),
     _app("yt-dlp", "https://github.com/yt-dlp/yt-dlp", "Unlicense", "yt-dlp"),
     _app("NumPy", "https://numpy.org", "BSD-3-Clause", "numpy"),

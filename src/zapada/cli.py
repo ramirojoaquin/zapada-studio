@@ -110,6 +110,10 @@ COMMANDS: dict[str, Command] = {
         "export-audio <carpeta-obra> --output-dir <carpeta> --name <nombre> [--format wav|flac|mp3] [--mix] "
         "[--track <pista> ...]", "Audio de la mezcla actual y de pistas separadas en WAV 24 bits, FLAC o MP3 "
         "(docs/formats.md)", "zapada.works.audio_export"),
+    "clean-audio": module_command(
+        "clean-audio <carpeta-obra> [--no-hum] [--no-noise] [--no-clicks] [--mains 50|60] [--amount 0-1]",
+        "Limpia el audio original sin IA (zumbido de red, ruido y clics) en un archivo aparte (docs/formats.md)",
+        "zapada.works.clean_audio"),
     "render-parts": module_command("render-parts <carpeta-obra> [--part <pista>]",
                                    "Audio MIDI de cada parte con el sonido de su instrumento (caché en midi/renders)",
                                    "zapada.audio.part_audio"),
