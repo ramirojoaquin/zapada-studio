@@ -15,7 +15,7 @@ from mix_work import make_mix_work
 from PySide6.QtCore import QBuffer, QIODevice, QPoint, QSettings, Qt, QTimer
 from PySide6.QtGui import QImage
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QDialogButtonBox, QMessageBox
+from PySide6.QtWidgets import QApplication, QDialogButtonBox, QMessageBox, QToolButton
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
@@ -212,7 +212,7 @@ def test_pick_three_of_five_cancel_one_and_open_another_work_while_it_processes(
     assert strip.isVisible()
     waiting_names = [request.name for request in batch.waiting]
 
-    click(strip.findChild(type(strip.cancel_all_button), "CancelWaitingImport0"))
+    click(strip.findChild(QToolButton, "CancelWaitingImport0"))
     assert [request.name for request in batch.waiting] == [waiting_names[1]]
 
     other = make_mix_work(tmp_path / "other").root

@@ -215,7 +215,7 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
     _spec("clear_selection", HANDS, QT_TRANSLATE_NOOP("Shortcuts", "Clear the note selection"), (), "ph.x"),
     _spec("reload_sources", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Reload note sources"), ("F5",), "ph.arrows-clockwise"),
     _spec("show_library", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Back to the library"), ("Ctrl+B",), "ph.arrow-left"),
-    _spec("new_from_url", WORK, QT_TRANSLATE_NOOP("Shortcuts", "New work from URL"), ("Ctrl+N",), "ph.link"),
+    _spec("new_from_url", WORK, QT_TRANSLATE_NOOP("Shortcuts", "New work"), ("Ctrl+N",), "ph.plus"),
     _spec("open_local", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Open local file"), ("Ctrl+O",), "ph.folder-open"),
     _spec("search_youtube", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Search YouTube to import"), (), "ph.magnifying-glass"),
     _spec("cancel_import_queue", WORK, QT_TRANSLATE_NOOP("Shortcuts", "Cancel the import queue"), (), "ph.x-circle"),
