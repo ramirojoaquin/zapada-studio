@@ -69,7 +69,7 @@ def test_iluminar_teclas_con_clic_clic_derecho_y_paleta(qtbot, window, tmp_path)
     work_view.midi._backend_factory = lambda: backend
     work_view.midi.configure(AUTO_PORT, "Salida:Salida")
     session = work_view.wait_session
-    button = work_view.wait_panel.lights_button
+    button = work_view.wait_panel.lights_panel.switch_row.switch
     assert not button.isChecked() and not session.is_lighting
     assert backend.sent == []
 
@@ -91,11 +91,11 @@ def test_sin_salida_elegida_el_boton_prende_pero_no_sale_nada(qtbot, window, tmp
     backend = FakeBackend([], [OUTPUT_PORT])
     work_view.midi._backend_factory = lambda: backend
     work_view.midi.configure(AUTO_PORT, "")
-    button = work_view.wait_panel.lights_button
+    button = work_view.wait_panel.lights_panel.switch_row.switch
     QTest.mouseClick(button, LEFT_BUTTON)
     work_view.wait_session.on_tick()
     assert backend.sent == []
-    assert "No MIDI output chosen" in work_view.wait_panel.lights_status.text()
+    assert "No MIDI output chosen" in work_view.wait_panel.lights_panel.status_label.text()
     button.setChecked(False)
 
 

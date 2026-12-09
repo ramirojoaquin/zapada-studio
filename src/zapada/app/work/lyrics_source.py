@@ -53,25 +53,20 @@ class LyricsSourceSection(QWidget):
             lambda: translate("LyricsSource", "Open .lrc file..."),
             lambda: translate("LyricsSource", "Uses the lyrics of a .lrc (or text) file and times them against the "
                                               "voice"))
-        self.whisper_button = self._button(
-            lambda: translate("LyricsSource", "Back to Whisper lyrics"),
-            lambda: translate("LyricsSource", "Transcribes the lyrics from the voice again, replacing the current "
-                                              "ones"))
-        self.edit_button = self._button(
-            lambda: translate("LyricsSource", "Edit lyrics..."),
-            lambda: translate("LyricsSource", "Corrects the text, drags the times, realigns a verse, merges and "
-                                              "splits verses"))
+        # Los tooltips de estos 2 botones los arma `show_source`: cuando están apagados dicen por qué.
+        self.whisper_button = self._button(lambda: translate("LyricsSource", "Back to Whisper lyrics"), "")
+        self.edit_button = self._button(lambda: translate("LyricsSource", "Edit lyrics..."), "")
         self.credit = QLabel()
         self.credit.setObjectName("Caption")
         self.credit.setWordWrap(True)
         bind_text(self.credit, lambda: translate("LyricsSource", "Lyrics from {service}").format(service=LRCLIB_CREDIT))
         self.credit.hide()
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, theme.SPACE_4, 0, 0)
-        layout.setSpacing(theme.SPACE_2)
+        self._layout = QVBoxLayout(self)
+        self._layout.setContentsMargins(0, theme.SPACE_4, 0, 0)
+        self._layout.setSpacing(theme.SPACE_2)
         for widget in (self.title, self.status, self.search_button, self.paste_button, self.file_button,
                        self.whisper_button, self.edit_button, self.credit):
-            layout.addWidget(widget)
+            self._layout.addWidget(widget)
         self.search_button.clicked.connect(self.search_requested)
         self.paste_button.clicked.connect(self.paste_requested)
         self.file_button.clicked.connect(self.file_requested)
@@ -102,5 +97,23 @@ class LyricsSourceSection(QWidget):
                                                          "corrections")
         self.status.setText(text)
         self.credit.setVisible(source == SOURCE_LRCLIB)
+        # Con letra, corregirla es lo que más se hace: va primero, debajo del estado.
+        self._layout.removeWidget(self.edit_button)
+        self._layout.insertWidget(self._layout.indexOf(self.status) + 1 if has_lyrics
+                                  else self._layout.indexOf(self.credit), self.edit_button)
         self.edit_button.setEnabled(has_lyrics)
-        self.whisper_button.setEnabled(source != SOURCE_WHISPER or is_edited)
+        self.edit_button.setToolTip(
+            translate("LyricsSource", "Corrects the text, drags the times, realigns a verse, merges and splits "
+                                      "verses") if has_lyrics
+            else translate("LyricsSource", "Bring or transcribe the lyrics first"))
+        is_whisper_available = has_lyrics and (source != SOURCE_WHISPER or is_edited)
+        if is_whisper_available:
+            whisper_tooltip = translate("LyricsSource", "Transcribes the lyrics from the voice again, replacing the "
+                                                        "current ones")
+        elif not has_lyrics:
+            whisper_tooltip = translate("LyricsSource", "There are no lyrics yet: transcribe them from the voice "
+                                                        "with the Lyrics step")
+        else:
+            whisper_tooltip = translate("LyricsSource", "The lyrics already are the ones Whisper transcribed")
+        self.whisper_button.setEnabled(is_whisper_available)
+        self.whisper_button.setToolTip(whisper_tooltip)
