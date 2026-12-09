@@ -105,6 +105,16 @@ class WorkPaths:
         return self.transcription_dir / "analysis"
 
     @property
+    def chords_file(self) -> Path:
+        """Acordes leídos del audio con Chordino (docs/formats.md)."""
+        return self.analysis_dir / "chords.json"
+
+    @property
+    def structure_file(self) -> Path:
+        """Secciones de la canción (intro, estrofa, estribillo...), con las ediciones de la persona (docs/formats.md)."""
+        return self.analysis_dir / "structure.json"
+
+    @property
     def stems_dir(self) -> Path:
         return self.transcription_dir / "stems"
 

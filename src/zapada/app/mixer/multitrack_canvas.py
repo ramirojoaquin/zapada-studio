@@ -27,14 +27,17 @@ from PySide6.QtGui import QColor, QFont, QFontMetricsF, QMouseEvent, QWheelEvent
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.mixer.multitrack_lanes import LaneContent, LanePaintingMixin
+from zapada.app.mixer.section_names import section_text
 from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, premultiplied
+from zapada.structure.document import Section
 from zapada.works.multitrack import ChordSpan, TimeView, snap_to_measure
 
 # Regla: compases arriba y acordes debajo; con una parte abierta, solo los compases en una regla fina.
 RULER_BARS_HEIGHT = 22
 RULER_CHORDS_HEIGHT = 24
+RULER_SECTIONS_HEIGHT = 22
 STRIP_RULER_HEIGHT = 20
 STRIP_LANE_HEIGHT = 15
 # Alto de los carriles (el control "Alto de carriles"): al abrir se reparten el alto disponible dentro de este rango.
@@ -64,6 +67,9 @@ HANDLE_TEXT = QColor("#1c1405")
 CHORD_CELL = QColor(255, 255, 255, 11)
 CHORD_CELL_ODD = QColor(255, 255, 255, 6)
 CHORD_CELL_CURRENT = QColor(245, 165, 36, 31)
+# Las secciones que suenan igual (misma letra de grupo) comparten color; se reparten estos por orden de aparición.
+SECTION_COLORS = (QColor(96, 165, 250, 52), QColor(52, 211, 153, 52), QColor(244, 114, 182, 52),
+                  QColor(167, 139, 250, 52), QColor(251, 191, 36, 52), QColor(248, 113, 113, 52))
 
 
 @dataclass
@@ -74,6 +80,12 @@ class _LoopDrag:
     loop_start: float
     loop_end: float
     is_moved: bool = False
+
+
+@dataclass
+class _BoundaryDrag:
+    index: int
+    seconds: float
 
 
 @dataclass
@@ -103,6 +115,8 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
     transcribe_requested = Signal(str)
     selection_changed = Signal(str)
     view_changed = Signal()
+    section_rename_requested = Signal(int)  # índice de la sección
+    section_boundary_moved = Signal(int, float)  # índice del límite (entre la sección i y la i + 1) y su tiempo nuevo
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -114,6 +128,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         self.measure_times = np.zeros(0)
         self.measure_numbers = np.zeros(0, dtype=np.int32)
         self.chords: list[ChordSpan] = []
+        self.sections: list[Section] = []
         self.loop: tuple[float, float] | None = None
         self.audible_tracks: set[str] = set()
         self.mine_track = ""
@@ -127,6 +142,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         self.is_following = True
         self._loop_drag: _LoopDrag | None = None
         self._pan_drag: _PanDrag | None = None
+        self._boundary_drag: _BoundaryDrag | None = None
         self._buttons: list[tuple[QRectF, str]] = []
         self._texts: list[_PendingText] = []
         self._small = TextAtlas(theme.ui_font(10), "multitrack.small")
@@ -144,7 +160,16 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
     def ruler_height(self) -> int:
         if self.is_strip:
             return STRIP_RULER_HEIGHT
-        return RULER_BARS_HEIGHT + (RULER_CHORDS_HEIGHT if self.chords else 0)
+        return RULER_BARS_HEIGHT + self.chords_row_height() + self.sections_row_height()
+
+    def chords_row_height(self) -> int:
+        return 0 if self.is_strip or not self.chords else RULER_CHORDS_HEIGHT
+
+    def sections_row_height(self) -> int:
+        return 0 if self.is_strip or not self.sections else RULER_SECTIONS_HEIGHT
+
+    def sections_top(self) -> float:
+        return float(RULER_BARS_HEIGHT + self.chords_row_height())
 
     def row_height(self) -> int:
         return STRIP_LANE_HEIGHT if self.is_strip else self.lane_height
@@ -341,7 +366,37 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
             batch.add_rect(0.0, chords.y(), width, chords.height(), theme.BACKGROUND)
             self._add_chord_names(self.chords, chords, now, self._chord, has_cells=True, batch=batch)
             batch.add_rect(0.0, chords.y(), width, 1.0, theme.BORDER)
+        if self.sections and not self.is_strip:
+            self._add_sections(batch, QRectF(0.0, self.sections_top(), width, float(RULER_SECTIONS_HEIGHT)))
         batch.add_rect(0.0, self.ruler_height() - 1.0, width, 1.0, theme.BORDER)
+
+    def _add_sections(self, batch: QuadBatch, rect: QRectF) -> None:
+        """La fila de secciones: una celda por sección (el color es el de su grupo) con su nombre; el límite que se
+        arrastra va donde está el puntero."""
+        batch.add_rect(0.0, rect.y(), rect.width(), rect.height(), theme.BACKGROUND)
+        baseline = self._centered_baseline(self._small_bold, rect.y() + rect.height() / 2 + 0.5)
+        groups = list(dict.fromkeys(section.group for section in self.sections))
+        starts, ends = self._section_edges()
+        for section, start, end in zip(self.sections, starts, ends, strict=True):
+            x0, x1 = self.x_of(start), self.x_of(end)
+            if x1 < rect.x() or x0 > rect.right():
+                continue
+            left, right = max(rect.x(), x0), min(rect.right(), x1)
+            color = SECTION_COLORS[groups.index(section.group) % len(SECTION_COLORS)]
+            batch.add_rect(left + 1.0, rect.y() + 2.0, right - left - 2.0, rect.height() - 4.0, color)
+            label = section_text(section)
+            if right - left > self._text_width(self._small_bold, label) + 8.0:
+                self._text(self._small_bold, label, left + 5.0, baseline, theme.TEXT)
+        batch.add_rect(0.0, rect.y(), rect.width(), 1.0, theme.BORDER)
+
+    def _section_edges(self) -> tuple[list[float], list[float]]:
+        """Inicio y fin de cada sección; con un límite arrastrándose, ese límite va donde está el puntero."""
+        starts = [section.start for section in self.sections]
+        ends = [section.end for section in self.sections]
+        if self._boundary_drag is not None:
+            index = self._boundary_drag.index
+            ends[index] = starts[index + 1] = self._boundary_drag.seconds
+        return starts, ends
 
     def _add_bars(self, batch: QuadBatch, rect: QRectF) -> None:
         start, end = self._visible_window(margin=2.0)
@@ -408,6 +463,19 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
     def _is_in_chord_row(self, y: float) -> bool:
         return not self.is_strip and bool(self.chords) and RULER_BARS_HEIGHT <= y < self.ruler_height()
 
+    def _is_in_sections_row(self, y: float) -> bool:
+        return self.sections_row_height() > 0 and self.sections_top() <= y < self.ruler_height()
+
+    def section_index_at(self, time: float) -> int:
+        return next((index for index, section in enumerate(self.sections) if section.start <= time < section.end), -1)
+
+    def boundary_index_at(self, x: float) -> int:
+        """El límite entre 2 secciones a menos de HANDLE_GRAB píxeles de `x`; -1 si no hay."""
+        for index, section in enumerate(self.sections[:-1]):
+            if abs(self.x_of(section.end) - x) < HANDLE_GRAB:
+                return index
+        return -1
+
     def _loop_part_at(self, x: float) -> str:
         if self.loop is None:
             return ""
@@ -438,6 +506,15 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
             return
         if point.y() < self.ruler_height():
             time = self.time_at(point.x())
+            if self._is_in_sections_row(point.y()):
+                boundary = self.boundary_index_at(point.x())
+                if boundary >= 0:
+                    self._boundary_drag = _BoundaryDrag(boundary, self.sections[boundary].end)
+                    return
+                section = self.section_index_at(time)
+                if section >= 0:
+                    self.loop_requested.emit(self.sections[section].start, self.sections[section].end)
+                return
             if self._is_in_chord_row(point.y()):
                 chord = next((chord for chord in self.chords if chord.start <= time < chord.end), None)
                 self.seek_requested.emit(chord.start if chord is not None else time)
@@ -450,6 +527,10 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
         point = event.position()
+        if self._boundary_drag is not None:
+            self._boundary_drag.seconds = self._snapped(self.time_at(point.x()), event.modifiers())
+            self.update()
+            return
         if self._loop_drag is not None:
             self._drag_loop(self._loop_drag, point.x(), event.modifiers())
             return
@@ -472,6 +553,9 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
             return Qt.CursorShape.PointingHandCursor
         if point.y() >= self.ruler_height():
             return Qt.CursorShape.PointingHandCursor if self.is_strip else Qt.CursorShape.ArrowCursor
+        if self._is_in_sections_row(point.y()):
+            return (Qt.CursorShape.SizeHorCursor if self.boundary_index_at(point.x()) >= 0
+                    else Qt.CursorShape.PointingHandCursor)
         if self._is_in_chord_row(point.y()):
             return Qt.CursorShape.PointingHandCursor
         part = self._loop_part_at(point.x())
@@ -504,6 +588,11 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
             super().mouseReleaseEvent(event)
             return
         point = event.position()
+        boundary_drag, self._boundary_drag = self._boundary_drag, None
+        if boundary_drag is not None:
+            self.section_boundary_moved.emit(boundary_drag.index, boundary_drag.seconds)
+            self.update()
+            return
         loop_drag, self._loop_drag = self._loop_drag, None
         if loop_drag is not None:
             self._drag_loop(loop_drag, point.x(), event.modifiers())
@@ -535,6 +624,11 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
             return
         point = event.position()
         if self.button_at(point):
+            return
+        if self._is_in_sections_row(point.y()):
+            section = self.section_index_at(self.time_at(point.x()))
+            if section >= 0:
+                self.section_rename_requested.emit(section)
             return
         position = self.lane_at(point.y())
         if position >= 0:

@@ -440,3 +440,245 @@ def _read_interval(sounding: list[int], key: Key | None) -> ChordReading:
     name = INTERVAL_NAMES[(other.midi - bass.midi) % 12]
     return ChordReading(f"{bass.pitch_class_name()} {other.pitch_class_name()}", "interval", None, bass, -1, (),
                         spelled, name, ("",) * len(spelled))
+
+
+# --- Acordes como símbolo: grados romanos, simplificados y cejilla sugerida (COMP-12) ---------------------------
+
+@dataclass(frozen=True)
+class ChordParts:
+    """Un símbolo de acorde (`Am7`, `C/E`, `F#m7b5`) partido en su raíz, su sufijo y su bajo, con su calidad (las
+    mismas de `ChordReading.quality`)."""
+
+    root: int
+    suffix: str
+    bass: int | None
+    quality: str
+
+
+def _name_length(text: str) -> int:
+    """Largo del nombre de nota (letra y alteraciones) con que empieza `text`."""
+    length = 1
+    while length < len(text) and text[length] in "#b":
+        length += 1
+    return length
+
+
+def _pitch_class_of_name(name: str) -> int:
+    return (NATURAL_PITCH_CLASS[name[0]] + name[1:].count("#") - name[1:].count("b")) % 12
+
+
+def _suffix_quality(suffix: str) -> str:
+    if suffix.startswith("dim"):
+        return "diminished"
+    if suffix.startswith("m7b5"):
+        return "half-diminished"
+    if suffix.startswith("m") and not suffix.startswith("maj"):
+        return "minor"
+    if suffix.startswith("aug") or "#5" in suffix:
+        return "augmented"
+    if suffix.startswith("sus"):
+        return "suspended"
+    if suffix == "(no3)":
+        return "power"
+    if suffix[:1].isdigit() and suffix[0] != "6":
+        return "dominant"
+    return "major"
+
+
+def parse_chord_symbol(symbol: str) -> ChordParts | None:
+    """Parte un símbolo como los que arma `read_chord`; None si no empieza con una nota."""
+    if not symbol or symbol[0] not in LETTERS:
+        return None
+    root_length = _name_length(symbol)
+    rest = symbol[root_length:]
+    bass: int | None = None
+    slash = rest.rfind("/")
+    if slash >= 0 and rest[slash + 1:slash + 2] in tuple(LETTERS) and _name_length(rest[slash + 1:]) == len(rest) - slash - 1:
+        bass = _pitch_class_of_name(rest[slash + 1:])
+        rest = rest[:slash]
+    return ChordParts(_pitch_class_of_name(symbol[:root_length]), rest, bass, _suffix_quality(rest))
+
+
+def spell_root(pitch_class: int, key: Key | None) -> str:
+    letter, alter = preferred_spelling(pitch_class % 12, key)
+    return f"{letter}{format_accidental(alter)}"
+
+
+def simplified_symbol(symbol: str, key: Key | None = None) -> str:
+    """El acorde reducido a tríada mayor o menor, sin bajo: Cmaj7 y G7 pasan a C y G; Am7, Bdim y Bm7b5 a Am y Bm."""
+    parts = parse_chord_symbol(symbol)
+    if parts is None:
+        return symbol
+    is_minor = parts.quality in ("minor", "diminished", "half-diminished")
+    return spell_root(parts.root, key) + ("m" if is_minor else "")
+
+
+def transpose_symbol(symbol: str, semitones: int, key: Key | None = None) -> str:
+    """El mismo acorde `semitones` más arriba (negativo, más abajo); la ortografía sigue a `key`, la de llegada."""
+    parts = parse_chord_symbol(symbol)
+    if parts is None:
+        return symbol
+    text = spell_root(parts.root + semitones, key) + parts.suffix
+    return text if parts.bass is None else f"{text}/{spell_root(parts.bass + semitones, key)}"
+
+
+ROMAN_NUMERALS = ("I", "II", "III", "IV", "V", "VI", "VII")
+# Distancia en semitonos desde la tónica -> (grado de 0 a 6, alteración). En mayor la referencia es la escala mayor;
+# en menor, la menor natural, y la sensible (11) se escribe sin alteración: "vii°" y no "#vii°".
+MAJOR_DEGREES = ((0, 0), (1, -1), (1, 0), (2, -1), (2, 0), (3, 0), (3, 1), (4, 0), (5, -1), (5, 0), (6, -1), (6, 0))
+MINOR_DEGREES = ((0, 0), (1, -1), (1, 0), (2, 0), (2, 1), (3, 0), (3, 1), (4, 0), (5, 0), (5, 1), (6, 0), (6, 0))
+MAJOR_SCALE = frozenset({0, 2, 4, 5, 7, 9, 11})
+MINOR_SCALE = frozenset({0, 2, 3, 5, 7, 8, 10})
+# Grados cuya tríada es mayor en la escala (en menor, con el V de la armónica): sobre los otros, un acorde mayor o
+# dominante es secundario.
+MAJOR_SCALE_MAJOR_DEGREES = frozenset({0, 5, 7})
+MINOR_SCALE_MAJOR_DEGREES = frozenset({3, 7, 8, 10})
+# En menor, el acorde mayor sobre la tónica (picarda) y sobre el IV (dórico) son préstamos, no dominantes secundarias.
+MINOR_BORROWED_MAJORS = frozenset({0, 5})
+# Cifrado del bajo según el acorde sea tríada o de séptima: primera, segunda y tercera inversión.
+TRIAD_FIGURES = ("6", "64")
+SEVENTH_FIGURES = ("65", "43", "42")
+# Sufijos que se cifran y el signo que dejan junto al numeral (el 7 lo reemplaza la cifra).
+FIGURED_SIGNS = {"": "", "m": "", "dim": "°", "aug": "+", "7": "", "m7": "", "m7b5": "ø", "dim7": "°"}
+SEVENTH_SUFFIXES = frozenset({"7", "m7", "m7b5", "dim7"})
+# Distancias del bajo a la raíz de cada inversión: tercera, quinta y séptima en el bajo.
+INVERSION_DISTANCES = ((3, 4), (6, 7, 8), (9, 10, 11))
+
+
+def _roman_name(offset: int, mode: str, is_lower: bool) -> str:
+    degree, alter = (MINOR_DEGREES if mode == "minor" else MAJOR_DEGREES)[offset % 12]
+    numeral = ROMAN_NUMERALS[degree]
+    return format_accidental(alter) + (numeral.lower() if is_lower else numeral)
+
+
+def _roman_suffix(parts: ChordParts) -> str:
+    """Lo que sigue al numeral: el sufijo del símbolo sin la `m` de menor, con ° (disminuido), ø (semidisminuido) y +."""
+    suffix = parts.suffix
+    if parts.quality == "diminished":
+        return "°" + suffix[3:]
+    if parts.quality == "half-diminished":
+        return "ø7" + suffix[4:]
+    if parts.quality == "augmented" and suffix.startswith("aug"):
+        return "+" + suffix[3:]
+    if parts.quality == "minor":
+        return suffix[1:]
+    return suffix
+
+
+def _secondary_target(parts: ChordParts, offset: int, mode: str) -> int | None:
+    """La distancia desde la tónica del grado al que `parts` es dominante (un grado de la escala que no es la
+    tónica), o None si no es una dominante secundaria."""
+    if parts.quality not in ("major", "dominant"):
+        return None
+    scale = MINOR_SCALE if mode == "minor" else MAJOR_SCALE
+    major_degrees = MINOR_SCALE_MAJOR_DEGREES if mode == "minor" else MAJOR_SCALE_MAJOR_DEGREES
+    target = (offset + 5) % 12
+    if target == 0 or target not in scale:
+        return None
+    if parts.quality == "dominant":
+        return None if offset == 7 else target
+    if offset not in scale or offset in major_degrees or (mode == "minor" and offset in MINOR_BORROWED_MAJORS):
+        return None
+    return target
+
+
+def _bass_figure(parts: ChordParts) -> str | None:
+    """La cifra de la inversión (6, 64, 65, 43, 42) de un acorde cuyo bajo es una de sus notas; None si el acorde
+    no se cifra (extensiones) o el bajo no es una nota suya."""
+    if parts.bass is None or parts.suffix not in FIGURED_SIGNS:
+        return None
+    distance = (parts.bass - parts.root) % 12
+    is_seventh = parts.suffix in SEVENTH_SUFFIXES
+    figures = SEVENTH_FIGURES if is_seventh else TRIAD_FIGURES
+    groups = INVERSION_DISTANCES[:len(figures)]
+    return next((figure for figure, group in zip(figures, groups, strict=True) if distance in group), None)
+
+
+def roman_degree(symbol: str, key: Key | None) -> str:
+    """El grado del acorde en la tonalidad: `ii`, `V7`, `bVII`, `vii°`, `V7/V`. Mayúscula para los mayores y los
+    dominantes, minúscula para los menores y disminuidos; un préstamo lleva su alteración y una dominante de otro
+    grado, su destino. Las inversiones se cifran (`V65`, `I64`); el bajo ajeno al acorde sigue después de una barra.
+    Sin tonalidad o sin símbolo legible devuelve el símbolo tal cual."""
+    parts = parse_chord_symbol(symbol)
+    if parts is None or key is None:
+        return symbol
+    mode = key.mode
+    tonic = key.tonic_pitch_class()
+    offset = (parts.root - tonic) % 12
+    major_degrees = MINOR_SCALE_MAJOR_DEGREES if mode == "minor" else MAJOR_SCALE_MAJOR_DEGREES
+    target = _secondary_target(parts, offset, mode)
+    if target is not None:
+        destination = _roman_name(target, mode, target not in major_degrees)
+        return f"V{_roman_suffix(parts)}/{destination}"
+    is_lower = parts.quality in ("minor", "diminished", "half-diminished")
+    numeral = _roman_name(offset, mode, is_lower)
+    figure = _bass_figure(parts)
+    if figure is not None:
+        return numeral + FIGURED_SIGNS[parts.suffix] + figure
+    text = numeral + _roman_suffix(parts)
+    if parts.bass is not None and parts.bass != parts.root:
+        text += "/" + _roman_name((parts.bass - tonic) % 12, mode, False)
+    return text
+
+
+@dataclass(frozen=True)
+class CapoSuggestion:
+    """La cejilla que deja más acordes en forma abierta: el traste, las formas que quedan (sin repetir, en orden de
+    aparición) y cuántos acordes salen abiertos de los que se contaron."""
+
+    fret: int
+    shapes: tuple[str, ...]
+    open_count: int
+    total_count: int
+
+
+# Formas abiertas de guitarra y ukelele por familia de acorde: raíces (C = 0) que se tocan sin cejilla.
+OPEN_SHAPES: dict[str, frozenset[int]] = {
+    "": frozenset({0, 2, 4, 7, 9}),
+    "m": frozenset({2, 4, 9}),
+    "7": frozenset({0, 2, 4, 7, 9, 11}),
+    "maj7": frozenset({0, 2, 5, 7, 9}),
+    "m7": frozenset({2, 4, 9}),
+    "sus2": frozenset({2, 9}),
+    "sus4": frozenset({2, 4, 9}),
+}
+MAX_CAPO_FRET = 7
+
+
+def is_open_shape(parts: ChordParts, capo: int) -> bool:
+    """Si el acorde, tocado con la cejilla en `capo`, sale en una forma abierta (la familia es el sufijo exacto: un
+    `G9` o un `Cadd9` no se cuentan)."""
+    return parts.suffix in OPEN_SHAPES and (parts.root - capo) % 12 in OPEN_SHAPES[parts.suffix]
+
+
+def suggest_capo(symbols: Sequence[str], key: Key | None = None,
+                 max_fret: int = MAX_CAPO_FRET) -> CapoSuggestion | None:
+    """El traste de cejilla (0 a `max_fret`) con más acordes de `symbols` en forma abierta; a igualdad, el más bajo.
+    Los símbolos se repiten tantas veces como suenan: lo que más suena pesa más. None si no hay un acorde legible."""
+    chords = [parts for symbol in symbols if (parts := parse_chord_symbol(symbol)) is not None]
+    if not chords:
+        return None
+    best_fret = max(range(max_fret + 1), key=lambda fret: (sum(is_open_shape(parts, fret) for parts in chords), -fret))
+    shape_key = None if key is None else find_key(f"{spell_root(key.tonic_pitch_class() - best_fret, None)} {key.mode}")
+    shapes: list[str] = []
+    for symbol in symbols:
+        shape = transpose_symbol(symbol, -best_fret, shape_key)
+        if shape not in shapes:
+            shapes.append(shape)
+    open_count = sum(is_open_shape(parts, best_fret) for parts in chords)
+    return CapoSuggestion(best_fret, tuple(shapes), open_count, len(chords))
+
+
+CHORD_STYLES = ("names", "degrees", "both")
+
+
+def chord_label(symbol: str, key: Key | None, style: str = "names", is_simplified: bool = False) -> str:
+    """El texto de un acorde en la línea de acordes: `style` es "names", "degrees" o "both" (`Am · vi`);
+    simplificado reduce primero el acorde a su tríada."""
+    text = simplified_symbol(symbol, key) if is_simplified else symbol
+    if style == "degrees":
+        return roman_degree(text, key)
+    if style == "both":
+        degree = roman_degree(text, key)
+        return text if degree == text else f"{text} · {degree}"
+    return text

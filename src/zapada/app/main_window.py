@@ -46,7 +46,7 @@ from zapada.app.tasks.error_messages import error_text, exception_text
 from zapada.app.tasks.job_indicator import JobIndicator
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.jobs_panel import JobsPanel
-from zapada.app.tasks.pipeline_runner import LYRICS_STAGE, PipelineRunner
+from zapada.app.tasks.pipeline_runner import LYRICS_STAGE, STRUCTURE_STAGE, PipelineRunner
 from zapada.app.tasks.task_progress import TaskProgressDialog
 from zapada.app.tasks.task_session import TaskRequest, TaskSession
 from zapada.app.ui import color_palettes, theme
@@ -63,6 +63,7 @@ from zapada.audio.audio_input import AudioInput, SoundDeviceBackend
 from zapada.errors import CodedError
 from zapada.lyrics.document import is_lyrics_edited
 from zapada.runtime import legacy_locations, locations, resource_budget
+from zapada.structure.document import is_structure_edited
 from zapada.works import library, pipeline
 from zapada.works.media import UrlKind, classify_url, work_kind
 from zapada.works.work import WorkPaths
@@ -436,6 +437,7 @@ class MainWindow(QMainWindow):
         is_work_shown = self.stack.currentWidget() is self.work_view
         commands = (self.work_view.mix.palette_commands() + self.work_view.lyrics_palette_commands()
                     + self.work_view.score_sync_palette_commands()
+                    + self.work_view.harmony_palette_commands()
                     if is_work_shown else [])
         palette = CommandPalette(self.actions_by_id, self, commands)
         palette.place_over(self)
@@ -694,7 +696,7 @@ class MainWindow(QMainWindow):
     def start_task(self, request: TaskRequest) -> TaskSession | None:
         """Encola lo que pide una acción (generar la partitura, rehacer un paso...) y abre su diálogo de progreso,
         el mismo que el de una importación. Si no hay nada que encolar no abre nada; si falla, lo dice."""
-        if not self._confirm_lyrics_replacement(request):
+        if not self._confirm_lyrics_replacement(request) or not self._confirm_structure_replacement(request):
             return None
         self._forget_finished_tasks(request.root)
         try:
@@ -715,6 +717,17 @@ class MainWindow(QMainWindow):
         if LYRICS_STAGE not in request.stages or not is_lyrics_edited(WorkPaths(request.root).lyrics_file):
             return True
         return self.ask_lyrics_replacement()
+
+    def _confirm_structure_replacement(self, request: TaskRequest) -> bool:
+        """Lo mismo para las secciones: si se corrigieron a mano (renombradas o con un límite movido) y la acción las
+        va a rehacer, pregunta."""
+        if STRUCTURE_STAGE not in request.stages or not is_structure_edited(WorkPaths(request.root).structure_file):
+            return True
+        return QMessageBox.question(
+            self, self.tr("Replace the corrected sections?"),
+            self.tr("You corrected the song sections by hand. Finding them again replaces them and the corrections "
+                    "are lost (a copy stays in the backups folder of the work). Continue?")
+        ) == QMessageBox.StandardButton.Yes
 
     def ask_lyrics_replacement(self) -> bool:
         return QMessageBox.question(

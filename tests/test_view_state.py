@@ -364,3 +364,21 @@ def test_un_modo_de_notas_invalido_es_un_error_explicito(tmp_path, value):
     with pytest.raises(ViewStateError) as raised:
         read_view_file(path)
     assert raised.value.info.code == "view-field-invalid"
+
+
+def test_las_opciones_de_acordes_van_y_vuelven_y_las_de_omision_son_audio_nombres_completo(tmp_path):
+    path = tmp_path / "view.json"
+    defaults = read_view_file(path)
+    assert (defaults.chord_source, defaults.chord_style, defaults.is_chord_simplified) == ("audio", "names", False)
+    defaults.chord_source, defaults.chord_style, defaults.is_chord_simplified = "notes", "both", True
+    write_view_file(path, defaults)
+    saved = read_view_file(path)
+    assert (saved.chord_source, saved.chord_style, saved.is_chord_simplified) == ("notes", "both", True)
+
+
+@pytest.mark.parametrize("chords", [{"source": "radio"}, {"style": "latin"}, {"simplified": "yes"}, "names"])
+def test_una_opcion_de_acordes_invalida_falla_con_view_state_error(tmp_path, chords):
+    path = tmp_path / "view.json"
+    path.write_text(json.dumps({"version": 1, "chords": chords}), encoding="utf-8")
+    with pytest.raises(ViewStateError):
+        read_view_file(path)

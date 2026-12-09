@@ -143,6 +143,7 @@ class WorkActionsMixin:
             return
         self._refresh_after_new_notes()
         self.reload_lyrics_after_job(job)
+        self.reload_harmony_after_job(job)
 
     def _refresh_after_new_notes(self) -> None:
         """Las notas de la obra cambiaron en disco (terminó un trabajo o se eligió otra sensibilidad o motor de una

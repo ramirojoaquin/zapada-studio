@@ -31,6 +31,8 @@ from zapada.works.work import WorkPaths
 logger = logging.getLogger(__name__)
 
 LYRICS_STAGE = "lyrics"
+CHORDS_STAGE = "chords"
+STRUCTURE_STAGE = "structure"
 
 
 def translate(context: str, text: str) -> str:
@@ -78,6 +80,8 @@ class PipelineRunner(QObject):
                                                                                  StageStatus.OUTDATED)
             arguments = pipeline.stage_arguments(stage, paths, document, is_redo) + list(extra_arguments)
             if stage == LYRICS_STAGE and "--realign-verse" not in arguments:
+                arguments.append(REPLACE_EDITED_ARGUMENT)
+            if stage == STRUCTURE_STAGE:
                 arguments.append(REPLACE_EDITED_ARGUMENT)
         return JobRequest(stage_label(stage), arguments, stage, make_backup_hook(paths, stage),
                           str(document.get("title") or root.name))

@@ -60,6 +60,7 @@ usa bajo la GPL, que permite el uso comercial.
 | Componente | Licencia | Fuente consultada |
 | --- | --- | --- |
 | Transkun 2.0.1 (código y pesos 2.0 incluidos en el paquete) | MIT | PyPI y API de GitHub de Yujia-Yan/Transkun |
+| NNLS Chroma y Chordino (Matthias Mauch; algoritmo portado a NumPy en `zapada.chords`, sin código ni datos del original) | GPL-2.0-or-later | `COPYING` y cabeceras de `NNLSChroma.cpp` y `Chordino.cpp` en c4dm/nnls-chroma |
 | moduleconf | MIT | PyPI |
 | PyTorch | BSD-3-Clause (con partes Apache-2.0, MIT y otras) | PyPI `torch`, `license_expression` |
 | torchaudio | BSD-2-Clause | API de GitHub de pytorch/audio |
@@ -170,6 +171,12 @@ La lista es `ALIGN_MODELS` en `src/zapada/lyrics/align_models.py`: es la misma q
 
 Los datos de entrenamiento de BS-Roformer-SW, el karaoke, DrumSep, el Mega 53, Whisper y CLAP no están publicados por
 sus autores.
+
+### Datasets de evaluación (no se distribuyen)
+
+| Dataset | Licencia | Fuente consultada | Uso |
+| --- | --- | --- | --- |
+| GuitarSet (Xi et al., ISMIR 2018) | CC-BY-4.0 | API de Zenodo, registro 3371780 (`license: cc-by-4.0`, 2026-12-08) | `scripts/evaluate_chords_guitarset.py`: acordes del audio contra los de las notas (COMP-11). Se baja a una carpeta de trabajo fuera del repositorio; atribución: Q. Xi, R. Bittner, J. Pauwels, X. Ye y J. P. Bello, "GuitarSet: A Dataset for Guitar Transcription", ISMIR 2018. |
 
 ### Sonidos, tipografías, íconos y datos de las fichas
 

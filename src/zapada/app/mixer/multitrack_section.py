@@ -30,9 +30,11 @@ from zapada.app.work.work_loader import read_note_source
 from zapada.audio.mix_state import MixState, PartMode
 from zapada.audio.track_peaks import TrackPeaks, level_at, load_track_peaks
 from zapada.audio.track_tree import audible_tracks, find_node, part_choice, track_ids, track_settings, walk
+from zapada.chords.document import ChordsDocument, chord_spans_on_moments, document_key, restyle_chords
 from zapada.errors import CodedError
 from zapada.score.harmony import Key
 from zapada.separation.stems import LEAD_VOCALS_STEM
+from zapada.structure.document import Section
 from zapada.works.multitrack import (
     DRAWING_DRUMS,
     DRAWING_GUITAR,
@@ -169,6 +171,10 @@ class MultitrackSection(QObject):
         self.contents: dict[str, LaneContent] = {}
         self._peaks: dict[str, tuple[object, TrackPeaks]] = {}
         self._notes: dict[str, HandNoteIndex] = {}
+        self._audio_chords: ChordsDocument | None = None
+        self._work_chords: WorkChords | None = None
+        self._chord_style = "names"
+        self._is_chord_simplified = False
         self._measure_times = np.zeros(0)
         self._measure_numbers = np.zeros(0, dtype=np.int32)
         self.peaks_tasks = KeyedTasks("leer la onda de las pistas", self)
@@ -267,7 +273,10 @@ class MultitrackSection(QObject):
         self.view.set_lanes([])
         self.dock.set_lanes([])
         self.mix.chips.set_lanes(())
+        self._work_chords = None
+        self._audio_chords = None
         self.view.set_chords([], None)
+        self.view.set_sections([])
 
     def _build_content(self, lane: Lane) -> LaneContent:
         part = next(part for part in self.stage_slots.parts if part.track == lane.track)
@@ -334,6 +343,8 @@ class MultitrackSection(QObject):
     def _start_chords(self) -> None:
         """La fila global sale de los carriles armónicos (piano, guitarra, bajo y demás con altura, sin voces ni
         batería); sin sus notas todavía, espera."""
+        if self._audio_chords is not None:
+            self._show_global_chords()
         if self.paths is None or not self._notes:
             return
         harmonic = [lane.track for lane in self.lanes if lane.drawing not in (DRAWING_VOICE, DRAWING_DRUMS)]
@@ -345,8 +356,34 @@ class MultitrackSection(QObject):
         for track, spans in chords.lane_chords.items():
             if track in self.contents:
                 self.contents[track].chords = spans
-        self.view.set_chords(chords.chords, chords.key)
+        self._work_chords = chords
+        self._show_global_chords()
         self._refresh_lane_views()
+
+    def set_audio_chords(self, document: ChordsDocument | None) -> None:
+        """Los acordes del audio para la fila global; None vuelve a los de las notas de los carriles."""
+        self._audio_chords = document
+        if document is None and self._work_chords is None:
+            self.view.set_chords([], None)
+        self._show_global_chords()
+
+    def set_chord_style(self, style: str, is_simplified: bool) -> None:
+        self._chord_style, self._is_chord_simplified = style, is_simplified
+        self._show_global_chords()
+
+    def _show_global_chords(self) -> None:
+        """La fila global: los acordes del audio si se eligieron, y si no los de las notas, con el estilo elegido."""
+        if self._audio_chords is not None:
+            moments = chord_moments(self._measure_times, self.controller.clock.duration)
+            spans, key = chord_spans_on_moments(self._audio_chords.chords, moments), document_key(self._audio_chords)
+        elif self._work_chords is not None:
+            spans, key = self._work_chords.chords, self._work_chords.key
+        else:
+            return
+        self.view.set_chords(restyle_chords(spans, key, self._chord_style, self._is_chord_simplified), key)
+
+    def set_sections(self, sections: Sequence[Section]) -> None:
+        self.view.set_sections(sections)
 
     # Estado de la transcripción --------------------------------------------------------------------------------
 

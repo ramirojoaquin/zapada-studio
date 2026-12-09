@@ -8,7 +8,7 @@ from pathlib import Path
 
 from zapada.app.viewers.piano.key_geometry import KEYBOARD_MODES, GeometryError, ManualAlignment
 from zapada.errors import CodedError
-from zapada.score.harmony import find_key
+from zapada.score.harmony import CHORD_STYLES, find_key
 
 FORMAT_VERSION = 1
 VIEW_FILE_NAME = "view.json"
@@ -17,6 +17,9 @@ ROLL_MODES = ("scroll", "falling")
 LEGACY_SCORE_ROLL_MODE = "score"
 DEFAULT_ROLL_MODE = "scroll"
 # Paneles del escenario que se muestran u ocultan; la partitura empieza oculta.
+CHORD_SOURCES = ("audio", "notes")
+DEFAULT_CHORD_SOURCE = "audio"
+DEFAULT_CHORD_STYLE = "names"
 PARTS = ("video", "keyboard", "roll", "score")
 # Vistas del visor de partitura: el pentagrama fijo (por omisión) y las dos de partitura entera.
 SCORE_LAYOUTS = ("notes", "pages", "strip")
@@ -292,6 +295,22 @@ def _parse_stage(document: dict) -> tuple[tuple[StageSlot, ...], tuple[int, int]
     return tuple(slots), (split_sizes[0], split_sizes[1]), tablature_instrument, {**legacy, **viewer_options}
 
 
+def _parse_chords(document: dict, defaults: ViewSettings) -> tuple[str, str, bool]:
+    chords = document.get("chords", {})
+    if not isinstance(chords, dict):
+        raise ViewStateError("view-field-invalid", field="chords", value=repr(chords))
+    source = chords.get("source", defaults.chord_source)
+    if source not in CHORD_SOURCES:
+        raise ViewStateError("view-field-invalid", field="chords.source", value=repr(source))
+    style = chords.get("style", defaults.chord_style)
+    if style not in CHORD_STYLES:
+        raise ViewStateError("view-field-invalid", field="chords.style", value=repr(style))
+    is_simplified = chords.get("simplified", defaults.is_chord_simplified)
+    if not isinstance(is_simplified, bool):
+        raise ViewStateError("view-field-invalid", field="chords.simplified", value=repr(is_simplified))
+    return source, style, is_simplified
+
+
 @dataclass
 class ViewSettings:
     keyboard_mode: str = "full"
@@ -304,6 +323,9 @@ class ViewSettings:
     panels: dict[str, bool] = field(default_factory=dict)
     score_layout: str = DEFAULT_SCORE_LAYOUT
     staff_key: str = ""  # Key.label() de la tonalidad del pentagrama fijo; vacío es sin tonalidad
+    chord_source: str = DEFAULT_CHORD_SOURCE  # de dónde salen los acordes de la vista Notes: "audio" o "notes"
+    chord_style: str = DEFAULT_CHORD_STYLE  # cómo se escriben: "names", "degrees" o "both"
+    is_chord_simplified: bool = False  # solo la tríada de cada acorde
     stage_slots: tuple[StageSlot, ...] = DEFAULT_STAGE_SLOTS
     split_sizes: tuple[int, int] = DEFAULT_SPLIT_SIZES
     tablature_instrument: str = ""  # ficha con la que lee la tablatura; vacío, la de la parte (o la guitarra)
@@ -359,6 +381,7 @@ def parse_view_document(document: dict) -> ViewSettings:
     staff_key = document.get("staff_key", defaults.staff_key)
     if not isinstance(staff_key, str) or (staff_key and find_key(staff_key) is None):
         raise ViewStateError("view-field-invalid", field="staff_key", value=repr(staff_key))
+    chord_source, chord_style, is_chord_simplified = _parse_chords(document, defaults)
     if "stage" in document:
         stage_slots, split_sizes, tablature_instrument, viewer_options = _parse_stage(document)
     else:
@@ -384,7 +407,8 @@ def parse_view_document(document: dict) -> ViewSettings:
                         roll_mode=roll_mode, is_notes_visible=is_notes_visible,
                         is_fingering_visible=is_fingering_visible,
                         is_statistics_visible=is_statistics_visible, panels=panels, score_layout=score_layout,
-                        staff_key=staff_key, stage_slots=stage_slots, split_sizes=split_sizes,
+                        staff_key=staff_key, chord_source=chord_source, chord_style=chord_style,
+                        is_chord_simplified=is_chord_simplified, stage_slots=stage_slots, split_sizes=split_sizes,
                         tablature_instrument=tablature_instrument, viewer_options=viewer_options,
                         open_part_track=open_part_track, is_mixer_open=is_mixer_open, mixer_height=mixer_height,
                         is_mixer_maximized=is_mixer_maximized)
@@ -404,6 +428,8 @@ def build_view_document(settings: ViewSettings) -> dict:
         "panels": dict(settings.panels),
         "score_layout": settings.score_layout,
         "staff_key": settings.staff_key,
+        "chords": {"source": settings.chord_source, "style": settings.chord_style,
+                   "simplified": settings.is_chord_simplified},
         "stage": {"slots": [{"viewer": slot.viewer, "part": slot.part} for slot in settings.stage_slots],
                   "split_sizes": list(settings.split_sizes),
                   "tablature_instrument": settings.tablature_instrument,
