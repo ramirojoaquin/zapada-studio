@@ -82,6 +82,12 @@ def has_stretch_filter(controller: PlayerController) -> bool:
     return any(entry.get("name") == STRETCH_FILTER_NAME for entry in controller.player.af)
 
 
+def has_video_shown_frame_after(controller: PlayerController, seek_at: float) -> bool:
+    """mpv informó su posición después del salto y de la última corrección de sincronía (que es otro salto suyo)."""
+    last_jump = max(seek_at, controller._last_sync_correction)
+    return controller._mpv_time is not None and controller._mpv_time[1] > last_jump
+
+
 def wait_for_levels(qtbot, controller: PlayerController) -> dict:
     with qtbot.waitSignal(controller.track_levels_changed, timeout=5000) as signal:
         pass
@@ -172,8 +178,11 @@ def test_the_video_follows_the_mix_after_seeks(mix_player, qtbot):
     qtbot.wait(500)
     drifts = []
     for index in range(SEEK_COUNT):
+        seek_at = time.monotonic()
         controller.seek(0.5 + (index * 2.7) % 6.0)
-        qtbot.wait(450)
+        # El desfase se mide cuando mpv ya mostró el cuadro del salto (o el de la corrección que lo siguió): antes su
+        # posición es la de antes del salto y lo que se mediría es cuánto tarda una máquina cargada, no la sincronía.
+        qtbot.waitUntil(lambda: has_video_shown_frame_after(controller, seek_at), timeout=10000)
         reports = []
 
         def collect(seconds: float, stamp: float, _levels: dict, _master: tuple) -> None:

@@ -227,8 +227,8 @@ def test_la_voz_marca_la_silaba_actual_sobre_su_barra(qtbot, window, tmp_path):
     assert stage.shown_viewers() == ("voice",)
     assert bar(window, "voice").viewer_button.text() == "Voice"
     voice = stage.voice
-    qtbot.waitUntil(lambda: len(voice.voice_notes) == len(VOCAL_NOTES), timeout=15000)
-    assert voice.curve is not None and len(voice.syllables) == 6
+    qtbot.waitUntil(lambda: len(voice.voice_notes) == len(VOCAL_NOTES) and voice.curve is not None
+                    and len(voice.syllables) == 6, timeout=15000)
     view.controller.seek(2.3)
     image = scene_image(voice)
     bar_y = round(voice.pitch_y(64))
