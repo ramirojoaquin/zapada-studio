@@ -1,21 +1,25 @@
 """La cámara de las tomas (COMP-04): la lista de cámaras y grabar su video a un archivo mientras se graba una toma.
-`CameraBackend` es lo que usa la sesión de tomas; `QtCameraBackend` lo hace con QtMultimedia (LGPL-3.0, parte de
-PySide6) y las pruebas ponen una cámara falsa (tests/fake_camera.py): ninguna abre una cámara real."""
+`CameraBackend` es lo que usa la sesión de tomas; `FfmpegCameraBackend` lo hace con un proceso de ffmpeg y las pruebas
+ponen una cámara falsa (tests/fake_camera.py): ninguna abre una cámara real. No se usa QtMultimedia a propósito: trae su
+propio FFmpeg y, cargado junto al de mpv en el mismo proceso, los símbolos de las 2 versiones se pisan y la app se cae."""
 from __future__ import annotations
 
 import logging
+import re
+import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
-
-from PySide6.QtCore import QEventLoop, QTimer, QUrl
-from PySide6.QtMultimedia import QCamera, QMediaCaptureSession, QMediaDevices, QMediaRecorder
 
 from zapada.errors import CodedError
 
 logger = logging.getLogger(__name__)
 
-STOP_TIMEOUT_MS = 5000
+STOP_TIMEOUT_SECONDS = 5
+LIST_TIMEOUT_SECONDS = 5
+VIDEO_DEVICES_FOLDER = Path("/sys/class/video4linux")
+AVFOUNDATION_DEVICE = re.compile(r"\[(\d+)\] (.+)$")
 
 
 @dataclass(frozen=True)
@@ -35,56 +39,78 @@ class CameraBackend(Protocol):
         """Termina la grabación y deja el archivo cerrado. Devuelve si quedó un video."""
 
 
-class QtCameraBackend:
-    """Una cámara por vez, con QMediaCaptureSession: cámara y grabador se crean al empezar y se sueltan al parar."""
+def list_video4linux_cameras(folder: Path = VIDEO_DEVICES_FOLDER) -> list[CameraDevice]:
+    """Las cámaras de Linux: el nodo de captura (`index` 0) de cada /sys/class/video4linux/videoN."""
+    cameras = []
+    for entry in sorted(folder.glob("video*"), key=lambda found: int(found.name[5:] or 0)):
+        try:
+            if (entry / "index").read_text().strip() != "0":
+                continue
+            name = (entry / "name").read_text().strip()
+        except OSError as error:
+            logger.warning("No se pudo leer la cámara %s: %s", entry, error)
+            continue
+        cameras.append(CameraDevice(f"/dev/{entry.name}", name))
+    return cameras
+
+
+def list_avfoundation_cameras() -> list[CameraDevice]:
+    """Las cámaras de macOS, de la lista de video que imprime ffmpeg."""
+    try:
+        listing = subprocess.run(["ffmpeg", "-hide_banner", "-f", "avfoundation", "-list_devices", "true", "-i", ""],
+                                 capture_output=True, text=True, timeout=LIST_TIMEOUT_SECONDS, check=False).stderr
+    except (OSError, subprocess.TimeoutExpired) as error:
+        logger.warning("No se pudo listar las cámaras: %s", error)
+        return []
+    cameras = []
+    for line in listing.splitlines():
+        if "audio devices" in line:
+            break
+        found = AVFOUNDATION_DEVICE.search(line)
+        if found and "video devices" not in line:
+            cameras.append(CameraDevice(found.group(1), found.group(2).strip()))
+    return cameras
+
+
+class FfmpegCameraBackend:
+    """Una cámara por vez, con un ffmpeg que escribe el video a disco hasta que se le pide terminar."""
 
     def __init__(self) -> None:
-        self._camera: QCamera | None = None
-        self._session: QMediaCaptureSession | None = None
-        self._recorder: QMediaRecorder | None = None
+        self._process: subprocess.Popen[bytes] | None = None
         self._path: Path | None = None
-        self._failure = ""
 
     def devices(self) -> list[CameraDevice]:
-        return [CameraDevice(bytes(device.id()).decode(), device.description()) for device in QMediaDevices.videoInputs()]
+        if sys.platform == "darwin":
+            return list_avfoundation_cameras()
+        if sys.platform.startswith("linux"):
+            return list_video4linux_cameras()
+        return []
 
     def start(self, device_id: str, path: Path) -> None:
-        device = next((found for found in QMediaDevices.videoInputs() if bytes(found.id()).decode() == device_id), None)
-        if device is None:
+        if device_id not in {camera.id for camera in self.devices()}:
             raise CodedError("camera-unavailable", device_id)
-        self._failure = ""
+        input_format = "avfoundation" if sys.platform == "darwin" else "v4l2"
+        command = ["ffmpeg", "-hide_banner", "-nostdin", "-v", "error", "-y", "-f", input_format, "-i", device_id,
+                   "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-pix_fmt", "yuv420p", str(path)]
+        try:
+            self._process = subprocess.Popen(command, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+        except OSError as error:
+            raise CodedError("camera-unavailable", f"{device_id}: {error}") from error
         self._path = path
-        self._camera = QCamera(device)
-        self._session = QMediaCaptureSession()
-        self._recorder = QMediaRecorder()
-        self._session.setCamera(self._camera)
-        self._session.setRecorder(self._recorder)
-        self._recorder.setOutputLocation(QUrl.fromLocalFile(str(path)))
-        self._recorder.errorOccurred.connect(self._on_error)
-        self._camera.errorOccurred.connect(self._on_error)
-        self._camera.start()
-        self._recorder.record()
 
     def stop(self) -> bool:
-        recorder, camera, path = self._recorder, self._camera, self._path
-        if recorder is None or camera is None or path is None:
+        process, path = self._process, self._path
+        self._process = self._path = None
+        if process is None or path is None:
             return False
-        loop = QEventLoop()
-        recorder.recorderStateChanged.connect(
-            lambda state: loop.quit() if state == QMediaRecorder.RecorderState.StoppedState else None)
-        timer = QTimer()
-        timer.setSingleShot(True)
-        timer.timeout.connect(loop.quit)
-        recorder.stop()
-        if recorder.recorderState() != QMediaRecorder.RecorderState.StoppedState:
-            timer.start(STOP_TIMEOUT_MS)
-            loop.exec()
-        camera.stop()
-        self._camera = self._session = self._recorder = self._path = None
-        if self._failure:
-            logger.error("La cámara falló al grabar %s: %s", path, self._failure)
+        try:
+            stderr = process.communicate(b"q", timeout=STOP_TIMEOUT_SECONDS)[1]
+        except subprocess.TimeoutExpired:
+            process.kill()
+            stderr = process.communicate()[1]
+            logger.error("La cámara no terminó a tiempo al grabar %s", path)
+            return False
+        if process.returncode != 0:
+            logger.error("La cámara falló al grabar %s: %s", path, stderr.decode(errors="replace").strip())
             return False
         return path.is_file() and path.stat().st_size > 0
-
-    def _on_error(self, *arguments: object) -> None:
-        self._failure = " ".join(str(argument) for argument in arguments[1:] or arguments)

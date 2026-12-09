@@ -57,7 +57,7 @@ from zapada.app.ui.main_thread_gc import install_main_thread_collector
 from zapada.app.ui.toasts import ToastHost
 from zapada.app.ui.workers import wait_for_background_work
 from zapada.app.work.score_actions import ScoreActions, ScoreFormat
-from zapada.app.work.take_camera import CameraBackend, QtCameraBackend
+from zapada.app.work.take_camera import CameraBackend, FfmpegCameraBackend
 from zapada.app.work.work_loader import shutdown_process_pool, start_process_pool
 from zapada.app.work.work_view import WorkView
 from zapada.audio.audio_input import AudioInput, SoundDeviceBackend
@@ -170,7 +170,7 @@ class MainWindow(QMainWindow):
         self.import_batch = ImportBatch(self.queue, self._start_batched_import, self)
         self.library_view = LibraryView()
         self.work_view = WorkView(self.queue, self.settings, self.runner, audio_input=self.audio_input,
-                                  camera_backend=camera_backend or QtCameraBackend())
+                                  camera_backend=camera_backend or FfmpegCameraBackend())
         self.stack = QStackedWidget()
         self.stack.addWidget(self.library_view)
         self.stack.addWidget(self.work_view)
