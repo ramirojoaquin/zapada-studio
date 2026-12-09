@@ -57,6 +57,8 @@ from zapada.app.viewers.viewer_catalog import (
     find_instrument,
 )
 from zapada.app.viewers.viewer_menus import part_name
+from zapada.app.work.annotations_panel import AnnotationsPanel
+from zapada.app.work.annotations_store import AnnotationsDocument
 from zapada.app.work.click_panel import ClickPanel
 from zapada.app.work.markers_store import MarkersDocument
 from zapada.app.work.panels import AudioPanel, LoopsPanel, MarkersPanel, PracticePanel, WorkActionsPanel
@@ -84,7 +86,9 @@ from zapada.app.work.view_state import (
 from zapada.app.work.wait_panel import WaitPanel
 from zapada.app.work.wait_session import DEFAULT_TOLERANCE_MS, INPUT_MIDI, MicrophoneService, MidiService, WaitSession
 from zapada.app.work.work_actions import WorkActionsMixin
+from zapada.app.work.work_annotations import WorkAnnotationsMixin
 from zapada.app.work.work_editing import HANDS_HISTORY, MIX_HISTORY, WorkEditingMixin
+from zapada.app.work.work_export import WorkExportMixin
 from zapada.app.work.work_harmony import HarmonyMixin
 from zapada.app.work.work_layout import WorkLayoutMixin
 from zapada.app.work.work_listening import ListeningMixin
@@ -112,6 +116,7 @@ SPLIT_SAVE_DELAY_MS = 400
 SIDEBAR_PAGES = (
     ("tracks", "ph.faders", "show_tracks"),
     ("markers", "ph.bookmarks", "show_markers"),
+    ("annotations", "ph.note-pencil", "show_annotations"),
     ("loops", "ph.repeat", "show_loops"),
     ("practice", "ph.barbell", "show_practice"),
     ("audio", "ph.headphones", "show_audio"),
@@ -119,8 +124,8 @@ SIDEBAR_PAGES = (
 )
 
 
-class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMixin, WorkActionsMixin,
-               LyricsSourceMixin, HarmonyMixin, QWidget):
+class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayoutMixin, NoteSourcesMixin,
+               ListeningMixin, WorkActionsMixin, LyricsSourceMixin, HarmonyMixin, QWidget):
     library_requested = Signal()
     task_requested = Signal(object)
     message_posted = Signal(str)
@@ -144,6 +149,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.work_document: dict = {}
         self.is_quick = False
         self.markers: MarkersDocument | None = None
+        self.annotations: AnnotationsDocument | None = None
         self.available_sources: tuple[str, ...] = ()
         self.view_settings = ViewSettings(lookahead_seconds=self.settings.default_lookahead)
         self._note_cache: dict[str, LoadedSource] = {}
@@ -202,6 +208,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.transport = TransportBar(clock)
         self.timeline = self.transport.timeline
         self.markers_panel = MarkersPanel()
+        self.annotations_panel = AnnotationsPanel()
         self.loops_panel = LoopsPanel()
         self._score_unreliable_reason: str | None = None
         self.midi = MidiService(parent=self)
@@ -300,6 +307,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
     def _build_layout(self) -> None:
         panels = {"tracks": (self.mix.panel, lambda: translate("WorkView", "Tracks")),
                   "markers": (self.markers_panel, lambda: translate("WorkView", "Markers")),
+                  "annotations": (self.annotations_panel, lambda: translate("WorkView", "Annotations")),
                   "loops": (self.loops_panel, lambda: translate("WorkView", "Loops")),
                   "practice": (self.practice_panel, lambda: translate("WorkView", "Practice")),
                   "audio": (self.audio_panel, lambda: translate("WorkView", "Audio")),
@@ -405,6 +413,9 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.timeline.seek_requested.connect(controller.seek)
         self.markers_panel.jump_requested.connect(controller.seek)
         self.markers_panel.add_requested.connect(self.add_marker_here)
+        self.annotations_panel.jump_requested.connect(controller.seek)
+        self.annotations_panel.add_requested.connect(self.add_annotation_here)
+        self.multitrack.annotation_requested.connect(self._on_annotation_clicked)
         self.loops_panel.play_requested.connect(controller.play_loop)
         self.loops_panel.save_requested.connect(self.save_current_loop)
         self.audio_panel.balance_changed.connect(controller.set_mix_balance)
@@ -486,6 +497,10 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.actions_panel.export_video_requested.connect(self.open_export_dialog)
         self.actions_panel.export_audio_requested.connect(self.open_audio_export_dialog)
         self.actions_panel.clean_audio_requested.connect(self.open_clean_audio_dialog)
+        self.actions_panel.export_midi_requested.connect(self.export_midi)
+        self.actions_panel.export_musicxml_requested.connect(self.export_musicxml)
+        self.actions_panel.export_daw_requested.connect(self.export_dawproject)
+        self.actions_panel.export_package_requested.connect(lambda: self.export_package())
         self.queue.job_finished.connect(self._on_job_finished)
         self.stage_slots.bars_refreshed.connect(self.note_choices.refresh)
         self.note_choices.message_posted.connect(self.message_posted)
@@ -535,6 +550,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
             "go_end": lambda: controller.seek(max(0.0, controller.clock.duration - 0.1)),
             "toggle_mute": self.toggle_mute,
             "add_marker": self.add_marker_here,
+            "add_annotation": self.add_annotation_here,
             "add_marker_named": lambda: self.add_marker_here(ask_label=True),
             "add_downbeat": self.add_downbeat_here,
             "undo_downbeat": self.undo_downbeat,
@@ -630,6 +646,9 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
             "export_video": self.open_export_dialog,
             "export_audio": self.open_audio_export_dialog,
             "clean_audio": self.open_clean_audio_dialog,
+            "export_midi": self.export_midi,
+            "export_dawproject": self.export_dawproject,
+            "export_package": self.export_package,
         })
         return actions
 
@@ -832,6 +851,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.markers_panel.set_document(self.markers)
         self.loops_panel.set_document(self.markers)
         self._open_practice(paths)
+        self._open_annotations()
         self._note_cache.clear()
         self._failed_sources.clear()
         self._is_sources_load_failed = False

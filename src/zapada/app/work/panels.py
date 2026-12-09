@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import (
+    QCheckBox,
     QFormLayout,
     QFrame,
     QHBoxLayout,
@@ -441,6 +442,10 @@ class WorkActionsPanel(QWidget):
     export_video_requested = Signal()
     export_audio_requested = Signal()
     clean_audio_requested = Signal()
+    export_midi_requested = Signal()
+    export_musicxml_requested = Signal()
+    export_daw_requested = Signal()
+    export_package_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -506,10 +511,39 @@ class WorkActionsPanel(QWidget):
             lambda: self.tr("Takes out the mains hum, the background noise and the clicks of the original audio, "
                             "without AI, in a separate file you can compare with the original"), "ph.eraser")
         layout.addWidget(self.clean_audio_button)
-        layout.addStretch(1)
         self.export_video_button.clicked.connect(self.export_video_requested)
         self.export_audio_button.clicked.connect(self.export_audio_requested)
         self.clean_audio_button.clicked.connect(self.clean_audio_requested)
+        layout.addSpacing(theme.SPACE_2)
+        layout.addWidget(make_caption(lambda: self.tr("EXPORT"), "SectionTitle"))
+        self.export_midi_button = make_button(
+            lambda: self.tr("MIDI of all the parts..."),
+            lambda: self.tr("One MIDI file with a track per part that has notes, plus the tempo and the markers"),
+            "ph.music-notes")
+        self.export_musicxml_button = make_button(
+            lambda: self.tr("MusicXML..."), lambda: self.tr("The score of all the parts as MusicXML"), "ph.file-text")
+        self.export_daw_button = make_button(
+            lambda: self.tr("DAWproject..."),
+            lambda: self.tr("A project for Bitwig, Studio One and other DAWs: the stems as audio, the MIDI of each "
+                            "part, the tempo and the markers"), "ph.export")
+        self.export_package_button = make_button(
+            lambda: self.tr("Export package..."),
+            lambda: self.tr("A .zapada file with the mixer, loops, markers, annotations, notes, lyrics, chords and "
+                            "structure, to open this work in another Zapada Studio"), "ph.package")
+        self.include_audio_check = QCheckBox()
+        self.include_audio_check.setChecked(True)
+        bind_text(self.include_audio_check, lambda: self.tr("Include the audio and the stems in the package"))
+        bind_tooltip(self.include_audio_check, lambda: self.tr(
+            "Without the audio the package is small and Zapada Studio downloads it again from its link when "
+            "importing"))
+        for widget in (self.export_midi_button, self.export_musicxml_button, self.export_daw_button,
+                       self.export_package_button, self.include_audio_check):
+            layout.addWidget(widget)
+        layout.addStretch(1)
+        self.export_midi_button.clicked.connect(self.export_midi_requested)
+        self.export_musicxml_button.clicked.connect(self.export_musicxml_requested)
+        self.export_daw_button.clicked.connect(self.export_daw_requested)
+        self.export_package_button.clicked.connect(self.export_package_requested)
         self.pipeline_button.clicked.connect(self.run_pipeline_requested)
         self.import_button.clicked.connect(self.import_score_requested)
         self.tempo_button.clicked.connect(self.tempo_requested)
@@ -540,6 +574,9 @@ class WorkActionsPanel(QWidget):
         else:
             tooltip = translate("WorkActionsPanel", "Nothing is missing: every step of this work is done")
         self.pipeline_button.setToolTip(tooltip)
+
+    def is_audio_included(self) -> bool:
+        return self.include_audio_check.isChecked()
 
     def set_is_score(self, is_score: bool) -> None:
         self.tempo_button.setVisible(is_score)

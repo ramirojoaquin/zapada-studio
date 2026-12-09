@@ -55,6 +55,7 @@ from zapada.app.viewers.score.key_names import key_display_name
 from zapada.app.work.panels import make_caption
 from zapada.score.harmony import Key
 from zapada.structure.document import Section
+from zapada.works.annotations import Annotation
 from zapada.works.multitrack import ChordSpan
 
 # Ancho mínimo de las cabeceras (el del mockup); crece si un nombre con su instrumento no entra en la primera línea.
@@ -297,6 +298,7 @@ class MultitrackView(QWidget):
     loop_requested = Signal(float, float)
     section_rename_requested = Signal(int)
     section_boundary_moved = Signal(int, float)
+    annotation_requested = Signal(str)
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -348,6 +350,7 @@ class MultitrackView(QWidget):
         self.canvas.loop_requested.connect(self.loop_requested)
         self.canvas.section_rename_requested.connect(self.section_rename_requested)
         self.canvas.section_boundary_moved.connect(self.section_boundary_moved)
+        self.canvas.annotation_requested.connect(self.annotation_requested)
         self.canvas.open_requested.connect(self.open_requested)
         self.canvas.transcribe_requested.connect(self.transcribe_requested)
         self.canvas.selection_changed.connect(self._refresh_highlights)
@@ -503,6 +506,10 @@ class MultitrackView(QWidget):
 
     def set_loop(self, loop: tuple[float, float] | None) -> None:
         self.canvas.loop = loop
+        self.canvas.update()
+
+    def set_annotations(self, annotations: Sequence[Annotation]) -> None:
+        self.canvas.annotations = list(annotations)
         self.canvas.update()
 
     def set_lane_mix(self, track: str, is_muted: bool, is_soloed: bool, volume_percent: int, is_mine: bool,

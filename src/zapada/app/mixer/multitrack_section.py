@@ -35,6 +35,7 @@ from zapada.errors import CodedError
 from zapada.score.harmony import Key
 from zapada.separation.stems import LEAD_VOCALS_STEM
 from zapada.structure.document import Section
+from zapada.works.annotations import Annotation
 from zapada.works.multitrack import (
     DRAWING_DRUMS,
     DRAWING_GUITAR,
@@ -154,6 +155,7 @@ class MultitrackSection(QObject):
 
     open_requested = Signal(str)
     transcribe_requested = Signal(str)
+    annotation_requested = Signal(str)
 
     def __init__(self, controller: PlayerController, mix: MixSection, stage_slots: StageSlots, queue: JobQueue,
                  parent: QObject | None = None) -> None:
@@ -211,6 +213,7 @@ class MultitrackSection(QObject):
         dock.mine_toggled.connect(self.set_mine)
         dock.open_requested.connect(self.open_requested)
         view.open_requested.connect(self.open_requested)
+        view.annotation_requested.connect(self.annotation_requested)
         view.transcribe_requested.connect(self.transcribe_requested)
         view.seek_requested.connect(self.controller.seek)
         view.loop_requested.connect(self.controller.set_loop)
@@ -307,6 +310,9 @@ class MultitrackSection(QObject):
 
     def set_loop(self, loop: tuple[float, float] | None) -> None:
         self.view.set_loop(loop)
+
+    def set_annotations(self, annotations: Sequence[Annotation]) -> None:
+        self.view.set_annotations(annotations)
 
     # Datos en segundo plano ------------------------------------------------------------------------------------
 

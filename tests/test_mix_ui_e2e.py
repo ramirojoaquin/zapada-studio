@@ -280,7 +280,7 @@ def test_t_opens_and_closes_the_tracks_panel(qtbot, window, tmp_path):
     assert sidebar.is_collapsed()
     press_key(window.work_view, Qt.Key.Key_T)
     assert not sidebar.is_collapsed()
-    assert list(sidebar.pages()) == ["tracks", "markers", "loops", "practice", "audio", "work"]
+    assert list(sidebar.pages()) == ["tracks", "markers", "annotations", "loops", "practice", "audio", "work"]
 
 
 def test_every_row_mutes_solos_and_sets_its_volume_with_real_clicks(qtbot, window, tmp_path):

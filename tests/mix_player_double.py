@@ -11,6 +11,7 @@ from PySide6.QtCore import QObject, Signal
 from zapada.audio.click import ClickSettings
 from zapada.audio.equalizer import FLAT_EQ
 from zapada.audio.mix_state import (
+    FLAT_EQ,
     GUIDE_SLIDER,
     NO_CURATION,
     MixHistory,
