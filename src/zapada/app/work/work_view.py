@@ -7,7 +7,16 @@ from functools import partial
 from pathlib import Path
 
 from PySide6.QtCore import QEasingCurve, QObject, QPropertyAnimation, Qt, QTimer, Signal
-from PySide6.QtWidgets import QApplication, QGraphicsOpacityEffect, QHBoxLayout, QSplitter, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QApplication,
+    QFrame,
+    QGraphicsOpacityEffect,
+    QHBoxLayout,
+    QScrollArea,
+    QSplitter,
+    QVBoxLayout,
+    QWidget,
+)
 
 from zapada.app.dialogs.audio_export_dialog import AudioExportDialog
 from zapada.app.dialogs.clean_audio_dialog import CleanAudioDialog
@@ -244,6 +253,15 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         """La pista de Yo toco (la parte del usuario en el escenario); None sin mezclador o sin pista elegida."""
         return self.mix.player.mix_state().your_part.track if self.mix.is_available() else None
 
+    @staticmethod
+    def _scrollable(panel: QWidget) -> QScrollArea:
+        """El panel Obra tiene muchas secciones: con la ventana baja se desplaza en vez de ensanchar la ventana."""
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.Shape.NoFrame)
+        area.setWidget(panel)
+        return area
+
     def _build_layout(self) -> None:
         panels = {"tracks": (self.mix.panel, lambda: translate("WorkView", "Tracks")),
                   "markers": (self.markers_panel, lambda: translate("WorkView", "Markers")),
@@ -253,6 +271,8 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
                   "work": (self.actions_panel, lambda: translate("WorkView", "Work"))}
         for key, icon_name, action_id in SIDEBAR_PAGES:
             page, title = panels[key]
+            if key == "work":
+                page = self._scrollable(page)
             self.sidebar.add_page(key, icon_name, title, page,
                                   lambda action_id=action_id: translated(SHORTCUTS_BY_ID[action_id].label))
         self.sidebar.show_page(self.settings.sidebar_page if self.settings.sidebar_page in self.sidebar.pages()
