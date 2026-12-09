@@ -164,11 +164,12 @@ def test_una_llamada_desde_otro_hilo_llega_al_hilo_de_la_interfaz_y_si_el_dueno_
             self.calls.append((value, threading.current_thread() is threading.main_thread()))
 
     receiver = Receiver()
+    received_calls = receiver.calls
     method_ref = weakref.WeakMethod(receiver.receive)
     thread = threading.Thread(target=post_to_main_thread, args=(method_ref, 7))
     thread.start()
     thread.join()
-    qtbot.waitUntil(lambda: receiver.calls == [(7, True)], timeout=2000)
+    qtbot.waitUntil(lambda: received_calls == [(7, True)], timeout=2000)
 
     del receiver
     post_to_main_thread(method_ref, 8)
