@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import time
+import weakref
 from pathlib import Path
 
 import mpv
@@ -37,6 +38,7 @@ from zapada.app.player.practice import LoopBounds, PracticeSession, has_loop_wra
 from zapada.app.player.proxy_optimization import ProxyOptimizationMixin
 from zapada.app.player.track_mixer import TrackMixer
 from zapada.app.tasks.jobs import JobQueue
+from zapada.app.ui.workers import post_to_main_thread
 from zapada.audio.click import ClickGrid, ClickSettings
 from zapada.audio.mix_state import NO_CURATION, MixHistory, MixState
 from zapada.audio.takes import Take
@@ -121,7 +123,6 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
     _loop_observed = Signal()
     _file_loaded_event = Signal()
     _restart_observed = Signal()
-    _command_failed = Signal(str, str)
 
     def __init__(self, player: mpv.MPV, parent: QObject | None = None, track_mixer: TrackMixer | None = None) -> None:
         super().__init__(parent)
@@ -203,10 +204,22 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self._duration_observed.connect(self._on_duration_observed)
         self._loop_observed.connect(self._on_loop_observed)
         self._file_loaded_event.connect(self.file_loaded)
-        self._command_failed.connect(self._report_failure)
-        for name, method_name in MPV_PROPERTY_OBSERVERS:
-            player.observe_property(name, getattr(self, method_name))
-        player.register_event_callback(self._observe_event)
+        self._mpv_property_callbacks = [(name, self._bridge_to_main_thread(method_name))
+                                        for name, method_name in MPV_PROPERTY_OBSERVERS]
+        self._mpv_event_callback = self._bridge_to_main_thread("_observe_event")
+        for name, callback in self._mpv_property_callbacks:
+            player.observe_property(name, callback)
+        player.register_event_callback(self._mpv_event_callback)
+
+    def _bridge_to_main_thread(self, method_name: str):
+        """Función que mpv llama desde su hilo de eventos: pasa la llamada al hilo de la interfaz sin guardar al
+        controlador (soltar en el hilo de mpv la última referencia a un objeto de Qt rompe el registro de Shiboken)."""
+        method_ref = weakref.WeakMethod(getattr(self, method_name))
+
+        def callback(*arguments: object) -> None:
+            post_to_main_thread(method_ref, *arguments)
+
+        return callback
 
     def _observe_time(self, _name: str, value: float | None) -> None:
         if value is not None:
@@ -233,9 +246,9 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
     def _forget_mpv_observers(self) -> None:
         """mpv guarda los métodos que lo observan y el controlador guarda a mpv: soltarlos al cerrar corta ese ciclo,
         y el controlador se libera en el acto, en el hilo principal (no cuando pase el recolector de basura)."""
-        for name, method_name in MPV_PROPERTY_OBSERVERS:
-            self.player.unobserve_property(name, getattr(self, method_name))
-        self.player.unregister_event_callback(self._observe_event)
+        for name, callback in self._mpv_property_callbacks:
+            self.player.unobserve_property(name, callback)
+        self.player.unregister_event_callback(self._mpv_event_callback)
 
     def _on_time_observed(self, position: float) -> None:
         self._mpv_time = (position, time.monotonic())
@@ -300,9 +313,11 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
     def _run_async(self, description: str, *command: str) -> None:
         """Orden de mpv sin esperar su respuesta: un salto mientras mpv carga o decodifica tardaba hasta 100 ms
         en volver y congelaba la interfaz. La falla llega desde el hilo de eventos de mpv por una señal."""
+        report_ref = weakref.WeakMethod(self._report_failure)
+
         def on_reply(error: Exception | None, _result: object) -> None:
             if error is not None:
-                self._command_failed.emit(description, str(error))
+                post_to_main_thread(report_ref, description, str(error))
 
         self._run(description, lambda: self.player.command_async(*command, callback=on_reply))
 

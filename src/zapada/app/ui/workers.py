@@ -42,10 +42,18 @@ class _Relay(QObject):
     corrompe el registro de envoltorios de Shiboken (cierre con SIGSEGV en `unregisterWrapper`)."""
 
     completed = Signal(object, object, int, object, str)
+    posted = Signal(object, object)
 
     def __init__(self) -> None:
         super().__init__()
         self.completed.connect(self._deliver)
+        self.posted.connect(self._call)
+
+    @staticmethod
+    def _call(method_ref: Callable, arguments: tuple) -> None:
+        method = method_ref()
+        if method is not None:
+            method(*arguments)
 
     @staticmethod
     def _deliver(owner_ref: Callable, key: object, generation: int, result: object, error: str) -> None:
@@ -63,6 +71,13 @@ def _shared_relay() -> _Relay:
     if _relay is None:
         _relay = _Relay()
     return _relay
+
+
+def post_to_main_thread(method_ref: weakref.WeakMethod, *arguments: object) -> None:
+    """Desde cualquier hilo (el de eventos de mpv, por ejemplo): llama al método en el hilo de la interfaz si su
+    dueño sigue vivo. Quien llama guarda solo un `WeakMethod`, nunca el objeto de Qt: la última referencia a un
+    envoltorio no puede soltarse en otro hilo."""
+    _shared_relay().posted.emit(method_ref, arguments)
 
 
 class _Generation:
