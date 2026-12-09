@@ -2,19 +2,20 @@
 loop A-B, qué se escucha y volumen. En pantalla completa flota sobre el video."""
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QLayout, QMenu, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
 from zapada.app.player.clock import PlaybackClock
 from zapada.app.player.controller import DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, DEFAULT_VOLUME_PERCENT
 from zapada.app.player.listening import DEFAULT_LISTENING_MODE, ListeningMode, listening_label
+from zapada.app.player.practice_tools import PracticeTools
 from zapada.app.player.timeline import TimelineWidget
 from zapada.app.player.tuning_control import TuningControl
 from zapada.app.settings import FULLSCREEN_KEYBOARD_CHOICES, FULLSCREEN_KEYBOARD_LABELS, settings_label
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, display_keys, tooltip_for
 from zapada.app.ui import theme
-from zapada.app.ui.compact_bar import CompactBar
+from zapada.app.ui.compact_bar import CompactBar, OverflowMenu
 from zapada.app.ui.controls import (
     ChipButton,
     IconButton,
@@ -27,7 +28,7 @@ from zapada.app.ui.controls import (
 from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 
-COMPACT_LEVELS = 6
+COMPACT_LEVELS = 10
 
 
 def fullscreen_keyboard_label(code: str) -> str:
@@ -61,6 +62,7 @@ class TransportBar(CompactBar):
     loop_clear_requested = Signal()
     listening_requested = Signal(object)
     keyboard_placement_requested = Signal(str)
+    tuner_requested = Signal()
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -86,6 +88,7 @@ class TransportBar(CompactBar):
         self.couple_button = IconButton("ph.link", self._couple_tooltip, is_checkable=True)
         self.transpose_stepper.set_value_text(format_transpose(DEFAULT_TRANSPOSE_SEMITONES), True)
         self.tuning_control = TuningControl()
+        self.practice_tools = PracticeTools()
         self.loop_a_button = ChipButton("A", "", lambda: self.tr("Set loop start here  (L)"), True)
         self.loop_b_button = ChipButton("B", "", lambda: self.tr("Set loop end here  (L)"), True)
         self.loop_clear_button = IconButton("ph.x", lambda: shortcut_tip("clear_loop"))
@@ -111,6 +114,10 @@ class TransportBar(CompactBar):
             self.keyboard_menu.addAction(action)
         self.keyboard_button.setMenu(self.keyboard_menu)
         self.keyboard_button.hide()
+        self.more_menu = OverflowMenu(self)
+        self.more_button = IconButton("ph.dots-three", lambda: translate("TransportBar", "More controls"))
+        self.more_button.clicked.connect(self._toggle_more_menu)
+        self.more_button.hide()
         self._enable_resets()
         self.loop_caption = QLabel()
         bind_text(self.loop_caption, lambda: self.tr("Loop"))
@@ -188,11 +195,16 @@ class TransportBar(CompactBar):
         transpose.addWidget(self.couple_button)
         transpose.addWidget(self.tuning_control)
         row.addLayout(transpose)
+        row.addWidget(self.practice_tools)
         row.addLayout(loop)
         row.addStretch(1)
         row.addWidget(self.listening)
         row.addWidget(self.volume)
+        row.addWidget(self.more_button)
         row.addWidget(self.keyboard_button)
+        for control in (self.loop_a_button, self.loop_b_button, self.loop_clear_button):
+            self.more_menu.register(control, loop)
+        self.more_menu.register(self.volume, row)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_1, 0, theme.SPACE_1, theme.SPACE_2)
         layout.setSpacing(0)
@@ -211,6 +223,7 @@ class TransportBar(CompactBar):
         self.transpose_stepper.step_requested.connect(self.transpose_step_requested)
         self.couple_button.clicked.connect(self.coupling_requested)
         self.tuning_control.tuning_requested.connect(self.fine_tuning_requested)
+        self.practice_tools.tuner_requested.connect(self.tuner_requested)
         self.loop_a_button.clicked.connect(self._on_loop_a)
         self.loop_b_button.clicked.connect(self._on_loop_b)
         self.loop_clear_button.clicked.connect(self.loop_clear_requested)
@@ -289,18 +302,36 @@ class TransportBar(CompactBar):
         return self.controls_row
 
     def apply_compact_level(self, level: int) -> None:
-        """Compacta por niveles: rótulos, volumen, deslizador corto, saltos de cuadro, sin deslizador, sin saltos
-        de 5 s."""
+        """Compacta por niveles, cada uno solo cuando el anterior no alcanza: 1 sin deslizador de velocidad ni
+        rótulos chicos, 2 qué se escucha en un menú desplegable, 3 la afinación solo con los cents, 4 sin saltos de
+        cuadro ni de 5 s, 5 a 8 los rótulos de las herramientas de tocar pasan a ícono (afinador, grabar, cuenta,
+        metrónomo) y 9 el loop A-B y el volumen van al menú Más. Las herramientas de tocar nunca van al menú."""
+        self.practice_tools.set_label_level(max(0, min(level - 4, 4)))
         self.loop_caption.setVisible(level < 1)
-        self.tuning_control.set_text_visible(level < 2)
-        self.transpose_stepper.caption_label.setVisible(level < 1)
         self.loop_label.setVisible(level < 1)
-        self.volume.slider.setVisible(level < 2)
-        density = 0 if level < 2 else 1 if level < 4 else 2
-        # En pantalla completa la velocidad conserva el deslizador y los botones - y +: se compacta lo demás.
-        self.speed_control.set_density(min(density, 1) if self.property("overlay") else density)
-        self.controls_row.setSpacing(theme.SPACE_4 if level < 4 else theme.SPACE_2)
-        self.frame_back_button.setVisible(level < 3)
-        self.frame_forward_button.setVisible(level < 3)
-        self.back_button.setVisible(level < 5)
-        self.forward_button.setVisible(level < 5)
+        self.transpose_stepper.caption_label.setVisible(level < 1)
+        # En pantalla completa la velocidad conserva el deslizador y los botones - y +.
+        self.speed_control.set_density(0 if level < 1 else 1 if self.property("overlay") else 2)
+        self.listening.set_dropdown(level >= 2)
+        self.tuning_control.set_short_text(level >= 3)
+        self.tuning_control.set_text_visible(level < 3)
+        self.frame_back_button.setVisible(level < 4)
+        self.frame_forward_button.setVisible(level < 4)
+        self.back_button.setVisible(level < 4)
+        self.forward_button.setVisible(level < 4)
+        self.controls_row.setSpacing(theme.SPACE_4 if level < 4 else theme.SPACE_2 if level < 8 else 0)
+        self.practice_tools.set_tight(level >= 8)
+        in_menu = self.more_menu.overflow(len(self.more_menu.slots) if level >= 9 else 0)
+        self.more_button.setVisible(bool(in_menu))
+        if not in_menu:
+            self.more_menu.hide()
+
+    def _toggle_more_menu(self) -> None:
+        if self.more_menu.isVisible():
+            self.more_menu.hide()
+            return
+        self.more_menu.adjustSize()
+        corner = self.more_button.mapToGlobal(QPoint(self.more_button.width(), 0))
+        self.more_menu.move(corner.x() - self.more_menu.sizeHint().width(),
+                            corner.y() - self.more_menu.sizeHint().height() - theme.SPACE_1)
+        self.more_menu.show()

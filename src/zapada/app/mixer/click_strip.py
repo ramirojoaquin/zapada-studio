@@ -1,10 +1,11 @@
-"""La tira "Clic" del mezclador: el metrónomo como una pista más, con su interruptor, M y volumen. El panel solo muestra
-y pide; quien la usa (MixSection) habla con el reproductor."""
+"""La tira "Metrónomo" del mezclador: el metrónomo como una pista más, con su interruptor, M y volumen, y el motivo en
+una línea cuando no puede sonar. El panel solo muestra y pide; quien la usa (MixSection) habla con el reproductor."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QToolButton, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
+from zapada.app.mixer.play_along import ToggleSwitch
 from zapada.app.mixer.tracks_panel import TrackVolume, make_toggle_letter
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import bind_call, bind_text, translate
@@ -22,23 +23,31 @@ class ClickStrip(QFrame):
         self.setObjectName("TrackRow")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self._can_click = False
-        self.power_button = QToolButton()
+        self.power_button = ToggleSwitch()
         self.power_button.setObjectName("ClickPower")
-        self.power_button.setCheckable(True)
-        self.power_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.power_button.setCursor(Qt.CursorShape.PointingHandCursor)
-        bind_text(self.power_button, lambda: translate("ClickStrip", "Click"))
+        self.title_label = QLabel()
+        bind_text(self.title_label, lambda: translate("ClickStrip", "Metronome"))
+        self.reason_label = QLabel()
+        self.reason_label.setObjectName("Muted")
+        self.reason_label.setWordWrap(True)
+        self.reason_label.hide()
         self.mute_button = make_toggle_letter(lambda: translate("TracksPanel", "M", "mute"), "MuteButton",
                                               lambda: translate("ClickStrip", "Mute the click"))
         self.volume = TrackVolume(theme.ACCENT, default_percent=DEFAULT_CLICK_VOLUME_PERCENT)
         self.volume.meter.hide()
-        layout = QHBoxLayout(self)
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(theme.SPACE_2)
+        row.addWidget(self.power_button)
+        row.addWidget(self.title_label)
+        row.addStretch(1)
+        row.addWidget(self.mute_button)
+        row.addWidget(self.volume)
+        layout = QVBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_1, 3, theme.SPACE_1, 3)
-        layout.setSpacing(theme.SPACE_1)
-        layout.addWidget(self.power_button)
-        layout.addStretch(1)
-        layout.addWidget(self.mute_button)
-        layout.addWidget(self.volume)
+        layout.setSpacing(2)
+        layout.addLayout(row)
+        layout.addWidget(self.reason_label)
         self.power_button.toggled.connect(self.enabled_requested)
         self.mute_button.toggled.connect(self.mute_requested)
         self.volume.volume_changed.connect(self.volume_requested)
@@ -57,6 +66,11 @@ class ClickStrip(QFrame):
         for child in (self.power_button, self.mute_button, self.volume):
             child.setEnabled(can_click)
         self._refresh_tooltip()
+
+    def set_reason(self, text: str) -> None:
+        """El motivo por el que el metrónomo no puede sonar, en una línea bajo la tira (vacío: oculta)."""
+        self.reason_label.setText(text)
+        self.reason_label.setVisible(bool(text))
 
     def _refresh_tooltip(self) -> None:
         if self._can_click:

@@ -318,6 +318,8 @@ class MainWindow(QMainWindow):
         self.work_view.work_converted.connect(self.open_work)
         self.work_view.title_changed.connect(self._on_title_changed)
         self.work_view.fullscreen_requested.connect(self.set_fullscreen)
+        self.work_view.tuner_requested.connect(self.show_tuner)
+        self.work_view.settings_requested.connect(self.show_settings)
         self.work_view.state_changed.connect(self.sync_checked_actions)
         self.work_view.stages_changed.connect(self.jobs_panel.pipeline_view.refresh)
         self.queue.job_finished.connect(self._on_job_finished)

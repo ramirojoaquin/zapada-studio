@@ -3,7 +3,7 @@ stepper, velocidad en línea, volumen, indicador de trabajos con contador y etiq
 from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QAction, QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QAbstractButton,
     QButtonGroup,
@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
+    QMenu,
     QSizePolicy,
     QSlider,
     QToolButton,
@@ -241,6 +242,19 @@ class SegmentedControl(QFrame):
         self._layout.setContentsMargins(2, 2, 2, 2)
         self._layout.setSpacing(2)
         self._group.buttonClicked.connect(self._on_clicked)
+        self._menu_actions: dict[str, QAction] = {}
+        self._is_dropdown = False
+        self.dropdown = CompactToolButton()
+        self.dropdown.setCheckable(True)
+        self.dropdown.setChecked(True)
+        self.dropdown.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.dropdown.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.dropdown.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.dropdown_menu = QMenu(self.dropdown)
+        self.dropdown.setMenu(self.dropdown_menu)
+        self.dropdown.hide()
+        self._layout.addWidget(self.dropdown)
+        bind_call(self, self._refresh_dropdown)
 
     def add_option(self, key: str, text: Text, tooltip: Text = "", icon_name: str = "") -> QToolButton:
         button = CompactToolButton()
@@ -256,11 +270,33 @@ class SegmentedControl(QFrame):
             button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon if text
                                       else Qt.ToolButtonStyle.ToolButtonIconOnly)
         self._group.addButton(button)
-        self._layout.addWidget(button)
+        self._layout.insertWidget(self._layout.count() - 1, button)
         self._buttons[key] = button
+        action = QAction(self.dropdown_menu)
+        bind_text(action, text)
+        action.setCheckable(True)
+        action.triggered.connect(lambda _checked=False, key=key: self.choose(key))
+        self.dropdown_menu.addAction(action)
+        self._menu_actions[key] = action
         if len(self._buttons) == 1:
             button.setChecked(True)
+        self._refresh_dropdown()
         return button
+
+    def set_dropdown(self, is_dropdown: bool) -> None:
+        """En una barra angosta las opciones pasan a un solo botón con la opción actual y un menú con las demás."""
+        self._is_dropdown = is_dropdown
+        for button in self._buttons.values():
+            button.setVisible(not is_dropdown)
+        self.dropdown.setVisible(is_dropdown)
+        self._refresh_dropdown()
+
+    def _refresh_dropdown(self) -> None:
+        checked = self._group.checkedButton()
+        self.dropdown.setText(f"{checked.text()} \u25be" if checked is not None else "")
+        self.dropdown.setToolTip(checked.toolTip() if checked is not None else "")
+        for key, action in self._menu_actions.items():
+            action.setChecked(checked is not None and checked.property("key") == key)
 
     def button(self, key: str) -> QToolButton:
         return self._buttons[key]
@@ -277,6 +313,7 @@ class SegmentedControl(QFrame):
     def set_current(self, key: str) -> None:
         if key in self._buttons:
             self._buttons[key].setChecked(True)
+            self._refresh_dropdown()
 
     def clear_selection(self) -> None:
         """Ninguna opción marcada (el estado ya no coincide con ninguna)."""
@@ -285,6 +322,7 @@ class SegmentedControl(QFrame):
             self._group.setExclusive(False)
             checked.setChecked(False)
             self._group.setExclusive(True)
+            self._refresh_dropdown()
 
     def choose(self, key: str) -> None:
         """Elige la opción como si el usuario la hubiera pulsado: marca el botón y emite selected."""
@@ -292,6 +330,7 @@ class SegmentedControl(QFrame):
         self.selected.emit(key)
 
     def _on_clicked(self, button: QToolButton) -> None:
+        self._refresh_dropdown()
         self.selected.emit(button.property("key"))
 
 

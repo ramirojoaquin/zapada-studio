@@ -2,11 +2,12 @@
 (teclado, cascada de notas, barra lateral, piano roll) que Phosphor 1.3 no trae."""
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 
 import qtawesome
 from PySide6.QtCore import QPointF, QRect, QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QIcon, QIconEngine, QPainter, QPen, QPixmap
+from PySide6.QtGui import QColor, QIcon, QIconEngine, QPainter, QPen, QPixmap, QPolygonF
 
 from zapada.app.ui import theme
 
@@ -69,11 +70,50 @@ def _paint_sidebar(painter: QPainter, rect: QRectF, color: QColor) -> None:
     painter.drawLine(QPointF(x, body.top()), QPointF(x, body.bottom()))
 
 
+def _paint_metronome(painter: QPainter, rect: QRectF, color: QColor) -> None:
+    pen = QPen(color, max(1.4, rect.width() / 14))
+    pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+    pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+    painter.setPen(pen)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    width, height = rect.width(), rect.height()
+    left, top = rect.left(), rect.top()
+    body = QPolygonF([QPointF(left + width * 0.34, top + height * 0.1), QPointF(left + width * 0.66, top + height * 0.1),
+                      QPointF(left + width * 0.88, top + height * 0.9), QPointF(left + width * 0.12, top + height * 0.9)])
+    painter.drawPolygon(body)
+    painter.drawLine(QPointF(left + width * 0.5, top + height * 0.74), QPointF(left + width * 0.7, top + height * 0.22))
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(color)
+    painter.drawEllipse(QPointF(left + width * 0.62, top + height * 0.42), width * 0.07, width * 0.07)
+
+
+def _paint_tuner(painter: QPainter, rect: QRectF, color: QColor) -> None:
+    """Medidor de aguja: un arco con tres marcas (bemol, justa, sostenido) y la aguja casi en el centro."""
+    pen = QPen(color, max(1.4, rect.width() / 12))
+    pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+    painter.setPen(pen)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    width, height = rect.width(), rect.height()
+    pivot = QPointF(rect.left() + width * 0.5, rect.top() + height * 0.86)
+    radius = width * 0.42
+    painter.drawArc(QRectF(pivot.x() - radius, pivot.y() - radius, radius * 2, radius * 2), 20 * 16, 140 * 16)
+    for degrees in (150.0, 90.0, 30.0):
+        direction = QPointF(math.cos(math.radians(degrees)), -math.sin(math.radians(degrees)))
+        painter.drawLine(pivot + direction * (radius * 0.62), pivot + direction * (radius * 0.82))
+    needle = QPointF(math.cos(math.radians(72.0)), -math.sin(math.radians(72.0)))
+    painter.drawLine(pivot, pivot + needle * (radius * 0.95))
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(color)
+    painter.drawEllipse(pivot, width * 0.08, width * 0.08)
+
+
 PAINTERS: dict[str, Callable[[QPainter, QRectF, QColor], None]] = {
     "painted.keyboard": _paint_keyboard,
     "painted.falling": _paint_falling,
     "painted.roll": _paint_roll,
     "painted.sidebar": _paint_sidebar,
+    "painted.metronome": _paint_metronome,
+    "painted.tuner": _paint_tuner,
 }
 
 

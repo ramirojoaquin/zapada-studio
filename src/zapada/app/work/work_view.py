@@ -63,6 +63,7 @@ from zapada.app.work.click_panel import ClickPanel
 from zapada.app.work.markers_store import MarkersDocument
 from zapada.app.work.panels import AudioPanel, LoopsPanel, MarkersPanel, PracticePanel, WorkActionsPanel
 from zapada.app.work.practice_journal import PracticeJournal
+from zapada.app.work.practice_tools_wiring import PracticeToolsMixin
 from zapada.app.work.score_actions import ScoreActions
 from zapada.app.work.sidebar import Sidebar
 from zapada.app.work.stage import PIANO_PARTS, STAGE_PARTS, Stage
@@ -124,7 +125,7 @@ SIDEBAR_PAGES = (
 )
 
 
-class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayoutMixin, NoteSourcesMixin,
+class WorkView(PracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayoutMixin, NoteSourcesMixin,
                ListeningMixin, WorkActionsMixin, LyricsSourceMixin, HarmonyMixin, QWidget):
     library_requested = Signal()
     task_requested = Signal(object)
@@ -135,6 +136,7 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
     state_changed = Signal()
     hands_changed = Signal()
     stages_changed = Signal()
+    tuner_requested = Signal()
     settings_requested = Signal()
 
     def __init__(self, queue: JobQueue, settings: AppSettings | None = None, runner: PipelineRunner | None = None,
@@ -526,6 +528,7 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
         self.mix.score_requested.connect(lambda: self.show_part("score"))
         self.mix.message_posted.connect(self.message_posted)
         self._connect_takes()
+        self._connect_practice_tools()
         self.mix.state_changed.connect(self.state_changed)
         self.mix.state_changed.connect(self._on_my_part_maybe_changed)
         self.mix.curation_changed.connect(self._on_curation_changed)
@@ -806,7 +809,7 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
             return
         takes, controller = self.takes, self.controller
         for strip in self._takes_strips():
-            strip.record_requested.connect(takes.toggle_recording)
+            strip.record_requested.connect(self.request_take_recording)
             strip.mute_requested.connect(controller.set_track_muted)
             strip.solo_requested.connect(controller.set_track_solo)
             strip.volume_requested.connect(lambda term, percent: controller.set_track_gain(term, percent / 100))
@@ -817,7 +820,6 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
             takes.takes_changed.connect(lambda strip=strip: strip.set_takes(takes.takes()))
             takes.recording_changed.connect(strip.set_recording)
             controller.mix_state_changed.connect(strip.apply_state)
-            self.mix.availability_changed.connect(strip.set_can_record)
         takes.recording_changed.connect(lambda _is_recording: self.state_changed.emit())
         takes.error_occurred.connect(self.message_posted)
 
@@ -829,9 +831,9 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
         if self.takes is None:
             return
         self.takes.open_work(paths)
+        self.refresh_practice_tools()
         cameras = [] if self.takes.camera is None else self.takes.camera.devices()
         for strip in self._takes_strips():
-            strip.set_can_record(self.mix.is_available())
             strip.set_cameras(cameras, self.settings.take_camera_id)
             strip.set_takes(self.takes.takes())
 
@@ -839,8 +841,7 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
         self.settings.take_camera_id = camera_id
 
     def toggle_take_recording(self) -> None:
-        if self.takes is not None:
-            self.takes.toggle_recording()
+        self.request_take_recording()
 
     def _is_piano_part_on_stage(self, part: str) -> bool:
         return PIANO_VIEWER in self.stage.shown_viewers() and self.stage.visible_parts[part]

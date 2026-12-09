@@ -231,7 +231,8 @@ def test_transporte_a_1920_en_pantalla_completa_muestra_velocidad_completa_y_chi
     barra.resize(1888, 90)
     barra.show()
     qtbot.waitExposed(barra)
-    assert barra.compact_level == 0
+    # Con los rótulos de las herramientas de tocar, a 1888 px solo el de grabar y el del afinador pasan a ícono.
+    assert barra.compact_level <= 1
     assert barra.speed_control.slider.isVisible() and barra.speed_control.minus_button.isVisible()
     assert barra.speed_control.plus_button.isVisible() and barra.keyboard_button.isVisible()
     assert barra.keyboard_button.width() >= barra.keyboard_button.sizeHint().width()

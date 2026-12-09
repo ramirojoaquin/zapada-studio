@@ -143,13 +143,13 @@ def test_recording_two_takes_editing_them_and_exporting_the_one_that_stays(qtbot
     view.sidebar.show_page("tracks")
     strip = view.takes_strip
     assert strip.isVisible() and strip.record_button.isEnabled() and not strip.rows
-    posted: list[str] = []
-    view.message_posted.connect(posted.append)
 
-    # A otra velocidad la toma no quedaría a tiempo: se niega con su explicación y no abre el micrófono.
+    # A otra velocidad la toma no quedaría a tiempo: se explica por qué y, si se cancela, no abre el micrófono.
     controller.set_speed_percent(80)
+    assert strip.reason_label.isVisible() and "100 %" in strip.reason_label.text()
+    answer_confirmation(QMessageBox.StandardButton.Cancel)
     click(strip.record_button)
-    assert any("100 % speed" in text for text in posted) and backend.running_streams == 0
+    assert backend.running_streams == 0
     assert not view.takes.is_recording()
     controller.set_speed_percent(100)
 

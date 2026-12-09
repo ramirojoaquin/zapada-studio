@@ -17,6 +17,16 @@ from PySide6.QtWidgets import QBoxLayout, QFrame, QLayout, QVBoxLayout, QWidget
 from zapada.app.ui import theme
 
 
+def invalidate_nested(layout: QLayout) -> None:
+    """Invalida un layout y los que tiene adentro: un control que se oculta solo avisa al layout de su ventana, y los
+    layouts anidados de la fila seguirían devolviendo el mínimo del nivel anterior."""
+    layout.invalidate()
+    for index in range(layout.count()):
+        nested = layout.itemAt(index).layout()
+        if nested is not None:
+            invalidate_nested(nested)
+
+
 class CompactBar(QFrame):
     """Una barra que se compacta por niveles (0 es la barra entera). Las subclases definen `compact_level_count` y
     `apply_compact_level`; si la fila que se mide no es el layout de la barra (el transporte tiene la línea de tiempo
@@ -89,7 +99,7 @@ class CompactBar(QFrame):
                 layout.invalidate()
                 layout.activate()
         row = self.compact_row()
-        row.invalidate()
+        invalidate_nested(row)
         return row.minimumSize().width()
 
     def resizeEvent(self, event) -> None:
