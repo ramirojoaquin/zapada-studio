@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from html import escape
 
 from PySide6.QtCore import QCoreApplication, QSize, Qt
-from PySide6.QtGui import QColor, QIcon, QPalette
+from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
@@ -21,13 +21,13 @@ from PySide6.QtWidgets import (
 from zapada import project
 from zapada.app.dialogs.credits import SECTIONS, Credit, credits_in
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, translated
-from zapada.app.ui import theme
+from zapada.app.ui import brand, theme
 from zapada.app.ui.live_text import bind_call, bind_text
-from zapada.project import PROJECT_ROOT, read_version
+from zapada.project import read_version
 
 AUTHOR = "Ramiro Gómez Massetti"
-ICON_PATH = PROJECT_ROOT / "assets" / "zapada.svg"
 ICON_SIZE = 72
+WORDMARK_HEIGHT = 36
 SPONSORS_URL = "https://github.com/sponsors/ramirojoaquin"
 LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 # Alto mínimo de la lista de créditos: si la pantalla es baja, se achica la lista y no se pisa con el resto.
@@ -72,10 +72,9 @@ class AboutDialog(QDialog):
         self.setMinimumWidth(640)
 
         self.icon_label = QLabel()
-        self.icon_label.setPixmap(QIcon(str(ICON_PATH)).pixmap(QSize(ICON_SIZE, ICON_SIZE)))
+        self.icon_label.setPixmap(brand.app_icon().pixmap(QSize(ICON_SIZE, ICON_SIZE)))
         self.icon_label.setFixedSize(ICON_SIZE, ICON_SIZE)
-        name_label = QLabel("Zapada Studio")
-        name_label.setObjectName("Title")
+        self.wordmark_label = brand.WordmarkLabel(WORDMARK_HEIGHT)
         self.version_label = QLabel()
         self.version_label.setObjectName("Muted")
         bind_text(self.version_label, lambda: self.tr("Version %1").replace("%1", read_version()))
@@ -87,7 +86,8 @@ class AboutDialog(QDialog):
         identity = QVBoxLayout()
         identity.setSpacing(theme.SPACE_1)
         identity.addStretch(1)
-        for label in (name_label, self.version_label, self.author_label, self.copyright_label):
+        identity.addWidget(self.wordmark_label, 0, Qt.AlignmentFlag.AlignLeft)
+        for label in (self.version_label, self.author_label, self.copyright_label):
             identity.addWidget(label)
         identity.addStretch(1)
         header = QHBoxLayout()

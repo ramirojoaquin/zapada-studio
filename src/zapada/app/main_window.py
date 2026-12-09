@@ -49,7 +49,7 @@ from zapada.app.tasks.jobs_panel import JobsPanel
 from zapada.app.tasks.pipeline_runner import LYRICS_STAGE, STRUCTURE_STAGE, PipelineRunner
 from zapada.app.tasks.task_progress import TaskProgressDialog
 from zapada.app.tasks.task_session import TaskRequest, TaskSession
-from zapada.app.ui import color_palettes, theme
+from zapada.app.ui import brand, color_palettes, theme
 from zapada.app.ui.controls import BadgeButton, ElidedLabel, IconButton, PanelCloseButton, PanelTitleBar
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call
@@ -84,6 +84,10 @@ logger = logging.getLogger(__name__)
 QWIDGETSIZE_MAX = (1 << 24) - 1
 
 
+# El logo del encabezado: deja aire arriba y abajo dentro de theme.HEADER_HEIGHT.
+HEADER_LOGO_HEIGHT = 26
+
+
 class HeaderBar(QFrame):
     """Barra superior: volver, título de la obra con sus chips y Yo toco, partes visibles, pantalla completa, trabajos,
     paleta, ajustes y Acerca de."""
@@ -94,8 +98,10 @@ class HeaderBar(QFrame):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.setFixedHeight(theme.HEADER_HEIGHT)
         self.back_button = self._action_button(actions["show_library"])
-        self.title_label = ElidedLabel("Zapada Studio")
+        self.logo_label = brand.WordmarkLabel(HEADER_LOGO_HEIGHT)
+        self.title_label = ElidedLabel("")
         self.title_label.setObjectName("HeaderTitle")
+        self.title_label.hide()
         self.part_buttons = [self._action_button(actions[action_id]) for action_id in HEADER_PART_ACTIONS]
         self.fullscreen_button = self._action_button(actions["toggle_fullscreen"])
         self.job_indicator = JobIndicator()
@@ -109,6 +115,7 @@ class HeaderBar(QFrame):
         layout.setSpacing(theme.SPACE_1)
         layout.addWidget(self.back_button)
         layout.addSpacing(theme.SPACE_2)
+        layout.addWidget(self.logo_label, 1, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(self.title_label, 1)
         self.work_extras: QWidget | None = None
         self.work_controls = QWidget()
@@ -139,8 +146,11 @@ class HeaderBar(QFrame):
         extras.setVisible(self.work_controls.isVisibleTo(self))
         self.work_extras = extras
 
-    def set_work_mode(self, is_work: bool, title: str = "Zapada Studio") -> None:
+    def set_work_mode(self, is_work: bool, title: str = "") -> None:
+        """En la biblioteca el encabezado muestra el logo; con una obra abierta, el título de la obra."""
         self.back_button.setVisible(is_work)
+        self.logo_label.setVisible(not is_work)
+        self.title_label.setVisible(is_work)
         self.work_controls.setVisible(is_work)
         if self.work_extras is not None:
             self.work_extras.setVisible(is_work)
@@ -887,14 +897,20 @@ class MainWindow(QMainWindow):
         super().closeEvent(event)
 
 
-def run() -> int:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    legacy_locations.migrate_legacy_locations()
-    application = QApplication(sys.argv)
+def identify_application(application: QApplication) -> None:
+    """Nombre, archivo de escritorio e ícono de la app: la ventana principal y cada diálogo heredan el ícono."""
     application.setOrganizationName("zapada")
     application.setApplicationName("zapada")
     application.setApplicationDisplayName("Zapada Studio")
     application.setDesktopFileName("zapada-studio")
+    application.setWindowIcon(brand.app_icon())
+
+
+def run() -> int:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    legacy_locations.migrate_legacy_locations()
+    application = QApplication(sys.argv)
+    identify_application(application)
     application.aboutToQuit.connect(shutdown_process_pool)
     install_main_thread_collector(application)
     settings = AppSettings()

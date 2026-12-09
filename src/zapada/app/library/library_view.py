@@ -58,7 +58,7 @@ from PySide6.QtWidgets import (
 from zapada.app.library.import_search import ImportSearchPanel
 from zapada.app.library.import_session import NewWorkRequest
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
-from zapada.app.ui import theme
+from zapada.app.ui import brand, theme
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, on_language_change
 from zapada.app.ui.reset_default import enable_reset_on_right_click, reset_hint
@@ -76,6 +76,7 @@ logger = logging.getLogger(__name__)
 CARD_WIDTH = 280
 CARD_HEIGHT = 228
 THUMB_HEIGHT = 158
+EMPTY_MARK_HEIGHT = 72
 KIND_ICONS = {MediaKind.VIDEO: "ph.film-strip", MediaKind.AUDIO: "ph.music-notes", MediaKind.MIDI: "ph.keyboard",
               MediaKind.SCORE: "ph.music-notes-simple"}
 ENTRY_ROLE = Qt.ItemDataRole.UserRole
@@ -504,7 +505,8 @@ class LibraryView(QWidget):
         self.empty_hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.empty_hint.setWordWrap(True)
         empty_icon = QLabel()
-        empty_icon.setPixmap(icon("ph.music-notes", theme.TEXT_FAINT).pixmap(56, 56))
+        empty_icon.setPixmap(brand.mark_pixmap(EMPTY_MARK_HEIGHT, brand.screen_pixel_ratio()))
+        empty_icon.setAccessibleName("Zapada Studio")
         empty_icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
         empty = QWidget()
         empty_layout = QVBoxLayout(empty)
