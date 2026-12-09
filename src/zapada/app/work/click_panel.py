@@ -3,14 +3,22 @@ antes de arrancar, un tempo fijo opcional, y el tiempo practicado, la racha de d
 from __future__ import annotations
 
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QMessageBox, QSpinBox, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFormLayout, QMessageBox, QSpinBox, QVBoxLayout, QWidget
 
 from zapada.app.player.controller import PlayerController
 from zapada.app.player.transport import format_precise_time
 from zapada.app.ui import theme
+from zapada.app.ui.controls import IconButton, SegmentedControl
 from zapada.app.ui.live_text import bind_call, bind_tooltip, on_language_change
 from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.work.panels import make_button, make_caption, make_label
+from zapada.app.work.panels import (
+    SwitchRow,
+    make_button,
+    make_caption,
+    make_label,
+    make_section_title,
+    set_caption_text,
+)
 from zapada.app.work.practice_journal import PracticeJournal
 from zapada.audio.click import MAX_BPM, MAX_COUNT_IN_BARS, MIN_BPM
 
@@ -20,62 +28,61 @@ AUTOMATIC_BPM = 0
 
 
 class ClickPanel(QWidget):
+    """El metrónomo y la cuenta previa, arriba de la práctica. Sin pistas separadas no puede sonar: lo dice y trae el
+    botón que lo arregla."""
+
+    PRACTICE_SLOT = 0
+
     bpm_edited = Signal()
+    separate_requested = Signal()
 
     def __init__(self, controller: PlayerController, journal: PracticeJournal, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.controller = controller
-        self.journal = journal
-        self.click_check = QCheckBox()
-        self.count_in_combo = QComboBox()
-        for bars in range(MAX_COUNT_IN_BARS + 1):
-            self.count_in_combo.addItem("", bars)
+        self.click_check = SwitchRow(lambda: self.tr("Metronome"),
+                                     lambda: self.tr("Metronome over the music, following the tempo of the work  "
+                                                     "(Shift+K)"))
+        self.count_in_control = SegmentedControl()
+        for bars, text in ((0, lambda: self.tr("Off")), (1, lambda: self.tr("1 bar")), (2, lambda: self.tr("2 bars"))):
+            self.count_in_control.add_option(str(bars), text)
         self.bpm_spin = QSpinBox()
         self.bpm_spin.setRange(AUTOMATIC_BPM, round(MAX_BPM))
         self.bpm_spin.setSuffix(" bpm")
         self.status_label = make_caption("", "Muted")
-        self.total_label = make_caption("", "Muted")
-        self.loops_label = make_caption("", "Muted")
-        self.clear_button = make_button(lambda: self.tr("Delete history"),
-                                        lambda: self.tr("Delete the practice time and scores of this work."),
-                                        "ph.trash")
+        self.separate_button = make_button(
+            lambda: self.tr("Separate instruments"),
+            lambda: self.tr("The metronome plays over the separated tracks: separate the instruments to use it"),
+            "ph.faders")
+        self.history_panel = HistoryPanel(journal)
         form = QFormLayout()
         form.setSpacing(theme.SPACE_2)
-        form.addRow(make_label(lambda: self.tr("Count-in")), self.count_in_combo)
         form.addRow(make_label(lambda: self.tr("Fixed tempo")), self.bpm_spin)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, theme.SPACE_3, 0, 0)
         layout.setSpacing(theme.SPACE_2)
-        layout.addWidget(make_caption(lambda: self.tr("CLICK AND COUNT-IN"), "SectionTitle"))
+        layout.addWidget(make_caption(lambda: self.tr("METRONOME AND COUNT-IN"), "SectionTitle"))
         layout.addWidget(self.click_check)
+        # La cuenta previa va debajo de su rótulo: en español las 3 opciones no caben al lado en el ancho de la barra.
+        layout.addWidget(make_label(lambda: self.tr("Count-in")))
+        layout.addWidget(self.count_in_control)
         layout.addLayout(form)
         layout.addWidget(self.status_label)
-        layout.addWidget(make_caption(lambda: self.tr("PRACTICE HISTORY"), "SectionTitle"))
-        layout.addWidget(self.total_label)
-        layout.addWidget(self.loops_label)
-        layout.addWidget(self.clear_button)
-        bind_tooltip(self.click_check, lambda: self.tr("Metronome over the music, following the tempo of the work."))
-        bind_tooltip(self.count_in_combo, lambda: self.tr("Bars of click before playing starts from a pause."))
+        layout.addWidget(self.separate_button)
+        bind_tooltip(self.count_in_control, lambda: self.tr("Bars of click before playing starts from a pause."))
         bind_tooltip(self.bpm_spin, lambda: self.tr("Use this tempo instead of the one of the work (0: the one of the work)."))
-        enable_reset_on_right_click(self.count_in_combo, lambda: self.count_in_combo.setCurrentIndex(0),
+        enable_reset_on_right_click(self.count_in_control, lambda: self.count_in_control.choose("0"),
                                     lambda: self.tr("Off"))
         enable_reset_on_right_click(self.bpm_spin, lambda: self.bpm_spin.setValue(AUTOMATIC_BPM), lambda: self.tr("Auto"))
         self.click_check.toggled.connect(controller.set_click_enabled)
-        self.count_in_combo.currentIndexChanged.connect(
-            lambda _index: controller.set_count_in_bars(self.count_in_combo.currentData()))
+        self.count_in_control.selected.connect(lambda key: controller.set_count_in_bars(int(key)))
         self.bpm_spin.valueChanged.connect(self._on_bpm_changed)
-        self.clear_button.clicked.connect(self._confirm_clear)
+        self.separate_button.clicked.connect(self.separate_requested)
         controller.click_changed.connect(self.refresh)
-        journal.changed.connect(self.refresh_history)
         bind_call(self, self._fill_texts)
         self.refresh()
         on_language_change(self, self.refresh)
 
     def _fill_texts(self) -> None:
-        self.click_check.setText(self.tr("Metronome click"))
-        names = (self.tr("Off"), self.tr("1 bar"), self.tr("2 bars"))
-        for position in range(self.count_in_combo.count()):
-            self.count_in_combo.setItemText(position, names[self.count_in_combo.itemData(position)])
         self.bpm_spin.setSpecialValueText(self.tr("Auto"))
 
     def toggle_click(self) -> None:
@@ -88,6 +95,52 @@ class ClickPanel(QWidget):
     def _on_bpm_changed(self, bpm: int) -> None:
         self.controller.set_click_bpm(None if bpm == AUTOMATIC_BPM else float(max(round(MIN_BPM), bpm)))
         self.bpm_edited.emit()
+
+    def refresh(self) -> None:
+        settings = self.controller.click_settings()
+        for widget, apply in ((self.click_check, lambda: self.click_check.setChecked(settings.is_enabled)),
+                              (self.count_in_control, lambda: self.count_in_control.set_current(
+                                  str(settings.count_in_bars))),
+                              (self.bpm_spin, lambda: self.bpm_spin.setValue(round(settings.bpm or AUTOMATIC_BPM)))):
+            widget.blockSignals(True)
+            apply()
+            widget.blockSignals(False)
+        needs_separation = not self.controller.can_click() and not self.controller.is_mix_loaded()
+        if needs_separation:
+            status = self.tr("The metronome needs the separated tracks.")
+        elif not self.controller.can_click():
+            status = self.tr("The metronome needs a tempo: mark the bars (B) or set a fixed tempo.")
+        elif self.controller.is_counting_in():
+            status = self.tr("Counting in...")
+        else:
+            status = ""
+        set_caption_text(self.status_label, status)
+        self.separate_button.setVisible(needs_separation)
+
+
+class HistoryPanel(QWidget):
+    """El historial de práctica: tiempo practicado, racha de días y una línea por loop. Borrarlo es un botón de ícono en
+    la fila del título."""
+
+    PRACTICE_SLOT = 40
+
+    def __init__(self, journal: PracticeJournal, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.journal = journal
+        self.total_label = make_caption("", "Muted")
+        self.loops_label = make_caption("", "Muted")
+        self.clear_button = IconButton("ph.trash", lambda: self.tr("Delete the practice time and scores of this work."),
+                                       size=26)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, theme.SPACE_3, 0, 0)
+        layout.setSpacing(theme.SPACE_2)
+        layout.addWidget(make_section_title(lambda: self.tr("PRACTICE HISTORY"), self.clear_button))
+        layout.addWidget(self.total_label)
+        layout.addWidget(self.loops_label)
+        self.clear_button.clicked.connect(self._confirm_clear)
+        journal.changed.connect(self.refresh)
+        self.refresh()
+        on_language_change(self, self.refresh)
 
     def _confirm_clear(self) -> None:
         answer = QMessageBox.question(
@@ -105,23 +158,6 @@ class ClickPanel(QWidget):
         return self.tr("{seconds} s").format(seconds=round(seconds))
 
     def refresh(self) -> None:
-        settings = self.controller.click_settings()
-        for widget, apply in ((self.click_check, lambda: self.click_check.setChecked(settings.is_enabled)),
-                              (self.count_in_combo, lambda: self.count_in_combo.setCurrentIndex(
-                                  self.count_in_combo.findData(settings.count_in_bars))),
-                              (self.bpm_spin, lambda: self.bpm_spin.setValue(round(settings.bpm or AUTOMATIC_BPM)))):
-            widget.blockSignals(True)
-            apply()
-            widget.blockSignals(False)
-        if not self.controller.can_click():
-            self.status_label.setText(self.tr("The click needs the separated tracks and a tempo (mark the bars or detect them)."))
-        elif self.controller.is_counting_in():
-            self.status_label.setText(self.tr("Counting in..."))
-        else:
-            self.status_label.setText("")
-        self.refresh_history()
-
-    def refresh_history(self) -> None:
         journal = self.journal
         self.total_label.setText(self.tr("Total: {total}  ·  this week: {week}  ·  streak: {days} days").format(
             total=self.format_duration(journal.total_seconds()), week=self.format_duration(journal.week_seconds()),

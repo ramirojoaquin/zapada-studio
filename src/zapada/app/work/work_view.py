@@ -135,6 +135,7 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
     state_changed = Signal()
     hands_changed = Signal()
     stages_changed = Signal()
+    settings_requested = Signal()
 
     def __init__(self, queue: JobQueue, settings: AppSettings | None = None, runner: PipelineRunner | None = None,
                  parent: QWidget | None = None,
@@ -532,6 +533,23 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
         self.stage.all_parts_requested.connect(self.show_all_parts)
         self.multitrack.view.follow_chip.toggled.connect(lambda _checked: self.state_changed.emit())
         self.multitrack.transcribe_requested.connect(self.stage_slots.transcribe)
+        self._connect_sidebar_panels()
+
+    def _connect_sidebar_panels(self) -> None:
+        """Los bloques de la barra lateral que piden cosas a la vista: las luces del teclado y el historial van en su
+        lugar de la práctica, y los botones de Práctica y de Obra llegan a lo que ya hace cada acción."""
+        self.practice_panel.add_section(self.wait_panel.lights_panel)
+        self.practice_panel.add_section(self.click_panel.history_panel)
+        self.click_panel.separate_requested.connect(self.separate_instruments)
+        self.wait_panel.lights_panel.output_settings_requested.connect(self.settings_requested)
+        self.actions_panel.analyze_chords_requested.connect(self.analyze_chords)
+        self.actions_panel.find_sections_requested.connect(self.analyze_structure)
+        self.actions_panel.chord_sheet_requested.connect(self.show_chord_sheet)
+        self.sidebar.page_changed.connect(self._refresh_harmony_buttons)
+
+    def _refresh_harmony_buttons(self) -> None:
+        """"Leer los acordes" pasa a "Leer de nuevo" cuando la obra ya los tiene (se mira al mostrar el panel)."""
+        self.actions_panel.set_has_chords(self.paths is not None and self.paths.chords_file.is_file())
 
     def callbacks(self) -> dict:
         """Acciones de la vista de obra por identificador (ver shortcuts.SHORTCUTS)."""

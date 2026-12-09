@@ -3,9 +3,9 @@ from __future__ import annotations
 
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import (
-    QCheckBox,
     QFormLayout,
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QInputDialog,
     QLabel,
@@ -21,11 +21,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from zapada.app.mixer.play_along import ToggleSwitch
 from zapada.app.player.controller import DEFAULT_MIX_BALANCE, PlayerController
 from zapada.app.player.practice import DEFAULT_REPETITIONS, DEFAULT_START_PERCENT, DEFAULT_STEP_PERCENT, PracticeSession
 from zapada.app.player.transport import format_precise_time
 from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, stage_label, translate
 from zapada.app.ui import theme
+from zapada.app.ui.controls import IconButton
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_text, bind_tooltip, on_language_change
 from zapada.app.ui.reset_default import enable_reset_on_right_click
@@ -74,6 +76,54 @@ def make_caption(text: Text, object_name: str = "Muted") -> QLabel:
     label.setObjectName(object_name)
     label.setWordWrap(True)
     return label
+
+
+def set_caption_text(label: QLabel, text: str) -> None:
+    """Pone el texto de una etiqueta de estado y la oculta si queda vacía, para que no deje un hueco en el panel."""
+    label.setText(text)
+    label.setVisible(bool(text))
+
+
+class SwitchRow(QWidget):
+    """Fila con el rótulo a la izquierda y un `ToggleSwitch` a la derecha: el único estilo de interruptor de los paneles.
+    Un clic en el rótulo también lo cambia."""
+
+    toggled = Signal(bool)
+
+    def __init__(self, text: Text, tooltip: Text = "", parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.switch = ToggleSwitch()
+        self.label = make_label(text)
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(theme.SPACE_2)
+        layout.addWidget(self.label, 1)
+        layout.addWidget(self.switch)
+        bind_tooltip(self, tooltip)
+        self.switch.toggled.connect(self.toggled)
+
+    def isChecked(self) -> bool:
+        return self.switch.isChecked()
+
+    def setChecked(self, is_checked: bool) -> None:
+        self.switch.setChecked(is_checked)
+
+    def mousePressEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton and self.switch.isEnabled():
+            self.switch.click()
+            return
+        super().mousePressEvent(event)
+
+
+def make_section_title(text: Text, button: IconButton | None = None) -> QWidget:
+    """Título de sección; con un `button` de ícono a la derecha en la misma fila."""
+    row = QWidget()
+    layout = QHBoxLayout(row)
+    layout.setContentsMargins(0, 0, 0, 0)
+    layout.addWidget(make_caption(text, "SectionTitle"), 1)
+    if button is not None:
+        layout.addWidget(button)
+    return row
 
 
 class ListWithEmptyState(QWidget):
@@ -307,12 +357,19 @@ class LoopsPanel(QWidget):
             self.document.delete_loop(loop_id)
 
 
-# Alto que la barra lateral deja ver de la práctica sin desplazarse: lo que sigue (modo espera, clic, historial) se
-# desplaza, así sumar secciones no agranda la ventana.
-PRACTICE_VISIBLE_HEIGHT = 480
+# Alto mínimo que la barra lateral le da a la práctica: el metrónomo, la práctica progresiva y el botón del modo de
+# espera entran sin desplazarse con la ventana de 900 px; lo que sigue (teclado con luces, historial) se desplaza, así
+# sumar secciones no agranda la ventana.
+PRACTICE_VISIBLE_HEIGHT = 560
+PROGRESSIVE_SLOT = 10
 
 
 class PracticePanel(QWidget):
+    """La barra lateral de práctica, ordenada por frecuencia de uso: cada sección declara su lugar con `PRACTICE_SLOT`
+    (metrónomo 0, práctica progresiva 10, modo de espera 20, teclado con luces 30, historial 40)."""
+
+    PRACTICE_SLOT = PROGRESSIVE_SLOT
+
     def __init__(self, controller: PlayerController, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.controller = controller
@@ -340,16 +397,24 @@ class PracticePanel(QWidget):
         form.addRow(make_label(lambda: self.tr("Starting speed")), self.start_spin)
         form.addRow(make_label(lambda: self.tr("Increase each time")), self.step_spin)
         form.addRow(make_label(lambda: self.tr("Repetitions per step")), self.repetitions_spin)
+        self.progressive = QWidget()
+        progressive_layout = QVBoxLayout(self.progressive)
+        progressive_layout.setContentsMargins(0, theme.SPACE_3, 0, 0)
+        progressive_layout.setSpacing(theme.SPACE_2)
+        progressive_layout.addWidget(make_caption(lambda: self.tr("PROGRESSIVE PRACTICE"), "SectionTitle"))
+        progressive_layout.addWidget(make_caption(
+            lambda: self.tr("Speed goes up one step every N passes of the loop until it reaches 100 %."), "Caption"
+        ))
+        progressive_layout.addLayout(form)
+        progressive_layout.addWidget(self.toggle_button)
+        progressive_layout.addWidget(self.status_label)
         content = QWidget()
         layout = panel_layout(content)
-        layout.addWidget(make_caption(
-            lambda: self.tr("Speed goes up one step every N passes of the loop until it reaches 100 %.")
-        ))
-        layout.addLayout(form)
-        layout.addWidget(self.toggle_button)
-        layout.addWidget(self.status_label)
+        layout.setSpacing(0)
+        layout.addWidget(self.progressive)
         layout.addStretch(1)
         self._layout = layout
+        self._slots: list[tuple[int, QWidget]] = [(PROGRESSIVE_SLOT, self.progressive)]
         self.scroll = QScrollArea()
         self.scroll.setObjectName("TaskScroll")
         content.setObjectName("TaskRows")
@@ -368,8 +433,11 @@ class PracticePanel(QWidget):
         on_language_change(self, self.refresh)
 
     def add_section(self, section: QWidget) -> None:
-        """Agrega un bloque debajo de la práctica progresiva (el modo de espera)."""
-        self._layout.insertWidget(self._layout.count() - 1, section)
+        """Agrega un bloque en el lugar que declara su `PRACTICE_SLOT` (sin él, al final)."""
+        slot = getattr(section, "PRACTICE_SLOT", max(slot for slot, _widget in self._slots) + PROGRESSIVE_SLOT)
+        position = sum(1 for existing, _widget in self._slots if existing <= slot)
+        self._slots.insert(position, (slot, section))
+        self._layout.insertWidget(position, section)
 
     def toggle(self) -> None:
         if self.controller.practice is not None:
@@ -446,9 +514,13 @@ class WorkActionsPanel(QWidget):
     export_musicxml_requested = Signal()
     export_daw_requested = Signal()
     export_package_requested = Signal()
+    analyze_chords_requested = Signal()
+    find_sections_requested = Signal()
+    chord_sheet_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self._has_chords = False
         self.pipeline_button = make_button(lambda: translate("PipelineRunner", REMAINING_STEPS_LABEL), "", "ph.play", "primary")
         self._missing_plan = RemainingPlan()
         self._is_pipeline_running = False
@@ -493,31 +565,33 @@ class WorkActionsPanel(QWidget):
         layout.addWidget(self.tempo_button)
         layout.addWidget(self.convert_button)
         layout.addSpacing(theme.SPACE_2)
-        layout.addWidget(make_caption(lambda: self.tr("VIDEO"), "SectionTitle"))
-        self.export_video_button = make_button(
-            lambda: self.tr("Export video..."),
-            lambda: self.tr("Makes an MP4 video with the viewers and the current mix, speed and transposition, "
-                            "for example a karaoke without your instrument"), "ph.film-strip")
-        layout.addWidget(self.export_video_button)
-        layout.addSpacing(theme.SPACE_2)
-        layout.addWidget(make_caption(lambda: self.tr("AUDIO"), "SectionTitle"))
-        self.export_audio_button = make_button(
-            lambda: self.tr("Export audio..."),
-            lambda: self.tr("Saves the current mix and/or separated tracks as WAV, FLAC or MP3 files, with the "
-                            "current speed and transposition"), "ph.speaker-high")
-        layout.addWidget(self.export_audio_button)
-        self.clean_audio_button = make_button(
-            lambda: self.tr("Clean the audio..."),
-            lambda: self.tr("Takes out the mains hum, the background noise and the clicks of the original audio, "
-                            "without AI, in a separate file you can compare with the original"), "ph.eraser")
-        layout.addWidget(self.clean_audio_button)
-        self.export_video_button.clicked.connect(self.export_video_requested)
-        self.export_audio_button.clicked.connect(self.export_audio_requested)
-        self.clean_audio_button.clicked.connect(self.clean_audio_requested)
+        layout.addWidget(make_caption(lambda: self.tr("HARMONY"), "SectionTitle"))
+        self.analyze_chords_button = make_button(
+            self._analyze_chords_text,
+            lambda: self.tr("Detects the chords of the song in the audio, with no GPU. They show in the chords row of "
+                            "the multitrack ruler and in the chord sheet"), "ph.music-notes")
+        self.find_sections_button = make_button(
+            lambda: self.tr("Find the sections"),
+            lambda: self.tr("Finds the verses, choruses and other sections of the song and names them from the "
+                            "chords and the lyrics"), "ph.flag")
+        self.chord_sheet_button = make_button(
+            lambda: self.tr("Chord sheet..."),
+            lambda: self.tr("The chords and the lyrics on a page to read, print or export  (Ctrl+Shift+C)"),
+            "ph.file-text")
+        for widget in (self.analyze_chords_button, self.find_sections_button, self.chord_sheet_button):
+            layout.addWidget(widget)
         layout.addSpacing(theme.SPACE_2)
         layout.addWidget(make_caption(lambda: self.tr("EXPORT"), "SectionTitle"))
+        self.export_video_button = make_button(
+            lambda: self.tr("Video..."),
+            lambda: self.tr("Makes an MP4 video with the viewers and the current mix, speed and transposition, "
+                            "for example a karaoke without your instrument"), "ph.film-strip")
+        self.export_audio_button = make_button(
+            lambda: self.tr("Audio..."),
+            lambda: self.tr("Saves the current mix and/or separated tracks as WAV, FLAC or MP3 files, with the "
+                            "current speed and transposition"), "ph.speaker-high")
         self.export_midi_button = make_button(
-            lambda: self.tr("MIDI of all the parts..."),
+            lambda: self.tr("MIDI..."),
             lambda: self.tr("One MIDI file with a track per part that has notes, plus the tempo and the markers"),
             "ph.music-notes")
         self.export_musicxml_button = make_button(
@@ -527,19 +601,38 @@ class WorkActionsPanel(QWidget):
             lambda: self.tr("A project for Bitwig, Studio One and other DAWs: the stems as audio, the MIDI of each "
                             "part, the tempo and the markers"), "ph.export")
         self.export_package_button = make_button(
-            lambda: self.tr("Export package..."),
+            lambda: self.tr("Work package..."),
             lambda: self.tr("A .zapada file with the mixer, loops, markers, annotations, notes, lyrics, chords and "
                             "structure, to open this work in another Zapada Studio"), "ph.package")
-        self.include_audio_check = QCheckBox()
+        self.include_audio_check = SwitchRow(
+            lambda: self.tr("Include the audio"),
+            lambda: self.tr("Includes the audio and the stems in the package. Without them the package is small and "
+                            "Zapada Studio downloads the audio again from its link when importing"))
         self.include_audio_check.setChecked(True)
-        bind_text(self.include_audio_check, lambda: self.tr("Include the audio and the stems in the package"))
-        bind_tooltip(self.include_audio_check, lambda: self.tr(
-            "Without the audio the package is small and Zapada Studio downloads it again from its link when "
-            "importing"))
-        for widget in (self.export_midi_button, self.export_musicxml_button, self.export_daw_button,
-                       self.export_package_button, self.include_audio_check):
-            layout.addWidget(widget)
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(theme.SPACE_2)
+        grid.setVerticalSpacing(theme.SPACE_2)
+        for index, button in enumerate((self.export_video_button, self.export_audio_button, self.export_midi_button,
+                                        self.export_musicxml_button, self.export_daw_button,
+                                        self.export_package_button)):
+            grid.addWidget(button, index // 2, index % 2)
+        self.export_grid = grid
+        layout.addLayout(grid)
+        layout.addWidget(self.include_audio_check)
+        layout.addSpacing(theme.SPACE_2)
+        layout.addWidget(make_caption(lambda: self.tr("AUDIO"), "SectionTitle"))
+        self.clean_audio_button = make_button(
+            lambda: self.tr("Clean the audio..."),
+            lambda: self.tr("Takes out the mains hum, the background noise and the clicks of the original audio, "
+                            "without AI, in a separate file you can compare with the original"), "ph.eraser")
+        layout.addWidget(self.clean_audio_button)
         layout.addStretch(1)
+        self.analyze_chords_button.clicked.connect(self.analyze_chords_requested)
+        self.find_sections_button.clicked.connect(self.find_sections_requested)
+        self.chord_sheet_button.clicked.connect(self.chord_sheet_requested)
+        self.export_video_button.clicked.connect(self.export_video_requested)
+        self.export_audio_button.clicked.connect(self.export_audio_requested)
+        self.clean_audio_button.clicked.connect(self.clean_audio_requested)
         self.export_midi_button.clicked.connect(self.export_midi_requested)
         self.export_musicxml_button.clicked.connect(self.export_musicxml_requested)
         self.export_daw_button.clicked.connect(self.export_daw_requested)
@@ -577,6 +670,14 @@ class WorkActionsPanel(QWidget):
 
     def is_audio_included(self) -> bool:
         return self.include_audio_check.isChecked()
+
+    def _analyze_chords_text(self) -> str:
+        return self.tr("Read the chords again") if self._has_chords else self.tr("Read the chords from the audio")
+
+    def set_has_chords(self, has_chords: bool) -> None:
+        """Con los acordes ya leídos, el botón ofrece leerlos de nuevo."""
+        self._has_chords = has_chords
+        self.analyze_chords_button.setText(self._analyze_chords_text())
 
     def set_is_score(self, is_score: bool) -> None:
         self.tempo_button.setVisible(is_score)

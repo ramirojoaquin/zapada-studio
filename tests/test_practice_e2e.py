@@ -74,7 +74,7 @@ def test_la_tira_queda_apagada_si_no_hay_pulso(qtbot, window, tmp_path):
 def test_el_panel_practica_prende_el_clic_y_se_guarda_en_practice_json(qtbot, window, tmp_path):
     view = open_practice(qtbot, window, tmp_path)
     panel = view.click_panel
-    click(panel.click_check, QPoint(8, panel.click_check.height() // 2))
+    click(panel.click_check.switch)
     assert view.controller.click_settings().is_enabled
     view.practice_journal.close()
     saved = json.loads((tmp_path / "obra" / "Transcripcion" / "practice.json").read_text(encoding="utf-8"))
@@ -83,11 +83,11 @@ def test_el_panel_practica_prende_el_clic_y_se_guarda_en_practice_json(qtbot, wi
 
 def test_la_cuenta_previa_se_elige_y_el_clic_derecho_la_apaga(qtbot, window, tmp_path):
     view = open_practice(qtbot, window, tmp_path)
-    combo = view.click_panel.count_in_combo
-    combo.setCurrentIndex(2)
+    control = view.click_panel.count_in_control
+    click(control.button("2"))
     assert view.controller.click_settings().count_in_bars == 2
-    right_click(combo)
-    assert combo.currentIndex() == 0 and view.controller.click_settings().count_in_bars == 0
+    right_click(control)
+    assert control.current() == "0" and view.controller.click_settings().count_in_bars == 0
 
 
 def test_el_tempo_fijo_se_pide_y_el_clic_derecho_vuelve_a_auto(qtbot, window, tmp_path):
@@ -146,7 +146,7 @@ def test_el_historial_muestra_el_tiempo_la_racha_y_el_borrado_pide_confirmacion(
     today = journal._today()
     journal.data.entries = [PracticeEntry(today, 600.0, 75, (1.0, 3.0), 10, 2, 8, 10)]
     journal.changed.emit()
-    panel = view.click_panel
+    panel = view.click_panel.history_panel
     assert "10 min" in panel.total_label.text() and "streak: 1 days" in panel.total_label.text()
     assert "up to 75 %" in panel.loops_label.text() and "chords 80 %" in panel.loops_label.text()
     monkeypatch.setattr(QMessageBox, "question", lambda *_args: QMessageBox.StandardButton.No)

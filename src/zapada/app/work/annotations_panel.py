@@ -18,12 +18,19 @@ from PySide6.QtWidgets import (
 )
 
 from zapada.app.player.transport import format_precise_time
+from zapada.app.shortcuts import SHORTCUTS_BY_ID, display_keys
 from zapada.app.ui import theme
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import on_language_change
 from zapada.app.work.annotations_store import AnnotationsDocument
 from zapada.app.work.panels import ListWithEmptyState, make_button, make_caption, make_list, panel_layout
 from zapada.works.annotations import Annotation
+
+
+def display_keys_hint(action_id: str) -> str:
+    """"(Ctrl+Shift+M)" del atajo de la acción, o nada si todavía no tiene."""
+    spec = SHORTCUTS_BY_ID[action_id]
+    return f"({display_keys(spec)})" if spec.keys else ""
 
 
 def describe_time_range(annotation: Annotation) -> str:
@@ -52,6 +59,8 @@ class AnnotationDialog(QDialog):
             self.part_combo.addItem(name, track)
         index = self.part_combo.findData(annotation.part)
         self.part_combo.setCurrentIndex(max(index, 0))
+        heading = QLabel(self.tr("Annotation at {position}").format(position=describe_time_range(annotation)))
+        heading.setObjectName("SectionTitle")
         form = QFormLayout()
         form.addRow(QLabel(self.tr("Position")), QLabel(describe_time_range(annotation)))
         form.addRow(QLabel(self.tr("Text")), self.text_edit)
@@ -61,6 +70,7 @@ class AnnotationDialog(QDialog):
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         layout = QVBoxLayout(self)
+        layout.addWidget(heading)
         layout.addLayout(form)
         layout.addWidget(self.buttons)
         self.setMinimumWidth(380)
@@ -81,9 +91,10 @@ class AnnotationsPanel(QWidget):
         self.last_author = ""
         self.annotation_list = make_list()
         self.annotation_list.setUniformItemSizes(False)
-        self.add_button = make_button(lambda: self.tr("Add here"),
-                                      lambda: self.tr("Note at the current position, or over the loop if there is one"),
-                                      "ph.plus", "primary")
+        self.add_button = make_button(
+            lambda: self.tr("Add here"),
+            lambda: (self.tr("Note at the current position, or over the loop if there is one") + "  "
+                     + display_keys_hint("add_annotation")).rstrip(), "ph.plus", "primary")
         self.edit_button = make_button(lambda: self.tr("Edit"), "", "ph.pencil-simple")
         self.delete_button = make_button(lambda: self.tr("Delete"), "", "ph.trash")
         layout = panel_layout(self)
