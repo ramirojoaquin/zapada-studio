@@ -9,6 +9,7 @@ import logging
 from collections.abc import Callable
 
 from PySide6.QtCore import QCoreApplication, QObject
+from shiboken6 import getCppPointer
 
 from zapada.app.i18n import notifier
 
@@ -64,9 +65,11 @@ def on_language_change(owner: QObject, apply: Callable[[], None]) -> None:
     casi siempre menciona al dueño: el último decref del envoltorio del dueño caía adentro del propio borrado de Qt
     (al soltar los hijos), Shiboken seguía usando datos ya liberados del envoltorio y el proceso terminaba con
     segfault en Shiboken::BindingManager::unregisterWrapper. Ahora las funciones viven en un registro del módulo y
-    se sueltan cuando `owner` emite `destroyed`, con el envoltorio del dueño ya cerrado."""
+    se sueltan cuando `owner` emite `destroyed`, con el envoltorio del dueño ya cerrado. La clave es la dirección del
+    objeto C++ (única mientras vive, y la entrada se saca antes de que se reuse), no el id() del envoltorio: si ninguna
+    función menciona al dueño, su envoltorio puede liberarse y otro nuevo heredar el mismo id()."""
     _listen_once()
-    key = id(owner)
+    key = getCppPointer(owner)[0]
     applies = _applies_by_owner.get(key)
     if applies is None:
         _applies_by_owner[key] = [apply]

@@ -1,6 +1,9 @@
 """Los textos atados al idioma: se rehacen al cambiar el idioma y el registro no deja objetos Qt hijos."""
+import gc
+
 from PySide6.QtCore import QCoreApplication, QEvent, QObject
-from PySide6.QtWidgets import QFrame, QLabel, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QFrame, QLabel, QPushButton, QVBoxLayout, QWidget
+from shiboken6 import getCppPointer
 
 from zapada.app.i18n import install_language
 from zapada.app.ui import live_text
@@ -52,7 +55,7 @@ def test_el_texto_se_rehace_al_cambiar_el_idioma(qtbot):
 
 def test_las_funciones_se_sueltan_al_borrar_el_dueno(qtbot):
     row = TextRow()
-    owner_keys = {id(child) for child in row.findChildren(QLabel) + row.findChildren(QPushButton)}
+    owner_keys = {getCppPointer(child)[0] for child in row.findChildren(QLabel) + row.findChildren(QPushButton)}
     assert owner_keys <= set(live_text._applies_by_owner)
     delete_now(row)
     del row
@@ -99,3 +102,26 @@ def test_el_fallo_de_un_texto_no_corta_a_los_demas(qtbot, caplog):
     finally:
         install_language("en")
     assert "No se pudo rehacer un texto" in caplog.text
+
+
+def test_un_dueno_cuyo_envoltorio_se_libera_no_se_confunde_con_el_siguiente(qtbot):
+    # Ninguna función menciona al dueño: su envoltorio de Python se libera aunque el objeto C++ siga vivo bajo su
+    # padre, y el envoltorio siguiente puede heredar el mismo id(). La clave es la dirección C++.
+    parent = QWidget()
+    qtbot.addWidget(parent)
+    calls = []
+    first = QLabel(parent)
+    on_language_change(first, lambda: calls.append("primero"))
+    del first
+    gc.collect()
+    second = QLabel(parent)
+    on_language_change(second, lambda: calls.append("segundo"))
+    try:
+        install_language("es")
+        assert sorted(calls) == ["primero", "segundo"]
+        delete_now(parent.findChildren(QLabel)[0])
+        calls.clear()
+        install_language("en")
+        assert len(calls) == 1
+    finally:
+        install_language("en")
