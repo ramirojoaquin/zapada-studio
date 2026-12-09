@@ -88,6 +88,16 @@ class WorkPaths:
         return self.transcription_dir / "audio.wav"
 
     @property
+    def clean_audio_file(self) -> Path:
+        """Audio limpio (zumbido, ruido y clics) que escribe `clean-audio`, aparte del original (docs/formats.md)."""
+        return self.transcription_dir / "audio-clean.flac"
+
+    @property
+    def clean_audio_report_file(self) -> Path:
+        """Qué se limpió y las mediciones de antes y después de `clean-audio` (docs/formats.md)."""
+        return self.transcription_dir / "audio-clean.json"
+
+    @property
     def lyrics_file(self) -> Path:
         """Letra de la voz principal: versos, palabras y sílabas con tiempos (docs/formats.md)."""
         return self.transcription_dir / "lyrics" / "lyrics.json"

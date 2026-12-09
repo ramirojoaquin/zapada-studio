@@ -62,94 +62,230 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="36"/>
+        <location filename="../tasks/step_labels.py" line="38"/>
         <source>Importing</source>
         <translation>Importando</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="37"/>
+        <location filename="../tasks/step_labels.py" line="39"/>
         <source>Detecting the kind of work</source>
         <translation>Detectando el tipo de obra</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="38"/>
+        <location filename="../tasks/step_labels.py" line="40"/>
         <source>Separating instruments</source>
         <translation>Separando instrumentos</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="39"/>
+        <location filename="../tasks/step_labels.py" line="41"/>
         <source>Transcribing audio</source>
         <translation>Transcribiendo el audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="40"/>
+        <location filename="../tasks/step_labels.py" line="42"/>
         <source>Transcribing the piano</source>
         <translation>Transcribiendo el piano</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="41"/>
+        <location filename="../tasks/step_labels.py" line="43"/>
         <source>Analyzing the spectrogram</source>
         <translation>Analizando el espectrograma</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="42"/>
+        <location filename="../tasks/step_labels.py" line="44"/>
         <source>Reading the chords</source>
         <translation>Leyendo los acordes</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="43"/>
+        <location filename="../tasks/step_labels.py" line="45"/>
         <source>Finding the song sections</source>
         <translation>Buscando las secciones de la canción</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="44"/>
+        <location filename="../tasks/step_labels.py" line="46"/>
         <source>Generating the score</source>
         <translation>Generando la partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="45"/>
+        <location filename="../tasks/step_labels.py" line="47"/>
         <source>Importing the score</source>
         <translation>Importando la partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="46"/>
+        <location filename="../tasks/step_labels.py" line="48"/>
         <source>Separating the vocals</source>
         <translation>Separando las voces</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="47"/>
+        <location filename="../tasks/step_labels.py" line="49"/>
         <source>Transcribing the lyrics</source>
         <translation>Transcribiendo la letra</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="48"/>
+        <location filename="../tasks/step_labels.py" line="50"/>
         <source>Separating the drum kit</source>
         <translation>Separando la batería</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="49"/>
+        <location filename="../tasks/step_labels.py" line="51"/>
         <source>Optimizing the mix</source>
         <translation>Optimizando la mezcla</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="50"/>
+        <location filename="../tasks/step_labels.py" line="52"/>
         <source>Separating the other instruments</source>
         <translation>Separando los otros instrumentos</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="51"/>
+        <location filename="../tasks/step_labels.py" line="53"/>
         <source>Transcribing the notes</source>
         <translation>Transcribiendo las notas</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="52"/>
+        <location filename="../tasks/step_labels.py" line="54"/>
         <source>Exporting the video</source>
         <translation>Exportando el video</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="165"/>
+        <location filename="../tasks/step_labels.py" line="55"/>
+        <source>Exporting the audio</source>
+        <translation>Exportando el audio</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="56"/>
+        <source>Cleaning the audio</source>
+        <translation>Limpiando el audio</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="170"/>
         <source>Transcribing {part}</source>
         <translation>Transcribiendo {part}</translation>
+    </message>
+</context>
+<context>
+    <name>AudioExportDialog</name>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="76"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="79"/>
+        <source>Export audio</source>
+        <translation>Exportar audio</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="81"/>
+        <source>The current mix</source>
+        <translation>La mezcla actual</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="99"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="163"/>
+        <source>Whole work</source>
+        <translation>Obra entera</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="104"/>
+        <source>Choose...</source>
+        <translation>Elegir...</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="123"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="136"/>
+        <source>Export</source>
+        <translation>Exportar</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="124"/>
+        <source>Format</source>
+        <translation>Formato</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="125"/>
+        <source>Range</source>
+        <translation>Rango</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="126"/>
+        <source>Folder</source>
+        <translation>Carpeta</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="127"/>
+        <source>Name</source>
+        <translation>Nombre</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="156"/>
+        <source>on</source>
+        <translation>encendido</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="159"/>
+        <source>off</source>
+        <translation>apagado</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="172"/>
+        <source>Loop A-B</source>
+        <translation>Loop A-B</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="174"/>
+        <source>Loop {start} to {end}</source>
+        <translation>Loop de {start} a {end}</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="180"/>
+        <source>The mix is the original recording</source>
+        <translation>La mezcla es la grabación original</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="182"/>
+        <source>The mix is the current track mix (Play along, volumes, mutes, pan and equalizer)</source>
+        <translation>La mezcla es la de las pistas de hoy (Yo toco, volúmenes, silencios, panorama y ecualizador)</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="184"/>
+        <source>at {percent}% speed</source>
+        <translation>a {percent} % de velocidad</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="186"/>
+        <source>transposed {semitones:+d} semitones</source>
+        <translation>transportado {semitones:+d} semitonos</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="189"/>
+        <source>pitch and tempo coupled</source>
+        <translation>altura y tempo acoplados</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="196"/>
+        <source>Save the audio in</source>
+        <translation>Guardar el audio en</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="214"/>
+        <source>Choose the mix or at least one track</source>
+        <translation>Elegí la mezcla o al menos una pista</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="217"/>
+        <source>Choose the folder where to save the audio</source>
+        <translation>Elegí la carpeta donde guardar el audio</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="219"/>
+        <source>Choose a folder inside your home folder (for example music), not the home folder itself</source>
+        <translation>Elegí una carpeta dentro de tu carpeta personal (por ejemplo music), no la carpeta personal misma</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="222"/>
+        <source>Write a name for the files</source>
+        <translation>Escribí un nombre para los archivos</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="249"/>
+        <source>Export audio: {work}</source>
+        <translation>Exportar audio: {work}</translation>
     </message>
 </context>
 <context>
@@ -564,6 +700,136 @@
     </message>
 </context>
 <context>
+    <name>CleanAudioDialog</name>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="35"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="38"/>
+        <source>Clean the audio</source>
+        <translation>Limpiar el audio</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="42"/>
+        <source>Takes out the mains hum (50 or 60 Hz and its harmonics), the background noise and the clicks of the original audio, without AI. The result is saved apart: the original is never changed.</source>
+        <translation>Quita el zumbido de la red (50 o 60 Hz y sus armónicos), el ruido de fondo y los clics del audio original, sin IA. El resultado se guarda aparte: el original nunca se cambia.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="47"/>
+        <source>Mains hum (50 or 60 Hz)</source>
+        <translation>Zumbido de la red (50 o 60 Hz)</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="49"/>
+        <source>Background noise</source>
+        <translation>Ruido de fondo</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="51"/>
+        <source>Clicks</source>
+        <translation>Clics</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="65"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="108"/>
+        <source>A  Original</source>
+        <translation>A  Original</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="66"/>
+        <source>B  Clean</source>
+        <translation>B  Limpio</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="72"/>
+        <source>Discard the cleaning</source>
+        <translation>Descartar la limpieza</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="75"/>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="106"/>
+        <source>on</source>
+        <translation>encendido</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="130"/>
+        <source>Clean again</source>
+        <translation>Limpiar de nuevo</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="131"/>
+        <source>Clean</source>
+        <translation>Limpiar</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="143"/>
+        <source>Cleaning the audio: follow it in the Jobs panel</source>
+        <translation>Limpiando el audio: seguilo en el panel de trabajos</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="145"/>
+        <source>This work has no original audio to clean</source>
+        <translation>Esta obra no tiene audio original para limpiar</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="147"/>
+        <source>Choose what to clean</source>
+        <translation>Elegí qué limpiar</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="149"/>
+        <source>Listen to the original (A) and the cleaned audio (B) and keep the one you like. The original stays untouched.</source>
+        <translation>Escuchá el original (A) y el audio limpio (B) y quedate con el que te guste. El original queda intacto.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="151"/>
+        <source>Not cleaned yet</source>
+        <translation>Todavía sin limpiar</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="160"/>
+        <source>Hum of {hertz} Hz: {before:.0f} dB to {after:.0f} dB</source>
+        <translation>Zumbido de {hertz} Hz: de {before:.0f} dB a {after:.0f} dB</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="163"/>
+        <source>No mains hum found</source>
+        <translation>No se encontró zumbido de la red</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="164"/>
+        <source>Clicks repaired: {count}</source>
+        <translation>Clics reparados: {count}</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="165"/>
+        <source>Noise floor: {before:.0f} dB to {after:.0f} dB</source>
+        <translation>Piso de ruido: de {before:.0f} dB a {after:.0f} dB</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="196"/>
+        <source>Stop</source>
+        <translation>Detener</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="197"/>
+        <source>Listen 10 s</source>
+        <translation>Escuchar 10 s</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="200"/>
+        <source>Could not play the audio: {error}</source>
+        <translation>No se pudo reproducir el audio: {error}</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/clean_audio_dialog.py" line="217"/>
+        <source>Clean the audio: {work}</source>
+        <translation>Limpiar el audio: {work}</translation>
+    </message>
+</context>
+<context>
     <name>ClickPanel</name>
     <message>
         <location filename="../work/click_panel.py" line="39"/>
@@ -798,152 +1064,152 @@
         <translation>Solo hechos, nada copiado</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="102"/>
+        <location filename="../dialogs/credits.py" line="103"/>
         <source>Piano and guitar transcription, code and the included 2.0 weights</source>
         <translation>Transcripción de piano y de guitarra, código y los pesos 2.0 incluidos</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="105"/>
+        <location filename="../dialogs/credits.py" line="106"/>
         <source>Chords of the audio, algorithm ported to NumPy</source>
         <translation>Acordes del audio, algoritmo portado a NumPy</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="107"/>
+        <location filename="../dialogs/credits.py" line="108"/>
         <source>Notes of violin and viola, code included in the engine</source>
         <translation>Notas de violín y viola, código incluido en el motor</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="115"/>
+        <location filename="../dialogs/credits.py" line="116"/>
         <source>Notes of a separated track, code and the included ONNX model</source>
         <translation>Notas de una pista separada, código y modelo ONNX incluido</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="117"/>
+        <location filename="../dialogs/credits.py" line="118"/>
         <source>Notes of voices, bass, brass, cello and double bass, code and ONNX model</source>
         <translation>Notas de voces, bajo, metales, violonchelo y contrabajo, código y modelo ONNX</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="126"/>
+        <location filename="../dialogs/credits.py" line="127"/>
         <source>BS-RoFormer code included in the separation engine</source>
         <translation>Código de BS-RoFormer incluido en el motor de separación</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="146"/>
+        <location filename="../dialogs/credits.py" line="147"/>
         <source>Beat tracking, code and published weights</source>
         <translation>Detección de pulsos, código y pesos publicados</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="151"/>
+        <location filename="../dialogs/credits.py" line="152"/>
         <source>6 stem separation; the original repository is no longer online</source>
         <translation>Separación en 6 pistas; el repositorio original ya no está en línea</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="154"/>
+        <location filename="../dialogs/credits.py" line="155"/>
         <source>Lead and backing vocals</source>
         <translation>Voz principal y coros</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="158"/>
+        <location filename="../dialogs/credits.py" line="159"/>
         <source>6 drum pieces; the original repository is no longer online</source>
         <translation>6 piezas de batería; el repositorio original ya no está en línea</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="162"/>
+        <location filename="../dialogs/credits.py" line="163"/>
         <source>Instruments inside &quot;other&quot;</source>
         <translation>Instrumentos dentro de &quot;otros&quot;</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="165"/>
+        <location filename="../dialogs/credits.py" line="166"/>
         <source>Mode detection</source>
         <translation>Detección del modo</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="167"/>
+        <location filename="../dialogs/credits.py" line="168"/>
         <source>Lyrics</source>
         <translation>Letra</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="171"/>
+        <location filename="../dialogs/credits.py" line="172"/>
         <source>Voice activity in WhisperX</source>
         <translation>Actividad de voz en WhisperX</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="174"/>
+        <location filename="../dialogs/credits.py" line="175"/>
         <source>Notes of bowed strings</source>
         <translation>Notas de las cuerdas frotadas</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="207"/>
+        <location filename="../dialogs/credits.py" line="208"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>Soundfont General MIDI para los instrumentos sin muestras</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="209"/>
+        <location filename="../dialogs/credits.py" line="210"/>
         <source>System soundfont, used if GeneralUser GS is not installed</source>
         <translation>Soundfont del sistema, se usa si GeneralUser GS no está instalado</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="211"/>
+        <location filename="../dialogs/credits.py" line="212"/>
         <source>Orchestral instruments</source>
         <translation>Instrumentos de orquesta</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="213"/>
+        <location filename="../dialogs/credits.py" line="214"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
         <translation>Arpa, clave, flauta dulce, xilófono y vibráfono</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="215"/>
+        <location filename="../dialogs/credits.py" line="216"/>
         <source>Drums and percussion</source>
         <translation>Batería y percusión</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="217"/>
+        <location filename="../dialogs/credits.py" line="218"/>
         <source>Saxophones</source>
         <translation>Saxofones</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="220"/>
+        <location filename="../dialogs/credits.py" line="221"/>
         <source>Electric basses</source>
         <translation>Bajos eléctricos</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="222"/>
+        <location filename="../dialogs/credits.py" line="223"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>Guitarras, mandolina y bouzouki</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="224"/>
+        <location filename="../dialogs/credits.py" line="225"/>
         <source>Synthesizer</source>
         <translation>Sintetizador</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="226"/>
+        <location filename="../dialogs/credits.py" line="227"/>
         <source>Double bass</source>
         <translation>Contrabajo</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="231"/>
+        <location filename="../dialogs/credits.py" line="232"/>
         <source>Drawn for Zapada Studio</source>
         <translation>Dibujados para Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="237"/>
+        <location filename="../dialogs/credits.py" line="238"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>Consultados para comprobar la disposición del bandoneón</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="239"/>
+        <location filename="../dialogs/credits.py" line="240"/>
         <source>Drum note numbers</source>
         <translation>Números de nota de la batería</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="242"/>
+        <location filename="../dialogs/credits.py" line="243"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>Escritos para Zapada Studio, a revisar con un músico</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="245"/>
+        <location filename="../dialogs/credits.py" line="246"/>
         <source>Lyrics search, only when you press Search lyrics on LRCLIB</source>
         <translation>Búsqueda de letras, solo cuando apretás Buscar la letra en LRCLIB</translation>
     </message>
@@ -2225,431 +2491,461 @@
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="135"/>
+        <source>Choose the mix or at least one track to export</source>
+        <translation>Elegí la mezcla o al menos una pista para exportar</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="136"/>
+        <source>This work has no track {track}</source>
+        <translation>Esta obra no tiene la pista {track}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="137"/>
+        <source>The audio format {format} is not supported</source>
+        <translation>No se admite el formato de audio {format}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="138"/>
+        <source>Could not save the audio in {path}</source>
+        <translation>No se pudo guardar el audio en {path}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="139"/>
+        <source>This work has no original audio to clean</source>
+        <translation>Esta obra no tiene audio original para limpiar</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="140"/>
+        <source>Could not save the cleaned audio in {path}</source>
+        <translation>No se pudo guardar el audio limpio en {path}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="141"/>
         <source>Could not read the instruments found in Other ({path}): showing the separated tracks only</source>
         <translation>No se pudieron leer los instrumentos encontrados en Otros ({path}): se muestran solo las pistas separadas</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="137"/>
+        <location filename="../tasks/error_messages.py" line="143"/>
         <source>The tempo must be between {minimum} and {maximum} beats per minute</source>
         <translation>El tempo debe estar entre {minimum} y {maximum} negras por minuto</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="138"/>
+        <location filename="../tasks/error_messages.py" line="144"/>
         <source>The score has no MusicXML file yet: {path}</source>
         <translation>La partitura todavía no tiene un archivo MusicXML: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="139"/>
+        <location filename="../tasks/error_messages.py" line="145"/>
         <source>Could not read the score {name}</source>
         <translation>No se pudo leer la partitura {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="140"/>
+        <location filename="../tasks/error_messages.py" line="146"/>
         <source>The score {name} has no piano notes</source>
         <translation>La partitura {name} no tiene notas de piano</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="141"/>
+        <location filename="../tasks/error_messages.py" line="147"/>
         <source>The score format {suffix} is not supported</source>
         <translation>El formato de partitura {suffix} no está soportado</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="142"/>
+        <location filename="../tasks/error_messages.py" line="148"/>
         <source>The score import failed (exit code {exit_code})</source>
         <translation>Falló la importación de la partitura (código de salida {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="143"/>
+        <location filename="../tasks/error_messages.py" line="149"/>
         <source>Could not draw the score {name}</source>
         <translation>No se pudo dibujar la partitura {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="144"/>
+        <location filename="../tasks/error_messages.py" line="150"/>
         <source>Could not make the thumbnail of the score {name}</source>
         <translation>No se pudo armar la miniatura de la partitura {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="145"/>
+        <location filename="../tasks/error_messages.py" line="151"/>
         <source>Could not encode the image tile {tile}</source>
         <translation>No se pudo codificar el mosaico de imagen {tile}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="146"/>
+        <location filename="../tasks/error_messages.py" line="152"/>
         <source>The notes file {path} has an unsupported version ({version})</source>
         <translation>El archivo de notas {path} tiene una versión no soportada ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="148"/>
+        <location filename="../tasks/error_messages.py" line="154"/>
         <source>The MIDI file {path} has {found} ticks per beat, {expected} were expected</source>
         <translation>El archivo MIDI {path} tiene {found} ticks por negra, se esperaban {expected}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="150"/>
+        <location filename="../tasks/error_messages.py" line="156"/>
         <source>The hands file {path} has an unsupported version ({version})</source>
         <translation>El archivo de manos {path} tiene una versión no soportada ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="152"/>
+        <location filename="../tasks/error_messages.py" line="158"/>
         <source>Could not read the hands file {path}</source>
         <translation>No se pudo leer el archivo de manos {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="153"/>
+        <location filename="../tasks/error_messages.py" line="159"/>
         <source>The downbeats in {path} are not a list</source>
         <translation>Los tiempos fuertes de {path} no son una lista</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="154"/>
+        <location filename="../tasks/error_messages.py" line="160"/>
         <source>The tempo map times do not increase</source>
         <translation>Los tiempos del mapa de tempo no crecen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="155"/>
+        <location filename="../tasks/error_messages.py" line="161"/>
         <source>There are too few downbeats to build a tempo map</source>
         <translation>Hay muy pocos tiempos fuertes para armar un mapa de tempo</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="156"/>
+        <location filename="../tasks/error_messages.py" line="162"/>
         <source>The beats file is missing</source>
         <translation>Falta el archivo de pulsos</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="157"/>
+        <location filename="../tasks/error_messages.py" line="163"/>
         <source>There are too few beats to build the grid</source>
         <translation>Hay muy pocos pulsos para armar la grilla</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="158"/>
+        <location filename="../tasks/error_messages.py" line="164"/>
         <source>The downbeats are missing</source>
         <translation>Faltan los tiempos fuertes</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="159"/>
+        <location filename="../tasks/error_messages.py" line="165"/>
         <source>There are no notes to measure the tempo</source>
         <translation>No hay notas para medir el tempo</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="160"/>
+        <location filename="../tasks/error_messages.py" line="166"/>
         <source>The beat detection model is missing: {path}</source>
         <translation>Falta el modelo de detección de pulsos: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="161"/>
+        <location filename="../tasks/error_messages.py" line="167"/>
         <source>Could not read the notes {path}</source>
         <translation>No se pudieron leer las notas {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="162"/>
+        <location filename="../tasks/error_messages.py" line="168"/>
         <source>No notes file was found in {directory}</source>
         <translation>No se encontró ningún archivo de notas en {directory}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="163"/>
+        <location filename="../tasks/error_messages.py" line="169"/>
         <source>The notes of {source} are empty</source>
         <translation>Las notas de {source} están vacías</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="164"/>
+        <location filename="../tasks/error_messages.py" line="170"/>
         <source>The notes fall outside the span of the tempo map</source>
         <translation>Las notas quedan fuera del tramo del mapa de tempo</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="165"/>
+        <location filename="../tasks/error_messages.py" line="171"/>
         <source>MuseScore is not installed ({path})</source>
         <translation>MuseScore no está instalado ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="166"/>
+        <location filename="../tasks/error_messages.py" line="172"/>
         <source>MuseScore did not finish in {seconds} seconds</source>
         <translation>MuseScore no terminó en {seconds} segundos</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="167"/>
+        <location filename="../tasks/error_messages.py" line="173"/>
         <source>MuseScore failed (exit code {exit_code})</source>
         <translation>MuseScore falló (código de salida {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="168"/>
+        <location filename="../tasks/error_messages.py" line="174"/>
         <source>Audiveris is not installed ({path})</source>
         <translation>Audiveris no está instalado ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="169"/>
+        <location filename="../tasks/error_messages.py" line="175"/>
         <source>Audiveris failed (exit code {exit_code})</source>
         <translation>Audiveris falló (código de salida {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="170"/>
+        <location filename="../tasks/error_messages.py" line="176"/>
         <source>Audiveris produced {count} files instead of one</source>
         <translation>Audiveris generó {count} archivos en lugar de uno</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="171"/>
+        <location filename="../tasks/error_messages.py" line="177"/>
         <source>The view file has an unsupported version ({version})</source>
         <translation>El archivo de la vista tiene una versión no soportada ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="172"/>
+        <location filename="../tasks/error_messages.py" line="178"/>
         <source>The view file has an invalid value in {field}: {value}</source>
         <translation>El archivo de la vista tiene un valor inválido en {field}: {value}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="173"/>
+        <location filename="../tasks/error_messages.py" line="179"/>
         <source>The view file is not valid</source>
         <translation>El archivo de la vista no es válido</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="174"/>
+        <location filename="../tasks/error_messages.py" line="180"/>
         <source>Could not read {path}</source>
         <translation>No se pudo leer {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="175"/>
+        <location filename="../tasks/error_messages.py" line="181"/>
         <source>{path} does not contain a JSON object</source>
         <translation>{path} no contiene un objeto JSON</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="176"/>
+        <location filename="../tasks/error_messages.py" line="182"/>
         <source>Could not save {path}</source>
         <translation>No se pudo guardar {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="177"/>
+        <location filename="../tasks/error_messages.py" line="183"/>
         <source>The markers file has an unsupported version ({version})</source>
         <translation>El archivo de marcadores tiene una versión no soportada ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="179"/>
+        <location filename="../tasks/error_messages.py" line="185"/>
         <source>Could not read the markers in {path}</source>
         <translation>No se pudieron leer los marcadores de {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="180"/>
+        <location filename="../tasks/error_messages.py" line="186"/>
         <source>Could not save the markers in {path}</source>
         <translation>No se pudieron guardar los marcadores en {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="181"/>
+        <location filename="../tasks/error_messages.py" line="187"/>
         <source>The practice history has an unsupported version ({version})</source>
         <translation>El historial de práctica tiene una versión no soportada ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="183"/>
+        <location filename="../tasks/error_messages.py" line="189"/>
         <source>Could not read the practice history in {path}</source>
         <translation>No se pudo leer el historial de práctica en {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="184"/>
+        <location filename="../tasks/error_messages.py" line="190"/>
         <source>Could not save the practice history in {path}</source>
         <translation>No se pudo guardar el historial de práctica en {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="185"/>
+        <location filename="../tasks/error_messages.py" line="191"/>
         <source>Could not read the score sync in {path}</source>
         <translation>No se pudo leer la sincronía de la partitura en {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="186"/>
+        <location filename="../tasks/error_messages.py" line="192"/>
         <source>Could not save the score sync in {path}</source>
         <translation>No se pudo guardar la sincronía de la partitura en {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="187"/>
+        <location filename="../tasks/error_messages.py" line="193"/>
         <source>Could not read the tempo map {path}</source>
         <translation>No se pudo leer el mapa de tempo {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="188"/>
+        <location filename="../tasks/error_messages.py" line="194"/>
         <source>Transkun could not write the MIDI file</source>
         <translation>Transkun no pudo escribir el archivo MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="189"/>
+        <location filename="../tasks/error_messages.py" line="195"/>
         <source>Not run: a step it needs failed</source>
         <translation>No corrió: falló un paso que necesita</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="190"/>
+        <location filename="../tasks/error_messages.py" line="196"/>
         <source>Could not start {script}</source>
         <translation>No se pudo iniciar {script}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="191"/>
+        <location filename="../tasks/error_messages.py" line="197"/>
         <source>MIDI is not available on this computer</source>
         <translation>MIDI no está disponible en esta computadora</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="192"/>
+        <location filename="../tasks/error_messages.py" line="198"/>
         <source>The MIDI keyboard &quot;{port}&quot; was disconnected</source>
         <translation>Se desconectó el teclado MIDI «{port}»</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="193"/>
+        <location filename="../tasks/error_messages.py" line="199"/>
         <source>The MIDI keyboard &quot;{port}&quot; is not connected</source>
         <translation>El teclado MIDI «{port}» no está conectado</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="194"/>
+        <location filename="../tasks/error_messages.py" line="200"/>
         <source>Could not open the MIDI keyboard &quot;{port}&quot;</source>
         <translation>No se pudo abrir el teclado MIDI «{port}»</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="195"/>
+        <location filename="../tasks/error_messages.py" line="201"/>
         <source>The MIDI output &quot;{port}&quot; was disconnected</source>
         <translation>Se desconectó la salida MIDI «{port}»</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="196"/>
+        <location filename="../tasks/error_messages.py" line="202"/>
         <source>The MIDI output &quot;{port}&quot; is not connected</source>
         <translation>La salida MIDI «{port}» no está conectada</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="197"/>
+        <location filename="../tasks/error_messages.py" line="203"/>
         <source>Could not open the MIDI output &quot;{port}&quot;</source>
         <translation>No se pudo abrir la salida MIDI «{port}»</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="198"/>
+        <location filename="../tasks/error_messages.py" line="204"/>
         <source>Audio input is not available on this computer</source>
         <translation>La entrada de audio no está disponible en esta computadora</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="199"/>
+        <location filename="../tasks/error_messages.py" line="205"/>
         <source>Could not open the microphone</source>
         <translation>No se pudo abrir el micrófono</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="200"/>
+        <location filename="../tasks/error_messages.py" line="206"/>
         <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
         <translation>El micrófono no captó los clics de calibración: subí el volumen o acercalo</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="202"/>
+        <location filename="../tasks/error_messages.py" line="208"/>
         <source>Could not back up the previous results</source>
         <translation>No se pudo respaldar los resultados anteriores</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="203"/>
+        <location filename="../tasks/error_messages.py" line="209"/>
         <source>The work has no separated track &quot;{track}&quot;</source>
         <translation>La obra no tiene la pista separada &quot;{track}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="204"/>
+        <location filename="../tasks/error_messages.py" line="210"/>
         <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
         <translation>La pista &quot;{track}&quot; está en silencio: no hay nada que transcribir</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="205"/>
+        <location filename="../tasks/error_messages.py" line="211"/>
         <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
         <translation>&quot;{track}&quot; es una línea de su sección: se transcribe al transcribir la sección</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="207"/>
+        <location filename="../tasks/error_messages.py" line="213"/>
         <source>There is no instrument &quot;{instrument}&quot;</source>
         <translation>No existe el instrumento &quot;{instrument}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="208"/>
+        <location filename="../tasks/error_messages.py" line="214"/>
         <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
         <translation>El instrumento &quot;{instrument}&quot; no se puede transcribir de la pista &quot;{track}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="210"/>
+        <location filename="../tasks/error_messages.py" line="216"/>
         <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
         <translation>La batería todavía no está separada en sus piezas: primero separá voces y batería</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="212"/>
+        <location filename="../tasks/error_messages.py" line="218"/>
         <source>The note transcription failed (exit code {exit_code})</source>
         <translation>Falló la transcripción de las notas (código de salida {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="213"/>
+        <location filename="../tasks/error_messages.py" line="219"/>
         <source>The note transcription model {path} is damaged or is not the expected one</source>
         <translation>El modelo de transcripción de notas {path} está dañado o no es el esperado</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="215"/>
+        <location filename="../tasks/error_messages.py" line="221"/>
         <source>Could not read the list of transcribed parts {path}</source>
         <translation>No se pudo leer la lista de partes transcriptas {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="216"/>
+        <location filename="../tasks/error_messages.py" line="222"/>
         <source>The {engine} engine cannot transcribe {instrument}</source>
         <translation>El motor {engine} no puede transcribir {instrument}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="217"/>
+        <location filename="../tasks/error_messages.py" line="223"/>
         <source>Could not read the saved transcriptions of a part {path}</source>
         <translation>No se pudieron leer las transcripciones guardadas de una parte {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="223"/>
+        <location filename="../tasks/error_messages.py" line="229"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>No se pudo leer la información del video (código de salida {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="224"/>
+        <location filename="../tasks/error_messages.py" line="230"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>No se pudo obtener la miniatura (código de salida {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="225"/>
+        <location filename="../tasks/error_messages.py" line="231"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>Falló la búsqueda en YouTube (código de salida {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="226"/>
+        <location filename="../tasks/error_messages.py" line="232"/>
         <source>Could not read the list (exit code {exit_code})</source>
         <translation>No se pudo leer la lista (código de salida {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="227"/>
+        <location filename="../tasks/error_messages.py" line="233"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>No se pudo inspeccionar el archivo (código de salida {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="228"/>
+        <location filename="../tasks/error_messages.py" line="234"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>No se pudo armar el video de edición (código de salida {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="229"/>
+        <location filename="../tasks/error_messages.py" line="235"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>No se pudo extraer el audio (código de salida {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="230"/>
+        <location filename="../tasks/error_messages.py" line="236"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>No se pudieron unir el video y el audio (código de salida {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="231"/>
+        <location filename="../tasks/error_messages.py" line="237"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>No se pudo reempaquetar el video (código de salida {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="232"/>
+        <location filename="../tasks/error_messages.py" line="238"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>Falló la descarga del video (código de salida {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="233"/>
+        <location filename="../tasks/error_messages.py" line="239"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>Falló la descarga del audio (código de salida {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="237"/>
+        <location filename="../tasks/error_messages.py" line="243"/>
         <source>The audio has decoding errors</source>
         <translation>El audio tiene errores de decodificación</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="238"/>
+        <location filename="../tasks/error_messages.py" line="244"/>
         <source>The video has decoding errors</source>
         <translation>El video tiene errores de decodificación</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="241"/>
+        <location filename="../tasks/error_messages.py" line="247"/>
         <source>The step failed</source>
         <translation>El paso falló</translation>
     </message>
@@ -2732,195 +3028,195 @@
 <context>
     <name>ExportDialog</name>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="131"/>
+        <location filename="../dialogs/export_dialog.py" line="133"/>
         <source>The part this viewer shows</source>
         <translation>La parte que muestra este visor</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="149"/>
+        <location filename="../dialogs/export_dialog.py" line="151"/>
         <source>None</source>
         <translation>Ninguno</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="168"/>
-        <location filename="../dialogs/export_dialog.py" line="171"/>
+        <location filename="../dialogs/export_dialog.py" line="170"/>
+        <location filename="../dialogs/export_dialog.py" line="173"/>
         <source>Export video</source>
         <translation>Exportar video</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="173"/>
-        <location filename="../dialogs/export_dialog.py" line="260"/>
+        <location filename="../dialogs/export_dialog.py" line="175"/>
+        <location filename="../dialogs/export_dialog.py" line="262"/>
         <source>Landscape</source>
         <translation>Horizontal</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="174"/>
+        <location filename="../dialogs/export_dialog.py" line="176"/>
         <source>1920 x 1080, for screens and video sites</source>
         <translation>1920 x 1080, para pantallas y sitios de video</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="176"/>
+        <location filename="../dialogs/export_dialog.py" line="178"/>
         <source>Portrait</source>
         <translation>Vertical</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="177"/>
+        <location filename="../dialogs/export_dialog.py" line="179"/>
         <source>1080 x 1920, for phones</source>
         <translation>1080 x 1920, para teléfonos</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="180"/>
+        <location filename="../dialogs/export_dialog.py" line="182"/>
         <source>{fps} fps</source>
         <translation>{fps} fps</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="184"/>
+        <location filename="../dialogs/export_dialog.py" line="186"/>
         <source>Show the original video above the viewers</source>
         <translation>Mostrar el video original arriba de los visores</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="186"/>
+        <location filename="../dialogs/export_dialog.py" line="188"/>
         <source>This work has no video</source>
         <translation>Esta obra no tiene video</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="189"/>
-        <location filename="../dialogs/export_dialog.py" line="268"/>
+        <location filename="../dialogs/export_dialog.py" line="191"/>
+        <location filename="../dialogs/export_dialog.py" line="270"/>
         <source>Whole work</source>
         <translation>Obra entera</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="190"/>
+        <location filename="../dialogs/export_dialog.py" line="192"/>
         <source>Mark a loop (L) to export only that part</source>
         <translation>Marcá un loop (L) para exportar solo esa parte</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="199"/>
+        <location filename="../dialogs/export_dialog.py" line="201"/>
         <source>Choose...</source>
         <translation>Elegir...</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="213"/>
+        <location filename="../dialogs/export_dialog.py" line="215"/>
         <source>Orientation</source>
         <translation>Orientación</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="214"/>
+        <location filename="../dialogs/export_dialog.py" line="216"/>
         <source>Frame rate</source>
         <translation>Cuadros por segundo</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="215"/>
+        <location filename="../dialogs/export_dialog.py" line="217"/>
         <source>Top viewer</source>
         <translation>Visor de arriba</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="216"/>
+        <location filename="../dialogs/export_dialog.py" line="218"/>
         <source>Bottom viewer</source>
         <translation>Visor de abajo</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="217"/>
+        <location filename="../dialogs/export_dialog.py" line="219"/>
         <source>Video</source>
         <translation>Video</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="218"/>
+        <location filename="../dialogs/export_dialog.py" line="220"/>
         <source>Range</source>
         <translation>Rango</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="219"/>
+        <location filename="../dialogs/export_dialog.py" line="221"/>
         <source>Save to</source>
         <translation>Guardar en</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="228"/>
+        <location filename="../dialogs/export_dialog.py" line="230"/>
         <source>Export</source>
         <translation>Exportar</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="264"/>
+        <location filename="../dialogs/export_dialog.py" line="266"/>
         <source>the viewers on the stage</source>
         <translation>los visores del escenario</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="266"/>
+        <location filename="../dialogs/export_dialog.py" line="268"/>
         <source>off</source>
         <translation>apagado</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="276"/>
+        <location filename="../dialogs/export_dialog.py" line="278"/>
         <source>Loop A-B</source>
         <translation>Loop A-B</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="278"/>
+        <location filename="../dialogs/export_dialog.py" line="280"/>
         <source>Loop {start} to {end}</source>
         <translation>Loop de {start} a {end}</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="284"/>
+        <location filename="../dialogs/export_dialog.py" line="286"/>
         <source>Audio: the original recording</source>
         <translation>Audio: la grabación original</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="286"/>
+        <location filename="../dialogs/export_dialog.py" line="288"/>
         <source>Audio: the current track mix (Play along, volumes and mutes)</source>
         <translation>Audio: la mezcla de pistas actual (Yo toco, volúmenes y silencios)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="287"/>
+        <location filename="../dialogs/export_dialog.py" line="289"/>
         <source>at {percent}% speed</source>
         <translation>a {percent} % de velocidad</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="289"/>
+        <location filename="../dialogs/export_dialog.py" line="291"/>
         <source>transposed {semitones:+d} semitones</source>
         <translation>transportado {semitones:+d} semitonos</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="292"/>
+        <location filename="../dialogs/export_dialog.py" line="294"/>
         <source>pitch and tempo coupled</source>
         <translation>altura y tempo acoplados</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="299"/>
+        <location filename="../dialogs/export_dialog.py" line="301"/>
         <source>Save the video</source>
         <translation>Guardar el video</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="300"/>
+        <location filename="../dialogs/export_dialog.py" line="302"/>
         <source>MP4 video (*.mp4)</source>
         <translation>Video MP4 (*.mp4)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="321"/>
+        <location filename="../dialogs/export_dialog.py" line="323"/>
         <source>Choose 2 different viewers</source>
         <translation>Elegí 2 visores distintos</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="325"/>
+        <location filename="../dialogs/export_dialog.py" line="327"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
         <translation>El visor {viewer} no puede mostrar la parte {part}</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="328"/>
+        <location filename="../dialogs/export_dialog.py" line="330"/>
         <source>Choose at least one viewer or the original video</source>
         <translation>Elegí al menos un visor o el video original</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="331"/>
+        <location filename="../dialogs/export_dialog.py" line="333"/>
         <source>Choose where to save the video</source>
         <translation>Elegí dónde guardar el video</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="333"/>
+        <location filename="../dialogs/export_dialog.py" line="335"/>
         <source>Choose a folder inside your home folder (for example videos), not the home folder itself</source>
         <translation>Elegí una carpeta dentro de tu carpeta personal (por ejemplo videos), no la carpeta personal misma</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="366"/>
+        <location filename="../dialogs/export_dialog.py" line="369"/>
         <source>Export video: {work}</source>
         <translation>Exportar video: {work}</translation>
     </message>
@@ -3278,87 +3574,87 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="121"/>
+        <location filename="../tasks/step_labels.py" line="126"/>
         <source>Download</source>
         <translation>Descargar</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="122"/>
+        <location filename="../tasks/step_labels.py" line="127"/>
         <source>Read the file</source>
         <translation>Leer el archivo</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="123"/>
+        <location filename="../tasks/step_labels.py" line="128"/>
         <source>Read the score</source>
         <translation>Leer la partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="124"/>
+        <location filename="../tasks/step_labels.py" line="129"/>
         <source>Prepare video</source>
         <translation>Preparar el video</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="125"/>
+        <location filename="../tasks/step_labels.py" line="130"/>
         <source>Transcribe audio</source>
         <translation>Transcribir audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="126"/>
+        <location filename="../tasks/step_labels.py" line="131"/>
         <source>Analyze spectrogram</source>
         <translation>Analizar el espectrograma</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="127"/>
+        <location filename="../tasks/step_labels.py" line="132"/>
         <source>Read the chords from the audio</source>
         <translation>Leer los acordes del audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="128"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Find the song sections</source>
         <translation>Buscar las secciones de la canción</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="129"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Detect the kind of work</source>
         <translation>Detectar el tipo de obra</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="130"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Separate instruments</source>
         <translation>Separar instrumentos</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="131"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Transcribe the separated piano</source>
         <translation>Transcribir el piano separado</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Separate the lead and backing vocals</source>
         <translation>Separar la voz principal y los coros</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Separate the drum kit</source>
         <translation>Separar la batería</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Transcribe the notes</source>
         <translation>Transcribir las notas</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Transcribe the lyrics</source>
         <translation>Transcribir la letra</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Separate the other instruments</source>
         <translation>Separar los otros instrumentos</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Transcribe a part</source>
         <translation>Transcribir una parte</translation>
     </message>
@@ -3552,97 +3848,97 @@
 <context>
     <name>Jobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="200"/>
+        <location filename="../tasks/step_labels.py" line="205"/>
         <source>{names} (pass {pass_number} of {passes})</source>
         <translation>{names} (pasada {pass_number} de {passes})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="210"/>
+        <location filename="../tasks/step_labels.py" line="215"/>
         <source>drum hits</source>
         <translation>golpes de batería</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="280"/>
+        <location filename="../tasks/step_labels.py" line="285"/>
         <source>Frame {done} of {total}</source>
         <translation>Cuadro {done} de {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="280"/>
+        <location filename="../tasks/step_labels.py" line="285"/>
         <source>Frame {done}</source>
         <translation>Cuadro {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="281"/>
+        <location filename="../tasks/step_labels.py" line="286"/>
         <source>Segment {done} of {total}</source>
         <translation>Segmento {done} de {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="282"/>
+        <location filename="../tasks/step_labels.py" line="287"/>
         <source>Segment {done}</source>
         <translation>Segmento {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="283"/>
+        <location filename="../tasks/step_labels.py" line="288"/>
         <source>Block {done} of {total}</source>
         <translation>Bloque {done} de {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="283"/>
+        <location filename="../tasks/step_labels.py" line="288"/>
         <source>Block {done}</source>
         <translation>Bloque {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="284"/>
+        <location filename="../tasks/step_labels.py" line="289"/>
         <source>Tile {done} of {total}</source>
         <translation>Tesela {done} de {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="284"/>
+        <location filename="../tasks/step_labels.py" line="289"/>
         <source>Tile {done}</source>
         <translation>Tesela {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="285"/>
+        <location filename="../tasks/step_labels.py" line="290"/>
         <source>Sheet {done} of {total}</source>
         <translation>Hoja {done} de {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="285"/>
+        <location filename="../tasks/step_labels.py" line="290"/>
         <source>Sheet {done}</source>
         <translation>Hoja {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="286"/>
+        <location filename="../tasks/step_labels.py" line="291"/>
         <source>Track {done} of {total}</source>
         <translation>Pista {done} de {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="286"/>
+        <location filename="../tasks/step_labels.py" line="291"/>
         <source>Track {done}</source>
         <translation>Pista {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="291"/>
+        <location filename="../tasks/step_labels.py" line="296"/>
         <source>{rate} fps</source>
         <translation>{rate} cuadros/s</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="298"/>
+        <location filename="../tasks/step_labels.py" line="303"/>
         <source>on GPU</source>
         <translation>en GPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="300"/>
+        <location filename="../tasks/step_labels.py" line="305"/>
         <source>on CPU (slower)</source>
         <translation>en CPU (más lento)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="308"/>
+        <location filename="../tasks/step_labels.py" line="313"/>
         <source>almost done</source>
         <translation>casi listo</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="309"/>
+        <location filename="../tasks/step_labels.py" line="314"/>
         <source>{time} left</source>
         <translation>faltan {time}</translation>
     </message>
@@ -5463,6 +5759,7 @@ Detalle: {error}</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="192"/>
+        <location filename="../mixer/mixer_controls.py" line="517"/>
         <source>0 dB</source>
         <translation>0 dB</translation>
     </message>
@@ -5492,37 +5789,102 @@ Detalle: {error}</translation>
         <translation>Panorama: {value}</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="239"/>
+        <location filename="../mixer/mixer_controls.py" line="465"/>
+        <source>{name}: {value}</source>
+        <translation>{name}: {value}</translation>
+    </message>
+    <message>
+        <location filename="../mixer/mixer_controls.py" line="518"/>
+        <source>{db:+.1f} dB</source>
+        <translation>{db:+.1f} dB</translation>
+    </message>
+    <message>
+        <location filename="../mixer/mixer_controls.py" line="524"/>
+        <source>off</source>
+        <translation>apagado</translation>
+    </message>
+    <message>
+        <location filename="../mixer/mixer_controls.py" line="526"/>
+        <source>{khz:.1f} kHz</source>
+        <translation>{khz:.1f} kHz</translation>
+    </message>
+    <message>
+        <location filename="../mixer/mixer_controls.py" line="527"/>
+        <source>{hz:.0f} Hz</source>
+        <translation>{hz:.0f} Hz</translation>
+    </message>
+    <message>
+        <location filename="../mixer/mixer_dock.py" line="194"/>
+        <source>flat</source>
+        <translation>plano</translation>
+    </message>
+    <message>
+        <location filename="../mixer/mixer_dock.py" line="226"/>
+        <source>EQ</source>
+        <translation>EQ</translation>
+    </message>
+    <message>
+        <location filename="../mixer/mixer_dock.py" line="227"/>
+        <source>Equalizer of this track</source>
+        <translation>Ecualizador de esta pista</translation>
+    </message>
+    <message>
+        <location filename="../mixer/mixer_dock.py" line="228"/>
+        <source>Low</source>
+        <translation>Graves</translation>
+    </message>
+    <message>
+        <location filename="../mixer/mixer_dock.py" line="228"/>
+        <source>Mid</source>
+        <translation>Medios</translation>
+    </message>
+    <message>
+        <location filename="../mixer/mixer_dock.py" line="229"/>
+        <source>Mid Hz</source>
+        <translation>Hz de medios</translation>
+    </message>
+    <message>
+        <location filename="../mixer/mixer_dock.py" line="229"/>
+        <source>High</source>
+        <translation>Agudos</translation>
+    </message>
+    <message>
+        <location filename="../mixer/mixer_dock.py" line="230"/>
+        <source>High-pass</source>
+        <translation>Pasa altos</translation>
+    </message>
+    <message>
+        <location filename="../mixer/mixer_dock.py" line="305"/>
         <source>Master</source>
         <translation>General</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="243"/>
+        <location filename="../mixer/mixer_dock.py" line="309"/>
         <source>{db} dB</source>
         <translation>{db} dB</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="276"/>
+        <location filename="../mixer/mixer_dock.py" line="344"/>
         <source>Close the mixer</source>
         <translation>Cerrar el mezclador</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="318"/>
+        <location filename="../mixer/mixer_dock.py" line="386"/>
         <source>restored</source>
         <translation>restaurado</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="322"/>
+        <location filename="../mixer/mixer_dock.py" line="390"/>
         <source>Mixer</source>
         <translation>Mezclador</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="328"/>
+        <location filename="../mixer/mixer_dock.py" line="396"/>
         <source>Restore the mixer</source>
         <translation>Restaurar el mezclador</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="328"/>
+        <location filename="../mixer/mixer_dock.py" line="396"/>
         <source>Maximize the mixer</source>
         <translation>Maximizar el mezclador</translation>
     </message>
@@ -5734,19 +6096,19 @@ Detalle: {error}</translation>
         <translation>Guía {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="114"/>
+        <location filename="../mixer/mixer_dock.py" line="148"/>
         <location filename="../mixer/multitrack_view.py" line="113"/>
         <source>Open</source>
         <translation>Abrir</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="167"/>
+        <location filename="../mixer/mixer_dock.py" line="221"/>
         <location filename="../mixer/multitrack_view.py" line="186"/>
         <source>I play</source>
         <translation>Yo toco</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="168"/>
+        <location filename="../mixer/mixer_dock.py" line="222"/>
         <location filename="../mixer/multitrack_view.py" line="187"/>
         <source>I play this part</source>
         <translation>Esta parte la toco yo</translation>
@@ -5757,7 +6119,7 @@ Detalle: {error}</translation>
         <translation>Esta parte la toco yo (sus notas todavía no están)</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="170"/>
+        <location filename="../mixer/mixer_dock.py" line="224"/>
         <location filename="../mixer/multitrack_view.py" line="191"/>
         <source>Open in its viewer (double-click the lane)</source>
         <translation>Abrir en su visor (doble clic en el carril)</translation>
@@ -6226,6 +6588,16 @@ Detalle: {error}</translation>
         <translation>Transcribir las notas</translation>
     </message>
     <message>
+        <location filename="../tasks/step_labels.py" line="32"/>
+        <source>Export audio</source>
+        <translation>Exportar audio</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="33"/>
+        <source>Clean the audio</source>
+        <translation>Limpiar el audio</translation>
+    </message>
+    <message>
         <location filename="../tasks/step_labels.py" line="25"/>
         <source>Transcribe the lyrics</source>
         <translation>Transcribir la letra</translation>
@@ -6259,22 +6631,22 @@ Detalle: {error}</translation>
         <translation>Resultados anteriores copiados en {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="147"/>
+        <location filename="../tasks/step_labels.py" line="152"/>
         <source>Complete missing steps</source>
         <translation>Completar los pasos que faltan</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="148"/>
+        <location filename="../tasks/step_labels.py" line="153"/>
         <source>Import work</source>
         <translation>Importar la obra</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="149"/>
+        <location filename="../tasks/step_labels.py" line="154"/>
         <source>Separate instruments</source>
         <translation>Separar instrumentos</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="150"/>
+        <location filename="../tasks/step_labels.py" line="155"/>
         <source>Generate score</source>
         <translation>Generar la partitura</translation>
     </message>
@@ -6752,7 +7124,7 @@ Detalle: {error}</translation>
     </message>
     <message>
         <location filename="../player/controller.py" line="372"/>
-        <location filename="../player/mix_control.py" line="607"/>
+        <location filename="../player/mix_control.py" line="638"/>
         <source>seek</source>
         <translation>mover la posición</translation>
     </message>
@@ -6772,7 +7144,7 @@ Detalle: {error}</translation>
         <translation>marcar el loop</translation>
     </message>
     <message>
-        <location filename="../player/proxy_optimization.py" line="60"/>
+        <location filename="../player/proxy_optimization.py" line="61"/>
         <source>Optimize the mix</source>
         <translation>Optimizar la mezcla</translation>
     </message>
@@ -8295,61 +8667,71 @@ Las obras que ya existen no se mueven.</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="218"/>
+        <source>Export audio</source>
+        <translation>Exportar audio</translation>
+    </message>
+    <message>
+        <location filename="../shortcuts.py" line="219"/>
+        <source>Clean the audio</source>
+        <translation>Limpiar el audio</translation>
+    </message>
+    <message>
+        <location filename="../shortcuts.py" line="220"/>
         <source>Command palette</source>
         <translation>Paleta de comandos</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="219"/>
+        <location filename="../shortcuts.py" line="221"/>
         <source>Settings</source>
         <translation>Ajustes</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="220"/>
+        <location filename="../shortcuts.py" line="222"/>
         <source>Choose the library folder</source>
         <translation>Elegir la carpeta de la biblioteca</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="222"/>
+        <location filename="../shortcuts.py" line="224"/>
         <source>Automatic parallel jobs</source>
         <translation>Trabajos en paralelo automáticos</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="224"/>
+        <location filename="../shortcuts.py" line="226"/>
         <source>Colorblind palette</source>
         <translation>Paleta para daltónicos</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="226"/>
+        <location filename="../shortcuts.py" line="228"/>
         <source>Tuner</source>
         <translation>Afinador</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="227"/>
+        <location filename="../shortcuts.py" line="229"/>
         <source>Calibrate the input latency</source>
         <translation>Calibrar la latencia de entrada</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="229"/>
+        <location filename="../shortcuts.py" line="231"/>
         <source>Keyboard shortcuts</source>
         <translation>Atajos de teclado</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="230"/>
+        <location filename="../shortcuts.py" line="232"/>
         <source>About Zapada Studio</source>
         <translation>Acerca de Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="231"/>
+        <location filename="../shortcuts.py" line="233"/>
         <source>Report a problem...</source>
         <translation>Reportar un problema...</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="232"/>
+        <location filename="../shortcuts.py" line="234"/>
         <source>Quit</source>
         <translation>Salir</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="243"/>
+        <location filename="../shortcuts.py" line="245"/>
         <source> or </source>
         <translation> o </translation>
     </message>
@@ -8540,307 +8922,312 @@ Las obras que ya existen no se mueven.</translation>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="56"/>
+        <location filename="../tasks/step_labels.py" line="60"/>
         <source>Read the video information</source>
         <translation>Leer la información del video</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="57"/>
+        <location filename="../tasks/step_labels.py" line="61"/>
         <source>Download the video</source>
         <translation>Bajar el video</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="58"/>
+        <location filename="../tasks/step_labels.py" line="62"/>
         <source>Download the audio</source>
         <translation>Bajar el audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="59"/>
+        <location filename="../tasks/step_labels.py" line="63"/>
         <source>Merge video and audio</source>
         <translation>Unir video y audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="60"/>
+        <location filename="../tasks/step_labels.py" line="64"/>
         <source>Read the file</source>
         <translation>Leer el archivo</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="61"/>
+        <location filename="../tasks/step_labels.py" line="65"/>
         <source>Copy the file into the work</source>
         <translation>Copiar el archivo a la obra</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="62"/>
+        <location filename="../tasks/step_labels.py" line="66"/>
         <source>Read the MIDI notes</source>
         <translation>Leer las notas del MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="63"/>
+        <location filename="../tasks/step_labels.py" line="67"/>
         <source>Render the MIDI to audio</source>
         <translation>Generar el audio del MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="64"/>
+        <location filename="../tasks/step_labels.py" line="68"/>
         <source>Read the Spotify track</source>
         <translation>Leer la canción de Spotify</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="65"/>
+        <location filename="../tasks/step_labels.py" line="69"/>
         <source>Find the song on YouTube</source>
         <translation>Buscar la canción en YouTube</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="66"/>
+        <location filename="../tasks/step_labels.py" line="70"/>
         <source>Copy the video into the work</source>
         <translation>Copiar el video a la obra</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="67"/>
+        <location filename="../tasks/step_labels.py" line="71"/>
         <source>Create the playback proxy</source>
         <translation>Crear el proxy de reproducción</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="68"/>
+        <location filename="../tasks/step_labels.py" line="72"/>
         <source>Extract the audio</source>
         <translation>Extraer el audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="69"/>
+        <location filename="../tasks/step_labels.py" line="73"/>
         <source>Make the thumbnail</source>
         <translation>Hacer la miniatura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="70"/>
+        <location filename="../tasks/step_labels.py" line="74"/>
         <source>Save the work file</source>
         <translation>Guardar el archivo de la obra</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="71"/>
+        <location filename="../tasks/step_labels.py" line="75"/>
         <source>Load the model</source>
         <translation>Cargar el modelo</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="72"/>
+        <location filename="../tasks/step_labels.py" line="76"/>
         <source>Read the audio</source>
         <translation>Leer el audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="73"/>
+        <location filename="../tasks/step_labels.py" line="77"/>
         <source>Transcribe the notes</source>
         <translation>Transcribir las notas</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="74"/>
+        <location filename="../tasks/step_labels.py" line="78"/>
         <source>Save the notes</source>
         <translation>Guardar las notas</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="75"/>
+        <location filename="../tasks/step_labels.py" line="79"/>
         <source>Save the MIDI</source>
         <translation>Guardar el MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="76"/>
+        <location filename="../tasks/step_labels.py" line="80"/>
         <source>Compute the spectrogram</source>
         <translation>Calcular el espectrograma</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="77"/>
+        <location filename="../tasks/step_labels.py" line="81"/>
         <source>Save the spectrogram tiles</source>
         <translation>Guardar las teselas del espectrograma</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="78"/>
+        <location filename="../tasks/step_labels.py" line="82"/>
         <source>Read the notes</source>
         <translation>Leer las notas</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="79"/>
+        <location filename="../tasks/step_labels.py" line="83"/>
         <source>Build the tempo map</source>
         <translation>Armar el mapa de tempo</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="80"/>
+        <location filename="../tasks/step_labels.py" line="84"/>
         <source>Quantize the notes</source>
         <translation>Cuantizar las notas</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="81"/>
+        <location filename="../tasks/step_labels.py" line="85"/>
         <source>Build the score</source>
         <translation>Armar la partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="82"/>
+        <location filename="../tasks/step_labels.py" line="86"/>
         <source>Save the MusicXML</source>
         <translation>Guardar el MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="83"/>
+        <location filename="../tasks/step_labels.py" line="87"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>Grabar el PDF (MuseScore)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="84"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>Read the score (Audiveris)</source>
         <translation>Leer la partitura (Audiveris)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="85"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>Extract the MusicXML</source>
         <translation>Extraer el MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="86"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Repair the MusicXML</source>
         <translation>Reparar el MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
         <source>Convert the score to MusicXML</source>
         <translation>Convertir la partitura a MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Listen to the audio</source>
         <translation>Escuchar el audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Check the piano in a short excerpt</source>
         <translation>Comprobar el piano en un fragmento corto</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Decide the kind of work</source>
         <translation>Decidir el tipo de obra</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="95"/>
         <source>Check the graphics memory</source>
         <translation>Comprobar la memoria gráfica</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="96"/>
         <source>Separate the instruments</source>
         <translation>Separar los instrumentos</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="97"/>
         <source>Separate the lead and backing vocals</source>
         <translation>Separar la voz principal y los coros</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="98"/>
         <source>Separate the drum kit</source>
         <translation>Separar la batería</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="95"/>
+        <location filename="../tasks/step_labels.py" line="99"/>
         <source>Save the stems</source>
         <translation>Guardar las pistas</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="96"/>
+        <location filename="../tasks/step_labels.py" line="100"/>
         <source>Download the model (first time only)</source>
         <translation>Bajar el modelo (solo la primera vez)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="97"/>
+        <location filename="../tasks/step_labels.py" line="101"/>
         <source>Separate the instruments in &quot;other&quot;</source>
         <translation>Separar los instrumentos de &quot;otros&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="98"/>
+        <location filename="../tasks/step_labels.py" line="102"/>
         <source>Sort and save the found instruments</source>
         <translation>Ordenar y guardar los instrumentos encontrados</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="99"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Load the lyrics models</source>
         <translation>Cargar los modelos de la letra</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="100"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Transcribe the vocals</source>
         <translation>Transcribir la voz</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="101"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Align the words and syllables</source>
         <translation>Alinear palabras y sílabas</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="106"/>
         <source>Write the lyrics file</source>
         <translation>Escribir el archivo de letra</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="107"/>
         <source>Render the mix</source>
         <translation>Renderizar la mezcla</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="104"/>
+        <location filename="../tasks/step_labels.py" line="108"/>
         <source>Check the track and the instrument</source>
         <translation>Revisar la pista y el instrumento</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="105"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Find the notes</source>
         <translation>Encontrar las notas</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="106"/>
+        <location filename="../tasks/step_labels.py" line="110"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>Descartar notas fantasma (silencio, sangrado y ruido)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="107"/>
+        <location filename="../tasks/step_labels.py" line="111"/>
         <source>Detect the drum hits</source>
         <translation>Detectar los golpes de batería</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="108"/>
+        <location filename="../tasks/step_labels.py" line="112"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>Preparar los visores y el codificador</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="113"/>
         <source>Render the audio of the video</source>
         <translation>Renderizar el audio del video</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="114"/>
+        <source>Write the audio files</source>
+        <translation>Escribir los archivos de audio</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="115"/>
         <source>Draw and encode the frames</source>
         <translation>Dibujar y codificar los cuadros</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="111"/>
+        <location filename="../tasks/step_labels.py" line="116"/>
         <source>Join the image and the audio</source>
         <translation>Unir la imagen y el audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="112"/>
+        <location filename="../tasks/step_labels.py" line="117"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>Leer la armonía (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="113"/>
+        <location filename="../tasks/step_labels.py" line="118"/>
         <source>Choose the chords</source>
         <translation>Elegir los acordes</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="114"/>
+        <location filename="../tasks/step_labels.py" line="119"/>
         <source>Measure the sound of each bar</source>
         <translation>Medir el sonido de cada compás</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="115"/>
+        <location filename="../tasks/step_labels.py" line="120"/>
         <source>Find where the sections change</source>
         <translation>Buscar dónde cambian las secciones</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="116"/>
+        <location filename="../tasks/step_labels.py" line="121"/>
         <source>Name the sections by their repetitions</source>
         <translation>Nombrar las secciones por sus repeticiones</translation>
     </message>
@@ -9169,22 +9556,22 @@ Las obras que ya existen no se mueven.</translation>
         <translation>Abrir obra</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="222"/>
+        <location filename="../tasks/step_labels.py" line="227"/>
         <source>Redoing: {step}</source>
         <translation>Rehaciendo: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="224"/>
+        <location filename="../tasks/step_labels.py" line="229"/>
         <source>Generating score</source>
         <translation>Generando la partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="226"/>
+        <location filename="../tasks/step_labels.py" line="231"/>
         <source>Importing score</source>
         <translation>Importando la partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="227"/>
+        <location filename="../tasks/step_labels.py" line="232"/>
         <source>Running: {step}</source>
         <translation>En curso: {step}</translation>
     </message>
@@ -9478,7 +9865,7 @@ Hacé clic para probar de nuevo.</translation>
     <name>TracksPanel</name>
     <message>
         <location filename="../mixer/click_strip.py" line="31"/>
-        <location filename="../mixer/mixer_dock.py" line="94"/>
+        <location filename="../mixer/mixer_dock.py" line="115"/>
         <location filename="../mixer/multitrack_view.py" line="114"/>
         <location filename="../mixer/tracks_panel.py" line="199"/>
         <source>M</source>
@@ -9486,14 +9873,14 @@ Hacé clic para probar de nuevo.</translation>
         <translation>M</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="95"/>
+        <location filename="../mixer/mixer_dock.py" line="116"/>
         <location filename="../mixer/multitrack_view.py" line="115"/>
         <location filename="../mixer/tracks_panel.py" line="200"/>
         <source>Mute this track</source>
         <translation>Silenciar esta pista</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="96"/>
+        <location filename="../mixer/mixer_dock.py" line="117"/>
         <location filename="../mixer/multitrack_view.py" line="116"/>
         <location filename="../mixer/tracks_panel.py" line="201"/>
         <source>S</source>
@@ -9501,7 +9888,7 @@ Hacé clic para probar de nuevo.</translation>
         <translation>S</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="97"/>
+        <location filename="../mixer/mixer_dock.py" line="118"/>
         <location filename="../mixer/multitrack_view.py" line="117"/>
         <location filename="../mixer/tracks_panel.py" line="202"/>
         <source>Solo: hear only the soloed tracks</source>
@@ -9514,9 +9901,9 @@ Hacé clic para probar de nuevo.</translation>
     </message>
     <message>
         <location filename="../mixer/click_strip.py" line="46"/>
-        <location filename="../mixer/mixer_dock.py" line="149"/>
-        <location filename="../mixer/mixer_dock.py" line="151"/>
-        <location filename="../mixer/mixer_dock.py" line="153"/>
+        <location filename="../mixer/mixer_dock.py" line="188"/>
+        <location filename="../mixer/mixer_dock.py" line="190"/>
+        <location filename="../mixer/mixer_dock.py" line="192"/>
         <location filename="../mixer/multitrack_view.py" line="164"/>
         <location filename="../mixer/multitrack_view.py" line="166"/>
         <location filename="../mixer/multitrack_view.py" line="168"/>
@@ -10379,87 +10766,112 @@ Hacé clic para probar de nuevo.</translation>
 <context>
     <name>WorkActionsPanel</name>
     <message>
-        <location filename="../work/panels.py" line="453"/>
+        <location filename="../work/panels.py" line="455"/>
         <source>SINGLE STEPS</source>
         <translation>PASOS SUELTOS</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="473"/>
+        <location filename="../work/panels.py" line="475"/>
         <source>SCORE</source>
         <translation>PARTITURA</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="450"/>
+        <location filename="../work/panels.py" line="452"/>
         <source>STEPS</source>
         <translation>PASOS</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="460"/>
+        <location filename="../work/panels.py" line="462"/>
         <source>Separate instruments</source>
         <translation>Separar instrumentos</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="461"/>
+        <location filename="../work/panels.py" line="463"/>
         <source>Separates the vocals, drums, bass, guitar and piano into their own tracks and transcribes the piano alone, so the score does not mix in the other instruments</source>
         <translation>Separa la voz, la batería, el bajo, la guitarra y el piano en pistas propias y transcribe solo el piano, para que la partitura no mezcle los otros instrumentos</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="474"/>
+        <location filename="../work/panels.py" line="476"/>
         <source>Import score...</source>
         <translation>Importar partitura...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="475"/>
+        <location filename="../work/panels.py" line="477"/>
         <source>Reads a printed or scanned score (PDF or image) with optical recognition, or a digital score (MusicXML, MuseScore, MEI, ABC, Humdrum), into MusicXML and MIDI</source>
         <translation>Lee una partitura impresa o escaneada (PDF o imagen) con reconocimiento óptico, o una partitura digital (MusicXML, MuseScore, MEI, ABC, Humdrum), y la pasa a MusicXML y MIDI</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="479"/>
+        <location filename="../work/panels.py" line="481"/>
         <source>Tempo...</source>
         <translation>Tempo...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="480"/>
+        <location filename="../work/panels.py" line="482"/>
         <source>Changes the playback tempo of this score (beats per minute) and renders the notes and the audio again</source>
         <translation>Cambia el tempo de reproducción de esta partitura (negras por minuto) y vuelve a generar las notas y el audio</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="484"/>
+        <location filename="../work/panels.py" line="486"/>
         <source>Convert to project...</source>
         <translation>Convertir en proyecto...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="489"/>
+        <location filename="../work/panels.py" line="491"/>
         <source>VIDEO</source>
         <translation>VIDEO</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="491"/>
+        <location filename="../work/panels.py" line="493"/>
         <source>Export video...</source>
         <translation>Exportar video...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="492"/>
+        <location filename="../work/panels.py" line="494"/>
         <source>Makes an MP4 video with the viewers and the current mix, speed and transposition, for example a karaoke without your instrument</source>
         <translation>Arma un video MP4 con los visores y la mezcla, la velocidad y la transposición actuales, por ejemplo un karaoke sin tu instrumento</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="515"/>
+        <location filename="../work/panels.py" line="498"/>
+        <source>AUDIO</source>
+        <translation>AUDIO</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="500"/>
+        <source>Export audio...</source>
+        <translation>Exportar audio...</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="501"/>
+        <source>Saves the current mix and/or separated tracks as WAV, FLAC or MP3 files, with the current speed and transposition</source>
+        <translation>Guarda la mezcla actual y/o las pistas separadas como archivos WAV, FLAC o MP3, con la velocidad y la transposición de hoy</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="505"/>
+        <source>Clean the audio...</source>
+        <translation>Limpiar el audio...</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="506"/>
+        <source>Takes out the mains hum, the background noise and the clicks of the original audio, without AI, in a separate file you can compare with the original</source>
+        <translation>Quita el zumbido de la red, el ruido de fondo y los clics del audio original, sin IA, en un archivo aparte que se compara con el original</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="531"/>
         <source>Runs in order: {steps}</source>
         <translation>Corre en orden: {steps}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="518"/>
+        <location filename="../work/panels.py" line="534"/>
         <source>Nothing else to run: the missing steps are already in the Jobs panel</source>
         <translation>No queda nada por correr: los pasos que faltaban ya están en el panel de trabajos</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="521"/>
+        <location filename="../work/panels.py" line="537"/>
         <source>Nothing can run now: {steps} wait for a step that cannot run (see the Jobs panel)</source>
         <translation>Ahora no se puede correr nada: {steps} esperan un paso que no puede correr (mirá el panel de trabajos)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="525"/>
+        <location filename="../work/panels.py" line="541"/>
         <source>Nothing is missing: every step of this work is done</source>
         <translation>No falta nada: todos los pasos de esta obra están hechos</translation>
     </message>
@@ -10505,27 +10917,27 @@ Hacé clic para probar de nuevo.</translation>
 <context>
     <name>WorkView</name>
     <message>
-        <location filename="../work/work_view.py" line="270"/>
+        <location filename="../work/work_view.py" line="292"/>
         <source>Markers</source>
         <translation>Marcadores</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="271"/>
+        <location filename="../work/work_view.py" line="293"/>
         <source>Loops</source>
         <translation>Loops</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="272"/>
+        <location filename="../work/work_view.py" line="294"/>
         <source>Practice</source>
         <translation>Práctica</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="273"/>
+        <location filename="../work/work_view.py" line="295"/>
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="274"/>
+        <location filename="../work/work_view.py" line="296"/>
         <source>Work</source>
         <translation>Obra</translation>
     </message>
@@ -10560,27 +10972,27 @@ Hacé clic para probar de nuevo.</translation>
         <translation>No hay nada para rehacer</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="799"/>
+        <location filename="../work/work_view.py" line="827"/>
         <source>Could not read the saved view: {error}</source>
         <translation>No se pudo leer la vista guardada: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="877"/>
+        <location filename="../work/work_view.py" line="905"/>
         <source>Could not save the view: {error}</source>
         <translation>No se pudo guardar la vista: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="928"/>
+        <location filename="../work/work_view.py" line="956"/>
         <source>The audio of this work was not found. Run zapada-studio fetch again.</source>
         <translation>No se encontró el audio de esta obra. Corré zapada-studio fetch de nuevo.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="940"/>
+        <location filename="../work/work_view.py" line="968"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>Falta el proxy de edición: se reproduce el original (los pasos de cuadro no van a ser instantáneos).</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="944"/>
+        <location filename="../work/work_view.py" line="972"/>
         <source>The video of this work was not found (proxy {proxy}). Run zapada-studio fetch again.</source>
         <translation>No se encontró el video de esta obra (proxy {proxy}). Corré zapada-studio fetch de nuevo.</translation>
     </message>
@@ -10620,12 +11032,12 @@ Hacé clic para probar de nuevo.</translation>
         <translation>Nombre del loop:</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1215"/>
+        <location filename="../work/work_view.py" line="1243"/>
         <source>Keyboard: full width</source>
         <translation>Teclado: ancho completo</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1216"/>
+        <location filename="../work/work_view.py" line="1244"/>
         <source>Keyboard: manual alignment</source>
         <translation>Teclado: alineación manual</translation>
     </message>
@@ -10667,22 +11079,22 @@ Hacé clic para probar de nuevo.</translation>
         <translation>No se pudieron cargar las notas: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="965"/>
+        <location filename="../work/work_view.py" line="993"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Install fluidsynth and a General MIDI soundfont, then import the file again.</source>
         <translation>Esta obra no tiene audio renderizado: se muestran las notas pero no hay sonido. Instalá fluidsynth y un soundfont General MIDI, y volvé a importar el archivo.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="269"/>
+        <location filename="../work/work_view.py" line="291"/>
         <source>Tracks</source>
         <translation>Pistas</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="430"/>
+        <location filename="../work/work_view.py" line="454"/>
         <source>the instrument of the part</source>
         <translation>el instrumento de la parte</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="630"/>
+        <location filename="../work/work_view.py" line="658"/>
         <source>Notes of {track} on the stage</source>
         <translation>Notas de {track} en el escenario</translation>
     </message>
@@ -10753,38 +11165,43 @@ Hacé clic para probar de nuevo.</translation>
         <translation>MIDI de &quot;{source}&quot; listo ({file}, en la caché de la obra).</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="132"/>
+        <location filename="../work/work_actions.py" line="180"/>
         <source>Could not save the lyrics language: {error}</source>
         <translation>No se pudo guardar el idioma de la letra: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="238"/>
+        <location filename="../work/work_actions.py" line="290"/>
         <source>Tempo</source>
         <translation>Tempo</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="246"/>
+        <location filename="../work/work_actions.py" line="298"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Negras por minuto:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="257"/>
+        <location filename="../work/work_actions.py" line="309"/>
         <source>Convert to project</source>
         <translation>Convertir en proyecto</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="241"/>
-        <location filename="../work/work_actions.py" line="260"/>
+        <location filename="../work/work_actions.py" line="293"/>
+        <location filename="../work/work_actions.py" line="312"/>
         <source>This work has jobs in progress: wait for them to finish.</source>
         <translation>Esta obra tiene trabajos en curso: esperá a que terminen.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="263"/>
+        <location filename="../work/work_actions.py" line="99"/>
+        <source>Exporting the audio to {path}: follow it in the Jobs panel</source>
+        <translation>Exportando el audio a {path}: seguilo en el panel de trabajos</translation>
+    </message>
+    <message>
+        <location filename="../work/work_actions.py" line="315"/>
         <source>Project name:</source>
         <translation>Nombre del proyecto:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="270"/>
+        <location filename="../work/work_actions.py" line="322"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -10793,12 +11210,12 @@ Details: {detail}</source>
 Detalle: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="274"/>
+        <location filename="../work/work_actions.py" line="326"/>
         <source>Work converted to a project: {path}</source>
         <translation>Obra convertida en proyecto: {path}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="66"/>
+        <location filename="../work/work_actions.py" line="72"/>
         <source>Exporting the video to {path}: follow it in the Jobs panel</source>
         <translation>Exportando el video a {path}: seguilo en el panel de trabajos</translation>
     </message>

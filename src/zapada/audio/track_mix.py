@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
+from zapada.audio.equalizer import EqualizerBank
 from zapada.audio.mix_state import base_term
 from zapada.errors import CodedError
 
@@ -115,14 +116,16 @@ def _terms(sources: dict[str, StemSource]) -> list[tuple[str, StemSource, bool]]
 def render_block(sources: dict[str, StemSource], gains: dict[str, float], start_frame: int, frame_count: int,
                  previous_gains: dict[str, float] | None = None, ramp_frames: int = 0,
                  peaks: dict[str, tuple[float, float]] | None = None, meter_gains: dict[str, float] | None = None,
-                 pans: dict[str, float] | None = None, previous_pans: dict[str, float] | None = None) -> np.ndarray:
+                 pans: dict[str, float] | None = None, previous_pans: dict[str, float] | None = None,
+                 equalizers: EqualizerBank | None = None) -> np.ndarray:
     """Suma de las pistas en [start_frame, start_frame + frame_count). Si hay ganancias o panoramas anteriores, cada
     canal de cada pista se rampa del valor anterior al nuevo en ramp_frames muestras y el resto del bloque queda en el
     nuevo. Una ganancia negativa resta la pista (una unidad curada que se calla dentro de Otros). `pans` es el
     panorama de cada pista (`pan_gains`); sin él, o en 0, la pista suena centrada. Con `peaks`, guarda ahí el pico de
     cada canal (izquierdo, derecho) de cada pista que se lee, el máximo entre lo que tenía y este bloque, ya con
     su ganancia y su panorama o, si está en `meter_gains`, con la ganancia con que se oye (la de una unidad curada,
-    que suena por diferencia)."""
+    que suena por diferencia). Con `equalizers`, cada pista se ecualiza apenas se lee (antes de los picos, la ganancia y el
+    panorama), con el mismo código en la mezcla en vivo, el proxy y la exportación."""
     mix = np.zeros((2, frame_count), dtype=np.float32)
     if (previous_gains is None and previous_pans is None) or ramp_frames <= 0:
         ramp_frames = 0
@@ -137,6 +140,8 @@ def render_block(sources: dict[str, StemSource], gains: dict[str, float], start_
         left_target, right_target = pan_gains(pan_target, is_mono)
         left_before, right_before = pan_gains(pan_before, is_mono)
         block = source.read(start_frame, frame_count)
+        if equalizers is not None:
+            block = equalizers.process(name, block, start_frame, ramp_frames)
         if (before == target and pan_before == pan_target) or ramp_frames == 0:
             mix += block * np.array([[left_target], [right_target]], dtype=np.float32) * target
         else:

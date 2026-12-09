@@ -109,10 +109,14 @@ STAGES_BY_ID = {stage.id: stage for stage in STAGES}
 MIX_PROXY_STAGE = "mix-proxy"
 TRACK_TRANSCRIPTION_STAGE = "transcribe-track"
 EXPORT_VIDEO_STAGE = "export-video"
+EXPORT_AUDIO_STAGE = "export-audio"
+CLEAN_AUDIO_STAGE = "clean-audio"
 ON_DEMAND_STAGES: tuple[Stage, ...] = (
     Stage(MIX_PROXY_STAGE, is_in_remaining=False),
     Stage(TRACK_TRANSCRIPTION_STAGE, requires=SEPARATION_STAGES, is_in_remaining=False, weight=2),
     Stage(EXPORT_VIDEO_STAGE, is_in_remaining=False),
+    Stage(EXPORT_AUDIO_STAGE, is_in_remaining=False),
+    Stage(CLEAN_AUDIO_STAGE, is_in_remaining=False),
 )
 ON_DEMAND_STAGES_BY_ID = {stage.id: stage for stage in ON_DEMAND_STAGES}
 

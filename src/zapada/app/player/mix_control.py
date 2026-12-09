@@ -11,6 +11,7 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP
 
 from zapada.app.player.listening import ListeningMode, listening_gains
 from zapada.app.tasks.error_messages import error_text
+from zapada.audio.equalizer import FLAT_EQ, EqChain
 from zapada.audio.mix_proxy import mix_source_paths
 from zapada.audio.mix_state import (
     GUIDE_SLIDER,
@@ -23,15 +24,18 @@ from zapada.audio.mix_state import (
     MixState,
     PartMode,
     apply_preset,
+    eq_slider,
     is_original_mix,
     line_fallback_gains,
     load_mix_state,
     meter_gains,
     pan_slider,
+    part_eqs,
     part_gains,
     part_pans,
     part_term,
     save_mix_state,
+    source_eqs,
     source_gains,
     source_pans,
     volume_slider,
@@ -84,7 +88,7 @@ class MixControlMixin:
         self._sent_part_renders = dict(self._part_renders)
         self.track_mixer.send("load", self._mixer_sources(manifest), manifest.sample_rate, self._mixer_gains(),
                               (self.independent_speed_percent / 100, self.pitch_shift_semitones, self.is_coupled),
-                              self._mixer_meter_gains(), self._mixer_pans())
+                              self._mixer_meter_gains(), self._mixer_pans(), self._mixer_eqs())
 
     def _mixer_sources(self, manifest: StemsManifest) -> dict[str, str]:
         """Los archivos del mezclador: las pistas separadas y curadas y el audio MIDI de cada parte."""
@@ -98,7 +102,7 @@ class MixControlMixin:
             return
         self._sent_part_renders = dict(self._part_renders)
         self.track_mixer.send("sources", self._mixer_sources(manifest), self._mixer_gains(),
-                              self._mixer_meter_gains(), self._mixer_pans())
+                              self._mixer_meter_gains(), self._mixer_pans(), self._mixer_eqs())
 
     def attach_part_renders(self, renders: dict[str, Path]) -> None:
         """El audio MIDI de cada parte con el sonido de su ficha (zapada.audio.part_audio, pista a archivo): en MIDI y en
@@ -125,7 +129,8 @@ class MixControlMixin:
     def _send_mixer_gains(self) -> None:
         if not self._is_mix_loaded:
             return
-        self.track_mixer.send("gains", self._mixer_gains(), self._mixer_meter_gains(), self._mixer_pans())
+        self.track_mixer.send("gains", self._mixer_gains(), self._mixer_meter_gains(), self._mixer_pans(),
+                              self._mixer_eqs())
         self._invalidate_stale_proxy()
 
     def _read_curation(self) -> None:
@@ -255,6 +260,17 @@ class MixControlMixin:
         self._change_track(track_id, lambda settings: replace(settings, pan_percent=percent),
                            slider=pan_slider(track_id))
 
+    def set_track_eq(self, track_id: str, band: str, value: float) -> None:
+        """Una perilla del ecualizador de una pista (`low`, `mid`, `mid_hz`, `high` o `high_pass`); el cambio se rampa."""
+        field_names = {"low": "low_db", "mid": "mid_db", "mid_hz": "mid_hz", "high": "high_db",
+                       "high_pass": "high_pass_hz"}
+        self._change_track(track_id, lambda settings: replace(settings, eq=replace(settings.eq, **{field_names[band]: value})),
+                           slider=eq_slider(track_id, band))
+
+    def reset_track_eq(self, track_id: str) -> None:
+        """Deja plano el ecualizador de una pista (click derecho en sus perillas)."""
+        self._change_track(track_id, lambda settings: replace(settings, eq=FLAT_EQ))
+
     def set_track_muted(self, track_id: str, is_muted: bool) -> None:
         self._change_track(track_id, lambda settings: replace(settings, is_muted=is_muted))
 
@@ -315,7 +331,8 @@ class MixControlMixin:
         if self._is_mix_loaded and self._curated is not None and self._curated.source_files() != previous_sources:
             manifest = read_manifest_or_none(self._mix_paths.stems_manifest_file)
             self.track_mixer.send("sources", self._mixer_sources(manifest), self._mixer_gains(changed),
-                                  self._mixer_meter_gains(changed), self._mixer_pans(changed))
+                                  self._mixer_meter_gains(changed), self._mixer_pans(changed),
+                                  self._mixer_eqs(changed))
         self.curation_changed.emit()
         if changed == self._mix_state:
             if self._is_mix_loaded:
@@ -387,6 +404,13 @@ class MixControlMixin:
         """El panorama de cada archivo de la mezcla de hoy (de -1 a 1; lo usan Optimizar y la exportación de video)."""
         return self._source_pans()
 
+    def _source_eqs(self) -> dict[str, EqChain]:
+        return source_eqs(self._mix_state, self._stem_names, self._curated_mix)
+
+    def current_source_eqs(self) -> dict[str, EqChain]:
+        """El ecualizador de cada archivo de la mezcla de hoy (lo usan Optimizar y la exportación)."""
+        return self._source_eqs()
+
     def current_source_gains(self) -> dict[str, float]:
         """Las ganancias de cada archivo de la mezcla de hoy (las que usa Optimizar y la exportación de video)."""
         return self._source_gains()
@@ -435,6 +459,13 @@ class MixControlMixin:
         for track, pan in part_pans(state, self._stem_names, self._sent_part_renders, self._curated_mix).items():
             pans[part_term(track)] = pan
         return pans
+
+    def _mixer_eqs(self, state: MixState | None = None) -> dict[str, EqChain]:
+        state = self._mix_state if state is None else state
+        eqs = source_eqs(state, self._stem_names, self._curated_mix)
+        for track, chain in part_eqs(state, self._stem_names, self._sent_part_renders, self._curated_mix).items():
+            eqs[part_term(track)] = chain
+        return eqs
 
     def _save_mix_state(self) -> None:
         if self._mix_paths is None:

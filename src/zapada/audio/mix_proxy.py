@@ -8,7 +8,7 @@ pistas), así un proxy nunca suena con otra configuración. El render usa el mis
 velocidad.
 
 Uso (lo encola la app como trabajo de CPU): python -m zapada.audio.mix_proxy <carpeta-obra> --output <archivo>
---speed 0.8 --pitch 0 [--coupled] --gain voces=1.0 --gain bajo=0.5 ... [--pan voces=-0.3 ...]"""
+--speed 0.8 --pitch 0 [--coupled] --gain voces=1.0 --gain bajo=0.5 ... [--pan voces=-0.3 ...] [--eq bajo=<json> ...]"""
 from __future__ import annotations
 
 import argparse
@@ -22,6 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
+from zapada.audio.equalizer import EqChain, chain_from_text, chain_to_text
 from zapada.audio.mix_pipeline import MixPipeline
 from zapada.audio.track_mix import open_sources
 from zapada.errors import CodedError, ErrorInfo
@@ -44,19 +45,23 @@ GAIN_DIGITS = 4
 
 
 def proxy_key(gains: dict[str, float], speed: float, pitch_semitones: float, is_coupled: bool,
-              manifest_stamp: int, pans: dict[str, float] | None = None) -> str:
+              manifest_stamp: int, pans: dict[str, float] | None = None,
+              eqs: dict[str, EqChain] | None = None) -> str:
     """Clave de la configuración: ganancias (redondeadas), panoramas (solo los que no están al centro, así las claves
-    de las mezclas sin panorama no cambian), velocidad, transposición, modo y la fecha del manifiesto."""
+    de las mezclas sin panorama no cambian), ecualizadores (solo los que no son planos), velocidad, transposición, modo y la fecha del manifiesto."""
     payload = {"gains": {name: round(gain, GAIN_DIGITS) for name, gain in sorted(gains.items())},
                "speed": round(speed, 6), "pitch": round(float(pitch_semitones), 4), "coupled": is_coupled, "stems": manifest_stamp}
     off_center = {name: round(pan, GAIN_DIGITS) for name, pan in sorted((pans or {}).items()) if pan != 0.0}
     if off_center:
         payload["pans"] = off_center
+    if eqs:
+        payload["eqs"] = {name: chain_to_text(chain) for name, chain in sorted(eqs.items()) if chain}
     return hashlib.sha1(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()[:KEY_LENGTH]
 
 
 def build_arguments(work_root: Path, output: Path, speed: float, pitch_semitones: float, is_coupled: bool,
-                    gains: dict[str, float], pans: dict[str, float] | None = None) -> list[str]:
+                    gains: dict[str, float], pans: dict[str, float] | None = None,
+                    eqs: dict[str, EqChain] | None = None) -> list[str]:
     """Argumentos del CLI para encolar el render."""
     arguments = [STAGE_ID, str(work_root), "--output", str(output), "--speed", repr(speed),
                  "--pitch", repr(float(pitch_semitones))]
@@ -67,6 +72,16 @@ def build_arguments(work_root: Path, output: Path, speed: float, pitch_semitones
     for name, pan in sorted((pans or {}).items()):
         if pan != 0.0:
             arguments += ["--pan", f"{name}={pan!r}"]
+    arguments += eq_arguments(eqs)
+    return arguments
+
+
+def eq_arguments(eqs: dict[str, EqChain] | None) -> list[str]:
+    """Los `--eq pista=<json>` de cada pista con ecualizador (los usan el proxy y la exportación)."""
+    arguments: list[str] = []
+    for name, chain in sorted((eqs or {}).items()):
+        if chain:
+            arguments += ["--eq", f"{name}={chain_to_text(chain)}"]
     return arguments
 
 
@@ -93,12 +108,24 @@ def parse_gain(text: str) -> tuple[str, float]:
     return name, float(value)
 
 
+def parse_eq(text: str) -> tuple[str, EqChain]:
+    """Un `pista=<json>` de --eq."""
+    name, separator, value = text.partition("=")
+    if not separator or not name:
+        raise argparse.ArgumentTypeError(f"valor inválido: {text!r} (se espera pista=json)")
+    try:
+        return name, chain_from_text(value)
+    except CodedError as error:
+        raise argparse.ArgumentTypeError(f"ecualizador inválido en {text!r}: {error.info.detail}") from error
+
+
 class RenderCancelled(Exception):
     """El trabajo se canceló (SIGTERM de la cola): se borra el archivo a medio escribir."""
 
 
 def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: float, is_coupled: bool,
-                 gains: dict[str, float], reporter: ProgressReporter, pans: dict[str, float] | None = None) -> None:
+                 gains: dict[str, float], reporter: ProgressReporter, pans: dict[str, float] | None = None,
+                 eqs: dict[str, EqChain] | None = None) -> None:
     """Renderiza la mezcla a un temporal junto a `output` y lo renombra al terminar; un corte no deja nada a medias."""
     import soundfile
 
@@ -108,7 +135,7 @@ def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: f
                                             line_files(read_tracks_manifest(paths))), manifest.sample_rate)
     total = max((source.frames for source in sources.values()), default=0)
     pipeline = MixPipeline(sources, manifest.sample_rate, total, speed, pitch_semitones, is_coupled, gains,
-                          pans=pans)
+                          pans=pans, eqs=eqs)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_name(f".{output.name}.part")
     total_seconds = total / manifest.sample_rate
@@ -150,6 +177,7 @@ def main(arguments: list[str] | None = None) -> int:
     parser.add_argument("--coupled", action="store_true")
     parser.add_argument("--gain", type=parse_gain, action="append", default=[])
     parser.add_argument("--pan", type=parse_gain, action="append", default=[])
+    parser.add_argument("--eq", type=parse_eq, action="append", default=[])
     options = parser.parse_args(arguments)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     signal.signal(signal.SIGTERM, _raise_cancelled)
@@ -158,7 +186,7 @@ def main(arguments: list[str] | None = None) -> int:
     reporter.start(RENDER_STEP)
     try:
         render_proxy(options.work_root, options.output, options.speed, options.pitch, options.coupled,
-                     dict(options.gain), reporter, dict(options.pan))
+                     dict(options.gain), reporter, dict(options.pan), dict(options.eq))
     except RenderCancelled:
         logger.info("Render del proxy cancelado: %s", options.output)
         return 1

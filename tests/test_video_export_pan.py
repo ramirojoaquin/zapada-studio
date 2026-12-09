@@ -10,7 +10,7 @@ TONES = {"vocals": 220.0, "bass": 110.0, "drums": 330.0}
 def test_the_saved_mix_carries_the_pans_of_the_work(tmp_path):
     paths = make_mix_work(tmp_path / "obra", seconds=2.0, tones=TONES)
     save_mix_state(paths, MixState(tracks={"bass": TrackSettings(pan_percent=-40)}))
-    gains, pans = saved_mix(paths, tuple(TONES))
+    gains, pans, _eqs = saved_mix(paths, tuple(TONES))
     assert pans["bass"] == -0.4 and pans["vocals"] == 0.0
     assert gains["bass"] == 1.0
 

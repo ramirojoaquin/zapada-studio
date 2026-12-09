@@ -29,6 +29,8 @@ STAGE_LABELS = {
     "transcribe-track": QT_TRANSLATE_NOOP("Pipeline", "Transcribe a part"),
     "transcribe-tracks": QT_TRANSLATE_NOOP("Pipeline", "Transcribe the notes"),
     "export-video": QT_TRANSLATE_NOOP("Pipeline", "Export video"),
+    "export-audio": QT_TRANSLATE_NOOP("Pipeline", "Export audio"),
+    "clean-audio": QT_TRANSLATE_NOOP("Pipeline", "Clean the audio"),
 }
 
 # Nombre corto de lo que hace un trabajo en curso, en gerundio, para el indicador de la barra superior.
@@ -50,6 +52,8 @@ ACTIVE_STAGE_LABELS = {
     "separate-others": QT_TRANSLATE_NOOP("ActiveJobs", "Separating the other instruments"),
     "transcribe-tracks": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing the notes"),
     "export-video": QT_TRANSLATE_NOOP("ActiveJobs", "Exporting the video"),
+    "export-audio": QT_TRANSLATE_NOOP("ActiveJobs", "Exporting the audio"),
+    "clean-audio": QT_TRANSLATE_NOOP("ActiveJobs", "Cleaning the audio"),
 }
 
 STEP_LABELS = {
@@ -107,6 +111,7 @@ STEP_LABELS = {
     "detect-hits": QT_TRANSLATE_NOOP("Steps", "Detect the drum hits"),
     "prepare-export": QT_TRANSLATE_NOOP("Steps", "Prepare the viewers and the encoder"),
     "render-audio": QT_TRANSLATE_NOOP("Steps", "Render the audio of the video"),
+    "write-audio": QT_TRANSLATE_NOOP("Steps", "Write the audio files"),
     "render-frames": QT_TRANSLATE_NOOP("Steps", "Draw and encode the frames"),
     "mux-video": QT_TRANSLATE_NOOP("Steps", "Join the image and the audio"),
     "chroma": QT_TRANSLATE_NOOP("Steps", "Read the harmony (NNLS Chroma)"),

@@ -14,6 +14,7 @@ import soundfile
 from mix_work import RATE, make_mix_work
 
 from zapada.audio import mix_proxy
+from zapada.audio.equalizer import EqSettings
 from zapada.audio.mix_proxy import build_arguments, proxy_key, render_proxy
 from zapada.progress import PREFIX, ProgressReporter
 from zapada.works.work import mix_proxy_path
@@ -84,15 +85,16 @@ def test_arguments_round_trip_through_the_command_line(tmp_path, monkeypatch, ca
     paths = make_mix_work(tmp_path / "obra", seconds=1.0)
     output = tmp_path / "proxy.flac"
     arguments = build_arguments(paths.root, output, 1.25, -2, True, {"vocals": 0.3, "bass": 1.0, "guitar": 0.0},
-                                {"vocals": -0.5, "bass": 0.0})
+                                {"vocals": -0.5, "bass": 0.0}, {"bass": (EqSettings(high_db=5.0),)})
     assert arguments[0] == mix_proxy.STAGE_ID
     captured = {}
     monkeypatch.setattr(mix_proxy, "render_proxy", lambda *values: captured.setdefault("values", values))
     assert mix_proxy.main(arguments[1:]) == 0
-    work_root, target, speed, pitch, is_coupled, gains, _reporter, pans = captured["values"]
+    work_root, target, speed, pitch, is_coupled, gains, _reporter, pans, eqs = captured["values"]
     assert (work_root, target, speed, pitch, is_coupled) == (paths.root, output, 1.25, -2, True)
     assert gains == {"vocals": 0.3, "bass": 1.0, "guitar": 0.0}
     assert pans == {"vocals": -0.5}
+    assert eqs == {"bass": (EqSettings(high_db=5.0),)}
     assert '"event": "done"' in capsys.readouterr().out
 
 

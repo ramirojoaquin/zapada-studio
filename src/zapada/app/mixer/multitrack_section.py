@@ -206,6 +206,8 @@ class MultitrackSection(QObject):
         dock.solo_toggled.connect(player.set_track_solo)
         dock.volume_changed.connect(lambda track, percent: player.set_track_gain(track, percent / 100))
         dock.pan_changed.connect(lambda track, percent: player.set_track_pan(track, percent / 100))
+        dock.eq_changed.connect(player.set_track_eq)
+        dock.eq_reset_requested.connect(player.reset_track_eq)
         dock.mine_toggled.connect(self.set_mine)
         dock.open_requested.connect(self.open_requested)
         view.open_requested.connect(self.open_requested)
@@ -426,7 +428,7 @@ class MultitrackSection(QObject):
             self.view.set_lane_mix(track, settings.is_muted, settings.is_soloed, settings.volume_percent,
                                    track == mine, settings.pan_percent)
             self.dock.set_lane_mix(track, settings.is_muted, settings.is_soloed, settings.volume_percent,
-                                   settings.pan_percent, track == mine)
+                                   settings.pan_percent, track == mine, settings.eq)
             header = self.view.headers.get(track)
             if header is not None:
                 for widget in (header.mute_button, header.solo_button, header.volume, header.pan,

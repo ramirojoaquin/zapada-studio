@@ -13,8 +13,8 @@ from zapada.runtime import engines
 STEP_IDS = (
     "fetch", "app", "analyze", "set-tempo", "score", "import-score", "mix-proxy", "separate-stems", "separate-vocals",
     "separate-drums", "separate-others", "lyrics", "transcribe-audio", "transcribe-piano-stem", "transcribe-track",
-    "transcribe-tracks", "export-video", "render-parts", "detect-mode", "install-piano-sound", "install-tessdata",
-    "install-desktop", "update-translations", "chords", "structure",
+    "transcribe-tracks", "export-video", "export-audio", "clean-audio", "render-parts", "detect-mode",
+    "install-piano-sound", "install-tessdata", "install-desktop", "update-translations", "chords", "structure",
 )
 
 

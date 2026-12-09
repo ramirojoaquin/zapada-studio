@@ -8,8 +8,19 @@ from functools import partial
 from pathlib import Path
 
 from PySide6.QtCore import QEasingCurve, QObject, QPropertyAnimation, Qt, QTimer, Signal
-from PySide6.QtWidgets import QApplication, QGraphicsOpacityEffect, QHBoxLayout, QSplitter, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QApplication,
+    QFrame,
+    QGraphicsOpacityEffect,
+    QHBoxLayout,
+    QScrollArea,
+    QSplitter,
+    QVBoxLayout,
+    QWidget,
+)
 
+from zapada.app.dialogs.audio_export_dialog import AudioExportDialog
+from zapada.app.dialogs.clean_audio_dialog import CleanAudioDialog
 from zapada.app.dialogs.export_dialog import ExportDialog
 from zapada.app.library.import_quality import read_quality
 from zapada.app.mixer.mix_view import MixPlayer, MixSection
@@ -167,6 +178,8 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         # Instrumento con el que la tablatura lee la parte; vacío, el de la parte (o la guitarra si no es de cuerdas).
         self.tablature_instrument_id = ""
         self.export_dialog: ExportDialog | None = None
+        self.audio_export_dialog: AudioExportDialog | None = None
+        self.clean_audio_dialog: CleanAudioDialog | None = None
         self._tab_key: tuple | None = None
         self._tab_shift = 0
         self._first_index: HandNoteIndex | None = None
@@ -265,6 +278,15 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         """La pista de Yo toco (la parte del usuario en el escenario); None sin mezclador o sin pista elegida."""
         return self.mix.player.mix_state().your_part.track if self.mix.is_available() else None
 
+    @staticmethod
+    def _scrollable(panel: QWidget) -> QScrollArea:
+        """El panel Obra tiene muchas secciones: con la ventana baja se desplaza en vez de ensanchar la ventana."""
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.Shape.NoFrame)
+        area.setWidget(panel)
+        return area
+
     def _build_layout(self) -> None:
         panels = {"tracks": (self.mix.panel, lambda: translate("WorkView", "Tracks")),
                   "markers": (self.markers_panel, lambda: translate("WorkView", "Markers")),
@@ -274,6 +296,8 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
                   "work": (self.actions_panel, lambda: translate("WorkView", "Work"))}
         for key, icon_name, action_id in SIDEBAR_PAGES:
             page, title = panels[key]
+            if key == "work":
+                page = self._scrollable(page)
             self.sidebar.add_page(key, icon_name, title, page,
                                   lambda action_id=action_id: translated(SHORTCUTS_BY_ID[action_id].label))
         self.sidebar.show_page(self.settings.sidebar_page if self.settings.sidebar_page in self.sidebar.pages()
@@ -450,6 +474,8 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         toolbar_score.score_export_requested.connect(self.export_score)
         self.actions_panel.convert_requested.connect(self.convert_to_project)
         self.actions_panel.export_video_requested.connect(self.open_export_dialog)
+        self.actions_panel.export_audio_requested.connect(self.open_audio_export_dialog)
+        self.actions_panel.clean_audio_requested.connect(self.open_clean_audio_dialog)
         self.queue.job_finished.connect(self._on_job_finished)
         self.stage_slots.bars_refreshed.connect(self.note_choices.refresh)
         self.note_choices.message_posted.connect(self.message_posted)
@@ -590,6 +616,8 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
             "toggle_mixer": lambda: self.set_mixer_open(not self.view_settings.is_mixer_open),
             "toggle_mixer_maximized": self.toggle_mixer_maximized,
             "export_video": self.open_export_dialog,
+            "export_audio": self.open_audio_export_dialog,
+            "clean_audio": self.open_clean_audio_dialog,
         })
         return actions
 

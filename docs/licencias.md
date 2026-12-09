@@ -38,6 +38,7 @@ usa bajo la GPL, que permite el uso comercial.
 | mpv (libmpv) | GPL-2.0-or-later (LGPL-2.1-or-later si se compila sin las partes GPL) | archivo `Copyright` de mpv-player/mpv |
 | python-mpv | GPL-2.0-or-later OR LGPL-2.1-or-later | PyPI `mpv` 1.0.8 |
 | Rubber Band Library | GPL-2.0-or-later (o licencia comercial) | README de breakfastquay/rubberband |
+| noisereduce | MIT | PyPI `noisereduce` 3.0.3 y API de GitHub de timsainb/noisereduce |
 | FFmpeg | LGPL-2.1-or-later, GPL-2.0-or-later con las partes GPL | `LICENSE.md` de FFmpeg |
 | yt-dlp | Unlicense | PyPI y API de GitHub |
 | NumPy | BSD-3-Clause (con partes 0BSD, MIT, Zlib, CC0-1.0) | PyPI `numpy` 2.5.5 |
