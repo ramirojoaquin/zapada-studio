@@ -102,3 +102,16 @@ def test_el_pedal_del_teclado_midi_llega_a_los_teclados_de_la_obra(view):
     assert all(widget.is_live_pedal_down for widget in view.stage.note_keyboards())
     view.midi.pedal_changed.emit(PedalEvent(0))
     assert not any(widget.is_live_pedal_down for widget in view.stage.note_keyboards())
+
+
+def test_ped_se_apaga_al_perder_el_puerto_o_terminar_el_modo_de_espera(view):
+    def keyboards_lit() -> list[bool]:
+        return [widget.is_live_pedal_down for widget in view.stage.note_keyboards()]
+
+    view.midi.pedal_changed.emit(PedalEvent(127))
+    assert all(keyboards_lit())
+    view.midi.status_changed.emit()  # sin puerto de entrada abierto
+    assert not any(keyboards_lit())
+    view.midi.pedal_changed.emit(PedalEvent(127))
+    view.wait_session.state_changed.emit()  # el modo de espera no está prendido
+    assert not any(keyboards_lit())
