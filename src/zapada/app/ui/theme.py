@@ -321,7 +321,6 @@ QToolButton[chip="true"]:checked {{ background: {accent_soft}; border-color: {ac
 QToolButton#RecordTake:checked {{ background: {danger_soft}; border-color: {danger}; color: {danger}; }}
 QToolButton[chip="true"][blocked="true"] {{ background: transparent; border-color: {border}; color: {faint}; }}
 QToolButton[chip="true"][blocked="true"]:hover {{ background: {hover}; color: {muted}; }}
-QToolButton#PracticeMenu[recording="true"] {{ background: {danger_soft}; border-color: {danger}; color: {danger}; }}
 
 /* Chip partido: el chip y su flecha en una sola forma */
 #SplitChip {{ background: {raised}; border: 1px solid {border_strong}; border-radius: {radius}px; }}

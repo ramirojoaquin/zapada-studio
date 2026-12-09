@@ -168,26 +168,55 @@ def test_without_separated_tracks_the_tools_explain_and_offer_to_separate(qtbot,
     assert len(requested) == 1
 
 
-def test_the_labels_drop_to_icons_in_order_and_the_last_level_moves_the_tools_to_a_menu(qtbot, english):
+def test_the_labels_drop_to_icons_from_the_right_and_the_tools_never_leave_the_bar(qtbot, english):
     from zapada.app.player.clock import PlaybackClock
     from zapada.app.player.transport import COMPACT_LEVELS, TransportBar
     bar = TransportBar(PlaybackClock())
     qtbot.addWidget(bar)
     tools = bar.practice_tools
+
+    def texts() -> tuple[str, str, str, str]:
+        return (tools.metronome_chip.text(), tools.count_in_chip.text(), tools.record_button.text(),
+                tools.tuner_button.text())
+
     bar.apply_compact_level(0)
-    assert (tools.metronome_chip.text(), tools.count_in_chip.text(), tools.record_button.text(),
-            tools.tuner_button.text()) == ("Metronome", "Count-in", "Record", "Tuner")
+    assert texts() == ("Metronome", "Count-in", "Record", "Tuner")
+    bar.apply_compact_level(4)
+    assert texts() == ("Metronome", "Count-in", "Record", "Tuner")
+    bar.apply_compact_level(5)
+    assert texts() == ("Metronome", "Count-in", "Record", "")
+    bar.apply_compact_level(6)
+    assert texts() == ("Metronome", "Count-in", "", "")
+    bar.apply_compact_level(7)
+    assert texts() == ("Metronome", "", "", "")
+    bar.apply_compact_level(8)
+    assert texts() == ("", "", "", "")
+    for level in range(COMPACT_LEVELS):
+        bar.apply_compact_level(level)
+        for control in (tools.metronome_group, tools.count_in_chip, tools.tuner_button):
+            assert control.parentWidget() in (tools, tools.metronome_group) and not control.isHidden()
+
+
+def test_the_compact_levels_follow_the_agreed_order(qtbot, english):
+    from zapada.app.player.clock import PlaybackClock
+    from zapada.app.player.transport import TransportBar
+    bar = TransportBar(PlaybackClock())
+    qtbot.addWidget(bar)
+    bar.apply_compact_level(0)
+    assert not bar.speed_control.slider.isHidden() and not bar.listening.dropdown.isVisibleTo(bar)
     bar.apply_compact_level(1)
-    assert tools.metronome_chip.text() == "Metronome" and not tools.record_button.text() and not tools.tuner_button.text()
+    assert bar.speed_control.slider.isHidden() and not bar.listening.dropdown.isVisibleTo(bar)
     bar.apply_compact_level(2)
-    assert not tools.metronome_chip.text() and not tools.count_in_chip.text()
-    bar.apply_compact_level(COMPACT_LEVELS - 2)
-    assert tools.menu_button.isHidden()
-    assert tools.metronome_group.parentWidget() is tools
-    bar.apply_compact_level(COMPACT_LEVELS - 1)
-    assert not tools.menu_button.isHidden() and tools.metronome_group.parentWidget() is tools.tools_menu
+    assert bar.listening.dropdown.isVisibleTo(bar) and bar.listening.dropdown.text().endswith("\u25be")
+    assert not bar.back_button.isHidden()
+    bar.apply_compact_level(4)
+    assert bar.back_button.isHidden() and bar.forward_button.isHidden()
+    assert bar.more_button.isHidden()
+    bar.apply_compact_level(9)
+    assert not bar.more_button.isHidden() and bar.loop_a_button.parentWidget() is bar.more_menu
+    assert bar.volume.parentWidget() is bar.more_menu
     bar.apply_compact_level(0)
-    assert tools.menu_button.isHidden() and tools.metronome_group.parentWidget() is tools
+    assert bar.more_button.isHidden() and bar.loop_a_button.parentWidget() is not bar.more_menu
 
 
 def test_the_metronome_chip_and_its_arrow_are_one_bordered_shape(qtbot, english):

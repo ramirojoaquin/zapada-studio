@@ -186,7 +186,7 @@ def test_la_afinacion_de_cada_obra_se_recuerda_al_reabrirla(qtbot, window, tmp_p
     window.open_work(root)
     qtbot.waitUntil(lambda: not window.work_view.sources_task.is_running, timeout=15000)
     assert (window.work_view.controller.fine_cents, window.work_view.controller.reference_hz) == (-20, 415)
-    assert window.work_view.transport.tuning_control.chip.text() == "-20¢ 415"
+    assert window.work_view.transport.tuning_control.chip.text().startswith("-20¢")
 
 
 def test_settings_elige_el_dispositivo_y_calibra_la_latencia_con_un_clic(qtbot, window, backend):
@@ -227,3 +227,21 @@ def test_el_afinador_esta_en_la_paleta(qtbot, window, backend):
     qtbot.waitUntil(lambda: backend.running_streams == 1)
     assert window.tuner_dialog.isVisible()
     window.tuner_dialog.close()
+
+
+@pytest.mark.parametrize("width", [1280, 1500])
+@pytest.mark.parametrize("is_sidebar_open", [True, False])
+def test_las_cuatro_herramientas_de_tocar_siguen_a_la_vista_con_todo_activo(qtbot, window, tmp_path, width,
+                                                                            is_sidebar_open):
+    root = make_work(tmp_path / "obra")
+    window.open_work(root)
+    qtbot.waitUntil(lambda: not window.work_view.sources_task.is_running, timeout=15000)
+    window.work_view.controller.set_fine_tuning(12, 432)
+    window.work_view.sidebar.set_collapsed(not is_sidebar_open, False)
+    window.show()
+    window.resize(width, 900)
+    tools = window.work_view.transport.practice_tools
+    qtbot.waitUntil(lambda: window.work_view.transport.width() > 0, timeout=3000)
+    for control in (tools.metronome_group, tools.count_in_chip, tools.tuner_button):
+        assert control.isVisibleTo(window.work_view.transport)
+    assert window.work_view.transport.tuning_control.isVisibleTo(window.work_view.transport)
