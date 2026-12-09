@@ -57,6 +57,7 @@ from zapada.app.ui.main_thread_gc import install_main_thread_collector
 from zapada.app.ui.toasts import ToastHost
 from zapada.app.ui.workers import wait_for_background_work
 from zapada.app.work.score_actions import ScoreActions, ScoreFormat
+from zapada.app.work.take_camera import CameraBackend, FfmpegCameraBackend
 from zapada.app.work.work_loader import shutdown_process_pool, start_process_pool
 from zapada.app.work.work_view import WorkView
 from zapada.audio.audio_input import AudioInput, SoundDeviceBackend
@@ -71,7 +72,8 @@ from zapada.works.work import WorkPaths
 GLOBAL_ACTIONS = {"toggle_jobs", "show_help", "quit", "reload_sources", "show_library", "new_from_url",
                   "open_local", "command_palette", "show_settings", "choose_library_folder", "show_about",
                   "toggle_automatic_parallelism", "toggle_colorblind_palette", "report_problem", "search_youtube",
-                  "cancel_import_queue", "show_tuner", "calibrate_input_latency"}
+                  "cancel_import_queue", "show_tuner", "calibrate_input_latency",
+                  "calibrate_input_latency_by_tapping"}
 # VIS-08: Teclado, Notas y Partitura pasaron a Visor y Dividir (siguen en la paleta y con sus atajos).
 HEADER_PART_ACTIONS = ("toggle_video", "choose_viewer", "toggle_split", "toggle_sidebar")
 
@@ -154,7 +156,8 @@ def move_path_to_trash(path: Path) -> bool:
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, settings: AppSettings | None = None, audio_input: AudioInput | None = None) -> None:
+    def __init__(self, settings: AppSettings | None = None, audio_input: AudioInput | None = None,
+                 camera_backend: CameraBackend | None = None) -> None:
         super().__init__()
         self.settings = settings or AppSettings()
         self.audio_input = audio_input or AudioInput(SoundDeviceBackend(), self.settings.input_device)
@@ -167,7 +170,8 @@ class MainWindow(QMainWindow):
         self.runner = PipelineRunner(self.queue, self.settings, self)
         self.import_batch = ImportBatch(self.queue, self._start_batched_import, self)
         self.library_view = LibraryView()
-        self.work_view = WorkView(self.queue, self.settings, self.runner, audio_input=self.audio_input)
+        self.work_view = WorkView(self.queue, self.settings, self.runner, audio_input=self.audio_input,
+                                  camera_backend=camera_backend or FfmpegCameraBackend())
         self.stack = QStackedWidget()
         self.stack.addWidget(self.library_view)
         self.stack.addWidget(self.work_view)
@@ -230,6 +234,7 @@ class MainWindow(QMainWindow):
             "show_settings": self.show_settings,
             "show_tuner": self.show_tuner,
             "calibrate_input_latency": lambda: self.show_settings(calibrate=True),
+            "calibrate_input_latency_by_tapping": lambda: self.show_settings(tap_calibrate=True),
             "choose_library_folder": self.choose_library_folder,
             "toggle_automatic_parallelism": self.toggle_automatic_parallelism,
             "toggle_colorblind_palette": self.toggle_colorblind_palette,
@@ -476,10 +481,12 @@ class MainWindow(QMainWindow):
         self.tuner_dialog.raise_()
         self.tuner_dialog.activateWindow()
 
-    def show_settings(self, calibrate: bool = False) -> None:
-        dialog = SettingsDialog(self.settings, self, self.audio_input)
+    def show_settings(self, calibrate: bool = False, tap_calibrate: bool = False) -> None:
+        dialog = SettingsDialog(self.settings, self, self.audio_input, self.work_view.midi)
         if calibrate:
             QTimer.singleShot(0, dialog.calibrate_latency)
+        if tap_calibrate:
+            QTimer.singleShot(0, dialog.calibrate_latency_by_tapping)
         if dialog.exec() != SettingsDialog.DialogCode.Accepted:
             return
         has_language_changed = dialog.save()

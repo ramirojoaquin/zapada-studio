@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from zapada.app.dialogs.tap_calibration_dialog import TapCalibrationDialog
 from zapada.app.i18n import DEFAULT_LANGUAGE, LANGUAGES
 from zapada.app.library.library_folder import ask_library_folder
 from zapada.app.player.pitch_speed import DEFAULT_FINE_CENTS, DEFAULT_REFERENCE_HZ, clamp_fine_cents, clamp_reference_hz
@@ -38,6 +39,7 @@ from zapada.app.work.view_state import (
     STAGE_SIZE_COUNT,
     clamp_lookahead,
 )
+from zapada.app.work.wait_session import MidiService
 from zapada.audio.audio_input import SYSTEM_DEFAULT_DEVICE, AudioInput
 from zapada.audio.latency_calibration import calibrate_input_latency
 from zapada.audio.midi_io import AUTO_PORT, NO_PORT, list_ports, port_identity
@@ -288,6 +290,15 @@ class AppSettings:
         self.store.setValue("audio/input_latency_ms", round(float(value), 1))
 
     @property
+    def take_camera_id(self) -> str:
+        """La cámara con que se graban las tomas (COMP-04); vacío es sin cámara."""
+        return str(self.store.value("camera/take_device", ""))
+
+    @take_camera_id.setter
+    def take_camera_id(self, value: str) -> None:
+        self.store.setValue("camera/take_device", value)
+
+    @property
     def tuner_reference_hz(self) -> int:
         """La de referencia del afinador, en Hz (415 a 466)."""
         return clamp_reference_hz(self._float("tuner/reference_hz", DEFAULT_REFERENCE_HZ))
@@ -380,10 +391,11 @@ class AppSettings:
 
 class SettingsDialog(QDialog):
     def __init__(self, settings: AppSettings, parent: QWidget | None = None,
-                 audio_input: AudioInput | None = None) -> None:
+                 audio_input: AudioInput | None = None, midi: MidiService | None = None) -> None:
         super().__init__(parent)
         self.settings = settings
         self.audio_input = audio_input
+        self.midi = midi
         self.input_latency_ms = settings.input_latency_ms
         self.setWindowTitle(self.tr("Settings"))
         self.setMinimumWidth(460)
@@ -561,6 +573,11 @@ class SettingsDialog(QDialog):
         row_layout.setContentsMargins(0, 0, 0, 0)
         row_layout.addWidget(self.latency_label, 1)
         row_layout.addWidget(self.calibrate_button)
+        self.tap_calibrate_button = QPushButton(self.tr("Tap..."))
+        self.tap_calibrate_button.setToolTip(self.tr("Tap along with a regular click, with a key, the MIDI keyboard or "
+                                                     "the microphone, and use the median offset."))
+        self.tap_calibrate_button.clicked.connect(self.calibrate_latency_by_tapping)
+        row_layout.addWidget(self.tap_calibrate_button)
         self._calibration = LatestTask("calibración de la latencia de entrada", self)
         self._calibration.finished.connect(self._show_calibration_result)
         self._calibration.failed.connect(self._show_calibration_failure)
@@ -602,6 +619,17 @@ class SettingsDialog(QDialog):
         self.calibrate_button.setEnabled(False)
         self.latency_label.setText(self.tr("Measuring..."))
         self._calibration.start(self._measure_latency, self.audio_input)
+
+    def calibrate_latency_by_tapping(self) -> None:
+        """Abre la calibración a mano; si la persona usa el valor, queda como la latencia de entrada (se guarda al
+        aceptar los ajustes, igual que la medida por loopback)."""
+        if self.audio_input is not None:
+            self.audio_input.select_device(self.input_device_combo.currentData())
+        dialog = TapCalibrationDialog(self.audio_input, self.midi, parent=self)
+        if dialog.exec() == QDialog.DialogCode.Accepted and dialog.latency_ms is not None:
+            self.input_latency_ms = dialog.latency_ms
+            self.midi_status.clear()
+            self._show_latency()
 
     @staticmethod
     def _measure_latency(audio_input: AudioInput) -> tuple[float, str]:

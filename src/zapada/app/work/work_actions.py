@@ -19,6 +19,7 @@ from zapada.app.viewers.note_index import build_note_arrays
 from zapada.app.viewers.piano.keyboard import HandNoteIndex
 from zapada.app.work.score_actions import ScoreFormat
 from zapada.app.work.work_loader import assign_hands
+from zapada.audio.takes import take_videos
 from zapada.errors import CodedError
 from zapada.lyrics.document import read_fixed_language, read_lyrics_language
 from zapada.score.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report, tempo_bpm
@@ -63,7 +64,8 @@ class WorkActionsMixin:
             roll_mode=self.stage.roll_mode, lookahead_seconds=self.falling.lookahead(),
             piano_sizes=(sizes[2], sizes[3]) if sizes else None, split_sizes=self.view_settings.split_sizes,
             tablature_instrument=self.tablature_instrument_id, sources=tuple(self._shown_sources()),
-            language=self.settings.language, karaoke_style=asdict(self.settings.karaoke_style))
+            language=self.settings.language, karaoke_style=asdict(self.settings.karaoke_style),
+            has_take_video=bool(take_videos(self.paths, self.takes.takes())))
 
     def _enqueue_export(self) -> None:
         request = self.export_dialog.request()

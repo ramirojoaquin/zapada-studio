@@ -37,7 +37,14 @@ from zapada.app.viewers.viewer_menus import part_name, viewer_label, viewer_reas
 from zapada.app.work.view_state import VIEWERS, StageSlot
 from zapada.audio.equalizer import EqChain
 from zapada.works.parts import Part
-from zapada.works.video_export import DEFAULT_FPS, DEFAULT_ORIENTATION, FRAME_RATES, ExportRequest
+from zapada.works.video_export import (
+    DEFAULT_FPS,
+    DEFAULT_ORIENTATION,
+    DEFAULT_TAKE_VIDEO_CORNER,
+    FRAME_RATES,
+    TAKE_VIDEO_CORNERS,
+    ExportRequest,
+)
 
 VIDEOS_DIR = Path.home() / "videos"
 NO_VIEWER = ""
@@ -85,6 +92,8 @@ class ExportContext:
     karaoke_style: dict[str, str | int] = field(default_factory=dict)
     output_folder: Path = field(default=VIDEOS_DIR)
     equalizers: dict[str, EqChain] = field(default_factory=dict)
+    # Alguna toma grabada tiene el video de la cámara (COMP-04): se puede sumar en un recuadro.
+    has_take_video: bool = False
 
     def part(self, track: str) -> Part | None:
         return next((part for part in self.parts if part.track == track), None)
@@ -187,6 +196,26 @@ class ExportDialog(QDialog):
         self.video_check.setEnabled(context.has_video)
         bind_tooltip(self.video_check, lambda: "" if context.has_video else translate(
             "ExportDialog", "This work has no video"))
+        self.take_video_check = QCheckBox()
+        bind_text(self.take_video_check, lambda: translate("ExportDialog", "Show the camera video of the takes"))
+        self.take_video_check.setEnabled(context.has_take_video)
+        bind_tooltip(self.take_video_check, lambda: "" if context.has_take_video else translate(
+            "ExportDialog", "None of the takes has a camera video"))
+        self.take_video_corner = SegmentedControl()
+        corner_texts = {
+            "bottom-right": lambda: translate("ExportDialog", "Bottom right"),
+            "bottom-left": lambda: translate("ExportDialog", "Bottom left"),
+            "top-right": lambda: translate("ExportDialog", "Top right"),
+            "top-left": lambda: translate("ExportDialog", "Top left")}
+        for corner in TAKE_VIDEO_CORNERS:
+            self.take_video_corner.add_option(corner, corner_texts[corner])
+        self.take_video_corner.setEnabled(False)
+        self.take_video_row = QWidget()
+        take_video_layout = QHBoxLayout(self.take_video_row)
+        take_video_layout.setContentsMargins(0, 0, 0, 0)
+        take_video_layout.setSpacing(theme.SPACE_3)
+        take_video_layout.addWidget(self.take_video_check)
+        take_video_layout.addWidget(self.take_video_corner, 1)
         self.range = SegmentedControl()
         self.range.add_option(RANGE_WHOLE, lambda: translate("ExportDialog", "Whole work"))
         self.range.add_option(RANGE_LOOP, self._loop_text, lambda: "" if context.loop else translate(
@@ -217,6 +246,7 @@ class ExportDialog(QDialog):
             (lambda: translate("ExportDialog", "Top viewer"), self.top_viewer),
             (lambda: translate("ExportDialog", "Bottom viewer"), self.bottom_viewer),
             (lambda: translate("ExportDialog", "Video"), self.video_check),
+            (lambda: translate("ExportDialog", "Camera"), self.take_video_row),
             (lambda: translate("ExportDialog", "Range"), self.range),
             (lambda: translate("ExportDialog", "Save to"), output_row),
         )
@@ -245,6 +275,7 @@ class ExportDialog(QDialog):
             row.part_combo.currentIndexChanged.connect(self.validate)
         self.output_edit.textChanged.connect(self.validate)
         self.video_check.toggled.connect(self.validate)
+        self.take_video_check.toggled.connect(self.take_video_corner.setEnabled)
         bind_call(self, self.validate)
         self._enable_resets()
 
@@ -266,6 +297,11 @@ class ExportDialog(QDialog):
                                         lambda: translate("ExportDialog", "the viewers on the stage"))
         enable_reset_on_right_click(self.video_check, lambda: self.video_check.setChecked(False),
                                     lambda: translate("ExportDialog", "off"))
+        enable_reset_on_right_click(self.take_video_check, lambda: self.take_video_check.setChecked(False),
+                                    lambda: translate("ExportDialog", "off"))
+        enable_reset_on_right_click(self.take_video_corner,
+                                    lambda: self.take_video_corner.choose(DEFAULT_TAKE_VIDEO_CORNER),
+                                    lambda: translate("ExportDialog", "Bottom right"))
         enable_reset_on_right_click(self.range, lambda: self.range.choose(RANGE_WHOLE),
                                     lambda: translate("ExportDialog", "Whole work"))
         enable_reset_on_right_click(self.output_edit, lambda: self.output_edit.setText(
@@ -354,6 +390,8 @@ class ExportDialog(QDialog):
             source=sources[0] if sources else None, compare=sources[1] if len(sources) > 1 else None,
             tablature_instrument=context.tablature_instrument or None, play_along_track=context.my_track,
             has_background_video=self.video_check.isChecked() and context.has_video,
+            take_video_corner=self.take_video_corner.current()
+            if self.take_video_check.isChecked() and context.has_take_video else "",
             start_seconds=loop[0] if loop else None, end_seconds=loop[1] if loop else None,
             speed=context.speed_percent / 100, pitch_semitones=context.transpose, fine_semitones=context.fine_semitones, is_coupled=context.is_coupled,
             gains=context.gains, pans=context.pans or None, equalizers=context.equalizers or None,
