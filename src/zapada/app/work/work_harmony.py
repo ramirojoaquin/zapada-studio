@@ -8,14 +8,17 @@ from collections.abc import Callable
 
 from PySide6.QtWidgets import QInputDialog
 
+from zapada.app.dialogs.chord_sheet_dialog import ChordSheetDialog, SheetSource
 from zapada.app.dialogs.command_palette import PaletteCommand
 from zapada.app.mixer.section_names import section_base_name
 from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.jobs import JobStatus
-from zapada.app.tasks.pipeline_runner import CHORDS_STAGE, STRUCTURE_STAGE
+from zapada.app.tasks.pipeline_runner import CHORDS_STAGE, LYRICS_STAGE, STRUCTURE_STAGE
 from zapada.app.tasks.step_labels import task_heading
 from zapada.app.tasks.task_session import TaskRequest
 from zapada.app.ui.live_text import translate
+from zapada.app.viewers.voice.lyrics_timeline import read_lyric_lines
+from zapada.app.work.work_loader import load_measure_times
 from zapada.chords.document import ChordsDocument, chord_symbols_by_duration, document_key, read_chords_file
 from zapada.errors import CodedError
 from zapada.score.harmony import find_key
@@ -31,6 +34,7 @@ class HarmonyMixin:
 
     chords_document: ChordsDocument | None = None
     structure_document: StructureDocument | None = None
+    chord_sheet_dialog: ChordSheetDialog | None = None
 
     # Lectura de los archivos -------------------------------------------------------------------------------------
     def load_harmony(self) -> None:
@@ -42,6 +46,7 @@ class HarmonyMixin:
         self.score_view.set_chords(self.chords_document)
         self._apply_chord_options()
         self.multitrack.set_sections([] if self.structure_document is None else self.structure_document.sections)
+        self.refresh_chord_sheet()
 
     def _read_harmony_file(self, name: str, path, read: Callable):
         if path is None or not path.is_file():
@@ -67,6 +72,8 @@ class HarmonyMixin:
         self.strings.set_chord_style(key or (find_key(view.staff_key) if view.staff_key else None), view.chord_style,
                                      view.is_chord_simplified)
         self.strings.set_chord_symbols(chord_symbols_by_duration(self.chords_document), key)
+        if self.chord_sheet_dialog is not None:
+            self.chord_sheet_dialog.show_style(view.chord_style, view.is_chord_simplified)
 
     def on_chord_options_chosen(self, source: str, style: str, is_simplified: bool) -> None:
         view = self.view_settings
@@ -96,6 +103,64 @@ class HarmonyMixin:
     def reload_harmony_after_job(self, job) -> None:
         if job.stage in (CHORDS_STAGE, STRUCTURE_STAGE) and job.status == JobStatus.DONE:
             self.load_harmony()
+        elif job.stage == LYRICS_STAGE and job.status == JobStatus.DONE:
+            self.refresh_chord_sheet()
+
+    # Hoja de acordes ---------------------------------------------------------------------------------------------
+    def show_chord_sheet(self) -> None:
+        """Abre (o trae al frente) la hoja de acordes de la obra abierta."""
+        if self.paths is None:
+            return
+        if self.chord_sheet_dialog is None:
+            dialog = ChordSheetDialog(self.window())
+            dialog.position_provider = self.controller.current_time
+            dialog.style_chosen.connect(lambda style, is_simplified: self.on_chord_options_chosen(
+                self.view_settings.chord_source, style, is_simplified))
+            self.chord_sheet_dialog = dialog
+        self.chord_sheet_dialog.show_style(self.view_settings.chord_style, self.view_settings.is_chord_simplified)
+        self.chord_sheet_dialog.set_transpose(self.controller.transpose_semitones)
+        self.refresh_chord_sheet()
+        self.chord_sheet_dialog.show()
+        self.chord_sheet_dialog.raise_()
+        self.chord_sheet_dialog.activateWindow()
+
+    def refresh_chord_sheet(self) -> None:
+        """Si la hoja está abierta, la rehace con los acordes, las secciones y la letra que hay en disco."""
+        if self.chord_sheet_dialog is None or self.paths is None:
+            return
+        self.chord_sheet_dialog.set_source(self._chord_sheet_source())
+
+    def set_chord_sheet_transpose(self, semitones: int) -> None:
+        if self.chord_sheet_dialog is not None:
+            self.chord_sheet_dialog.set_transpose(semitones)
+
+    def close_chord_sheet(self) -> None:
+        if self.chord_sheet_dialog is not None:
+            self.chord_sheet_dialog.close()
+            self.chord_sheet_dialog.deleteLater()
+            self.chord_sheet_dialog = None
+
+    def _chord_sheet_source(self) -> SheetSource:
+        lyric_lines = []
+        try:
+            lyric_lines = read_lyric_lines(self.paths.lyrics_file)
+        except CodedError as error:
+            logger.warning("No se pudo leer la letra de %s: %s", self.paths.root, error)
+            self.message_posted.emit(exception_text(error))
+        document = self.chords_document
+        sections = [] if self.structure_document is None else self.structure_document.sections
+        return SheetSource(self.work_title(), lyric_lines, [] if document is None else document.chords, sections,
+                           self._bar_starts(), None if document is None else document_key(document))
+
+    def _bar_starts(self) -> list[float]:
+        """Los compases del mapa de tempo de la obra (el primero que haya); vacío si no hay: la hoja usa compases
+        fijos."""
+        for path in sorted(self.paths.score_dir.glob("*.tempo.json")):
+            try:
+                return [float(seconds) for seconds in load_measure_times(path)[0]]
+            except CodedError as error:
+                logger.warning("No se pudo leer el mapa de compases %s: %s", path, error)
+        return []
 
     # Corregir las secciones --------------------------------------------------------------------------------------
     def rename_section_at(self, index: int) -> None:
@@ -143,6 +208,7 @@ class HarmonyMixin:
                         lambda: self.score_view.notes_view.chord_controls.choose_style("degrees")))
         entries.append(("harmony:names", translate("Harmony", "Show chords as names"),
                         lambda: self.score_view.notes_view.chord_controls.choose_style("names")))
+        entries.append(("harmony:sheet", translate("Harmony", "Show the chord sheet"), self.show_chord_sheet))
         entries.append(("harmony:simplified", translate("Harmony", "Simplify the chords"),
                         lambda: self.score_view.notes_view.chord_controls.toggle_simplified()))
         return [PaletteCommand(command_id, label, group, run) for command_id, label, run in entries]

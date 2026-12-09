@@ -24,14 +24,7 @@ from dataclasses import dataclass
 
 from zapada.app.viewers.voice.lyrics_timeline import LyricLine
 from zapada.chords.document import ChordSegment, find_chord_at
-from zapada.score.harmony import (
-    Key,
-    find_key,
-    roman_degree,
-    simplified_symbol,
-    spell_root,
-    transpose_symbol,
-)
+from zapada.score.harmony import Key, find_key, roman_degree, simplified_symbol, spell_root, transpose_symbol
 from zapada.structure.document import Section
 
 CHANGE_TOLERANCE_SECONDS = 0.15
@@ -170,16 +163,22 @@ def fixed_bar_starts(duration: float) -> list[float]:
     return [index * FALLBACK_BAR_SECONDS for index in range(int(duration / FALLBACK_BAR_SECONDS) + 1)]
 
 
-def bar_rows(chords: Sequence[ChordSegment], bar_starts: Sequence[float], start: float, end: float) -> list[SheetLine]:
-    """Filas de `BARS_PER_ROW` compases para el tramo [start, end); los compases salen de la grilla de la obra."""
-    first = bisect.bisect_left(bar_starts, start - 1e-6)
-    inside = [bar for bar in bar_starts[first:] if bar < end - 1e-6]
-    bars = []
-    for index, bar_start in enumerate(inside):
-        following = inside[index + 1] if index + 1 < len(inside) else end
-        bars.append((bar_start, following, bar_symbols(chords, bar_start, following)))
-    return [SheetLine(group[0][0], group[-1][1], bars=tuple(symbols for _start, _end, symbols in group))
-            for group in itertools.batched(bars, BARS_PER_ROW)]
+def bar_rows(chords: Sequence[ChordSegment], bar_starts: Sequence[float], start: float, end: float,
+             breaks: Sequence[float] = ()) -> list[SheetLine]:
+    """Filas de `BARS_PER_ROW` compases para el tramo [start, end); los compases salen de la grilla de la obra. Una
+    fila nunca cruza un corte de `breaks` (el comienzo de una sección)."""
+    limits = [start, *(point for point in breaks if start + 1e-6 < point < end - 1e-6), end]
+    rows: list[SheetLine] = []
+    for piece_start, piece_end in itertools.pairwise(limits):
+        first = bisect.bisect_left(bar_starts, piece_start - 1e-6)
+        inside = [bar for bar in bar_starts[first:] if bar < piece_end - 1e-6]
+        bars = []
+        for index, bar_start in enumerate(inside):
+            following = inside[index + 1] if index + 1 < len(inside) else piece_end
+            bars.append((bar_start, following, bar_symbols(chords, bar_start, following)))
+        rows.extend(SheetLine(group[0][0], group[-1][1], bars=tuple(symbols for _start, _end, symbols in group))
+                    for group in itertools.batched(bars, BARS_PER_ROW))
+    return rows
 
 
 def has_chords_between(chords: Sequence[ChordSegment], start: float, end: float) -> bool:
@@ -187,20 +186,20 @@ def has_chords_between(chords: Sequence[ChordSegment], start: float, end: float)
 
 
 def arrange_lines(lyric_lines: Sequence[LyricLine], chords: Sequence[ChordSegment], bar_starts: Sequence[float],
-                  duration: float) -> list[SheetLine]:
+                  duration: float, breaks: Sequence[float] = ()) -> list[SheetLine]:
     """Todos los renglones en orden de tiempo: los versos con sus acordes y, en los huecos largos con acordes (y en
     toda la obra si no hay letra), filas de compases."""
     lines: list[SheetLine] = []
     cursor = 0.0
     for index, lyric in enumerate(lyric_lines):
         if lyric.start - cursor >= INSTRUMENTAL_GAP_SECONDS and has_chords_between(chords, cursor, lyric.start):
-            lines.extend(bar_rows(chords, bar_starts, cursor, lyric.start))
+            lines.extend(bar_rows(chords, bar_starts, cursor, lyric.start, breaks))
         following = lyric_lines[index + 1].start if index + 1 < len(lyric_lines) else max(duration, lyric.end)
         line_end = min(following, lyric.end + CHANGE_TOLERANCE_SECONDS)
         lines.append(SheetLine(lyric.start, lyric.end, lyric.text, place_chords(lyric, chords, line_end)))
         cursor = lyric.end
     if duration - cursor >= INSTRUMENTAL_GAP_SECONDS and has_chords_between(chords, cursor, duration):
-        lines.extend(bar_rows(chords, bar_starts, cursor, duration))
+        lines.extend(bar_rows(chords, bar_starts, cursor, duration, breaks))
     return lines
 
 
@@ -210,7 +209,7 @@ def build_sheet(lyric_lines: Sequence[LyricLine], chords: Sequence[ChordSegment]
     sola sección sin título. `bar_starts` es la grilla de compases; vacía, compases fijos de 2 s."""
     duration = max([segment.end for segment in chords] + [line.end for line in lyric_lines], default=0.0)
     grid = list(bar_starts) or fixed_bar_starts(duration)
-    lines = arrange_lines(lyric_lines, chords, grid, duration)
+    lines = arrange_lines(lyric_lines, chords, grid, duration, [section.start for section in sections])
     if not sections:
         return [SheetSection(None, tuple(lines))] if lines else []
     starts = [section.start for section in sections]

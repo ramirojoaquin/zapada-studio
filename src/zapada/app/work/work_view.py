@@ -327,6 +327,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         controller.coupling_changed.connect(transport.set_coupled)
         controller.transpose_changed.connect(transport.set_transpose)
         controller.transpose_changed.connect(self._on_transpose_changed)
+        controller.transpose_changed.connect(self.set_chord_sheet_transpose)
         controller.tuning_changed.connect(transport.set_fine_tuning)
         controller.tuning_changed.connect(self._save_tuning)
         controller.duration_changed.connect(lambda _duration: self.timeline.update())
@@ -495,6 +496,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
             "zoom_out": lambda: self.zoom(-1),
             "reload_sources": lambda: self.reload_sources(force=True),
             "toggle_sidebar": self.sidebar.toggle,
+            "show_chord_sheet": self.show_chord_sheet,
             "toggle_roll_view": self.cycle_roll_mode,
             **{f"notes_mode_{name}": partial(self.set_notes_mode, mode) for name, mode in NOTES_MODE_ACTIONS.items()},
             "toggle_fullscreen": lambda: self.fullscreen_requested.emit(not self.is_fullscreen),
@@ -924,6 +926,7 @@ class WorkView(WorkEditingMixin, WorkLayoutMixin, NoteSourcesMixin, ListeningMix
         self.part_renderer.cancel()
         self.mix.close_work()
         self.multitrack.close_work()
+        self.close_chord_sheet()
         self.note_choices.open_work(None)
 
     def _explain_missing_audio(self) -> None:
