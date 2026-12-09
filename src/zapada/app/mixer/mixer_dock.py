@@ -50,8 +50,8 @@ from zapada.audio.equalizer import (
 from zapada.audio.mix_state import VOLUME_DECIMALS
 
 STRIP_WIDTH = 78
-CLICK_COLUMN_WIDTH = 168
-TAKES_COLUMN_WIDTH = 330
+CLICK_COLUMN_WIDTH = 150
+TAKES_COLUMN_WIDTH = 190
 MASTER_WIDTH = 92
 STRIP_ICON_SIZE = 16
 STRIP_BUTTON_SIZE = QSize(30, 22)
@@ -288,14 +288,21 @@ class ToolColumn(QFrame):
         self.setFixedWidth(width)
         self.title_label = QLabel()
         self.title_label.setObjectName("StripName")
-        self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.title_label.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
         bind_text(self.title_label, title)
         self.title_label.setVisible(bool(resolve_text(title)))
+        # Los controles se apilan desde arriba, como en las tiras de canal; el sobrante queda debajo.
+        holder = QWidget()
+        holder_layout = QVBoxLayout(holder)
+        holder_layout.setContentsMargins(0, 0, 0, 0)
+        holder_layout.setSpacing(0)
+        holder_layout.addWidget(content)
+        holder_layout.addStretch(1)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        scroll.setWidget(content)
+        scroll.setWidget(holder)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_1, theme.SPACE_2, theme.SPACE_1, theme.SPACE_1)
         layout.setSpacing(theme.SPACE_1)
