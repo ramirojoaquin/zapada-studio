@@ -30,6 +30,7 @@ from zapada.app.mixer.multitrack_lanes import LaneContent, LanePaintingMixin
 from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, premultiplied
+from zapada.works.annotations import Annotation
 from zapada.works.multitrack import ChordSpan, TimeView, snap_to_measure
 
 # Regla: compases arriba y acordes debajo; con una parte abierta, solo los compases en una regla fina.
@@ -61,6 +62,10 @@ RULER_LOOP_FILL = QColor(245, 165, 36, 46)
 LANE_LOOP_FILL = QColor(245, 165, 36, 14)
 LOOP_EDGE = QColor(245, 165, 36, 140)
 HANDLE_TEXT = QColor("#1c1405")
+# Anotaciones en la regla: franja en el pie de la fila de compases; un punto es una marca de ANNOTATION_POINT_WIDTH.
+ANNOTATION_COLOR = QColor(96, 165, 250)
+ANNOTATION_STRIP_HEIGHT = 7.0
+ANNOTATION_POINT_WIDTH = 7.0
 CHORD_CELL = QColor(255, 255, 255, 11)
 CHORD_CELL_ODD = QColor(255, 255, 255, 6)
 CHORD_CELL_CURRENT = QColor(245, 165, 36, 31)
@@ -103,6 +108,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
     transcribe_requested = Signal(str)
     selection_changed = Signal(str)
     view_changed = Signal()
+    annotation_requested = Signal(str)
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -115,6 +121,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         self.measure_numbers = np.zeros(0, dtype=np.int32)
         self.chords: list[ChordSpan] = []
         self.loop: tuple[float, float] | None = None
+        self.annotations: list[Annotation] = []
         self.audible_tracks: set[str] = set()
         self.mine_track = ""
         self.mine_guide_percent: int | None = None
@@ -311,6 +318,31 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         if x1 <= rect.right():
             batch.add_rect(x1 - 1.0, rect.y(), 1.0, rect.height(), LOOP_EDGE)
 
+    def _annotation_span(self, annotation: Annotation) -> tuple[float, float]:
+        left = self.x_of(annotation.start)
+        if annotation.is_range:
+            return left, max(self.x_of(annotation.end), left + ANNOTATION_POINT_WIDTH)
+        return left - ANNOTATION_POINT_WIDTH / 2, left + ANNOTATION_POINT_WIDTH / 2
+
+    def _add_annotations(self, batch: QuadBatch, rect: QRectF) -> None:
+        top = rect.bottom() - ANNOTATION_STRIP_HEIGHT - 1.0
+        for annotation in self.annotations:
+            left, right = self._annotation_span(annotation)
+            if right < rect.x() or left > rect.right():
+                continue
+            batch.add_rect(left, top, right - left, ANNOTATION_STRIP_HEIGHT, ANNOTATION_COLOR, radius=2.0)
+
+    def annotation_at(self, point: QPointF) -> str:
+        """El id de la anotación bajo el punto de la regla ("" si no hay ninguna)."""
+        bars_bottom = float(STRIP_RULER_HEIGHT if self.is_strip else RULER_BARS_HEIGHT)
+        if not bars_bottom - ANNOTATION_STRIP_HEIGHT - 2.0 <= point.y() < bars_bottom:
+            return ""
+        for annotation in reversed(self.annotations):
+            left, right = self._annotation_span(annotation)
+            if left <= point.x() <= right:
+                return annotation.id
+        return ""
+
     def _add_playhead(self, batch: QuadBatch, rect: QRectF, now: float) -> None:
         x = self.x_of(now)
         if rect.x() - 2 <= x <= rect.right() + 2:
@@ -334,6 +366,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
             self._add_time_marks(batch, bars)
         batch.add_rect(0.0, bars_height - 1.0, width, 1.0, theme.BORDER)
         self._add_loop(batch, bars, RULER_LOOP_FILL)
+        self._add_annotations(batch, bars)
         if not self.is_strip:
             self._add_loop_handles(batch, bars)
         if self.chords and not self.is_strip:
@@ -438,6 +471,10 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
             return
         if point.y() < self.ruler_height():
             time = self.time_at(point.x())
+            annotation_id = self.annotation_at(point)
+            if annotation_id:
+                self.annotation_requested.emit(annotation_id)
+                return
             if self._is_in_chord_row(point.y()):
                 chord = next((chord for chord in self.chords if chord.start <= time < chord.end), None)
                 self.seek_requested.emit(chord.start if chord is not None else time)
@@ -473,6 +510,8 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         if point.y() >= self.ruler_height():
             return Qt.CursorShape.PointingHandCursor if self.is_strip else Qt.CursorShape.ArrowCursor
         if self._is_in_chord_row(point.y()):
+            return Qt.CursorShape.PointingHandCursor
+        if self.annotation_at(point):
             return Qt.CursorShape.PointingHandCursor
         part = self._loop_part_at(point.x())
         if part in ("start", "end"):

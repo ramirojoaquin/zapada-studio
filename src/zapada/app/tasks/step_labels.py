@@ -58,7 +58,6 @@ STEP_LABELS = {
     "probe-source": QT_TRANSLATE_NOOP("Steps", "Read the file"),
     "copy-source": QT_TRANSLATE_NOOP("Steps", "Copy the file into the work"),
     "read-midi": QT_TRANSLATE_NOOP("Steps", "Read the MIDI notes"),
-    "write-midi": QT_TRANSLATE_NOOP("Steps", "Write the MIDI of all the parts"),
     "write-dawproject": QT_TRANSLATE_NOOP("Steps", "Write the DAWproject"),
     "write-package": QT_TRANSLATE_NOOP("Steps", "Write the work package"),
     "render-midi": QT_TRANSLATE_NOOP("Steps", "Render the MIDI to audio"),

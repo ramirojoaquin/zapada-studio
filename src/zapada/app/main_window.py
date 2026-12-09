@@ -65,10 +65,11 @@ from zapada.lyrics.document import is_lyrics_edited
 from zapada.runtime import legacy_locations, locations, resource_budget
 from zapada.works import library, pipeline
 from zapada.works.media import UrlKind, classify_url, work_kind
+from zapada.works.package import import_package
 from zapada.works.work import WorkPaths
 
 GLOBAL_ACTIONS = {"toggle_jobs", "show_help", "quit", "reload_sources", "show_library", "new_from_url",
-                  "open_local", "command_palette", "show_settings", "choose_library_folder", "show_about",
+                  "open_local", "import_package", "command_palette", "show_settings", "choose_library_folder", "show_about",
                   "toggle_automatic_parallelism", "toggle_colorblind_palette", "report_problem", "search_youtube",
                   "cancel_import_queue", "show_tuner", "calibrate_input_latency"}
 # VIS-08: Teclado, Notas y Partitura pasaron a Visor y Dividir (siguen en la paleta y con sus atajos).
@@ -223,6 +224,7 @@ class MainWindow(QMainWindow):
             "show_library": self.show_library,
             "new_from_url": self.start_new_from_url,
             "open_local": self.start_open_local,
+            "import_package": self.start_import_package,
             "search_youtube": self.start_search_youtube,
             "cancel_import_queue": self.import_batch.cancel_all,
             "command_palette": self.show_palette,
@@ -276,6 +278,7 @@ class MainWindow(QMainWindow):
         self.library_view.open_requested.connect(self.open_work)
         self.library_view.new_from_url_requested.connect(self.start_new_from_url)
         self.library_view.open_local_requested.connect(self.start_open_local)
+        self.library_view.import_package_requested.connect(self.start_import_package)
         self.library_view.url_dropped.connect(lambda url: self._ask_new_work(is_url=True, source=url))
         self.library_view.file_dropped.connect(lambda path: self._ask_new_work(is_url=False, source=path))
         self.library_view.pipeline_requested.connect(self.show_pipeline_status)
@@ -628,6 +631,31 @@ class MainWindow(QMainWindow):
         path, _filter = QFileDialog.getOpenFileName(self, self.tr("Open local file"), str(Path.home()), media_file_filters())
         if path:
             self._ask_new_work(is_url=False, source=path)
+
+    def start_import_package(self) -> None:
+        """Importar un paquete `.zapada` (COMP-30): crea la obra en la biblioteca y, si vino sin audio, baja el audio
+        desde el enlace guardado con el paso fetch de siempre."""
+        path, _filter = QFileDialog.getOpenFileName(self, self.tr("Import work package"), str(Path.home()),
+                                                    self.tr("Zapada work package (*.zapada)"))
+        if path:
+            self.import_package_file(Path(path))
+
+    def import_package_file(self, source: Path) -> Path | None:
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            imported = import_package(source)
+        except CodedError as error:
+            logger.error("No se pudo importar el paquete %s: %s", source, error)
+            QMessageBox.warning(self, self.tr("Import work package"), error_text(error.info))
+            return None
+        finally:
+            QApplication.restoreOverrideCursor()
+        self.library_view.refresh()
+        self.toasts.show_message(self.tr("Work \"{title}\" imported from the package.").format(
+            title=imported.manifest.title or imported.root.name), "info")
+        if imported.needs_audio_download:
+            self.start_task(self.runner.stage_task(imported.root, "fetch", imported.manifest.title or imported.root.name))
+        return imported.root
 
     def start_search_youtube(self) -> None:
         """Paleta: el cuadro de obra nueva con el cursor en el buscador de YouTube."""
