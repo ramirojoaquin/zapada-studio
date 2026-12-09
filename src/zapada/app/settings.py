@@ -398,7 +398,7 @@ class SettingsDialog(QDialog):
         self.midi = midi
         self.input_latency_ms = settings.input_latency_ms
         self.setWindowTitle(self.tr("Settings"))
-        self.setMinimumWidth(460)
+        self.setMinimumWidth(640)
         self.language_combo = QComboBox()
         for code, name in LANGUAGES.items():
             self.language_combo.addItem(name, code)
@@ -445,25 +445,33 @@ class SettingsDialog(QDialog):
         self._build_audio_input_controls()
         title = QLabel(self.tr("Settings"))
         title.setObjectName("Title")
-        form = QFormLayout()
-        form.setSpacing(theme.SPACE_3)
-        form.addRow(self.tr("Language"), self.language_combo)
-        form.addRow(self.tr("Colors"), self.palette_combo)
-        form.addRow(self.tr("Library folder"), self.library_row)
-        form.addRow("", self.library_caption)
-        form.addRow(self.tr("Default notes source"), self.source_combo)
-        form.addRow(self.tr("Falling notes lookahead"), self.lookahead_spin)
-        form.addRow(self.tr("Keyboard in fullscreen"), self.fullscreen_combo)
-        form.addRow(device_label, self.device_combo)
-        form.addRow(self.parallel_label, self.parallel_combo)
-        form.addRow(self.manual_gpu_label, self.manual_gpu_spin)
-        form.addRow(self.manual_cpu_label, self.manual_cpu_spin)
-        form.addRow(self.tr("MIDI keyboard (input)"), self.midi_input_combo)
-        form.addRow(self.tr("MIDI output (other hand, key lights)"), self.midi_output_combo)
-        form.addRow(self.tr("Key lights channel"), self.midi_guide_spin)
+        groups = QVBoxLayout()
+        groups.setSpacing(theme.SPACE_3)
+        groups.addWidget(self._section_title(self.tr("GENERAL")))
+        groups.addLayout(self._form_of((
+            (self.tr("Language"), self.language_combo), (self.tr("Colors"), self.palette_combo))))
+        groups.addWidget(self._section_title(self.tr("LIBRARY")))
+        groups.addLayout(self._form_of((
+            (self.tr("Library folder"), self.library_row), ("", self.library_caption))))
+        groups.addWidget(self._section_title(self.tr("NOTES AND VIEW")))
+        groups.addLayout(self._form_of((
+            (self.tr("Default notes source"), self.source_combo),
+            (self.tr("Falling notes lookahead"), self.lookahead_spin),
+            (self.tr("Keyboard in fullscreen"), self.fullscreen_combo))))
+        groups.addWidget(self._section_title(self.tr("TRANSCRIPTION AND JOBS")))
+        groups.addLayout(self._form_of((
+            (device_label, self.device_combo), (self.parallel_label, self.parallel_combo),
+            (self.manual_gpu_label, self.manual_gpu_spin), (self.manual_cpu_label, self.manual_cpu_spin))))
+        groups.addWidget(self._section_title(self.tr("MIDI KEYBOARD")))
+        groups.addLayout(self._form_of((
+            (self.tr("MIDI keyboard (input)"), self.midi_input_combo),
+            (self.tr("MIDI output (other hand, key lights)"), self.midi_output_combo),
+            (self.tr("Key lights channel"), self.midi_guide_spin))))
         if self.audio_input is not None:
-            form.addRow(self.tr("Microphone (input)"), self.input_device_combo)
-            form.addRow(self.tr("Input latency"), self.latency_row)
+            groups.addWidget(self._section_title(self.tr("MICROPHONE AND LATENCY")))
+            groups.addLayout(self._form_of((
+                (self.tr("Microphone (input)"), self.input_device_combo),
+                (self.tr("Input latency"), self.latency_row))))
         hint = QLabel(self.tr("Lookahead is how many seconds of upcoming notes the falling view shows. "
                               "Each work remembers its own once you change it."))
         hint.setObjectName("Caption")
@@ -476,11 +484,26 @@ class SettingsDialog(QDialog):
         layout.setContentsMargins(theme.SPACE_5, theme.SPACE_5, theme.SPACE_5, theme.SPACE_4)
         layout.setSpacing(theme.SPACE_4)
         layout.addWidget(title)
-        layout.addLayout(form)
+        layout.addLayout(groups)
         layout.addWidget(self.midi_status)
         layout.addWidget(hint)
         layout.addStretch(1)
         layout.addWidget(buttons)
+
+    @staticmethod
+    def _section_title(text: str) -> QLabel:
+        label = QLabel(text)
+        label.setObjectName("SectionTitle")
+        return label
+
+    @staticmethod
+    def _form_of(rows) -> QFormLayout:
+        form = QFormLayout()
+        form.setSpacing(theme.SPACE_3)
+        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        for label, field in rows:
+            form.addRow(label, field)
+        return form
 
     def _build_palette_controls(self) -> None:
         """Colores de datos: Estándar o Daltonismo (Okabe-Ito). Cambia en vivo al elegir, sin reiniciar; Cancelar
@@ -573,7 +596,7 @@ class SettingsDialog(QDialog):
         row_layout.setContentsMargins(0, 0, 0, 0)
         row_layout.addWidget(self.latency_label, 1)
         row_layout.addWidget(self.calibrate_button)
-        self.tap_calibrate_button = QPushButton(self.tr("Tap..."))
+        self.tap_calibrate_button = QPushButton(self.tr("Calibrate by tapping..."))
         self.tap_calibrate_button.setToolTip(self.tr("Tap along with a regular click, with a key, the MIDI keyboard or "
                                                      "the microphone, and use the median offset."))
         self.tap_calibrate_button.clicked.connect(self.calibrate_latency_by_tapping)
@@ -621,13 +644,14 @@ class SettingsDialog(QDialog):
         self._calibration.start(self._measure_latency, self.audio_input)
 
     def calibrate_latency_by_tapping(self) -> None:
-        """Abre la calibración a mano; si la persona usa el valor, queda como la latencia de entrada (se guarda al
-        aceptar los ajustes, igual que la medida por loopback)."""
+        """Abre la calibración a mano; si la persona usa el valor, queda como la latencia de entrada y se guarda en
+        el acto, sin pasar por Guardar."""
         if self.audio_input is not None:
             self.audio_input.select_device(self.input_device_combo.currentData())
         dialog = TapCalibrationDialog(self.audio_input, self.midi, parent=self)
         if dialog.exec() == QDialog.DialogCode.Accepted and dialog.latency_ms is not None:
             self.input_latency_ms = dialog.latency_ms
+            self.settings.input_latency_ms = dialog.latency_ms
             self.midi_status.clear()
             self._show_latency()
 
