@@ -490,129 +490,129 @@
 <context>
     <name>CleanAudioDialog</name>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="43"/>
-        <location filename="../dialogs/clean_audio_dialog.py" line="46"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="35"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="38"/>
         <source>Clean the audio</source>
         <translation>Limpiar el audio</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="50"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="42"/>
         <source>Takes out the mains hum (50 or 60 Hz and its harmonics), the background noise and the clicks of the original audio, without AI. The result is saved apart: the original is never changed.</source>
         <translation>Quita el zumbido de la red (50 o 60 Hz y sus armónicos), el ruido de fondo y los clics del audio original, sin IA. El resultado se guarda aparte: el original nunca se cambia.</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="55"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="47"/>
         <source>Mains hum (50 or 60 Hz)</source>
         <translation>Zumbido de la red (50 o 60 Hz)</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="57"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="49"/>
         <source>Background noise</source>
         <translation>Ruido de fondo</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="59"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="51"/>
         <source>Clicks</source>
         <translation>Clics</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="73"/>
-        <location filename="../dialogs/clean_audio_dialog.py" line="116"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="65"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="108"/>
         <source>A  Original</source>
         <translation>A  Original</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="74"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="66"/>
         <source>B  Clean</source>
         <translation>B  Limpio</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="80"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="72"/>
         <source>Discard the cleaning</source>
         <translation>Descartar la limpieza</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="83"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="75"/>
         <source>Close</source>
         <translation>Cerrar</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="114"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="106"/>
         <source>on</source>
         <translation>encendido</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="138"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="130"/>
         <source>Clean again</source>
         <translation>Limpiar de nuevo</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="139"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="131"/>
         <source>Clean</source>
         <translation>Limpiar</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="151"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="143"/>
         <source>Cleaning the audio: follow it in the Jobs panel</source>
         <translation>Limpiando el audio: seguilo en el panel de trabajos</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="153"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="145"/>
         <source>This work has no original audio to clean</source>
         <translation>Esta obra no tiene audio original para limpiar</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="155"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="147"/>
         <source>Choose what to clean</source>
         <translation>Elegí qué limpiar</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="157"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="149"/>
         <source>Listen to the original (A) and the cleaned audio (B) and keep the one you like. The original stays untouched.</source>
         <translation>Escuchá el original (A) y el audio limpio (B) y quedate con el que te guste. El original queda intacto.</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="159"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="151"/>
         <source>Not cleaned yet</source>
         <translation>Todavía sin limpiar</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="168"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="160"/>
         <source>Hum of {hertz} Hz: {before:.0f} dB to {after:.0f} dB</source>
         <translation>Zumbido de {hertz} Hz: de {before:.0f} dB a {after:.0f} dB</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="171"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="163"/>
         <source>No mains hum found</source>
         <translation>No se encontró zumbido de la red</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="172"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="164"/>
         <source>Clicks repaired: {count}</source>
         <translation>Clics reparados: {count}</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="173"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="165"/>
         <source>Noise floor: {before:.0f} dB to {after:.0f} dB</source>
         <translation>Piso de ruido: de {before:.0f} dB a {after:.0f} dB</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="204"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="196"/>
         <source>Stop</source>
         <translation>Detener</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="205"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="197"/>
         <source>Listen 10 s</source>
         <translation>Escuchar 10 s</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="208"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="200"/>
         <source>Could not play the audio: {error}</source>
         <translation>No se pudo reproducir el audio: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/clean_audio_dialog.py" line="225"/>
+        <location filename="../dialogs/clean_audio_dialog.py" line="217"/>
         <source>Clean the audio: {work}</source>
         <translation>Limpiar el audio: {work}</translation>
     </message>

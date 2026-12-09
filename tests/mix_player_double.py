@@ -8,6 +8,7 @@ from dataclasses import replace
 
 from PySide6.QtCore import QObject, Signal
 
+from zapada.audio.equalizer import FLAT_EQ
 from zapada.audio.mix_state import (
     GUIDE_SLIDER,
     NO_CURATION,
@@ -17,6 +18,7 @@ from zapada.audio.mix_state import (
     PartMode,
     TrackSettings,
     apply_preset,
+    eq_slider,
     load_mix_state,
     meter_gains,
     pan_slider,
@@ -151,6 +153,17 @@ class FakeMixPlayer(QObject):
     def set_track_pan(self, track_id: str, pan: float) -> None:
         self._track(track_id).pan_percent = round(pan * 100)
         self._changed("set_track_pan", track_id, pan, slider=pan_slider(track_id))
+
+    def set_track_eq(self, track_id: str, band: str, value: float) -> None:
+        field_names = {"low": "low_db", "mid": "mid_db", "mid_hz": "mid_hz", "high": "high_db",
+                       "high_pass": "high_pass_hz"}
+        settings = self._track(track_id)
+        settings.eq = replace(settings.eq, **{field_names[band]: value})
+        self._changed("set_track_eq", track_id, band, value, slider=eq_slider(track_id, band))
+
+    def reset_track_eq(self, track_id: str) -> None:
+        self._track(track_id).eq = FLAT_EQ
+        self._changed("reset_track_eq", track_id)
 
     def set_track_muted(self, track_id: str, is_muted: bool) -> None:
         self._track(track_id).is_muted = is_muted
