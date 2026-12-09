@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import logging
 import os
+import weakref
 from collections.abc import Callable
 
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
@@ -35,18 +36,48 @@ def background_pool() -> QThreadPool:
 
 
 class _Relay(QObject):
-    """Creado en el hilo de la interfaz: lo que un hilo de trabajo emite acá llega encolado a ese hilo. No tiene
-    padre: lo sostienen su dueño y los trabajos pendientes, así un trabajo nunca emite hacia un objeto borrado."""
+    """Creado en el hilo de la interfaz: lo que un hilo de trabajo emite acá llega encolado a ese hilo. Es uno solo
+    para todo el proceso y lo sostiene este módulo: los trabajos no guardan ningún objeto de Qt, porque soltar la
+    última referencia a un envoltorio de Qt desde un hilo de trabajo lo destruye fuera del hilo de la interfaz y
+    corrompe el registro de envoltorios de Shiboken (cierre con SIGSEGV en `unregisterWrapper`)."""
 
-    completed = Signal(object, int, object, str)
+    completed = Signal(object, object, int, object, str)
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.completed.connect(self._deliver)
+
+    @staticmethod
+    def _deliver(owner_ref: Callable, key: object, generation: int, result: object, error: str) -> None:
+        deliver = owner_ref()
+        if deliver is not None:
+            deliver(key, generation, result, error)
+
+
+_relay: _Relay | None = None
+
+
+def _shared_relay() -> _Relay:
+    """Se crea en el primer pedido, siempre desde el hilo de la interfaz (el constructor de cada tarea)."""
+    global _relay
+    if _relay is None:
+        _relay = _Relay()
+    return _relay
+
+
+class _Generation:
+    """Número del pedido vigente de una tarea, compartido con sus trabajos sin darles el objeto de Qt dueño."""
+
+    def __init__(self) -> None:
+        self.value = 0
 
 
 class _Job(QRunnable):
-    def __init__(self, relay: _Relay, is_current: Callable[[int], bool], key: object, generation: int,
+    def __init__(self, owner_ref: Callable, generation_token: _Generation, key: object, generation: int,
                  description: str, function: Callable, args: tuple) -> None:
         super().__init__()
-        self.relay = relay
-        self.is_current = is_current
+        self.owner_ref = owner_ref
+        self.generation_token = generation_token
         self.key = key
         self.generation = generation
         self.description = description
@@ -54,15 +85,16 @@ class _Job(QRunnable):
         self.args = args
 
     def run(self) -> None:
-        if not self.is_current(self.generation):
+        if self.generation != self.generation_token.value:
             return
+        relay = _shared_relay()
         try:
             result = self.function(*self.args)
         except Exception as error:  # cualquier falla del trabajo se registra y se informa a la interfaz
             logger.exception("Falló en segundo plano: %s (%s)", self.description, self.key)
-            self.relay.completed.emit(self.key, self.generation, None, str(error) or type(error).__name__)
+            relay.completed.emit(self.owner_ref, self.key, self.generation, None, str(error) or type(error).__name__)
             return
-        self.relay.completed.emit(self.key, self.generation, result, "")
+        relay.completed.emit(self.owner_ref, self.key, self.generation, result, "")
 
 
 class LatestTask(QObject):
@@ -78,26 +110,24 @@ class LatestTask(QObject):
         super().__init__(parent)
         self.description = description
         self.pool = pool or background_pool()
-        self._relay = _Relay()
-        self._relay.completed.connect(self._on_completed)
-        self._generation = 0
+        _shared_relay()
+        self._generation = _Generation()
+        self._owner_ref = weakref.WeakMethod(self._on_completed)
         self.is_running = False
 
-    def _is_current(self, generation: int) -> bool:
-        return generation == self._generation
-
     def start(self, function: Callable, *args) -> None:
-        self._generation += 1
+        self._generation.value += 1
         self.is_running = True
-        self.pool.start(_Job(self._relay, self._is_current, None, self._generation, self.description, function, args))
+        self.pool.start(_Job(self._owner_ref, self._generation, None, self._generation.value, self.description,
+                             function, args))
 
     def cancel(self) -> None:
         """El resultado en curso se descarta; si todavía no arrancó, no corre."""
-        self._generation += 1
+        self._generation.value += 1
         self.is_running = False
 
     def _on_completed(self, _key: object, generation: int, result: object, error: str) -> None:
-        if generation != self._generation:
+        if generation != self._generation.value:
             return
         self.is_running = False
         if error:
@@ -117,13 +147,10 @@ class KeyedTasks(QObject):
         super().__init__(parent)
         self.description = description
         self.pool = pool or background_pool()
-        self._relay = _Relay()
-        self._relay.completed.connect(self._on_completed)
-        self._generation = 0
+        _shared_relay()
+        self._generation = _Generation()
+        self._owner_ref = weakref.WeakMethod(self._on_completed)
         self._pending: set = set()
-
-    def _is_current(self, generation: int) -> bool:
-        return generation == self._generation
 
     def is_pending(self, key: object) -> bool:
         return key in self._pending
@@ -132,15 +159,16 @@ class KeyedTasks(QObject):
         if key in self._pending:
             return False
         self._pending.add(key)
-        self.pool.start(_Job(self._relay, self._is_current, key, self._generation, self.description, function, args))
+        self.pool.start(_Job(self._owner_ref, self._generation, key, self._generation.value, self.description,
+                             function, args))
         return True
 
     def cancel_all(self) -> None:
-        self._generation += 1
+        self._generation.value += 1
         self._pending.clear()
 
     def _on_completed(self, key: object, generation: int, result: object, error: str) -> None:
-        if generation != self._generation:
+        if generation != self._generation.value:
             return
         self._pending.discard(key)
         if error:

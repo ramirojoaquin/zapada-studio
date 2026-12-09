@@ -119,3 +119,33 @@ def test_cancelar_todo_descarta_lo_pendiente_y_las_fallas_llevan_su_clave(qtbot,
     with qtbot.waitSignal(tasks.failed, timeout=5000) as blocker:
         tasks.submit(2, broken)
     assert blocker.args == [2, "sin permiso"]
+
+
+def test_un_trabajo_no_guarda_objetos_de_qt_y_borrar_la_tarea_no_rompe_su_resultado(qtbot, pool):
+    """Soltar en un hilo de trabajo la última referencia a un envoltorio de Qt lo destruye fuera del hilo de la
+    interfaz y corrompe el registro de Shiboken: los trabajos solo guardan objetos de Python."""
+    import gc
+    import weakref
+
+    from PySide6.QtCore import QObject
+
+    from zapada.app.ui import workers
+
+    gate = threading.Event()
+    task = LatestTask("trabajo", pool=pool)
+    delivered: list = []
+    task.finished.connect(delivered.append)
+    task.start(gate.wait, 5)
+    job_holders = [value for value in vars(workers._Job(task._owner_ref, task._generation, None, 1, "", len, ())).values()]
+    assert not any(isinstance(value, QObject) for value in job_holders)
+
+    owner_alive = weakref.ref(task)
+    task.deleteLater()
+    del task
+    qtbot.wait(50)
+    gc.collect()
+    gate.set()
+    pool.waitForDone()
+    qtbot.wait(100)
+    assert owner_alive() is None
+    assert delivered == []
