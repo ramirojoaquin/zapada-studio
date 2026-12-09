@@ -39,6 +39,7 @@ class WorkEditingMixin:
         bar.clear_requested.connect(self.hand_editor.clear)
         self.hand_editor.selection_changed.connect(self._update_selection_bar)
         self.hand_editor.hands_changed.connect(self._on_hands_changed)
+        self.hand_editor.history_changed.connect(self._update_fingering_availability)
         self.hand_editor.save_failed.connect(lambda error: self.message_posted.emit(
             translate("WorkView", "Could not save the hand changes: {error}").format(error=error)))
         self.undo_order = UndoOrder({HANDS_HISTORY: self.hand_editor, MIX_HISTORY: self.mix,
@@ -96,6 +97,9 @@ class WorkEditingMixin:
         """Notas de la izquierda y de la derecha en la fuente que se puede corregir (0, 0 si no hay)."""
         index = self.hand_editor.index
         return index.hand_counts() if index is not None else (0, 0)
+
+    def _update_fingering_availability(self) -> None:
+        self.stage.roll_toolbar.set_has_hands(sum(self.hand_counts()) > 0)
 
     def _update_selection_bar(self) -> None:
         editor = self.hand_editor
