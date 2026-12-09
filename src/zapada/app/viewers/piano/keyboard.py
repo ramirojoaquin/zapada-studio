@@ -67,6 +67,9 @@ def tr(text: str, context: str = "Visualization") -> str:
     return QCoreApplication.translate(context, text)
 
 
+PEDAL_LABEL_WIDTH = 26.0  # ancho lógico aproximado de "Ped."
+
+
 @dataclass
 class VisualPalette:
     """Colores de las visualizaciones; los valores por omisión son un tema oscuro."""
@@ -353,6 +356,8 @@ class KeyboardScene(VisualScene):
         self._feedback_expected: dict[int, int] = {}
         self.is_fingering_visible = False
         self._finger_labels = TextAtlas(finger_font(), texture_prefix + ".fingers")
+        self._is_live_pedal_down = False
+        self._pedal_label = TextAtlas(finger_font(), texture_prefix + ".pedal")
 
     def set_fingering_visible(self, is_visible: bool) -> None:
         """Muestra el dedo sugerido sobre las teclas que suenan (COMP-10)."""
@@ -370,6 +375,17 @@ class KeyboardScene(VisualScene):
         """Tramos de pedal de notes.json ({"start", "end"}); None o vacío oculta el indicador."""
         self._pedal = sorted((float(span["start"]), float(span["end"])) for span in spans or [])
         self.update()
+
+    def set_live_pedal(self, is_down: bool) -> None:
+        """Pedal de sostenido del teclado MIDI del usuario: mientras está pisado se ve "Ped." en una esquina."""
+        if is_down == self._is_live_pedal_down:
+            return
+        self._is_live_pedal_down = is_down
+        self.update()
+
+    @property
+    def is_live_pedal_down(self) -> bool:
+        return self._is_live_pedal_down
 
     def is_pedal_down(self, seconds: float) -> bool:
         return any(start <= seconds < end for start, end in self._pedal)
@@ -580,8 +596,16 @@ class KeyboardScene(VisualScene):
         if self._pedal and self._style == "normal":
             color = QColor(self._palette.pedal) if self.is_pedal_down(now) else QColor(255, 255, 255, 22)
             batch.add_rect(0.0, 0.0, width, 1.0, color)
+        if self._is_live_pedal_down and self._style == "normal":
+            self._add_live_pedal_label(batch, renderer)
         if self._is_editing:
             self._add_handles(batch, renderer)
+
+    def _add_live_pedal_label(self, batch: QuadBatch, renderer) -> None:
+        """"Ped." arriba a la derecha, en el color del pedal de la partitura."""
+        self._pedal_label.add_text(batch, "Ped.", float(self.width()) - PEDAL_LABEL_WIDTH - 6.0, 3.0,
+                                   QColor(self._palette.pedal), self.devicePixelRatioF())
+        self._pedal_label.register(renderer)
 
     def _add_fingers(self, batch: QuadBatch, renderer, geometry: KeyGeometry, now: float) -> None:
         """El dedo sugerido en el borde de abajo de cada tecla que suena."""

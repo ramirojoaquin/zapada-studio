@@ -233,6 +233,7 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
         self.practice_journal.error_occurred.connect(lambda info: self.message_posted.emit(error_text(info)))
         self.wait_session.feedback_changed.connect(self._on_feedback_changed)
         self.wait_session.state_changed.connect(self._update_staff_live_input)
+        self.midi.pedal_changed.connect(self._on_live_pedal_changed)
         self.score_view.attach_midi(self.midi)
         self.practice_panel.add_section(self.wait_panel)
         self.practice_panel.add_section(self.click_panel)
@@ -571,7 +572,7 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
             "toggle_fingering": self.fingering_check.toggle,
             "toggle_key_lights": self.wait_panel.toggle_lights,
             "toggle_wait_microphone": self.wait_panel.toggle_microphone,
-            "toggle_my_voice": self.stage.voice_options.my_voice_button.toggle,
+            "toggle_my_voice": self.song_viewers.toggle_my_voice,
             "toggle_take_recording": self.toggle_take_recording,
             "toggle_spectrogram": self.spectrogram_check.toggle,
             "zoom_in": lambda: self.zoom(1),
@@ -712,6 +713,11 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
         self._apply_family_viewers()
         if not self.statistics_bar.shows_message():
             self.refresh_statistics()
+
+    def _on_live_pedal_changed(self, event) -> None:
+        """El pedal del teclado MIDI, en el indicador "Ped." de todos los teclados en pantalla."""
+        for widget in self.stage.note_keyboards():
+            widget.set_live_pedal(event.is_down)
 
     def _on_feedback_changed(self, pressed: dict, expected: dict) -> None:
         """Teclas tocadas (acierto o error) y las que esperan, en todos los teclados que encienden notas."""
