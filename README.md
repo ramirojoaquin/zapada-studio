@@ -1,5 +1,12 @@
 # Zapada Studio
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/zapada-studio-dark.svg">
+    <img src="assets/brand/zapada-studio-light.svg" alt="Zapada Studio" width="360">
+  </picture>
+</p>
+
 App de escritorio para sacar temas de oído: abrís un video, un audio, un MIDI o una partitura y Zapada Studio te muestra las
 notas, separa los instrumentos y te deja practicar con la obra a la velocidad y en el tono que quieras.
 

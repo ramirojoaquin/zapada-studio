@@ -110,7 +110,10 @@ def test_el_lanzador_de_escritorio_se_instala_en_linux_con_su_icono(tmp_path, mo
     assert installers.install_desktop() == 0
     entry = (tmp_path / "applications" / "zapada-studio.desktop").read_text(encoding="utf-8")
     assert f"Exec={sys.executable} -m zapada app" in entry
+    assert "Icon=zapada\n" in entry
     assert (tmp_path / "icons" / "hicolor" / "scalable" / "apps" / "zapada.svg").is_file()
+    for pixels in (16, 32, 48, 64, 128, 256, 512):
+        assert (tmp_path / "icons" / "hicolor" / f"{pixels}x{pixels}" / "apps" / "zapada.png").is_file()
 
 
 def test_las_fuentes_a_traducir_excluyen_las_de_su_propia_tr_y_suman_las_visualizaciones(tmp_path):
