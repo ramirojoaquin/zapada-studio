@@ -14,7 +14,17 @@ from dataclasses import dataclass, field
 
 import numpy as np
 from PySide6.QtCore import QCoreApplication, QPointF, QRect, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QImage, QLinearGradient, QMouseEvent, QPainter, QPainterPath, QPen
+from PySide6.QtGui import (
+    QColor,
+    QFont,
+    QFontMetricsF,
+    QImage,
+    QLinearGradient,
+    QMouseEvent,
+    QPainter,
+    QPainterPath,
+    QPen,
+)
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from zapada.app.player.clock import PlaybackClock
@@ -67,7 +77,11 @@ def tr(text: str, context: str = "Visualization") -> str:
     return QCoreApplication.translate(context, text)
 
 
-PEDAL_LABEL_WIDTH = 26.0  # ancho lógico aproximado de "Ped."
+PEDAL_BADGE_FONT_PIXELS = 12
+PEDAL_BADGE_TEXT = "Ped."
+PEDAL_BADGE_HEIGHT = 17.0  # alto de la etiqueta "Ped." en la franja de arriba, fuera de las teclas
+PEDAL_BADGE_PADDING = 7.0
+PEDAL_BADGE_MARGIN = 6.0
 
 
 @dataclass
@@ -317,7 +331,16 @@ class DetachedSurface:
             self._host.update()
 
 
-KEY_TOP_NORMAL = 5
+
+
+def pedal_badge_font() -> QFont:
+    font = QFont()
+    font.setPixelSize(PEDAL_BADGE_FONT_PIXELS)
+    font.setWeight(QFont.Weight.DemiBold)
+    return font
+
+
+KEY_TOP_NORMAL = 22  # franja de arriba: la línea del pedal de la partitura y la etiqueta "Ped." en vivo
 BLACK_KEY_HEIGHT = 0.62
 RELEASE_SECONDS = 0.22
 HANDLE_RADIUS = 10
@@ -357,7 +380,7 @@ class KeyboardScene(VisualScene):
         self.is_fingering_visible = False
         self._finger_labels = TextAtlas(finger_font(), texture_prefix + ".fingers")
         self._is_live_pedal_down = False
-        self._pedal_label = TextAtlas(finger_font(), texture_prefix + ".pedal")
+        self._pedal_label = TextAtlas(pedal_badge_font(), texture_prefix + ".pedal")
 
     def set_fingering_visible(self, is_visible: bool) -> None:
         """Muestra el dedo sugerido sobre las teclas que suenan (COMP-10)."""
@@ -602,9 +625,16 @@ class KeyboardScene(VisualScene):
             self._add_handles(batch, renderer)
 
     def _add_live_pedal_label(self, batch: QuadBatch, renderer) -> None:
-        """"Ped." arriba a la derecha, en el color del pedal de la partitura."""
-        self._pedal_label.add_text(batch, "Ped.", float(self.width()) - PEDAL_LABEL_WIDTH - 6.0, 3.0,
-                                   QColor(self._palette.pedal), self.devicePixelRatioF())
+        """Etiqueta "Ped." con el relleno de acento, arriba a la derecha en la franja sobre las teclas."""
+        metrics = QFontMetricsF(pedal_badge_font())
+        text_width = metrics.horizontalAdvance(PEDAL_BADGE_TEXT)
+        badge_width = text_width + 2 * PEDAL_BADGE_PADDING
+        left = float(self.width()) - badge_width - PEDAL_BADGE_MARGIN
+        top = (KEY_TOP_NORMAL - PEDAL_BADGE_HEIGHT) / 2
+        batch.add_rect(left, top, badge_width, PEDAL_BADGE_HEIGHT, QColor(theme.ACCENT), radius=PEDAL_BADGE_HEIGHT / 2)
+        baseline = top + (PEDAL_BADGE_HEIGHT + metrics.ascent() - metrics.descent()) / 2
+        self._pedal_label.add_text(batch, PEDAL_BADGE_TEXT, left + PEDAL_BADGE_PADDING, baseline,
+                                   QColor(theme.ON_ACCENT), self.devicePixelRatioF())
         self._pedal_label.register(renderer)
 
     def _add_fingers(self, batch: QuadBatch, renderer, geometry: KeyGeometry, now: float) -> None:
