@@ -240,6 +240,11 @@ def install_desktop() -> int:
     entry.parent.mkdir(parents=True, exist_ok=True)
     icon_directory.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(engines.REPOSITORY_DIR / "assets" / "zapada.svg", icon_directory / "zapada.svg")
+    for png in sorted((engines.REPOSITORY_DIR / "assets" / "brand" / "png").glob("zapada-icon-*.png")):
+        pixels = png.stem.removeprefix("zapada-icon-")
+        sized_directory = icon_directory.parents[1] / f"{pixels}x{pixels}" / "apps"
+        sized_directory.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(png, sized_directory / "zapada.png")
     (entry.parent / "zapada.desktop").unlink(missing_ok=True)
     command = " ".join(f'"{part}"' if " " in part else part for part in (*engines.CLI_PROGRAM, "app"))
     entry.write_text(DESKTOP_ENTRY.format(command=command), encoding="utf-8")
