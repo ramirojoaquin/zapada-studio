@@ -149,3 +149,27 @@ def test_un_trabajo_no_guarda_objetos_de_qt_y_borrar_la_tarea_no_rompe_su_result
     qtbot.wait(100)
     assert owner_alive() is None
     assert delivered == []
+
+
+def test_una_llamada_desde_otro_hilo_llega_al_hilo_de_la_interfaz_y_si_el_dueno_murio_se_descarta(qtbot):
+    import weakref
+
+    from zapada.app.ui.workers import post_to_main_thread
+
+    class Receiver:
+        def __init__(self) -> None:
+            self.calls: list = []
+
+        def receive(self, value: int) -> None:
+            self.calls.append((value, threading.current_thread() is threading.main_thread()))
+
+    receiver = Receiver()
+    method_ref = weakref.WeakMethod(receiver.receive)
+    thread = threading.Thread(target=post_to_main_thread, args=(method_ref, 7))
+    thread.start()
+    thread.join()
+    qtbot.waitUntil(lambda: receiver.calls == [(7, True)], timeout=2000)
+
+    del receiver
+    post_to_main_thread(method_ref, 8)
+    qtbot.wait(50)
