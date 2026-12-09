@@ -33,6 +33,7 @@ from zapada.app.viewers.voice.lyrics_timeline import LyricLine, read_lyric_lines
 from zapada.app.viewers.voice.voice_viewer import PitchCurve, VoiceNotes, build_voice_notes, read_pitch_curve
 from zapada.app.work.view_state import (
     NOTES_OPTION,
+    NOTES_OWN,
     SONG_VIEWER_OPTIONS,
     ViewerOptions,
     resolve_voice_mode,
@@ -131,6 +132,8 @@ class SongViewers(QObject):
         stage.voice_options.lyrics_toggled.connect(self._on_voice_lyrics)
         stage.voice_options.curve_toggled.connect(self._on_voice_curve)
         stage.voice_options.my_voice_toggled.connect(self._on_my_voice)
+        stage.voice_options.my_voice_bars_requested.connect(self._on_my_voice_bars_requested)
+        stage.notes_modes.mode_applied.connect(self._on_notes_mode_applied)
         stage.voice_options.zoom.zoom_in_button.clicked.connect(lambda: stage.voice.zoom(1))
         stage.voice_options.zoom.zoom_out_button.clicked.connect(lambda: stage.voice.zoom(-1))
         stage.karaoke_options.settings_button.clicked.connect(self.show_karaoke_settings)
@@ -219,6 +222,23 @@ class SongViewers(QObject):
 
     def is_my_voice_on(self) -> bool:
         return self.stage.voice_options.my_voice_button.isChecked()
+
+    def _on_notes_mode_applied(self, viewer: str, mode: str) -> None:
+        if viewer == VOICE_VIEWER:
+            self.stage.voice_options.set_notes_mode(mode)
+
+    def toggle_my_voice(self) -> None:
+        """Mi voz desde la paleta: en Scroll o Falling hace lo mismo que tocar el chip."""
+        options = self.stage.voice_options
+        if options.is_my_voice_blocked:
+            self._on_my_voice_bars_requested()
+        else:
+            options.my_voice_button.toggle()
+
+    def _on_my_voice_bars_requested(self) -> None:
+        """Mi voz tocado en Scroll o Falling: el visor vuelve a Barras y Mi voz se prende."""
+        self.stage.notes_modes.choose(VOICE_VIEWER, NOTES_OWN)
+        self.stage.voice_options.my_voice_button.setChecked(True)
 
     def _on_my_voice(self, is_visible: bool) -> None:
         """Mi voz: abre el micrófono (uno solo, compartido con el modo espera) o lo suelta; si no se puede abrir, se

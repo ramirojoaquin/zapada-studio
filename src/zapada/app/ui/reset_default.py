@@ -32,10 +32,11 @@ class ResetOnRightClick(QObject):
         self._widgets = (target, *target.findChildren(QWidget))
         for widget in self._widgets:
             widget.installEventFilter(self)
-        self._refresh_hint()
-        on_language_change(self, self._refresh_hint)
+        self.refresh_hint()
+        on_language_change(self, self.refresh_hint)
 
-    def _refresh_hint(self) -> None:
+    def refresh_hint(self) -> None:
+        """Vuelve a poner la pista al final del tooltip; sirve también cuando el control cambió su tooltip por su cuenta."""
         default_text = self._default_text() if callable(self._default_text) else self._default_text
         hint = reset_hint(default_text)
         for index, widget in enumerate(self._widgets):

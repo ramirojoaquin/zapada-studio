@@ -37,7 +37,7 @@ TONE_HZ = 880.0
 TAKE_SECONDS = 0.8
 CHUNK_SECONDS = 0.1
 LATENCY_MS = 40.0
-PALETTE_LABEL = "Record myself playing along: on or off"
+PALETTE_LABEL = "Record a take: start or stop"
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -159,7 +159,7 @@ def test_recording_two_takes_editing_them_and_exporting_the_one_that_stays(qtbot
     assert first.name == "Take 1" and first.latency_ms == LATENCY_MS and first.sample_rate == 44_100
     assert (view.paths.takes_dir / first.file).is_file()
     controller.seek(2.0)
-    run_from_palette(window, "record myself", PALETTE_LABEL)
+    run_from_palette(window, "record a take", PALETTE_LABEL)
     qtbot.waitUntil(lambda: view.takes.is_recording(), timeout=5000)
     play_into_microphone(qtbot, backend)
     click(strip.record_button)

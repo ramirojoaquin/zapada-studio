@@ -14,7 +14,7 @@ from zapada.app.ui.data_names import instrument_name, relabel_combo
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip
 from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.viewers.song_viewer_options import ZoomOptions
+from zapada.app.viewers.song_viewer_options import COLLAPSES_LAST_PROPERTY, ZoomOptions
 from zapada.app.work.view_state import (
     DEFAULT_FINGERING_VISIBLE,
     DEFAULT_LOOKAHEAD_SECONDS,
@@ -120,7 +120,8 @@ class RollToolbar(CompactBar):
         self.compare_combo.setEnabled(False)
         self.notes_check = ChipButton(lambda: self.tr("Notes"), "ph.music-notes", lambda: tip("toggle_notes"), True)
         self.notes_check.setChecked(DEFAULT_NOTES_VISIBLE)
-        self.fingering_check = ChipButton(lambda: self.tr("Fingers"), "ph.hand", lambda: tip("toggle_fingering"), True)
+        self.is_fingering_blocked = False
+        self.fingering_check = ChipButton(lambda: self.tr("Fingers"), "ph.hand", self._fingering_tooltip, True)
         self.fingering_check.setChecked(DEFAULT_FINGERING_VISIBLE)
         self.spectrogram_check = ChipButton(lambda: self.tr("Spectrogram"), "ph.waves", lambda: tip("toggle_spectrogram"), True)
         self.spectrogram_slider = QSlider(Qt.Orientation.Horizontal)
@@ -196,7 +197,7 @@ class RollToolbar(CompactBar):
         self.lookahead_slider.valueChanged.connect(lambda value: self.lookahead_requested.emit(value / 2))
         enable_reset_on_right_click(
             self.notes_check, lambda: self.notes_check.setChecked(DEFAULT_NOTES_VISIBLE), self.tr("shown"))
-        enable_reset_on_right_click(
+        self._fingering_reset = enable_reset_on_right_click(
             self.fingering_check, lambda: self.fingering_check.setChecked(DEFAULT_FINGERING_VISIBLE), self.tr("hidden"))
         enable_reset_on_right_click(
             self.menu_button, lambda: self.statistics_action.setChecked(DEFAULT_STATISTICS_VISIBLE),
@@ -210,6 +211,21 @@ class RollToolbar(CompactBar):
             self.view_mode, lambda: self.view_mode.choose(DEFAULT_ROLL_MODE),
             lambda: self.view_mode.button(DEFAULT_ROLL_MODE).text())
         self.set_view_mode(DEFAULT_ROLL_MODE)
+
+    def _fingering_tooltip(self) -> str:
+        if self.is_fingering_blocked:
+            return self.tr("The notes have no hand assigned, so there are no fingers to show. "
+                           "Select notes and press 1 (left) or 2 (right).")
+        return tip("toggle_fingering")
+
+    def set_has_hands(self, has_hands: bool) -> None:
+        """El chip Dedos se apaga con su motivo cuando ninguna nota tiene mano: sin mano no hay dedos que mostrar."""
+        if self.is_fingering_blocked == (not has_hands):
+            return
+        self.is_fingering_blocked = not has_hands
+        self.fingering_check.setEnabled(has_hands)
+        self.fingering_check.setToolTip(self._fingering_tooltip())
+        self._fingering_reset.refresh_hint()
 
     def compact_level_count(self) -> int:
         return ROLL_TOOLBAR_LEVELS
@@ -355,7 +371,8 @@ class ViewerBar(CompactBar):
         for slot in self.overflow_menu.slots:
             for control in (slot.control, *slot.control.findChildren(QWidget)):
                 if isinstance(control, (ChipButton, SegmentedControl)):
-                    control.set_icon_only(level >= 3 and slot.control not in in_menu)
+                    collapse_level = 4 if control.property(COLLAPSES_LAST_PROPERTY) else 3
+                    control.set_icon_only(level >= collapse_level and slot.control not in in_menu)
 
     def _place_notice(self, is_below: bool) -> None:
         """En la fila, el aviso va en una línea; debajo, ocupa todo el ancho de la barra y salta de línea."""

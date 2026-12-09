@@ -318,6 +318,7 @@ QToolButton[chip="true"] {{
 }}
 QToolButton[chip="true"]:hover {{ background: {hover}; }}
 QToolButton[chip="true"]:checked {{ background: {accent_soft}; border-color: {accent}; color: {accent}; }}
+QToolButton[chip="true"][blocked="true"] {{ color: {faint}; }}
 QToolButton#RestorePartButton {{
     background: {bg}; border: none; border-radius: 0; color: {muted}; padding: 2px 10px; font-size: {caption}px;
 }}

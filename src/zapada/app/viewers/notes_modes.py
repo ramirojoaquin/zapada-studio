@@ -58,6 +58,7 @@ class NotesModes(QObject):
     """La elección de cada visor y su aplicación al lienzo. `options_changed` avisa que cambió: la vista de obra guarda."""
 
     options_changed = Signal()
+    mode_applied = Signal(str, str)
 
     def __init__(self, widgets: dict[str, NotesModeOptions], canvases: dict[str, QWidget],
                  parent: QObject | None = None) -> None:
@@ -103,6 +104,7 @@ class NotesModes(QObject):
         mode = self.mode(viewer)
         self.widgets[viewer].show_mode(mode)
         self.canvases[viewer].set_notes_mode(mode)
+        self.mode_applied.emit(viewer, mode)
 
     def viewer_of(self, widget: QWidget | None, is_shown: Callable[[str], bool]) -> str:
         """El visor al que pertenece un widget (el que tiene el foco o está bajo el cursor), o "" si ninguno."""

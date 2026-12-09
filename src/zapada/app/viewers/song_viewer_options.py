@@ -31,6 +31,8 @@ from zapada.app.work.view_state import VOICE_MODE_AUTOMATIC
 STAFF_PITCH_WRITTEN = "written"
 STAFF_PITCH_CONCERT = "concert"
 SWATCH_SIZE = 18
+# Propiedad de un chip de opción que pasa a solo ícono después de los demás (ver ViewerBar.apply_compact_level).
+COLLAPSES_LAST_PROPERTY = "collapses_last"
 
 
 class ZoomOptions(QWidget):
@@ -125,6 +127,7 @@ class VoiceOptions(QWidget):
     lyrics_toggled = Signal(bool)
     curve_toggled = Signal(bool)
     my_voice_toggled = Signal(bool)
+    my_voice_bars_requested = Signal()
     mode_chosen = Signal(str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -152,12 +155,15 @@ class VoiceOptions(QWidget):
         self.curve_button.toggled.connect(self.curve_toggled)
         enable_reset_on_right_click(self.curve_button, lambda: self.curve_button.setChecked(True),
                                     lambda: self.tr("On"))
-        self.my_voice_button = ChipButton(lambda: self.tr("My voice"), "ph.microphone",
-                                          lambda: self.tr("Sing into the microphone and see your pitch over the bars"),
+        self.is_my_voice_blocked = False
+        self.is_karaoke_only = False
+        self.my_voice_button = ChipButton(lambda: self.tr("My voice"), "ph.microphone", self._my_voice_tooltip,
                                           is_checkable=True)
+        self.my_voice_button.setProperty(COLLAPSES_LAST_PROPERTY, True)
         self.my_voice_button.toggled.connect(self.my_voice_toggled)
-        enable_reset_on_right_click(self.my_voice_button, lambda: self.my_voice_button.setChecked(False),
-                                    lambda: self.tr("Off"))
+        self.my_voice_button.clicked.connect(self._on_my_voice_clicked)
+        self._my_voice_reset = enable_reset_on_right_click(
+            self.my_voice_button, lambda: self.my_voice_button.setChecked(False), lambda: self.tr("Off"))
         self.zoom = ZoomOptions()
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -171,6 +177,40 @@ class VoiceOptions(QWidget):
         is_roll_visible = mode != "karaoke"
         for widget in (self.lyrics_button, self.curve_button, self.my_voice_button, self.zoom):
             widget.setEnabled(is_roll_visible)
+        self.is_karaoke_only = not is_roll_visible
+        self._refresh_my_voice_tooltip()
+
+    def set_notes_mode(self, notes_mode: str) -> None:
+        """Mi voz solo se dibuja sobre las barras: en Scroll o Falling el chip se ve apagado, dice por qué y al tocarlo
+        el visor vuelve a Barras y Mi voz se prende. Al bloquearse se apaga, para soltar el micrófono."""
+        is_blocked = bool(notes_mode)
+        if is_blocked == self.is_my_voice_blocked:
+            return
+        self.is_my_voice_blocked = is_blocked
+        if is_blocked:
+            self.my_voice_button.setChecked(False)
+        self.my_voice_button.setCheckable(not is_blocked)
+        self.my_voice_button.setProperty("blocked", is_blocked)
+        style = self.my_voice_button.style()
+        style.unpolish(self.my_voice_button)
+        style.polish(self.my_voice_button)
+        self._refresh_my_voice_tooltip()
+
+    def _on_my_voice_clicked(self) -> None:
+        if self.is_my_voice_blocked:
+            self.my_voice_bars_requested.emit()
+
+    def _my_voice_tooltip(self) -> str:
+        if self.is_my_voice_blocked:
+            return self.tr("My voice is drawn over the bars, not over the piano roll. Click to go back to Bars "
+                           "and turn it on.")
+        if self.is_karaoke_only:
+            return self.tr("My voice needs the roll: choose Roll or Both.")
+        return self.tr("Sing into the microphone and see your pitch over the bars")
+
+    def _refresh_my_voice_tooltip(self) -> None:
+        self.my_voice_button.setToolTip(self._my_voice_tooltip())
+        self._my_voice_reset.refresh_hint()
 
     def set_options(self, is_lyrics_visible: bool, is_curve_visible: bool) -> None:
         for button, is_checked in ((self.lyrics_button, is_lyrics_visible), (self.curve_button, is_curve_visible)):
