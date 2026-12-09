@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QLayout, QMenu, QSizePolicy, 
 from zapada.app.player.clock import PlaybackClock
 from zapada.app.player.controller import DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, DEFAULT_VOLUME_PERCENT
 from zapada.app.player.listening import DEFAULT_LISTENING_MODE, ListeningMode, listening_label
+from zapada.app.player.practice_tools import PracticeTools
 from zapada.app.player.timeline import TimelineWidget
 from zapada.app.player.tuning_control import TuningControl
 from zapada.app.settings import FULLSCREEN_KEYBOARD_CHOICES, FULLSCREEN_KEYBOARD_LABELS, settings_label
@@ -27,7 +28,7 @@ from zapada.app.ui.controls import (
 from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 
-COMPACT_LEVELS = 6
+COMPACT_LEVELS = 7
 
 
 def fullscreen_keyboard_label(code: str) -> str:
@@ -61,6 +62,7 @@ class TransportBar(CompactBar):
     loop_clear_requested = Signal()
     listening_requested = Signal(object)
     keyboard_placement_requested = Signal(str)
+    tuner_requested = Signal()
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -86,6 +88,7 @@ class TransportBar(CompactBar):
         self.couple_button = IconButton("ph.link", self._couple_tooltip, is_checkable=True)
         self.transpose_stepper.set_value_text(format_transpose(DEFAULT_TRANSPOSE_SEMITONES), True)
         self.tuning_control = TuningControl()
+        self.practice_tools = PracticeTools()
         self.loop_a_button = ChipButton("A", "", lambda: self.tr("Set loop start here  (L)"), True)
         self.loop_b_button = ChipButton("B", "", lambda: self.tr("Set loop end here  (L)"), True)
         self.loop_clear_button = IconButton("ph.x", lambda: shortcut_tip("clear_loop"))
@@ -188,6 +191,7 @@ class TransportBar(CompactBar):
         transpose.addWidget(self.couple_button)
         transpose.addWidget(self.tuning_control)
         row.addLayout(transpose)
+        row.addWidget(self.practice_tools)
         row.addLayout(loop)
         row.addStretch(1)
         row.addWidget(self.listening)
@@ -211,6 +215,7 @@ class TransportBar(CompactBar):
         self.transpose_stepper.step_requested.connect(self.transpose_step_requested)
         self.couple_button.clicked.connect(self.coupling_requested)
         self.tuning_control.tuning_requested.connect(self.fine_tuning_requested)
+        self.practice_tools.tuner_requested.connect(self.tuner_requested)
         self.loop_a_button.clicked.connect(self._on_loop_a)
         self.loop_b_button.clicked.connect(self._on_loop_b)
         self.loop_clear_button.clicked.connect(self.loop_clear_requested)
@@ -292,14 +297,17 @@ class TransportBar(CompactBar):
         """Compacta por niveles: rótulos, volumen, deslizador corto, saltos de cuadro, sin deslizador, sin saltos
         de 5 s."""
         self.loop_caption.setVisible(level < 1)
+        self.tuning_control.set_short_text(level >= 5)
         self.tuning_control.set_text_visible(level < 2)
+        self.practice_tools.set_text_visible(level < 2)
         self.transpose_stepper.caption_label.setVisible(level < 1)
         self.loop_label.setVisible(level < 1)
         self.volume.slider.setVisible(level < 2)
         density = 0 if level < 2 else 1 if level < 4 else 2
         # En pantalla completa la velocidad conserva el deslizador y los botones - y +: se compacta lo demás.
         self.speed_control.set_density(min(density, 1) if self.property("overlay") else density)
-        self.controls_row.setSpacing(theme.SPACE_4 if level < 4 else theme.SPACE_2)
+        self.controls_row.setSpacing(theme.SPACE_4 if level < 4 else theme.SPACE_2 if level < 6 else 0)
+        self.practice_tools.set_tight(level >= 6)
         self.frame_back_button.setVisible(level < 3)
         self.frame_forward_button.setVisible(level < 3)
         self.back_button.setVisible(level < 5)

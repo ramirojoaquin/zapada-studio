@@ -63,6 +63,7 @@ from zapada.app.work.click_panel import ClickPanel
 from zapada.app.work.markers_store import MarkersDocument
 from zapada.app.work.panels import AudioPanel, LoopsPanel, MarkersPanel, PracticePanel, WorkActionsPanel
 from zapada.app.work.practice_journal import PracticeJournal
+from zapada.app.work.practice_tools_wiring import PracticeToolsMixin
 from zapada.app.work.score_actions import ScoreActions
 from zapada.app.work.sidebar import Sidebar
 from zapada.app.work.stage import PIANO_PARTS, STAGE_PARTS, Stage
@@ -124,7 +125,7 @@ SIDEBAR_PAGES = (
 )
 
 
-class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayoutMixin, NoteSourcesMixin,
+class WorkView(PracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayoutMixin, NoteSourcesMixin,
                ListeningMixin, WorkActionsMixin, LyricsSourceMixin, HarmonyMixin, QWidget):
     library_requested = Signal()
     task_requested = Signal(object)
@@ -135,6 +136,8 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
     state_changed = Signal()
     hands_changed = Signal()
     stages_changed = Signal()
+    tuner_requested = Signal()
+    settings_requested = Signal()
 
     def __init__(self, queue: JobQueue, settings: AppSettings | None = None, runner: PipelineRunner | None = None,
                  parent: QWidget | None = None,
@@ -518,6 +521,7 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
         self.mix.score_requested.connect(lambda: self.show_part("score"))
         self.mix.message_posted.connect(self.message_posted)
         self._connect_takes()
+        self._connect_practice_tools()
         self.mix.state_changed.connect(self.state_changed)
         self.mix.state_changed.connect(self._on_my_part_maybe_changed)
         self.mix.curation_changed.connect(self._on_curation_changed)
@@ -797,8 +801,7 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
         self.settings.take_camera_id = camera_id
 
     def toggle_take_recording(self) -> None:
-        if self.takes is not None:
-            self.takes.toggle_recording()
+        self.request_take_recording()
 
     def _is_piano_part_on_stage(self, part: str) -> bool:
         return PIANO_VIEWER in self.stage.shown_viewers() and self.stage.visible_parts[part]
