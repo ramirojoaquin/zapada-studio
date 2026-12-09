@@ -123,11 +123,11 @@ def test_recording_a_take_from_the_transport(qtbot, window, backend, tmp_path):
     assert tools.record_button.isVisible()
     click(tools.record_button)
     qtbot.waitUntil(view.takes.is_recording, timeout=5000)
-    assert tools.record_button.isChecked() and tools.record_label.isVisible()
+    assert tools.record_button.isChecked() and ":" in tools.record_button.text()
     play_into_microphone(qtbot, backend)
     click(tools.record_button)
     qtbot.waitUntil(lambda: len(view.takes_strip.rows) == 1, timeout=10000)
-    assert not tools.record_button.isChecked() and not tools.record_label.isVisible()
+    assert not tools.record_button.isChecked() and ":" not in tools.record_button.text()
     assert len(read_takes(view.paths)) == 1
 
 
@@ -166,3 +166,49 @@ def test_without_separated_tracks_the_tools_explain_and_offer_to_separate(qtbot,
     view.task_requested.connect(requested.append)
     click(tools.click_popup.reason_box.separate_button)
     assert len(requested) == 1
+
+
+def test_the_labels_drop_to_icons_in_order_and_the_last_level_moves_the_tools_to_a_menu(qtbot, english):
+    from zapada.app.player.clock import PlaybackClock
+    from zapada.app.player.transport import COMPACT_LEVELS, TransportBar
+    bar = TransportBar(PlaybackClock())
+    qtbot.addWidget(bar)
+    tools = bar.practice_tools
+    bar.apply_compact_level(0)
+    assert (tools.metronome_chip.text(), tools.count_in_chip.text(), tools.record_button.text(),
+            tools.tuner_button.text()) == ("Metronome", "Count-in", "Record", "Tuner")
+    bar.apply_compact_level(1)
+    assert tools.metronome_chip.text() == "Metronome" and not tools.record_button.text() and not tools.tuner_button.text()
+    bar.apply_compact_level(2)
+    assert not tools.metronome_chip.text() and not tools.count_in_chip.text()
+    bar.apply_compact_level(COMPACT_LEVELS - 2)
+    assert tools.menu_button.isHidden()
+    assert tools.metronome_group.parentWidget() is tools
+    bar.apply_compact_level(COMPACT_LEVELS - 1)
+    assert not tools.menu_button.isHidden() and tools.metronome_group.parentWidget() is tools.tools_menu
+    bar.apply_compact_level(0)
+    assert tools.menu_button.isHidden() and tools.metronome_group.parentWidget() is tools
+
+
+def test_the_metronome_chip_and_its_arrow_are_one_bordered_shape(qtbot, english):
+    from zapada.app.player.practice_tools import PracticeTools
+    tools = PracticeTools()
+    qtbot.addWidget(tools)
+    assert tools.metronome_chip.parentWidget() is tools.metronome_group
+    assert tools.options_button.parentWidget() is tools.metronome_group
+    assert tools.metronome_group.objectName() == "SplitChip"
+
+
+def test_the_takes_strip_uses_the_same_record_chip_and_explains_when_it_is_blocked(qtbot, english):
+    from zapada.app.mixer.takes_strip import TakesStrip
+    from zapada.app.ui.record_chip import RecordChip
+    strip = TakesStrip()
+    qtbot.addWidget(strip)
+    strip.show()
+    assert isinstance(strip.record_button, RecordChip) and strip.title_label.text() == "Takes (0)"
+    strip.set_record_block("Recording needs the separated tracks of the work")
+    assert strip.reason_label.isVisible() and strip.record_button.isEnabled()
+    assert strip.record_button.property("blocked") is True
+    assert "separated tracks" in strip.record_button.toolTip()
+    strip.set_record_block("")
+    assert not strip.reason_label.isVisible() and strip.record_button.property("blocked") is False

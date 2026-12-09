@@ -12,9 +12,10 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QSlider,
 
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from zapada.app.ui import theme
+from zapada.app.ui.compact_bar import OverflowMenu
 from zapada.app.ui.controls import ChipButton, IconButton, Stepper
-from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call, bind_text, translate
+from zapada.app.ui.record_chip import RecordChip, record_block_text
 from zapada.app.ui.reset_default import enable_reset_on_right_click, reset_hint
 from zapada.audio.click import DEFAULT_CLICK_VOLUME_PERCENT, MAX_BPM, MAX_COUNT_IN_BARS, MIN_BPM, ClickSettings
 
@@ -195,7 +196,8 @@ class ReasonPopup(QFrame):
 
 
 class PracticeTools(QWidget):
-    """Chip Metrónomo (con la flecha de sus ajustes), chip Cuenta, grabar con su tiempo y afinador."""
+    """Metrónomo (un chip partido con la flecha de sus ajustes), cuenta previa, grabar y afinador. Con poco lugar los
+    rótulos pasan a solo ícono de a poco y, en el último nivel, los cuatro pasan a un menú."""
 
     click_toggled = Signal(bool)
     count_in_requested = Signal(int)
@@ -210,41 +212,44 @@ class PracticeTools(QWidget):
         self._block = ClickBlock.NONE
         self._can_separate = False
         self._count_in_bars = 0
-        self._is_text_visible = True
+        self._label_level = 0
+        self._is_collapsed = False
         self._is_recording = False
         self._has_mix = False
-        self._is_normal_speed = True
         self._recording_started = 0.0
         self.metronome_chip = ChipButton("", "painted.metronome", "", True)
         self.metronome_chip.setObjectName("MetronomeChip")
-        self.options_button = IconButton("ph.caret-up", lambda: translate("PracticeTools", "Metronome settings"), size=22)
+        self.options_button = IconButton("ph.caret-up", lambda: translate("PracticeTools", "Metronome settings"))
         self.options_button.setObjectName("MetronomeOptions")
-        self.options_button.setFixedWidth(16)
+        self.options_button.setFixedSize(20, theme.ICON_BUTTON_SIZE - 2)
+        self.metronome_group = QFrame()
+        self.metronome_group.setObjectName("SplitChip")
+        self.metronome_group.setFixedHeight(theme.ICON_BUTTON_SIZE - 2)
+        group_layout = QHBoxLayout(self.metronome_group)
+        group_layout.setContentsMargins(0, 0, 0, 0)
+        group_layout.setSpacing(0)
+        group_layout.addWidget(self.metronome_chip)
+        group_layout.addWidget(self.options_button)
         self.count_in_chip = ChipButton("", "ph.timer", "", True)
         self.count_in_chip.setObjectName("CountInChip")
-        self.record_button = IconButton("ph.record", "", is_checkable=True)
-        self.record_button.setObjectName("RecordTake")
-        self.record_button.setIcon(icon("ph.record", theme.TEXT_MUTED, theme.TEXT, theme.DANGER))
-        self.record_label = QLabel()
-        self.record_label.setObjectName("RecordTime")
-        self.record_label.setFont(theme.tabular_font(theme.FONT_SIZE))
-        self.record_label.setStyleSheet(f"color: {theme.DANGER.name()};")
-        self.record_label.hide()
-        self.tuner_button = IconButton("painted.tuner", lambda: shortcut_tip("show_tuner"))
+        self.record_button = RecordChip()
+        self.tuner_button = ChipButton("", "painted.tuner")
         self.tuner_button.setObjectName("TunerButton")
+        self.menu_button = IconButton("ph.dots-three", lambda: translate("PracticeTools", "Practice tools"))
+        self.menu_button.setObjectName("PracticeMenu")
+        self.menu_button.hide()
         self.click_popup = ClickPopup(self)
         self.record_popup = ReasonPopup(self)
+        self.tools_menu = OverflowMenu(self)
         self._record_timer = QTimer(self)
         self._record_timer.setInterval(RECORD_CLOCK_INTERVAL_MS)
-        layout = QHBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(theme.SPACE_1)
-        layout.addWidget(self.metronome_chip)
-        layout.addWidget(self.options_button)
-        layout.addWidget(self.count_in_chip)
-        layout.addWidget(self.record_button)
-        layout.addWidget(self.record_label)
-        layout.addWidget(self.tuner_button)
+        self._row = QHBoxLayout(self)
+        self._row.setContentsMargins(0, 0, 0, 0)
+        self._row.setSpacing(theme.SPACE_1)
+        for control in (self.metronome_group, self.count_in_chip, self.record_button, self.tuner_button):
+            self._row.addWidget(control)
+            self.tools_menu.register(control, self._row)
+        self._row.addWidget(self.menu_button)
         self._connect()
         enable_reset_on_right_click(self.metronome_chip, lambda: self.click_toggled.emit(False),
                                     lambda: translate("PracticeTools", "off"))
@@ -258,6 +263,7 @@ class PracticeTools(QWidget):
         self.count_in_chip.clicked.connect(self._on_count_in_clicked)
         self.record_button.clicked.connect(self._on_record_clicked)
         self.tuner_button.clicked.connect(self.tuner_requested)
+        self.menu_button.clicked.connect(self._toggle_tools_menu)
         self._record_timer.timeout.connect(self._refresh_record_time)
         for popup in (self.click_popup, self.record_popup):
             popup.reason_box.separate_requested.connect(self.separate_requested)
@@ -272,14 +278,21 @@ class PracticeTools(QWidget):
         self._block = block
         self._can_separate = can_separate
         self._count_in_bars = settings.count_in_bars
-        for button, is_checked in ((self.metronome_chip, settings.is_enabled and block is ClickBlock.NONE),
-                                   (self.count_in_chip, settings.count_in_bars > 0)):
+        is_on = settings.is_enabled and block is ClickBlock.NONE
+        for button, is_checked in ((self.metronome_chip, is_on), (self.count_in_chip, settings.count_in_bars > 0)):
             button.blockSignals(True)
             button.setChecked(is_checked)
             button.blockSignals(False)
+        self._set_flag(self.metronome_group, "on", is_on)
         self.click_popup.set_bpm(settings.bpm)
         self.click_popup.set_volume(settings.volume_percent)
         self._refresh_texts()
+
+    @staticmethod
+    def _set_flag(widget: QWidget, name: str, is_set: bool) -> None:
+        widget.setProperty(name, is_set)
+        widget.style().unpolish(widget)
+        widget.style().polish(widget)
 
     def set_record_state(self, is_recording: bool, has_mix: bool, is_normal_speed: bool) -> None:
         """Grabar necesita las pistas separadas y la obra a 100 % sin transponer."""
@@ -288,39 +301,55 @@ class PracticeTools(QWidget):
             self._record_timer.start()
         elif not is_recording:
             self._record_timer.stop()
-        self._is_recording, self._has_mix, self._is_normal_speed = is_recording, has_mix, is_normal_speed
-        self.record_button.blockSignals(True)
-        self.record_button.setChecked(is_recording)
-        self.record_button.blockSignals(False)
-        self.record_label.setVisible(is_recording)
+        self._is_recording, self._has_mix = is_recording, has_mix
+        self.record_button.set_block_reason(record_block_text(has_mix, is_normal_speed))
+        self.record_button.set_recording(is_recording)
         self._refresh_record_time()
-        self._refresh_texts()
+        self._set_flag(self.menu_button, "recording", is_recording)
 
     def set_record_available(self, is_available: bool) -> None:
         """Sin entrada de audio no hay tomas: el botón no se muestra."""
         self.record_button.setVisible(is_available)
-        if not is_available:
-            self.record_label.hide()
 
-    def set_text_visible(self, is_visible: bool) -> None:
-        """En los niveles compactos de la barra, los chips quedan con el ícono (la cuenta, con su número)."""
-        self._is_text_visible = is_visible
+    def set_label_level(self, level: int) -> None:
+        """0: todos los rótulos; 1: grabar y afinador quedan con el ícono; 2: también el metrónomo y la cuenta (que
+        conserva su número)."""
+        self._label_level = level
         self._refresh_texts()
 
     def set_tight(self, is_tight: bool) -> None:
-        """En el nivel más compacto de la barra, los controles van más juntos para que el mínimo de la ventana no suba."""
-        self.layout().setSpacing(0 if is_tight else theme.SPACE_1)
+        """En los niveles más compactos de la barra, los controles van más juntos."""
+        self._row.setSpacing(0 if is_tight else theme.SPACE_1)
+
+    def set_collapsed(self, is_collapsed: bool) -> None:
+        """En el último nivel de la barra los cuatro pasan a un menú, para que el mínimo de la ventana no suba."""
+        self._is_collapsed = is_collapsed
+        self.menu_button.setVisible(is_collapsed)
+        self.tools_menu.overflow(4 if is_collapsed else 0)
+        if not is_collapsed:
+            self.tools_menu.hide()
+        self._refresh_texts()
 
     def toggle_click_popup(self) -> None:
         if self.click_popup.isVisible():
             self.click_popup.hide()
         else:
-            show_above(self.click_popup, self.metronome_chip)
+            show_above(self.click_popup, self.metronome_group)
+
+    def _toggle_tools_menu(self) -> None:
+        if self.tools_menu.isVisible():
+            self.tools_menu.hide()
+            return
+        self.tools_menu.adjustSize()
+        corner = self.menu_button.mapToGlobal(QPoint(self.menu_button.width(), 0))
+        self.tools_menu.move(corner.x() - self.tools_menu.sizeHint().width(),
+                             corner.y() - self.tools_menu.sizeHint().height() - theme.SPACE_1)
+        self.tools_menu.show()
 
     def _on_metronome_clicked(self) -> None:
         if self._block is not ClickBlock.NONE:
             self.metronome_chip.setChecked(False)
-            show_above(self.click_popup, self.metronome_chip)
+            show_above(self.click_popup, self.metronome_group)
             return
         self.click_toggled.emit(self.metronome_chip.isChecked())
 
@@ -339,29 +368,39 @@ class PracticeTools(QWidget):
         self.record_requested.emit()
 
     def _refresh_record_time(self) -> None:
-        self.record_label.setText(format_record_time(time.monotonic() - self._recording_started))
+        self.record_button.set_elapsed_text(format_record_time(time.monotonic() - self._recording_started))
 
     def _refresh_texts(self) -> None:
-        """Rótulos y tooltips según el estado y el nivel de compactación (también al cambiar de idioma)."""
-        is_text_visible = self._is_text_visible
-        self.metronome_chip.setText(translate("PracticeTools", "Metronome") if is_text_visible else "")
-        self.metronome_chip.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon if is_text_visible
+        """Rótulos y tooltips según el estado y el nivel de compactación (también al cambiar de idioma). Dentro del
+        menú del último nivel hay lugar para todos los rótulos."""
+        level = 0 if self._is_collapsed else self._label_level
+        has_metronome_label = level < 2
+        self.metronome_chip.setText(translate("PracticeTools", "Metronome") if has_metronome_label else "")
+        self.metronome_chip.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon if has_metronome_label
                                                else Qt.ToolButtonStyle.ToolButtonIconOnly)
         self.metronome_chip.setToolTip(self._metronome_tooltip())
         bars = self._count_in_bars
-        if is_text_visible:
-            self.count_in_chip.setText(translate("PracticeTools", "Count-in") if bars == 0
-                                       else translate("PracticeTools", "Count-in: {bars}").format(bars=bars))
+        if has_metronome_label:
+            self.count_in_chip.setText(self._count_in_label())
         else:
             self.count_in_chip.setText(str(bars) if bars else "")
         self.count_in_chip.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon
-                                              if is_text_visible or bars else Qt.ToolButtonStyle.ToolButtonIconOnly)
+                                              if has_metronome_label or bars else Qt.ToolButtonStyle.ToolButtonIconOnly)
         self.count_in_chip.setToolTip(self._count_in_tooltip())
-        self.record_button.setToolTip(self._record_tooltip())
+        self.record_button.set_label_visible(level < 1)
+        self.tuner_button.setText(translate("PracticeTools", "Tuner") if level < 1 else "")
+        self.tuner_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon if level < 1
+                                             else Qt.ToolButtonStyle.ToolButtonIconOnly)
+        self.tuner_button.setToolTip(shortcut_tip("show_tuner"))
         block = self._block
         self.click_popup.reason_box.set_reason(
             click_block_text(block), block is ClickBlock.NEEDS_TRACKS and self._can_separate,
             block is ClickBlock.NEEDS_TEMPO)
+
+    def _count_in_label(self) -> str:
+        labels = (translate("PracticeTools", "Count-in"), translate("PracticeTools", "Count-in: 1 bar"),
+                  translate("PracticeTools", "Count-in: 2 bars"))
+        return labels[self._count_in_bars]
 
     def _metronome_tooltip(self) -> str:
         shortcut = shortcut_tip("toggle_click")
@@ -377,16 +416,3 @@ class PracticeTools(QWidget):
         text = translate("PracticeTools", "Count-in before playing from a pause: {state}. Click to change it.").format(
             state=names[self._count_in_bars])
         return "\n".join((shortcut_tip("cycle_count_in"), text, reset_hint(translate("PracticeTools", "off"))))
-
-    def _record_tooltip(self) -> str:
-        shortcut = shortcut_tip("toggle_take_recording")
-        if self._is_recording:
-            return "\n".join((shortcut, translate("PracticeTools", "Stop recording and save the take")))
-        if not self._has_mix:
-            reason = translate("PracticeTools", "Recording needs the separated tracks of the work")
-        elif not self._is_normal_speed:
-            reason = translate("PracticeTools", "Recording needs the work at 100 % and not transposed. Click to go "
-                                                "back to that and record.")
-        else:
-            reason = translate("PracticeTools", "Record yourself with the microphone while the work plays")
-        return "\n".join((shortcut, reason))

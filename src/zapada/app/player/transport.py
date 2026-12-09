@@ -28,7 +28,8 @@ from zapada.app.ui.controls import (
 from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 
-COMPACT_LEVELS = 7
+PRACTICE_LEVELS = 2
+COMPACT_LEVELS = 7 + PRACTICE_LEVELS + 1
 
 
 def fullscreen_keyboard_label(code: str) -> str:
@@ -294,21 +295,25 @@ class TransportBar(CompactBar):
         return self.controls_row
 
     def apply_compact_level(self, level: int) -> None:
-        """Compacta por niveles: rótulos, volumen, deslizador corto, saltos de cuadro, sin deslizador, sin saltos
-        de 5 s."""
-        self.loop_caption.setVisible(level < 1)
-        self.tuning_control.set_short_text(level >= 5)
-        self.tuning_control.set_text_visible(level < 2)
-        self.practice_tools.set_text_visible(level < 2)
-        self.transpose_stepper.caption_label.setVisible(level < 1)
-        self.loop_label.setVisible(level < 1)
-        self.volume.slider.setVisible(level < 2)
-        density = 0 if level < 2 else 1 if level < 4 else 2
+        """Compacta por niveles: rótulos de las herramientas de tocar, rótulos, volumen, deslizador corto, saltos de
+        cuadro, sin deslizador, sin saltos de 5 s, herramientas de tocar en un menú."""
+        # Los primeros niveles solo sacan rótulos de las herramientas de tocar; después, lo de siempre (`base`) y, al
+        # final, las herramientas de tocar pasan a un menú.
+        base = max(0, level - PRACTICE_LEVELS)
+        self.practice_tools.set_label_level(min(level, 2))
+        self.loop_caption.setVisible(base < 1)
+        self.tuning_control.set_short_text(base >= 5)
+        self.tuning_control.set_text_visible(base < 2)
+        self.transpose_stepper.caption_label.setVisible(base < 1)
+        self.loop_label.setVisible(base < 1)
+        self.volume.slider.setVisible(base < 2)
+        density = 0 if base < 2 else 1 if base < 4 else 2
         # En pantalla completa la velocidad conserva el deslizador y los botones - y +: se compacta lo demás.
         self.speed_control.set_density(min(density, 1) if self.property("overlay") else density)
-        self.controls_row.setSpacing(theme.SPACE_4 if level < 4 else theme.SPACE_2 if level < 6 else 0)
-        self.practice_tools.set_tight(level >= 6)
-        self.frame_back_button.setVisible(level < 3)
-        self.frame_forward_button.setVisible(level < 3)
-        self.back_button.setVisible(level < 5)
-        self.forward_button.setVisible(level < 5)
+        self.controls_row.setSpacing(theme.SPACE_4 if base < 4 else theme.SPACE_2 if base < 6 else 0)
+        self.practice_tools.set_tight(base >= 6)
+        self.practice_tools.set_collapsed(base >= 7)
+        self.frame_back_button.setVisible(base < 3)
+        self.frame_forward_button.setVisible(base < 3)
+        self.back_button.setVisible(base < 5)
+        self.forward_button.setVisible(base < 5)

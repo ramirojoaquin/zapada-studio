@@ -773,7 +773,7 @@ class WorkView(PracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, WorkE
         if self.takes is None:
             return
         strip, takes, controller = self.takes_strip, self.takes, self.controller
-        strip.record_requested.connect(takes.toggle_recording)
+        strip.record_requested.connect(self.request_take_recording)
         strip.mute_requested.connect(controller.set_track_muted)
         strip.solo_requested.connect(controller.set_track_solo)
         strip.volume_requested.connect(lambda term, percent: controller.set_track_gain(term, percent / 100))
@@ -786,13 +786,12 @@ class WorkView(PracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, WorkE
         takes.recording_changed.connect(lambda _is_recording: self.state_changed.emit())
         takes.error_occurred.connect(self.message_posted)
         controller.mix_state_changed.connect(strip.apply_state)
-        self.mix.availability_changed.connect(strip.set_can_record)
 
     def _open_takes(self, paths: WorkPaths) -> None:
         if self.takes is None:
             return
         self.takes.open_work(paths)
-        self.takes_strip.set_can_record(self.mix.is_available())
+        self.refresh_practice_tools()
         self.takes_strip.set_cameras([] if self.takes.camera is None else self.takes.camera.devices(),
                                      self.settings.take_camera_id)
         self.takes_strip.set_takes(self.takes.takes())

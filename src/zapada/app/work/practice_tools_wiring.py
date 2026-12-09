@@ -8,6 +8,7 @@ from zapada.app.player.controller import DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOS
 from zapada.app.player.pitch_speed import DEFAULT_FINE_CENTS, DEFAULT_REFERENCE_HZ
 from zapada.app.player.practice_tools import click_block, click_block_text
 from zapada.app.ui.live_text import translate
+from zapada.app.ui.record_chip import record_block_text
 
 
 class PracticeToolsMixin:
@@ -37,8 +38,9 @@ class PracticeToolsMixin:
         can_separate = controller.has_recording and not controller.is_mix_loaded()
         tools = self.transport.practice_tools
         tools.apply_click(controller.click_settings(), block, can_separate)
-        tools.set_record_state(self.takes is not None and self.takes.is_recording(), controller.is_mix_loaded(),
-                               self._is_normal_for_recording())
+        has_mix, is_normal_speed = controller.is_mix_loaded(), self._is_normal_for_recording()
+        tools.set_record_state(self.takes is not None and self.takes.is_recording(), has_mix, is_normal_speed)
+        self.takes_strip.set_record_block(record_block_text(has_mix, is_normal_speed))
         self.mix.click_strip.set_reason(click_block_text(block))
 
     def _is_normal_for_recording(self) -> bool:

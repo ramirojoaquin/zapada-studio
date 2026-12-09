@@ -318,6 +318,21 @@ QToolButton[chip="true"] {{
 }}
 QToolButton[chip="true"]:hover {{ background: {hover}; }}
 QToolButton[chip="true"]:checked {{ background: {accent_soft}; border-color: {accent}; color: {accent}; }}
+QToolButton#RecordTake:checked {{ background: {danger_soft}; border-color: {danger}; color: {danger}; }}
+QToolButton[chip="true"][blocked="true"] {{ background: transparent; border-color: {border}; color: {faint}; }}
+QToolButton[chip="true"][blocked="true"]:hover {{ background: {hover}; color: {muted}; }}
+QToolButton#PracticeMenu[recording="true"] {{ background: {danger_soft}; border-color: {danger}; color: {danger}; }}
+
+/* Chip partido: el chip y su flecha en una sola forma */
+#SplitChip {{ background: {raised}; border: 1px solid {border_strong}; border-radius: {radius}px; }}
+#SplitChip[on="true"] {{ background: {accent_soft}; border-color: {accent}; }}
+#SplitChip QToolButton, #SplitChip QToolButton[chip="true"], #SplitChip QToolButton[chip="true"]:checked {{
+    background: transparent; border: none; border-radius: 0; color: {text};
+}}
+#SplitChip[on="true"] QToolButton[chip="true"]:checked {{ color: {accent}; }}
+#SplitChip QToolButton:hover {{ background: {hover}; }}
+#SplitChip QToolButton#MetronomeOptions {{ border-left: 1px solid {border_strong}; padding: 0; }}
+#SplitChip[on="true"] QToolButton#MetronomeOptions {{ border-left-color: {accent_line}; }}
 QToolButton#RestorePartButton {{
     background: {bg}; border: none; border-radius: 0; color: {muted}; padding: 2px 10px; font-size: {caption}px;
 }}

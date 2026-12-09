@@ -10,6 +10,7 @@ from zapada.app.mixer.tracks_panel import TrackVolume, make_toggle_letter
 from zapada.app.ui import theme
 from zapada.app.ui.controls import IconButton
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
+from zapada.app.ui.record_chip import RecordChip
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.work.take_camera import CameraDevice
 from zapada.audio.mix_state import MixState
@@ -107,20 +108,25 @@ class TakesStrip(QFrame):
         self.rows: dict[str, TakeRow] = {}
         self._state = MixState()
         self._is_recording = False
-        self._can_record = False
+        self._take_count = 0
         self.title_label = QLabel()
         self.title_label.setObjectName("TrackDetail")
-        bind_text(self.title_label, lambda: translate("TakesStrip", "Takes"))
-        self.record_button = IconButton("ph.record", self._record_tooltip, is_checkable=True)
-        self.record_button.setObjectName("TakeRecord")
+        self.record_button = RecordChip()
+        self.reason_label = QLabel()
+        self.reason_label.setObjectName("Muted")
+        self.reason_label.setWordWrap(True)
+        self.reason_label.hide()
         self.record_label = QLabel()
         self.record_label.setObjectName("TrackDetail")
         header = QHBoxLayout()
         header.setContentsMargins(theme.SPACE_1, 0, theme.SPACE_1, 0)
         header.setSpacing(theme.SPACE_1)
-        header.addWidget(self.record_button)
         header.addWidget(self.title_label)
         header.addWidget(self.record_label, 1)
+        header.addWidget(self.record_button)
+        reason_row = QHBoxLayout()
+        reason_row.setContentsMargins(theme.SPACE_1, 0, theme.SPACE_1, 0)
+        reason_row.addWidget(self.reason_label)
         self.camera_label = QLabel()
         self.camera_label.setObjectName("TrackDetail")
         bind_text(self.camera_label, lambda: translate("TakesStrip", "Camera"))
@@ -142,6 +148,7 @@ class TakesStrip(QFrame):
         layout.setContentsMargins(0, theme.SPACE_1, 0, 0)
         layout.setSpacing(2)
         layout.addLayout(header)
+        layout.addLayout(reason_row)
         layout.addWidget(self.camera_row)
         layout.addLayout(self.rows_layout)
         self.record_button.clicked.connect(self.record_requested)
@@ -165,22 +172,23 @@ class TakesStrip(QFrame):
             self.camera_combo.setCurrentIndex(0)
             self.camera_selected.emit("")
 
-    def set_can_record(self, can_record: bool) -> None:
-        self._can_record = can_record
-        self.record_button.setEnabled(can_record or self._is_recording)
-        self._retranslate()
+    def set_record_block(self, reason: str) -> None:
+        """Por qué no se puede grabar ("" si se puede): el botón queda tenue, con el motivo en su tooltip y en una línea."""
+        self.record_button.set_block_reason(reason)
+        self.reason_label.setText(reason)
+        self.reason_label.setVisible(bool(reason) and not self._is_recording)
 
     def set_recording(self, is_recording: bool) -> None:
         self._is_recording = is_recording
-        self.record_button.blockSignals(True)
-        self.record_button.setChecked(is_recording)
-        self.record_button.blockSignals(False)
-        self.record_button.setEnabled(self._can_record or is_recording)
+        self.record_button.set_recording(is_recording)
         self.camera_combo.setEnabled(not is_recording)
+        self.reason_label.setVisible(bool(self.reason_label.text()) and not is_recording)
         self._retranslate()
 
     def set_takes(self, takes: list[Take]) -> None:
         """Arma una fila por toma; las que siguen igual se conservan (un deslizador a medio arrastrar no se rompe)."""
+        self._take_count = len(takes)
+        self._retranslate()
         if [(row.take.id, row.take.name) for row in self.rows.values()] != [(take.id, take.name) for take in takes]:
             for row in self.rows.values():
                 self.rows_layout.removeWidget(row)
@@ -203,15 +211,8 @@ class TakesStrip(QFrame):
         for row in self.rows.values():
             row.apply(state)
 
-    def _record_tooltip(self) -> str:
-        if self._is_recording:
-            return translate("TakesStrip", "Stop recording and save the take")
-        if self._can_record:
-            return translate("TakesStrip", "Record yourself with the microphone while the work plays")
-        return translate("TakesStrip", "Recording needs the separated tracks of the work")
-
     def _retranslate(self) -> None:
+        self.title_label.setText(translate("TakesStrip", "Takes ({count})").format(count=self._take_count))
         self.record_label.setText(translate("TakesStrip", "Recording...") if self._is_recording else "")
-        self.record_button.setToolTip(self._record_tooltip())
         if self.camera_combo.count():
             self.camera_combo.setItemText(0, translate("TakesStrip", "No camera"))
