@@ -27,6 +27,7 @@ STAGE_LABELS = {
     "transcribe-track": QT_TRANSLATE_NOOP("Pipeline", "Transcribe a part"),
     "transcribe-tracks": QT_TRANSLATE_NOOP("Pipeline", "Transcribe the notes"),
     "export-video": QT_TRANSLATE_NOOP("Pipeline", "Export video"),
+    "export-work": QT_TRANSLATE_NOOP("Pipeline", "Export the work"),
 }
 
 # Nombre corto de lo que hace un trabajo en curso, en gerundio, para el indicador de la barra superior.
@@ -46,6 +47,7 @@ ACTIVE_STAGE_LABELS = {
     "separate-others": QT_TRANSLATE_NOOP("ActiveJobs", "Separating the other instruments"),
     "transcribe-tracks": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing the notes"),
     "export-video": QT_TRANSLATE_NOOP("ActiveJobs", "Exporting the video"),
+    "export-work": QT_TRANSLATE_NOOP("ActiveJobs", "Exporting the work"),
 }
 
 STEP_LABELS = {
@@ -56,6 +58,9 @@ STEP_LABELS = {
     "probe-source": QT_TRANSLATE_NOOP("Steps", "Read the file"),
     "copy-source": QT_TRANSLATE_NOOP("Steps", "Copy the file into the work"),
     "read-midi": QT_TRANSLATE_NOOP("Steps", "Read the MIDI notes"),
+    "write-midi": QT_TRANSLATE_NOOP("Steps", "Write the MIDI of all the parts"),
+    "write-dawproject": QT_TRANSLATE_NOOP("Steps", "Write the DAWproject"),
+    "write-package": QT_TRANSLATE_NOOP("Steps", "Write the work package"),
     "render-midi": QT_TRANSLATE_NOOP("Steps", "Render the MIDI to audio"),
     "read-spotify": QT_TRANSLATE_NOOP("Steps", "Read the Spotify track"),
     "find-youtube": QT_TRANSLATE_NOOP("Steps", "Find the song on YouTube"),

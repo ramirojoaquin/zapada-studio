@@ -78,3 +78,12 @@ def test_a_file_that_is_not_a_package_is_a_coded_error(tmp_path):
     with pytest.raises(PackageError) as error:
         import_package(broken, tmp_path / "library")
     assert error.value.info.code == "package-unreadable"
+
+
+def test_export_work_job_writes_each_format(tmp_path):
+    from zapada.works import export_job
+    paths = make_sample_work(tmp_path / "work")
+    for export_format, name in (("midi", "a.mid"), ("daw", "a.dawproject"), ("package", "a.zapada")):
+        assert export_job.main([str(paths.root), "--format", export_format, "--output", str(tmp_path / name)]) == 0
+        assert (tmp_path / name).is_file()
+    assert export_job.main([str(tmp_path / "nada"), "--format", "midi", "--output", str(tmp_path / "b.mid")]) == 1
