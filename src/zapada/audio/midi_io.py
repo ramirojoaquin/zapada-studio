@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from typing import Protocol
 
 from zapada.errors import CodedError, ErrorInfo
@@ -34,9 +35,14 @@ _ADDRESS_SUFFIX = re.compile(r"\s+\d+:\d+$")
 
 @dataclass(frozen=True)
 class NoteEvent:
+    """Una nota del teclado. `received_at` (reloj monótono) es cuándo llegó el mensaje al callback de rtmidi, antes de
+    esperar el turno del hilo de la interfaz: el acorde se mide con ese instante y no con el de su atención, que
+    depende de lo ocupada que esté la interfaz. No cuenta para la igualdad."""
+
     is_on: bool
     pitch: int
     velocity: int
+    received_at: float | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True)
@@ -336,13 +342,14 @@ class MidiIO:
         self.output_error = ErrorInfo()
 
     def _deliver(self, message: list[int]) -> None:
+        received_at = time.monotonic()
         event = parse_message(message)
         if event is None:
             return
         if isinstance(event, PedalEvent) and self._on_pedal is not None:
             self._on_pedal(event)
         for note in self._sustain.process(event):
-            self._on_note(note)
+            self._on_note(replace(note, received_at=received_at))
 
     def has_output(self) -> bool:
         return self._output is not None

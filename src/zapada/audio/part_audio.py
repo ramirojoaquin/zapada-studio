@@ -24,7 +24,7 @@ import mido
 import numpy
 import soundfile
 
-from zapada.audio.instrument_sounds import ResolvedSound, resolve_sound, sampled_note, stage_sfz
+from zapada.audio.instrument_sounds import PIANO_SAMPLED_SOUND, ResolvedSound, resolve_sound, sampled_note, stage_sfz
 from zapada.audio.soundfont import (
     PEAK_TARGET,
     build_fluidsynth_command,
@@ -185,7 +185,7 @@ def build_part_command(sound: ResolvedSound, midi: Path, output: Path, sample_ra
     Lanza CodedError si no hay con qué."""
     sfizz_render = find_sfizz_render()
     if sound.sfz is not None and sfizz_render is not None:
-        sfz = stage_sfz(sound, scratch) if sound.sound.samples_dir and scratch is not None else sound.sfz
+        sfz = stage_sfz(sound, scratch) if scratch is not None and sound.sound.sampled != PIANO_SAMPLED_SOUND else sound.sfz
         options = {name: value for name, value in (("polyphony", sound.sound.polyphony),
                                                    ("resampling_quality", sound.sound.resampling_quality)) if value}
         return build_sfizz_command(sfizz_render, sfz, midi, output, sample_rate, **options)

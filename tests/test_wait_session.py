@@ -23,7 +23,7 @@ from zapada.app.work.panels import PracticePanel
 from zapada.app.work.wait_mode import HandChoice
 from zapada.app.work.wait_panel import WaitPanel
 from zapada.app.work.wait_session import MidiService, WaitSession
-from zapada.audio.midi_io import AUTO_PORT
+from zapada.audio.midi_io import AUTO_PORT, NoteEvent
 
 KEYBOARD_PORT = "Mi Teclado:Mi Teclado MIDI 1 24:0"
 OUTPUT_PORT = "Salida de prueba:Salida de prueba 30:0"
@@ -175,6 +175,35 @@ def test_un_acorde_espera_todas_sus_notas_en_cualquier_orden_y_el_tramo_termina_
     qtbot.waitUntil(lambda: len(scene.passes) == 1, timeout=2000)
     assert scene.passes[0].hand(HAND_RIGHT).hits == 3
     assert not scene.session.is_waiting
+
+
+def wait_at_second_chord(scene) -> None:
+    scene.session.set_hand_choice(HandChoice.RIGHT)
+    scene.session.set_enabled(True)
+    scene.controller.play_to(1.0)
+    scene.play(60)
+    scene.controller.play_to(2.0)
+    assert scene.session.tracker.expected_pitches() == {64: HAND_RIGHT, 67: HAND_RIGHT}
+
+
+def test_un_acorde_tocado_junto_cuenta_en_tiempo_aunque_la_interfaz_atienda_las_notas_tarde(scene, qtbot):
+    """El acorde se mide con el instante en que llegó cada nota, no con el de su atención: con la interfaz ocupada
+    entre una nota y la otra, dos teclas tocadas a 10 ms siguen siendo un acorde en tiempo."""
+    wait_at_second_chord(scene)
+    scene.midi.note_received.emit(NoteEvent(True, 64, 90, received_at=500.000))
+    qtbot.wait(120)
+    scene.midi.note_received.emit(NoteEvent(True, 67, 90, received_at=500.010))
+    assert not scene.session.is_waiting
+    assert scene.session.stats().hand(HAND_RIGHT).chords_ok == 2
+
+
+def test_un_acorde_con_notas_muy_separadas_no_cuenta_en_tiempo_aunque_se_atiendan_juntas(scene):
+    wait_at_second_chord(scene)
+    scene.midi.note_received.emit(NoteEvent(True, 64, 90, received_at=500.000))
+    scene.midi.note_received.emit(NoteEvent(True, 67, 90, received_at=500.200))
+    assert not scene.session.is_waiting
+    hand = scene.session.stats().hand(HAND_RIGHT)
+    assert (hand.chords_ok, hand.chords_total) == (1, 2)
 
 
 def test_la_otra_mano_sale_por_la_salida_elegida_y_espera_al_acorde(scene, qtbot):

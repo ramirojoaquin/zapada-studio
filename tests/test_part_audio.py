@@ -191,6 +191,28 @@ def test_a_percussion_sfz_renders_with_its_own_polyphony_and_quality(tmp_path, m
     assert drums.describe() != ResolvedSound(replace(PERCUSSION, polyphony=0), tmp_path / "drums.sfz").describe()
 
 
+def test_a_staged_sfz_loads_its_samples_into_memory_so_the_render_does_not_wait_for_the_disk(tmp_path):
+    library = tmp_path / "sounds/winds/vsco"
+    library.mkdir(parents=True)
+    (library / "Bassoon.sfz").write_text("<region> sample=Bassoon_C3.wav\n")
+    (library / "Bassoon_C3.wav").write_bytes(b"")
+    sound = instrument_sounds.InstrumentSound(0, sampled="winds/vsco/Bassoon.sfz")
+    environ = {SOUNDS_DIR_ENV: str(tmp_path / "sounds")}
+    resolved = instrument_sounds.resolve_sound_for(sound, environ=environ)
+    staged = instrument_sounds.stage_sfz(resolved, tmp_path / "scratch", environ)
+    text = staged.read_text()
+    assert text.startswith(instrument_sounds.RAM_PRELOAD_HINT) and text.endswith("<region> sample=Bassoon_C3.wav\n")
+    assert (staged.parent / "Bassoon_C3.wav").is_symlink()
+
+
+def test_the_piano_is_rendered_from_its_own_file_because_its_samples_do_not_fit_in_memory(tmp_path, monkeypatch):
+    monkeypatch.setattr(part_audio, "find_sfizz_render", lambda: "sfizz_render")
+    piano_sfz = tmp_path / "piano.sfz"
+    piano = ResolvedSound(replace(gm(1, "piano.sfz"), sampled=instrument_sounds.PIANO_SAMPLED_SOUND), piano_sfz)
+    command = part_audio.build_part_command(piano, Path("a.mid"), Path("a.wav"), RATE, scratch=tmp_path / "scratch")
+    assert str(piano_sfz) in command and not (tmp_path / "scratch").exists()
+
+
 REFINED = ("vocals", "lead_vocals", "backing_vocals", "drums", "kick", "snare", "toms", "hi_hat", "ride", "crash",
            "bass", "piano", "other")
 STRINGS = CuratedMix(parents={"other/bowed_strings": "other", "other/violin": "other/bowed_strings",

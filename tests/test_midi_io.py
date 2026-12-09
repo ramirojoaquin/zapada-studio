@@ -1,4 +1,6 @@
 """MIDI sin hardware: un backend falso reemplaza a rtmidi."""
+import time
+
 from zapada.audio.midi_io import (
     AUTO_PORT,
     MidiIO,
@@ -75,6 +77,17 @@ def test_elige_solo_el_unico_teclado_y_oculta_el_monitor():
     assert midi.input_name == "Mi Teclado:Mi Teclado MIDI 1 24:0"
     backend.callbacks[midi.input_name]([0x90, 62, 90])
     assert recibidas == [NoteEvent(True, 62, 90)]
+
+
+def test_cada_nota_lleva_el_instante_en_que_llego_el_mensaje():
+    backend = FakeBackend(["Mi Teclado:Mi Teclado MIDI 1 24:0"])
+    recibidas = []
+    midi = MidiIO(backend, recibidas.append)
+    midi.choose(AUTO_PORT, "")
+    before = time.monotonic()
+    backend.callbacks[midi.input_name]([0x90, 62, 90])
+    after = time.monotonic()
+    assert before <= recibidas[0].received_at <= after
 
 
 def test_con_dos_teclados_no_elige_solo():
