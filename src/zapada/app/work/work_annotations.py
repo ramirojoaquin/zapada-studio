@@ -39,6 +39,11 @@ class WorkAnnotationsMixin:
         loop = self._loop_range
         self.annotations_panel.create(*(loop if loop is not None else (start, start)))
 
+    def add_annotation_at(self, seconds: float) -> None:
+        """Una anotación en el instante `seconds` (el clic derecho sobre la regla de la multipista)."""
+        if self.annotations is not None:
+            self.annotations_panel.create(seconds, seconds)
+
     def _on_annotation_clicked(self, annotation_id: str) -> None:
         annotation = None if self.annotations is None else self.annotations.get(annotation_id)
         if annotation is None:

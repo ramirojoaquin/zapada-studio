@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QPushButton, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 
-from zapada.app.ui.controls import SegmentedControl
+from zapada.app.ui.controls import ChipButton, SegmentedControl
 from zapada.app.ui.live_text import bind_text, bind_tooltip, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.work.view_state import DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE
@@ -35,11 +35,10 @@ class ChordControls(QWidget):
                                       lambda: translate("ChordControls", "Roman numerals in the key (vi)"))
         self.style_control.add_option("both", lambda: translate("ChordControls", "Both"),
                                       lambda: translate("ChordControls", "Name and degree (Am · vi)"))
-        self.simplified_check = QCheckBox()
+        self.simplified_check = ChipButton(lambda: translate("ChordControls", "Simplify"), "",
+                                           lambda: translate("ChordControls", "Reduce each chord to its triad"),
+                                           is_checkable=True)
         self.simplified_check.setObjectName("ChordSimplified")
-        self.simplified_check.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        bind_text(self.simplified_check, lambda: translate("ChordControls", "Simple"))
-        bind_tooltip(self.simplified_check, lambda: translate("ChordControls", "Reduce each chord to its triad"))
         self.analyze_button = QPushButton()
         self.analyze_button.setObjectName("AnalyzeChords")
         self.analyze_button.setProperty("variant", "ghost")

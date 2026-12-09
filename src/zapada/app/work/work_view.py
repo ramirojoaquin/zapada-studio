@@ -412,6 +412,7 @@ class WorkView(WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayo
         self.strings.chords_requested.connect(self.analyze_chords)
         self.multitrack.view.section_rename_requested.connect(self.rename_section_at)
         self.multitrack.view.section_boundary_moved.connect(self.move_section_boundary)
+        self.connect_harmony_ruler()
         self.timeline.seek_requested.connect(controller.seek)
         self.markers_panel.jump_requested.connect(controller.seek)
         self.markers_panel.add_requested.connect(self.add_marker_here)

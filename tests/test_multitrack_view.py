@@ -215,7 +215,7 @@ def test_the_4_lane_states_without_notes_and_their_buttons(view, qtbot):
         "Queued for transcription", "Transcribing... 42 %", "Could not transcribe", "No notes yet"]
     assert [lane_action_text(lane.transcription) for lane in lanes] == ["", "", "Retry", "Transcribe"]
     paint(view)
-    buttons = dict((track, rect) for rect, track in view.canvas.button_rects())
+    buttons = {track: rect for rect, track in view.canvas.button_rects() if not track.startswith("@")}
     assert set(buttons) == {"failed", "missing"}
     for track in ("failed", "missing"):
         with qtbot.waitSignal(view.transcribe_requested) as requested:
@@ -243,10 +243,18 @@ def test_the_strip_shows_one_thin_row_per_lane_and_a_click_switches_part(view, q
     assert view.top_bar.isVisible() and view.headers["drums"].property("open") is False
 
 
-def test_without_chords_the_chord_row_is_hidden(view):
+def test_without_lanes_the_chord_row_is_hidden(view):
+    view.set_lanes([])
     view.set_chords([], None)
     assert view.canvas.ruler_height() == RULER_BARS_HEIGHT and view.corner.height() == RULER_BARS_HEIGHT
     assert not view.corner_chords.isVisible()
+
+
+def test_with_lanes_the_chord_and_section_rows_show_even_without_data(view):
+    view.set_lanes([make_lane("bass")])
+    view.set_chords([], None)
+    assert view.canvas.ruler_height() > RULER_BARS_HEIGHT
+    assert view.corner_chords.isVisible() and view.corner_sections.isVisible()
 
 
 def test_vertical_scroll_moves_headers_with_the_lanes(view, qtbot):

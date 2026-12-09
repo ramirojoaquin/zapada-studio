@@ -14,10 +14,13 @@ from PySide6.QtCore import QObject, QTimer, Signal
 from zapada.app.mixer.lane_transcription import LaneNotes, LaneTranscription
 from zapada.app.mixer.mix_view import MixSection
 from zapada.app.mixer.mixer_dock import MixerDock
+from zapada.app.mixer.multitrack_canvas import CHORDS_ROW_KEY, SECTIONS_ROW_KEY
 from zapada.app.mixer.multitrack_lanes import LaneContent, LyricSyllable, build_lyric_syllables
 from zapada.app.mixer.multitrack_view import MultitrackView
 from zapada.app.player.controller import PlayerController
-from zapada.app.tasks.jobs import JobQueue
+from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
+from zapada.app.tasks.pipeline_runner import CHORDS_STAGE, STRUCTURE_STAGE
+from zapada.app.ui.live_text import translate
 from zapada.app.ui.workers import KeyedTasks, LatestTask
 from zapada.app.viewers.drums.drum_viewer import DrumHits
 from zapada.app.viewers.piano.keyboard import HandNoteIndex
@@ -148,6 +151,17 @@ def read_lanes_chords(notes: dict[str, HandNoteIndex], harmonic_tracks: Sequence
 
 
 ORIGINAL_LEVELS_INTERVAL_MS = 33
+
+
+def harmony_status_text(stage: str, job: Job) -> str:
+    """Lo que dice una fila vacía de la regla mientras corre el trabajo de `stage`: en cola o con su avance."""
+    is_chords = stage == CHORDS_STAGE
+    if job.status != JobStatus.RUNNING:
+        return translate("Multitrack", "Chords queued") if is_chords else translate("Multitrack", "Sections queued")
+    percent = round((job.overall_fraction() or 0.0) * 100)
+    template = translate("Multitrack", "Reading chords... {percent} %") if is_chords else translate(
+        "Multitrack", "Finding sections... {percent} %")
+    return template.format(percent=percent)
 
 
 class MultitrackSection(QObject):
@@ -399,6 +413,7 @@ class MultitrackSection(QObject):
         """El estado de cada carril sin notas sigue a la cola: en cola, transcribiendo con su avance, falló o falta."""
         if self.paths is None:
             return
+        self._refresh_harmony_progress()
         is_changed = False
         for part in self.stage_slots.parts:
             content = self.contents.get(part.track)
@@ -410,6 +425,15 @@ class MultitrackSection(QObject):
                 is_changed = True
         if is_changed:
             self._refresh_lane_views()
+
+    def _refresh_harmony_progress(self) -> None:
+        """Las filas vacías de acordes y de secciones siguen a su trabajo en la cola: en cola o con su avance."""
+        status = {}
+        for key, stage in ((CHORDS_ROW_KEY, CHORDS_STAGE), (SECTIONS_ROW_KEY, STRUCTURE_STAGE)):
+            job = self.queue.active_job(self.paths.root, stage)
+            if job is not None:
+                status[key] = harmony_status_text(stage, job)
+        self.view.set_harmony_progress(status)
 
     # Mezcla ----------------------------------------------------------------------------------------------------
 
