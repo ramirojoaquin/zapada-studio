@@ -55,6 +55,7 @@ STRUM_LANE, TABLATURE_LANE = "strum", "tablature"
 STRING_LANES = (STRUM_LANE, TABLATURE_LANE)
 STRUM_PATTERNS = ("suggested", "down", "alternate")
 MAX_CAPO_FRET = 12
+CAPO_VIEWERS = ("guitar", "ukulele")  # los visores que usan la cejilla de la obra
 MAX_POSITION = 12
 
 
@@ -295,7 +296,7 @@ def _parse_stage(document: dict) -> tuple[tuple[StageSlot, ...], tuple[int, int]
     return tuple(slots), (split_sizes[0], split_sizes[1]), tablature_instrument, {**legacy, **viewer_options}
 
 
-def _parse_chords(document: dict, defaults: ViewSettings) -> tuple[str, str, bool]:
+def _parse_chords(document: dict, defaults: ViewSettings, viewer_options: ViewerOptions) -> tuple[str, str, bool, int]:
     chords = document.get("chords", {})
     if not isinstance(chords, dict):
         raise ViewStateError("view-field-invalid", field="chords", value=repr(chords))
@@ -308,7 +309,14 @@ def _parse_chords(document: dict, defaults: ViewSettings) -> tuple[str, str, boo
     is_simplified = chords.get("simplified", defaults.is_chord_simplified)
     if not isinstance(is_simplified, bool):
         raise ViewStateError("view-field-invalid", field="chords.simplified", value=repr(is_simplified))
-    return source, style, is_simplified
+    if "capo" in chords:
+        capo = chords["capo"]
+        if not isinstance(capo, int) or isinstance(capo, bool) or not 0 <= capo <= MAX_CAPO_FRET:
+            raise ViewStateError("view-field-invalid", field="chords.capo", value=repr(capo))
+    else:
+        # Un view.json anterior guardaba la cejilla en cada visor de cuerdas: la de la guitarra o el ukelele.
+        capo = max((viewer_options.get(viewer, {}).get("capo", 0) for viewer in CAPO_VIEWERS), default=0)
+    return source, style, is_simplified, int(capo)
 
 
 @dataclass
@@ -326,6 +334,7 @@ class ViewSettings:
     chord_source: str = DEFAULT_CHORD_SOURCE  # de dónde salen los acordes de la vista Notes: "audio" o "notes"
     chord_style: str = DEFAULT_CHORD_STYLE  # cómo se escriben: "names", "degrees" o "both"
     is_chord_simplified: bool = False  # solo la tríada de cada acorde
+    chord_capo: int = 0  # una cejilla por obra: la de la hoja de acordes, la guitarra y el ukelele; 0, sin cejilla
     stage_slots: tuple[StageSlot, ...] = DEFAULT_STAGE_SLOTS
     split_sizes: tuple[int, int] = DEFAULT_SPLIT_SIZES
     tablature_instrument: str = ""  # ficha con la que lee la tablatura; vacío, la de la parte (o la guitarra)
@@ -381,12 +390,12 @@ def parse_view_document(document: dict) -> ViewSettings:
     staff_key = document.get("staff_key", defaults.staff_key)
     if not isinstance(staff_key, str) or (staff_key and find_key(staff_key) is None):
         raise ViewStateError("view-field-invalid", field="staff_key", value=repr(staff_key))
-    chord_source, chord_style, is_chord_simplified = _parse_chords(document, defaults)
     if "stage" in document:
         stage_slots, split_sizes, tablature_instrument, viewer_options = _parse_stage(document)
     else:
         stage_slots, split_sizes, tablature_instrument = legacy_stage_slots(panels), DEFAULT_SPLIT_SIZES, ""
         viewer_options = {}
+    chord_source, chord_style, is_chord_simplified, chord_capo = _parse_chords(document, defaults, viewer_options)
     stage = document.get("stage", {})
     multitrack = stage.get("multitrack", {}) if isinstance(stage, dict) else {}
     open_part_track = multitrack.get("open_part", "") if isinstance(multitrack, dict) else None
@@ -408,7 +417,7 @@ def parse_view_document(document: dict) -> ViewSettings:
                         is_fingering_visible=is_fingering_visible,
                         is_statistics_visible=is_statistics_visible, panels=panels, score_layout=score_layout,
                         staff_key=staff_key, chord_source=chord_source, chord_style=chord_style,
-                        is_chord_simplified=is_chord_simplified, stage_slots=stage_slots, split_sizes=split_sizes,
+                        is_chord_simplified=is_chord_simplified, chord_capo=chord_capo, stage_slots=stage_slots, split_sizes=split_sizes,
                         tablature_instrument=tablature_instrument, viewer_options=viewer_options,
                         open_part_track=open_part_track, is_mixer_open=is_mixer_open, mixer_height=mixer_height,
                         is_mixer_maximized=is_mixer_maximized)
@@ -429,7 +438,7 @@ def build_view_document(settings: ViewSettings) -> dict:
         "score_layout": settings.score_layout,
         "staff_key": settings.staff_key,
         "chords": {"source": settings.chord_source, "style": settings.chord_style,
-                   "simplified": settings.is_chord_simplified},
+                   "simplified": settings.is_chord_simplified, "capo": settings.chord_capo},
         "stage": {"slots": [{"viewer": slot.viewer, "part": slot.part} for slot in settings.stage_slots],
                   "split_sizes": list(settings.split_sizes),
                   "tablature_instrument": settings.tablature_instrument,

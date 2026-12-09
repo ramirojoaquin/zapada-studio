@@ -9,6 +9,7 @@ from PySide6.QtCore import QPointF, QRectF
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QPainter
 
 from zapada.chords.sheet import ChordOptions, SheetLine, SheetSection, chords_text, key_text
+from zapada.score.harmony import Key
 from zapada.structure.document import Section
 
 TITLE_SCALE = 1.5
@@ -16,6 +17,8 @@ SECTION_SCALE = 1.1
 CHORD_GAP_EM = 0.6
 LINE_GAP_EM = 0.55
 SECTION_GAP_EM = 1.3
+FOOTER_TEXT = "Zapada Studio"  # el pie de la hoja en PDF y texto
+FOOTER_SCALE = 0.8
 
 
 @dataclass(frozen=True)
@@ -47,13 +50,16 @@ class SheetLayout:
     """Las filas de la hoja para un ancho dado, con la fuente de la letra (`font`) y la de los acordes (`chord_font`)."""
 
     def __init__(self, sheet: Sequence[SheetSection], options: ChordOptions, name_of: Callable[[Section], str],
-                 title: str, capo_label: str, width: float, font: QFont) -> None:
+                 title: str, capo_label: str, width: float, font: QFont,
+                 key_name: Callable[[Key], str] = Key.label, footer: str = "") -> None:
         self.font = QFont(font)
         self.chord_font = QFont(font)
         self.chord_font.setBold(True)
         self.title_font = QFont(font)
         self.title_font.setPixelSize(round(font.pixelSize() * TITLE_SCALE))
         self.title_font.setBold(True)
+        self.footer_font = QFont(font)
+        self.footer_font.setPixelSize(round(font.pixelSize() * FOOTER_SCALE))
         self.section_font = QFont(font)
         self.section_font.setBold(True)
         self.width = width
@@ -62,7 +68,7 @@ class SheetLayout:
         self._chord_metrics = QFontMetricsF(self.chord_font)
         self._em = self._metrics.height()
         self._cursor = 0.0
-        self._build(sheet, options, name_of, title, capo_label)
+        self._build(sheet, options, name_of, title, capo_label, key_name, footer)
 
     @property
     def height(self) -> float:
@@ -74,8 +80,9 @@ class SheetLayout:
         self._cursor += height
 
     def _build(self, sheet: Sequence[SheetSection], options: ChordOptions, name_of: Callable[[Section], str],
-               title: str, capo_label: str) -> None:
-        heading = " · ".join(part for part in (title, key_text(options), capo_label if options.capo else "") if part)
+               title: str, capo_label: str, key_name: Callable[[Key], str], footer: str) -> None:
+        key = key_text(options, key_name)
+        heading = " · ".join(part for part in (title, key, capo_label if options.capo else "") if part)
         if heading:
             self._add("title", QFontMetricsF(self.title_font).height() + self._em * SECTION_GAP_EM, heading)
         for section_index, section in enumerate(sheet):
@@ -84,6 +91,8 @@ class SheetLayout:
             for line_index, line in enumerate(section.lines):
                 self._add_line(line, options, (section_index, line_index))
             self._cursor += self._em * SECTION_GAP_EM
+        if footer:
+            self._add("footer", QFontMetricsF(self.footer_font).height(), footer)
 
     def _add_line(self, line: SheetLine, options: ChordOptions, index: tuple[int, int]) -> None:
         if line.bars:
@@ -120,6 +129,10 @@ def paint_rows(painter: QPainter, layout: SheetLayout, palette: SheetPalette, le
             painter.setFont(layout.section_font)
             painter.setPen(palette.heading)
             painter.drawText(QPointF(left, y + row.height - QFontMetricsF(layout.section_font).descent() - 2), row.text)
+        elif row.kind == "footer":
+            painter.setFont(layout.footer_font)
+            painter.setPen(palette.muted)
+            painter.drawText(QPointF(left, y + QFontMetricsF(layout.footer_font).ascent()), row.text)
         elif row.kind == "chords":
             painter.setFont(layout.chord_font)
             painter.setPen(palette.chord)

@@ -116,13 +116,21 @@ class HarmonyMixin:
             dialog.position_provider = self.controller.current_time
             dialog.style_chosen.connect(lambda style, is_simplified: self.on_chord_options_chosen(
                 self.view_settings.chord_source, style, is_simplified))
+            dialog.capo_chosen.connect(self.strings.set_capo)
+            dialog.analyze_requested.connect(self.analyze_chords)
             self.chord_sheet_dialog = dialog
+        self.chord_sheet_dialog.show_capo(self.strings.capo)
         self.chord_sheet_dialog.show_style(self.view_settings.chord_style, self.view_settings.is_chord_simplified)
         self.chord_sheet_dialog.set_transpose(self.controller.transpose_semitones)
         self.refresh_chord_sheet()
         self.chord_sheet_dialog.show()
         self.chord_sheet_dialog.raise_()
         self.chord_sheet_dialog.activateWindow()
+
+    def sync_chord_sheet_capo(self) -> None:
+        """La cejilla de la obra cambió (en un visor de cuerdas o al sugerirla): la hoja abierta la toma."""
+        if self.chord_sheet_dialog is not None:
+            self.chord_sheet_dialog.show_capo(self.strings.capo)
 
     def refresh_chord_sheet(self) -> None:
         """Si la hoja está abierta, la rehace con los acordes, las secciones y la letra que hay en disco."""

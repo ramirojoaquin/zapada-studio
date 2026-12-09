@@ -12,7 +12,6 @@ from PySide6.QtCore import QMarginsF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QPageLayout, QPageSize, QPainter, QPaintEvent
 from PySide6.QtPrintSupport import QPrintDialog, QPrinter
 from PySide6.QtWidgets import (
-    QCheckBox,
     QDialog,
     QFileDialog,
     QHBoxLayout,
@@ -24,6 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from zapada.app.dialogs.chord_sheet_paint import (
+    FOOTER_TEXT,
     SheetLayout,
     SheetPalette,
     SheetRow,
@@ -33,10 +33,12 @@ from zapada.app.dialogs.chord_sheet_paint import (
 )
 from zapada.app.mixer.section_names import section_text
 from zapada.app.ui import theme
-from zapada.app.ui.controls import SegmentedControl, Stepper
-from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
+from zapada.app.ui.controls import ChipButton, SegmentedControl, Stepper
+from zapada.app.ui.live_text import Text, bind_call, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.viewers.score.key_names import key_display_name
 from zapada.app.viewers.voice.lyrics_timeline import LyricLine
+from zapada.app.work.panels import make_button
 from zapada.app.work.view_state import DEFAULT_CHORD_STYLE, MAX_CAPO_FRET
 from zapada.chords.document import ChordSegment
 from zapada.chords.sheet import ChordOptions, SheetSection, build_sheet, line_index_at, sheet_to_chordpro, sheet_to_text
@@ -102,9 +104,12 @@ class SheetCanvas(QWidget):
 
 class ChordSheetDialog(QDialog):
     """Ventana no modal con la hoja de la obra abierta. Emite `style_chosen(style, is_simplified)` cuando la persona
-    cambia cómo se escriben los acordes, para que el resto de la app los muestre igual."""
+    cambia cómo se escriben los acordes, para que el resto de la app los muestre igual, y `capo_chosen(fret)` cuando
+    cambia la cejilla de la obra. `analyze_requested` pide leer los acordes del audio desde el estado vacío."""
 
     style_chosen = Signal(str, bool)
+    capo_chosen = Signal(int)
+    analyze_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -135,6 +140,11 @@ class ChordSheetDialog(QDialog):
         self.empty_label = QLabel()
         self.empty_label.setObjectName("Caption")
         self.empty_label.setWordWrap(True)
+        self.analyze_button = make_button(lambda: translate("ChordSheet", "Read the chords from the audio"),
+                                          icon_name="ph.music-notes", variant="primary")
+        self.analyze_button.setObjectName("SheetAnalyze")
+        self.analyze_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.analyze_button.clicked.connect(self.analyze_requested)
         self.status_label = QLabel()
         self.status_label.setObjectName("Caption")
         self.status_label.setWordWrap(True)
@@ -144,7 +154,7 @@ class ChordSheetDialog(QDialog):
         bind_call(self.capo_stepper, lambda: self.capo_stepper.set_caption(translate("ChordSheet", "Capo")))
         self.capo_stepper.step_requested.connect(lambda step: self.set_capo(self.capo + step))
         enable_reset_on_right_click(self.capo_stepper, lambda: self.set_capo(0), lambda: translate("ChordSheet", "none"))
-        self.capo_stepper.set_value_text("-", True)
+        self.capo_stepper.set_value_text(translate("ChordSheet", "No capo"), True)
         self.style_control = SegmentedControl()
         self.style_control.setObjectName("SheetStyle")
         self.style_control.add_option("names", lambda: translate("ChordControls", "Names"),
@@ -157,18 +167,28 @@ class ChordSheetDialog(QDialog):
         self.style_control.selected.connect(self._on_style_selected)
         enable_reset_on_right_click(self.style_control, lambda: self.choose_style(DEFAULT_CHORD_STYLE),
                                     lambda: translate("ChordControls", "Names"))
-        self.simplified_check = QCheckBox()
+        self.simplified_check = ChipButton(lambda: translate("ChordControls", "Simplify"),
+                                           tooltip=lambda: translate("ChordControls", "Reduce each chord to its triad"),
+                                           is_checkable=True)
         self.simplified_check.setObjectName("SheetSimplified")
-        self.simplified_check.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        bind_text(self.simplified_check, lambda: translate("ChordControls", "Simple"))
-        bind_tooltip(self.simplified_check, lambda: translate("ChordControls", "Reduce each chord to its triad"))
         self.simplified_check.clicked.connect(self._on_simplified_clicked)
         enable_reset_on_right_click(self.simplified_check, lambda: self.set_simplified(False),
                                     lambda: translate("ChordControls", "off"))
-        self.pdf_button = self._button("SheetExportPdf", self.choose_pdf_file)
-        self.text_button = self._button("SheetExportText", self.choose_text_file)
-        self.chordpro_button = self._button("SheetExportChordPro", self.choose_chordpro_file)
-        self.print_button = self._button("SheetPrint", self.print_sheet)
+        self.pdf_button = self._button("SheetExportPdf", self.choose_pdf_file,
+                                       lambda: translate("ChordSheet", "Export PDF"),
+                                       lambda: translate("ChordSheet", "Write the sheet as a PDF"), "ph.file-pdf")
+        self.text_button = self._button("SheetExportText", self.choose_text_file,
+                                        lambda: translate("ChordSheet", "Export text"),
+                                        lambda: translate("ChordSheet",
+                                                          "Write the sheet as plain text, chords over the lyrics"),
+                                        "ph.file-text")
+        self.chordpro_button = self._button("SheetExportChordPro", self.choose_chordpro_file,
+                                            lambda: translate("ChordSheet", "Export ChordPro"),
+                                            lambda: translate("ChordSheet", "Write the sheet as a ChordPro file"),
+                                            "ph.export")
+        self.print_button = self._button("SheetPrint", self.print_sheet,
+                                       lambda: translate("ChordSheet", "Print"),
+                                       lambda: translate("ChordSheet", "Print the sheet"), "ph.printer")
         self.canvas = SheetCanvas()
         self.canvas.make_layout = self._make_layout
         self.scroll = QScrollArea()
@@ -192,34 +212,22 @@ class ChordSheetDialog(QDialog):
         layout.addWidget(self.title_label)
         layout.addLayout(options)
         layout.addWidget(self.empty_label)
+        layout.addWidget(self.analyze_button, 0, Qt.AlignmentFlag.AlignLeft)
         layout.addWidget(self.scroll, 1)
         layout.addWidget(self.status_label)
         layout.addLayout(exports)
 
-    def _button(self, name: str, handler: Callable[[], None]) -> QPushButton:
-        button = QPushButton()
+    def _button(self, name: str, handler: Callable[[], None], text: Text, tooltip: Text,
+                icon_name: str) -> QPushButton:
+        button = make_button(text, tooltip, icon_name, "ghost")
         button.setObjectName(name)
-        button.setProperty("variant", "ghost")
         button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        button.setCursor(Qt.CursorShape.PointingHandCursor)
         button.clicked.connect(lambda _checked=False: handler())
         return button
 
     def _apply_texts(self) -> None:
         self.setWindowTitle(translate("ChordSheet", "Chord sheet"))
-        labels = (
-            (self.pdf_button, translate("ChordSheet", "Export PDF"), translate("ChordSheet", "Write the sheet as a PDF")),
-            (self.text_button, translate("ChordSheet", "Export text"),
-             translate("ChordSheet", "Write the sheet as plain text, chords over the lyrics")),
-            (self.chordpro_button, translate("ChordSheet", "Export ChordPro"),
-             translate("ChordSheet", "Write the sheet as a ChordPro file")),
-            (self.print_button, translate("ChordSheet", "Print"), translate("ChordSheet", "Print the sheet")),
-        )
-        for button, text, tooltip in labels:
-            button.setText(text)
-            button.setToolTip(tooltip)
-        self.empty_label.setText(translate("ChordSheet", "There are no chords yet: read them from the audio in the "
-                                                          "Notes view."))
+        self.empty_label.setText(translate("ChordSheet", "There are no chords yet."))
         self._refresh_header()
 
     # Contenido ---------------------------------------------------------------------------------------------------
@@ -241,8 +249,15 @@ class ChordSheetDialog(QDialog):
         self.canvas.refresh()
 
     def set_capo(self, fret: int) -> None:
+        """La persona elige la cejilla: se escribe en la hoja y se avisa para guardarla con la obra."""
+        self.show_capo(fret)
+        self.capo_chosen.emit(self.capo)
+
+    def show_capo(self, fret: int) -> None:
+        """Toma la cejilla de la obra sin avisar de vuelta."""
         self.capo = max(0, min(MAX_CAPO_FRET, fret))
-        self.capo_stepper.set_value_text(str(self.capo) if self.capo else "-", self.capo == 0)
+        self.capo_stepper.set_value_text(str(self.capo) if self.capo else translate("ChordSheet", "No capo"),
+                                         self.capo == 0)
         self.canvas.refresh()
 
     def show_style(self, style: str, is_simplified: bool) -> None:
@@ -276,12 +291,13 @@ class ChordSheetDialog(QDialog):
                                      .format(semitones=f"{self.semitones:+d}") if self.semitones else "")
         has_content = bool(self.sheet)
         self.empty_label.setVisible(not has_content)
+        self.analyze_button.setVisible(not has_content)
         for button in (self.pdf_button, self.text_button, self.chordpro_button, self.print_button):
             button.setEnabled(has_content)
 
-    def _make_layout(self, width: float, font_size: int = SHEET_FONT_SIZE) -> SheetLayout:
+    def _make_layout(self, width: float, font_size: int = SHEET_FONT_SIZE, footer: str = "") -> SheetLayout:
         return SheetLayout(self.sheet, self.chord_options(), section_text, self.source.title, self._capo_label(),
-                           width, theme.ui_font(font_size))
+                           width, theme.ui_font(font_size), key_display_name, footer)
 
     def _capo_label(self) -> str:
         return translate("ChordSheet", "Capo {fret}").format(fret=self.capo)
@@ -312,7 +328,8 @@ class ChordSheetDialog(QDialog):
 
     # Escribir y imprimir -----------------------------------------------------------------------------------------
     def text_of_sheet(self) -> str:
-        return sheet_to_text(self.sheet, self.chord_options(), section_text, self.source.title, self._capo_label())
+        return sheet_to_text(self.sheet, self.chord_options(), section_text, self.source.title, self._capo_label(),
+                             key_display_name, FOOTER_TEXT)
 
     def chordpro_of_sheet(self) -> str:
         return sheet_to_chordpro(self.sheet, self.chord_options(), section_text, self.source.title)
@@ -338,7 +355,7 @@ class ChordSheetDialog(QDialog):
         painter = QPainter(printer)
         try:
             page = printer.pageRect(QPrinter.Unit.DevicePixel)
-            sheet_layout = self._make_layout(page.width(), PRINT_FONT_SIZE)
+            sheet_layout = self._make_layout(page.width(), PRINT_FONT_SIZE, FOOTER_TEXT)
             for number, (start, end) in enumerate(page_breaks(sheet_layout, page.height())):
                 if number:
                     printer.newPage()
