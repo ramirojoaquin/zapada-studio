@@ -79,6 +79,11 @@ class WorkPaths:
         return self.transcription_dir / "markers.json"
 
     @property
+    def annotations_file(self) -> Path:
+        """Anotaciones de texto ancladas a un instante o un tramo (docs/formats.md, "annotations.json")."""
+        return self.transcription_dir / "annotations.json"
+
+    @property
     def audio_file(self) -> Path:
         return self.transcription_dir / "audio.wav"
 

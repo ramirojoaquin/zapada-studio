@@ -1,0 +1,38 @@
+"""MIDI de todas las partes de una obra (COMP-20), leído de vuelta con mido y con music21."""
+import mido
+import pytest
+from sample_work import make_sample_work
+
+from zapada.works.midi_export import ExportError, export_work_midi
+from zapada.works.work import WorkPaths
+
+
+def test_the_midi_has_one_track_per_part_with_notes_and_the_markers(tmp_path):
+    paths = make_sample_work(tmp_path / "work")
+    destination = tmp_path / "out" / "obra.mid"
+    assert export_work_midi(paths.root, destination) == 2
+    midi = mido.MidiFile(str(destination))
+    assert midi.type == 1 and len(midi.tracks) == 3
+    names = [next(message.name for message in track if message.type == "track_name") for track in midi.tracks[1:]]
+    assert names == ["drums", "bass"]
+    markers = [message.text for message in midi.tracks[0] if message.type == "marker"]
+    assert markers == ["Intro", "Estribillo"]
+    drums, bass = midi.tracks[1], midi.tracks[2]
+    assert [message.note for message in bass if message.type == "note_on"] == [40, 43]
+    assert {message.channel for message in drums if message.type == "note_on"} == {9}
+
+
+def test_the_midi_opens_in_music21_with_one_part_per_track(tmp_path):
+    from music21 import converter
+    paths = make_sample_work(tmp_path / "work")
+    export_work_midi(paths.root, tmp_path / "obra.mid")
+    score = converter.parse(str(tmp_path / "obra.mid"))
+    assert len(score.parts) == 2
+
+
+def test_a_work_without_notes_is_a_coded_error(tmp_path):
+    paths = WorkPaths(tmp_path)
+    paths.midi_dir.mkdir(parents=True)
+    with pytest.raises(ExportError) as error:
+        export_work_midi(tmp_path, tmp_path / "obra.mid")
+    assert error.value.info.code == "export-no-notes"
