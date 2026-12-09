@@ -420,6 +420,7 @@ class WorkActionsPanel(QWidget):
     convert_requested = Signal()
     separate_requested = Signal()
     export_video_requested = Signal()
+    export_audio_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -473,8 +474,16 @@ class WorkActionsPanel(QWidget):
             lambda: self.tr("Makes an MP4 video with the viewers and the current mix, speed and transposition, "
                             "for example a karaoke without your instrument"), "ph.film-strip")
         layout.addWidget(self.export_video_button)
+        layout.addSpacing(theme.SPACE_2)
+        layout.addWidget(make_caption(lambda: self.tr("AUDIO"), "SectionTitle"))
+        self.export_audio_button = make_button(
+            lambda: self.tr("Export audio..."),
+            lambda: self.tr("Saves the current mix and/or separated tracks as WAV, FLAC or MP3 files, with the "
+                            "current speed and transposition"), "ph.speaker-high")
+        layout.addWidget(self.export_audio_button)
         layout.addStretch(1)
         self.export_video_button.clicked.connect(self.export_video_requested)
+        self.export_audio_button.clicked.connect(self.export_audio_requested)
         self.pipeline_button.clicked.connect(self.run_pipeline_requested)
         self.import_button.clicked.connect(self.import_score_requested)
         self.tempo_button.clicked.connect(self.tempo_requested)

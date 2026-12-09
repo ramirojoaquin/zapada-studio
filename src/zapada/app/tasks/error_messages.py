@@ -127,6 +127,10 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "export-encoder-failed": lambda: translate("Errors", "The video encoder ({encoder}) failed"),
     "export-render-failed": lambda: translate("Errors", "Drawing the video frames failed"),
     "export-write-failed": lambda: translate("Errors", "Could not save the video in {path}"),
+    "audio-export-nothing": lambda: translate("Errors", "Choose the mix or at least one track to export"),
+    "audio-export-track-missing": lambda: translate("Errors", "This work has no track {track}"),
+    "audio-export-format-unsupported": lambda: translate("Errors", "The audio format {format} is not supported"),
+    "audio-export-write-failed": lambda: translate("Errors", "Could not save the audio in {path}"),
     "curation-unreadable": lambda: translate(
         "Errors", "Could not read the instruments found in Other ({path}): showing the separated tracks only"),
     "tempo-out-of-range": lambda: translate("Errors", "The tempo must be between {minimum} and {maximum} beats per minute"),

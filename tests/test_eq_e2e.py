@@ -6,16 +6,7 @@ import pytest
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from test_mix_ui_e2e import click, right_click
-from test_mixer_e2e import (  # noqa: F401
-    band_work,
-    double_click,
-    open_band_work,
-    open_mixer,
-    process_pool,
-    state,
-    strip,
-    window,
-)
+from test_mixer_e2e import band_work, double_click, open_band_work, open_mixer, process_pool, state, strip, window  # noqa: F401
 
 from zapada.audio.equalizer import DEFAULT_MID_HZ, FLAT_EQ
 
