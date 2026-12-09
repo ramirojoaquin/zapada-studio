@@ -399,6 +399,8 @@ class MixerDock(QFrame):
         self.strip_row.setContentsMargins(0, 0, 0, 0)
         self.strip_row.setSpacing(1)
         self.click_strip = ClickStrip()
+        # El título de la columna ya dice "Metrónomo": repetirlo en la tira dejaba sin lugar a M y al volumen.
+        self.click_strip.title_label.hide()
         self.takes_strip = TakesStrip()
         self.click_column = ToolColumn(CLICK_COLUMN_WIDTH, lambda: translate("Mixer", "Metronome"), self.click_strip)
         self.takes_column = ToolColumn(TAKES_COLUMN_WIDTH, "", self.takes_strip)

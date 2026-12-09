@@ -562,7 +562,7 @@ def test_the_source_combos_show_the_open_part_in_the_piano_viewer_and_recover_th
     view = window.work_view
     click(header(window, "piano").open_button)
     assert view.stage.shown_viewers() == ("piano",)
-    chosen = view.source_combo.currentText()
+    chosen = view.source_combo.currentData()
     assert chosen and view.source_combo.isEnabled()
     view.stage_slots.set_slots([StageSlot("piano", "guitar")])
     qtbot.waitUntil(lambda: view.source_combo.currentText() == "Guitar", timeout=3000)
@@ -570,7 +570,7 @@ def test_the_source_combos_show_the_open_part_in_the_piano_viewer_and_recover_th
     assert not view.source_combo.isEnabled() and not view.compare_check.isEnabled()
     assert view.chosen_source() == chosen
     view.stage_slots.set_slots([StageSlot("piano", "piano")])
-    qtbot.waitUntil(lambda: view.source_combo.currentText() == chosen, timeout=3000)
+    qtbot.waitUntil(lambda: view.source_combo.currentData() == chosen, timeout=3000)
     assert view.source_combo.isEnabled() and view.source_combo.count() == len(view.available_sources)
 
 

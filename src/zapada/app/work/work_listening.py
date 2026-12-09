@@ -7,6 +7,7 @@ from pathlib import Path
 
 from zapada.app.player.listening import ListeningMode, listening_label
 from zapada.app.tasks.error_messages import error_text
+from zapada.app.ui.data_names import note_source_name
 from zapada.app.ui.live_text import translate
 from zapada.errors import ErrorInfo
 
@@ -43,7 +44,7 @@ class ListeningMixin:
         if self.live_piano.is_ready():
             self.audio_panel.set_status(
                 lambda: translate("WorkView", "Playing the notes of \"{source}\" with the live piano.").format(
-                    source=source))
+                    source=note_source_name(source)))
             self._apply_pending_mode()
             return
         if self._rendered_source == source and self.controller.transcription_path is not None:
@@ -52,7 +53,8 @@ class ListeningMixin:
         if self.renderer.is_busy():
             return
         self.audio_panel.set_status(
-            lambda: translate("WorkView", "Rendering the MIDI of \"{source}\" with FluidSynth...").format(source=source))
+            lambda: translate("WorkView", "Rendering the MIDI of \"{source}\" with FluidSynth...").format(
+                source=note_source_name(source)))
         self.renderer.render(self.paths, source)
 
     def _on_rendered(self, source: str, wav: str) -> None:
@@ -60,8 +62,8 @@ class ListeningMixin:
         self._rendered_source = source
         self.audio_panel.set_status(
             lambda: translate("WorkView", "MIDI of \"{source}\" ready ({file}, in the work cache).").format(
-                source=source, file=Path(wav).name))
-        if self.source_combo.currentText() != source:
+                source=note_source_name(source), file=Path(wav).name))
+        if self.source_combo.currentData() != source:
             self._start_render()
             return
         self._apply_pending_mode()

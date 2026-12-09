@@ -11,6 +11,7 @@ import numpy as np
 from zapada.app.player.listening import ListeningMode
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
+from zapada.app.ui.data_names import note_source_name
 from zapada.app.ui.live_text import Text, translate
 from zapada.app.ui.track_visuals import source_color
 from zapada.app.viewers.piano.keyboard import HandNoteIndex
@@ -108,27 +109,23 @@ class NoteSourcesMixin:
         self.available_sources = library.list_available_sources(self.paths)
         default = library.pick_default_source(self.available_sources, self.settings.default_source)
         saved = self._saved_source_choice
-        current = (saved[0] if saved else self.source_combo.currentText()) or default
-        compare = saved[1] if saved else self.compare_combo.currentText()
-        for combo in (self.source_combo, self.compare_combo):
-            combo.blockSignals(True)
-            combo.clear()
-            combo.addItems(list(self.available_sources))
-            combo.blockSignals(False)
+        current = (saved[0] if saved else self.source_combo.currentData()) or default
+        compare = saved[1] if saved else self.compare_combo.currentData()
+        self._fill_source_combos()
         if current in self.available_sources:
-            self.source_combo.setCurrentText(current)
+            self._select_source(self.source_combo, current)
         elif self.available_sources:
-            self.source_combo.setCurrentText(default)
-        others = [name for name in self.available_sources if name != self.source_combo.currentText()]
-        if compare in self.available_sources and compare != self.source_combo.currentText():
-            self.compare_combo.setCurrentText(compare)
+            self._select_source(self.source_combo, default)
+        others = [name for name in self.available_sources if name != self.source_combo.currentData()]
+        if compare in self.available_sources and compare != self.source_combo.currentData():
+            self._select_source(self.compare_combo, compare)
         elif others:
-            self.compare_combo.setCurrentText(others[0])
+            self._select_source(self.compare_combo, others[0])
         self.compare_check.setEnabled(len(self.available_sources) > 1)
         if len(self.available_sources) < 2:
             self.compare_check.setChecked(False)
         if saved:
-            self._saved_source_choice = (self.source_combo.currentText(), self.compare_combo.currentText())
+            self._saved_source_choice = (self.source_combo.currentData(), self.compare_combo.currentData())
             self._show_part_in_source_combos(self.stage_slots.part_of(PIANO_VIEWER))
         tiles = SpectrogramTiles.load(self.paths.analysis_dir)
         self.roll.set_spectrogram(tiles)
@@ -173,10 +170,10 @@ class NoteSourcesMixin:
 
     def chosen_source(self) -> str:
         """La fuente de notas elegida en Fuente, aunque el combo muestre el nombre de la parte abierta."""
-        return self._saved_source_choice[0] if self._saved_source_choice else self.source_combo.currentText()
+        return self._saved_source_choice[0] if self._saved_source_choice else self.source_combo.currentData()
 
     def chosen_compare(self) -> str:
-        return self._saved_source_choice[1] if self._saved_source_choice else self.compare_combo.currentText()
+        return self._saved_source_choice[1] if self._saved_source_choice else self.compare_combo.currentData()
 
     def _sync_source_combos(self) -> None:
         """Con una parte que no es la de piano en el visor de piano, el rollo dibuja las notas de esa parte: Fuente
@@ -187,20 +184,31 @@ class NoteSourcesMixin:
                 return
             source, compare = self._saved_source_choice
             self._saved_source_choice = None
-            for combo in (self.source_combo, self.compare_combo):
-                combo.blockSignals(True)
-                combo.clear()
-                combo.addItems(list(self.available_sources))
-                combo.blockSignals(False)
-            self.source_combo.setCurrentText(source)
-            self.compare_combo.setCurrentText(compare)
+            self._fill_source_combos()
+            self._select_source(self.source_combo, source)
+            self._select_source(self.compare_combo, compare)
             self.compare_check.setEnabled(len(self.available_sources) > 1)
             self.compare_combo.setEnabled(self.compare_check.isChecked())
             self.source_combo.setEnabled(True)
             return
         if self._saved_source_choice is None:
-            self._saved_source_choice = (self.source_combo.currentText(), self.compare_combo.currentText())
+            self._saved_source_choice = (self.source_combo.currentData(), self.compare_combo.currentData())
         self._show_part_in_source_combos(part)
+
+    def _fill_source_combos(self) -> None:
+        """Las fuentes con su nombre en el idioma vigente; el identificador queda como dato de cada opción."""
+        for combo in (self.source_combo, self.compare_combo):
+            combo.blockSignals(True)
+            combo.clear()
+            for source in self.available_sources:
+                combo.addItem(note_source_name(source), source)
+            combo.blockSignals(False)
+
+    @staticmethod
+    def _select_source(combo, source: str) -> None:
+        position = combo.findData(source)
+        if position >= 0:
+            combo.setCurrentIndex(position)
 
     def _show_part_in_source_combos(self, part: Part) -> None:
         for combo in (self.source_combo, self.compare_combo):
@@ -240,16 +248,16 @@ class NoteSourcesMixin:
         statistics = []
         piano_part = self.stage_slots.part_of(PIANO_VIEWER)
         if is_main_part(piano_part):
-            shown = [(name, source_color(name, is_second=position == 1))
+            shown = [(name, note_source_name(name), source_color(name, is_second=position == 1))
                      for position, name in enumerate(self._shown_sources())]
         else:
-            shown = [(piano_part.notes_source, part_color(piano_part))]
-        for name, color in shown:
+            shown = [(piano_part.notes_source, part_name(piano_part), part_color(piano_part))]
+        for name, display_name, color in shown:
             loaded = self._note_cache.get(name)
             if loaded is None:
                 continue
             index = loaded.index
-            statistics.append(compute_statistics(name, color, index.starts, index.ends, index.pitches, index.hands,
+            statistics.append(compute_statistics(display_name, color, index.starts, index.ends, index.pitches, index.hands,
                                                  self.controller.transpose_semitones))
         if statistics:
             self.statistics_bar.set_statistics(statistics)
@@ -294,7 +302,7 @@ class NoteSourcesMixin:
             if not indexes:
                 first_name = name
             indexes.append(loaded.index)
-            layers.append(RollLayer(name, loaded.index, source_color(name, is_second=position == 1),
+            layers.append(RollLayer(note_source_name(name), loaded.index, source_color(name, is_second=position == 1),
                                     is_hand_colored=position == 0))
         first = indexes[0] if indexes else None
         second = indexes[1] if len(indexes) > 1 else None
@@ -501,7 +509,8 @@ class NoteSourcesMixin:
         sources = list(self.available_sources)
         if len(sources) < 2 or self._saved_source_choice is not None:
             return
-        position = sources.index(self.source_combo.currentText()) if self.source_combo.currentText() in sources else -1
-        self.source_combo.setCurrentText(sources[(position + 1) % len(sources)])
+        current = self.source_combo.currentData()
+        position = sources.index(current) if current in sources else -1
+        self._select_source(self.source_combo, sources[(position + 1) % len(sources)])
         self._on_source_choice_changed()
         self.message_posted.emit(translate("WorkView", "Notes: {source}").format(source=self.source_combo.currentText()))

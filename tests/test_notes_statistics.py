@@ -69,7 +69,7 @@ def view(qtbot, tmp_path):
 
 def choose(combo, name: str) -> None:
     """Elige una fuente como lo hace el usuario (la señal activated)."""
-    combo.setCurrentText(name)
+    combo.setCurrentIndex(combo.findData(name))
     combo.activated.emit(combo.currentIndex())
 
 
@@ -78,7 +78,7 @@ def open_audio(qtbot, view, tmp_path) -> Path:
     view.open_work(root)
     qtbot.waitUntil(lambda: not view.sources_task.is_running and bool(view.roll.layers), timeout=15000)
     choose(view.source_combo, "audio")
-    qtbot.waitUntil(lambda: texts(view.statistics_bar)["source"] == "audio" and not view.statistics_bar.shows_message(),
+    qtbot.waitUntil(lambda: texts(view.statistics_bar)["source"] == "Audio" and not view.statistics_bar.shows_message(),
                     timeout=15000)
     return root
 
@@ -108,7 +108,7 @@ def test_la_barra_muestra_cuentas_manos_rango_y_duracion(qtbot, view, tmp_path):
     open_audio(qtbot, view, tmp_path)
     bar = view.statistics_bar
     assert not bar.shows_message()
-    assert texts(bar) == {"source": "audio", "total": "6 notes", "left": "Left 2", "right": "Right 4",
+    assert texts(bar) == {"source": "Audio", "total": "6 notes", "left": "Left 2", "right": "Right 4",
                           "range": "A1 to C7", "duration": "1:05"}
     assert not bar.primary.unassigned.isVisibleTo(bar)
 
@@ -124,7 +124,7 @@ def test_una_sola_nota_usa_el_singular(qtbot):
 def test_la_barra_se_actualiza_al_cambiar_de_fuente_y_al_comparar(qtbot, view, tmp_path):
     open_audio(qtbot, view, tmp_path)
     choose(view.source_combo, "omr")
-    qtbot.waitUntil(lambda: texts(view.statistics_bar)["source"] == "omr", timeout=15000)
+    qtbot.waitUntil(lambda: texts(view.statistics_bar)["source"] == "Score (OMR)", timeout=15000)
     assert texts(view.statistics_bar)["total"] == "2 notes"
     assert texts(view.statistics_bar)["range"] == "A1 to A2"
     view.compare_check.setChecked(True)
@@ -132,7 +132,7 @@ def test_la_barra_se_actualiza_al_cambiar_de_fuente_y_al_comparar(qtbot, view, t
     bar = view.statistics_bar
     qtbot.waitUntil(lambda: bar.secondary.isVisibleTo(bar) and bar.secondary.total.label.text() == "6 notes",
                     timeout=15000)
-    assert bar.secondary.source.label.text() == "audio"
+    assert bar.secondary.source.label.text() == "Audio"
     view.compare_check.setChecked(False)
     qtbot.waitUntil(lambda: not bar.secondary.isVisibleTo(bar), timeout=15000)
 
@@ -215,3 +215,25 @@ def test_los_spin_boxes_tienen_las_mismas_reglas_entre_si(qtbot):
 def test_las_flechas_de_los_spin_boxes_existen_en_disco(qtbot):
     paths = [path for path in re.findall(r"url\(([^)]+)\)", theme.build_style_sheet()) if "/spin-arrows/" in path]
     assert len(paths) == 2 and all(Path(path).is_file() for path in paths)
+
+
+def test_note_source_name_nunca_muestra_el_identificador_crudo():
+    from zapada.app.ui.data_names import note_source_name
+
+    install_language("es")
+    try:
+        assert note_source_name("piano-stem") != "piano-stem"
+        assert note_source_name("audio") != "audio"
+        assert note_source_name("omr") != "omr"
+    finally:
+        install_language("en")
+    assert note_source_name("piano-stem") == "Separated piano"
+
+
+def test_los_combos_de_fuente_muestran_nombres_y_guardan_el_identificador(qtbot, view, tmp_path):
+    open_audio(qtbot, view, tmp_path)
+    names = [view.source_combo.itemText(index) for index in range(view.source_combo.count())]
+    ids = [view.source_combo.itemData(index) for index in range(view.source_combo.count())]
+    assert ids == ["audio", "omr"]
+    assert names == ["Audio", "Score (OMR)"]
+    assert all(source not in names for source in ids if source != "audio")

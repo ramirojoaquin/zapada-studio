@@ -218,7 +218,7 @@ def view(qtbot, tmp_path):
 def open_work(qtbot, view, root: Path) -> None:
     view.open_work(root)
     qtbot.waitUntil(lambda: not view.sources_task.is_running and bool(view.roll.layers), timeout=15000)
-    view.source_combo.setCurrentText("audio")
+    view.source_combo.setCurrentIndex(view.source_combo.findData("audio"))
     view.source_combo.activated.emit(view.source_combo.currentIndex())
     qtbot.waitUntil(lambda: view.hand_editor.index is not None and len(view.hand_editor.index) == 3, timeout=15000)
     view.controller.clock.jump(2.0)

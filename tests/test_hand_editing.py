@@ -66,7 +66,7 @@ def view(qtbot, tmp_path):
 
 
 def choose_audio(qtbot, view) -> None:
-    view.source_combo.setCurrentText("audio")
+    view.source_combo.setCurrentIndex(view.source_combo.findData("audio"))
     view.source_combo.activated.emit(view.source_combo.currentIndex())
     qtbot.waitUntil(lambda: view.hand_editor.index is not None and len(view.hand_editor.index) == 3, timeout=15000)
 

@@ -116,12 +116,14 @@ class WorkNotes:
 
     def roll_layers(self, part: Part) -> list:
         """Las capas del rollo: las fuentes de la obra pintadas por manos (la parte principal) o la pista en su color."""
+        from zapada.app.ui.data_names import note_source_name
         from zapada.app.ui.track_visuals import source_color
         from zapada.app.viewers.piano.piano_roll import RollLayer
         from zapada.app.viewers.viewer_menus import part_color, part_name
 
         if is_main_part(part):
-            return [RollLayer(name, index, source_color(name, is_second=position == 1), is_hand_colored=position == 0)
+            return [RollLayer(note_source_name(name), index, source_color(name, is_second=position == 1),
+                              is_hand_colored=position == 0)
                     for position, (name, _data, index) in enumerate(self.main_sources())]
         index = self.part_index(part)
         return [] if index is None else [RollLayer(part_name(part), index, part_color(part),

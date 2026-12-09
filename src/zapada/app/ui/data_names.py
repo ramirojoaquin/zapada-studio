@@ -219,6 +219,23 @@ def track_name(track: str) -> str:
     return track.replace("_", " ").capitalize()
 
 
+NOTE_SOURCE_NAMES = {
+    "piano-stem": QT_TRANSLATE_NOOP("DataNames", "Separated piano"),
+    "audio": QT_TRANSLATE_NOOP("DataNames", "Audio"),
+    "notation": QT_TRANSLATE_NOOP("DataNames", "Score (notation)"),
+    "omr": QT_TRANSLATE_NOOP("DataNames", "Score (OMR)"),
+    "midi": QT_TRANSLATE_NOOP("DataNames", "MIDI file"),
+}
+
+
+def note_source_name(source: str) -> str:
+    """El nombre de una fuente de notas (piano separado, audio, partitura, MIDI) en el idioma vigente; una pista
+    separada usa el nombre de `track_name`. Nunca el identificador crudo."""
+    if source in NOTE_SOURCE_NAMES:
+        return _translate(NOTE_SOURCE_NAMES[source])
+    return track_name(source)
+
+
 def tuning_name(stored_name: str) -> str:
     source = TUNING_NAMES.get(stored_name)
     return _translate(source) if source else stored_name

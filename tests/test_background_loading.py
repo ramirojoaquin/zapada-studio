@@ -71,9 +71,9 @@ def test_una_fuente_rota_se_avisa_al_usuario(qtbot, view, tmp_path):
     with qtbot.waitSignal(view.message_posted, timeout=15000,
                           check_params_cb=lambda text: "Could not read the notes of omr" in text):
         view.compare_check.setChecked(True)
-        view.compare_combo.setCurrentText("omr")
+        view.compare_combo.setCurrentIndex(view.compare_combo.findData("omr"))
     qtbot.waitUntil(lambda: not view.sources_task.is_running, timeout=15000)
-    assert [layer.name for layer in view.roll.layers] == ["audio"]
+    assert [layer.name for layer in view.roll.layers] == ["Audio"]
     view.compare_check.setChecked(False)
     view.compare_check.setChecked(True)
     qtbot.wait(100)
@@ -159,7 +159,7 @@ def test_las_notas_de_video_y_fusionadas_de_obras_viejas_se_ignoran(qtbot, view,
     view.open_work(work)
     wait_for_notes(qtbot, view)
     assert library.list_available_sources(WorkPaths(work)) == ("audio",)
-    assert [view.source_combo.itemText(index) for index in range(view.source_combo.count())] == ["audio"]
-    assert [layer.name for layer in view.roll.layers] == ["audio"]
+    assert [view.source_combo.itemData(index) for index in range(view.source_combo.count())] == ["audio"]
+    assert [layer.name for layer in view.roll.layers] == ["Audio"]
     assert [len(layer.index) for layer in view.roll.layers] == [4]
     assert (midi / "video.notes.json").is_file() and (midi / "fused.notes.json").is_file()
