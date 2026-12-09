@@ -160,19 +160,29 @@ def right_click(widget: QWidget) -> None:
                                                      widget.mapToGlobal(center)))
 
 
+def choose_source(qtbot, section, name: str) -> None:
+    """Abre el menú "Otra fuente" con un clic y elige su acción con otro."""
+    click(section.more_button)
+    qtbot.waitUntil(section.menu.isVisible)
+    action = getattr(section, f"{name}_action")
+    assert action.isEnabled(), name
+    QTest.mouseClick(section.menu, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+                     section.menu.actionGeometry(action).center())
+
+
 def test_el_panel_dice_la_fuente_y_si_se_corrigio(qtbot, opened):
     view, _paths, _enqueued = opened()
     section = view.actions_panel.lyrics_source
     assert section.isVisible()
     assert section.status.text() == "Current lyrics: Whisper (transcribed from the voice)"
-    assert section.edit_button.isEnabled() and not section.whisper_button.isEnabled()
+    assert section.edit_button.isEnabled() and not section.whisper_action.isEnabled()
     assert not section.credit.isVisible()
 
 
 def test_buscar_en_lrclib_elige_un_resultado_y_encola_la_alineacion(qtbot, opened, lrclib_server):
     view, paths, enqueued = opened()
     section = view.actions_panel.lyrics_source
-    click(section.search_button)
+    choose_source(qtbot, section, "search")
     dialog = view.search_dialog
     assert dialog.isVisible() and dialog.title_edit.text() == "Prueba"
     assert lrclib_server == [], "nada sale a la red hasta que se aprieta Buscar"
@@ -196,7 +206,7 @@ def test_buscar_en_lrclib_elige_un_resultado_y_encola_la_alineacion(qtbot, opene
 
 def test_cancelar_la_busqueda_no_encola_nada(qtbot, opened, lrclib_server):
     view, _paths, enqueued = opened()
-    click(view.actions_panel.lyrics_source.search_button)
+    choose_source(qtbot, view.actions_panel.lyrics_source, "search")
     dialog = view.search_dialog
     assert not dialog.use_button.isEnabled()
     dialog.buttons.button(dialog.buttons.StandardButton.Cancel).click()
@@ -206,7 +216,7 @@ def test_cancelar_la_busqueda_no_encola_nada(qtbot, opened, lrclib_server):
 
 def test_pegar_un_texto_lo_encola_como_texto_pegado(qtbot, opened):
     view, paths, enqueued = opened()
-    click(view.actions_panel.lyrics_source.paste_button)
+    choose_source(qtbot, view.actions_panel.lyrics_source, "paste")
     dialog = view.paste_dialog
     assert not dialog.use_button.isEnabled()
     QTest.keyClicks(dialog.editor, "uno dos")
@@ -225,7 +235,7 @@ def test_abrir_un_lrc_lo_encola_con_sus_tiempos(qtbot, opened, tmp_path, monkeyp
     lrc.write_text("[00:01.00]hola\n[00:02.00]mundo\n", encoding="utf-8")
     monkeypatch.setattr("zapada.app.work.work_lyrics.QFileDialog.getOpenFileName",
                         lambda *_arguments: (str(lrc), ""))
-    click(view.actions_panel.lyrics_source.file_button)
+    choose_source(qtbot, view.actions_panel.lyrics_source, "file")
     assert enqueued.calls == [("lyrics", ("--provided",))]
     provided = read_provided(paths.lyrics_file.parent / "provided.json")
     assert provided.source == SOURCE_LRC and provided.lines[1].start == 2.0
@@ -237,7 +247,7 @@ def test_un_archivo_sin_letra_avisa_y_no_encola(qtbot, opened, tmp_path, monkeyp
     empty.write_text("\n\n", encoding="utf-8")
     monkeypatch.setattr("zapada.app.work.work_lyrics.QFileDialog.getOpenFileName", lambda *_arguments: (str(empty), ""))
     with qtbot.waitSignal(view.message_posted, timeout=3000) as message:
-        click(view.actions_panel.lyrics_source.file_button)
+        choose_source(qtbot, view.actions_panel.lyrics_source, "file")
     assert message.args[0].startswith("Lyrics: ") and enqueued.calls == []
 
 
@@ -247,7 +257,7 @@ def test_sin_idioma_conocido_lo_pregunta_y_si_se_cancela_no_encola(qtbot, opened
     view.refresh_lyrics_source()
     asked: list[str] = []
     monkeypatch.setattr(QInputDialog, "getItem", lambda *arguments, **_keywords: (asked.append(arguments[1]), ("", False))[1])
-    click(view.actions_panel.lyrics_source.paste_button)
+    choose_source(qtbot, view.actions_panel.lyrics_source, "paste")
     QTest.keyClicks(view.paste_dialog.editor, "uno")
     click(view.paste_dialog.use_button)
     qtbot.waitUntil(lambda: view.paste_dialog is None)
@@ -257,8 +267,8 @@ def test_sin_idioma_conocido_lo_pregunta_y_si_se_cancela_no_encola(qtbot, opened
 def test_volver_a_whisper_encola_la_letra_sin_argumentos(qtbot, opened):
     view, _paths, enqueued = opened(is_edited=True)
     section = view.actions_panel.lyrics_source
-    assert "Corrected by hand" in section.status.text() and section.whisper_button.isEnabled()
-    click(section.whisper_button)
+    assert "Corrected by hand" in section.status.text() and section.whisper_action.isEnabled()
+    choose_source(qtbot, section, "whisper")
     assert enqueued.questions == 1 and enqueued.calls == [("lyrics", ())]
 
 
@@ -267,10 +277,10 @@ def test_lo_corregido_no_se_pisa_sin_preguntar(qtbot, opened):
     section = view.actions_panel.lyrics_source
     before = paths.lyrics_file.read_bytes()
     enqueued.answer = False
-    click(section.whisper_button)
+    choose_source(qtbot, section, "whisper")
     assert enqueued.questions == 1 and enqueued.calls == []
     enqueued.answer = True
-    click(section.whisper_button)
+    choose_source(qtbot, section, "whisper")
     assert enqueued.calls == [("lyrics", ())]
     # Rehacer la letra desde la lista de pasos también pregunta.
     enqueued.answer = False
@@ -282,7 +292,7 @@ def test_lo_corregido_no_se_pisa_sin_preguntar(qtbot, opened):
 def test_elegir_otra_fuente_con_lo_corregido_pregunta_y_si_se_niega_no_encola(qtbot, opened):
     view, _paths, enqueued = opened(is_edited=True)
     enqueued.answer = False
-    click(view.actions_panel.lyrics_source.paste_button)
+    choose_source(qtbot, view.actions_panel.lyrics_source, "paste")
     QTest.keyClicks(view.paste_dialog.editor, "uno")
     click(view.paste_dialog.use_button)
     qtbot.waitUntil(lambda: view.paste_dialog is None)

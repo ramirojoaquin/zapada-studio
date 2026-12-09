@@ -5,6 +5,7 @@ from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import (
     QFormLayout,
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QInputDialog,
     QLabel,
@@ -590,7 +591,7 @@ class WorkActionsPanel(QWidget):
             lambda: self.tr("Saves the current mix and/or separated tracks as WAV, FLAC or MP3 files, with the "
                             "current speed and transposition"), "ph.speaker-high")
         self.export_midi_button = make_button(
-            lambda: self.tr("MIDI of all the parts..."),
+            lambda: self.tr("MIDI..."),
             lambda: self.tr("One MIDI file with a track per part that has notes, plus the tempo and the markers"),
             "ph.music-notes")
         self.export_musicxml_button = make_button(
@@ -604,14 +605,20 @@ class WorkActionsPanel(QWidget):
             lambda: self.tr("A .zapada file with the mixer, loops, markers, annotations, notes, lyrics, chords and "
                             "structure, to open this work in another Zapada Studio"), "ph.package")
         self.include_audio_check = SwitchRow(
-            lambda: self.tr("Include the audio and the stems in the package"),
-            lambda: self.tr("Without the audio the package is small and Zapada Studio downloads it again from its "
-                            "link when importing"))
+            lambda: self.tr("Include the audio"),
+            lambda: self.tr("Includes the audio and the stems in the package. Without them the package is small and "
+                            "Zapada Studio downloads the audio again from its link when importing"))
         self.include_audio_check.setChecked(True)
-        for widget in (self.export_video_button, self.export_audio_button, self.export_midi_button,
-                       self.export_musicxml_button, self.export_daw_button, self.include_audio_check,
-                       self.export_package_button):
-            layout.addWidget(widget)
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(theme.SPACE_2)
+        grid.setVerticalSpacing(theme.SPACE_2)
+        for index, button in enumerate((self.export_video_button, self.export_audio_button, self.export_midi_button,
+                                        self.export_musicxml_button, self.export_daw_button,
+                                        self.export_package_button)):
+            grid.addWidget(button, index // 2, index % 2)
+        self.export_grid = grid
+        layout.addLayout(grid)
+        layout.addWidget(self.include_audio_check)
         layout.addSpacing(theme.SPACE_2)
         layout.addWidget(make_caption(lambda: self.tr("AUDIO"), "SectionTitle"))
         self.clean_audio_button = make_button(

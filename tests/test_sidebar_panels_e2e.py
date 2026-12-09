@@ -160,31 +160,44 @@ def test_con_acordes_el_boton_ofrece_leerlos_de_nuevo(qtbot, window, tmp_path):
     assert panel.analyze_chords_button.text() == "Read the chords again"
 
 
-def test_las_exportaciones_estan_juntas_y_la_casilla_va_arriba_del_paquete(qtbot, window, tmp_path):
+def test_las_exportaciones_van_en_dos_columnas_y_el_interruptor_debajo_del_paquete(qtbot, window, tmp_path):
     view = open_page(qtbot, window, tmp_path, "work")
     panel = view.actions_panel
-    layout = panel.layout()
     order = [panel.export_video_button, panel.export_audio_button, panel.export_midi_button,
-             panel.export_musicxml_button, panel.export_daw_button, panel.include_audio_check,
-             panel.export_package_button]
-    indexes = [layout.indexOf(widget) for widget in order]
-    assert indexes == list(range(indexes[0], indexes[0] + len(order)))
+             panel.export_musicxml_button, panel.export_daw_button, panel.export_package_button]
+    cells = [panel.export_grid.getItemPosition(panel.export_grid.indexOf(widget))[:2] for widget in order]
+    assert cells == [(0, 0), (0, 1), (1, 0), (1, 1), (2, 0), (2, 1)]
+    layout = panel.layout()
+    assert layout.indexOf(panel.export_grid) + 1 == layout.indexOf(panel.include_audio_check)
     assert isinstance(panel.include_audio_check, SwitchRow) and panel.is_audio_included()
-    assert layout.indexOf(panel.clean_audio_button) > indexes[-1]
+    assert layout.indexOf(panel.clean_audio_button) > layout.indexOf(panel.include_audio_check)
+    assert panel.include_audio_check.label.text() == "Include the audio"
+
+
+def test_el_menu_otra_fuente_lista_las_fuentes_y_apaga_whisper_con_su_motivo(qtbot):
+    section = LyricsSourceSection()
+    qtbot.addWidget(section)
+    section.show()
+    section.show_source(SOURCE_WHISPER, False, True)
+    click(section.more_button)
+    qtbot.waitUntil(section.menu.isVisible)
+    assert [action.text() for action in section.menu.actions() if action.text()] == [
+        "Search lyrics on LRCLIB...", "Paste lyrics...", "Open .lrc file...", "Back to Whisper lyrics"]
+    assert not section.whisper_action.isEnabled() and "already" in section.whisper_action.toolTip()
+    section.menu.hide()
 
 
 def test_volver_a_whisper_esta_apagado_con_motivo_si_ya_es_la_letra_o_no_hay(qtbot):
     section = LyricsSourceSection()
     qtbot.addWidget(section)
     section.show_source(SOURCE_WHISPER, False, True)
-    assert not section.whisper_button.isEnabled() and "already" in section.whisper_button.toolTip()
+    assert not section.whisper_action.isEnabled() and "already" in section.whisper_action.toolTip()
     section.show_source(None, False, False)
-    assert not section.whisper_button.isEnabled() and "no lyrics" in section.whisper_button.toolTip()
+    assert not section.whisper_action.isEnabled() and "no lyrics" in section.whisper_action.toolTip()
     assert not section.edit_button.isEnabled() and "first" in section.edit_button.toolTip()
     section.show_source(SOURCE_LRCLIB, False, True)
-    assert section.whisper_button.isEnabled() and section.edit_button.isEnabled()
-    layout = section.layout()
-    assert layout.indexOf(section.edit_button) == layout.indexOf(section.status) + 1
+    assert section.whisper_action.isEnabled() and section.edit_button.isEnabled()
+    assert section.menu.toolTipsVisible()
 
 
 def test_el_cuadro_de_anotacion_lleva_su_titulo_y_agregar_dice_su_atajo(qtbot):
