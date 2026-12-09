@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 import qtawesome
 from PySide6.QtCore import QPointF, QRect, QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QIcon, QIconEngine, QPainter, QPen, QPixmap
+from PySide6.QtGui import QColor, QIcon, QIconEngine, QPainter, QPen, QPixmap, QPolygonF
 
 from zapada.app.ui import theme
 
@@ -69,11 +69,47 @@ def _paint_sidebar(painter: QPainter, rect: QRectF, color: QColor) -> None:
     painter.drawLine(QPointF(x, body.top()), QPointF(x, body.bottom()))
 
 
+def _paint_metronome(painter: QPainter, rect: QRectF, color: QColor) -> None:
+    pen = QPen(color, max(1.4, rect.width() / 14))
+    pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+    pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+    painter.setPen(pen)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    width, height = rect.width(), rect.height()
+    left, top = rect.left(), rect.top()
+    body = QPolygonF([QPointF(left + width * 0.34, top + height * 0.1), QPointF(left + width * 0.66, top + height * 0.1),
+                      QPointF(left + width * 0.88, top + height * 0.9), QPointF(left + width * 0.12, top + height * 0.9)])
+    painter.drawPolygon(body)
+    painter.drawLine(QPointF(left + width * 0.5, top + height * 0.74), QPointF(left + width * 0.7, top + height * 0.22))
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(color)
+    painter.drawEllipse(QPointF(left + width * 0.62, top + height * 0.42), width * 0.07, width * 0.07)
+
+
+def _paint_tuner(painter: QPainter, rect: QRectF, color: QColor) -> None:
+    pen = QPen(color, max(1.4, rect.width() / 14))
+    pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+    painter.setPen(pen)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    width, height = rect.width(), rect.height()
+    arc = QRectF(rect.left() + width * 0.1, rect.top() + height * 0.2, width * 0.8, width * 0.8)
+    painter.drawArc(arc, 30 * 16, 120 * 16)
+    center = QPointF(rect.left() + width * 0.5, rect.top() + height * 0.6)
+    painter.drawLine(center, QPointF(rect.left() + width * 0.5, rect.top() + height * 0.28))
+    painter.drawLine(QPointF(rect.left() + width * 0.22, rect.top() + height * 0.84),
+                     QPointF(rect.right() - width * 0.22, rect.top() + height * 0.84))
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(color)
+    painter.drawEllipse(center, width * 0.07, width * 0.07)
+
+
 PAINTERS: dict[str, Callable[[QPainter, QRectF, QColor], None]] = {
     "painted.keyboard": _paint_keyboard,
     "painted.falling": _paint_falling,
     "painted.roll": _paint_roll,
     "painted.sidebar": _paint_sidebar,
+    "painted.metronome": _paint_metronome,
+    "painted.tuner": _paint_tuner,
 }
 
 

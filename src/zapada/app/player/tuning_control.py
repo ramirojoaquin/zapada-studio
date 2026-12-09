@@ -63,10 +63,11 @@ class TuningControl(QFrame):
         super().__init__(parent)
         self.fine_cents = DEFAULT_FINE_CENTS
         self.reference_hz = DEFAULT_REFERENCE_HZ
-        self.chip = ChipButton("", "ph.sliders-horizontal")
+        self._is_short = False
+        self.chip = ChipButton("", "ph.sliders-horizontal", is_checkable=True)
         self.popup = TuningPopup(self)
         bind_tooltip(self.chip, lambda: translate(
-            "TuningControl", "Fine tuning: cents and reference A (432, 415...). Right click: reset"))
+            "TuningControl", "Fine tuning: cents and reference A (432, 415...). Right click or Ctrl+Shift+0 resets"))
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.chip)
@@ -79,10 +80,11 @@ class TuningControl(QFrame):
         self.set_tuning(DEFAULT_FINE_CENTS, DEFAULT_REFERENCE_HZ)
 
     def toggle_popup(self) -> None:
+        self.chip.setChecked(not self.is_default())
         if self.popup.isVisible():
             self.popup.hide()
             return
-        self.popup.adjustSize()
+        self.popup.setFixedHeight(self.popup.layout().totalHeightForWidth(self.popup.width()))
         corner = self.chip.mapToGlobal(QPoint(0, 0))
         self.popup.move(corner.x(), corner.y() - self.popup.height() - theme.SPACE_1)
         self.popup.show()
@@ -92,17 +94,44 @@ class TuningControl(QFrame):
         self.fine_cents = cents
         self.reference_hz = reference_hz
         is_default = cents == DEFAULT_FINE_CENTS and reference_hz == DEFAULT_REFERENCE_HZ
-        self.chip.setText("" if is_default else f"{format_cents(cents)}¢ {reference_hz}")
+        self._show_chip_text()
         self.chip.setProperty("active", not is_default)
+        self.chip.setChecked(not is_default)
         self.chip.style().unpolish(self.chip)
         self.chip.style().polish(self.chip)
         self.popup.cents_stepper.set_value_text(format_cents(cents), cents == DEFAULT_FINE_CENTS)
         self.popup.reference_stepper.set_value_text(str(reference_hz), reference_hz == DEFAULT_REFERENCE_HZ)
 
+    def is_default(self) -> bool:
+        return self.fine_cents == DEFAULT_FINE_CENTS and self.reference_hz == DEFAULT_REFERENCE_HZ
+
+    def _show_chip_text(self) -> None:
+        """+12¢ 432; en los niveles más compactos solo los cents (+12¢) o, si están en 0, el La (432)."""
+        if self.is_default():
+            self.chip.setText("")
+        elif self._is_short and self.fine_cents != DEFAULT_FINE_CENTS:
+            self.chip.setText(f"{format_cents(self.fine_cents)}¢")
+        elif self._is_short:
+            self.chip.setText(str(self.reference_hz))
+        else:
+            self.chip.setText(f"{format_cents(self.fine_cents)}¢ {self.reference_hz}")
+
+    def set_short_text(self, is_short: bool) -> None:
+        """Niveles más compactos: solo el texto corto, sin el ícono (el color de acento ya dice que hay afinación)."""
+        self._is_short = is_short
+        self._show_chip_text()
+
     def set_text_visible(self, is_visible: bool) -> None:
-        """En los niveles compactos de la barra, el chip queda solo con el icono."""
-        self.chip.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon if is_visible
-                                     else Qt.ToolButtonStyle.ToolButtonIconOnly)
+        """En los niveles compactos de la barra, el chip queda solo con el icono, salvo con una afinación que no es la
+        de omisión: ahí conserva su texto (+12¢ 432) para que se vea siempre."""
+        is_visible = is_visible or not self.is_default()
+        if is_visible and self._is_short:
+            style = Qt.ToolButtonStyle.ToolButtonTextOnly
+        elif is_visible:
+            style = Qt.ToolButtonStyle.ToolButtonTextBesideIcon
+        else:
+            style = Qt.ToolButtonStyle.ToolButtonIconOnly
+        self.chip.setToolButtonStyle(style)
 
     def reset(self) -> None:
         self.tuning_requested.emit(DEFAULT_FINE_CENTS, DEFAULT_REFERENCE_HZ)
