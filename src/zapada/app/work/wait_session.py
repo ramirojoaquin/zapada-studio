@@ -513,7 +513,7 @@ class WaitSession(QObject):
                 code, _released = self._pressed[event.pitch]
                 self._pressed[event.pitch] = (code, time.monotonic())
             return
-        self._apply_press(event.pitch, None)
+        self._apply_press(event.pitch, None, event.received_at)
 
     def _on_sung_pitch(self, sung: SungPitch) -> None:
         """Una lectura del micrófono: si la nota cantada o tocada coincide con una que se espera (a menos de 50 cents,
@@ -529,10 +529,11 @@ class WaitSession(QObject):
         if match.kind != MatchKind.NONE and match.note is not None:
             self._apply_press(match.note, time.monotonic())
 
-    def _apply_press(self, pitch: int, released_at: float | None) -> None:
+    def _apply_press(self, pitch: int, released_at: float | None, pressed_at: float | None = None) -> None:
         """Una nota tocada (del teclado o del micrófono): la cuenta el seguimiento, la marca en el teclado y, si
-        completa el acorde, sigue la reproducción. `released_at` es cuándo se soltó (el micrófono no tiene soltar)."""
-        result = self.tracker.press(pitch, time.monotonic())
+        completa el acorde, sigue la reproducción. `released_at` es cuándo se soltó (el micrófono no tiene soltar) y
+        `pressed_at`, cuándo llegó la nota (el teclado la fecha al recibirla; sin fecha vale el instante de ahora)."""
+        result = self.tracker.press(pitch, time.monotonic() if pressed_at is None else pressed_at)
         code = FEEDBACK_WRONG if result.kind == PressKind.WRONG else FEEDBACK_CORRECT
         self._pressed[pitch] = (code, released_at)
         if result.kind != PressKind.IDLE:
