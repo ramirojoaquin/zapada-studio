@@ -17,8 +17,8 @@ from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QFontMetrics, QPainter, QWheelEvent
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QScrollArea, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
-from zapada.app.mixer.eq_popover import EqPopover
 from zapada.app.mixer.click_strip import ClickStrip
+from zapada.app.mixer.eq_popover import EqPopover
 from zapada.app.mixer.mixer_controls import (
     ChannelFader,
     ChannelMeter,
