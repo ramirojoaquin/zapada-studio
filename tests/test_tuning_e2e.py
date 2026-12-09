@@ -149,7 +149,7 @@ def test_los_cents_y_el_la_del_transporte_se_mueven_con_clics_y_se_reinician_con
     for _ in range(8):
         click(control.popup.reference_stepper.minus_button)
     assert (controller.fine_cents, controller.reference_hz) == (12, 432)
-    assert control.chip.text() == "+12¢ 432"
+    assert control.chip.text().startswith("+12¢")  # en los niveles más compactos solo los cents
     assert window.settings.work_fine_cents(root) == 12
     assert window.settings.work_reference_hz(root) == 432
     assert controller.transpose_semitones == 0
