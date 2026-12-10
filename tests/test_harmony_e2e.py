@@ -13,8 +13,8 @@ from PySide6.QtWidgets import QApplication, QInputDialog, QMessageBox
 from test_lyrics_sources_e2e import with_open_palette
 from test_multitrack_e2e import band_work, multitrack, open_band_work, process_pool, window  # noqa: F401
 
-from zapada.app import main_window
 from zapada.app.mixer.multitrack_canvas import RULER_BARS_HEIGHT, RULER_CHORDS_HEIGHT
+from zapada.app.tasks.task_session import TaskSession
 from zapada.chords.document import ChordsDocument, ChordSegment, write_chords_file
 from zapada.structure.document import Section, StructureDocument, read_structure_file, write_structure_file
 from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
@@ -148,7 +148,7 @@ def enqueued_stages(window, monkeypatch):
 
     monkeypatch.setattr(window.work_view.runner, "run_stage", run_stage)
     monkeypatch.setattr(window.tasks, "_show_task_dialog", lambda _session: None)
-    monkeypatch.setattr(main_window.TaskSession, "from_request", lambda *_arguments: object())
+    monkeypatch.setattr(TaskSession, "from_request", lambda *_arguments: object())
     return stages
 
 
