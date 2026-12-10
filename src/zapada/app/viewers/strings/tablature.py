@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, TextAtlas, premultiplied
-from zapada.app.viewers.note_index import NOTE_NAMES
+from zapada.app.viewers.note_index import pitch_class_name
 from zapada.app.viewers.roll_lane import RollLane, build_roll_lane_notes
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
@@ -26,10 +26,6 @@ LANE_MARGIN = 22
 NOTE_HEIGHT = 18
 NOTE_PADDING = 5
 DURATION_THICKNESS = 4
-
-
-def string_label(midi: int) -> str:
-    return NOTE_NAMES[midi % 12]
 
 
 class TablatureScene(ScrollingScene, RollLaneScene):
@@ -109,7 +105,7 @@ class TablatureScene(ScrollingScene, RollLaneScene):
         # izquierdo pasa por debajo, como en una ventana, en vez de pisar el nombre ("E12").
         batch.add_rect(0.0, 0.0, LABEL_COLUMN_WIDTH, height, theme.SURFACE)
         for string, midi in enumerate(self.tuning):
-            self._frets.add_text(batch, string_label(midi), 12.0, self.lane_y(string) + 4.0, theme.TEXT_MUTED, ratio)
+            self._frets.add_text(batch, pitch_class_name(midi), 12.0, self.lane_y(string) + 4.0, theme.TEXT_MUTED, ratio)
         playhead_x = plot.left() + (now - start) * seconds_to_x
         batch.add_rect(playhead_x - 1.0, 0.0, 2.0, height, theme.DANGER)
         batch.add_rect(0.0, height - 1.0, width, 1.0, theme.GRID_LINE)

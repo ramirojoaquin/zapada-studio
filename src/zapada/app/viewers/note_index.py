@@ -29,8 +29,14 @@ def overlapping_positions(starts: np.ndarray, ends: np.ndarray, longest: float, 
     return np.flatnonzero(tail >= window_start if is_inclusive else tail > window_start) + first
 
 
+def pitch_class_name(pitch: int) -> str:
+    """The name of the pitch class with sharps, without the octave ("C#")."""
+    return NOTE_NAMES[pitch % 12]
+
+
 def pitch_name(pitch: int) -> str:
-    return f"{NOTE_NAMES[pitch % 12]}{pitch // 12 - 1}"
+    """The name of a MIDI pitch with sharps and its octave, C4 = 60 ("C#4")."""
+    return f"{pitch_class_name(pitch)}{pitch // 12 - 1}"
 
 
 def transposed_key_index(pitches: np.ndarray, semitones: int) -> tuple[np.ndarray, np.ndarray]:

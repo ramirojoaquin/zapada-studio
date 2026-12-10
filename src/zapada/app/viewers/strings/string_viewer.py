@@ -24,7 +24,7 @@ from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, TextAtlas, premultiplied
-from zapada.app.viewers.note_index import NOTE_NAMES, overlapping_positions
+from zapada.app.viewers.note_index import overlapping_positions, pitch_class_name, pitch_name
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes
 from zapada.app.viewers.score.chord_panel import QUALITY_LABELS
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
@@ -110,10 +110,6 @@ ORDINALS = {1: "1st", 2: "2nd", 3: "3rd"}
 
 # Con el contexto escrito en cada llamada, pyside6-lupdate extrae los textos de la escena.
 translate = QCoreApplication.translate
-
-
-def note_name(midi: int) -> str:
-    return f"{NOTE_NAMES[midi % 12]}{midi // 12 - 1}"
 
 
 def english_ordinal(number: int) -> str:
@@ -510,7 +506,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene):
         notes = self.scene.notes
         midi = int(notes.pitches[index])
         if self.labels == NOTES:
-            return NOTE_NAMES[midi % 12]
+            return pitch_class_name(midi)
         if self.labels == INTERVALS:
             return interval_label(midi, chord)
         finger = int(notes.fingers[index])
@@ -581,7 +577,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene):
         """La cuerda al aire a la izquierda de la cejuela: su nombre en una ficha. Al sonar la cuerda al aire, la
         ficha se llena y la cuerda se enciende hasta la cejuela."""
         x = board.note_x(0, self.is_bowed)
-        name = NOTE_NAMES[self.scene.tuning[string] % 12]
+        name = pitch_class_name(self.scene.tuning[string])
         if sounding_index is None:
             batch.add_rect(x - OPEN_CHIP_RADIUS, y - OPEN_CHIP_RADIUS, 2 * OPEN_CHIP_RADIUS, 2 * OPEN_CHIP_RADIUS,
                            theme.BORDER_STRONG, OPEN_CHIP_RADIUS)
@@ -769,7 +765,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene):
 
     def _next_note_name(self, index: int) -> str:
         notes = self.scene.notes
-        name = note_name(int(notes.pitches[index]))
+        name = pitch_name(int(notes.pitches[index]))
         if self.is_bowed and int(notes.fingers[index]) == 0:
             return translate("StringViewer", "{note} open").format(note=name)
         return name
@@ -792,7 +788,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene):
         if chord is None:
             if len(sounding):
                 index = int(sounding[-1])
-                self._big.add_text(batch, note_name(int(notes.pitches[index])), left, top + 40, theme.TEXT, ratio)
+                self._big.add_text(batch, pitch_name(int(notes.pitches[index])), left, top + 40, theme.TEXT, ratio)
                 self._caption.add_text(batch, self._place_text(index), left, top + 64, theme.TEXT_MUTED, ratio)
             return
         self._big.add_text(batch, self._chord_text(chord.symbol), left, top + 40, theme.TEXT, ratio)
@@ -821,12 +817,12 @@ class StringViewerScene(ScrollingScene, RollLaneScene):
             return
         index = int(sounding[0])
         midi = int(notes.pitches[index])
-        self._big.add_text(batch, note_name(midi), left, top + 40, theme.TEXT, ratio)
+        self._big.add_text(batch, pitch_name(midi), left, top + 40, theme.TEXT, ratio)
         self._caption.add_text(batch, self._place_text(index), left, top + 64, theme.TEXT_MUTED, ratio)
         if self.is_bowed and len(sounding) > 1:
             partner = int(sounding[1])
             text = translate("StringViewer", "Double stop {note}: {place}").format(
-                note=note_name(int(notes.pitches[partner])), place=self._place_text(partner))
+                note=pitch_name(int(notes.pitches[partner])), place=self._place_text(partner))
             self._caption.add_text(batch, text, left, top + 84, theme.TEXT_MUTED, ratio)
         if self.kind == BASS_KIND:
             self._title.add_text(batch, translate("StringViewer", "CHORD"), left, top + 104, theme.TEXT_FAINT, ratio)
@@ -851,7 +847,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene):
     def _place_text(self, index: int) -> str:
         """Cuerda, traste y dedo de una nota ("String E, fret 8, finger 4")."""
         notes = self.scene.notes
-        string = NOTE_NAMES[self.scene.tuning[int(notes.strings[index])] % 12]
+        string = pitch_class_name(self.scene.tuning[int(notes.strings[index])])
         finger = int(notes.fingers[index])
         if finger == 0:
             return translate("StringViewer", "String {string}, open").format(string=string)
@@ -1025,9 +1021,9 @@ class StringViewerScene(ScrollingScene, RollLaneScene):
             x1 = lane.left() + (note_end - start) * seconds_to_x
             is_sounding = note_start <= now < note_end
             is_past = note_end <= now
-            string = NOTE_NAMES[self.scene.tuning[int(notes.strings[index])] % 12]
+            string = pitch_class_name(self.scene.tuning[int(notes.strings[index])])
             if self.labels == NOTES:
-                label = note_name(int(notes.pitches[index]))
+                label = pitch_name(int(notes.pitches[index]))
             else:
                 label = f"{string} {int(notes.fingers[index])}"
             ink = DOT_INK if is_sounding else theme.TEXT_FAINT if is_past else theme.TEXT

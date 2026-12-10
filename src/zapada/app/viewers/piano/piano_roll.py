@@ -20,7 +20,7 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, clip_rects, new_layer, premultiplied, snap_rects
-from zapada.app.viewers.note_index import BLACK_KEY_SHARE, NoteIndex
+from zapada.app.viewers.note_index import BLACK_KEY_SHARE, NoteIndex, pitch_name
 from zapada.app.viewers.piano.finger_labels import (
     DIGIT_WIDTH,
     FINGER_COLOR,
@@ -287,7 +287,7 @@ class PianoRollScene(ScrollingScene, RollLaneScene):
                     painter.fillRect(QRectF(0, top + position * share, KEYBOARD_WIDTH, share), color)
                 if pitch % 12 == 0:
                     painter.setPen(theme.KEY_LABEL)
-                    painter.drawText(QPointF(KEYBOARD_WIDTH - 22, top + row_height - 1), f"C{pitch // 12 - 1}")
+                    painter.drawText(QPointF(KEYBOARD_WIDTH - 22, top + row_height - 1), pitch_name(pitch))
             painter.setPen(QPen(theme.KEY_LABEL, 1))
             painter.drawLine(QPointF(KEYBOARD_WIDTH, plot.top()), QPointF(KEYBOARD_WIDTH, plot.bottom()))
             painter.end()

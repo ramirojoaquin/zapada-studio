@@ -6,7 +6,15 @@ from PySide6.QtGui import QColor, QImage
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 
-from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN, HandNoteIndex, NoteIndex, pitch_name
+from zapada.app.viewers.note_index import (
+    HAND_LEFT,
+    HAND_RIGHT,
+    HAND_UNKNOWN,
+    HandNoteIndex,
+    NoteIndex,
+    pitch_class_name,
+    pitch_name,
+)
 from zapada.app.viewers.piano.keyboard import (
     RELEASE_SECONDS,
     KeyboardWidget,
@@ -273,3 +281,8 @@ def test_la_version_de_geometria_cambia_solo_si_las_teclas_se_mueven():
     assert widget.geometry_version() == moved
     widget.set_geometry_mode("full")
     assert widget.geometry_version() == moved + 1
+
+
+def test_note_names_use_sharps_and_c4_is_60():
+    assert pitch_name(60) == "C4" and pitch_name(61) == "C#4" and pitch_name(21) == "A0"
+    assert pitch_class_name(70) == "A#"

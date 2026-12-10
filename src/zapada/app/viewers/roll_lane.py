@@ -17,7 +17,14 @@ from PySide6.QtGui import QColor, QFont
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, QuadRenderer, TextAtlas, clip_rects, premultiplied, snap_rects
-from zapada.app.viewers.note_index import BLACK_KEY_SHARE, HAND_LEFT, HAND_RIGHT, VisibleNotes, overlapping_positions
+from zapada.app.viewers.note_index import (
+    BLACK_KEY_SHARE,
+    HAND_LEFT,
+    HAND_RIGHT,
+    VisibleNotes,
+    overlapping_positions,
+    pitch_name,
+)
 from zapada.app.viewers.time_window import falling_lookahead, window_bounds
 from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, UNIT_LAYOUT, is_black_key
 from zapada.works.view_state import ROLL_MODES
@@ -304,7 +311,7 @@ class RollLane:
         if row_height >= MIN_LABEL_ROW:
             for pitch, top in zip(pitches, tops, strict=False):
                 if pitch % 12 == 0:
-                    self._labels.add_text(batch, f"C{pitch // 12 - 1}", left + width - 22.0, top + row_height - 1.0,
+                    self._labels.add_text(batch, pitch_name(pitch), left + width - 22.0, top + row_height - 1.0,
                                           theme.KEY_LABEL, ratio)
         batch.add_rect(left + width, plot.top(), 1.0, plot.height(), theme.BORDER)
 
@@ -364,5 +371,5 @@ class RollLane:
                                   premultiplied(self._tone(int(line))), strip, ratio)
         for column in np.flatnonzero(pitches % 12 == 0):
             if widths[column] >= 8.0:
-                self._labels.add_text(batch, f"C{pitches[column] // 12 - 1}", xs[column] + 1.0, top + height - 2.0,
+                self._labels.add_text(batch, pitch_name(int(pitches[column])), xs[column] + 1.0, top + height - 2.0,
                                       theme.KEY_LABEL, ratio)
