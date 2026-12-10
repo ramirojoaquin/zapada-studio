@@ -56,6 +56,7 @@ from PySide6.QtWidgets import (
 
 from zapada.app.library.import_search import ImportSearchPanel, looks_like_url
 from zapada.app.library.import_session import NewWorkRequest
+from zapada.app.library.mode_decision_dialog import mode_name
 from zapada.app.library.score_thumbnail import make_score_thumbnail
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from zapada.app.ui import brand, theme
@@ -781,9 +782,7 @@ class NewWorkDialog(QDialog):
                                     lambda: self.tr("checked"))
         self.mode_radios = {
             MODE_DETECT: QRadioButton(self.tr("Detect it for me")),
-            MODE_PIANO_SOLO: QRadioButton(self.tr("Piano solo")),
-            MODE_BAND: QRadioButton(self.tr("Band")),
-            MODE_ORCHESTRA: QRadioButton(self.tr("Orchestra (experimental)")),
+            **{mode: QRadioButton(mode_name(mode)) for mode in (MODE_PIANO_SOLO, MODE_BAND, MODE_ORCHESTRA)},
         }
         self.mode_radios[MODE_DETECT].setChecked(True)
         self.mode_radios[MODE_BAND].setToolTip(self.tr(
