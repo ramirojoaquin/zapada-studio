@@ -1,25 +1,16 @@
-"""Nombre, color e ícono de cada pista y de cada familia del catálogo, y el catálogo de instrumentos para Yo toco.
-
-Los íconos propios de instrumentos (`instrument_icons`, fase F4) y el catálogo (`zapada.instruments`, fase F3)
-llegan en otras ramas: mientras no estén, `instrument_icon` usa un ícono Phosphor de respaldo y `load_catalog`
-devuelve un catálogo vacío (el panel de Yo toco muestra solo las pistas de la canción). Son los únicos dos puntos
-de enganche.
-"""
+"""Name, color and icon of each separated track and catalog family, and the instrument catalog for Play along."""
 from __future__ import annotations
 
-import logging
 from functools import cache
-from importlib.util import find_spec
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 from PySide6.QtGui import QColor, QIcon
 
 from zapada.app.ui import theme
 from zapada.app.ui.data_names import unit_name
-from zapada.app.ui.icons import solid_icon
+from zapada.app.ui.instrument_icons import instrument_icon
 from zapada.audio.track_tree import TRACK_INSTRUMENTS, CatalogInstrument, TrackNode, find_node
-
-logger = logging.getLogger(__name__)
+from zapada.instruments.catalog import load_catalog as load_instrument_catalog
 
 TRACK_LABELS = {
     "vocals": QT_TRANSLATE_NOOP("Tracks", "Vocals"),
@@ -50,14 +41,6 @@ FAMILY_LABELS = {
 }
 # Las 9 familias del catálogo, en su orden (el de zapada.instruments.model.FAMILIES).
 FAMILIES = tuple(FAMILY_LABELS)
-# Íconos Phosphor de respaldo mientras no estén los íconos propios de instrumentos.
-FALLBACK_ICONS = {
-    "voice": "ph.microphone", "choir": "ph.users", "percussion": "ph.disc", "keyboard": "painted.keyboard",
-    "fretted": "ph.music-note", "bowed": "ph.music-note-simple", "woodwind": "ph.music-note", "brass": "ph.megaphone",
-    "harmonica": "ph.rows", "generic": "ph.music-notes",
-}
-HAS_INSTRUMENT_ICONS = find_spec("zapada.app.ui.instrument_icons") is not None
-HAS_CATALOG = find_spec("zapada.instruments") is not None
 
 
 def track_label(track: str) -> str:
@@ -77,15 +60,6 @@ def source_color(name: str, is_second: bool) -> QColor:
     return theme.COMPARE_SECOND_COLOR if is_second else theme.RIGHT_HAND
 
 
-def instrument_icon(instrument_id: str, family: str, color: QColor) -> QIcon:
-    """Ícono de un instrumento del catálogo en un color: el propio (F4) si está, si no un Phosphor de respaldo."""
-    if HAS_INSTRUMENT_ICONS:
-        from zapada.app.ui.instrument_icons import instrument_icon as own_icon
-
-        return own_icon(instrument_id, family, color)
-    return solid_icon(FALLBACK_ICONS.get(instrument_id, FALLBACK_ICONS[family]), color)
-
-
 def track_icon(track: str) -> QIcon:
     """Ícono de una pista en su color, con la ficha del catálogo que la representa."""
     instrument_id, family = TRACK_INSTRUMENTS.get(track, ("staff", "generic"))
@@ -94,12 +68,7 @@ def track_icon(track: str) -> QIcon:
 
 @cache
 def load_catalog() -> tuple[CatalogInstrument, ...]:
-    """Los instrumentos del catálogo (F3) para buscar en Yo toco; vacío mientras el catálogo no esté en la app."""
-    if not HAS_CATALOG:
-        logger.info("Sin catálogo de instrumentos: Yo toco ofrece solo las pistas de la canción")
-        return ()
-    from zapada.instruments.catalog import load_catalog as load_instrument_catalog
-
+    """The catalog instruments, searched from Play along."""
     return tuple(CatalogInstrument(instrument.id, instrument.name, instrument.family)
                  for instrument in load_instrument_catalog().instruments)
 
