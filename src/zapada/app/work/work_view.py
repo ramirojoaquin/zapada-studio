@@ -266,6 +266,8 @@ class WorkView(PracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, WorkE
         # La parte abierta desde la multipista (vacío: todas las partes en sus carriles).
         self.open_part_track = ""
         self.has_video = False
+        # The video the work plays (its proxy, or the original without one); None for works without video.
+        self.background_video: Path | None = None
         self.split_save_timer = QTimer(self)
         self.split_save_timer.setSingleShot(True)
         self.split_save_timer.setInterval(SPLIT_SAVE_DELAY_MS)
@@ -885,6 +887,7 @@ class WorkView(PracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, WorkE
         self._pending_seek = position if position > 1.0 else None
         self._warn_about_optical_reading(paths, kind)
         video = self._resolve_video(paths, document)
+        self.background_video = video if self.has_video else None
         self._pending_video = video
         self._load_pending_video()
         self.markers = MarkersDocument(paths.markers_file, self)
@@ -1107,6 +1110,7 @@ class WorkView(PracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, WorkE
         self._release_work_documents()
         self.paths = None
         self.work_document = {}
+        self.background_video = None
 
     def _release_work_documents(self) -> None:
         """The markers and annotations of the closed work leave their panels, so nothing edits a work that is gone."""

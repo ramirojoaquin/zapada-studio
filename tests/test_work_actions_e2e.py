@@ -125,3 +125,13 @@ def test_a_job_that_finishes_after_closing_the_work_does_not_touch_it(opened):
     job.status = JobStatus.DONE
     queue.job_finished.emit(job)
     assert refreshes == []
+
+
+@needs_ffmpeg
+def test_export_video_opens_without_an_audio_input(opened):
+    view, _queue, _requests, _root = opened
+    assert view.takes is None
+    view.open_export_dialog()
+    assert view.export_dialog is not None and view.export_dialog.isVisible()
+    assert not view.export_dialog.video_check.isEnabled()
+    view.export_dialog.reject()

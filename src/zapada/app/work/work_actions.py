@@ -27,8 +27,7 @@ from zapada.works.audio_export import available_tracks
 from zapada.works.audio_export import build_arguments as audio_export_arguments
 from zapada.works.clean_audio import build_arguments as clean_audio_arguments
 from zapada.works.media import MediaKind
-from zapada.works.pipeline import CLEAN_AUDIO_STAGE, EXPORT_AUDIO_STAGE, EXPORT_VIDEO_STAGE, read_work_document
-from zapada.works.video_export import background_video_path
+from zapada.works.pipeline import CLEAN_AUDIO_STAGE, EXPORT_AUDIO_STAGE, EXPORT_VIDEO_STAGE
 from zapada.works.video_export import build_arguments as export_arguments
 
 logger = logging.getLogger(__name__)
@@ -53,7 +52,7 @@ class WorkActionsMixin:
         return ExportContext(
             work_root=self.paths.root, title=self.work_title(), parts=tuple(self.stage_slots.parts),
             slots=self.stage.slots, my_track=self.stage_slots.my_track(),
-            has_video=background_video_path(self.paths, read_work_document(self.paths)) is not None,
+            has_video=self.background_video is not None,
             loop=(controller.loop_start, controller.loop_end) if has_loop else None,
             speed_percent=controller.independent_speed_percent, transpose=controller.transpose_semitones,
             fine_semitones=controller.pitch_shift_semitones - controller.transpose_semitones, is_coupled=controller.is_coupled,
@@ -64,7 +63,7 @@ class WorkActionsMixin:
             piano_sizes=(sizes[2], sizes[3]) if sizes else None, split_sizes=self.view_settings.split_sizes,
             tablature_instrument=self.tablature_instrument_id, sources=tuple(self._shown_sources()),
             language=self.settings.language, karaoke_style=asdict(self.settings.karaoke_style),
-            has_take_video=bool(take_videos(self.paths, self.takes.takes())))
+            has_take_video=bool(take_videos(self.paths, self.controller.takes())))
 
     def _enqueue_export(self) -> None:
         request = self.export_dialog.request()
