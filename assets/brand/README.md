@@ -8,14 +8,14 @@ las capturas de `docs/images/`).
 
 "Zapada" es lo que se improvisa: va con trazo a mano (Caveat Brush) y en ámbar. "Studio" es lo ordenado: va en
 Inter Display y en la grilla. La Z del ícono es una melodía de piano roll: 2 notas largas pintadas con las rayas del
-signo "=" de Caveat Brush y 3 notas cortas celestes, prolijas, en escalera, sobre un círculo grafito.
+signo "=" de Caveat Brush y 3 notas cortas celestes, prolijas, en escalera, sobre un círculo tostado oscuro.
 
 ## Archivos
 
 | Archivo | Para qué |
 | --- | --- |
 | `../zapada.svg` | Ícono de la app: lo usan la ventana Acerca de y el instalador de escritorio |
-| `zapada-mark.svg` | La Z sola, sin círculo, para usar sobre grafito |
+| `zapada-mark.svg` | La Z sola, sin círculo, para usar sobre fondo tostado |
 | `zapada-studio-dark.svg` | Logo completo para fondos oscuros |
 | `zapada-studio-light.svg` | Logo completo para fondos claros (con el círculo) |
 | `png/zapada-icon-<px>.png` | El ícono de 16 a 512 px |

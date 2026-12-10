@@ -6,7 +6,7 @@ from PySide6.QtGui import QColor, QFont
 
 FINGER_FONT_PIXELS = 11
 FINGER_COLOR = QColor(255, 255, 255, 240)
-FINGER_KEY_COLOR = QColor(20, 20, 24, 235)
+FINGER_KEY_COLOR = QColor(20, 16, 13, 235)
 DIGIT_WIDTH = 6.0  # ancho lógico aproximado de un dígito, para centrarlo
 MIN_LABELED_NOTE_WIDTH = 9.0
 MIN_LABELED_NOTE_HEIGHT = 12.0

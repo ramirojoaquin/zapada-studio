@@ -21,7 +21,7 @@ from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 
 WIDTH, HEIGHT = 1000, 400
 NOW = 2.0
-COLOR = QColor("#a78bfa")
+COLOR = QColor("#af95df")
 
 
 @pytest.fixture(scope="module", autouse=True)

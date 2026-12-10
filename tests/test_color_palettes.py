@@ -24,7 +24,7 @@ SRGB_TO_XYZ = np.array([[0.4124564, 0.3575761, 0.1804375], [0.2126729, 0.7151522
 WHITE_D65 = np.array([0.95047, 1.0, 1.08883])
 MINIMUM_DELTA_E = 12.0  # CIE76: una diferencia clara a simple vista, entre colores que se ven juntos
 MINIMUM_CONTRAST = 3.0  # WCAG para elementos gráficos
-BACKGROUNDS = ("#14171c", "#0e1014")
+BACKGROUNDS = ("#1a1613", "#14100d")
 
 
 def linear_rgb(hex_color: str) -> np.ndarray:
@@ -101,8 +101,8 @@ def test_el_test_detecta_colores_que_se_confunden():
 
 def test_la_paleta_estandar_conserva_los_colores_de_siempre():
     standard = color_palettes.STANDARD_PALETTE
-    assert (standard.right_hand, standard.left_hand) == ("#f5a524", "#38bdf8")
-    assert (standard.success, standard.danger, standard.compare) == ("#4ade80", "#f87171", "#a78bfa")
+    assert (standard.right_hand, standard.left_hand) == ("#fa9b1d", "#56b4e9")
+    assert (standard.success, standard.danger, standard.compare) == ("#67d283", "#ec5d4b", "#af95df")
     assert standard.tracks["bass"] == "#2dd4bf"
     assert standard.families["fretted"] == "#a3e635"
 
@@ -115,7 +115,7 @@ def test_ambas_paletas_cubren_las_mismas_pistas_y_familias():
 
 def test_el_tema_arranca_con_la_paleta_estandar():
     assert theme.active_palette() == color_palettes.STANDARD
-    assert theme.RIGHT_HAND.name() == "#f5a524"
+    assert theme.RIGHT_HAND.name() == "#fa9b1d"
     assert theme.TRACK_COLORS["bass"].name() == "#2dd4bf"
 
 
@@ -138,4 +138,4 @@ def test_volver_a_estandar_deja_los_colores_como_estaban(qapp):
     theme.apply_palette(color_palettes.COLORBLIND)
     theme.apply_palette(color_palettes.STANDARD)
     assert {name: color.name() for name, color in theme.TRACK_COLORS.items()} == before
-    assert theme.SUCCESS.name() == "#4ade80" and theme.DANGER.name() == "#f87171"
+    assert theme.SUCCESS.name() == "#67d283" and theme.DANGER.name() == "#ec5d4b"
