@@ -6,6 +6,7 @@ El audio es (muestras, canales) en float32. Cada etapa se puede apagar con `Clea
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
@@ -64,7 +65,7 @@ def to_db(value: float) -> float:
     return max(20.0 * float(np.log10(max(value, 1e-9))), LEVEL_FLOOR_DB)
 
 
-def noise_floor_db(audio: np.ndarray, rate: int, frame_seconds: float = 0.05) -> float:
+def noise_floor_db(audio: np.ndarray, rate: int, frame_seconds: float = NOISE_FRAME_SECONDS) -> float:
     """El nivel (RMS, dB) de los tramos más calmos: el décimo percentil de la energía por cuadro."""
     mono = audio.mean(axis=1)
     size = max(int(rate * frame_seconds), 1)
@@ -176,7 +177,8 @@ def reduce_noise(audio: np.ndarray, rate: int, amount: float = DEFAULT_NOISE_RED
     return np.stack(channels, axis=1).astype(np.float32)
 
 
-def clean_audio(audio: np.ndarray, rate: int, options: CleanOptions, report_progress=None) -> tuple[np.ndarray, CleanReport]:
+def clean_audio(audio: np.ndarray, rate: int, options: CleanOptions,
+                report_progress: Callable[[float], None] | None = None) -> tuple[np.ndarray, CleanReport]:
     """Aplica las etapas elegidas (zumbido, clics y ruido, en ese orden) y mide el antes y el después.
 
     `report_progress(fraction)` avisa el avance de 0 a 1."""
