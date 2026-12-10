@@ -217,6 +217,12 @@ class LaneBoxes:
             atlas.add_text(batch, text, x, baseline, ink, ratio)
 
 
+def string_thickness(string: int, count: int) -> float:
+    """The drawn thickness of a string: the low ones (higher index from the top) are thicker, less steeply when there
+    are many strings."""
+    return 1.0 + (count - 1 - string) * (0.45 if count >= 6 else 0.7)
+
+
 class StringViewerScene(ScrollingScene, RollLaneScene):
     """Escena de un visor de cuerdas. No es un widget: usa width(), height(), devicePixelRatioF() y update() de su
     superficie."""
@@ -225,6 +231,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene):
         self._init_scrolling(clock, DEFAULT_TAB_WINDOW_SECONDS)
         self.kind = kind
         self.scene = StringScene()
+        self._highest_string = -1
         self.status = ""
         self.labels = FINGERS
         self._chord_key: Key | None = None
@@ -263,6 +270,8 @@ class StringViewerScene(ScrollingScene, RollLaneScene):
 
     def set_string_scene(self, scene: StringScene) -> None:
         self.scene = scene
+        notes = scene.notes
+        self._highest_string = int(notes.strings.max()) if len(notes) else -1
         self._refresh_roll()
         self.data_changed()
 
@@ -385,16 +394,14 @@ class StringViewerScene(ScrollingScene, RollLaneScene):
     # Dibujo.
 
     def describe_state(self) -> str:
-        notes = self.scene.notes
-        top = int(notes.strings.max()) if len(notes) else -1
-        return f"visor {self.kind}, afinación {self.scene.tuning}, {len(notes)} notas, cuerda máxima {top}"
+        return (f"viewer {self.kind}, tuning {self.scene.tuning}, {len(self.scene.notes)} notes, "
+                f"highest string {self._highest_string}")
 
     def _check_scene(self) -> None:
-        """Las notas tienen que caer en las cuerdas de la afinación de la escena; si no, es un error de datos."""
-        notes = self.scene.notes
-        if len(notes) and int(notes.strings.max()) >= len(self.scene.tuning):
-            raise StringSceneError(f"las notas usan la cuerda {int(notes.strings.max())} y la afinación tiene "
-                                   f"{len(self.scene.tuning)} cuerdas")
+        """The notes must fall on the strings of the scene's tuning; otherwise it is a data error."""
+        if self._highest_string >= len(self.scene.tuning):
+            raise StringSceneError(f"the notes use string {self._highest_string} and the tuning has "
+                                   f"{len(self.scene.tuning)} strings")
 
     def set_status(self, status: str) -> None:
         """Por qué el visor no tiene notas que mostrar: leyéndose (`LOADING_STATUS`), no se pudieron leer
@@ -527,14 +534,13 @@ class StringViewerScene(ScrollingScene, RollLaneScene):
         lit = {int(notes.strings[index]): index for index in sounding if int(notes.fingers[index]) == 0}
         strings = len(board.string_ys)
         for string, y in enumerate(board.string_ys):
-            # Las cuerdas graves (índice bajo) son más gruesas.
-            thickness = 1.0 + (strings - 1 - string) * (0.45 if strings >= 6 else 0.7)
+            thickness = string_thickness(string, strings)
             batch.add_rect(board.nut - OPEN_COLUMN, y - thickness / 2, end + 6 - board.nut + OPEN_COLUMN, thickness,
                            STRING_COLOR)
             self._paint_open_chip(batch, board, string, y, lit.get(string), chord, ratio)
         for index in sounding:
-            grave = strings - 1 - int(notes.strings[index])
-            self._paint_vibration(batch, board, int(index), now, end + 6, 1.0 + grave * (0.45 if strings >= 6 else 0.7))
+            self._paint_vibration(batch, board, int(index), now, end + 6,
+                                  string_thickness(int(notes.strings[index]), strings))
 
     def vibration_start(self, board: Board, index: int) -> float:
         """La x donde empieza el tramo que vibra de una nota: la cejuela si es al aire, el traste pisado (su alambre; el

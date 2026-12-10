@@ -29,7 +29,7 @@ from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, TextAtlas, new_layer, premultiplied
-from zapada.app.viewers.drums.drum_kit import KIT_HEIGHT, KIT_WIDTH, kit_key, kit_state, paint_kit
+from zapada.app.viewers.drums.drum_kit import KIT_HEIGHT, KIT_WIDTH, kit_key, kit_state, paint_kit, velocity_share
 from zapada.app.viewers.roll_lane import FALLING
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.time_window import falling_lookahead
@@ -44,7 +44,6 @@ DRUM_LAYOUT_LANES = "lanes"
 DRUM_LAYOUT_STAFF = "staff"
 HIHAT_OPEN_PIECE = "hihat_open"
 GHOST_VELOCITY = 45
-MAX_VELOCITY = 127
 MIN_HIT_SCALE = 0.45
 MIN_HIT_ALPHA = 0.35
 # Un golpe se ve encendido este tiempo después de sonar.
@@ -139,13 +138,6 @@ def build_drum_hits(starts: np.ndarray, pitches: np.ndarray, velocities: np.ndar
         is_open=np.array([piece.id == HIHAT_OPEN_PIECE for piece in chosen], dtype=bool),
         unknown=int(np.count_nonzero(~kept)),
     )
-
-
-def velocity_share(velocities: np.ndarray) -> np.ndarray:
-    """La intensidad de 0 a 1; una velocidad desconocida (0) cuenta como media."""
-    values = np.asarray(velocities, dtype=np.float64)
-    values = np.where(values <= 0, MAX_VELOCITY / 2, values)
-    return np.clip(values / MAX_VELOCITY, 0.0, 1.0)
 
 
 def hit_scale(velocities: np.ndarray) -> np.ndarray:

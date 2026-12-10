@@ -25,6 +25,7 @@ KIT_HEIGHT = 80.0
 DECAY_SECONDS = {"kick": 0.18, "snare": 0.18, "toms": 0.22, "hihat": 0.15, "ride": 0.30, "crash": 0.45}
 HIHAT_OPEN_DECAY_SECONDS = 0.40
 MAX_DECAY_SECONDS = max(max(DECAY_SECONDS.values()), HIHAT_OPEN_DECAY_SECONDS)
+MAX_VELOCITY = 127
 # El brillo de un golpe a su máxima velocidad es 1; el más suave todavía se nota.
 MIN_BRIGHTNESS = 0.25
 # Los encendidos se cuantizan para saber cuándo hay que repintar el dibujo.
@@ -56,6 +57,14 @@ class KitState:
         return self.levels.get(piece, 0.0)
 
 
+def velocity_share(velocities: np.ndarray) -> np.ndarray:
+    """The intensity of each hit from 0 to 1; an unknown velocity (0) counts as a medium hit. Each viewer has its own
+    value for an unknown velocity on purpose: here a medium hit, so a video source neither shouts nor vanishes."""
+    values = np.asarray(velocities, dtype=np.float64)
+    values = np.where(values <= 0, MAX_VELOCITY / 2, values)
+    return np.clip(values / MAX_VELOCITY, 0.0, 1.0)
+
+
 def decay_seconds(lane: str, is_open: bool) -> float:
     return HIHAT_OPEN_DECAY_SECONDS if lane == "hihat" and is_open else DECAY_SECONDS[lane]
 
@@ -68,15 +77,14 @@ def kit_state(starts: np.ndarray, velocities: np.ndarray, lanes: np.ndarray, tom
     last = int(np.searchsorted(starts, now, side="right"))
     levels: dict[str, float] = {}
     is_hihat_open = False
+    shares = velocity_share(velocities[first:last])
     for position in range(first, last):
         lane = lane_names[int(lanes[position])]
         is_open_hit = bool(is_open[position])
         remaining = 1.0 - (now - float(starts[position])) / decay_seconds(lane, is_open_hit)
         if remaining <= 0.0:
             continue
-        velocity = float(velocities[position])
-        share = 0.5 if velocity <= 0 else min(1.0, velocity / 127.0)
-        level = (MIN_BRIGHTNESS + (1.0 - MIN_BRIGHTNESS) * share) * remaining
+        level = (MIN_BRIGHTNESS + (1.0 - MIN_BRIGHTNESS) * float(shares[position - first])) * remaining
         piece = tom_piece(int(tom_numbers[position])) if lane == "toms" else lane
         if level > levels.get(piece, 0.0):
             levels[piece] = level

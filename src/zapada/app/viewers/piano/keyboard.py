@@ -39,6 +39,7 @@ from zapada.app.viewers.piano.finger_labels import (
     finger_font,
     fingers_at,
 )
+from zapada.app.viewers.sounding_notes import find_pedal_start, sort_pedal_spans
 from zapada.app.viewers.viewer_engine import OffscreenSurface
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.keyboard_geometry import (
@@ -326,7 +327,7 @@ class KeyboardScene(VisualScene):
 
     def _init_keyboard(self, texture_prefix: str) -> None:
         self._style = "normal"
-        self._pedal: list[tuple[float, float]] = []
+        self._pedal: tuple[tuple[float, float], ...] = ()
         self._is_editing = False
         self._texture_prefix = texture_prefix
         self._layers_key: tuple | None = None
@@ -356,8 +357,8 @@ class KeyboardScene(VisualScene):
         self.update()
 
     def set_pedal(self, spans: list[dict] | None) -> None:
-        """Tramos de pedal de notes.json ({"start", "end"}); None o vacío oculta el indicador."""
-        self._pedal = sorted((float(span["start"]), float(span["end"])) for span in spans or [])
+        """Pedal spans of notes.json ({"start", "end"}); None or empty hides the indicator."""
+        self._pedal = sort_pedal_spans(spans)
         self.update()
 
     def set_live_pedal(self, is_down: bool) -> None:
@@ -372,7 +373,7 @@ class KeyboardScene(VisualScene):
         return self._is_live_pedal_down
 
     def is_pedal_down(self, seconds: float) -> bool:
-        return any(start <= seconds < end for start, end in self._pedal)
+        return find_pedal_start(self._pedal, seconds) is not None
 
     def is_alignment_editing(self) -> bool:
         return self._is_editing
