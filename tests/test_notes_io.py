@@ -51,3 +51,13 @@ def test_midi_round_trip_keeps_timing_and_default_velocity(tmp_path):
 def test_tick_conversion_is_960_per_second():
     assert notes_io.seconds_to_ticks(1.0) == 960
     assert notes_io.ticks_to_seconds(480) == pytest.approx(0.5)
+
+
+@pytest.mark.parametrize("content", ["{broken", "[]", '{"version": 1}', '{"version": 1, "notes": {}}',
+                                     '{"version": 1, "notes": [], "pedal": 3}'])
+def test_a_notes_file_of_the_wrong_shape_is_notes_unreadable(tmp_path, content):
+    path = tmp_path / "audio.notes.json"
+    path.write_text(content, encoding="utf-8")
+    with pytest.raises(CodedError) as caught:
+        notes_io.read_notes_file(path)
+    assert caught.value.info.code == "notes-unreadable"

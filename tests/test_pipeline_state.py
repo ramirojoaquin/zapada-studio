@@ -163,4 +163,4 @@ def test_un_idioma_invalido_en_obra_json_no_rompe_el_estado(tmp_path, caplog):
     documento = json.loads(paths.work_file.read_text())
     escribir(paths.work_file, json.dumps({**documento, "lyrics_language": 3}), 1000)
     assert pipeline.derive_stage_state(paths, "lyrics").status == StageStatus.DONE
-    assert "Idioma de la letra inválido" in caplog.text
+    assert "Invalid lyrics language" in caplog.text

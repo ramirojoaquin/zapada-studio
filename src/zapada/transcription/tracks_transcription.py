@@ -38,8 +38,8 @@ from zapada.transcription.track_notes import (
 )
 from zapada.transcription.track_transcription import build_plan, find_instrument, transcribe_track
 from zapada.works.parts import MIX_PART, Part, available_parts
-from zapada.works.pipeline import PIANO_STEM_SOURCE, TRACKS_TRANSCRIPTION_STAGE
-from zapada.works.work import WorkPaths
+from zapada.works.stages import TRACKS_TRANSCRIPTION_STAGE
+from zapada.works.work import PIANO_STEM_SOURCE, WorkPaths
 
 logger = logging.getLogger(__name__)
 

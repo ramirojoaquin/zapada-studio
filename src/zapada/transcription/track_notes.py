@@ -6,28 +6,22 @@ from __future__ import annotations
 
 import json
 import shutil
-import threading
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 
 from zapada.errors import CodedError
+from zapada.files import file_lock, write_text_atomically
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
 from zapada.separation import stems
-from zapada.transcription.notes_io import (
-    PERCUSSION_CHANNEL,
-    note_entry,
-    sort_notes,
-    write_midi_file,
-    write_text_atomically,
-)
+from zapada.transcription.notes_io import PERCUSSION_CHANNEL, note_entry, sort_notes, write_midi_file
 from zapada.transcription.section_polyphony import is_section
-from zapada.works.pipeline import BACKUP_DIR_NAME, TRACK_TRANSCRIPTION_STAGE, Resource
+from zapada.works.stages import TRACK_TRANSCRIPTION_STAGE, Resource
 from zapada.works.work import WorkPaths
 
 STAGE_ID = TRACK_TRANSCRIPTION_STAGE
 SOURCE_PREFIX = "track-"
-MANIFEST_NAME = "tracks.json"
 MANIFEST_VERSION = 1
 CANDIDATES_SUFFIX = ".candidates.json"
 DRUM_TRACK = "drums"
@@ -80,7 +74,6 @@ ORIGIN_STEM = "stem"
 ORIGIN_DRUM_PIECES = "drum-pieces"
 ORIGIN_CURATED_UNIT = "curated-unit"
 UNIT_SEPARATOR = "/"
-TRACKS_MANIFEST_LOCK = threading.Lock()
 
 
 def is_curated_unit(track: str) -> bool:
@@ -106,10 +99,6 @@ def track_midi_file(paths: WorkPaths, track: str) -> Path:
 def candidates_file(paths: WorkPaths, track: str, engine: str) -> Path:
     """Los candidatos de un motor para una pista (zapada.transcription.note_choices): `track-<pista>.<motor>.candidates.json`."""
     return paths.midi_dir / f"{track_source(track)}.{engine}{CANDIDATES_SUFFIX}"
-
-
-def manifest_file(paths: WorkPaths) -> Path:
-    return paths.midi_dir / MANIFEST_NAME
 
 
 def transcription_mode(instrument: Instrument) -> str | None:
@@ -216,7 +205,7 @@ def is_drum_track(track: str) -> bool:
 
 def read_tracks_manifest(paths: WorkPaths) -> dict:
     """tracks.json como diccionario; uno vacío si la obra todavía no transcribió pistas."""
-    path = manifest_file(paths)
+    path = paths.tracks_manifest_file
     if not path.is_file():
         return {"version": MANIFEST_VERSION, "tracks": {}}
     try:
@@ -229,13 +218,19 @@ def read_tracks_manifest(paths: WorkPaths) -> dict:
     return payload
 
 
-def record_track(paths: WorkPaths, track: str, entry: dict) -> None:
-    """Agrega o reemplaza la entrada de una pista en tracks.json (escritura atómica; las demás quedan igual). El
-    candado evita que dos partes que transcribe-tracks corre a la par se pisen la lectura y la escritura."""
-    with TRACKS_MANIFEST_LOCK:
+def update_tracks_manifest(paths: WorkPaths, change: Callable[[dict], None]) -> None:
+    """Reads tracks.json under its inter-process lock, applies `change` and writes it back atomically: the parts that
+    transcribe-tracks runs in parallel threads, a transcribe-track subprocess and the app (a note choice) all update it,
+    and none may lose another's entry."""
+    with file_lock(paths.tracks_manifest_file):
         manifest = read_tracks_manifest(paths)
-        manifest["tracks"][track] = entry
-        write_text_atomically(manifest_file(paths), json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
+        change(manifest)
+        write_text_atomically(paths.tracks_manifest_file, json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
+
+
+def record_track(paths: WorkPaths, track: str, entry: dict) -> None:
+    """Adds or replaces the entry of one track in tracks.json; the others stay as they are."""
+    update_tracks_manifest(paths, lambda manifest: manifest["tracks"].update({track: entry}))
 
 
 def write_track_notes(path: Path, source: str, notes: list[dict], pitch_curve: dict | None) -> None:
@@ -274,9 +269,9 @@ def backup_track_outputs(paths: WorkPaths, track: str, now: datetime | None = No
         return None
     candidates = (candidates_file(paths, track, engine),) if engine is not None else ()
     files = [path for path in (track_notes_file(paths, track), track_midi_file(paths, track), *candidates,
-                               manifest_file(paths)) if path.is_file()]
+                               paths.tracks_manifest_file) if path.is_file()]
     stamp = (now or datetime.now()).strftime("%Y%m%d-%H%M%S")
-    target = paths.transcription_dir / BACKUP_DIR_NAME / f"{stamp}-{STAGE_ID}-{track.replace(UNIT_SEPARATOR, '-')}"
+    target = paths.backups_dir / f"{stamp}-{STAGE_ID}-{track.replace(UNIT_SEPARATOR, '-')}"
     for path in files:
         destination = target / path.relative_to(paths.root)
         destination.parent.mkdir(parents=True, exist_ok=True)

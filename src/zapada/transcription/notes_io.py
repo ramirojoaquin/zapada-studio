@@ -11,6 +11,7 @@ from pathlib import Path
 import mido
 
 from zapada.errors import CodedError, run_cli
+from zapada.files import atomic_destination, write_text_atomically
 from zapada.transcription.hand_overrides import HandOverride, HandOverrideSet
 
 TICKS_PER_BEAT = 480
@@ -26,13 +27,6 @@ PERCUSSION_CHANNEL = 9
 
 def sort_notes(notes: list[dict]) -> list[dict]:
     return sorted(notes, key=lambda note: (note["start"], note["pitch"]))
-
-
-def write_text_atomically(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(text, encoding="utf-8")
-    os.replace(temporary, path)
 
 
 def note_entry(note: dict) -> dict:
@@ -63,11 +57,20 @@ def write_notes_file(path: Path, source: str, notes: list[dict], pedal: list[dic
 
 
 def read_notes_file(path: Path) -> tuple[list[dict], list[dict]]:
-    with Path(path).open(encoding="utf-8") as notes_file:
-        payload = json.load(notes_file)
+    """(notes, pedal) of a notes.json. Raises CodedError: "notes-unreadable" if it cannot be read or does not have the
+    shape of the contract (an object with a list of notes), "notes-version-unsupported" for another version."""
+    try:
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise CodedError("notes-unreadable", str(error), path=str(path)) from error
+    if not isinstance(payload, dict):
+        raise CodedError("notes-unreadable", f"not an object: {type(payload).__name__}", path=str(path))
     if payload.get("version") != 1:
         raise CodedError("notes-version-unsupported", path=str(path), version=str(payload.get("version")))
-    return payload["notes"], payload.get("pedal", [])
+    notes, pedal = payload.get("notes"), payload.get("pedal", [])
+    if not isinstance(notes, list) or not isinstance(pedal, list):
+        raise CodedError("notes-unreadable", "notes and pedal must be lists", path=str(path))
+    return notes, pedal
 
 
 class TempoMap:
@@ -156,10 +159,8 @@ def write_midi_file(path: Path, notes: list[dict], pedal: list[dict], tempo_map:
     midi.tracks.append(build_note_track(main_notes, pedal, tempo_map, channel))
     if left_notes:
         midi.tracks.append(build_note_track(left_notes, [], tempo_map, channel))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + ".tmp")
-    midi.save(str(temporary))
-    os.replace(temporary, path)
+    with atomic_destination(path) as temporary:
+        midi.save(str(temporary))
 
 
 def read_midi_file(path: Path) -> tuple[list[dict], list[dict]]:
@@ -217,12 +218,14 @@ def read_hand_overrides(path: Path) -> HandOverrideSet:
         return HandOverrideSet()
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict):
+            raise TypeError(f"not an object: {type(payload).__name__}")
         if payload.get("version") != 1:
             raise CodedError("hands-version-unsupported", path=str(path), version=str(payload.get("version")))
         return HandOverrideSet([
             HandOverride(int(entry["pitch"]), float(entry["start"]), entry["hand"]) for entry in payload["overrides"]
         ])
-    except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+    except (OSError, ValueError, KeyError, TypeError) as error:
         raise CodedError("hands-unreadable", str(error), path=str(path)) from error
 
 

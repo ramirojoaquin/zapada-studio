@@ -4,7 +4,6 @@ Formato en docs/formats.md ("Líneas de una sección"); reparto en zapada.transc
 """
 from __future__ import annotations
 
-import json
 import time
 from datetime import datetime
 from pathlib import Path
@@ -15,21 +14,20 @@ import soundfile
 from zapada.errors import CodedError
 from zapada.instruments.model import Instrument
 from zapada.transcription.line_audio import is_clean_line, separate_lines
-from zapada.transcription.notes_io import write_text_atomically
+from zapada.transcription.notes_io import read_notes_file
 from zapada.transcription.section_lines import count_lines, measure_voices, split_lines
 from zapada.transcription.section_polyphony import drop_high_overtones
 from zapada.transcription.track_notes import (
     DRUM_TRACK,
     MONOPHONIC,
     SECTION_FAMILIES,
-    TRACKS_MANIFEST_LOCK,
     UNIT_SEPARATOR,
-    manifest_file,
     read_tracks_manifest,
     track_midi_file,
     track_notes_file,
     track_source,
     transcription_family,
+    update_tracks_manifest,
     write_track_midi,
     write_track_notes,
 )
@@ -71,17 +69,9 @@ def line_audio_file(paths: WorkPaths, section: str, line: int) -> Path:
     return lines_dir(paths, section) / f"line-{line}.flac"
 
 
-def _read_notes(path: Path) -> list[dict]:
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))["notes"]
-    except (OSError, ValueError, KeyError) as error:
-        raise CodedError("notes-unreadable", str(error), path=str(path)) from error
-
-
 def remove_lines(paths: WorkPaths, section: str) -> None:
-    """Borra las líneas de una sección (sus notas, MIDI, audio y entradas) y `lines` y `voices` de la sección."""
-    with TRACKS_MANIFEST_LOCK:
-        manifest = read_tracks_manifest(paths)
+    """Deletes the lines of a section (their notes, MIDI, audio and entries) and the section's `lines` and `voices`."""
+    def drop_lines(manifest: dict) -> None:
         tracks = manifest["tracks"]
         old = [track for track in tracks if is_line_track(track) and section_of(track) == section]
         for track in old:
@@ -91,7 +81,8 @@ def remove_lines(paths: WorkPaths, section: str) -> None:
         if section in tracks:
             tracks[section].pop("lines", None)
             tracks[section].pop("voices", None)
-        write_text_atomically(manifest_file(paths), json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
+
+    update_tracks_manifest(paths, drop_lines)
     folder = lines_dir(paths, section)
     if folder.is_dir():
         for path in folder.glob("*.flac"):
@@ -106,7 +97,7 @@ def split_section(paths: WorkPaths, section: str) -> int:
     entry = read_tracks_manifest(paths)["tracks"].get(section)
     if not isinstance(entry, dict):
         raise CodedError("track-missing", track=section)
-    raw = _read_notes(track_notes_file(paths, section))
+    raw, _ = read_notes_file(track_notes_file(paths, section))
     kept = drop_high_overtones([{**note, "amplitude": note.get("velocity", 64), "index": index}
                                 for index, note in enumerate(raw)])
     notes = [raw[event["index"]] for event in kept]
@@ -139,12 +130,12 @@ def split_section(paths: WorkPaths, section: str) -> int:
                        "section": section, "line": line},
             "engine": entry.get("engine"), "notes": len(line_notes), "conflict_share": share,
             "is_clean": is_clean_line(share), "seconds": round(time.monotonic() - started, 1), "created": created}
-    with TRACKS_MANIFEST_LOCK:
-        manifest = read_tracks_manifest(paths)
+    def add_lines(manifest: dict) -> None:
         manifest["tracks"][section] = {**manifest["tracks"][section], "lines": line_count,
                                        "voices": measure_voices(notes)}
         manifest["tracks"].update(line_entries)
-        write_text_atomically(manifest_file(paths), json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
+
+    update_tracks_manifest(paths, add_lines)
     return line_count
 
 

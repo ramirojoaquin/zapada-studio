@@ -36,8 +36,7 @@ from zapada.transcription.track_notes import (
     track_notes_file,
     track_source,
 )
-from zapada.works.pipeline import NOTE_SOURCE_ORDER, PIANO_STEM_SOURCE
-from zapada.works.work import WorkPaths
+from zapada.works.work import NOTE_SOURCE_ORDER, PIANO_STEM_SOURCE, WorkPaths
 
 MIX_PART = "mix"
 PIANO_INSTRUMENT = "piano"
