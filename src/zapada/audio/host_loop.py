@@ -19,7 +19,8 @@ def serve_connection(connection: Connection, parent_pid: int, handle: Callable[[
                      report: Callable[[float], object | None] | None = None) -> None:
     """Receives commands and sends back what `handle` returns (nothing for None). With `report`, it is called on every
     turn with the monotonic time and its result is sent too (the mixer's position). Returns when the app says
-    "shutdown", closes the Pipe, or dies (its pid is no longer the parent's)."""
+    "shutdown", closes the Pipe, or dies (its pid is no longer the parent's). Its end of the Pipe is closed on the way
+    out, so the reader of the app gets the end of the stream even when the host is a thread of the same process."""
     last_parent_check = time.monotonic()
     try:
         while True:
@@ -42,3 +43,5 @@ def serve_connection(connection: Connection, parent_pid: int, handle: Callable[[
                     return
     except (EOFError, BrokenPipeError):
         logger.warning("The connection with the app closed: the %s ends", process_name)
+    finally:
+        connection.close()

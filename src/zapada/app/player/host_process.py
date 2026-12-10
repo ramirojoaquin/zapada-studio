@@ -48,6 +48,7 @@ class HostProcess:
         self._on_reply = on_reply
         self._connection: Connection | None = None
         self._finish: Callable[[float], None] | None = None
+        self._reader: threading.Thread | None = None
 
     @property
     def is_running(self) -> bool:
@@ -55,8 +56,9 @@ class HostProcess:
 
     def start(self) -> None:
         self._connection, self._finish = self._starter()
-        threading.Thread(target=read_replies, args=(self._connection, self._on_reply), name=f"{self.name}-replies",
-                         daemon=True).start()
+        self._reader = threading.Thread(target=read_replies, args=(self._connection, self._on_reply),
+                                        name=f"{self.name}-replies", daemon=True)
+        self._reader.start()
 
     def send(self, command: tuple) -> None:
         if self._connection is None:
@@ -67,10 +69,17 @@ class HostProcess:
             logger.error("Could not talk to the %s process (%s): %s", self.name, command[0], error)
 
     def forget(self) -> None:
-        """Collects the process and releases the Pipe, so the next start launches a new one."""
+        """Collects the process and releases the Pipe, so the next start launches a new one. The Pipe is closed only
+        after the reader has seen the end of the stream: closing it under a reader blocked in `recv` breaks that read
+        with an unexpected error instead of a clean end."""
         if self._finish is not None:
             self._finish(SHUTDOWN_WAIT_SECONDS)
             self._finish = None
+        if self._reader is not None:
+            self._reader.join(SHUTDOWN_WAIT_SECONDS)
+            if self._reader.is_alive():
+                logger.warning("The replies of the %s process did not end in %.0f s", self.name, SHUTDOWN_WAIT_SECONDS)
+            self._reader = None
         if self._connection is not None:
             self._connection.close()
             self._connection = None
