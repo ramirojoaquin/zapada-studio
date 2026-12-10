@@ -1,18 +1,33 @@
-"""Anotaciones en la vista de obra (COMP-30): el documento de la obra abierta, la regla del multipista y el panel."""
+"""Annotations in the work view (COMP-30): the document of the open work, the multitrack ruler and the panel."""
 from __future__ import annotations
 
 import logging
+from typing import TYPE_CHECKING
 
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.work.annotations_store import AnnotationsDocument
 from zapada.errors import CodedError, ErrorInfo
 from zapada.works.parts import available_parts
 
+if TYPE_CHECKING:
+    from zapada.app.work.work_view_host import WorkViewHost
+else:
+    WorkViewHost = object
+
 logger = logging.getLogger(__name__)
 
 
-class WorkAnnotationsMixin:
-    """Las anotaciones de WorkView: texto anclado a un instante o a un tramo, con autor y parte."""
+class WorkAnnotationsMixin(WorkViewHost):
+    """The annotations of WorkView: text anchored to an instant or to a span, with author and part."""
+
+    def _init_annotations_state(self) -> None:
+        self.annotations: AnnotationsDocument | None = None
+
+    def _connect_annotations_signals(self) -> None:
+        self.annotations_panel.jump_requested.connect(self.controller.seek)
+        self.annotations_panel.add_requested.connect(self.add_annotation_here)
+        self.multitrack.annotation_requested.connect(self._on_annotation_clicked)
+        self.multitrack.view.annotation_add_requested.connect(self.add_annotation_at)
 
     def _open_annotations(self) -> None:
         self.annotations = AnnotationsDocument(self.paths.annotations_file, self)
@@ -22,15 +37,22 @@ class WorkAnnotationsMixin:
         self.annotations_panel.set_parts(self._annotation_parts())
         self._on_annotations_changed()
 
+    def _close_annotations(self) -> None:
+        """The annotations of the closed work leave the panel, so nothing edits a work that is gone."""
+        self.annotations_panel.set_document(None)
+        if self.annotations is not None:
+            self.annotations.deleteLater()
+            self.annotations = None
+
     def _annotation_parts(self) -> list[tuple[str, str]]:
         try:
             return [(part.track, part.name or part.track) for part in available_parts(self.paths.root)]
         except CodedError as error:
-            logger.error("Partes para las anotaciones: %s", error)
+            logger.error("Parts for the annotations of %s: %s", self.paths.root, error)
             return []
 
     def add_annotation_here(self) -> None:
-        """Una anotación en la posición actual, o sobre el loop si hay uno."""
+        """An annotation at the current position, or over the loop if there is one."""
         if self.annotations is None:
             return
         start = self.controller.current_time()
@@ -38,7 +60,7 @@ class WorkAnnotationsMixin:
         self.annotations_panel.create(*(loop if loop is not None else (start, start)))
 
     def add_annotation_at(self, seconds: float) -> None:
-        """Una anotación en el instante `seconds` (el clic derecho sobre la regla de la multipista)."""
+        """An annotation at the instant `seconds` (the right click on the multitrack ruler)."""
         if self.annotations is not None:
             self.annotations_panel.create(seconds, seconds)
 

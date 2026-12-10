@@ -1,20 +1,24 @@
-"""Fuentes de notas de la vista de obra: cuáles se ven, su lectura en segundo plano cuando cambian los archivos y
-las capas, tablaturas y visores de familia que se arman con ellas."""
+"""The note sources of the work view: which ones are shown, their reading in the background when the files change,
+and the layers, tablatures and family viewers built from them."""
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
+from PySide6.QtGui import QColor
 
-from zapada.app.player.listening import ListeningMode
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
 from zapada.app.ui.data_names import note_source_name
 from zapada.app.ui.live_text import Text, translate
+from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.track_visuals import source_color
-from zapada.app.viewers.note_index import HandNoteIndex
+from zapada.app.ui.workers import LatestTask
+from zapada.app.viewers.note_index import HandNoteIndex, build_note_arrays
+from zapada.app.viewers.note_sources import assign_hands
 from zapada.app.viewers.piano.piano_roll import RollLayer
 from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
 from zapada.app.viewers.sounding_notes import TRANSCRIBED_SOURCES
@@ -33,8 +37,9 @@ from zapada.app.viewers.viewer_catalog import (
 from zapada.app.viewers.viewer_menus import part_color, part_name
 from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
 from zapada.app.work.notes_statistics import compute_statistics
+from zapada.app.work.stage_slots import FALLBACK_INSTRUMENT
 from zapada.app.work.work_loader import WorkSources, load_work_sources
-from zapada.audio.live_piano import build_piano_events
+from zapada.audio.live_piano import PianoEvents, build_piano_events
 from zapada.instruments.tablature import TabNotes, build_tab_notes
 from zapada.score.score_reliability import REASON_TRANSCRIBED_AUDIO
 from zapada.transcription.hand_overrides import HandOverrideSet
@@ -42,12 +47,19 @@ from zapada.works import library
 from zapada.works.parts import Part, section_line_parts
 from zapada.works.view_state import STRING_VIEWERS
 
+if TYPE_CHECKING:
+    from zapada.app.work.work_view_host import WorkViewHost
+else:
+    WorkViewHost = object
+
 logger = logging.getLogger(__name__)
+
+SPECTROGRAM_FILE_NAME = "cqt.json"
 
 
 @dataclass(frozen=True)
 class LoadedSource:
-    """Fuente de notas lista para dibujar, con la fecha del archivo del que salió."""
+    """A note source ready to draw, with the modification time of the file it came from."""
 
     modified_ns: int
     index: HandNoteIndex
@@ -57,12 +69,62 @@ class LoadedSource:
     overrides: HandOverrideSet | None = None
 
 
-class NoteSourcesMixin:
-    """Las fuentes de notas de WorkView y lo que se dibuja con ellas."""
+class WorkSourcesMixin(WorkViewHost):
+    """The note sources of WorkView and what is drawn with them."""
+
+    def _init_sources_state(self) -> None:
+        self.sources_task = LatestTask("read the note sources", self)
+        self.available_sources: tuple[str, ...] = ()
+        # The instrument the tablature reads the part with; empty, the one of the part (or the guitar if it has no
+        # strings).
+        self.tablature_instrument_id = ""
+        self._note_cache: dict[str, LoadedSource] = {}
+        self._failed_sources: dict[str, int] = {}
+        self._is_sources_load_failed = False
+        self._signature: tuple = ()
+        self._spectrogram_key: tuple[Path, int | None] | None = None
+        # Source and Compare as chosen while the piano viewer shows another part (its name fills the combos).
+        self._saved_source_choice: tuple[str, str] | None = None
+        self._tab_key: tuple | None = None
+        self._tab_shift = 0
+        self._first_index: HandNoteIndex | None = None
+        self._live_events: tuple[LoadedSource, PianoEvents] | None = None
+
+    def _connect_sources_signals(self) -> None:
+        self.sources_task.finished.connect(self._on_sources_loaded)
+        self.sources_task.failed.connect(self._on_sources_failed)
+        self.source_combo.activated.connect(lambda _index: self._on_source_choice_changed())
+        self.compare_combo.activated.connect(lambda _index: self._on_source_choice_changed())
+        self.compare_check.toggled.connect(self._on_compare_toggled)
+        self.notes_check.toggled.connect(self._on_notes_toggled)
+        self.fingering_check.toggled.connect(self._on_fingering_toggled)
+        self.stage.roll_toolbar.statistics_toggled.connect(self._on_statistics_toggled)
+        self.spectrogram_check.toggled.connect(self._on_spectrogram_toggled)
+        self.spectrogram_slider.valueChanged.connect(self._on_spectrogram_opacity_changed)
+        for family in (self.strings, self.fingering, self.song_viewers, self.stage.notes_modes):
+            family.options_changed.connect(self._on_viewer_options_changed)
+        self.song_viewers.staff_offset_changed.connect(self._apply_staff_transpose)
+        tablature_options = self.stage.tablature_options
+        tablature_options.instrument_chosen.connect(self.set_tablature_instrument)
+        enable_reset_on_right_click(tablature_options.instrument_combo, lambda: self.set_tablature_instrument(""),
+                                    lambda: translate("WorkView", "the instrument of the part"))
+        self.note_choices.preview_requested.connect(self._preview_track_notes)
+
+    def _reset_sources(self) -> None:
+        """A new work starts with nothing read: every source is read again from its files."""
+        self._note_cache.clear()
+        self._failed_sources.clear()
+        self._is_sources_load_failed = False
+        self._signature = ()
+        self._spectrogram_key = None
+        self._saved_source_choice = None
+        self._live_events = None
+        self.live_piano.set_events(None)
+        self.source_combo.clear()
 
     def _update_measures(self) -> None:
-        """Líneas de compás en las notas que caen y regla de la batería: los compases marcados a mano o, si no hay,
-        el mapa de tempo."""
+        """Bar lines on the falling notes and the drum ruler: the bars marked by hand or, without them, the tempo
+        map."""
         downbeats = [] if self.markers is None else [beat.time for beat in self.markers.data.downbeats]
         if downbeats or self.paths is None:
             self.falling.set_measures(downbeats)
@@ -82,7 +144,8 @@ class NoteSourcesMixin:
     def _source_path_state(self) -> tuple:
         if self.paths is None:
             return ()
-        files = [self.paths.analysis_dir / "cqt.json"] + [self.paths.notes_file(name) for name in library.NOTE_SOURCES]
+        files = [self.paths.analysis_dir / SPECTROGRAM_FILE_NAME]
+        files += [self.paths.notes_file(name) for name in library.NOTE_SOURCES]
         files += [self.paths.notes_file(part.notes_source) for part in self._shown_track_parts()]
         state = []
         for path in files:
@@ -98,12 +161,12 @@ class NoteSourcesMixin:
             self.stage_slots.refresh_bars()
             self.reload_sources()
 
-    def reload_sources(self, force: bool = False) -> None:
-        """Relee las fuentes de notas y el espectrograma si cambiaron en disco."""
+    def reload_sources(self, is_forced: bool = False) -> None:
+        """Reads the note sources and the spectrogram again if they changed on disk."""
         if self.paths is None:
             return
         state = self._source_path_state()
-        if state == self._signature and not force:
+        if state == self._signature and not is_forced:
             return
         self._signature = state
         self.available_sources = library.list_available_sources(self.paths)
@@ -127,22 +190,35 @@ class NoteSourcesMixin:
         if saved:
             self._saved_source_choice = (self.source_combo.currentData(), self.compare_combo.currentData())
             self._show_part_in_source_combos(self.stage_slots.part_of(PIANO_VIEWER))
+        self._reload_spectrogram()
+        self._rebuild_layers()
+
+    def _reload_spectrogram(self) -> None:
+        """The spectrogram is read again only when its index changed: a part that finishes its transcription does
+        not drop the tiles already in memory."""
+        path = self.paths.analysis_dir / SPECTROGRAM_FILE_NAME
+        try:
+            key = (path, path.stat().st_mtime_ns)
+        except FileNotFoundError:
+            key = (path, None)
+        if key == self._spectrogram_key:
+            return
+        self._spectrogram_key = key
         tiles = SpectrogramTiles.load(self.paths.analysis_dir)
         self.roll.set_spectrogram(tiles)
         self.falling.set_spectrogram(tiles)
         self.spectrogram_check.setEnabled(self.roll.spectrogram is not None)
-        self._rebuild_layers()
 
     def _shown_sources(self) -> list[str]:
-        """Las fuentes de la obra elegidas en el visor de piano (Fuente y, si está encendido, Comparar)."""
+        """The sources of the work chosen in the piano viewer (Source and, if it is on, Compare)."""
         names = [self.chosen_source()]
         if self.compare_check.isChecked():
             names.append(self.chosen_compare())
         return [name for name in names if name]
 
     def _shown_track_parts(self) -> list[Part]:
-        """Las partes de los visores del escenario que se leen de su transcripción por pista (no el piano ni la
-        mezcla), una vez cada una."""
+        """The parts of the stage viewers that are read from their per-track transcription (not the piano nor the
+        mix), once each."""
         parts: list[Part] = []
         for viewer in self.stage.shown_viewers():
             part = self.stage_slots.part_of(viewer)
@@ -160,7 +236,7 @@ class NoteSourcesMixin:
         return names
 
     def _is_source_current(self, name: str) -> bool:
-        """Ya leída (o ya fallida) y sin cambios en disco desde entonces."""
+        """Already read (or already failed) and unchanged on disk since then."""
         try:
             modified_ns = self.paths.notes_file(name).stat().st_mtime_ns
         except OSError:
@@ -169,15 +245,15 @@ class NoteSourcesMixin:
         return (cached is not None and cached.modified_ns == modified_ns) or self._failed_sources.get(name) == modified_ns
 
     def chosen_source(self) -> str:
-        """La fuente de notas elegida en Fuente, aunque el combo muestre el nombre de la parte abierta."""
+        """The note source chosen in Source, even if the combo shows the name of the open part."""
         return self._saved_source_choice[0] if self._saved_source_choice else self.source_combo.currentData()
 
     def chosen_compare(self) -> str:
         return self._saved_source_choice[1] if self._saved_source_choice else self.compare_combo.currentData()
 
     def _sync_source_combos(self) -> None:
-        """Con una parte que no es la de piano en el visor de piano, el rollo dibuja las notas de esa parte: Fuente
-        muestra su nombre y Fuente, Comparar y su casilla quedan quietos; al volver al piano recuperan lo elegido."""
+        """With a part other than the piano one in the piano viewer, the roll draws the notes of that part: Source
+        shows its name and Source, Compare and its check box stay still; back on the piano they recover the choice."""
         part = self.stage_slots.part_of(PIANO_VIEWER)
         if is_main_part(part):
             if self._saved_source_choice is None:
@@ -196,7 +272,7 @@ class NoteSourcesMixin:
         self._show_part_in_source_combos(part)
 
     def _fill_source_combos(self) -> None:
-        """Las fuentes con su nombre en el idioma vigente; el identificador queda como dato de cada opción."""
+        """The sources with their name in the current language; the id stays as the data of each option."""
         for combo in (self.source_combo, self.compare_combo):
             combo.blockSignals(True)
             combo.clear()
@@ -220,7 +296,7 @@ class NoteSourcesMixin:
         self.compare_check.setEnabled(False)
 
     def _rebuild_layers(self) -> None:
-        """Las fuentes que faltan se leen en segundo plano; mientras, la barra del piano roll dice que se cargan."""
+        """The missing sources are read in the background; meanwhile the piano roll bar says they are loading."""
         if self.paths is None:
             return
         self._sync_source_combos()
@@ -233,18 +309,17 @@ class NoteSourcesMixin:
         self._set_roll_status(lambda: translate("WorkView", "Loading notes..."))
         self._is_sources_load_failed = False
         self.sources_task.start(load_work_sources, requests)
-        # Mientras se leen, los visores de familia ya mostrados toman lo que hay en memoria (o dicen que cargan):
-        # ninguno queda con la escena vacía hasta que termine la lectura.
+        # While they are read, the family viewers already shown take what is in memory (or say they are loading):
+        # none is left with an empty scene until the reading finishes.
         self._apply_family_viewers()
 
     def _set_roll_status(self, text: Text, tone: str = "") -> None:
-        """El estado de las notas, en la barra de estadísticas; una función lo rearma al cambiar el idioma."""
+        """The state of the notes, in the statistics bar; a function builds it again when the language changes."""
         self.statistics_bar.set_message(text, tone)
 
     def refresh_statistics(self) -> None:
-        """Recalcula la barra de estadísticas con las notas que hoy hay en memoria de las fuentes que se ven. Es el
-        único lugar que la actualiza: lo llaman el cambio de fuente o de capas y, más adelante, la corrección de
-        manos."""
+        """Computes the statistics bar again with the notes in memory of the sources that are shown. It is the only
+        place that updates it: source or layer changes and the hand corrections call it."""
         statistics = []
         piano_part = self.stage_slots.part_of(PIANO_VIEWER)
         if is_main_part(piano_part):
@@ -265,13 +340,13 @@ class NoteSourcesMixin:
             self._set_roll_status(lambda: translate("WorkView", "No notes yet: run the steps from the Jobs panel."))
 
     def _on_sources_loaded(self, loaded: WorkSources) -> None:
-        for data in loaded.sources:
-            self._note_cache[data.name] = LoadedSource(data.modified_ns, HandNoteIndex.from_arrays(data.arrays),
-                                                       data.pedal, data.measure_times, data.measure_numbers,
-                                                       data.overrides)
-            self._failed_sources.pop(data.name, None)
-            if data.measures_error:
-                logger.error("Obra %s: %s", self.paths.root, data.measures_error)
+        for source in loaded.sources:
+            self._note_cache[source.name] = LoadedSource(
+                source.modified_ns, HandNoteIndex.from_arrays(source.arrays), source.pedal, source.measure_times,
+                source.measure_numbers, source.overrides)
+            self._failed_sources.pop(source.name, None)
+            if source.measures_error:
+                logger.error("Work %s: %s", self.paths.root, source.measures_error)
         for failure in loaded.failures:
             self._failed_sources[failure.name] = failure.modified_ns
             self.message_posted.emit(translate("WorkView", "Could not read the notes of {source}: {error}").format(
@@ -284,9 +359,21 @@ class NoteSourcesMixin:
         self._set_roll_status(lambda: translate("WorkView", "Could not load the notes."), "danger")
         self.message_posted.emit(translate("WorkView", "Could not load the notes: {error}").format(error=error))
 
+    def _preview_track_notes(self, notes_source: str, notes: list[dict]) -> None:
+        """While Sensitivity is dragged, the viewers show those notes of the part without writing them: its index in
+        memory is replaced (the file is read again on release, when it changes on disk)."""
+        loaded = self._note_cache.get(notes_source)
+        if loaded is None:
+            return
+        handed = assign_hands(notes)
+        arrays = build_note_arrays(loaded.overrides.apply(handed) if loaded.overrides is not None else handed)
+        self._note_cache[notes_source] = replace(loaded, index=HandNoteIndex.from_arrays(arrays))
+        self._apply_layers()
+
     def _apply_layers(self) -> None:
-        """Las notas de cada visor: el piano con las fuentes de la obra (Fuente y Comparar) o con la parte elegida en
-        su menú Parte; el pentagrama, el rollo y la tablatura con la parte de su lugar (TRK-13: todos transponen)."""
+        """The notes of each viewer: the piano with the sources of the work (Source and Compare) or with the part
+        chosen in its Part menu; the staff, the roll and the tablature with the part of their slot (TRK-13: all of
+        them transpose)."""
         layers: list[RollLayer] = []
         indexes: list[HandNoteIndex] = []
         first_name = ""
@@ -316,7 +403,7 @@ class NoteSourcesMixin:
             self.roll.set_layers(layers)
             piano_notes, piano_second, piano_pedal = first, second, pedal
         else:
-            # Las manos se corrigen solo en las fuentes de la obra; la parte de una pista se ve tal cual.
+            # Hands are corrected only in the sources of the work; the part of a track is shown as it is.
             self.hand_editor.bind(None, None, None)
             self.roll.set_layers(self._track_layers(piano_part))
             piano_notes, piano_second, piano_pedal = self._track_index(piano_part), None, []
@@ -331,7 +418,7 @@ class NoteSourcesMixin:
             self.score_view.set_layout(self.view_settings.score_layout)
             self.score_view.set_notes_source(first, first_name in TRANSCRIBED_SOURCES, pedal)
         else:
-            # La parte de una pista sale de transcribir audio: sin compases fiables, solo el pentagrama fijo.
+            # The part of a track comes from transcribing audio: without reliable bars, only the fixed staff.
             self.score_view.set_unreliable_reason(REASON_TRANSCRIBED_AUDIO)
             self.score_view.set_notes_source(self._track_index(staff_part), True, [])
         roll_part = self.stage_slots.part_of(ROLL_VIEWER)
@@ -349,22 +436,38 @@ class NoteSourcesMixin:
         loaded = self._note_cache.get(part.notes_source) if part.has_notes else None
         return None if loaded is None else loaded.index
 
+    def _part_index(self, part: Part | None) -> HandNoteIndex | None:
+        """The notes a viewer draws for its part: the first source of the work for the piano or the mix, the
+        transcription of the track otherwise."""
+        return self._first_index if is_main_part(part) else self._track_index(part)
+
+    @staticmethod
+    def _part_color(part: Part | None) -> QColor:
+        return theme.RIGHT_HAND if is_main_part(part) else part_color(part)
+
     def _track_layers(self, part: Part) -> list[RollLayer]:
         index = self._track_index(part)
         if index is None:
             return []
         return [RollLayer(part_name(part), index, part_color(part), is_hand_colored=False)]
 
+    def set_tablature_instrument(self, instrument_id: str) -> None:
+        """The instrument the tablature reads with (guitar, ukulele, bass...); empty, the one of the part."""
+        self.tablature_instrument_id = instrument_id
+        self._apply_tablature()
+        self._save_view_settings()
+
     def _apply_tablature(self) -> None:
-        """La tablatura de su parte con la ficha elegida (o la de la parte), transpuesta como suena. Se arma solo
-        con la tablatura en el escenario y cuando cambian las notas, la ficha o la transposición."""
+        """The tablature of its part with the chosen instrument (or the one of the part), transposed as it sounds.
+        It is built only with the tablature on the stage and when the notes, the instrument or the transposition
+        change."""
         if TABLATURE_VIEWER not in self.stage.shown_viewers():
             self._update_notices()
             return
         part = self.stage_slots.part_of(TABLATURE_VIEWER)
-        index = self._first_index if is_main_part(part) else self._track_index(part)
+        index = self._part_index(part)
         instrument = find_instrument(self.tablature_instrument_id) or tablature_instrument(
-            part.instrument if part is not None else "piano")
+            part.instrument if part is not None else FALLBACK_INSTRUMENT)
         transpose = self.controller.transpose_semitones
         key = (id(index), None if index is None else len(index.starts), instrument.id, transpose)
         if key != self._tab_key:
@@ -373,7 +476,7 @@ class NoteSourcesMixin:
                                                                    instrument, transpose)
             self.tablature.set_tab(tab, instrument.strings)
             self._tab_shift = tab.octave_shift()
-        self.tablature.set_note_color(theme.RIGHT_HAND if is_main_part(part) else part_color(part))
+        self.tablature.set_note_color(self._part_color(part))
         self.stage.tablature_options.set_instrument(instrument.id)
         self._update_notices()
 
@@ -381,22 +484,24 @@ class NoteSourcesMixin:
         return tuple(viewer for viewer in STRING_VIEWERS if self.stage.is_viewer_shown(viewer))
 
     def _apply_staff_transpose(self) -> None:
-        """El pentagrama se corre como el audio y, con altura escrita, lo que pide la ficha de su parte (VIS-18)."""
+        """The staff shifts like the audio and, with written pitch, by what the instrument of its part asks
+        (VIS-18)."""
         self.score_view.set_transpose(self.controller.transpose_semitones + self.song_viewers.staff_offset())
 
     def _apply_family_viewers(self) -> None:
-        """Los visores de cuerdas (VIS-10, VIS-13, VIS-19, VIS-21, VIS-24), de digitación (llaves, pistones, vara,
-        armónica y bandoneón), batería, voz y karaoke del escenario con las notas de su parte, la ficha y las opciones
-        elegidas y la transposición de la app; cada uno se rearma solo si algo cambió. El bajo lee el acorde de la
-        fuente principal de la obra; la parte del piano o la mezcla se lee de la fuente elegida."""
+        """The string viewers (VIS-10, VIS-13, VIS-19, VIS-21, VIS-24), the fingering viewers (keys, valves, slide,
+        harmonica and bandoneon), drums, voice and karaoke of the stage with the notes of their part, the chosen
+        instrument and options and the transposition of the app; each one is built again only if something changed.
+        The bass reads the chord of the main source of the work; the piano part or the mix is read from the chosen
+        source."""
         transpose = self.controller.transpose_semitones
         for viewer in self.stage.shown_viewers():
             if viewer not in STRING_VIEWERS and viewer not in FINGERING_VIEWERS:
                 continue
             part = self.stage_slots.part_of(viewer)
-            index = self._first_index if is_main_part(part) else self._track_index(part)
-            color = theme.RIGHT_HAND if is_main_part(part) else part_color(part)
-            instrument_id = part.instrument if part is not None else "piano"
+            index = self._part_index(part)
+            color = self._part_color(part)
+            instrument_id = part.instrument if part is not None else FALLBACK_INSTRUMENT
             if viewer in STRING_VIEWERS:
                 self.strings.apply(viewer, index, instrument_id, transpose, color, self._first_index)
                 self.strings.set_status(viewer, self._notes_status(part, index))
@@ -405,15 +510,14 @@ class NoteSourcesMixin:
                               for line in section_line_parts(self.stage_slots.parts, part))
                 self.fingering.apply(viewer, index, instrument_id, transpose, color, lines)
         song_parts = {viewer: self.stage_slots.part_of(viewer) for viewer in (DRUM_VIEWER, VOICE_VIEWER)}
-        song_indexes = {viewer: self._first_index if is_main_part(part) else self._track_index(part)
-                        for viewer, part in song_parts.items()}
+        song_indexes = {viewer: self._part_index(part) for viewer, part in song_parts.items()}
         voice_lines = tuple(self._track_index(line)
                             for line in section_line_parts(self.stage_slots.parts, song_parts[VOICE_VIEWER]))
         self.song_viewers.apply(self.paths, song_parts, song_indexes, transpose, voice_lines)
         self._update_notices()
 
     def _notes_status(self, part: Part | None, index: HandNoteIndex | None) -> str:
-        """Por qué un visor de cuerdas no tiene notas: la parte no tiene, se están leyendo o no se pudieron leer."""
+        """Why a string viewer has no notes: the part has none, they are being read or they could not be read."""
         if part is not None and not is_main_part(part) and not part.has_notes:
             return NO_NOTES_STATUS
         if index is not None:
@@ -429,26 +533,30 @@ class NoteSourcesMixin:
         self._save_view_settings()
 
     def _update_notices(self) -> None:
-        """El aviso de cada visor en su barra: la octava corrida de la tablatura (VIS-06) o una parte sin notas."""
+        """The notice of each viewer in its bar: the octave shift of the tablature (VIS-06) or a part without
+        notes."""
         for viewer in self.stage.shown_viewers():
             part = self.stage_slots.part_of(viewer)
             text = ""
             if part is not None and not is_main_part(part) and not part.has_notes:
                 text = translate("WorkView", "No notes yet: Transcribe it from the Part menu")
             elif viewer == TABLATURE_VIEWER and self._tab_shift:
-                text = translate("WorkView", "Octave shift {octaves:+d}: some notes do not fit this instrument").format(
-                    octaves=self._tab_shift)
+                text = self._octave_shift_notice(self._tab_shift)
             elif viewer in STRING_VIEWERS and self.strings.octave_shift(viewer):
-                text = translate("WorkView", "Octave shift {octaves:+d}: some notes do not fit this instrument").format(
-                    octaves=self.strings.octave_shift(viewer))
+                text = self._octave_shift_notice(self.strings.octave_shift(viewer))
             elif viewer in FINGERING_VIEWERS:
                 text = self.fingering.notice(viewer)
             else:
                 text = self.song_viewers.notice(viewer)
             self.stage.panes[viewer].bar.set_notice(text)
 
+    @staticmethod
+    def _octave_shift_notice(octaves: int) -> str:
+        return translate("WorkView", "Octave shift {octaves:+d}: some notes do not fit this instrument").format(
+            octaves=octaves)
+
     def _update_live_notes(self) -> None:
-        """El piano en vivo toca la fuente principal; sus eventos se arman una vez por lectura de la fuente."""
+        """The live piano plays the main source; its events are built once per reading of the source."""
         loaded = self._note_cache.get(self.chosen_source())
         if loaded is None:
             self._live_events = None
@@ -462,10 +570,7 @@ class NoteSourcesMixin:
 
     def _on_source_choice_changed(self) -> None:
         self._rebuild_layers()
-        if self._pending_mode is None and self.controller.listening_mode != ListeningMode.ORIGINAL:
-            self._pending_mode = self.controller.listening_mode
-        if self._pending_mode is not None:
-            self._start_render()
+        self._rerender_current_mode()
 
     def _on_compare_toggled(self, is_checked: bool) -> None:
         self.compare_combo.setEnabled(is_checked)
@@ -489,7 +594,7 @@ class NoteSourcesMixin:
         self.state_changed.emit()
 
     def _apply_fingering_visible(self, is_visible: bool) -> None:
-        """El dedo sugerido en las notas que caen, en el rollo y en todos los teclados (COMP-10)."""
+        """The suggested finger on the falling notes, on the roll and on every keyboard (COMP-10)."""
         self.roll.set_fingering_visible(is_visible)
         self.falling.set_fingering_visible(is_visible)
         for widget in self.stage.note_keyboards():

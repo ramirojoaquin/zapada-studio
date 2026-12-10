@@ -1,8 +1,8 @@
-"""Las barras del escenario: la de selección de notas, la del visor de piano (RollToolbar), la de cada visor
-(ViewerBar) y las opciones de la tablatura."""
+"""The bars of the stage: the note selection one, the one of the piano viewer (RollToolbar), the one of each viewer
+(ViewerBar) and the options of the tablature."""
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QPoint, QSize, Qt, Signal
+from PySide6.QtCore import QEvent, QObject, QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QSlider, QToolButton, QVBoxLayout, QWidget
 
@@ -29,9 +29,9 @@ from zapada.works.view_state import (
 
 
 class SelectionBar(QFrame):
-    """Resumen de las notas elegidas y los botones para cambiarles la mano; solo se ve mientras hay selección.
-    Flota arriba y al centro del rollo (no en la barra de herramientas, donde obligaba a una ventana más ancha
-    que una pantalla de 1280 px) y se recoloca sola cuando cambia el tamaño del rollo."""
+    """Summary of the chosen notes and the buttons to change their hand; only shown while there is a selection. It
+    floats at the top center of the roll (not in the toolbar, where it forced a window wider than a 1280 px screen)
+    and places itself again when the size of the roll changes."""
 
     left_requested = Signal()
     right_requested = Signal()
@@ -66,7 +66,7 @@ class SelectionBar(QFrame):
         self.clear_button.clicked.connect(self.clear_requested)
         self.hide()
 
-    def eventFilter(self, watched, event) -> bool:
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
         if watched is self.parentWidget() and event.type() == QEvent.Type.Resize:
             self._place()
         return super().eventFilter(watched, event)
@@ -93,14 +93,14 @@ class SelectionBar(QFrame):
         if count > 0:
             self._place()
 
-# Niveles de la barra de notas del piano: 0 entera; 1 sin los rótulos (Notas, Anticipación); 2 Comparar, Notas y
-# Espectrograma solo con su ícono; 3 también Partitura y Desplazar o Cayendo.
+# Levels of the piano notes bar: 0 whole; 1 without the labels (Notes, Lookahead); 2 Compare, Notes and Spectrogram
+# with their icon only; 3 also Score and Scroll or Falling.
 ROLL_TOOLBAR_LEVELS = 4
 
 
 class RollToolbar(CompactBar):
-    """La barra de las notas del piano: fuente, comparar, notas, espectrograma, partitura, anticipación, Desplazar o
-    Cayendo, zoom y el menú. Si no entra en su ancho se compacta por niveles, como el transporte."""
+    """The bar of the piano notes: source, compare, notes, spectrogram, score, lookahead, Scroll or Falling, zoom and the
+    menu. If it does not fit its width it compacts by levels, like the transport."""
 
     lookahead_requested = Signal(float)
     statistics_toggled = Signal(bool)
@@ -219,7 +219,7 @@ class RollToolbar(CompactBar):
         return tip("toggle_fingering")
 
     def set_has_hands(self, has_hands: bool) -> None:
-        """El chip Dedos se apaga con su motivo cuando ninguna nota tiene mano: sin mano no hay dedos que mostrar."""
+        """The Fingers chip turns off with its reason when no note has a hand: without a hand there are no fingers to show."""
         if self.is_fingering_blocked == (not has_hands):
             return
         self.is_fingering_blocked = not has_hands
@@ -249,7 +249,7 @@ class RollToolbar(CompactBar):
         self.spectrogram_slider.setVisible(self.spectrogram_check.isChecked())
 
     def set_default_lookahead(self, seconds: float) -> None:
-        """Valor al que vuelve el deslizador con clic derecho: el de los ajustes."""
+        """Value the slider goes back to on right click: the one of the settings."""
         self.default_lookahead = seconds
 
     def set_lookahead(self, seconds: float) -> None:
@@ -258,18 +258,18 @@ class RollToolbar(CompactBar):
         self.lookahead_slider.blockSignals(False)
         self.lookahead_label.setText(f"{seconds:.1f} s")
 
-# Niveles de la barra de un visor antes de mandar opciones al menú Más: 0 entera; 1 el aviso pasa a su propia línea
-# debajo de los controles; 2 sin "en" y con "Volver a mi parte" solo con su ícono; 3 el visor y los chips de las
-# opciones solo con su ícono. Después, una opción más al menú por nivel (de la última a la primera) y, al final, la
-# parte solo con su ícono.
+# Levels of the bar of a viewer before sending options to the More menu: 0 whole; 1 the notice goes to its own line
+# below the controls; 2 without "in" and with "Back to my part" as its icon only; 3 the viewer and the option chips
+# with their icon only. After that, one more option to the menu per level (from the last to the first) and, at the
+# end, the part with its icon only.
 VIEWER_BAR_TEXT_LEVELS = 4
 
 
 class ViewerBar(CompactBar):
-    """La barra de un visor del escenario (VIS-03): "Parte en Visor", el aviso del visor (octava corrida, sin notas),
-    sus opciones, "Volver a mi parte", dividir y la X. Si no entra en su ancho se compacta por niveles, como el
-    transporte, y las opciones que no entran pasan al menú Más: ningún texto se recorta y la barra nunca ensancha la
-    ventana."""
+    """The bar of a viewer of the stage (VIS-03): "Part in Viewer", the notice of the viewer (shifted octave, no notes),
+    its options, "Back to my part", split and the X. If it does not fit its width it compacts by levels, like the
+    transport, and the options that do not fit go to the More menu: no text is cut and the bar never widens the
+    window."""
 
     part_requested = Signal()
     viewer_requested = Signal()
@@ -282,8 +282,8 @@ class ViewerBar(CompactBar):
         super().__init__(parent)
         self.setObjectName("ViewerBar")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
-        # Ruta de la parte abierta desde la multipista (MTK-05): "Todas las partes ›" antes del chip Parte, que sigue
-        # abriendo el menú Parte.
+        # Breadcrumb of the part opened from the multitrack (MTK-05): "All parts ›" before the Part chip, which still
+        # opens the Part menu.
         self.is_crumbs = False
         self.all_parts_button = ChipButton(lambda: self.tr("All parts"), "ph.stack",
                                            lambda: self.tr("Back to all the parts (Escape)"))
@@ -305,7 +305,7 @@ class ViewerBar(CompactBar):
         self.viewer_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self.viewer_button.setIconSize(QSize(16, 16))
         self.viewer_button.clicked.connect(self.viewer_requested)
-        # El aviso se lee entero: en la fila si entra, si no en su propia línea debajo (con salto de línea).
+        # The notice reads whole: in the row if it fits, otherwise on its own line below (wrapping).
         self.notice_label = QLabel()
         self.notice_label.setObjectName("ViewerNotice")
         self.notice_label.hide()
@@ -347,7 +347,7 @@ class ViewerBar(CompactBar):
         return self.controls_row
 
     def add_options(self, options: QWidget) -> None:
-        """Las opciones del visor: cada control de su fila puede pasar al menú Más si la barra no entra."""
+        """The options of the viewer: each control of its row can go to the More menu if the bar does not fit."""
         self.options_layout.addWidget(options)
         row = options.layout()
         for index in range(row.count()):
@@ -375,7 +375,7 @@ class ViewerBar(CompactBar):
                     control.set_icon_only(level >= collapse_level and slot.control not in in_menu)
 
     def _place_notice(self, is_below: bool) -> None:
-        """En la fila, el aviso va en una línea; debajo, ocupa todo el ancho de la barra y salta de línea."""
+        """In the row, the notice takes one line; below, it takes the whole width of the bar and wraps."""
         if self.notice_label.wordWrap() == is_below:
             return
         is_hidden = self.notice_label.isHidden()
@@ -393,7 +393,7 @@ class ViewerBar(CompactBar):
         self.part_button.setIcon(part_icon)
 
     def set_crumbs(self, is_crumbs: bool) -> None:
-        """Con la ruta, la barra empieza con "Todas las partes ›" y la X vuelve a todas las partes."""
+        """With the breadcrumb, the bar starts with "All parts ›" and the X goes back to every part."""
         if is_crumbs == self.is_crumbs:
             return
         self.is_crumbs = is_crumbs
@@ -417,7 +417,7 @@ class ViewerBar(CompactBar):
         self.viewer_button.setIcon(viewer_icon)
 
     def set_notice(self, text: str) -> None:
-        """El aviso vuelve a la fila o pasa debajo según entre: debajo, su largo no cambia el ancho de la fila."""
+        """The notice goes back to the row or below depending on whether it fits: below, its length does not change the width of the row."""
         self.notice_label.setText(text)
         self.notice_label.setVisible(bool(text))
         self.refresh_soon()
@@ -430,7 +430,7 @@ class ViewerBar(CompactBar):
 
 
 class TablatureOptions(QWidget):
-    """Opciones de la tablatura: el instrumento con el que se lee (las fichas de cuerdas con trastes) y el zoom."""
+    """Options of the tablature: the instrument it is read with (the fretted string profiles) and the zoom."""
 
     instrument_chosen = Signal(str)
 

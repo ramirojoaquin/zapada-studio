@@ -196,7 +196,7 @@ def test_yo_toco_and_abrir_on_the_strip_act_like_the_lane_buttons(qtbot, window,
     click(tile.mine_button)
     assert state(window).your_part.track == "bass" and header(window, "bass").mine_switch.isChecked()
     click(tile.open_button)
-    assert view.open_part_track == "bass" and dock(window).isVisible()
+    assert view.requested_part_track == "bass" and dock(window).isVisible()
     assert view.stage.isVisible()
 
 
@@ -256,7 +256,7 @@ def test_abrir_on_a_strip_with_the_mixer_maximized_shows_the_part_viewer(qtbot, 
     click(dock(window).maximize_button)
     assert dock(window).is_maximized() and not view.work_area.isVisible()
     click(strip(window, "bass").open_button)
-    assert view.open_part_track == "bass"
+    assert view.requested_part_track == "bass"
     assert view.work_area.isVisible() and view.stage.isVisible()
     assert dock(window).isVisible() and not dock(window).is_maximized()
 
@@ -430,7 +430,7 @@ def test_a_part_open_leaves_no_black_gap_under_the_compact_lanes(qtbot, window, 
     if is_mixer_open:
         open_mixer(qtbot, window)
     click(header(window, "bass").open_button)
-    qtbot.waitUntil(lambda: work_view.stage.isVisible() and work_view.open_part_track == "bass", timeout=5000)
+    qtbot.waitUntil(lambda: work_view.stage.isVisible() and work_view.requested_part_track == "bass", timeout=5000)
     QApplication.processEvents()
     view = work_view.multitrack.view
     assert view.height() == view.strip_height()
@@ -449,7 +449,7 @@ def test_a_part_open_in_a_work_with_video_keeps_the_video_frame(qtbot, window, b
     work_view = window.work_view
     assert work_view.has_video
     click(header(window, "bass").open_button)
-    qtbot.waitUntil(lambda: work_view.stage.isVisible() and work_view.open_part_track == "bass", timeout=5000)
+    qtbot.waitUntil(lambda: work_view.stage.isVisible() and work_view.requested_part_track == "bass", timeout=5000)
     assert work_view.stage.video_frame.isVisible()
 
 

@@ -276,7 +276,7 @@ def test_open_a_part_with_the_strip_breadcrumb_viewer_menu_split_and_escape(qtbo
 
     # Doble clic en el carril: la multipista pasa a franja y el escenario muestra la parte en su visor.
     QTest.mouseDClick(lanes.canvas, LEFT, NO_MODIFIER, lane_point(window, "piano", 5.0))
-    assert view.open_part_track == "piano" and view.stage.isVisible() and lanes.canvas.is_strip
+    assert view.requested_part_track == "piano" and view.stage.isVisible() and lanes.canvas.is_strip
     assert lanes.height() == lanes.strip_height() and header(window, "piano").property("open") is True
     assert bar(window).all_parts_button.isVisible() and bar(window).part_button.text() == "Piano"
     assert view.stage.shown_viewers() == ("piano",)
@@ -284,7 +284,7 @@ def test_open_a_part_with_the_strip_breadcrumb_viewer_menu_split_and_escape(qtbo
 
     # Clic en otra fila de la franja cambia de parte.
     QTest.mouseClick(lanes.canvas, LEFT, NO_MODIFIER, lane_point(window, "bass", 5.0))
-    assert view.open_part_track == "bass" and bar(window).part_button.text() == "Bass"
+    assert view.requested_part_track == "bass" and bar(window).part_button.text() == "Bass"
     assert header(window, "bass").property("open") is True and header(window, "piano").property("open") is False
 
     # El menú Visor de la ruta cambia el visor de la parte abierta.
@@ -293,7 +293,7 @@ def test_open_a_part_with_the_strip_breadcrumb_viewer_menu_split_and_escape(qtbo
     qtbot.waitUntil(menu.isVisible)
     click(menu, menu.actionGeometry(menu.action_for("roll")).center())
     assert view.stage.shown_viewers() == ("roll",) and bar(window).all_parts_button.isVisible()
-    assert view.open_part_track == "bass"
+    assert view.requested_part_track == "bass"
 
     # Dividir suma un visor abajo con la misma parte; la ruta queda solo arriba.
     click(bar(window).split_button)
@@ -306,7 +306,7 @@ def test_open_a_part_with_the_strip_breadcrumb_viewer_menu_split_and_escape(qtbo
     qtbot.waitUntil(lambda: saved_open_part(root) == "bass", timeout=3000)
     window.show_library()
     open_band_work(qtbot, window, root)
-    assert view.open_part_track == "bass" and view.stage.isVisible() and lanes.canvas.is_strip
+    assert view.requested_part_track == "bass" and view.stage.isVisible() and lanes.canvas.is_strip
 
     # "All parts" de la ruta vuelve a la multipista entera.
     click(bar(window).all_parts_button)
@@ -315,14 +315,14 @@ def test_open_a_part_with_the_strip_breadcrumb_viewer_menu_split_and_escape(qtbo
 
     # Abrir en la cabecera; la X de la ruta vuelve.
     click(header(window, "guitar").open_button)
-    assert view.open_part_track == "guitar" and view.stage.isVisible()
+    assert view.requested_part_track == "guitar" and view.stage.isVisible()
     assert bar(window).close_button.toolTip() == "Close the part and go back to all of them (Escape)"
     click(bar(window).close_button)
     assert not view.is_part_open() and lanes.top_bar.isVisible()
 
     # Doble clic en la cabecera y Escape.
     QTest.mouseDClick(header(window, "drums"), LEFT, NO_MODIFIER, QPoint(60, 10))
-    assert view.open_part_track == "drums" and view.stage.shown_viewers() == ("drum-kit",)
+    assert view.requested_part_track == "drums" and view.stage.shown_viewers() == ("drum-kit",)
     press_shortcut(window, Qt.Key.Key_Escape, NO_MODIFIER)
     assert not view.is_part_open() and not view.stage.isVisible()
 
@@ -330,7 +330,7 @@ def test_open_a_part_with_the_strip_breadcrumb_viewer_menu_split_and_escape(qtbo
     if view.sidebar.current_page() != "tracks" or view.sidebar.is_collapsed():
         click(view.sidebar._buttons["tracks"])
     click(view.mix.panel.rows["piano"].notes_button)
-    assert view.open_part_track == "piano" and view.stage.isVisible() and lanes.canvas.is_strip
+    assert view.requested_part_track == "piano" and view.stage.isVisible() and lanes.canvas.is_strip
     press_shortcut(window, Qt.Key.Key_Escape, NO_MODIFIER)
     assert not view.is_part_open()
 
@@ -457,11 +457,11 @@ def test_an_open_part_keeps_its_track_when_play_along_changes(qtbot, window, ban
     click(header(window, "bass").mine_switch)
     assert state(window).your_part.track == "bass"
     click(header(window, "bass").open_button)
-    assert view.open_part_track == "bass" and view.stage.slots[0].part == "bass"
+    assert view.requested_part_track == "bass" and view.stage.slots[0].part == "bass"
     view.multitrack.set_mine("guitar", True)
     assert state(window).your_part.track == "guitar"
     QApplication.processEvents()
-    assert view.open_part_track == "bass" and view.stage.slots[0].part == "bass"
+    assert view.requested_part_track == "bass" and view.stage.slots[0].part == "bass"
     assert bar(window).part_button.text() == "Bass"
     assert view.stage_slots.part_of(view.stage.slots[0].viewer).track == "bass"
     qtbot.waitUntil(lambda: saved_open_part(root) == "bass", timeout=3000)
@@ -528,10 +528,10 @@ def test_choosing_a_part_that_is_not_a_lane_closes_the_open_part(qtbot, window, 
     open_band_work(qtbot, window, band_work)
     view = window.work_view
     click(header(window, "bass").open_button)
-    assert view.open_part_track == "bass"
+    assert view.requested_part_track == "bass"
     view.stage_slots.set_slots([StageSlot("roll", "mix")])
     qtbot.waitUntil(lambda: not view.is_part_open(), timeout=3000)
-    assert view.open_part_track == "" and not view.stage.isVisible()
+    assert view.requested_part_track == "" and not view.stage.isVisible()
 
 
 def test_the_notes_button_of_a_part_without_lane_opens_it_as_a_part(qtbot, window, band_work):
@@ -539,7 +539,7 @@ def test_the_notes_button_of_a_part_without_lane_opens_it_as_a_part(qtbot, windo
     view = window.work_view
     del view.multitrack.contents["other"]
     view.show_track_notes("other")
-    assert view.open_part_track == "other" and view.stage.isVisible() and view.stage_slots.slots[0].part == "other"
+    assert view.requested_part_track == "other" and view.stage.isVisible() and view.stage_slots.slots[0].part == "other"
     press_shortcut(window, Qt.Key.Key_Escape, NO_MODIFIER)
     assert not view.is_part_open()
 
@@ -550,11 +550,11 @@ def test_open_the_selected_part_and_go_back_to_all_from_shortcuts_and_the_palett
     QTest.mouseClick(multitrack(window).canvas, LEFT, NO_MODIFIER, lane_point(window, "bass", 12.0))
     assert multitrack(window).canvas.selected_track == "bass"
     press_shortcut(window, Qt.Key.Key_9, CONTROL | Qt.KeyboardModifier.ShiftModifier)
-    assert view.open_part_track == "bass" and view.stage.isVisible()
+    assert view.requested_part_track == "bass" and view.stage.isVisible()
     press_shortcut(window, Qt.Key.Key_8, CONTROL | Qt.KeyboardModifier.ShiftModifier)
     assert not view.is_part_open()
     run_from_palette(window, "open the selected", "Multitrack: open the selected part")
-    assert view.open_part_track == "bass"
+    assert view.requested_part_track == "bass"
 
 
 def test_the_source_combos_show_the_open_part_in_the_piano_viewer_and_recover_the_choice(qtbot, window, band_work):
@@ -641,9 +641,9 @@ def test_loop_handles_chords_row_drag_scroll_scrollbar_strip_header_and_the_part
 
     # Con una parte abierta, un clic en la cabecera de la franja abre esa parte.
     click(header(window, "piano").open_button)
-    assert view.open_part_track == "piano" and canvas.is_strip
+    assert view.requested_part_track == "piano" and canvas.is_strip
     QTest.mouseClick(header(window, "bass"), LEFT, NO_MODIFIER, QPoint(20, 4))
-    assert view.open_part_track == "bass" and bar(window).part_button.text() == "Bass"
+    assert view.requested_part_track == "bass" and bar(window).part_button.text() == "Bass"
 
     # El chip Parte de la ruta cambia la parte con un clic en su fila del menú.
     click(bar(window).part_button)
@@ -651,7 +651,7 @@ def test_loop_handles_chords_row_drag_scroll_scrollbar_strip_header_and_the_part
     assert menu.isVisible()
     row = menu.rows["guitar"]
     QTest.mouseClick(row, LEFT, NO_MODIFIER, row.rect().center())
-    qtbot.waitUntil(lambda: view.open_part_track == "guitar", timeout=3000)
+    qtbot.waitUntil(lambda: view.requested_part_track == "guitar", timeout=3000)
     assert bar(window).part_button.text() == "Guitar"
 
 
@@ -661,7 +661,7 @@ def test_the_strip_keeps_mute_solo_and_volume_on_every_lane_with_the_same_mix_as
     view = window.work_view
     lanes = multitrack(window)
     QTest.mouseDClick(lanes.canvas, LEFT, NO_MODIFIER, lane_point(window, "piano", 5.0))
-    assert view.open_part_track == "piano" and lanes.canvas.is_strip
+    assert view.requested_part_track == "piano" and lanes.canvas.is_strip
     bass = header(window, "bass")
 
     # Cada carril de la franja muestra M, S y un volumen chico dentro de la fila fina, sin vúmetro.
@@ -676,11 +676,11 @@ def test_the_strip_keeps_mute_solo_and_volume_on_every_lane_with_the_same_mix_as
 
     # Los clics y el arrastre en la franja cambian la mezcla sin cambiar de parte.
     click(bass.mute_button)
-    assert is_muted(window, "bass") and view.open_part_track == "piano"
+    assert is_muted(window, "bass") and view.requested_part_track == "piano"
     click(header(window, "drums").solo_button)
-    assert is_soloed(window, "drums") and view.open_part_track == "piano"
+    assert is_soloed(window, "drums") and view.requested_part_track == "piano"
     drag_slider(header(window, "guitar").volume.slider, 40)
-    assert abs(state(window).tracks["guitar"].volume_percent - 40) <= 2 and view.open_part_track == "piano"
+    assert abs(state(window).tracks["guitar"].volume_percent - 40) <= 2 and view.requested_part_track == "piano"
 
     # Al cerrar la parte, los carriles completos muestran esa misma mezcla.
     press_shortcut(window, Qt.Key.Key_Escape, NO_MODIFIER)

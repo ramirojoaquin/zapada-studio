@@ -48,7 +48,7 @@ def sweep(qtbot, window, caplog, viewers: tuple[str, ...]) -> int:
             assert paint_shown_canvases(window, SAMPLE_TIMES) == [], (part.track, viewer)
             swept += 1
     drawing_errors = [record.getMessage() for record in caplog.records if record.levelno >= logging.ERROR
-                      and not record.getMessage().startswith("No hay proxy")]
+                      and not record.getMessage().startswith("No proxy")]
     assert not drawing_errors
     return swept
 
@@ -75,13 +75,13 @@ def guitar_viewer_over_part(qtbot, window, track: str):
     return canvas
 
 
-def painted_without_error(canvas, caplog, allowed: str = "No hay proxy") -> None:
+def painted_without_error(canvas, caplog, allowed: str = "No proxy") -> None:
     batch = QuadBatch()
     for _ in range(5):
         assert canvas.paint_guarded(batch)
     assert canvas.render_error == ""
     assert not [record for record in caplog.records if record.levelno >= logging.ERROR
-                and not record.getMessage().startswith(("No hay proxy", allowed))]
+                and not record.getMessage().startswith(("No proxy", allowed))]
 
 
 def test_la_guitarra_dice_cargando_mientras_se_leen_las_notas_de_su_parte(qtbot, window, tmp_path, monkeypatch, caplog):

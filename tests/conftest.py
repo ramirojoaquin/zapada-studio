@@ -101,3 +101,31 @@ def exclusive_gpu(request: pytest.FixtureRequest):
     with FileLock(lock_path, timeout=GPU_LOCK_TIMEOUT_SECONDS):
         yield
 
+
+
+@pytest.fixture
+def work_view_factory(qtbot, tmp_path):
+    """Builds a `WorkView` with its own settings in `tmp_path`, optionally sized and shown; every view built is shut down
+    when the test ends. Extra keyword arguments go to `WorkView` (live_piano_factory, audio_input, ...)."""
+    from PySide6.QtCore import QSettings
+
+    from zapada.app.settings import AppSettings
+    from zapada.app.tasks.jobs import JobQueue
+    from zapada.app.work.work_view import WorkView
+
+    views = []
+
+    def make(size: tuple[int, int] | None = None, is_shown: bool = False, **options) -> WorkView:
+        settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
+        view = WorkView(JobQueue(), settings, **options)
+        qtbot.addWidget(view)
+        if size is not None:
+            view.resize(*size)
+        if is_shown:
+            view.show()
+        views.append(view)
+        return view
+
+    yield make
+    for view in views:
+        view.shutdown()

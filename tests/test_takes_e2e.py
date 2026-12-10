@@ -1,7 +1,7 @@
-"""Grabarse tocando con clics reales sobre la ventana entera (COMP-04): el reproductor real (mpv con ao=null y el
-mezclador con la salida nula de conftest.py) y un micrófono falso (tests/fake_audio_input.py) que entrega un tono en
-tiempo real. Se graban 2 tomas, se renombran, se silencian, se pasan a solo y se les mueve el volumen, se borra una con
-su confirmación y el MP4 exportado lleva el tono de la que queda. Ninguna prueba abre un micrófono ni un parlante reales."""
+"""Recording yourself playing with real clicks on the whole window (COMP-04): the real player (mpv with ao=null and the
+mixer with the null output of conftest.py) and a fake microphone (tests/fake_audio_input.py) that delivers a tone in
+real time. 2 takes are recorded, renamed, muted, soloed and their volume moved, one is deleted with its confirmation
+and the exported MP4 carries the tone of the one left. No test opens a real microphone or speaker."""
 from __future__ import annotations
 
 import json
@@ -25,7 +25,7 @@ from zapada.app import main_window
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus
-from zapada.app.work import work_actions, work_loader
+from zapada.app.work import work_export, work_loader
 from zapada.app.work import work_view as work_view_module
 from zapada.audio.audio_input import AudioInput
 from zapada.audio.takes import read_takes
@@ -66,7 +66,7 @@ def camera() -> FakeCameraBackend:
 
 @pytest.fixture
 def window(qtbot, tmp_path, monkeypatch, backend, camera):
-    monkeypatch.setattr(work_actions, "export_arguments",
+    monkeypatch.setattr(work_export, "export_arguments",
                         lambda request: build_arguments(replace(request, encoder="libx264", workers=2)))
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     settings.input_latency_ms = LATENCY_MS
@@ -89,7 +89,7 @@ def tone(seconds: float, start: float) -> np.ndarray:
 
 
 def play_into_microphone(qtbot, backend, seconds: float = TAKE_SECONDS) -> None:
-    """Toca un tono al micrófono falso en tiempo real, en bloques de 0,1 s (el reloj de la obra corre mientras tanto)."""
+    """Plays a tone into the fake microphone in real time, in 0.1 s blocks (the clock of the work runs meanwhile)."""
     played = 0.0
     while played < seconds - 1e-9:
         backend.active_stream.push(tone(CHUNK_SECONDS, played))
@@ -98,7 +98,7 @@ def play_into_microphone(qtbot, backend, seconds: float = TAKE_SECONDS) -> None:
 
 
 def answer_confirmation(answer: QMessageBox.StandardButton) -> None:
-    """Contesta la pregunta modal que se abra, apenas el bucle de eventos la muestre."""
+    """Answers the modal question that opens, as soon as the event loop shows it."""
     def respond() -> None:
         box = QApplication.activeModalWidget()
         assert isinstance(box, QMessageBox), box
@@ -126,7 +126,7 @@ def exported_samples(path: Path, sample_rate: int = 44_100) -> np.ndarray:
 
 
 def band_level(samples: np.ndarray, start: float, end: float, sample_rate: int = 44_100) -> float:
-    """La amplitud del tono grabado (880 Hz) entre `start` y `end`: ninguna pista de la obra suena a esa frecuencia."""
+    """The amplitude of the recorded tone (880 Hz) between `start` and `end`: no track of the work sounds at that frequency."""
     segment = samples[round(start * sample_rate):round(end * sample_rate)]
     time = np.arange(len(segment)) / sample_rate
     return float(abs(np.sum(segment * np.exp(-2j * np.pi * TONE_HZ * time))) * 2 / max(len(segment), 1))
@@ -144,7 +144,7 @@ def test_recording_two_takes_editing_them_and_exporting_the_one_that_stays(qtbot
     strip = view.takes_strip
     assert strip.isVisible() and strip.record_button.isEnabled() and not strip.rows
 
-    # A otra velocidad la toma no quedaría a tiempo: se explica por qué y, si se cancela, no abre el micrófono.
+    # At another speed the take would be out of time: it explains why and, if cancelled, does not open the microphone.
     controller.set_speed_percent(80)
     assert strip.reason_label.isVisible() and "100 %" in strip.reason_label.text()
     answer_confirmation(QMessageBox.StandardButton.Cancel)
@@ -153,7 +153,7 @@ def test_recording_two_takes_editing_them_and_exporting_the_one_that_stays(qtbot
     assert not view.takes.is_recording()
     controller.set_speed_percent(100)
 
-    # La toma 1, con el botón; la 2, desde la paleta de comandos y cerrada con el botón.
+    # Take 1, with the button; take 2, from the command palette and closed with the button.
     record_a_take(qtbot, window, backend)
     first = read_takes(view.paths)[0]
     assert first.name == "Take 1" and first.latency_ms == LATENCY_MS and first.sample_rate == 44_100
@@ -169,7 +169,7 @@ def test_recording_two_takes_editing_them_and_exporting_the_one_that_stays(qtbot
     assert takes[1].start_seconds > takes[0].start_seconds + 1.0
     assert not controller.is_original_active()
 
-    # Renombrar con el teclado, silenciar, solo y volumen: pasan al reproductor y al disco; el clic derecho los reinicia.
+    # Rename with the keyboard, mute, solo and volume: they reach the player and the disk; the right click resets them.
     row = strip.rows[takes[0].id]
     replace_text(row.name_edit, "Estribillo")
     QTest.keyClick(row.name_edit, Qt.Key.Key_Return)
@@ -190,7 +190,7 @@ def test_recording_two_takes_editing_them_and_exporting_the_one_that_stays(qtbot
     assert row.volume.slider.value() == 100 and takes[0].term not in controller.mix_state().tracks
     assert set(controller.known_track_ids()) >= {take.term for take in takes}
 
-    # Borrar pide confirmación: "No" la deja, "Sí" la saca de la lista, de takes.json y del disco.
+    # Deleting asks for confirmation: "No" keeps it, "Yes" removes it from the list, from takes.json and from the disk.
     doomed = strip.rows[takes[1].id]
     answer_confirmation(QMessageBox.StandardButton.No)
     click(doomed.delete_button)
@@ -201,7 +201,7 @@ def test_recording_two_takes_editing_them_and_exporting_the_one_that_stays(qtbot
     assert [take.id for take in read_takes(view.paths)] == [takes[0].id]
     assert not (view.paths.takes_dir / takes[1].file).exists()
 
-    # El MP4 exportado desde el diálogo lleva la toma que quedó, en el segundo en que se tocó.
+    # The MP4 exported from the dialog carries the take left, at the second it was played.
     controller.pause()
     dialog = open_dialog_from_work_panel(qtbot, window)
     output = tmp_path / "videos" / "con-toma.mp4"
@@ -227,7 +227,7 @@ def exported_channel(path: Path, channel: int, sample_rate: int = 44_100) -> np.
 
 
 def pixel_at(path: Path, seconds: float, x: int, y: int) -> tuple[int, int, int]:
-    """El color (R, G, B) de un punto del cuadro más cercano a `seconds` del MP4 exportado."""
+    """The color (R, G, B) of a point of the frame closest to `seconds` of the exported MP4."""
     raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{seconds:.3f}", "-i", str(path), "-frames:v", "1",
                           "-vf", f"format=rgb24,crop=1:1:{x}:{y}", "-f", "rawvideo", "-"],
                          capture_output=True, check=True).stdout
@@ -251,7 +251,7 @@ def test_recording_with_the_camera_panning_it_and_exporting_the_box(qtbot, windo
     view.sidebar.show_page("tracks")
     strip = view.takes_strip
 
-    # La cámara se elige en el combo; el clic derecho vuelve a "sin cámara"; sin elegir, la toma no lleva video.
+    # The camera is chosen in the combo; the right click goes back to "no camera"; without one, the take has no video.
     assert strip.camera_row.isVisible() and strip.camera_combo.currentIndex() == 0
     controller.seek(1.0)
     record_a_take(qtbot, window, backend)
@@ -264,9 +264,9 @@ def test_recording_with_the_camera_panning_it_and_exporting_the_box(qtbot, windo
     strip.camera_combo.setCurrentIndex(1)
     strip.camera_combo.activated.emit(1)
 
-    # Con la cámara elegida, la toma guarda su video junto al audio, con el inicio corrido por la latencia.
-    # Tras la primera toma la obra sigue sonando y su reloj corre entre el salto y el clic de grabar: se la pausa antes
-    # para que la posición en que empieza el video sea exactamente la del salto y no dependa de la carga de la máquina.
+    # With the camera chosen, the take saves its video next to the audio, with the start shifted by the latency.
+    # After the first take the work keeps playing and its clock runs between the jump and the record click: it is paused
+    # first so the position where the video starts is exactly the jump and does not depend on the load of the machine.
     if not controller.is_paused():
         controller.toggle_pause()
     qtbot.waitUntil(controller.is_paused, timeout=5000)
@@ -280,7 +280,7 @@ def test_recording_with_the_camera_panning_it_and_exporting_the_box(qtbot, windo
     assert 1.9 < take.video_start_seconds < 2.4 and abs(take.video_start_seconds - 2.0) > LATENCY_MS / 1000 - 0.03
     assert not list(view.paths.takes_dir.glob(".recording-video*"))
 
-    # Una cámara que no abre no frena la toma: queda con el audio solo y se avisa.
+    # A camera that does not open does not stop the take: it keeps the audio only and says so.
     camera.is_broken = True
     posted: list[str] = []
     view.message_posted.connect(posted.append)
@@ -288,7 +288,7 @@ def test_recording_with_the_camera_panning_it_and_exporting_the_box(qtbot, windo
     assert not read_takes(view.paths)[2].has_video and any("camera" in text.lower() for text in posted)
     camera.is_broken = False
 
-    # Panorama de la toma: un clic en el extremo izquierdo, el clic derecho lo centra, otra vez a la izquierda.
+    # Pan of the take: a click at the left end, the right click centers it, and left again.
     row = strip.rows[take.id]
     left_edge = QPoint(row.pan.MARGIN, row.pan.height() // 2)
     click(row.pan, left_edge)
@@ -300,7 +300,7 @@ def test_recording_with_the_camera_panning_it_and_exporting_the_box(qtbot, windo
     for other in (takes[0], read_takes(view.paths)[2]):
         click(strip.rows[other.id].mute_button)
 
-    # El diálogo: la casilla y la esquina valen para el pedido, y el clic derecho los reinicia.
+    # The dialog: the check box and the corner apply to the request, and the right click resets them.
     controller.pause()
     dialog = open_dialog_from_work_panel(qtbot, window)
     assert dialog.take_video_check.isEnabled() and not dialog.take_video_corner.isEnabled()
@@ -321,7 +321,7 @@ def test_recording_with_the_camera_panning_it_and_exporting_the_box(qtbot, windo
     qtbot.waitUntil(lambda: job.status in (JobStatus.DONE, JobStatus.FAILED), timeout=180000)
     assert job.status == JobStatus.DONE, job.log[-2000:]
 
-    # Cuadros: el recuadro (abajo a la derecha) es el verde de la cámara mientras dura el video y no antes ni después.
+    # Frames: the box (bottom right) is the green of the camera while the video lasts and not before or after.
     seconds = float(subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video_path)],
         capture_output=True, text=True, check=True).stdout)
@@ -330,7 +330,7 @@ def test_recording_with_the_camera_panning_it_and_exporting_the_box(qtbot, windo
     assert not is_camera_green(pixel_at(output, take.video_start_seconds - 0.4, *probe))
     assert not is_camera_green(pixel_at(output, take.video_start_seconds + seconds + 0.5, *probe))
 
-    # Panorama exportado: el tono de la toma suena por la izquierda y no por la derecha.
+    # Exported pan: the tone of the take sounds on the left and not on the right.
     start, end = take.start_seconds + 0.1, take.start_seconds + take.duration_seconds - 0.1
     assert band_level(exported_channel(output, 0), start, end) > 0.03
     assert band_level(exported_channel(output, 1), start, end) < 0.01

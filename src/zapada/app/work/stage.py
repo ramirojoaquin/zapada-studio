@@ -1,14 +1,17 @@
-"""Centro de la vista de obra: el escenario. Arriba el video; debajo hasta 2 visores (piano, pentagrama, rollo o
-tablatura), cada uno con su barra (VIS-03). El visor de piano tiene el teclado y las notas, que se reordenan según la
-vista de notas (scroll: teclado y notas; falling: notas que caen y teclado) y se muestran u ocultan por separado. En
-pantalla completa el transporte y, según lo elegido, un teclado sobre las teclas del video o un teclado flotante
-aparte van encima del video. Con el mouse sobre el video aparece un botón de pantalla completa en la esquina."""
+"""Center of the work view: the stage. The video on top; below, up to 2 viewers (piano, staff, roll or tablature),
+each with its bar (VIS-03). The piano viewer has the keyboard and the notes, which reorder by the notes view (scroll:
+keyboard and notes; falling: falling notes and keyboard) and are shown or hidden separately. In full screen the
+transport and, as chosen, a keyboard over the keys of the video or a separate floating keyboard go over the video. With
+the mouse over the video a full screen button appears in the corner."""
 from __future__ import annotations
+
+from collections.abc import Mapping
 
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import QFrame, QSplitter, QStackedWidget, QVBoxLayout, QWidget
 
 from zapada.app.player.mpv_video import MpvVideoWidget
+from zapada.app.settings import FULLSCREEN_KEYBOARD_CHOICES
 from zapada.app.ui.controls import RestorePartButton
 from zapada.app.viewers.drums.drum_viewer import DrumWidget
 from zapada.app.viewers.note_choice_options import NoteChoiceOptions
@@ -43,7 +46,7 @@ from zapada.app.work.notes_statistics import NotesStatisticsBar
 from zapada.app.work.stage_bars import RollToolbar, SelectionBar, TablatureOptions, ViewerBar
 from zapada.app.work.video_frame import KeyboardStrip, VideoFrame, overlay_keyboard_band
 from zapada.audio.playback_clock import PlaybackClock
-from zapada.instruments.keyboard_geometry import VideoRect, fit_video_rect
+from zapada.instruments.keyboard_geometry import ManualAlignment, VideoRect, fit_video_rect
 from zapada.works.view_state import (
     DEFAULT_PARTS_VISIBLE,
     DEFAULT_ROLL_MODE,
@@ -54,20 +57,22 @@ from zapada.works.view_state import (
     StageSlot,
 )
 
-# Partes del escenario que se muestran u ocultan: el video y, dentro del visor de piano, el teclado y las notas.
+# Parts of the stage that are shown or hidden: the video and, inside the piano viewer, the keyboard and the notes.
 STAGE_PARTS = ("video", "keyboard", "roll")
-# Las partes del visor de piano, que se muestran u ocultan por separado.
+# The parts of the piano viewer, shown or hidden separately.
 PIANO_PARTS = ("keyboard", "roll")
 PIANO_PART_ORDER = {"scroll": ("keyboard", "roll"), "falling": ("roll", "keyboard")}
-# Alturas relativas [video, visores, primera y segunda parte del piano]: las mismas proporciones de antes de los
-# visores (video arriba; teclado de 104 y notas de 300 debajo).
+# Relative heights [video, viewers, first and second part of the piano]: video on top, keyboard of 104 and notes of
+# 300 below.
 DEFAULT_SIZES = {"scroll": [270, 404, 104, 300], "falling": [260, 404, 300, 104]}
 SPLIT_REFERENCE_HEIGHT = 1000
 DEFAULT_FRAME_SIZE = (1920, 1080)
+# Where the keyboard goes in full screen, in the order of the settings choices.
+KEYBOARD_HIDDEN, KEYBOARD_OVER_VIDEO, KEYBOARD_FLOATING, KEYBOARD_BELOW = FULLSCREEN_KEYBOARD_CHOICES
 
 
 class ViewerPane(QFrame):
-    """Un visor del escenario: su barra arriba y su cuerpo (el widget del visor) debajo."""
+    """A viewer of the stage: its bar on top and its body (the widget of the viewer) below."""
 
     def __init__(self, viewer: str, body: QWidget, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -82,12 +87,12 @@ class ViewerPane(QFrame):
 
 
 class Stage(QWidget):
-    """El escenario (VIS-03, VIS-07): el video arriba y debajo hasta 2 visores, cada uno con su barra. Los visores
-    son piano (teclado con el rollo o la cascada, VIS-09), pentagrama (VIS-18), rollo, tablatura (VIS-25), los de
-    cuerdas y de digitación, batería (VIS-16), voz (VIS-17) y karaoke (LYR-06); cada uno tiene un solo panel, que
-    se ordena y se muestra según los lugares (`slots`). Dentro del piano, el teclado y las
-    notas se siguen mostrando u ocultando por separado (`visible_parts`). La lógica de qué parte ve cada lugar es de
-    la vista de obra; el escenario solo la muestra y avisa lo que pide la persona."""
+    """The stage (VIS-03, VIS-07): the video on top and below up to 2 viewers, each with its bar. The viewers are piano
+    (keyboard with the roll or the falling notes, VIS-09), staff (VIS-18), roll, tablature (VIS-25), the string and
+    fingering ones, drums (VIS-16), voice (VIS-17) and karaoke (LYR-06); each one has a single pane, ordered and shown
+    by the slots (`slots`). Inside the piano, the keyboard and the notes are shown or hidden separately
+    (`visible_parts`). Which part each slot shows is decided by the work view; the stage only shows it and tells what
+    the person asks for."""
 
     parts_changed = Signal()
     floating_geometry_changed = Signal(object)
@@ -135,7 +140,7 @@ class Stage(QWidget):
         roll_layout.addWidget(self.roll_toolbar)
         roll_layout.addWidget(self.roll_stack, 1)
         roll_layout.addWidget(self.statistics_bar)
-        # Lo dibuja el propio video en su pasada; coordenadas de video_frame, donde el video ocupa todo.
+        # The video itself draws it in its pass; coordinates of video_frame, where the video takes everything.
         self.overlay_keyboard = OverlayKeyboard(clock, self.video)
         self.overlay_keyboard.set_palette(visual_palette())
         self.video.overlays.append(self.overlay_keyboard)
@@ -153,8 +158,8 @@ class Stage(QWidget):
         self._piano_widgets = {"keyboard": self.keyboard_strip, "roll": self.roll_part}
         for name in PIANO_PART_ORDER["scroll"]:
             self.piano_splitter.addWidget(self._piano_widgets[name])
-        # Las franjas para volver a mostrar el teclado o las notas van fuera del divisor (sus alturas guardadas no
-        # cambian), en el borde donde estaba cada parte.
+        # The strips to show the keyboard or the notes again go outside the splitter (their saved heights do not
+        # change), at the edge where each part was.
         self.restore_buttons = {
             "video": RestorePartButton(lambda: self.tr("Show the video"), "toggle_video"),
             "keyboard": RestorePartButton(lambda: self.tr("Show the keyboard"), "toggle_keyboard"),
@@ -176,9 +181,9 @@ class Stage(QWidget):
         self.voice_options = VoiceOptions()
         self.karaoke_options = KaraokeOptions()
         self.staff_pitch_options = StaffPitchOptions()
-        # Visores de familia, cada uno con sus opciones en la barra: los de cuerdas (F9a: guitarra, bajo, ukelele y
-        # frotadas), los de digitación (F9b: llaves, pistones, vara, armónica y bandoneón) y los de F9c (batería, voz y
-        # karaoke, y Escrita o Altura real en el pentagrama).
+        # Family viewers, each with its options in the bar: the string ones (guitar, bass, ukulele and bowed), the
+        # fingering ones (keys, valves, slide, harmonica and bandoneon) and drums, voice and karaoke (and Written or
+        # Concert pitch on the staff).
         self.strings = StringViewers(clock, self)
         self.fingering = FingeringViewers(clock, self)
         self.song_canvases = {DRUM_VIEWER: self.drums, VOICE_VIEWER: self.voice, KARAOKE_VIEWER: self.karaoke}
@@ -193,15 +198,15 @@ class Stage(QWidget):
         for viewer, options in {**self.strings.option_widgets, **self.fingering.option_widgets,
                                 **song_option_widgets}.items():
             self.panes[viewer].bar.add_options(options)
-        # Notas: la representación propia o el pianoroll en Scroll o Falling, en los visores con alturas (VIS-28).
+        # Notes: the own representation or the piano roll in Scroll or Falling, in the viewers with pitches (VIS-28).
         notes_canvases = {viewer: bodies[viewer] for viewer in NOTES_VIEWERS}
         notes_canvases[VOICE_VIEWER] = self.voice
         self.notes_options = {viewer: NotesModeOptions(viewer) for viewer in NOTES_VIEWERS}
         for viewer, options in self.notes_options.items():
             self.panes[viewer].bar.add_options(options)
         self.notes_modes = NotesModes(self.notes_options, notes_canvases, self)
-        # Sensibilidad y Motor de la parte, después de las opciones propias de cada visor; el karaoke no
-        # muestra notas.
+        # Sensitivity and Engine of the part, after the own options of each viewer; the karaoke shows no
+        # notes.
         self.note_choice_options = {viewer: NoteChoiceOptions() for viewer in VIEWERS if viewer != KARAOKE_VIEWER}
         for viewer, options in self.note_choice_options.items():
             self.panes[viewer].bar.add_options(options)
@@ -235,7 +240,7 @@ class Stage(QWidget):
         self.visible_parts = {part: DEFAULT_PARTS_VISIBLE[part] for part in STAGE_PARTS}
         self.slots: tuple[StageSlot, ...] = DEFAULT_STAGE_SLOTS
         self.is_fullscreen = False
-        self.fullscreen_keyboard = "overlay"
+        self.fullscreen_keyboard = KEYBOARD_OVER_VIDEO
         self.frame_size = DEFAULT_FRAME_SIZE
         self.video_frame.resized.connect(self.update_video_rect)
         self.splitter.splitterMoved.connect(lambda _position, _index: self.update_video_rect())
@@ -244,8 +249,8 @@ class Stage(QWidget):
         self._apply_visibility()
 
     def sizeHint(self) -> QSize:
-        """El escenario pide solo su mínimo de alto: el resto lo toma por stretch, así la franja de la multipista
-        (que pide el alto de todos sus carriles) no se achica cuando hay lugar."""
+        """The stage asks only for its minimum height: it takes the rest by stretch, so the strip of the multitrack (which
+        asks for the height of all its lanes) does not shrink when there is room."""
         hint = super().sizeHint()
         hint.setHeight(self.minimumSizeHint().height())
         return hint
@@ -253,7 +258,7 @@ class Stage(QWidget):
         return (self.keyboard, self.falling, self.overlay_keyboard)
 
     def note_keyboards(self) -> tuple[KeyboardWidget, ...]:
-        """Teclados que encienden notas y pedal (el flotante va completo o, si se pide, alineado con el video)."""
+        """Keyboards that light notes and pedal (the floating one goes full or, if asked, aligned with the video)."""
         return (self.keyboard, self.overlay_keyboard, self.floating_keyboard.keyboard)
 
     def set_floating_geometry(self, geometry: tuple[float, float, float, float] | None) -> None:
@@ -269,7 +274,7 @@ class Stage(QWidget):
         self.floating_geometry_changed.emit(geometry)
 
     def set_frame_size(self, frame_size: tuple[int, int] | None) -> None:
-        """Tamaño del cuadro del video, para saber dónde se ve dentro del widget; sin dato, el de omisión."""
+        """Size of the video frame, to know where it shows inside the widget; without data, the default."""
         if frame_size and frame_size[0] > 0 and frame_size[1] > 0:
             self.frame_size = frame_size
         else:
@@ -281,12 +286,12 @@ class Stage(QWidget):
             widget.set_geometry_mode(mode)
         self.keyboard_strip.set_mode(mode)
 
-    def set_manual_alignment(self, alignment) -> None:
+    def set_manual_alignment(self, alignment: ManualAlignment | None) -> None:
         for widget in self.visual_widgets():
             widget.set_manual_alignment(alignment)
 
     def set_roll_mode(self, mode: str) -> None:
-        """Reordena el teclado y las notas dentro del visor de piano y recupera los tamaños de ese modo."""
+        """Reorders the keyboard and the notes inside the piano viewer and restores the sizes of that mode."""
         if mode == self.roll_mode and self.roll_stack.currentWidget() is self.roll_widgets[mode]:
             return
         self.roll_mode = mode
@@ -298,8 +303,8 @@ class Stage(QWidget):
         self.update_video_rect()
 
     def _place_piano_restore_buttons(self, mode: str) -> None:
-        """Cada franja de volver a mostrar queda en el borde donde está su parte: la primera del modo arriba, la
-        segunda abajo."""
+        """Each show-again strip stays at the edge where its part is: the first one of the mode on top, the second one
+        below."""
         first, second = PIANO_PART_ORDER[mode]
         self.piano_body_layout.removeWidget(self.restore_buttons[first])
         self.piano_body_layout.removeWidget(self.restore_buttons[second])
@@ -307,16 +312,16 @@ class Stage(QWidget):
         self.piano_body_layout.addWidget(self.restore_buttons[second])
 
     def ordered_parts(self) -> tuple[str, ...]:
-        """El video y, dentro del visor de piano, el teclado y las notas en el orden del modo."""
+        """The video and, inside the piano viewer, the keyboard and the notes in the order of the mode."""
         return ("video", *PIANO_PART_ORDER[self.roll_mode])
 
-    # Visores: qué lugar muestra cada uno.
+    # Viewers: which slot shows each one.
 
     def set_slots(self, slots: tuple[StageSlot, ...]) -> None:
-        """Los visores del escenario de arriba abajo (0, 1 o 2)."""
+        """The viewers of the stage from top to bottom (0, 1 or 2)."""
         self.slots = tuple(slots)
         if PIANO_VIEWER in self.shown_viewers() and not any(self.visible_parts[part] for part in PIANO_PARTS):
-            # El piano vuelve al escenario con el teclado y las notas (salió al ocultarse los 2).
+            # The piano comes back to the stage with the keyboard and the notes (it left when both were hidden).
             self.visible_parts.update({part: True for part in PIANO_PARTS})
         for position, slot in enumerate(self.slots):
             self.viewer_splitter.insertWidget(position, self.panes[slot.viewer])
@@ -331,13 +336,13 @@ class Stage(QWidget):
         return tuple(slot.viewer for slot in self.slots)
 
     def is_viewer_shown(self, viewer: str) -> bool:
-        """El visor está en el escenario y se ve (en pantalla completa solo el video, y el teclado si va abajo)."""
+        """The viewer is on the stage and shows (in full screen only the video, and the keyboard if it goes below)."""
         if self.is_fullscreen:
-            return viewer == PIANO_VIEWER and self.fullscreen_keyboard == "below"
+            return viewer == PIANO_VIEWER and self.fullscreen_keyboard == KEYBOARD_BELOW
         return viewer in self.shown_viewers()
 
     def split_sizes(self) -> tuple[int, int] | None:
-        """Las alturas de los 2 visores cuando el escenario está dividido; None si no lo está."""
+        """The heights of the 2 viewers when the stage is split; None if it is not."""
         if len(self.slots) < 2:
             return None
         sizes = dict(zip(VIEWERS, self._viewer_sizes(), strict=False))
@@ -346,7 +351,7 @@ class Stage(QWidget):
     def apply_split_sizes(self, split: tuple[int, int]) -> None:
         if len(self.slots) < 2:
             return
-        # Antes de mostrarse el divisor no tiene alturas: se reparte una de referencia y Qt la escala al mostrarse.
+        # Before showing, the splitter has no heights: a reference one is split and Qt scales it when shown.
         total = sum(self._viewer_sizes()) or SPLIT_REFERENCE_HEIGHT
         first = round(total * split[0] / max(1, sum(split)))
         sizes = {self.slots[0].viewer: first, self.slots[1].viewer: total - first}
@@ -354,16 +359,16 @@ class Stage(QWidget):
                                        for index in range(self.viewer_splitter.count())])
 
     def _viewer_sizes(self) -> list[int]:
-        """Alturas de los paneles en el orden de VIEWERS (el divisor los tiene en el orden de los lugares)."""
+        """Heights of the panes in the order of VIEWERS (the splitter has them in the order of the slots)."""
         by_viewer = {self.viewer_splitter.widget(index).viewer: size
                      for index, size in enumerate(self.viewer_splitter.sizes())}
         return [by_viewer[viewer] for viewer in VIEWERS]
 
-    # Alturas: video y visores, y dentro del piano el teclado y las notas.
+    # Heights: video and viewers, and inside the piano the keyboard and the notes.
 
     def sizes_to_save(self, saved: list[int]) -> list[int]:
-        """[video, visores, primera y segunda parte del piano en el orden del modo]: las que se ven ahora y, para
-        las ocultas, las guardadas (o las de omisión), así al volver a mostrarlas recuperan su altura."""
+        """[video, viewers, first and second part of the piano in the order of the mode]: the ones shown now and, for the
+        hidden ones, the saved ones (or the defaults), so they get their height back when shown again."""
         sizes = list(saved) if len(saved) == STAGE_SIZE_COUNT else list(DEFAULT_SIZES[self.roll_mode])
         video_size, viewers_size = self.splitter.sizes()
         if self.is_part_shown("video") and video_size > 0:
@@ -376,8 +381,8 @@ class Stage(QWidget):
         return sizes
 
     def refresh_palette(self) -> None:
-        """Cambió la paleta de datos: el teclado, la cascada y los teclados de pantalla completa vuelven a tomar los
-        colores del tema (el cambio invalida sus cachés de dibujo)."""
+        """The data palette changed: the keyboard, the falling notes and the full screen keyboards take the colors of the
+        theme again (the change invalidates their drawing caches)."""
         for widget in (self.keyboard, self.falling, self.overlay_keyboard, self.floating_keyboard.keyboard):
             widget.set_palette(visual_palette())
         self.update()
@@ -387,8 +392,10 @@ class Stage(QWidget):
         self.splitter.setSizes(sizes[:2])
         self.piano_splitter.setSizes(sizes[2:])
 
-    def set_part_visible(self, part: str, is_visible: bool) -> None:
-        self.visible_parts[part] = is_visible
+    def set_parts_visible(self, visibility: Mapping[str, bool]) -> None:
+        """Shows or hides the video, the keyboard or the notes. The piano viewer comes back with both of its parts
+        when it returns to the stage with neither (`set_slots`)."""
+        self.visible_parts.update(visibility)
         self._apply_visibility()
         self.parts_changed.emit()
 
@@ -398,22 +405,23 @@ class Stage(QWidget):
         self._apply_visibility()
 
     def set_video_collapsed(self, is_collapsed: bool) -> None:
-        """Una obra sin video con una parte abierta en la multipista no deja el cuadro negro del video arriba de su visor:
-        el audio lo sigue llevando el reproductor aunque el cuadro no se vea (igual que con la multipista sola)."""
+        """A work without video with a part open in the multitrack does not leave the black video frame above its viewer:
+        the player still carries the audio although the frame is not shown (as with the multitrack alone)."""
         if is_collapsed != self.is_video_collapsed:
             self.is_video_collapsed = is_collapsed
             self._apply_visibility()
 
     def set_awaiting_render_context(self, is_awaiting: bool) -> None:
-        """El video solo crea su contexto de render al mostrarse y mpv no carga el medio (ni el audio) sin él: hasta
-        entonces el cuadro se muestra aunque la vista lo oculte, y después vuelve a lo que la persona eligió."""
+        """The video creates its render context only when shown and mpv does not load the media (not even the audio)
+        without it: until then the frame shows even if the view hides it, and then it goes back to what the person
+        chose."""
         if is_awaiting != self.is_awaiting_render_context:
             self.is_awaiting_render_context = is_awaiting
             self._apply_visibility()
 
     def _apply_visibility(self) -> None:
-        overlay = self.is_fullscreen and self.fullscreen_keyboard == "overlay"
-        floating = self.is_fullscreen and self.fullscreen_keyboard == "floating"
+        overlay = self.is_fullscreen and self.fullscreen_keyboard == KEYBOARD_OVER_VIDEO
+        floating = self.is_fullscreen and self.fullscreen_keyboard == KEYBOARD_FLOATING
         if not self.is_fullscreen and not self.slots:
             self.visible_parts["video"] = True
         self.video_frame.setVisible(self.is_awaiting_render_context
@@ -434,8 +442,8 @@ class Stage(QWidget):
         self.update_video_rect()
 
     def _apply_restore_buttons_visibility(self) -> None:
-        """Las franjas de volver a mostrar: solo fuera de pantalla completa y solo de lo que se cerró (el video de una
-        obra sin video no se ofrece; sin ningún visor, la franja abre el menú Visor)."""
+        """The show-again strips: only out of full screen and only for what was closed (the video of a work without video
+        is not offered; without any viewer, the strip opens the Viewer menu)."""
         can_restore = not self.is_fullscreen
         has_piano = PIANO_VIEWER in self.shown_viewers()
         self.restore_buttons["video"].setVisible(
@@ -445,16 +453,16 @@ class Stage(QWidget):
         self.viewer_restore_button.setVisible(can_restore and not self.slots)
 
     def is_part_shown(self, part: str) -> bool:
-        """En pantalla completa se ve el video y, si va abajo, el teclado; las notas se ocultan. El teclado y las
-        notas se ven solo con el visor de piano en el escenario."""
+        """In full screen the video shows and, if it goes below, the keyboard; the notes hide. The keyboard and the notes
+        show only with the piano viewer on the stage."""
         if part == "video":
             return self.is_fullscreen or self.visible_parts["video"]
         if self.is_fullscreen:
-            return part == "keyboard" and self.fullscreen_keyboard == "below"
+            return part == "keyboard" and self.fullscreen_keyboard == KEYBOARD_BELOW
         return PIANO_VIEWER in self.shown_viewers() and self.visible_parts[part]
 
     def update_video_rect(self) -> None:
-        """Pasa a cada visualización dónde se ve el video, en sus propias coordenadas (misma x que el divisor)."""
+        """Tells each visualization where the video shows, in its own coordinates (same x as the splitter)."""
         frame_width, frame_height = self.frame_size
         if self.is_part_shown("video"):
             rect = fit_video_rect(self.video_frame.width(), self.video_frame.height(), frame_width, frame_height)
