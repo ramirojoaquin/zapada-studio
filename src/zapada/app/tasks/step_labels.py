@@ -10,6 +10,7 @@ from zapada.app.ui.data_names import head_name, instrument_name
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.track_visuals import track_label
 from zapada.transcription.track_notes import UNIT_SEPARATOR, is_curated_unit, track_argument
+from zapada.transcription.tracks_transcription import GROUP_PREFIX, STEP_SEPARATOR
 
 STAGE_LABELS = {
     "fetch": QT_TRANSLATE_NOOP("Pipeline", "Import"),
@@ -146,9 +147,6 @@ GROUP_LABELS = {
     "transcribe-track": QT_TRANSLATE_NOOP("Groups", "Transcribe a part"),
     "transcribe-tracks": QT_TRANSLATE_NOOP("Groups", "Transcribe the notes"),
 }
-# Grupos de transcribe-tracks: uno por parte (`track:bass`), con sus pasos prefijados por la parte (`bass:transcribe`).
-PART_GROUP_PREFIX = "track:"
-PART_STEP_SEPARATOR = ":"
 # Motores de notas que nombra el evento subject (docs/formats.md): nombres propios, salvo los golpes de batería.
 ENGINE_NAMES = {"transkun": "Transkun", "swift-f0": "SwiftF0", "basic-pitch": "Basic Pitch", "yourmt3": "YourMT3"}
 DRUM_HITS_ENGINE = "drum-hits"
@@ -181,8 +179,8 @@ def active_job_name(stage: str, arguments: list[str], fallback: str) -> str:
 def group_label(group: str, subject: dict | None = None) -> str:
     """Fila de un grupo de pasos; un paso sin grupo (es su propio grupo) lleva su etiqueta de paso, y el grupo de una
     parte de transcribe-tracks, el nombre de la parte (con `subject`, el evento que dice qué instrumento lee)."""
-    if group.startswith(PART_GROUP_PREFIX):
-        return part_label(group.removeprefix(PART_GROUP_PREFIX), subject or {})
+    if group.startswith(GROUP_PREFIX):
+        return part_label(group.removeprefix(GROUP_PREFIX), subject or {})
     return QCoreApplication.translate("Groups", GROUP_LABELS[group]) if group in GROUP_LABELS else step_label(group)
 
 
@@ -240,8 +238,8 @@ def task_heading(stage: str, is_redo: bool) -> str:
 def step_label(step: str) -> str:
     """Etiqueta traducida de un paso del protocolo; el de una parte (`bass:transcribe`) lleva la de su paso, y un id
     que la app no conoce se muestra tal cual."""
-    if step not in STEP_LABELS and PART_STEP_SEPARATOR in step:
-        step = step.rsplit(PART_STEP_SEPARATOR, 1)[1]
+    if step not in STEP_LABELS and STEP_SEPARATOR in step:
+        step = step.rsplit(STEP_SEPARATOR, 1)[1]
     return QCoreApplication.translate("Steps", STEP_LABELS[step]) if step in STEP_LABELS else step
 
 
