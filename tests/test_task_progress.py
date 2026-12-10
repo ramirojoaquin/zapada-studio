@@ -19,6 +19,9 @@ from zapada.works.modes import MODE_PIANO_SOLO
 from zapada.works.work import WorkPaths
 
 PLAN = ["metadata", "download-video", "merge"]
+SEPARATION_ROWS = ["Separate instruments", "Sort the separated tracks", "Separate the lead and backing vocals",
+                   "Separate the drum kit", "Separate the other instruments"]
+SEPARATION_JOBS = ["separate-stems", "curate-stems"]
 
 
 def event_line(**fields):
@@ -83,8 +86,9 @@ def test_the_rows_follow_the_plan_events_and_not_a_fixed_list(import_dialog, job
     start_job(job_queue, session.fetch_job)
     job_queue._consume(session.fetch_job, plan("metadata", "otro-paso-nuevo", "merge"), is_final=False)
     assert row_texts(import_dialog)[:3] == ["Read the video information", "otro-paso-nuevo", "Merge video and audio"]
-    assert row_texts(import_dialog)[3:] == ["Transcribe audio", "Analyze spectrogram", "Generate score"]
-    assert badges(import_dialog) == ["Pending"] * 6
+    # Piano solo transcribes the mix and is separated too (every mode separates): its separation follows.
+    assert row_texts(import_dialog)[3:] == ["Transcribe audio", "Analyze spectrogram", "Generate score", *SEPARATION_ROWS]
+    assert badges(import_dialog) == ["Pending"] * 11
 
 
 def test_states_of_each_step_in_order(import_dialog, job_queue):
@@ -157,10 +161,10 @@ def test_retrying_a_pipeline_step_requeues_only_it_and_what_depended_on_it(impor
     session = import_dialog.session
     finish_job(job_queue, session.fetch_job)
     session.start_pipeline(work_paths.root)
-    audio, analysis, _score = session.jobs[1:]
+    audio, analysis, _score, *_separation = session.jobs[1:]
     finish_job(job_queue, audio, JobStatus.FAILED)
     import_dialog.retry_failed()
-    assert [job.stage for job in session.jobs[1:]] == ["transcribe-audio", "score", "analyze"]
+    assert [job.stage for job in session.jobs[1:]] == ["transcribe-audio", "score", "analyze", *SEPARATION_JOBS]
     assert audio not in session.jobs and session.jobs[3] is analysis
     assert session.jobs[1].status == JobStatus.QUEUED
     assert session.failed_row() is None
@@ -195,7 +199,7 @@ def test_run_in_background_closes_the_dialog_and_the_jobs_go_on(import_dialog, j
     assert session.is_active
     job_queue._consume(session.fetch_job, plan(*PLAN), is_final=False)
     import_dialog.show()
-    assert len(import_dialog.step_rows) == len(PLAN) + 3
+    assert len(import_dialog.step_rows) == len(PLAN) + 3 + len(SEPARATION_ROWS)
 
 
 def test_the_dialog_can_be_reopened_and_shows_the_progress_made(import_dialog, job_queue):
@@ -206,7 +210,7 @@ def test_the_dialog_can_be_reopened_and_shows_the_progress_made(import_dialog, j
     import_dialog.close()
     import_dialog.show()
     assert badges(import_dialog)[0] == "OK"
-    assert import_dialog.summary.text().startswith("Nocturno  ·  1 of 6 steps")
+    assert import_dialog.summary.text().startswith("Nocturno  ·  1 of 11 steps")
 
 
 @pytest.fixture
@@ -230,7 +234,7 @@ def import_and_finish_the_fetch(window):
 
 def test_the_pipeline_is_queued_only_when_the_fetch_ends(window):
     session = import_and_finish_the_fetch(window)
-    assert [job.stage for job in session.jobs] == ["fetch", "transcribe-audio", "analyze", "score"]
+    assert [job.stage for job in session.jobs] == ["fetch", "transcribe-audio", "analyze", "score", *SEPARATION_JOBS]
     group = window.queue.group_of(session.jobs[1])
     assert group is not None and group.label == "Import work"
     assert session.pending_stages == []
@@ -271,10 +275,10 @@ def test_with_the_audio_ready_only_the_steps_that_need_it_start(window):
     session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
     start_job(window.queue, session.fetch_job)
     announce_audio(window, session.fetch_job)
-    assert [job.stage for job in session.jobs] == ["fetch", "transcribe-audio", "analyze"]
+    assert [job.stage for job in session.jobs] == ["fetch", "transcribe-audio", "analyze", *SEPARATION_JOBS]
     assert session.pending_stages == ["score"]
     finish_job(window.queue, session.fetch_job)
-    assert [job.stage for job in session.jobs] == ["fetch", "transcribe-audio", "analyze", "score"]
+    assert [job.stage for job in session.jobs] == ["fetch", "transcribe-audio", "analyze", *SEPARATION_JOBS, "score"]
 
 
 def test_another_milestone_or_a_repeated_notice_does_not_queue_more(window):
@@ -284,7 +288,7 @@ def test_another_milestone_or_a_repeated_notice_does_not_queue_more(window):
     assert len(session.jobs) == 1
     announce_audio(window, session.fetch_job)
     announce_audio(window, session.fetch_job)
-    assert [job.stage for job in session.jobs] == ["fetch", "transcribe-audio", "analyze"]
+    assert [job.stage for job in session.jobs] == ["fetch", "transcribe-audio", "analyze", *SEPARATION_JOBS]
 
 
 def test_the_unnamed_project_is_created_when_no_import_job_is_left(window, monkeypatch, work_paths):
@@ -297,10 +301,15 @@ def test_the_unnamed_project_is_created_when_no_import_job_is_left(window, monke
     announce_audio(window, session.fetch_job)
     finish_job(window.queue, session.fetch_job)
     assert moved == [] and not session.can_finish
-    for job in session.jobs[1:-1]:
-        finish_job(window.queue, job)
-    assert moved == []
-    finish_job(window.queue, session.jobs[-1])
+
+    def unfinished():
+        return [job for job in session.jobs if job.status != JobStatus.DONE]
+
+    # The end of the curation queues the rest of the separation: the project waits for all of it.
+    while len(unfinished()) > 1:
+        finish_job(window.queue, unfinished()[0])
+        assert moved == []
+    finish_job(window.queue, unfinished()[0])
     assert moved == [work_paths.root] and session.root == target
     assert not session.is_promotion_pending and session.can_finish
 
