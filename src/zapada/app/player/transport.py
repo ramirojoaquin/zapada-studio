@@ -6,7 +6,7 @@ from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QLayout, QMenu, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
-from zapada.app.player.controller import DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, DEFAULT_VOLUME_PERCENT
+from zapada.app.player.controller import DEFAULT_TRANSPOSE_SEMITONES
 from zapada.app.player.listening import DEFAULT_LISTENING_MODE, ListeningMode, listening_label
 from zapada.app.player.practice_tools import PracticeTools
 from zapada.app.player.timeline import TimelineWidget
@@ -27,6 +27,7 @@ from zapada.app.ui.controls import (
 from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.audio.playback_clock import PlaybackClock
+from zapada.audio.playback_limits import DEFAULT_SPEED_PERCENT, DEFAULT_VOLUME_PERCENT
 
 COMPACT_LEVELS = 10
 

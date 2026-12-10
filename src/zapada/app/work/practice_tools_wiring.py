@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QMessageBox
 
-from zapada.app.player.controller import DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES
+from zapada.app.player.controller import DEFAULT_TRANSPOSE_SEMITONES
 from zapada.app.player.pitch_speed import DEFAULT_FINE_CENTS, DEFAULT_REFERENCE_HZ
 from zapada.app.player.practice_tools import click_block, click_block_text
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.record_chip import record_block_text
+from zapada.audio.playback_limits import DEFAULT_SPEED_PERCENT
 
 
 class PracticeToolsMixin:

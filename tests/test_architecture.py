@@ -1,5 +1,5 @@
 """El grafo de dependencias entre capas: lo que no es interfaz no carga Qt ni la app, y los visores no dependen de la
-vista de obra.
+vista de obra, y la interfaz base (`app/ui`) no depende del reproductor.
 
 Las capas sin interfaz son todos los paquetes y módulos de `src/zapada/` menos `zapada.app`; se descubren solos, así
 que una capa nueva queda cubierta sin tocar esta prueba. Los motores de `engines/` quedan fuera: corren en su propio
@@ -16,7 +16,10 @@ import zapada
 
 APP_PACKAGE = "zapada.app"
 WORK_PACKAGE = "zapada.app.work"
-VIEWERS_DIR = Path(zapada.__file__).parent / "app" / "viewers"
+PLAYER_PACKAGE = "zapada.app.player"
+APP_DIR = Path(zapada.__file__).parent / "app"
+VIEWERS_DIR = APP_DIR / "viewers"
+UI_DIR = APP_DIR / "ui"
 IMPORT_TIMEOUT_SECONDS = 120
 
 # Corre en un proceso limpio: importa todos los módulos sin interfaz, uno por uno, y se detiene en el primero que deja
@@ -110,13 +113,24 @@ def test_las_capas_sin_interfaz_no_cargan_qt_ni_la_app():
         f"cadena de importación: {result['offender']['chains']}")
 
 
-def test_los_visores_no_importan_la_vista_de_obra():
+def imports_of_package(directory: Path, forbidden_package: str) -> list[str]:
+    """Los imports de `directory` (recursivo) que traen algo de `forbidden_package`, como `archivo:línea importa módulo`."""
     violations = []
-    for path in sorted(VIEWERS_DIR.rglob("*.py")):
-        relative = path.relative_to(VIEWERS_DIR.parent.parent).with_suffix("")
+    for path in sorted(directory.rglob("*.py")):
+        relative = path.relative_to(APP_DIR.parent).with_suffix("")
         package = ".".join(("zapada", *relative.parts[:-1]))
         for line, modules in import_statements(path, package):
-            inside = [module for module in modules if is_inside(module, WORK_PACKAGE)]
+            inside = [module for module in modules if is_inside(module, forbidden_package)]
             if inside:
-                violations.append(f"{path.relative_to(VIEWERS_DIR)}:{line} importa {inside[0]}")
+                violations.append(f"{path.relative_to(directory)}:{line} importa {inside[0]}")
+    return violations
+
+
+def test_los_visores_no_importan_la_vista_de_obra():
+    violations = imports_of_package(VIEWERS_DIR, WORK_PACKAGE)
+    assert not violations, "\n".join(violations)
+
+
+def test_la_interfaz_base_no_importa_el_reproductor():
+    violations = imports_of_package(UI_DIR, PLAYER_PACKAGE)
     assert not violations, "\n".join(violations)
