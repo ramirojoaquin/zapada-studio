@@ -40,7 +40,7 @@ def source_track(instrument) -> str:
     return "vocals" if instrument.family == "voice" else "bass"
 
 
-def test_cada_instrumento_del_catalogo_abre_su_visor_nativo_y_dibuja_un_cuadro(notes):
+def test_each_catalog_instrument_opens_its_native_viewer_and_draws_a_frame(notes):
     instruments = load_catalog().instruments
     drawn = {}
     for instrument in instruments:

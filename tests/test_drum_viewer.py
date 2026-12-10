@@ -68,7 +68,7 @@ def is_note_colored(image: QImage, x: int, y: int) -> bool:
     return is_violet(image.pixelColor(x, y))
 
 
-def test_cada_nota_gm_va_a_su_pieza_y_los_toms_se_numeran_del_mas_agudo():
+def test_each_gm_note_goes_to_its_piece_and_the_toms_are_numbered_from_the_highest():
     hits = hits_of([(1.0, 36, 100), (1.0, 42, 80), (1.5, 46, 90), (2.0, 50, 100), (2.1, 47, 100),
                     (2.2, 45, 100), (2.3, 38, 30), (2.4, 99, 100)])
     assert len(hits) == 7 and hits.unknown == 1
@@ -78,12 +78,12 @@ def test_cada_nota_gm_va_a_su_pieza_y_los_toms_se_numeran_del_mas_agudo():
     assert is_ghost(hits.velocities).tolist() == [False] * 6 + [True]
 
 
-def test_con_2_toms_el_mas_agudo_es_el_1():
+def test_with_2_toms_the_highest_is_number_1():
     hits = hits_of([(1.0, 45, 100), (1.2, 50, 100)])
     assert hits.tom_numbers.tolist() == [2, 1]
 
 
-def test_la_intensidad_es_tamano_y_opacidad():
+def test_the_strength_is_size_and_opacity():
     velocities = np.array([20, 64, 127, 0])
     scales, alphas = hit_scale(velocities), hit_alpha(velocities)
     assert scales[0] < scales[1] < scales[2] == pytest.approx(1.0)
@@ -91,7 +91,7 @@ def test_la_intensidad_es_tamano_y_opacidad():
     assert scales[3] == pytest.approx(hit_scale(np.array([63.5]))[0])
 
 
-def test_la_regla_cuenta_tiempos_y_corcheas_entre_compases():
+def test_the_ruler_counts_beats_and_eighths_between_measures():
     marks = count_marks(np.array([0.0, 2.0, 4.0]), 0.0, 2.0)
     assert [mark.time for mark in marks] == pytest.approx([0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0])
     assert [mark.beat for mark in marks] == [1, 0, 2, 0, 3, 0, 4, 0, 1]
@@ -101,7 +101,7 @@ def test_la_regla_cuenta_tiempos_y_corcheas_entre_compases():
     assert count_marks(np.array([3.0]), 0.0, 10.0) == []
 
 
-def test_cada_golpe_cae_en_su_carril():
+def test_each_hit_falls_in_its_lane():
     scene = scene_with([(1.6, 36, 120), (2.4, 38, 120), (2.8, 42, 120), (3.2, 49, 120)])
     image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, NOW)
     for seconds, lane in ((1.6, "kick"), (2.4, "snare"), (2.8, "hihat"), (3.2, "crash")):
@@ -112,7 +112,7 @@ def test_cada_golpe_cae_en_su_carril():
                 assert not is_note_colored(image, x, round(scene.lane_rect(other).center().y())), (lane, other)
 
 
-def test_la_ghost_note_va_hueca_y_el_hi_hat_abierto_lleva_su_circulo():
+def test_the_ghost_note_is_hollow_and_the_open_hi_hat_carries_its_circle():
     scene = scene_with([(2.5, 38, 30), (3.0, 46, 120)])
     image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, NOW)
     snare = scene.lane_rect("snare")
@@ -125,7 +125,7 @@ def test_la_ghost_note_va_hueca_y_el_hi_hat_abierto_lleva_su_circulo():
     assert any(is_note_colored(image, open_x, round(hit_top) - offset) for offset in range(2, 14))
 
 
-def test_un_carril_oculto_no_se_dibuja_y_los_demas_ocupan_su_lugar():
+def test_a_hidden_lane_is_not_drawn_and_the_others_take_its_room():
     scene = scene_with([(2.4, 38, 120)], hidden=("kick", "crash"))
     assert scene.shown_lanes() == ("ride", "hihat", "toms", "snare")
     assert scene.lane_rect("kick") is None
@@ -137,7 +137,7 @@ def test_un_carril_oculto_no_se_dibuja_y_los_demas_ocupan_su_lugar():
     assert not any(is_violet(color) for color in column)
 
 
-def test_en_el_pentagrama_cada_pieza_va_a_su_altura():
+def test_on_the_staff_each_piece_goes_to_its_height():
     scene = scene_with([(1.6, 36, 120), (2.4, 38, 120)], layout="staff")
     image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, NOW)
     kick_y, snare_y = scene.staff_y(1), scene.staff_y(4)
@@ -147,7 +147,7 @@ def test_en_el_pentagrama_cada_pieza_va_a_su_altura():
     assert not is_note_colored(image, x_of(scene, 2.4), round(kick_y))
 
 
-def test_el_cuadro_depende_solo_del_tiempo():
+def test_the_frame_depends_only_on_time():
     rows = [(1.0, 36, 100), (2.2, 38, 100), (3.0, 42, 70)]
     first = render_frame(QuadFrame(scene_with(rows)), WIDTH, HEIGHT, NOW)
     assert render_frame(QuadFrame(scene_with(rows)), WIDTH, HEIGHT, NOW) == first

@@ -64,7 +64,7 @@ def request_for(work, tmp_path, **changes) -> ExportRequest:
 # Armado de los cuadros ----------------------------------------------------------------------------------------------
 
 
-def test_cada_cuadro_muestra_el_instante_de_la_obra_a_la_velocidad_pedida():
+def test_each_frame_shows_the_work_instant_at_the_asked_speed():
     plan = FramePlan(Path("/obra"), 1920, 1080, 30, start_seconds=12.0, speed=0.8, frame_count=300)
     assert plan.media_seconds(0) == 12.0
     assert plan.media_seconds(30) == pytest.approx(12.8)
@@ -72,13 +72,13 @@ def test_cada_cuadro_muestra_el_instante_de_la_obra_a_la_velocidad_pedida():
     assert frame_count(28.0 / 0.8, 30) == 1050 and frame_count(0.001, 60) == 1
 
 
-def test_la_franja_del_video_es_el_40_por_ciento_par_o_toda_la_imagen_sin_visores():
+def test_the_video_band_is_an_even_40_percent_or_the_whole_image_without_viewers():
     assert video_band_height(1080, has_viewers=True) == 432
     assert video_band_height(1920, has_viewers=True) == 768
     assert video_band_height(1080, has_viewers=False) == 1080
 
 
-def test_el_plan_toma_los_visores_de_view_json_y_respeta_velocidad_y_rango(work, tmp_path):
+def test_the_plan_takes_the_viewers_from_view_json_and_respects_speed_and_range(work, tmp_path):
     plan = build_plan(request_for(work, tmp_path, speed=0.5, pitch_semitones=3, start_seconds=1.0, end_seconds=4.0))
     frames = plan.frames
     assert [(slot.viewer, slot.part) for slot in frames.slots] == [("piano", "piano"), ("tablature", "bass")]
@@ -94,7 +94,7 @@ def test_el_plan_toma_los_visores_de_view_json_y_respeta_velocidad_y_rango(work,
     assert portrait.frames.speed == pytest.approx(2.0) and portrait.frames.frame_count == 180
 
 
-def test_el_pedido_va_y_vuelve_por_los_argumentos_de_run_sh(work, tmp_path):
+def test_the_request_round_trips_through_the_run_sh_arguments(work, tmp_path):
     request = request_for(work, tmp_path, orientation="portrait", fps=60, viewers=[("roll", ""), ("piano", "bass")],
                           split_sizes=(2, 1), piano_sizes=(104, 300), roll_mode="scroll", lookahead_seconds=5.0,
                           source="piano-stem", compare="audio", tablature_instrument="ukulele",
@@ -108,7 +108,7 @@ def test_el_pedido_va_y_vuelve_por_los_argumentos_de_run_sh(work, tmp_path):
     assert request_from_arguments(build_arguments(silent)[1:]) == silent
 
 
-def test_un_visor_desconocido_o_que_no_sirve_para_la_parte_falla_con_su_codigo(work, tmp_path):
+def test_an_unknown_viewer_or_one_unfit_for_the_part_fails_with_its_code(work, tmp_path):
     # El registro sale del catálogo: todos los visores se pueden exportar.
     assert set(OFFSCREEN_VIEWERS) == set(VIEWERS)
     cases = {"export-viewer-unavailable": [("banjo", "")], "export-part-missing": [("roll", "kazoo")],
@@ -125,7 +125,7 @@ def test_un_visor_desconocido_o_que_no_sirve_para_la_parte_falla_con_su_codigo(w
     assert raised.value.info.code == "export-range-invalid"
 
 
-def test_el_audio_es_la_mezcla_guardada_o_el_original_con_el_mismo_calculo_que_optimizar(work, tmp_path):
+def test_the_audio_is_the_saved_mix_or_the_original_with_the_same_math_as_optimize(work, tmp_path):
     original = build_plan(request_for(work, tmp_path)).audio
     assert list(original.source_paths) == ["original"] and original.gains == {"original": 1.0}
     save_mix_state(work, MixState(tracks={"piano": TrackSettings(is_muted=True)}))
@@ -136,7 +136,7 @@ def test_el_audio_es_la_mezcla_guardada_o_el_original_con_el_mismo_calculo_que_o
     assert build_plan(request_for(work, tmp_path, is_original_audio=True)).audio.gains == {"original": 1.0}
 
 
-def test_los_comandos_de_ffmpeg_piden_h264_bt709_y_el_video_de_fondo_a_la_velocidad(work, tmp_path):
+def test_the_ffmpeg_commands_ask_for_h264_bt709_and_the_background_video_at_the_speed(work, tmp_path):
     (work.root / "Video").mkdir(exist_ok=True)
     proxy = work.root / "Video" / "proxy.mkv"
     proxy.write_bytes(b"")
@@ -156,7 +156,7 @@ def test_los_comandos_de_ffmpeg_piden_h264_bt709_y_el_video_de_fondo_a_la_veloci
     assert mux[mux.index("-c:v") + 1] == "copy" and mux[mux.index("-c:a") + 1] == "aac"
 
 
-def test_los_visores_se_apilan_debajo_de_la_franja_y_el_cuadro_depende_solo_del_tiempo(work, tmp_path):
+def test_the_viewers_stack_under_the_band_and_the_frame_depends_only_on_time(work, tmp_path):
     plan = replace(build_plan(request_for(work, tmp_path)).frames, width=640, height=360, video_band_height=144)
     stage = StageFrames(plan)
     first = stage.render(30)
@@ -176,14 +176,14 @@ def test_los_visores_se_apilan_debajo_de_la_franja_y_el_cuadro_depende_solo_del_
     assert row_lightness(piano_bottom + 20) < 80, "fondo oscuro de la tablatura"
 
 
-def test_la_transposicion_corre_las_teclas_encendidas(work, tmp_path):
+def test_the_transposition_shifts_the_lit_keys(work, tmp_path):
     plan = replace(build_plan(request_for(work, tmp_path, viewers=[("piano", "")])).frames, width=880, height=300)
     plain = StageFrames(plan).render(30)
     shifted = StageFrames(replace(plan, transpose=5)).render(30)
     assert plain != shifted
 
 
-def test_los_visores_de_cuerdas_y_de_digitacion_se_exportan_con_sus_opciones_guardadas(work, tmp_path):
+def test_the_string_and_fingering_viewers_export_with_their_saved_options(work, tmp_path):
     """F9a y F9b en el video: cada visor de las 2 familias tiene su escena fuera de pantalla, lee la parte con las
     opciones de view.json (`stage.viewer_options`) y su cuadro depende solo del tiempo."""
     from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
@@ -209,7 +209,7 @@ def test_los_visores_de_cuerdas_y_de_digitacion_se_exportan_con_sus_opciones_gua
         assert not (pixels == pixels[0, 0]).all(axis=2).all(), viewer
 
 
-def test_bateria_voz_karaoke_y_pentagrama_se_exportan_con_sus_opciones_guardadas(tmp_path):
+def test_drums_voice_karaoke_and_staff_export_with_their_saved_options(tmp_path):
     """F9c en el video: la batería con su vista y sus carriles ocultos, la voz con su curva y su letra, el karaoke con
     el aspecto de la app y el pentagrama en altura escrita; cada cuadro depende solo del tiempo."""
     work = make_video_work(tmp_path / "cancion", 5.0, with_song=True,
@@ -279,7 +279,7 @@ def run_export(arguments: list[str]) -> subprocess.CompletedProcess:
                           env={**os.environ, "QT_QPA_PLATFORM": "offscreen"}, check=False)
 
 
-def test_el_trabajo_deja_un_mp4_valido_de_una_obra_de_5_segundos(tmp_path):
+def test_the_job_leaves_a_valid_mp4_of_a_5_second_work(tmp_path):
     work = make_video_work(tmp_path / "corta", 5.0, with_video=True)
     output = tmp_path / "videos" / "corta.mp4"
     lock = gpu_lock()
@@ -303,7 +303,7 @@ def test_el_trabajo_deja_un_mp4_valido_de_una_obra_de_5_segundos(tmp_path):
     assert sorted(path.name for path in output.parent.iterdir()) == ["corta.mp4"], "sin intermedios"
 
 
-def test_cancelar_el_trabajo_no_deja_nada_a_medio_escribir(tmp_path):
+def test_cancelling_the_job_leaves_nothing_half_written(tmp_path):
     work = make_video_work(tmp_path / "larga", 20.0)
     output = tmp_path / "videos" / "larga.mp4"
     process = subprocess.Popen([*engines.CLI_PROGRAM, *build_arguments(ExportRequest(
@@ -319,7 +319,7 @@ def test_cancelar_el_trabajo_no_deja_nada_a_medio_escribir(tmp_path):
     assert list(output.parent.iterdir()) == []
 
 
-def test_el_cli_falla_con_un_error_del_protocolo_si_el_visor_no_se_puede_exportar(work, tmp_path):
+def test_the_cli_fails_with_a_protocol_error_if_the_viewer_cannot_be_exported(work, tmp_path):
     result = subprocess.run([sys.executable, "-m", "zapada.app.export.video_export", str(work.root), "--output",
                              str(tmp_path / "x.mp4"), "--viewer", "banjo"], capture_output=True, text=True,
                             env={**os.environ, "PYTHONPATH": str(ROOT / "src")}, check=False)

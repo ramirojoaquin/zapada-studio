@@ -81,7 +81,7 @@ def pixel(image: QImage, point: QPointF) -> QColor:
     return image.pixelColor(round(point.x()), round(point.y()))
 
 
-def test_el_cuadro_depende_solo_del_tiempo_y_no_mueve_el_reloj():
+def test_the_frame_depends_only_on_time_and_does_not_move_the_clock():
     clock = PlaybackClock()
     clock.jump(9.0)
     line = build_woodwind_line(*melody("C#4", "E4", "G4"), CATALOG.get("alto-sax"))
@@ -93,7 +93,7 @@ def test_el_cuadro_depende_solo_del_tiempo_y_no_mueve_el_reloj():
     assert clock.now() == 9.0
 
 
-def test_el_saxo_alto_marca_las_llaves_de_la_digitacion():
+def test_the_alto_sax_marks_the_keys_of_the_fingering():
     """C#4 real en el saxo alto es Bb4 escrito: primer dedo y bis apretados, el resto no."""
     instrument = CATALOG.get("alto-sax")
     line = build_woodwind_line(*melody("C#4"), instrument)
@@ -110,7 +110,7 @@ def test_el_saxo_alto_marca_las_llaves_de_la_digitacion():
     assert concert.note == "C#4" and concert.other_pitch == "Written Bb4"
 
 
-def test_lo_que_la_tabla_no_cubre_no_inventa_llaves():
+def test_what_the_table_does_not_cover_invents_no_keys():
     """El D6 del oboe está fuera de la tabla: ninguna llave marcada y el aviso en rojo."""
     instrument = CATALOG.get("oboe")
     line = build_woodwind_line(*melody("D6"), instrument)
@@ -123,14 +123,14 @@ def test_lo_que_la_tabla_no_cubre_no_inventa_llaves():
     assert warnings[0][0] == "Not in the fingering table: no fingering shown"
 
 
-def test_una_nota_en_duda_lo_dice():
+def test_a_doubtful_note_says_so():
     line = build_woodwind_line(*melody("C7"), CATALOG.get("flute"))
     assert line.steps[0].fingering.is_doubtful
     warnings = info_lines(scene_for(WOODWIND_VIEWER, "flute", line).context, line.steps[0], False).warnings
     assert warnings[0][0].startswith("In doubt: ")
 
 
-def test_la_trompeta_baja_los_pistones_1_y_3():
+def test_the_trumpet_presses_valves_1_and_3():
     """C4 real en la trompeta en Sib es D4 escrito: pistones 1 y 3 abajo, el 2 arriba."""
     instrument = CATALOG.get("trumpet-bb")
     line = build_brass_line(*melody("C4"), instrument)
@@ -144,7 +144,7 @@ def test_la_trompeta_baja_los_pistones_1_y_3():
         assert is_tinted(pixel(image, cap), theme.ACCENT) == is_down, valve
 
 
-def test_el_trombon_marca_la_posicion_de_la_vara():
+def test_the_trombone_marks_the_slide_position():
     instrument = CATALOG.get("trombone-tenor")
     line = build_brass_line(*melody("A2"), instrument)
     assert line.steps[0].fingering.slide_position == 2
@@ -156,7 +156,7 @@ def test_el_trombon_marca_la_posicion_de_la_vara():
         assert is_tinted(pixel(image, inside), theme.ACCENT) == (position == 2), position
 
 
-def test_la_armonica_marca_el_agujero_y_el_sentido():
+def test_the_harmonica_marks_the_hole_and_the_direction():
     """G4 en la diatónica en C es -2 (aspirar el agujero 2)."""
     instrument = CATALOG.get("diatonic-harmonica")
     line = build_harmonica_line(*melody("G4"), instrument, "C")
@@ -171,7 +171,7 @@ def test_la_armonica_marca_el_agujero_y_el_sentido():
     assert info_lines(scene.context, line.steps[0], False).fingering == "-2  Draw"
 
 
-def test_el_bandoneon_enciende_los_botones_del_acorde_con_el_color_del_fuelle():
+def test_the_bandoneon_lights_the_chord_buttons_in_the_bellows_color():
     instrument = CATALOG.get("bandoneon")
     starts = np.array([1.0, 1.0, 1.0])
     pitches = np.array([parse_note(name) for name in ("C3", "E4", "G4")])
@@ -191,7 +191,7 @@ def test_el_bandoneon_enciende_los_botones_del_acorde_con_el_color_del_fuelle():
     assert sum(is_tinted(pixel(image, center), color) for center in others) <= 2 * len(step.notes)
 
 
-def test_sin_nota_el_panel_anticipa_la_que_viene():
+def test_without_a_note_the_panel_previews_the_coming_one():
     line = build_brass_line(*melody("C4", first=2.0), CATALOG.get("trumpet-bb"))
     scene = scene_for(VALVES_VIEWER, "trumpet-bb", line)
     assert scene.panel_state(1.0) == (line.steps[0], True)
@@ -200,7 +200,7 @@ def test_sin_nota_el_panel_anticipa_la_que_viene():
     assert info_lines(scene.context, line.steps[0], True).caption == "Next: Trumpet in B flat"
 
 
-def test_los_visores_arman_la_linea_con_las_opciones_y_avisan():
+def test_the_viewers_build_the_line_with_the_options_and_notify():
     viewers = FingeringViewers(PlaybackClock())
     notes = HandNoteIndex([{"pitch": parse_note(name), "start": index * 0.5, "end": index * 0.5 + 0.4,
                             "velocity": 90, "hand": "R"} for index, name in enumerate(("C#4", "E4", "G4", "D6"))])
@@ -221,7 +221,7 @@ def test_los_visores_arman_la_linea_con_las_opciones_y_avisan():
     assert viewers.options() == {WOODWIND_VIEWER: {OPTION_INSTRUMENT: "tenor-sax"}}
 
 
-def test_una_seccion_en_lineas_apila_un_panel_y_un_carril_por_linea():
+def test_a_section_in_lines_stacks_one_panel_and_one_lane_per_line():
     """La trompeta 1 (C4 real, pistones 1 y 3) arriba y la 2 (A3 real, otros pistones) abajo:
     cada fila marca los pistones de su propia nota."""
     instrument = CATALOG.get("trumpet-bb")
@@ -250,7 +250,7 @@ class _ImageSink:
         pass
 
 
-def test_el_carril_de_fichas_no_pinta_fuera_de_su_rectangulo():
+def test_the_chip_lane_does_not_paint_outside_its_rectangle():
     """Con líneas apiladas, a la izquierda del carril están los paneles: una nota larga que empezó antes del borde
     deja su ficha y su estela dentro del carril."""
     lane = ChipLane("valves")

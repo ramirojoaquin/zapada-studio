@@ -61,7 +61,7 @@ def choose_viewer(qtbot, window, current: str, viewer: str) -> None:
     click_menu_action(qtbot, menu, menu.action_for(viewer))
 
 
-def test_pistones_apila_las_lineas_de_la_seccion_y_lee_una_sola_desde_el_menu_parte(qtbot, window, tmp_path):
+def test_valves_stacks_the_section_lines_and_reads_a_single_one_from_the_part_menu(qtbot, window, tmp_path):
     root = make_trumpets_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
@@ -88,7 +88,7 @@ def test_pistones_apila_las_lineas_de_la_seccion_y_lee_una_sola_desde_el_menu_pa
     assert canvas.panel_state(0.2)[0] is not None
 
 
-def test_el_visor_de_voz_pinta_cada_linea_de_la_seccion(qtbot, window, tmp_path):
+def test_the_voice_viewer_paints_each_line_of_the_section(qtbot, window, tmp_path):
     root = make_trumpets_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)
     menu = open_part_menu(qtbot, window, "piano")
@@ -119,7 +119,7 @@ def mix_window(qtbot, tmp_path, monkeypatch):
     window.work_view.shutdown()
 
 
-def test_cada_linea_tiene_su_fila_en_pistas_y_se_elige_en_yo_toco(qtbot, mix_window, tmp_path):
+def test_each_line_has_its_row_in_tracks_and_is_chosen_in_i_play(qtbot, mix_window, tmp_path):
     root = make_trumpets_work(tmp_path / "banda")
     mix_window.open_work(root)
     qtbot.waitUntil(lambda: not mix_window.work_view.sources_task.is_running, timeout=15000)

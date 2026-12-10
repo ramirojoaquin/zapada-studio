@@ -65,7 +65,7 @@ def show_viewer(qtbot, window, viewer: str, part: str) -> None:
 
 
 @pytest.mark.parametrize("viewer,part", VIEWERS)
-def test_la_opcion_notas_cambia_a_scroll_y_falling_busca_hace_zoom_y_se_guarda(qtbot, window, tmp_path, viewer, part):
+def test_the_notes_option_switches_to_scroll_and_falling_seeks_zooms_and_is_saved(qtbot, window, tmp_path, viewer, part):
     root = make_song_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
@@ -99,7 +99,7 @@ def test_la_opcion_notas_cambia_a_scroll_y_falling_busca_hace_zoom_y_se_guarda(q
     assert canvas.notes_mode == "falling" and options.control.current() == "falling"
 
 
-def test_la_tecla_v_pasa_el_visor_con_foco_por_sus_modos_y_la_paleta_los_elige(qtbot, window, tmp_path):
+def test_the_v_key_cycles_the_focused_viewer_modes_and_the_palette_chooses_them(qtbot, window, tmp_path):
     root = make_song_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
@@ -121,7 +121,7 @@ def test_la_tecla_v_pasa_el_visor_con_foco_por_sus_modos_y_la_paleta_los_elige(q
     assert canvas.notes_mode == "" and view.checked_state("notes_mode_own") is True
 
 
-def test_la_bateria_en_falling_tiene_una_columna_por_pieza_y_busca_por_la_altura(qtbot, window, tmp_path):
+def test_the_drums_in_falling_have_a_column_per_piece_and_seek_by_height(qtbot, window, tmp_path):
     root = make_song_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage

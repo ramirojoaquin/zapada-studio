@@ -116,7 +116,7 @@ def test_sounding_notes_are_drawn_in_the_hand_colors(view):
     assert theme.RIGHT_HAND.rgb() in colors and theme.LEFT_HAND.rgb() in colors
 
 
-def test_segmento_apagado_se_ve_mucho_mas_tenue_que_uno_activo(qtbot) -> None:
+def test_an_off_segment_looks_much_fainter_than_an_active_one(qtbot) -> None:
     """Pages y Strip apagados: texto e icono a ~35 % de opacidad, muy por debajo del segmento activo."""
     install_language("en")
     view = ScoreView(PlaybackClock())

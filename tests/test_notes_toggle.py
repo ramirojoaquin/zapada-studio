@@ -45,7 +45,7 @@ def make_scroll() -> PianoRollWidget:
     return roll
 
 
-def test_la_vista_scroll_oculta_las_notas_sin_perder_las_capas(qtbot):
+def test_the_scroll_view_hides_the_notes_without_losing_the_layers(qtbot):
     roll = make_scroll()
     with_notes = render_scene(roll)
     roll.set_notes_visible(False)
@@ -56,7 +56,7 @@ def test_la_vista_scroll_oculta_las_notas_sin_perder_las_capas(qtbot):
     assert render_scene(roll) == with_notes
 
 
-def test_la_vista_falling_oculta_las_notas_sin_perder_la_fuente(qtbot):
+def test_the_falling_view_hides_the_notes_without_losing_the_source(qtbot):
     roll = FallingRollWidget()
     roll.resize(1040, 400)
     roll.set_geometry_mode("full")
@@ -72,7 +72,7 @@ def test_la_vista_falling_oculta_las_notas_sin_perder_la_fuente(qtbot):
     assert render_scene(roll) == with_notes
 
 
-def test_con_las_dos_capas_apagadas_solo_queda_la_grilla(qtbot):
+def test_with_both_layers_off_only_the_grid_remains(qtbot):
     for roll in (make_scroll(), FallingRollWidget()):
         roll.resize(800, 300)
         roll.set_notes_visible(False)
@@ -84,7 +84,7 @@ def clic_derecho(widget) -> None:
     QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 
-def test_el_interruptor_de_notas_empieza_activo_y_el_clic_derecho_lo_restablece(qtbot):
+def test_the_notes_switch_starts_on_and_a_right_click_resets_it(qtbot):
     barra = RollToolbar()
     qtbot.addWidget(barra)
     assert barra.notes_check.isChecked() is DEFAULT_NOTES_VISIBLE
@@ -94,12 +94,12 @@ def test_el_interruptor_de_notas_empieza_activo_y_el_clic_derecho_lo_restablece(
     assert "Right click: reset" in barra.notes_check.toolTip()
 
 
-def test_atajo_del_interruptor_de_notas():
+def test_the_notes_switch_shortcut():
     assert SHORTCUTS_BY_ID["toggle_notes"].keys == ("N",)
     assert len([spec for spec in SHORTCUTS if spec.keys == ("N",)]) == 1
 
 
-def test_view_json_guarda_y_lee_las_notas_visibles(tmp_path):
+def test_view_json_saves_and_reads_the_visible_notes(tmp_path):
     path = tmp_path / "view.json"
     assert read_view_file(path).is_notes_visible is True
     write_view_file(path, ViewSettings(is_notes_visible=False))
@@ -131,7 +131,7 @@ def view(qtbot, tmp_path):
     widget.shutdown()
 
 
-def test_la_obra_recuerda_las_notas_apagadas_y_las_dos_vistas_la_siguen(qtbot, view, tmp_path):
+def test_the_work_remembers_the_hidden_notes_and_both_views_follow(qtbot, view, tmp_path):
     root = make_work(tmp_path / "obra")
     view.open_work(root)
     qtbot.waitUntil(lambda: not view.sources_task.is_running and bool(view.roll.layers), timeout=15000)

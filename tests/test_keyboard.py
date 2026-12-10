@@ -55,7 +55,7 @@ def render(widget) -> QImage:
     return render_scene(widget)
 
 
-def test_hand_note_index_conserva_la_mano_y_filtra_como_note_index():
+def test_hand_note_index_keeps_the_hand_and_filters_like_note_index():
     index = HandNoteIndex(make_notes())
     visible = index.visible(1.2, 1.3)
     by_pitch = dict(zip(visible.pitches.tolist(), visible.hands.tolist(), strict=True))
@@ -67,7 +67,7 @@ def test_hand_note_index_conserva_la_mano_y_filtra_como_note_index():
     assert HandNoteIndex([{"pitch": 60, "start": 0, "end": 1, "velocity": 1, "hand": None}]).hands.tolist() == [HAND_UNKNOWN]
 
 
-def test_teclas_encendidas_con_mano_e_intensidad_por_velocidad():
+def test_lit_keys_carry_hand_and_strength_from_velocity():
     widget = make_keyboard()
     widget.set_time(1.6)
     lit = widget._lit_keys(1.6)
@@ -77,7 +77,7 @@ def test_teclas_encendidas_con_mano_e_intensidad_por_velocidad():
     assert lit[60][1] == pytest.approx(velocity_strength(100))
 
 
-def test_desvanecimiento_al_soltar_y_nada_antes_de_empezar():
+def test_fade_on_release_and_nothing_before_the_start():
     widget = make_keyboard()
     assert widget._lit_keys(0.5) == {}
     half = widget._lit_keys(2.0 + RELEASE_SECONDS / 2)
@@ -85,7 +85,7 @@ def test_desvanecimiento_al_soltar_y_nada_antes_de_empezar():
     assert 60 not in widget._lit_keys(2.0 + RELEASE_SECONDS + 0.01)
 
 
-def test_el_color_del_render_sigue_la_mano_y_la_paleta():
+def test_the_render_color_follows_the_hand_and_the_palette():
     widget = make_keyboard()
     widget.set_time(1.2)
     image = render(widget)
@@ -102,7 +102,7 @@ def test_el_color_del_render_sigue_la_mano_y_la_paleta():
     assert render(widget).pixelColor(int(geometry.key(60).center), 90).green() > 150
 
 
-def test_enlazado_al_reloj_usa_su_tiempo():
+def test_linked_to_the_clock_it_uses_its_time():
     clock = PlaybackClock(duration=10)
     clock.jump(1.2)
     widget = make_keyboard()
@@ -111,7 +111,7 @@ def test_enlazado_al_reloj_usa_su_tiempo():
     assert render(widget).pixelColor(int(widget.key_geometry().key(60).center), 90) != QColor("#f2f0eb")
 
 
-def test_estilo_overlay_es_translucido_y_el_normal_opaco():
+def test_the_overlay_style_is_translucent_and_the_normal_one_opaque():
     widget = make_keyboard()
     widget.set_time(0.0)
     assert render(widget).pixelColor(5, 50).alpha() == 255
@@ -126,7 +126,7 @@ def test_estilo_overlay_es_translucido_y_el_normal_opaco():
         widget.set_style("otro")
 
 
-def test_pedal_indicador_solo_con_datos():
+def test_the_pedal_indicator_shows_only_with_data():
     widget = make_keyboard()
     assert not widget.is_pedal_down(1.0)
     widget.set_pedal([{"start": 0.9, "end": 2.1}])
@@ -139,7 +139,7 @@ def test_pedal_indicador_solo_con_datos():
     assert not widget.is_pedal_down(1.0)
 
 
-def test_clic_en_una_tecla_emite_la_altura_y_negras_solo_arriba():
+def test_a_click_on_a_key_emits_the_pitch_and_black_keys_only_on_top():
     widget = make_keyboard()
     received = []
     widget.key_clicked.connect(received.append)
@@ -150,7 +150,7 @@ def test_clic_en_una_tecla_emite_la_altura_y_negras_solo_arriba():
     assert received[0] == 60 and received[1] == 61 and received[2] in (60, 62)
 
 
-def test_modo_manual_cambia_las_columnas_y_valida_el_modo():
+def test_manual_mode_changes_the_columns_and_validates_the_mode():
     widget = make_keyboard(width=1920)
     full_x = widget.key_geometry().key(60).x
     widget.set_manual_alignment(MANUAL)
@@ -161,7 +161,7 @@ def test_modo_manual_cambia_las_columnas_y_valida_el_modo():
         widget.set_geometry_mode("raro")
 
 
-def test_arrastrar_un_tirador_emite_la_alineacion_manual():
+def test_dragging_a_handle_emits_the_manual_alignment():
     widget = make_keyboard(width=1000)
     widget.set_video_rect(VideoRect(0, 0, 1000, 562))
     widget.set_alignment_editing(True)
@@ -179,7 +179,7 @@ def test_arrastrar_un_tirador_emite_la_alineacion_manual():
     assert widget.key_geometry().key(108).right == pytest.approx(changes[-1].right_x * 1000, abs=1.0)
 
 
-def test_sin_modo_edicion_arrastrar_no_cambia_la_alineacion():
+def test_without_edit_mode_dragging_does_not_change_the_alignment():
     widget = make_keyboard(width=1000)
     changes = []
     widget.alignment_changed.connect(changes.append)
@@ -188,7 +188,7 @@ def test_sin_modo_edicion_arrastrar_no_cambia_la_alineacion():
     assert changes == []
 
 
-def test_doble_clic_en_un_tirador_vuelve_al_teclado_completo():
+def test_a_double_click_on_a_handle_returns_to_the_full_keyboard():
     widget = make_keyboard(width=1920)
     widget.set_manual_alignment(ManualAlignment(0.1, 0.8))
     widget.set_geometry_mode("manual")
@@ -202,7 +202,7 @@ def test_doble_clic_en_un_tirador_vuelve_al_teclado_completo():
     assert widget.key_geometry().key(33).center == pytest.approx(KeyGeometry.full(1920).key(33).center)
 
 
-def test_alineacion_actual_coincide_con_las_referencias_en_modo_manual():
+def test_the_current_alignment_matches_the_references_in_manual_mode():
     widget = make_keyboard(width=1920)
     widget.set_manual_alignment(MANUAL)
     widget.set_geometry_mode("manual")
@@ -210,11 +210,11 @@ def test_alineacion_actual_coincide_con_las_referencias_en_modo_manual():
     assert current.left_x == pytest.approx(MANUAL.left_x) and current.right_x == pytest.approx(MANUAL.right_x)
 
 
-def test_nombres_de_nota():
+def test_note_names():
     assert pitch_name(60) == "C4" and pitch_name(21) == "A0" and pitch_name(108) == "C8"
 
 
-def test_segunda_fuente_marca_las_teclas_en_el_color_de_comparacion():
+def test_a_second_source_marks_the_keys_in_the_compare_color():
     widget = make_keyboard()
     widget.set_notes(HandNoteIndex(make_notes()), HandNoteIndex([{"pitch": 72, "start": 1.0, "end": 2.0,
                                                                   "velocity": None, "hand": None}]))
@@ -225,7 +225,7 @@ def test_segunda_fuente_marca_las_teclas_en_el_color_de_comparacion():
     assert abs(pixel.hue() - compare.hue()) < 12
 
 
-def test_teclado_sobre_el_video_se_dibuja_en_su_lugar_y_pide_repintar_al_anfitrion():
+def test_the_keyboard_over_the_video_draws_in_its_place_and_asks_the_host_to_repaint():
     host = QWidget()
     host.resize(1040, 300)
     repaints = []
@@ -245,13 +245,13 @@ def test_teclado_sobre_el_video_se_dibuja_en_su_lugar_y_pide_repintar_al_anfitri
     assert image.pixelColor(int(overlay.key_geometry().key(60).center), 90).alpha() > 0
 
 
-def test_canales_de_mascara_separan_blancas_vecinas_y_negras():
+def test_mask_channels_separate_neighbor_whites_and_blacks():
     assert mask_channel(61) == 1
     assert {mask_channel(60), mask_channel(62)} == {0, 2}
     assert mask_channel(64) == mask_channel(60)
 
 
-def test_tecla_blanca_encendida_no_tine_a_su_vecina():
+def test_a_lit_white_key_does_not_tint_its_neighbor():
     widget = make_keyboard()
     widget.set_notes(HandNoteIndex([{"pitch": 64, "start": 0.0, "end": 5.0, "velocity": 127, "hand": "R"}]))
     widget.set_time(1.0)
@@ -266,7 +266,7 @@ def render_idle(widget) -> QImage:
     return render(widget)
 
 
-def test_la_version_de_geometria_cambia_solo_si_las_teclas_se_mueven():
+def test_the_geometry_version_changes_only_if_the_keys_move():
     widget = make_keyboard(width=1920)
     version = widget.geometry_version()
     widget.set_geometry_mode("full")

@@ -46,7 +46,7 @@ def click_lane(canvas) -> None:
                      QPoint(int(lane.center().x()), int(lane.center().y())))
 
 
-def test_el_bandoneon_tiene_tablatura_y_anillos_con_clic_real(qtbot, window, tmp_path):
+def test_the_bandoneon_has_tablature_and_rings_with_real_clicks(qtbot, window, tmp_path):
     root = make_sax_work(tmp_path / "banda")
     view, canvas = open_button_viewer(qtbot, window, "bandoneon", root)
     assert canvas.time_lane is not None and canvas.isVisible()
@@ -70,7 +70,7 @@ def test_el_bandoneon_tiene_tablatura_y_anillos_con_clic_real(qtbot, window, tmp
     assert canvas.window_seconds != before
 
 
-def test_el_acordeon_de_botones_cambia_de_sistema_y_filas_y_guarda_las_opciones(qtbot, window, tmp_path):
+def test_the_button_accordion_changes_system_and_rows_and_saves_the_options(qtbot, window, tmp_path):
     root = make_sax_work(tmp_path / "banda")
     view, canvas = open_button_viewer(qtbot, window, "button-accordion", root)
     options = view.fingering.option_widgets["button-accordion"]

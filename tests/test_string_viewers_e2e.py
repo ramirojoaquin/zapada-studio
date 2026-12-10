@@ -84,7 +84,7 @@ def sounding_pitches(widget) -> list[int]:
             for string, fret, octaves in zip(notes.strings, notes.frets, notes.octaves, strict=True)]
 
 
-def test_el_bajo_se_ve_en_su_visor_con_nota_dedo_y_acorde(qtbot, window, tmp_path):
+def test_the_bass_shows_in_its_viewer_with_note_finger_and_chord(qtbot, window, tmp_path):
     root = make_strings_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
@@ -115,7 +115,7 @@ def test_el_bajo_se_ve_en_su_visor_con_nota_dedo_y_acorde(qtbot, window, tmp_pat
     assert widget.labels == "fingers" and options.labels_control.current() == "fingers"
 
 
-def test_la_guitarra_con_cejilla_y_compacta_vuelve_al_reabrir(qtbot, window, tmp_path):
+def test_the_guitar_with_capo_and_compact_returns_on_reopening(qtbot, window, tmp_path):
     root = make_strings_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
@@ -155,7 +155,7 @@ def test_la_guitarra_con_cejilla_y_compacta_vuelve_al_reabrir(qtbot, window, tmp
     assert widget.scene.capo == 0 and options.capo_combo.currentIndex() == 0
 
 
-def test_el_ukelele_rasguea_los_acordes_y_lee_en_otra_ficha(qtbot, window, tmp_path):
+def test_the_ukulele_strums_the_chords_and_reads_on_another_instrument(qtbot, window, tmp_path):
     root = make_strings_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
@@ -187,7 +187,7 @@ def test_el_ukelele_rasguea_los_acordes_y_lee_en_otra_ficha(qtbot, window, tmp_p
     assert widget.scene.tuning == load_catalog().get("ukulele").strings
 
 
-def test_el_violin_lee_el_bajo_con_posicion_y_dedo_y_avisa_la_octava(qtbot, window, tmp_path):
+def test_the_violin_reads_the_bass_with_position_and_finger_and_reports_the_octave(qtbot, window, tmp_path):
     root = make_strings_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
@@ -208,7 +208,7 @@ def test_el_violin_lee_el_bajo_con_posicion_y_dedo_y_avisa_la_octava(qtbot, wind
     assert read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).viewer_options["violin"]["instrument"] == "cello"
 
 
-def test_el_boton_de_cejilla_sugiere_el_traste_y_el_clic_derecho_lo_quita(qtbot, window, tmp_path):
+def test_the_capo_button_suggests_the_fret_and_a_right_click_removes_it(qtbot, window, tmp_path):
     root = make_strings_work(tmp_path / "banda")
     paths = WorkPaths(root)
     paths.analysis_dir.mkdir(parents=True, exist_ok=True)

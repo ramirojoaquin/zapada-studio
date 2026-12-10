@@ -44,7 +44,7 @@ def application():
     return QApplication.instance() or QApplication([])
 
 
-def test_la_parte_entera_se_corre_las_octavas_que_mas_notas_dejan_en_el_rango():
+def test_the_whole_part_shifts_by_the_octaves_leaving_the_most_notes_in_range():
     assert fit_voice_octave(np.array([40, 43, 45]), 48, 72) == 1
     assert fit_voice_octave(np.array([76, 79]), 48, 72) == -1
     assert fit_voice_octave(np.array([84, 86]), 48, 72) == -2
@@ -57,7 +57,7 @@ def test_la_parte_entera_se_corre_las_octavas_que_mas_notas_dejan_en_el_rango():
     assert (transposed.grid_low, transposed.grid_high) == (46, 74)
 
 
-def test_la_curva_se_lee_con_sus_huecos(tmp_path):
+def test_the_curve_is_read_with_its_gaps(tmp_path):
     curve = parse_pitch_curve({"start": 1.0, "step": 0.5, "midi": [60.0, None, 61.5, 62.0]})
     assert np.isnan(curve.midi[1]) and curve.midi[2] == 61.5
     times, values = curve.window(1.4, 2.1)
@@ -91,7 +91,7 @@ def is_accent(color: QColor) -> bool:
     return color.red() > 200 and 120 < color.green() < 190 and color.blue() < 90
 
 
-def test_la_silaba_actual_se_marca_sobre_su_barra():
+def test_the_current_syllable_is_marked_over_its_bar():
     scene = voice_scene()
     image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, NOW)
     bar_y = round(scene.pitch_y(64))
@@ -105,7 +105,7 @@ def test_la_silaba_actual_se_marca_sobre_su_barra():
     assert render_frame(QuadFrame(voice_scene()), WIDTH, HEIGHT, NOW) == image
 
 
-def test_la_curva_original_y_la_letra_se_apagan():
+def test_the_original_curve_and_the_lyrics_turn_off():
     scene = voice_scene()
     curve_x, curve_y = x_of(scene, 0.9), round(scene.pitch_y(64.3))
     with_curve = render_frame(QuadFrame(scene), WIDTH, HEIGHT, NOW)
@@ -120,7 +120,7 @@ def test_la_curva_original_y_la_letra_se_apagan():
     assert not any(is_accent(color) for color in above)
 
 
-def test_el_teclado_enciende_solo_las_teclas_de_las_notas_que_suenan():
+def test_the_keyboard_lights_only_the_keys_of_the_sounding_notes():
     scene = voice_scene()
     assert scene._sounding_pitches(NOW) == frozenset({64})
     assert scene._sounding_pitches(0.5) == frozenset()
@@ -132,7 +132,7 @@ def test_el_teclado_enciende_solo_las_teclas_de_las_notas_que_suenan():
     assert lit.pixelColor(8, round(scene.pitch_y(67))) == idle.pixelColor(8, round(scene.pitch_y(67)))
 
 
-def test_los_cuadros_del_costado_se_reparten_el_ancho_segun_sus_pesos():
+def test_the_side_by_side_frames_share_the_width_by_their_weights():
     class Solid:
         def __init__(self, color: QColor) -> None:
             self.color = color
@@ -152,7 +152,7 @@ def part(instrument: str) -> Part:
     return Part("sax", instrument, instrument, "track-sax", True, True, "", "transcribe-track")
 
 
-def test_la_altura_escrita_corre_el_pentagrama_lo_que_pide_la_ficha():
+def test_the_written_pitch_shifts_the_staff_as_the_instrument_asks():
     assert staff_pitch_offset(part("alto-sax"), "written") == 9
     assert staff_pitch_offset(part("alto-sax"), "concert") == 0
     assert staff_pitch_offset(part("flute"), "written") == 0
@@ -165,7 +165,7 @@ def staff_pixels(image: QImage) -> int:
                if image.pixelColor(x, y) != background)
 
 
-def test_el_pentagrama_fijo_se_dibuja_fuera_de_pantalla_dado_un_tiempo():
+def test_the_fixed_staff_draws_offscreen_given_a_time():
     notes = HandNoteIndex([{"pitch": pitch, "start": 1.0, "end": 2.0, "velocity": 80, "hand": "R"}
                            for pitch in (60, 64, 67)])
     frame = OffscreenStaff()
@@ -176,7 +176,7 @@ def test_el_pentagrama_fijo_se_dibuja_fuera_de_pantalla_dado_un_tiempo():
     assert render_frame(frame, 1200, 340, 1.5) == sounding
 
 
-def test_una_seccion_en_lineas_pinta_cada_linea_con_su_tono():
+def test_a_section_in_lines_paints_each_line_with_its_tone():
     """2 coros a la vez: las barras de la línea 1 (aguda) y la 2 (grave) suenan juntas, cada una en su tono."""
     def line(pitch: int) -> HandNoteIndex:
         return HandNoteIndex([{"pitch": pitch, "start": 2.0, "end": 2.8, "velocity": 90, "hand": None}])
@@ -210,7 +210,7 @@ def has_color_near(image: QImage, scene: OffscreenVoice, seconds: float, midi: f
     return any(is_near(image.pixelColor(x, y + offset), reference) for offset in range(-4, 5))
 
 
-def test_mi_voz_es_verde_afinada_y_roja_desafinada_y_se_apaga():
+def test_my_voice_is_green_in_tune_and_red_out_of_tune_and_turns_off():
     scene = voice_scene()
     scene.set_my_voice_visible(True)
     sing_on_scene(scene, 64.2, 2.05, 2.4)
@@ -223,7 +223,7 @@ def test_mi_voz_es_verde_afinada_y_roja_desafinada_y_se_apaga():
     assert not is_near(off.pixelColor(x_of(scene, 2.3), round(scene.pitch_y(64.2))), theme.SUCCESS)
 
 
-def test_mi_voz_se_dibuja_en_la_octava_de_la_barra_y_calcula_el_desvio_en_cents():
+def test_my_voice_draws_in_the_octave_of_the_bar_and_computes_the_cents_off():
     scene = voice_scene()
     shown, cents = scene.my_voice_placement(np.array([2.5, 3.5, 0.2]), np.array([52.3, 67.0 + 12 + 0.4, 62.0]))
     assert shown[0] == pytest.approx(64.3) and cents[0] == pytest.approx(30)
@@ -231,7 +231,7 @@ def test_mi_voz_se_dibuja_en_la_octava_de_la_barra_y_calcula_el_desvio_en_cents(
     assert np.isnan(cents[2])
 
 
-def test_mi_voz_corta_los_silencios_y_empieza_una_toma_nueva_al_saltar_atras():
+def test_my_voice_breaks_at_silences_and_starts_a_new_take_on_a_jump_back():
     scene = voice_scene()
     scene.set_my_voice_visible(True)
     sing_on_scene(scene, 64.0, 2.05, 2.3)

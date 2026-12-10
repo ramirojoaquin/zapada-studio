@@ -71,14 +71,14 @@ def distance_to_background(color: QColor) -> int:
             + abs(color.blue() - background.blue()))
 
 
-def test_solo_se_enciende_la_pieza_que_suena_y_el_brillo_sigue_la_velocidad():
+def test_only_the_sounding_piece_lights_and_the_brightness_follows_the_velocity():
     state = state_at([(1.0, KICK, 120), (1.0, SNARE, 40), (0.5, RIDE, 120)], 1.02)
     assert set(state.levels) == {"kick", "snare"}
     assert state.level("kick") > state.level("snare") > 0.0
     assert state.level("kick") == pytest.approx((0.25 + 0.75 * 120 / 127) * (1 - 0.02 / DECAY_SECONDS["kick"]))
 
 
-def test_la_caida_baja_hasta_apagarse_y_un_golpe_futuro_no_enciende():
+def test_the_decay_goes_down_to_off_and_a_future_hit_does_not_light():
     rows = [(1.0, SNARE, 100), (1.5, KICK, 100)]
     during = [state_at(rows, 1.0 + step * 0.03).level("snare") for step in range(6)]
     assert during == sorted(during, reverse=True) and during[0] > during[-1] > 0.0
@@ -86,7 +86,7 @@ def test_la_caida_baja_hasta_apagarse_y_un_golpe_futuro_no_enciende():
     assert state_at(rows, 1.2).level("kick") == 0.0
 
 
-def test_los_platillos_duran_mas_y_el_hi_hat_abierto_mas_que_cerrado():
+def test_the_cymbals_last_longer_and_the_open_hi_hat_longer_than_the_closed_one():
     assert DECAY_SECONDS["crash"] > DECAY_SECONDS["ride"] > DECAY_SECONDS["snare"]
     assert DECAY_SECONDS["hihat"] < HIHAT_OPEN_DECAY_SECONDS
     later = 0.25
@@ -98,14 +98,14 @@ def test_los_platillos_duran_mas_y_el_hi_hat_abierto_mas_que_cerrado():
     assert not state_at([(1.0, HIHAT_CLOSED, 100)], 1.0).is_hihat_open
 
 
-def test_los_toms_se_encienden_por_su_numero_del_mas_agudo():
+def test_the_toms_light_by_their_number_from_the_highest():
     rows = [(1.0, TOM_HIGH, 100), (1.0, TOM_LOW, 100), (3.0, TOM_MID, 100)]
     state = state_at(rows, 1.01)
     assert set(state.levels) == {"tom1", "tom3"}
     assert [shape.piece for shape in kit_shapes(3) if shape.lane == "toms"] == ["tom1", "tom2", "tom3"]
 
 
-def test_el_kit_tiene_tantos_toms_como_la_obra_y_todo_cabe_en_su_lienzo():
+def test_the_kit_has_as_many_toms_as_the_work_and_everything_fits_its_canvas():
     for tom_count in range(0, 7):
         shapes = kit_shapes(tom_count)
         assert sum(shape.lane == "toms" for shape in shapes) == tom_count
@@ -115,13 +115,13 @@ def test_el_kit_tiene_tantos_toms_como_la_obra_y_todo_cabe_en_su_lienzo():
             assert shape.y - shape.ry - 1.0 >= 0.0 and shape.y + shape.shell + shape.ry <= KIT_HEIGHT, shape
 
 
-def test_los_encendidos_cuantizados_cambian_con_la_caida_y_quedan_fijos_sin_golpes():
+def test_the_quantized_lights_change_with_the_decay_and_stay_still_without_hits():
     quiet = state_at([(1.0, KICK, 100)], 5.0)
     assert set(light_levels(quiet, 0)) == {0}
     assert light_levels(state_at([(1.0, KICK, 100)], 1.0), 0) != light_levels(state_at([(1.0, KICK, 100)], 1.1), 0)
 
 
-def test_la_pieza_que_suena_se_ve_encendida_en_el_cuadro_y_las_demas_no():
+def test_the_sounding_piece_shows_lit_in_the_frame_and_the_others_do_not():
     scene = scene_with([(2.0, KICK, 120), (2.0, TOM_HIGH, 120), (2.0, TOM_MID, 120), (2.0, TOM_LOW, 120)])
     image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, 2.01)
     assert is_orange(image.pixelColor(*piece_pixel(scene, "kick")))
@@ -132,7 +132,7 @@ def test_la_pieza_que_suena_se_ve_encendida_en_el_cuadro_y_las_demas_no():
     assert not is_orange(later.pixelColor(*piece_pixel(scene, "kick")))
 
 
-def test_una_pieza_oculta_no_se_enciende_y_se_ve_atenuada():
+def test_a_hidden_piece_never_lights_and_shows_dimmed():
     rows = [(2.0, KICK, 120), (2.0, TOM_MID, 120), (2.0, TOM_HIGH, 120), (2.0, TOM_LOW, 120)]
     shown = scene_with(rows)
     hidden = scene_with(rows, hidden=("kick",))
@@ -146,7 +146,7 @@ def test_una_pieza_oculta_no_se_enciende_y_se_ve_atenuada():
             < distance_to_background(baseline.pixelColor(kick_x, kick_y)))
 
 
-def test_el_kit_ocupa_la_izquierda_y_ocultarlo_devuelve_el_lugar_a_los_carriles():
+def test_the_kit_takes_the_left_and_hiding_it_gives_the_room_back_to_the_lanes():
     with_kit = scene_with([(2.0, KICK, 100)])
     without = scene_with([(2.0, KICK, 100)], is_kit_visible=False)
     assert with_kit.kit_width() > 0.0 and without.kit_width() == 0.0
@@ -157,7 +157,7 @@ def test_el_kit_ocupa_la_izquierda_y_ocultarlo_devuelve_el_lugar_a_los_carriles(
     assert narrow.kit_width() == pytest.approx(120.0)
 
 
-def test_el_kit_se_repinta_solo_cuando_cambia_algo():
+def test_the_kit_is_repainted_only_when_something_changes():
     scene = scene_with([(2.0, KICK, 100)])
     frame = QuadFrame(scene)
     render_frame(frame, WIDTH, HEIGHT, 5.0)
@@ -174,7 +174,7 @@ def test_el_kit_se_repinta_solo_cuando_cambia_algo():
     assert scene._kit_image is not lit_image
 
 
-def test_el_cuadro_fuera_de_pantalla_depende_solo_del_tiempo_y_sin_kit_no_hay_dibujo():
+def test_the_offscreen_frame_depends_only_on_time_and_without_kit_there_is_no_drawing():
     rows = [(2.0, KICK, 120), (2.0, CRASH, 90)]
     first = render_frame(QuadFrame(scene_with(rows)), WIDTH, HEIGHT, 2.02)
     second = render_frame(QuadFrame(scene_with(rows)), WIDTH, HEIGHT, 2.02)
