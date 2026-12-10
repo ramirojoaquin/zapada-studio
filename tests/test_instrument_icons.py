@@ -84,7 +84,7 @@ def test_fallback_to_family_icon_for_unknown_instrument():
 
 
 def test_icon_takes_requested_color(qapp):
-    color = QColor("#f5a524")
+    color = QColor("#fa9b1d")
     icon = instrument_icon("violin", "bowed", color)
     pixmap = icon.pixmap(48, 48).toImage()
     opaque_colors = {

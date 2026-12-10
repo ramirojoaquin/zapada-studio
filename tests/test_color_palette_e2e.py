@@ -103,7 +103,7 @@ def test_guardar_recuerda_la_paleta_y_el_clic_derecho_vuelve_a_estandar(qtbot, w
 def test_los_visores_y_el_mezclador_toman_la_paleta_al_instante(qtbot, window, band_work):
     work_view = window.work_view
     standard_hand = work_view.stage.keyboard.palette().right_hand.name()
-    assert standard_hand == theme.RIGHT_HAND.name() == "#f5a524"
+    assert standard_hand == theme.RIGHT_HAND.name() == "#fa9b1d"
     window.actions_by_id["toggle_colorblind_palette"].trigger()
     assert work_view.stage.keyboard.palette().right_hand.name() == "#e69f00"
     assert work_view.stage.falling.palette().left_hand.name() == "#56b4e9"
