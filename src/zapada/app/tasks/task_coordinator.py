@@ -3,10 +3,9 @@ finished job."""
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QMessageBox, QWidget
 
 from zapada.app.library.import_batch import ImportBatch
@@ -31,20 +30,26 @@ class TaskCoordinator(QObject):
     """Starts imports and tasks, keeps one progress dialog per session and drives each session as its jobs finish.
 
     A session and its dialog live in a single dict, so forgetting one forgets both. Dialogs are children of
-    `window`, which also parents the message boxes.
+    `window`, which also parents the message boxes. The window is reached through the Qt parent and asked to open a
+    work through a signal, never kept in an attribute: the window owns the coordinator, and a reference back would be
+    a cycle that keeps the closed window alive until a garbage collection.
     """
 
+    work_open_requested = Signal(Path)
+
     def __init__(self, window: QWidget, queue: JobQueue, runner: PipelineRunner, library_view: LibraryView,
-                 toasts: ToastHost, open_work: Callable[[Path], None]) -> None:
+                 toasts: ToastHost) -> None:
         super().__init__(window)
-        self.window = window
         self.queue = queue
         self.runner = runner
         self.library_view = library_view
         self.toasts = toasts
-        self.open_work = open_work
         self.dialogs: dict[TaskSession, TaskProgressDialog] = {}
         self.import_batch = ImportBatch(queue, self._start_batched_import, self)
+
+    @property
+    def window(self) -> QWidget:
+        return self.parent()
 
     @property
     def sessions(self) -> list[TaskSession]:
@@ -78,7 +83,7 @@ class TaskCoordinator(QObject):
         """Build the session of an import (a new work or a recreated one) and open its progress dialog."""
         session = ImportSession(self.queue, self.runner, request, title, target, job, self.window)
         session.is_promotion_pending = not request.is_quick and not request.name
-        session.on_finish = lambda: self.open_work(session.root)
+        session.on_finish = lambda: self.work_open_requested.emit(session.root)
         self._show_task_dialog(session, is_dialog_shown)
         return session
 

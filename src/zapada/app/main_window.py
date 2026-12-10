@@ -93,7 +93,7 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(self.library_view)
         self.stack.addWidget(self.work_view)
         self.toasts = ToastHost(self)
-        self.tasks = TaskCoordinator(self, self.queue, self.runner, self.library_view, self.toasts, self.open_work)
+        self.tasks = TaskCoordinator(self, self.queue, self.runner, self.library_view, self.toasts)
         self.has_unseen_failure = False
         self.failed_job: Job | None = None
         self._is_closing = False
@@ -211,6 +211,7 @@ class MainWindow(QMainWindow):
 
     def _connect_signals(self) -> None:
         self.library_view.open_requested.connect(self.open_work)
+        self.tasks.work_open_requested.connect(self.open_work)
         self.library_view.new_from_url_requested.connect(self.start_new_from_url)
         self.library_view.open_local_requested.connect(self.start_open_local)
         self.library_view.import_package_requested.connect(self.start_import_package)
