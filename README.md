@@ -39,7 +39,7 @@ notas, separa los instrumentos y te deja practicar con la obra a la velocidad y 
 
 - **Linux.** Se desarrolla y se prueba en Ubuntu 26.04 con Python 3.12. No hay versión para Windows ni macOS, pero el código ya no depende de Linux: un solo comando (`zapada-studio`), candados con `filelock`, `psutil` en vez de /proc y `os.nice`, y las bibliotecas nativas se buscan por plataforma (o con `ZAPADA_LIBRUBBERBAND` y `ZAPADA_LIBSFIZZ`). Diferencias conocidas en Windows: no existe el tope `RLIMIT_RTTIME` del audio en vivo, cancelar un trabajo termina el proceso del CLI sin reenviar la señal, `install-desktop` no aplica y `install-piano-sound` baja el piano pero deja la compilación de sfizz como paso manual (lo imprime).
 - **GPU (opcional).** Separar instrumentos, sacar la letra y transcribir aprovechan una GPU NVIDIA (CUDA), AMD
-  Radeon RX 7000 o 9000 en Linux (ROCm), Intel Arc (XPU) o Apple Silicon (MPS); se probaron con una NVIDIA RTX 3070 de
+  Radeon RX 7000 o 9000 en Linux (ROCm), Intel Arc (XPU) o Apple Silicon (MPS); se probaron con una NVIDIA GPU NVIDIA de 8 GB de
   8 GB (AMD e Intel, sin probar en hardware real todavía). Sin GPU todo funciona en CPU, más lento: la transcripción de
   piano y el seguimiento de pulsos, unas 2 veces más rápido que el tiempo real con 8 hilos. Ver la tabla "Tu equipo".
 - **Espacio en disco.** El entorno completo pesa unos 8,8 GB con CUDA y unos 3,8 GB solo con CPU; los pesos de los modelos
