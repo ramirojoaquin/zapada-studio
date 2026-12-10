@@ -1,10 +1,10 @@
-"""El pentagrama fuera de pantalla (VIS-18, entrada de F10): la vista Notes (el acorde anotado sobre el pentagrama
-fijo) dibujada cuadro por cuadro, dado un tiempo y sin ventana.
+"""The staff offscreen (VIS-18, input of F10): the Notes view (the annotated chord over the fixed staff) drawn frame by
+frame, given a time and without a window.
 
-Es una `NotesView` propia, que nunca se muestra en pantalla (`WA_DontShowOnScreen`), con las mismas notas, pedal,
-tonalidad y transposición que el visor; cada cuadro la lleva al tiempo pedido y la pinta con `QWidget.render` sobre el
-`QPainter` del cuadro. No toca el visor de la ventana ni su reloj. Pages y Strip (la partitura entera de Verovio) no
-tienen todavía versión fuera de pantalla.
+It is a `NotesView` of its own, never shown on screen (`WA_DontShowOnScreen`), with the same notes, pedal, key and
+transposition as the viewer; each frame takes it to the asked time and paints it with `QWidget.render` on the frame's
+`QPainter`. It does not touch the window viewer or its clock. Pages and Strip (the whole Verovio score) have no
+offscreen version yet.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from zapada.score.harmony import Key
 
 
 class OffscreenStaff:
-    """`ViewerFrame` del pentagrama fijo."""
+    """`ViewerFrame` of the fixed staff."""
 
     def __init__(self) -> None:
         self.view = NotesView()
@@ -42,8 +42,8 @@ class OffscreenStaff:
         if self.view.size().width() != width or self.view.size().height() != height:
             self.view.resize(width, height)
         self.view.update_time(seconds)
-        # Un acorde que aparece o se va muestra u oculta etiquetas, y sus diseños se rehacen con eventos que la
-        # ventana atendería antes de pintar: acá se atienden ya, para que el cuadro no dependa del anterior.
+        # A chord that appears or leaves shows or hides labels, and their layouts are redone with events the window
+        # would handle before painting: they are handled here at once, so the frame does not depend on the previous one.
         QCoreApplication.sendPostedEvents(None, QEvent.Type.LayoutRequest)
         painter.save()
         painter.setClipRect(rect)

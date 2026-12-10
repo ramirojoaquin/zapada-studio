@@ -1,4 +1,4 @@
-"""Nombres de las 24 tonalidades en el idioma de la interfaz ("E minor" se lee "Mi menor") y su transposición."""
+"""Names of the 24 keys in the interface language ("E minor" reads "Mi menor" in Spanish) and their transposition."""
 from __future__ import annotations
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP
@@ -6,7 +6,7 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP
 from zapada.app.ui.live_text import translate
 from zapada.score.harmony import ALL_KEYS, Key
 
-# Cada etiqueta de `Key.label()` es su propia clave de traducción; el español usa notas latinas (Sib, Reb, Fa#).
+# Each label of `Key.label()` is its own translation key; Spanish uses Latin note names (Sib, Reb, Fa#).
 KEY_LABELS = (
     QT_TRANSLATE_NOOP("KeyNames", "C major"), QT_TRANSLATE_NOOP("KeyNames", "G major"),
     QT_TRANSLATE_NOOP("KeyNames", "D major"), QT_TRANSLATE_NOOP("KeyNames", "A major"),
@@ -24,12 +24,12 @@ KEY_LABELS = (
 
 
 def key_display_name(key: Key) -> str:
-    """El nombre de la tonalidad en el idioma vigente."""
+    """The name of the key in the current language."""
     return translate("KeyNames", key.label())
 
 
 def transpose_key(key: Key | None, semitones: int) -> Key | None:
-    """La tonalidad `semitones` más arriba, con el mismo modo (la de armadura más corta entre las 24)."""
+    """The key `semitones` higher, in the same mode (the one with the shortest key signature among the 24)."""
     if key is None or semitones % 12 == 0:
         return key
     target = (key.tonic_pitch_class() + semitones) % 12

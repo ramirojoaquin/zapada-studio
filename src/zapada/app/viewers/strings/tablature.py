@@ -1,8 +1,8 @@
-"""Visor genérico Tablatura (VIS-25): cualquier parte con altura leída en un instrumento de cuerdas con trastes.
+"""Generic Tablature viewer (VIS-25): any part with pitches read on a fretted string instrument.
 
-Las notas llegan ya puestas en el mástil (`zapada.instruments.tablature`). El dibujo es una escena de la GPU como el
-rollo (PERF-06): carriles por cuerda, el cabezal fijo a la misma fracción del ancho que el rollo, cada nota con su
-traste y una línea de duración; se dibuja en su widget QRhi y fuera de pantalla con el motor de visores.
+The notes arrive already placed on the neck (`zapada.instruments.tablature`). The drawing is a GPU scene like the
+roll (PERF-06): lanes per string, the playhead fixed at the same fraction of the width as the roll, each note with
+its fret and a duration line; it is drawn in its QRhi widget and offscreen with the viewer engine.
 """
 from __future__ import annotations
 
@@ -29,8 +29,8 @@ DURATION_THICKNESS = 4
 
 
 class TablatureScene(ScrollingScene, RollLaneScene):
-    """Carriles de las cuerdas (la más aguda arriba, como se lee una tablatura) y las notas que pasan por el cabezal.
-    No es un widget: usa width(), height(), devicePixelRatioF() y update() de su superficie."""
+    """Lanes of the strings (the highest on top, as a tablature reads) and the notes passing the playhead. Not a
+    widget: it uses width(), height(), devicePixelRatioF() and update() of its surface."""
 
     label_column_width = LABEL_COLUMN_WIDTH
 
@@ -66,7 +66,7 @@ class TablatureScene(ScrollingScene, RollLaneScene):
         return QRectF(0.0, 0.0, float(self.width()), float(self.height()))
 
     def seek_time_at(self, x: float, y: float) -> float | None:
-        """El tiempo al que lleva un clic: el del pianoroll en Scroll o Falling; en la tablatura, por x."""
+        """The time a click seeks to: that of the piano roll in Scroll or Falling; on the tablature, by x."""
         if not self.notes_mode:
             return super().seek_time_at(x, y)
         return self.roll_lane.time_at_point(x, y, self.roll_rect(), self.clock.now(), self.window_seconds)
@@ -80,7 +80,7 @@ class TablatureScene(ScrollingScene, RollLaneScene):
         return QColor(theme.BACKGROUND)
 
     def lane_y(self, string: int) -> float:
-        """Altura del carril de una cuerda (índice de la ficha, 0 la más grave, que va abajo)."""
+        """Height of the lane of a string (index of the instrument, 0 the lowest, which goes at the bottom)."""
         count = len(self.tuning)
         top, bottom = LANE_MARGIN, max(LANE_MARGIN + 1.0, self.height() - LANE_MARGIN)
         if count < 2:
@@ -101,8 +101,8 @@ class TablatureScene(ScrollingScene, RollLaneScene):
             y = self.lane_y(string)
             batch.add_rect(plot.left(), y - 0.5, plot.width(), 1.0, theme.BORDER_STRONG)
         self._add_notes(batch, plot, now, start, end, seconds_to_x, ratio)
-        # La columna de los nombres de las cuerdas va encima de las notas: una nota que entra o sale por el borde
-        # izquierdo pasa por debajo, como en una ventana, en vez de pisar el nombre ("E12").
+        # The column of string names goes over the notes: a note entering or leaving by the left edge passes under it,
+        # as in a window, instead of covering the name ("E12").
         batch.add_rect(0.0, 0.0, LABEL_COLUMN_WIDTH, height, theme.SURFACE)
         for string, midi in enumerate(self.tuning):
             self._frets.add_text(batch, pitch_class_name(midi), 12.0, self.lane_y(string) + 4.0, theme.TEXT_MUTED, ratio)
@@ -135,7 +135,7 @@ class TablatureScene(ScrollingScene, RollLaneScene):
                 batch.add_rect(x0 + box_width / 2, y - DURATION_THICKNESS / 2, x1 - x0 - box_width / 2,
                                DURATION_THICKNESS, trail_color, DURATION_THICKNESS / 2)
             left = x0 - box_width / 2
-            # Una ficha a medias en un borde se leería como otro traste ("2" por "12"): se dibuja solo entera.
+            # A chip cut in half at an edge would read as another fret ("2" for "12"): only whole chips are drawn.
             if left < plot.left() or left + box_width > plot.right():
                 continue
             batch.add_shapes(np.array([[left, y - NOTE_HEIGHT / 2, box_width, NOTE_HEIGHT]]),
@@ -155,7 +155,7 @@ class TablatureWidget(TablatureScene, ScrollingCanvas):
 
 
 class OffscreenTablature(TablatureScene, OffscreenSurface):
-    """La tablatura fuera de pantalla (motor de visores)."""
+    """The tablature offscreen (viewer engine)."""
 
     def __init__(self) -> None:
         self._init_offscreen()

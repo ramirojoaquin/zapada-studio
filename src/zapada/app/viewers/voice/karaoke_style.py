@@ -1,12 +1,12 @@
-"""Cómo se ve el karaoke (LYR-07): líneas antes y después de la actual, tamaños y colores, con sus valores de fábrica y
-sus límites. Se guarda en los ajustes de la app (`AppSettings.karaoke_style`, claves `karaoke/...`)."""
+"""How the karaoke looks (LYR-07): lines before and after the current one, sizes and colors, with their factory
+values and their limits. Saved in the app settings (`AppSettings.karaoke_style`, keys `karaoke/...`)."""
 from __future__ import annotations
 
 from dataclasses import dataclass, fields, replace
 
 from PySide6.QtGui import QColor
 
-# Valores de fábrica y límites del prototipo (lyrics/karaoke.html).
+# Factory values and limits of the prototype (lyrics/karaoke.html).
 DEFAULT_LINES_BEFORE = 1
 DEFAULT_LINES_AFTER = 2
 DEFAULT_CURRENT_SIZE = 28
@@ -43,7 +43,7 @@ def clamp_style_value(name: str, value: int) -> int:
 
 
 def style_with(style: KaraokeStyle, name: str, value) -> KaraokeStyle:
-    """El estilo con un valor cambiado: los números se llevan a su rango y un color inválido no cambia nada."""
+    """The style with one value changed: numbers are brought into their range and an invalid color changes nothing."""
     if name in LIMITS:
         return replace(style, **{name: clamp_style_value(name, value)})
     if name in COLOR_FIELDS:

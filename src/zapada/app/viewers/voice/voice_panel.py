@@ -1,6 +1,6 @@
-"""El cuerpo del visor de voz (VIS-17): el rollo con su teclado y, al costado, el karaoke de `karaoke.py` (el mismo
-componente que el visor Karaoke, con los ajustes de la app). Según el modo se ve uno, el otro o los dos con un
-divisor ajustable; la proporción de los dos juntos es `VOICE_BOTH_WEIGHTS` (la misma que usa el video)."""
+"""The body of the voice viewer (VIS-17): the roll with its keyboard and, beside it, the karaoke of `karaoke.py` (the
+same component as the Karaoke viewer, with the app settings). By mode one, the other or both show with an adjustable
+splitter; the share of both together is `VOICE_BOTH_WEIGHTS` (the same the video uses)."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
@@ -16,7 +16,7 @@ SPLITTER_REFERENCE_WIDTH = 1000
 
 
 class VoicePanel(QSplitter):
-    """Rollo (izquierda) y karaoke (derecha) de la voz; `set_mode` muestra el rollo, el karaoke o los dos."""
+    """Voice roll (left) and karaoke (right); `set_mode` shows the roll, the karaoke or both."""
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(Qt.Orientation.Horizontal, parent)
@@ -30,7 +30,7 @@ class VoicePanel(QSplitter):
         self.set_mode(VOICE_BOTH)
 
     def set_mode(self, mode: str) -> None:
-        """Rollo, karaoke o los dos. Al pasar a los dos vuelve la proporción de siempre."""
+        """Roll, karaoke or both. Going back to both restores the usual share."""
         if mode == self.mode:
             return
         self.mode = mode

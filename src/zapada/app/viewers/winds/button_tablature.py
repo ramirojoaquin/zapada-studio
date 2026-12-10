@@ -1,12 +1,12 @@
-"""Tablatura de botones (VIS-23, VIS-27): lo que muestra el carril de tiempo del bandoneón y del acordeón de botones.
+"""Button tablature (VIS-23, VIS-27): what the time lane of the bandoneon and the button accordion shows.
 
-- Bandoneón: 4 renglones, la mano derecha arriba (abriendo y cerrando) y la izquierda abajo, como están los 2 tableros
-  del instrumento. Cada nota es el número de botón de su mano (el de `data/layouts/bandoneon_142.toml`); el renglón
-  dice el fuelle, como en la tablatura del acordeón diatónico "push/pull" (arriba abriendo, abajo cerrando), con el
-  verde y el violeta del visor. No hay una numeración de botones establecida para el bandoneón (la escritura de
-  Fiorio es en pentagrama), así que se sigue la de la disposición.
-- Acordeón de botones: un renglón por fila de botones (el cromático es unisonoro, no hay fuelle que distinguir) y el
-  número del botón dentro de su fila, de 1 en el más grave.
+- Bandoneon: 4 rows, the right hand on top (opening and closing) and the left below, as the 2 keyboards of the
+  instrument sit. Each note is the button number of its hand (the one of `data/layouts/bandoneon_142.toml`); the row
+  tells the bellows, as in the "push/pull" tablature of the diatonic accordion (opening on top, closing below), with the
+  green and violet of the viewer. There is no established button numbering for the bandoneon (Fiorio writes on a staff),
+  so the layout's numbering is used.
+- Button accordion: one row per row of buttons (the chromatic one is unisonoric, there is no bellows to tell) and the
+  number of the button within its row, from 1 at the lowest.
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ ARROWS = {DIRECTION_OPEN: "←→", DIRECTION_CLOSE: "→←"}
 
 
 def bandoneon_row(note: BandoneonNote) -> int:
-    """El renglón de una nota: mano derecha (0 y 1) o izquierda (2 y 3), abriendo y cerrando."""
+    """The row of a note: right hand (0 and 1) or left (2 and 3), opening and closing."""
     chosen = note.choice.chosen
     return HANDS.index(chosen.hand) * len(BANDONEON_DIRECTIONS) + BANDONEON_DIRECTIONS.index(chosen.direction)
 
@@ -42,7 +42,7 @@ def bandoneon_rows() -> tuple[LaneRow, ...]:
 
 
 def build_lane_notes(viewer: str, line: FingeringLine, context: PanelContext) -> LaneNotes:
-    """Las notas de la línea (una barra por nota, con todas las de los acordes) con su renglón, rótulo y color."""
+    """The notes of the line (one bar per note, with every note of the chords) with their row, label and color."""
     notes = [note for step in line.steps for note in step.notes]
     if viewer == BANDONEON_VIEWER:
         rows = bandoneon_rows()
@@ -61,8 +61,8 @@ def build_lane_notes(viewer: str, line: FingeringLine, context: PanelContext) ->
 
 
 def build_ring_targets(viewer: str, line: FingeringLine, context: PanelContext) -> RingTargets:
-    """Los botones a los que se acerca un anillo, por orden de inicio: (mano, número) en el bandoneón (con el color
-    del fuelle) y (fila, número) en el acordeón de botones (con el color de la parte)."""
+    """The buttons a ring approaches, by start: (hand, number) on the bandoneon (with the bellows color) and (row,
+    number) on the button accordion (with the part color)."""
     notes = [note for step in line.steps for note in step.notes]
     if viewer == BANDONEON_VIEWER:
         places = [(note.choice.chosen.hand, note.choice.chosen.number) for note in notes]

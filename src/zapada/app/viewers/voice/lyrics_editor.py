@@ -1,9 +1,10 @@
-"""Editor de la letra (COMP-17): la lista de versos, el texto del verso elegido, una tira de tiempo donde se arrastra el
-verso entero, sus bordes o cada palabra, unir y partir versos, alinear de nuevo un verso con la voz y deshacer.
+"""Lyrics editor (COMP-17): the list of verses, the text of the chosen verse, a time strip where the whole verse, its
+edges or each word are dragged, joining and splitting verses, aligning a verse with the voice again and undo.
 
-Cada cambio se guarda al instante en `lyrics.json` (`is_edited`), así que cerrar el editor no pierde nada. La lógica
-vive en `zapada.lyrics.editing`; acá solo hay interfaz. Alinear un verso con la voz lo hace el motor: el editor pide
-`realign_requested(índice)` y, cuando el trabajo termina, la vista de obra llama a `reload_from_disk`."""
+Each change is saved at once in `lyrics.json` (`is_edited`), so closing the editor loses nothing. The logic lives in
+`zapada.lyrics.editing`; here there is only interface. The engine aligns a verse with the voice: the editor asks
+`realign_requested(index)` and, when the job ends, the work view calls `reload_from_disk`.
+"""
 from __future__ import annotations
 
 import logging
@@ -49,9 +50,9 @@ class TimelineWord:
 
 @dataclass
 class Drag:
-    """Un arrastre en curso: qué se agarró, desde qué x y los tiempos originales."""
+    """A drag in progress: what was grabbed, from which x and the original times."""
 
-    kind: str  # "verse", "start", "end" o "word"
+    kind: str  # "verse", "start", "end" or "word"
     word_index: int
     origin_x: float
     start: float
@@ -64,8 +65,8 @@ def format_time(seconds: float) -> str:
 
 
 class VerseTimeline(QWidget):
-    """Tira de tiempo del verso elegido, con aire alrededor: arriba el verso, abajo sus palabras. Emite el resultado
-    del arrastre al soltar (un solo cambio por arrastre, así deshacer lo vuelve de un paso)."""
+    """Time strip of the chosen verse, with room around it: the verse on top, its words below. Emits the result of
+    the drag on release (one change per drag, so undo reverts it in one step)."""
 
     verse_moved = Signal(float)
     verse_resized = Signal(float, float)
@@ -85,7 +86,7 @@ class VerseTimeline(QWidget):
         self.setMouseTracking(True)
 
     def set_verse(self, start: float, end: float, words: list[TimelineWord]) -> None:
-        """Muestra el verso con el aire que necesita para arrastrarlo (medio verso a cada lado, al menos 4 s)."""
+        """Shows the verse with the room it needs to drag it (half a verse on each side, at least 4 s)."""
         self.verse_start, self.verse_end, self.words = start, end, words
         length = max(end - start, 0.1)
         visible = max(length * 2, MIN_VISIBLE_SECONDS)
@@ -199,7 +200,7 @@ class VerseTimeline(QWidget):
 
 
 class LyricsEditorDialog(QDialog):
-    """El editor de la letra de una obra. `changed` avisa cada vez que se guardó una corrección."""
+    """The lyrics editor of a work. `changed` says each time a correction was saved."""
 
     changed = Signal()
     realign_requested = Signal(int)
@@ -277,7 +278,7 @@ class LyricsEditorDialog(QDialog):
         return self.verse_list.currentRow()
 
     def _fill_list(self, select: int) -> None:
-        """Rearma la lista con el estado de la sesión y deja elegido el verso `select`."""
+        """Rebuilds the list with the session state and leaves verse `select` chosen."""
         self._is_refreshing = True
         self.verse_list.clear()
         for index, verse in enumerate(self.session.verses):
@@ -319,7 +320,7 @@ class LyricsEditorDialog(QDialog):
                             translate("LyricsEditor", "Drag the verse or its edges, or a word, on the strip."))
 
     def _apply(self, operation, *arguments) -> bool:
-        """Una corrección de la sesión: si cambió algo, se guarda, la lista se rearma y se avisa."""
+        """A session correction: if something changed, it is saved, the list is rebuilt and it is announced."""
         row = self._row()
         if row < 0 or not operation(*arguments):
             return False
@@ -359,7 +360,7 @@ class LyricsEditorDialog(QDialog):
             self._fill_list(row)
 
     def reload_from_disk(self) -> None:
-        """Toma la letra que dejó el motor al alinear de nuevo un verso, con lo anterior para deshacer."""
+        """Takes the lyrics the engine left after aligning a verse again, with the previous ones for undo."""
         document = read_lyrics_document(self.lyrics_file)
         if document is None:
             return

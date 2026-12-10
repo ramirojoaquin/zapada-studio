@@ -1,5 +1,5 @@
-"""Lectura de una fuente de notas de la obra (sin Qt): las notas en arreglos con su mano, el pedal y los compases del
-mapa de tempo. La usan la carga de la obra, en procesos aparte (`app/work/work_loader.py`), y la exportación de video."""
+"""Reading a note source of the work (without Qt): the notes in arrays with their hand, the pedal and the measures of
+the tempo map. Used by the work loading, in separate processes (`app/work/work_loader.py`), and by the video export."""
 from __future__ import annotations
 
 import json
@@ -16,7 +16,8 @@ from zapada.transcription.notes_io import hands_file_for, read_hand_overrides, r
 
 
 def load_measure_times(path: Path) -> tuple[np.ndarray, np.ndarray]:
-    """Tiempos y números de compás de score/<fuente>.tempo.json; vacíos si el archivo no existe o no se entiende."""
+    """Times and numbers of the measures of score/<source>.tempo.json; empty if the file does not exist or cannot be
+    understood."""
     if not path.is_file():
         return np.zeros(0), np.zeros(0, dtype=np.int32)
     try:
@@ -30,7 +31,7 @@ def load_measure_times(path: Path) -> tuple[np.ndarray, np.ndarray]:
 
 
 def assign_hands(notes: list[dict]) -> list[dict]:
-    """La mano de cada nota; si el archivo no la trae, se reparte por altura (zapada.transcription.hands)."""
+    """The hand of each note; if the file does not carry it, it is split by pitch (zapada.transcription.hands)."""
     if notes and not all(note.get("hand") in ("L", "R") for note in notes):
         return [dict(note, hand=hand) for note, hand in zip(notes, split_hands(notes), strict=True)]
     return notes
@@ -38,8 +39,8 @@ def assign_hands(notes: list[dict]) -> list[dict]:
 
 @dataclass(frozen=True)
 class NoteSourceData:
-    """Una fuente leída: notas en arreglos, pedal y compases de su mapa de tempo (vacíos si no hay o no se pudo
-    leer; `measures_error` dice por qué)."""
+    """A read source: notes in arrays, pedal and the measures of its tempo map (empty if there are none or they could
+    not be read; `measures_error` says why)."""
 
     name: str
     modified_ns: int

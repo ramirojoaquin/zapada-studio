@@ -1,1 +1,1 @@
-"""Visor de batería y su dibujo."""
+"""Drums viewer and its drawing."""

@@ -1,1 +1,1 @@
-"""Visor de partitura: la partitura grabada, el pentagrama fijo, la vista Notes, los acordes y las tonalidades."""
+"""Score viewer: the engraved score, the fixed staff, the Notes view, the chords and the keys."""

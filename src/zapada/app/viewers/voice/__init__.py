@@ -1,1 +1,1 @@
-"""Visor de voz, karaoke y la letra en el tiempo."""
+"""Voice viewer, karaoke and the lyrics in time."""
