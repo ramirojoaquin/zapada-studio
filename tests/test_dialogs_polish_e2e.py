@@ -17,7 +17,8 @@ from zapada.app.dialogs.audio_export_dialog import AudioExportDialog
 from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.i18n import install_language
 from zapada.app.library.import_search import looks_like_url
-from zapada.app.library.library_view import LibraryView, NewWorkDialog
+from zapada.app.library.library_view import LibraryView
+from zapada.app.library.work_dialogs import NewWorkDialog
 from zapada.app.settings import AppSettings
 from zapada.app.ui.controls import ElidedLabel
 from zapada.app.ui.data_names import track_name

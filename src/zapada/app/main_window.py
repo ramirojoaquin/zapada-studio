@@ -32,9 +32,9 @@ from zapada.app.i18n import install_language
 from zapada.app.library.file_filters import media_file_filters
 from zapada.app.library.import_session import NewWorkRequest
 from zapada.app.library.library_folder import ask_library_folder
-from zapada.app.library.library_view import (
+from zapada.app.library.library_view import LibraryView
+from zapada.app.library.work_dialogs import (
     EditWorkDialog,
-    LibraryView,
     NewWorkDialog,
     confirm_work_deletion,
     confirm_work_recreation,

@@ -19,7 +19,7 @@ from PySide6.QtWidgets import QApplication, QDialogButtonBox, QMessageBox, QTool
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
-from zapada.app.library.library_view import NewWorkDialog
+from zapada.app.library.work_dialogs import NewWorkDialog
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus
 from zapada.app.work import work_loader

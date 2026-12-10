@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QLabel, QMessageBox
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
-from zapada.app.library import library_view
+from zapada.app.library import work_dialogs
 from zapada.app.library.library_view import LibraryView
 from zapada.app.settings import AppSettings, work_key
 from zapada.app.tasks.jobs import JobQueue
@@ -198,7 +198,7 @@ def test_the_confirmation_names_the_work_and_uses_the_danger_button(qtbot, monke
         captured["cancelar"] = box.defaultButton().text()
 
     monkeypatch.setattr(QMessageBox, "exec", run_action)
-    assert library_view.confirm_work_deletion("Nocturno 9") is False
+    assert work_dialogs.confirm_work_deletion("Nocturno 9") is False
     assert "Nocturno 9" in captured["texto"] and "trash" in captured["texto"]
     assert len(captured["peligro"]) == 1
     assert captured["cancelar"].replace("&", "") == "Cancel"

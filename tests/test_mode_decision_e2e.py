@@ -18,8 +18,8 @@ from test_instrument_modes_e2e import import_with_mode
 from zapada.app import main_window
 from zapada.app.i18n import install_language
 from zapada.app.library.import_session import ModeQuestion
-from zapada.app.library.library_view import NewWorkDialog
 from zapada.app.library.mode_decision_dialog import PAGE_CHOOSING, PAGE_DETECTED
+from zapada.app.library.work_dialogs import NewWorkDialog
 from zapada.app.player.audio_preview import PREVIEW_SECONDS, centered_start
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus
