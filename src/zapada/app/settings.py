@@ -67,6 +67,11 @@ PALETTE_LABELS = {
     color_palettes.STANDARD: QT_TRANSLATE_NOOP("Settings", "Standard"),
     color_palettes.COLORBLIND: QT_TRANSLATE_NOOP("Settings", "Colorblind (Okabe-Ito)"),
 }
+THEME_LABELS = {
+    theme.SYSTEM: QT_TRANSLATE_NOOP("Settings", "Follow the system"),
+    theme.DARK: QT_TRANSLATE_NOOP("Settings", "Dark"),
+    theme.LIGHT: QT_TRANSLATE_NOOP("Settings", "Light"),
+}
 PARALLEL_LABELS = {
     resource_budget.AUTOMATIC: QT_TRANSLATE_NOOP("Settings", "Automatic (based on the machine)"),
     resource_budget.MANUAL: QT_TRANSLATE_NOOP("Settings", "Manual"),
@@ -122,6 +127,15 @@ class AppSettings:
     @color_palette.setter
     def color_palette(self, value: str) -> None:
         self.store.setValue("interface/color_palette", value)
+
+    @property
+    def theme(self) -> str:
+        """El tema de la interfaz (theme.THEME_CHOICES); por omisión sigue al sistema."""
+        return self._text("interface/theme", theme.SYSTEM, theme.THEME_CHOICES)
+
+    @theme.setter
+    def theme(self, value: str) -> None:
+        self.store.setValue("interface/theme", value)
 
     @property
     def default_source(self) -> str:
@@ -405,6 +419,7 @@ class SettingsDialog(QDialog):
         for code, name in LANGUAGES.items():
             self.language_combo.addItem(name, code)
         self.language_combo.setCurrentIndex(self.language_combo.findData(settings.language))
+        self._build_theme_controls()
         self._build_palette_controls()
         self.source_combo = QComboBox()
         for code in SOURCE_CHOICES:
@@ -451,7 +466,8 @@ class SettingsDialog(QDialog):
         groups.setSpacing(theme.SPACE_3)
         groups.addWidget(self._section_title(self.tr("GENERAL")))
         groups.addLayout(self._form_of((
-            (self.tr("Language"), self.language_combo), (self.tr("Colors"), self.palette_combo))))
+            (self.tr("Language"), self.language_combo), (self.tr("Theme"), self.theme_combo),
+            (self.tr("Colors"), self.palette_combo))))
         groups.addWidget(self._section_title(self.tr("LIBRARY")))
         groups.addLayout(self._form_of((
             (self.tr("Library folder"), self.library_row), ("", self.library_caption))))
@@ -522,6 +538,30 @@ class SettingsDialog(QDialog):
             form.addRow(label, field)
         return form
 
+    def _build_theme_controls(self) -> None:
+        """Tema: según el sistema, oscuro o claro. Cambia en vivo al elegir, sin reiniciar; Cancelar devuelve el de
+        antes; clic derecho vuelve a Según el sistema."""
+        self._initial_theme = theme.theme_choice()
+        self.theme_combo = QComboBox()
+        for code in theme.THEME_CHOICES:
+            self.theme_combo.addItem("", code)
+        self.theme_combo.setCurrentIndex(self.theme_combo.findData(self._initial_theme))
+        on_language_change(self.theme_combo, self._apply_theme_labels)
+        self._apply_theme_labels()
+        bind_tooltip(self.theme_combo, lambda: self.tr("Light or dark interface. Follow the system changes along with "
+                                                       "the light or dark mode of the operating system."))
+        self.theme_combo.currentIndexChanged.connect(self._preview_theme)
+        enable_reset_on_right_click(
+            self.theme_combo, lambda: self.theme_combo.setCurrentIndex(self.theme_combo.findData(theme.SYSTEM)),
+            lambda: settings_label(THEME_LABELS[theme.SYSTEM]))
+
+    def _apply_theme_labels(self) -> None:
+        for index in range(self.theme_combo.count()):
+            self.theme_combo.setItemText(index, settings_label(THEME_LABELS[self.theme_combo.itemData(index)]))
+
+    def _preview_theme(self) -> None:
+        theme.apply_theme(self.theme_combo.currentData())
+
     def _build_palette_controls(self) -> None:
         """Colores de datos: Estándar o Daltonismo (Okabe-Ito). Cambia en vivo al elegir, sin reiniciar; Cancelar
         devuelve la paleta de antes; clic derecho vuelve a Estándar."""
@@ -549,7 +589,9 @@ class SettingsDialog(QDialog):
         theme.apply_palette(self.palette_combo.currentData())
 
     def reject(self) -> None:
-        """Cancelar deja la paleta como estaba al abrir los Ajustes."""
+        """Cancelar deja el tema y la paleta como estaban al abrir los Ajustes."""
+        if theme.theme_choice() != self._initial_theme:
+            theme.apply_theme(self._initial_theme)
         if theme.active_palette() != self._initial_palette:
             theme.apply_palette(self._initial_palette)
         super().reject()
@@ -787,6 +829,7 @@ class SettingsDialog(QDialog):
         has_language_changed = language != self.settings.language
         self.settings.language = language
         self.settings.color_palette = self.palette_combo.currentData()
+        self.settings.theme = self.theme_combo.currentData()
         self.settings.default_source = self.source_combo.currentData()
         self.settings.default_lookahead = self.lookahead_spin.value()
         self.settings.fullscreen_keyboard = self.fullscreen_combo.currentData()

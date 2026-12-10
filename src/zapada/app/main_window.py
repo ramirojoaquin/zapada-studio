@@ -72,7 +72,7 @@ from zapada.works.work import WorkPaths
 
 GLOBAL_ACTIONS = {"toggle_jobs", "show_help", "quit", "reload_sources", "show_library", "new_from_url",
                   "open_local", "import_package", "command_palette", "show_settings", "choose_library_folder", "show_about",
-                  "toggle_automatic_parallelism", "toggle_colorblind_palette", "report_problem", "search_youtube",
+                  "toggle_automatic_parallelism", "toggle_colorblind_palette", "cycle_theme", "report_problem", "search_youtube",
                   "cancel_import_queue", "show_tuner", "calibrate_input_latency",
                   "calibrate_input_latency_by_tapping"}
 # VIS-08: Teclado, Notas y Partitura pasaron a Visor y Dividir (siguen en la paleta y con sus atajos).
@@ -254,6 +254,7 @@ class MainWindow(QMainWindow):
             "choose_library_folder": self.choose_library_folder,
             "toggle_automatic_parallelism": self.toggle_automatic_parallelism,
             "toggle_colorblind_palette": self.toggle_colorblind_palette,
+            "cycle_theme": self.cycle_theme,
             "show_help": self.show_help,
             "show_about": self.show_about,
             "report_problem": self.show_problem_report,
@@ -348,6 +349,16 @@ class MainWindow(QMainWindow):
         theme.apply_palette(palette)
         message = self.tr("Colors: standard.") if is_colorblind else self.tr("Colors: colorblind palette.")
         self.toasts.show_message(message, "success")
+
+    def cycle_theme(self) -> None:
+        """Paleta de comandos: pasa al tema siguiente (según el sistema, oscuro, claro), en vivo y recordado."""
+        choices = theme.THEME_CHOICES
+        choice = choices[(choices.index(theme.theme_choice()) + 1) % len(choices)]
+        self.settings.theme = choice
+        theme.apply_theme(choice)
+        messages = {theme.SYSTEM: self.tr("Theme: follow the system."), theme.DARK: self.tr("Theme: dark."),
+                    theme.LIGHT: self.tr("Theme: light.")}
+        self.toasts.show_message(messages[choice], "success")
 
     def _own_checked_state(self, action_id: str) -> bool | None:
         if action_id == "toggle_automatic_parallelism":
@@ -944,7 +955,7 @@ def run() -> int:
     install_main_thread_collector(application)
     settings = AppSettings()
     install_language(settings.language)
-    theme.apply_dark_theme(application)
+    theme.apply_theme(settings.theme, application)
     theme.apply_palette(settings.color_palette)
     start_process_pool()
     window = MainWindow(settings)

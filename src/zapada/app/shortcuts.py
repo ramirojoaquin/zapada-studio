@@ -241,6 +241,8 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
           "ph.stack", is_checkable=True),
     _spec("toggle_colorblind_palette", APP, QT_TRANSLATE_NOOP("Shortcuts", "Colorblind palette"), (),
           "ph.palette", is_checkable=True),
+    _spec("cycle_theme", APP, QT_TRANSLATE_NOOP("Shortcuts", "Theme: dark, light or follow the system"), (),
+          "ph.circle-half"),
     _spec("show_help", APP, QT_TRANSLATE_NOOP("Shortcuts", "Keyboard shortcuts"), ("F1",), "ph.keyboard"),
     _spec("show_about", APP, QT_TRANSLATE_NOOP("Shortcuts", "About Zapada Studio"), (), "ph.info"),
     _spec("report_problem", APP, QT_TRANSLATE_NOOP("Shortcuts", "Report a problem..."), (), "ph.bug"),
