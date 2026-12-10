@@ -2,6 +2,8 @@
 changes."""
 from __future__ import annotations
 
+from PySide6.QtWidgets import QWidget
+
 from zapada.app.ui import theme
 from zapada.app.ui.theme import (
     ACCENT,
@@ -35,6 +37,13 @@ from zapada.app.ui.theme import (
     with_alpha,
 )
 from zapada.app.ui.theme_images import write_indicator_marks, write_spin_arrows
+
+
+def repolish(widget: QWidget) -> None:
+    """Apply the style rules again after a dynamic property of `widget` changed."""
+    style = widget.style()
+    style.unpolish(widget)
+    style.polish(widget)
 
 
 def build_style_sheet() -> str:
@@ -474,4 +483,8 @@ QFrame#PartRow {{ border: 1px solid transparent; border-radius: {radius_small}px
 QFrame#PartRow:hover {{ background: {hover}; }}
 QFrame#PartRow[current="true"] {{ background: {accent_soft}; border-color: {accent_line}; }}
 QLabel#PartName {{ font-weight: 500; }}
+QLabel[changed="false"], QToolButton#SpeedValue[changed="false"] {{ color: {muted}; }}
+QLabel[changed="true"], QToolButton#SpeedValue[changed="true"] {{ color: {accent_text}; }}
+QLabel[in_tune="true"] {{ color: {success}; }}
+QLabel[in_tune="false"] {{ color: {accent_text}; }}
 """

@@ -30,6 +30,7 @@ from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_with_keys
 from zapada.app.ui import theme
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_text, bind_tooltip, resolve_text, translate
+from zapada.app.ui.style_sheet import repolish
 
 SPEED_SLIDER_WIDTH = 120
 SPEED_SLIDER_COMPACT_WIDTH = 72
@@ -241,7 +242,6 @@ class SegmentedControl(QFrame):
         self._layout.setSpacing(2)
         self._group.buttonClicked.connect(self._on_clicked)
         self._menu_actions: dict[str, QAction] = {}
-        self._is_dropdown = False
         self.dropdown = CompactToolButton()
         self.dropdown.setCheckable(True)
         self.dropdown.setChecked(True)
@@ -283,7 +283,6 @@ class SegmentedControl(QFrame):
 
     def set_dropdown(self, is_dropdown: bool) -> None:
         """En una barra angosta las opciones pasan a un solo botón con la opción actual y un menú con las demás."""
-        self._is_dropdown = is_dropdown
         for button in self._buttons.values():
             button.setVisible(not is_dropdown)
         self.dropdown.setVisible(is_dropdown)
@@ -363,7 +362,8 @@ class Stepper(QFrame):
 
     def set_value_text(self, text: str, is_default: bool) -> None:
         self.value_label.setText(text)
-        theme.bind_style_sheet(self.value_label, lambda: f"color: {theme.value_color(is_default).name()};")
+        self.value_label.setProperty("changed", not is_default)
+        repolish(self.value_label)
 
 
 class SpeedControl(QFrame):
@@ -449,7 +449,8 @@ class SpeedControl(QFrame):
         self.slider.blockSignals(False)
         self.value_button.setText(f"{percent}%")
         is_default = percent == DEFAULT_SPEED_PERCENT
-        theme.bind_style_sheet(self.value_button, lambda: f"color: {theme.value_color(is_default).name()};")
+        self.value_button.setProperty("changed", not is_default)
+        repolish(self.value_button)
         self.minus_button.setEnabled(percent > MIN_SPEED_PERCENT)
         self.plus_button.setEnabled(percent < MAX_SPEED_PERCENT)
 

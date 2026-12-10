@@ -396,11 +396,6 @@ def _follow_system_scheme(_scheme: Qt.ColorScheme) -> None:
         apply_theme(SYSTEM)
 
 
-def value_color(is_default: bool) -> QColor:
-    """Un valor de control: apagado en su valor por omisión y en el acento (como texto) cuando se cambió."""
-    return TEXT_MUTED if is_default else ACCENT_TEXT
-
-
 def with_alpha(color: QColor, alpha: int) -> QColor:
     result = QColor(color)
     result.setAlpha(alpha)

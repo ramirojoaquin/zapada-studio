@@ -20,6 +20,7 @@ from zapada.app.ui.controls import Stepper
 from zapada.app.ui.data_names import instrument_name, tuning_name
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, on_language_change, relabel_combo, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.ui.style_sheet import repolish
 from zapada.app.ui.workers import LatestTask
 from zapada.audio import tuning
 from zapada.audio.audio_input import AudioInput
@@ -308,7 +309,8 @@ class TunerDialog(QDialog):
         self.meter.set_cents(cents)
         self.cents_label.setText(self._cents_text(cents))
         self._set_hint(lambda: self._direction_text(cents))
-        self.cents_label.setStyleSheet(f"color: {(theme.SUCCESS if abs(cents) <= IN_TUNE_CENTS else theme.ACCENT_TEXT).name()};")
+        self.cents_label.setProperty("in_tune", abs(cents) <= IN_TUNE_CENTS)
+        repolish(self.cents_label)
 
     @staticmethod
     def _cents_text(cents: float) -> str:
