@@ -11,7 +11,7 @@ continuidad, como zapada.transcription.hands reparte las del piano entre las man
   que suena y meter 2 notas en la misma línea (divisi). Dentro de un acorde las líneas nunca se cruzan: la nota más
   aguda va a la línea de número menor.
 
-Medido en docs/app.md ("Secciones: líneas"), con los coros y las trompetas de "una obra con coros".
+Medido en docs/app.md ("Secciones: líneas"), con los coros y las trompetas de una obra con coros.
 """
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Sensibilidad y Motor de las notas de una parte (ronda 6), en la barra de cada visor que muestra una parte
+"""Sensibilidad y Motor de las notas de una parte, en la barra de cada visor que muestra una parte
 transcripta por pista.
 
 `NoteChoiceOptions` es la fila de controles (deslizador, combo de motor y, en una obra de antes, el aviso con su
@@ -63,7 +63,7 @@ class EngineOption:
 @dataclass(frozen=True)
 class NoteChoiceState:
     """Lo que muestran los controles para una parte: sus motores, el activo, la sensibilidad y si se puede ajustar
-    (las obras de antes de la ronda 6 no guardaron candidatos)."""
+    (las obras de antes de la sensibilidad y el motor por pista no guardaron candidatos)."""
 
     track: str
     notes_source: str

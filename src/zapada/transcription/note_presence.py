@@ -21,7 +21,7 @@ los coros un fantasma de la voz principal. Esto no se arregla en el motor sino m
    de la altura (la parte de los cuadros de la nota donde su altura sobresale, MIN_STABLE_SHARE). La confianza del
    motor no entra: medida, no separa (las notas en silencio de Basic Pitch tienen más confianza que las reales).
 
-Puntaje (ronda 6): cada nota se puntúa en vez de descartarse, para que la persona mueva el umbral después sin volver a
+Puntaje: cada nota se puntúa en vez de descartarse, para que la persona mueva el umbral después sin volver a
 transcribir (zapada.transcription.note_choices). El puntaje de una prueba es el nivel de exigencia más alto que la nota todavía pasa,
 de note_choices.MIN_LEVEL (mucho más permisivo) a note_choices.MAX_LEVEL (mucho más estricto); el nivel 0 es
 exactamente el corte de arriba. Cada nivel corre los números de su prueba un paso: el umbral de los tramos y el rango

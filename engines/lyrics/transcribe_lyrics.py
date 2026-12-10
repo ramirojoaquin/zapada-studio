@@ -67,7 +67,7 @@ SAMPLE_RATE = 16000
 # Ventanas de 30 s repartidas en la canción para detectar el idioma (una sola puede ser la intro instrumental).
 LANGUAGE_WINDOWS = 8
 LANGUAGE_WINDOW_SECONDS = 30
-# La alineación corre con Whisper ya liberado: pide los pesos de su modelo más este margen para el cómputo (en BAND,
+# La alineación corre con Whisper ya liberado: pide los pesos de su modelo más este margen para el cómputo (en una obra de banda,
 # 1204 MB de pesos y un pico de 2768 MB del proceso al alinear; docs/app.md).
 ALIGN_WORKSPACE_MB = 1600
 # Modelos de alineación bajados de su origen oficial (primer uso de cada idioma); después la etapa no usa la red.

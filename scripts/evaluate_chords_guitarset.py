@@ -7,7 +7,7 @@ los compases salen de las posiciones de pulso (`beat_position`), como los daría
 
 Uso: python scripts/evaluate_chords_guitarset.py <carpeta-guitarset> <carpeta-de-trabajo> [--limit N] [--step K]
 Cada toma deja su resultado en <carpeta-de-trabajo>/results.jsonl, así que se puede cortar y seguir. La transcripción
-usa la GPU y corre bajo `flock` (<ruta local>). Métrica: mir_eval, con raíz, triadas y mirex,
+usa la GPU y corre bajo `flock` (la ruta de ZAPADA_GPU_LOCK). Métrica: mir_eval, con raíz, triadas y mirex,
 ponderadas por duración. Escribe en la carpeta de trabajo (nunca dentro del repositorio).
 """
 from __future__ import annotations
@@ -31,7 +31,7 @@ from zapada.score.harmony import parse_chord_symbol, simplified_symbol
 from zapada.works.multitrack import chord_moments, read_work_chords
 from zapada.works.work import WorkPaths
 
-GPU_LOCK = "<ruta local>"
+GPU_LOCK = "la ruta de ZAPADA_GPU_LOCK"
 PITCH_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 METRICS = {"root": mir_eval.chord.root, "triads": mir_eval.chord.triads, "mirex": mir_eval.chord.mirex}
 

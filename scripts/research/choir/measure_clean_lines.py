@@ -1,4 +1,4 @@
-"""Ronda 11 D (investigación): de qué conflicto para arriba una línea separada con zapada.transcription.line_audio deja de ser limpia.
+"""Investigación: de qué conflicto para arriba una línea separada con zapada.transcription.line_audio deja de ser limpia.
 
     PYTHONPATH=src .venv/bin/python scripts/research/choir/measure_clean_lines.py <renders de la sección> <instrumento> \
         <audio de la sección>

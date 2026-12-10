@@ -5,7 +5,7 @@ Cada visor es una escena del motor de F6: arriba el panel con la nota grande y e
 se aprieta encendido (`fingering_diagrams`, `FingeringPanel`), abajo el carril de tiempo que pasa por el cabezal
 (`time_lane`: `ChipLane` en los vientos, `TimeLane` en los de botones). El panel cambia solo con la nota, así que se
 pinta con QPainter en una imagen que se sube a la GPU una vez por nota; el carril son rectángulos de un `QuadBatch`,
-como la tablatura (PERF-06). Una sección partida en líneas (ronda 11) apila un panel por línea a la izquierda y un
+como la tablatura (PERF-06). Una sección partida en líneas apila un panel por línea a la izquierda y un
 renglón del carril por línea a la derecha. La misma escena se dibuja fuera de pantalla, dado un
 tiempo (`OffscreenFingering`), para la exportación de video.
 

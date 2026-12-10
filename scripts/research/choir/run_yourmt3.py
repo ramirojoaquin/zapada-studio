@@ -1,4 +1,4 @@
-"""Ronda 11 D (investigación): transcribir pistas con YourMT3+ (YPTF.MoE+Multi, sin pitch shift).
+"""Investigación: transcribir pistas con YourMT3+ (YPTF.MoE+Multi, sin pitch shift).
 
 Código de la Space oficial del autor (huggingface.co/spaces/mimbres/YourMT3, GPL-3.0) y pesos de
 huggingface.co/mimbres/YourMT3 (Apache-2.0, sha256 ae38e415...). El checkpoint se lee con weights_only=True.

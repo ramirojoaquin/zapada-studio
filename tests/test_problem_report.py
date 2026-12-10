@@ -68,7 +68,7 @@ def test_sin_gpu_el_diagnostico_sigue_funcionando(monkeypatch):
 
 
 @pytest.mark.parametrize("build, tool_output, expected_backend", [
-    ("2.14.1+cu126", "NVIDIA GeForce RTX 3070, 595.71", "cuda"),
+    ("2.14.1+cu126", "NVIDIA GeForce GPU NVIDIA de 8 GB, 595.71", "cuda"),
     ("2.14.1+rocm7.14", json.dumps({"card0": {"Card Series": "AMD Radeon RX 7900 XTX"}}), "rocm"),
     ("2.14.1+xpu", json.dumps({"device_list": [{"device_name": "Intel Arc A770"}]}), "xpu")])
 def test_el_diagnostico_dice_el_backend_y_el_nombre_de_la_placa_de_cada_marca(monkeypatch, build, tool_output, expected_backend):
