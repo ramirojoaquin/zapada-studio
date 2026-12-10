@@ -32,9 +32,9 @@ from zapada.app.ui.controls import IconButton, SegmentedControl
 from zapada.app.ui.data_names import candidate_name, discarded_name, unit_name
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_text, translate
+from zapada.app.ui.panel_widgets import make_button, make_caption, panel_layout
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.track_visuals import node_color, node_icon, node_label, part_label, track_label
-from zapada.app.work.panels import make_button, make_caption, panel_layout
 from zapada.audio.mix_state import MixPreset, MixState, PartMode, TrackSettings
 from zapada.audio.track_tree import TrackNode, active_preset, is_inherited_mute, track_settings, walk
 from zapada.separation.curated_tracks import CuratedTracks

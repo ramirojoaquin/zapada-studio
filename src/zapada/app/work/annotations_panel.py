@@ -22,8 +22,8 @@ from zapada.app.shortcuts import SHORTCUTS_BY_ID, display_keys
 from zapada.app.ui import theme
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import on_language_change
+from zapada.app.ui.panel_widgets import ListWithEmptyState, make_button, make_caption, make_list, panel_layout
 from zapada.app.work.annotations_store import AnnotationsDocument
-from zapada.app.work.panels import ListWithEmptyState, make_button, make_caption, make_list, panel_layout
 from zapada.works.annotations import Annotation
 
 

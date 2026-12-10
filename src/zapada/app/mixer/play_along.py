@@ -10,10 +10,9 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import replace
 
-from PySide6.QtCore import QEvent, QPoint, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QIcon, QKeyEvent, QPainter
+from PySide6.QtCore import QEvent, QPoint, QSize, Qt, Signal
+from PySide6.QtGui import QIcon, QKeyEvent
 from PySide6.QtWidgets import (
-    QAbstractButton,
     QCheckBox,
     QFrame,
     QHBoxLayout,
@@ -28,7 +27,7 @@ from PySide6.QtWidgets import (
 )
 
 from zapada.app.ui import theme
-from zapada.app.ui.controls import SegmentedControl
+from zapada.app.ui.controls import SegmentedControl, ToggleSwitch
 from zapada.app.ui.data_names import instrument_name
 from zapada.app.ui.icons import icon, solid_icon
 from zapada.app.ui.live_text import bind_call
@@ -61,40 +60,6 @@ from zapada.audio.track_tree import (
 POPOVER_WIDTH = 340
 POPOVER_LIST_HEIGHT = 380
 OPTION_ICON_SIZE = 16
-
-
-class ToggleSwitch(QAbstractButton):
-    """Interruptor redondeado: apagado gris, prendido en acento."""
-
-    WIDTH = 34
-    HEIGHT = 18
-
-    def __init__(self, parent: QWidget | None = None) -> None:
-        super().__init__(parent)
-        self.setCheckable(True)
-        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setFixedSize(self.WIDTH, self.HEIGHT)
-
-    def sizeHint(self) -> QSize:
-        return QSize(self.WIDTH, self.HEIGHT)
-
-    def paintEvent(self, _event) -> None:
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        bounds = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
-        is_on = self.isChecked()
-        painter.setPen(Qt.PenStyle.NoPen)
-        if not self.isEnabled():
-            painter.setBrush(theme.SURFACE_RAISED)
-        else:
-            painter.setBrush(theme.ACCENT if is_on else theme.SURFACE_PRESSED)
-        painter.drawRoundedRect(bounds, bounds.height() / 2, bounds.height() / 2)
-        knob = bounds.height() - 4
-        left = bounds.right() - knob - 2 if is_on else bounds.left() + 2
-        painter.setBrush(theme.ON_ACCENT if is_on else theme.TEXT)
-        painter.drawEllipse(QRectF(left, bounds.top() + 2, knob, knob))
-        painter.end()
 
 
 class PlayAlongControl(QWidget):

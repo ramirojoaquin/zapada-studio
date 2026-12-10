@@ -8,11 +8,11 @@ from PySide6.QtWidgets import QApplication, QLabel, QWidget
 from test_practice_e2e import right_click
 from test_stage_e2e import click, make_band_work, open_work, process_pool, window  # noqa: F401
 
-from zapada.app.mixer.play_along import ToggleSwitch
 from zapada.app.settings import SettingsDialog
+from zapada.app.ui.controls import ToggleSwitch
+from zapada.app.ui.panel_widgets import SwitchRow
 from zapada.app.work.annotations_panel import AnnotationDialog, AnnotationsPanel
 from zapada.app.work.lyrics_source import LyricsSourceSection
-from zapada.app.work.panels import SwitchRow
 from zapada.lyrics.sources import SOURCE_LRCLIB, SOURCE_WHISPER
 from zapada.works.annotations import Annotation
 
