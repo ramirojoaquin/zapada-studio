@@ -189,7 +189,6 @@ MIXED_HEADS_SENTENCE = QT_TRANSLATE_NOOP("DataNames", "The same sound was detect
 # Candidatos de las preguntas que no son una ficha del catálogo (su nombre guardado).
 EXTRA_CANDIDATE_NAMES = {
     "Concertina": QT_TRANSLATE_NOOP("DataNames", "Concertina"),
-    "Percusión": QT_TRANSLATE_NOOP("DataNames", "Orchestral percussion"),
 }
 # The question of the drums track when EfficientAT is not sure (stem_curation.QUESTION_DRUMS_KIND).
 DRUMS_DOUBT_LABEL = QT_TRANSLATE_NOOP("DataNames", "Drum kit or percussion (doubtful)")

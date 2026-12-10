@@ -1,9 +1,10 @@
 """Curación de las 6 pistas de SW de punta a punta: la ventana principal con el reproductor real (mpv con ao=null) y
-el mezclador en su proceso con la salida nula (conftest.py), sobre una obra de banda sintética cuyo piano suena 18 dB
+el mezclador en su proceso con la salida nula (conftest.py), sobre una obra de banda sintética cuyo piano suena 35 dB
 bajo la mezcla. La curación la escriben las funciones reales de curate-stems (sin GPU ni modelos).
 
-Con clics reales: recuperar el piano descartado desde Descartadas y, en otra obra, subir la Sensibilidad para que
-vuelva solo y bajarla para que se vaya, con el mezclador cambiando las pistas en vivo."""
+Con clics reales: recuperar el piano descartado desde Descartadas; subir la Sensibilidad para que vuelva solo y
+bajarla para que se vaya, con el mezclador cambiando las pistas en vivo; y contestar si la batería dudosa es una
+batería o percusión orquestal."""
 from __future__ import annotations
 
 import json
@@ -11,6 +12,7 @@ from pathlib import Path
 
 import pytest
 from curated_work import read_decisions, write_curation
+from fixtures.fake_separator import DRUMS_SCORES
 from mix_work import make_mix_work, write_tone
 from PySide6.QtCore import QSettings
 from test_mix_integration_e2e import TONES, open_band_work, open_tracks_panel
@@ -26,7 +28,7 @@ from zapada.works.work import WorkPaths
 
 WORK_ID = "banda-sw-curada"
 SECONDS = 20.0
-QUIET_PIANO_DB = -18.0
+QUIET_PIANO_DB = -35.0
 # Lejos de los tonos de las otras pistas: si compartiera bandas con Otros, desde Alta sería una filtración suya.
 PIANO_FREQUENCY = 3000.0
 RECURATION_TIMEOUT_MS = 15000
@@ -45,11 +47,9 @@ def english():
     install_language("en")
 
 
-@pytest.fixture
-def sw_curated_work(tmp_path, monkeypatch) -> Path:
+def make_sw_curated_work(tmp_path: Path, drums: dict | None = None) -> Path:
     """Obra de banda con la curación del Mega y la de SW, medida de verdad sobre los tonos: el piano queda vacío en
-    la sensibilidad Normal (-15 dB) y vuelve desde Alta (-22 dB)."""
-    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
+    la sensibilidad Normal (piso de -30 dB) y vuelve desde Alta (-40 dB). `drums` es lo que oyó el clasificador."""
     paths = make_mix_work(tmp_path / "banda", seconds=SECONDS, tones=TONES, work_id=WORK_ID, with_video=True)
     write_curation(paths, SECONDS)
     write_tone(paths.audio_file, 440.0, SECONDS)
@@ -59,8 +59,21 @@ def sw_curated_work(tmp_path, monkeypatch) -> Path:
     manifest = read_manifest(paths.stems_manifest_file)
     mix_part, features = recuration.measure_mix_stems(paths.audio_file, paths.stems_dir, manifest)
     recuration.write_features(recuration.stem_features_file(paths.stems_dir), features)
-    recuration.write_stem_curation(paths.stems_dir, manifest, mix_part, features, None)
+    recuration.write_stem_curation(paths.stems_dir, manifest, mix_part, features, drums)
     return paths.root
+
+
+@pytest.fixture
+def sw_curated_work(tmp_path, monkeypatch) -> Path:
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
+    return make_sw_curated_work(tmp_path)
+
+
+@pytest.fixture
+def doubtful_drums_work(tmp_path, monkeypatch) -> Path:
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
+    return make_sw_curated_work(tmp_path, {"level_db": 0.0, "model": "mn10_as_mAP_471.pt",
+                                           "scores": DRUMS_SCORES["doubtful"], "windows": 2})
 
 
 def _scale(path: Path, factor: float) -> None:
@@ -144,3 +157,22 @@ def test_the_sensitivity_sorts_the_tracks_again_without_separating(qtbot, window
     qtbot.waitUntil(lambda: "piano" not in rows(window), timeout=RECURATION_TIMEOUT_MS)
     qtbot.waitUntil(control.isEnabled, timeout=RECURATION_TIMEOUT_MS)
     assert saved_sensitivity(root) == "normal" and "mix/piano" in section.discarded_rows
+
+
+def test_the_doubtful_drums_question_is_answered_with_a_click(qtbot, window, doubtful_drums_work):
+    root = doubtful_drums_work
+    open_band_work(qtbot, window, root)
+    open_tracks_panel(window)
+    section = panel(window).curation_section
+    card = section.cards["mix/drums"]
+    assert card.isVisible() and next(iter(section.cards)) == "mix/drums"
+    assert set(card.buttons) == {"Batería", "Percusión"}
+    assert (card.buttons["Batería"].text(), card.buttons["Percusión"].text()) == ("Drum kit", "Percussion")
+    # Mientras nadie contesta vale lo que más se parece (aquí, por poco, percusión): una sola fila, sin piezas.
+    assert rows(window)["drums"].name_label.text() == "Percussion" and rows(window)["drums"].expand_button is None
+    click(card.buttons["Batería"])
+    qtbot.waitUntil(lambda: "mix/drums" not in section.cards, timeout=5000)
+    assert [(item["key"], item["action"], item["choice"]) for item in read_decisions(root)] == [
+        ("mix/drums", "answer", "Batería")]
+    drums = rows(window)["drums"]
+    assert drums.name_label.text() == "Drums" and drums.expand_button is not None
