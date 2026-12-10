@@ -8,7 +8,7 @@ from zapada.app.i18n import install_language
 
 
 def test_a_language_without_a_catalog_keeps_the_current_one(qapp, monkeypatch) -> None:
-    monkeypatch.setitem(i18n.LANGUAGES, "xx", "Test")
+    monkeypatch.setattr(i18n, "compiled_languages", lambda: ["es", "xx"])
     try:
         assert install_language("es")
         assert not install_language("xx")

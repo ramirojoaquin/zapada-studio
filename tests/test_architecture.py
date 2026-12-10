@@ -1,5 +1,6 @@
 """The dependency graph between layers: what is not interface neither loads nor imports Qt or the app (not even inside
-a function), and the viewers do not depend on the work view.
+a function), the viewers do not depend on the work view and the base interface (`app/ui`) does not depend on the
+player.
 
 The layers without interface are every package and module of `src/zapada/` except `zapada.app`; they are found on
 their own, so a new layer is covered without touching this test. The engines of `engines/` stay out: they run in their
@@ -15,10 +16,12 @@ from pathlib import Path
 import zapada
 
 APP_PACKAGE = "zapada.app"
+PLAYER_PACKAGE = "zapada.app.player"
 WORK_PACKAGE = "zapada.app.work"
 QT_PACKAGE = "PySide6"
 PACKAGE_DIR = Path(zapada.__file__).parent
 VIEWERS_DIR = PACKAGE_DIR / "app" / "viewers"
+UI_DIR = PACKAGE_DIR / "app" / "ui"
 IMPORT_TIMEOUT_SECONDS = 120
 
 # Runs in a clean process: imports every module without interface, one by one, and stops at the first one that leaves
@@ -118,6 +121,17 @@ def test_the_layers_without_interface_do_not_load_qt_or_the_app():
         f"import chain: {result['offender']['chains']}")
 
 
+def imports_of_package(directory: Path, forbidden_package: str) -> list[str]:
+    """The imports under `directory` that bring in something of `forbidden_package`, as `file:line imports module`."""
+    violations = []
+    for path in sorted(directory.rglob("*.py")):
+        for line, modules in import_statements(path, module_package(path)):
+            inside = [module for module in modules if is_inside(module, forbidden_package)]
+            if inside:
+                violations.append(f"{path.relative_to(directory)}:{line} imports {inside[0]}")
+    return violations
+
+
 def test_the_layers_without_interface_do_not_import_qt_or_the_app_even_inside_a_function():
     """A deferred import passes the loading test but still ties the layer to the interface."""
     violations = []
@@ -133,10 +147,10 @@ def test_the_layers_without_interface_do_not_import_qt_or_the_app_even_inside_a_
 
 
 def test_the_viewers_do_not_import_the_work_view():
-    violations = []
-    for path in sorted(VIEWERS_DIR.rglob("*.py")):
-        for line, modules in import_statements(path, module_package(path)):
-            inside = [module for module in modules if is_inside(module, WORK_PACKAGE)]
-            if inside:
-                violations.append(f"{path.relative_to(VIEWERS_DIR)}:{line} imports {inside[0]}")
+    violations = imports_of_package(VIEWERS_DIR, WORK_PACKAGE)
+    assert not violations, "\n".join(violations)
+
+
+def test_the_base_interface_does_not_import_the_player():
+    violations = imports_of_package(UI_DIR, PLAYER_PACKAGE)
     assert not violations, "\n".join(violations)

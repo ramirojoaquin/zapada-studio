@@ -7,6 +7,8 @@ import pytest
 from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
+from test_notes_view_e2e import make_kind_work
+from test_staff_pane import click_header, english, open_work, process_pool, window  # noqa: F401
 
 from zapada.app.viewers.score.score_loading import ScoreSources
 from zapada.app.viewers.score.score_view import ScoreView
@@ -262,3 +264,27 @@ def test_the_sync_menu_arms_marks_and_clears_the_anchors(view):
 def test_the_sync_chip_is_hidden_in_notes(view):
     view.set_layout("notes")
     assert not view.sync_chip.isVisible() and not view.sync_menu_button.isVisible()
+
+
+def test_the_d_key_marks_the_next_measure_in_the_window(qtbot, application, window, english, tmp_path):
+    open_work(qtbot, window, make_kind_work(tmp_path / "obra", "score"))
+    work = window.work_view
+    messages = []
+    work.message_posted.connect(messages.append)
+    click_header(window, "score")
+    view = work.score_view
+    assert view.isVisible()
+    view.set_layout("pages")
+    view.set_sources(ScoreSources(FIXTURE, sync=tmp_path / "score" / "omr.sync.json"))
+    qtbot.waitUntil(lambda: view.state == "ready" and view._current.engraved.layout == "pages",
+                    timeout=WAIT_MILLISECONDS)
+    QTest.keyClick(window, Qt.Key.Key_D)
+    assert view.sync_anchors == () and messages[-1].startswith("Turn on Sync")
+    view.set_syncing(True)
+    view.clear_sync()
+    for index, seconds in enumerate(MEASURE_STARTS[:3]):
+        work.controller.clock.jump(seconds)
+        QTest.keyClick(window, Qt.Key.Key_D)
+        assert view.sync_anchors[-1].measure == index
+    assert [anchor.seconds for anchor in view.sync_anchors] == MEASURE_STARTS[:3]
+    view.task.cancel()

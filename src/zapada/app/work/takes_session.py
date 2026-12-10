@@ -8,10 +8,11 @@ from datetime import datetime
 
 from PySide6.QtCore import QObject, Signal
 
-from zapada.app.player.controller import DEFAULT_SPEED_PERCENT, PlayerController
+from zapada.app.player.controller import PlayerController
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.work.take_camera import CameraBackend
 from zapada.audio.audio_input import AudioInput
+from zapada.audio.playback_limits import DEFAULT_SPEED_PERCENT
 from zapada.audio.takes import CapturedVideo, Take, TakeRecorder, delete_take, rename_take, save_take
 from zapada.errors import CodedError, ErrorInfo
 from zapada.separation.stems import read_manifest_or_none

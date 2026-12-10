@@ -7,6 +7,7 @@ from PySide6.QtGui import QFont, QFontMetrics, QMouseEvent, QPainter, QPainterPa
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from zapada.app.ui import theme
+from zapada.app.ui.layout_direction import keep_left_to_right
 from zapada.app.viewers.piano.piano_roll import format_time
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.works.markers import MarkersData
@@ -36,6 +37,7 @@ class TimelineWidget(QWidget):
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        keep_left_to_right(self)
         self.clock = clock
         self.markers = MarkersData()
         self.loop_range: tuple[float, float] | None = None

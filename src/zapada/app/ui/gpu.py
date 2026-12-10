@@ -42,6 +42,7 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import QLabel, QRhiWidget, QWidget
 
 from zapada.app.ui import theme
+from zapada.app.ui.layout_direction import keep_left_to_right
 
 logger = logging.getLogger(__name__)
 
@@ -580,6 +581,7 @@ class RhiCanvas(QRhiWidget):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        keep_left_to_right(self)
         self.setApi(canvas_api())
         self.renderer = QuadRenderer()
         self._render_error = ""

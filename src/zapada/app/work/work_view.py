@@ -16,7 +16,7 @@ from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QScrollArea, QS
 from zapada.app.library.import_quality import read_quality
 from zapada.app.mixer.mix_view import MixPlayer, MixSection
 from zapada.app.mixer.multitrack_section import MultitrackSection
-from zapada.app.player.controller import DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, PlayerController
+from zapada.app.player.controller import DEFAULT_TRANSPOSE_SEMITONES, PlayerController
 from zapada.app.player.live_piano import LivePiano
 from zapada.app.player.midi_render import MidiRenderer
 from zapada.app.player.mpv_video import MpvVideoWidget
@@ -64,6 +64,7 @@ from zapada.app.work.work_sources import WorkSourcesMixin
 from zapada.audio.audio_input import AudioInput
 from zapada.audio.mix_state import MixPreset
 from zapada.audio.playback_clock import PlaybackClock
+from zapada.audio.playback_limits import DEFAULT_SPEED_PERCENT
 from zapada.instruments.keyboard_geometry import KEYBOARD_MODES
 from zapada.score.harmony import Key, find_key
 from zapada.score.score_reliability import find_unreliable_reason
@@ -408,6 +409,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
             "add_downbeat": self.add_downbeat_here,
             "undo_downbeat": self.undo_downbeat,
             "clear_downbeats": self.markers_panel.clear_downbeats,
+            "tap_next_measure": self.tap_next_measure,
             "previous_marker": self.jump_previous_marker,
             "next_marker": self.jump_next_marker,
             "cycle_loop": controller.cycle_loop_point,

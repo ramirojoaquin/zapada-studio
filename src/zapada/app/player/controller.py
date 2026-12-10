@@ -41,18 +41,20 @@ from zapada.app.ui.workers import post_to_main_thread
 from zapada.audio.click import ClickGrid, ClickSettings
 from zapada.audio.mix_state import NO_CURATION, MixHistory, MixState
 from zapada.audio.playback_clock import PlaybackClock
+from zapada.audio.playback_limits import (
+    DEFAULT_SPEED_PERCENT,
+    DEFAULT_VOLUME_PERCENT,
+    MAX_SPEED_PERCENT,
+    MIN_SPEED_PERCENT,
+    SPEED_STEP_PERCENT,
+)
 from zapada.audio.takes import Take
 from zapada.separation.curated_tracks import CuratedTracks
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
-MIN_SPEED_PERCENT = 25
-MAX_SPEED_PERCENT = 150
-SPEED_STEP_PERCENT = 5
-DEFAULT_SPEED_PERCENT = 100
 DEFAULT_TRANSPOSE_SEMITONES = 0
-DEFAULT_VOLUME_PERCENT = 100
 DEFAULT_MIX_BALANCE = 0.5
 MAX_TRANSPOSE_SEMITONES = 12
 SILENT_SAMPLE_RATE = 8000

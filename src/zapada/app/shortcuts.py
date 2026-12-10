@@ -63,6 +63,8 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
     ShortcutSpec("undo_downbeat", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Undo the last marked bar"), ("Shift+B",), "ph.arrow-u-up-left"),
     ShortcutSpec("clear_downbeats", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Clear all marked bars"), ("Ctrl+Shift+B",),
           "ph.trash"),
+    ShortcutSpec("tap_next_measure", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Mark the next measure of the score sync"),
+                 ("D",), "ph.arrows-left-right"),
     ShortcutSpec("previous_marker", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Previous marker"), ("PgUp",), "ph.arrow-line-left"),
     ShortcutSpec("next_marker", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Next marker"), ("PgDown",), "ph.arrow-line-right"),
     ShortcutSpec("cycle_loop", MARKERS, QT_TRANSLATE_NOOP("Shortcuts", "Loop: set A, set B, clear"), ("L",), "ph.repeat"),

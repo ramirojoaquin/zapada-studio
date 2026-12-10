@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtWidgets import QMessageBox
 
 from zapada.app.mixer.takes_strip import TakesStrip
-from zapada.app.player.controller import DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES
+from zapada.app.player.controller import DEFAULT_TRANSPOSE_SEMITONES
 from zapada.app.player.input_services import MicrophoneService, MidiService
 from zapada.app.player.pitch_speed import DEFAULT_FINE_CENTS, DEFAULT_REFERENCE_HZ
 from zapada.app.player.practice_tools import click_block, click_block_text
@@ -26,6 +26,7 @@ from zapada.app.work.wait_session import DEFAULT_TOLERANCE_MS, WaitSession
 from zapada.audio.audio_input import AudioInput
 from zapada.audio.click import build_click_grid
 from zapada.audio.midi_io import PedalEvent
+from zapada.audio.playback_limits import DEFAULT_SPEED_PERCENT
 from zapada.errors import CodedError
 from zapada.works import library
 from zapada.works.markers import SavedLoop

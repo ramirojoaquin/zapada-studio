@@ -17,6 +17,7 @@ from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from zapada.app.ui import theme
+from zapada.app.ui.layout_direction import keep_left_to_right
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
 from zapada.app.viewers.score.score_engraving import EngravingError
 from zapada.app.viewers.score.staff_mei import StaffDrawing, StaffNote, render_staff
@@ -129,6 +130,7 @@ class StaticStaff(QWidget):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        keep_left_to_right(self)
         self.setMinimumHeight(MIN_STAFF_HEIGHT)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self._chord = StaffChord()

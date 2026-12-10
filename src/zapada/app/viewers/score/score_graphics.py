@@ -11,6 +11,7 @@ from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QFrame, QGraphicsItem, QGraphicsRectItem, QGraphicsScene, QGraphicsView, QWidget
 
 from zapada.app.ui import theme
+from zapada.app.ui.layout_direction import keep_left_to_right
 from zapada.app.ui.live_text import translate
 
 TILE_PIXELS = 768
@@ -108,6 +109,7 @@ class ScoreGraphicsView(QGraphicsView):
 
     def __init__(self, scene: QGraphicsScene, parent: QWidget | None = None) -> None:
         super().__init__(scene, parent)
+        keep_left_to_right(self)
         self.setFrameShape(QFrame.Shape.NoFrame)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)

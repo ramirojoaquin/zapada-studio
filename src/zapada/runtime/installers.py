@@ -15,13 +15,14 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
 from zapada.errors import CodedError, run_cli
 from zapada.project import read_description
 from zapada.runtime import engines, locations
 from zapada.runtime.model_downloads import ModelFile, download_model_file, file_sha256
+from zapada.runtime.translation_languages import TRANSLATION_TARGETS
 
 DOWNLOAD_CONNECTIONS = 16
 PROGRESS_STEP_PERCENT = 10
@@ -268,16 +269,19 @@ def translation_sources(application_directory: Path) -> list[Path]:
     return [*sources, extra]
 
 
-def update_translations() -> int:
-    """Extrae los textos de la interfaz (inglés) a la traducción al español y la compila a .qm. Después de editar
-    textos hay que completar las traducciones nuevas en el .ts."""
+def update_translations(translations_directory: Path | None = None,
+                        targets: Mapping[str, str] = TRANSLATION_TARGETS) -> int:
+    """Extrae los textos de la interfaz (inglés) a un zapada_<código>.ts por idioma y compila cada uno a .qm. Después de
+    editar textos hay que completar las traducciones nuevas en cada .ts."""
     application_directory = engines.SOURCE_DIR / "zapada" / "app"
-    translations = application_directory / "i18n" / "zapada_es.ts"
+    directory = translations_directory or application_directory / "i18n"
     scripts = Path(sys.executable).parent
     lupdate, lrelease = (shutil.which(name, path=str(scripts)) or name for name in ("pyside6-lupdate", "pyside6-lrelease"))
-    run_tool([lupdate, "-no-obsolete", "-target-language", "es_ES", *translation_sources(application_directory), "-ts",
-              translations])
-    run_tool([lrelease, translations, "-qm", translations.with_suffix(".qm")])
+    sources = translation_sources(application_directory)
+    for code, target_language in targets.items():
+        translations = directory / f"zapada_{code}.ts"
+        run_tool([lupdate, "-no-obsolete", "-target-language", target_language, *sources, "-ts", translations])
+        run_tool([lrelease, translations, "-qm", translations.with_suffix(".qm")])
     return 0
 
 
