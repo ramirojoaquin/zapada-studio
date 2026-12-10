@@ -1,10 +1,10 @@
-"""Cuadro de diálogo de la decisión del modo (IMP-04).
+"""Mode decision dialog (IMP-04).
 
-Se abre sobre la ventana de importación cuando la detección es dudosa o el usuario pidió cambiar el modo durante la
-cuenta de una detección segura; explica qué detectó y por qué, y qué hace cada
-modo. Dos caminos: "Seguir con <modo>" (botón por omisión, Enter) o "Cambiar el modo", que muestra la elección manual
-de los 3 modos. Cerrarlo con Escape o la X no decide nada: la importación sigue esperando y el diálogo se vuelve a abrir
-desde su franja (ModeDecisionPanel). El estado vive en la ImportSession; esto solo lo muestra y manda los clics.
+It opens over the import window when the detection is doubtful or the user asked to change the mode during the
+countdown of a confident detection; it explains what it detected and why, and what each mode does. Two paths:
+"Continue with <mode>" (default button, Enter) or "Change the mode", which shows the manual choice of the 3 modes.
+Closing it with Escape or the X decides nothing: the import keeps waiting and the dialog opens again from its strip
+(ModeDecisionPanel). The state lives in the ImportSession; this only shows it and sends the clicks.
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ PAGE_CHOOSING = 1
 
 
 def mode_name(mode: str) -> str:
-    """El nombre de un modo como lo muestran el diálogo de importación y la pregunta (Orquesta con su marca, IMP-11)."""
+    """The name of a mode as the import dialog and the question show it (Orchestra with its badge, IMP-11)."""
     return {
         MODE_PIANO_SOLO: translate("ModeDecision", "Piano solo"),
         MODE_BAND: translate("ModeDecision", "Band"),
@@ -43,7 +43,7 @@ def mode_name(mode: str) -> str:
 
 
 def mode_effect(mode: str) -> str:
-    """Qué hace la importación con la obra en ese modo, en lenguaje simple."""
+    """What the import does with the work in that mode, in plain language."""
     return {
         MODE_PIANO_SOLO: translate(
             "ModeDecision", "It transcribes the recording as it is, without separating it. The best option for one "
@@ -62,8 +62,8 @@ def percent(value: float) -> int:
 
 
 def detection_reason(mode: str, is_doubtful: bool, scores: dict) -> str:
-    """Por qué la detección eligió ese modo, con los datos que guardó (puntajes de CLAP y energía por pista). Sin
-    puntajes (una elección vieja o a mano) no hay nada que explicar y devuelve vacío."""
+    """Why the detection chose that mode, with the data it saved (CLAP scores and energy per track). Without scores (an
+    old choice or one made by hand) there is nothing to explain and it returns empty."""
     clap = scores.get("clap")
     if not isinstance(clap, dict) or not clap:
         return ""
@@ -201,7 +201,7 @@ class ModeDecisionDialog(QDialog):
         return self.tr("Continue with {mode}").format(mode=mode_name(detected.value)) if detected else ""
 
     def refresh(self) -> None:
-        """Muestra lo que la sesión espera; si ya no espera nada (se decidió) se cierra."""
+        """Shows what the session waits for; if it no longer waits for anything (it was decided) it closes."""
         session = self.session
         detected = session.detected_mode
         if not session.needs_user_decision or detected is None:
@@ -230,7 +230,7 @@ class ModeDecisionDialog(QDialog):
         self.setWindowTitle(title)
 
     def open_for_decision(self) -> None:
-        """Abre el diálogo en su primera página (también al reabrirlo después de cerrarlo sin decidir)."""
+        """Opens the dialog on its first page (also when reopening it after closing it without deciding)."""
         if not self.session.needs_user_decision:
             return
         self.refresh()
@@ -256,7 +256,7 @@ class ModeDecisionDialog(QDialog):
         self.session.choose_mode(mode)
 
     def toggle_preview(self) -> None:
-        """Escuchar 10 s del centro de la grabación, o frenar la escucha si ya suena."""
+        """Listen to 10 s from the center of the recording, or stop the listen if it already sounds."""
         if self.preview.is_playing:
             self.preview.stop()
             return
@@ -271,6 +271,6 @@ class ModeDecisionDialog(QDialog):
         set_text(self.notice, self.tr("The recording could not be played: {detail}").format(detail=detail))
 
     def hideEvent(self, event) -> None:
-        """Cerrar el diálogo frena la escucha: no sigue sonando algo que ya no se ve."""
+        """Closing the dialog stops the listen: something no longer visible does not keep sounding."""
         self.preview.stop()
         super().hideEvent(event)

@@ -1,4 +1,4 @@
-"""Filtros de los diálogos de abrir archivo (obras nuevas y partituras), armados con las extensiones de zapada.works.media."""
+"""Filters of the open file dialogs (new works and scores), built from the extensions of zapada.works.media."""
 from __future__ import annotations
 
 from collections.abc import Iterable
@@ -20,7 +20,7 @@ def glob_patterns(suffixes: Iterable[str]) -> str:
 
 
 def media_file_filters() -> str:
-    """Filtros para abrir un video, un audio, un MIDI o una partitura como obra nueva."""
+    """Filters to open a video, an audio, a MIDI or a score as a new work."""
     return ";;".join([
         translate("FileFilters", "Video, audio, MIDI and scores ({patterns})").format(patterns=glob_patterns(MEDIA_SUFFIXES)),
         translate("FileFilters", "Video ({patterns})").format(patterns=glob_patterns(VIDEO_SUFFIXES)),
@@ -32,7 +32,7 @@ def media_file_filters() -> str:
 
 
 def score_file_filters() -> str:
-    """Filtros para importar una partitura: impresa o escaneada (reconocimiento óptico) o en notación digital."""
+    """Filters to import a score: printed or scanned (optical recognition) or in digital notation."""
     return ";;".join([
         translate("FileFilters", "Scores ({patterns})").format(patterns=glob_patterns(SCORE_SUFFIXES)),
         translate("FileFilters", "Printed or scanned scores ({patterns})").format(

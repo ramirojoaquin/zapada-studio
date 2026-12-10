@@ -38,7 +38,7 @@ class ThumbnailMaker:
 
     def __init__(self, model: LibraryModel, parent) -> None:
         self.model = model
-        # La biblioteca guarda a este objeto: él la mira por una referencia débil para no cerrar un ciclo.
+        # The library keeps this object: it looks at the library through a weak reference so it does not close a cycle.
         self._parent = weakref.ref(parent)
         self.ffmpeg = shutil.which("ffmpeg")
         self.pending: list[library.WorkEntry] = []
@@ -70,10 +70,10 @@ class ThumbnailMaker:
         self.model.set_thumbnail(root, QPixmap.fromImage(image))
 
     def _on_thumbnail_failed(self, root: Path, message: str) -> None:
-        logger.error("Sin miniatura para %s: %s", root, message)
+        logger.error("No thumbnail for %s: %s", root, message)
 
     def stop(self) -> None:
-        """Corta el ffmpeg en curso sin tocar la caché (el parcial se descarta en la próxima corrida)."""
+        """Stops the running ffmpeg without touching the cache (the partial file is dropped on the next run)."""
         self.pending = []
         self.readers.cancel_all()
         self.score_makers.cancel_all()
