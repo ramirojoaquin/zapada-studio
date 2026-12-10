@@ -266,6 +266,7 @@ def test_transcribing_a_part_from_the_part_menu_shows_in_the_jobs_panel(qtbot, w
     job = window.queue.active_track_job(root, "bass")
     assert job is not None and job.arguments == ["transcribe-track", str(root), "--track", "bass",
                                                  "--instrument", "bass-4-string", "--instrument-choice", "suggested"]
+    window.jobs_dock.show()
     pipeline_row = window.jobs_panel.pipeline_view.rows["transcribe-track"]
     qtbot.waitUntil(lambda: job.status == JobStatus.RUNNING and pipeline_row.action.text() == "Cancel",
                     timeout=10000)
