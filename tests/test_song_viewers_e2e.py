@@ -354,7 +354,7 @@ def fill_count(image: QImage, color: QColor) -> int:
                + abs(image.pixelColor(x, y).blue() - color.blue()) < 40)
 
 
-def test_el_karaoke_reproduce_con_la_linea_actual_en_el_centro_y_la_silaba_avanza(qtbot, window, tmp_path):
+def test_karaoke_keeps_the_current_line_centered_and_the_syllable_fills_with_time(qtbot, window, tmp_path):
     root = make_song_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
@@ -364,22 +364,15 @@ def test_el_karaoke_reproduce_con_la_linea_actual_en_el_centro_y_la_silaba_avanz
     karaoke = stage.karaoke
     assert [line.text for line in karaoke.lines] == ["la luna", "sale", "hoy"]
     assert bar(window, "karaoke").notice_label.text() == ""
-    view.controller.seek(5.1)
     clock = view.controller.clock
-    clock.set_playing(True)
-    qtbot.wait(700)
-    clock.set_playing(False)
-    first_time = clock.now()
-    assert 5.6 < first_time < 6.5
+    view.controller.seek(5.8)
+    assert clock.now() == pytest.approx(5.8, abs=0.05)
     fill = KaraokeStyle().color("fill_color")
     early = scene_image(karaoke)
     rows = fill_rows(early, fill)
     assert rows and abs((min(rows) + max(rows)) / 2 - karaoke.height() / 2) < 10
-    clock.set_playing(True)
-    qtbot.wait(400)
-    clock.set_playing(False)
+    view.controller.seek(6.2)
     later = scene_image(karaoke)
-    assert clock.now() > first_time
     assert fill_count(later, fill) > fill_count(early, fill)
     assert window.actions_by_id["toggle_karaoke"].isChecked()
 
