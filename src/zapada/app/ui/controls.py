@@ -26,7 +26,7 @@ from zapada.app.player.controller import (
     MIN_SPEED_PERCENT,
     SPEED_STEP_PERCENT,
 )
-from zapada.app.shortcuts import SHORTCUTS_BY_ID, display_keys
+from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_with_keys
 from zapada.app.ui import theme
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_text, bind_tooltip, resolve_text, translate
@@ -61,8 +61,7 @@ class PanelCloseButton(IconButton):
         spec = SHORTCUTS_BY_ID[action_id]
 
         def build_tooltip() -> str:
-            text = label() if callable(label) else label
-            return f"{text}  ({display_keys(spec)})" if spec.keys else text
+            return tooltip_with_keys(resolve_text(label), spec)
 
         super().__init__("ph.x", build_tooltip, size=size, parent=parent)
         self.setObjectName("PanelCloseButton")
@@ -87,8 +86,7 @@ class RestorePartButton(QToolButton):
         self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
 
         def build_tooltip() -> str:
-            text = resolve_text(label)
-            return f"{text}  ({display_keys(spec)})" if spec.keys else text
+            return tooltip_with_keys(resolve_text(label), spec)
 
         bind_text(self, label)
         bind_tooltip(self, build_tooltip)
@@ -403,7 +401,7 @@ class SpeedControl(QFrame):
         self.value_button.setFont(theme.tabular_font(theme.FONT_SIZE))
         self.value_button.setFixedWidth(52)
         self.value_button.setText(f"{DEFAULT_SPEED_PERCENT}%")
-        self._bind_tooltip(self.value_button, lambda: translate("SpeedControl", "Back to 100%  (\\)"))
+        self._bind_tooltip(self.value_button, lambda: tooltip_with_keys(translate("SpeedControl", "Back to 100%"), SHORTCUTS_BY_ID["speed_reset"]))
         layout = QHBoxLayout(self)
         layout.setContentsMargins(6, 2, 4, 2)
         layout.setSpacing(2)
