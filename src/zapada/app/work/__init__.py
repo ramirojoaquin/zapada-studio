@@ -1,1 +1,1 @@
-"""Vista de obra: la vista y sus partes, el escenario, la barra lateral, los ajustes por obra y el modo de espera."""
+"""Work view: the view and its areas, the stage, the sidebar, the settings of each work and the wait mode."""

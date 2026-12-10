@@ -1,6 +1,6 @@
-"""De dónde sale la letra en el panel Obra (COMP-16 y COMP-17): Whisper por omisión; a pedido, LRCLIB, un texto pegado
-o un archivo `.lrc`, y el editor para corregirla. Debajo dice cuál es la letra de ahora y, si se corrigió a mano, que
-Rehacer la letra la pisaría."""
+"""Where the lyrics come from in the Work panel (COMP-16 and COMP-17): Whisper by default; on request, LRCLIB, a pasted
+text or an `.lrc` file, and the editor to correct them. Below it says which lyrics are in use and, if they were
+corrected by hand, that Redo the lyrics would overwrite them."""
 from __future__ import annotations
 
 from PySide6.QtCore import Signal
@@ -15,7 +15,7 @@ LRCLIB_CREDIT = "LRCLIB (lrclib.net)"
 
 
 def source_name(source: str) -> str:
-    """El nombre de la fuente de la letra para el usuario."""
+    """The name of the lyrics source as the user sees it."""
     names = {
         SOURCE_WHISPER: lambda: translate("LyricsSource", "Whisper (transcribed from the voice)"),
         SOURCE_LRCLIB: lambda: translate("LyricsSource", "LRCLIB, aligned with the voice"),
@@ -26,7 +26,7 @@ def source_name(source: str) -> str:
 
 
 class LyricsSourceSection(QWidget):
-    """Título, estado y botones de la fuente de la letra. Solo emite pedidos: la vista de obra los atiende."""
+    """Title, state and buttons of the lyrics source. It only emits requests: the work view handles them."""
 
     search_requested = Signal()
     paste_requested = Signal()
@@ -42,7 +42,7 @@ class LyricsSourceSection(QWidget):
         self.status = QLabel()
         self.status.setObjectName("Caption")
         self.status.setWordWrap(True)
-        # Con letra, corregirla es lo que más se hace: va a la vista. Las otras fuentes están en un menú.
+        # With lyrics, correcting them is what is done most: it stays in sight. The other sources are in a menu.
         self.edit_button = self._button(lambda: translate("LyricsSource", "Edit lyrics..."), "")
         self.more_button = self._button(
             lambda: translate("LyricsSource", "Other source"),
@@ -91,7 +91,7 @@ class LyricsSourceSection(QWidget):
         return button
 
     def show_source(self, source: str | None, is_edited: bool, has_lyrics: bool) -> None:
-        """La fuente de la letra que hay (None: todavía no hay letra) y si se corrigió a mano."""
+        """The source of the current lyrics (None: no lyrics yet) and whether they were corrected by hand."""
         self._state = (source, is_edited, has_lyrics)
         if source is None:
             text = translate("LyricsSource", "No lyrics yet")

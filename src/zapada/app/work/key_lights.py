@@ -1,8 +1,8 @@
-"""Teclas iluminadas (COMP-09) sin Qt: qué teclas de un teclado con luces guía hay que prender en cada instante.
+"""Lit keys (COMP-09) without Qt: which keys of a keyboard with guide lights must be on at each instant.
 
-Las notas de la parte que se practica se mandan como notas MIDI por el canal de guía del teclado y se apagan cuando
-terminan. A diferencia del acompañamiento (`wait_mode.AccompanimentScheduler`), que calla al pausar, las luces siguen el
-instante del reloj: si el modo espera detiene la reproducción en un acorde, ese acorde queda iluminado hasta tocarlo."""
+The notes of the part being practiced are sent as MIDI notes on the guide channel of the keyboard and turned off when
+they end. Unlike the accompaniment (`wait_mode.AccompanimentScheduler`), which goes silent on pause, the lights follow
+the instant of the clock: if the wait mode stops playback on a chord, that chord stays lit until it is played."""
 from __future__ import annotations
 
 import numpy as np
@@ -10,19 +10,19 @@ import numpy as np
 from zapada.app.work.wait_mode import DEFAULT_VELOCITY, MIDI_HIGHEST, HandChoice, practiced_mask
 from zapada.audio.midi_io import NoteEvent
 
-DEFAULT_GUIDE_CHANNEL = 1  # canal 1 a 16 como lo muestran los teclados; en el cable es el 0
+DEFAULT_GUIDE_CHANNEL = 1  # channel 1 to 16 as keyboards show it; on the wire it is 0
 FIRST_GUIDE_CHANNEL = 1
 LAST_GUIDE_CHANNEL = 16
-LIGHT_LEAD_SECONDS = 0.02  # una nota que está por empezar ya se ve prendida: el reloj llega con un poco de atraso
+LIGHT_LEAD_SECONDS = 0.02  # a note about to start is already lit: the clock arrives a little late
 
 
 def guide_wire_channel(channel: int) -> int:
-    """El canal 1 a 16 de la interfaz como número de canal del mensaje MIDI (0 a 15)."""
+    """The channel 1 to 16 of the interface as the channel number of the MIDI message (0 to 15)."""
     return min(max(channel, FIRST_GUIDE_CHANNEL), LAST_GUIDE_CHANNEL) - 1
 
 
 class KeyLightScheduler:
-    """Las notas prendidas ahora y los mensajes para pasar de lo prendido a lo que toca prender."""
+    """The notes lit now and the messages to go from what is lit to what must be lit."""
 
     def __init__(self, starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, velocities: np.ndarray,
                  hands: np.ndarray, choice: HandChoice) -> None:
@@ -41,7 +41,7 @@ class KeyLightScheduler:
         return set(self._lit)
 
     def update(self, now: float, transpose: int) -> list[NoteEvent]:
-        """Apaga lo que ya no corresponde y prende lo que empezó; no repite lo que ya está como debe."""
+        """Turns off what no longer applies and lights what started; it does not repeat what is already as it should be."""
         wanted = self._wanted(now, transpose)
         events = [NoteEvent(False, pitch, 0) for pitch in sorted(self._lit) if pitch not in wanted]
         events += [NoteEvent(True, pitch, velocity) for pitch, velocity in sorted(wanted.items())
@@ -50,7 +50,7 @@ class KeyLightScheduler:
         return events
 
     def silence(self) -> list[NoteEvent]:
-        """Apaga todo lo prendido (al apagar la opción, cambiar de obra o cerrar)."""
+        """Turns off everything lit (when the option goes off, the work changes or the app closes)."""
         events = [NoteEvent(False, pitch, 0) for pitch in sorted(self._lit)]
         self._lit = {}
         return events

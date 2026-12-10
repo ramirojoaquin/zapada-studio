@@ -1,9 +1,9 @@
-"""Idioma de la letra en el panel Obra (decisión 5, LYR-08): Whisper lo detecta; acá se fija si se equivocó y la etapa
-`lyrics` queda desactualizada para rehacerla desde el panel de trabajos.
+"""Language of the lyrics in the Work panel (decision 5, LYR-08): Whisper detects it; here it is fixed when it was wrong
+and the `lyrics` stage becomes outdated, to be redone from the jobs panel.
 
-El selector ofrece "Detectar automáticamente", después los idiomas con modelo de alineación por palabra
-(`zapada.lyrics.align_models`) y al final el resto de los idiomas de Whisper, marcados "solo por versos", cada grupo
-por nombre en el idioma de la interfaz. Debajo dice con qué idioma se hizo la letra que ya existe."""
+The selector offers "Detect automatically", then the languages with a word alignment model
+(`zapada.lyrics.align_models`) and last the rest of the Whisper languages, marked "lines only", each group sorted by
+name in the language of the interface. Below it says in which language the existing lyrics were made."""
 from __future__ import annotations
 
 from functools import cmp_to_key
@@ -19,7 +19,7 @@ from zapada.lyrics.document import LANGUAGE_FIXED, LyricsLanguage
 from zapada.lyrics.language import WHISPER_LANGUAGES
 
 DETECT_LANGUAGE = ""
-# Nombre de cada idioma de Whisper (zapada.lyrics.language.WHISPER_LANGUAGES), traducido en zapada_es.ts.
+# Name of each Whisper language (zapada.lyrics.language.WHISPER_LANGUAGES), translated in zapada_es.ts.
 LANGUAGE_NAMES = {
     "af": QT_TRANSLATE_NOOP("LanguageNames", "Afrikaans"),
     "am": QT_TRANSLATE_NOOP("LanguageNames", "Amharic"),
@@ -125,7 +125,7 @@ LANGUAGE_NAMES = {
 
 
 def language_name(code: str) -> str:
-    """El nombre del idioma en el idioma de la interfaz; el código si no es uno de Whisper."""
+    """The name of the language in the language of the interface; the code if it is not a Whisper one."""
     name = LANGUAGE_NAMES.get(code)
     return translate("LanguageNames", name) if name else code
 
@@ -135,8 +135,8 @@ def has_word_alignment(code: str) -> bool:
 
 
 def ordered_languages() -> list[str]:
-    """Los idiomas de Whisper: primero los que se alinean por palabra y después el resto, cada grupo por nombre con
-    el orden alfabético de la interfaz ("Árabe" va con la A)."""
+    """The Whisper languages: first the ones aligned by word and then the rest, each group by name in the alphabetical
+    order of the interface ("Árabe" goes with the A)."""
     collator = QCollator(QLocale())
     collator.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
     groups = ([code for code in WHISPER_LANGUAGES if has_word_alignment(code)],
@@ -146,8 +146,8 @@ def ordered_languages() -> list[str]:
 
 
 class LyricsLanguageSection(QWidget):
-    """Título, selector y estado de la letra actual. Emite `language_chosen` con el código elegido (DETECT_LANGUAGE
-    para detectar) solo cuando el usuario lo cambia; `show_language` lo pone sin emitir."""
+    """Title, selector and state of the current lyrics. Emits `language_chosen` with the chosen code (DETECT_LANGUAGE to
+    detect) only when the user changes it; `show_language` sets it without emitting."""
 
     language_chosen = Signal(str)
 
@@ -166,7 +166,7 @@ class LyricsLanguageSection(QWidget):
         self._lyrics: LyricsLanguage | None = None
         self._needs_redo = False
         layout = QVBoxLayout(self)
-        # Arriba, el mismo aire que separa las secciones del panel Obra (su espacio entre controles más el extra).
+        # Above, the same room that separates the sections of the Work panel (its spacing between controls plus the extra).
         layout.setContentsMargins(0, theme.SPACE_4, 0, 0)
         layout.setSpacing(theme.SPACE_2)
         layout.addWidget(self.title)
@@ -180,14 +180,14 @@ class LyricsLanguageSection(QWidget):
         return str(self.combo.currentData() or DETECT_LANGUAGE)
 
     def show_language(self, fixed_language: str | None, lyrics: LyricsLanguage | None, needs_redo: bool) -> None:
-        """El idioma fijado en obra.json (None: detectar), el de la letra escrita (None si no hay) y si la letra quedó
-        desactualizada por el idioma."""
+        """The language fixed in obra.json (None: detect), the one of the written lyrics (None without lyrics) and whether
+        the lyrics became outdated by the language."""
         self._select(fixed_language or DETECT_LANGUAGE)
         self._lyrics, self._needs_redo = lyrics, needs_redo
         self._show_status()
 
     def _fill(self) -> None:
-        """Arma las opciones en el idioma vigente de la interfaz, conservando la elegida."""
+        """Builds the options in the current language of the interface, keeping the chosen one."""
         chosen = self.chosen_language()
         self.combo.blockSignals(True)
         self.combo.clear()

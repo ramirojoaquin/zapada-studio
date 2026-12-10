@@ -1,4 +1,4 @@
-"""Anotaciones de la obra (COMP-30): el diálogo para crearlas y editarlas y el panel con su lista."""
+"""Annotations of the work (COMP-30): the dialog to create and edit them and the panel with their list."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
@@ -28,7 +28,7 @@ from zapada.works.annotations import Annotation
 
 
 def display_keys_hint(action_id: str) -> str:
-    """"(Ctrl+Shift+M)" del atajo de la acción, o nada si todavía no tiene."""
+    """"(Ctrl+Shift+M)" of the shortcut of the action, or nothing if it has none yet."""
     spec = SHORTCUTS_BY_ID[action_id]
     return f"({display_keys(spec)})" if spec.keys else ""
 
@@ -39,7 +39,7 @@ def describe_time_range(annotation: Annotation) -> str:
 
 
 class AnnotationDialog(QDialog):
-    """Texto, autor y parte de una anotación anclada a un instante o a un tramo."""
+    """Text, author and part of an annotation anchored to an instant or to a span."""
 
     def __init__(self, annotation: Annotation, parts: list[tuple[str, str]], default_author: str,
                  parent: QWidget | None = None) -> None:
@@ -154,7 +154,7 @@ class AnnotationsPanel(QWidget):
             self.jump_requested.emit(annotation.start)
 
     def create(self, start: float, end: float) -> None:
-        """Pide el texto de una anotación nueva sobre [start, end] y la guarda si se acepta."""
+        """Asks for the text of a new annotation over [start, end] and saves it if accepted."""
         if self.document is None:
             return
         draft = Annotation("", min(start, end), max(start, end), "")
