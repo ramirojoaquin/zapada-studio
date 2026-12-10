@@ -8,7 +8,7 @@ import weakref
 from pathlib import Path
 
 import mpv
-from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QObject, QTimer, Signal
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QObject, Signal
 
 from zapada.app.player.click_control import ClickControlMixin
 from zapada.app.player.listening import (
@@ -36,14 +36,8 @@ from zapada.app.player.pitch_speed import (
 from zapada.app.player.practice import LoopBounds, PracticeSession, has_loop_wrapped
 from zapada.app.player.proxy_optimization import ProxyOptimizationMixin
 from zapada.app.player.track_mixer import TrackMixer
-from zapada.app.tasks.jobs import JobQueue
 from zapada.app.ui.workers import post_to_main_thread
-from zapada.audio.click import ClickGrid, ClickSettings
-from zapada.audio.mix_state import NO_CURATION, MixHistory, MixState
 from zapada.audio.playback_clock import PlaybackClock
-from zapada.audio.takes import Take
-from zapada.separation.curated_tracks import CuratedTracks
-from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
@@ -56,13 +50,6 @@ DEFAULT_VOLUME_PERCENT = 100
 DEFAULT_MIX_BALANCE = 0.5
 MAX_TRANSPOSE_SEMITONES = 12
 SILENT_SAMPLE_RATE = 8000
-# Al volver de la mezcla al original, mpv vuelve a poner Rubber Band en su cadena con el audio callado este tiempo: el
-# chasquido de meter el filtro a media señal (medido, ver docs/app.md) no se oye y la mezcla se apaga con su fundido.
-ORIGINAL_SWITCH_SECONDS = 0.15
-# Un salto con la mezcla sonando la deja callada hasta que mpv muestra el cuadro nuevo (playback-restart), así video
-# y audio arrancan juntos; si mpv no avisa en este tiempo, la mezcla sigue igual.
-SEEK_HOLD_LIMIT_SECONDS = 1.0
-MIX_SAVE_DELAY_MILLISECONDS = 300
 # mpv properties the controller observes, with the name of the method that receives them in the UI thread. They go
 # by name and not as stored methods: a method stored in the controller would refer to the controller itself (a
 # reference cycle).
@@ -145,49 +132,11 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self._previous_time = 0.0
         self.is_terminated = False
         self.track_mixer = track_mixer or TrackMixer(self)
-        self._job_queue: JobQueue | None = None
-        self._mix_paths: WorkPaths | None = None
-        self._work_id = ""
-        self._stem_names: tuple[str, ...] = ()
-        self._curated: CuratedTracks | None = None
-        self._curated_mix = NO_CURATION
-        self._line_files: dict[str, str] = {}
-        self._manifest_stamp = 0
-        self._mix_state = MixState()
-        self._mix_history = MixHistory()
-        self._is_mix_loaded = False
-        # Audio MIDI de cada parte (zapada.audio.part_audio): el que hay y el que ya tiene el proceso del mezclador.
-        self._part_renders: dict[str, Path] = {}
-        self._sent_part_renders: dict[str, Path] = {}
-        # Tomas grabadas sobre la obra (zapada.audio.takes): las de takes.json y su archivo por nombre en el mezclador.
-        self._takes: list[Take] = []
-        self._take_files: dict[str, Path] = {}
-        self._mix_restarts: list[float] = []
-        self.is_mix_sounding = False
-        self._click_settings = ClickSettings()
-        self._click_grid: ClickGrid | None = None
-        self._is_counting_in = False
-        self._is_mix_started_by_count_in = False
-        self._is_switching_to_original = False
-        self._is_waiting_for_restart = False
+        # The last mpv position and when it arrived: the mix keeps the video in sync with it.
         self._mpv_time: tuple[float, float] | None = None
-        self._last_sync_correction = 0.0
-        self.sync_corrections = 0
-        self._optimize_job = None
-        self._optimize_key: str | None = None
-        self._active_proxy: tuple[str, Path] | None = None
-        self._save_timer = QTimer(self)
-        self._save_timer.setSingleShot(True)
-        self._save_timer.setInterval(MIX_SAVE_DELAY_MILLISECONDS)
-        self._save_timer.timeout.connect(self._save_mix_state)
-        self._switch_timer = QTimer(self)
-        self._switch_timer.setSingleShot(True)
-        self._switch_timer.setInterval(round(ORIGINAL_SWITCH_SECONDS * 1000))
-        self._switch_timer.timeout.connect(self._finish_switch_to_original)
-        self._hold_timer = QTimer(self)
-        self._hold_timer.setSingleShot(True)
-        self._hold_timer.setInterval(round(SEEK_HOLD_LIMIT_SECONDS * 1000))
-        self._hold_timer.timeout.connect(self._release_mix_hold)
+        self._init_mix()
+        self._init_click()
+        self._init_optimization()
         self.track_mixer.loaded.connect(self._on_mix_loaded)
         self.track_mixer.failed.connect(self._on_mix_failed)
         self.track_mixer.ended.connect(self._on_mix_process_ended)

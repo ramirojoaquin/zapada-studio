@@ -14,7 +14,13 @@ from zapada.works.work import legacy_mix_proxies, mix_proxies, mix_proxy_path
 
 
 class ProxyOptimizationMixin:
-    """El proxy de Optimizar de PlayerController."""
+    """The Optimize proxy of PlayerController. The host provides the mix (`_mix_paths`, `_mixer_audio`)."""
+
+    def _init_optimization(self) -> None:
+        self._job_queue: JobQueue | None = None
+        self._optimize_job = None
+        self._optimize_key: str | None = None
+        self._active_proxy: tuple[str, Path] | None = None
 
     def attach_job_queue(self, queue: JobQueue) -> None:
         """La cola donde corre el render del proxy de Optimizar."""

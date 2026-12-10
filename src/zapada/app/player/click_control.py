@@ -13,7 +13,13 @@ PERCENT = 100.0
 
 
 class ClickControlMixin:
-    """El clic de PlayerController."""
+    """The click of PlayerController. The host provides `track_mixer` and the mix state (`_is_mix_loaded`)."""
+
+    def _init_click(self) -> None:
+        self._click_settings = ClickSettings()
+        self._click_grid: ClickGrid | None = None
+        self._is_counting_in = False
+        self._is_mix_started_by_count_in = False
 
     def click_settings(self) -> ClickSettings:
         return self._click_settings

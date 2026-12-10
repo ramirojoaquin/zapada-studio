@@ -7,7 +7,7 @@ import time
 from dataclasses import replace
 from pathlib import Path
 
-from PySide6.QtCore import QT_TRANSLATE_NOOP
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QTimer
 
 from zapada.app.player.listening import ListeningMode, listening_gains
 from zapada.app.tasks.error_messages import error_text
@@ -20,6 +20,7 @@ from zapada.audio.mix_state import (
     MIN_GUIDE_PERCENT,
     NO_CURATION,
     VOLUME_DECIMALS,
+    MixHistory,
     MixPreset,
     MixState,
     PartMode,
@@ -59,8 +60,54 @@ MIX_RESTART_LIMIT = 3
 MIX_RESTART_WINDOW_SECONDS = 60.0
 
 
+# Going back from the mix to the original, mpv puts Rubber Band back in its chain with the audio muted for this time:
+# the click of inserting the filter mid-signal (measured, see docs/app.md) is not heard and the mix fades out.
+ORIGINAL_SWITCH_SECONDS = 0.15
+# A seek while the mix sounds keeps it muted until mpv shows the new frame (playback-restart), so video and audio
+# start together; if mpv does not report it within this time, the mix goes on anyway.
+SEEK_HOLD_LIMIT_SECONDS = 1.0
+MIX_SAVE_DELAY_MILLISECONDS = 300
+
+
 class MixControlMixin:
-    """La mezcla de pistas de PlayerController."""
+    """The separated-track mix of PlayerController. The host provides `track_mixer`, the clock, the listening mode
+    and `_mpv_time`."""
+
+    def _init_mix(self) -> None:
+        self._mix_paths: WorkPaths | None = None
+        self._work_id = ""
+        self._stem_names: tuple[str, ...] = ()
+        self._curated: CuratedTracks | None = None
+        self._curated_mix = NO_CURATION
+        self._line_files: dict[str, str] = {}
+        self._manifest_stamp = 0
+        self._mix_state = MixState()
+        self._mix_history = MixHistory()
+        self._is_mix_loaded = False
+        # MIDI audio of each part (zapada.audio.part_audio): the one there is and the one the mixer process has.
+        self._part_renders: dict[str, Path] = {}
+        self._sent_part_renders: dict[str, Path] = {}
+        # Takes recorded over the work (zapada.audio.takes): those of takes.json and their file by name in the mixer.
+        self._takes: list[Take] = []
+        self._take_files: dict[str, Path] = {}
+        self._mix_restarts: list[float] = []
+        self.is_mix_sounding = False
+        self._is_switching_to_original = False
+        self._is_waiting_for_restart = False
+        self._last_sync_correction = 0.0
+        self.sync_corrections = 0
+        self._save_timer = QTimer(self)
+        self._save_timer.setSingleShot(True)
+        self._save_timer.setInterval(MIX_SAVE_DELAY_MILLISECONDS)
+        self._save_timer.timeout.connect(self._save_mix_state)
+        self._switch_timer = QTimer(self)
+        self._switch_timer.setSingleShot(True)
+        self._switch_timer.setInterval(round(ORIGINAL_SWITCH_SECONDS * 1000))
+        self._switch_timer.timeout.connect(self._finish_switch_to_original)
+        self._hold_timer = QTimer(self)
+        self._hold_timer.setSingleShot(True)
+        self._hold_timer.setInterval(round(SEEK_HOLD_LIMIT_SECONDS * 1000))
+        self._hold_timer.timeout.connect(self._release_mix_hold)
 
     def open_mix(self, paths: WorkPaths, work_id: str) -> None:
         """Al abrir una obra: lee sus pistas separadas y el estado guardado del mezclador, y carga las pistas en el
