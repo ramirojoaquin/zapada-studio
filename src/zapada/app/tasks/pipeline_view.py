@@ -539,7 +539,6 @@ class PipelineView(QWidget):
         self.content.hide()
         queue.job_added.connect(self._on_job_event)
         queue.job_finished.connect(self._on_job_event)
-        queue.jobs_removed.connect(lambda _jobs: self.refresh())
         queue.job_changed.connect(self._on_job_changed)
         queue.log_appended.connect(self._on_log_appended)
         on_language_change(self, self.refresh)

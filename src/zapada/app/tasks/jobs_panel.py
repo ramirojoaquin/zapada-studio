@@ -47,7 +47,6 @@ class OtherWorksStrip(QWidget):
         queue.job_added.connect(self._refresh_from_signal)
         queue.job_changed.connect(self._refresh_from_signal)
         queue.job_finished.connect(self._refresh_from_signal)
-        queue.jobs_removed.connect(lambda _jobs: self.refresh())
 
     def set_current_root(self, root: Path | None) -> None:
         self.current_root = root
