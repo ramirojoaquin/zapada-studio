@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import getpass
 import hashlib
+import http.client
 import json
 import platform
 import re
@@ -61,13 +62,23 @@ def is_description_valid(description: str) -> bool:
     return DESCRIPTION_MIN_LENGTH <= len(description.strip()) <= DESCRIPTION_MAX_LENGTH
 
 
+def current_user_name() -> str:
+    """The login name, or the home folder's name when the system has no entry for the user (containers, services)."""
+    try:
+        return getpass.getuser()
+    except (KeyError, OSError):
+        return Path.home().name
+
+
 def anonymize(text: str) -> str:
     """El home del usuario pasa a `~` y su nombre de usuario a `<usuario>`, en cualquier lugar del texto."""
     anonymous = text
     home = str(Path.home())
     if home and home != "/":
-        anonymous = anonymous.replace(home, HOME_PLACEHOLDER)
-    user = getpass.getuser()
+        # Windows paths are case-insensitive: `c:\\users\\ana` is the same home as `C:\\Users\\Ana`.
+        flags = re.IGNORECASE if sys.platform == "win32" else 0
+        anonymous = re.sub(re.escape(home), lambda _match: HOME_PLACEHOLDER, anonymous, flags=flags)
+    user = current_user_name()
     if user:
         anonymous = re.sub(rf"(?<![\w.-]){re.escape(user)}(?![\w.-])", USER_PLACEHOLDER, anonymous)
     return anonymous
@@ -160,7 +171,7 @@ def request_json(url: str, body: dict[str, Any] | None = None) -> Any:
             return json.loads(response.read())
     except urllib.error.HTTPError as error:
         raise error_for_status(error) from error
-    except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+    except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead) as error:
         raise ReportError(KIND_OFFLINE, str(error)) from error
     except ValueError as error:
         raise ReportError(KIND_SERVER, f"respuesta que no es JSON: {error}") from error

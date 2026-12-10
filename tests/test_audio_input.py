@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 from fake_audio_input import FakeInputBackend
 
+from zapada.audio import audio_input as audio_input_module
 from zapada.audio import latency_calibration, tuning
 from zapada.audio.audio_input import AudioInput
 from zapada.errors import CodedError
@@ -108,3 +109,55 @@ def test_select_device_reopens_and_loopback_restores_stream():
     assert backend.running_streams == 1 and backend.active_stream.device_name == "Otro micrófono falso"
     audio_input.record_loopback(np.zeros(100, dtype=np.float32), SAMPLE_RATE)
     assert backend.running_streams == 1
+
+
+class FailingOpenBackend(FakeInputBackend):
+    """Opens only the devices in `working`; any other raises like a missing or busy device."""
+
+    def __init__(self, working: set[str]) -> None:
+        super().__init__()
+        self.working = working
+
+    def open_stream(self, device_name, block_frames, on_block):
+        if device_name not in self.working:
+            raise CodedError("audio-input-device-failed", f"{device_name} is busy")
+        return super().open_stream(device_name, block_frames, on_block)
+
+
+def test_a_failed_device_change_keeps_the_previous_device_name_and_its_stream():
+    backend = FailingOpenBackend({"Micrófono falso"})
+    audio_input = AudioInput(backend, "Micrófono falso")
+    audio_input.subscribe(lambda block, rate: None)
+    with pytest.raises(CodedError):
+        audio_input.select_device("Otro micrófono falso")
+    assert audio_input.device_name == "Micrófono falso"
+    assert audio_input.is_open and backend.active_stream.device_name == "Micrófono falso"
+
+
+def test_a_failed_reopen_after_loopback_does_not_hide_the_measurement(monkeypatch):
+    backend = FakeInputBackend()
+    audio_input = AudioInput(backend)
+    audio_input.subscribe(lambda block, rate: None)
+
+    def fail_to_open(*_arguments):
+        raise CodedError("audio-input-device-failed", "unplugged")
+
+    monkeypatch.setattr(backend, "open_stream", fail_to_open)
+    recorded = audio_input.record_loopback(np.zeros(100, dtype=np.float32), SAMPLE_RATE)
+    assert len(recorded) == 100 and not audio_input.is_open
+
+
+def test_a_port_audio_error_while_stopping_a_stream_is_logged_not_raised(monkeypatch, caplog):
+    class PortAudioFailure(Exception):
+        pass
+
+    class BrokenStream:
+        def stop(self):
+            raise PortAudioFailure("device unplugged")
+
+        def close(self):
+            raise PortAudioFailure("device unplugged")
+
+    monkeypatch.setattr(audio_input_module, "sounddevice_error", lambda: PortAudioFailure)
+    audio_input_module._SoundDeviceStream(BrokenStream(), 48_000).stop()
+    assert "device unplugged" in caplog.text

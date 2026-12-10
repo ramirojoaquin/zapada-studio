@@ -14,10 +14,10 @@ from typing import Protocol
 
 import numpy as np
 
-from zapada.audio.latency_calibration import make_click
+from zapada.audio.audio_output import SAMPLE_RATE
+from zapada.audio.latency_calibration import MILLISECONDS, make_click_train
 from zapada.errors import CodedError
 
-SAMPLE_RATE = 48_000
 BLOCK_FRAMES = 256
 CLICK_PERIOD_SECONDS = 0.5
 CLICK_COUNT = 14
@@ -33,7 +33,6 @@ MIN_OUTLIER_MS = 25.0
 MIN_TAPS = 5
 # Más de media separación entre clics se confunde con el clic siguiente.
 MAX_LATENCY_MS = CLICK_PERIOD_SECONDS * 1000.0 / 2
-MILLISECONDS = 1000.0
 # Golpe al micrófono: una muestra que supera este nivel y HIT_RATIO veces el ruido de fondo.
 HIT_LEVEL = 0.05
 HIT_RATIO = 6.0
@@ -87,11 +86,8 @@ class TapMetronome:
 
     def __init__(self, output_factory: OutputFactory, period_seconds: float = CLICK_PERIOD_SECONDS,
                  click_count: int = CLICK_COUNT) -> None:
-        click = make_click(SAMPLE_RATE)
-        self._starts = [round((LEAD_SECONDS + index * period_seconds) * SAMPLE_RATE) for index in range(click_count)]
-        self._train = np.zeros(self._starts[-1] + len(click) + round(TAIL_SECONDS * SAMPLE_RATE), dtype=np.float32)
-        for start in self._starts:
-            self._train[start:start + len(click)] = click
+        self._train, self._starts = make_click_train(SAMPLE_RATE, period_seconds, click_count, LEAD_SECONDS,
+                                                     TAIL_SECONDS)
         self._cursor = 0
         self.click_times: list[float] = []
         self._output = output_factory(self._render, SAMPLE_RATE, BLOCK_FRAMES)

@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from zapada.errors import CodedError
+from zapada.runtime.atomic_files import write_json_atomically
 
 MANIFEST_VERSION = 1
 STEM_FORMAT = "flac"
@@ -93,10 +94,7 @@ class StemsManifest:
 
 def write_manifest(path: Path, manifest: StemsManifest) -> None:
     """Escribe el manifiesto a un temporal y lo renombra: la presencia del archivo dice que la separación terminó."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(manifest.to_payload(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    write_json_atomically(path, manifest.to_payload())
 
 
 def read_manifest(path: Path) -> StemsManifest:

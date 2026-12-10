@@ -170,9 +170,6 @@ class ClickTrack:
         """Corta lo que sonaba (un salto o la pausa)."""
         self._tail = np.zeros(0, dtype=np.float32)
 
-    def has_grid(self) -> bool:
-        return self._grid is not None and len(self._grid) > 0
-
     def is_counting_in(self) -> bool:
         return self._count_in is not None
 

@@ -129,3 +129,11 @@ def test_el_nombre_de_la_carpeta_sigue_la_costumbre_del_sistema():
     expected = "zapada-studio" if sys.platform.startswith("linux") else "Zapada Studio"
     assert expected == locations.APPLICATION_NAME
     assert expected != locations.OTHER_APPLICATION_NAME
+
+
+def test_environment_for_engines_reads_config_toml_once(tmp_path, monkeypatch):
+    config_reads = []
+    original = locations.read_configured_paths
+    monkeypatch.setattr(locations, "read_configured_paths", lambda environ=None: config_reads.append(1) or original(environ))
+    locations.environment_for_engines({"ZAPADA_CONFIG_DIR": str(tmp_path), "HOME": str(tmp_path)})
+    assert len(config_reads) == 1

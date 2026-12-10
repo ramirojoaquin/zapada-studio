@@ -6,7 +6,9 @@ Contrato del código y de la carga del protocolo en docs/formats.md.
 """
 from __future__ import annotations
 
+import signal
 import sys
+import threading
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
@@ -18,15 +20,21 @@ GPU_OUT_OF_MEMORY = "gpu-out-of-memory"
 GPU_MEMORY_CODES = frozenset({GPU_OUT_OF_MEMORY, "separation-low-memory", "lyrics-low-memory"})
 # Código de salida de un motor que terminó por falta de memoria de la GPU (EX_TEMPFAIL de sysexits.h).
 EXIT_GPU_MEMORY = 75
+# Shell convention: a process killed by a signal exits with 128 plus its number.
+SIGNAL_EXIT_OFFSET = 128
+
+
+GPU_MEMORY_MESSAGES = ("cuda", "mps backend", "hip")
 
 
 def is_gpu_memory_exception(error: BaseException) -> bool:
-    """Si la excepción es la falta de memoria de la GPU de PyTorch (`torch.cuda.OutOfMemoryError`, que se reconoce por
-    su clase sin importar torch) o, en los motores que no usan torch (CTranslate2, onnxruntime), el RuntimeError de CUDA
-    que lo dice en su texto, que es lo único que traen."""
+    """Whether the exception is a GPU out-of-memory error: PyTorch's `OutOfMemoryError` (recognized by class name so
+    torch is not imported), or, for engines without torch (CTranslate2, onnxruntime) and Apple GPUs (a RuntimeError
+    "MPS backend out of memory"), a RuntimeError that says so in its text, which is all they carry."""
     if any(kind.__name__ == "OutOfMemoryError" for kind in type(error).__mro__):
         return True
-    return isinstance(error, RuntimeError) and "cuda" in str(error).lower() and "out of memory" in str(error).lower()
+    text = str(error).lower()
+    return isinstance(error, RuntimeError) and "out of memory" in text and any(name in text for name in GPU_MEMORY_MESSAGES)
 
 
 @dataclass(frozen=True)
@@ -102,10 +110,19 @@ def tail_lines(text: str, count: int) -> str:
     return "\n".join(text.strip().splitlines()[-count:])
 
 
+def _exit_on_termination(number: int, _frame: object) -> None:
+    raise SystemExit(SIGNAL_EXIT_OFFSET + number)
+
+
 def run_cli(main: Callable[[], int]) -> int:
-    """Código de salida de un CLI: un CodedError que nadie atendió se escribe en stderr (para desarrolladores,
-    sin traducir) en lugar de un traceback. Si el error es la falta de memoria de la GPU, sale con EXIT_GPU_MEMORY:
-    la cola de la app lo reconoce por ese código y reintenta el paso a solas."""
+    """Exit code of a CLI. A CodedError nobody handled is written to stderr (for developers, untranslated) instead of
+    a traceback. A GPU out-of-memory error exits with EXIT_GPU_MEMORY: the app's queue recognizes that code and
+    retries the step on its own.
+
+    Cancelling a step sends SIGTERM (SIGBREAK on Windows). Python's default would die on the spot, skipping every
+    `finally` and leaving temporary folders and child processes (Audiveris, MuseScore, ffmpeg) behind. The handler
+    turns the signal into SystemExit so cleanup runs and `subprocess.run` stops its child."""
+    previous = _install_termination_handlers()
     try:
         return main()
     except CodedError as error:
@@ -116,3 +133,14 @@ def run_cli(main: Callable[[], int]) -> int:
             raise
         print(f"Error: {ErrorInfo.from_exception(error)}", file=sys.stderr)
         return EXIT_GPU_MEMORY
+    finally:
+        for number, handler in previous.items():
+            signal.signal(number, handler)
+
+
+def _install_termination_handlers() -> dict[int, Any]:
+    """Installs the termination handler and returns the previous ones. Signals can only be handled on the main thread."""
+    if threading.current_thread() is not threading.main_thread():
+        return {}
+    numbers = [getattr(signal, name) for name in ("SIGTERM", "SIGBREAK") if hasattr(signal, name)]
+    return {number: signal.signal(number, _exit_on_termination) for number in numbers}

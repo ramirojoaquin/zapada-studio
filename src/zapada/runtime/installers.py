@@ -141,6 +141,8 @@ def extract_piano(archive: Path, piano_directory: Path) -> None:
     partial.mkdir(parents=True)
     with tarfile.open(archive, "r:bz2") as tar:
         tar.extractall(partial, members=strip_first_component(tar.getmembers()), filter="data")
+    # A half-finished earlier install leaves the folder behind, and replacing a non-empty folder fails.
+    shutil.rmtree(piano_directory, ignore_errors=True)
     partial.replace(piano_directory)
 
 

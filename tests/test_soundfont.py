@@ -66,8 +66,9 @@ def test_sin_ningun_renderizador_se_explica_por_que(tmp_path, monkeypatch, has_f
     assert raised.value.info.code == code
 
 
-def test_el_codigo_de_falla_depende_del_renderizador():
+def test_the_failure_code_depends_on_the_renderer():
     assert soundfont.failure_code(["/x/sfizz_render"]) == "sfizz-failed"
+    assert soundfont.failure_code(["/x/sfizz_render.exe"]) == "sfizz-failed"
     assert soundfont.failure_code(["/x/fluidsynth"]) == "fluidsynth-failed"
 
 

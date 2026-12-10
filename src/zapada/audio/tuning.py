@@ -31,7 +31,6 @@ ZERO_PADDING_FACTOR = 8
 # Lectura estable: las últimas lecturas de la misma nota con una dispersión menor a este desvío (cents).
 STABILITY_READINGS = 5
 STABLE_SPREAD_CENTS = 3.0
-# Una lectura de la aguja que dura más que esto sin nueva se da por perdida.
 NOTE_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 
 

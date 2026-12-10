@@ -39,6 +39,17 @@ def test_el_piano_se_descomprime_a_su_carpeta_sin_dejar_el_partial(tmp_path):
     assert not (tmp_path / "salamander.partial").exists()
 
 
+def test_piano_extraction_replaces_a_folder_left_by_an_interrupted_install(tmp_path):
+    archive = tmp_path / "piano.tar.bz2"
+    make_tar(archive, "w:bz2", {"Salamander/piano.sfz": b"new"})
+    destination = tmp_path / "salamander"
+    (destination / "samples").mkdir(parents=True)
+    (destination / "old.sfz").write_bytes(b"old")
+    installers.extract_piano(archive, destination)
+    assert (destination / "piano.sfz").read_bytes() == b"new"
+    assert not (destination / "old.sfz").exists()
+
+
 def test_tessdata_se_baja_una_vez_y_despues_queda_idempotente(tmp_path, monkeypatch):
     content = b"modelo completo"
     model_file = ModelFile("eng.traineddata", hashlib.sha256(content).hexdigest(), len(content), ("https://ejemplo/x",))

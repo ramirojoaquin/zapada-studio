@@ -295,3 +295,32 @@ def test_a_karoryfer_sfz_is_staged_with_its_sample_directory(tmp_path):
     assert staged.read_text().startswith(f"#define $sample_dir {library / 'Samples'}\n")
     assert (staged.parent / "voice.sfz").is_symlink() and (staged.parent.parent / "Samples").is_symlink()
     assert instrument_sounds.stage_sfz(resolved, tmp_path / "scratch", {SOUNDS_DIR_ENV: str(tmp_path / "sounds")}) == staged
+
+
+def test_staging_an_sfz_without_symbolic_links_mirrors_it_with_hard_links(tmp_path, monkeypatch):
+    def refuse_symlinks(self, target, target_is_directory=False):
+        raise OSError(1314, "A required privilege is not held by the client")
+
+    monkeypatch.setattr(Path, "symlink_to", refuse_symlinks)
+    library = tmp_path / "sounds/guitar/lib"
+    (library / "Programs").mkdir(parents=True)
+    (library / "Samples/deep").mkdir(parents=True)
+    (library / "Programs/main.sfz").write_text('#include "voice.sfz"\n')
+    (library / "Programs/voice.sfz").write_text("<region> sample=$sample_dir/a.wav\n")
+    (library / "Samples/deep/a.wav").write_bytes(b"samples")
+    sound = instrument_sounds.InstrumentSound(0, sampled="guitar/lib/Programs/main.sfz", samples_dir="guitar/lib/Samples")
+    environ = {SOUNDS_DIR_ENV: str(tmp_path / "sounds")}
+    staged = instrument_sounds.stage_sfz(instrument_sounds.resolve_sound_for(sound, environ=environ), tmp_path / "scratch", environ)
+    assert (staged.parent / "voice.sfz").read_text() == "<region> sample=$sample_dir/a.wav\n"
+    assert (staged.parent.parent / "Samples/deep/a.wav").read_bytes() == b"samples"
+
+
+def test_a_cross_volume_staging_copies_the_file_when_hard_links_fail(tmp_path, monkeypatch):
+    def refuse_links(source, destination):
+        raise OSError(18, "Invalid cross-device link")
+
+    monkeypatch.setattr(instrument_sounds.os, "link", refuse_links)
+    source = tmp_path / "a.wav"
+    source.write_bytes(b"samples")
+    instrument_sounds.mirror_path(source, tmp_path / "copy.wav")
+    assert (tmp_path / "copy.wav").read_bytes() == b"samples"

@@ -10,13 +10,14 @@ from __future__ import annotations
 import ctypes
 from collections import deque
 from dataclasses import dataclass
+from enum import Enum
 from typing import Protocol
 
 import numpy as np
 
+from zapada.audio.audio_output import SAMPLE_RATE
 from zapada.audio.sfizz_library import ALL_SOUND_OFF_CONTROLLER, FLOAT_POINTER, SUSTAIN_CONTROLLER
 
-SAMPLE_RATE = 48000
 BLOCK_FRAMES = 256
 DEFAULT_VELOCITY = 80
 PEDAL_DOWN = 127
@@ -99,6 +100,15 @@ def wrap_into_loop(position: float, loop: tuple[float, float] | None) -> float:
     return loop[0] + (position - loop[0]) % length if length > 0 else loop[0]
 
 
+class Command(Enum):
+    """What the interface can post to the audio thread (see `LivePianoEngine.commands`)."""
+
+    EVENTS = "events"
+    TRANSPOSE = "transpose"
+    LOOP = "loop"
+    GAIN = "gain"
+
+
 class LivePianoEngine:
     """Planificador y render: en cada bloque toca los eventos cuya posición cae dentro de lo que ese bloque va a sonar,
     cada uno en su muestra exacta, y renderiza el bloque con el sintetizador."""
@@ -129,30 +139,30 @@ class LivePianoEngine:
     # Órdenes desde la interfaz: se aplican en el hilo de audio al principio del bloque siguiente.
 
     def post_events(self, events: PianoEvents | None) -> None:
-        self.commands.append(("events", events))
+        self.commands.append((Command.EVENTS, events))
 
     def post_transpose(self, semitones: int) -> None:
-        self.commands.append(("transpose", int(semitones)))
+        self.commands.append((Command.TRANSPOSE, int(semitones)))
 
     def post_loop(self, loop: tuple[float, float] | None) -> None:
-        self.commands.append(("loop", loop))
+        self.commands.append((Command.LOOP, loop))
 
     def post_gain(self, gain: float) -> None:
-        self.commands.append(("gain", max(0.0, float(gain))))
+        self.commands.append((Command.GAIN, max(0.0, float(gain))))
 
     def _apply_commands(self) -> None:
         while self.commands:
             name, value = self.commands.popleft()
-            if name == "events":
+            if name is Command.EVENTS:
                 self._events = value
                 self._cut_sound(0)
                 self._cursor = None
-            elif name == "transpose" and value != self._transpose:
+            elif name is Command.TRANSPOSE and value != self._transpose:
                 self._release_notes(0)
                 self._transpose = value
-            elif name == "loop":
+            elif name is Command.LOOP:
                 self._loop = value if value is not None and value[1] > value[0] else None
-            elif name == "gain":
+            elif name is Command.GAIN:
                 self._target_gain = value
 
     # Hilo de audio.
@@ -239,7 +249,7 @@ class LivePianoEngine:
         values = events.values[begin:stop].tolist()
         velocities = events.velocities[begin:stop].tolist()
         for position, kind, value, velocity in zip(times, kinds, values, velocities, strict=True):
-            offset = min(max(int((position - block_start) * samples_per_second), 0), frames - 1)
+            offset = self._offset(position, block_start, samples_per_second, frames)
             if kind == EVENT_NOTE_ON:
                 self._note_on(offset, value, velocity)
             elif kind == EVENT_NOTE_OFF:

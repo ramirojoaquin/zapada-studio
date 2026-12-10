@@ -102,8 +102,21 @@ def build_render_command(midi: Path, output: Path) -> list[str]:
     return build_fluidsynth_command(fluidsynth, soundfont, midi, output)
 
 
+def is_sfizz_command(command: list[str]) -> bool:
+    """Whether the renderer is sfizz (`sfizz_render`, or `sfizz_render.exe` on Windows) and not FluidSynth."""
+    return Path(command[0]).stem == Path(SFIZZ_PROGRAM).stem
+
+
 def failure_code(command: list[str]) -> str:
-    return "sfizz-failed" if Path(command[0]).name == "sfizz_render" else "fluidsynth-failed"
+    return "sfizz-failed" if is_sfizz_command(command) else "fluidsynth-failed"
+
+
+def run_renderer(command: list[str], output: Path, **params: str | int | float) -> None:
+    """Runs a render command; raises CodedError (with `params` added) if it fails or writes nothing."""
+    completed = subprocess.run(command, capture_output=True, text=True, check=False)
+    if completed.returncode != 0 or not output.is_file():
+        raise CodedError(failure_code(command), tail_lines(completed.stdout + completed.stderr, 3),
+                         exit_code=completed.returncode, **params)
 
 
 def normalize_peak(wav: Path) -> None:
@@ -119,9 +132,5 @@ def normalize_peak(wav: Path) -> None:
 
 def render_midi_to_wav(midi: Path, output: Path) -> None:
     """Renderiza `midi` a `output` (WAV normalizado a -1 dBFS); lanza CodedError con el motivo si no se puede."""
-    command = build_render_command(midi, output)
-    completed = subprocess.run(command, capture_output=True, text=True, check=False)
-    if completed.returncode != 0 or not output.is_file():
-        raise CodedError(failure_code(command), tail_lines(completed.stdout + completed.stderr, 3),
-                         exit_code=completed.returncode)
+    run_renderer(build_render_command(midi, output), output)
     normalize_peak(output)

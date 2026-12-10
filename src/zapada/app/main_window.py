@@ -63,7 +63,7 @@ from zapada.app.work.work_view import WorkView
 from zapada.audio.audio_input import AudioInput, SoundDeviceBackend
 from zapada.errors import CodedError
 from zapada.lyrics.document import is_lyrics_edited
-from zapada.runtime import legacy_locations, locations, resource_budget
+from zapada.runtime import locations, resource_budget
 from zapada.structure.document import is_structure_edited
 from zapada.works import library, pipeline
 from zapada.works.media import UrlKind, classify_url, work_kind
@@ -948,7 +948,6 @@ def identify_application(application: QApplication) -> None:
 
 def run() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    legacy_locations.migrate_legacy_locations()
     application = QApplication(sys.argv)
     identify_application(application)
     application.aboutToQuit.connect(shutdown_process_pool)

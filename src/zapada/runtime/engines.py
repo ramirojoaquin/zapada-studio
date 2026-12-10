@@ -6,15 +6,19 @@ entorno de Python, `uv sync --extra engines`). Sin Qt ni torch: lo importan la a
 """
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import os
 import signal
 import subprocess
 import sys
+import threading
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
+from zapada.errors import SIGNAL_EXIT_OFFSET
 from zapada.progress import ProgressReporter
 from zapada.runtime import locations
 from zapada.transcription import notes_io
@@ -30,8 +34,7 @@ ENGINE_INTERPRETER_VARIABLE = "ZAPADA_ENGINE_PYTHON"
 EXIT_FAILURE = 1
 EXIT_NOT_EXECUTABLE = 126
 EXIT_NOT_FOUND = 127
-# Convención de los intérpretes de comandos: un proceso que murió por una señal sale con 128 más su número.
-SIGNAL_EXIT_OFFSET = 128
+TERMINATION_GRACE_SECONDS = 10.0
 
 TRANSKUN_SOURCES = {
     "audio": ("Transcripcion/audio.wav", "fetch"),
@@ -163,27 +166,56 @@ def omr_invocation(module: str, arguments: Sequence[str]) -> Invocation:
     return Invocation([str(ENGINES["omr"].interpreter()), "-m", f"omr_tools.{module}", *arguments], omr_environment())
 
 
-def run_invocation(invocation: Invocation) -> int:
-    """Corre la orden con la salida heredada y devuelve su código de salida. La cola de la app cancela un paso con
-    SIGTERM: se reenvía al motor y se espera a que termine, así no queda un proceso huérfano en la GPU. Un motor
-    que no se puede lanzar sale con 127 (no existe) o 126 (no se puede ejecutar), como un intérprete de comandos.
-    En Windows no hay SIGTERM entre procesos: la cancelación termina al CLI, y con él, a su hijo por el trabajo."""
+def terminate_process_tree(process: subprocess.Popen, *, force: bool = False) -> None:
+    """Ends the engine and every child it started (Audiveris, MuseScore, ffmpeg). On POSIX the engine leads its own
+    process group, so one signal reaches all of them; Windows has no groups to signal, so `taskkill /T` walks the tree."""
+    if process.poll() is not None:
+        return
+    if sys.platform == "win32":
+        subprocess.run(["taskkill", "/PID", str(process.pid), "/T", *(["/F"] if force else [])],
+                       capture_output=True, check=False)
+        return
     try:
-        process = subprocess.Popen(invocation.command, env=invocation.environment)
+        os.killpg(process.pid, signal.SIGKILL if force else signal.SIGTERM)
+    except ProcessLookupError:
+        return
+
+
+def run_invocation(invocation: Invocation) -> int:
+    """Runs the command with inherited output and returns its exit code. The app's queue cancels a step with SIGTERM:
+    it is forwarded to the engine and its whole process tree, and this waits for it to finish, so nothing is left
+    orphaned on the GPU. An engine that cannot be launched exits with 127 (missing) or 126 (not executable), like a
+    shell does. If the tree ignores the signal for TERMINATION_GRACE_SECONDS it is killed."""
+    try:
+        process = subprocess.Popen(invocation.command, env=invocation.environment, **_new_group_options())
     except FileNotFoundError as error:
         print(f"No se encontró {invocation.command[0]}: {error}", file=sys.stderr)
         return EXIT_NOT_FOUND
     except OSError as error:
         print(f"No se pudo ejecutar {invocation.command[0]}: {error}", file=sys.stderr)
         return EXIT_NOT_EXECUTABLE
+
+    def cancel(_number: int, _frame: object) -> None:
+        terminate_process_tree(process)
+        killer = threading.Timer(TERMINATION_GRACE_SECONDS, terminate_process_tree, (process,), {"force": True})
+        killer.daemon = True
+        killer.start()
+
     forwarded = [getattr(signal, name) for name in ("SIGTERM", "SIGINT", "SIGBREAK") if hasattr(signal, name)]
-    previous = {number: signal.signal(number, lambda _number, _frame: process.terminate()) for number in forwarded}
+    previous = {number: signal.signal(number, cancel) for number in forwarded}
     try:
         code = process.wait()
     finally:
         for number, handler in previous.items():
             signal.signal(number, handler)
     return SIGNAL_EXIT_OFFSET - code if code < 0 and sys.platform != "win32" else code
+
+
+def _new_group_options() -> dict[str, Any]:
+    """Popen options that make the engine the leader of its own process group."""
+    if sys.platform == "win32":
+        return {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
+    return {"start_new_session": True}
 
 
 def work_argument(arguments: Sequence[str], usage: str) -> Path | None:
@@ -278,15 +310,26 @@ def excerpt_invocation(audio: Path, start: str, seconds: str, output: Path) -> I
     return script_invocation("separation", SEPARATION_SCRIPT, ["excerpt", str(audio), start, seconds, str(output)])
 
 
+def parse_lyrics_arguments(arguments: Sequence[str]) -> argparse.Namespace | None:
+    """The arguments of the lyrics command, or None (after printing the usage) when they are not valid."""
+    parser = argparse.ArgumentParser(prog="lyrics", add_help=False, exit_on_error=False)
+    parser.add_argument("work_folder")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--provided", action="store_true")
+    mode.add_argument("--realign-verse", type=lambda text: int(text) if text.isdigit() else parser.error(text))
+    parser.add_argument("--replace-edited", action="store_true")
+    try:
+        return parser.parse_args(arguments)
+    except (argparse.ArgumentError, SystemExit):
+        print("Uso: lyrics <carpeta-obra> [--provided | --realign-verse <n>] [--replace-edited]", file=sys.stderr)
+        return None
+
+
 def run_lyrics(arguments: Sequence[str]) -> int:
-    """lyrics: la letra de la voz principal con WhisperX large-v3, en su entorno (CUDA 12) sin
-    modificarlo. Sin red: HF_HUB_OFFLINE usa solo modelos ya descargados en la caché; el modelo de alineación de cada
-    idioma se baja una vez de su origen oficial, verificado por sha256, a ZAPADA_ALIGN_MODELS (zapada.lyrics)."""
-    usage = "lyrics <carpeta-obra> [--provided | --realign-verse <n>] [--replace-edited]"
-    options = [argument for argument in arguments[1:] if argument != "--replace-edited"]
-    if not arguments or not 0 <= len(options) <= 2 or (len(options) == 1 and options[0] != "--provided") \
-            or (len(options) == 2 and (options[0] != "--realign-verse" or not options[1].isdigit())):
-        print(f"Uso: {usage}", file=sys.stderr)
+    """lyrics: the lead vocals' lyrics with WhisperX large-v3. No network: HF_HUB_OFFLINE uses only models already in
+    the cache; the alignment model of each language is downloaded once from its official origin, verified by sha256,
+    into ZAPADA_ALIGN_MODELS (zapada.lyrics)."""
+    if parse_lyrics_arguments(arguments) is None:
         return EXIT_FAILURE
     work_root = Path(arguments[0]).resolve()
     if not require_file(work_root / "Transcripcion" / "stems" / "lead_vocals.flac", "separate-vocals"):

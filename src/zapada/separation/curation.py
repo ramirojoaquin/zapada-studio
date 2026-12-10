@@ -6,7 +6,6 @@ sección de curación de otros).
 """
 from __future__ import annotations
 
-import json
 import math
 import re
 from dataclasses import dataclass, field
@@ -14,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
+from zapada.runtime.atomic_files import write_json_atomically
 from zapada.separation.stems import SILENCE_DBFS
 
 HOP_SECONDS = 0.1
@@ -632,9 +632,5 @@ CURATION_FILE_NAME = "curation.json"
 
 def write_curation_manifest(path: Path, payload: dict) -> None:
     """Escribe curation.json a un temporal y lo renombra: su presencia dice que la etapa separate-others terminó."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps({"version": CURATION_VERSION, **payload}, indent=2, ensure_ascii=False, default=float)
-                         + "\n", encoding="utf-8")
-    temporary.replace(path)
+    write_json_atomically(path, {"version": CURATION_VERSION, **payload}, default=float)
 
