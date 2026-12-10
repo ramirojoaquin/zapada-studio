@@ -31,7 +31,7 @@ SPAN_TOLERANCE_SECONDS = 0.1  # notas que arrancan apenas antes del primer comp�
 class TempoMap:
     source: str
     beats: list[float]  # segundos; incluye el final del último compás
-    measures: list[tuple[int, int]]  # (pulso de inicio, pulsos del compás), como espera build_score
+    measures: list[tuple[int, int]]  # (pulso de inicio, pulsos del compás), as full_score expects
     numbers: list[int]
     span: tuple[float, float] | None  # tramo cubierto; las notas de afuera quedan fuera del borrador
     details: dict = field(default_factory=dict)
