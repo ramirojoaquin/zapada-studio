@@ -124,7 +124,7 @@ OTHERS_PLAN = (PlannedStep("download-model", 2, OTHERS_GROUP), PlannedStep("chec
                PlannedStep("separate-others", 20, OTHERS_GROUP), PlannedStep("write-curation", 1, OTHERS_GROUP))
 OTHERS_STEM = "other"
 MEGA_DIR = Path(os.environ.get("ZAPADA_MEGA_MODELS", str(MODEL_DIR)))
-# Cabezas que se piden a las pistas de desarrollo (fuentes extra, solo para reproducir curated.json de Tango).
+# Cabezas que se piden a las pistas de desarrollo (fuentes extra, solo para reproducir curated.json de una obra de tango).
 DEV_SOURCE_HEADS = ("accordion", "bowed_strings", "double-bass", "keys", "organ", "piano", "strings", "violin")
 HEADS_DIR_NAME = "heads"
 FOLDED_DIR_NAME = "folded"
@@ -619,7 +619,7 @@ def main() -> int:
         commands.add_parser(source).add_argument("stems_dir", type=Path)
     others = commands.add_parser("others")
     others.add_argument("stems_dir", type=Path)
-    # Solo desarrollo: fuentes extra (STEM=ARCHIVO) para reproducir curated.json de Tango; la app no las pasa.
+    # Solo desarrollo: fuentes extra (STEM=ARCHIVO) para reproducir curated.json de una obra de tango; la app no las pasa.
     others.add_argument("--extra-source", action="append", default=[], help=argparse.SUPPRESS)
     excerpt = commands.add_parser("excerpt")
     excerpt.add_argument("audio", type=Path)

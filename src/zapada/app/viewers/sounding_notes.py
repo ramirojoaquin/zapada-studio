@@ -3,7 +3,7 @@ soltaron pero sigue sosteniendo el pedal derecho.
 
 Ninguna nota se pierde por corta: una nota dura en el pentagrama al menos su figura mínima, una semicorchea al tempo de
 la obra (la misma figura mínima que la partitura armada desde la transcripción). Así una transcripción de piano en
-staccato (BAND: notas de 30 a 50 ms) se ve igual que en el teclado, que las enciende todas."""
+staccato (una obra de banda: notas de 30 a 50 ms) se ve igual que en el teclado, que las enciende todas."""
 from __future__ import annotations
 
 from bisect import bisect_right

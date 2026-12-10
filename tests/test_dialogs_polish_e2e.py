@@ -145,7 +145,7 @@ def test_a_click_on_a_results_row_marks_it(qtbot, import_window, fake_site):
 
 def test_the_import_queue_shows_the_progress_of_the_running_import(qtbot, import_window, fake_site):
     def steps(dialog):
-        dialog.source_edit.setText("https://soundcloud.com/forss/sets/soulhack")
+        dialog.source_edit.setText("https://soundcloud.com/artista-ejemplo/sets/album-ejemplo")
         click(dialog.search_panel.list_button)
         qtbot.waitUntil(lambda: dialog.search_panel.results.count() == 5, timeout=5000)
         check_result(dialog, 0)

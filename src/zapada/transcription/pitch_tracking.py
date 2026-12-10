@@ -16,7 +16,8 @@ RANGE_MARGIN_SEMITONES = 0.5
 # Confianza desde la que un cuadro tiene voz: la calibración de SwiftF0.
 VOICED_CONFIDENCE = 0.5
 # Confianza desde la que un cuadro entra en una nota al segmentar. SwiftF0 la calibra en 0,5 (VOICED_CONFIDENCE), pero
-# en una pista separada y suave la altura sale bien con confianza de 0,3 a 0,6 (el violonchelo de una obra de rock a -38 dBFS) y la segmentación la descarta: ver docs/app.md, "Cobertura de las notas".
+# en una pista separada y suave la altura sale bien con confianza de 0,3 a 0,6 (el violonchelo de una obra de
+# rock a -38 dBFS) y la segmentación la descarta: ver docs/app.md, "Cobertura de las notas".
 NOTE_VOICING_THRESHOLD = 0.3
 # La intensidad de una nota sale de su cuadro más fuerte comparado con el más fuerte de la pista: 40 dB por debajo
 # (o más) es la intensidad mínima, como en la escala habitual de velocity MIDI.

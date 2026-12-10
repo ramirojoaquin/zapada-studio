@@ -1,4 +1,4 @@
-"""Sensibilidad y motor elegidos por pista (ronda 6): los candidatos de cada motor con su puntaje de presencia y la
+"""Sensibilidad y motor elegidos por pista: los candidatos de cada motor con su puntaje de presencia y la
 reescritura de las notas activas desde ellos (docs/formats.md, "Candidatos por motor").
 
 El umbral de presencia (zapada.transcription.note_presence) puntúa cada nota en vez de descartarla; acá se guarda todo lo que dio el
@@ -212,7 +212,7 @@ def chosen_fields(candidates: NoteCandidates, choice: NoteChoice, sensitivity: i
 
 
 def has_candidates(entry: dict | None) -> bool:
-    """Si una entrada de tracks.json se puede ajustar (tiene candidatos); las de antes de la ronda 6, no."""
+    """Si una entrada de tracks.json se puede ajustar (tiene candidatos); las de antes de la sensibilidad y el motor por pista, no."""
     return isinstance(entry, dict) and isinstance(entry.get("candidates"), dict) and bool(entry["candidates"])
 
 

@@ -19,7 +19,7 @@ def read_info(name: str) -> dict:
 
 
 @pytest.mark.parametrize(("name", "artist", "title"), [
-    ("info-soundcloud.json", "Forss", "Flickermood"),
+    ("info-soundcloud.json", "Artista de ejemplo", "Obra de ejemplo"),
     ("info-bandcamp.json", "Ejemplo Cuarteto", "Largo"),
     ("info-youtube.json", "", "J.S. Bach - Prelude in C Major"),
 ], ids=["soundcloud", "bandcamp", "youtube"])
@@ -39,7 +39,7 @@ def test_a_video_site_without_artist_does_not_take_the_channel_as_the_artist():
 def test_the_name_typed_by_the_user_wins_over_the_site_title():
     identity = fetch.identity_from_metadata("https://example.com/x", read_info("info-soundcloud.json"), "Mi nombre")
     assert identity["title"] == "Mi nombre"
-    assert identity["artist"] == "Forss"
+    assert identity["artist"] == "Artista de ejemplo"
 
 
 def test_the_artists_list_is_used_when_there_is_no_single_artist():

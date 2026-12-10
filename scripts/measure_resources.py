@@ -5,7 +5,7 @@ Uso: scripts/measure_resources.py --label detect-mode --device auto|cpu --output
 Todo lo que sigue a `--` son los argumentos de zapada-studio. Un paso en GPU toma el candado compartido de la máquina
 (filelock sobre el archivo de `--lock` o de ZAPADA_GPU_LOCK, que es un flock y convive con el comando flock) mientras corre y lo suelta al terminar. El pico de VRAM es el
 del proceso y los que lanzó (nvidia-smi por pid, cada 0,2 s), sin lo que hagan los demás procesos de la placa (medir la
-placa entera menos la base contaminaba la cifra con el escritorio y otras sesiones); la RAM es la residente más alta de la suma del
+placa entera menos la base contaminaba la cifra con el escritorio y otros programas); la RAM es la residente más alta de la suma del
 proceso y sus hijos (psutil, cada 0,2 s). Escribe una línea JSON por medición.
 """
 from __future__ import annotations
