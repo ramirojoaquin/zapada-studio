@@ -49,6 +49,9 @@ OMR_WORK = "omr_work"
 OBSERVED_COSTS = "observed_costs"
 BIN = "bin"
 LIB = "lib"
+ENGINES = "engines"
+VENDOR = "vendor"
+OMR_STATE = "omr_state"
 
 
 @dataclass(frozen=True)
@@ -93,6 +96,12 @@ LOCATIONS: tuple[Location, ...] = (
     Location(OBSERVED_COSTS, "ZAPADA_OBSERVED_COSTS", lambda resolve: resolve(CACHE) / "observed-costs.json"),
     Location(BIN, "ZAPADA_BIN_DIR", lambda resolve: resolve(DATA) / "bin"),
     Location(LIB, "ZAPADA_LIB_DIR", lambda resolve: resolve(DATA) / "lib"),
+    # The AI engine (PyTorch and the engines' packages) that an installed app downloads on its first start.
+    Location(ENGINES, "ZAPADA_ENGINES_DIR", lambda resolve: resolve(DATA) / "engines"),
+    # Third-party programs installed with one click: Audiveris, its tessdata and MuseScore.
+    Location(VENDOR, "ZAPADA_VENDOR_DIR", lambda resolve: resolve(DATA) / "vendor"),
+    # What Audiveris, the JVM, Qt and MuseScore write while the score engine runs (outside the read-only install).
+    Location(OMR_STATE, "ZAPADA_OMR_STATE_DIR", lambda resolve: resolve(CACHE) / "omr-state"),
 )
 LOCATIONS_BY_KEY = {location.key: location for location in LOCATIONS}
 
@@ -264,3 +273,15 @@ def bin_dir(environ: Mapping[str, str] | None = None) -> Path:
 
 def lib_dir(environ: Mapping[str, str] | None = None) -> Path:
     return resolve(LIB, environ)
+
+
+def engines_dir(environ: Mapping[str, str] | None = None) -> Path:
+    return resolve(ENGINES, environ)
+
+
+def vendor_dir(environ: Mapping[str, str] | None = None) -> Path:
+    return resolve(VENDOR, environ)
+
+
+def omr_state_dir(environ: Mapping[str, str] | None = None) -> Path:
+    return resolve(OMR_STATE, environ)

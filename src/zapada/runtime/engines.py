@@ -20,7 +20,7 @@ from typing import Any
 
 from zapada.errors import SIGNAL_EXIT_OFFSET
 from zapada.progress import ProgressReporter
-from zapada.runtime import locations
+from zapada.runtime import addons, engine_environment, locations
 from zapada.transcription import notes_io
 
 # El CLI (`zapada-studio`) se lanza con el mismo Python que la app: no depende de que el script esté en el PATH.
@@ -106,11 +106,11 @@ def prepend_path(first: Path, *others: Path, environ: Mapping[str, str] | None =
 
 
 def model_environment(environ: Mapping[str, str] | None = None) -> dict[str, str]:
-    """El entorno de los motores de IA: el paquete zapada en PYTHONPATH, sin avisos, y las cachés de modelos
-    compartidas: cada ubicación de zapada.runtime.locations va en su variable ZAPADA_* (más HF_HOME y TORCH_HOME), así los motores
-    leen la misma configuración que la app."""
+    """The environment of the AI engines: the zapada package first on PYTHONPATH and the downloaded AI engine (an
+    installed app) last, no warnings, and the shared model caches: each location of zapada.runtime.locations goes in
+    its ZAPADA_* variable (plus HF_HOME and TORCH_HOME), so the engines read the same configuration as the app."""
     base = dict(os.environ if environ is None else environ)
-    base["PYTHONPATH"] = prepend_path(SOURCE_DIR, environ=base)
+    base["PYTHONPATH"] = engine_environment.append_engine_path(prepend_path(SOURCE_DIR, environ=base), base)
     base["PYTHONWARNINGS"] = "ignore"
     base.update(locations.environment_for_engines(base))
     return base
@@ -124,10 +124,11 @@ def script_invocation(engine_name: str, script: str, arguments: Sequence[str],
                       model_environment() if environment is None else environment)
 
 
-def prepare_omr_state() -> Path:
-    """Crea la carpeta de estado del motor OMR, donde quedan todo lo que escriben Audiveris, la JVM, Qt y MuseScore, y
-    le da a Qt un user-dirs.dirs que apunta adentro (si no crea ~/Documents)."""
-    state = ENGINES["omr"].directory / "state"
+def prepare_omr_state(environ: Mapping[str, str] | None = None) -> Path:
+    """Creates the state folder of the score engine (the `omr_state` location, outside the read-only install), where
+    everything Audiveris, the JVM, Qt and MuseScore write ends up, and gives Qt a user-dirs.dirs that points inside it
+    (otherwise it creates ~/Documents)."""
+    state = locations.omr_state_dir(environ)
     for name in OMR_STATE_FOLDERS:
         (state / name).mkdir(parents=True, exist_ok=True)
     documents = state / "documents"
@@ -138,22 +139,23 @@ def prepare_omr_state() -> Path:
 
 
 def omr_environment(environ: Mapping[str, str] | None = None) -> dict[str, str]:
-    """El entorno común de import-score, score y set-tempo: Audiveris, la JVM, Qt y MuseScore escriben dentro del motor.
-    Audiveris pide el motor legacy de Tesseract: el eng.traineddata completo va en vendor/tessdata
-    (`zapada-studio install-tessdata`); si falta se usa el del sistema, que solo trae LSTM y lo deja sin leer texto."""
+    """The common environment of import-score, score and set-tempo: Audiveris, the JVM, Qt and MuseScore write into
+    the `omr_state` location. Audiveris asks for Tesseract's legacy engine: the full eng.traineddata goes in the vendor
+    location (`zapada-studio install-addon audiveris` or `install-tessdata`); without it the system one is used, which
+    only brings LSTM and leaves Audiveris unable to read text."""
     directory = ENGINES["omr"].directory
-    state = prepare_omr_state()
     base = dict(os.environ if environ is None else environ)
-    # Las ubicaciones se resuelven antes de cambiar XDG_*: el motor no ve el config.toml de la app, solo estas variables.
+    state = prepare_omr_state(base)
+    # Locations are resolved before XDG_* changes: the engine does not see the app's config.toml, only these variables.
     base.update(locations.environment_for_engines(base))
-    base["PYTHONPATH"] = prepend_path(directory, SOURCE_DIR, environ=base)
+    base["PYTHONPATH"] = engine_environment.append_engine_path(prepend_path(directory, SOURCE_DIR, environ=base), base)
     base["XDG_CONFIG_HOME"] = str(state / "config")
     base["XDG_DATA_HOME"] = str(state / "data")
     base["XDG_CACHE_HOME"] = str(state / "cache")
     base["JAVA_TOOL_OPTIONS"] = (f"-Djava.util.prefs.userRoot={state / 'prefs'} "
                                  f"-Dorg.bytedeco.javacpp.cachedir={state / 'javacpp'}")
-    vendored_tessdata = directory / "vendor" / "tessdata"
-    if (vendored_tessdata / "eng.traineddata").is_file():
+    vendored_tessdata = addons.find_tessdata(base)
+    if vendored_tessdata is not None:
         base.setdefault("TESSDATA_PREFIX", str(vendored_tessdata))
     elif SYSTEM_TESSDATA.is_dir():
         base.setdefault("TESSDATA_PREFIX", str(SYSTEM_TESSDATA))

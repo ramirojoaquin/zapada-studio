@@ -39,7 +39,7 @@ from zapada.errors import CodedError, run_cli
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
-from zapada.runtime import engines
+from zapada.runtime import engine_environment, engines
 from zapada.separation import stems
 from zapada.separation.curated_tracks import read_curated_tracks
 from zapada.transcription import drum_hits, section_split
@@ -168,7 +168,7 @@ def run_note_engine(request: EngineRequest, reporter: ProgressReporter) -> dict:
     if not Path(command[0]).is_file():
         raise CodedError("command-not-run", command[0], tool=f"engines/{directory.name}")
     environment = {**os.environ, "PYTHONWARNINGS": "ignore",
-                   "PYTHONPATH": engines.prepend_path(engines.SOURCE_DIR)}
+                   "PYTHONPATH": engine_environment.append_engine_path(engines.prepend_path(engines.SOURCE_DIR))}
     current_step, has_failed = "load-model", False
     last_lines: deque[str] = deque(maxlen=ENGINE_DETAIL_LINES)
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,

@@ -20,18 +20,12 @@ from pathlib import Path
 
 from zapada.errors import CodedError, run_cli
 from zapada.project import read_description
-from zapada.runtime import engines, locations
-from zapada.runtime.model_downloads import ModelFile, download_model_file, file_sha256
+from zapada.runtime import addons, engines, locations
+from zapada.runtime.model_downloads import ModelFile, download_model_file
 from zapada.runtime.translation_languages import TRANSLATION_TARGETS
 
 DOWNLOAD_CONNECTIONS = 16
 PROGRESS_STEP_PERCENT = 10
-
-TESSDATA_COMMIT = "ced78752cc61322fb554c280d13360b35b8684e4"
-TESSDATA_FILE = ModelFile(
-    name="eng.traineddata", sha256="daa0c97d651c19fba3b25e81317cd697e9908c8208090c94c3905381c23fc047", size=23466654,
-    urls=(f"https://raw.githubusercontent.com/tesseract-ocr/tessdata/{TESSDATA_COMMIT}/eng.traineddata",))
-TESSDATA_CONNECTIONS = 4
 
 SALAMANDER_FILE = ModelFile(
     name="SalamanderGrandPianoV3_48khz24bit.tar.bz2",
@@ -109,19 +103,6 @@ def file_digest(path: Path, algorithm: str) -> str:
 
 def executable_name(name: str) -> str:
     return f"{name}.exe" if sys.platform == "win32" else name
-
-
-def install_tessdata(target_directory: Path | None = None) -> Path:
-    """eng.traineddata de tesseract-ocr/tessdata (Apache 2.0) en engines/omr/vendor/tessdata. Es el modelo completo, con
-    el motor legacy: el paquete del sistema solo trae LSTM y Audiveris pide el legacy. Idempotente."""
-    directory = target_directory or engines.ENGINES["omr"].directory / "vendor" / "tessdata"
-    target = directory / TESSDATA_FILE.name
-    if target.is_file() and file_sha256(target) == TESSDATA_FILE.sha256:
-        say(f"tessdata ya instalado: {target}")
-        return target
-    download(TESSDATA_FILE, directory, TESSDATA_CONNECTIONS)
-    say(f"tessdata instalado: {target}")
-    return target
 
 
 def strip_first_component(members: Sequence[tarfile.TarInfo]) -> list[tarfile.TarInfo]:
@@ -302,7 +283,9 @@ def run_install_piano_sound(arguments: Sequence[str]) -> int:
 
 
 def install_tessdata_command() -> int:
-    install_tessdata()
+    """install-tessdata: the full eng.traineddata in the vendor location (install-addon audiveris also brings it)."""
+    target = addons.install_tessdata(on_bytes=progress_printer(addons.TESSDATA_FILE.name))
+    say(f"tessdata: {target}")
     return 0
 
 

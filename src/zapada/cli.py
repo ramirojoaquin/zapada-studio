@@ -14,7 +14,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import partial
 
-from zapada.runtime import engines, installers
+from zapada.runtime import addons, engines, installers
 
 DESCRIPTION = "zapada-studio: sacar temas de oído desde videos, audios, MIDI y partituras"
 # Todo motor de PyTorch en la GPU reserva memoria en segmentos expandibles: menos fragmentación y menos fallos por falta
@@ -133,6 +133,9 @@ COMMANDS: dict[str, Command] = {
                                 installers.run_install_tessdata),
     "install-desktop": Command("install-desktop", "Instala el lanzador en el menú de aplicaciones (solo Linux)",
                                installers.run_install_desktop),
+    "install-addon": Command("install-addon <audiveris|musescore>",
+                             "Installs Audiveris (with its tessdata) or MuseScore 4 in the data folder",
+                             addons.run_install_addon),
     "update-translations": Command("update-translations", "Extrae los textos de la interfaz y compila el .qm (desarrollo)",
                                    installers.run_update_translations),
 }

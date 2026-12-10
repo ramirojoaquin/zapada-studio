@@ -1,6 +1,7 @@
 """The engine table and what the run.sh scripts used to do: interpreters, environments, validations, exit codes and signals."""
 from __future__ import annotations
 
+import hashlib
 import os
 import signal
 import sys
@@ -54,10 +55,10 @@ def test_the_models_environment_puts_zapada_on_the_pythonpath_without_overriding
     assert environment["TORCH_HOME"].endswith("torch")
 
 
-def test_the_omr_environment_carries_everything_inside_the_engine(tmp_path, monkeypatch):
+def test_the_omr_environment_writes_everything_in_the_omr_state_location(tmp_path, monkeypatch):
     monkeypatch.setattr(engines, "ENGINES", {**engines.ENGINES, "omr": engines.Engine(tmp_path, ())})
-    environment = engines.omr_environment({})
-    state = tmp_path / "state"
+    state = tmp_path / "omr-state"
+    environment = engines.omr_environment({"ZAPADA_OMR_STATE_DIR": str(state)})
     assert environment["XDG_CONFIG_HOME"] == str(state / "config")
     assert environment["XDG_DATA_HOME"] == str(state / "data")
     assert environment["XDG_CACHE_HOME"] == str(state / "cache")
@@ -69,14 +70,52 @@ def test_the_omr_environment_carries_everything_inside_the_engine(tmp_path, monk
 
 def test_the_omr_uses_the_installed_tessdata_and_otherwise_the_system_one(tmp_path, monkeypatch):
     monkeypatch.setattr(engines, "ENGINES", {**engines.ENGINES, "omr": engines.Engine(tmp_path, ())})
-    monkeypatch.setattr(engines, "SYSTEM_TESSDATA", tmp_path / "sistema")
-    assert "TESSDATA_PREFIX" not in engines.omr_environment({})
-    (tmp_path / "sistema").mkdir()
-    assert engines.omr_environment({})["TESSDATA_PREFIX"] == str(tmp_path / "sistema")
+    monkeypatch.setattr(engines, "SYSTEM_TESSDATA", tmp_path / "system")
+    monkeypatch.setattr(engines.addons, "DEVELOPMENT_VENDOR_DIR", tmp_path / "checkout-vendor")
+    environ = {"ZAPADA_VENDOR_DIR": str(tmp_path / "vendor")}
+    assert "TESSDATA_PREFIX" not in engines.omr_environment(environ)
+    (tmp_path / "system").mkdir()
+    assert engines.omr_environment(environ)["TESSDATA_PREFIX"] == str(tmp_path / "system")
     (tmp_path / "vendor" / "tessdata").mkdir(parents=True)
     (tmp_path / "vendor" / "tessdata" / "eng.traineddata").write_bytes(b"x")
-    assert engines.omr_environment({})["TESSDATA_PREFIX"] == str(tmp_path / "vendor" / "tessdata")
-    assert engines.omr_environment({"TESSDATA_PREFIX": "/mio"})["TESSDATA_PREFIX"] == "/mio"
+    assert engines.omr_environment(environ)["TESSDATA_PREFIX"] == str(tmp_path / "vendor" / "tessdata")
+    assert engines.omr_environment({**environ, "TESSDATA_PREFIX": "/mine"})["TESSDATA_PREFIX"] == "/mine"
+
+
+def test_the_score_engine_runs_with_the_code_folder_read_only(tmp_path, monkeypatch):
+    """An installed app lives in a read-only folder (a mounted AppImage, a signed .app, Program Files): preparing the
+    score engine and installing tessdata write only in the data and cache locations."""
+    code = tmp_path / "install" / "engines" / "omr"
+    code.mkdir(parents=True)
+    monkeypatch.setattr(engines, "ENGINES", {**engines.ENGINES, "omr": engines.Engine(code, ())})
+    monkeypatch.setattr(engines.addons, "DEVELOPMENT_VENDOR_DIR", code / "vendor")
+    content = b"full model"
+    monkeypatch.setattr(engines.addons, "TESSDATA_FILE", engines.addons.ModelFile(
+        "eng.traineddata", hashlib.sha256(content).hexdigest(), len(content), ("https://example.invalid/x",)))
+
+    def fake_download(model_file, directory, on_bytes, connections):
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / model_file.name).write_bytes(content)
+        return directory / model_file.name
+
+    monkeypatch.setattr(engines.addons, "download_model_file", fake_download)
+    environ = {"ZAPADA_OMR_STATE_DIR": str(tmp_path / "cache" / "omr-state"),
+               "ZAPADA_VENDOR_DIR": str(tmp_path / "data" / "vendor")}
+    for key, value in environ.items():
+        monkeypatch.setenv(key, value)
+    (tmp_path / "install").chmod(0o555)
+    code.chmod(0o555)
+    try:
+        engines.prepare_omr_state()
+        tessdata = engines.addons.install_tessdata()
+        environment = engines.omr_environment()
+    finally:
+        code.chmod(0o755)
+        (tmp_path / "install").chmod(0o755)
+    assert tessdata == tmp_path / "data" / "vendor" / "tessdata" / "eng.traineddata"
+    assert environment["TESSDATA_PREFIX"] == str(tessdata.parent)
+    assert environment["XDG_CONFIG_HOME"] == str(tmp_path / "cache" / "omr-state" / "config")
+    assert not any(code.iterdir())
 
 
 def test_an_engine_invocation_uses_its_interpreter_its_script_and_its_arguments():

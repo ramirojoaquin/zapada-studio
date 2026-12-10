@@ -1,7 +1,6 @@
 """Los instaladores que reemplazan a los scripts de shell: descargas verificadas, piano, lanzador y traducciones."""
 from __future__ import annotations
 
-import hashlib
 import io
 import sys
 import tarfile
@@ -13,7 +12,6 @@ import pytest
 from zapada.errors import CodedError
 from zapada.project import PROJECT_ROOT, read_description
 from zapada.runtime import installers, locations
-from zapada.runtime.model_downloads import ModelFile
 
 
 def make_tar(path: Path, mode: str, files: dict[str, bytes]) -> None:
@@ -48,25 +46,6 @@ def test_piano_extraction_replaces_a_folder_left_by_an_interrupted_install(tmp_p
     installers.extract_piano(archive, destination)
     assert (destination / "piano.sfz").read_bytes() == b"new"
     assert not (destination / "old.sfz").exists()
-
-
-def test_tessdata_se_baja_una_vez_y_despues_queda_idempotente(tmp_path, monkeypatch):
-    content = b"modelo completo"
-    model_file = ModelFile("eng.traineddata", hashlib.sha256(content).hexdigest(), len(content), ("https://ejemplo/x",))
-    monkeypatch.setattr(installers, "TESSDATA_FILE", model_file)
-    downloads = []
-
-    def fake_download(requested, directory, connections=0):
-        downloads.append(requested.name)
-        (directory / requested.name).write_bytes(content)
-        return directory / requested.name
-
-    monkeypatch.setattr(installers, "download", fake_download)
-    target = tmp_path / "tessdata"
-    target.mkdir()
-    assert installers.install_tessdata(target) == target / "eng.traineddata"
-    assert installers.install_tessdata(target) == target / "eng.traineddata"
-    assert downloads == ["eng.traineddata"]
 
 
 def test_el_piano_con_otro_sha1_se_rechaza(tmp_path, monkeypatch):
@@ -159,7 +138,7 @@ def test_el_avance_de_una_descarga_se_imprime_cada_10_por_ciento(capsys):
 def test_los_comandos_del_cli_llaman_a_cada_instalador(monkeypatch):
     calls = []
     monkeypatch.setattr(installers, "install_piano_sound", lambda: calls.append("piano") or 0)
-    monkeypatch.setattr(installers, "install_tessdata", lambda: calls.append("tessdata"))
+    monkeypatch.setattr(installers.addons, "install_tessdata", lambda on_bytes: calls.append("tessdata"))
     monkeypatch.setattr(installers, "install_desktop", lambda: calls.append("desktop") or 0)
     monkeypatch.setattr(installers, "update_translations", lambda: calls.append("translations") or 0)
     assert [installers.run_install_piano_sound([]), installers.run_install_tessdata([]),
