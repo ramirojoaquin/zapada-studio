@@ -1,7 +1,7 @@
-"""score: notes.json (segundos, sin cuantizar) a un borrador MusicXML y PDF.
+"""score: notes.json (seconds, unquantized) to a MusicXML and PDF draft.
 
-El avance sale por el protocolo de zapada.progress, un paso por etapa. El mapa de tempo (alineación o Beat
-This) y el grabado con MuseScore no informan avance interno: sus pasos son indeterminados.
+Progress goes out through the zapada.progress protocol, one step per stage. The tempo map (alignment or Beat
+This) and the MuseScore engraving report no internal progress: their steps are indeterminate.
 """
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from pathlib import Path
 
 from music21 import key
 
-from omr_tools.align import ONSET_GROUP_SECONDS, align_performance, group_onsets
+from omr_tools.align import ONSET_GROUP_SECONDS, AlignmentRejected, align_performance, group_onsets
 from omr_tools.beats import load_or_track_beats
 from omr_tools.build_score import detect_key
 from omr_tools.engrave import engrave_pdf
@@ -48,19 +48,19 @@ from zapada.score.score_parts import (
 )
 from zapada.transcription.hands import split_hands
 from zapada.transcription.notes_io import apply_saved_hands
-from zapada.works.work import WorkPaths
+from zapada.works.work import WORK_FILE_NAME, WorkPaths
 
 SOURCE_ORDER = ("piano-stem", "audio", "midi")
 PARTS_VERSION = 1
 PLAN = (PlannedStep("read-notes", 1), PlannedStep("tempo-map", 10), PlannedStep("quantize", 1),
         PlannedStep("build-score", 3), PlannedStep("write-musicxml", 1), PlannedStep("engrave", 6))
-MIN_MATCHED_RATIO = 0.3  # con menos eventos de partitura anclados, la alineación no es confiable
+MIN_MATCHED_RATIO = 0.3  # with fewer anchored score events, the alignment is not reliable
 SOURCE_DESCRIPTIONS = {
-    SOURCE_ALIGNMENT: "alineación con la partitura (score/omr.musicxml)",
-    SOURCE_ALIGNMENT_DOWNBEATS: "alineación con la partitura (score/omr.musicxml) corregida con tiempos fuertes marcados",
-    SOURCE_DOWNBEATS: "tiempos fuertes marcados en la app, pulsos de Beat This",
-    SOURCE_BEAT_TRACKER: "pulsos y tiempos fuertes de Beat This",
-    SOURCE_FIXED: "tempo fijo estimado de las notas (sin seguir el rubato)",
+    SOURCE_ALIGNMENT: "alignment with the score (score/omr.musicxml)",
+    SOURCE_ALIGNMENT_DOWNBEATS: "alignment with the score (score/omr.musicxml) corrected with marked downbeats",
+    SOURCE_DOWNBEATS: "downbeats marked in the app, Beat This beats",
+    SOURCE_BEAT_TRACKER: "Beat This beats and downbeats",
+    SOURCE_FIXED: "fixed tempo estimated from the notes (not following rubato)",
 }
 
 
@@ -73,7 +73,7 @@ def find_source(transcription_dir: Path, requested: str | None) -> str:
 
 
 def tracked_beats(transcription_dir: Path, source: str, notes: list[dict]) -> tuple[list[float], list[float], bool]:
-    """Pulsos y tiempos fuertes de Beat This (o de la caché); si no hay audio ni caché, un tempo fijo."""
+    """Beat This beats and downbeats (or from the cache); with no audio or cache, a fixed tempo."""
     audio_path = transcription_dir / "audio.wav"
     beats_cache = transcription_dir / "score" / f"{source}.beats.json"
     if audio_path.is_file():
@@ -87,25 +87,25 @@ def tracked_beats(transcription_dir: Path, source: str, notes: list[dict]) -> tu
 
 
 def align_with_reference(reference_path: Path, notes: list[dict], taps: list[float]) -> TempoMap | None:
-    """Mapa de tempo desde la partitura del OMR, o None (con aviso) si la alineación no es confiable."""
+    """Tempo map from the OMR score, or None (with a warning) if the alignment is not reliable."""
     try:
         reference = load_reference(reference_path)
         performance_events = group_onsets([(note["start"], note["pitch"]) for note in notes], ONSET_GROUP_SECONDS)
         alignment = align_performance(reference.events, performance_events, reference.measure_boundaries())
-    except (CodedError, ValueError) as error:
-        print(f"Aviso: no se pudo alinear con {reference_path.name} ({error}); se usa otra fuente de tempo",
+    except (CodedError, AlignmentRejected) as error:
+        print(f"Warning: could not align with {reference_path.name} ({error}); using another tempo source",
               file=sys.stderr)
         return None
     ratio = alignment.matched_events / alignment.score_events
     if ratio < MIN_MATCHED_RATIO:
-        print(f"Aviso: la alineación con {reference_path.name} ancló solo {ratio:.0%} de la partitura; "
-              "se usa otra fuente de tempo", file=sys.stderr)
+        print(f"Warning: the alignment with {reference_path.name} anchored only {ratio:.0%} of the score; "
+              "using another tempo source", file=sys.stderr)
         return None
     return tempo_map_from_alignment(reference, alignment, taps)
 
 
 def build_tempo_map(transcription_dir: Path, source: str, notes: list[dict]) -> TempoMap:
-    """Prioridad: alineación con la partitura del OMR, tiempos fuertes marcados, seguimiento de pulsos."""
+    """Priority: alignment with the OMR score, marked downbeats, beat tracking."""
     taps = read_downbeats(transcription_dir / "markers.json")
     reference_path = transcription_dir / "score" / "omr.musicxml"
     if reference_path.is_file():
@@ -116,18 +116,18 @@ def build_tempo_map(transcription_dir: Path, source: str, notes: list[dict]) -> 
     if len(taps) >= 2:
         return tempo_map_from_downbeats(taps, beats, downbeats if is_tracked else [])
     if not is_tracked:
-        print("Aviso: no hay audio.wav, se usa un tempo fijo estimado de las notas (sin seguir el rubato)", file=sys.stderr)
+        print("Warning: there is no audio.wav, using a fixed tempo estimated from the notes (not following rubato)", file=sys.stderr)
     return tempo_map_from_beat_tracker(notes, beats, downbeats, SOURCE_BEAT_TRACKER if is_tracked else SOURCE_FIXED)
 
 
 def assign_hands(notes_path: Path, notes: list[dict]) -> list[dict]:
-    """Notas con su mano: las correcciones guardadas en la app (`<fuente>.hands.json`) mandan y el resto se reparte."""
+    """Notes with their hand: corrections saved in the app (`<source>.hands.json`) win and the rest is split."""
     corrected = apply_saved_hands(notes_path, notes)
     return [dict(note, hand=hand) for note, hand in zip(corrected, split_hands(corrected), strict=True)]
 
 
 def load_part_notes(transcription_dir: Path, part: ScorePart, lyrics: dict | None) -> list[dict]:
-    """Las notas de una parte, ordenadas, con su mano (los teclados) o su sílaba (la voz con letra)."""
+    """The notes of a part, sorted, with their hand (keyboards) or their syllable (voice with lyrics)."""
     notes_path = transcription_dir / "midi" / f"{part.source}.notes.json"
     if not notes_path.is_file():
         return []
@@ -137,13 +137,13 @@ def load_part_notes(transcription_dir: Path, part: ScorePart, lyrics: dict | Non
     if part.has_lyrics and lyrics is not None:
         notes, unplaced = attach_lyrics(notes, lyrics)
         if unplaced:
-            print(f"Aviso: {unplaced} sílabas de la letra no cayeron en ninguna nota de {part.name}", file=sys.stderr)
+            print(f"Warning: {unplaced} lyric syllables did not land on any note of {part.name}", file=sys.stderr)
     return notes
 
 
 def output_name(transcription_dir: Path, requested: str | None) -> str:
-    """El nombre de los archivos de la partitura: la fuente que se pidió, o la primera que exista (la de siempre),
-    o la del piano si la obra solo tiene pistas de una banda."""
+    """The name of the score files: the requested source, or the first one that exists (the usual one),
+    or the piano one if the work only has band tracks."""
     if requested:
         return find_source(transcription_dir, requested)
     return next((source for source in SOURCE_ORDER if (transcription_dir / "midi" / f"{source}.notes.json").is_file()),
@@ -151,8 +151,8 @@ def output_name(transcription_dir: Path, requested: str | None) -> str:
 
 
 def parts_for(work_root: Path, name: str, requested: str | None) -> list[ScorePart]:
-    """Las partes de la partitura: una fuente pedida a mano da la partitura de siempre, de piano; si no, una parte por
-    pista transcrita (zapada.score.score_parts)."""
+    """The parts of the score: a source requested by hand gives the usual piano score; otherwise, one part per
+    transcribed track (zapada.score.score_parts)."""
     if requested:
         piano = known_instrument(PIANO_TRACK)
         return [build_score_part(PIANO_TRACK, name, piano.name, piano)]
@@ -166,7 +166,7 @@ def draft_score(transcription_dir: Path, name: str, parts: list[ScorePart], titl
         loaded = [(part, load_part_notes(transcription_dir, part, lyrics)) for part in parts]
         for part, notes in loaded:
             if not notes:
-                print(f"Aviso: {part.name} no tiene notas y no entra en la partitura", file=sys.stderr)
+                print(f"Warning: {part.name} has no notes and is left out of the score", file=sys.stderr)
         loaded = [(part, notes) for part, notes in loaded if notes]
         if not loaded:
             raise CodedError("notes-empty", source=name)
@@ -177,16 +177,16 @@ def draft_score(transcription_dir: Path, name: str, parts: list[ScorePart], titl
         tempo_map = build_tempo_map(transcription_dir, name, tempo_notes)
     with reporter.step("quantize"):
         for warning in tempo_map.warnings:
-            print(f"Aviso: {warning}", file=sys.stderr)
+            print(f"Warning: {warning}", file=sys.stderr)
         inputs = []
         for part, notes in loaded:
             kept_notes, span_warnings = filter_notes_to_span(notes, tempo_map.span)
             for warning in span_warnings:
-                print(f"Aviso: {part.name}: {warning}", file=sys.stderr)
+                print(f"Warning: {part.name}: {warning}", file=sys.stderr)
             if kept_notes:
                 inputs.append(PartInput(part, quantize_notes(kept_notes, tempo_map.beats)))
             else:
-                print(f"Aviso: {part.name} no tiene notas dentro del tramo del tempo y no entra en la partitura",
+                print(f"Warning: {part.name} has no notes within the tempo span and is left out of the score",
                       file=sys.stderr)
         if not inputs:
             raise CodedError("notes-outside-tempo-span")
@@ -216,34 +216,34 @@ def draft_score(transcription_dir: Path, name: str, parts: list[ScorePart], titl
 
 
 def describe_tempo_map(summary: dict) -> str:
-    text = f"Mapa de tempo: {SOURCE_DESCRIPTIONS[summary['tempo_source']]}"
+    text = f"Tempo map: {SOURCE_DESCRIPTIONS[summary['tempo_source']]}"
     alignment = summary["details"].get("alignment")
     if alignment:
-        text += (f"; {alignment['matched_events']} de {alignment['score_events']} eventos de la partitura anclados "
-                 f"a {alignment['performance_events']} eventos interpretados")
+        text += (f"; {alignment['matched_events']} of {alignment['score_events']} score events anchored "
+                 f"to {alignment['performance_events']} performed events")
     if summary["details"].get("downbeats_used"):
-        text += f"; {summary['details']['downbeats_used']} tiempos fuertes marcados usados"
+        text += f"; {summary['details']['downbeats_used']} marked downbeats used"
     if summary["span"]:
-        text += f"; tramo {summary['span'][0]:.2f} a {summary['span'][1]:.2f} s"
+        text += f"; span {summary['span'][0]:.2f} a {summary['span'][1]:.2f} s"
     return text
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="score", description="notes.json a borrador de partitura (MusicXML y PDF)")
-    parser.add_argument("work_dir", type=Path, help="Carpeta de la obra (con Transcripcion/) o la carpeta Transcripcion")
-    parser.add_argument("source", nargs="?", help="Fuente: audio o midi (por defecto la primera que exista)")
+    parser = argparse.ArgumentParser(prog="score", description="notes.json to a score draft (MusicXML and PDF)")
+    parser.add_argument("work_dir", type=Path, help="Work folder (with Transcripcion/) or the Transcripcion folder")
+    parser.add_argument("source", nargs="?", help="Source: audio or midi (by default the first one that exists)")
     arguments = parser.parse_args()
     root = arguments.work_dir.expanduser().resolve()
     transcription_dir = root / "Transcripcion" if (root / "Transcripcion").is_dir() else root
     name = output_name(transcription_dir, arguments.source)
-    work_file = transcription_dir / "obra.json"
+    work_file = transcription_dir / WORK_FILE_NAME
     title = json.loads(work_file.read_text(encoding="utf-8")).get("title", root.name) if work_file.is_file() else root.name
     reporter = ProgressReporter()
     reporter.plan(PLAN)
     parts = parts_for(transcription_dir.parent, name, arguments.source)
     musicxml_path, pdf_path, summary = draft_score(transcription_dir, name, parts, title, reporter)
-    print(f"Borrador listo ({name}): {summary['parts']} partes, {summary['measures']} compases, {summary['notes']} notas, "
-          f"tonalidad {summary['key']}", file=sys.stderr)
+    print(f"Draft ready ({name}): {summary['parts']} parts, {summary['measures']} measures, {summary['notes']} notes, "
+          f"key {summary['key']}", file=sys.stderr)
     print(f"  {describe_tempo_map(summary)}", file=sys.stderr)
     print(f"  MusicXML: {musicxml_path}", file=sys.stderr)
     print(f"  PDF:      {pdf_path}", file=sys.stderr)
