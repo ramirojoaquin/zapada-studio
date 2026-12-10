@@ -7,7 +7,7 @@ import pytest
 from PySide6.QtCore import QMarginsF
 from PySide6.QtGui import QColor, QImage, QPageLayout, QPageSize, QPainter, QPdfWriter
 
-from zapada.score.score_thumbnail import (
+from zapada.app.library.score_thumbnail import (
     ScoreSource,
     ScoreThumbnailError,
     choose_source,

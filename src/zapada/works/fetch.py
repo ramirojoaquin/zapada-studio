@@ -23,7 +23,6 @@ from zapada.audio.soundfont import missing_renderer_reason, render_midi_to_wav
 from zapada.errors import CodedError, ErrorInfo, tail_lines
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.runtime import engines, locations
-from zapada.score.score_thumbnail import make_score_thumbnail
 from zapada.transcription.midi_import import MIDI_SOURCE, import_midi_notes
 from zapada.transcription.notes_io import read_notes_file
 from zapada.works import library
@@ -554,19 +553,6 @@ def fetch_score_work(local_file: Path, paths: WorkPaths, title: str | None, forc
     duration = max((note["end"] for note in notes), default=0.0)
     summary = {"duration": round(duration, 3), "fps": 0, "width": 0, "height": 0}
     save_work_file(paths, identity, summary, None, MediaKind.SCORE, original, force, reporter)
-    make_score_thumbnail_if_missing(paths, original, force)
-
-
-def make_score_thumbnail_if_missing(paths: WorkPaths, original: Path, force: bool) -> None:
-    """Miniatura de la biblioteca: la primera página de la partitura. No es un paso del plan ni frena la importación;
-    si falla se registra y la biblioteca la reintenta al abrirse."""
-    thumbnail = library.thumbnail_file(paths)
-    if thumbnail.is_file() and not force:
-        return
-    try:
-        make_score_thumbnail(paths, original, thumbnail)
-    except CodedError as error:
-        logger.warning("Sin miniatura para %s: %s", paths.root, error)
 
 
 def render_midi_audio(paths: WorkPaths, force: bool, reporter: ProgressReporter, source: str = MIDI_SOURCE) -> None:
