@@ -2,14 +2,11 @@
 para la grabación, el piano en vivo y la mezcla de pistas."""
 from __future__ import annotations
 
-import logging
 from enum import Enum
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 from zapada.audio.live_piano import LIVE_OUTPUT_GAIN
-
-logger = logging.getLogger(__name__)
 
 
 class ListeningMode(Enum):

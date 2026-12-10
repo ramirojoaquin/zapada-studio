@@ -125,7 +125,6 @@ class CurationSection(QWidget):
         super().__init__(parent)
         self.cards: dict[str, QuestionCard] = {}
         self.discarded_rows: dict[str, DiscardedRow] = {}
-        self._curation: CuratedTracks | None = None
         self.questions_title = QLabel()
         self.questions_title.setObjectName("SectionTitle")
         self.questions_widget = QWidget()
@@ -155,7 +154,6 @@ class CurationSection(QWidget):
         self.set_curation(None)
 
     def set_curation(self, curation: CuratedTracks | None) -> None:
-        self._curation = curation
         for widget in (*self.cards.values(), *self.discarded_rows.values()):
             widget.setParent(None)
             widget.deleteLater()
