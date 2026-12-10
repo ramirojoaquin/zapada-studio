@@ -1,0 +1,44 @@
+"""The service loop shared by the audio helper processes (live piano and mixer): serves commands received over a Pipe
+until "shutdown", the closing of the Pipe or the death of the app that started the process."""
+from __future__ import annotations
+
+import logging
+import os
+import time
+from collections.abc import Callable
+from multiprocessing.connection import Connection
+
+logger = logging.getLogger(__name__)
+
+PARENT_WATCH_SECONDS = 0.5
+SHUTDOWN_COMMAND = "shutdown"
+
+
+def serve_connection(connection: Connection, parent_pid: int, handle: Callable[[tuple], object | None], *,
+                     process_name: str, poll_seconds: float = PARENT_WATCH_SECONDS,
+                     report: Callable[[float], object | None] | None = None) -> None:
+    """Receives commands and sends back what `handle` returns (nothing for None). With `report`, it is called on every
+    turn with the monotonic time and its result is sent too (the mixer's position). Returns when the app says
+    "shutdown", closes the Pipe, or dies (its pid is no longer the parent's)."""
+    last_parent_check = time.monotonic()
+    try:
+        while True:
+            if connection.poll(poll_seconds):
+                command = connection.recv()
+                if command[0] == SHUTDOWN_COMMAND:
+                    return
+                reply = handle(command)
+                if reply is not None:
+                    connection.send(reply)
+            now = time.monotonic()
+            if report is not None:
+                update = report(now)
+                if update is not None:
+                    connection.send(update)
+            if now - last_parent_check >= PARENT_WATCH_SECONDS:
+                last_parent_check = now
+                if os.getppid() != parent_pid:
+                    logger.warning("The app ended without closing the %s: it closes itself", process_name)
+                    return
+    except (EOFError, BrokenPipeError):
+        logger.warning("The connection with the app closed: the %s ends", process_name)

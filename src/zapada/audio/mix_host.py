@@ -11,8 +11,6 @@ Si la app muere, el proceso lo nota por el Pipe cerrado o por os.getppid()."""
 from __future__ import annotations
 
 import logging
-import os
-import time
 from collections.abc import Callable
 from multiprocessing.connection import Connection
 from pathlib import Path
@@ -22,6 +20,7 @@ import numpy as np
 from zapada.audio.audio_output import limit_realtime_cpu
 from zapada.audio.click import ClickGrid
 from zapada.audio.equalizer import EqChain
+from zapada.audio.host_loop import serve_connection
 from zapada.audio.mix_output import MixOutput, open_output_stream
 from zapada.audio.mix_pipeline import MixPipeline, ProxyPipeline
 from zapada.audio.track_mix import open_sources, track_levels
@@ -31,7 +30,6 @@ from zapada.separation.stems import present_children
 logger = logging.getLogger(__name__)
 
 REPORT_INTERVAL_SECONDS = 1.0 / 30.0
-PARENT_WATCH_SECONDS = 0.5
 
 
 class MixHost:
@@ -229,27 +227,9 @@ class MixHost:
 def serve_mix(connection: Connection, parent_pid: int, host: MixHost) -> None:
     """Atiende órdenes hasta "shutdown", el cierre del Pipe o la muerte de la app, e informa la posición mientras
     suena. Corre en el proceso del mezclador (y en un hilo en las pruebas)."""
-    last_parent_check = time.monotonic()
     try:
-        while True:
-            if connection.poll(REPORT_INTERVAL_SECONDS / 2):
-                command = connection.recv()
-                if command[0] == "shutdown":
-                    return
-                reply = host.handle(command)
-                if reply is not None:
-                    connection.send(reply)
-            now = time.monotonic()
-            report = host.report(now)
-            if report is not None:
-                connection.send(report)
-            if now - last_parent_check >= PARENT_WATCH_SECONDS:
-                last_parent_check = now
-                if os.getppid() != parent_pid:
-                    logger.warning("La app terminó sin cerrar el mezclador: se cierra solo")
-                    return
-    except (EOFError, BrokenPipeError):
-        logger.warning("Se cerró la conexión con la app: el mezclador termina")
+        serve_connection(connection, parent_pid, host.handle, process_name="mixer",
+                         poll_seconds=REPORT_INTERVAL_SECONDS / 2, report=host.report)
     finally:
         host.close()
 
