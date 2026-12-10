@@ -164,58 +164,83 @@ def _octave_warning(octaves: int) -> tuple[str, int] | None:
             theme.TEXT_MUTED.rgba())
 
 
+# What each kind of step shows in the panel: the note, a second line and the fingering, plus its warnings.
+StepLines = tuple[str, str, str, list[tuple[str, int]]]
+
+
+def _woodwind_lines(context: PanelContext, step: WoodwindStep) -> StepLines:
+    note, other = _pitch_lines(context, step.shown, step.written)
+    warnings = []
+    if step.fingering is None:
+        fingering = ""
+        warnings.append((translate("FingeringViewers", "Not in the fingering table: no fingering shown"),
+                         UNCOVERED_COLOR.rgba()))
+    else:
+        fingering = step.fingering.label or translate("FingeringViewers", "Register {register}").format(
+            register=step.fingering.register)
+        if step.alternates == 1:
+            fingering += "  " + translate("FingeringViewers", "(1 alternate)")
+        elif step.alternates:
+            fingering += "  " + translate("FingeringViewers", "({count} alternates)").format(count=step.alternates)
+        if step.fingering.is_doubtful:
+            warnings.append((translate("FingeringViewers", "In doubt: {reason}").format(
+                reason=step.fingering.doubt), DOUBT_COLOR.rgba()))
+    return note, other, fingering, warnings
+
+
+def _brass_lines(context: PanelContext, step: BrassStep) -> StepLines:
+    note, other = _pitch_lines(context, step.shown, step.written)
+    warnings = []
+    if step.fingering is None:
+        warnings.append((translate("FingeringViewers", "No valve or slide gives this note"), UNCOVERED_COLOR.rgba()))
+    return note, other, _brass_fingering_text(context, step), warnings
+
+
+def _harmonica_lines(context: PanelContext, step: HarmonicaStep) -> StepLines:
+    other = translate("FingeringViewers", "Harmonica in {key}").format(key=context.key_name)
+    if step.option is None:
+        return format_note(step.shown), other, "", [
+            (translate("FingeringViewers", "No hole gives this note in this key"), UNCOVERED_COLOR.rgba())]
+    return format_note(step.shown), other, _harmonica_fingering_text(step.option), []
+
+
+def _accordion_lines(context: PanelContext, step: ButtonAccordionStep) -> StepLines:
+    other = translate("FingeringViewers", "System {system}, {rows} rows").format(system=context.system,
+                                                                                 rows=context.row_count)
+    return top_notes_text(step.notes), other, _accordion_fingering_text(step), []
+
+
+def _bandoneon_lines(_context: PanelContext, step: BandoneonStep) -> StepLines:
+    fingering = (translate("FingeringViewers", "Opening the bellows") if step.direction == DIRECTION_OPEN
+                 else translate("FingeringViewers", "Closing the bellows"))
+    return top_notes_text(step.notes), "", fingering, []
+
+
+STEP_LINES = {WoodwindStep: _woodwind_lines, BrassStep: _brass_lines, HarmonicaStep: _harmonica_lines,
+              ButtonAccordionStep: _accordion_lines, BandoneonStep: _bandoneon_lines}
+
+
+def top_notes_text(notes, count: int = 3) -> str:
+    """The highest `count` notes of a chord of buttons, and how many more there are ("C5  A4  F4 +2")."""
+    text = "  ".join(format_note(item.shown) for item in sorted(notes, key=lambda item: -item.shown)[:count])
+    return text + (f" +{len(notes) - count}" if len(notes) > count else "")
+
+
+def octave_shift(step) -> int:
+    """The octaves a step was moved to fit the instrument; for a chord of buttons, the largest of its notes."""
+    if isinstance(step, (ButtonAccordionStep, BandoneonStep)):
+        return max((item.octaves for item in step.notes), key=abs, default=0)
+    return step.octaves
+
+
 def info_lines(context: PanelContext, step, is_next: bool) -> InfoLines:
     caption = instrument_name(context.instrument.id, context.instrument.name)
     if is_next:
         caption = translate("FingeringViewers", "Next: {instrument}").format(instrument=caption)
     if step is None:
         return InfoLines(caption, "", "", "")
-    warnings = []
-    if isinstance(step, WoodwindStep):
-        note, other = _pitch_lines(context, step.shown, step.written)
-        if step.fingering is None:
-            fingering = ""
-            warnings.append((translate("FingeringViewers", "Not in the fingering table: no fingering shown"),
-                             UNCOVERED_COLOR.rgba()))
-        else:
-            fingering = step.fingering.label or translate("FingeringViewers", "Register {register}").format(
-                register=step.fingering.register)
-            if step.alternates == 1:
-                fingering += "  " + translate("FingeringViewers", "(1 alternate)")
-            elif step.alternates:
-                fingering += "  " + translate("FingeringViewers", "({count} alternates)").format(count=step.alternates)
-            if step.fingering.is_doubtful:
-                warnings.append((translate("FingeringViewers", "In doubt: {reason}").format(
-                    reason=step.fingering.doubt), DOUBT_COLOR.rgba()))
-    elif isinstance(step, BrassStep):
-        note, other = _pitch_lines(context, step.shown, step.written)
-        fingering = _brass_fingering_text(context, step)
-        if step.fingering is None:
-            warnings.append((translate("FingeringViewers", "No valve or slide gives this note"),
-                             UNCOVERED_COLOR.rgba()))
-    elif isinstance(step, HarmonicaStep):
-        note, other = format_note(step.shown), translate("FingeringViewers", "Harmonica in {key}").format(
-            key=context.key_name)
-        fingering = _harmonica_fingering_text(step.option) if step.option else ""
-        if step.option is None:
-            warnings.append((translate("FingeringViewers", "No hole gives this note in this key"),
-                             UNCOVERED_COLOR.rgba()))
-    elif isinstance(step, ButtonAccordionStep):
-        note = "  ".join(format_note(item.shown) for item in sorted(step.notes, key=lambda item: -item.shown)[:3])
-        if len(step.notes) > 3:
-            note += f" +{len(step.notes) - 3}"
-        other = translate("FingeringViewers", "System {system}, {rows} rows").format(system=context.system,
-                                                                                     rows=context.row_count)
-        fingering = _accordion_fingering_text(step)
-    else:
-        note = "  ".join(format_note(item.shown) for item in sorted(step.notes, key=lambda item: -item.shown)[:3])
-        if len(step.notes) > 3:
-            note += f" +{len(step.notes) - 3}"
-        other = ""
-        fingering = (translate("FingeringViewers", "Opening the bellows") if step.direction == DIRECTION_OPEN
-                     else translate("FingeringViewers", "Closing the bellows"))
-    octaves = max((item.octaves for item in step.notes), key=abs, default=0) if hasattr(step, "notes") else step.octaves
-    octave_warning = _octave_warning(octaves)
+    note, other, fingering, warnings = STEP_LINES[type(step)](context, step)
+    octave_warning = _octave_warning(octave_shift(step))
     if octave_warning is not None:
         warnings.append(octave_warning)
     return InfoLines(caption, note, other, fingering, tuple(warnings))
@@ -223,9 +248,8 @@ def info_lines(context: PanelContext, step, is_next: bool) -> InfoLines:
 
 def _accordion_fingering_text(step: ButtonAccordionStep) -> str:
     """Fila y botón de cada nota (hasta 3) y, con 5 filas, el botón que la repite."""
-    ordered = sorted(step.notes, key=lambda item: -item.shown)
     texts = []
-    for note in ordered[:3]:
+    for note in sorted(step.notes, key=lambda item: -item.shown)[:3]:
         text = translate("FingeringViewers", "Row {row}, button {number}").format(row=note.button.row,
                                                                                   number=note.button.number)
         if note.alternatives:

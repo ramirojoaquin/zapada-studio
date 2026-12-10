@@ -1,5 +1,7 @@
 """Escenas de los visores de digitación (F9b): un cuadro fuera de pantalla con tiempo dado y notas conocidas,
 determinista, y qué se marca en cada diagrama (llaves, pistones, posición de vara, agujero, botón y fuelle)."""
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 from PySide6.QtCore import QPointF, QRectF
@@ -19,6 +21,7 @@ from zapada.app.viewers.winds.fingering_diagrams import (
     info_lines,
     panel_rects,
     slide_geometry,
+    top_notes_text,
     valve_geometry,
     woodwind_geometry,
 )
@@ -261,3 +264,9 @@ def test_el_carril_de_fichas_no_pinta_fuera_de_su_rectangulo():
     assert len(quads) > 4
     assert quads[:, 0].min() >= rect.left() - 0.5
     assert (quads[:, 0] + quads[:, 2]).max() <= rect.right() + 0.5
+
+
+def test_top_notes_text_shows_the_highest_three_and_how_many_more():
+    notes = [SimpleNamespace(shown=pitch) for pitch in (60, 72, 64, 67, 55)]
+    assert top_notes_text(notes) == "C5  G4  E4 +2"
+    assert top_notes_text(notes[:2]) == "C5  C4"
