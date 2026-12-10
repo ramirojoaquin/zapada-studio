@@ -20,7 +20,7 @@ from zapada.app.viewers.note_sources import assign_hands
 from zapada.app.work.score_actions import ScoreFormat
 from zapada.audio.takes import take_videos
 from zapada.errors import CodedError
-from zapada.lyrics.document import read_fixed_language, read_lyrics_language
+from zapada.lyrics.document import read_lyrics_language
 from zapada.score.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report, tempo_bpm
 from zapada.works import library, pipeline
 from zapada.works.audio_export import available_tracks
@@ -160,12 +160,7 @@ class WorkActionsMixin:
         section.setVisible(is_possible)
         self.actions_panel.lyrics_source.setVisible(is_possible)
         self.refresh_lyrics_source()
-        try:
-            fixed_language = read_fixed_language(pipeline.read_work_document(self.paths))
-        except CodedError as error:
-            logger.warning("Idioma de la letra inválido en %s: %s", self.paths.work_file, error)
-            fixed_language = None
-        section.show_language(fixed_language, read_lyrics_language(self.paths.lyrics_file),
+        section.show_language(self._fixed_lyrics_language(), read_lyrics_language(self.paths.lyrics_file),
                               state.outdated_reason == pipeline.OUTDATED_LYRICS_LANGUAGE)
 
     def set_lyrics_language(self, language: str) -> None:

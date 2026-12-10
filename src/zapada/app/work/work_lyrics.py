@@ -110,11 +110,12 @@ class LyricsSourceMixin:
         modelo de alineación es el del idioma."""
         if self.paths is None:
             return
-        language = self._known_lyrics_language() or self._ask_lyrics_language()
+        known_language = self._known_lyrics_language()
+        language = known_language or self._ask_lyrics_language()
         if not language:
             return
         try:
-            if language != self._known_lyrics_language():
+            if language != known_language:
                 pipeline.record_lyrics_language(self.paths, language)
             write_provided(self.paths.lyrics_file.parent / PROVIDED_FILE_NAME, provided)
         except (CodedError, OSError) as error:
@@ -128,11 +129,17 @@ class LyricsSourceMixin:
             return
         self._enqueue_lyrics(())
 
-    def _known_lyrics_language(self) -> str | None:
+    def _fixed_lyrics_language(self) -> str | None:
+        """The lyrics language fixed in obra.json; None if it is not fixed or the value is not valid (logged)."""
         try:
-            fixed = read_fixed_language(pipeline.read_work_document(self.paths))
-        except CodedError:
-            fixed = None
+            return read_fixed_language(pipeline.read_work_document(self.paths))
+        except CodedError as error:
+            logger.warning("Invalid lyrics language in %s: %s", self.paths.work_file, error)
+            return None
+
+    def _known_lyrics_language(self) -> str | None:
+        """The fixed language or, if there is none, the one the current lyrics were made with."""
+        fixed = self._fixed_lyrics_language()
         if fixed:
             return fixed
         written = read_lyrics_language(self.paths.lyrics_file)
