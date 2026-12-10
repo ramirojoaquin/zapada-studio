@@ -1,23 +1,23 @@
-"""Menú Parte (VIS-05), sin interfaz: qué partes tiene una obra, con qué instrumento, si ya tienen notas y si se pueden
-transcribir.
+"""Part menu (VIS-05), without interface: which parts a work has, with which instrument, whether they already have
+notes and whether they can be transcribed.
 
-Una parte es una pista separada que se puede ver con notas. Reglas:
+A part is a separated track that can be shown with notes. Rules:
 
-- Sin separación, la obra tiene una sola parte, `mix` (piano sobre la mezcla, etapa transcribe-audio).
-- El piano separado usa su etapa de siempre (transcribe-piano-stem, fuente piano-stem).
-- La voz se muestra por sus hijas (`lead_vocals`, `backing_vocals`) cuando existen; si no, como `vocals`.
-- La batería es una sola parte, `drums`, aunque esté separada en 6 pistas: sus golpes salen de todas juntas, y sin
-  esas pistas no se puede transcribir (`drums-not-separated`).
-- Una pista silenciosa (stems.is_stem_audible) se lista pero no se transcribe (`track-silent`).
-- El instrumento es el que eligió la persona (`instrument_choice` `user` en tracks.json); si la ficha era la
-  sugerencia automática (`suggested`), o la pista no se transcribió, es la sugerencia de hoy (por el nombre de la
-  pista o la curación). Ver resolve_instrument para las entradas de antes.
-- Las unidades curadas de Otros (curation.json, MEGA-09: un saxo, un órgano, una familia como Vientos) son partes
-  después de Otros, con su clave como pista ("other/saxophone"), su nombre y la ficha que sugirió la curación (sin
-  ficha, la genérica). Se transcriben desde su archivo; si falta, `track-missing`.
-- Las líneas de una sección (Coro 1, Trompeta 2: zapada.transcription.section_split) van después de su sección, con su número y la
-  sección (y la unidad curada de la sección, para su nombre). No se transcriben solas (`track-is-line`): salen de
-  transcribir la sección.
+- Without separation, the work has a single part, `mix` (piano over the mix, stage transcribe-audio).
+- The separated piano uses its own stage (transcribe-piano-stem, source piano-stem).
+- Vocals show as their children (`lead_vocals`, `backing_vocals`) when they exist; otherwise as `vocals`.
+- The drum kit is a single part, `drums`, even when separated into 6 tracks: its hits come from all of them together,
+  and without those tracks it cannot be transcribed (`drums-not-separated`).
+- A silent track (stems.is_stem_audible) is listed but not transcribed (`track-silent`).
+- The instrument is the one the person chose (`instrument_choice` `user` in tracks.json); if it was the automatic
+  suggestion (`suggested`), or the track was not transcribed, it is the current suggestion (by the track name or the
+  curation). See resolve_instrument for entries without `instrument_choice`.
+- The curated units of Other (curation.json, MEGA-09: a saxophone, an organ, a family such as Winds) are parts after
+  Other, with their key as track ("other/saxophone"), their name and the instrument the curation suggested (the
+  generic one without it). They are transcribed from their file; if it is missing, `track-missing`.
+- The lines of a section (Choir 1, Trumpet 2: zapada.transcription.section_split) go after their section, with their
+  number and the section (and the section's curated unit, for its name). They are not transcribed alone
+  (`track-is-line`): they come from transcribing the section.
 """
 from __future__ import annotations
 
@@ -36,6 +36,7 @@ from zapada.transcription.track_notes import (
     track_notes_file,
     track_source,
 )
+from zapada.works.stages import PIANO_STEM_TRANSCRIPTION_STAGE, TRANSCRIBE_AUDIO_STAGE
 from zapada.works.work import NOTE_SOURCE_ORDER, PIANO_STEM_SOURCE, WorkPaths
 
 MIX_PART = "mix"
@@ -59,10 +60,10 @@ REASON_LINE = "track-is-line"
 
 @dataclass(frozen=True)
 class Part:
-    """Una fila del menú Parte. `reason` es el código de error de por qué no se puede transcribir (vacío si se puede);
-    `stage` es la etapa que la transcribe y `notes_source` la fuente de sus notas (docs/formats.md). Una unidad curada
-    lleva su nombre (`name`), su familia del catálogo (`family`) y la unidad misma (`unit`), con la que se muestra su
-    nombre en el idioma vigente; las pistas de stems.json los dejan vacíos."""
+    """A row of the Part menu. `reason` is the error code of why it cannot be transcribed (empty if it can); `stage` is
+    the stage that transcribes it and `notes_source` the source of its notes (docs/formats.md). A curated unit carries
+    its name (`name`), its catalog family (`family`) and the unit itself (`unit`), used to show its name in the current
+    language; the tracks of stems.json leave them empty. Built with keywords: positions are easy to swap."""
 
     track: str
     suggested_instrument: str
@@ -82,14 +83,15 @@ class Part:
 
 
 def mix_part(paths: WorkPaths) -> Part:
-    """La única parte de una obra sin separar: las mejores notas que haya de la mezcla."""
+    """The only part of a work without separation: the best notes there are of the mix."""
     source = next((source for source in NOTE_SOURCE_ORDER if paths.notes_file(source).is_file()), "audio")
-    return Part(MIX_PART, PIANO_INSTRUMENT, PIANO_INSTRUMENT, source, paths.notes_file(source).is_file(),
-                paths.audio_file.is_file(), "", "transcribe-audio")
+    return Part(track=MIX_PART, suggested_instrument=PIANO_INSTRUMENT, instrument=PIANO_INSTRUMENT, notes_source=source,
+                has_notes=paths.notes_file(source).is_file(), can_transcribe=paths.audio_file.is_file(), reason="",
+                stage=TRANSCRIBE_AUDIO_STAGE)
 
 
 def listed_tracks(manifest: stems.StemsManifest) -> list[str]:
-    """Las pistas que son partes, en el orden de stems.ALL_STEMS y después las desconocidas."""
+    """The tracks that are parts, in the order of stems.ALL_STEMS and then the unknown ones."""
     names = [stem.name for stem in manifest.stems]
     hidden = set(stems.STEMS_FROM_DRUMS)
     if any(child in names for child in stems.STEMS_FROM_VOCALS):
@@ -102,7 +104,7 @@ def listed_tracks(manifest: stems.StemsManifest) -> list[str]:
 
 
 def transcribe_block_reason(manifest: stems.StemsManifest, track: str) -> str:
-    """Por qué no se puede transcribir una pista (código de error), o vacío si se puede."""
+    """Why a track cannot be transcribed (error code), or empty if it can."""
     if manifest.entry(track) is not None and not stems.is_stem_audible(manifest, track):
         return REASON_SILENT
     if track == DRUM_TRACK and any(manifest.entry(piece) is None for piece in stems.STEMS_FROM_DRUMS):
@@ -111,10 +113,10 @@ def transcribe_block_reason(manifest: stems.StemsManifest, track: str) -> str:
 
 
 def resolve_instrument(entry: dict, suggested: str) -> tuple[str, str]:
-    """La ficha de una parte y quién la eligió, según su entrada de tracks.json y la sugerencia vigente: la que eligió
-    la persona (`user`) se queda; la automática (`suggested`) sigue a la sugerencia de hoy. Una entrada sin
-    `instrument_choice` (de antes) conserva su ficha, salvo la genérica cuando ya hay una específica sugerida: nadie
-    elige el rollo a propósito si existe una ficha propia."""
+    """The instrument of a part and who chose it, from its tracks.json entry and the current suggestion: the one the
+    person chose (`user`) stays; the automatic one (`suggested`) follows today's suggestion. An entry without
+    `instrument_choice` (written before that field existed) keeps its instrument, except the generic one when a
+    specific one is suggested: nobody picks the roll on purpose if the track has an instrument of its own."""
     recorded = str(entry.get("instrument") or "")
     choice = entry.get("instrument_choice")
     if not recorded or choice == CHOICE_SUGGESTED:
@@ -129,23 +131,27 @@ def track_part(paths: WorkPaths, manifest: stems.StemsManifest, transcribed: dic
     reason = transcribe_block_reason(manifest, track)
     if track == stems.PIANO_STEM:
         has_notes = paths.notes_file(PIANO_STEM_SOURCE).is_file()
-        return Part(track, suggested, suggested, PIANO_STEM_SOURCE, has_notes, not reason, reason,
-                    "transcribe-piano-stem")
+        return Part(track=track, suggested_instrument=suggested, instrument=suggested, notes_source=PIANO_STEM_SOURCE,
+                    has_notes=has_notes, can_transcribe=not reason, reason=reason,
+                    stage=PIANO_STEM_TRANSCRIPTION_STAGE)
     instrument, choice = resolve_instrument(transcribed.get(track, {}), suggested)
-    return Part(track, suggested, instrument, track_source(track), track_notes_file(paths, track).is_file(),
-                not reason, reason, STAGE_ID, instrument_choice=choice)
+    return Part(track=track, suggested_instrument=suggested, instrument=instrument, notes_source=track_source(track),
+                has_notes=track_notes_file(paths, track).is_file(), can_transcribe=not reason, reason=reason,
+                stage=STAGE_ID, instrument_choice=choice)
 
 
 def unit_part(paths: WorkPaths, transcribed: dict, unit: CuratedUnit) -> Part:
     suggested = unit.instrument or FALLBACK_INSTRUMENT
     instrument, choice = resolve_instrument(transcribed.get(unit.key, {}), suggested)
     reason = "" if (paths.stems_dir / unit.file).is_file() else REASON_TRACK_MISSING
-    return Part(unit.key, suggested, instrument, track_source(unit.key), track_notes_file(paths, unit.key).is_file(),
-                not reason, reason, STAGE_ID, unit.name, unit.family, unit, choice)
+    return Part(track=unit.key, suggested_instrument=suggested, instrument=instrument,
+                notes_source=track_source(unit.key), has_notes=track_notes_file(paths, unit.key).is_file(),
+                can_transcribe=not reason, reason=reason, stage=STAGE_ID, name=unit.name, family=unit.family,
+                unit=unit, instrument_choice=choice)
 
 
 def available_parts(work_root: Path) -> list[Part]:
-    """Las partes de la obra para el menú Parte. Lanza CodedError si tracks.json o curation.json están rotos."""
+    """The parts of the work for the Part menu. Raises CodedError if tracks.json or curation.json are broken."""
     paths = WorkPaths(Path(work_root))
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
     if manifest is None:
@@ -161,26 +167,27 @@ def available_parts(work_root: Path) -> list[Part]:
 
 
 def line_parts(paths: WorkPaths, section: Part, transcribed: dict) -> list[Part]:
-    """Las líneas de una sección en tracks.json, de la más aguda a la más grave."""
+    """The lines of a section in tracks.json, from the highest to the lowest."""
     lines = sorted((entry["origin"]["line"], track) for track, entry in transcribed.items()
                    if isinstance(entry, dict) and entry.get("origin", {}).get("kind") == ORIGIN_SECTION_LINE
                    and entry["origin"].get("section") == section.track)
-    return [Part(track, section.instrument, section.instrument, track_source(track),
-                 track_notes_file(paths, track).is_file(), False, REASON_LINE, STAGE_ID, family=section.family,
+    return [Part(track=track, suggested_instrument=section.instrument, instrument=section.instrument,
+                 notes_source=track_source(track), has_notes=track_notes_file(paths, track).is_file(),
+                 can_transcribe=False, reason=REASON_LINE, stage=STAGE_ID, family=section.family,
                  instrument_choice=section.instrument_choice, section=section.track, line=line,
                  section_unit=section.unit)
             for line, track in lines]
 
 
 def section_line_parts(parts: list[Part], section: Part | None) -> list[Part]:
-    """Las líneas con notas de la parte si es una sección partida (la más aguda primero); si no, ninguna."""
+    """The lines with notes of the part if it is a split section (highest first); otherwise none."""
     if section is None or section.line:
         return []
     return [part for part in parts if part.section == section.track and part.has_notes]
 
 
 def with_lines(paths: WorkPaths, parts: list[Part], transcribed: dict) -> list[Part]:
-    """Las partes con las líneas de cada sección justo después de ella."""
+    """The parts with the lines of each section right after it."""
     listed = []
     for part in parts:
         listed.append(part)

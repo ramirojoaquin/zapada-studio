@@ -28,7 +28,7 @@ from zapada.works.work import WorkPaths
 logger = logging.getLogger(__name__)
 
 STAGE_ID = CLEAN_AUDIO_STAGE
-CLEAN_STEP = "clean-audio"
+CLEAN_STEP = CLEAN_AUDIO_STAGE
 REPORT_VERSION = 1
 MAINS_CHOICES = (50.0, 60.0)
 

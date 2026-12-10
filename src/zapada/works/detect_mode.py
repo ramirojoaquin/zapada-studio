@@ -22,12 +22,13 @@ from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.runtime import engines
 from zapada.works.modes import ModeChoice, decide_mode, needs_stem_check, stem_shares
 from zapada.works.pipeline import record_mode
+from zapada.works.stages import DETECT_MODE_STAGE
 from zapada.works.work import WorkPaths
 
 # Largo del tramo que se separa para confirmar el piano solo: alcanza para la proporción de energía y cuesta un
 # cuarto del tiempo de una obra corta (docs/app.md).
 EXCERPT_SECONDS = 20.0
-GROUP = "detect-mode"
+GROUP = DETECT_MODE_STAGE
 PLAN = (PlannedStep("listen", 3, GROUP), PlannedStep("check-stems", 4, GROUP), PlannedStep("decide", 1, GROUP))
 
 EngineRunner = Callable[[engines.Invocation], None]
