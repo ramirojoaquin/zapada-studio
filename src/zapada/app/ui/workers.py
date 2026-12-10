@@ -7,10 +7,11 @@ from __future__ import annotations
 
 import logging
 import os
+import threading
 import weakref
 from collections.abc import Callable
 
-from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
+from PySide6.QtCore import QCoreApplication, QObject, QRunnable, QThreadPool, Signal
 
 logger = logging.getLogger(__name__)
 
@@ -63,13 +64,21 @@ class _Relay(QObject):
 
 
 _relay: _Relay | None = None
+_relay_lock = threading.Lock()
 
 
 def _shared_relay() -> _Relay:
-    """Se crea en el primer pedido, siempre desde el hilo de la interfaz (el constructor de cada tarea)."""
+    """Created on the first request, which can come from any thread: `post_to_main_thread` may run in the mpv event
+    thread before any task exists. The relay is always moved to the application thread; left in the thread that
+    created it, every later delivery would be queued to a thread without an event loop and never arrive."""
     global _relay
-    if _relay is None:
-        _relay = _Relay()
+    with _relay_lock:
+        if _relay is None:
+            relay = _Relay()
+            application = QCoreApplication.instance()
+            if application is not None and relay.thread() is not application.thread():
+                relay.moveToThread(application.thread())
+            _relay = relay
     return _relay
 
 

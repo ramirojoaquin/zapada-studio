@@ -185,3 +185,20 @@ def test_a_function_bound_to_a_qt_object_is_rejected(pool):
         tasks.submit(1, owner.objectName)
     assert not task.is_running
     assert not tasks.is_pending(1)
+
+
+def test_a_relay_first_requested_from_another_thread_still_delivers_to_the_ui_thread(qtbot, pool, monkeypatch):
+    """The mpv event thread can be the first to post: the relay it creates must still live in the UI thread, or no
+    background result reaches the interface again."""
+    from zapada.app.ui import workers
+
+    monkeypatch.setattr(workers, "_relay", None)
+    created_in_thread = threading.Thread(target=workers._shared_relay)
+    created_in_thread.start()
+    created_in_thread.join()
+    assert workers._relay.thread() is QCoreApplication.instance().thread()
+    results: list = []
+    task = LatestTask("test", pool=pool)
+    task.finished.connect(lambda result: results.append((result, threading.current_thread() is threading.main_thread())))
+    task.start(lambda: 3)
+    qtbot.waitUntil(lambda: results == [(3, True)], timeout=2000)
