@@ -154,3 +154,26 @@ def test_the_viewers_do_not_import_the_work_view():
 def test_the_base_interface_does_not_import_the_player():
     violations = imports_of_package(UI_DIR, PLAYER_PACKAGE)
     assert not violations, "\n".join(violations)
+
+
+# The Qt modules of the `pyside6-essentials` wheel the app depends on (the add-ons and WebEngine are not installed).
+ESSENTIAL_QT_MODULES = frozenset({
+    "QtConcurrent", "QtCore", "QtDBus", "QtDesigner", "QtGui", "QtHelp", "QtNetwork", "QtOpenGL", "QtOpenGLWidgets",
+    "QtPrintSupport", "QtQml", "QtQuick", "QtQuickControls2", "QtQuickTest", "QtQuickWidgets", "QtSql", "QtSvg",
+    "QtSvgWidgets", "QtTest", "QtUiTools", "QtWidgets", "QtXml",
+})
+SOURCE_ROOTS = (PACKAGE_DIR, PACKAGE_DIR.parents[1] / "engines", PACKAGE_DIR.parents[1] / "tests")
+
+
+def test_every_qt_import_is_an_essential_module():
+    """Code and tests only use Qt modules of pyside6-essentials: one from the add-ons would fail in the installed app."""
+    violations = []
+    for root in SOURCE_ROOTS:
+        for path in sorted(root.rglob("*.py")):
+            for line, modules in import_statements(path, ""):
+                qt_modules = {module.split(".")[1] for module in modules
+                              if is_inside(module, QT_PACKAGE) and module.count(".") >= 1}
+                outside = sorted(name for name in qt_modules if name.startswith("Qt") and name not in ESSENTIAL_QT_MODULES)
+                if outside:
+                    violations.append(f"{path}:{line} imports PySide6.{outside[0]}")
+    assert not violations, "\n".join(violations)
