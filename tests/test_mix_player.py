@@ -36,6 +36,8 @@ logger = logging.getLogger(__name__)
 WORK_ID = "obra-prueba"
 SEEK_COUNT = 20
 
+# How long a check that something does NOT change waits before looking.
+STEADY_MILLISECONDS = 300
 
 def start_thread_host():
     """El mezclador en un hilo del proceso de la prueba (la salida es la nula de conftest.py)."""
@@ -100,7 +102,7 @@ def wait_for_levels(qtbot, controller: PlayerController) -> dict:
 def test_all_tracks_as_recorded_plays_the_original_through_mpv(mix_player, qtbot):
     controller = mix_player.controller
     controller.resume()
-    qtbot.wait(300)
+    qtbot.wait(STEADY_MILLISECONDS)
     assert controller.is_original_active()
     assert not controller.is_mix_sounding
     assert controller.player.mute is False
@@ -121,11 +123,11 @@ def test_changing_a_track_switches_to_the_mix_with_a_single_stretcher(mix_player
     assert open_stretcher_count() == 1
     controller.set_speed_percent(80)
     controller.set_transpose(2)
-    qtbot.wait(200)
+    qtbot.wait(STEADY_MILLISECONDS)
     assert open_stretcher_count() == 1 and not has_stretch_filter(controller)
     controller.set_coupled(True)
-    qtbot.wait(200)
-    assert open_stretcher_count() == 0 and not has_stretch_filter(controller)
+    qtbot.waitUntil(lambda: open_stretcher_count() == 0, timeout=3000)
+    assert not has_stretch_filter(controller)
     controller.set_coupled(False)
     controller.apply_preset(MixPreset.ALL)
     qtbot.waitUntil(lambda: controller.player.mute is False, timeout=2000)
@@ -177,8 +179,8 @@ def test_the_video_follows_the_mix_after_seeks(mix_player, qtbot):
     """Desfase entre el video (mpv) y la mezcla medido 20 veces, después de cada salto (ver docs/app.md)."""
     controller = mix_player.controller
     controller.set_track_muted("vocals", True)
-    controller.resume()
-    qtbot.wait(500)
+    with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=3000):
+        controller.resume()
     drifts = []
     for index in range(SEEK_COUNT):
         seek_at = time.monotonic()
@@ -206,13 +208,13 @@ def test_the_video_follows_the_mix_after_seeks(mix_player, qtbot):
 def test_pause_and_resume_keep_the_mix_where_the_clock_is(mix_player, qtbot):
     controller = mix_player.controller
     controller.set_track_gain("guitar", 0.2)
-    controller.resume()
-    qtbot.wait(400)
+    with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=3000):
+        controller.resume()
     controller.pause()
-    qtbot.wait(200)
+    qtbot.waitUntil(lambda: not controller.clock.is_playing, timeout=3000)
     paused_at = controller.clock.now()
     controller.seek(paused_at + 1.0)
-    qtbot.wait(200)
+    qtbot.waitUntil(lambda: abs(controller.player.time_pos - (paused_at + 1.0)) < 0.05, timeout=3000)
     controller.resume()
     with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=3000) as report:
         pass
@@ -228,8 +230,9 @@ def test_the_loop_reaches_the_mix(mix_player, qtbot):
     controller.resume()
     positions = []
     controller.track_mixer.position_reported.connect(lambda seconds, _stamp, _levels, _master: positions.append(seconds))
-    qtbot.wait(2500)
-    assert positions and all(1.9 <= seconds <= 3.05 for seconds in positions[3:])
+    # 2 passes of the 1 s loop at about 30 reports a second.
+    qtbot.waitUntil(lambda: len(positions) >= 60, timeout=10000)
+    assert all(1.9 <= seconds <= 3.05 for seconds in positions[3:])
 
 
 def test_optimize_renders_plays_the_proxy_and_is_invalidated_by_a_change(mix_player, qtbot):
@@ -385,7 +388,7 @@ def test_pause_and_play_repeated_keep_the_mixer_working(mix_player, qtbot):
         with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=3000):
             pass
         controller.pause()
-        qtbot.wait(100)
+        qtbot.waitUntil(lambda: not controller.clock.is_playing, timeout=3000)
     controller.set_track_solo("guitar", True)
     controller.resume()
     with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=3000):

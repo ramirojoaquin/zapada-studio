@@ -1,11 +1,11 @@
 """mpv headless: carga un proxy de video generado, salta, avanza cuadros y lee time-pos."""
-import time
-
 import pytest
 from mix_work import make_video
 
 from zapada.app.player.listening import build_mix_filter
 from zapada.app.player.mpv_video import build_mpv_options, create_mpv
+
+MPV_WAIT_SECONDS = 5
 
 
 def test_mpv_no_carga_config_ni_scripts():
@@ -25,16 +25,17 @@ def test_mpv_headless_carga_salta_y_avanza_cuadros(tmp_path):
     try:
         reproductor.loadfile(str(proxy))
         reproductor.wait_for_property("duration", bool, timeout=15)
-        reproductor.command("seek", 60.0, "absolute+exact")
-        time.sleep(0.5)
+        # Each command is sent inside the wait so its effect cannot arrive before the wait is listening.
+        with reproductor.prepare_and_wait_for_event("playback_restart", timeout=MPV_WAIT_SECONDS):
+            reproductor.command("seek", 60.0, "absolute+exact")
         inicio = reproductor.time_pos
         assert abs(inicio - 60.0) < 0.1
-        reproductor.command("frame-step")
-        time.sleep(0.3)
-        assert reproductor.time_pos > inicio
-        reproductor.command("frame-back-step")
-        time.sleep(0.3)
-        assert abs(reproductor.time_pos - inicio) < 0.05
+        with reproductor.prepare_and_wait_for_property("time-pos", lambda position: position is not None and
+                                                       position > inicio, timeout=MPV_WAIT_SECONDS):
+            reproductor.command("frame-step")
+        with reproductor.prepare_and_wait_for_property("time-pos", lambda position: position is not None and
+                                                       abs(position - inicio) < 0.05, timeout=MPV_WAIT_SECONDS):
+            reproductor.command("frame-back-step")
         reproductor.speed = 0.5
         reproductor.pitch = 2 ** (3 / 12)
         assert abs(reproductor.speed - 0.5) < 1e-6
