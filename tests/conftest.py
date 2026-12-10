@@ -110,6 +110,21 @@ def restore_application_style_sheet(qapp):
         qapp.setStyleSheet(previous)
 
 
+@pytest.fixture
+def dark_theme(qapp):
+    """The theme of the app (Fusion, dark palette, its font and style sheet) while the test lasts, as in
+    main_window.run: without it the controls measure something else than in the app."""
+    style_name, palette, font, style_sheet = qapp.style().name(), qapp.palette(), qapp.font(), qapp.styleSheet()
+    from zapada.app.ui import theme
+
+    theme.apply_theme(theme.DARK, qapp)
+    yield
+    qapp.setStyleSheet(style_sheet)
+    qapp.setStyle(style_name)
+    qapp.setPalette(palette)
+    qapp.setFont(font)
+
+
 @pytest.fixture(scope="session", autouse=True)
 def main_thread_collector(qapp):
     """The same collection policy as the app (main_window.run): cyclic garbage holding Qt objects is collected only

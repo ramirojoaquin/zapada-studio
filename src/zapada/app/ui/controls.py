@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QMenu,
     QSizePolicy,
     QSlider,
+    QStyleOptionToolButton,
     QToolButton,
     QToolTip,
     QWidget,
@@ -128,6 +129,17 @@ class CompactToolButton(QToolButton):
 
     def is_icon_only(self) -> bool:
         return self._full_style is not None
+
+    def sizeHint(self) -> QSize:
+        """QToolButton reserves the width of 2 spaces around its text on top of the style sheet padding, so every chip
+        and segment came out wider than its padding says (in the transport, that slack alone pushed a Full HD screen
+        into a compact level). Without it the text keeps exactly the padding of the style sheet."""
+        hint = super().sizeHint()
+        option = QStyleOptionToolButton()
+        self.initStyleOption(option)
+        if option.text and option.toolButtonStyle != Qt.ToolButtonStyle.ToolButtonIconOnly:
+            hint.setWidth(hint.width() - 2 * self.fontMetrics().horizontalAdvance(" "))
+        return hint
 
     def shown_tooltip(self) -> str:
         """El tooltip que ve la persona: con el texto del botón arriba cuando solo se ve el ícono."""
