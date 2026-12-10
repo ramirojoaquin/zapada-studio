@@ -41,7 +41,7 @@ TRANSKUN_SOURCES = {
     "piano-stem": ("Transcripcion/stems/piano.flac", "separate-stems"),
 }
 SEPARATION_SCRIPT = "separate.py"
-SEPARATION_STAGES = ("separate-stems", "separate-vocals", "separate-drums", "separate-others")
+SEPARATION_STAGES = ("separate-stems", "curate-stems", "separate-vocals", "separate-drums", "separate-others")
 WRITE_MIDI_STEP = "write-midi"
 WRITE_MIDI_FAILED = "write-midi-failed"
 OMR_STATE_FOLDERS = ("config", "data", "cache", "prefs", "javacpp", "documents")
@@ -283,19 +283,23 @@ def write_midi(notes_file: Path, midi_file: Path) -> int:
 
 
 def run_separation(stage: str, arguments: Sequence[str]) -> int:
-    """separate-stems (la mezcla), separate-vocals y separate-drums (después de los stems) y separate-others."""
+    """separate-stems (la mezcla), curate-stems (la curación de sus 6 pistas), separate-vocals y separate-drums
+    (después de la curación) y separate-others."""
     work_root = work_argument(arguments, f"{stage} <carpeta-obra>")
     if work_root is None:
         return EXIT_FAILURE
+    audio = work_root / "Transcripcion" / "audio.wav"
+    stems_dir = work_root / "Transcripcion" / "stems"
     if stage == "separate-stems":
-        audio = work_root / "Transcripcion" / "audio.wav"
         if not require_file(audio, "fetch"):
             return EXIT_FAILURE
-        return run_invocation(script_invocation("separation", SEPARATION_SCRIPT,
-                                                ["mix", str(audio), str(work_root / "Transcripcion" / "stems")]))
-    stems_dir = work_root / "Transcripcion" / "stems"
+        return run_invocation(script_invocation("separation", SEPARATION_SCRIPT, ["mix", str(audio), str(stems_dir)]))
     if not require_file(stems_dir / "stems.json", "separate-stems"):
         return EXIT_FAILURE
+    if stage == "curate-stems":
+        if not require_file(audio, "fetch"):
+            return EXIT_FAILURE
+        return run_invocation(script_invocation("separation", SEPARATION_SCRIPT, ["curate", str(audio), str(stems_dir)]))
     return run_invocation(script_invocation("separation", SEPARATION_SCRIPT,
                                             [stage.removeprefix("separate-"), str(stems_dir)]))
 

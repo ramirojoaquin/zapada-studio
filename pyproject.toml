@@ -180,8 +180,10 @@ ignore = [
 split-on-trailing-comma = false
 
 [tool.ruff.lint.flake8-bugbear]
-# Qt's rowCount(parent=QModelIndex()) and the karaoke style (a frozen dataclass) are immutable values.
-extend-immutable-calls = ["PySide6.QtCore.QModelIndex", "zapada.app.viewers.voice.karaoke_style.KaraokeStyle"]
+# Qt's rowCount(parent=QModelIndex()), the karaoke style and the curation thresholds (frozen dataclasses) are
+# immutable values.
+extend-immutable-calls = ["PySide6.QtCore.QModelIndex", "zapada.app.viewers.voice.karaoke_style.KaraokeStyle",
+                          "zapada.separation.stem_curation.Thresholds"]
 
 [tool.ruff.lint.per-file-ignores]
 # pytest fixtures are imported from another module and requested by name; test doubles keep class state on purpose;

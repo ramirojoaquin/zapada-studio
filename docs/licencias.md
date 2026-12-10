@@ -68,6 +68,7 @@ usa bajo la GPL, que permite el uso comercial.
 | moduleconf | MIT | PyPI |
 | PyTorch | BSD-3-Clause (con partes Apache-2.0, MIT y otras) | PyPI `torch`, `license_expression` |
 | torchaudio | BSD-2-Clause | API de GitHub de pytorch/audio |
+| torchvision (bloques de capas del código de EfficientAT) | BSD-3-Clause | API de GitHub de pytorch/vision |
 | python-soxr | LGPL-2.1-or-later | PyPI |
 | Basic Pitch 0.4.0 (código y modelo ONNX incluido) | Apache-2.0 | README y API de GitHub de spotify/basic-pitch; model card `spotify/basic-pitch` |
 | SwiftF0 0.3.0 (código y modelo ONNX incluido) | MIT | PyPI `swift-f0` (`license_expression`) y LICENSE de GitHub lars76/swift-f0 |
@@ -80,6 +81,7 @@ usa bajo la GPL, que permite el uso comercial.
 | audioread (lo importa audio-separator) | MIT | PyPI |
 | NLTK (lo usa whisperx para segmentar la letra; fijado en menos de 3.10) | Apache-2.0 | PyPI `nltk` |
 | Music Source Separation Training (ZFTurbo), código de BS-RoFormer en `engines/separation/vendor_msst` | MIT | API de GitHub; `vendor_msst/LICENSE` |
+| EfficientAT (Florian Schmid), código mínimo del clasificador en `engines/separation/vendor_efficientat` (batería o percusión en `curate-stems`) | MIT | API de GitHub de fschmid56/EfficientAT; `vendor_efficientat/LICENSE` |
 | BS-RoFormer (Phil Wang) | MIT | API de GitHub de lucidrains/BS-RoFormer |
 | rotary-embedding-torch, PoPE-pytorch, einops, beartype, PyYAML | MIT | PyPI |
 | packaging | Apache-2.0 OR BSD-2-Clause | PyPI |
@@ -101,6 +103,7 @@ usa bajo la GPL, que permite el uso comercial.
 | BS-RoFormer Karaoke (frazer, becruily) | Sin licencia declarada | ver arriba |
 | MDX23C DrumSep | Sin licencia declarada (sin confirmar) | ver arriba |
 | MVSep Mega 53 stems | MIT (licencia del repositorio; la release v1.0.21 no declara otra) | API de GitHub de ZFTurbo/Music-Source-Separation-Training |
+| EfficientAT `mn10_as_mAP_471.pt` (release v0.0.1, AudioSet) | MIT (licencia del repositorio; la release no declara otra) | API de GitHub de fschmid56/EfficientAT; `vendor_efficientat/LICENSE` |
 | YourMT3 YPTF.MoE+Multi (noPS) | Apache-2.0 (ficha del modelo y del Space; el repositorio de GitHub declara GPL-3.0) | ver "Motores" |
 | CLAP `laion/larger_clap_general` | Apache-2.0 | model card |
 | Whisper large-v3 | MIT ("Whisper's code and model weights are released under the MIT License") | README de openai/whisper |
@@ -162,6 +165,7 @@ La lista es `ALIGN_MODELS` en `src/zapada/lyrics/align_models.py`: es la misma q
 | --- | --- | --- | --- |
 | MAESTRO v3 | CC-BY-NC-SA-4.0 | https://magenta.tensorflow.org/datasets/maestro | Transkun, Basic Pitch, YourMT3 |
 | GuitarSet | CC-BY-4.0 | Zenodo, registro 3371780 | Basic Pitch, YourMT3 |
+| AudioSet | CC-BY-4.0 las etiquetas; el audio son videos de YouTube de terceros, no se distribuye (sin confirmar) | https://research.google.com/audioset/ | EfficientAT `mn10_as` |
 | MedleyDB Pitch | Acceso restringido (sin confirmar) | Zenodo, registro 2620624 | Basic Pitch |
 | Slakh2100 | CC-BY-4.0 | Zenodo, registro 4599666 | Basic Pitch, YourMT3 |
 | MusicNet | CC-BY-4.0 (sin confirmar) | Zenodo, registro 5120004 | YourMT3 |

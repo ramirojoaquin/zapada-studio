@@ -1,0 +1,319 @@
+"""Curación de las 6 pistas de SW (curate-stems), niveles de sensibilidad y regla de batería o percusión, con datos
+sintéticos: envolventes armadas a mano y tonos generados, ninguna obra."""
+from __future__ import annotations
+
+import json
+from itertools import pairwise
+from pathlib import Path
+
+import numpy as np
+import pytest
+import soundfile
+from curated_work import write_stem_curation
+
+from zapada.errors import CodedError
+from zapada.separation import curation, recuration
+from zapada.separation.curated_tracks import read_curated_tracks, record_curation_decision
+from zapada.separation.stem_curation import (
+    DEFAULT_SENSITIVITY,
+    DRUM_KIT,
+    MOST_PERMISSIVE_SENSITIVITY,
+    PERCUSSION,
+    QUESTION_DRUMS_KIND,
+    SENSITIVITIES,
+    SKIP_DISCARDED_DRUMS,
+    SKIP_DOUBTFUL_DRUMS,
+    SKIP_PERCUSSION,
+    Thresholds,
+    classify_drums,
+    read_stem_curation,
+    split_skip_reason,
+    stem_curation_from_payload,
+    stem_key,
+    stem_of_key,
+    thresholds_for,
+)
+from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
+from zapada.works.work import WorkPaths
+
+ENGINE_DIR = Path(__file__).resolve().parent.parent / "engines" / "separation"
+RATE = 44100
+FRAMES = 100
+
+
+def band(seed: int, low: int, high: int) -> np.ndarray:
+    """Potencia por banda de una fuente que suena solo entre las bandas `low` y `high`."""
+    values = np.zeros((FRAMES, 40), dtype=np.float32)
+    values[:, low:high] = np.random.default_rng(seed).random((FRAMES, high - low)) + 0.5
+    return values
+
+
+def stem_head(stem: str, level_db: float, power: np.ndarray, active_pct: float = 80.0) -> curation.Head:
+    return curation.Head(stem_key(stem), stem, "mix", level_db, -14.0, power, None, 60.0, active_pct)
+
+
+# Niveles de sensibilidad.
+
+def test_the_default_sensitivity_is_exactly_todays_thresholds():
+    assert DEFAULT_SENSITIVITY == "normal" and SENSITIVITIES[0] == DEFAULT_SENSITIVITY
+    assert thresholds_for(DEFAULT_SENSITIVITY) == Thresholds()
+    assert Thresholds() == Thresholds(empty_level_db=-15.0, active_floor_db=20.0, empty_active_pct=3.0,
+                                      cluster_similarity=0.85, child_min_share=0.05, explained_min=0.70,
+                                      shadow_containment=0.90, shadow_gap_db=3.0)
+
+
+def test_the_other_levels_are_p1_p2_and_p3_and_never_change_fusion_nor_families():
+    high, very_high, highest = (thresholds_for(level) for level in SENSITIVITIES[1:])
+    assert (high.empty_level_db, high.empty_active_pct, high.active_floor_db) == (-22.0, 1.0, 20.0)
+    assert (very_high.empty_level_db, very_high.empty_active_pct, very_high.active_floor_db) == (-28.0, 1.0, 28.0)
+    assert (highest.shadow_containment, highest.shadow_gap_db) == (0.97, 6.0)
+    assert (very_high.shadow_containment, very_high.shadow_gap_db) == (0.90, 3.0)
+    for level in SENSITIVITIES:
+        th = thresholds_for(level)
+        assert (th.cluster_similarity, th.child_min_share, th.explained_min) == (0.85, 0.05, 0.70)
+    assert MOST_PERMISSIVE_SENSITIVITY == "highest"
+
+
+def test_each_level_keeps_at_least_what_the_previous_one_kept():
+    levels = [thresholds_for(level) for level in SENSITIVITIES]
+    for stricter, looser in pairwise(levels):
+        assert looser.empty_level_db <= stricter.empty_level_db
+        assert looser.empty_active_pct <= stricter.empty_active_pct
+        assert looser.shadow_containment >= stricter.shadow_containment
+        assert looser.shadow_gap_db >= stricter.shadow_gap_db
+
+
+def test_an_unknown_sensitivity_is_a_programming_error():
+    with pytest.raises(ValueError):
+        thresholds_for("loud")
+
+
+def test_the_mega_keeps_every_head_the_most_permissive_level_could_keep(monkeypatch):
+    """separate-others guarda el audio de las cabezas por encima de HEAD_LEVEL_FLOOR_DB: tiene que alcanzar para
+    recuperar todo lo que la sensibilidad más permisiva pueda dejar, sin separar de nuevo."""
+    monkeypatch.syspath_prepend(str(ENGINE_DIR))
+    import mega_others
+    assert min(thresholds_for(level).empty_level_db for level in SENSITIVITIES) >= mega_others.HEAD_LEVEL_FLOOR_DB
+
+
+# Curación de las pistas de SW.
+
+def test_a_track_below_the_mix_level_threshold_goes_to_discarded_as_empty():
+    heads = {stem_key("vocals"): stem_head("vocals", -3.0, band(1, 0, 10)),
+             stem_key("piano"): stem_head("piano", -18.0, band(2, 20, 30))}
+    discarded = curation.curate_stems(heads, Thresholds())
+    assert [(entry["key"], entry["kind"]) for entry in discarded] == [("mix/piano", "empty")]
+    assert "-15" in discarded[0]["reason"]
+    assert curation.curate_stems(heads, thresholds_for("high")) == []
+
+
+def test_a_track_active_for_too_little_of_the_song_is_empty():
+    heads = {stem_key("guitar"): stem_head("guitar", -10.0, band(3, 0, 10), active_pct=2.0)}
+    assert curation.curate_stems(heads, Thresholds())[0]["kind"] == "empty"
+    assert curation.curate_stems(heads, thresholds_for("high")) == []
+
+
+def test_a_quiet_copy_of_a_louder_track_is_a_leak_and_different_instruments_are_not():
+    power = band(4, 0, 20)
+    heads = {stem_key("vocals"): stem_head("vocals", -2.0, power),
+             stem_key("guitar"): stem_head("guitar", -12.0, power * 0.1),
+             stem_key("bass"): stem_head("bass", -12.0, band(5, 30, 40))}
+    discarded = curation.curate_stems(heads, Thresholds())
+    assert [(entry["key"], entry["kind"], entry["of"]) for entry in discarded] == [("mix/guitar", "leak", "mix/vocals")]
+    assert discarded[0]["containment"] >= 0.9 and discarded[0]["gap_db"] == pytest.approx(10.0)
+
+
+def test_the_highest_level_keeps_a_leak_that_is_only_a_little_lower():
+    power = band(6, 0, 20)
+    heads = {stem_key("vocals"): stem_head("vocals", -2.0, power), stem_key("guitar"): stem_head("guitar", -6.0, power)}
+    assert [entry["key"] for entry in curation.curate_stems(heads, thresholds_for("very-high"))] == ["mix/guitar"]
+    assert curation.curate_stems(heads, thresholds_for("highest")) == []
+
+
+def test_the_sw_keys_are_their_own_pass():
+    assert stem_key("drums") == "mix/drums" and stem_of_key("mix/drums") == "drums"
+    assert stem_of_key("other/violin") is None and stem_of_key("mix/") is None
+
+
+# Batería o percusión.
+
+KIT = {"Drum kit": 0.6, "Snare drum": 0.4, "Bass drum": 0.3, "Hi-hat": 0.2, "Cymbal": 0.1, "Timpani": 0.01,
+       "Silence": 0.01}
+
+
+@pytest.mark.parametrize("scores, level, kind, is_empty, is_doubtful", [
+    (KIT, -6.0, DRUM_KIT, False, False),
+    ({**KIT, "Drum kit": 0.05, "Snare drum": 0.04, "Timpani": 0.6}, -6.0, PERCUSSION, False, False),
+    ({**KIT, "Drum kit": 0.2, "Snare drum": 0.1, "Timpani": 0.2}, -6.0, DRUM_KIT, False, True),
+    ({**KIT, "Drum kit": 0.1, "Snare drum": 0.1, "Bass drum": 0.1, "Hi-hat": 0.05, "Cymbal": 0.05, "Timpani": 0.15},
+     -6.0, PERCUSSION, False, True),
+    ({name: 0.01 for name in KIT}, -6.0, DRUM_KIT, False, True),
+    ({**KIT, "Silence": 0.5}, -6.0, DRUM_KIT, True, False),
+    (KIT, -61.0, DRUM_KIT, True, False),
+], ids=["bateria", "percusion", "empate", "margen-chico", "nada-claro", "silencio", "muy-baja"])
+def test_the_drums_rule(scores, level, kind, is_empty, is_doubtful):
+    verdict = classify_drums(scores, level)
+    assert (verdict.kind, verdict.is_empty, verdict.is_doubtful) == (kind, is_empty, is_doubtful)
+
+
+def test_the_strongest_drum_kit_class_counts_not_only_drum_kit():
+    scores = {**KIT, "Drum kit": 0.01, "Snare drum": 0.01, "Bass drum": 0.01, "Hi-hat": 0.01, "Cymbal": 0.5,
+              "Timpani": 0.2}
+    assert classify_drums(scores, -6.0).kind == DRUM_KIT
+
+
+def test_the_split_of_the_drums_follows_the_verdict_and_the_answer():
+    levels = {"vocals": -3.0, "drums": -6.0}
+    payload = {"user_decisions": [], **_stem_part(levels, (), "percussion")}
+    assert split_skip_reason(stem_curation_from_payload(payload), "drums") == SKIP_PERCUSSION
+    payload = {"user_decisions": [], **_stem_part(levels, (), "doubtful")}
+    assert split_skip_reason(stem_curation_from_payload(payload), "drums") == SKIP_DOUBTFUL_DRUMS
+    payload["user_decisions"].append({"key": "mix/drums", "action": "answer", "choice": "Batería"})
+    assert split_skip_reason(stem_curation_from_payload(payload), "drums") == ""
+    payload = {"user_decisions": [], **_stem_part(levels, ("drums",), "drum-kit")}
+    assert split_skip_reason(stem_curation_from_payload(payload), "drums") == SKIP_DISCARDED_DRUMS
+    assert split_skip_reason(None, "drums") == ""
+
+
+def _stem_part(levels, discarded, drums_kind):
+    from curated_work import stem_curation_part
+    return stem_curation_part(levels, discarded, drums_kind)
+
+
+# Curar de nuevo una obra desde lo que hay en disco.
+
+def write_tone(path: Path, frequency: float, level_db: float, seconds: float = 4.0) -> None:
+    t = np.arange(int(seconds * RATE)) / RATE
+    tone = (10 ** (level_db / 20) * np.sqrt(2) * np.sin(2 * np.pi * frequency * t)).astype(np.float32)
+    soundfile.write(str(path), np.stack([tone, tone], axis=1), RATE, subtype="PCM_24")
+
+
+# Pista a (frecuencia, nivel en dBFS); la mezcla queda en -14 dBFS.
+SW_TONES = {"vocals": (220.0, -16.0), "drums": (3000.0, -20.0), "bass": (60.0, -18.0), "guitar": (1200.0, -26.0),
+            "piano": (500.0, -33.0), "other": (8000.0, -60.0)}
+
+
+@pytest.fixture
+def sw_work(tmp_path) -> WorkPaths:
+    paths = WorkPaths(tmp_path / "obra")
+    paths.stems_dir.mkdir(parents=True)
+    for name, (frequency, level) in SW_TONES.items():
+        write_tone(paths.stems_dir / f"{name}.flac", frequency, level)
+    write_tone(paths.audio_file, 440.0, -14.0)
+    write_manifest(paths.stems_manifest_file, StemsManifest(RATE, [StemEntry(name, f"{name}.flac", "sw", level)
+                                                                     for name, (_, level) in SW_TONES.items()]))
+    return paths
+
+
+def curate(paths: WorkPaths, drums: dict | None = None) -> dict:
+    manifest = StemsManifest(RATE, [StemEntry(name, f"{name}.flac", "sw", level) for name, (_, level) in SW_TONES.items()])
+    mix_part, features = recuration.measure_mix_stems(paths.audio_file, paths.stems_dir, manifest)
+    recuration.write_features(recuration.stem_features_file(paths.stems_dir), features)
+    return recuration.write_stem_curation(paths.stems_dir, manifest, mix_part, features, drums)
+
+
+def kept(paths: WorkPaths) -> set[str]:
+    stems = read_stem_curation(paths.curation_file)
+    return {name for name in SW_TONES if stems.is_kept(name)}
+
+
+def test_curate_stems_measures_against_the_mix_and_saves_the_envelopes(sw_work):
+    payload = curate(sw_work)
+    levels = {stem["stem"]: stem["level_db"] for stem in payload["mix"]["stems"]}
+    assert payload["mix"]["input_db"] == pytest.approx(-14.0, abs=0.1)
+    assert levels["vocals"] == pytest.approx(-2.0, abs=0.1) and levels["piano"] == pytest.approx(-19.0, abs=0.1)
+    assert payload["version"] == curation.CURATION_VERSION and payload["sensitivity"] == DEFAULT_SENSITIVITY
+    assert kept(sw_work) == {"vocals", "drums", "bass", "guitar"}
+    assert set(recuration.read_features(recuration.stem_features_file(sw_work.stems_dir))) == {
+        stem_key(name) for name in SW_TONES}
+
+
+def test_changing_the_sensitivity_recurates_without_the_audio_and_keeps_the_decisions(sw_work):
+    curate(sw_work)
+    record_curation_decision(sw_work.curation_file, "mix/other", "recover")
+    for name in SW_TONES:
+        (sw_work.stems_dir / f"{name}.flac").unlink()
+    recuration.recurate_work(sw_work.stems_dir, "high")
+    assert kept(sw_work) == {"vocals", "drums", "bass", "guitar", "piano", "other"}
+    payload = json.loads(sw_work.curation_file.read_text(encoding="utf-8"))
+    assert payload["sensitivity"] == "high" and payload["thresholds"]["empty_level_db"] == -22.0
+    assert payload["user_decisions"][0]["key"] == "mix/other"
+    recuration.recurate_work(sw_work.stems_dir, DEFAULT_SENSITIVITY)
+    assert kept(sw_work) == {"vocals", "drums", "bass", "guitar", "other"}
+
+
+def test_a_drums_track_heard_as_silence_goes_to_discarded(sw_work):
+    curate(sw_work, {"level_db": -6.0, "scores": {**KIT, "Silence": 0.6}, "windows": 1})
+    assert "drums" not in kept(sw_work)
+    entry = next(entry for entry in json.loads(sw_work.curation_file.read_text(encoding="utf-8"))["mix"]["discarded"]
+                 if entry["key"] == "mix/drums")
+    assert entry["kind"] == "empty" and "silencio" in entry["reason"]
+
+
+def test_a_doubtful_drums_track_is_a_question_and_the_answer_settles_it(sw_work):
+    scores = {**KIT, "Drum kit": 0.2, "Snare drum": 0.1, "Timpani": 0.2}
+    curate(sw_work, {"level_db": -6.0, "scores": scores, "windows": 1})
+    curated = read_curated_tracks(sw_work.curation_file)
+    (question,) = curated.questions()
+    assert question.key == "mix/drums" and question.question.kind == QUESTION_DRUMS_KIND
+    assert question.candidates == ("Batería", "Percusión") and curated.units == ()
+    record_curation_decision(sw_work.curation_file, "mix/drums", "answer", "Percusión")
+    curated = read_curated_tracks(sw_work.curation_file)
+    assert curated.questions() == () and curated.is_percussion
+
+
+def test_a_discarded_sw_track_is_listed_and_can_be_recovered(sw_work):
+    curate(sw_work)
+    curated = read_curated_tracks(sw_work.curation_file)
+    discarded = {head.key: head for head in curated.discarded}
+    assert set(discarded) == {"mix/piano", "mix/other"}
+    assert all(head.is_recoverable for head in discarded.values()) and discarded["mix/piano"].kind == "empty"
+    assert not curated.is_stem_kept("piano") and curated.is_stem_kept("vocals")
+    record_curation_decision(sw_work.curation_file, "mix/piano", "recover")
+    curated = read_curated_tracks(sw_work.curation_file)
+    assert curated.is_stem_kept("piano") and {head.key for head in curated.discarded} == {"mix/other"}
+    record_curation_decision(sw_work.curation_file, "mix/piano", "remove")
+    assert not read_curated_tracks(sw_work.curation_file).is_stem_kept("piano")
+
+
+def test_curating_again_keeps_a_current_mega_part_and_drops_a_stale_one(sw_work):
+    write_stem_curation(sw_work, {"vocals": -2.0})
+    payload = json.loads(sw_work.curation_file.read_text(encoding="utf-8"))
+    payload.update(source={"stem": "other", "file": "other.flac", "input_db": -60.0, "extra_stems": []},
+                   heads=[], measured=[], units=[], discarded=[], folds=[], questions=[], reference_heads=[])
+    sw_work.curation_file.write_text(json.dumps(payload), encoding="utf-8")
+    recuration.write_features(recuration.head_features_file(sw_work.stems_dir), {})
+    assert "heads" in curate(sw_work)
+    write_tone(sw_work.stems_dir / "other.flac", 8000.0, -60.0)
+    assert "heads" not in curate(sw_work)
+
+
+def test_a_broken_curation_cannot_be_curated_again(sw_work):
+    sw_work.curation_file.write_text("{no", encoding="utf-8")
+    with pytest.raises(CodedError) as caught:
+        recuration.recurate_work(sw_work.stems_dir, "high")
+    assert caught.value.info.code == "curation-unreadable"
+
+
+def test_the_mega_heads_are_curated_again_from_their_saved_audio_at_each_sensitivity(tmp_path):
+    """Una obra con la curación de Otros anterior a los niveles (sin `measured` ni envolventes): la primera vez se
+    miden las cabezas guardadas y quedan en heads/features.npz. La viola, 17 dB bajo Otros, está vacía en Normal y
+    desde Alta ya no (sus tonos sintéticos se parecen a los de otras cabezas: queda como filtración o igual a otra);
+    las campanas, sin audio guardado, siguen vacías en todos los niveles."""
+    from curated_work import write_curation
+    from mix_work import make_mix_work
+
+    paths = make_mix_work(tmp_path / "banda", seconds=6.0, tones={"guitar": 330.0, "other": 440.0})
+    write_curation(paths, 6.0)
+
+    def kinds() -> dict[str, str]:
+        return {entry["key"]: entry["kind"]
+                for entry in json.loads(paths.curation_file.read_text(encoding="utf-8"))["discarded"]}
+
+    recuration.recurate_work(paths.stems_dir, DEFAULT_SENSITIVITY)
+    assert recuration.head_features_file(paths.stems_dir).is_file()
+    assert kinds()["other/viola"] == "empty" and kinds()["other/bells"] == "empty"
+    for level in SENSITIVITIES[1:]:
+        recuration.recurate_work(paths.stems_dir, level)
+        assert kinds().get("other/viola") != "empty" and kinds()["other/bells"] == "empty"
+        assert read_curated_tracks(paths.curation_file).sensitivity == level

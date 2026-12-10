@@ -1,0 +1,255 @@
+"""Curation thresholds, sensitivity levels and the curation of the 6 BS-Roformer-SW tracks, read without numpy.
+
+The stage curate-stems measures each SW track against the mix and sends the empty ones and the leaks to Discarded with
+the same rules as the heads of the Mega (zapada.separation.curation); it also classifies the drums track as a drum kit
+or percussion (EfficientAT). This module reads that part of curation.json with the user's decisions applied, so the
+pipeline, the engines and the app know which tracks stayed without loading numpy (docs/formats.md, "Curación").
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, replace
+from pathlib import Path
+
+from zapada.errors import CodedError
+from zapada.separation.stems import SILENT_STEM_DBFS, StemsManifest
+
+
+@dataclass(frozen=True)
+class Thresholds:
+    """The curation thresholds. The defaults are the "normal" sensitivity."""
+
+    empty_level_db: float = -15.0  # level relative to the pass input below which a head is empty
+    active_floor_db: float = 20.0  # a frame is active if it is above the input level minus this
+    empty_active_pct: float = 3.0  # % of the song with active frames below which a head is empty
+    cluster_similarity: float = 0.85  # mean similarity from which two sources are the same
+    child_min_share: float = 0.05  # share of the family energy a child must bring to count
+    explained_min: float = 0.70  # share of the family the children must explain to subdivide it
+    shadow_containment: float = 0.90  # share of the weak head's energy that falls where the strong one sounds as loud
+    shadow_gap_db: float = 3.0  # how much lower the weak head must be to be a leak of the strong one
+
+
+# Sensitivity of the curation, from the strictest (today's thresholds) to the most permissive: each level keeps
+# fainter tracks. Only the emptiness and the leak rules change; the fusion by similarity and the family and child
+# rules are the same in every level (measured by ear on 12 works, docs/app.md, "Sensibilidad de la curación").
+SENSITIVITY_NORMAL = "normal"
+SENSITIVITY_OVERRIDES: dict[str, dict[str, float]] = {
+    SENSITIVITY_NORMAL: {},
+    "high": {"empty_level_db": -22.0, "empty_active_pct": 1.0},
+    "very-high": {"empty_level_db": -28.0, "empty_active_pct": 1.0, "active_floor_db": 28.0},
+    "highest": {"empty_level_db": -28.0, "empty_active_pct": 1.0, "active_floor_db": 28.0,
+                "shadow_containment": 0.97, "shadow_gap_db": 6.0},
+}
+SENSITIVITIES = tuple(SENSITIVITY_OVERRIDES)
+DEFAULT_SENSITIVITY = SENSITIVITY_NORMAL
+MOST_PERMISSIVE_SENSITIVITY = SENSITIVITIES[-1]
+
+
+def thresholds_for(sensitivity: str) -> Thresholds:
+    """The thresholds of a sensitivity level; an unknown level is a programming error (ValueError)."""
+    if sensitivity not in SENSITIVITY_OVERRIDES:
+        raise ValueError(f"unknown sensitivity {sensitivity!r}")
+    return replace(Thresholds(), **SENSITIVITY_OVERRIDES[sensitivity])
+
+
+# The SW tracks enter the curation as heads of the "mix" pass: their keys are "mix/<track>".
+MIX_PASS = "mix"
+# Envelopes of the measured tracks (stems/features.npz for the SW tracks, stems/heads/features.npz for the Mega heads):
+# what the curation needs to run again at another sensitivity without reading the audio.
+FEATURES_FILE_NAME = "features.npz"
+
+
+def stem_key(stem: str) -> str:
+    return f"{MIX_PASS}/{stem}"
+
+
+def stem_of_key(key: str) -> str | None:
+    """The SW track of a curation key ("mix/piano" gives "piano"); None if the key is a head of another pass."""
+    prefix, _, stem = key.partition("/")
+    return stem if prefix == MIX_PASS and stem else None
+
+
+# ---------------------------------------------------------------- drum kit or percussion
+
+DRUM_KIT = "drum-kit"
+PERCUSSION = "percussion"
+# AudioSet classes of EfficientAT the rule reads (mean probability over 10 s windows of the drums track).
+DRUM_KIT_CLASSES = ("Drum kit", "Snare drum", "Bass drum", "Hi-hat", "Cymbal")
+TIMPANI_CLASS = "Timpani"
+SILENCE_CLASS = "Silence"
+DRUMS_CLASSES = (*DRUM_KIT_CLASSES, TIMPANI_CLASS, SILENCE_CLASS)
+# Rule validated on 7 orchestral works: the track is empty if the classifier hears mostly silence or it is very low.
+DRUMS_EMPTY_SILENCE = 0.4
+DRUMS_EMPTY_LEVEL_DB = -60.0
+# Doubtful when the 2 sides are within this factor of each other, or neither is clearly heard. The measured works
+# were at least 5 times apart (percussion with timpani 0.24 to 0.63 against a drum kit of 0.009 to 0.07).
+DRUMS_DOUBT_RATIO = 2.0
+DRUMS_CLEAR_SCORE = 0.02
+# Candidates of the "drum kit or percussion?" question, stored in Spanish like the other curation candidates (the
+# catalog name of the drum kit and the family name of percussion): the interface translates them.
+DRUMS_CANDIDATES = {"Batería": DRUM_KIT, "Percusión": PERCUSSION}
+# Type of the drums question in the Tracks panel (like the types of zapada.separation.curation.DoubtQuestion).
+QUESTION_DRUMS_KIND = "drums-kind"
+DRUMS_DOUBT_NAME = "Batería o percusión (dudoso)"
+
+
+@dataclass(frozen=True)
+class DrumsVerdict:
+    """What the classifier says about the drums track: drum kit or percussion, whether it is empty and whether the
+    difference is too small to decide alone."""
+
+    kind: str
+    is_empty: bool
+    is_doubtful: bool
+    drum_kit_score: float
+    timpani_score: float
+    silence_score: float
+
+
+def classify_drums(scores: dict[str, float], level_db: float) -> DrumsVerdict:
+    """Drum kit if the strongest drum kit class is at least as likely as timpani; otherwise percussion. `scores` are
+    the mean probabilities of DRUMS_CLASSES and `level_db` the level of the track relative to the mix."""
+    drum_kit = max(float(scores.get(name, 0.0)) for name in DRUM_KIT_CLASSES)
+    timpani = float(scores.get(TIMPANI_CLASS, 0.0))
+    silence = float(scores.get(SILENCE_CLASS, 0.0))
+    is_empty = silence > DRUMS_EMPTY_SILENCE or level_db < DRUMS_EMPTY_LEVEL_DB
+    strong, weak = max(drum_kit, timpani), min(drum_kit, timpani)
+    is_doubtful = strong < DRUMS_CLEAR_SCORE or strong < weak * DRUMS_DOUBT_RATIO
+    return DrumsVerdict(DRUM_KIT if drum_kit >= timpani else PERCUSSION, is_empty, is_doubtful and not is_empty,
+                        drum_kit, timpani, silence)
+
+
+def drums_empty_reason(verdict: DrumsVerdict, level_db: float) -> str:
+    """The text of a drums track the classifier heard as empty (curation data, in Spanish like the other reasons)."""
+    if level_db < DRUMS_EMPTY_LEVEL_DB:
+        return f"nivel {level_db:.1f} dB bajo la mezcla (mínimo {DRUMS_EMPTY_LEVEL_DB:.0f} dB)"
+    return f"el clasificador oye silencio ({verdict.silence_score:.2f}, máximo {DRUMS_EMPTY_SILENCE:.1f})"
+
+
+# ---------------------------------------------------------------- the SW part of curation.json
+
+@dataclass(frozen=True)
+class StemCuration:
+    """The SW tracks after the curation and the user's decisions: their level relative to the mix, which went to
+    Discarded (raw entries of curation.json) and which the user recovered, and the drums verdict with the user's
+    answer to the "drum kit or percussion?" question."""
+
+    sensitivity: str
+    input_db: float
+    levels: dict[str, float]
+    discarded: tuple[dict, ...] = ()
+    recovered: frozenset[str] = frozenset()
+    drums: DrumsVerdict | None = None
+    drums_answer: str | None = None
+
+    def is_kept(self, stem: str) -> bool:
+        """The track is a row of the mixer: the curation kept it or the user recovered it."""
+        return stem in self.recovered or all(entry["stem_name"] != stem for entry in self.discarded)
+
+    def discarded_entries(self) -> tuple[dict, ...]:
+        """The discarded tracks the user has not recovered."""
+        return tuple(entry for entry in self.discarded if entry["stem_name"] not in self.recovered)
+
+    @property
+    def is_drums_doubtful(self) -> bool:
+        return self.drums is not None and self.drums.is_doubtful and self.drums_answer is None
+
+    @property
+    def drums_kind(self) -> str:
+        """DRUM_KIT or PERCUSSION: the user's answer, otherwise the classifier's (a drum kit without a verdict)."""
+        if self.drums_answer is not None:
+            return self.drums_answer
+        return self.drums.kind if self.drums is not None else DRUM_KIT
+
+    @property
+    def is_percussion(self) -> bool:
+        return self.drums_kind == PERCUSSION
+
+
+def stem_curation_from_payload(payload: dict) -> StemCuration | None:
+    """The SW part of a curation.json already read, with the user's decisions; None if it has none (curate-stems did
+    not run yet, or a version 2 file)."""
+    mix = payload.get("mix")
+    if not mix:
+        return None
+    discarded = tuple({**entry, "stem_name": stem_of_key(str(entry["key"]))} for entry in mix["discarded"])
+    recovered, drums_answer = set(), None
+    for decision in payload.get("user_decisions", []):
+        stem = stem_of_key(str(decision.get("key", "")))
+        if stem is None:
+            continue
+        if decision["action"] == "recover":
+            recovered.add(stem)
+        elif decision["action"] == "remove":
+            recovered.discard(stem)
+        elif decision["action"] == "answer" and stem == "drums":
+            drums_answer = DRUMS_CANDIDATES.get(str(decision.get("choice")))
+    drums = payload.get("drums")
+    verdict = classify_drums(drums["scores"], float(drums["level_db"])) if drums else None
+    return StemCuration(str(payload.get("sensitivity", DEFAULT_SENSITIVITY)), float(mix["input_db"]),
+                        {str(stem["stem"]): float(stem["level_db"]) for stem in mix["stems"]}, discarded,
+                        frozenset(recovered), verdict, drums_answer)
+
+
+def read_curation_document_or_none(path: Path) -> dict | None:
+    """curation.json as stored; None if it is missing or cannot be read (reading the state of the steps must not
+    break the window: the steps that read it fail with the error when they run)."""
+    if not path.is_file():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return payload if isinstance(payload, dict) else None
+
+
+def read_stem_curation(path: Path) -> StemCuration | None:
+    """The SW curation of a work's curation.json; None if the file or its SW part is missing. A broken file is
+    CodedError("curation-unreadable")."""
+    if not path.is_file():
+        return None
+    try:
+        return stem_curation_from_payload(json.loads(path.read_text(encoding="utf-8")))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        raise CodedError("curation-unreadable", str(error), path=str(path)) from error
+
+
+def read_stem_curation_or_none(path: Path) -> StemCuration | None:
+    """Like read_stem_curation, but a broken file counts as no curation: reading the state of the steps must not
+    break the window (the steps that read it fail with the error when they run)."""
+    try:
+        return read_stem_curation(path)
+    except CodedError:
+        return None
+
+
+# Why separate-vocals or separate-drums did not run their model (`skipped_models` of stems.json).
+SKIP_DISCARDED_VOCALS = "discarded-vocals"
+SKIP_DISCARDED_DRUMS = "discarded-drums"
+SKIP_PERCUSSION = "percussion"
+SKIP_DOUBTFUL_DRUMS = "doubtful-drums"
+SKIP_DISCARDED = {"vocals": SKIP_DISCARDED_VOCALS, "drums": SKIP_DISCARDED_DRUMS}
+
+
+def split_skip_reason(curation: StemCuration | None, source: str) -> str:
+    """Why the parent track `source` ("vocals" or "drums") is not split into its children ("" if it is): it went to
+    Discarded, or the drums are orchestral percussion (DrumSep would put the timpani in the toms) or still a question.
+    Without a SW curation nothing is skipped."""
+    if curation is None:
+        return ""
+    if not curation.is_kept(source):
+        return SKIP_DISCARDED[source]
+    if source == "drums" and curation.is_drums_doubtful:
+        return SKIP_DOUBTFUL_DRUMS
+    if source == "drums" and curation.is_percussion:
+        return SKIP_PERCUSSION
+    return ""
+
+
+def is_stem_kept(manifest: StemsManifest | None, curation: StemCuration | None, stem: str) -> bool:
+    """The SW track exists and the curation keeps it (or the user recovered it). A work separated before curate-stems
+    has no curation yet: until that stage runs, its tracks follow the old level rule (above SILENT_STEM_DBFS)."""
+    entry = manifest.entry(stem) if manifest is not None else None
+    if entry is None:
+        return False
+    return curation.is_kept(stem) if curation is not None else entry.rms_dbfs > SILENT_STEM_DBFS

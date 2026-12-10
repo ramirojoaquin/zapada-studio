@@ -217,15 +217,15 @@ def test_the_models_directory_follows_the_data_folder_unless_overridden(tmp_path
 def test_the_manifest_lists_every_model_the_engines_download():
     models = model_downloads.load_models()
     assert set(models) == {"bs-roformer-sw", "bs-roformer-karaoke", "mdx23c-drumsep", "mvsep-mega-53",
-                           "yourmt3-moe-multi"}
+                           "efficientat-mn10-as", "yourmt3-moe-multi"}
     for model in models.values():
         assert model.license and model.origin.startswith("https://")
-        assert len(model.files) == (1 if model.role == "transcription" else 2)
+        assert len(model.files) == (1 if model.role in ("transcription", "tagging") else 2)
         for model_file in model.files:
             assert re.fullmatch(r"[0-9a-f]{64}", model_file.sha256)
             assert model_file.size > 0 and model_file.urls
             assert all(url.startswith("https://") for url in model_file.urls)
-        assert model.weights.name.endswith((".ckpt", ".pth"))
+        assert model.weights.name.endswith((".ckpt", ".pth", ".pt"))
 
 
 def test_the_engine_model_names_are_manifest_files():
