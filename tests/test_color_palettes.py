@@ -25,6 +25,7 @@ WHITE_D65 = np.array([0.95047, 1.0, 1.08883])
 MINIMUM_DELTA_E = 12.0  # CIE76: una diferencia clara a simple vista, entre colores que se ven juntos
 MINIMUM_CONTRAST = 3.0  # WCAG para elementos gráficos
 BACKGROUNDS = ("#1a1613", "#14100d")
+LIGHT_BACKGROUNDS = ("#f9f3ef", "#fef9f5", "#ffffff")  # papel, superficie y superficie elevada del tema claro
 
 
 def linear_rgb(hex_color: str) -> np.ndarray:
@@ -61,9 +62,10 @@ def coexisting_groups(palette: color_palettes.DataPalette) -> dict[str, dict[str
     }
 
 
-GROUPS = [(palette_name, group_name, colors)
+GROUPS = [(f"{palette_name}/{theme_name}", group_name, colors)
           for palette_name in (color_palettes.COLORBLIND,)
-          for group_name, colors in coexisting_groups(color_palettes.PALETTES[palette_name]).items()]
+          for theme_name, palettes in (("oscuro", color_palettes.PALETTES), ("claro", color_palettes.LIGHT_PALETTES))
+          for group_name, colors in coexisting_groups(palettes[palette_name]).items()]
 
 
 @pytest.fixture(autouse=True)
@@ -93,6 +95,37 @@ def test_cada_color_de_datos_de_daltonismo_contrasta_con_el_fondo(background):
         assert contrast(color, background) >= MINIMUM_CONTRAST, f"{name} {color} contrasta poco con {background}"
 
 
+@pytest.mark.parametrize("palette_name", color_palettes.PALETTE_NAMES)
+@pytest.mark.parametrize("background", LIGHT_BACKGROUNDS)
+def test_en_claro_cada_color_de_datos_contrasta_con_el_papel(palette_name, background):
+    """En claro todas las paletas llegan a 3:1 (elementos gráficos) y lo que se lee como texto, a 4,5:1."""
+    palette = color_palettes.LIGHT_PALETTES[palette_name]
+    graphics = {"derecha": palette.right_hand, "izquierda": palette.left_hand, "comparar": palette.compare,
+                **palette.tracks, **palette.families}
+    texts = {"acierto": palette.success, "error": palette.danger, "derecha sonando": palette.right_hand_sounding,
+             "izquierda sonando": palette.left_hand_sounding}
+    for name, color in graphics.items():
+        assert contrast(color, background) >= MINIMUM_CONTRAST, f"{name} {color} contrasta poco con {background}"
+    for name, color in texts.items():
+        assert contrast(color, background) >= 4.5, f"{name} {color} no se lee sobre {background}"
+
+
+@pytest.mark.parametrize("palette_name", color_palettes.PALETTE_NAMES)
+def test_en_claro_lo_que_suena_resalta_sobre_la_nota_en_reposo(palette_name):
+    palette = color_palettes.LIGHT_PALETTES[palette_name]
+    for resting, sounding in ((palette.right_hand, palette.right_hand_sounding),
+                              (palette.left_hand, palette.left_hand_sounding)):
+        assert contrast(sounding, LIGHT_BACKGROUNDS[0]) > contrast(resting, LIGHT_BACKGROUNDS[0])
+
+
+def test_en_claro_las_piezas_de_la_bateria_conservan_su_orden_de_luminosidad():
+    """La paleta estándar separa bombo, redoblante, toms y platos por luminosidad: en claro el orden se mantiene."""
+    dark, light = color_palettes.STANDARD_PALETTE.tracks, color_palettes.LIGHT_PALETTES[color_palettes.STANDARD].tracks
+    pieces = ("kick", "snare", "toms", "hi_hat", "ride", "crash")
+    order = sorted(pieces, key=lambda name: color_palettes.relative_luminance(dark[name]))
+    assert sorted(pieces, key=lambda name: color_palettes.relative_luminance(light[name])) == order
+
+
 def test_el_test_detecta_colores_que_se_confunden():
     """Rojo y verde puros son el caso clásico: con deuteranopía casi no se separan."""
     assert delta_e("#ff0000", "#00ff00", SIMULATIONS["normal"]) > 100
@@ -103,8 +136,8 @@ def test_la_paleta_estandar_conserva_los_colores_de_siempre():
     standard = color_palettes.STANDARD_PALETTE
     assert (standard.right_hand, standard.left_hand) == ("#fa9b1d", "#56b4e9")
     assert (standard.success, standard.danger, standard.compare) == ("#67d283", "#ec5d4b", "#af95df")
-    assert standard.tracks["bass"] == "#2dd4bf"
-    assert standard.families["fretted"] == "#a3e635"
+    assert standard.tracks["bass"] == "#52d0b3"
+    assert standard.families["fretted"] == "#c5df66"
 
 
 def test_ambas_paletas_cubren_las_mismas_pistas_y_familias():
@@ -116,7 +149,7 @@ def test_ambas_paletas_cubren_las_mismas_pistas_y_familias():
 def test_el_tema_arranca_con_la_paleta_estandar():
     assert theme.active_palette() == color_palettes.STANDARD
     assert theme.RIGHT_HAND.name() == "#fa9b1d"
-    assert theme.TRACK_COLORS["bass"].name() == "#2dd4bf"
+    assert theme.TRACK_COLORS["bass"].name() == "#52d0b3"
 
 
 def test_apply_palette_cambia_los_colores_en_el_mismo_objeto_y_avisa(qapp):

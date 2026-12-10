@@ -19,7 +19,7 @@ from zapada.app.settings import AppSettings, SettingsDialog
 from zapada.app.shortcuts import SHORTCUTS_BY_ID
 from zapada.app.ui import color_palettes, theme
 
-STANDARD_BASS = "#2dd4bf"
+STANDARD_BASS = "#52d0b3"
 COLORBLIND_BASS = "#009e73"
 
 
