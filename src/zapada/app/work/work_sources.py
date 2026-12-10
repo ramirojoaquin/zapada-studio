@@ -19,7 +19,6 @@ from zapada.app.viewers.piano.piano_roll import RollLayer
 from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
 from zapada.app.viewers.sounding_notes import TRANSCRIBED_SOURCES
 from zapada.app.viewers.strings.string_viewer import FAILED_STATUS, LOADING_STATUS, NO_NOTES_STATUS
-from zapada.app.viewers.strings.tablature import TabNotes, build_tab_notes
 from zapada.app.viewers.viewer_catalog import (
     DRUM_VIEWER,
     PIANO_VIEWER,
@@ -37,6 +36,7 @@ from zapada.app.work.notes_statistics import compute_statistics
 from zapada.app.work.view_state import STRING_VIEWERS
 from zapada.app.work.work_loader import WorkSources, load_work_sources
 from zapada.audio.live_piano import build_piano_events
+from zapada.instruments.tablature import TabNotes, build_tab_notes
 from zapada.score.score_reliability import REASON_TRANSCRIBED_AUDIO
 from zapada.transcription.hand_overrides import HandOverrideSet
 from zapada.works import library

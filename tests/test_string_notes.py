@@ -2,7 +2,9 @@
 posición y dedo en las frotadas; lo que suena, el acorde actual y el siguiente; el rasgueo sugerido."""
 import numpy as np
 
-from zapada.app.viewers.strings.string_notes import (
+from zapada.instruments.catalog import load_catalog
+from zapada.instruments.notes import parse_note
+from zapada.instruments.string_notes import (
     DOWN,
     REST,
     UP,
@@ -13,9 +15,7 @@ from zapada.app.viewers.strings.string_notes import (
     interval_label,
     next_chord,
 )
-from zapada.app.viewers.strings.tablature import instrument_neck
-from zapada.instruments.catalog import load_catalog
-from zapada.instruments.notes import parse_note
+from zapada.instruments.tablature import instrument_neck
 
 CATALOG = load_catalog()
 GUITAR = CATALOG.get("guitar")

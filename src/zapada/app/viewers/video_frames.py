@@ -185,7 +185,8 @@ def build_roll_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
 
 def build_tablature_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     """La tablatura de la parte con la ficha elegida (o la de la parte), transpuesta como suena (VIS-06, TRK-13)."""
-    from zapada.app.viewers.strings.tablature import OffscreenTablature, TabNotes, build_tab_notes
+    from zapada.app.viewers.strings.tablature import OffscreenTablature
+    from zapada.instruments.tablature import TabNotes, build_tab_notes
 
     index = notes.part_index(part)
     instrument = find_instrument(notes.plan.tablature_instrument) or tablature_instrument(part.instrument)

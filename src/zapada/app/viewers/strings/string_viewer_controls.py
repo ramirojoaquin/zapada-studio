@@ -21,13 +21,6 @@ from zapada.app.ui.controls import FittedComboBox, IconButton, SegmentedControl
 from zapada.app.ui.data_names import instrument_name, relabel_combo, tuning_name
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip
 from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.viewers.strings.string_notes import (
-    StringNotes,
-    build_bowed_notes,
-    build_fretted_notes,
-    build_harmony,
-    build_strums,
-)
 from zapada.app.viewers.strings.string_viewer import (
     BASS_KIND,
     BOWED_KIND,
@@ -42,7 +35,6 @@ from zapada.app.viewers.strings.string_viewer import (
     StringViewerWidget,
     position_name,
 )
-from zapada.app.viewers.strings.tablature import instrument_neck
 from zapada.app.viewers.viewer_catalog import (
     BASS_VIEWER,
     BOWED_VIEWER,
@@ -66,6 +58,14 @@ from zapada.app.work.view_state import (
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.bowed import POSITIONS
 from zapada.instruments.model import Instrument
+from zapada.instruments.string_notes import (
+    StringNotes,
+    build_bowed_notes,
+    build_fretted_notes,
+    build_harmony,
+    build_strums,
+)
+from zapada.instruments.tablature import instrument_neck
 from zapada.score.harmony import CapoSuggestion, Key, suggest_capo
 
 STRING_VIEWER_KINDS = {GUITAR_VIEWER: GUITAR_KIND, BASS_VIEWER: BASS_KIND, UKULELE_VIEWER: UKULELE_KIND,
