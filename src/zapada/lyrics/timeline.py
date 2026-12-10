@@ -20,8 +20,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from zapada.errors import CodedError
+from zapada.lyrics.document import FILL_MAX_SECONDS
 
-FILL_MAX_SECONDS = 1.5
 UNTIMED_LINE_SECONDS = 3.0
 MIN_SYLLABLE_SECONDS = 0.05
 # Regla de líneas (docs/formats.md): un verso de hasta TINY_LINE_WORDS palabras o de menos de TINY_LINE_SECONDS se une

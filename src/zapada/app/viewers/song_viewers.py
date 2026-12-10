@@ -29,11 +29,11 @@ from zapada.app.viewers.viewer_catalog import (
     is_main_part,
 )
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
-from zapada.app.viewers.voice.lyrics_timeline import LyricLine, read_lyric_lines
 from zapada.app.viewers.voice.voice_viewer import PitchCurve, VoiceNotes, build_voice_notes, read_pitch_curve
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.errors import CodedError
 from zapada.instruments.model import Instrument
+from zapada.lyrics.timeline import LyricLine, read_lyric_lines
 from zapada.works.parts import Part
 from zapada.works.view_state import (
     NOTES_OPTION,

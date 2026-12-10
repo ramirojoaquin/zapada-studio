@@ -27,7 +27,6 @@ from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.note_sources import read_note_source
 from zapada.app.viewers.song_viewers import build_part_drum_hits
 from zapada.app.viewers.viewer_menus import instrument_name, part_color, part_icon, part_name
-from zapada.app.viewers.voice.lyrics_timeline import read_lyric_lines
 from zapada.app.viewers.voice.voice_viewer import PitchCurve, read_pitch_curve
 from zapada.app.work.stage_slots import StageSlots
 from zapada.audio.mix_state import MixState, PartMode
@@ -35,6 +34,7 @@ from zapada.audio.track_peaks import TrackPeaks, level_at, load_track_peaks
 from zapada.audio.track_tree import audible_tracks, find_node, part_choice, track_ids, track_settings, walk
 from zapada.chords.document import ChordsDocument, chord_spans_on_moments, document_key, restyle_chords
 from zapada.errors import CodedError
+from zapada.lyrics.timeline import read_lyric_lines
 from zapada.score.harmony import Key
 from zapada.separation.stems import LEAD_VOCALS_STEM
 from zapada.structure.document import Section

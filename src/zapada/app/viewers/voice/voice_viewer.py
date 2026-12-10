@@ -39,11 +39,11 @@ from zapada.app.viewers.note_index import pitch_name
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes, line_shades
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
-from zapada.app.viewers.voice.lyrics_timeline import LyricLine, TimedSyllable
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.audio.voice_pitch import TOLERANCE_CENTS
 from zapada.errors import CodedError
 from zapada.instruments.model import Instrument
+from zapada.lyrics.timeline import LyricLine, TimedSyllable
 
 OCTAVE = 12
 MAX_OCTAVE_SHIFT = 3

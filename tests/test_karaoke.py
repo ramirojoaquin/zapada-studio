@@ -13,13 +13,8 @@ from zapada.app.settings import AppSettings
 from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 from zapada.app.viewers.voice.karaoke import OffscreenKaraoke, line_opacity, scroll_position
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle, style_with
-from zapada.app.viewers.voice.lyrics_timeline import (
-    build_lyric_lines,
-    current_line_index,
-    read_lyric_lines,
-    syllable_fill,
-)
 from zapada.errors import CodedError
+from zapada.lyrics.timeline import build_lyric_lines, current_line_index, read_lyric_lines, syllable_fill
 
 WIDTH, HEIGHT = 900, 360
 

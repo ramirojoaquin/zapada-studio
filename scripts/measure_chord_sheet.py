@@ -18,8 +18,8 @@ from pathlib import Path
 from PySide6.QtWidgets import QApplication
 
 from zapada.app.dialogs.chord_sheet_dialog import ChordSheetDialog, SheetSource
-from zapada.app.viewers.voice.lyrics_timeline import LyricLine, TimedSyllable
 from zapada.chords.document import ChordSegment
+from zapada.lyrics.timeline import LyricLine, TimedSyllable
 from zapada.score.harmony import find_key
 from zapada.structure.document import Section
 

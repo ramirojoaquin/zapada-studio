@@ -1,6 +1,6 @@
 """Visor de karaoke (LYR-06, LYR-07): la letra de la obra en varias líneas, con la actual en el centro.
 
-- La línea actual es la última que ya empezó (`lyrics_timeline.current_line_index`); antes van `lines_before` líneas
+- La línea actual es la última que ya empezó (`lyrics.timeline.current_line_index`); antes van `lines_before` líneas
   ya cantadas, más tenues, y después `lines_after` próximas.
 - La sílaba se pinta de izquierda a derecha mientras se canta, hasta su fin en `lyrics.json` (la sílaba siguiente,
   como mucho 1,5 s).
@@ -23,8 +23,8 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 from zapada.app.ui.gpu import ATLAS_PADDING, QuadBatch, RhiCanvas, TextAtlas
 from zapada.app.viewers.viewer_engine import OffscreenSurface
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
-from zapada.app.viewers.voice.lyrics_timeline import LyricLine, current_line_index, syllable_fill
 from zapada.audio.playback_clock import PlaybackClock
+from zapada.lyrics.timeline import LyricLine, current_line_index, syllable_fill
 
 SCROLL_SECONDS = 0.5
 LINE_SPACING = 1.7

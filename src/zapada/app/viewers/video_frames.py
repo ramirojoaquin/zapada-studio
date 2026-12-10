@@ -105,7 +105,7 @@ class WorkNotes:
 
     def lyric_lines(self) -> list:
         """La letra de la obra (vacía si todavía no se transcribió)."""
-        from zapada.app.viewers.voice.lyrics_timeline import read_lyric_lines
+        from zapada.lyrics.timeline import read_lyric_lines
 
         return read_lyric_lines(self.paths.lyrics_file)
 
