@@ -1,17 +1,31 @@
-"""Corrección manual de la mano de las notas: selección, cambio de mano con deshacer y guardado.
+"""Manual correction of the hand of the notes: selection, hand change with undo, and saving; plus what the piano roll
+and the falling roll share to edit hands with the pointer.
 
-El editor trabaja sobre el HandNoteIndex de la primera fuente (la que se pinta por manos). Cada cambio se
-escribe de inmediato en `<fuente>.hands.json` y en el .mid de la fuente (ver zapada.transcription.hand_overrides)."""
+The editor works on the HandNoteIndex of the first source (the one painted by hands). Each change is written at once
+to `<source>.hands.json` and to the source's .mid (see zapada.transcription.hand_overrides)."""
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, QPointF, QRectF, Signal
 
+from zapada.app.ui.gpu import QuadBatch, clip_rects, snap_rects
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HandNoteIndex
+from zapada.app.viewers.piano.note_selection import (
+    BAND_BORDER_ALPHA,
+    BAND_FILL_ALPHA,
+    GESTURE_BOX,
+    GESTURE_CLICK,
+    SELECT_ADD,
+    SELECT_REPLACE,
+    SELECT_TOGGLE,
+    PointerGesture,
+)
+from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
 from zapada.transcription.hand_overrides import HandOverrideSet
 from zapada.transcription.notes_io import save_hand_overrides
 
@@ -23,7 +37,7 @@ LETTERS = {HAND_LEFT: "L", HAND_RIGHT: "R"}
 
 @dataclass(frozen=True)
 class HandEdit:
-    """Un cambio de manos: qué notas, qué mano tenían (y qué corrección guardada) y cuál tienen ahora."""
+    """A change of hands: which notes, which hand they had (and which saved correction) and which they have now."""
 
     positions: np.ndarray
     old_codes: np.ndarray
@@ -47,7 +61,7 @@ class HandEditor(QObject):
         self._redo: list[HandEdit] = []
 
     def bind(self, index: HandNoteIndex | None, overrides: HandOverrideSet | None, notes_path: Path | None) -> None:
-        """Pasa a editar otra fuente: la selección y el historial no se arrastran."""
+        """Moves to editing another source: the selection and the history do not carry over."""
         if index is self._index and overrides is self._overrides:
             return
         self._index = index
@@ -77,25 +91,25 @@ class HandEditor(QObject):
         return np.flatnonzero(self._mask)
 
     def selected_hand_counts(self) -> tuple[int, int]:
-        """De las notas elegidas, cuántas son de la mano izquierda y cuántas de la derecha."""
+        """Of the chosen notes, how many are of the left hand and how many of the right."""
         hands = self._index.hands[self._mask] if self._index is not None else np.zeros(0, dtype=np.int8)
         return int(np.count_nonzero(hands == HAND_LEFT)), int(np.count_nonzero(hands == HAND_RIGHT))
 
-    def select(self, positions: np.ndarray | list[int], mode: str = "replace") -> None:
-        """`replace` deja solo esas notas; `add` las suma; `toggle` invierte cada una."""
+    def select(self, positions: np.ndarray | list[int], mode: str = SELECT_REPLACE) -> None:
+        """SELECT_REPLACE leaves only those notes; SELECT_ADD adds them; SELECT_TOGGLE flips each one."""
         if self._index is None:
             return
         positions = np.asarray(positions, dtype=np.int64)
         before = self._mask.copy()
-        if mode == "replace":
+        if mode == SELECT_REPLACE:
             self._mask[:] = False
             self._mask[positions] = True
-        elif mode == "add":
+        elif mode == SELECT_ADD:
             self._mask[positions] = True
-        elif mode == "toggle":
+        elif mode == SELECT_TOGGLE:
             self._mask[positions] = ~self._mask[positions]
         else:
-            raise ValueError(f"Modo de selección desconocido: {mode!r}")
+            raise ValueError(f"Unknown selection mode: {mode!r}")
         if not np.array_equal(before, self._mask):
             self.selection_changed.emit()
 
@@ -111,14 +125,14 @@ class HandEditor(QObject):
         return bool(self._redo)
 
     def move_selection(self, code: int) -> bool:
-        """Pasa todas las notas elegidas a esa mano; no hace nada si ya lo estaban."""
+        """Moves every chosen note to that hand; does nothing if they already were."""
         positions = self.selected_positions()
         if self._index is None or not len(positions) or code not in LETTERS:
             return False
         return self._edit(positions, np.full(len(positions), code, dtype=np.int8))
 
     def swap_selection(self) -> bool:
-        """Cambia derecha por izquierda y viceversa en las notas elegidas; las sin mano quedan como están."""
+        """Swaps right and left in the chosen notes; the ones without a hand stay as they are."""
         positions = self.selected_positions()
         if self._index is None or not len(positions):
             return False
@@ -161,8 +175,8 @@ class HandEditor(QObject):
         return True
 
     def _restore(self, positions: np.ndarray, codes: np.ndarray, letters: tuple[str | None, ...]) -> None:
-        """Pone esas manos en el índice y en las correcciones. `letters` es la corrección guardada de cada nota
-        (None si no tenía): al deshacer vuelve a lo que había, no a una corrección nueva."""
+        """Puts those hands in the index and in the corrections. `letters` is the saved correction of each note
+        (None if it had none): undo goes back to what there was, not to a new correction."""
         self._index.set_hands(positions, codes)
         for position, letter in zip(positions.tolist(), letters, strict=False):
             self._overrides.set_hand(int(self._index.pitches[position]), float(self._index.starts[position]), letter)
@@ -184,3 +198,79 @@ class HandEditor(QObject):
         except (OSError, ValueError) as error:
             logger.error("No se pudieron guardar las manos de %s: %s", self._notes_path, error)
             self.save_failed.emit(str(error))
+
+
+def finish_gesture(editor: HandEditor, gesture: PointerGesture, notes_in: Callable[[QRectF], np.ndarray],
+                   position: QPointF) -> None:
+    """Applies a pointer gesture when the button is released: a box selects the notes it touches, a click on a note
+    selects it and a click on nothing (without modifiers) clears the selection. The gesture is reset."""
+    if gesture.kind == GESTURE_BOX:
+        editor.select(notes_in(gesture.box(position)), gesture.selection_mode())
+    elif gesture.kind == GESTURE_CLICK:
+        if gesture.hit is not None:
+            editor.select([gesture.hit], gesture.selection_mode())
+        elif not gesture.has_modifier():
+            editor.clear()
+    gesture.reset()
+
+
+def select_for_context_menu(editor: HandEditor, hit: int | None) -> bool:
+    """A right click on a note not chosen yet makes it the selection; True if the hands menu has notes to act on."""
+    if hit is not None and not editor.mask[hit]:
+        editor.select([hit], SELECT_REPLACE)
+    return editor.has_selection()
+
+
+class NoteEditingScene:
+    """What the piano roll and the falling roll share to show and edit notes: the hand editor, the selection box
+    and the toggles of notes, fingering and spectrogram. Not a widget: it uses update() of its surface."""
+
+    def _init_note_editing(self) -> None:
+        self._editor: HandEditor | None = None
+        self._band: QRectF | None = None
+
+    def set_editor(self, editor: HandEditor) -> None:
+        """With an editor, the notes of the first source can be chosen with the mouse."""
+        self._editor = editor
+        editor.selection_changed.connect(self.update)
+        editor.hands_changed.connect(self.update)
+
+    def set_notes_visible(self, is_visible: bool) -> None:
+        """Hides or shows the notes without losing the chosen sources."""
+        self.is_notes_visible = is_visible
+        self.update()
+
+    def set_fingering_visible(self, is_visible: bool) -> None:
+        """Shows the suggested finger on each note."""
+        self.is_fingering_visible = is_visible
+        self.update()
+
+    def set_spectrogram_visible(self, is_visible: bool) -> None:
+        self.is_spectrogram_visible = is_visible
+        self.update()
+
+    def _on_tile_loaded(self, _index: int) -> None:
+        if self.is_spectrogram_visible:
+            self.update()
+
+    def _connect_tiles(self, tiles: SpectrogramTiles | None) -> None:
+        """Swaps the spectrogram tiles this scene listens to."""
+        if self.spectrogram is not None:
+            self.spectrogram.tile_loaded.disconnect(self._on_tile_loaded)
+        self.spectrogram = tiles
+        if tiles is not None:
+            tiles.tile_loaded.connect(self._on_tile_loaded)
+
+    def _add_band(self, batch: QuadBatch, clip: QRectF | None = None) -> None:
+        """The selection box while dragging; with `clip`, snapped to pixels and clipped to it."""
+        band = self._band
+        if band is None:
+            return
+        fill = np.array([[band.x(), band.y(), band.width(), band.height()]])
+        edges = np.array([(band.x(), band.y(), band.width(), 1.0), (band.x(), band.bottom() - 1, band.width(), 1.0),
+                          (band.x(), band.y(), 1.0, band.height()), (band.right() - 1, band.y(), 1.0, band.height())])
+        for rects, alpha in ((fill, BAND_FILL_ALPHA), (edges, BAND_BORDER_ALPHA)):
+            if clip is not None:
+                rects, _uvs, _keep = clip_rects(snap_rects(rects, self.devicePixelRatioF()), None, clip)
+            if len(rects):
+                batch.add_shapes(rects, np.full(4, alpha, dtype=np.float32))

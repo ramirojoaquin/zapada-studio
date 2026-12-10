@@ -20,11 +20,11 @@ from zapada.app.viewers.piano.finger_labels import (
     finger_font,
     fingers_at,
 )
-from zapada.app.viewers.piano.hand_editing import HandEditor
+from zapada.app.viewers.piano.hand_editing import NoteEditingScene, finish_gesture, select_for_context_menu
 from zapada.app.viewers.piano.keyboard import VisualScene, VisualWidget, tr
 from zapada.app.viewers.piano.note_selection import (
-    BAND_BORDER_ALPHA,
-    BAND_FILL_ALPHA,
+    GESTURE_BOX,
+    GESTURE_SCRUB,
     HALO_ALPHA,
     HALO_MARGIN,
     PointerGesture,
@@ -128,7 +128,7 @@ def build_note_quads(visible: VisibleNotes, columns: KeyColumns, now: float, hei
     return NoteQuads(rects, note_colors[keep], radii, glow_rects, glow_colors, np.flatnonzero(keep))
 
 
-class FallingRollScene(VisualScene):
+class FallingRollScene(VisualScene, NoteEditingScene):
     """Notas que caen hacia el teclado, sin widget: se dibuja en su widget QRhi o fuera de pantalla (motor de
     visores). Columnas idénticas a las del teclado con la misma configuración."""
 
@@ -153,18 +153,11 @@ class FallingRollScene(VisualScene):
         self._labels = TextAtlas(label_font, "falling.labels")
         self.is_fingering_visible = False
         self._finger_labels = TextAtlas(finger_font(), "falling.fingers")
-        self._editor: HandEditor | None = None
-        self._band: QRectF | None = None
+        self._init_note_editing()
 
     def set_lookahead(self, seconds: float) -> None:
         self._lookahead = clamp_lookahead(seconds)
         self.update()
-
-    def set_editor(self, editor: HandEditor) -> None:
-        """Con editor, las notas de la primera fuente se pueden elegir con el mouse."""
-        self._editor = editor
-        editor.selection_changed.connect(self.update)
-        editor.hands_changed.connect(self.update)
 
     def _editable_quads(self, now: float) -> tuple[np.ndarray, NoteQuads | None]:
         """Posiciones de las notas visibles de la primera fuente y sus rectángulos."""
@@ -208,31 +201,9 @@ class FallingRollScene(VisualScene):
 
     def set_spectrogram(self, tiles: SpectrogramTiles | None) -> None:
         """Las teselas son las mismas (y el mismo caché) que usa el piano roll; no se cancela nada aquí."""
-        if self.spectrogram is not None:
-            self.spectrogram.tile_loaded.disconnect(self._on_tile_loaded)
-        self.spectrogram = tiles
+        self._connect_tiles(tiles)
         self._bin_columns_key = None
-        if tiles is not None:
-            tiles.tile_loaded.connect(self._on_tile_loaded)
         self.update()
-
-    def set_notes_visible(self, is_visible: bool) -> None:
-        """Oculta o muestra las notas que caen sin perder las fuentes elegidas."""
-        self.is_notes_visible = is_visible
-        self.update()
-
-    def set_fingering_visible(self, is_visible: bool) -> None:
-        """Muestra el dedo sugerido sobre cada nota que cae (COMP-10)."""
-        self.is_fingering_visible = is_visible
-        self.update()
-
-    def set_spectrogram_visible(self, is_visible: bool) -> None:
-        self.is_spectrogram_visible = is_visible
-        self.update()
-
-    def _on_tile_loaded(self, _index: int) -> None:
-        if self.is_spectrogram_visible:
-            self.update()
 
     def _palette_changed(self) -> None:
         self._colors = None
@@ -429,16 +400,6 @@ class FallingRollScene(VisualScene):
             self._finger_labels.add_text(batch, str(finger), x + (width - DIGIT_WIDTH) / 2, baseline, FINGER_COLOR,
                                          ratio)
 
-    def _add_band(self, batch: QuadBatch) -> None:
-        """El rectángulo de selección mientras se arrastra."""
-        band = self._band
-        if band is None:
-            return
-        batch.add_shapes(np.array([[band.x(), band.y(), band.width(), band.height()]]),
-                         np.full(4, BAND_FILL_ALPHA, dtype=np.float32))
-        edges = np.array([(band.x(), band.y(), band.width(), 1.0), (band.x(), band.bottom() - 1, band.width(), 1.0),
-                          (band.x(), band.y(), 1.0, band.height()), (band.right() - 1, band.y(), 1.0, band.height())])
-        batch.add_shapes(edges, np.full(4, BAND_BORDER_ALPHA, dtype=np.float32))
 
 
 class OffscreenFallingRoll(FallingRollScene, OffscreenSurface):
@@ -510,11 +471,11 @@ class FallingRollWidget(FallingRollScene, VisualWidget):
         if self._drag_start_y is None:
             return
         position = event.position()
-        kind = self._gesture.move(position) if self._editor is not None else "scrub"
-        if kind == "box":
+        kind = self._gesture.move(position) if self._editor is not None else GESTURE_SCRUB
+        if kind == GESTURE_BOX:
             self._band = self._gesture.box(position)
             self.update()
-        elif kind == "scrub":
+        elif kind == GESTURE_SCRUB:
             self.setCursor(Qt.CursorShape.ClosedHandCursor)
             moved = position.y() - self._drag_start_y
             self.seek_requested.emit(max(0.0, self._drag_start_time + moved * self._lookahead / self.height()))
@@ -522,28 +483,15 @@ class FallingRollWidget(FallingRollScene, VisualWidget):
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
         if event.button() != Qt.MouseButton.LeftButton:
             return
-        gesture, editor = self._gesture, self._editor
-        if editor is not None:
-            if gesture.kind == "box":
-                editor.select(self.notes_in(gesture.box(event.position())), gesture.selection_mode())
-            elif gesture.kind == "click":
-                if gesture.hit is not None:
-                    editor.select([gesture.hit], gesture.selection_mode())
-                elif not gesture.has_modifier():
-                    editor.clear()
+        if self._editor is not None:
+            finish_gesture(self._editor, self._gesture, self.notes_in, event.position())
             self._band = None
-            gesture.reset()
             self.update()
         self._drag_start_y = None
         self.setCursor(Qt.CursorShape.ArrowCursor)
 
     def contextMenuEvent(self, event: QContextMenuEvent) -> None:
-        """Clic derecho sobre una nota: si no estaba elegida pasa a ser la selección, y se ofrece el menú de manos."""
+        """Right click on a note: if it was not chosen it becomes the selection, and the hands menu opens."""
         editor = self._editor
-        if editor is None:
-            return
-        hit = self.note_at(QPointF(event.pos()))
-        if hit is not None and not editor.mask[hit]:
-            editor.select([hit], "replace")
-        if editor.has_selection():
+        if editor is not None and select_for_context_menu(editor, self.note_at(QPointF(event.pos()))):
             self.context_menu_requested.emit(event.globalPos())

@@ -30,10 +30,11 @@ from zapada.app.viewers.piano.finger_labels import (
     finger_font,
     fingers_at,
 )
-from zapada.app.viewers.piano.hand_editing import HandEditor
+from zapada.app.viewers.piano.hand_editing import NoteEditingScene, finish_gesture, select_for_context_menu
 from zapada.app.viewers.piano.note_selection import (
-    BAND_BORDER_ALPHA,
-    BAND_FILL_ALPHA,
+    GESTURE_BOX,
+    GESTURE_IDLE,
+    GESTURE_SCRUB,
     HALO_ALPHA,
     PointerGesture,
     halo_rects,
@@ -95,7 +96,7 @@ def dashed_line(x: float, plot: QRectF) -> list[tuple[float, float, float, float
     return dashes
 
 
-class PianoRollScene(ScrollingScene, RollLaneScene):
+class PianoRollScene(ScrollingScene, RollLaneScene, NoteEditingScene):
     """Rollo horizontal sin widget: se dibuja en su widget QRhi o fuera de pantalla (motor de visores). Usa
     width(), height(), devicePixelRatioF() y update() de la superficie que lo dibuja."""
 
@@ -119,19 +120,12 @@ class PianoRollScene(ScrollingScene, RollLaneScene):
         self._spectrogram_keys: set[str] = set()
         self.marker_times: list[float] = []
         self.loop_range: tuple[float, float] | None = None
-        self._editor: HandEditor | None = None
-        self._band: QRectF | None = None
+        self._init_note_editing()
         self._label_font = QFont()
         self._label_font.setPixelSize(10)
         self._labels = TextAtlas(self._label_font, "roll.labels")
         self.is_fingering_visible = False
         self._finger_labels = TextAtlas(finger_font(), "roll.fingers")
-
-    def set_editor(self, editor: HandEditor) -> None:
-        """Con editor, las notas de la primera fuente se pueden elegir con el mouse."""
-        self._editor = editor
-        editor.selection_changed.connect(self.update)
-        editor.hands_changed.connect(self.update)
 
     def _editable_layer(self) -> RollLayer | None:
         editor = self._editor
@@ -196,30 +190,10 @@ class PianoRollScene(ScrollingScene, RollLaneScene):
         return self.roll_lane.time_at_point(x, y, self.roll_rect(), self.clock.now(), self.window_seconds)
 
     def set_spectrogram(self, tiles: SpectrogramTiles | None) -> None:
+        """The roll owns its tiles: the previous ones stop loading."""
         if self.spectrogram is not None:
             self.spectrogram.cancel()
-            self.spectrogram.tile_loaded.disconnect(self._on_tile_loaded)
-        self.spectrogram = tiles
-        if tiles is not None:
-            tiles.tile_loaded.connect(self._on_tile_loaded)
-        self.update()
-
-    def _on_tile_loaded(self, _index: int) -> None:
-        if self.is_spectrogram_visible:
-            self.update()
-
-    def set_spectrogram_visible(self, is_visible: bool) -> None:
-        self.is_spectrogram_visible = is_visible
-        self.update()
-
-    def set_fingering_visible(self, is_visible: bool) -> None:
-        """Muestra el dedo sugerido al comienzo de cada nota (COMP-10)."""
-        self.is_fingering_visible = is_visible
-        self.update()
-
-    def set_notes_visible(self, is_visible: bool) -> None:
-        """Oculta o muestra las notas del rollo sin tocar las capas elegidas ni el teclado de la izquierda."""
-        self.is_notes_visible = is_visible
+        self._connect_tiles(tiles)
         self.update()
 
     def set_markers(self, times: list[float]) -> None:
@@ -402,18 +376,6 @@ class PianoRollScene(ScrollingScene, RollLaneScene):
             self._finger_labels.add_text(batch, str(finger), x + (width - DIGIT_WIDTH) / 2,
                                          y + (note_height + FINGER_FONT_PIXELS * 0.7) / 2, FINGER_COLOR, ratio)
 
-    def _add_band(self, batch: QuadBatch, plot: QRectF) -> None:
-        """El rectángulo de selección mientras se arrastra."""
-        band = self._band
-        if band is None:
-            return
-        self._add_snapped(batch, [(band.x(), band.y(), band.width(), band.height())],
-                          np.full(4, BAND_FILL_ALPHA, dtype=np.float32), plot)
-        border = np.full(4, BAND_BORDER_ALPHA, dtype=np.float32)
-        edges = [(band.x(), band.y(), band.width(), 1.0), (band.x(), band.bottom() - 1, band.width(), 1.0),
-                 (band.x(), band.y(), 1.0, band.height()), (band.right() - 1, band.y(), 1.0, band.height())]
-        self._add_snapped(batch, edges, border, plot)
-
     def _add_header(self, batch: QuadBatch, renderer, plot: QRectF, start: float, end: float,
                     seconds_to_x: float) -> None:
         ratio = self.devicePixelRatioF()
@@ -491,36 +453,23 @@ class PianoRollWidget(PianoRollScene, RhiCanvas):
             return
         position = event.position()
         kind = self._gesture.move(position)
-        if kind == "box":
+        if kind == GESTURE_BOX:
             self._band = self._gesture.box(position)
             self.update()
-        elif (kind in ("scrub", "idle")) and position.x() >= KEYBOARD_WIDTH:
+        elif kind in (GESTURE_SCRUB, GESTURE_IDLE) and position.x() >= KEYBOARD_WIDTH:
             self.seek_requested.emit(max(0.0, self.time_at_x(position.x())))
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
-        gesture, editor = self._gesture, self._editor
-        if event.button() != Qt.MouseButton.LeftButton or editor is None:
+        if event.button() != Qt.MouseButton.LeftButton or self._editor is None:
             return
-        if gesture.kind == "box":
-            editor.select(self.notes_in(gesture.box(event.position())), gesture.selection_mode())
-        elif gesture.kind == "click":
-            if gesture.hit is not None:
-                editor.select([gesture.hit], gesture.selection_mode())
-            elif not gesture.has_modifier():
-                editor.clear()
+        finish_gesture(self._editor, self._gesture, self.notes_in, event.position())
         self._band = None
-        gesture.reset()
         self.update()
 
     def contextMenuEvent(self, event: QContextMenuEvent) -> None:
-        """Clic derecho sobre una nota: si no estaba elegida pasa a ser la selección, y se ofrece el menú de manos."""
+        """Right click on a note: if it was not chosen it becomes the selection, and the hands menu opens."""
         editor = self._editor
-        if editor is None:
-            return
-        hit = self.note_at(QPointF(event.pos()))
-        if hit is not None and not editor.mask[hit]:
-            editor.select([hit], "replace")
-        if editor.has_selection():
+        if editor is not None and select_for_context_menu(editor, self.note_at(QPointF(event.pos()))):
             self.context_menu_requested.emit(event.globalPos())
 
     def wheelEvent(self, event: QWheelEvent) -> None:

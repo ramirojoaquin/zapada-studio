@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import numpy as np
 import pytest
 from PySide6.QtCore import QPoint, QPointF, QSettings, Qt
 from PySide6.QtTest import QTest
@@ -13,7 +14,8 @@ from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS_BY_ID
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HandNoteIndex, build_note_arrays
-from zapada.app.viewers.piano.hand_editing import HandEditor
+from zapada.app.viewers.piano.hand_editing import HandEditor, finish_gesture, select_for_context_menu
+from zapada.app.viewers.piano.note_selection import GESTURE_IDLE, PointerGesture
 from zapada.app.work import work_loader
 from zapada.transcription.hand_overrides import HandOverrideSet
 from zapada.transcription.notes_io import hands_file_for, read_hand_overrides, read_midi_file, write_notes_file
@@ -263,3 +265,22 @@ def test_la_barra_de_seleccion_sigue_encima_al_cambiar_de_vista(qtbot, view, tmp
     for mode in ("falling", "scroll", "falling"):
         view.stage.set_roll_mode(mode)
         assert stack.children()[-1] is bar
+
+
+def test_a_finished_gesture_selects_or_clears_and_a_right_click_selects_the_note():
+    index = HandNoteIndex.from_arrays(build_note_arrays(NOTES))
+    editor = HandEditor()
+    editor.bind(index, HandOverrideSet(), None)
+    gesture = PointerGesture()
+    gesture.begin(QPointF(0, 0), LEFT, 1)
+    finish_gesture(editor, gesture, lambda _box: np.zeros(0, dtype=np.int64), QPointF(0, 0))
+    assert list(editor.selected_positions()) == [1] and gesture.kind == GESTURE_IDLE
+    gesture.begin(QPointF(0, 0), SHIFT, None)
+    gesture.move(QPointF(20, 20))
+    finish_gesture(editor, gesture, lambda _box: np.array([0, 2]), QPointF(20, 20))
+    assert list(editor.selected_positions()) == [0, 1, 2]
+    gesture.begin(QPointF(0, 0), LEFT, None)
+    finish_gesture(editor, gesture, lambda _box: np.zeros(0, dtype=np.int64), QPointF(0, 0))
+    assert not editor.has_selection()
+    assert select_for_context_menu(editor, 2) and list(editor.selected_positions()) == [2]
+    assert not select_for_context_menu(HandEditor(), None)
