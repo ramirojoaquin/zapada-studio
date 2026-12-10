@@ -49,6 +49,7 @@ from zapada.instruments.catalog import load_catalog
 from zapada.instruments.fretted import candidate_positions
 from zapada.instruments.model import Instrument
 from zapada.runtime.device import physical_core_count
+from zapada.runtime.resource_budget import gpu_lock_file
 from zapada.transcription.note_choices import reduce_to_one_voice
 from zapada.transcription.track_notes import (
     BASIC_PITCH,
@@ -533,7 +534,8 @@ def main(arguments: list[str]) -> int:
     parser.add_argument("--match", default="", help="only the tracks whose key contains this text")
     parser.add_argument("--engine", choices=(APP_ENGINES, BASIC_PITCH, SWIFT_F0, TRANSKUN, YOURMT3), default=APP_ENGINES,
                         help="app: the engine of each sheet, as in the app; the others pass everything through a single engine")
-    parser.add_argument("--gpu-lock", type=Path, help="GPU lock taken by the Transkun process with flock")
+    parser.add_argument("--gpu-lock", type=Path, default=gpu_lock_file(),
+                        help="GPU lock taken by the Transkun process with flock (ZAPADA_GPU_LOCK or the cache one)")
     options = parser.parse_args(arguments)
     tracks: list[Track] = []
     for name in options.datasets.split(","):

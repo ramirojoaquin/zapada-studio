@@ -18,14 +18,19 @@ import subprocess
 import sys
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import psutil
 
-from zapada.runtime import device
+from zapada.runtime import device, locations
 from zapada.runtime.observed_costs import ObservedPeak, read_observed_peaks
 
 logger = logging.getLogger(__name__)
+
+# File lock that tests, measurements and benches take around a GPU run (a flock, so the `flock` command shares it).
+GPU_LOCK_VARIABLE = "ZAPADA_GPU_LOCK"
+GPU_LOCK_NAME = "gpu.lock"
 
 AUTOMATIC = "automatic"
 MANUAL = "manual"
@@ -345,6 +350,15 @@ def _reserved(running: Iterable[RunningStep]) -> tuple[int, int, int]:
             vram += step.cost.vram_mb
             ram += step.cost.ram_mb
     return vram, ram, cores
+
+
+def gpu_lock_file(environ: Mapping[str, str] | None = None) -> Path:
+    """The GPU lock file: the one in ZAPADA_GPU_LOCK, otherwise gpu.lock in the cache folder."""
+    environ = os.environ if environ is None else environ
+    configured = environ.get(GPU_LOCK_VARIABLE)
+    if configured:
+        return Path(configured)
+    return locations.resolve(locations.CACHE, environ) / GPU_LOCK_NAME
 
 
 def has_room(cost: StepCost, is_gpu_resource: bool, running: list[RunningStep], read_machine_now: Callable[[], Machine],

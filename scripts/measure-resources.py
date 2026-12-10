@@ -22,10 +22,9 @@ from pathlib import Path
 
 from filelock import FileLock
 
-from zapada.runtime import locations, resource_budget
+from zapada.runtime import resource_budget
 
 CLI_PROGRAM = [sys.executable, "-m", "zapada"]
-GPU_LOCK_VARIABLE = "ZAPADA_GPU_LOCK"
 SAMPLE_SECONDS = 0.2
 
 
@@ -69,8 +68,7 @@ def main() -> int:
     parser.add_argument("--label", required=True)
     parser.add_argument("--device", choices=("auto", "cpu"), default="auto")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--lock", type=Path,
-                        default=Path(os.environ.get(GPU_LOCK_VARIABLE) or locations.resolve(locations.CACHE) / "gpu.lock"))
+    parser.add_argument("--lock", type=Path, default=resource_budget.gpu_lock_file())
     parser.add_argument("--env", action="append", default=[], metavar="KEY=VALUE")
     parser.add_argument("--audio-seconds", type=float, default=60.0)
     parser.add_argument("arguments", nargs=argparse.REMAINDER)

@@ -75,6 +75,7 @@ def pytest_unconfigure(config: pytest.Config) -> None:
 from zapada.app.ui.main_thread_gc import install_main_thread_collector
 from zapada.audio.mix_output import AUDIO_DEVICE_ENV, NULL_AUDIO_DEVICE
 from zapada.runtime.observed_costs import OBSERVED_COSTS_ENV
+from zapada.runtime.resource_budget import GPU_LOCK_VARIABLE
 
 
 @pytest.fixture(autouse=True)
@@ -162,7 +163,7 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 def gpu_lock_path(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """The GPU lock: the one in ZAPADA_GPU_LOCK if set (shared with other runs and the `flock` command), otherwise
     one in the pytest base folder that all xdist workers share."""
-    configured = os.environ.get("ZAPADA_GPU_LOCK")
+    configured = os.environ.get(GPU_LOCK_VARIABLE)
     if configured:
         return Path(configured)
     return tmp_path_factory.getbasetemp().parent / "gpu.lock"

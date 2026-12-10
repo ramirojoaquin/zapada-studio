@@ -27,11 +27,11 @@ import soundfile
 from zapada.chords.analyze import analyze_chords
 from zapada.chords.document import chord_spans_on_moments
 from zapada.progress import ProgressReporter
+from zapada.runtime.resource_budget import gpu_lock_file
 from zapada.score.harmony import parse_chord_symbol, simplified_symbol
 from zapada.works.multitrack import chord_moments, read_work_chords
 from zapada.works.work import WorkPaths
 
-GPU_LOCK = "la ruta de ZAPADA_GPU_LOCK"
 PITCH_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 METRICS = {"root": mir_eval.chord.root, "triads": mir_eval.chord.triads, "mirex": mir_eval.chord.mirex}
 
@@ -75,7 +75,7 @@ def score_estimate(reference: tuple[np.ndarray, list[str]], estimate: tuple[np.n
 
 
 def transcribe_notes(paths: WorkPaths) -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
-    result = subprocess.run(["flock", GPU_LOCK, sys.executable, "-m", "zapada", "transcribe-audio", str(paths.root)],
+    result = subprocess.run(["flock", str(gpu_lock_file()), sys.executable, "-m", "zapada", "transcribe-audio", str(paths.root)],
                             capture_output=True, text=True, check=False)
     if result.returncode != 0:
         print(f"  transcribe-audio failed: {result.stderr.strip().splitlines()[-1:]}", file=sys.stderr)
