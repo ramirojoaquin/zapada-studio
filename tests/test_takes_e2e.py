@@ -265,6 +265,11 @@ def test_recording_with_the_camera_panning_it_and_exporting_the_box(qtbot, windo
     strip.camera_combo.activated.emit(1)
 
     # Con la cámara elegida, la toma guarda su video junto al audio, con el inicio corrido por la latencia.
+    # Tras la primera toma la obra sigue sonando y su reloj corre entre el salto y el clic de grabar: se la pausa antes
+    # para que la posición en que empieza el video sea exactamente la del salto y no dependa de la carga de la máquina.
+    if not controller.is_paused():
+        controller.toggle_pause()
+    qtbot.waitUntil(controller.is_paused, timeout=5000)
     controller.seek(2.0)
     record_a_take(qtbot, window, backend)
     assert camera.started == [FAKE_CAMERA.id]
