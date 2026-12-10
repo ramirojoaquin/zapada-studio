@@ -9,10 +9,12 @@ import os
 import statistics
 import threading
 import time
+from datetime import datetime
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
-from mix_work import make_mix_work
+from mix_work import RATE, make_mix_work
 from PySide6.QtCore import QObject, Signal
 
 from zapada.app.player.controller import PlayerController
@@ -24,6 +26,7 @@ from zapada.audio.mix_host import MixHost, serve_mix
 from zapada.audio.mix_proxy import render_proxy
 from zapada.audio.mix_state import MixPreset, PartMode, TrackSettings, load_mix_state
 from zapada.audio.rubberband import open_stretcher_count
+from zapada.audio.takes import CapturedTake, delete_take, save_take, take_term
 from zapada.errors import NO_ERROR
 from zapada.progress import ProgressReporter
 from zapada.works import work
@@ -296,6 +299,18 @@ def test_the_mix_state_is_saved_with_the_work_and_restored(mix_player, qtbot):
     assert controller.mix_state().your_part.instrument is None
     document = json.loads(paths.work_file.read_text())
     assert document["title"] == "Prueba" and document["mix"]["tracks"]["guitar"]["muted"] is True
+
+
+def test_deleting_the_take_that_was_your_part_releases_your_part(mix_player, qtbot):
+    controller, paths = mix_player.controller, mix_player.paths
+    capture = CapturedTake(np.full(RATE, 0.2, dtype=np.float32), RATE, 0.5)
+    take = save_take(paths, "Take 1", capture, 0.0, RATE, datetime(2026, 12, 10, 12, 0))
+    controller.reload_takes()
+    controller.set_my_part(take_term(take.id))
+    assert controller.mix_state().your_part.track == take_term(take.id)
+    delete_take(paths, take.id)
+    controller.reload_takes()
+    assert controller.mix_state().your_part.track is None
 
 
 def test_a_failing_mixer_returns_to_the_original_and_says_why(mix_player, qtbot):

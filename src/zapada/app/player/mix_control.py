@@ -99,13 +99,14 @@ class MixControlMixin:
         sources.update({part_term(track): str(path) for track, path in self._sent_part_renders.items()})
         return sources
 
-    def _send_mixer_sources(self) -> None:
+    def _send_mixer_sources(self, state: MixState | None = None) -> None:
+        """Sends the mixer its sources with the levels of `state` (the current mix state if None)."""
         manifest = read_manifest_or_none(self._mix_paths.stems_manifest_file)
         if manifest is None:
             return
         self._sent_part_renders = dict(self._part_renders)
-        self.track_mixer.send("sources", self._mixer_sources(manifest), self._mixer_gains(),
-                              self._mixer_meter_gains(), self._mixer_pans(), self._mixer_eqs())
+        self.track_mixer.send("sources", self._mixer_sources(manifest), self._mixer_gains(state),
+                              self._mixer_meter_gains(state), self._mixer_pans(state), self._mixer_eqs(state))
 
     def attach_part_renders(self, renders: dict[str, Path]) -> None:
         """El audio MIDI de cada parte con el sonido de su ficha (zapada.audio.part_audio, pista a archivo): en MIDI y en
@@ -149,12 +150,14 @@ class MixControlMixin:
         if self._curated is not None:
             self._curated_mix = self._curated.mix()
         self._read_section_lines()
+        self._prune_missing_tracks(self._mix_state)
+
+    def _prune_missing_tracks(self, state: MixState) -> None:
+        """Forgets the settings of the tracks the work no longer has, and the Yo toco part if it was one of them."""
         present = set(self.known_track_ids())
-        self._mix_state.tracks = {name: settings for name, settings in self._mix_state.tracks.items()
-                                  if name in present}
-        if self._mix_state.your_part.track not in (None, *present):
-            self._mix_state.your_part.track = None
-            self._mix_state.your_part.instrument = None
+        state.tracks = {name: settings for name, settings in state.tracks.items() if name in present}
+        if state.your_part.track not in (None, *present):
+            state.your_part.track, state.your_part.instrument = None, None
 
     def _read_section_lines(self) -> None:
         """Las líneas de cada sección de tracks.json (Coro 1, Trompeta 2) cuya sección está en el mezclador. Un
@@ -192,12 +195,7 @@ class MixControlMixin:
         self._read_section_lines()
         if (self._curated_mix.lines, self._curated_mix.dirty_lines, self._line_files) == before:
             return
-        present = set(self.known_track_ids())
-        self._mix_state.tracks = {name: settings for name, settings in self._mix_state.tracks.items()
-                                  if name in present}
-        if self._mix_state.your_part.track not in (None, *present):
-            self._mix_state.your_part.track = None
-            self._mix_state.your_part.instrument = None
+        self._prune_missing_tracks(self._mix_state)
         if self._is_mix_loaded:
             self._send_mixer_sources()
             self._invalidate_stale_proxy()
@@ -271,9 +269,8 @@ class MixControlMixin:
             return
         previous_files = dict(self._take_files)
         self._read_takes()
-        present = set(self.known_track_ids())
         state = self._mix_state.copy()
-        state.tracks = {name: settings for name, settings in state.tracks.items() if name in present}
+        self._prune_missing_tracks(state)
         if self._is_mix_loaded and self._take_files != previous_files:
             self._send_mixer_sources()
             self._invalidate_stale_proxy()
@@ -378,10 +375,7 @@ class MixControlMixin:
         self._read_curation()
         changed, self._mix_state = self._mix_state, previous_state
         if self._is_mix_loaded and self._curated is not None and self._curated.source_files() != previous_sources:
-            manifest = read_manifest_or_none(self._mix_paths.stems_manifest_file)
-            self.track_mixer.send("sources", self._mixer_sources(manifest), self._mixer_gains(changed),
-                                  self._mixer_meter_gains(changed), self._mixer_pans(changed),
-                                  self._mixer_eqs(changed))
+            self._send_mixer_sources(changed)
         self.curation_changed.emit()
         if changed == self._mix_state:
             if self._is_mix_loaded:
@@ -422,10 +416,7 @@ class MixControlMixin:
         después) se olvidan, y la parte de Yo toco también si era una de ellas."""
         if state is None:
             return False
-        present = set(self.known_track_ids())
-        state.tracks = {name: settings for name, settings in state.tracks.items() if name in present}
-        if state.your_part.track not in (None, *present):
-            state.your_part.track, state.your_part.instrument = None, None
+        self._prune_missing_tracks(state)
         self._change_mix(state, is_user_edit=False)
         return True
 
