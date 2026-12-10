@@ -20,7 +20,7 @@ from zapada.app.tasks.job_widgets import group_detail, make_label, set_property,
 from zapada.app.tasks.jobs import StepStatus
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.tasks.step_labels import format_clock, format_remaining
-from zapada.app.tasks.task_session import TaskRow, TaskSession
+from zapada.app.tasks.task_session import TaskRow, TaskSession, has_failed_row
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel
 from zapada.app.ui.live_text import bind_text, on_language_change, translate
@@ -248,8 +248,8 @@ class TaskProgressDialog(QDialog):
             self.row_keys = keys
         for widget, row in zip(self.step_rows, rows, strict=False):
             widget.refresh(row, now)
-        self._refresh_header(now)
-        self._refresh_footer()
+        self._refresh_header(rows, now)
+        self._refresh_footer(rows)
         should_tick = self.isVisible() and session.is_active
         if should_tick and not self._timer.isActive():
             self._timer.start()
@@ -270,10 +270,10 @@ class TaskProgressDialog(QDialog):
             self._widgets.append(widget)
             self.rows_layout.insertWidget(position, widget)
 
-    def _refresh_header(self, now: float) -> None:
+    def _refresh_header(self, rows: list[TaskRow], now: float) -> None:
         session = self.session
         set_text(self.title_label, session.heading_text)
-        finished, total = session.counts()
+        finished, total = session.counts(rows)
         parts = [session.title, self.tr("{done} of {total} steps").format(done=finished, total=total)]
         elapsed = session.elapsed(now)
         if elapsed is not None:
@@ -283,7 +283,7 @@ class TaskProgressDialog(QDialog):
             parts.append(remaining)
         set_text(self.summary, "  ·  ".join(parts))
         self.setWindowTitle(session.heading_text)
-        if session.has_failure:
+        if has_failed_row(rows):
             self.overall.set_state(session.overall_fraction(), "danger")
         elif session.is_active:
             self.overall.set_state(session.overall_fraction())
@@ -292,9 +292,9 @@ class TaskProgressDialog(QDialog):
         else:
             self.overall.set_state(1.0, "success")
 
-    def _refresh_footer(self) -> None:
+    def _refresh_footer(self, rows: list[TaskRow]) -> None:
         session = self.session
-        is_active, has_failure = session.is_active, session.has_failure
+        is_active, has_failure = session.is_active, has_failed_row(rows)
         if has_failure:
             text, tone = self.tr("Something failed. Retry the step or close this window."), "danger"
             if session.has_final_action and session.can_finish:
@@ -314,12 +314,9 @@ class TaskProgressDialog(QDialog):
         self.retry_button.setVisible(has_failure)
         self.final_button.setVisible(has_final and (session.can_finish or not has_failure))
         self.final_button.setEnabled(session.can_finish)
-        self.final_button.setProperty("variant", "primary" if is_final and has_final else "")
-        self.retry_button.setProperty("variant", "primary" if has_failure else "")
-        self.close_button.setProperty("variant", "primary" if is_final and not has_final else "")
-        for button in (self.final_button, self.retry_button, self.close_button):
-            button.style().unpolish(button)
-            button.style().polish(button)
+        set_property(self.final_button, "variant", "primary" if is_final and has_final else "")
+        set_property(self.retry_button, "variant", "primary" if has_failure else "")
+        set_property(self.close_button, "variant", "primary" if is_final and not has_final else "")
         self.final_button.setDefault(is_final and has_final)
         self.retry_button.setDefault(has_failure)
         self.close_button.setDefault(is_final and not has_final)

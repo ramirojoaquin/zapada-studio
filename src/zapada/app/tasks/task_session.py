@@ -77,6 +77,10 @@ JOB_STATUS_TO_STEP = {
 }
 
 
+def has_failed_row(rows: list[TaskRow]) -> bool:
+    return any(row.status == StepStatus.FAILED for row in rows)
+
+
 class TaskSession(QObject):
     """`changed` se emite cuando cambia algo que el diálogo muestra (un evento de un trabajo, un error al encolar)."""
 
@@ -221,14 +225,15 @@ class TaskSession(QObject):
                         error=group.error)
                 for group in job_groups(job) if group.visible_steps]
 
-    def counts(self) -> tuple[int, int]:
-        """(pasos terminados, pasos del plan): lo que todavía no mandó su plan cuenta como un paso."""
-        rows = self.rows()
+    def counts(self, rows: list[TaskRow] | None = None) -> tuple[int, int]:
+        """(finished steps, steps of the plan): what has not sent its plan yet counts as one step. `rows` are the
+        ones already built for this refresh, if any."""
+        rows = self.rows() if rows is None else rows
         return sum(row.status in FINISHED_STEP_STATUSES for row in rows), len(rows)
 
     @property
     def has_failure(self) -> bool:
-        return any(row.status == StepStatus.FAILED for row in self.rows())
+        return has_failed_row(self.rows())
 
     def failed_row(self) -> TaskRow | None:
         return next((row for row in self.rows() if row.status == StepStatus.FAILED), None)
