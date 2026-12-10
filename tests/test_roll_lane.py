@@ -9,6 +9,7 @@ from PySide6.QtGui import QColor, QFont, QFontMetricsF
 from PySide6.QtWidgets import QApplication
 
 from zapada.app.ui.gpu import QuadBatch
+from zapada.app.viewers.note_index import overlapping_positions
 from zapada.app.viewers.piano.piano_roll import source_label
 from zapada.app.viewers.roll_lane import (
     FALLING,
@@ -120,3 +121,18 @@ def test_el_nombre_de_una_fuente_cabe_entero_en_la_columna_del_teclado(name):
     font = QFont()
     font.setPixelSize(10)
     assert source_label(name, QFontMetricsF(font)) == name
+
+
+def test_overlapping_positions_keeps_long_notes_and_the_border_rule():
+    starts = np.array([0.0, 1.0, 2.0, 5.0])
+    ends = np.array([10.0, 2.0, 3.0, 6.0])
+    longest = float((ends - starts).max())
+    assert overlapping_positions(starts, ends, longest, 4.0, 5.5).tolist() == [0, 3]
+    assert overlapping_positions(starts, ends, longest, 2.0, 2.5).tolist() == [0, 2]
+    assert overlapping_positions(starts, ends, longest, 2.0, 2.5, is_inclusive=True).tolist() == [0, 1, 2]
+    assert overlapping_positions(starts[:0], ends[:0], 0.0, 0.0, 1.0).tolist() == []
+
+
+def test_a_roll_lane_keeps_the_longest_note_of_its_part():
+    notes = build_roll_lane_notes([0.0, 1.0], [0.5, 4.0], [60, 62], [0, 0], ())
+    assert notes.longest == pytest.approx(3.0)

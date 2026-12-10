@@ -17,7 +17,7 @@ from PySide6.QtGui import QColor, QFont
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, QuadRenderer, TextAtlas, clip_rects, premultiplied, snap_rects
-from zapada.app.viewers.note_index import BLACK_KEY_SHARE, HAND_LEFT, HAND_RIGHT, VisibleNotes
+from zapada.app.viewers.note_index import BLACK_KEY_SHARE, HAND_LEFT, HAND_RIGHT, VisibleNotes, overlapping_positions
 from zapada.app.viewers.time_window import falling_lookahead, window_bounds
 from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, UNIT_LAYOUT, is_black_key
 from zapada.works.view_state import ROLL_MODES
@@ -88,6 +88,7 @@ class RollNotes:
     velocities: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int16))
     lines: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int32))
     tones: tuple[QColor, ...] = ()
+    longest: float = 0.0
 
     def __len__(self) -> int:
         return len(self.starts)
@@ -97,10 +98,12 @@ def build_roll_lane_notes(starts, ends, pitches, lines, tones: tuple[QColor, ...
     """`RollNotes` ordenadas por inicio a partir de listas o arreglos."""
     starts = np.asarray(starts, dtype=np.float64)
     order = np.argsort(starts, kind="stable")
+    ends = np.asarray(ends, dtype=np.float64)
     velocities = np.zeros(len(starts), dtype=np.int16) if velocities is None else np.asarray(velocities)
-    return RollNotes(starts[order], np.asarray(ends, dtype=np.float64)[order],
-                     np.asarray(pitches, dtype=np.int16)[order], velocities.astype(np.int16)[order],
-                     np.asarray(lines, dtype=np.int32)[order], tuple(QColor(tone) for tone in tones))
+    longest = float((ends - starts).max()) if len(starts) else 0.0
+    return RollNotes(starts[order], ends[order], np.asarray(pitches, dtype=np.int16)[order],
+                     velocities.astype(np.int16)[order], np.asarray(lines, dtype=np.int32)[order],
+                     tuple(QColor(tone) for tone in tones), longest)
 
 
 def line_shades(color: QColor, count: int) -> tuple[QColor, ...]:
@@ -209,16 +212,11 @@ class RollLane:
 
     def _visible(self, start: float, end: float) -> tuple[VisibleNotes, np.ndarray]:
         notes = self.notes
-        if not len(notes):
-            return VisibleNotes(np.zeros(0), np.zeros(0), np.zeros(0, dtype=np.int16),
-                                np.zeros(0, dtype=np.int16)), np.zeros(0, dtype=np.int32)
-        first = int(np.searchsorted(notes.starts, start - float((notes.ends - notes.starts).max()), side="left"))
-        last = int(np.searchsorted(notes.starts, end, side="right"))
-        keep = notes.ends[first:last] >= start
-        pitches = (notes.pitches[first:last].astype(np.int64) + self.transpose)[keep]
-        visible = VisibleNotes(notes.starts[first:last][keep], notes.ends[first:last][keep], pitches,
-                               notes.velocities[first:last][keep])
-        return visible, notes.lines[first:last][keep]
+        positions = overlapping_positions(notes.starts, notes.ends, notes.longest, start, end, is_inclusive=True)
+        visible = VisibleNotes(notes.starts[positions], notes.ends[positions],
+                               notes.pitches[positions].astype(np.int64) + self.transpose,
+                               notes.velocities[positions])
+        return visible, notes.lines[positions]
 
     def _tone(self, line: int) -> QColor:
         tones = self.notes.tones
@@ -238,7 +236,8 @@ class RollLane:
     def _sounding(self, now: float) -> np.ndarray:
         """Las notas que suenan en `now`: (altura, línea) por fila."""
         notes = self.notes
-        playing = (notes.starts <= now) & (notes.ends > now)
+        positions = overlapping_positions(notes.starts, notes.ends, notes.longest, now, now)
+        playing = positions[notes.starts[positions] <= now]
         return np.stack([notes.pitches[playing].astype(np.int64) + self.transpose,
                          notes.lines[playing].astype(np.int64)], axis=1)
 

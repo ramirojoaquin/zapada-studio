@@ -24,7 +24,7 @@ from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, TextAtlas, premultiplied
-from zapada.app.viewers.note_index import NOTE_NAMES
+from zapada.app.viewers.note_index import NOTE_NAMES, overlapping_positions
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes
 from zapada.app.viewers.score.chord_panel import QUALITY_LABELS
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
@@ -939,12 +939,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene):
 
     def _visible_notes(self, start: float, end: float) -> np.ndarray:
         notes = self.scene.notes
-        if not len(notes):
-            return np.zeros(0, dtype=np.int64)
-        first = int(np.searchsorted(notes.starts, start - notes.longest, side="left"))
-        last = int(np.searchsorted(notes.starts, end, side="right"))
-        candidates = np.arange(first, last)
-        return candidates[notes.ends[first:last] >= start]
+        return overlapping_positions(notes.starts, notes.ends, notes.longest, start, end, is_inclusive=True)
 
     def _paint_chord_names(self, batch: QuadBatch, lane: QRectF, start: float, end: float, seconds_to_x: float,
                            ratio: float) -> None:

@@ -17,6 +17,18 @@ NOTE_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 BLACK_KEY_SHARE = 0.62
 
 
+def overlapping_positions(starts: np.ndarray, ends: np.ndarray, longest: float, window_start: float,
+                          window_end: float, is_inclusive: bool = False) -> np.ndarray:
+    """Positions of the notes (sorted by start) that overlap [window_start, window_end]: a binary search bounded by
+    the longest note, then a filter by end. With `is_inclusive`, a note that ends right at window_start counts."""
+    if not len(starts):
+        return np.zeros(0, dtype=np.int64)
+    first = int(np.searchsorted(starts, window_start - longest, side="left"))
+    last = int(np.searchsorted(starts, window_end, side="right"))
+    tail = ends[first:last]
+    return np.flatnonzero(tail >= window_start if is_inclusive else tail > window_start) + first
+
+
 def pitch_name(pitch: int) -> str:
     return f"{NOTE_NAMES[pitch % 12]}{pitch // 12 - 1}"
 
@@ -92,11 +104,7 @@ class NoteIndex:
     def visible_positions(self, window_start: float, window_end: float) -> np.ndarray:
         """Posiciones (en el orden del índice) de las notas que se solapan con [window_start, window_end]:
         búsqueda binaria más filtro por fin."""
-        if len(self) == 0:
-            return np.zeros(0, dtype=np.int64)
-        first = int(np.searchsorted(self.starts, window_start - self.longest_duration, side="left"))
-        last = int(np.searchsorted(self.starts, window_end, side="right"))
-        return np.flatnonzero(self.ends[first:last] > window_start) + first
+        return overlapping_positions(self.starts, self.ends, self.longest_duration, window_start, window_end)
 
     def visible(self, window_start: float, window_end: float) -> VisibleNotes:
         return self.take(self.visible_positions(window_start, window_end))
