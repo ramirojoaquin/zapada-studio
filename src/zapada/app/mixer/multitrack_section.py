@@ -215,12 +215,11 @@ class MultitrackSection(QObject):
         view = self.view
         player = self.mix.player
         dock = self.dock
-        # The lane headers and the docked mixer show volume and pan in percent; the player takes fractions.
         for source in (view, dock):
             source.mute_toggled.connect(player.set_track_muted)
             source.solo_toggled.connect(player.set_track_solo)
-            source.volume_changed.connect(lambda track, percent: player.set_track_gain(track, percent / 100))
-            source.pan_changed.connect(lambda track, percent: player.set_track_pan(track, percent / 100))
+            source.volume_changed.connect(player.set_track_volume_percent)
+            source.pan_changed.connect(player.set_track_pan_percent)
         view.mine_toggled.connect(self.set_mine)
         dock.eq_changed.connect(player.set_track_eq)
         dock.eq_reset_requested.connect(player.reset_track_eq)

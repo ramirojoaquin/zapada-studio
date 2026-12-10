@@ -345,16 +345,16 @@ class MixControlMixin:
         (TRK-05). It does not depend on what is heard (Original, MIDI or Both)."""
         return not self._take_files and is_original_mix(self._mix_state, self._stem_names, self._curated_mix)
 
-    def set_track_gain(self, track_id: str, gain: float) -> None:
-        """Volume of a track, from 0 to 1."""
-        percent = round(max(0.0, min(1.0, gain)) * 100, VOLUME_DECIMALS)
+    def set_track_volume_percent(self, track_id: str, volume_percent: float) -> None:
+        """Volume of a track in percent, from 0 to 100: the unit the mixer shows and mix.json keeps."""
+        percent = round(max(0.0, min(100.0, float(volume_percent))), VOLUME_DECIMALS)
         percent = int(percent) if percent.is_integer() else percent
         self._change_track(track_id, lambda settings: replace(settings, volume_percent=percent),
                            slider=volume_slider(track_id))
 
-    def set_track_pan(self, track_id: str, pan: float) -> None:
-        """Pan of a track, from -1 (left) to 1 (right); 0 is the center."""
-        percent = round(max(-1.0, min(1.0, pan)) * MAX_PAN_PERCENT)
+    def set_track_pan_percent(self, track_id: str, pan_percent: float) -> None:
+        """Pan of a track in percent, from -100 (left) to 100 (right); 0 is the center."""
+        percent = round(max(-MAX_PAN_PERCENT, min(MAX_PAN_PERCENT, pan_percent)))
         self._change_track(track_id, lambda settings: replace(settings, pan_percent=percent),
                            slider=pan_slider(track_id))
 

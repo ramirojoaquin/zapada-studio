@@ -317,7 +317,7 @@ def test_every_row_mutes_solos_and_sets_its_volume_with_real_clicks(qtbot, windo
         assert not player(window).state.tracks[track].is_soloed
         drag_slider(controls.volume.slider, 40)
         assert abs(player(window).state.tracks[track].volume_percent - 40) <= 2
-        assert ("set_track_gain", track, controls.volume.slider.value() / 100) in player(window).calls
+        assert ("set_track_volume_percent", track, controls.volume.slider.value()) in player(window).calls
         right_click(controls.volume.slider)
         assert player(window).state.tracks[track].volume_percent == 100 and controls.volume.slider.value() == 100
         click(controls.mute_button)

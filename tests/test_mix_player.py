@@ -114,7 +114,7 @@ def test_changing_a_track_switches_to_the_mix_with_a_single_stretcher(mix_player
     controller = mix_player.controller
     controller.resume()
     with qtbot.waitSignal(controller.mix_state_changed) as changed:
-        controller.set_track_gain("bass", 0.5)
+        controller.set_track_volume_percent("bass", 50)
     assert changed.args[0].tracks == {"bass": TrackSettings(50)}
     assert controller.is_mix_sounding and not controller.is_original_active()
     assert controller.player.mute is True
@@ -157,8 +157,8 @@ def test_undo_and_redo_bring_back_the_mix_through_the_player(mix_player, qtbot):
     edits = []
     controller.mix_edited.connect(lambda: edits.append(True))
     controller.set_track_muted("vocals", True)
-    for gain in (0.8, 0.6, 0.4):
-        controller.set_track_gain("bass", gain)
+    for volume in (80, 60, 40):
+        controller.set_track_volume_percent("bass", volume)
     controller.apply_preset(MixPreset.ALL)
     assert len(edits) == 3 and controller.is_original_active()
     assert controller.undo_mix()
@@ -209,7 +209,7 @@ def test_the_video_follows_the_mix_after_seeks(mix_player, qtbot):
 
 def test_pause_and_resume_keep_the_mix_where_the_clock_is(mix_player, qtbot):
     controller = mix_player.controller
-    controller.set_track_gain("guitar", 0.2)
+    controller.set_track_volume_percent("guitar", 20)
     with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=5000):
         controller.resume()
     controller.pause()
@@ -226,7 +226,7 @@ def test_pause_and_resume_keep_the_mix_where_the_clock_is(mix_player, qtbot):
 
 def test_the_loop_reaches_the_mix(mix_player, qtbot):
     controller = mix_player.controller
-    controller.set_track_gain("bass", 0.1)
+    controller.set_track_volume_percent("bass", 10)
     controller.set_loop(2.0, 3.0)
     controller.seek(2.0)
     controller.resume()
@@ -240,7 +240,7 @@ def test_the_loop_reaches_the_mix(mix_player, qtbot):
 def test_optimize_renders_plays_the_proxy_and_is_invalidated_by_a_change(mix_player, qtbot):
     controller, queue, paths = mix_player.controller, mix_player.queue, mix_player.paths
     assert controller.start_optimize() is False
-    controller.set_track_gain("vocals", 0.3)
+    controller.set_track_volume_percent("vocals", 30)
     controller.set_speed_percent(80)
     assert controller.start_optimize() is True
     job = queue.jobs[-1]
@@ -258,7 +258,7 @@ def test_optimize_renders_plays_the_proxy_and_is_invalidated_by_a_change(mix_pla
     levels = wait_for_levels(qtbot, controller)
     assert set(levels) == {"vocals", "bass", "guitar"}
     with qtbot.waitSignal(controller.optimize_invalidated, timeout=1000):
-        controller.set_track_gain("bass", 0.9)
+        controller.set_track_volume_percent("bass", 90)
     assert not controller.is_optimized()
     assert controller.start_optimize() is True
     pending = queue.jobs[-1]
@@ -266,7 +266,7 @@ def test_optimize_renders_plays_the_proxy_and_is_invalidated_by_a_change(mix_pla
         controller.set_speed_percent(90)
     assert queue.cancelled == [pending]
     controller.set_speed_percent(80)
-    controller.set_track_gain("bass", 1.0)
+    controller.set_track_volume_percent("bass", 100)
     with qtbot.waitSignal(controller.optimize_ready, timeout=1000):
         assert controller.start_optimize() is True
     assert queue.jobs[-1] is pending
@@ -274,7 +274,7 @@ def test_optimize_renders_plays_the_proxy_and_is_invalidated_by_a_change(mix_pla
 
 def test_an_optimize_job_that_ends_without_a_proxy_says_it_stopped(mix_player, qtbot):
     controller, queue = mix_player.controller, mix_player.queue
-    controller.set_track_gain("vocals", 0.3)
+    controller.set_track_volume_percent("vocals", 30)
     for status in (JobStatus.CANCELLED, JobStatus.FAILED):
         assert controller.start_optimize() is True
         job = queue.jobs[-1]
@@ -322,7 +322,7 @@ def test_a_failing_mixer_returns_to_the_original_and_says_why(mix_player, qtbot)
     from zapada.errors import ErrorInfo
 
     controller = mix_player.controller
-    controller.set_track_gain("bass", 0.4)
+    controller.set_track_volume_percent("bass", 40)
     assert controller.is_mix_sounding
     with qtbot.waitSignal(controller.error_occurred, timeout=1000) as error:
         controller.track_mixer.failed.emit(ErrorInfo("mix-device-failed"))
@@ -384,7 +384,7 @@ def killable_player(tmp_path, monkeypatch, qtbot):
 
 def test_pause_and_play_repeated_keep_the_mixer_working(mix_player, qtbot):
     controller = mix_player.controller
-    controller.set_track_gain("bass", 0.5)
+    controller.set_track_volume_percent("bass", 50)
     for _ in range(5):
         controller.resume()
         with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=3000):
@@ -400,7 +400,7 @@ def test_pause_and_play_repeated_keep_the_mixer_working(mix_player, qtbot):
 
 def test_a_dead_mixer_process_restarts_with_the_current_state(killable_player, qtbot):
     controller, hosts = killable_player.controller, killable_player.hosts
-    controller.set_track_gain("bass", 0.4)
+    controller.set_track_volume_percent("bass", 40)
     controller.set_track_muted("vocals", True)
     controller.set_track_solo("guitar", True)
     controller.set_speed_percent(80)
@@ -420,7 +420,7 @@ def test_a_dead_mixer_process_restarts_with_the_current_state(killable_player, q
 
 def test_a_mixer_that_keeps_dying_is_given_up_and_the_interface_says_so(killable_player, qtbot):
     controller, hosts = killable_player.controller, killable_player.hosts
-    controller.set_track_gain("bass", 0.4)
+    controller.set_track_volume_percent("bass", 40)
     messages = []
     controller.error_occurred.connect(messages.append)
     for attempt in range(1, 4):
@@ -438,8 +438,8 @@ def test_a_mixer_that_keeps_dying_is_given_up_and_the_interface_says_so(killable
 def test_a_pan_is_one_undo_step_goes_into_the_proxy_key_and_is_saved(mix_player, qtbot):
     controller = mix_player.controller
     key_centered = controller.current_proxy_key()
-    for pan in (0.2, 0.5, -0.4):
-        controller.set_track_pan("bass", pan)
+    for pan in (20, 50, -40):
+        controller.set_track_pan_percent("bass", pan)
     assert controller.mix_state().tracks["bass"].pan_percent == -40
     assert controller.is_mix_sounding and controller.current_proxy_key() != key_centered
     qtbot.waitUntil(lambda: load_mix_state(mix_player.paths).tracks.get("bass") == TrackSettings(pan_percent=-40),
@@ -453,7 +453,7 @@ def test_the_stereo_levels_and_the_master_arrive_while_a_mix_plays(mix_player, q
     stereo, masters = [], []
     controller.track_stereo_levels_changed.connect(stereo.append)
     controller.master_levels_changed.connect(masters.append)
-    controller.set_track_pan("bass", 1.0)
+    controller.set_track_pan_percent("bass", 100)
     controller.toggle_pause()
     qtbot.waitUntil(lambda: any(pair[0] > 0 or pair[1] > 0 for levels in stereo for pair in levels.values()),
                     timeout=8000)
