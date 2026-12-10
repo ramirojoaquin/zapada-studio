@@ -395,7 +395,10 @@ class ThumbnailMaker:
             self.process = None
 
     def _on_error(self, error: QProcess.ProcessError) -> None:
-        logger.error("ffmpeg de miniatura falló: %s", error)
+        logger.error("Thumbnail ffmpeg failed: %s", error)
+        # A process that never started emits no `finished`: without this the queue would stay stuck on it.
+        if error == QProcess.ProcessError.FailedToStart and self.process is not None:
+            self._finish_current(is_ok=False)
 
     def _start_next(self) -> None:
         if self.process is not None or not self.pending:
@@ -411,16 +414,24 @@ class ThumbnailMaker:
         self.process.start(command[0], command[1:])
 
     def _on_finished(self, exit_code: int, _status) -> None:
+        self._finish_current(is_ok=exit_code == 0)
+
+    def _finish_current(self, is_ok: bool) -> None:
+        """Keeps the thumbnail ffmpeg wrote (or drops its partial file) and starts the next one."""
         entry, process = self.current, self.process
         self.process, self.current = None, None
         target = library.thumbnail_file(entry.paths)
         partial = library.partial_thumbnail(target)
-        if exit_code == 0 and partial.is_file():
-            partial.replace(target)
-            self.readers.submit(entry.root, read_thumbnail, target)
+        if is_ok and partial.is_file():
+            try:
+                partial.replace(target)
+            except OSError as error:
+                logger.error("Could not keep the thumbnail of %s: %s", entry.root, error)
+            else:
+                self.readers.submit(entry.root, read_thumbnail, target)
         else:
-            message = bytes(process.readAllStandardError()).decode(errors="replace").strip()
-            logger.error("No se pudo generar la miniatura de %s: %s", entry.root, message)
+            message = bytes(process.readAllStandardError()).decode(errors="replace").strip() or process.errorString()
+            logger.error("Could not make the thumbnail of %s: %s", entry.root, message)
             partial.unlink(missing_ok=True)
         process.deleteLater()
         self._start_next()
