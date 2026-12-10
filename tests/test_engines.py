@@ -260,3 +260,14 @@ def test_on_windows_cancelling_walks_the_process_tree_with_taskkill(monkeypatch)
     engines.terminate_process_tree(process)
     engines.terminate_process_tree(process, force=True)
     assert calls == [["taskkill", "/PID", "4242", "/T"], ["taskkill", "/PID", "4242", "/T", "/F"]]
+
+
+def test_lyrics_arguments_accept_the_valid_forms_and_reject_the_rest(capsys):
+    parse = engines.parse_lyrics_arguments
+    assert parse(["obra"]).work_folder == "obra"
+    assert parse(["obra", "--provided", "--replace-edited"]).provided is True
+    assert parse(["obra", "--realign-verse", "3"]).realign_verse == 3
+    for invalid in ([], ["obra", "--realign-verse"], ["obra", "--realign-verse", "x"],
+                    ["obra", "--provided", "--realign-verse", "2"], ["obra", "--unknown"]):
+        assert parse(invalid) is None
+    assert "Uso: lyrics" in capsys.readouterr().err

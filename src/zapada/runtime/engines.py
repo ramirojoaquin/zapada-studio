@@ -6,6 +6,7 @@ entorno de Python, `uv sync --extra engines`). Sin Qt ni torch: lo importan la a
 """
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import os
 import signal
@@ -309,15 +310,26 @@ def excerpt_invocation(audio: Path, start: str, seconds: str, output: Path) -> I
     return script_invocation("separation", SEPARATION_SCRIPT, ["excerpt", str(audio), start, seconds, str(output)])
 
 
+def parse_lyrics_arguments(arguments: Sequence[str]) -> argparse.Namespace | None:
+    """The arguments of the lyrics command, or None (after printing the usage) when they are not valid."""
+    parser = argparse.ArgumentParser(prog="lyrics", add_help=False, exit_on_error=False)
+    parser.add_argument("work_folder")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--provided", action="store_true")
+    mode.add_argument("--realign-verse", type=lambda text: int(text) if text.isdigit() else parser.error(text))
+    parser.add_argument("--replace-edited", action="store_true")
+    try:
+        return parser.parse_args(arguments)
+    except (argparse.ArgumentError, SystemExit):
+        print("Uso: lyrics <carpeta-obra> [--provided | --realign-verse <n>] [--replace-edited]", file=sys.stderr)
+        return None
+
+
 def run_lyrics(arguments: Sequence[str]) -> int:
-    """lyrics: la letra de la voz principal con WhisperX large-v3, en su entorno (CUDA 12) sin
-    modificarlo. Sin red: HF_HUB_OFFLINE usa solo modelos ya descargados en la caché; el modelo de alineación de cada
-    idioma se baja una vez de su origen oficial, verificado por sha256, a ZAPADA_ALIGN_MODELS (zapada.lyrics)."""
-    usage = "lyrics <carpeta-obra> [--provided | --realign-verse <n>] [--replace-edited]"
-    options = [argument for argument in arguments[1:] if argument != "--replace-edited"]
-    if not arguments or not 0 <= len(options) <= 2 or (len(options) == 1 and options[0] != "--provided") \
-            or (len(options) == 2 and (options[0] != "--realign-verse" or not options[1].isdigit())):
-        print(f"Uso: {usage}", file=sys.stderr)
+    """lyrics: the lead vocals' lyrics with WhisperX large-v3. No network: HF_HUB_OFFLINE uses only models already in
+    the cache; the alignment model of each language is downloaded once from its official origin, verified by sha256,
+    into ZAPADA_ALIGN_MODELS (zapada.lyrics)."""
+    if parse_lyrics_arguments(arguments) is None:
         return EXIT_FAILURE
     work_root = Path(arguments[0]).resolve()
     if not require_file(work_root / "Transcripcion" / "stems" / "lead_vocals.flac", "separate-vocals"):
