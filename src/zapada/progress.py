@@ -12,6 +12,8 @@ avisar un hito (`ready`): algo que otros trabajos esperaban de él ya está disp
 from __future__ import annotations
 
 import json
+import logging
+import signal
 import sys
 import threading
 import time
@@ -20,7 +22,9 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import TextIO
 
-from zapada.errors import ErrorInfo
+from zapada.errors import CodedError, ErrorInfo
+
+logger = logging.getLogger(__name__)
 
 PREFIX = "@@zapada-progress "
 EVENTS = ("plan", "start", "progress", "done", "skip", "fail", "ready", "device", "subject")
@@ -54,6 +58,52 @@ class _Throughput:
     last_done: float | None = None
     rate: float | None = None
     has_reported: bool = False
+
+
+class StepStopped(Exception):
+    """A step stopped without failing on its own: another step of the same run failed, or the queue cancelled the job.
+    It reports no failure: the failure the app shows is the one that caused it, and the app marks the stopped step as
+    cancelled."""
+
+
+class JobCancelled(StepStopped):
+    """The queue cancelled the job (SIGTERM; SIGBREAK on Windows). Raised in the main thread, so every writer on the
+    way out removes what it left half written."""
+
+
+def _raise_cancelled(_number: int, _frame: object) -> None:
+    raise JobCancelled()
+
+
+def run_cancellable_job(job: Callable[[], object], reporter: ProgressReporter, current_step: Callable[[], str],
+                        subject: str, write_error: Callable[[OSError], ErrorInfo] = ErrorInfo.from_exception) -> int:
+    """Runs the job of an export or render CLI and returns its exit code: 0 when it ends; 1 when it is cancelled
+    (nothing is reported: the app asked for it) or fails, reported on `current_step()` with its code. `write_error`
+    turns a disk error into the code of that CLI; any other unexpected error keeps its text."""
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    numbers = [getattr(signal, name) for name in ("SIGTERM", "SIGBREAK") if hasattr(signal, name)]
+    previous = {number: signal.signal(number, _raise_cancelled) for number in numbers}
+    try:
+        job()
+    except JobCancelled:
+        logger.info("Cancelled: %s", subject)
+        return 1
+    except CodedError as error:
+        logger.error("Failed: %s: %s", subject, error.info)
+        reporter.fail(current_step(), error.info)
+        return 1
+    except OSError as error:
+        logger.error("Could not write %s: %s", subject, error)
+        reporter.fail(current_step(), write_error(error))
+        return 1
+    except (RuntimeError, ValueError) as error:
+        logger.exception("Failed: %s", subject)
+        reporter.fail(current_step(), ErrorInfo.from_exception(error))
+        return 1
+    finally:
+        for number, handler in previous.items():
+            signal.signal(number, handler)
+    return 0
 
 
 class ProgressReporter:
@@ -159,6 +209,8 @@ class ProgressReporter:
         self.start(step)
         try:
             yield
+        except StepStopped:
+            raise
         except BaseException as error:
             self.fail(step, ErrorInfo.from_exception(error))
             raise

@@ -15,7 +15,6 @@ import argparse
 import hashlib
 import json
 import logging
-import signal
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -26,7 +25,7 @@ from zapada.audio.equalizer import EqChain, chain_from_text, chain_to_text
 from zapada.audio.mix_pipeline import MixPipeline
 from zapada.audio.track_mix import open_sources
 from zapada.errors import CodedError, ErrorInfo
-from zapada.progress import PlannedStep, ProgressReporter
+from zapada.progress import PlannedStep, ProgressReporter, run_cancellable_job
 from zapada.separation.curated_tracks import CuratedTracks, read_curated_tracks
 from zapada.separation.stems import OTHERS_STEM, StemsManifest, read_manifest
 from zapada.transcription.section_split import line_files, section_of
@@ -119,10 +118,6 @@ def parse_eq(text: str) -> tuple[str, EqChain]:
         raise argparse.ArgumentTypeError(f"ecualizador inválido en {text!r}: {error.info.detail}") from error
 
 
-class RenderCancelled(Exception):
-    """El trabajo se canceló (SIGTERM de la cola): se borra el archivo a medio escribir."""
-
-
 def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: float, is_coupled: bool,
                  gains: dict[str, float], reporter: ProgressReporter, pans: dict[str, float] | None = None,
                  eqs: dict[str, EqChain] | None = None) -> None:
@@ -164,10 +159,6 @@ def write_mix_range(pipeline: MixPipeline, target, start_frame: int, end_frame: 
         report_seconds(pipeline.media_frame() / pipeline.sample_rate)
 
 
-def _raise_cancelled(_signal_number, _frame) -> None:
-    raise RenderCancelled()
-
-
 def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog=STAGE_ID, description="Renderiza la mezcla actual de las pistas a un proxy")
     parser.add_argument("work_root", type=Path)
@@ -179,27 +170,18 @@ def main(arguments: list[str] | None = None) -> int:
     parser.add_argument("--pan", type=parse_gain, action="append", default=[])
     parser.add_argument("--eq", type=parse_eq, action="append", default=[])
     options = parser.parse_args(arguments)
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    signal.signal(signal.SIGTERM, _raise_cancelled)
     reporter = ProgressReporter()
     reporter.plan([PlannedStep(RENDER_STEP)])
-    reporter.start(RENDER_STEP)
-    try:
+
+    def render() -> None:
+        reporter.start(RENDER_STEP)
         render_proxy(options.work_root, options.output, options.speed, options.pitch, options.coupled,
                      dict(options.gain), reporter, dict(options.pan), dict(options.eq))
-    except RenderCancelled:
-        logger.info("Render del proxy cancelado: %s", options.output)
-        return 1
-    except CodedError as error:
-        logger.error("No se pudo renderizar el proxy %s: %s", options.output, error.info)
-        reporter.fail(RENDER_STEP, error.info)
-        return 1
-    except OSError as error:
-        logger.error("No se pudo escribir el proxy %s: %s", options.output, error)
-        reporter.fail(RENDER_STEP, ErrorInfo("mix-proxy-write-failed", {"path": str(options.output)}, str(error)))
-        return 1
-    reporter.done(RENDER_STEP)
-    return 0
+        reporter.done(RENDER_STEP)
+
+    return run_cancellable_job(render, reporter, lambda: RENDER_STEP, f"the mix proxy {options.output}",
+                               lambda error: ErrorInfo("mix-proxy-write-failed", {"path": str(options.output)},
+                                                       str(error)))
 
 
 if __name__ == "__main__":

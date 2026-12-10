@@ -15,7 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unicodedata
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
 from datetime import datetime
 from pathlib import Path
 
@@ -47,7 +47,13 @@ from zapada.works.media_convert import (
     run_ffmpeg_checked,
     summarize_probe,
 )
-from zapada.works.media_download import download_stream, fetch_metadata, find_youtube_match, metadata_has_video
+from zapada.works.media_download import (
+    DownloadGroup,
+    download_stream,
+    fetch_metadata,
+    find_youtube_match,
+    metadata_has_video,
+)
 from zapada.works.media_listing import download_thumbnail_bytes
 from zapada.works.pipeline import AUDIO_MILESTONE
 from zapada.works.spotify import SpotifyTrack
@@ -150,14 +156,15 @@ def create_original_from_url(url: str, paths: WorkPaths, duration: float | None,
     shutil.rmtree(download_dir, ignore_errors=True)
     download_dir.mkdir(parents=True)
     info_file = info_file_for(paths)
+    group = DownloadGroup()
 
     def download_video() -> Path:
         with reporter.step("download-video"):
-            return download_stream(url, VIDEO_FORMAT, "video", download_dir, reporter, info_file)
+            return download_stream(url, VIDEO_FORMAT, "video", download_dir, reporter, info_file, group)
 
     def download_audio_and_extract() -> Path:
         with reporter.step("download-audio"):
-            audio_file = download_stream(url, AUDIO_FORMAT, "audio", download_dir, reporter, info_file)
+            audio_file = download_stream(url, AUDIO_FORMAT, "audio", download_dir, reporter, info_file, group)
         extract_audio_wav(paths, audio_file, duration, force, reporter)
         return audio_file
 
@@ -165,6 +172,11 @@ def create_original_from_url(url: str, paths: WorkPaths, duration: float | None,
         with ThreadPoolExecutor(max_workers=2) as executor:
             video_future = executor.submit(download_video)
             audio_future = executor.submit(download_audio_and_extract)
+            finished, _ = wait((video_future, audio_future), return_when=FIRST_EXCEPTION)
+            failure = next((future.exception() for future in finished if future.exception() is not None), None)
+            if failure is not None:
+                group.stop()
+                raise failure
             video_file, audio_file = video_future.result(), audio_future.result()
         with reporter.step("merge"), atomic_destination(paths.video_dir / "original.mkv") as destination:
             run_ffmpeg_checked(build_merge_command(video_file, audio_file, destination), "merge", duration, reporter)

@@ -13,7 +13,6 @@ from __future__ import annotations
 import argparse
 import logging
 import re
-import signal
 import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -22,9 +21,9 @@ from zapada.audio.equalizer import EqChain
 from zapada.audio.mix_pipeline import MixPipeline
 from zapada.audio.mix_proxy import eq_arguments, parse_eq, parse_gain, write_mix_range
 from zapada.audio.track_mix import open_sources
-from zapada.errors import CodedError, ErrorInfo
+from zapada.errors import CodedError
 from zapada.files import atomic_destination
-from zapada.progress import PlannedStep, ProgressReporter
+from zapada.progress import PlannedStep, ProgressReporter, run_cancellable_job
 from zapada.separation.stems import read_manifest_or_none
 from zapada.works.audio_plan import AudioPlan, AudioRequest, plan_audio
 from zapada.works.stages import EXPORT_AUDIO_STAGE
@@ -52,10 +51,6 @@ AUDIO_FORMATS = {
     "flac": AudioFormat("FLAC", "PCM_24", ".flac"),
     "mp3": AudioFormat("MP3", "MPEG_LAYER_III", ".mp3"),
 }
-
-
-class AudioExportCancelled(Exception):
-    """La exportación se cortó con SIGTERM: no deja el archivo a medio escribir."""
 
 
 @dataclass
@@ -241,31 +236,16 @@ def build_arguments(request: AudioExportRequest) -> list[str]:
     return arguments
 
 
-def _raise_cancelled(_signal_number, _frame) -> None:
-    raise AudioExportCancelled()
-
-
 def main(arguments: list[str] | None = None) -> int:
     request = request_from_arguments(arguments)
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    signal.signal(signal.SIGTERM, _raise_cancelled)
     reporter = ProgressReporter()
     reporter.plan([PlannedStep(WRITE_STEP)])
-    try:
+
+    def export() -> None:
         written = export_audio(request, reporter)
-    except AudioExportCancelled:
-        logger.info("Exportación de audio cancelada: %s", request.output_dir)
-        return 1
-    except CodedError as error:
-        logger.error("No se pudo exportar el audio: %s", error.info)
-        reporter.fail(WRITE_STEP, error.info)
-        return 1
-    except (OSError, RuntimeError, ValueError) as error:
-        logger.error("No se pudo exportar el audio: %s", error)
-        reporter.fail(WRITE_STEP, ErrorInfo.from_exception(error))
-        return 1
-    logger.info("Audio exportado: %s", ", ".join(str(path) for path in written))
-    return 0
+        logger.info("Audio exported: %s", ", ".join(str(path) for path in written))
+
+    return run_cancellable_job(export, reporter, lambda: WRITE_STEP, f"the audio export to {request.output_dir}")
 
 
 if __name__ == "__main__":

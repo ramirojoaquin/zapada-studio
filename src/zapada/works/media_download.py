@@ -9,12 +9,13 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from zapada.errors import tail_lines
-from zapada.progress import ProgressReporter
+from zapada.progress import ProgressReporter, StepStopped
 from zapada.works.media_convert import FetchError, run_command
 from zapada.works.spotify import SearchCandidate, SpotifyTrack, pick_best_candidate
 
@@ -122,8 +123,34 @@ def parse_download_report(stdout: str) -> tuple[Path, int]:
     return Path(file_path), int(expected_size) if expected_size.isdigit() else 0
 
 
+class DownloadGroup:
+    """Downloads that run side by side for one work and fail together: once one fails, `stop` ends the others instead
+    of letting them run to the end for a work that will not be created."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._processes: list[subprocess.Popen] = []
+        self.is_stopped = False
+
+    def add(self, process: subprocess.Popen) -> None:
+        with self._lock:
+            self._processes.append(process)
+            if self.is_stopped:
+                process.terminate()
+
+    def stop(self) -> None:
+        with self._lock:
+            self.is_stopped = True
+            for process in self._processes:
+                if process.poll() is None:
+                    process.terminate()
+
+
 def download_stream(url: str, format_selector: str, stream_name: str, download_dir: Path,
-                    reporter: ProgressReporter, info_file: Path | None = None) -> Path:
+                    reporter: ProgressReporter, info_file: Path | None = None,
+                    group: DownloadGroup | None = None) -> Path:
+    """Downloads one stream with yt-dlp, reporting its bytes. In a `group`, a download stopped because another one
+    failed raises StepStopped."""
     step = f"download-{stream_name}"
     command = build_download_command(url, format_selector, download_dir / f"{stream_name}.%(ext)s",
                                      info_file if info_file is not None and info_file.is_file() else None)
@@ -132,6 +159,8 @@ def download_stream(url: str, format_selector: str, stream_name: str, download_d
                                    errors="replace")
     except OSError as error:
         raise FetchError("command-not-run", str(error), tool="yt-dlp") from error
+    if group is not None:
+        group.add(process)
     output: list[str] = []
     for line in process.stdout:
         progress = parse_yt_dlp_progress_line(line)
@@ -140,6 +169,8 @@ def download_stream(url: str, format_selector: str, stream_name: str, download_d
         else:
             reporter.update(step, progress[0], progress[1], "bytes")
     process.wait()
+    if process.returncode != 0 and group is not None and group.is_stopped:
+        raise StepStopped(step)
     if process.returncode != 0:
         raise FetchError("command-failed", tail_lines("".join(output), 5), operation=step,
                          exit_code=process.returncode)

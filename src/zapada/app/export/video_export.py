@@ -40,7 +40,7 @@ from zapada.audio.mix_state import load_mix_state
 from zapada.audio.takes import read_takes, take_videos
 from zapada.audio.track_mix import open_sources
 from zapada.errors import CodedError, ErrorInfo, tail_lines
-from zapada.progress import PlannedStep, ProgressReporter
+from zapada.progress import PlannedStep, ProgressReporter, run_cancellable_job
 from zapada.works import library
 from zapada.works.audio_plan import AudioPlan, AudioRequest, plan_audio
 from zapada.works.parts import Part, available_parts
@@ -88,10 +88,6 @@ SLOTS_PER_WORKER = 3
 # to the encoder reaches about 185 frames per second; with 2 processes it is as fast as with 3 or 4 and uses 360 MB less
 # RAM, because the bottleneck is the pipe and the encoder.
 MAX_FRAME_WORKERS = 2
-
-
-class ExportCancelled(Exception):
-    """The job was cancelled (SIGTERM from the queue): the intermediate files and the half written file are deleted."""
 
 
 @dataclass(frozen=True)
@@ -781,33 +777,18 @@ def _audio_failure(errors: multiprocessing.Queue, exit_code: int | None) -> Code
     return CodedError(info.code or "export-no-audio", info.detail, **info.params)
 
 
-def _raise_cancelled(_signal_number, _frame) -> None:
-    raise ExportCancelled()
-
-
 def main(arguments: list[str] | None = None) -> int:
     request = request_from_arguments(arguments)
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    signal.signal(signal.SIGTERM, _raise_cancelled)
     reporter = ProgressReporter()
     reporter.plan([PlannedStep(PREPARE_STEP, 1), PlannedStep(AUDIO_STEP, 2), PlannedStep(FRAMES_STEP, 12),
                    PlannedStep(MUX_STEP, 1)])
     export = VideoExport(request, reporter)
-    try:
-        output = export.run()
-    except ExportCancelled:
-        logger.info("Exportación cancelada: %s", request.output)
-        return 1
-    except CodedError as error:
-        logger.error("No se pudo exportar el video %s: %s", request.output, error.info)
-        reporter.fail(export.step, error.info)
-        return 1
-    except OSError as error:
-        logger.error("No se pudo escribir el video %s: %s", request.output, error)
-        reporter.fail(export.step, ErrorInfo("export-write-failed", {"path": str(request.output)}, str(error)))
-        return 1
-    logger.info("Video exportado: %s", output)
-    return 0
+
+    def run() -> None:
+        logger.info("Video exported: %s", export.run())
+
+    return run_cancellable_job(run, reporter, lambda: export.step, f"the video {request.output}",
+                               lambda error: ErrorInfo("export-write-failed", {"path": str(request.output)}, str(error)))
 
 
 if __name__ == "__main__":

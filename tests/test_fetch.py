@@ -255,7 +255,7 @@ def test_url_import_extracts_the_audio_and_announces_it_before_the_video_finishe
     reporter = ProgressReporter(io.StringIO())
     order = []
 
-    def fake_download(url, selector, name, directory, reporter, info_file=None):
+    def fake_download(url, selector, name, directory, reporter, info_file=None, group=None):
         if name == "video":
             assert video_released.wait(5), "el audio nunca avisó que estaba listo"
             order.append("video-downloaded")
@@ -280,6 +280,31 @@ def test_url_import_extracts_the_audio_and_announces_it_before_the_video_finishe
     monkeypatch.setattr(fetch, "run_ffmpeg_checked", fake_ffmpeg)
     fetch.create_original_from_url("https://youtu.be/x", paths, 2.0, False, reporter)
     assert order == ["audio-downloaded", "audio-wav", "video-downloaded", "merge"]
+    assert not (paths.video_dir / ".descarga").exists()
+
+
+def test_a_url_import_fails_as_soon_as_one_download_fails(tmp_path, monkeypatch):
+    """The audio download fails at once: the video one is stopped instead of running to its end, and the only
+    failure reported is the audio one (the stopped step leaves no failure of its own)."""
+    import sys
+    import time
+
+    def fake_command(url, selector, output_template, info_file=None):
+        if "audio" in str(output_template):
+            return [sys.executable, "-c", "import sys; print('no audio here'); sys.exit(1)"]
+        return [sys.executable, "-c", "import time; time.sleep(60)"]
+
+    monkeypatch.setattr(media_download, "build_download_command", fake_command)
+    paths = fetch.WorkPaths(tmp_path)
+    paths.video_dir.mkdir(parents=True)
+    stream = io.StringIO()
+    started = time.monotonic()
+    with pytest.raises(FetchError) as caught:
+        fetch.create_original_from_url("https://youtu.be/x", paths, 2.0, False, ProgressReporter(stream))
+    assert time.monotonic() - started < 20
+    assert caught.value.info.code == "command-failed" and caught.value.info.params["operation"] == "download-audio"
+    events = [parse_line(line) for line in stream.getvalue().splitlines()]
+    assert [event["step"] for event in events if event and event["event"] == "fail"] == ["download-audio"]
     assert not (paths.video_dir / ".descarga").exists()
 
 
