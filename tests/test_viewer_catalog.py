@@ -29,7 +29,7 @@ PARTS = [part("piano", "piano"), part("bass", "bass-4-string"), part("drums", "d
          part("other", "alto-sax")]
 
 
-def test_cada_familia_tiene_su_visor_nativo():
+def test_each_family_has_its_native_viewer():
     assert native_viewer("piano") == "piano"
     assert native_viewer("guitar") == "guitar" and native_viewer("bass-4-string") == "bass-4-string"
     assert native_viewer("tenor") == "voice" and native_viewer("choir") == "voice"
@@ -41,7 +41,7 @@ def test_cada_familia_tiene_su_visor_nativo():
     assert native_viewer("synthesizer") == "piano"
 
 
-def test_vientos_y_fuelle_tienen_su_visor_de_digitacion():
+def test_winds_and_bellows_have_their_fingering_viewer():
     """F9b: las maderas en Llaves, los metales en Pistones o Vara, la armónica y el bandoneón en el suyo."""
     assert native_viewer("alto-sax") == "woodwind" and native_viewer("oboe") == "woodwind"
     assert native_viewer("trumpet-bb") == "valves" and native_viewer("tuba") == "valves"
@@ -50,7 +50,7 @@ def test_vientos_y_fuelle_tienen_su_visor_de_digitacion():
     assert native_viewer("bandoneon") == "bandoneon" and native_viewer("piano-accordion") == "piano"
 
 
-def test_la_melodia_del_saxo_se_lee_en_tablatura_y_la_bateria_no():
+def test_the_sax_melody_reads_in_tablature_and_the_drums_do_not():
     """La aceptación de VIS-04: el saxo en la tablatura de guitarra; el visor de batería, gris con su motivo; la
     batería, en su visor y en el rollo, y los visores con altura grises para ella."""
     saxo = viewer_choices("alto-sax")
@@ -69,13 +69,13 @@ def test_la_melodia_del_saxo_se_lee_en_tablatura_y_la_bateria_no():
     assert viewer_block_reason("roll", "drum-kit") == ""
 
 
-def test_un_visor_que_ya_esta_en_el_otro_lugar_sale_apagado():
+def test_a_viewer_already_in_the_other_slot_shows_disabled():
     choices = {choice.viewer: choice for choice in viewer_choices("piano", shown_elsewhere=("staff",))}
     assert choices["staff"].reason == REASON_ALREADY_SHOWN
     assert choices["piano"].is_available
 
 
-def test_la_parte_del_usuario_es_la_de_yo_toco_o_el_piano():
+def test_the_user_part_is_the_i_play_one_or_the_piano():
     assert user_track(PARTS, "bass") == "bass"
     assert user_track(PARTS, None) == "piano"
     assert user_track(PARTS, "vocals") == "piano"
@@ -85,27 +85,27 @@ def test_la_parte_del_usuario_es_la_de_yo_toco_o_el_piano():
     assert resolve_part(PARTS, StageSlot("roll", "vocals"), None) is None
 
 
-def test_piano_y_mezcla_se_leen_de_las_fuentes_de_la_obra():
+def test_piano_and_mix_read_from_the_work_sources():
     assert is_main_part(PARTS[0]) and is_main_part(None)
     assert is_main_part(part("mix", "piano"))
     assert not is_main_part(PARTS[1])
 
 
-def test_dividir_suma_el_pentagrama_junto_al_piano():
+def test_splitting_adds_the_staff_beside_the_piano():
     assert split_viewer((StageSlot("piano"),)) == "staff"
     assert split_viewer((StageSlot("staff"),)) == "piano"
     assert split_viewer(()) == "piano"
     assert split_viewer((StageSlot("piano"), StageSlot("staff"))) == "roll"
 
 
-def test_la_tablatura_lee_con_la_ficha_de_la_parte_o_con_la_guitarra():
+def test_the_tablature_reads_with_the_part_instrument_or_the_guitar():
     assert tablature_instrument("bass-4-string").id == "bass-4-string"
     assert tablature_instrument("ukulele").id == "ukulele"
     assert tablature_instrument("alto-sax").id == "guitar"
     assert tablature_instrument("violin").id == "guitar"
 
 
-def test_cada_ficha_de_cuerdas_va_a_su_visor():
+def test_each_string_instrument_goes_to_its_viewer():
     """VIS-10, VIS-13, VIS-19, VIS-21 y VIS-24: el grupo sale de la ficha, sin una lista de ids."""
     groups = {viewer: [instrument.id for instrument in string_viewer_instruments(viewer)]
               for viewer in ("guitar", "bass-4-string", "ukulele", "violin")}
@@ -119,7 +119,7 @@ def test_cada_ficha_de_cuerdas_va_a_su_visor():
     assert string_viewer_of(find_instrument("alto-sax")) == ""
 
 
-def test_la_ficha_de_un_visor_de_cuerdas():
+def test_the_instrument_of_a_string_viewer():
     assert string_viewer_instrument("bass-4-string", "bass-5-string").id == "bass-5-string"
     assert string_viewer_instrument("bass-4-string", "alto-sax").id == "bass-4-string"
     assert string_viewer_instrument("violin", "violin", "cello").id == "cello"

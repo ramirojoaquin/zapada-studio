@@ -7,21 +7,7 @@ from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui.gpu import COLOR0, COLOR1, COLOR2, MODE, MODE_IMAGE, MODE_MASK, RECT, SHAPE, UV, QuadBatch
-
-
-class CapturingRenderer:
-    """Hace de QuadRenderer: guarda las imágenes que registra la escena."""
-
-    def __init__(self) -> None:
-        self.images: dict[str, QImage] = {}
-        self.versions: dict[str, object] = {}
-
-    def set_image(self, key: str, image: QImage, version: object) -> None:
-        self.images[key] = image
-        self.versions[key] = version
-
-    def discard_image(self, key: str) -> None:
-        self.images.pop(key, None)
+from zapada.app.viewers.viewer_engine import OffscreenImages
 
 
 def _image_array(image: QImage) -> np.ndarray:
@@ -98,7 +84,7 @@ def rasterize(batch: QuadBatch, images: dict[str, QImage], width: float, height:
 def render_scene(scene, background=(0.0, 0.0, 0.0, 0.0)) -> QImage:
     """Pinta una escena (widget visual o superficie suelta) como lo haría su widget QRhi."""
     batch = QuadBatch()
-    renderer = CapturingRenderer()
+    renderer = OffscreenImages()
     scene.paint_scene(batch, renderer)
     return rasterize(batch, renderer.images, scene.width(), scene.height(), scene.devicePixelRatioF(), background)
 

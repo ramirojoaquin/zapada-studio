@@ -1,11 +1,11 @@
-"""Opciones de los visores de cuerdas en su barra (Instrumento, Afinación, Cejilla, Posición, Dedos/Notas/Intervalos,
-Rasgueo/Tablatura, Patrón y Compacto) y quién arma sus notas.
+"""Options of the string viewers in their bar (Instrument, Tuning, Capo, Position, Fingers/Notes/Intervals,
+Strum/Tablature, Pattern and Compact) and who builds their notes.
 
-`StringViewerOptions` es la fila de controles de un visor; cada control vuelve a su valor por omisión con clic
-derecho. `StringViewers` reúne los 4 visores como `fingering_viewers.FingeringViewers` reúne los de digitación: sus
-widgets, sus opciones (`view_state.StringViewerSettings`, guardadas por obra en view.json `stage.viewer_options`) y,
-con la parte y las notas que le pasa la vista de obra, las notas en las cuerdas de cada visor, que se rearman solo
-cuando cambia algo que las mueve (notas, ficha, afinación, cejilla, posición, transposición).
+`StringViewerOptions` is the row of controls of a viewer; each control goes back to its default value with a right
+click. `StringViewers` gathers the 4 viewers as `fingering_viewers.FingeringViewers` gathers the fingering ones:
+their widgets, their options (`view_state.StringViewerSettings`, saved per work in view.json `stage.viewer_options`)
+and, with the part and the notes the work view passes, the notes on the strings of each viewer, rebuilt only when
+something that moves them changes (notes, instrument, tuning, capo, position, transposition).
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from zapada.app.ui.controls import FittedComboBox, IconButton, SegmentedControl
 from zapada.app.ui.data_names import instrument_name, relabel_combo, tuning_name
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip
 from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.viewers.strings.string_viewer import (
+from zapada.app.viewers.strings.string_layout import (
     BASS_KIND,
     BOWED_KIND,
     FINGERS,
@@ -30,11 +30,9 @@ from zapada.app.viewers.strings.string_viewer import (
     NOTE_LANE,
     NOTES,
     UKULELE_KIND,
-    StringScene,
-    StringViewerScene,
-    StringViewerWidget,
     position_name,
 )
+from zapada.app.viewers.strings.string_viewer import StringScene, StringViewerScene, StringViewerWidget
 from zapada.app.viewers.viewer_catalog import (
     BASS_VIEWER,
     BOWED_VIEWER,
@@ -77,25 +75,25 @@ def default_lane(kind: str) -> str:
 
 
 def tuning_of(instrument: Instrument, name: str) -> tuple[int, ...]:
-    """Las cuerdas de la afinación elegida (la primera si la ficha no la tiene)."""
+    """The strings of the chosen tuning (the first if the instrument does not have it)."""
     return next((tuning.strings for tuning in instrument.tunings if tuning.name == name), instrument.strings)
 
 
 def position_zone(position: int) -> tuple[int, int] | None:
-    """Los trastes de la zona elegida en Posición: del dedo 1 al 4 (None es automática)."""
+    """The frets of the zone chosen in Position: from finger 1 to 4 (None is automatic)."""
     return (position, position + 3) if position else None
 
 
 def label_modes_of(kind: str) -> tuple[str, ...]:
-    """Lo que puede decir cada punto: el grado en el acorde solo en la guitarra y el ukelele."""
+    """What each dot can say: the degree in the chord only on the guitar and the ukulele."""
     return (FINGERS, NOTES, INTERVALS) if kind in (GUITAR_KIND, UKULELE_KIND) else (FINGERS, NOTES)
 
 
 def build_string_scene(viewer: str, instrument: Instrument, settings: StringViewerSettings, index, harmony,
                        transpose: int) -> StringScene:
-    """Las notas de la parte (`index`, con starts, ends y pitches; None sin notas) en las cuerdas de un visor, leídas
-    con su ficha y sus opciones; `harmony` son las notas de la obra que acompañan al bajo. Lo usan el visor en
-    pantalla y la exportación de video (`video_frames`)."""
+    """The notes of the part (`index`, with starts, ends and pitches; None without notes) on the strings of a viewer,
+    read with its instrument and its options; `harmony` are the notes of the work that go with the bass. Used by the
+    viewer on screen and the video export (`video_frames`)."""
     kind = STRING_VIEWER_KINDS[viewer]
     if kind == BOWED_KIND:
         notes = StringNotes() if index is None else build_bowed_notes(
@@ -114,7 +112,7 @@ def build_string_scene(viewer: str, instrument: Instrument, settings: StringView
 
 
 def show_string_settings(scene: StringViewerScene, viewer: str, settings: StringViewerSettings, color: QColor) -> None:
-    """Lo que no mueve las notas: qué dice cada punto, el carril, compacto y el color de la parte."""
+    """What does not move the notes: what each dot says, the lane, compact and the part color."""
     kind = STRING_VIEWER_KINDS[viewer]
     scene.set_labels(settings.labels if settings.labels in label_modes_of(kind) else FINGERS)
     scene.set_lane(settings.lane or default_lane(kind))
@@ -123,7 +121,7 @@ def show_string_settings(scene: StringViewerScene, viewer: str, settings: String
 
 
 class StringViewerOptions(QWidget):
-    """Las opciones de un visor de cuerdas en su barra. Emite `changed` con las opciones nuevas."""
+    """The options of a string viewer in its bar. Emits `changed` with the new options."""
 
     changed = Signal(object)
     capo_suggestion_requested = Signal()
@@ -202,7 +200,8 @@ class StringViewerOptions(QWidget):
             "If the chords are not read yet, they are read from the audio first.")
 
     def show_capo_suggestion(self, suggestion: CapoSuggestion | None) -> None:
-        """Deja en la ayuda del botón qué formas quedan con la cejilla sugerida; sin acordes, el botón los pide."""
+        """Leaves in the button tooltip which shapes remain with the suggested capo; without chords, the button asks
+        for them."""
         if suggestion is None:
             self.suggest_capo_hint = ""
         else:
@@ -244,7 +243,7 @@ class StringViewerOptions(QWidget):
         self.changed.emit(replace(self.settings, **values))
 
     def show_settings(self, settings: StringViewerSettings, instrument: Instrument) -> None:
-        """Muestra las opciones vigentes y la ficha con la que se lee (la de la parte si no se eligió otra)."""
+        """Shows the current options and the instrument it reads with (the one of the part if no other was chosen)."""
         self.settings = settings
         self.instrument_combo.setCurrentIndex(max(0, self.instrument_combo.findData(instrument.id)))
         self.tuning_combo.clear()
@@ -263,11 +262,11 @@ class StringViewerOptions(QWidget):
 
 
 class StringViewers(QObject):
-    """Los 4 visores de cuerdas del escenario: widgets, opciones por obra y las notas de cada uno. `options_changed`
-    avisa que cambió una opción: la vista de obra vuelve a aplicar los visores y guarda."""
+    """The 4 string viewers of the stage: widgets, per work options and the notes of each one. `options_changed` says
+    an option changed: the work view applies the viewers again and saves."""
 
     options_changed = Signal()
-    chords_requested = Signal()  # se pidió sugerir la cejilla y todavía no hay acordes: que se lean del audio
+    chords_requested = Signal()  # suggesting the capo was asked and there are no chords yet: read them from the audio
 
     def __init__(self, clock: PlaybackClock, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -277,14 +276,14 @@ class StringViewers(QObject):
         self._keys: dict[str, tuple] = {}
         self._shifts: dict[str, int] = {}
         self._capo_suggestion: CapoSuggestion | None = None
-        self._is_capo_pending = False  # esperando los acordes para poner la cejilla sugerida
-        self.capo = 0  # la cejilla de la obra: la comparten la guitarra, el ukelele y la hoja de acordes
+        self._is_capo_pending = False  # waiting for the chords to set the suggested capo
+        self.capo = 0  # the capo of the work: shared by the guitar, the ukulele and the chord sheet
         for viewer, control in self.option_widgets.items():
             control.changed.connect(lambda settings, name=viewer: self.change(name, settings))
             control.capo_suggestion_requested.connect(lambda name=viewer: self.apply_capo_suggestion(name))
 
     def set_chord_symbols(self, symbols: Sequence[str], key: Key | None) -> None:
-        """Los acordes de la canción (cada símbolo tantas veces como suena) para sugerir la cejilla."""
+        """The chords of the song (each symbol as many times as it sounds) to suggest the capo."""
         self._capo_suggestion = suggest_capo(symbols, key)
         for control in self.option_widgets.values():
             control.show_capo_suggestion(self._capo_suggestion)
@@ -293,7 +292,7 @@ class StringViewers(QObject):
             self.set_capo(self._capo_suggestion.fret)
 
     def apply_capo_suggestion(self, _viewer: str) -> None:
-        """Pone la cejilla sugerida; si todavía no hay acordes, los pide y la pone cuando llegan."""
+        """Sets the suggested capo; if there are no chords yet, it asks for them and sets it when they arrive."""
         if self._capo_suggestion is not None:
             self.set_capo(self._capo_suggestion.fret)
         else:
@@ -309,21 +308,21 @@ class StringViewers(QObject):
         return replace(settings, capo=self.capo) if viewer in CAPO_VIEWERS else settings
 
     def set_capo(self, fret: int) -> None:
-        """Cambia la cejilla de la obra en todos los visores que la usan."""
+        """Changes the capo of the work in all the viewers that use it."""
         fret = max(0, min(MAX_CAPO_FRET, fret))
         if fret != self.capo:
             self.capo = fret
             self.options_changed.emit()
 
     def options(self) -> ViewerOptions:
-        """Las opciones elegidas (sin las de omisión) para view.json `stage.viewer_options`."""
+        """The chosen options (without the default ones) for view.json `stage.viewer_options`."""
         chosen = {viewer: string_viewer_options(replace(settings, capo=0))
                   for viewer, settings in self._settings.items()}
         return {viewer: values for viewer, values in chosen.items() if values}
 
     def set_options(self, options: ViewerOptions, capo: int = 0) -> None:
-        """Las opciones guardadas de la obra que se abre (las que faltan, por omisión) y su cejilla; las de un visor
-        que no es de cuerdas se ignoran."""
+        """The saved options of the work being opened (the missing ones, by default) and its capo; those of a viewer
+        that is not a string one are ignored."""
         self.capo = capo
         self._is_capo_pending = False
         self._settings = {viewer: string_viewer_settings(viewer, values) for viewer, values in options.items()
@@ -332,15 +331,15 @@ class StringViewers(QObject):
         self._shifts.clear()
 
     def change(self, viewer: str, settings: StringViewerSettings) -> None:
-        """Una opción cambiada en la barra."""
+        """An option changed in the bar."""
         if viewer in CAPO_VIEWERS and settings.capo != self.capo:
             self.capo = settings.capo
         self._settings[viewer] = settings
         self.options_changed.emit()
 
     def toggle_compact(self, viewers: tuple[str, ...]) -> None:
-        """Compacto en los visores de cuerdas dados (los del escenario): si alguno no lo está, todos pasan a
-        compactos; si no, ninguno."""
+        """Compact in the given string viewers (those of the stage): if any is not, all become compact; otherwise,
+        none."""
         if not viewers:
             return
         is_compact = not all(self.settings_of(viewer).is_compact for viewer in viewers)
@@ -349,7 +348,7 @@ class StringViewers(QObject):
         self.options_changed.emit()
 
     def repaint(self, is_shown) -> None:
-        """Repinta los visores que están en el escenario (`is_shown(viewer)`)."""
+        """Repaints the viewers on the stage (`is_shown(viewer)`)."""
         for viewer, canvas in self.canvases.items():
             if is_shown(viewer):
                 canvas.update()
@@ -361,8 +360,8 @@ class StringViewers(QObject):
         self.canvases[viewer].set_status(status)
 
     def apply(self, viewer: str, index, part_instrument: str, transpose: int, color: QColor, harmony) -> None:
-        """Pone en el visor las notas de su parte (`index`, con starts, ends y pitches; None sin notas) leídas con su
-        ficha y sus opciones; `harmony` son las notas de la obra que acompañan al bajo."""
+        """Puts in the viewer the notes of its part (`index`, with starts, ends and pitches; None without notes) read
+        with its instrument and its options; `harmony` are the notes of the work that go with the bass."""
         settings = self.settings_of(viewer)
         instrument = string_viewer_instrument(viewer, part_instrument, settings.instrument)
         widget = self.canvases[viewer]

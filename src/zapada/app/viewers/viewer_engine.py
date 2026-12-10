@@ -1,19 +1,17 @@
-"""Motor de visores: cada visor es una escena que se dibuja en pantalla (su widget, QRhi o QPainter) y también fuera
-de pantalla, cuadro por cuadro, con QPainter sobre un QImage y dado un tiempo, sin ventana (la exportación de video
-de F10 lo usa así, VID-03).
+"""Viewer engine: each viewer is a scene drawn on screen (its widget, QRhi or QPainter) and also offscreen, frame by
+frame, with QPainter on a QImage and given a time, without a window (the F10 video export uses it that way, VID-03).
 
-Las escenas de la GPU (teclado, cascada, rollo, tablatura) arman por cuadro un `QuadBatch`; fuera de pantalla
-`paint_quads` dibuja ese mismo batch con QPainter siguiendo la cuenta de shaders/quad.frag, así que lo que se exporta
-sale del mismo código que lo que se ve. Cada escena fuera de pantalla es una instancia propia, con su propio reloj
-detenido en el tiempo pedido: no toca los widgets de la ventana ni su reloj, y dos llamadas con el mismo tiempo dan
-la misma imagen.
+The GPU scenes (keyboard, falling notes, roll, tablature) build a `QuadBatch` per frame; offscreen `paint_quads` draws
+that same batch with QPainter following the math of shaders/quad.frag, so what is exported comes from the same code as
+what is seen. Each offscreen scene is its own instance, with its own clock stopped at the asked time: it does not touch
+the window widgets or their clock, and two calls at the same time give the same image.
 
-`ViewerFrame` es lo que un visor sabe dibujar en un rectángulo para un tiempo dado; `render_frame` arma la imagen de
-un visor y `render_stage_frame` la del escenario (1 o 2 visores apilados con la proporción del divisor).
+`ViewerFrame` is what a viewer knows how to draw in a rectangle for a given time; `render_frame` builds the image of
+a viewer and `render_stage_frame` that of the stage (1 or 2 stacked viewers with the splitter proportion).
 """
 from __future__ import annotations
 
-from typing import Any, Protocol
+from typing import Protocol
 
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt
@@ -32,21 +30,23 @@ from zapada.app.ui.gpu import (
     RECT,
     SHAPE,
     UV,
+    ImageSink,
     QuadBatch,
 )
+from zapada.app.viewers.roll_lane import RollLane
 from zapada.audio.playback_clock import PlaybackClock
 
 FRAME_FORMAT = QImage.Format.Format_ARGB32_Premultiplied
 
 
 class ViewerFrame(Protocol):
-    """Un visor dibujable fuera de pantalla: pinta en `rect` lo que se vería en el instante `seconds`."""
+    """A viewer drawable offscreen: paints in `rect` what would be seen at instant `seconds`."""
 
     def paint_frame(self, painter: QPainter, rect: QRectF, seconds: float) -> None: ...
 
 
 def color_from_premultiplied(values: np.ndarray) -> QColor:
-    """Un color de una instancia (flotantes premultiplicados) como QColor sin premultiplicar."""
+    """A color of an instance (premultiplied floats) as an unpremultiplied QColor."""
     alpha = float(min(max(values[3], 0.0), 1.0))
     if alpha <= 0.0:
         return QColor(0, 0, 0, 0)
@@ -55,7 +55,7 @@ def color_from_premultiplied(values: np.ndarray) -> QColor:
 
 
 def shape_brush(row: np.ndarray) -> QBrush:
-    """Relleno de una forma: liso, o el degradado vertical de hasta 3 paradas del shader (filas y0, y1, medio)."""
+    """Fill of a shape: flat, or the vertical gradient of up to 3 stops of the shader (rows y0, y1, middle)."""
     first, middle_color, last = row[COLOR0], row[COLOR1], row[COLOR2]
     if np.array_equal(first, middle_color) and np.array_equal(middle_color, last):
         return QBrush(color_from_premultiplied(first))
@@ -73,8 +73,8 @@ def shape_brush(row: np.ndarray) -> QBrush:
 
 
 class QuadPainter:
-    """Dibuja un `QuadBatch` con QPainter. Guarda entre cuadros las versiones transpuestas y las máscaras por canal
-    de las imágenes que no cambiaron (se reconocen por su `cacheKey`)."""
+    """Draws a `QuadBatch` with QPainter. Keeps between frames the transposed versions and the per channel masks of
+    the images that did not change (recognized by their `cacheKey`)."""
 
     def __init__(self) -> None:
         self._transposed: dict[str, tuple[int, QImage]] = {}
@@ -128,7 +128,7 @@ class QuadPainter:
         painter.setOpacity(1.0)
 
     def _transposed_image(self, key: str, image: QImage) -> QImage:
-        """La imagen girada como la lee el modo transpuesto del shader: la x de pantalla recorre sus filas."""
+        """The image turned as the transposed mode of the shader reads it: the screen x runs along its rows."""
         cached = self._transposed.get(key)
         if cached is None or cached[0] != image.cacheKey():
             transposed = image.transformed(QTransform(0.0, 1.0, 1.0, 0.0, 0.0, 0.0))
@@ -138,7 +138,7 @@ class QuadPainter:
         return cached[1]
 
     def _mask_image(self, key: str, image: QImage, channel: int) -> QImage:
-        """Un canal de la máscara como imagen de cobertura (blanca, con alfa igual al canal)."""
+        """A mask channel as a coverage image (white, with alpha equal to the channel)."""
         cached = self._masks.get((key, channel))
         if cached is None or cached[0] != image.cacheKey():
             converted = image.convertToFormat(QImage.Format.Format_RGBA8888)
@@ -154,8 +154,8 @@ class QuadPainter:
         return cached[1]
 
     def _paint_mask(self, painter: QPainter, row: np.ndarray, key: str, image: QImage, channel: int) -> None:
-        """Forma recortada por un canal de la máscara y pintada con el degradado: se pinta el degradado en una
-        imagen del tamaño del rectángulo y se le deja solo la cobertura de la máscara."""
+        """Shape clipped by a mask channel and painted with the gradient: the gradient is painted in an image the
+        size of the rectangle and only the mask coverage is kept."""
         x, y, width, height = (float(value) for value in row[RECT])
         if width <= 0 or height <= 0:
             return
@@ -174,7 +174,7 @@ class QuadPainter:
 
 
 class OffscreenImages:
-    """Hace de QuadRenderer para una escena fuera de pantalla: guarda las imágenes que registra."""
+    """Acts as QuadRenderer for an offscreen scene: it keeps the images it registers."""
 
     def __init__(self) -> None:
         self.images: dict[str, QImage] = {}
@@ -187,11 +187,11 @@ class OffscreenImages:
 
 
 class RollLaneScene:
-    """Lo común de las escenas que pueden mostrar sus notas en el rollo de `roll_lane.RollLane` (VIS-28): "" es el carril
-    propio del visor (grilla, tablatura, notas o pianoroll de 88 teclas con sus capas) y Scroll o Falling, el rollo de
-    los demás visores. La escena crea `roll_lane` y `notes_mode` y usa update() de la superficie que la dibuja."""
+    """What the scenes that can show their notes in the roll of `roll_lane.RollLane` share (VIS-28): "" is the
+    viewer's own lane (grid, tablature, notes or 88 key piano roll with its layers) and Scroll or Falling, the roll
+    of the other viewers. The scene creates `roll_lane` and `notes_mode` and uses update() of the surface drawing it."""
 
-    roll_lane: Any
+    roll_lane: RollLane
     notes_mode: str
 
     def set_notes_mode(self, mode: str) -> None:
@@ -202,8 +202,8 @@ class RollLaneScene:
 
 
 class OffscreenSurface:
-    """Superficie de una escena fuera de pantalla: el tamaño y la densidad del cuadro que se pide y un reloj propio
-    detenido en el tiempo del cuadro. Imita la parte de QWidget que usan las escenas."""
+    """Surface of an offscreen scene: the size and density of the asked frame and its own clock stopped at the time
+    of the frame. It imitates the part of QWidget the scenes use."""
 
     def _init_offscreen(self) -> None:
         self.offscreen_clock = PlaybackClock()
@@ -221,10 +221,13 @@ class OffscreenSurface:
         return self._offscreen_ratio
 
     def update(self) -> None:
-        """Fuera de pantalla no hay nada que repintar: cada cuadro se dibuja cuando se pide."""
+        """Offscreen there is nothing to repaint: each frame is drawn when it is asked for."""
+
+    def data_changed(self) -> None:
+        """Offscreen a drawing error is raised to the caller, so there is no error state to leave."""
 
     def place_offscreen(self, width: int, height: int, ratio: float, seconds: float) -> None:
-        """Fija el tamaño, la densidad y el tiempo del próximo cuadro."""
+        """Sets the size, the density and the time of the next frame."""
         size = (max(1, width), max(1, height), ratio)
         if size != (self._offscreen_width, self._offscreen_height, self._offscreen_ratio):
             self._offscreen_width, self._offscreen_height, self._offscreen_ratio = size
@@ -232,13 +235,21 @@ class OffscreenSurface:
         self.offscreen_clock.jump(max(0.0, seconds))
 
     def offscreen_resized(self) -> None:
-        """La escena rehace lo que depende del tamaño (las teclas, por ejemplo)."""
+        """The scene redoes what depends on the size (the keys, for example)."""
+
+
+class OffscreenScene(Protocol):
+    """A GPU scene that can be drawn offscreen: an `OffscreenSurface` with its `paint_scene`."""
+
+    def place_offscreen(self, width: int, height: int, ratio: float, seconds: float) -> None: ...
+
+    def paint_scene(self, batch: QuadBatch, renderer: ImageSink) -> None: ...
 
 
 class QuadFrame:
-    """Visor fuera de pantalla hecho con una escena de la GPU (`OffscreenSurface` y `paint_scene`)."""
+    """Offscreen viewer made with a GPU scene (`OffscreenSurface` and `paint_scene`)."""
 
-    def __init__(self, scene) -> None:
+    def __init__(self, scene: OffscreenScene) -> None:
         self.scene = scene
         self.images = OffscreenImages()
         self.painter = QuadPainter()
@@ -256,54 +267,38 @@ class QuadFrame:
         painter.restore()
 
 
-class StackedFrame:
-    """Varios visores fuera de pantalla apilados de arriba abajo con alturas relativas (el piano: notas y teclado)."""
+class SplitFrame:
+    """Several offscreen viewers sharing a frame with relative sizes: stacked from top to bottom (the piano: notes and
+    keyboard) or side by side from left to right (the voice roll with its karaoke)."""
 
-    def __init__(self, frames: list[ViewerFrame], weights: list[float]) -> None:
+    def __init__(self, frames: list[ViewerFrame], weights: list[float], is_vertical: bool) -> None:
         if not frames or len(frames) != len(weights) or sum(weights) <= 0:
-            raise ValueError("cada visor apilado necesita su peso y alguno tiene que ser positivo")
+            raise ValueError("each viewer of a split frame needs its weight and one of them must be positive")
         self.frames = frames
         self.weights = weights
+        self.is_vertical = is_vertical
 
     def paint_frame(self, painter: QPainter, rect: QRectF, seconds: float) -> None:
-        for frame, part in zip(self.frames, stacked_rects(rect, self.weights), strict=False):
-            if part.height() >= 1:
+        for frame, part in zip(self.frames, split_rects(rect, self.weights, self.is_vertical), strict=True):
+            if min(part.width(), part.height()) >= 1:
                 frame.paint_frame(painter, part, seconds)
 
 
-class SideBySideFrame:
-    """Varios visores fuera de pantalla uno al lado del otro, de izquierda a derecha, con anchos relativos (el rollo de
-    la voz con su karaoke)."""
-
-    def __init__(self, frames: list[ViewerFrame], weights: list[float]) -> None:
-        if not frames or len(frames) != len(weights) or sum(weights) <= 0:
-            raise ValueError("cada visor del costado necesita su peso y alguno tiene que ser positivo")
-        self.frames = frames
-        self.weights = weights
-
-    def paint_frame(self, painter: QPainter, rect: QRectF, seconds: float) -> None:
-        total = float(sum(self.weights))
-        left = rect.left()
-        accumulated = 0.0
-        for frame, weight in zip(self.frames, self.weights, strict=False):
-            accumulated += weight
-            right = rect.left() + round(rect.width() * accumulated / total)
-            if right - left >= 1:
-                frame.paint_frame(painter, QRectF(left, rect.top(), right - left, rect.height()), seconds)
-            left = right
-
-
-def stacked_rects(rect: QRectF, weights: list[float]) -> list[QRectF]:
-    """Rectángulos de arriba abajo con alturas proporcionales a los pesos, en píxeles enteros y sin huecos."""
+def split_rects(rect: QRectF, weights: list[float], is_vertical: bool) -> list[QRectF]:
+    """Rectangles with sizes proportional to the weights, from top to bottom or from left to right, in whole pixels
+    and without gaps."""
     total = float(sum(weights))
+    start = rect.top() if is_vertical else rect.left()
+    length = rect.height() if is_vertical else rect.width()
     rects = []
-    top = rect.top()
+    begin = start
     accumulated = 0.0
     for weight in weights:
         accumulated += weight
-        bottom = rect.top() + round(rect.height() * accumulated / total)
-        rects.append(QRectF(rect.left(), top, rect.width(), bottom - top))
-        top = bottom
+        end = start + round(length * accumulated / total)
+        rects.append(QRectF(rect.left(), begin, rect.width(), end - begin) if is_vertical
+                     else QRectF(begin, rect.top(), end - begin, rect.height()))
+        begin = end
     return rects
 
 
@@ -316,7 +311,7 @@ def new_frame_image(width: int, height: int, ratio: float = 1.0, background: QCo
 
 def render_frame(frame: ViewerFrame, width: int, height: int, seconds: float, ratio: float = 1.0,
                  background: QColor | None = None) -> QImage:
-    """El cuadro de un visor en el instante `seconds`, de `width` x `height` píxeles lógicos."""
+    """The frame of a viewer at instant `seconds`, `width` x `height` logical pixels."""
     image = new_frame_image(width, height, ratio, background)
     painter = QPainter(image)
     frame.paint_frame(painter, QRectF(0, 0, width, height), seconds)

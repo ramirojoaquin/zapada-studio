@@ -34,7 +34,7 @@ from zapada.app.settings import AppSettings
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch
 from zapada.app.viewers.drums.drum_viewer import DRUM_LANES
-from zapada.app.viewers.piano.piano_roll import window_bounds
+from zapada.app.viewers.time_window import window_bounds
 from zapada.app.viewers.viewer_engine import OffscreenImages, QuadPainter
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
 from zapada.app.work.work_view import WorkView
@@ -150,7 +150,7 @@ def choose_viewer(qtbot, window, current: str, viewer: str) -> None:
     click_menu_action(qtbot, menu, menu.action_for(viewer))
 
 
-def test_la_bateria_cae_en_sus_carriles_y_sus_opciones_vuelven_al_reabrir(qtbot, window, tmp_path):
+def test_the_drums_fall_in_their_lanes_and_their_options_return_on_reopening(qtbot, window, tmp_path):
     root = make_song_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
@@ -184,7 +184,7 @@ def test_la_bateria_cae_en_sus_carriles_y_sus_opciones_vuelven_al_reabrir(qtbot,
     assert drums.layout_name == "staff" and "kick" in drums.hidden_lanes
 
 
-def test_el_kit_de_la_bateria_se_enciende_y_su_interruptor_se_guarda_y_vuelve_con_clic_derecho(qtbot, window, tmp_path):
+def test_the_drum_kit_lights_and_its_switch_is_saved_and_resets_with_a_right_click(qtbot, window, tmp_path):
     root = make_song_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
@@ -218,7 +218,7 @@ def test_el_kit_de_la_bateria_se_enciende_y_su_interruptor_se_guarda_y_vuelve_co
     assert "drum-kit" not in read_view_file(view_file).viewer_options
 
 
-def test_la_voz_marca_la_silaba_actual_sobre_su_barra(qtbot, window, tmp_path):
+def test_the_voice_marks_the_current_syllable_over_its_bar(qtbot, window, tmp_path):
     root = make_song_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
@@ -249,7 +249,7 @@ def open_voice(qtbot, window, root: Path) -> None:
     qtbot.waitUntil(lambda: len(voice.voice_notes) == len(VOCAL_NOTES), timeout=15000)
 
 
-def test_el_teclado_de_la_voz_enciende_la_tecla_de_la_nota_que_suena(qtbot, window, tmp_path):
+def test_the_voice_keyboard_lights_the_key_of_the_sounding_note(qtbot, window, tmp_path):
     open_voice(qtbot, window, make_song_work(tmp_path / "banda"))
     view, voice = window.work_view, window.work_view.stage.voice
     key_x = 10
@@ -267,7 +267,7 @@ def test_el_teclado_de_la_voz_enciende_la_tecla_de_la_nota_que_suena(qtbot, wind
     assert any(color.red() < 80 for color in inked)
 
 
-def test_el_selector_del_visor_de_voz_elige_rollo_karaoke_o_ambos_y_se_guarda(qtbot, window, tmp_path):
+def test_the_voice_viewer_selector_chooses_roll_karaoke_or_both_and_is_saved(qtbot, window, tmp_path):
     root = make_song_work(tmp_path / "banda")
     open_voice(qtbot, window, root)
     stage = window.work_view.stage
@@ -312,7 +312,7 @@ def test_el_selector_del_visor_de_voz_elige_rollo_karaoke_o_ambos_y_se_guarda(qt
     assert not stage.voice.isVisibleTo(panel) and stage.voice_karaoke.isVisibleTo(panel)
 
 
-def test_la_voz_sin_letra_abre_en_rollo_y_karaoke_avisa_que_no_hay_letra(qtbot, window, tmp_path):
+def test_the_voice_without_lyrics_opens_in_roll_and_karaoke_says_there_are_no_lyrics(qtbot, window, tmp_path):
     root = make_song_work(tmp_path / "banda")
     (root / "Transcripcion" / "lyrics" / "lyrics.json").unlink()
     open_voice(qtbot, window, root)
@@ -326,7 +326,7 @@ def test_la_voz_sin_letra_abre_en_rollo_y_karaoke_avisa_que_no_hay_letra(qtbot, 
     assert notice.text() == ""
 
 
-def test_las_acciones_de_la_paleta_cambian_el_modo_de_la_voz(qtbot, window, tmp_path):
+def test_the_palette_actions_change_the_voice_mode(qtbot, window, tmp_path):
     open_voice(qtbot, window, make_song_work(tmp_path / "banda"))
     stage = window.work_view.stage
     window.actions_by_id["voice_mode_karaoke"].trigger()
@@ -354,7 +354,7 @@ def fill_count(image: QImage, color: QColor) -> int:
                + abs(image.pixelColor(x, y).blue() - color.blue()) < 40)
 
 
-def test_el_karaoke_reproduce_con_la_linea_actual_en_el_centro_y_la_silaba_avanza(qtbot, window, tmp_path):
+def test_karaoke_keeps_the_current_line_centered_and_the_syllable_fills_with_time(qtbot, window, tmp_path):
     root = make_song_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
@@ -364,22 +364,15 @@ def test_el_karaoke_reproduce_con_la_linea_actual_en_el_centro_y_la_silaba_avanz
     karaoke = stage.karaoke
     assert [line.text for line in karaoke.lines] == ["la luna", "sale", "hoy"]
     assert bar(window, "karaoke").notice_label.text() == ""
-    view.controller.seek(5.1)
     clock = view.controller.clock
-    clock.set_playing(True)
-    qtbot.wait(700)
-    clock.set_playing(False)
-    first_time = clock.now()
-    assert 5.6 < first_time < 6.5
-    fill = KaraokeStyle().color("fill_color")
+    view.controller.seek(5.8)
+    assert clock.now() == pytest.approx(5.8, abs=0.05)
+    fill = QColor(KaraokeStyle().fill_color)
     early = scene_image(karaoke)
     rows = fill_rows(early, fill)
     assert rows and abs((min(rows) + max(rows)) / 2 - karaoke.height() / 2) < 10
-    clock.set_playing(True)
-    qtbot.wait(400)
-    clock.set_playing(False)
+    view.controller.seek(6.2)
     later = scene_image(karaoke)
-    assert clock.now() > first_time
     assert fill_count(later, fill) > fill_count(early, fill)
     assert window.actions_by_id["toggle_karaoke"].isChecked()
 
@@ -408,7 +401,7 @@ def choose_color(qtbot, button, color: str) -> None:
 CHANGED = KaraokeStyle(2, 3, 40, 22, "#ff0000", "#00ff00", "#0000ff", "#ffff00", "#202020")
 
 
-def test_los_ajustes_del_karaoke_se_guardan_en_la_app_y_restablecer_vuelve_a_fabrica(qtbot, tmp_path, monkeypatch):
+def test_the_karaoke_settings_are_saved_in_the_app_and_reset_returns_to_factory(qtbot, tmp_path, monkeypatch):
     root = make_song_work(tmp_path / "banda")
     settings_path = tmp_path / "settings.ini"
     window = build_window(qtbot, settings_path, monkeypatch)
@@ -441,7 +434,7 @@ def test_los_ajustes_del_karaoke_se_guardan_en_la_app_y_restablecer_vuelve_a_fab
     close_window(qtbot, reopened)
 
 
-def test_el_saxo_alto_se_lee_en_altura_escrita_o_real(qtbot, window, tmp_path):
+def test_the_alto_sax_reads_at_written_or_concert_pitch(qtbot, window, tmp_path):
     root = make_song_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage

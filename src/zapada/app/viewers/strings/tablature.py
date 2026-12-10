@@ -1,29 +1,26 @@
-"""Visor genérico Tablatura (VIS-25): cualquier parte con altura leída en un instrumento de cuerdas con trastes.
+"""Generic Tablature viewer (VIS-25): any part with pitches read on a fretted string instrument.
 
-Las notas llegan ya puestas en el mástil (`zapada.instruments.tablature`). El dibujo es una escena de la GPU como el
-rollo (PERF-06): carriles por cuerda, el cabezal fijo a la misma fracción del ancho que el rollo, cada nota con su
-traste y una línea de duración; se dibuja en su widget QRhi y fuera de pantalla con el motor de visores.
+The notes arrive already placed on the neck (`zapada.instruments.tablature`). The drawing is a GPU scene like the
+roll (PERF-06): lanes per string, the playhead fixed at the same fraction of the width as the roll, each note with
+its fret and a duration line; it is drawn in its QRhi widget and offscreen with the viewer engine.
 """
 from __future__ import annotations
 
 import numpy as np
-from PySide6.QtCore import QRectF, QSize, Signal
-from PySide6.QtGui import QColor, QFont, QMouseEvent, QWheelEvent
-from PySide6.QtWidgets import QSizePolicy, QWidget
+from PySide6.QtCore import QRectF, QSize
+from PySide6.QtGui import QColor, QFont
+from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
-from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, premultiplied
-from zapada.app.viewers.note_index import NOTE_NAMES
-from zapada.app.viewers.piano.piano_roll import window_bounds
+from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, premultiplied
+from zapada.app.viewers.note_index import pitch_class_name
 from zapada.app.viewers.roll_lane import RollLane, build_roll_lane_notes
+from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.tablature import TabNotes
 
 DEFAULT_TAB_WINDOW_SECONDS = 6.0
-MIN_TAB_WINDOW_SECONDS = 2.0
-MAX_TAB_WINDOW_SECONDS = 20.0
-TAB_ZOOM_FACTOR = 0.85
 LABEL_COLUMN_WIDTH = 34
 LANE_MARGIN = 22
 NOTE_HEIGHT = 18
@@ -31,19 +28,16 @@ NOTE_PADDING = 5
 DURATION_THICKNESS = 4
 
 
-def string_label(midi: int) -> str:
-    return NOTE_NAMES[midi % 12]
+class TablatureScene(ScrollingScene, RollLaneScene):
+    """Lanes of the strings (the highest on top, as a tablature reads) and the notes passing the playhead. Not a
+    widget: it uses width(), height(), devicePixelRatioF() and update() of its surface."""
 
-
-class TablatureScene(RollLaneScene):
-    """Carriles de las cuerdas (la más aguda arriba, como se lee una tablatura) y las notas que pasan por el cabezal.
-    No es un widget: usa width(), height(), devicePixelRatioF() y update() de su superficie."""
+    label_column_width = LABEL_COLUMN_WIDTH
 
     def _init_tablature(self, clock: PlaybackClock) -> None:
-        self.clock = clock
+        self._init_scrolling(clock, DEFAULT_TAB_WINDOW_SECONDS)
         self.tab_notes = TabNotes()
         self.tuning: tuple[int, ...] = ()
-        self.window_seconds = DEFAULT_TAB_WINDOW_SECONDS
         self.note_color = QColor(theme.ACCENT)
         self.roll_lane = RollLane("tablature")
         self.notes_mode = ""
@@ -56,7 +50,7 @@ class TablatureScene(RollLaneScene):
         self.tab_notes = tab_notes
         self.tuning = tuning
         self._refresh_roll()
-        self.update()
+        self.data_changed()
 
     def _refresh_roll(self) -> None:
         notes = self.tab_notes
@@ -72,9 +66,9 @@ class TablatureScene(RollLaneScene):
         return QRectF(0.0, 0.0, float(self.width()), float(self.height()))
 
     def seek_time_at(self, x: float, y: float) -> float | None:
-        """El tiempo al que lleva un clic: el del pianoroll en Scroll o Falling; en la tablatura, por x."""
+        """The time a click seeks to: that of the piano roll in Scroll or Falling; on the tablature, by x."""
         if not self.notes_mode:
-            return self.time_at_x(x) if x >= LABEL_COLUMN_WIDTH else None
+            return super().seek_time_at(x, y)
         return self.roll_lane.time_at_point(x, y, self.roll_rect(), self.clock.now(), self.window_seconds)
 
     def set_note_color(self, color: QColor) -> None:
@@ -82,34 +76,18 @@ class TablatureScene(RollLaneScene):
         self._refresh_roll()
         self.update()
 
-    def set_window_seconds(self, seconds: float) -> None:
-        self.window_seconds = max(MIN_TAB_WINDOW_SECONDS, min(MAX_TAB_WINDOW_SECONDS, seconds))
-        self.update()
-
-    def zoom(self, steps: int) -> None:
-        """Más pasos, menos segundos en la ventana (más cerca)."""
-        self.set_window_seconds(self.window_seconds * (TAB_ZOOM_FACTOR ** steps))
-
     def clear_color(self) -> QColor:
         return QColor(theme.BACKGROUND)
 
-    def plot_rect(self) -> QRectF:
-        return QRectF(LABEL_COLUMN_WIDTH, 0.0, max(1.0, self.width() - LABEL_COLUMN_WIDTH), max(1.0, self.height()))
-
     def lane_y(self, string: int) -> float:
-        """Altura del carril de una cuerda (índice de la ficha, 0 la más grave, que va abajo)."""
+        """Height of the lane of a string (index of the instrument, 0 the lowest, which goes at the bottom)."""
         count = len(self.tuning)
         top, bottom = LANE_MARGIN, max(LANE_MARGIN + 1.0, self.height() - LANE_MARGIN)
         if count < 2:
             return (top + bottom) / 2
         return bottom - string * (bottom - top) / (count - 1)
 
-    def time_at_x(self, x: float) -> float:
-        plot = self.plot_rect()
-        start, end = window_bounds(self.clock.now(), self.window_seconds)
-        return start + (x - plot.left()) / plot.width() * (end - start)
-
-    def paint_scene(self, batch: QuadBatch, renderer) -> None:
+    def paint_scene(self, batch: QuadBatch, renderer: ImageSink) -> None:
         ratio = self.devicePixelRatioF()
         if self.notes_mode:
             self.roll_lane.paint(batch, renderer, self.roll_rect(), self.clock.now(), self.window_seconds, ratio)
@@ -117,17 +95,17 @@ class TablatureScene(RollLaneScene):
         width, height = float(self.width()), float(self.height())
         plot = self.plot_rect()
         now = self.clock.now()
-        start, end = window_bounds(now, self.window_seconds)
+        start, end = self.visible_window()
         seconds_to_x = plot.width() / (end - start)
         for string in range(len(self.tuning)):
             y = self.lane_y(string)
             batch.add_rect(plot.left(), y - 0.5, plot.width(), 1.0, theme.BORDER_STRONG)
         self._add_notes(batch, plot, now, start, end, seconds_to_x, ratio)
-        # La columna de los nombres de las cuerdas va encima de las notas: una nota que entra o sale por el borde
-        # izquierdo pasa por debajo, como en una ventana, en vez de pisar el nombre ("E12").
+        # The column of string names goes over the notes: a note entering or leaving by the left edge passes under it,
+        # as in a window, instead of covering the name ("E12").
         batch.add_rect(0.0, 0.0, LABEL_COLUMN_WIDTH, height, theme.SURFACE)
         for string, midi in enumerate(self.tuning):
-            self._frets.add_text(batch, string_label(midi), 12.0, self.lane_y(string) + 4.0, theme.TEXT_MUTED, ratio)
+            self._frets.add_text(batch, pitch_class_name(midi), 12.0, self.lane_y(string) + 4.0, theme.TEXT_MUTED, ratio)
         playhead_x = plot.left() + (now - start) * seconds_to_x
         batch.add_rect(playhead_x - 1.0, 0.0, 2.0, height, theme.DANGER)
         batch.add_rect(0.0, height - 1.0, width, 1.0, theme.GRID_LINE)
@@ -157,7 +135,7 @@ class TablatureScene(RollLaneScene):
                 batch.add_rect(x0 + box_width / 2, y - DURATION_THICKNESS / 2, x1 - x0 - box_width / 2,
                                DURATION_THICKNESS, trail_color, DURATION_THICKNESS / 2)
             left = x0 - box_width / 2
-            # Una ficha a medias en un borde se leería como otro traste ("2" por "12"): se dibuja solo entera.
+            # A chip cut in half at an edge would read as another fret ("2" for "12"): only whole chips are drawn.
             if left < plot.left() or left + box_width > plot.right():
                 continue
             batch.add_shapes(np.array([[left, y - NOTE_HEIGHT / 2, box_width, NOTE_HEIGHT]]),
@@ -165,33 +143,19 @@ class TablatureScene(RollLaneScene):
             self._frets.add_text(batch, label, left + NOTE_PADDING, y + 4.5, theme.ON_ACCENT, ratio)
 
 
-class TablatureWidget(TablatureScene, RhiCanvas):
-    """La tablatura en su widget QRhi: clic o arrastre para buscar, rueda para el zoom del tiempo."""
-
-    seek_requested = Signal(float)
+class TablatureWidget(TablatureScene, ScrollingCanvas):
+    """The tablature in its QRhi widget: click to seek, wheel to zoom the time."""
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
-        RhiCanvas.__init__(self, parent)
+        ScrollingCanvas.__init__(self, parent)
         self._init_tablature(clock)
-        self.setMinimumHeight(120)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
     def sizeHint(self) -> QSize:
         return QSize(880, 220)
 
-    def mousePressEvent(self, event: QMouseEvent) -> None:
-        seconds = self.seek_time_at(event.position().x(), event.position().y())
-        if seconds is not None:
-            self.seek_requested.emit(max(0.0, seconds))
-
-    def wheelEvent(self, event: QWheelEvent) -> None:
-        steps = event.angleDelta().y() / 120
-        if steps:
-            self.zoom(steps)
-
 
 class OffscreenTablature(TablatureScene, OffscreenSurface):
-    """La tablatura fuera de pantalla (motor de visores)."""
+    """The tablature offscreen (viewer engine)."""
 
     def __init__(self) -> None:
         self._init_offscreen()

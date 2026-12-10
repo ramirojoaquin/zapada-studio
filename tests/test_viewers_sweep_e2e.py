@@ -53,13 +53,13 @@ def sweep(qtbot, window, caplog, viewers: tuple[str, ...]) -> int:
     return swept
 
 
-def test_cada_visor_de_cuerdas_en_cada_parte_dibuja_sin_errores(qtbot, window, tmp_path, caplog):
+def test_each_string_viewer_on_each_part_draws_without_errors(qtbot, window, tmp_path, caplog):
     make_strings_work(tmp_path / "obra")
     open_work_in_part(qtbot, window, tmp_path / "obra")
     assert sweep(qtbot, window, caplog, STRING_VIEWERS) > 0
 
 
-def test_todos_los_visores_en_cada_parte_dibujan_sin_errores(qtbot, window, tmp_path, caplog):
+def test_every_viewer_on_each_part_draws_without_errors(qtbot, window, tmp_path, caplog):
     make_strings_work(tmp_path / "obra")
     open_work_in_part(qtbot, window, tmp_path / "obra")
     assert sweep(qtbot, window, caplog, VIEWERS) > 0
@@ -84,7 +84,7 @@ def painted_without_error(canvas, caplog, allowed: str = "No hay proxy") -> None
                 and not record.getMessage().startswith(("No hay proxy", allowed))]
 
 
-def test_la_guitarra_dice_cargando_mientras_se_leen_las_notas_de_su_parte(qtbot, window, tmp_path, monkeypatch, caplog):
+def test_the_guitar_says_loading_while_the_notes_of_its_part_are_read(qtbot, window, tmp_path, monkeypatch, caplog):
     import threading
 
     from zapada.app.work import work_sources
@@ -111,7 +111,7 @@ def test_la_guitarra_dice_cargando_mientras_se_leen_las_notas_de_su_parte(qtbot,
     painted_without_error(canvas, caplog)
 
 
-def test_la_guitarra_dice_que_no_se_pudo_cargar_si_la_lectura_falla(qtbot, window, tmp_path, monkeypatch, caplog):
+def test_the_guitar_says_it_could_not_load_if_the_reading_fails(qtbot, window, tmp_path, monkeypatch, caplog):
     from zapada.app.work import work_sources
 
     make_strings_work(tmp_path / "obra")
@@ -127,7 +127,7 @@ def test_la_guitarra_dice_que_no_se_pudo_cargar_si_la_lectura_falla(qtbot, windo
     painted_without_error(canvas, caplog, allowed="Falló en segundo plano")
 
 
-def test_la_guitarra_solo_dice_que_la_parte_no_tiene_notas_si_de_verdad_no_tiene(qtbot, window, tmp_path, caplog):
+def test_the_guitar_says_the_part_has_no_notes_only_when_it_really_has_none(qtbot, window, tmp_path, caplog):
     make_strings_work(tmp_path / "obra")
     open_work_in_part(qtbot, window, tmp_path / "obra")
     canvas = guitar_viewer_over_part(qtbot, window, "other")

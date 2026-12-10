@@ -1,9 +1,10 @@
-"""Cómo muestra las notas cada visor con alturas: su representación (tablatura, fichas, barras...) o el pianoroll en
-Scroll o Falling (VIS-28). Un control en la barra de cada visor (`NotesModeOptions`) y quien guarda la elección por obra
-(`NotesModes`, en view.json `stage.viewer_options.<visor>.notes`) y se la da a su lienzo."""
+"""How each viewer with pitches shows the notes: its own representation (tablature, chips, bars...) or the piano roll
+in Scroll or Falling (VIS-28). A control in the bar of each viewer (`NotesModeOptions`) and the keeper of the choice
+per work (`NotesModes`, in view.json `stage.viewer_options.<viewer>.notes`), which hands it to its canvas."""
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import Protocol
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QObject, Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QWidget
@@ -14,7 +15,7 @@ from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.roll_lane import FALLING, SCROLL
 from zapada.works.view_state import NOTES_MODES, NOTES_OPTION, NOTES_OWN, NOTES_VIEWERS, ViewerOptions
 
-# Cómo se llama la representación propia de cada visor en su control.
+# What the own representation of each viewer is called in its control.
 OWN_LABELS = {
     "roll": QT_TRANSLATE_NOOP("NotesModeOptions", "Roll"), "tablature": QT_TRANSLATE_NOOP("NotesModeOptions", "Tab"),
     "guitar": QT_TRANSLATE_NOOP("NotesModeOptions", "Tab"), "bass-4-string": QT_TRANSLATE_NOOP("NotesModeOptions", "Tab"),
@@ -27,8 +28,14 @@ OWN_LABELS = {
 }
 
 
+class NotesModeCanvas(Protocol):
+    """The canvas of a viewer that shows its notes in its own representation or in the roll."""
+
+    def set_notes_mode(self, mode: str) -> None: ...
+
+
 class NotesModeOptions(QWidget):
-    """El control Notas: de la barra de un visor (su representación, Scroll o Falling). Emite `mode_chosen`."""
+    """The Notes control of a viewer bar (its own representation, Scroll or Falling). Emits `mode_chosen`."""
 
     mode_chosen = Signal(str)
 
@@ -55,12 +62,13 @@ class NotesModeOptions(QWidget):
 
 
 class NotesModes(QObject):
-    """La elección de cada visor y su aplicación al lienzo. `options_changed` avisa que cambió: la vista de obra guarda."""
+    """The choice of each viewer and its application to the canvas. `options_changed` says it changed: the work view
+    saves."""
 
     options_changed = Signal()
     mode_applied = Signal(str, str)
 
-    def __init__(self, widgets: dict[str, NotesModeOptions], canvases: dict[str, QWidget],
+    def __init__(self, widgets: dict[str, NotesModeOptions], canvases: dict[str, NotesModeCanvas],
                  parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.widgets = widgets
@@ -74,11 +82,11 @@ class NotesModes(QObject):
         return self._modes.get(viewer, NOTES_OWN)
 
     def options(self) -> ViewerOptions:
-        """Las elecciones (sin la representación propia) para view.json `stage.viewer_options`."""
+        """The choices (without the own representation) for view.json `stage.viewer_options`."""
         return {viewer: {NOTES_OPTION: mode} for viewer, mode in self._modes.items()}
 
     def set_options(self, options: ViewerOptions) -> None:
-        """Las elecciones guardadas de la obra, sin avisar."""
+        """The saved choices of the work, without notifying."""
         self._modes = {viewer: values[NOTES_OPTION] for viewer, values in options.items()
                        if viewer in NOTES_VIEWERS and values.get(NOTES_OPTION) in NOTES_MODES}
         for viewer in self.widgets:
@@ -96,7 +104,7 @@ class NotesModes(QObject):
         self.options_changed.emit()
 
     def cycle(self, viewer: str) -> None:
-        """Pasa a la siguiente: su representación, Scroll, Falling y otra vez su representación."""
+        """Moves to the next one: its own representation, Scroll, Falling and its own representation again."""
         order = (NOTES_OWN, *NOTES_MODES)
         self.choose(viewer, order[(order.index(self.mode(viewer)) + 1) % len(order)])
 
@@ -107,7 +115,7 @@ class NotesModes(QObject):
         self.mode_applied.emit(viewer, mode)
 
     def viewer_of(self, widget: QWidget | None, is_shown: Callable[[str], bool]) -> str:
-        """El visor al que pertenece un widget (el que tiene el foco o está bajo el cursor), o "" si ninguno."""
+        """The viewer a widget belongs to (the focused one or the one under the cursor), or "" if none."""
         while widget is not None:
             for viewer, canvas in self.canvases.items():
                 if widget is canvas and is_shown(viewer):

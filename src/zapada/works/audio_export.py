@@ -26,8 +26,8 @@ from zapada.errors import CodedError, ErrorInfo
 from zapada.files import atomic_destination
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.separation.stems import read_manifest_or_none
+from zapada.works.audio_plan import AudioPlan, AudioRequest, plan_audio
 from zapada.works.stages import EXPORT_AUDIO_STAGE
-from zapada.works.video_export import AudioPlan, ExportRequest, plan_audio
 from zapada.works.work import WorkPaths, require_work_document
 
 logger = logging.getLogger(__name__)
@@ -117,11 +117,11 @@ def plan_outputs(request: AudioExportRequest) -> list[AudioOutput]:
         raise CodedError("audio-export-nothing")
     paths = WorkPaths(Path(request.work_root).expanduser().resolve())
     require_work_document(paths)
-    base = ExportRequest(
-        work_root=paths.root, output=request.output_dir, start_seconds=request.start_seconds,
-        end_seconds=request.end_seconds, speed=request.speed, pitch_semitones=request.pitch_semitones,
-        fine_semitones=request.fine_semitones, is_coupled=request.is_coupled, gains=request.gains, pans=request.pans,
-        equalizers=request.equalizers, is_original_audio=request.is_original_audio)
+    base = AudioRequest(
+        start_seconds=request.start_seconds, end_seconds=request.end_seconds, speed=request.speed,
+        pitch_semitones=request.pitch_semitones, fine_semitones=request.fine_semitones, is_coupled=request.is_coupled,
+        gains=request.gains, pans=request.pans, equalizers=request.equalizers,
+        is_original_audio=request.is_original_audio)
     outputs: list[AudioOutput] = []
     if request.is_mix:
         outputs.append(AudioOutput(output_path(request), plan_audio(base, paths)))

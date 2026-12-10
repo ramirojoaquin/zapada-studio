@@ -4,7 +4,7 @@ toco, volúmenes y silencios) con la velocidad y la transposición de la vista; 
 
 Los visores salen del catálogo (`view_state.VIEWERS`), sin lista fija, y todos se pueden dibujar fuera de pantalla
 (`video_frames.OFFSCREEN_VIEWERS`): una parte que el visor elegido no puede mostrar sale apagada con su motivo. El
-karaoke sale con el aspecto de los ajustes de la app. Al aceptar, `request()` arma el pedido del trabajo `export-video` (zapada.works.video_export)."""
+karaoke sale con el aspecto de los ajustes de la app. Al aceptar, `request()` arma el pedido del trabajo `export-video` (zapada.app.export.video_export)."""
 from __future__ import annotations
 
 import re
@@ -28,6 +28,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from zapada.app.export.video_export import (
+    DEFAULT_FPS,
+    DEFAULT_ORIENTATION,
+    DEFAULT_TAKE_VIDEO_CORNER,
+    FRAME_RATES,
+    TAKE_VIDEO_CORNERS,
+    ExportRequest,
+)
 from zapada.app.player.transport import format_precise_time
 from zapada.app.ui import theme
 from zapada.app.ui.controls import SegmentedControl
@@ -37,14 +45,6 @@ from zapada.app.viewers.viewer_catalog import native_viewer, viewer_block_reason
 from zapada.app.viewers.viewer_menus import part_name, viewer_label, viewer_reason_text
 from zapada.audio.equalizer import EqChain
 from zapada.works.parts import Part
-from zapada.works.video_export import (
-    DEFAULT_FPS,
-    DEFAULT_ORIENTATION,
-    DEFAULT_TAKE_VIDEO_CORNER,
-    FRAME_RATES,
-    TAKE_VIDEO_CORNERS,
-    ExportRequest,
-)
 from zapada.works.view_state import VIEWERS, StageSlot
 
 MINIMUM_WIDTH = 680

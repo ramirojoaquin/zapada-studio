@@ -1,5 +1,6 @@
-"""Los controles de los acordes en la barra de la vista Notes: de dónde salen (audio o notas), cómo se escriben
-(nombres, grados o ambos) y si se simplifican a la tríada. Cada uno vuelve a su valor con el clic derecho."""
+"""The chord controls in the bar of the Notes view: where they come from (audio or notes), how they are written
+(names, degrees or both) and whether they are simplified to the triad. Each one goes back to its value with a right
+click."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
@@ -14,7 +15,7 @@ CONTROLS_SPACING = 8
 
 
 class ChordControls(QWidget):
-    """Emite `changed(source, style, is_simplified)` cuando la persona toca cualquiera de los 3."""
+    """Emits `changed(source, style, is_simplified)` when the person touches any of the 3."""
 
     changed = Signal(str, str, bool)
     analyze_requested = Signal()
@@ -64,7 +65,7 @@ class ChordControls(QWidget):
                                     lambda: translate("ChordControls", "off"))
 
     def set_has_chords(self, has_chords: bool) -> None:
-        """Sin acordes del audio se ofrece leerlos; con ellos, elegir de dónde salen."""
+        """Without chords from the audio it offers to read them; with them, to choose where they come from."""
         self.analyze_button.setVisible(not has_chords)
         self.source_control.setVisible(has_chords)
 
@@ -72,7 +73,7 @@ class ChordControls(QWidget):
         return self.source_control.current(), self.style_control.current(), self.simplified_check.isChecked()
 
     def show_options(self, source: str, style: str, is_simplified: bool) -> None:
-        """Marca los valores guardados sin avisar."""
+        """Marks the saved values without notifying."""
         self.source_control.set_current(source)
         self.style_control.set_current(style)
         self.simplified_check.setChecked(is_simplified)

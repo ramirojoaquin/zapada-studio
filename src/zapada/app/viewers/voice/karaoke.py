@@ -1,16 +1,16 @@
-"""Visor de karaoke (LYR-06, LYR-07): la letra de la obra en varias líneas, con la actual en el centro.
+"""Karaoke viewer (LYR-06, LYR-07): the lyrics of the work in several lines, with the current one in the center.
 
-- La línea actual es la última que ya empezó (`lyrics.timeline.current_line_index`); antes van `lines_before` líneas
-  ya cantadas, más tenues, y después `lines_after` próximas.
-- La sílaba se pinta de izquierda a derecha mientras se canta, hasta su fin en `lyrics.json` (la sílaba siguiente,
-  como mucho 1,5 s).
-- El desplazamiento es suave y sale solo del tiempo: al empezar una línea, el texto sube una línea en
-  `SCROLL_SECONDS` con una curva que frena al final, y el tamaño pasa del de las otras al de la actual en ese
-  mismo lapso. Dos cuadros con el mismo tiempo son iguales (el motor de visores lo exporta igual que se ve).
-- Una línea que no entra a lo ancho se achica hasta entrar.
+- The current line is the last one already started (`lyrics.timeline.current_line_index`); before it go `lines_before`
+  lines already sung, fainter, and after it `lines_after` coming ones.
+- The syllable is painted from left to right while it is sung, up to its end in `lyrics.json` (the next syllable, at
+  most 1.5 s).
+- The scroll is smooth and comes only from time: when a line starts, the text rises one line in `SCROLL_SECONDS` with a
+  curve that slows down at the end, and the size goes from that of the others to that of the current one in the same
+  span. Two frames at the same time are equal (the viewer engine exports it as it is seen).
+- A line that does not fit in width shrinks until it fits.
 
-El texto se rasteriza una vez por sílaba y color en un atlas del tamaño mayor (`TextAtlas`) y se dibuja escalado; el
-relleno de la sílaba que se canta es la misma imagen del color de relleno recortada. Es una escena de la GPU (PERF-06).
+The text is rasterized once per syllable and color in an atlas at the largest size (`TextAtlas`) and drawn scaled;
+the fill of the syllable being sung is the same image in the fill color, clipped. It is a GPU scene (PERF-06).
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ import numpy as np
 from PySide6.QtGui import QColor, QFont, QFontMetricsF
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
-from zapada.app.ui.gpu import ATLAS_PADDING, QuadBatch, RhiCanvas, TextAtlas
+from zapada.app.ui.gpu import ATLAS_PADDING, ImageSink, QuadBatch, RhiCanvas, TextAtlas
 from zapada.app.viewers.viewer_engine import OffscreenSurface
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
 from zapada.audio.playback_clock import PlaybackClock
@@ -33,8 +33,8 @@ SIDE_MARGIN = 32
 
 @dataclass(frozen=True)
 class TextPiece:
-    """Una sílaba por dibujar: texto, color, x y línea base del texto sin escalar, escala, opacidad y la parte que
-    se pinta (`share`, 1 es entera)."""
+    """A syllable to draw: text, color, x and baseline of the unscaled text, scale, opacity and the share that is
+    painted (`share`, 1 is whole)."""
 
     text: str
     color: QColor
@@ -46,14 +46,14 @@ class TextPiece:
 
 
 def ease_out(progress: float) -> float:
-    """Curva que arranca rápido y frena al final (cúbica)."""
+    """Curve that starts fast and slows down at the end (cubic)."""
     progress = min(max(progress, 0.0), 1.0)
     return 1.0 - (1.0 - progress) ** 3
 
 
 def scroll_position(lines: list[LyricLine], seconds: float) -> tuple[int, float]:
-    """La línea actual y la posición del desplazamiento en líneas: la línea `position` queda en el centro. Al empezar
-    una línea, la posición va de la anterior a la nueva en SCROLL_SECONDS."""
+    """The current line and the scroll position in lines: line `position` sits in the center. When a line starts, the
+    position goes from the previous one to the new one in SCROLL_SECONDS."""
     current = current_line_index(lines, seconds)
     if current < 0:
         return current, -1.0
@@ -62,15 +62,16 @@ def scroll_position(lines: list[LyricLine], seconds: float) -> tuple[int, float]
 
 
 def line_opacity(offset: float, lines_before: int, lines_after: int) -> float:
-    """Opacidad de una línea a `offset` líneas del centro: llena dentro de lo que se muestra y se desvanece en la
-    línea que entra o sale."""
+    """Opacity of a line `offset` lines from the center: full inside what is shown and fading in the line entering or
+    leaving."""
     if offset < 0:
         return min(max(lines_before + 1 + offset, 0.0), 1.0)
     return min(max(lines_after + 1 - offset, 0.0), 1.0)
 
 
 class KaraokeScene:
-    """La letra que pasa por el centro. No es un widget: usa width(), height(), devicePixelRatioF() y update()."""
+    """The lyrics passing through the center. Not a widget: it uses width(), height(), devicePixelRatioF() and
+    update()."""
 
     def _init_karaoke(self, clock: PlaybackClock) -> None:
         self.clock = clock
@@ -93,7 +94,7 @@ class KaraokeScene:
 
     def set_lines(self, lines: list[LyricLine]) -> None:
         self.lines = list(lines)
-        self.update()
+        self.data_changed()
 
     def set_style(self, style: KaraokeStyle) -> None:
         is_new_size = max(style.current_size, style.other_size) != self.atlas_size
@@ -103,13 +104,13 @@ class KaraokeScene:
         self.update()
 
     def clear_color(self) -> QColor:
-        return self.style.color("background_color")
+        return QColor(self.style.background_color)
 
     def line_pitch(self) -> float:
         return (self.style.current_size + self.style.other_size) / 2 * LINE_SPACING
 
     def layout_line(self, line: LyricLine, ratio: float) -> tuple[list[float], float]:
-        """Dónde empieza cada sílaba (al tamaño del atlas) y el ancho de la línea."""
+        """Where each syllable starts (at the atlas size) and the width of the line."""
         space = self._metrics.horizontalAdvance(" ")
         lefts = []
         cursor = 0.0
@@ -117,22 +118,18 @@ class KaraokeScene:
             if syllable.is_word_start and index:
                 cursor += space
             lefts.append(cursor)
-            cursor += self._atlas.entry(syllable.text, self.style.color("unsung_color"), ratio).logical_width
+            cursor += self._atlas.entry(syllable.text, QColor(self.style.unsung_color), ratio).logical_width
         return lefts, cursor
 
-    def paint_scene(self, batch: QuadBatch, renderer) -> None:
-        """Arma primero las piezas de todas las líneas y después las dibuja: el atlas puede crecer mientras se piden
-        las sílabas nuevas, y las coordenadas de la imagen se toman con su tamaño final."""
+    def paint_scene(self, batch: QuadBatch, renderer: ImageSink) -> None:
         ratio = self.devicePixelRatioF()
-        pieces = self.visible_pieces(ratio)
-        for piece in pieces:
-            self._atlas.entry(piece.text, piece.color, ratio)
-        for piece in pieces:
+        for piece in self.visible_pieces(ratio):
             self._add_piece(batch, piece, ratio)
         self._atlas.register(renderer)
 
     def visible_pieces(self, ratio: float) -> list[TextPiece]:
-        """Las sílabas que se ven en este instante, con su lugar, tamaño, opacidad y cuánto de cada una se pinta."""
+        """The syllables visible at this instant, with their place, size, opacity and how much of each one is
+        painted."""
         if not self.lines:
             return []
         width, height = float(self.width()), float(self.height())
@@ -155,13 +152,13 @@ class KaraokeScene:
         return pieces
 
     def _line_colors(self, index: int, current: int) -> tuple[QColor, QColor | None]:
-        """Color base de la línea y, si es la actual, el de relleno."""
+        """Base color of the line and, if it is the current one, the fill color."""
         style = self.style
         if index < current:
-            return style.color("past_color"), None
+            return QColor(style.past_color), None
         if index == current:
-            return style.color("unsung_color"), style.color("fill_color")
-        return style.color("upcoming_color"), None
+            return QColor(style.unsung_color), QColor(style.fill_color)
+        return QColor(style.upcoming_color), None
 
     def _line_pieces(self, line: LyricLine, index: int, current: int, now: float, size: float, center_y: float,
                      width: float, opacity: float, ratio: float) -> list[TextPiece]:
@@ -184,25 +181,19 @@ class KaraokeScene:
         return pieces
 
     def _add_piece(self, batch: QuadBatch, piece: TextPiece, ratio: float) -> None:
-        """Una sílaba del atlas escalada; `share` recorta su parte izquierda (el relleno de lo ya cantado)."""
-        atlas = self._atlas
-        entry = atlas.entry(piece.text, piece.color, ratio)
-        image = atlas.image()
+        """A scaled syllable of the atlas; `share` clips its left part (the fill of what was already sung)."""
+        entry = self._atlas.entry(piece.text, piece.color, ratio)
         padding = ATLAS_PADDING / ratio
         full_width = entry.width / ratio
         shown_width = full_width if piece.share >= 1.0 else padding + entry.logical_width * piece.share
         scale = piece.scale
         top = piece.baseline - (entry.ascent + padding) * scale
-        u0 = entry.x / image.width()
-        v0 = entry.y / image.height()
-        u1 = (entry.x + shown_width * ratio) / image.width()
-        v1 = (entry.y + entry.height) / image.height()
         rect = np.array([[piece.x - padding * scale, top, shown_width * scale, entry.height / ratio * scale]])
-        batch.add_images(atlas.key, rect, np.array([[u0, v0, u1, v1]]), piece.opacity)
+        self._atlas.add_entry(batch, piece.text, piece.color, rect, piece.opacity, shown_width * ratio)
 
 
 class KaraokeWidget(KaraokeScene, RhiCanvas):
-    """El karaoke en su widget QRhi."""
+    """The karaoke in its QRhi widget."""
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         RhiCanvas.__init__(self, parent)
@@ -212,7 +203,7 @@ class KaraokeWidget(KaraokeScene, RhiCanvas):
 
 
 class OffscreenKaraoke(KaraokeScene, OffscreenSurface):
-    """El karaoke fuera de pantalla (motor de visores)."""
+    """The karaoke offscreen (viewer engine)."""
 
     def __init__(self) -> None:
         self._init_offscreen()

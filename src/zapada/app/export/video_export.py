@@ -1,16 +1,17 @@
-"""Exportación de video (VID-01 a VID-04): un MP4 H.264 con AAC de los visores del escenario y la mezcla actual,
-armado aparte de la vista en vivo. Contrato en docs/formats.md ("Exportación de video").
+"""Video export (VID-01 to VID-04): an H.264 MP4 with AAC of the stage viewers and the current mix, built apart from the
+live view. Contract in docs/formats.md ("Exportación de video").
 
-El trabajo corre en 3 frentes a la vez:
+The job runs on 3 fronts at once:
 
-- el audio: la mezcla con el mismo pipeline que el proxy de Optimizar (`mix_proxy.write_mix_range`), en un proceso
-  propio, a un WAV intermedio;
-- los cuadros: varios procesos de dibujo (`zapada.app.viewers.video_frames`), cada uno con sus escenas fuera de pantalla
-  armadas una sola vez, dibujan cuadros sueltos en un búfer compartido; este proceso los pasa en orden a ffmpeg por
-  un pipe (sin PNG en disco), que codifica la imagen sola;
-- al final ffmpeg une imagen y audio sin recodificar la imagen.
+- the audio: the mix with the same pipeline as the Optimize proxy (`mix_proxy.write_mix_range`), in its own process, to
+  an intermediate WAV;
+- the frames: several drawing processes (`zapada.app.viewers.video_frames`), each with its offscreen scenes built once,
+  draw single frames into a shared buffer; this process passes them in order to ffmpeg through a pipe (without PNG on
+  disk), which encodes the image alone;
+- at the end ffmpeg joins image and audio without re-encoding the image.
 
-Uso (lo encola la app como trabajo de CPU): python -m zapada.works.video_export <carpeta-obra> --output <archivo.mp4> ...
+Usage (the app queues it as a CPU job): python -m zapada.app.export.video_export <work-folder> --output <file.mp4>
+...
 """
 from __future__ import annotations
 
@@ -30,17 +31,18 @@ from pathlib import Path
 
 import numpy as np
 
+from zapada.app.viewers.viewer_catalog import user_track, viewer_block_reason
+from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, LIMITS
 from zapada.audio.equalizer import EqChain
 from zapada.audio.mix_pipeline import MixPipeline, mix_speed
-from zapada.audio.mix_proxy import eq_arguments, mix_source_paths, parse_eq, parse_gain, write_mix_range
-from zapada.audio.mix_state import NO_CURATION, is_original_mix, load_mix_state, source_eqs, source_gains, source_pans
-from zapada.audio.takes import read_takes, take_sources, take_videos
+from zapada.audio.mix_proxy import eq_arguments, parse_eq, parse_gain, write_mix_range
+from zapada.audio.mix_state import load_mix_state
+from zapada.audio.takes import read_takes, take_videos
 from zapada.audio.track_mix import open_sources
 from zapada.errors import CodedError, ErrorInfo, tail_lines
 from zapada.progress import PlannedStep, ProgressReporter
-from zapada.separation.curated_tracks import read_curated_tracks
-from zapada.separation.stems import OTHERS_STEM, read_manifest_or_none
 from zapada.works import library
+from zapada.works.audio_plan import AudioPlan, AudioRequest, plan_audio
 from zapada.works.parts import Part, available_parts
 from zapada.works.pipeline import EXPORT_VIDEO_STAGE
 from zapada.works.view_state import (
@@ -65,36 +67,36 @@ DEFAULT_ORIENTATION = "landscape"
 FRAME_RATES = (30, 60)
 DEFAULT_FPS = 30
 ENCODERS = ("auto", "nvenc", "libx264")
-# Recuadro con el video de la cámara de las tomas: la esquina, su ancho (parte del ancho del cuadro) y el margen.
+# Box with the camera video of the takes: the corner, its width (share of the frame width) and the margin.
 TAKE_VIDEO_CORNERS = ("bottom-right", "bottom-left", "top-right", "top-left")
 DEFAULT_TAKE_VIDEO_CORNER = "bottom-right"
 TAKE_VIDEO_WIDTH_SHARE = 0.3
 TAKE_VIDEO_MARGIN_SHARE = 0.02
 NVENC_ENCODER = "h264_nvenc"
 X264_ENCODER = "libx264"
-# La franja del video original arriba de los visores, como el escenario en pantalla (video 270 y visores 404).
+# The band of the original video above the viewers, like the stage on screen (video 270 and viewers 404).
 VIDEO_BAND_SHARE = 0.4
-# Partes del visor de piano en el orden del modo; por omisión las de la app (teclado 104, notas 300).
+# Parts of the piano viewer in mode order; by default those of the app (keyboard 104, notes 300).
 DEFAULT_PIANO_SIZES = {"scroll": (104, 300), "falling": (300, 104)}
-BACKGROUND_COLOR = "0x0e1014"  # theme.BACKGROUND, sin importar Qt en este proceso
+BACKGROUND_COLOR = "0x0e1014"  # theme.BACKGROUND, without importing Qt in this process
 AUDIO_BITRATE = "192k"
 FFMPEG_LOG_LINES = 20
 RESULT_POLL_SECONDS = 0.5
-# Búfer compartido: cuadros en vuelo por proceso de dibujo (uno dibujándose y otro esperando turno para el pipe).
+# Shared buffer: frames in flight per drawing process (one being drawn and another waiting its turn for the pipe).
 SLOTS_PER_WORKER = 3
-# Procesos de dibujo: medido en docs/app.md ("Exportar video"). Un cuadro de 1080p cuesta de 3 a 6 ms por visor y el
-# pipe al encoder llega a unos 185 cuadros por segundo; con 2 procesos sale igual de rápido que con 3 o 4 y con
-# 360 MB menos de RAM, porque el cuello es el pipe y el encoder.
+# Drawing processes: measured in docs/app.md ("Exportar video"). A 1080p frame costs 3 to 6 ms per viewer and the pipe
+# to the encoder reaches about 185 frames per second; with 2 processes it is as fast as with 3 or 4 and uses 360 MB less
+# RAM, because the bottleneck is the pipe and the encoder.
 MAX_FRAME_WORKERS = 2
 
 
 class ExportCancelled(Exception):
-    """El trabajo se canceló (SIGTERM de la cola): se borran los intermedios y el archivo a medio escribir."""
+    """The job was cancelled (SIGTERM from the queue): the intermediate files and the half written file are deleted."""
 
 
 @dataclass(frozen=True)
 class ExportSlot:
-    """Un visor del video y la pista de la parte que muestra (ya resuelta: nunca vacía)."""
+    """A viewer of the video and the track of the part it shows (already resolved: never empty)."""
 
     viewer: str
     part: str
@@ -102,8 +104,8 @@ class ExportSlot:
 
 @dataclass(frozen=True)
 class FramePlan:
-    """Todo lo que un proceso de dibujo necesita para armar sus escenas una vez y dibujar cualquier cuadro. Se pasa
-    entre procesos, así que solo lleva valores simples."""
+    """Everything a drawing process needs to build its scenes once and draw any frame. It is passed between
+    processes, so it only carries plain values."""
 
     work_root: Path
     width: int
@@ -120,10 +122,9 @@ class FramePlan:
     main_sources: tuple[str, ...] = ()
     tablature_instrument: str = ""
     staff_key: str = ""
-    # Opciones de los visores (cuerdas, digitación, batería, voz y pentagrama), las de view.json
-    # (`stage.viewer_options`).
+    # Options of the viewers (strings, fingering, drums, voice and staff), those of view.json (`stage.viewer_options`).
     viewer_options: dict[str, dict[str, str | int | bool | list[str]]] = field(default_factory=dict)
-    # El aspecto del karaoke (los ajustes de la app, LYR-07); lo que falta vale lo de fábrica.
+    # The look of the karaoke (the app settings, LYR-07); what is missing takes the factory value.
     karaoke_style: dict[str, str | int] = field(default_factory=dict)
     transpose: int = 0
     video_band_height: int = 0
@@ -134,17 +135,18 @@ class FramePlan:
         return self.width * self.height * 4
 
     def media_seconds(self, frame_index: int) -> float:
-        """El instante de la obra que muestra el cuadro `frame_index` (VID: respeta la velocidad)."""
+        """The instant of the work frame `frame_index` shows (VID: it respects the speed)."""
         return self.start_seconds + frame_index / self.fps * self.speed
 
     def stage_top(self) -> int:
-        """Dónde empiezan los visores: debajo de la franja del video original (0 sin video)."""
+        """Where the viewers start: below the band of the original video (0 without video)."""
         return self.video_band_height
 
 
 @dataclass
 class ExportRequest:
-    """Lo que pide la persona (o el CLI): con None, el valor sale de view.json, de obra.json o de la obra."""
+    """What the person (or the CLI) asks for: with None, the value comes from view.json, from obra.json or from the
+    work."""
 
     work_root: Path
     output: Path
@@ -160,13 +162,13 @@ class ExportRequest:
     tablature_instrument: str | None = None
     play_along_track: str | None = None
     has_background_video: bool = False
-    # Esquina del recuadro con el video de la cámara de las tomas; vacío es sin recuadro.
+    # Corner of the box with the camera video of the takes; empty is no box.
     take_video_corner: str = ""
     start_seconds: float | None = None
     end_seconds: float | None = None
     speed: float = 1.0
     pitch_semitones: int = 0
-    # Afinación fina (cents y La de referencia) en semitonos: solo mueve el audio, los visores siguen por semitonos.
+    # Fine tuning (cents and reference A) in semitones: it only moves the audio, the viewers follow by semitones.
     fine_semitones: float = 0.0
     is_coupled: bool = False
     gains: dict[str, float] | None = None
@@ -178,30 +180,17 @@ class ExportRequest:
     language: str = ""
     karaoke_style: dict[str, str | int] | None = None
 
-
-@dataclass(frozen=True)
-class AudioPlan:
-    """La mezcla del video: los archivos y sus ganancias (o el audio original solo) y el tramo a renderizar."""
-
-    source_paths: dict[str, str]
-    gains: dict[str, float]
-    pans: dict[str, float]
-    sample_rate: int
-    total_frames: int
-    start_frame: int
-    end_frame: int
-    speed: float
-    pitch_semitones: int
-    is_coupled: bool
-    output_frames: int
-    fine_semitones: float = 0.0
-    equalizers: dict[str, EqChain] = field(default_factory=dict)
+    def audio_request(self) -> AudioRequest:
+        """What this export asks of the sound."""
+        return AudioRequest(self.start_seconds, self.end_seconds, self.speed, self.pitch_semitones,
+                            self.fine_semitones, self.is_coupled, self.gains, self.pans, self.equalizers,
+                            self.is_original_audio)
 
 
 @dataclass(frozen=True)
 class TakeVideoPlan:
-    """El video de una toma que entra en el recuadro: el archivo y el segundo de la obra en que empieza (puede ser
-    negativo por la latencia de la cámara)."""
+    """The video of a take that goes in the box: the file and the second of the work it starts at (it can be negative
+    because of the camera latency)."""
 
     path: Path
     start_seconds: float
@@ -224,10 +213,8 @@ class ExportPlan:
 
 
 def parse_karaoke_value(text: str) -> tuple[str, str | int]:
-    """Un valor del aspecto del karaoke, `nombre=valor` (`current_size=32`, `fill_color=#ffd166`): los tamaños y las
-    líneas son enteros; los colores, texto."""
-    from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, LIMITS
-
+    """A value of the karaoke look, `name=value` (`current_size=32`, `fill_color=#ffd166`): sizes and lines are
+    integers; colors, text."""
     name, separator, value = text.partition("=")
     if not separator or name not in (*LIMITS, *COLOR_FIELDS):
         raise argparse.ArgumentTypeError(f"valor del karaoke inválido: {text!r} (se espera nombre=valor)")
@@ -311,7 +298,7 @@ def request_from_arguments(arguments: list[str] | None = None) -> ExportRequest:
 
 
 def build_arguments(request: ExportRequest) -> list[str]:
-    """Argumentos del CLI para encolar la exportación (la inversa de `request_from_arguments`)."""
+    """CLI arguments to queue the export (the inverse of `request_from_arguments`)."""
     arguments = [STAGE_ID, str(request.work_root), "--output", str(request.output),
                  "--orientation", request.orientation, "--fps", str(request.fps)]
     if request.viewers is not None:
@@ -362,14 +349,15 @@ def frame_count(duration_seconds: float, fps: int) -> int:
 
 
 def video_band_height(height: int, has_viewers: bool) -> int:
-    """Alto de la franja del video original: toda la imagen sin visores; si no, el 40 % (par, para el 4:2:0)."""
+    """Height of the band of the original video: the whole image without viewers; otherwise, 40 % (even, for 4:2:0)."""
     if not has_viewers:
         return height
     return round(height * VIDEO_BAND_SHARE / 2) * 2
 
 
 def background_video_path(paths: WorkPaths, document: dict) -> Path | None:
-    """El video de fondo: el proxy de la obra (all-intra, saltos rápidos) si existe; si no, el original con video."""
+    """The background video: the proxy of the work (all-intra, fast seeks) if it exists; otherwise, the original with
+    video."""
     proxy = document.get("proxy")
     if proxy and Path(proxy).is_file():
         return Path(proxy)
@@ -387,9 +375,7 @@ def has_video_stream(path: Path) -> bool:
 
 def resolve_slots(request: ExportRequest, parts: list[Part], view_slots: list[tuple[str, str]],
                   play_along_track: str | None) -> tuple[ExportSlot, ...]:
-    """Los visores del video con su parte resuelta (vacío es la parte del usuario), validados contra la obra."""
-    from zapada.app.viewers.viewer_catalog import user_track, viewer_block_reason
-
+    """The viewers of the video with their resolved part (empty is the user's part), validated against the work."""
     wanted = view_slots if request.viewers is None else request.viewers
     tracks = {part.track: part for part in parts}
     slots: list[ExportSlot] = []
@@ -406,70 +392,8 @@ def resolve_slots(request: ExportRequest, parts: list[Part], view_slots: list[tu
     return tuple(slots)
 
 
-def saved_mix(paths: WorkPaths, stem_names: tuple[str, ...]) -> tuple[dict[str, float], dict[str, float],
-                                                                     dict[str, EqChain]] | None:
-    """Las ganancias, los panoramas y los ecualizadores del estado del mezclador guardado en obra.json (como los arma el reproductor);
-    None si suena el original."""
-    curated = read_curated_tracks(paths.curation_file) if OTHERS_STEM in stem_names else None
-    curated_mix = curated.mix() if curated is not None else NO_CURATION
-    state = load_mix_state(paths)
-    take_terms = tuple(take_sources(paths, read_takes(paths)))
-    names = (*stem_names, *take_terms)
-    present = {*names, *curated_mix.parents}
-    state.tracks = {name: settings for name, settings in state.tracks.items() if name in present}
-    if state.your_part.track not in (None, *present):
-        state.your_part.track = None
-    if not take_terms and is_original_mix(state, stem_names, curated_mix):
-        return None
-    return (source_gains(state, names, curated_mix), source_pans(state, names, curated_mix),
-            source_eqs(state, names, curated_mix))
-
-
-def plan_audio(request: ExportRequest, paths: WorkPaths) -> AudioPlan:
-    """De dónde sale el sonido: las pistas con sus ganancias (la mezcla) o el audio original por el mismo pipeline."""
-    import soundfile
-
-    manifest = read_manifest_or_none(paths.stems_manifest_file)
-    stem_names = () if manifest is None else tuple(
-        stem.name for stem in manifest.stems if (paths.stems_dir / stem.file).is_file())
-    if request.is_original_audio or not stem_names:
-        mix = None
-    elif request.gains is not None:
-        mix = (request.gains, request.pans or {}, request.equalizers or {})
-    else:
-        mix = saved_mix(paths, stem_names)
-    if mix is not None:
-        gains, pans, eqs = mix
-        curated = read_curated_tracks(paths.curation_file) if OTHERS_STEM in stem_names else None
-        source_paths = mix_source_paths(paths, manifest, curated)
-        sample_rate = manifest.sample_rate
-        # Las tomas no alargan el video: la duración es la de las pistas de la obra.
-        total_frames = max((soundfile.info(path).frames for path in source_paths.values()), default=0)
-        source_paths.update({term: str(path) for term, path in take_sources(paths, read_takes(paths)).items()})
-    else:
-        if not paths.audio_file.is_file():
-            raise CodedError("export-no-audio")
-        info = soundfile.info(str(paths.audio_file))
-        source_paths, gains, pans, eqs = {"original": str(paths.audio_file)}, {"original": 1.0}, {}, {}
-        sample_rate, total_frames = info.samplerate, info.frames
-    if total_frames <= 0:
-        raise CodedError("export-no-audio")
-    duration = total_frames / sample_rate
-    start = 0.0 if request.start_seconds is None else request.start_seconds
-    end = duration if request.end_seconds is None else min(request.end_seconds, duration)
-    if start < 0 or end - start <= 0:
-        raise CodedError("export-range-invalid", start=round(start, 2), end=round(end, 2))
-    speed = mix_speed(request.speed, request.pitch_semitones + request.fine_semitones, request.is_coupled)
-    start_frame, end_frame = round(start * sample_rate), round(end * sample_rate)
-    return AudioPlan(source_paths, {name: float(gains.get(name, 0.0)) for name in source_paths},
-                     {name: float(pans.get(name, 0.0)) for name in source_paths}, sample_rate,
-                     total_frames, start_frame, end_frame, request.speed, request.pitch_semitones, request.is_coupled,
-                     round((end_frame - start_frame) / speed), request.fine_semitones,
-                     {name: eqs[name] for name in source_paths if eqs.get(name)})
-
-
 def plan_take_videos(request: ExportRequest, paths: WorkPaths, audio: AudioPlan) -> tuple[TakeVideoPlan, ...]:
-    """Los videos de cámara de las tomas que suenan en la mezcla, para el recuadro. Sin ninguno, `export-no-take-video`."""
+    """The camera videos of the takes sounding in the mix, for the box. Without any, `export-no-take-video`."""
     if not request.take_video_corner:
         return ()
     takes = [take for take in read_takes(paths) if audio.gains.get(take.term, 0.0) > 0.0]
@@ -481,11 +405,12 @@ def plan_take_videos(request: ExportRequest, paths: WorkPaths, audio: AudioPlan)
 
 
 def build_plan(request: ExportRequest) -> ExportPlan:
-    """Resuelve todo lo que no vino en el pedido (view.json, obra.json, las fuentes de la obra) y valida."""
+    """Resolves everything that did not come in the request (view.json, obra.json, the sources of the work) and
+    validates."""
     paths = WorkPaths(Path(request.work_root).expanduser().resolve())
     document = require_work_document(paths)
     view = read_view_file(paths.transcription_dir / VIEW_FILE_NAME)
-    audio = plan_audio(request, paths)
+    audio = plan_audio(request.audio_request(), paths)
     speed = mix_speed(audio.speed, audio.pitch_semitones + audio.fine_semitones, audio.is_coupled)
     start_seconds = audio.start_frame / audio.sample_rate
     duration = (audio.end_frame - audio.start_frame) / audio.sample_rate / speed
@@ -528,7 +453,7 @@ def build_plan(request: ExportRequest) -> ExportPlan:
 
 
 def is_nvenc_working() -> bool:
-    """NVENC sirve si ffmpeg lo tiene y la GPU acepta una sesión (sin driver o sin sesiones libres, no)."""
+    """NVENC works if ffmpeg has it and the GPU accepts a session (without a driver or free sessions, it does not)."""
     result = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-v", "error", "-f", "lavfi", "-i",
                              "color=c=black:s=256x256:r=30:d=0.2", "-c:v", NVENC_ENCODER, "-f", "null", "-"],
                             capture_output=True, text=True, check=False)
@@ -546,9 +471,9 @@ def choose_encoder(preference: str) -> str:
 
 
 def encoder_arguments(encoder: str, fps: int) -> list[str]:
-    """Calidad constante, perfil High y un cuadro clave cada 2 s. NVENC: preset p5 con tune hq y VBR de calidad
-    constante (`-cq`, con `-b:v 0` para que no lo limite una tasa), como recomienda la guía de NVIDIA para codificar
-    sin apuro; libx264: crf 20 con el preset que midió la mejor relación entre tiempo y tamaño (docs/app.md)."""
+    """Constant quality, High profile and a key frame every 2 s. NVENC: preset p5 with tune hq and constant quality
+    VBR (`-cq`, with `-b:v 0` so no rate limits it), as the NVIDIA guide recommends for unhurried encoding; libx264:
+    crf 20 with the preset that measured the best balance between time and size (docs/app.md)."""
     keyframes = ["-g", str(fps * 2)]
     if encoder == NVENC_ENCODER:
         return ["-c:v", NVENC_ENCODER, "-preset", "p5", "-tune", "hq", "-rc", "vbr", "-cq", "21", "-b:v", "0",
@@ -561,8 +486,8 @@ TO_YUV_FILTER = "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"
 
 
 def take_video_position(corner: str) -> tuple[str, str]:
-    """Las expresiones x e y de `overlay` para una esquina, con el margen en proporción al ancho (`W`, `w`, `H`, `h` son
-    los del cuadro y los del recuadro)."""
+    """The x and y expressions of `overlay` for a corner, with the margin in proportion to the width (`W`, `w`, `H`,
+    `h` are those of the frame and of the box)."""
     margin = f"W*{TAKE_VIDEO_MARGIN_SHARE}"
     x = f"W-w-{margin}" if corner.endswith("right") else margin
     y = f"H-h-{margin}" if corner.startswith("bottom") else margin
@@ -570,9 +495,9 @@ def take_video_position(corner: str) -> tuple[str, str]:
 
 
 def take_video_chain(source: str, take: TakeVideoPlan, frames: FramePlan) -> str:
-    """El filtro que lleva el video de una toma al tiempo del video exportado: recorta lo que quedó antes del tramo
-    (por la latencia o por el inicio del rango), lo retrasa hasta donde empieza en la obra, lo acelera con la
-    velocidad y lo achica al ancho del recuadro."""
+    """The filter that brings the video of a take to the time of the exported video: trims what came before the span
+    (because of the latency or the start of the range), delays it to where it starts in the work, speeds it up with
+    the speed and shrinks it to the width of the box."""
     cut = max(0.0, frames.start_seconds - take.start_seconds)
     delay = max(0.0, take.start_seconds - frames.start_seconds) / frames.speed
     width = round(frames.width * TAKE_VIDEO_WIDTH_SHARE / 2) * 2
@@ -582,8 +507,8 @@ def take_video_chain(source: str, take: TakeVideoPlan, frames: FramePlan) -> str
 
 
 def video_command(plan: ExportPlan, output: Path) -> list[str]:
-    """ffmpeg que recibe los cuadros BGRA por stdin, pone el video original en la franja de arriba (si hay) y el
-    recuadro con la cámara de las tomas (si se pidió)."""
+    """ffmpeg receiving the BGRA frames through stdin, putting the original video in the top band (if any) and the
+    box with the camera of the takes (if asked)."""
     frames = plan.frames
     command = ["ffmpeg", "-hide_banner", "-nostdin", "-v", "error", "-y",
                "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{frames.width}x{frames.height}", "-r", str(frames.fps),
@@ -615,8 +540,8 @@ def video_command(plan: ExportPlan, output: Path) -> list[str]:
 
 
 def mux_command(plan: ExportPlan, video: Path, audio: Path, output: Path) -> list[str]:
-    """Imagen tal cual y audio a AAC, con el largo exacto del video y el índice al principio (se reproduce mientras
-    baja)."""
+    """Image as is and audio to AAC, with the exact length of the video and the index at the start (it plays while it
+    downloads)."""
     return ["ffmpeg", "-hide_banner", "-nostdin", "-v", "error", "-y", "-i", str(video), "-i", str(audio),
             "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", AUDIO_BITRATE,
             "-t", f"{plan.duration_seconds:.6f}", "-movflags", "+faststart", "-f", "mp4", str(output)]
@@ -626,7 +551,8 @@ def mux_command(plan: ExportPlan, video: Path, audio: Path, output: Path) -> lis
 
 
 def render_audio(plan: AudioPlan, output: Path, progress: multiprocessing.Value, errors: multiprocessing.Queue) -> None:
-    """Proceso del audio: la mezcla del tramo, del largo exacto del video, a un WAV flotante."""
+    """Audio process: the mix of the span, with the exact length of the video, to a float WAV."""
+    # soundfile loads libsndfile: only the audio process needs it.
     import soundfile
 
     signal.signal(signal.SIGTERM, signal.SIG_DFL)
@@ -641,7 +567,7 @@ def render_audio(plan: AudioPlan, output: Path, progress: multiprocessing.Value,
                     progress.value = seconds
 
                 write_mix_range(pipeline, target, plan.start_frame, plan.end_frame, report)
-                # El R3 puede dejar unos cuadros de menos al final: se completa con silencio al largo del video.
+                # R3 can leave a few frames short at the end: it is padded with silence to the length of the video.
                 missing = plan.output_frames - target.frames
                 if missing > 0:
                     target.write(np.zeros((missing, 2), dtype=np.float32))
@@ -657,10 +583,11 @@ def render_audio(plan: AudioPlan, output: Path, progress: multiprocessing.Value,
 
 
 class FramePipe:
-    """Reparte los cuadros entre los procesos de dibujo y los entrega en orden. Cada proceso dibuja en un lugar del
-    búfer compartido y avisa; un lugar se reusa recién cuando su cuadro salió hacia ffmpeg."""
+    """Splits the frames among the drawing processes and hands them over in order. Each process draws into a slot of
+    the shared buffer and says so; a slot is reused only once its frame went out to ffmpeg."""
 
     def __init__(self, plan: FramePlan, worker_count: int) -> None:
+        # The drawing workers import Qt and every viewer; this process only spawns them and stays without Qt widgets.
         from zapada.app.viewers.video_frames import run_frame_worker
 
         context = multiprocessing.get_context("spawn")
@@ -677,7 +604,7 @@ class FramePipe:
             worker.start()
 
     def frames(self):
-        """Los cuadros en orden, como memoryview del búfer (válido hasta pedir el siguiente)."""
+        """The frames in order, as a memoryview of the buffer (valid until the next one is asked for)."""
         free = list(range(self.slot_count))
         ready: dict[int, int] = {}
         next_task = 0
@@ -718,7 +645,7 @@ class FramePipe:
 
 
 class StderrTail:
-    """Lee el stderr de ffmpeg en un hilo (para que no se llene el pipe), lo pasa al log y guarda el final."""
+    """Reads the ffmpeg stderr in a thread (so the pipe does not fill up), passes it to the log and keeps the end."""
 
     def __init__(self, process: subprocess.Popen) -> None:
         self.lines: deque[str] = deque(maxlen=FFMPEG_LOG_LINES)
@@ -738,8 +665,8 @@ class StderrTail:
 
 
 def encode_frames(plan: ExportPlan, output: Path, reporter: ProgressReporter, on_frame) -> None:
-    """Dibuja los cuadros en paralelo y los pasa a ffmpeg por stdin; avisa el avance y llama a `on_frame` en cada
-    cuadro (el avance del audio, que corre en otro proceso)."""
+    """Draws the frames in parallel and passes them to ffmpeg through stdin; reports progress and calls `on_frame` on
+    each frame (the progress of the audio, which runs in another process)."""
     pipe = FramePipe(plan.frames, plan.worker_count)
     process = subprocess.Popen(video_command(plan, output), stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     stderr = StderrTail(process)
@@ -762,19 +689,20 @@ def encode_frames(plan: ExportPlan, output: Path, reporter: ProgressReporter, on
             process.wait()
 
 
-# Orquestación -------------------------------------------------------------------------------------------------------
+# Orchestration --------------------------------------------------------------------------------------------------------
 
 
 def frame_worker_count(requested: int | None, cpu_count: int | None) -> int:
-    """Procesos de dibujo: los pedidos o, por omisión, hasta MAX_FRAME_WORKERS dejando núcleos al encoder y a la app."""
+    """Drawing processes: the asked ones or, by default, up to MAX_FRAME_WORKERS leaving cores to the encoder and the
+    app."""
     if requested is not None:
         return max(1, requested)
     return max(1, min(MAX_FRAME_WORKERS, (cpu_count or 1) // 4))
 
 
 class VideoExport:
-    """La exportación entera. `step` es el paso en curso, el que muestra un error. Un corte (error o SIGTERM) no deja
-    intermedios ni el archivo a medio escribir."""
+    """The whole export. `step` is the current step, the one an error shows. A cut (error or SIGTERM) leaves neither
+    intermediate files nor the half written file."""
 
     def __init__(self, request: ExportRequest, reporter: ProgressReporter) -> None:
         self.request = request

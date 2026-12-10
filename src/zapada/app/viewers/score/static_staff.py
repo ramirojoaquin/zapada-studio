@@ -1,15 +1,14 @@
-"""Pentagrama doble fijo (clave de sol y de fa con llave) con las notas que suenan ahora, sin compás ni cursor, y cada
-nota anotada al costado con su nombre y su función en el acorde.
+"""Fixed grand staff (treble and bass clef with a brace) with the notes sounding now, without measures or cursor, and
+each note annotated beside with its name and its function in the chord.
 
-Las notas se escriben con la ortografía de `read_chord` (con la tonalidad elegida) y se dibujan con Verovio en el
-mismo proceso (`staff_mei`); el SVG se pinta con QSvgRenderer y las anotaciones (líneas guía, nombre y función) con
-QPainter, a partir de la posición de cada cabeza que Verovio deja en el SVG. Las notas que solo sostiene el pedal van
-en el color de su mano apagado y, con el pedal pisado, aparece "Ped." debajo.
+The notes are spelled with the spelling of `read_chord` (with the chosen key) and drawn with Verovio in the same
+process (`staff_mei`); the SVG is painted with QSvgRenderer and the annotations (leader lines, name and function)
+with QPainter, from the position of each head Verovio leaves in the SVG. The notes only the pedal holds go in the
+dimmed color of their hand and, with the pedal down, "Ped." shows below.
 """
 from __future__ import annotations
 
 import logging
-import time
 from dataclasses import dataclass
 
 from PySide6.QtCore import QByteArray, QPointF, QRectF, Qt
@@ -26,42 +25,43 @@ from zapada.score.harmony import ChordReading, Key, read_chord
 logger = logging.getLogger(__name__)
 
 MIN_STAFF_HEIGHT = 160
-# Ancho reservado a la derecha del pentagrama para las anotaciones (nombre y función de cada nota).
+# Width reserved right of the staff for the annotations (name and function of each note).
 LABEL_COLUMN_WIDTH = 136
-# Distancia del final de las líneas a la columna de anotaciones.
+# Distance from the end of the lines to the annotation column.
 LABEL_OFFSET = 32
-# Ancho fijo del nombre de la nota, para que las funciones queden alineadas.
+# Fixed width of the note name, so the functions line up.
 NOTE_NAME_WIDTH = 36
-# Separación entre el nombre y la función, y mínima vertical entre dos anotaciones.
+# Gap between the name and the function, and minimum vertical gap between two annotations.
 LABEL_SPACING = 8
 MIN_LABEL_GAP = 24
-# Margen inferior que la última anotación no pasa.
+# Bottom margin the last annotation does not pass.
 LABEL_BOTTOM_MARGIN = 12
-# La línea guía sale del borde derecho del acorde, corre horizontal y dobla hacia la anotación a esta fracción.
+# The leader line leaves the right edge of the chord, runs horizontally and bends toward the annotation at this
+# fraction.
 GUIDE_START_GAP = 6
 GUIDE_END_GAP = 8
 GUIDE_BEND = 0.55
 GUIDE_OPACITY = 0.6
-# Etiqueta de la función: alto de línea, relleno horizontal y radio del borde.
+# Function label: line height, horizontal padding and border radius.
 ROLE_LINE_HEIGHT = 16
 ROLE_PADDING = 5
 ROLE_RADIUS = 4
-# Colores de una nota que solo sostiene el pedal, por mano: la cabeza y el nombre (los tonos están en `theme`).
+# Colors of a note only the pedal holds, per hand: the head and the name (the tones are in `theme`).
 HELD_NOTE_COLORS = {HAND_RIGHT: theme.RIGHT_HAND_HELD, HAND_LEFT: theme.LEFT_HAND_HELD}
 HELD_TEXT_COLORS = {HAND_RIGHT: theme.RIGHT_HAND_HELD_TEXT, HAND_LEFT: theme.LEFT_HAND_HELD_TEXT}
-# Distancia buscada, en píxeles, entre la armadura y el acorde; las líneas terminan poco después del acorde.
+# Wanted distance, in pixels, between the key signature and the chord; the lines end shortly after the chord.
 CHORD_GAP = 120
-# Los primeros espacios casi no corren el acorde (Verovio ya deja ese aire): desde este, cada uno suma lo mismo.
+# The first spaces barely move the chord (Verovio already leaves that room): from this one on, each adds the same.
 BASE_PADDING = 2
-# Sin acorde no hay cabezas para medir: se supone que con BASE_PADDING espacios quedaría a unas 21 unidades del SVG
-# de la armadura.
+# Without a chord there are no heads to measure: with BASE_PADDING spaces it is assumed to sit about 21 SVG units from
+# the key signature.
 BARE_CHORD_GAP = 21
-# Cuántos espacios invisibles se ponen como máximo antes del acorde.
+# The most invisible spaces put before the chord.
 MAX_STAFF_PADDING = 24
 
 
 def pick_hand_color(hand: int) -> QColor:
-    """Color de la mano; sin mano conocida, la tinta neutra."""
+    """Color of the hand; without a known hand, the neutral ink."""
     if hand == HAND_RIGHT:
         return theme.RIGHT_HAND
     if hand == HAND_LEFT:
@@ -70,14 +70,14 @@ def pick_hand_color(hand: int) -> QColor:
 
 
 def pick_note_color(hand: int, is_held: bool) -> QColor:
-    """Color de la cabeza: el de la mano, apagado si solo la sostiene el pedal."""
+    """Color of the head: that of the hand, dimmed if only the pedal holds it."""
     if not is_held:
         return pick_hand_color(hand)
     return HELD_NOTE_COLORS.get(hand, theme.mix_colors(theme.TEXT, theme.SURFACE, 0.4))
 
 
 def pick_label_color(hand: int, is_held: bool) -> QColor:
-    """Color del nombre de la nota en la anotación."""
+    """Color of the note name in the annotation."""
     if not is_held:
         return pick_hand_color(hand)
     return HELD_TEXT_COLORS.get(hand, theme.TEXT_HELD)
@@ -85,8 +85,8 @@ def pick_label_color(hand: int, is_held: bool) -> QColor:
 
 @dataclass(frozen=True)
 class StaffChord:
-    """Lo que muestra el pentagrama: pares (altura, mano) tocados, los que solo sostiene el pedal, la tonalidad y si
-    el pedal está pisado."""
+    """What the staff shows: played (pitch, hand) pairs, those only the pedal holds, the key and whether the pedal is
+    down."""
 
     sounding: tuple[tuple[int, int], ...] = ()
     held: tuple[tuple[int, int], ...] = ()
@@ -100,7 +100,7 @@ class StaffChord:
 
 @dataclass(frozen=True)
 class NoteLabel:
-    """Una nota anotada: dónde está su cabeza (en píxeles del widget), su nombre, su función y sus colores."""
+    """An annotated note: where its head is (in widget pixels), its name, its function and its colors."""
 
     head_y: float
     name: str
@@ -110,8 +110,9 @@ class NoteLabel:
 
 
 def stack_label_positions(heads: list[float], bottom: float) -> list[float]:
-    """Alturas de las anotaciones (ordenadas como `heads`, que va de arriba abajo): cada una a la altura de su cabeza,
-    separadas al menos MIN_LABEL_GAP y sin pasar `bottom` (si la última lo pasa, sube con las de arriba)."""
+    """Heights of the annotations (sorted like `heads`, which goes from top to bottom): each at the height of its
+    head, at least MIN_LABEL_GAP apart and without passing `bottom` (if the last one passes it, it rises with the
+    ones above)."""
     positions = list(heads)
     for position in range(1, len(positions)):
         positions[position] = max(positions[position], positions[position - 1] + MIN_LABEL_GAP)
@@ -123,8 +124,8 @@ def stack_label_positions(heads: list[float], bottom: float) -> list[float]:
 
 
 class StaticStaff(QWidget):
-    """Dibuja el acorde que se le da con sus anotaciones; solo vuelve a grabar cuando el acorde, la tonalidad, el pedal o
-    la cantidad de espacios (según el tamaño) cambian."""
+    """Draws the given chord with its annotations; it only engraves again when the chord, the key, the pedal or the
+    number of spaces (from the size) change."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -137,7 +138,6 @@ class StaticStaff(QWidget):
         self._drawing: StaffDrawing | None = None
         self._renderer: QSvgRenderer | None = None
         self._padding = -1
-        self.last_render_seconds = 0.0
         self._space_width: float | None = None
         self._name_font = theme.tabular_font(14, QFont.Weight.DemiBold)
         self._role_font = theme.tabular_font(12, QFont.Weight.Normal)
@@ -149,7 +149,7 @@ class StaticStaff(QWidget):
 
     @property
     def notes(self) -> tuple[tuple[int, int], ...]:
-        """Todas las notas a la vista (tocadas y sostenidas), ordenadas por altura."""
+        """All the visible notes (played and held), sorted by pitch."""
         return tuple(sorted(self._chord.sounding + self._chord.held))
 
     @property
@@ -169,7 +169,7 @@ class StaticStaff(QWidget):
         return self._drawing
 
     def set_chord(self, chord: StaffChord) -> bool:
-        """El acorde a mostrar. Devuelve si cambió (y hubo que volver a leerlo y dibujarlo)."""
+        """The chord to show. Returns whether it changed (and had to be read and drawn again)."""
         if self._drawing is not None and chord == self._chord:
             return False
         self._chord = chord
@@ -189,18 +189,21 @@ class StaticStaff(QWidget):
                             self._chord.is_pedal_down)
 
     def _pick_padding(self) -> int:
-        """Los espacios antes del acorde para que quede a unos CHORD_GAP px de la armadura con el pentagrama a todo el
-        alto (las líneas no se estiran para llenar el ancho); menos si así no entra en el ancho libre."""
+        """The spaces before the chord so it sits about CHORD_GAP px from the key signature with the staff at full
+        height (the lines do not stretch to fill the width); fewer if that does not fit in the free width."""
         box_width = max(1.0, self.width() - LABEL_COLUMN_WIDTH)
         box_height = max(1.0, float(self.height()))
-        # Con BASE_PADDING espacios se mide la distancia real entre la armadura y el acorde; de ahí en adelante cada
-        # espacio suma lo mismo (lo medido una sola vez), así que la cuenta sale con 1 o 2 grabados por acorde nuevo.
+        # With BASE_PADDING spaces the real distance between the key signature and the chord is measured; from there
+        # each space adds the same width (measured once), so both the wanted padding and the widest one that fits come
+        # from that sum and the check below usually engraves once more per new chord.
         base = self._render(BASE_PADDING)
         if self._space_width is None:
             self._space_width = max(1.0, self._render(BASE_PADDING + 1).width - base.width)
         scale = min(box_height / base.height, box_width / base.width)
         base_gap = (min(x for x, _y in base.heads.values()) - base.signature_right) if base.heads else BARE_CHORD_GAP
-        padding = max(0, min(MAX_STAFF_PADDING, BASE_PADDING + round((CHORD_GAP / scale - base_gap) / self._space_width)))
+        wanted = BASE_PADDING + round((CHORD_GAP / scale - base_gap) / self._space_width)
+        fitting = BASE_PADDING + int((box_width * base.height / box_height - base.width) // self._space_width)
+        padding = max(0, min(MAX_STAFF_PADDING, wanted, fitting))
         while padding > 0:
             drawing = self._render(padding)
             if drawing.width / drawing.height * box_height <= box_width:
@@ -209,8 +212,7 @@ class StaticStaff(QWidget):
         return padding
 
     def _engrave(self) -> None:
-        """Graba el SVG con los espacios que pide el tamaño actual (de la caché si ya se grabó)."""
-        started = time.perf_counter()
+        """Engraves the SVG with the spaces the current size asks for (from the cache if it was engraved)."""
         try:
             padding = self._pick_padding()
             if padding == self._padding and self._drawing is not None:
@@ -223,7 +225,6 @@ class StaticStaff(QWidget):
             self.update()
             return
         self._padding = padding
-        self.last_render_seconds = time.perf_counter() - started
         self._renderer = QSvgRenderer(QByteArray(self._drawing.svg))
         self.update()
 
@@ -232,8 +233,8 @@ class StaticStaff(QWidget):
         self._engrave()
 
     def staff_rect(self) -> QRectF:
-        """Dónde se pinta el pentagrama: a todo el alto que entre, centrado en vertical, y el grupo (pentagrama, líneas
-        guía y anotaciones) centrado en horizontal."""
+        """Where the staff is painted: at the full height that fits, centered vertically, and the group (staff,
+        leader lines and annotations) centered horizontally."""
         if self._drawing is None:
             return QRectF()
         width, height = self._drawing.width, self._drawing.height
@@ -243,7 +244,7 @@ class StaticStaff(QWidget):
         return QRectF(left, (self.height() - height * scale) / 2, width * scale, height * scale)
 
     def note_labels(self) -> tuple[float, list[NoteLabel]]:
-        """Borde derecho del acorde y las anotaciones de cada cabeza (de arriba abajo), en píxeles del widget."""
+        """Right edge of the chord and the annotations of each head (from top to bottom), in widget pixels."""
         drawing, reading = self._drawing, self._reading
         if drawing is None or reading is None or not drawing.heads:
             return 0.0, []
@@ -260,8 +261,8 @@ class StaticStaff(QWidget):
         return right_edge, labels
 
     def label_left(self) -> float:
-        """Dónde empieza el nombre de cada nota, en píxeles del widget: un poco después del final real de las líneas
-        del pentagrama (el borde derecho del dibujo recortado)."""
+        """Where the name of each note starts, in widget pixels: a little after the real end of the staff lines (the
+        right edge of the clipped drawing)."""
         return self.staff_rect().right() + LABEL_OFFSET
 
     def paintEvent(self, event) -> None:
@@ -270,8 +271,8 @@ class StaticStaff(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         target = self.staff_rect()
-        # Verovio marca su SVG con overflow visible y QtSvg pinta fuera del viewBox: sin este recorte, las líneas del
-        # pentagrama seguirían de largo por debajo de las anotaciones.
+        # Verovio marks its SVG with visible overflow and QtSvg paints outside the viewBox: without this clip, the staff
+        # lines would run on under the annotations.
         painter.save()
         painter.setClipRect(target)
         self._renderer.render(painter, target)
@@ -285,7 +286,7 @@ class StaticStaff(QWidget):
         label_x = self.label_left()
         positions = stack_label_positions([label.head_y for label in labels],
                                           target.bottom() - LABEL_BOTTOM_MARGIN)
-        # La línea guía arranca después de donde terminan las líneas del pentagrama, no encima de ellas.
+        # The leader line starts after where the staff lines end, not over them.
         start_x, end_x = max(right_edge, target.right()) + GUIDE_START_GAP, label_x - GUIDE_END_GAP
         bend_x = start_x + GUIDE_BEND * (end_x - start_x)
         name_metrics = QFontMetricsF(self._name_font)

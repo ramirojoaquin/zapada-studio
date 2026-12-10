@@ -1,16 +1,15 @@
-"""Carril de tiempo de un visor de instrumento (VIS-23, VIS-27): las notas que vienen en renglones, cada una una
-barra del largo de su duración con su rótulo, y el cabezal. Es independiente del panel del instrumento para que otro
-carril (el rollo en sus 2 versiones) lo reemplace sin tocar el resto del visor. `ChipLane` es el otro carril con la
-misma interfaz: las fichas de los visores de vientos, con un renglón por línea de una sección.
+"""Time lane of an instrument viewer (VIS-23, VIS-27): the coming notes in rows, each a bar as long as its duration with
+its label, and the playhead. It is independent of the instrument panel so another lane (the roll in its 2 versions) can
+replace it without touching the rest of the viewer. `ChipLane` is the other lane with the same interface: the chips of
+the wind viewers, with one row per line of a section.
 
-Interfaz de un carril (la que cumple `TimeLane`, y lo que tendría que cumplir un carril de rollo):
+Interface of a lane (the one `TimeLane` meets, and what a roll lane would have to meet):
 
-- `set_notes(notes: LaneNotes)`: las notas de la parte, ya con su renglón, rótulo y color (qué se muestra lo decide
-  quien arma el `LaneNotes`; el carril no sabe de instrumentos).
-- `preferred_height(available: float) -> float`: el alto que pide dado el alto total del visor.
-- `paint(batch, renderer, rect, now, window_seconds, ratio)`: suma sus formas al `QuadBatch` dentro de `rect`.
-- `time_at_x(x, rect, now, window_seconds) -> float`: el tiempo que corresponde a una x de la pantalla (clic para ir
-  a ese momento).
+- `set_notes(notes: LaneNotes)`: the notes of the part, already with their row, label and color (what is shown is
+  decided by whoever builds the `LaneNotes`; the lane knows nothing of instruments).
+- `preferred_height(available: float) -> float`: the height it asks for given the total height of the viewer.
+- `paint(batch, renderer, rect, now, window_seconds, ratio)`: adds its shapes to the `QuadBatch` inside `rect`.
+- `time_at_x(x, rect, now, window_seconds) -> float`: the time matching an x on screen (click to go to that moment).
 """
 from __future__ import annotations
 
@@ -21,8 +20,8 @@ from PySide6.QtCore import QRectF
 from PySide6.QtGui import QColor, QFont
 
 from zapada.app.ui import theme
-from zapada.app.ui.gpu import QuadBatch, QuadRenderer, TextAtlas, premultiplied
-from zapada.app.viewers.piano.piano_roll import window_bounds
+from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, premultiplied
+from zapada.app.viewers.time_window import window_bounds
 
 ROW_HEIGHT = 20.0
 LANE_PADDING = 4.0
@@ -37,8 +36,8 @@ SEPARATOR_HEIGHT = 1.0
 
 @dataclass(frozen=True)
 class LaneRow:
-    """Un renglón: su título (texto corto en la columna de la izquierda), su color (RGBA, 0 sin color) y el grupo al
-    que pertenece (una línea más marcada separa un grupo del siguiente)."""
+    """A row: its title (short text in the left column), its color (RGBA, 0 without color) and the group it belongs
+    to (a stronger line separates a group from the next)."""
 
     title: str
     color_rgba: int = 0
@@ -47,7 +46,7 @@ class LaneRow:
 
 @dataclass(frozen=True)
 class LaneNotes:
-    """Lo que dibuja un carril: renglones y, por nota, su renglón, inicio, fin (segundos), rótulo y color (RGBA)."""
+    """What a lane draws: rows and, per note, its row, start, end (seconds), label and color (RGBA)."""
 
     rows: tuple[LaneRow, ...] = ()
     row_indexes: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int32))
@@ -58,13 +57,13 @@ class LaneNotes:
 
 
 def bar_rect(row_top: float, row_height: float, x_start: float, x_end: float, label_width: float) -> tuple[float, float, float, float]:
-    """(x, y, ancho, alto) de la barra de una nota: del largo de su duración, y nunca más angosta que su rótulo."""
+    """(x, y, width, height) of the bar of a note: as long as its duration, and never narrower than its label."""
     width = max(x_end - x_start, label_width + 2 * LABEL_PADDING)
     return x_start, row_top + BAR_INSET, width, row_height - 2 * BAR_INSET
 
 
 class TimeLane:
-    """Carril de tiempo de barras por renglón."""
+    """Time lane of bars per row."""
 
     def __init__(self, key: str) -> None:
         font = QFont()
@@ -86,7 +85,7 @@ class TimeLane:
         left = rect.left() + GUTTER_WIDTH
         return start + (x - left) / max(1.0, rect.right() - left) * (end - start)
 
-    def paint(self, batch: QuadBatch, renderer: QuadRenderer, rect: QRectF, now: float, window_seconds: float,
+    def paint(self, batch: QuadBatch, renderer: ImageSink, rect: QRectF, now: float, window_seconds: float,
               ratio: float) -> None:
         batch.add_rect(rect.left(), rect.top(), rect.width(), rect.height(), theme.SURFACE)
         batch.add_rect(rect.left(), rect.top(), rect.width(), SEPARATOR_HEIGHT, theme.BORDER)
@@ -158,10 +157,10 @@ TRAIL_MAX_ALPHA = 70
 
 
 class ChipLane:
-    """Carril de fichas de los visores de vientos (Llaves, Pistones, Vara, Armónica): cada nota es una ficha con su
-    rótulo en su inicio y una estela hasta su fin, sobre el centro de su renglón. Cumple la misma interfaz que
-    `TimeLane`. Un renglón por línea: 1 en una parte; una sección partida (Trompeta 1, 2...) lleva un renglón por
-    línea con su título arriba a la izquierda, alineado con el panel de esa línea."""
+    """Chip lane of the wind viewers (Keys, Valves, Slide, Harmonica): each note is a chip with its label at its
+    start and a trail up to its end, over the center of its row. It meets the same interface as `TimeLane`. One row
+    per line: 1 in a part; a split section (Trumpet 1, 2...) carries one row per line with its title at the top left,
+    aligned with the panel of that line."""
 
     def __init__(self, key: str) -> None:
         font = QFont()
@@ -180,7 +179,7 @@ class ChipLane:
         start, end = window_bounds(now, window_seconds)
         return start + (x - rect.left()) / max(1.0, rect.width()) * (end - start)
 
-    def paint(self, batch: QuadBatch, renderer: QuadRenderer, rect: QRectF, now: float, window_seconds: float,
+    def paint(self, batch: QuadBatch, renderer: ImageSink, rect: QRectF, now: float, window_seconds: float,
               ratio: float) -> None:
         notes = self.notes
         row_count = max(1, len(notes.rows))
@@ -200,8 +199,8 @@ class ChipLane:
                            else (CHIP_ALPHA_NEXT if note_start > now else CHIP_ALPHA_PAST))
             label = notes.labels[position]
             box_width = self._labels.entry(label, theme.ON_ACCENT, ratio).logical_width + 2 * CHIP_PADDING
-            # Todo queda dentro del carril: con líneas apiladas, a su izquierda están los paneles. Una nota que empezó
-            # antes del borde deja su ficha pegada al borde mientras sigue sonando.
+            # Everything stays inside the lane: with stacked lines, the panels are on its left. A note that started
+            # before the edge keeps its chip stuck to the edge while it sounds.
             trail_left, trail_right = max(x0, rect.left()), min(x1, rect.right())
             if x1 > x0 + box_width / 2 and trail_right > trail_left:
                 trail = QColor(color)

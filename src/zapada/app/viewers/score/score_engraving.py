@@ -1,7 +1,7 @@
-"""Grabado de la partitura con Verovio: MusicXML a páginas SVG que Qt sabe dibujar, con la posición de cada nota.
+"""Score engraving with Verovio: MusicXML to SVG pages Qt can draw, with the position of each note.
 
-Corre en un hilo de fondo (`engrave` es puro: no toca la interfaz). Verovio escribe un `<svg>` anidado que QtSvg no
-admite, así que se lo reemplaza por un grupo escalado; el color de la tinta se fija en el propio SVG.
+It runs in a background thread (`engrave` is pure: it does not touch the interface). Verovio writes a nested `<svg>`
+QtSvg does not support, so it is replaced by a scaled group; the ink color is set in the SVG itself.
 """
 from __future__ import annotations
 
@@ -16,17 +16,17 @@ import verovio
 from zapada.errors import CodedError
 from zapada.score.verovio_ids import XML_ID_SEED
 
-# "notes" es el pentagrama fijo de las notas que suenan: no graba la partitura, así que Verovio no la dibuja.
+# "notes" is the fixed staff of the sounding notes: it does not engrave the score, so Verovio does not draw it.
 LAYOUT_NOTES = "notes"
 LAYOUT_PAGES = "pages"
 LAYOUT_STRIP = "strip"
 LAYOUTS = (LAYOUT_NOTES, LAYOUT_PAGES, LAYOUT_STRIP)
 PAGE_WIDTH = 1500
 PAGE_HEIGHT = 2100
-SCORE_SCALE = 34  # porcentaje de Verovio: cuántos compases entran por sistema
-STAFF_SPACE = 180.0  # separación entre líneas del pentagrama en las unidades internas de Verovio
+SCORE_SCALE = 34  # Verovio percentage: how many measures fit per system
+STAFF_SPACE = 180.0  # gap between staff lines in Verovio internal units
 
-# Verovio fija su ruta de fuentes solo al importarse y en ese hilo: en uno de fondo hay que fijarla de nuevo.
+# The fonts Verovio loads, set again on every toolkit by new_toolkit.
 RESOURCE_PATH = str(Path(verovio.__file__).parent / "data")
 
 _ROOT_VIEW_BOX = re.compile(r'<svg[^>]*viewBox="0 0 ([\d.]+) ([\d.]+)"[^>]*>')
@@ -39,12 +39,12 @@ _BROKEN_SCALE = re.compile(r"scale\((\d+),(\d+),\s*(\d+),(\d+)\)")
 
 
 class EngravingError(CodedError):
-    """Verovio no pudo leer o dibujar la partitura."""
+    """Verovio could not read or draw the score."""
 
 
 @dataclass(frozen=True)
 class NoteGlyph:
-    """Dónde está la cabeza de una nota, en unidades del SVG de su página; `staff` cuenta desde el pentagrama de arriba."""
+    """Where the head of a note is, in SVG units of its page; `staff` counts from the top staff."""
 
     x: float
     y: float
@@ -61,8 +61,8 @@ class PageLayout:
     measure_ids: tuple[str, ...]
     system_ids: tuple[str, ...]
     staff_space: float
-    unit_factor: float  # de las unidades internas de Verovio a las del SVG (para los límites de QtSvg)
-    origin_x: float  # margen de la página en unidades del SVG: los límites de QtSvg no lo incluyen
+    unit_factor: float  # from Verovio internal units to SVG ones (for the QtSvg bounds)
+    origin_x: float  # page margin in SVG units: the QtSvg bounds do not include it
     origin_y: float
     ink: str
 
@@ -90,7 +90,7 @@ def build_options(layout: str, transpose: int, header: str = "none") -> dict:
 
 
 def convert_svg(svg: str, ink: str, name: str) -> tuple[bytes, float, float, float]:
-    """(SVG para QtSvg, ancho, alto, factor de las unidades internas a las del SVG)."""
+    """(SVG for QtSvg, width, height, factor from internal units to SVG ones)."""
     root = _ROOT_VIEW_BOX.search(svg)
     nested = _NESTED_SVG.search(svg)
     if root is None or nested is None:
@@ -135,7 +135,7 @@ _GROUP_TAG = re.compile(r"<g\b[^>]*>|</g>")
 
 
 def _group_end(markup: str, start: int) -> int:
-    """Posición justo después del `</g>` que cierra el `<g` que empieza en `start`."""
+    """Position right after the `</g>` closing the `<g` that starts at `start`."""
     depth = 0
     for tag in _GROUP_TAG.finditer(markup, start):
         text = tag.group()
@@ -148,8 +148,8 @@ def _group_end(markup: str, start: int) -> int:
 
 
 def tint_notes(page: PageLayout, colors_by_note: dict[str, str]) -> bytes:
-    """Un SVG con el mismo encuadre que la página pero solo con esas notas (cabeza, plica, alteración, puntillo,
-    corchete), pintadas del color que les toca. Se superpone a la página sin volver a grabarla."""
+    """An SVG with the same framing as the page but only with those notes (head, stem, accidental, dot, flag),
+    painted in their color. It is overlaid on the page without engraving it again."""
     markup = page.svg.decode("utf-8")
     first_system = _ELEMENT.search(markup)
     head = markup[:first_system.start()]
@@ -166,12 +166,20 @@ def tint_notes(page: PageLayout, colors_by_note: dict[str, str]) -> bytes:
     return "".join(parts).encode("utf-8")
 
 
-def _load_toolkit(musicxml: Path, options: dict) -> tuple[verovio.toolkit, int]:
-    """Toolkit de Verovio con la partitura cargada y su cantidad de páginas."""
+def new_toolkit(options: dict) -> verovio.toolkit:
+    """A Verovio toolkit with those options. The log switch and the path of its fonts are set on every call: Verovio
+    keeps them per thread, and the score engraves in a background thread while the fixed staff engraves in the
+    interface one."""
     verovio.enableLog(verovio.LOG_OFF)
     verovio.setDefaultResourcePath(RESOURCE_PATH)
     toolkit = verovio.toolkit()
     toolkit.setOptions(options)
+    return toolkit
+
+
+def _load_toolkit(musicxml: Path, options: dict) -> tuple[verovio.toolkit, int]:
+    """A Verovio toolkit with the score loaded and its page count."""
+    toolkit = new_toolkit(options)
     if not toolkit.loadFile(str(musicxml)):
         raise EngravingError("score-render-failed", name=Path(musicxml).name)
     page_count = toolkit.getPageCount()
@@ -181,15 +189,15 @@ def _load_toolkit(musicxml: Path, options: dict) -> tuple[verovio.toolkit, int]:
 
 
 def engrave_cover(musicxml: Path, ink: str) -> PageLayout:
-    """Solo la primera página, con el encabezado (título y compositor) que traiga el MusicXML: la miniatura de la
-    biblioteca. No calcula el mapa de tiempos ni las demás páginas."""
+    """Only the first page, with the header (title and composer) the MusicXML carries: the library thumbnail. It
+    computes neither the time map nor the other pages."""
     toolkit, _ = _load_toolkit(musicxml, build_options(LAYOUT_PAGES, 0, header="auto"))
     return _parse_page(toolkit.renderToSVG(1), ink, Path(musicxml).name)
 
 
 def select_parts(musicxml: Path, indices: tuple[int, ...]) -> bytes:
-    """El MusicXML con solo las partes de esos índices (0 es la primera `<part>`). Una llave de piano se conserva
-    solo si quedan sus dos pentagramas."""
+    """The MusicXML with only the parts at those indexes (0 is the first `<part>`). A piano brace is kept only if
+    both of its staves remain."""
     tree = ElementTree.parse(musicxml)
     root = tree.getroot()
     parts = root.findall("part")
@@ -206,8 +214,8 @@ def select_parts(musicxml: Path, indices: tuple[int, ...]) -> bytes:
 
 def engrave(musicxml: Path, layout: str, transpose: int, ink: str, part_indices: tuple[int, ...] | None = None
             ) -> EngravedScore:
-    """Carga la partitura y la dibuja entera: todas las páginas (o la tira) y el mapa de tiempos. Con
-    `part_indices` dibuja solo esas partes."""
+    """Loads the score and draws it whole: all the pages (or the strip) and the time map. With `part_indices` it
+    draws only those parts."""
     if part_indices is None:
         toolkit, page_count = _load_toolkit(musicxml, build_options(layout, transpose))
     else:

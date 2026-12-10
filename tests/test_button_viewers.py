@@ -52,7 +52,7 @@ def melody(*names: str, first: float = 1.0, step: float = 0.5):
 
 
 @pytest.mark.parametrize("system", button_accordion.SYSTEMS)
-def test_con_3_filas_cada_nota_tiene_un_solo_boton_y_con_5_algunas_dos(system):
+def test_with_3_rows_each_note_has_one_button_and_with_5_some_have_two(system):
     three = button_accordion.load_buttons(system, 3)
     five = button_accordion.load_buttons(system, 5)
     assert len({button.midi for button in three}) == len(three)
@@ -61,7 +61,7 @@ def test_con_3_filas_cada_nota_tiene_un_solo_boton_y_con_5_algunas_dos(system):
     assert len(five) > len(three) and len({button.midi for button in five}) == len(three)
 
 
-def test_las_filas_del_sistema_c_y_del_b_ponen_cada_nota_donde_la_dice_su_disposicion():
+def test_the_rows_of_the_c_and_b_systems_place_each_note_where_their_layout_says():
     """Do4 (60) en la fila 2 de los 2 sistemas; Do#4 sube a la fila 3 en el C y baja a la 1 en el B (el orden de las
     filas es el inverso)."""
     rows = {system: {midi: {button.row for button in button_accordion.buttons_for(system, 3, midi)}
@@ -71,7 +71,7 @@ def test_las_filas_del_sistema_c_y_del_b_ponen_cada_nota_donde_la_dice_su_dispos
     assert len(button_accordion.buttons_for("C", 5, 60)) == 2
 
 
-def test_la_numeracion_va_de_1_en_el_boton_mas_grave_de_cada_fila():
+def test_the_numbering_starts_at_1_on_the_lowest_button_of_each_row():
     for system in button_accordion.SYSTEMS:
         for row in range(1, 6):
             buttons = [button for button in button_accordion.load_buttons(system, 5) if button.row == row]
@@ -79,7 +79,7 @@ def test_la_numeracion_va_de_1_en_el_boton_mas_grave_de_cada_fila():
             assert [button.midi for button in buttons] == sorted(button.midi for button in buttons)
 
 
-def test_el_camino_de_menor_distancia_elige_botones_vecinos_en_una_escala():
+def test_the_shortest_path_chooses_neighbor_buttons_in_a_scale():
     scale = [60, 62, 64, 65, 67, 69, 71, 72]
     for system in button_accordion.SYSTEMS:
         path = button_accordion.assign_buttons(scale, system, 5)
@@ -91,7 +91,7 @@ def test_el_camino_de_menor_distancia_elige_botones_vecinos_en_una_escala():
     assert tuple(button_accordion.assign_buttons([], "C", 5)) == ()
 
 
-def test_el_camino_de_5_filas_no_se_aleja_mas_que_el_de_3():
+def test_the_5_row_path_moves_no_farther_than_the_3_row_one():
     pitches = [60, 72, 61, 73, 60, 72]
 
     def total(row_count):
@@ -101,12 +101,12 @@ def test_el_camino_de_5_filas_no_se_aleja_mas_que_el_de_3():
     assert total(5) <= total(3)
 
 
-def test_una_nota_fuera_del_rango_del_acordeon_lanza_error():
+def test_a_note_outside_the_accordion_range_raises_an_error():
     with pytest.raises(ValueError):
         button_accordion.assign_buttons([20], "C", 5)
 
 
-def test_el_anillo_mide_el_boton_en_el_ataque_y_crece_con_el_tiempo_que_falta():
+def test_the_ring_matches_the_button_at_the_attack_and_grows_with_the_time_left():
     assert ring_scale(RING_LEAD_SECONDS) == pytest.approx(RING_START_SCALE)
     assert ring_scale(RING_LEAD_SECONDS / 2) == pytest.approx(1.0 + (RING_START_SCALE - 1.0) / 2)
     assert ring_scale(1e-6) == pytest.approx(1.0, abs=1e-5)
@@ -116,7 +116,7 @@ def test_el_anillo_mide_el_boton_en_el_ataque_y_crece_con_el_tiempo_que_falta():
     assert ring_opacity(RING_LEAD_SECONDS) < ring_opacity(0.5) < ring_opacity(0.0) == 1.0
 
 
-def test_los_anillos_son_los_de_las_notas_que_atacan_dentro_del_adelanto_y_un_acorde_trae_varios():
+def test_the_rings_belong_to_notes_attacking_within_the_lead_and_a_chord_brings_several():
     targets = RingTargets(np.array([1.0, 2.0, 2.0, 2.0, 5.0]), (("a", 1), ("a", 2), ("b", 3), ("b", 4), ("a", 5)),
                           (1, 2, 3, 4, 5))
     assert [ring[0] for ring in upcoming_rings(targets, 0.4)] == [("a", 1)]
@@ -126,7 +126,7 @@ def test_los_anillos_son_los_de_las_notas_que_atacan_dentro_del_adelanto_y_un_ac
     assert upcoming_rings(targets, 0.4)[0][2] == pytest.approx(0.6)
 
 
-def test_la_tablatura_del_bandoneon_pone_la_mano_derecha_arriba_y_el_fuelle_en_el_renglon():
+def test_the_bandoneon_tablature_puts_the_right_hand_on_top_and_the_bellows_in_the_row():
     line = build_bandoneon_line(*melody("C4", "D4", "E4", "C3"), CATALOG.get("bandoneon"))
     context = PanelContext(BANDONEON_VIEWER, CATALOG.get("bandoneon"), "written", "C", theme.ACCENT.rgba())
     lane = build_lane_notes(BANDONEON_VIEWER, line, context)
@@ -140,7 +140,7 @@ def test_la_tablatura_del_bandoneon_pone_la_mano_derecha_arriba_y_el_fuelle_en_e
     assert lane.starts.tolist() == line.note_starts.tolist()
 
 
-def test_la_tablatura_del_acordeon_tiene_un_renglon_por_fila_y_el_numero_del_boton():
+def test_the_accordion_tablature_has_one_row_per_button_row_and_the_button_number():
     instrument = CATALOG.get("button-accordion")
     line = build_button_accordion_line(*melody("C4", "C#4", "D4"), instrument, "C", 3)
     context = PanelContext(BUTTON_ACCORDION_VIEWER, instrument, "written", "C", theme.ACCENT.rgba(), "C", 3)
@@ -153,7 +153,7 @@ def test_la_tablatura_del_acordeon_tiene_un_renglon_por_fila_y_el_numero_del_bot
         build_lane_notes("woodwind", line, context)
 
 
-def test_el_carril_traduce_la_x_en_tiempo_y_la_barra_no_es_mas_angosta_que_su_rotulo():
+def test_the_lane_turns_x_into_time_and_a_bar_is_never_narrower_than_its_label():
     lane = TimeLane("test")
     rect = QRectF(0, 100, 800, 90)
     now, window = 10.0, 6.0
@@ -167,7 +167,7 @@ def test_el_carril_traduce_la_x_en_tiempo_y_la_barra_no_es_mas_angosta_que_su_ro
     assert lane.preferred_height(400) == pytest.approx(2 * 20 + 8)
 
 
-def test_las_opciones_arman_el_sistema_las_filas_y_los_anillos():
+def test_the_options_set_the_system_the_rows_and_the_rings():
     starts, ends, pitches = melody("C4", "E4")
     index = SimpleNamespace(starts=starts, ends=ends, pitches=pitches)
     options = {OPTION_SYSTEM: "B", OPTION_ROWS: "3", OPTION_RINGS: RINGS_ON}
@@ -195,7 +195,7 @@ def scene(viewer: str, instrument_id: str, show_rings: bool, system: str = "C", 
 
 @pytest.mark.parametrize("viewer, instrument_id", [(BANDONEON_VIEWER, "bandoneon"),
                                                    (BUTTON_ACCORDION_VIEWER, "button-accordion")])
-def test_los_anillos_cambian_el_cuadro_solo_cuando_estan_encendidos_y_el_carril_dibuja(viewer, instrument_id):
+def test_the_rings_change_the_frame_only_when_on_and_the_lane_draws(viewer, instrument_id):
     off = render_frame(QuadFrame(scene(viewer, instrument_id, False)), WIDTH, HEIGHT, 1.6)
     on = render_frame(QuadFrame(scene(viewer, instrument_id, True)), WIDTH, HEIGHT, 1.6)
     assert on != off
@@ -203,7 +203,7 @@ def test_los_anillos_cambian_el_cuadro_solo_cuando_estan_encendidos_y_el_carril_
     assert render_frame(QuadFrame(scene(viewer, instrument_id, False)), WIDTH, HEIGHT, 0.2) != off
 
 
-def test_el_acordeon_de_botones_cambia_el_dibujo_con_el_sistema_y_las_filas():
+def test_the_button_accordion_drawing_changes_with_the_system_and_the_rows():
     frames = {(system, rows): render_frame(QuadFrame(scene(BUTTON_ACCORDION_VIEWER, "button-accordion", False,
                                                            system, rows)), WIDTH, HEIGHT, 1.6)
               for system in ("C", "B") for rows in (3, 5)}
@@ -211,7 +211,7 @@ def test_el_acordeon_de_botones_cambia_el_dibujo_con_el_sistema_y_las_filas():
     assert all(first != second for position, first in enumerate(images) for second in images[position + 1:])
 
 
-def test_los_botones_estan_dentro_del_panel_y_el_acordeon_de_5_filas_los_cabe_todos():
+def test_the_buttons_stay_inside_the_panel_and_the_5_row_accordion_fits_them_all():
     panel = QRectF(0, 0, WIDTH, 300)
     diagram = panel_rects(panel)[1]
     instrument = CATALOG.get("button-accordion")

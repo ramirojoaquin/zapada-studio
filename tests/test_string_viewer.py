@@ -9,14 +9,8 @@ from PySide6.QtGui import QColor, QImage
 from PySide6.QtWidgets import QApplication
 
 from zapada.app.ui import theme
-from zapada.app.viewers.strings.string_viewer import (
-    BASS_KIND,
-    BOWED_KIND,
-    GUITAR_KIND,
-    UKULELE_KIND,
-    OffscreenStringViewer,
-    StringScene,
-)
+from zapada.app.viewers.strings.string_layout import BASS_KIND, BOWED_KIND, GUITAR_KIND, UKULELE_KIND
+from zapada.app.viewers.strings.string_viewer import OffscreenStringViewer, StringScene
 from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.notes import parse_note
@@ -51,7 +45,7 @@ def render(viewer, seconds: float) -> QImage:
     return render_frame(QuadFrame(viewer), WIDTH, HEIGHT, seconds, 1.0)
 
 
-def test_el_cuadro_depende_solo_del_tiempo():
+def test_the_frame_depends_only_on_time():
     viewer = fretted_viewer(GUITAR_KIND, "guitar", [45, 52, 57, 60, 64, 48], [0, 0, 0, 0, 0, 1.0])
     frame = QuadFrame(viewer)
     first = render_frame(frame, WIDTH, HEIGHT, 0.5, 1.0)
@@ -59,7 +53,7 @@ def test_el_cuadro_depende_solo_del_tiempo():
     assert render_frame(frame, WIDTH, HEIGHT, 1.5, 1.0) != first
 
 
-def test_la_guitarra_marca_la_cuerda_y_el_traste_de_lo_que_suena():
+def test_the_guitar_marks_the_string_and_fret_of_what_sounds():
     # Re3 en la cuerda de la, traste 5 (VIS-10).
     viewer = fretted_viewer(GUITAR_KIND, "guitar", [parse_note("D3")], [0.5], duration=1.0)
     image = render(viewer, 1.0)
@@ -77,7 +71,7 @@ def test_la_guitarra_marca_la_cuerda_y_el_traste_de_lo_que_suena():
     assert not is_accent(before.pixelColor(round(x) - 6, round(y)))
 
 
-def test_el_bajo_dice_cuerda_traste_y_dedo_y_la_funcion_en_el_acorde():
+def test_the_bass_says_string_fret_and_finger_and_the_function_in_the_chord():
     # Do2 en la cuerda de mi, traste 8, dedo 4 (la mano en la 5.ª): como en el mockup del visor de bajo (VIS-13).
     viewer = fretted_viewer(BASS_KIND, "bass-4-string", [parse_note("C2"), parse_note("D2")], [0.5, 1.5])
     notes = viewer.scene.notes
@@ -93,7 +87,7 @@ def test_el_bajo_dice_cuerda_traste_y_dedo_y_la_funcion_en_el_acorde():
     assert viewer._place_text(0).startswith("String ")
 
 
-def test_el_violin_marca_la_cuerda_y_el_dedo():
+def test_the_violin_marks_the_string_and_the_finger():
     violin = CATALOG.get("violin")
     notes = build_bowed_notes(np.array([0.5]), np.array([1.5]), np.array([parse_note("B4")]), violin, 0)
     viewer = OffscreenStringViewer(BOWED_KIND)
@@ -106,7 +100,7 @@ def test_el_violin_marca_la_cuerda_y_el_dedo():
     assert viewer._place_text(0) == "String A, finger 1"
 
 
-def test_el_violin_marca_la_doble_cuerda_en_el_diapason_el_panel_y_el_carril():
+def test_the_violin_marks_the_double_stop_on_the_fingerboard_the_panel_and_the_lane():
     violin = CATALOG.get("violin")
     notes = build_bowed_notes(np.array([0.5, 0.5]), np.array([1.5, 1.5]),
                               np.array([parse_note("A4"), parse_note("F#4")]), violin, 0)
@@ -124,7 +118,7 @@ def test_el_violin_marca_la_doble_cuerda_en_el_diapason_el_panel_y_el_carril():
     assert viewer._lane_row_offset(0) == 0.0
 
 
-def test_el_ukelele_enciende_el_golpe_que_suena():
+def test_the_ukulele_lights_the_sounding_strum():
     chord = [60, 64, 67, 69]
     slots = [0, 2, 3, 5, 6, 7]
     starts = [slot * 0.25 for slot in slots for _ in chord]
@@ -141,7 +135,7 @@ def test_el_ukelele_enciende_el_golpe_que_suena():
     assert any(is_accent(color) for color in region)
 
 
-def test_en_compacto_queda_solo_el_diapason():
+def test_compact_leaves_only_the_fingerboard():
     viewer = fretted_viewer(GUITAR_KIND, "guitar", [45, 52], [0, 0])
     viewer.set_compact(True)
     render(viewer, 0.5)
@@ -151,7 +145,7 @@ def test_en_compacto_queda_solo_el_diapason():
     assert viewer.lane_rect() is not None and viewer.panel_width() > 0
 
 
-def test_la_ventana_de_trastes_no_deja_afuera_la_cejuela_si_hay_una_cuerda_al_aire():
+def test_the_fret_window_keeps_the_nut_if_there_is_an_open_string():
     viewer = fretted_viewer(GUITAR_KIND, "guitar", [45], [0])
     neck_frets = viewer.scene.neck_frets
     assert viewer.fret_window([0, 3, 15], True) == (0, 15)
@@ -163,7 +157,7 @@ def test_la_ventana_de_trastes_no_deja_afuera_la_cejuela_si_hay_una_cuerda_al_ai
     assert viewer.fret_window([], False) == (0, 15)
 
 
-def test_el_mastil_siempre_muestra_las_fichas_con_los_nombres_de_las_cuerdas_al_aire():
+def test_the_neck_always_shows_the_chips_with_the_open_string_names():
     viewer = fretted_viewer(GUITAR_KIND, "guitar", [parse_note("C4")], [0.5], duration=1.0)
     viewer.set_note_color(QColor("#c8f06a"))
     image = render(viewer, 0.0)
@@ -176,7 +170,7 @@ def test_el_mastil_siempre_muestra_las_fichas_con_los_nombres_de_las_cuerdas_al_
         assert not is_accent(chip)
 
 
-def test_una_cuerda_al_aire_que_suena_llena_su_ficha_y_enciende_la_cuerda():
+def test_a_sounding_open_string_fills_its_chip_and_lights_the_string():
     viewer = fretted_viewer(GUITAR_KIND, "guitar", [parse_note("D3"), parse_note("G3")], [0.5, 2.0], duration=1.0)
     notes = viewer.scene.notes
     assert [int(finger) for finger in notes.fingers] == [0, 0]
@@ -191,7 +185,7 @@ def test_una_cuerda_al_aire_que_suena_llena_su_ficha_y_enciende_la_cuerda():
     assert not is_accent(silent.pixelColor(x - 7, y)) and not is_accent(silent.pixelColor(x + 12, y))
 
 
-def test_la_cuerda_que_suena_se_pinta_del_traste_pisado_al_puente_y_el_otro_lado_queda_igual():
+def test_the_sounding_string_is_painted_from_the_pressed_fret_to_the_bridge_and_the_other_side_stays():
     # Do3 pisado (traste 3 de la cuerda de la) y Sol3 al aire (cuerda de sol) a la vez.
     viewer = fretted_viewer(GUITAR_KIND, "guitar", [parse_note("C3"), parse_note("G3")], [0.5, 0.5], duration=1.0)
     notes = viewer.scene.notes
@@ -212,7 +206,7 @@ def test_la_cuerda_que_suena_se_pinta_del_traste_pisado_al_puente_y_el_otro_lado
     assert not is_accent(image.pixelColor(round(board.nut) + 200, round(board.string_ys[silent[0]])))
 
 
-def test_el_violin_pinta_la_cuerda_desde_el_dedo_hasta_el_puente():
+def test_the_violin_paints_the_string_from_the_finger_to_the_bridge():
     violin = CATALOG.get("violin")
     notes = build_bowed_notes(np.array([0.5]), np.array([1.5]), np.array([parse_note("B4")]), violin, 0)
     viewer = OffscreenStringViewer(BOWED_KIND)
@@ -226,7 +220,7 @@ def test_el_violin_pinta_la_cuerda_desde_el_dedo_hasta_el_puente():
     assert not is_accent(image.pixelColor(round(finger) - 30, y))
 
 
-def test_la_intensidad_de_la_cuerda_sigue_la_velocity_y_cae_al_apagarse_la_nota():
+def test_the_string_strength_follows_the_velocity_and_decays_as_the_note_ends():
     viewer = fretted_viewer(GUITAR_KIND, "guitar", [parse_note("D3"), parse_note("G3")], [0.0, 0.0], duration=2.0)
     notes = viewer.scene.notes
     soft, loud = (int(np.flatnonzero(notes.pitches == parse_note(name))[0]) for name in ("D3", "G3"))
@@ -241,7 +235,7 @@ def test_la_intensidad_de_la_cuerda_sigue_la_velocity_y_cae_al_apagarse_la_nota(
     assert viewer.vibration_strength(loud, 1.0) == pytest.approx(0.4 + 0.6 * 80 / 127)
 
 
-def test_la_velocity_viaja_con_cada_nota_hasta_las_cuerdas():
+def test_the_velocity_travels_with_each_note_to_the_strings():
     guitar = CATALOG.get("guitar")
     neck = instrument_neck(guitar)
     pitches = np.array([parse_note("G3"), parse_note("D3"), parse_note("E4")])

@@ -1,1 +1,1 @@
-"""Visores de cuerdas y tablatura."""
+"""String and tablature viewers."""

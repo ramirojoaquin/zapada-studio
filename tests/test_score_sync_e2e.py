@@ -1,7 +1,6 @@
 """Sincronía de la partitura (COMP-15) con clics reales: tocar compases mientras suena, arrastrar un ancla, quitarla con
 el botón derecho, deshacer y rehacer, y que el cursor siga la grabación tras sincronizar."""
 import json
-import time
 from pathlib import Path
 
 import pytest
@@ -9,7 +8,8 @@ from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from zapada.app.viewers.score.score_view import ScoreSources, ScoreView
+from zapada.app.viewers.score.score_loading import ScoreSources
+from zapada.app.viewers.score.score_view import ScoreView
 from zapada.app.work.undo_order import UndoOrder
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.score.score_sync import ORIGIN_AUTO, ORIGIN_MANUAL, drag_seconds, read_sync_file
@@ -18,32 +18,28 @@ FIXTURE = Path(__file__).parent / "fixtures" / "tempo-changes.musicxml"
 MEASURE_STARTS = [0.0, 3.0, 7.0, 9.0]  # el tempo real de la grabación, que el de 120 por minuto no sigue
 
 
+WAIT_MILLISECONDS = 60_000
+
+
 @pytest.fixture(scope="module", autouse=True)
 def application():
     return QApplication.instance() or QApplication([])
 
 
-def wait_for(application, condition, seconds=60.0):
-    end = time.time() + seconds
-    while not condition() and time.time() < end:
-        application.processEvents()
-        time.sleep(0.01)
-    assert condition()
-
-
-def open_view(application, sources: ScoreSources) -> ScoreView:
+def open_view(qtbot, sources: ScoreSources) -> ScoreView:
     view = ScoreView(PlaybackClock())
     view.resize(1000, 700)
     view.show()
     view.set_layout("pages")
     view.set_sources(sources)
-    wait_for(application, lambda: view.state == "ready" and view._current.engraved.layout == "pages")
+    qtbot.waitUntil(lambda: view.state == "ready" and view._current.engraved.layout == "pages",
+                    timeout=WAIT_MILLISECONDS)
     return view
 
 
 @pytest.fixture
-def view(application, tmp_path):
-    score_view = open_view(application, ScoreSources(FIXTURE, sync=tmp_path / "score" / "omr.sync.json"))
+def view(application, tmp_path, qtbot):
+    score_view = open_view(qtbot, ScoreSources(FIXTURE, sync=tmp_path / "score" / "omr.sync.json"))
     yield score_view
     score_view.task.cancel()
     score_view.close()
@@ -178,15 +174,15 @@ def test_undo_and_redo_follow_each_edit_and_share_the_order_of_the_session(view)
     assert cursor_measure(view, 5.0) == 2  # sin anclas vuelve el tempo de siempre
 
 
-def test_the_anchors_are_saved_and_come_back_when_the_score_is_opened_again(application, tmp_path):
+def test_the_anchors_are_saved_and_come_back_when_the_score_is_opened_again(application, tmp_path, qtbot):
     sync_path = tmp_path / "score" / "omr.sync.json"
-    first = open_view(application, ScoreSources(FIXTURE, sync=sync_path))
+    first = open_view(qtbot, ScoreSources(FIXTURE, sync=sync_path))
     first.set_syncing(True)
     tap_all_measures(first)
     first.task.cancel()
     first.close()
     assert read_sync_file(sync_path).measure_count == 4
-    second = open_view(application, ScoreSources(FIXTURE, sync=sync_path))
+    second = open_view(qtbot, ScoreSources(FIXTURE, sync=sync_path))
     assert [anchor.measure for anchor in second.sync_anchors] == [0, 1, 2, 3]
     assert [seconds for _id, seconds in second._current.timing.measures] == pytest.approx(MEASURE_STARTS, abs=0.3)
     assert cursor_measure(second, 5.0) == 1
@@ -196,14 +192,14 @@ def test_the_anchors_are_saved_and_come_back_when_the_score_is_opened_again(appl
     second.close()
 
 
-def test_a_score_with_a_tempo_map_arms_its_anchors_from_the_detected_beats(application, tmp_path):
+def test_a_score_with_a_tempo_map_arms_its_anchors_from_the_detected_beats(application, tmp_path, qtbot):
     beats = [0.0, 0.8, 1.7, 2.7, 3.8, 4.8, 5.7, 6.5, 7.2, 7.8, 8.4, 9.0, 9.7, 10.5, 11.4, 12.4, 13.5]
     tempo = tmp_path / "score" / "omr.tempo.json"
     tempo.parent.mkdir()
     tempo.write_text(json.dumps({"beats": beats, "measures": [{"number": index + 1, "time": beats[4 * index],
                                                                "start_beat": 4 * index, "beats": 4}
                                                               for index in range(4)]}))
-    view = open_view(application, ScoreSources(FIXTURE, tempo, sync=tmp_path / "score" / "omr.sync.json"))
+    view = open_view(qtbot, ScoreSources(FIXTURE, tempo, sync=tmp_path / "score" / "omr.sync.json"))
     messages = []
     view.sync_message.connect(messages.append)
     view.set_syncing(True)
@@ -238,12 +234,12 @@ def test_the_palette_commands_tap_the_next_measure_and_toggle_the_mode(view):
     assert not view.is_syncing and not view.anchor_handles
 
 
-def test_the_sync_chip_turns_the_mode_on_and_off_and_shows_the_anchor_count(view, application):
+def test_the_sync_chip_turns_the_mode_on_and_off_and_shows_the_anchor_count(view, application, qtbot):
     chip = view.sync_chip
     assert chip.isVisible() and not chip.isChecked() and not view.sync_label.isVisible()
     QTest.mouseClick(chip, Qt.MouseButton.LeftButton)
     assert view._is_syncing and chip.isChecked()
-    wait_for(application, lambda: view.sync_label.text() != "")
+    qtbot.waitUntil(lambda: view.sync_label.text() != "", timeout=WAIT_MILLISECONDS)
     assert view.sync_label.text() == f"{len(view.sync_anchors)} anchors"
     QTest.mouseClick(chip, Qt.MouseButton.LeftButton)
     assert not view._is_syncing and not chip.isChecked()

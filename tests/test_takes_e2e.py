@@ -22,6 +22,7 @@ from test_mix_ui_e2e import click, drag_slider, right_click
 from video_work import make_video_work
 
 from zapada.app import main_window
+from zapada.app.export.video_export import TAKE_VIDEO_CORNERS, build_arguments
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus
@@ -29,7 +30,6 @@ from zapada.app.work import work_actions, work_loader
 from zapada.app.work import work_view as work_view_module
 from zapada.audio.audio_input import AudioInput
 from zapada.audio.takes import read_takes
-from zapada.works.video_export import TAKE_VIDEO_CORNERS, build_arguments
 
 INPUT_RATE = 48_000
 SECONDS = 5.0

@@ -1,15 +1,15 @@
-"""Menús del escenario: Visor (VIS-04) y Parte (VIS-05).
+"""Stage menus: Viewer (VIS-04) and Part (VIS-05).
 
-El menú Visor lista primero el visor nativo de la parte y después, bajo "Read in another instrument", los demás; el
-que no sirve para esa parte sale apagado con su motivo. El menú Parte lista las pistas de la obra (`parts.Part`) con
-el ícono de su instrumento sugerido, el instrumento, si tiene notas y, si no las tiene y se puede, "Transcribe"; es un
-panel flotante como el de Yo toco.
+The Viewer menu lists first the native viewer of the part and then, under "Read in another instrument", the others;
+the one that does not fit that part shows disabled with its reason. The Part menu lists the tracks of the work
+(`parts.Part`) with the icon of their suggested instrument, the instrument, whether it has notes and, if it has none
+and it can, "Transcribe"; it is a floating panel like the I play one.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from PySide6.QtCore import QCoreApplication, QPoint, QSize, Qt, Signal
+from PySide6.QtCore import QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QIcon, QMouseEvent
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QVBoxLayout, QWidget
 
@@ -20,7 +20,7 @@ from zapada.app.ui import theme
 from zapada.app.ui.data_names import instrument_name as translated_instrument_name
 from zapada.app.ui.data_names import unit_name
 from zapada.app.ui.icons import icon
-from zapada.app.ui.live_text import bind_text, bind_tooltip
+from zapada.app.ui.live_text import bind_text, bind_tooltip, translate
 from zapada.app.ui.track_visuals import instrument_icon, track_color, track_label
 from zapada.app.viewers.viewer_catalog import (
     BASS_VIEWER,
@@ -40,6 +40,7 @@ from zapada.app.viewers.viewer_catalog import (
     ViewerChoice,
     find_instrument,
     instrument_family,
+    is_main_part,
 )
 from zapada.app.viewers.winds.fingering_lines import (
     BANDONEON_VIEWER,
@@ -53,23 +54,23 @@ from zapada.errors import ErrorInfo
 from zapada.works.parts import MIX_PART, Part
 
 VIEWER_LABELS = {
-    PIANO_VIEWER: lambda: QCoreApplication.translate("Viewers", "Piano"),
-    STAFF_VIEWER: lambda: QCoreApplication.translate("Viewers", "Staff"),
-    ROLL_VIEWER: lambda: QCoreApplication.translate("Viewers", "Roll"),
-    TABLATURE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Tablature"),
-    GUITAR_VIEWER: lambda: QCoreApplication.translate("Viewers", "Guitar"),
-    BASS_VIEWER: lambda: QCoreApplication.translate("Viewers", "Bass"),
-    UKULELE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Ukulele"),
-    BOWED_VIEWER: lambda: QCoreApplication.translate("Viewers", "Bowed strings"),
-    WOODWIND_VIEWER: lambda: QCoreApplication.translate("Viewers", "Keys"),
-    VALVES_VIEWER: lambda: QCoreApplication.translate("Viewers", "Valves"),
-    SLIDE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Slide"),
-    HARMONICA_VIEWER: lambda: QCoreApplication.translate("Viewers", "Harmonica"),
-    BANDONEON_VIEWER: lambda: QCoreApplication.translate("Viewers", "Bandoneon"),
-    BUTTON_ACCORDION_VIEWER: lambda: QCoreApplication.translate("Viewers", "Button accordion"),
-    DRUM_VIEWER: lambda: QCoreApplication.translate("Viewers", "Drums"),
-    VOICE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Voice"),
-    KARAOKE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Karaoke"),
+    PIANO_VIEWER: lambda: translate("Viewers", "Piano"),
+    STAFF_VIEWER: lambda: translate("Viewers", "Staff"),
+    ROLL_VIEWER: lambda: translate("Viewers", "Roll"),
+    TABLATURE_VIEWER: lambda: translate("Viewers", "Tablature"),
+    GUITAR_VIEWER: lambda: translate("Viewers", "Guitar"),
+    BASS_VIEWER: lambda: translate("Viewers", "Bass"),
+    UKULELE_VIEWER: lambda: translate("Viewers", "Ukulele"),
+    BOWED_VIEWER: lambda: translate("Viewers", "Bowed strings"),
+    WOODWIND_VIEWER: lambda: translate("Viewers", "Keys"),
+    VALVES_VIEWER: lambda: translate("Viewers", "Valves"),
+    SLIDE_VIEWER: lambda: translate("Viewers", "Slide"),
+    HARMONICA_VIEWER: lambda: translate("Viewers", "Harmonica"),
+    BANDONEON_VIEWER: lambda: translate("Viewers", "Bandoneon"),
+    BUTTON_ACCORDION_VIEWER: lambda: translate("Viewers", "Button accordion"),
+    DRUM_VIEWER: lambda: translate("Viewers", "Drums"),
+    VOICE_VIEWER: lambda: translate("Viewers", "Voice"),
+    KARAOKE_VIEWER: lambda: translate("Viewers", "Karaoke"),
 }
 VIEWER_INSTRUMENTS = {PIANO_VIEWER: ("piano", "keyboard"), STAFF_VIEWER: ("staff", "generic"),
                       ROLL_VIEWER: ("roll", "generic"), TABLATURE_VIEWER: ("tablature", "generic"),
@@ -80,7 +81,7 @@ VIEWER_INSTRUMENTS = {PIANO_VIEWER: ("piano", "keyboard"), STAFF_VIEWER: ("staff
                       BANDONEON_VIEWER: ("bandoneon", "keyboard"),
                       BUTTON_ACCORDION_VIEWER: ("button-accordion", "keyboard"), DRUM_VIEWER: ("drum-kit", "percussion"),
                       VOICE_VIEWER: ("voice", "voice")}
-# Visores sin ficha de instrumento: su ícono es uno de la interfaz.
+# Viewers without an instrument sheet: their icon is one of the interface.
 VIEWER_ICON_NAMES = {KARAOKE_VIEWER: "ph.text-aa"}
 PART_ICON_SIZE = 22
 PART_MENU_WIDTH = 420
@@ -99,23 +100,23 @@ def viewer_icon(viewer: str) -> QIcon:
 
 def viewer_reason_text(reason: str) -> str:
     texts = {
-        REASON_NEEDS_PITCHES: lambda: QCoreApplication.translate("Viewers", "this part has no pitches to read here"),
-        REASON_NEEDS_HITS: lambda: QCoreApplication.translate("Viewers", "this part has no drum hits to read here"),
-        REASON_ALREADY_SHOWN: lambda: QCoreApplication.translate("Viewers", "already on the stage"),
+        REASON_NEEDS_PITCHES: lambda: translate("Viewers", "this part has no pitches to read here"),
+        REASON_NEEDS_HITS: lambda: translate("Viewers", "this part has no drum hits to read here"),
+        REASON_ALREADY_SHOWN: lambda: translate("Viewers", "already on the stage"),
     }
     return texts[reason]()
 
 
 def part_label(track: str) -> str:
-    """El nombre de una parte: la de una obra sin separar es "Full mix"; las demás, el nombre de su pista."""
+    """The name of a part: the one of an unseparated work is "Full mix"; the others, the name of their track."""
     if track == MIX_PART:
-        return QCoreApplication.translate("Viewers", "Full mix")
+        return translate("Viewers", "Full mix")
     return track_label(track)
 
 
 def part_name(part: Part) -> str:
-    """El nombre de una parte en el idioma vigente: el de su unidad curada (el mismo que el panel Pistas) o el de su
-    pista. Una línea de una sección lleva el de la sección y su número ("Coros 1")."""
+    """The name of a part in the current language: that of its curated unit (the same as the Tracks panel) or that of
+    its track. A line of a section carries the section name and its number ("Backing vocals 1")."""
     if part.line:
         section = unit_name(part.section_unit) if part.section_unit is not None else part_label(part.section)
         return f"{section} {part.line}"
@@ -128,10 +129,17 @@ def instrument_name(instrument_id: str) -> str:
 
 
 def part_color(part: Part) -> QColor:
-    """El color de una parte: el de su pista, o el de su familia del catálogo si es una unidad curada."""
+    """The color of a part: that of its catalog family if it is a curated unit, that of its section if it is a line of
+    a split section, and that of its track otherwise."""
     if part.family:
         return theme.FAMILY_COLORS.get(part.family, theme.TEXT_MUTED)
     return track_color(part.section if part.line else part.track)
+
+
+def part_notes_color(part: Part | None) -> QColor:
+    """The color a viewer paints the notes of a part with, the same on screen and in the exported video: the right
+    hand's for the main part (whose notes are colored by hand), the part's own color for the others."""
+    return QColor(theme.RIGHT_HAND) if is_main_part(part) else part_color(part)
 
 
 def part_icon(part: Part) -> QIcon:
@@ -140,7 +148,8 @@ def part_icon(part: Part) -> QIcon:
 
 @dataclass(frozen=True)
 class PartRowState:
-    """Lo que muestra una fila del menú Parte: la parte, si es la que se ve y si ya hay un trabajo que la transcribe."""
+    """What a row of the Part menu shows: the part, whether it is the one shown and whether a job already transcribes
+    it."""
 
     part: Part
     is_current: bool
@@ -150,32 +159,32 @@ class PartRowState:
 def part_status_text(state: PartRowState) -> str:
     part = state.part
     if state.is_transcribing:
-        return QCoreApplication.translate("Viewers", "Transcribing...")
+        return translate("Viewers", "Transcribing...")
     if part.has_notes:
-        return QCoreApplication.translate("Viewers", "Has notes")
+        return translate("Viewers", "Has notes")
     if part.reason:
         return error_text(ErrorInfo(part.reason, {"track": part_name(part)}))
-    return QCoreApplication.translate("Viewers", "No notes yet")
+    return translate("Viewers", "No notes yet")
 
 
 STAGE_PART_LABELS = {
-    "video": lambda: QCoreApplication.translate("Viewers", "Video"),
-    "keyboard": lambda: QCoreApplication.translate("Viewers", "Keyboard"),
-    "roll": lambda: QCoreApplication.translate("Viewers", "Notes"),
+    "video": lambda: translate("Viewers", "Video"),
+    "keyboard": lambda: translate("Viewers", "Keyboard"),
+    "roll": lambda: translate("Viewers", "Notes"),
 }
 
 
 @dataclass(frozen=True)
 class StagePartChoice:
-    """Una parte del escenario que se puede cerrar con su X (el video, o el teclado o las notas del visor de piano) y
-    si se ve ahora."""
+    """A part of the stage that can be closed with its X (the video, or the keyboard or the notes of the piano
+    viewer) and whether it shows now."""
 
     part: str
     is_shown: bool
 
 
 class ViewerMenu(QMenu):
-    """Menú Visor de un lugar del escenario: los visores y, debajo, las partes del escenario que se muestran u ocultan."""
+    """Viewer menu of a stage slot: the viewers and, below, the parts of the stage that are shown or hidden."""
 
     viewer_chosen = Signal(str)
     part_toggled = Signal(str)
@@ -189,12 +198,12 @@ class ViewerMenu(QMenu):
         self.clear()
         for position, choice in enumerate(choices):
             if position == 1:
-                # Fusion dibuja las secciones de QMenu sin su texto: el título va como una opción apagada.
+                # Fusion draws QMenu sections without their text: the title goes as a disabled option.
                 self.addSeparator()
-                self.addAction(QCoreApplication.translate("Viewers", "Read in another instrument")).setEnabled(False)
+                self.addAction(translate("Viewers", "Read in another instrument")).setEnabled(False)
             text = viewer_label(choice.viewer)
             if choice.is_native:
-                text = QCoreApplication.translate("Viewers", "{viewer} (its own viewer)").format(viewer=text)
+                text = translate("Viewers", "{viewer} (its own viewer)").format(viewer=text)
             if choice.reason:
                 text = f"{text}: {viewer_reason_text(choice.reason)}"
             action = self.addAction(viewer_icon(choice.viewer), text)
@@ -209,7 +218,7 @@ class ViewerMenu(QMenu):
             action.triggered.connect(lambda _checked=False, viewer=choice.viewer: self.viewer_chosen.emit(viewer))
         if parts:
             self.addSeparator()
-            self.addAction(QCoreApplication.translate("Viewers", "Parts on the stage")).setEnabled(False)
+            self.addAction(translate("Viewers", "Parts on the stage")).setEnabled(False)
         for choice in parts:
             keys = display_keys(SHORTCUTS_BY_ID[f"toggle_{choice.part}"])
             action = self.addAction(icon(SHORTCUTS_BY_ID[f"toggle_{choice.part}"].icon, theme.TEXT),
@@ -227,7 +236,7 @@ class ViewerMenu(QMenu):
 
 
 class PartRow(QFrame):
-    """Una parte en el menú Parte: clic para verla; "Transcribe" encola su transcripción."""
+    """A part in the Part menu: click to see it; "Transcribe" queues its transcription."""
 
     chosen = Signal(str)
     transcribe_requested = Signal(str)
@@ -259,9 +268,9 @@ class PartRow(QFrame):
         if state.is_current:
             self.check_label.setPixmap(icon("ph.check", theme.ACCENT_TEXT).pixmap(QSize(16, 16)))
         self.check_label.setFixedWidth(18)
-        self.transcribe_button = small_button(lambda: QCoreApplication.translate("Viewers", "Transcribe"),
+        self.transcribe_button = small_button(lambda: translate("Viewers", "Transcribe"),
                                               "ph.music-notes")
-        bind_tooltip(self.transcribe_button, lambda: QCoreApplication.translate(
+        bind_tooltip(self.transcribe_button, lambda: translate(
             "Viewers", "Transcribe this part (it runs in the Jobs panel)"))
         self.transcribe_button.setVisible(not part.has_notes and part.can_transcribe and not state.is_transcribing)
         self.transcribe_button.clicked.connect(lambda: self.transcribe_requested.emit(self.track))
@@ -282,8 +291,8 @@ class PartRow(QFrame):
 
 
 class PartMenu(QFrame):
-    """Menú Parte de un lugar del escenario: un panel flotante como el de Yo toco (filas con botón propio, que un
-    QMenu no deja abiertas), con el título y una fila por parte."""
+    """Part menu of a stage slot: a floating panel like the I play one (rows with their own button, which a QMenu
+    does not keep open), with the title and one row per part."""
 
     part_chosen = Signal(str)
     transcribe_requested = Signal(str)
@@ -296,7 +305,7 @@ class PartMenu(QFrame):
         self.rows: dict[str, PartRow] = {}
         self.title = QLabel()
         self.title.setObjectName("SectionTitle")
-        bind_text(self.title, lambda: QCoreApplication.translate("Viewers", "Part"))
+        bind_text(self.title, lambda: translate("Viewers", "Part"))
         self.rows_layout = QVBoxLayout()
         self.rows_layout.setContentsMargins(0, 0, 0, 0)
         self.rows_layout.setSpacing(1)
@@ -320,7 +329,7 @@ class PartMenu(QFrame):
         self.adjustSize()
 
     def popup(self, position: QPoint) -> None:
-        """Se abre con la esquina de arriba a la izquierda en `position` (global), dentro de la pantalla."""
+        """Opens with its top left corner at `position` (global), inside the screen."""
         self.adjustSize()
         screen = self.screen().availableGeometry() if self.screen() is not None else None
         if screen is not None:

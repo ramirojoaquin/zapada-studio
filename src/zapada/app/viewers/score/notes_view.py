@@ -1,7 +1,7 @@
-"""La vista "Notes" del visor de partitura: el acorde que suena anotado (el símbolo enorme a la izquierda, el
-pentagrama fijo con el nombre y la función de cada nota al medio y 4 datos a la derecha) y la tonalidad (elegida, o
-la sugerida por la obra), cuyos controles van en la barra del visor. Sin compases, cursor ni ritmo: no graba la
-partitura entera."""
+"""The "Notes" view of the score viewer: the sounding chord annotated (the huge symbol on the left, the fixed staff
+with the name and function of each note in the middle and 4 facts on the right) and the key (chosen, or the one the
+work suggests), whose controls go in the viewer bar. No measures, cursor or rhythm: it does not engrave the whole
+score."""
 from __future__ import annotations
 
 import logging
@@ -41,16 +41,16 @@ from zapada.works.view_state import DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE
 
 logger = logging.getLogger(__name__)
 
-LIVE_INPUT_OWNER = "staff"  # nombre con el que el pentagrama pide la entrada MIDI al servicio
-# Por debajo de este ancho del panel todo se compacta (símbolo, datos y separaciones más chicos).
+LIVE_INPUT_OWNER = "staff"  # name the staff asks the service for the MIDI input with
+# Below this panel width everything compacts (smaller symbol, facts and gaps).
 NARROW_WIDTH = 1400
-# Desde este alto del panel (500) el símbolo crece; la vista no incluye la barra del visor (56 px).
+# From this panel height (500) the symbol grows; the view does not include the viewer bar (56 px).
 TALL_HEIGHT = 500 - 56
-# Anchos del cartel y de los datos y separación entre las 3 zonas: normal, alto y angosto.
+# Widths of the sign and of the facts and the gap between the 3 zones: normal, tall and narrow.
 HERO_WIDTH, HERO_WIDTH_TALL, HERO_WIDTH_NARROW = 460, 560, 300
 FACTS_WIDTH, FACTS_WIDTH_NARROW = 280, 220
 ZONE_GAP, ZONE_GAP_NARROW = 40, 24
-# Márgenes de la vista: los costados y abajo (arriba los pone la barra del visor) y el de los separadores.
+# Margins of the view: the sides and the bottom (the viewer bar sets the top) and that of the separators.
 VIEW_MARGIN = 16
 DIVIDER_MARGIN = 16
 CONTROLS_SPACING = 12
@@ -58,7 +58,8 @@ USE_BUTTON_HEIGHT = 32
 
 
 def estimate_suggested_key(index: HandNoteIndex | None) -> Key | None:
-    """La tonalidad de toda la obra, con cada nota pesando lo que dura; None si no hay notas o no se decide."""
+    """The key of the whole work, with each note weighing as long as it lasts; None if there are no notes or it is
+    undecided."""
     return None if index is None else estimate_notes_key(index.starts, index.ends, index.pitches)
 
 
@@ -70,11 +71,12 @@ def build_divider() -> QFrame:
 
 
 class NotesView(QWidget):
-    """El acorde anotado. `header_controls` (usar la sugerida y el selector de tonalidad) lo pone el visor en su barra."""
+    """The annotated chord. `header_controls` (use the suggested one and the key picker) is placed by the viewer in
+    its bar."""
 
-    key_changed = Signal(object)  # Key | None, solo cuando la persona la elige (selector o "Usar")
+    key_changed = Signal(object)  # Key | None, only when the person chooses it (picker or "Use")
     analyze_chords_requested = Signal()
-    chord_options_changed = Signal(str, str, bool)  # fuente, estilo y simplificado, solo cuando la persona los elige
+    chord_options_changed = Signal(str, str, bool)  # source, style and simplified, only when the person chooses them
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -155,8 +157,8 @@ class NotesView(QWidget):
         return self._suggested
 
     def set_source(self, index: HandNoteIndex | None, is_transcribed: bool, pedal: Sequence[dict] | None = None) -> None:
-        """Las notas de la obra y los tramos del pedal derecho. La tonalidad sugerida se calcula una vez por cada carga
-        (no en cada cuadro)."""
+        """The notes of the work and the sustain pedal spans. The suggested key is computed once per load (not on
+        every frame)."""
         self._is_transcribed = is_transcribed
         self._pedal_spans = sort_pedal_spans(pedal)
         if index is not self._index:
@@ -166,13 +168,13 @@ class NotesView(QWidget):
         self._refresh_notes()
 
     def set_minimum_figure(self, seconds: float) -> None:
-        """Cuánto dura como mínimo una nota en el pentagrama: la semicorchea al tempo de la obra."""
+        """The minimum length of a note on the staff: the sixteenth at the tempo of the work."""
         if seconds != self._minimum_seconds:
             self._minimum_seconds = seconds
             self._refresh_notes()
 
     def set_key(self, key: Key | None) -> None:
-        """La tonalidad guardada de la obra; no avisa (solo la elección de la persona avisa)."""
+        """The saved key of the work; it does not notify (only the person's choice notifies)."""
         if key == self._key:
             return
         self._key = key
@@ -197,7 +199,7 @@ class NotesView(QWidget):
             self.choose_key(self._suggested)
 
     def _find_chord(self) -> StaffChord:
-        """Lo que suena ahora (la obra transportada y el teclado en vivo) y lo que sostiene el pedal."""
+        """What sounds now (the transposed work and the live keyboard) and what the pedal holds."""
         sounding: dict[int, int] = {}
         held: dict[int, int] = {}
         is_pedal_down = False
@@ -217,13 +219,13 @@ class NotesView(QWidget):
                           transpose_key(self._key, self._transpose), is_pedal_down)
 
     def set_chords(self, document: ChordsDocument | None) -> None:
-        """Los acordes leídos del audio (analysis/chords.json); None si la obra no los tiene."""
+        """The chords read from the audio (analysis/chords.json); None if the work has none."""
         self._chords = document
         self.chord_controls.set_has_chords(document is not None)
         self._refresh_notes()
 
     def set_chord_options(self, source: str, style: str, is_simplified: bool) -> None:
-        """Las opciones guardadas de la obra; no avisan (solo la elección de la persona avisa)."""
+        """The saved options of the work; they do not notify (only the person's choice notifies)."""
         self._chord_source, self._chord_style, self._is_chord_simplified = source, style, is_simplified
         self.chord_controls.show_options(source, style, is_simplified)
         self._refresh_notes()
@@ -237,7 +239,7 @@ class NotesView(QWidget):
         self.chord_options_changed.emit(source, style, is_simplified)
 
     def _chord_key(self) -> Key | None:
-        """La tonalidad para los grados: la elegida; si no, la del audio o la sugerida por las notas."""
+        """The key for the degrees: the chosen one; otherwise, that of the audio or the one the notes suggest."""
         if self._key is not None:
             return transpose_key(self._key, self._transpose)
         return document_key(self._chords) if self._chords is not None else self._suggested
@@ -264,7 +266,7 @@ class NotesView(QWidget):
         midi.pedal_changed.connect(self._on_live_pedal)
 
     def set_live_allowed(self, is_allowed: bool) -> None:
-        """Falso mientras el modo de espera usa el teclado: ahí el pentagrama no escucha."""
+        """False while the wait mode uses the keyboard: then the staff does not listen."""
         self._is_live_allowed = is_allowed
         self._update_listening()
 
@@ -314,7 +316,7 @@ class NotesView(QWidget):
         self._arrange()
 
     def _arrange(self) -> None:
-        """Anchos de las 3 zonas, separación y tamaños de letra según el tamaño del panel."""
+        """Widths of the 3 zones, gap and font sizes from the panel size."""
         is_narrow = self.width() < NARROW_WIDTH
         is_tall = self.height() >= TALL_HEIGHT
         hero_width = HERO_WIDTH_NARROW if is_narrow else (HERO_WIDTH_TALL if is_tall else HERO_WIDTH)

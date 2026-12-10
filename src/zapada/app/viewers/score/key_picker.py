@@ -1,6 +1,6 @@
-"""El selector de tonalidad del pentagrama fijo: un botón con la tonalidad vigente que abre una grilla de las 24
-tonalidades por armadura (cada mayor al lado de su relativa menor), con "Sin tonalidad" y la sugerida por la obra
-arriba. Se maneja entero con el teclado: flechas para moverse, Enter o Espacio para elegir y Escape para cerrar."""
+"""The key picker of the fixed staff: a button with the current key that opens a grid of the 24 keys by key signature
+(each major beside its relative minor), with "No key" and the one the work suggests on top. It works entirely from
+the keyboard: arrows to move, Enter or Space to choose and Escape to close."""
 from __future__ import annotations
 
 from PySide6.QtCore import QPoint, QSize, Qt, Signal
@@ -13,12 +13,12 @@ from zapada.app.ui.live_text import bind_call
 from zapada.app.viewers.score.key_names import key_display_name
 from zapada.score.harmony import ALL_KEYS, Key
 
-# Medidas del selector cerrado y de la grilla abierta (px).
+# Sizes of the closed picker and of the open grid (px).
 SELECT_HEIGHT = 32
 SELECT_MIN_WIDTH = 196
 POPUP_WIDTH = 400
 POPUP_GAP = 4
-# Alto de la etiqueta "Sugerida": 16 px de renglón más el borde.
+# Height of the "Suggested" label: a 16 px line plus the border.
 SUGGESTED_TAG_HEIGHT = 18
 SIGNATURE_COLUMN_WIDTH = 40
 OPTION_HEIGHT = 28
@@ -31,7 +31,7 @@ MINOR_KEYS = tuple(key for key in ALL_KEYS if key.mode == "minor")
 
 
 def describe_signature(key: Key) -> str:
-    """La armadura abreviada: "0", "3#" o "2b"."""
+    """The abbreviated key signature: "0", "3#" or "2b"."""
     if key.sharps == 0:
         return "0"
     return f"{abs(key.sharps)}{'#' if key.sharps > 0 else 'b'}"
@@ -51,7 +51,8 @@ def build_icon_label(name: str, size: int, color=None) -> QLabel:
 
 
 class KeySelect(QPushButton):
-    """El botón cerrado: "Tonalidad", la vigente, una tilde si es la sugerida y la flecha. Al pulsarlo abre la grilla."""
+    """The closed button: "Key", the current one, a tick if it is the suggested one, and the arrow. Pressing it opens
+    the grid."""
 
     key_chosen = Signal(object)  # Key | None
 
@@ -100,7 +101,7 @@ class KeySelect(QPushButton):
         self.updateGeometry()
 
     def open_popup(self) -> None:
-        """Abre la grilla debajo del botón, alineada a su borde derecho y dentro de la pantalla."""
+        """Opens the grid below the button, aligned to its right edge and inside the screen."""
         self.popup = KeyPopup(self._key, self._suggested, self)
         self.popup.key_chosen.connect(self.key_chosen)
         self.popup.adjustSize()
@@ -119,7 +120,7 @@ class KeySelect(QPushButton):
 
 
 class KeyPopup(QFrame):
-    """La grilla abierta. Emite la tonalidad elegida (o None para "Sin tonalidad") y se cierra."""
+    """The open grid. Emits the chosen key (or None for "No key") and closes."""
 
     key_chosen = Signal(object)
 
@@ -184,7 +185,7 @@ class KeyPopup(QFrame):
         layout.addLayout(grid)
 
     def _build_option(self, text: str, key: Key | None) -> QPushButton:
-        """Un botón de la grilla con el nombre (y la etiqueta "Sugerida" si es la sugerida)."""
+        """A grid button with the name (and the "Suggested" label if it is the suggested one)."""
         button = QPushButton()
         button.setObjectName("KeyOption")
         button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
@@ -239,7 +240,7 @@ class KeyPopup(QFrame):
         self.close()
 
     def focus_current(self) -> None:
-        """Al abrir, el foco en la tonalidad vigente (o en "Sin tonalidad")."""
+        """On opening, the focus goes to the current key (or to "No key")."""
         button = self.none_button if self._key is None else self.key_buttons.get(self._key, self.none_button)
         button.setFocus(Qt.FocusReason.PopupFocusReason)
 
@@ -251,7 +252,7 @@ class KeyPopup(QFrame):
         return None
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
-        """Flechas: moverse por la grilla; Enter: elegir; Escape: cerrar sin cambiar."""
+        """Arrows: move through the grid; Enter: choose; Escape: close without changing."""
         key = event.key()
         if key == Qt.Key.Key_Escape:
             self.close()
