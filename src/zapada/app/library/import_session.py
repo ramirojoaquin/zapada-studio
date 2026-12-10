@@ -87,7 +87,7 @@ class ImportSession(TaskSession):
         self._highest_fraction = 0.0
         self._countdown = QTimer(self)
         self._countdown.setInterval(COUNTDOWN_TICK_MILLISECONDS)
-        self._countdown.timeout.connect(self._on_countdown_tick)
+        self._countdown.timeout.connect(self.tick_countdown)
 
     def update_work(self, root: Path, title: str) -> None:
         """Una importación sin nombre pasa a proyecto al terminar el fetch: la carpeta y el título cambian."""
@@ -170,7 +170,8 @@ class ImportSession(TaskSession):
         """Segundos enteros que faltan para seguir solo (redondeados hacia arriba: la cuenta muestra 10, 9... 1)."""
         return max(0, math.ceil(self.continue_deadline - self.queue.clock()))
 
-    def _on_countdown_tick(self) -> None:
+    def tick_countdown(self) -> None:
+        """One tick of the countdown before continuing with the detected mode (its timer calls it every second)."""
         if self.mode_question != ModeQuestion.COUNTDOWN or self.detected_mode is None:
             self._countdown.stop()
             return
