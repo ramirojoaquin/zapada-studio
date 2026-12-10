@@ -1,11 +1,11 @@
-"""Paquete de obra `.zapada` (COMP-30): un zip con lo que hace falta para llevar una obra a otra máquina o a otra
-persona, y su importación.
+"""Work package `.zapada` (COMP-30): a zip with what it takes to bring a work to another machine or another person,
+and its import.
 
-Lleva todo lo de `Transcripcion/` salvo lo que se regenera (caché de análisis, copias de seguridad, renders de partes y
-temporales): metadatos, estado del mezclador y de la vista (`view.json`), marcadores y loops, anotaciones, notas,
-letra, acordes y estructura (partitura, tempo, informes). El audio (el original de `Video/`, `audio.wav` y las pistas
-separadas) es opcional. Importar un paquete sin audio crea la obra con su `source_url` y la app baja el audio con el
-paso `fetch`. Formato en docs/formats.md ("Paquete de obra").
+It carries all of `Transcripcion/` except what is regenerated or transient (analysis cache, backups, part renders,
+temporaries of interrupted writes and locks): metadata, mixer and view state (`view.json`), markers and loops,
+annotations, notes, lyrics, chords and structure (score, tempo, reports). The audio (the original in `Video/`,
+`audio.wav` and the separated tracks) is optional. Importing a package without audio creates the work with its
+`source_url` and the app downloads the audio with the `fetch` step. Format in docs/formats.md ("Paquete de obra").
 """
 from __future__ import annotations
 
@@ -18,22 +18,22 @@ from datetime import datetime
 from pathlib import Path, PurePosixPath
 
 from zapada.errors import CodedError
+from zapada.files import atomic_destination, is_lock_file, is_partial_file
 from zapada.project import read_version
 from zapada.runtime import locations
-from zapada.works.library import TRANSCRIPTION_DIR_NAME, sanitize_work_name
-from zapada.works.work import WORK_FILE_NAME, WorkPaths
+from zapada.works.library import sanitize_work_name
+from zapada.works.work import TRANSCRIPTION_DIR_NAME, VIDEO_DIR_NAME, WORK_FILE_NAME, WorkPaths, require_work_document
 
 PACKAGE_EXTENSION = ".zapada"
 MANIFEST_NAME = "package.json"
 FORMAT_VERSION = 1
-VIDEO_DIR_NAME = "Video"
 EXCLUDED_DIRECTORIES = ("analysis", "backups", "midi/renders")
 EXCLUDED_SUFFIXES = (".tmp",)
 STORED_SUFFIXES = (".flac", ".mkv", ".mp4", ".webm", ".m4a", ".mp3", ".ogg", ".opus", ".jpg", ".png")
 
 
 class PackageError(CodedError):
-    """El paquete no se pudo armar o leer."""
+    """The package could not be built or read."""
 
 
 @dataclass(frozen=True)
@@ -58,12 +58,12 @@ class ImportedPackage:
 
     @property
     def needs_audio_download(self) -> bool:
-        """La obra quedó sin audio y sabe de dónde bajarlo."""
+        """The work has no audio and knows where to download it from."""
         return not self.manifest.includes_audio and bool(self.manifest.source_url)
 
 
 def is_audio_file(relative: PurePosixPath) -> bool:
-    """Lo que pesa y se puede volver a sacar de la fuente: el original, el audio.wav y las pistas separadas."""
+    """What is heavy and can be obtained again from the source: the original, audio.wav and the separated tracks."""
     parts = relative.parts
     if parts[0] == VIDEO_DIR_NAME:
         return True
@@ -73,14 +73,15 @@ def is_audio_file(relative: PurePosixPath) -> bool:
 
 
 def is_excluded(relative: PurePosixPath) -> bool:
+    """What the package never carries: regenerated folders, temporaries and locks."""
     text = relative.as_posix()
-    if relative.suffix in EXCLUDED_SUFFIXES:
+    if relative.suffix in EXCLUDED_SUFFIXES or is_partial_file(relative.name) or is_lock_file(relative.name):
         return True
     return any(text.startswith(f"{TRANSCRIPTION_DIR_NAME}/{directory}/") for directory in EXCLUDED_DIRECTORIES)
 
 
 def packaged_files(work_root: Path, include_audio: bool) -> list[Path]:
-    """Archivos de la obra que van al paquete, ordenados."""
+    """The work's files that go into the package, sorted."""
     selected = []
     for path in sorted(Path(work_root).rglob("*")):
         if not path.is_file() or path.is_symlink():
@@ -93,31 +94,22 @@ def packaged_files(work_root: Path, include_audio: bool) -> list[Path]:
     return selected
 
 
-def read_work_document(paths: WorkPaths) -> dict:
-    try:
-        return json.loads(paths.work_file.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
-        raise PackageError("package-work-unreadable", str(error), path=str(paths.work_file)) from error
-
-
 def portable_work_document(document: dict) -> dict:
-    """obra.json sin lo que solo vale en esta máquina: la ruta absoluta del proxy de edición."""
+    """obra.json without what is only valid on this machine: the absolute path of the editing proxy."""
     return {**document, "proxy": ""}
 
 
 def export_package(work_root: Path, destination: Path, include_audio: bool = True) -> PackageManifest:
-    """Escribe el paquete en `destination` (atómico) y devuelve su manifiesto."""
+    """Writes the package to `destination` (atomically) and returns its manifest."""
     paths = WorkPaths(Path(work_root))
-    document = read_work_document(paths)
+    document = require_work_document(paths)
     files = packaged_files(paths.root, include_audio)
     manifest = PackageManifest(
         title=str(document.get("title") or paths.root.name), source_url=str(document.get("source_url") or ""),
         includes_audio=include_audio, created=datetime.now().astimezone().isoformat(timespec="seconds"),
         app_version=read_version(), file_count=len(files))
-    temporary = destination.with_name(destination.name + ".tmp")
     try:
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        with zipfile.ZipFile(temporary, "w") as archive:
+        with atomic_destination(destination) as temporary, zipfile.ZipFile(temporary, "w") as archive:
             archive.writestr(MANIFEST_NAME, json.dumps(manifest.to_payload(), ensure_ascii=False, indent=2),
                              compress_type=zipfile.ZIP_DEFLATED)
             for path in files:
@@ -128,28 +120,34 @@ def export_package(work_root: Path, destination: Path, include_audio: bool = Tru
                     continue
                 kind = zipfile.ZIP_STORED if path.suffix.lower() in STORED_SUFFIXES else zipfile.ZIP_DEFLATED
                 archive.write(path, relative, compress_type=kind)
-        os.replace(temporary, destination)
     except OSError as error:
-        temporary.unlink(missing_ok=True)
         raise PackageError("export-unwritable", str(error), path=str(destination)) from error
     return manifest
 
 
 def read_manifest(archive: zipfile.ZipFile, source: Path) -> PackageManifest:
+    """The manifest of a package, which may come from anywhere: any shape other than the contract's is
+    `package-unreadable`, never a raw exception."""
     try:
         payload = json.loads(archive.read(MANIFEST_NAME).decode("utf-8"))
-    except (KeyError, json.JSONDecodeError, UnicodeDecodeError) as error:
+    except (KeyError, ValueError) as error:
         raise PackageError("package-unreadable", str(error), path=str(source)) from error
+    if not isinstance(payload, dict):
+        raise PackageError("package-unreadable", f"{MANIFEST_NAME} is not an object", path=str(source))
     if payload.get("version") != FORMAT_VERSION:
         raise PackageError("package-version-unsupported", version=str(payload.get("version")))
+    try:
+        file_count = int(payload.get("files") or 0)
+    except (TypeError, ValueError) as error:
+        raise PackageError("package-unreadable", str(error), path=str(source)) from error
     return PackageManifest(
         title=str(payload.get("title") or source.stem), source_url=str(payload.get("source_url") or ""),
         includes_audio=bool(payload.get("includes_audio")), created=str(payload.get("created") or ""),
-        app_version=str(payload.get("app_version") or ""), file_count=int(payload.get("files") or 0))
+        app_version=str(payload.get("app_version") or ""), file_count=file_count)
 
 
 def safe_member_path(name: str, source: Path) -> PurePosixPath:
-    """La ruta de un miembro del zip, sin salirse de la carpeta de destino ni tocar nada fuera de `Video/` y
+    """The path of a zip member, never leaving the destination folder nor touching anything outside `Video/` and
     `Transcripcion/`."""
     relative = PurePosixPath(name)
     if relative.is_absolute() or ".." in relative.parts or "\\" in name or relative.parts[0] not in (
@@ -159,7 +157,7 @@ def safe_member_path(name: str, source: Path) -> PurePosixPath:
 
 
 def free_work_directory(title: str, projects_root: Path) -> Path:
-    """Carpeta de proyecto libre para el título: el nombre, o el nombre con un número si ya hay una obra así."""
+    """A free project folder for the title: the name, or the name with a number if a work already has it."""
     base = sanitize_work_name(title)
     candidate = projects_root / base
     number = 2
@@ -170,7 +168,7 @@ def free_work_directory(title: str, projects_root: Path) -> Path:
 
 
 def import_package(source: Path, projects_root: Path | None = None) -> ImportedPackage:
-    """Crea la obra del paquete como proyecto nuevo (nunca pisa una obra existente) y devuelve su carpeta."""
+    """Creates the package's work as a new project (never over an existing work) and returns it."""
     source = Path(source)
     projects_root = projects_root or locations.projects_dir()
     try:
@@ -182,7 +180,7 @@ def import_package(source: Path, projects_root: Path | None = None) -> ImportedP
         members = [(info, safe_member_path(info.filename, source)) for info in archive.infolist()
                    if not info.is_dir() and info.filename != MANIFEST_NAME]
         if not any(relative.as_posix() == f"{TRANSCRIPTION_DIR_NAME}/{WORK_FILE_NAME}" for _, relative in members):
-            raise PackageError("package-unreadable", "falta obra.json", path=str(source))
+            raise PackageError("package-unreadable", "obra.json is missing", path=str(source))
         root = free_work_directory(manifest.title, projects_root)
         staging = projects_root / f".{root.name}.importing"
         try:

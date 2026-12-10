@@ -6,13 +6,13 @@ paquete `.zapada` y el CLI.
 from __future__ import annotations
 
 import json
-import os
 import time
 from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
 
 from zapada.errors import CodedError
+from zapada.files import write_json_atomically
 
 FORMAT_VERSION = 1
 
@@ -87,18 +87,14 @@ def read_annotations_file(path: Path) -> list[Annotation]:
         return []
     try:
         return parse_annotations_document(json.loads(path.read_text(encoding="utf-8")))
-    except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+    except (OSError, KeyError, TypeError, ValueError, AttributeError) as error:
         raise AnnotationsError("annotations-unreadable", str(error), path=str(path)) from error
 
 
 def write_annotations_file(path: Path, annotations: list[Annotation]) -> None:
     """Escritura atómica: archivo temporal en la misma carpeta y rename."""
-    temporary = path.with_name(path.name + ".tmp")
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temporary.write_text(json.dumps(build_annotations_document(annotations), ensure_ascii=False, indent=2),
-                             encoding="utf-8")
-        os.replace(temporary, path)
+        write_json_atomically(path, build_annotations_document(annotations))
     except OSError as error:
         raise AnnotationsError("annotations-unsaveable", str(error), path=str(path)) from error
 

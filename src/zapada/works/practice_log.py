@@ -4,13 +4,13 @@ guarda en la máquina."""
 from __future__ import annotations
 
 import json
-import os
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
 
 from zapada.audio.click import DEFAULT_CLICK_VOLUME_PERCENT, MAX_COUNT_IN_BARS, ClickSettings
 from zapada.errors import CodedError
+from zapada.files import write_json_atomically
 
 FORMAT_VERSION = 1
 WEEK_DAYS = 7
@@ -162,11 +162,7 @@ def read_practice_file(path: Path) -> PracticeData:
 
 def write_practice_file(path: Path, data: PracticeData) -> None:
     """Escritura atómica: archivo temporal en la misma carpeta y rename."""
-    temporary = path.with_name(path.name + ".tmp")
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temporary.write_text(json.dumps(build_practice_document(data), ensure_ascii=False, indent=2),
-                             encoding="utf-8")
-        os.replace(temporary, path)
+        write_json_atomically(path, build_practice_document(data))
     except OSError as error:
         raise PracticeLogError("practice-unsaveable", str(error), path=str(path)) from error

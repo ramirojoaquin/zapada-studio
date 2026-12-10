@@ -6,7 +6,6 @@ También es la fuente de las partes con notas, el tempo y los marcadores que usa
 from __future__ import annotations
 
 import json
-import os
 import statistics
 from dataclasses import dataclass
 from itertools import pairwise
@@ -15,6 +14,7 @@ from pathlib import Path
 import mido
 
 from zapada.errors import CodedError
+from zapada.files import atomic_destination
 from zapada.transcription.notes_io import (
     DEFAULT_BEATS_PER_MINUTE,
     PERCUSSION_CHANNEL,
@@ -63,7 +63,7 @@ def collect_part_notes(work_root: Path) -> list[PartNotes]:
             continue
         try:
             notes, pedal = read_notes_file(notes_path)
-        except (OSError, ValueError, KeyError, TypeError) as error:
+        except CodedError as error:
             raise ExportError("export-notes-unreadable", str(error), path=str(notes_path)) from error
         if notes:
             collected.append(PartNotes(part, part.name or part.track, notes, pedal))
@@ -121,11 +121,9 @@ def build_work_midi(work_root: Path) -> mido.MidiFile:
 def export_work_midi(work_root: Path, destination: Path) -> int:
     """Escribe el MIDI de todas las partes en `destination` (atómico) y devuelve cuántas pistas de partes lleva."""
     midi = build_work_midi(work_root)
-    temporary = destination.with_name(destination.name + ".tmp")
     try:
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        midi.save(str(temporary))
-        os.replace(temporary, destination)
+        with atomic_destination(destination) as temporary:
+            midi.save(str(temporary))
     except OSError as error:
         raise ExportError("export-unwritable", str(error), path=str(destination)) from error
     return len(midi.tracks) - 1

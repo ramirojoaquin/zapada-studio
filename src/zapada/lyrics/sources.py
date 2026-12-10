@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from zapada.errors import CodedError
+from zapada.files import write_json_atomically
 
 SOURCE_WHISPER = "whisper"
 SOURCE_LRCLIB = "lrclib"
@@ -104,16 +105,16 @@ def read_lrc_file(path: Path) -> ProvidedLyrics:
 
 
 def write_provided(path: Path, provided: ProvidedLyrics) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(provided.to_payload(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    write_json_atomically(path, provided.to_payload())
 
 
 def read_provided(path: Path) -> ProvidedLyrics:
-    """La letra elegida que dejó la app para el motor; `lyrics-provided-missing` si no está o no se entiende."""
+    """The chosen lyrics the app left for the engine; `lyrics-provided-missing` if missing, of another version or not
+    understood."""
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
+        if payload["version"] != PROVIDED_FORMAT_VERSION:
+            raise ValueError(f"unsupported version {payload['version']!r}")
         lines = tuple(ProvidedLine(str(line["text"]), None if line.get("start") is None else float(line["start"]))
                       for line in payload["lines"])
         source = str(payload["source"])

@@ -30,9 +30,10 @@ from zapada.structure.document import (
 from zapada.structure.features import compute_bar_features, read_audio
 from zapada.structure.labeling import SectionBars, group_sections, label_sections, music_distances, normalize_words
 from zapada.structure.segmentation import find_boundaries
+from zapada.works.stages import STRUCTURE_STAGE
 from zapada.works.work import WorkPaths
 
-GROUP = "structure"
+GROUP = STRUCTURE_STAGE
 PLAN = (PlannedStep("read-audio", 1, GROUP), PlannedStep("features", 6, GROUP), PlannedStep("boundaries", 1, GROUP),
         PlannedStep("labels", 1, GROUP))
 MIN_MEASURES = 4

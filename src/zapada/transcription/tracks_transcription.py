@@ -38,8 +38,8 @@ from zapada.transcription.track_notes import (
 )
 from zapada.transcription.track_transcription import build_plan, find_instrument, transcribe_track
 from zapada.works.parts import MIX_PART, Part, available_parts
-from zapada.works.pipeline import PIANO_STEM_SOURCE, TRACKS_TRANSCRIPTION_STAGE
-from zapada.works.work import WorkPaths
+from zapada.works.stages import PIANO_STEM_TRANSCRIPTION_STAGE, TRACKS_TRANSCRIPTION_STAGE
+from zapada.works.work import PIANO_STEM_SOURCE, WorkPaths
 
 logger = logging.getLogger(__name__)
 
@@ -172,7 +172,7 @@ def run_piano(work_root: Path, reporter: ProgressReporter) -> None:
     """Las notas del piano separado con el mismo runner de transcribe-piano-stem, reenviando sus eventos."""
     current_step, has_failed = PIANO_STEPS[0][0], False
     last_lines: deque[str] = deque(maxlen=ENGINE_DETAIL_LINES)
-    with subprocess.Popen(engines.cli_command("transcribe-piano-stem", str(work_root)), stdout=subprocess.PIPE,
+    with subprocess.Popen(engines.cli_command(PIANO_STEM_TRANSCRIPTION_STAGE, str(work_root)), stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT, text=True, env=os.environ.copy()) as engine:
         for line in engine.stdout:
             event = parse_line(line)

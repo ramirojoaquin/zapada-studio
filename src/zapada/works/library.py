@@ -1,7 +1,6 @@
-"""Biblioteca de obras: encuentra proyectos y obras rápidas, crea carpetas y convierte obras rápidas en proyectos."""
+"""Library of works: finds projects and quick works, creates their folders and turns quick works into projects."""
 from __future__ import annotations
 
-import json
 import logging
 import re
 import shutil
@@ -15,23 +14,32 @@ from urllib.parse import urlparse
 from zapada.errors import CodedError
 from zapada.runtime import locations
 from zapada.works.media import MediaKind, work_kind
-from zapada.works.work import WORK_FILE_NAME, WorkPaths, legacy_mix_proxies, mix_proxies
+from zapada.works.work import (
+    NOTE_SOURCES,
+    TRANSCRIPTION_DIR_NAME,
+    VIDEO_DIR_NAME,
+    WORK_FILE_NAME,
+    WorkPaths,
+    legacy_mix_proxies,
+    mix_proxies,
+    read_work_document,
+    update_work_document,
+)
 
 logger = logging.getLogger(__name__)
 
-TRANSCRIPTION_DIR_NAME = "Transcripcion"
-NOTE_SOURCES = ("piano-stem", "audio", "notation", "omr", "midi")
-OWNED_FOLDER_NAMES = ("Video", TRANSCRIPTION_DIR_NAME, "Partitura")
+OWNED_FOLDER_NAMES = (VIDEO_DIR_NAME, TRANSCRIPTION_DIR_NAME)
 THUMBNAIL_FILE_NAME = "thumb.jpg"
 THUMBNAIL_WIDTH = 480
-# Misma proporción que el recuadro de la tarjeta (278 x 158 px, ver library_view.THUMB_HEIGHT).
-THUMBNAIL_HEIGHT = round(THUMBNAIL_WIDTH * 158 / 278)
+# Width over height of the thumbnail, the same as the picture box of a library card (278 x 158 px).
+THUMBNAIL_ASPECT_RATIO = 278 / 158
+THUMBNAIL_HEIGHT = round(THUMBNAIL_WIDTH / THUMBNAIL_ASPECT_RATIO)
 THUMBNAIL_POSITION = 0.2
 INVALID_NAME_CHARACTERS = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
 
 
 class LibraryError(CodedError):
-    """Falla de la biblioteca con su código (la app arma el mensaje; ver docs/formats.md)."""
+    """A library failure with its code (the app builds the message; see docs/formats.md)."""
 
 
 @dataclass(frozen=True)
@@ -54,28 +62,29 @@ class WorkEntry:
 
     @property
     def has_web_source(self) -> bool:
-        """Vino de un enlace web (no de un archivo local): es el único caso con un enlace que copiar."""
+        """It came from a web link (not a local file): the only case with a link to copy."""
         return urlparse(self.source_url).scheme in ("http", "https")
 
 
 def list_available_sources(paths: WorkPaths) -> tuple[str, ...]:
-    """Fuentes de notas con archivo .notes.json, en el orden canónico."""
+    """Notes sources that have a .notes.json file, in the canonical order."""
     return tuple(source for source in NOTE_SOURCES if paths.notes_file(source).is_file())
 
 
 def read_work_entry(root: Path, is_quick: bool) -> WorkEntry | None:
-    """Lee una obra; devuelve None (y lo registra) si su obra.json está roto."""
+    """Reads one work for the library; None (and a log line) if its obra.json is broken, so one bad work never empties
+    the whole library."""
     paths = WorkPaths(root)
     try:
-        document = json.loads(paths.work_file.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
-        logger.warning("Se omite la obra %s: no se pudo leer obra.json (%s)", root, error)
+        document = read_work_document(paths)
+    except CodedError as error:
+        logger.warning("Skipping the work %s: %s", root, error)
         return None
     return WorkEntry(
         root=root,
         title=str(document.get("title") or root.name),
         is_quick=is_quick,
-        duration=float(document.get("duration") or 0.0),
+        duration=read_duration(document, root),
         created=str(document.get("created") or ""),
         sources=list_available_sources(paths),
         video=work_video(root, document),
@@ -86,36 +95,42 @@ def read_work_entry(root: Path, is_quick: bool) -> WorkEntry | None:
     )
 
 
+def read_duration(document: dict, root: Path) -> float:
+    """The `duration` of obra.json in seconds; 0 (and a log line) if it is not a number."""
+    try:
+        return float(document.get("duration") or 0.0)
+    except (TypeError, ValueError):
+        logger.warning("Invalid duration in the work %s: %r", root, document.get("duration"))
+        return 0.0
+
+
 def rename_work(root: Path, title: str, artist: str | None = None) -> None:
-    """Cambia el título (y, si se da, el artista) de la obra en obra.json (escritura atómica); un título vacío es un
-    error."""
+    """Changes the title (and, if given, the artist) of the work in obra.json; an empty title is an error."""
     title = title.strip()
     if not title:
         raise LibraryError("title-empty")
-    work_file = WorkPaths(root).work_file
-    try:
-        document = json.loads(work_file.read_text(encoding="utf-8"))
+    paths = WorkPaths(root)
+
+    def apply(document: dict) -> None:
         document["title"] = title
         if artist is not None:
             document["artist"] = artist.strip()
-        temporary = work_file.with_name(f".{work_file.name}.part")
-        temporary.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        temporary.replace(work_file)
-    except (OSError, json.JSONDecodeError) as error:
-        raise LibraryError("title-save-failed", str(error), path=str(work_file)) from error
 
-
-PREFERRED_SOURCES = ("piano-stem", "audio", "notation", "omr", "midi")
+    try:
+        update_work_document(paths, apply)
+    except (OSError, CodedError) as error:
+        raise LibraryError("title-save-failed", str(error), path=str(paths.work_file)) from error
 
 
 def pick_default_source(sources: tuple[str, ...], preferred: str = "auto") -> str | None:
+    """The source a work opens with: the preferred one if the work has it, otherwise the first in canonical order."""
     if preferred in sources:
         return preferred
-    return next((source for source in PREFERRED_SOURCES if source in sources), None)
+    return next((source for source in NOTE_SOURCES if source in sources), None)
 
 
 def list_midi_sources(paths: WorkPaths) -> tuple[str, ...]:
-    """Fuentes de notas que además tienen su .mid exportable, en el orden canónico."""
+    """Notes sources that also have their exportable .mid, in the canonical order."""
     return tuple(source for source in list_available_sources(paths) if paths.midi_file(source).is_file())
 
 
@@ -223,11 +238,11 @@ def convert_quick_to_project(
 
 
 def proxy_of(root: Path) -> Path | None:
-    """Proxy de la obra si obra.json lo declara dentro de la carpeta de proxies; cualquier otra ruta no es de la obra."""
+    """The work's proxy if obra.json declares one inside the proxies folder; any other path is not the work's."""
     try:
-        document = json.loads(WorkPaths(root).work_file.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
-        logger.warning("No se pudo leer el proxy de %s: %s", root, error)
+        document = read_work_document(WorkPaths(root))
+    except CodedError as error:
+        logger.warning("Could not read the proxy of %s: %s", root, error)
         return None
     declared = document.get("proxy")
     if not declared:
@@ -237,19 +252,19 @@ def proxy_of(root: Path) -> Path | None:
 
 
 def work_id_of(root: Path) -> str:
-    """El id de la obra (obra.json) o, sin id, el nombre de su carpeta: con la ruta de la obra, nombra sus proxies de
-    Optimizar (zapada.works.work.mix_proxy_owner)."""
+    """The work's id (obra.json) or, without one, the name of its folder: with the work's path, it names its Optimize
+    proxies (zapada.works.work.mix_proxy_owner)."""
     try:
-        document = json.loads(WorkPaths(root).work_file.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
-        logger.warning("No se pudo leer el id de %s: %s", root, error)
+        document = read_work_document(WorkPaths(root))
+    except CodedError as error:
+        logger.warning("Could not read the id of %s: %s", root, error)
         return Path(root).name
     return str(document.get("id") or Path(root).name)
 
 
 def owned_paths(root: Path) -> list[Path]:
-    """Lo que la obra posee en disco: su carpeta entera si solo tiene lo que crea Zapada Studio; si la carpeta guarda
-    algo más (un proyecto con archivos propios), solo sus subcarpetas Video, Transcripcion y Partitura."""
+    """What the work owns on disk: its whole folder if it only holds what Zapada Studio creates; if the folder keeps
+    anything else (a project with the user's own files), only its Video and Transcripcion subfolders."""
     root = root.resolve()
     content = {child.name for child in root.iterdir()}
     if content <= set(OWNED_FOLDER_NAMES):

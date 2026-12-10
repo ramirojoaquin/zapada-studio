@@ -64,10 +64,6 @@ class ChordState:
     bass: int | None
 
 
-def no_chord_index() -> int:
-    return len(CHORD_TYPES) * 12
-
-
 @cache
 def chord_states() -> tuple[ChordState, ...]:
     """Los 216 acordes en el orden del diccionario (tipo, luego raíz desde A) y un estado vacío al final."""

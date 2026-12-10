@@ -34,6 +34,8 @@ def move_boundary(document: StructureDocument, index: int, seconds: float) -> St
 
 
 def section_at(document: StructureDocument, seconds: float) -> int | None:
+    """Index of the section that contains `seconds`, or None between sections. Public API of the structure model,
+    kept next to the edits that move section bounds (its tests check those bounds)."""
     for index, section in enumerate(document.sections):
         if section.start <= seconds < section.end:
             return index

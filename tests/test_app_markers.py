@@ -67,3 +67,12 @@ def test_navegacion_entre_marcadores(qtbot, tmp_path):
     assert documento.previous_marker_time(10.0) == 5.0
     assert documento.next_marker_time(10.0) == 20.0
     assert documento.next_marker_time(20.0) is None
+
+
+@pytest.mark.parametrize("content", ["[]", "3", json.dumps({"version": 1, "markers": [3]})])
+def test_a_markers_file_of_the_wrong_shape_is_markers_unreadable(tmp_path, content):
+    path = tmp_path / "markers.json"
+    path.write_text(content)
+    with pytest.raises(MarkersError) as caught:
+        read_markers_file(path)
+    assert caught.value.info.code == "markers-unreadable"

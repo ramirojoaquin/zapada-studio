@@ -9,13 +9,13 @@ Formato del archivo en docs/formats.md ("score/<fuente>.sync.json").
 from __future__ import annotations
 
 import json
-import os
 from bisect import bisect_right
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 from zapada.errors import CodedError
+from zapada.files import write_json_atomically
 from zapada.score.score_timing import QuarterClock, TempoGrid
 
 SYNC_VERSION = 1
@@ -52,7 +52,7 @@ def read_sync_file(path: Path) -> SyncFile:
         anchors = tuple(SyncAnchor(int(entry["measure"]), float(entry["seconds"]), str(entry["origin"]))
                         for entry in document["anchors"])
         return SyncFile(int(document["measure_count"]), anchors)
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         raise ScoreSyncError("score-sync-unreadable", str(error), path=str(path)) from error
 
 
@@ -61,12 +61,8 @@ def write_sync_file(path: Path, measure_count: int, anchors: Iterable[SyncAnchor
     document = {"version": SYNC_VERSION, "measure_count": measure_count,
                 "anchors": [{"measure": anchor.measure, "seconds": round(anchor.seconds, 4), "origin": anchor.origin}
                             for anchor in anchors]}
-    path = Path(path)
-    temporary = path.with_name(path.name + ".tmp")
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temporary.write_text(json.dumps(document, ensure_ascii=False, indent=1), encoding="utf-8")
-        os.replace(temporary, path)
+        write_json_atomically(Path(path), document, indent=1)
     except OSError as error:
         raise ScoreSyncError("score-sync-unsaveable", str(error), path=str(path)) from error
 

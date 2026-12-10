@@ -47,3 +47,15 @@ def test_partial_hand_info_is_kept_for_the_marked_notes():
     notes = [make_note(0.0, 50, "R"), make_note(0.5, 70)]
     hands = split_hands(notes)
     assert hands[0] == "R"
+
+
+def test_crossed_known_hands_in_the_middle_of_the_piece_are_kept():
+    notes = [
+        {"start": 0.0, "pitch": 48}, {"start": 0.0, "pitch": 72},
+        {"start": 1.0, "pitch": 50, "hand": "R"}, {"start": 1.0, "pitch": 74, "hand": "L"},
+        {"start": 1.0, "pitch": 62},
+        {"start": 2.0, "pitch": 47},
+    ]
+    hands = split_hands(notes)
+    assert hands[2] == "R" and hands[3] == "L"
+    assert hands[0] == "L" and hands[1] == "R" and hands[5] == "L"

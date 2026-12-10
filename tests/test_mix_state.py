@@ -2,6 +2,7 @@
 import json
 
 import pytest
+from work_factory import create_work
 
 from zapada.audio.mix_state import (
     DEFAULT_GUIDE_PERCENT,
@@ -285,3 +286,34 @@ def test_a_fractional_volume_round_trips_and_integers_from_older_files_still_loa
     for invalid in (100.5, -0.1, True, "50"):
         with pytest.raises(CodedError):
             read_mix_state({"mix": {"version": 1, "tracks": {"voz": {"volume": invalid}}}})
+
+
+@pytest.mark.parametrize("mix", [
+    [1, 2], 3, {"version": 1, "tracks": []}, {"version": 1, "tracks": {"bass": 5}},
+    {"version": 1, "your_part": []}, {"version": 1, "your_part": {"track": 3}}, {"version": 1, "expanded": "vocals"}])
+def test_a_mix_block_of_the_wrong_shape_is_mix_state_invalid(mix):
+    with pytest.raises(CodedError) as caught:
+        read_mix_state({"mix": mix})
+    assert caught.value.info.code == "mix-state-invalid"
+
+
+def save_mixes(root: str, count: int) -> None:
+    paths = WorkPaths(__import__("pathlib").Path(root))
+    for index in range(count):
+        save_mix_state(paths, MixState(tracks={"bass": TrackSettings(volume_percent=index)}))
+
+
+def test_saving_the_mix_while_another_process_updates_obra_json_loses_nothing(tmp_path):
+    import multiprocessing
+
+    from zapada.works.work import read_work_document, update_work_document
+    paths = create_work(tmp_path)
+    worker = multiprocessing.get_context("spawn").Process(target=save_mixes, args=(str(tmp_path), 40))
+    worker.start()
+    for index in range(40):
+        update_work_document(paths, lambda document, key=f"step-{index}": document.update({key: True}))
+    worker.join(60)
+    assert worker.exitcode == 0
+    document = read_work_document(paths)
+    assert all(document[f"step-{index}"] for index in range(40))
+    assert load_mix_state(paths).settings("bass").volume_percent == 39

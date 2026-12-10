@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from zapada.errors import CodedError
+from zapada.errors import run_cli
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.runtime import engines
 from zapada.works.fetch import GROUP_READ_SCORE, render_midi_audio, run_engine_command
@@ -29,12 +29,12 @@ def main(arguments: list[str] | None = None) -> int:
     parser.add_argument("work", type=Path, help="Carpeta de la obra")
     parser.add_argument("bpm", type=float, help="Negras por minuto")
     parsed = parser.parse_args(arguments)
-    try:
+
+    def run() -> int:
         set_score_tempo(parsed.work, parsed.bpm)
-    except CodedError as error:
-        print(f"Error: {error}", file=sys.stderr)
-        return 1
-    return 0
+        return 0
+
+    return run_cli(run)
 
 
 if __name__ == "__main__":

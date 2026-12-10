@@ -1,43 +1,63 @@
-"""Rutas y lectura de una carpeta de obra. Contrato en docs/formats.md."""
+"""Paths of a work folder and the single owner of its obra.json. Contract in docs/formats.md.
+
+Every reader of obra.json goes through `read_work_document`, which validates its shape, and every writer through
+`update_work_document`, which holds the file's inter-process lock for the whole read-modify-write: the app (mixer,
+title, lyrics language) and the background steps (fetch, detect-mode) update the same file at the same time.
+"""
 from __future__ import annotations
 
 import hashlib
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 from zapada.errors import CodedError
+from zapada.files import file_lock, write_json_atomically
 from zapada.runtime import locations
 
 WORK_FILE_NAME = "obra.json"
-# Caracteres hexadecimales del hash de la ruta de la obra en el nombre de sus proxies de Optimizar.
+VIDEO_DIR_NAME = "Video"
+TRANSCRIPTION_DIR_NAME = "Transcripcion"
+BACKUP_DIR_NAME = "backups"
+AUDIO_FILE_NAME = "audio.wav"
+# Notes sources of a work (`midi/<source>.notes.json`) in the order a viewer picks one: the separated piano (Transkun
+# over the piano stem) wins over the mix, and an imported score over a MIDI file.
+PIANO_STEM_SOURCE = "piano-stem"
+SCORE_NOTE_SOURCES = ("notation", "omr")
+NOTE_SOURCES = (PIANO_STEM_SOURCE, "audio", *SCORE_NOTE_SOURCES, "midi")
+# The sources the `score` step engraves, in the order it picks one: an imported score already brings its engraving.
+NOTE_SOURCE_ORDER = tuple(source for source in NOTE_SOURCES if source not in SCORE_NOTE_SOURCES)
+# Error code of an obra.json that exists but is not a readable JSON object.
+WORK_FILE_UNREADABLE = "package-work-unreadable"
+# Hexadecimal characters of the work path hash in the name of its Optimize proxies.
 WORK_PATH_HASH_LENGTH = 10
-# La clave de configuración de zapada.audio.mix_proxy.proxy_key: 12 caracteres hexadecimales.
+# The key of zapada.audio.mix_proxy.proxy_key: 12 hexadecimal characters.
 MIX_PROXY_KEY_PATTERN = "[0-9a-f]{12}"
 
 
 def mix_proxy_owner(root: Path, work_id: str) -> str:
-    """Prefijo de los proxies de Optimizar de una obra: su id y un hash estable de la ruta absoluta de su carpeta. Dos
-    obras con el mismo id (el mismo nombre de archivo importado en carpetas distintas) no comparten proxies."""
+    """Prefix of a work's Optimize proxies: its id and a stable hash of the absolute path of its folder. Two works with
+    the same id (the same imported file name in different folders) never share proxies."""
     digest = hashlib.sha1(str(Path(root).resolve()).encode("utf-8")).hexdigest()[:WORK_PATH_HASH_LENGTH]
     return f"{work_id}-{digest}"
 
 
 def mix_proxy_path(root: Path, work_id: str, key: str) -> Path:
-    """Proxy de Optimizar de una obra para una configuración del mezclador (clave de zapada.audio.mix_proxy.proxy_key)."""
+    """Optimize proxy of a work for one mixer configuration (key from zapada.audio.mix_proxy.proxy_key)."""
     return locations.proxies_dir() / f"{mix_proxy_owner(root, work_id)}-mix-{key}.flac"
 
 
 def mix_proxies(root: Path, work_id: str) -> list[Path]:
-    """Los proxies de Optimizar de una obra, de cualquier configuración."""
+    """The Optimize proxies of a work, of any configuration."""
     pattern = re.compile(rf"{re.escape(mix_proxy_owner(root, work_id))}-mix-{MIX_PROXY_KEY_PATTERN}\.flac")
     return _proxies_matching(pattern)
 
 
 def legacy_mix_proxies(work_id: str) -> list[Path]:
-    """Proxies de Optimizar con el nombre anterior, solo con el id (`<id>-mix-<clave>.flac`). La app ya no los lee: son
-    archivos muertos de cualquier obra con ese id, que se borran junto con los proxies nuevos."""
+    """Optimize proxies named only after the id (`<id>-mix-<key>.flac`). The app no longer reads them: they are dead
+    files of any work with that id, deleted together with the current proxies."""
     return _proxies_matching(re.compile(rf"{re.escape(work_id)}-mix-{MIX_PROXY_KEY_PATTERN}\.flac"))
 
 
@@ -54,11 +74,11 @@ class WorkPaths:
 
     @property
     def video_dir(self) -> Path:
-        return self.root / "Video"
+        return self.root / VIDEO_DIR_NAME
 
     @property
     def transcription_dir(self) -> Path:
-        return self.root / "Transcripcion"
+        return self.root / TRANSCRIPTION_DIR_NAME
 
     @property
     def work_file(self) -> Path:
@@ -66,12 +86,12 @@ class WorkPaths:
 
     @property
     def pending_mode_file(self) -> Path:
-        """El modo detectado mientras obra.json todavía no existe (la detección corre con el audio listo y el fetch sigue
-        con el video): el fetch lo pasa a obra.json al escribirlo (docs/formats.md, "Modo de la obra")."""
+        """The mode detected while obra.json does not exist yet (detection runs once the audio is ready while fetch
+        goes on with the video): fetch moves it into obra.json when it writes it (docs/formats.md, "Modo de la obra")."""
         return self.transcription_dir / "mode.pending.json"
 
     def find_original(self) -> Path | None:
-        """El archivo original de la obra (Video/original.<ext>: mkv de un video, la extensión del audio o .mid)."""
+        """The original file of the work (Video/original.<ext>: mkv for a video, the audio's extension or .mid)."""
         return next((path for path in sorted(self.video_dir.glob("original.*")) if path.is_file()), None)
 
     @property
@@ -80,12 +100,12 @@ class WorkPaths:
 
     @property
     def practice_file(self) -> Path:
-        """Historial de práctica y ajustes del clic de la obra (docs/formats.md, "practice.json")."""
+        """Practice history and click settings of the work (docs/formats.md, "practice.json")."""
         return self.transcription_dir / "practice.json"
 
     @property
     def takes_file(self) -> Path:
-        """Manifiesto de las tomas grabadas sobre la obra (docs/formats.md, "takes.json")."""
+        """Manifest of the takes recorded over the work (docs/formats.md, "Tomas grabadas")."""
         return self.transcription_dir / "takes.json"
 
     @property
@@ -94,35 +114,66 @@ class WorkPaths:
 
     @property
     def annotations_file(self) -> Path:
-        """Anotaciones de texto ancladas a un instante o un tramo (docs/formats.md, "annotations.json")."""
+        """Text annotations anchored to an instant or a range (docs/formats.md, "Anotaciones")."""
         return self.transcription_dir / "annotations.json"
 
     @property
+    def backups_dir(self) -> Path:
+        """Copies of what a redo replaced, one folder per redo (docs/formats.md, "Transcripcion/backups/")."""
+        return self.transcription_dir / BACKUP_DIR_NAME
+
+    @property
     def audio_file(self) -> Path:
-        return self.transcription_dir / "audio.wav"
+        return self.transcription_dir / AUDIO_FILE_NAME
 
     @property
     def clean_audio_file(self) -> Path:
-        """Audio limpio (zumbido, ruido y clics) que escribe `clean-audio`, aparte del original (docs/formats.md)."""
+        """Cleaned audio (hum, noise and clicks) written by `clean-audio`, kept apart from the original."""
         return self.transcription_dir / "audio-clean.flac"
 
     @property
     def clean_audio_report_file(self) -> Path:
-        """Qué se limpió y las mediciones de antes y después de `clean-audio` (docs/formats.md)."""
+        """What `clean-audio` cleaned, with the measurements before and after."""
         return self.transcription_dir / "audio-clean.json"
 
     @property
     def lyrics_file(self) -> Path:
-        """Letra de la voz principal: versos, palabras y sílabas con tiempos (docs/formats.md)."""
+        """Lyrics of the lead vocals: lines, words and syllables with their times (docs/formats.md)."""
         return self.transcription_dir / "lyrics" / "lyrics.json"
+
+    @property
+    def provided_lyrics_file(self) -> Path:
+        """The lyrics the user chose (LRCLIB, pasted text or a file), which the lyrics engine aligns to the audio."""
+        return self.transcription_dir / "lyrics" / "provided.json"
 
     @property
     def midi_dir(self) -> Path:
         return self.transcription_dir / "midi"
 
     @property
+    def tracks_manifest_file(self) -> Path:
+        """Which separated tracks were transcribed, with what and when (docs/formats.md, "tracks.json")."""
+        return self.midi_dir / "tracks.json"
+
+    @property
     def score_dir(self) -> Path:
         return self.transcription_dir / "score"
+
+    def score_file(self, source: str, suffix: str) -> Path:
+        """A score output of a notes source: `score/<source>.<suffix>` (musicxml, pdf)."""
+        return self.score_dir / f"{source}.{suffix}"
+
+    def tempo_file(self, source: str) -> Path:
+        """Beats and bars of the score of a notes source (docs/formats.md, "score/<fuente>.tempo.json")."""
+        return self.score_dir / f"{source}.tempo.json"
+
+    def parts_file(self, source: str) -> Path:
+        """The parts of the full score of a notes source."""
+        return self.score_dir / f"{source}.parts.json"
+
+    def sync_file(self, source: str) -> Path:
+        """Anchors (bar, second) that sync the score of a notes source with the audio."""
+        return self.score_dir / f"{source}.sync.json"
 
     @property
     def analysis_dir(self) -> Path:
@@ -130,12 +181,12 @@ class WorkPaths:
 
     @property
     def chords_file(self) -> Path:
-        """Acordes leídos del audio con Chordino (docs/formats.md)."""
+        """Chords read from the audio with Chordino (docs/formats.md)."""
         return self.analysis_dir / "chords.json"
 
     @property
     def structure_file(self) -> Path:
-        """Secciones de la canción (intro, estrofa, estribillo...), con las ediciones de la persona (docs/formats.md)."""
+        """Song sections (intro, verse, chorus...) with the user's edits (docs/formats.md)."""
         return self.analysis_dir / "structure.json"
 
     @property
@@ -144,7 +195,7 @@ class WorkPaths:
 
     @property
     def stems_manifest_file(self) -> Path:
-        """Manifiesto de la separación de instrumentos: modelos, archivos, niveles y tiempos (docs/formats.md)."""
+        """Manifest of the instrument separation: models, files, levels and times (docs/formats.md)."""
         return self.stems_dir / "stems.json"
 
     def stem_file(self, stem: str) -> Path:
@@ -152,7 +203,7 @@ class WorkPaths:
 
     @property
     def curation_file(self) -> Path:
-        """Curación de "otros" (manifiesto v2, docs/formats.md); su presencia dice que separate-others terminó."""
+        """Curation of "other" (manifest v2, docs/formats.md); its presence says separate-others finished."""
         return self.stems_dir / "curation.json"
 
     def notes_file(self, source: str) -> Path:
@@ -165,14 +216,63 @@ class WorkPaths:
         return self.midi_dir / f"{source}.hands.json"
 
     def score_report_file(self, source: str) -> Path:
-        """Informe de la importación de una partitura (tempo y calidad de la lectura): docs/formats.md."""
+        """Report of a score import (tempo and reading quality): docs/formats.md."""
         return self.score_dir / f"{source}.report.json"
 
 
-def load_work(root: str | Path) -> tuple[WorkPaths, dict]:
-    """Devuelve las rutas y el contenido de obra.json; falla si la obra no existe."""
-    paths = WorkPaths(Path(root).expanduser().resolve())
+def parse_work_document(text: str, path: Path) -> dict:
+    """obra.json from its text. Raises CodedError (WORK_FILE_UNREADABLE) if it is not JSON or not an object, so a
+    broken file is reported with its path instead of failing later at whatever key access it reaches first."""
+    try:
+        document = json.loads(text)
+    except json.JSONDecodeError as error:
+        raise CodedError(WORK_FILE_UNREADABLE, str(error), path=str(path)) from error
+    if not isinstance(document, dict):
+        raise CodedError(WORK_FILE_UNREADABLE, f"not an object: {type(document).__name__}", path=str(path))
+    return document
+
+
+def read_work_document(paths: WorkPaths) -> dict:
+    """obra.json as a dictionary; empty while the work has none yet (fetch writes it last). Raises CodedError
+    (WORK_FILE_UNREADABLE) if it exists but cannot be read or is not a JSON object."""
+    try:
+        text = paths.work_file.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return {}
+    except (OSError, UnicodeDecodeError) as error:
+        raise CodedError(WORK_FILE_UNREADABLE, str(error), path=str(paths.work_file)) from error
+    return parse_work_document(text, paths.work_file)
+
+
+def require_work_document(paths: WorkPaths) -> dict:
+    """obra.json of a work that must exist: raises CodedError ("work-file-missing") without it."""
     if not paths.work_file.is_file():
         raise CodedError("work-file-missing", path=str(paths.work_file))
-    with paths.work_file.open(encoding="utf-8") as work_file:
-        return paths, json.load(work_file)
+    return read_work_document(paths)
+
+
+def update_work_document(paths: WorkPaths, change: Callable[[dict], None], is_creation_allowed: bool = False) -> dict:
+    """Reads obra.json under its lock, applies `change` and writes it back atomically, so a change another process
+    made in between is never lost. Returns the written document. Raises CodedError if the work has no obra.json
+    (unless `is_creation_allowed`: `change` then starts from an empty document) or if it is unreadable."""
+    with file_lock(paths.work_file):
+        document = read_work_document(paths) if is_creation_allowed else require_work_document(paths)
+        change(document)
+        write_json_atomically(paths.work_file, document)
+    return document
+
+
+def fold_pending_mode(paths: WorkPaths) -> None:
+    """Moves the pending mode into obra.json if both exist. Fetch calls it after writing obra.json and detection
+    after leaving the pending file (if obra.json appeared in between, neither loses the mode)."""
+    if not paths.work_file.is_file() or not paths.pending_mode_file.is_file():
+        return
+    payload = json.loads(paths.pending_mode_file.read_text(encoding="utf-8"))
+    update_work_document(paths, lambda document: document.update(mode=payload))
+    paths.pending_mode_file.unlink(missing_ok=True)
+
+
+def load_work(root: str | Path) -> tuple[WorkPaths, dict]:
+    """The paths and the obra.json of an existing work; raises CodedError if it is missing or unreadable."""
+    paths = WorkPaths(Path(root).expanduser().resolve())
+    return paths, require_work_document(paths)

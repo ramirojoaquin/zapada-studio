@@ -6,8 +6,8 @@ Con 3 o más clases de altura se prueba cada una como raíz y gana la lectura co
 tercera real (antes que suspendida), con la raíz en el bajo y con menos extensiones."""
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass, field
 
 import numpy as np
 
@@ -187,112 +187,158 @@ class _Analysis:
     allowed_doubles: int
 
 
-def _analyze_root(offsets: frozenset[int]) -> _Analysis:
-    has = offsets.__contains__
-    roles: dict[int, _Role] = {0: ("R", 0)}
-    unexplained = 0
-    alterations: set[str] = set()
+# Intervals above the root, in semitones, by the role they usually play in a chord symbol.
+MINOR_SECOND = 1
+MAJOR_SECOND = 2
+MINOR_THIRD = 3
+MAJOR_THIRD = 4
+PERFECT_FOURTH = 5
+TRITONE = 6
+PERFECT_FIFTH = 7
+MINOR_SIXTH = 8
+MAJOR_SIXTH = 9
+MINOR_SEVENTH = 10
+MAJOR_SEVENTH = 11
 
-    if has(4):
-        third = "M"
-        roles[4] = ("3", 2)
-    elif has(3):
-        third = "m"
-        roles[3] = ("3", 2)
-    elif has(5):
-        third = "sus4"
-        roles[5] = ("4", 3)
-    elif has(2):
-        third = "sus2"
-        roles[2] = ("2", 1)
-    else:
-        third = ""
-    third_rank = 0 if third in ("M", "m") else 1 if third else 2
 
-    seventh = ""
-    if has(10):
-        seventh = "b7"
-        roles[10] = ("7", 6)
-        if has(11):
-            unexplained += 1
-            roles[11] = ("maj7", 6)
-    elif has(11):
-        seventh = "maj7"
-        roles[11] = ("7", 6)
+@dataclass
+class _Extensions:
+    """The tones above the triad and the seventh: the alterations of the symbol, which of 9, 11, 13 and 6 sound, and
+    how many tones the reading cannot explain."""
 
+    alterations: set[str] = field(default_factory=set)
+    has_nine: bool = False
+    has_eleven: bool = False
+    has_thirteen: bool = False
+    has_sixth: bool = False
+    unexplained: int = 0
+
+
+def _third_role(has: Callable[[int], bool], roles: dict[int, _Role]) -> str:
+    """The third ("M", "m") or what replaces it ("sus4", "sus2"); empty without any of them."""
+    for interval, third, role in ((MAJOR_THIRD, "M", ("3", 2)), (MINOR_THIRD, "m", ("3", 2)),
+                                  (PERFECT_FOURTH, "sus4", ("4", 3)), (MAJOR_SECOND, "sus2", ("2", 1))):
+        if has(interval):
+            roles[interval] = role
+            return third
+    return ""
+
+
+def _seventh_role(has: Callable[[int], bool], roles: dict[int, _Role]) -> tuple[str, int]:
+    """The seventh ("b7", "maj7" or empty) and the tones it leaves unexplained: both sevenths at once read as b7 with
+    a major seventh that does not belong to the chord."""
+    if has(MINOR_SEVENTH):
+        roles[MINOR_SEVENTH] = ("7", 6)
+        if has(MAJOR_SEVENTH):
+            roles[MAJOR_SEVENTH] = ("maj7", 6)
+            return "b7", 1
+        return "b7", 0
+    if has(MAJOR_SEVENTH):
+        roles[MAJOR_SEVENTH] = ("7", 6)
+        return "maj7", 0
+    return "", 0
+
+
+def _fifth_role(has: Callable[[int], bool], roles: dict[int, _Role], third: str, seventh: str) -> tuple[str, str]:
+    """The fifth ("P", "dim", "aug" or empty) and the seventh, which a diminished triad with a major sixth and no
+    other seventh turns into "dim7"."""
     fifth = ""
-    if has(7):
+    if has(PERFECT_FIFTH):
         fifth = "P"
-        roles[7] = ("5", 4)
-    elif third == "m" and has(6):
+        roles[PERFECT_FIFTH] = ("5", 4)
+    elif third == "m" and has(TRITONE):
         fifth = "dim"
-        roles[6] = ("b5", 4)
-    elif third == "M" and has(8):
+        roles[TRITONE] = ("b5", 4)
+    elif third == "M" and has(MINOR_SIXTH):
         fifth = "aug"
-        roles[8] = ("#5", 4)
-    if fifth == "dim" and has(9) and not seventh:
+        roles[MINOR_SIXTH] = ("#5", 4)
+    if fifth == "dim" and has(MAJOR_SIXTH) and not seventh:
         seventh = "dim7"
-        roles[9] = ("7", 6)
+        roles[MAJOR_SIXTH] = ("7", 6)
+    return fifth, seventh
 
-    has_nine = has_eleven = has_thirteen = has_sixth = False
-    if has(1):
-        roles[1] = ("b9", 1)
-        alterations.add("b9")
-    if has(2) and third != "sus2":
-        roles[2] = ("9", 1)
-        has_nine = True
-    if has(3) and third == "M":
-        roles[3] = ("#9", 1)
-        alterations.add("#9")
-    if has(5) and third in ("M", "m"):
-        roles[5] = ("11", 3)
-        has_eleven = True
-    if has(6) and fifth != "dim":
+
+def _extension_roles(has: Callable[[int], bool], roles: dict[int, _Role], third: str, fifth: str,
+                     seventh: str) -> _Extensions:
+    """The roles of the tones the triad and the seventh did not take: ninths, elevenths, thirteenths, the sixth and
+    the alterations. A minor sixth without a perfect fifth nor a major third is not explained."""
+    extensions = _Extensions()
+    if has(MINOR_SECOND):
+        roles[MINOR_SECOND] = ("b9", 1)
+        extensions.alterations.add("b9")
+    if has(MAJOR_SECOND) and third != "sus2":
+        roles[MAJOR_SECOND] = ("9", 1)
+        extensions.has_nine = True
+    if has(MINOR_THIRD) and third == "M":
+        roles[MINOR_THIRD] = ("#9", 1)
+        extensions.alterations.add("#9")
+    if has(PERFECT_FOURTH) and third in ("M", "m"):
+        roles[PERFECT_FOURTH] = ("11", 3)
+        extensions.has_eleven = True
+    if has(TRITONE) and fifth != "dim":
         if fifth == "P":
-            roles[6] = ("#11", 3)
-            alterations.add("#11")
+            roles[TRITONE] = ("#11", 3)
+            extensions.alterations.add("#11")
         else:
-            roles[6] = ("b5", 4)
-            alterations.add("b5")
-    if has(8) and fifth != "aug":
-        roles[8] = ("b13", 5)
-        alterations.add("b13")
+            roles[TRITONE] = ("b5", 4)
+            extensions.alterations.add("b5")
+    if has(MINOR_SIXTH) and fifth != "aug":
+        roles[MINOR_SIXTH] = ("b13", 5)
+        extensions.alterations.add("b13")
         if fifth != "P" and third != "M":
-            unexplained += 1
-    if has(9) and seventh != "dim7":
+            extensions.unexplained += 1
+    if has(MAJOR_SIXTH) and seventh != "dim7":
         if seventh:
-            roles[9] = ("13", 5)
-            has_thirteen = True
+            roles[MAJOR_SIXTH] = ("13", 5)
+            extensions.has_thirteen = True
         else:
-            roles[9] = ("6", 5)
-            has_sixth = True
+            roles[MAJOR_SIXTH] = ("6", 5)
+            extensions.has_sixth = True
+    return extensions
 
-    suffix, absorbed_sixth = _build_suffix(third, fifth, seventh, has_sixth)
+
+def _symbol_suffix(third: str, fifth: str, seventh: str, extensions: _Extensions) -> str:
+    """The symbol after the root: the base suffix, the highest extension over a seventh (or the added tones without
+    one) and the alterations in ALTERATION_ORDER."""
+    suffix, absorbed_sixth = _build_suffix(third, fifth, seventh, extensions.has_sixth)
     extras: list[str] = []
-    highest = 13 if has_thirteen else 11 if has_eleven else 9 if has_nine else 0
+    highest = 13 if extensions.has_thirteen else 11 if extensions.has_eleven else 9 if extensions.has_nine else 0
     if highest and seventh in ("b7", "maj7"):
         suffix = suffix.replace("7", str(highest), 1)
     else:
-        if absorbed_sixth and has_nine:
+        if absorbed_sixth and extensions.has_nine:
             suffix += "/9"
-        elif has_nine:
+        elif extensions.has_nine:
             extras.append("add9")
-        if has_eleven:
+        if extensions.has_eleven:
             extras.append("add11")
-        if has_thirteen:
+        if extensions.has_thirteen:
             extras.append("add13")
-    if has_sixth and not absorbed_sixth:
+    if extensions.has_sixth and not absorbed_sixth:
         extras.append("add6")
-    text = suffix + "".join(extras) + "".join(name for name in ALTERATION_ORDER if name in alterations)
+    return suffix + "".join(extras) + "".join(name for name in ALTERATION_ORDER if name in extensions.alterations)
 
+
+def _analyze_root(offsets: frozenset[int]) -> _Analysis:
+    """The reading of a chord from one candidate root: the role of each tone (`offsets`, semitones above the root),
+    the symbol suffix, the quality and the costs read_chord compares to pick the root (unexplained tones, how far the
+    third is from a real third, extensions and allowed double accidentals)."""
+    has = offsets.__contains__
+    roles: dict[int, _Role] = {0: ("R", 0)}
+    third = _third_role(has, roles)
+    third_rank = 0 if third in ("M", "m") else 1 if third else 2
+    seventh, unexplained = _seventh_role(has, roles)
+    fifth, seventh = _fifth_role(has, roles, third, seventh)
+    extensions = _extension_roles(has, roles, third, fifth, seventh)
+    text = _symbol_suffix(third, fifth, seventh, extensions)
     extension_count = sum(1 for label, _ in roles.values() if label in EXTENSION_LABELS)
-    extension_count += 1 if "b5" in alterations else 0
-    return _Analysis(roles, text, _classify(third, fifth, seventh), unexplained, third_rank, extension_count,
-                     1 if seventh == "dim7" else 0)
+    extension_count += 1 if "b5" in extensions.alterations else 0
+    return _Analysis(roles, text, _classify(third, fifth, seventh), unexplained + extensions.unexplained, third_rank,
+                     extension_count, 1 if seventh == "dim7" else 0)
 
 
 def _build_suffix(third: str, fifth: str, seventh: str, has_sixth: bool) -> tuple[str, bool]:
-    """Sufijo base del símbolo y si ya incluye la sexta."""
+    """Base suffix of the symbol and whether it already includes the sixth."""
     plain_seventh = {"b7": "7", "maj7": "maj7"}.get(seventh, "")
     if third in ("sus2", "sus4"):
         return plain_seventh + third, False

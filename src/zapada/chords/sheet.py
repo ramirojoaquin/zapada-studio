@@ -221,7 +221,8 @@ def build_sheet(lyric_lines: Sequence[LyricLine], chords: Sequence[ChordSegment]
 
 
 def chord_symbols_of(sheet: Sequence[SheetSection]) -> list[str]:
-    """Todos los símbolos de la hoja, en orden (para sugerir la cejilla)."""
+    """Every symbol of the sheet, in order. Public API of the sheet model to inspect a whole sheet; the app reads
+    sections one by one, the tests read it whole."""
     symbols = []
     for section in sheet:
         for line in section.lines:

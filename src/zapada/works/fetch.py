@@ -20,7 +20,8 @@ from datetime import datetime
 from pathlib import Path
 
 from zapada.audio.soundfont import missing_renderer_reason, render_midi_to_wav
-from zapada.errors import CodedError, ErrorInfo, tail_lines
+from zapada.errors import CodedError, ErrorInfo, run_cli, tail_lines
+from zapada.files import atomic_destination, file_lock, write_json_atomically
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.runtime import engines, locations
 from zapada.transcription.midi_import import MIDI_SOURCE, import_midi_notes
@@ -45,14 +46,19 @@ from zapada.works.media_convert import (
     probe_media,
     run_ffmpeg_checked,
     summarize_probe,
-    write_through_temporary,
 )
 from zapada.works.media_download import download_stream, fetch_metadata, find_youtube_match, metadata_has_video
 from zapada.works.media_listing import download_thumbnail_bytes
-from zapada.works.pipeline import AUDIO_MILESTONE, fold_pending_mode, update_work_document
+from zapada.works.pipeline import AUDIO_MILESTONE
 from zapada.works.spotify import SpotifyTrack
 from zapada.works.spotify import fetch_track as fetch_spotify_track
-from zapada.works.work import WorkPaths
+from zapada.works.work import (
+    WORK_FILE_UNREADABLE,
+    WorkPaths,
+    fold_pending_mode,
+    read_work_document,
+    update_work_document,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -66,8 +72,11 @@ GROUP_DOWNLOAD = "download"
 GROUP_READ_FILE = "read-file"
 GROUP_PREPARE_VIDEO = "prepare-video"
 GROUP_READ_SCORE = "read-score"
-# Hito que fetch avisa cuando audio.wav ya está listo: la app puede encolar la transcripción y el análisis.
-AUDIO_READY_MILESTONE = AUDIO_MILESTONE
+# What fetch produces in obra.json. Redoing fetch replaces only these and keeps everything else the work gathered
+# afterwards: the title and artist the user edited, its creation date (the library order), its mode, mixer, lyrics
+# language and import choices.
+FETCHED_FIELDS = ("version", "id", "source_url", "uploader", "duration", "fps", "width", "height", "kind", "original",
+                  "proxy", "audio")
 
 # Pesos relativos de cada paso en la barra general del trabajo (costo aproximado, no tiempo prometido).
 URL_PLAN = (
@@ -128,12 +137,6 @@ def proxy_path_for(work_id: str) -> Path:
     return locations.proxies_dir() / f"{work_id}-720-intra.mp4"
 
 
-def write_json_atomically(path: Path, payload: dict) -> None:
-    temporary_path = path.with_name(f".{path.name}.part")
-    temporary_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    os.replace(temporary_path, path)
-
-
 def info_file_for(paths: WorkPaths) -> Path:
     """El JSON de la lectura de metadatos, que las descargas de la misma corrida reusan (se borra al terminar)."""
     return paths.video_dir / ".info.json"
@@ -163,12 +166,8 @@ def create_original_from_url(url: str, paths: WorkPaths, duration: float | None,
             video_future = executor.submit(download_video)
             audio_future = executor.submit(download_audio_and_extract)
             video_file, audio_file = video_future.result(), audio_future.result()
-        with reporter.step("merge"):
-            write_through_temporary(
-                paths.video_dir / "original.mkv",
-                lambda destination: run_ffmpeg_checked(
-                    build_merge_command(video_file, audio_file, destination), "merge", duration, reporter),
-            )
+        with reporter.step("merge"), atomic_destination(paths.video_dir / "original.mkv") as destination:
+            run_ffmpeg_checked(build_merge_command(video_file, audio_file, destination), "merge", duration, reporter)
     finally:
         shutil.rmtree(download_dir, ignore_errors=True)
         info_file.unlink(missing_ok=True)
@@ -178,12 +177,8 @@ def create_original_from_file(source: Path, paths: WorkPaths, duration: float | 
                               reporter: ProgressReporter) -> None:
     """El remux y la extracción de audio.wav leen el archivo de origen a la vez: el audio queda listo sin esperar."""
     def remux() -> None:
-        with reporter.step("remux"):
-            write_through_temporary(
-                paths.video_dir / "original.mkv",
-                lambda destination: run_ffmpeg_checked(
-                    build_remux_command(source, destination), "remux", duration, reporter),
-            )
+        with reporter.step("remux"), atomic_destination(paths.video_dir / "original.mkv") as destination:
+            run_ffmpeg_checked(build_remux_command(source, destination), "remux", duration, reporter)
 
     with ThreadPoolExecutor(max_workers=2) as executor:
         remux_future = executor.submit(remux)
@@ -259,29 +254,50 @@ def extract_audio_wav(paths: WorkPaths, source: Path, duration: float | None, fo
     """audio.wav desde `source` (el audio bajado, el archivo local o el original), leyéndolo entero: los errores de
     decodificación hacen fallar el paso. Al terminar avisa el hito "audio" (también si ya existía)."""
     if should_run(paths.audio_file, force):
-        with reporter.step("audio-wav"):
-            write_through_temporary(paths.audio_file, lambda destination: run_ffmpeg_checked(
-                build_audio_command(source, destination), "audio-wav", duration, reporter, decoded_media="audio"))
+        with reporter.step("audio-wav"), atomic_destination(paths.audio_file) as destination:
+            run_ffmpeg_checked(build_audio_command(source, destination), "audio-wav", duration, reporter,
+                               decoded_media="audio")
     else:
         reporter.skip("audio-wav")
-    reporter.ready(AUDIO_READY_MILESTONE)
+    reporter.ready(AUDIO_MILESTONE)
+
+
+def merge_fetched_fields(document: dict, fetched: dict) -> None:
+    """`document` (obra.json as it is) with the FETCHED_FIELDS of `fetched`, in the order of a new obra.json. A new
+    work takes all of `fetched`."""
+    kept = {key: value for key, value in document.items() if key not in FETCHED_FIELDS}
+    document.clear()
+    document.update(fetched)
+    document.update(kept)
 
 
 def save_work_file(paths: WorkPaths, identity: dict, summary: dict, proxy: Path | None, kind: MediaKind,
                    original: Path, force: bool, reporter: ProgressReporter) -> None:
-    if should_run(paths.work_file, force):
-        with reporter.step("work-file"):
-            write_json_atomically(paths.work_file, build_work_document(
-                identity["id"], identity["title"], identity["source_url"], identity["uploader"], summary, proxy,
-                kind=kind, original=original.relative_to(paths.root).as_posix(), artist=identity.get("artist", "")))
-            fold_pending_mode(paths)
-    else:
+    """Writes obra.json, or with `force` updates what fetch produces in it (merge_fetched_fields). An unreadable
+    obra.json is replaced: redoing fetch is how the user repairs it (the redo already backed it up)."""
+    if not should_run(paths.work_file, force):
         reporter.skip("work-file")
+        return
+    with reporter.step("work-file"):
+        fetched = build_work_document(
+            identity["id"], identity["title"], identity["source_url"], identity["uploader"], summary, proxy,
+            kind=kind, original=original.relative_to(paths.root).as_posix(), artist=identity.get("artist", ""))
+        try:
+            update_work_document(paths, lambda document: merge_fetched_fields(document, fetched),
+                                 is_creation_allowed=True)
+        except CodedError as error:
+            if error.info.code != WORK_FILE_UNREADABLE:
+                raise
+            logger.warning("Replacing the unreadable %s: %s", paths.work_file, error)
+            with file_lock(paths.work_file):
+                write_json_atomically(paths.work_file, fetched)
+        fold_pending_mode(paths)
 
 
 def read_existing_work(paths: WorkPaths, force: bool) -> dict | None:
+    """The obra.json of a work fetched before, which a fetch without `force` reuses; None for a new work or a redo."""
     if paths.work_file.is_file() and not force:
-        return json.loads(paths.work_file.read_text(encoding="utf-8"))
+        return read_work_document(paths)
     return None
 
 
@@ -351,10 +367,9 @@ def fetch_video_work(source: str, local_file: Path | None, paths: WorkPaths, tit
     duration = probe_summary["duration"]
 
     if should_run(proxy, force):
-        with reporter.step("proxy"):
-            write_through_temporary(proxy, lambda destination: run_ffmpeg_checked(
-                build_proxy_command(original, probe_summary["audio_codec"], destination),
-                "proxy", duration, reporter, decoded_media="video"))
+        with reporter.step("proxy"), atomic_destination(proxy) as destination:
+            run_ffmpeg_checked(build_proxy_command(original, probe_summary["audio_codec"], destination),
+                               "proxy", duration, reporter, decoded_media="video")
     else:
         reporter.skip("proxy")
 
@@ -451,12 +466,12 @@ def fetch_audio_file_work(local_file: Path, paths: WorkPaths, title: str | None,
     if force or kept is None:
         for previous in paths.video_dir.glob("original.*"):
             previous.unlink()
-        with reporter.step("copy-source"):
+        with reporter.step("copy-source"), atomic_destination(original) as destination:
             if is_video_file:
-                write_through_temporary(original, lambda destination: run_ffmpeg_checked(
-                    build_audio_track_command(local_file, destination), "copy-source", duration, reporter))
+                run_ffmpeg_checked(build_audio_track_command(local_file, destination), "copy-source", duration,
+                                   reporter)
             else:
-                write_through_temporary(original, lambda destination: shutil.copyfile(local_file, destination))
+                shutil.copyfile(local_file, destination)
     else:
         original = kept
         reporter.skip("copy-source")
@@ -474,8 +489,8 @@ def fetch_midi_work(local_file: Path, paths: WorkPaths, title: str | None, force
             identity = identity_from_file(local_file, title)
     original = paths.video_dir / "original.mid"
     if should_run(original, force):
-        with reporter.step("copy-source"):
-            write_through_temporary(original, lambda destination: shutil.copyfile(local_file, destination))
+        with reporter.step("copy-source"), atomic_destination(original) as destination:
+            shutil.copyfile(local_file, destination)
     else:
         reporter.skip("copy-source")
     notes_file = paths.notes_file(MIDI_SOURCE)
@@ -538,8 +553,8 @@ def fetch_score_work(local_file: Path, paths: WorkPaths, title: str | None, forc
     if should_run(original, force):
         for previous in paths.video_dir.glob("original.*"):
             previous.unlink()
-        with reporter.step("copy-source"):
-            write_through_temporary(original, lambda destination: shutil.copyfile(local_file, destination))
+        with reporter.step("copy-source"), atomic_destination(original) as destination:
+            shutil.copyfile(local_file, destination)
     else:
         reporter.skip("copy-source")
     notes_file = paths.notes_file(source)
@@ -564,11 +579,10 @@ def render_midi_audio(paths: WorkPaths, force: bool, reporter: ProgressReporter,
         print(f"Aviso: no se renderizó el audio del MIDI: {reason}", file=sys.stderr)
         reporter.skip("render-midi")
     else:
-        with reporter.step("render-midi"):
-            write_through_temporary(paths.audio_file, lambda destination: render_midi_to_wav(
-                paths.midi_file(source), destination))
+        with reporter.step("render-midi"), atomic_destination(paths.audio_file) as destination:
+            render_midi_to_wav(paths.midi_file(source), destination)
     if paths.audio_file.is_file():
-        reporter.ready(AUDIO_READY_MILESTONE)
+        reporter.ready(AUDIO_MILESTONE)
 
 
 def fetch_spotify_work(source: str, paths: WorkPaths, title: str | None, force: bool,
@@ -674,13 +688,13 @@ def parse_arguments(arguments: list[str] | None) -> argparse.Namespace:
 
 def main(arguments: list[str] | None = None) -> int:
     parsed = parse_arguments(arguments)
-    try:
+
+    def run() -> int:
         fetch_work(parsed.source, parsed.work_dir, parsed.title, parsed.force, is_video_wanted=not parsed.audio_only,
                    is_lyrics_wanted=not parsed.no_lyrics)
-    except CodedError as error:
-        print(f"Error: {error}", file=sys.stderr)
-        return 1
-    return 0
+        return 0
+
+    return run_cli(run)
 
 
 if __name__ == "__main__":

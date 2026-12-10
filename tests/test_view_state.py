@@ -20,13 +20,13 @@ from zapada.works.view_state import (
 )
 
 
-def test_sin_archivo_son_los_ajustes_por_omision(tmp_path):
+def test_without_a_file_the_settings_are_the_defaults(tmp_path):
     settings = read_view_file(tmp_path / "view.json")
     assert settings == ViewSettings()
     assert settings.roll_mode == "scroll" and settings.keyboard_mode == "full"
 
 
-def test_ida_y_vuelta_con_alineacion_manual_y_paneles(tmp_path):
+def test_round_trip_with_manual_alignment_and_panels(tmp_path):
     path = tmp_path / "Transcripcion" / "view.json"
     settings = ViewSettings(keyboard_mode="manual", manual_alignment=ManualAlignment(0.01, 0.99, 21, 108),
                             lookahead_seconds=7.5, roll_mode="falling", panels={"spectrogram": True, "inspector": False})
@@ -35,7 +35,7 @@ def test_ida_y_vuelta_con_alineacion_manual_y_paneles(tmp_path):
     assert not list(path.parent.glob("*.tmp"))
 
 
-def test_el_lookahead_se_limita_de_1_a_12_segundos(tmp_path):
+def test_the_lookahead_is_limited_to_1_to_12_seconds(tmp_path):
     path = tmp_path / "view.json"
     write_view_file(path, ViewSettings(lookahead_seconds=40))
     assert read_view_file(path).lookahead_seconds == 12
@@ -45,7 +45,7 @@ def test_el_lookahead_se_limita_de_1_a_12_segundos(tmp_path):
     assert read_view_file(path).lookahead_seconds == 1
 
 
-def test_archivo_parcial_usa_omisiones_para_lo_que_falta(tmp_path):
+def test_a_partial_file_uses_defaults_for_what_is_missing(tmp_path):
     path = tmp_path / "view.json"
     path.write_text(json.dumps({"version": 1, "roll": {"mode": "falling"}}), encoding="utf-8")
     settings = read_view_file(path)
@@ -61,14 +61,14 @@ def test_archivo_parcial_usa_omisiones_para_lo_que_falta(tmp_path):
     json.dumps({"version": 1, "keyboard": {"mode": "manual", "manual": {"left_x": 0.9, "right_x": 0.1}}}),
     json.dumps({"version": 1, "roll": {"lookahead_seconds": "mucho"}}),
 ])
-def test_archivo_invalido_falla_con_view_state_error(tmp_path, content):
+def test_an_invalid_file_fails_with_view_state_error(tmp_path, content):
     path = tmp_path / "view.json"
     path.write_text(content, encoding="utf-8")
     with pytest.raises(ViewStateError):
         read_view_file(path)
 
 
-def test_error_de_escritura_se_informa(tmp_path):
+def test_a_write_error_is_reported(tmp_path):
     blocker = tmp_path / "ocupado"
     blocker.write_text("x", encoding="utf-8")
     with pytest.raises(ViewStateError):
@@ -113,7 +113,7 @@ def test_invalid_score_layout_or_staff_key_is_an_explicit_error(tmp_path, field,
         read_view_file(path)
 
 
-def test_los_visores_del_escenario_y_su_proporcion_van_y_vuelven(tmp_path):
+def test_stage_viewers_and_their_ratio_round_trip(tmp_path):
     path = tmp_path / "view.json"
     settings = ViewSettings(stage_slots=(StageSlot("tablature", "bass"), StageSlot("piano")), split_sizes=(420, 300))
     write_view_file(path, settings)
@@ -124,7 +124,7 @@ def test_los_visores_del_escenario_y_su_proporcion_van_y_vuelven(tmp_path):
     assert read_view_file(path) == settings
 
 
-def test_la_parte_abierta_de_la_multipista_va_y_vuelve_dentro_del_escenario(tmp_path):
+def test_the_open_multitrack_part_round_trips_inside_the_stage(tmp_path):
     path = tmp_path / "view.json"
     settings = ViewSettings(open_part_track="guitar")
     write_view_file(path, settings)
@@ -135,7 +135,7 @@ def test_la_parte_abierta_de_la_multipista_va_y_vuelve_dentro_del_escenario(tmp_
     assert read_view_file(path).open_part_track == "guitar"
 
 
-def test_una_parte_abierta_que_no_es_texto_es_un_error_explicito(tmp_path):
+def test_an_open_part_that_is_not_text_is_an_explicit_error(tmp_path):
     path = tmp_path / "view.json"
     path.write_text(json.dumps({"version": 1, "stage": {"multitrack": {"open_part": 3}}}), encoding="utf-8")
     with pytest.raises(ViewStateError) as raised:
@@ -143,7 +143,7 @@ def test_una_parte_abierta_que_no_es_texto_es_un_error_explicito(tmp_path):
     assert raised.value.info.code == "view-field-invalid"
 
 
-def test_las_opciones_de_los_visores_de_digitacion_van_y_vuelven(tmp_path):
+def test_fingering_viewer_options_round_trip(tmp_path):
     path = tmp_path / "view.json"
     options = {"woodwind": {"instrument": "tenor-sax", "pitch": "concert"}, "harmonica": {"key": "G"}}
     settings = ViewSettings(stage_slots=(StageSlot("woodwind", "other"),), viewer_options=options)
@@ -152,7 +152,7 @@ def test_las_opciones_de_los_visores_de_digitacion_van_y_vuelven(tmp_path):
     assert read_view_file(path) == settings
 
 
-def test_sin_escenario_guardado_se_arma_con_los_paneles_de_antes(tmp_path):
+def test_without_a_stored_stage_it_is_built_from_the_legacy_panels(tmp_path):
     path = tmp_path / "view.json"
     path.write_text(json.dumps({"version": 1, "panels": {"score": True, "keyboard": False, "roll": True}}),
                     encoding="utf-8")
@@ -181,7 +181,7 @@ def test_sin_escenario_guardado_se_arma_con_los_paneles_de_antes(tmp_path):
     {"viewer_options": ["woodwind"]},
     "piano",
 ])
-def test_un_escenario_invalido_es_un_error_explicito(tmp_path, stage):
+def test_an_invalid_stage_is_an_explicit_error(tmp_path, stage):
     path = tmp_path / "view.json"
     path.write_text(json.dumps({"version": 1, "stage": stage}), encoding="utf-8")
     with pytest.raises(ViewStateError) as raised:
@@ -189,7 +189,7 @@ def test_un_escenario_invalido_es_un_error_explicito(tmp_path, stage):
     assert raised.value.info.code == "view-field-invalid"
 
 
-def test_las_opciones_de_los_visores_de_cuerdas_van_y_vuelven(tmp_path):
+def test_string_viewer_options_round_trip(tmp_path):
     path = tmp_path / "view.json"
     guitar = StringViewerSettings(tuning="Drop D", capo=2, position=5, labels="intervals", is_compact=True)
     violin = StringViewerSettings(instrument="cello", position=3, labels="notes")
@@ -207,7 +207,7 @@ def test_las_opciones_de_los_visores_de_cuerdas_van_y_vuelven(tmp_path):
     assert string_viewer_settings("ukulele", {}) == StringViewerSettings()
 
 
-def test_las_opciones_por_omision_no_quedan_guardadas(tmp_path):
+def test_default_options_are_not_stored(tmp_path):
     path = tmp_path / "view.json"
     stage = {"viewer_options": {"guitar": {"capo": 0, "labels": "fingers", "compact": False},
                                 "woodwind": {"instrument": "", "pitch": "concert"}}}
@@ -215,7 +215,7 @@ def test_las_opciones_por_omision_no_quedan_guardadas(tmp_path):
     assert read_view_file(path).viewer_options == {"woodwind": {"pitch": "concert"}}
 
 
-def test_las_opciones_de_cuerdas_guardadas_aparte_se_siguen_leyendo(tmp_path):
+def test_string_options_stored_apart_are_still_read(tmp_path):
     """F9a guardaba las opciones de cuerdas en `stage.string_viewers`, con todas las opciones: se leen como
     `viewer_options`, que gana si las dos tienen el mismo visor, y se vuelven a guardar solo ahí."""
     path = tmp_path / "view.json"
@@ -234,14 +234,14 @@ def test_las_opciones_de_cuerdas_guardadas_aparte_se_siguen_leyendo(tmp_path):
     assert "string_viewers" not in saved and saved["viewer_options"] == settings.viewer_options
 
 
-def test_sin_opciones_de_cuerdas_son_las_de_omision(tmp_path):
+def test_without_string_options_they_are_the_defaults(tmp_path):
     path = tmp_path / "view.json"
     path.write_text(json.dumps({"version": 1, "stage": {"slots": [{"viewer": "guitar"}]}}), encoding="utf-8")
     settings = read_view_file(path)
     assert settings.stage_slots == (StageSlot("guitar"),) and settings.viewer_options == {}
 
 
-def test_las_opciones_de_bateria_voz_y_pentagrama_van_y_vuelven(tmp_path):
+def test_drum_voice_and_staff_options_round_trip(tmp_path):
     """F9c: un objeto por visor en `viewer_options`, como los de cuerdas y digitación, sin las de omisión."""
     path = tmp_path / "view.json"
     stage = {"viewer_options": {"drum-kit": {"layout": "staff", "hidden_lanes": ["ride"]},
@@ -257,7 +257,7 @@ def test_las_opciones_de_bateria_voz_y_pentagrama_van_y_vuelven(tmp_path):
     assert json.loads(path.read_text(encoding="utf-8"))["stage"]["viewer_options"] == options
 
 
-def test_las_opciones_de_f9c_guardadas_en_options_se_siguen_leyendo(tmp_path):
+def test_f9c_options_stored_in_options_are_still_read(tmp_path):
     """F9c guardaba en `stage.options` todas las opciones de batería, voz y pentagrama: se leen como `viewer_options`,
     que gana si las dos tienen el mismo visor, y se vuelven a guardar solo ahí."""
     path = tmp_path / "view.json"
@@ -283,7 +283,7 @@ def test_las_opciones_de_f9c_guardadas_en_options_se_siguen_leyendo(tmp_path):
     {"options": {"guitar": {"capo": 2}}},
     {"options": "drum-kit"},
 ])
-def test_una_opcion_invalida_de_bateria_voz_o_pentagrama_es_un_error_explicito(tmp_path, stage):
+def test_an_invalid_drum_voice_or_staff_option_is_an_explicit_error(tmp_path, stage):
     path = tmp_path / "view.json"
     path.write_text(json.dumps({"version": 1, "stage": stage}), encoding="utf-8")
     with pytest.raises(ViewStateError) as raised:
@@ -291,7 +291,7 @@ def test_una_opcion_invalida_de_bateria_voz_o_pentagrama_es_un_error_explicito(t
     assert raised.value.info.code == "view-field-invalid"
 
 
-def test_el_mezclador_acoplado_va_y_vuelve_y_un_archivo_viejo_lo_abre_cerrado(tmp_path):
+def test_the_docked_mixer_round_trips_and_an_old_file_opens_it_closed(tmp_path):
     path = tmp_path / "view.json"
     settings = ViewSettings(is_mixer_open=True, mixer_height=260, is_mixer_maximized=True)
     write_view_file(path, settings)
@@ -301,7 +301,7 @@ def test_el_mezclador_acoplado_va_y_vuelve_y_un_archivo_viejo_lo_abre_cerrado(tm
     assert (old.is_mixer_open, old.mixer_height, old.is_mixer_maximized) == (False, 0, False)
 
 
-def test_un_valor_invalido_del_mezclador_es_un_error_explicito(tmp_path):
+def test_an_invalid_mixer_value_is_an_explicit_error(tmp_path):
     path = tmp_path / "view.json"
     for mixer in ({"open": "si"}, {"height": -5}, {"height": True}, {"maximized": 1}, 3):
         path.write_text(json.dumps({"version": 1, "stage": {"multitrack": {"mixer": mixer}}}), encoding="utf-8")
@@ -310,7 +310,7 @@ def test_un_valor_invalido_del_mezclador_es_un_error_explicito(tmp_path):
         assert raised.value.info.code == "view-field-invalid"
 
 
-def test_el_modo_de_la_voz_va_y_vuelve_y_el_automatico_no_se_guarda(tmp_path):
+def test_the_voice_mode_round_trips_and_automatic_is_not_stored(tmp_path):
     path = tmp_path / "view.json"
     stage = {"viewer_options": {"voice": {"mode": "karaoke"}}}
     path.write_text(json.dumps({"version": 1, "stage": stage}), encoding="utf-8")
@@ -324,7 +324,7 @@ def test_el_modo_de_la_voz_va_y_vuelve_y_el_automatico_no_se_guarda(tmp_path):
     assert song_viewer_option({}, "voice", "mode") == ""
 
 
-def test_un_modo_de_voz_desconocido_es_un_error_explicito(tmp_path):
+def test_an_unknown_voice_mode_is_an_explicit_error(tmp_path):
     path = tmp_path / "view.json"
     path.write_text(json.dumps({"version": 1, "stage": {"viewer_options": {"voice": {"mode": "ambos"}}}}),
                     encoding="utf-8")
@@ -333,13 +333,13 @@ def test_un_modo_de_voz_desconocido_es_un_error_explicito(tmp_path):
     assert raised.value.info.code == "view-field-invalid"
 
 
-def test_el_modo_automatico_de_la_voz_es_ambos_con_letra_y_rollo_sin_ella():
+def test_automatic_voice_mode_is_both_with_lyrics_and_roll_without():
     assert resolve_voice_mode("", True) == "both" and resolve_voice_mode("", False) == "roll"
     assert resolve_voice_mode("karaoke", False) == "karaoke" and resolve_voice_mode("roll", True) == "roll"
 
 
 @pytest.mark.parametrize("viewer", ["guitar", "violin", "woodwind", "valves", "bandoneon", "drum-kit", "voice", "roll"])
-def test_el_modo_de_notas_de_cada_visor_va_y_vuelve(tmp_path, viewer):
+def test_the_notes_mode_of_each_viewer_round_trips(tmp_path, viewer):
     path = tmp_path / "view.json"
     options = {viewer: {"notes": "falling"}}
     write_view_file(path, ViewSettings(viewer_options=options))
@@ -348,7 +348,7 @@ def test_el_modo_de_notas_de_cada_visor_va_y_vuelve(tmp_path, viewer):
     assert viewer_notes_mode(read_view_file(path).viewer_options, viewer) == "falling"
 
 
-def test_el_modo_propio_de_notas_no_se_guarda(tmp_path):
+def test_the_own_notes_mode_is_not_stored(tmp_path):
     path = tmp_path / "view.json"
     path.write_text(json.dumps({"version": 1, "stage": {"viewer_options": {"guitar": {"notes": "", "capo": 2}}}}),
                     encoding="utf-8")
@@ -357,7 +357,7 @@ def test_el_modo_propio_de_notas_no_se_guarda(tmp_path):
 
 
 @pytest.mark.parametrize("value", ["rollo", 3, True])
-def test_un_modo_de_notas_invalido_es_un_error_explicito(tmp_path, value):
+def test_an_invalid_notes_mode_is_an_explicit_error(tmp_path, value):
     path = tmp_path / "view.json"
     path.write_text(json.dumps({"version": 1, "stage": {"viewer_options": {"guitar": {"notes": value}}}}),
                     encoding="utf-8")
@@ -366,7 +366,7 @@ def test_un_modo_de_notas_invalido_es_un_error_explicito(tmp_path, value):
     assert raised.value.info.code == "view-field-invalid"
 
 
-def test_las_opciones_de_acordes_van_y_vuelven_y_las_de_omision_son_audio_nombres_completo(tmp_path):
+def test_chord_options_round_trip_and_default_to_audio_names_full(tmp_path):
     path = tmp_path / "view.json"
     defaults = read_view_file(path)
     assert (defaults.chord_source, defaults.chord_style, defaults.is_chord_simplified) == ("audio", "names", False)
@@ -376,7 +376,7 @@ def test_las_opciones_de_acordes_van_y_vuelven_y_las_de_omision_son_audio_nombre
     assert (saved.chord_source, saved.chord_style, saved.is_chord_simplified) == ("notes", "both", True)
 
 
-def test_la_cejilla_de_la_obra_va_y_vuelve_y_una_invalida_falla(tmp_path):
+def test_the_work_capo_round_trips_and_an_invalid_one_fails(tmp_path):
     path = tmp_path / "view.json"
     settings = read_view_file(path)
     assert settings.chord_capo == 0
@@ -389,7 +389,7 @@ def test_la_cejilla_de_la_obra_va_y_vuelve_y_una_invalida_falla(tmp_path):
     assert raised.value.info.code == "view-field-invalid"
 
 
-def test_un_view_json_anterior_toma_la_cejilla_de_la_guitarra(tmp_path):
+def test_an_older_view_json_takes_the_guitar_capo(tmp_path):
     path = tmp_path / "view.json"
     document = {"version": 1, "stage": {"viewer_options": {"guitar": {"capo": 2}}}}
     path.write_text(json.dumps(document), encoding="utf-8")
@@ -397,8 +397,19 @@ def test_un_view_json_anterior_toma_la_cejilla_de_la_guitarra(tmp_path):
 
 
 @pytest.mark.parametrize("chords", [{"source": "radio"}, {"style": "latin"}, {"simplified": "yes"}, "names"])
-def test_una_opcion_de_acordes_invalida_falla_con_view_state_error(tmp_path, chords):
+def test_an_invalid_chord_option_fails_with_view_state_error(tmp_path, chords):
     path = tmp_path / "view.json"
     path.write_text(json.dumps({"version": 1, "chords": chords}), encoding="utf-8")
     with pytest.raises(ViewStateError):
         read_view_file(path)
+
+
+@pytest.mark.parametrize(("document", "field"), [
+    ({"keyboard": []}, "keyboard"), ({"roll": "x"}, "roll"), ({"panels": [1]}, "panels"),
+    ({"stage": {"multitrack": []}}, "stage.multitrack"), ({"stage": []}, "stage")])
+def test_a_block_of_the_wrong_type_is_view_field_invalid(tmp_path, document, field):
+    path = tmp_path / "view.json"
+    path.write_text(json.dumps({"version": 1, **document}), encoding="utf-8")
+    with pytest.raises(ViewStateError) as caught:
+        read_view_file(path)
+    assert caught.value.info.code == "view-field-invalid" and caught.value.info.params["field"] == field

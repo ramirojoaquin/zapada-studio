@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import argparse
 import ctypes
-import json
 import logging
 import multiprocessing
 import os
@@ -52,7 +51,7 @@ from zapada.works.view_state import (
     clamp_lookahead,
     read_view_file,
 )
-from zapada.works.work import WorkPaths
+from zapada.works.work import WorkPaths, require_work_document
 
 logger = logging.getLogger(__name__)
 
@@ -484,9 +483,7 @@ def plan_take_videos(request: ExportRequest, paths: WorkPaths, audio: AudioPlan)
 def build_plan(request: ExportRequest) -> ExportPlan:
     """Resuelve todo lo que no vino en el pedido (view.json, obra.json, las fuentes de la obra) y valida."""
     paths = WorkPaths(Path(request.work_root).expanduser().resolve())
-    if not paths.work_file.is_file():
-        raise CodedError("work-file-missing", path=str(paths.work_file))
-    document = json.loads(paths.work_file.read_text(encoding="utf-8"))
+    document = require_work_document(paths)
     view = read_view_file(paths.transcription_dir / VIEW_FILE_NAME)
     audio = plan_audio(request, paths)
     speed = mix_speed(audio.speed, audio.pitch_semitones + audio.fine_semitones, audio.is_coupled)
