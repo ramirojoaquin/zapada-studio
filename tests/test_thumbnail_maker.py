@@ -1,7 +1,8 @@
 """Video thumbnails of the library: one ffmpeg at a time, and an ffmpeg that cannot start does not stall the rest."""
 from PySide6.QtWidgets import QWidget
 
-from zapada.app.library.library_view import LibraryModel, ThumbnailMaker
+from zapada.app.library.library_view import LibraryModel
+from zapada.app.library.thumbnails import ThumbnailMaker
 from zapada.works import library
 
 

@@ -3,8 +3,6 @@ crear una obra nueva."""
 from __future__ import annotations
 
 import logging
-import shutil
-import weakref
 from pathlib import Path
 
 from PySide6.QtCore import (
@@ -12,7 +10,6 @@ from PySide6.QtCore import (
     QCoreApplication,
     QModelIndex,
     QPoint,
-    QProcess,
     QRect,
     QRectF,
     QSize,
@@ -20,17 +17,7 @@ from PySide6.QtCore import (
     QUrl,
     Signal,
 )
-from PySide6.QtGui import (
-    QAction,
-    QDesktopServices,
-    QFont,
-    QImage,
-    QKeySequence,
-    QMouseEvent,
-    QPainter,
-    QPainterPath,
-    QPixmap,
-)
+from PySide6.QtGui import QAction, QDesktopServices, QFont, QKeySequence, QMouseEvent, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -57,19 +44,18 @@ from PySide6.QtWidgets import (
 from zapada.app.library.import_search import ImportSearchPanel, looks_like_url
 from zapada.app.library.import_session import NewWorkRequest
 from zapada.app.library.mode_decision_dialog import mode_name
-from zapada.app.library.score_thumbnail import make_score_thumbnail
+from zapada.app.library.thumbnails import ThumbnailMaker
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from zapada.app.ui import brand, theme
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, on_language_change
 from zapada.app.ui.reset_default import enable_reset_on_right_click, reset_hint
-from zapada.app.ui.workers import KeyedTasks, LatestTask
+from zapada.app.ui.workers import LatestTask
 from zapada.runtime import locations
 from zapada.works import library
 from zapada.works.media import MediaKind, guess_media_kind, has_media_suffix
 from zapada.works.media_listing import ListedEntry
 from zapada.works.modes import MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO
-from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
@@ -94,14 +80,6 @@ def entry_matches(entry: library.WorkEntry, query: str) -> bool:
     """Búsqueda por palabras: cada una tiene que aparecer en el título, el artista o las fuentes."""
     haystack = f"{entry.title} {entry.artist} {' '.join(entry.sources)}".lower()
     return all(word in haystack for word in query.lower().split())
-
-
-def read_thumbnail(path: Path) -> QImage:
-    """Decodifica una miniatura en un hilo de trabajo; el QPixmap se arma después en el hilo de la interfaz."""
-    image = QImage(str(path))
-    if image.isNull():
-        raise ValueError(f"No se pudo leer la miniatura {path}")
-    return image
 
 
 def menu_button_rect(item_rect: QRect) -> QRect:
@@ -341,101 +319,6 @@ class WorkGrid(QListView):
         is_over_button = self._button_index(event.position().toPoint()).isValid()
         self.viewport().setCursor(Qt.CursorShape.PointingHandCursor if is_over_button else Qt.CursorShape.ArrowCursor)
         super().mouseMoveEvent(event)
-
-
-class ThumbnailMaker:
-    """Genera miniaturas en segundo plano y las cachea en analysis/thumb.jpg: con ffmpeg de a una para las de video, y
-    en hilos de trabajo la primera página de las partituras. Las que ya existen se decodifican en hilos de trabajo."""
-
-    def __init__(self, model: LibraryModel, parent) -> None:
-        self.model = model
-        # La biblioteca guarda a este objeto: él la mira por una referencia débil para no cerrar un ciclo.
-        self._parent = weakref.ref(parent)
-        self.ffmpeg = shutil.which("ffmpeg")
-        self.pending: list[library.WorkEntry] = []
-        self.process: QProcess | None = None
-        self.current: library.WorkEntry | None = None
-        self.readers = KeyedTasks("leer una miniatura", parent)
-        self.readers.finished.connect(self._on_thumbnail_read)
-        self.readers.failed.connect(self._on_thumbnail_failed)
-        self.score_makers = KeyedTasks("dibujar la miniatura de una partitura", parent)
-        self.score_makers.finished.connect(self._on_score_thumbnail_made)
-        self.score_makers.failed.connect(self._on_thumbnail_failed)
-
-    def request(self, entries: list[library.WorkEntry]) -> None:
-        self.pending = []
-        for entry in entries:
-            target = library.thumbnail_file(entry.paths)
-            if target.is_file():
-                self.readers.submit(entry.root, read_thumbnail, target)
-            elif entry.kind == MediaKind.SCORE:
-                self.score_makers.submit(entry.root, make_score_thumbnail, entry.paths, entry.original, target)
-            elif entry.video is not None and self.ffmpeg:
-                self.pending.append(entry)
-        self._start_next()
-
-    def _on_score_thumbnail_made(self, root: Path, _result: object) -> None:
-        self.readers.submit(root, read_thumbnail, library.thumbnail_file(WorkPaths(root)))
-
-    def _on_thumbnail_read(self, root: Path, image: QImage) -> None:
-        self.model.set_thumbnail(root, QPixmap.fromImage(image))
-
-    def _on_thumbnail_failed(self, root: Path, message: str) -> None:
-        logger.error("Sin miniatura para %s: %s", root, message)
-
-    def stop(self) -> None:
-        """Corta el ffmpeg en curso sin tocar la caché (el parcial se descarta en la próxima corrida)."""
-        self.pending = []
-        self.readers.cancel_all()
-        self.score_makers.cancel_all()
-        if self.process is not None:
-            self.process.finished.disconnect(self._on_finished)
-            self.process.errorOccurred.disconnect(self._on_error)
-            self.process.kill()
-            self.process.waitForFinished(1000)
-            self.process = None
-
-    def _on_error(self, error: QProcess.ProcessError) -> None:
-        logger.error("Thumbnail ffmpeg failed: %s", error)
-        # A process that never started emits no `finished`: without this the queue would stay stuck on it.
-        if error == QProcess.ProcessError.FailedToStart and self.process is not None:
-            self._finish_current(is_ok=False)
-
-    def _start_next(self) -> None:
-        if self.process is not None or not self.pending:
-            return
-        self.current = self.pending.pop(0)
-        target = library.thumbnail_file(self.current.paths)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        command = library.build_thumbnail_command(self.ffmpeg, self.current.video, target,
-                                                  library.thumbnail_seconds(self.current.duration))
-        self.process = QProcess(self._parent())
-        self.process.finished.connect(self._on_finished)
-        self.process.errorOccurred.connect(self._on_error)
-        self.process.start(command[0], command[1:])
-
-    def _on_finished(self, exit_code: int, _status) -> None:
-        self._finish_current(is_ok=exit_code == 0)
-
-    def _finish_current(self, is_ok: bool) -> None:
-        """Keeps the thumbnail ffmpeg wrote (or drops its partial file) and starts the next one."""
-        entry, process = self.current, self.process
-        self.process, self.current = None, None
-        target = library.thumbnail_file(entry.paths)
-        partial = library.partial_thumbnail(target)
-        if is_ok and partial.is_file():
-            try:
-                partial.replace(target)
-            except OSError as error:
-                logger.error("Could not keep the thumbnail of %s: %s", entry.root, error)
-            else:
-                self.readers.submit(entry.root, read_thumbnail, target)
-        else:
-            message = bytes(process.readAllStandardError()).decode(errors="replace").strip() or process.errorString()
-            logger.error("Could not make the thumbnail of %s: %s", entry.root, message)
-            partial.unlink(missing_ok=True)
-        process.deleteLater()
-        self._start_next()
 
 
 class LibraryView(QWidget):
