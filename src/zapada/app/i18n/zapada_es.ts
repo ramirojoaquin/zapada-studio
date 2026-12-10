@@ -1276,8 +1276,8 @@
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="246"/>
-        <source>Lyrics search, only when you press Search lyrics on LRCLIB</source>
-        <translation>Búsqueda de letras, solo cuando apretás Buscar la letra en LRCLIB</translation>
+        <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
+        <translation>Código del servidor. Búsqueda de letras solo cuando apretás Buscar la letra en LRCLIB; las letras no tienen licencia declarada y siguen siendo de sus autores</translation>
     </message>
 </context>
 <context>
@@ -6307,27 +6307,27 @@ Detalle: {error}</translation>
         <translation>Cerrar el mezclador</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="403"/>
+        <location filename="../mixer/mixer_dock.py" line="405"/>
         <source>Metronome</source>
         <translation>Metrónomo</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="436"/>
+        <location filename="../mixer/mixer_dock.py" line="438"/>
         <source>restored</source>
         <translation>restaurado</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="440"/>
+        <location filename="../mixer/mixer_dock.py" line="442"/>
         <source>Mixer</source>
         <translation>Mezclador</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="446"/>
+        <location filename="../mixer/mixer_dock.py" line="448"/>
         <source>Restore the mixer</source>
         <translation>Restaurar el mezclador</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="446"/>
+        <location filename="../mixer/mixer_dock.py" line="448"/>
         <source>Maximize the mixer</source>
         <translation>Maximizar el mezclador</translation>
     </message>
