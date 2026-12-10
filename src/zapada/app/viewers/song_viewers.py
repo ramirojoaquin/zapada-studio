@@ -10,13 +10,10 @@ from pathlib import Path
 
 import numpy as np
 from PySide6.QtCore import QObject, Signal
-from PySide6.QtGui import QColor
 
 from zapada.app.player.input_services import VOICE_INPUT_OWNER, MicrophoneService
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.error_messages import error_text, exception_text
-from zapada.app.ui import theme
-from zapada.app.ui.track_visuals import track_color
 from zapada.app.viewers.drums.drum_viewer import DrumHits, build_drum_hits
 from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.song_viewer_options import STAFF_PITCH_CONCERT, KaraokeSettingsDialog
@@ -28,6 +25,7 @@ from zapada.app.viewers.viewer_catalog import (
     find_instrument,
     is_main_part,
 )
+from zapada.app.viewers.viewer_menus import part_notes_color
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
 from zapada.app.viewers.voice.voice_viewer import PitchCurve, VoiceNotes, build_voice_notes, read_pitch_curve
 from zapada.audio.playback_clock import PlaybackClock
@@ -329,17 +327,13 @@ class SongViewers(QObject):
         if VOICE_VIEWER in shown:
             self._apply_voice(paths, parts.get(VOICE_VIEWER), indexes.get(VOICE_VIEWER), transpose, line_indexes)
 
-    @staticmethod
-    def part_color(part: Part | None) -> QColor:
-        return QColor(theme.RIGHT_HAND if is_main_part(part) else track_color(part.track))
-
     def _apply_drums(self, part: Part | None, index: HandNoteIndex | None) -> None:
         """Los golpes de la parte; la regla la pone la vista de obra con los compases (`DrumScene.set_measure_times`)."""
         key = (id(index), None if index is None else len(index.starts))
         if key != self._drum_key:
             self._drum_key = key
             self.stage.drums.set_hits(build_part_drum_hits(index))
-        self.stage.drums.set_note_color(self.part_color(part))
+        self.stage.drums.set_note_color(part_notes_color(part))
 
     def _pitch_curve(self, paths: WorkPaths | None, part: Part | None) -> PitchCurve | None:
         """La curva de la voz original de la parte (solo las pistas transcriptas la tienen), leída una vez por fecha
@@ -373,7 +367,7 @@ class SongViewers(QObject):
             self._voice_key = key
             self.voice_notes = build_part_voice_notes(index, instrument, transpose, line_indexes)
             self.stage.voice.set_voice(self.voice_notes, curve)
-        self.stage.voice.set_note_color(self.part_color(part))
+        self.stage.voice.set_note_color(part_notes_color(part))
 
     # Barras.
     def notice(self, viewer: str) -> str:

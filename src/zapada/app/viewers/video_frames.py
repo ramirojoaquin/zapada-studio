@@ -38,6 +38,7 @@ from zapada.app.viewers.viewer_catalog import (
     tablature_instrument,
 )
 from zapada.app.viewers.viewer_engine import QuadFrame, SideBySideFrame, StackedFrame, ViewerFrame
+from zapada.app.viewers.viewer_menus import part_notes_color
 from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
 from zapada.errors import CodedError
 from zapada.runtime.processes import exit_with_parent
@@ -188,17 +189,9 @@ def build_tablature_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
                                                            notes.plan.transpose)
     scene = OffscreenTablature()
     scene.set_tab(tab, instrument.strings)
-    scene.set_note_color(part_color(part))
+    scene.set_note_color(part_notes_color(part))
     show_notes_mode(scene, TABLATURE_VIEWER, notes)
     return QuadFrame(scene)
-
-
-def part_color(part: Part):
-    """El color de las notas de la parte, como en pantalla: el de acento en la principal, el de su pista si no."""
-    from zapada.app.ui import theme
-    from zapada.app.viewers.viewer_menus import part_color as track_part_color
-
-    return theme.RIGHT_HAND if is_main_part(part) else track_part_color(part)
 
 
 def build_string_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFrame:
@@ -219,7 +212,7 @@ def build_string_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFrame
     scene = OffscreenStringViewer(STRING_VIEWER_KINDS[viewer])
     scene.set_string_scene(build_string_scene(viewer, instrument, settings, notes.part_index(part), harmony,
                                               notes.plan.transpose))
-    show_string_settings(scene, viewer, settings, part_color(part))
+    show_string_settings(scene, viewer, settings, part_notes_color(part))
     show_notes_mode(scene, viewer, notes)
     return QuadFrame(scene)
 
@@ -229,7 +222,7 @@ def build_fingering_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFr
     from zapada.app.viewers.winds.fingering_viewers import OffscreenFingering, build_fingering
 
     built = build_fingering(viewer, notes.part_index(part), part.instrument, notes.plan.viewer_options.get(viewer, {}),
-                            notes.plan.transpose, part_color(part))
+                            notes.plan.transpose, part_notes_color(part))
     scene = OffscreenFingering(viewer)
     scene.set_line(built.line, built.context, built.show_rings)
     show_notes_mode(scene, viewer, notes)
@@ -273,7 +266,7 @@ def build_drum_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     scene.set_layout(song_viewer_option(options, DRUM_VIEWER, "layout"))
     scene.set_hidden_lanes(song_viewer_option(options, DRUM_VIEWER, "hidden_lanes"))
     scene.set_kit_visible(song_viewer_option(options, DRUM_VIEWER, "kit"))
-    scene.set_note_color(part_color(part))
+    scene.set_note_color(part_notes_color(part))
     show_notes_mode(scene, DRUM_VIEWER, notes)
     return QuadFrame(scene)
 
@@ -294,7 +287,7 @@ def build_voice_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     scene.set_lyrics(lines)
     scene.set_lyrics_visible(song_viewer_option(plan.viewer_options, VOICE_VIEWER, "lyrics"))
     scene.set_curve_visible(song_viewer_option(plan.viewer_options, VOICE_VIEWER, "original_curve"))
-    scene.set_note_color(part_color(part))
+    scene.set_note_color(part_notes_color(part))
     show_notes_mode(scene, VOICE_VIEWER, notes)
     mode = resolve_voice_mode(song_viewer_option(plan.viewer_options, VOICE_VIEWER, "mode"), bool(lines))
     if mode == "roll":

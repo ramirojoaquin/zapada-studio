@@ -40,6 +40,7 @@ from zapada.app.viewers.viewer_catalog import (
     ViewerChoice,
     find_instrument,
     instrument_family,
+    is_main_part,
 )
 from zapada.app.viewers.winds.fingering_lines import (
     BANDONEON_VIEWER,
@@ -128,10 +129,17 @@ def instrument_name(instrument_id: str) -> str:
 
 
 def part_color(part: Part) -> QColor:
-    """El color de una parte: el de su pista, o el de su familia del catálogo si es una unidad curada."""
+    """The color of a part: that of its catalog family if it is a curated unit, that of its section if it is a line of
+    a split section, and that of its track otherwise."""
     if part.family:
         return theme.FAMILY_COLORS.get(part.family, theme.TEXT_MUTED)
     return track_color(part.section if part.line else part.track)
+
+
+def part_notes_color(part: Part | None) -> QColor:
+    """The color a viewer paints the notes of a part with, the same on screen and in the exported video: the right
+    hand's for the main part (whose notes are colored by hand), the part's own color for the others."""
+    return QColor(theme.RIGHT_HAND) if is_main_part(part) else part_color(part)
 
 
 def part_icon(part: Part) -> QIcon:
