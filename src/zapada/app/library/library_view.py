@@ -61,7 +61,8 @@ logger = logging.getLogger(__name__)
 
 CARD_WIDTH = 280
 CARD_HEIGHT = 228
-THUMB_HEIGHT = 158
+# The picture box spans the card inside its 1 px border, with the shape of the thumbnails the library writes.
+THUMB_HEIGHT = round((CARD_WIDTH - 2) / library.THUMBNAIL_ASPECT_RATIO)
 EMPTY_MARK_HEIGHT = 72
 KIND_ICONS = {MediaKind.VIDEO: "ph.film-strip", MediaKind.AUDIO: "ph.music-notes", MediaKind.MIDI: "ph.keyboard",
               MediaKind.SCORE: "ph.music-notes-simple"}

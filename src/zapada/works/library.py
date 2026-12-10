@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 OWNED_FOLDER_NAMES = (VIDEO_DIR_NAME, TRANSCRIPTION_DIR_NAME)
 THUMBNAIL_FILE_NAME = "thumb.jpg"
 THUMBNAIL_WIDTH = 480
-# Width over height of the thumbnail, the same as the picture box of a library card (278 x 158 px).
+# Width over height of the thumbnail; the library card sizes its picture box with it (app/library/library_view.py).
 THUMBNAIL_ASPECT_RATIO = 278 / 158
 THUMBNAIL_HEIGHT = round(THUMBNAIL_WIDTH / THUMBNAIL_ASPECT_RATIO)
 THUMBNAIL_POSITION = 0.2
