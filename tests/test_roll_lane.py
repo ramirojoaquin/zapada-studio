@@ -5,11 +5,12 @@ from __future__ import annotations
 import numpy as np
 import pytest
 from PySide6.QtCore import QRectF
-from PySide6.QtGui import QColor
+from PySide6.QtGui import QColor, QFont, QFontMetricsF
 from PySide6.QtWidgets import QApplication
 
 from zapada.app.ui.gpu import QuadBatch
 from zapada.app.viewers.note_index import HIGHEST_PITCH, LOWEST_PITCH
+from zapada.app.viewers.piano.piano_roll import source_label
 from zapada.app.viewers.roll_lane import (
     FALLING,
     MIN_PITCH_ROWS,
@@ -112,3 +113,10 @@ def test_dibuja_notas_en_el_lote(mode):
     empty_batch = QuadBatch()
     empty.paint(empty_batch, OffscreenImages(), RECT, 2.0, 6.0, 1.0)
     assert len(batch) > len(empty_batch) > 0
+
+
+@pytest.mark.parametrize("name", ["Piano separado", "Separated piano"])
+def test_el_nombre_de_una_fuente_cabe_entero_en_la_columna_del_teclado(name):
+    font = QFont()
+    font.setPixelSize(10)
+    assert source_label(name, QFontMetricsF(font)) == name

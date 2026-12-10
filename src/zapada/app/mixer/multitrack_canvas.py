@@ -23,7 +23,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QFontMetricsF, QHelpEvent, QMouseEvent, QWheelEvent
+from PySide6.QtGui import QColor, QContextMenuEvent, QFont, QFontMetricsF, QHelpEvent, QMouseEvent, QWheelEvent
 from PySide6.QtWidgets import QMenu, QToolTip, QWidget
 
 from zapada.app.mixer.multitrack_lanes import LaneContent, LanePaintingMixin
@@ -612,9 +612,6 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         return snap_to_measure(time, self.measure_times)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
-        if event.button() == Qt.MouseButton.RightButton and event.position().y() < self.ruler_height():
-            self._show_ruler_menu(event.position(), event.globalPosition().toPoint())
-            return
         if event.button() != Qt.MouseButton.LeftButton:
             super().mousePressEvent(event)
             return
@@ -648,10 +645,17 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
             return
         self._pan_drag = _PanDrag(point.x(), point.y(), self.time_view.start)
 
-    def _show_ruler_menu(self, point: QPointF, global_point: QPoint) -> None:
-        """El clic derecho sobre la regla ofrece agregar una anotación en ese instante (ajustado al compás)."""
-        if self.is_strip:
+    def contextMenuEvent(self, event: QContextMenuEvent) -> None:
+        """El clic derecho (y la tecla Menú) sobre la regla ofrece agregar una anotación en ese instante. Va solo por
+        este evento: el clic derecho de un ratón real entrega además un QContextMenuEvent y abriría el menú 2 veces."""
+        if self.is_strip or event.pos().y() >= self.ruler_height():
+            super().contextMenuEvent(event)
             return
+        self._show_ruler_menu(QPointF(event.pos()), event.globalPos())
+        event.accept()
+
+    def _show_ruler_menu(self, point: QPointF, global_point: QPoint) -> None:
+        """Menú de la regla: agregar una anotación en el instante del punto (ajustado al compás)."""
         time = self._snapped(self.time_at(point.x()), Qt.KeyboardModifier.NoModifier)
         menu = QMenu(self)
         action = menu.addAction(translate("Multitrack", "Add an annotation here"))

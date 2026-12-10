@@ -47,7 +47,9 @@ from zapada.app.work.hand_editing import (
 )
 from zapada.app.work.view_state import DEFAULT_NOTES_VISIBLE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT
 
-KEYBOARD_WIDTH = 62
+# Ancho de la columna del teclado: cabe entero el nombre de una fuente ("Separated piano", "Piano separado") a 10 px.
+KEYBOARD_WIDTH = 90
+SOURCE_LABEL_MARGIN = 4.0
 HEADER_HEIGHT = 18
 PLAYHEAD_FRACTION = 0.22
 MIN_WINDOW_SECONDS = 1.5
@@ -70,6 +72,11 @@ class RollLayer:
     index: NoteIndex
     color: QColor
     is_hand_colored: bool = False
+
+
+def source_label(names: str, metrics: QFontMetricsF) -> str:
+    """El nombre de las fuentes que cabe en la columna del teclado; solo se recorta si varias fuentes no entran."""
+    return metrics.elidedText(names, Qt.TextElideMode.ElideRight, int(KEYBOARD_WIDTH - 2 * SOURCE_LABEL_MARGIN))
 
 
 def window_bounds(now: float, window_seconds: float) -> tuple[float, float]:
@@ -483,9 +490,9 @@ class PianoRollScene(RollLaneScene):
         if names:
             batch.add_rect(0.0, 0.0, KEYBOARD_WIDTH, HEADER_HEIGHT, theme.SURFACE)
             metrics = QFontMetricsF(self._label_font)
-            elided = metrics.elidedText(names, Qt.TextElideMode.ElideRight, int(KEYBOARD_WIDTH - 6))
+            elided = source_label(names, metrics)
             baseline = (HEADER_HEIGHT - metrics.height()) / 2 + metrics.ascent()
-            self._labels.add_text(batch, elided, 4.0, baseline, theme.TEXT, ratio)
+            self._labels.add_text(batch, elided, SOURCE_LABEL_MARGIN, baseline, theme.TEXT, ratio)
         self._labels.register(renderer)
 
 
