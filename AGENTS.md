@@ -17,6 +17,7 @@ app: [README.md](README.md). Para contribuir: [CONTRIBUTING.md](CONTRIBUTING.md)
 | [docs/instruments.md](docs/instruments.md) | Fichas de instrumentos y digitaciones |
 | [docs/omr.md](docs/omr.md) | Partituras: lectura óptica (Audiveris) y partitura borrador |
 | [docs/licencias.md](docs/licencias.md) | Licencia de cada componente, motor, modelo y dataset, con su fuente |
+| [assets/brand/README.md](assets/brand/README.md) | Logo, tokens de diseño y manual de marca |
 
 ## Entorno y comandos
 
@@ -52,9 +53,12 @@ src/zapada/
   problem_report.py     Reportar un problema sin Qt: diagnóstico anónimo, desafío ALTCHA y envío
   runtime/              motores e instaladores, procesador (GPU o CPU), ubicaciones, descarga de modelos, recursos
   works/                carpeta de obra, biblioteca, importación (fetch y sus descargas y conversiones), modos,
-                        pasos del pipeline, partes, multipista sin interfaz, exportación de video
+                        pasos del pipeline, partes, multipista sin interfaz, exportación de video, audio, MIDI y DAWproject,
+                        paquete .zapada, anotaciones
   transcription/        notes.json y MIDI, notas por pista, motores de altura y de batería, manos, líneas de sección
   score/                partitura: partes, confiabilidad, informe de importación, miniatura, tempo, armonía
+  chords/               acordes del audio (Chordino portado a NumPy), documento y hoja de acordes
+  structure/            secciones de la canción (autosimilitud, etiquetas y ediciones)
   separation/           pistas separadas y su curado
   audio/                mezclador y su proceso, proxy de Optimizar, Rubber Band, piano en vivo, sfizz, MIDI, CQT
   instruments/          fichas de instrumentos y digitaciones
@@ -68,7 +72,8 @@ src/zapada/
     mixer/              mezclador, panel Pistas, Yo toco y vista multipista
     library/            biblioteca e importación
     tasks/              cola de trabajos, panel de trabajos, pasos y errores de los procesos
-    dialogs/            Acerca de, créditos, atajos, exportar video, paleta de comandos, Reportar un problema
+    dialogs/            Acerca de, créditos, atajos, exportar video y audio, limpiar audio, hoja de acordes, afinador, calibración,
+                        paleta de comandos, Reportar un problema
 engines/                scripts de cada motor de IA y de partituras (corren como subproceso)
 tests/                  pruebas (pytest y pytest-qt)
 scripts/                mediciones y bancos de prueba
@@ -100,7 +105,5 @@ motor corre cada comando y `runtime/engines.py`, con qué intérprete y qué scr
 
 - Partitura desde transcripción: borrador poco confiable con rubato fuerte (el pulso detectado no coincide con los
   compases reales).
-- OMR: en la Balada 1 reconoce 81,5 % de las notas con 99,2 % de precisión; pierde el 6/4 desde el compás 8 y el
-  MusicXML no abre en MuseScore.
-- Video a MIDI: ~7 % de las notas no tienen el final detectado y usan el del audio o 0,1 s.
-- Video a MIDI no separa manos cuando ambas tienen el mismo color.
+- OMR: Audiveris lee mal parte de las partituras escaneadas; la reparación (`musicxml_repair.py`) infiere el compás
+  desde las voces pero puede cortar o descartar notas (ver las secciones de calidad de docs/omr.md).

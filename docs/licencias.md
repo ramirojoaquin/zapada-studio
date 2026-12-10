@@ -1,7 +1,7 @@
 # Licencias de terceros
 
 Qué usa Zapada Studio de otras personas, con qué licencia y dónde se verificó. Es el respaldo de la lista de **Acerca de
-Zapada Studio** (`src/zapada/app/dialogs/credits.py`, OSS-10). Verificado el 2026-12-03 contra la fuente primaria de cada componente:
+Zapada Studio** (`src/zapada/app/dialogs/credits.py`, OSS-10). Verificado el 2026-12-03 (aplicación, motores, modelos y datos) y el 2026-12-08 (evaluación y candidatos) contra la fuente primaria de cada componente:
 metadatos del paquete en PyPI, licencia del repositorio en la API de GitHub, model card de Hugging Face, página oficial
 del dataset o el texto del propio archivo. Lo que no se pudo verificar figura "sin confirmar", también en la app.
 
@@ -11,13 +11,13 @@ las fichas de instrumentos no tiene su crédito.
 
 ## Licencias problemáticas
 
-Ninguno de estos se sacó: quedan listados para que se decida qué hacer antes de abrir el repo.
+Ninguno de estos se sacó: quedan listados como riesgo conocido; los pesos no vienen en el repo, se bajan de su origen.
 
 | Componente | Problema | Fuente | Dónde se usa |
 | --- | --- | --- | --- |
 | BS-Roformer-SW (jarredou) | Sin licencia declarada (sin licencia rigen todos los derechos reservados: no autoriza redistribuir ni uso comercial). El repositorio original `jarredou/BS-ROFO-SW-Fixed` de Hugging Face ya no responde (401) y la copia `enerjazzer/BS-ROFO-SW-Fixed` dice `license: unknown`. El origen del checkpoint que editó jarredou no está documentado. | https://huggingface.co/api/models/jarredou/BS-ROFO-SW-Fixed, https://huggingface.co/enerjazzer/BS-ROFO-SW-Fixed/raw/main/README.md | `separate-stems`, por defecto en modo Banda |
-| BS-RoFormer Karaoke (frazer, becruily) | Sin licencia declarada: el repositorio no tiene README ni campo de licencia. | https://huggingface.co/api/models/becruily/bs-roformer-karaoke | `refine-stems` (voz principal y coros) |
-| MDX23C DrumSep (aufr33, jarredou) | Sin licencia declarada. La cuenta de GitHub `jarredou` ya no existe (404), así que no hay origen oficial. | `gh api users/jarredou` (404) | `refine-stems` (6 piezas de batería) |
+| BS-RoFormer Karaoke (frazer, becruily) | Sin licencia declarada: el repositorio no tiene README ni campo de licencia. | https://huggingface.co/api/models/becruily/bs-roformer-karaoke | `separate-vocals` (voz principal y coros) |
+| MDX23C DrumSep (aufr33, jarredou) | Sin licencia declarada. La cuenta de GitHub `jarredou` ya no existe (404), así que no hay origen oficial. | `gh api users/jarredou` (404) | `separate-drums` (6 piezas de batería) |
 | Los 3 de arriba | Hoy la única copia pública de BS-Roformer-SW y de DrumSep es la release `model-configs` de python-audio-separator (depósito de terceros); el karaoke se baja primero de su origen en Hugging Face. La app los baja en el primer uso (OSS-06) con sha256 fijo en `src/zapada/runtime/separation_models.json`; falta pedir permiso a los autores. | https://github.com/nomadkaraoke/python-audio-separator/releases/tag/model-configs | `download-model` |
 | MAESTRO v3 (datos de entrenamiento) | CC BY-NC-SA 4.0. Transkun (MIT) y Basic Pitch (Apache-2.0) se entrenaron con él. La licencia de los pesos es libre; si la del dataset alcanza a los pesos es una cuestión legal abierta. | https://magenta.tensorflow.org/datasets/maestro; https://github.com/Yujia-Yan/Transkun (README: entrenado en Maestro V3); model card de `spotify/basic-pitch` | `transcribe-audio`, `transcribe-track` |
 | MusicNet, MIR-ST500, ENST-Drums, EGMD, URMP (datos de entrenamiento de YourMT3, junto con Slakh2100, GuitarSet y MAESTRO) | El código y los pesos de YourMT3 son Apache-2.0 (ficha del modelo y del Space de `mimbres`). MAESTRO es CC BY-NC-SA 4.0 y ENST-Drums es de acceso restringido; MIR-ST500 y URMP no declaran una licencia que se haya podido confirmar. Si las licencias de esos datasets alcanzan a los pesos es la misma cuestión legal abierta que MAESTRO. | https://huggingface.co/mimbres/YourMT3; https://github.com/mimbres/YourMT3 (README, tabla de datasets) | `transcribe-track` (violín y viola) |
@@ -39,6 +39,9 @@ usa bajo la GPL, que permite el uso comercial.
 | python-mpv | GPL-2.0-or-later OR LGPL-2.1-or-later | PyPI `mpv` 1.0.8 |
 | Rubber Band Library | GPL-2.0-or-later (o licencia comercial) | README de breakfastquay/rubberband |
 | noisereduce | MIT | PyPI `noisereduce` 3.0.3 y API de GitHub de timsainb/noisereduce |
+| platformdirs | MIT | `METADATA` de `platformdirs` 4.14.9 (`License-Expression`) |
+| filelock | Unlicense | PyPI `filelock` 4.3.3 |
+| psutil | BSD-3-Clause | PyPI `psutil` 7.2.2 |
 | FFmpeg | LGPL-2.1-or-later, GPL-2.0-or-later con las partes GPL | `LICENSE.md` de FFmpeg |
 | yt-dlp | Unlicense | PyPI y API de GitHub |
 | NumPy | BSD-3-Clause (con partes 0BSD, MIT, Zlib, CC0-1.0) | PyPI `numpy` 2.5.5 |
@@ -98,6 +101,7 @@ usa bajo la GPL, que permite el uso comercial.
 | BS-RoFormer Karaoke (frazer, becruily) | Sin licencia declarada | ver arriba |
 | MDX23C DrumSep | Sin licencia declarada (sin confirmar) | ver arriba |
 | MVSep Mega 53 stems | MIT (licencia del repositorio; la release v1.0.21 no declara otra) | API de GitHub de ZFTurbo/Music-Source-Separation-Training |
+| YourMT3 YPTF.MoE+Multi (noPS) | Apache-2.0 (ficha del modelo y del Space; el repositorio de GitHub declara GPL-3.0) | ver "Motores" |
 | CLAP `laion/larger_clap_general` | Apache-2.0 | model card |
 | Whisper large-v3 | MIT ("Whisper's code and model weights are released under the MIT License") | README de openai/whisper |
 | `Systran/faster-whisper-large-v3` (la conversión que carga WhisperX) | MIT | model card |
@@ -201,10 +205,23 @@ sus autores.
 | General MIDI Level 1 | Solo hechos, nada copiado | números de nota de la batería |
 | Catálogo de instrumentos y tablas de digitación | GPL-3.0-or-later | elaboración propia, ver [instruments.md](instruments.md) |
 
+### Desarrollo y pruebas (no entran en la app)
+
+Solo se usan para correr o validar las pruebas.
+
+| Componente | Licencia y fuente |
+| --- | --- |
+| Project.xsd y MetaData.xsd de DAWproject (Bitwig) | MIT, no aplica, `tests/fixtures/dawproject/`, solo para validar la exportación en las pruebas, COMP-20 |
+| lxml | BSD-3-Clause, no aplica, PyPI (solo desarrollo: valida el DAWproject contra el esquema en las pruebas), COMP-20 |
+| pytest-xdist (y execnet) | MIT, no aplica, PyPI `pytest-xdist` 3.8.0 (solo desarrollo: corre la suite en paralelo, sin entrar en la app), Apto |
+| pytest, pytest-qt | MIT, `METADATA` de `pytest-qt` 4.5.0 |
+| Ruff | MIT, `METADATA` de `ruff` 0.17.6 |
+| mir-eval | MIT, `METADATA` de `mir-eval` 0.8.2 (solo bancos de prueba) |
+
 ## Candidatos de la competencia (2026-12-08)
 
-Verificado para los ítems COMP de `docs/spec/requisitos.md` antes de implementarlos. Cuando un componente entre al
-código, pasa a su tabla de arriba y a `credits.py`.
+
+Verificado para los ítems COMP de `docs/spec/requisitos.md` antes de implementarlos. Los que ya entraron al código (Chordino, noisereduce, LRCLIB, DAWproject) figuran en sus tablas de arriba y en `credits.py`; lo de desarrollo, en "Desarrollo y pruebas". Aquí queda el registro de lo evaluado.
 
 | Componente | Código | Pesos y datos | Fuente consultada | Decisión |
 | --- | --- | --- | --- | --- |
@@ -221,9 +238,6 @@ código, pasa a su tabla de arriba y a `credits.py`.
 | noisereduce | MIT | sin pesos | API de GitHub y PyPI `noisereduce` 3.0.3 | Apto para COMP-21 |
 | LRCLIB | servidor MIT (`LICENSE` de github.com/tranxuanthang/lrclib) | datos sin licencia declarada ni términos publicados (https://lrclib.net/terms no tiene texto); la documentación pide identificar al cliente con User-Agent (nombre, versión y enlace) y respetar Retry-After; Zapada Studio lo cumple. Que las peticiones vayan de a una es regla propia de la app, no de LRCLIB. Registrar una app (Lrclib-App-Id) es opcional y solo sube el límite | https://lrclib.net/docs; github.com/tranxuanthang/lrclib | Solo a pedido del usuario (COMP-16); crédito verificado, con la nota de que las letras son de sus autores |
 | DAWproject (Bitwig) | MIT | no aplica | API de GitHub de bitwig/dawproject | Apto para COMP-20 |
-| Project.xsd y MetaData.xsd de DAWproject (Bitwig) | MIT | no aplica | `tests/fixtures/dawproject/`, solo para validar la exportación en las pruebas | COMP-20 |
-| lxml | BSD-3-Clause | no aplica | PyPI (solo desarrollo: valida el DAWproject contra el esquema en las pruebas) | COMP-20 |
-| pytest-xdist (y execnet) | MIT | no aplica | PyPI `pytest-xdist` 3.8.0 (solo desarrollo: corre la suite en paralelo, sin entrar en la app) | Apto |
 | pianoplayer | MIT | no usa datos; el dataset PIG no tiene licencia confirmada | API de GitHub de marcomusy/pianoplayer | Solo como referencia: COMP-10 usa el Viterbi propio |
 
 ### Servicios que se consultan a pedido

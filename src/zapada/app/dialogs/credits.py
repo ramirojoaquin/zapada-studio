@@ -86,6 +86,7 @@ CREDITS: tuple[Credit, ...] = (
     _app("OpenCV", "https://opencv.org", "Apache-2.0", "opencv-python-headless", "cv2"),
     _app("librosa", "https://librosa.org", "ISC", "librosa"),
     _app("Mido", "https://github.com/mido/mido", "MIT", "mido"),
+    _app("platformdirs", "https://github.com/tox-dev/platformdirs", "MIT", "platformdirs"),
     _app("filelock", "https://github.com/tox-dev/filelock", "Unlicense", "filelock"),
     _app("psutil", "https://github.com/giampaolo/psutil", "BSD-3-Clause", "psutil"),
     _app("python-rtmidi", "https://github.com/SpotlightKid/python-rtmidi", "MIT", "python-rtmidi", "rtmidi"),

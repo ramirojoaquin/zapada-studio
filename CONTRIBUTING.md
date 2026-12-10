@@ -22,7 +22,7 @@ reglas del proyecto están en [AGENTS.md](AGENTS.md).
 ```bash
 QT_QPA_PLATFORM=offscreen uv run pytest -q                          # suite completa, en paralelo (8 workers)
 QT_QPA_PLATFORM=offscreen uv run pytest -q -n 0                     # en serie, para depurar una prueba
-QT_QPA_PLATFORM=offscreen uv run pytest -q -m "not needs_media" -n auto  # sin GPU, mpv ni modelos (lo que corre en CI)
+QT_QPA_PLATFORM=offscreen uv run pytest -q -m "not needs_media" -n auto  # sin GPU, mpv ni modelos (lo que corre el flujo de GitHub Actions, a pedido)
 ```
 
 La suite usa pytest-xdist (`-n 8` está en `pyproject.toml`; `-n N` o `-n auto` lo cambian). Cada
