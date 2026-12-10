@@ -40,6 +40,8 @@ VRAM_MARGIN_MB = 256
 RAM_MARGIN_MB = 2048
 # Un paso de CPU (ffmpeg, espectrograma, partitura) ocupa unos núcleos físicos; un paso de IA en la GPU casi no usa CPU.
 CORES_PER_CPU_JOB = 4
+# Manual mode: CPU jobs that run beside an AI transcription on the CPU, which already takes the cores.
+MAX_CPU_JOBS_BESIDE_CPU_TRANSCRIPTION = 1
 # Cuánto tarda un paso recién arrancado en reflejarse en la memoria libre (carga de modelo y primeras pasadas).
 RAMP_SECONDS = 45.0
 # Variable con la que el modo manual fija las cabezas por pasada del Mega a las 8 de siempre (el automático las calcula).
@@ -352,7 +354,10 @@ def has_room(cost: StepCost, is_gpu_resource: bool, running: list[RunningStep], 
     arranca el primero de su recurso, para que la cola nunca se trabe (el motor avisa con su error si no hay memoria)."""
     same_resource = [step for step in running if step.is_gpu_resource == is_gpu_resource]
     if not setting.is_automatic:
-        slots = setting.gpu_jobs if is_gpu_resource else (1 if is_cpu_transcription_running else setting.cpu_jobs)
+        if is_gpu_resource:
+            slots = setting.gpu_jobs
+        else:
+            slots = MAX_CPU_JOBS_BESIDE_CPU_TRANSCRIPTION if is_cpu_transcription_running else setting.cpu_jobs
         return len(same_resource) < slots
     if not same_resource:
         return True
