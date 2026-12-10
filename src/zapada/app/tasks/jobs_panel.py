@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, Qt, QTimer, Signal
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
 from zapada.app.library.import_batch import ImportBatch
@@ -18,13 +18,9 @@ from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.pipeline_view import PipelineView
 from zapada.app.tasks.step_labels import stage_label
 from zapada.app.ui import theme
+from zapada.app.ui.live_text import translate
 
 TICK_MILLISECONDS = 1000
-
-
-def translate(context: str, text: str) -> str:
-    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto")."""
-    return QCoreApplication.translate(context, text)
 
 
 def job_work_title(job: Job) -> str:

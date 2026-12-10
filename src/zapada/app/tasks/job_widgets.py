@@ -8,7 +8,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QSize, Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QFileDialog,
@@ -39,18 +39,13 @@ from zapada.app.tasks.step_labels import (
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton
 from zapada.app.ui.icons import icon
-from zapada.app.ui.live_text import Text, bind_call, bind_text
+from zapada.app.ui.live_text import Text, bind_call, bind_text, translate
 from zapada.errors import ErrorInfo
 
 logger = logging.getLogger(__name__)
 LOG_MAX_BLOCKS = 5000
 LOG_HEIGHT = 180
 DURATION_WIDTH = 46
-
-
-def translate(context: str, text: str) -> str:
-    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto")."""
-    return QCoreApplication.translate(context, text)
 
 
 def set_text(label: QLabel, text: str) -> None:

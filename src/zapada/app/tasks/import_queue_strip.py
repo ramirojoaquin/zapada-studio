@@ -3,7 +3,7 @@ su turno, cada una con su equis para cancelar, y un "Cancelar todo" que vacía l
 porcentaje. Solo se ve cuando hay algo."""
 from __future__ import annotations
 
-from PySide6.QtCore import QCoreApplication, Qt
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from zapada.app.library.import_batch import ImportBatch
@@ -11,12 +11,8 @@ from zapada.app.library.import_session import ImportSession, NewWorkRequest
 from zapada.app.tasks.progress_track import ProgressTrack
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton
+from zapada.app.ui.live_text import translate
 from zapada.works.media_listing import title_from_url
-
-
-def translate(context: str, text: str) -> str:
-    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto")."""
-    return QCoreApplication.translate(context, text)
 
 
 def request_label(request: NewWorkRequest) -> str:

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import time
 
-from PySide6.QtCore import QCoreApplication, Qt, QTimer, Signal
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
@@ -23,7 +23,7 @@ from zapada.app.tasks.step_labels import format_clock, format_remaining
 from zapada.app.tasks.task_session import TaskRow, TaskSession
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel
-from zapada.app.ui.live_text import bind_text, on_language_change
+from zapada.app.ui.live_text import bind_text, on_language_change, translate
 
 REFRESH_MILLISECONDS = 1000
 DEFAULT_WIDTH = 560
@@ -38,11 +38,6 @@ TRACK_TONES = {
     StepStatus.FAILED: (1.0, "danger"),
     StepStatus.CANCELLED: (0.0, "muted"),
 }
-
-
-def translate(context: str, text: str) -> str:
-    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto")."""
-    return QCoreApplication.translate(context, text)
 
 
 def badge_text(row: TaskRow) -> str:

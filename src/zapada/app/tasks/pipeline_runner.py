@@ -8,7 +8,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QObject
+from PySide6.QtCore import QObject
 
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import Job, JobGroup, JobQueue, JobRequest
@@ -20,6 +20,7 @@ from zapada.app.tasks.step_labels import (
     task_heading,
 )
 from zapada.app.tasks.task_session import TaskRequest
+from zapada.app.ui.live_text import translate
 from zapada.errors import CodedError
 from zapada.lyrics.document import REPLACE_EDITED_ARGUMENT
 from zapada.works import pipeline
@@ -33,11 +34,6 @@ logger = logging.getLogger(__name__)
 LYRICS_STAGE = "lyrics"
 CHORDS_STAGE = "chords"
 STRUCTURE_STAGE = "structure"
-
-
-def translate(context: str, text: str) -> str:
-    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto")."""
-    return QCoreApplication.translate(context, text)
 
 
 def make_backup_hook(paths: WorkPaths, stage: str):

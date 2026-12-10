@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, Qt, QTimer, Signal
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import QFileDialog, QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
 from zapada.app.library.file_filters import score_file_filters
@@ -28,7 +28,7 @@ from zapada.app.tasks.step_labels import (
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton
 from zapada.app.ui.icons import icon
-from zapada.app.ui.live_text import bind_text, on_language_change
+from zapada.app.ui.live_text import bind_text, on_language_change, translate
 from zapada.lyrics.document import ALIGNMENT_VERSE, read_alignment
 from zapada.works import pipeline
 from zapada.works.pipeline import ON_DEMAND_STAGES, STAGES, StageState, StageStatus
@@ -41,11 +41,6 @@ STAGE_ICONS = {
     StageStatus.NOT_APPLICABLE: ("ph.minus-circle", theme.TEXT_FAINT),
     "failed": ("ph.x-circle-fill", theme.DANGER),
 }
-
-
-def translate(context: str, text: str) -> str:
-    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto")."""
-    return QCoreApplication.translate(context, text)
 
 
 def ask_score_file(parent: QWidget) -> Path | None:

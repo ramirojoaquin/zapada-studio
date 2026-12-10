@@ -7,6 +7,7 @@ import math
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 from zapada.app.ui.data_names import head_name, instrument_name
+from zapada.app.ui.live_text import translate
 from zapada.app.ui.track_visuals import track_label
 from zapada.transcription.track_notes import UNIT_SEPARATOR, is_curated_unit, track_argument
 
@@ -259,11 +260,6 @@ def format_bytes(count: float, scale: tuple[int, str] | None = None) -> str:
 
 def byte_scale(count: float) -> tuple[int, str]:
     return next(((divisor, name) for divisor, name in BYTE_UNITS if count >= divisor), (1, "B"))
-
-
-def translate(context: str, text: str) -> str:
-    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto")."""
-    return QCoreApplication.translate(context, text)
 
 
 def format_progress_detail(done: float | None, total: float | None, unit: str, rate: float | None,

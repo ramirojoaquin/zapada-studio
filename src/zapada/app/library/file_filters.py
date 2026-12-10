@@ -3,8 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from PySide6.QtCore import QCoreApplication
-
+from zapada.app.ui.live_text import translate
 from zapada.works.media import (
     AUDIO_SUFFIXES,
     MEDIA_SUFFIXES,
@@ -14,11 +13,6 @@ from zapada.works.media import (
     SCORE_SUFFIXES,
     VIDEO_SUFFIXES,
 )
-
-
-def translate(context: str, text: str) -> str:
-    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto")."""
-    return QCoreApplication.translate(context, text)
 
 
 def glob_patterns(suffixes: Iterable[str]) -> str:

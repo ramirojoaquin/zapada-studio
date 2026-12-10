@@ -16,11 +16,12 @@ from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QObject, QTimer, Signal
+from PySide6.QtCore import QObject, QTimer, Signal
 
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.task_session import TaskSession
+from zapada.app.ui.live_text import translate
 from zapada.errors import NO_ERROR, CodedError, ErrorInfo
 from zapada.works import pipeline
 from zapada.works.media import MediaKind
@@ -46,11 +47,6 @@ class ModeQuestion(Enum):
     COUNTDOWN = "countdown"
     DOUBTFUL = "doubtful"
     CHOOSING = "choosing"
-
-
-def translate(context: str, text: str) -> str:
-    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto")."""
-    return QCoreApplication.translate(context, text)
 
 
 @dataclass(frozen=True)
