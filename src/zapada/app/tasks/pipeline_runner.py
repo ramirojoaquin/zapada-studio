@@ -57,6 +57,11 @@ class PipelineRunner(QObject):
     def work_kind(self, root: Path) -> MediaKind:
         return work_kind(pipeline.read_work_document(WorkPaths(root)))
 
+    @staticmethod
+    def _is_redo(paths: WorkPaths, stage: str, kind: MediaKind) -> bool:
+        """Running the stage again: it already ran (its output is done or outdated)."""
+        return pipeline.derive_stage_state(paths, stage, kind).status in (StageStatus.DONE, StageStatus.OUTDATED)
+
     def states(self, root: Path) -> dict[str, StageState]:
         return pipeline.derive_stage_states(WorkPaths(root), self.work_kind(root))
 
@@ -72,8 +77,7 @@ class PipelineRunner(QObject):
                 raise CodedError("score-file-required")
             arguments = ["import-score", str(score_file), str(paths.transcription_dir)]
         else:
-            is_redo = pipeline.derive_stage_state(paths, stage, True).status in (StageStatus.DONE,
-                                                                                 StageStatus.OUTDATED)
+            is_redo = self._is_redo(paths, stage, work_kind(document))
             arguments = pipeline.stage_arguments(stage, paths, document, is_redo) + list(extra_arguments)
             if stage == LYRICS_STAGE and "--realign-verse" not in arguments:
                 arguments.append(REPLACE_EDITED_ARGUMENT)
@@ -91,8 +95,7 @@ class PipelineRunner(QObject):
     def stage_task(self, root: Path, stage: str, title: str, score_file: Path | None = None,
                    extra_arguments: tuple[str, ...] = ()) -> TaskRequest:
         """La acción de correr o rehacer un paso, lista para el diálogo de progreso."""
-        is_redo = pipeline.derive_stage_state(WorkPaths(root), stage, self.work_kind(root)).status in (
-            StageStatus.DONE, StageStatus.OUTDATED)
+        is_redo = self._is_redo(WorkPaths(root), stage, self.work_kind(root))
         return TaskRequest(root, title, lambda: task_heading(stage, is_redo),
                            lambda: [self.run_stage(root, stage, score_file=score_file, extra_arguments=extra_arguments)],
                            stages=() if "--realign-verse" in extra_arguments else (stage,))
