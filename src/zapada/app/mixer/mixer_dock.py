@@ -32,6 +32,7 @@ from zapada.app.mixer.mixer_controls import (
 from zapada.app.mixer.multitrack_lanes import LaneContent
 from zapada.app.mixer.takes_strip import TakesStrip
 from zapada.app.mixer.tracks_panel import make_toggle_letter
+from zapada.app.player.listening import VOLUME_CURVE_EXPONENT
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton
 from zapada.app.ui.icons import icon
@@ -323,7 +324,7 @@ class MasterStrip(QFrame):
         self.title_label = QLabel()
         self.title_label.setObjectName("StripName")
         self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.fader = ChannelFader(exponent=3, is_master=True)
+        self.fader = ChannelFader(exponent=VOLUME_CURVE_EXPONENT, is_master=True)
         self.meter = ChannelMeter(bar_width=7)
         self.db_label = QLabel()
         self.db_label.setObjectName("StripPan")
@@ -349,7 +350,7 @@ class MasterStrip(QFrame):
         self._refresh_db()
 
     def _refresh_db(self) -> None:
-        self.db_label.setText(translate("Mixer", "{db} dB").format(db=format_db(self.fader.value(), 3)))
+        self.db_label.setText(translate("Mixer", "{db} dB").format(db=format_db(self.fader.value(), VOLUME_CURVE_EXPONENT)))
 
     def _on_fader_changed(self, percent: float) -> None:
         self._refresh_db()

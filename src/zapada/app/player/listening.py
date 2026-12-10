@@ -8,6 +8,10 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 from zapada.audio.live_piano import LIVE_OUTPUT_GAIN
 
+# mpv's volume is cubic: the amplitude is (volume / 100) ** 3. The live piano, the track mix and the master fader
+# follow the same curve so one volume control moves them all alike.
+VOLUME_CURVE_EXPONENT = 3
+
 
 class ListeningMode(Enum):
     ORIGINAL = "original"
@@ -45,18 +49,18 @@ def listening_gains(mode: ListeningMode, balance: float, has_recording: bool) ->
 
 
 def mpv_volume(volume_percent: int, gain: float) -> float:
-    """El volumen de mpv es cúbico (la amplitud es (volumen/100)^3): la ganancia se aplica con su raíz cúbica."""
-    return volume_percent * gain ** (1.0 / 3.0)
+    """mpv's volume is cubic, so the gain is applied through its cube root."""
+    return volume_percent * gain ** (1.0 / VOLUME_CURVE_EXPONENT)
 
 
 def live_piano_amplitude(volume_percent: int, gain: float) -> float:
-    """La misma curva cúbica que mpv, para que el control de volumen mueva igual a los dos."""
-    return (volume_percent / 100.0) ** 3 * gain * LIVE_OUTPUT_GAIN
+    """The same cubic curve as mpv, so the volume control moves both alike."""
+    return (volume_percent / 100.0) ** VOLUME_CURVE_EXPONENT * gain * LIVE_OUTPUT_GAIN
 
 
 def mix_amplitude(volume_percent: int, gain: float) -> float:
-    """Volumen de la mezcla de pistas con la curva cúbica de mpv: suena igual de fuerte que el original."""
-    return (volume_percent / 100.0) ** 3 * gain
+    """Volume of the track mix with mpv's cubic curve: it sounds as loud as the original."""
+    return (volume_percent / 100.0) ** VOLUME_CURVE_EXPONENT * gain
 
 
 def build_mix_filter(original_id: int, transcription_id: int, balance: float) -> str:
