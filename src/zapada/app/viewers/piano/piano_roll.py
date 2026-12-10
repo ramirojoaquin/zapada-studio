@@ -30,19 +30,19 @@ from zapada.app.viewers.piano.finger_labels import (
     finger_font,
     fingers_at,
 )
-from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
-from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
-from zapada.app.work.hand_editing import (
+from zapada.app.viewers.piano.hand_editing import HandEditor
+from zapada.app.viewers.piano.note_selection import (
     BAND_BORDER_ALPHA,
     BAND_FILL_ALPHA,
     HALO_ALPHA,
-    HandEditor,
     PointerGesture,
     halo_rects,
     lighten,
     rect_at_point,
     rects_in_box,
 )
+from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
+from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, is_black_key
 from zapada.works.view_state import DEFAULT_NOTES_VISIBLE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT

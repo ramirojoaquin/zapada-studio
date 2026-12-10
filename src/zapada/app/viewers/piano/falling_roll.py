@@ -20,21 +20,21 @@ from zapada.app.viewers.piano.finger_labels import (
     finger_font,
     fingers_at,
 )
+from zapada.app.viewers.piano.hand_editing import HandEditor
 from zapada.app.viewers.piano.keyboard import VisualScene, VisualWidget, tr
-from zapada.app.viewers.piano.spectrogram import SpectrogramTiles, bin_columns, falling_tiles, key_centers
-from zapada.app.viewers.viewer_engine import OffscreenSurface
-from zapada.app.work.hand_editing import (
+from zapada.app.viewers.piano.note_selection import (
     BAND_BORDER_ALPHA,
     BAND_FILL_ALPHA,
     HALO_ALPHA,
     HALO_MARGIN,
-    HandEditor,
     PointerGesture,
     halo_rects,
     lighten,
     rect_at_point,
     rects_in_box,
 )
+from zapada.app.viewers.piano.spectrogram import SpectrogramTiles, bin_columns, falling_tiles, key_centers
+from zapada.app.viewers.viewer_engine import OffscreenSurface
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, LOWEST_PITCH, KeyGeometry
 from zapada.works.view_state import (
