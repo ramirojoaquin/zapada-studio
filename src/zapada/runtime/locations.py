@@ -141,8 +141,8 @@ def read_configured_paths(environ: Mapping[str, str] | None = None) -> dict[str,
     return configured
 
 
-def resolve(key: str, environ: Mapping[str, str] | None = None) -> Path:
-    """La ubicación de `key`: su variable, o config.toml, o su valor por defecto (que sigue a las otras ubicaciones)."""
+def _resolver(environ: Mapping[str, str] | None) -> Callable[[str], Path]:
+    """A lookup of every location that reads config.toml at most once, however many keys are resolved with it."""
     environment = os.environ if environ is None else environ
     configured: dict[str, Path] | None = None
 
@@ -156,7 +156,12 @@ def resolve(key: str, environ: Mapping[str, str] | None = None) -> Path:
             configured = read_configured_paths(environment)
         return configured.get(name) or location.default(lookup)
 
-    return lookup(key)
+    return lookup
+
+
+def resolve(key: str, environ: Mapping[str, str] | None = None) -> Path:
+    """The location of `key`: its variable, or config.toml, or its default (which follows the other locations)."""
+    return _resolver(environ)(key)
 
 
 def write_configured_paths(paths: Mapping[str, Path], environ: Mapping[str, str] | None = None) -> Path:
@@ -188,7 +193,8 @@ def update_configured_paths(changes: Mapping[str, Path | None], environ: Mapping
 def environment_for_engines(environ: Mapping[str, str] | None = None) -> dict[str, str]:
     """Cada ubicación resuelta en su variable `ZAPADA_*`, más `HF_HOME` y `TORCH_HOME` (salvo que el entorno ya traiga los suyos): lo que reciben los procesos de
     los motores para leer la misma configuración que la app."""
-    resolved = {location.variable: str(resolve(location.key, environ)) for location in LOCATIONS}
+    resolve_location = _resolver(environ)
+    resolved = {location.variable: str(resolve_location(location.key)) for location in LOCATIONS}
     environment = os.environ if environ is None else environ
     for engine_variable, key in (("HF_HOME", HF_HOME), ("TORCH_HOME", TORCH_HOME)):
         if not environment.get(engine_variable):
