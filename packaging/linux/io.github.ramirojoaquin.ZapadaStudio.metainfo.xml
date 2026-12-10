@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.ramirojoaquin.ZapadaStudio</id>
+  <name>Zapada Studio</name>
+  <summary>Learn songs by ear</summary>
+  <summary xml:lang="es">Sacá temas de oído</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="io.github.ramirojoaquin">
+    <name>Ramiro Gómez Massetti</name>
+  </developer>
+  <description>
+    <p>Open a video, an audio, a MIDI, a song or a score: Zapada Studio shows the notes, separates the instruments,
+      writes down the lyrics and lets you practice at the speed and in the key you want.</p>
+    <p xml:lang="es">Abrí un video, un audio, un MIDI, una canción o una partitura: Zapada Studio muestra las notas,
+      separa los instrumentos, saca la letra y te deja practicar a la velocidad y en el tono que quieras.</p>
+  </description>
+  <launchable type="desktop-id">io.github.ramirojoaquin.ZapadaStudio.desktop</launchable>
+  <url type="homepage">https://github.com/ramirojoaquin/zapada-studio</url>
+  <url type="bugtracker">https://github.com/ramirojoaquin/zapada-studio/issues</url>
+  <categories>
+    <category>Audio</category>
+    <category>Music</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+</component>
