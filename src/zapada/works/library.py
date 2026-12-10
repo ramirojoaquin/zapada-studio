@@ -21,6 +21,7 @@ from zapada.works.work import (
     WORK_FILE_NAME,
     WorkPaths,
     mix_proxies,
+    playback_video,
     read_work_document,
     update_work_document,
 )
@@ -86,7 +87,7 @@ def read_work_entry(root: Path, is_quick: bool) -> WorkEntry | None:
         duration=read_duration(document, root),
         created=str(document.get("created") or ""),
         sources=list_available_sources(paths),
-        video=work_video(root, document),
+        video=playback_video(paths, document),
         kind=work_kind(document),
         source_url=str(document.get("source_url") or ""),
         original=root / document["original"] if document.get("original") else None,
@@ -131,17 +132,6 @@ def pick_default_source(sources: tuple[str, ...], preferred: str = "auto") -> st
 def list_midi_sources(paths: WorkPaths) -> tuple[str, ...]:
     """Notes sources that also have their exportable .mid, in the canonical order."""
     return tuple(source for source in list_available_sources(paths) if paths.midi_file(source).is_file())
-
-
-def work_video(root: Path, document: dict) -> Path | None:
-    """Video para la miniatura: el proxy si existe, si no el original; una obra de audio o MIDI no tiene."""
-    if work_kind(document) != MediaKind.VIDEO:
-        return None
-    proxy = Path(document.get("proxy", ""))
-    if document.get("proxy") and proxy.is_file():
-        return proxy
-    original = root / document.get("original", "Video/original.mkv")
-    return original if original.is_file() else None
 
 
 def thumbnail_file(paths: WorkPaths) -> Path:

@@ -16,6 +16,7 @@ from pathlib import Path
 from zapada.errors import CodedError
 from zapada.files import file_lock, write_json_atomically
 from zapada.runtime import locations
+from zapada.works.media import MediaKind, work_kind
 
 WORK_FILE_NAME = "obra.json"
 VIDEO_DIR_NAME = "Video"
@@ -270,3 +271,21 @@ def load_work(root: str | Path) -> tuple[WorkPaths, dict]:
     """The paths and the obra.json of an existing work; raises CodedError if it is missing or unreadable."""
     paths = WorkPaths(Path(root).expanduser().resolve())
     return paths, require_work_document(paths)
+
+
+def declared_proxy(document: dict) -> Path | None:
+    """The editing proxy obra.json declares (all-intra, instant frame steps), if the file exists."""
+    declared = document.get("proxy")
+    return Path(declared) if declared and Path(declared).is_file() else None
+
+
+def playback_video(paths: WorkPaths, document: dict) -> Path | None:
+    """The video of the work: the proxy if it exists, otherwise the original. None for an audio or MIDI work (obra.json
+    "kind" says so, no probing) or when neither file is there."""
+    if work_kind(document) != MediaKind.VIDEO:
+        return None
+    proxy = declared_proxy(document)
+    if proxy is not None:
+        return proxy
+    original = paths.root / document["original"] if document.get("original") else paths.find_original()
+    return original if original is not None and original.is_file() else None

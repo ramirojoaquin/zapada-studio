@@ -84,7 +84,7 @@ from zapada.works.view_state import (
     read_view_file,
     write_view_file,
 )
-from zapada.works.work import WorkPaths, load_work
+from zapada.works.work import WorkPaths, declared_proxy, load_work, playback_video
 
 logger = logging.getLogger(__name__)
 NOTES_MODE_ACTIONS = {"own": NOTES_OWN, "scroll": ROLL_MODES[0], "falling": ROLL_MODES[1]}
@@ -917,19 +917,17 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
     def _resolve_video(self, paths: WorkPaths, document: dict) -> Path | None:
         if self.work_kind != MediaKind.VIDEO:
             return self._resolve_audio_only(paths, self.work_kind)
-        proxy = Path(document.get("proxy", ""))
-        if proxy.is_file():
-            return proxy
-        original = paths.root / document.get("original", "Video/original.mkv")
-        if original.is_file():
+        video = playback_video(paths, document)
+        proxy = document.get("proxy", "")
+        if video is None:
+            self.message_posted.emit(self.tr("The video of this work was not found (proxy {proxy}). "
+                                             "Run zapada-studio fetch again.").format(proxy=proxy))
+            logger.error("No proxy nor original for %s", paths.root)
+        elif video != declared_proxy(document):
             self.message_posted.emit(self.tr("The editing proxy is missing: playing the original "
                                              "(frame steps will not be instant)."))
-            logger.warning("No proxy %s, playing the original %s", proxy, original)
-            return original
-        self.message_posted.emit(self.tr("The video of this work was not found (proxy {proxy}). "
-                                         "Run zapada-studio fetch again.").format(proxy=proxy))
-        logger.error("No proxy nor original for %s", paths.root)
-        return None
+            logger.warning("No proxy %s, playing the original %s", proxy, video)
+        return video
 
     def _explain_missing_audio(self) -> None:
         self.message_posted.emit(self.tr("This work has no rendered audio: the notes are shown but there is no "

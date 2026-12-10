@@ -53,7 +53,7 @@ from zapada.works.view_state import (
     clamp_lookahead,
     read_view_file,
 )
-from zapada.works.work import WorkPaths, require_work_document
+from zapada.works.work import WorkPaths, playback_video, require_work_document
 
 logger = logging.getLogger(__name__)
 
@@ -351,24 +351,6 @@ def video_band_height(height: int, has_viewers: bool) -> int:
     return round(height * VIDEO_BAND_SHARE / 2) * 2
 
 
-def background_video_path(paths: WorkPaths, document: dict) -> Path | None:
-    """The background video: the proxy of the work (all-intra, fast seeks) if it exists; otherwise, the original with
-    video."""
-    proxy = document.get("proxy")
-    if proxy and Path(proxy).is_file():
-        return Path(proxy)
-    original = paths.find_original()
-    if original is None or not has_video_stream(original):
-        return None
-    return original
-
-
-def has_video_stream(path: Path) -> bool:
-    result = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=codec_type",
-                             "-of", "csv=p=0", str(path)], capture_output=True, text=True, check=False)
-    return result.returncode == 0 and "video" in result.stdout
-
-
 def resolve_slots(request: ExportRequest, parts: list[Part], view_slots: list[tuple[str, str]],
                   play_along_track: str | None) -> tuple[ExportSlot, ...]:
     """The viewers of the video with their resolved part (empty is the user's part), validated against the work."""
@@ -416,7 +398,7 @@ def build_plan(request: ExportRequest) -> ExportPlan:
     slots = resolve_slots(request, parts, [(slot.viewer, slot.part) for slot in view.stage_slots], play_along_track)
     background = None
     if request.has_background_video:
-        background = background_video_path(paths, document)
+        background = playback_video(paths, document)
         if background is None:
             raise CodedError("export-no-video")
     if not slots and background is None:

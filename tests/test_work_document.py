@@ -9,7 +9,9 @@ from zapada.errors import CodedError
 from zapada.works.work import (
     WORK_FILE_UNREADABLE,
     WorkPaths,
+    declared_proxy,
     load_work,
+    playback_video,
     read_work_document,
     require_work_document,
     update_work_document,
@@ -75,3 +77,19 @@ def test_concurrent_updates_from_several_processes_never_lose_a_change(tmp_path)
         assert worker.exitcode == 0
     document = read_work_document(paths)
     assert len(document) == 1 + 3 * 40
+
+
+def test_the_playback_video_is_the_proxy_then_the_original_and_none_without_video(tmp_path):
+    paths = WorkPaths(tmp_path / "obra")
+    paths.video_dir.mkdir(parents=True)
+    original = paths.video_dir / "original.mkv"
+    proxy = tmp_path / "proxies" / "obra.mkv"
+    proxy.parent.mkdir()
+    document = {"kind": "video", "original": "Video/original.mkv", "proxy": str(proxy)}
+    assert playback_video(paths, document) is None
+    original.write_bytes(b"video")
+    assert playback_video(paths, document) == original and declared_proxy(document) is None
+    proxy.write_bytes(b"proxy")
+    assert playback_video(paths, document) == proxy == declared_proxy(document)
+    assert playback_video(paths, {**document, "kind": "audio"}) is None
+    assert playback_video(paths, {"kind": "video"}) == original
