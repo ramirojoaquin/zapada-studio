@@ -1,9 +1,9 @@
-"""Mide los acordes del audio (Chordino portado) contra los acordes de las notas, sobre audio sintetizado con acordes
-conocidos (no hay un set anotado de licencia libre a mano). Con `--notes-engine` también transcribe cada audio con
-Transkun por el camino de la app (`transcribe-audio`) y lee sus notas como lo hace la multipista.
+"""Measures the chords of the audio (ported Chordino) against the chords of the notes, over audio synthesized with known
+chords (there is no freely licensed annotated set at hand). With `--notes-engine` it also transcribes each audio with
+Transkun through the app path (`transcribe-audio`) and reads its notes the way the multitrack does.
 
-Uso: python scripts/evaluate_chords.py <carpeta-de-trabajo> [--notes-engine] [--seconds-per-chord 2]
-Escribe en la carpeta de trabajo (nunca dentro del repositorio) y imprime una tabla con la precisión por canción.
+Usage: uv run python scripts/evaluate-chords.py <work-folder> [--notes-engine] [--seconds-per-chord 2]
+Writes in the work folder (never inside the repository) and prints a table with the accuracy per song.
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ SUFFIX_INTERVALS = {"": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 7, 10), "maj7": (
 @dataclass(frozen=True)
 class SyntheticSong:
     name: str
-    chords: tuple[str, ...]  # un acorde por compás
+    chords: tuple[str, ...]  # one chord per measure
 
 
 SONGS = (
@@ -57,7 +57,7 @@ def split_symbol(symbol: str) -> tuple[int, str]:
 
 
 def piano_note(midi: int, seconds: float) -> np.ndarray:
-    """Una nota de piano aproximada: armónicos que decaen con la altura y una envolvente de ataque rápido."""
+    """An approximate piano note: harmonics that decay with pitch and a fast-attack envelope."""
     time_axis = np.arange(int(seconds * SAMPLE_RATE)) / SAMPLE_RATE
     frequency = 440.0 * 2.0 ** ((midi - 69) / 12.0)
     signal = np.zeros_like(time_axis)
@@ -93,7 +93,7 @@ def same_chord(found: str, truth: str, is_triad_only: bool) -> bool:
 
 
 def accuracy(spans, moments: list[float], chords: tuple[str, ...], seconds_per_chord: float, is_triad_only: bool) -> float:
-    """Fracción de los tramos de la grilla de la app cuyo acorde coincide con el verdadero."""
+    """Fraction of the spans of the app grid whose chord matches the true one."""
     hits = 0
     for left, right in itertools.pairwise(moments):
         index = min(int(((left + right) / 2) / seconds_per_chord), len(chords) - 1)
@@ -107,9 +107,9 @@ def transcribe_notes(paths: WorkPaths) -> tuple[np.ndarray, np.ndarray, np.ndarr
     result = subprocess.run([sys.executable, "-m", "zapada", "transcribe-audio", str(paths.root)],
                             capture_output=True, text=True, check=False)
     if result.returncode != 0:
-        print(f"  transcribe-audio falló: {result.stderr.strip().splitlines()[-1:]}", file=sys.stderr)
+        print(f"  transcribe-audio failed: {result.stderr.strip().splitlines()[-1:]}", file=sys.stderr)
         return None
-    print(f"  transcripción: {time.perf_counter() - started:.1f} s", file=sys.stderr)
+    print(f"  transcription: {time.perf_counter() - started:.1f} s", file=sys.stderr)
     notes = json.loads((paths.notes_file("audio")).read_text(encoding="utf-8"))["notes"]
     return (np.array([note["start"] for note in notes]), np.array([note["end"] for note in notes]),
             np.array([note["pitch"] for note in notes]))
@@ -118,7 +118,7 @@ def transcribe_notes(paths: WorkPaths) -> tuple[np.ndarray, np.ndarray, np.ndarr
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("work_folder", type=Path)
-    parser.add_argument("--notes-engine", action="store_true", help="transcribir con Transkun (GPU)")
+    parser.add_argument("--notes-engine", action="store_true", help="transcribe with Transkun (GPU)")
     parser.add_argument("--seconds-per-chord", type=float, default=2.0)
     options = parser.parse_args()
     rows = []
@@ -147,13 +147,13 @@ def main() -> int:
         rows.append(row)
         print(json.dumps(row), file=sys.stderr)
     columns = [column for column in ("audio_exact", "audio_triad", "notes_exact", "notes_triad") if column in rows[0]]
-    print("canción".ljust(12) + "".join(column.rjust(13) for column in columns))
+    print("song".ljust(12) + "".join(column.rjust(13) for column in columns))
     for row in rows:
         print(row["song"].ljust(12) + "".join(f"{row.get(column, float('nan')):13.1%}" for column in columns))
-    print("media".ljust(12) + "".join(f"{np.mean([row[column] for row in rows if column in row]):13.1%}"
+    print("mean".ljust(12) + "".join(f"{np.mean([row[column] for row in rows if column in row]):13.1%}"
                                         for column in columns))
     total_duration = sum(row["duration"] for row in rows)
-    print(f"audio: {sum(row['audio_seconds'] for row in rows) / total_duration * 60:.1f} s de cómputo por minuto de audio")
+    print(f"audio: {sum(row['audio_seconds'] for row in rows) / total_duration * 60:.1f} s of compute per minute of audio")
     return 0
 
 
