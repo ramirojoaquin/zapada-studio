@@ -51,6 +51,7 @@ from zapada.app.tasks.task_progress import TaskProgressDialog
 from zapada.app.tasks.task_session import TaskRequest, TaskSession
 from zapada.app.ui import brand, color_palettes, theme
 from zapada.app.ui.controls import BadgeButton, ElidedLabel, IconButton, PanelCloseButton, PanelTitleBar
+from zapada.app.ui.dialog_runner import run_dialog
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call
 from zapada.app.ui.main_thread_gc import install_main_thread_collector
@@ -476,15 +477,15 @@ class MainWindow(QMainWindow):
                     if is_work_shown else [])
         palette = CommandPalette(self.actions_by_id, self, commands)
         palette.place_over(self)
-        if palette.exec() == CommandPalette.DialogCode.Accepted and palette.chosen is not None:
-            palette.chosen.trigger()
-        palette.deleteLater()
+        chosen_action = palette.chosen if run_dialog(palette) else None
+        if chosen_action is not None:
+            chosen_action.trigger()
 
     def show_help(self) -> None:
         dialog = HelpDialog(self)
         dialog.about_requested.connect(self.show_about)
         dialog.report_requested.connect(self.show_problem_report)
-        dialog.exec()
+        run_dialog(dialog)
 
     def choose_library_folder(self) -> None:
         """Paleta: elige la carpeta de la biblioteca (proyectos y obras rápidas) sin abrir Settings."""
@@ -499,10 +500,10 @@ class MainWindow(QMainWindow):
         self.toasts.show_message(self.tr("Library folder: {folder}").format(folder=folder), "success")
 
     def show_about(self) -> None:
-        AboutDialog(self).exec()
+        run_dialog(AboutDialog(self))
 
     def show_problem_report(self) -> None:
-        ProblemReportDialog(self).exec()
+        run_dialog(ProblemReportDialog(self))
 
     def show_tuner(self) -> None:
         if self.tuner_dialog is None:
@@ -517,7 +518,7 @@ class MainWindow(QMainWindow):
             QTimer.singleShot(0, dialog.calibrate_latency)
         if tap_calibrate:
             QTimer.singleShot(0, dialog.calibrate_latency_by_tapping)
-        if dialog.exec() != SettingsDialog.DialogCode.Accepted:
+        if not run_dialog(dialog):
             return
         has_language_changed = dialog.save()
         if dialog.has_library_changed:
@@ -612,7 +613,7 @@ class MainWindow(QMainWindow):
         if entry is None or self.queue.has_active_jobs(root):
             return
         dialog = EditWorkDialog(entry.title, entry.artist, self)
-        if dialog.exec() != EditWorkDialog.DialogCode.Accepted:
+        if not run_dialog(dialog):
             return
         try:
             if dialog.title() != entry.title or dialog.artist() != entry.artist:
@@ -725,7 +726,7 @@ class MainWindow(QMainWindow):
         dialog = NewWorkDialog(source, is_url, self)
         if focus_search and dialog.search_panel is not None:
             dialog.search_panel.search_edit.setFocus()
-        if dialog.exec() != NewWorkDialog.DialogCode.Accepted:
+        if not run_dialog(dialog):
             return
         requests = dialog.requests()
         title = self.tr("New work")
