@@ -69,7 +69,7 @@ def test_una_fuente_rota_se_avisa_al_usuario(qtbot, view, tmp_path):
     messages: list[str] = []
     view.message_posted.connect(messages.append)
     with qtbot.waitSignal(view.message_posted, timeout=15000,
-                          check_params_cb=lambda text: "Could not read the notes of omr" in text):
+                          check_params_cb=lambda text: "Could not read the notes of Score (OMR)" in text):
         view.compare_check.setChecked(True)
         view.compare_combo.setCurrentIndex(view.compare_combo.findData("omr"))
     qtbot.waitUntil(lambda: not view.sources_task.is_running, timeout=15000)
@@ -77,7 +77,7 @@ def test_una_fuente_rota_se_avisa_al_usuario(qtbot, view, tmp_path):
     view.compare_check.setChecked(False)
     view.compare_check.setChecked(True)
     qtbot.wait(100)
-    assert sum("Could not read the notes of omr" in text for text in messages) == 1
+    assert sum("Could not read the notes of Score (OMR)" in text for text in messages) == 1
 
 
 def write_tiles(directory: Path, tile_names: list[str]) -> None:

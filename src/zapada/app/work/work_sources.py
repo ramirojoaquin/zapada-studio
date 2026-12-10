@@ -275,7 +275,7 @@ class NoteSourcesMixin:
         for failure in loaded.failures:
             self._failed_sources[failure.name] = failure.modified_ns
             self.message_posted.emit(translate("WorkView", "Could not read the notes of {source}: {error}").format(
-                source=failure.name, error=error_text(failure.error)))
+                source=note_source_name(failure.name), error=error_text(failure.error)))
         self._rebuild_layers()
 
     def _on_sources_failed(self, error: str) -> None:
