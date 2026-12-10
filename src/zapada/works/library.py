@@ -139,15 +139,11 @@ def thumbnail_file(paths: WorkPaths) -> Path:
     return paths.analysis_dir / THUMBNAIL_FILE_NAME
 
 
-def build_thumbnail_command(ffmpeg: str, video: Path, target: Path, seconds: float) -> list[str]:
-    """ffmpeg que extrae un cuadro (a THUMBNAIL_WIDTH de ancho) a un archivo parcial; quien lo llama lo renombra
-    a target al terminar bien, para que nunca quede una miniatura a medio escribir."""
+def build_thumbnail_command(ffmpeg: str, video: Path, output: Path, seconds: float) -> list[str]:
+    """ffmpeg que extrae un cuadro (a THUMBNAIL_WIDTH de ancho) a `output`, el temporal de una escritura atómica
+    (zapada.files): quien lo llama lo renombra al terminar bien, para que nunca quede una miniatura a medio escribir."""
     return [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{max(0.0, seconds):.2f}", "-i", str(video),
-            "-frames:v", "1", "-vf", f"scale={THUMBNAIL_WIDTH}:-2", "-q:v", "4", str(partial_thumbnail(target))]
-
-
-def partial_thumbnail(target: Path) -> Path:
-    return target.with_name(f"{target.stem}.partial{target.suffix}")
+            "-frames:v", "1", "-vf", f"scale={THUMBNAIL_WIDTH}:-2", "-q:v", "4", str(output)]
 
 
 def thumbnail_seconds(duration: float) -> float:

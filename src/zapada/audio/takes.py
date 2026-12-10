@@ -20,7 +20,7 @@ import numpy as np
 from zapada.audio.audio_input import AudioInput
 from zapada.audio.latency_calibration import MILLISECONDS
 from zapada.errors import CodedError
-from zapada.files import write_json_atomically
+from zapada.files import atomic_destination, write_json_atomically
 from zapada.works.work import WorkPaths
 
 FORMAT_VERSION = 1
@@ -193,15 +193,12 @@ def save_take(paths: WorkPaths, name: str, capture: CapturedTake, latency_ms: fl
     file_name = f"{take_id}.flac"
     lead_frames = round(start_seconds * work_sample_rate)
     path = paths.takes_dir / file_name
-    temporary = path.with_name(f".{path.name}.part")
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with soundfile.SoundFile(str(temporary), "w", work_sample_rate, 1, TAKE_SUBTYPE, format="FLAC") as target:
+        with (atomic_destination(path) as temporary,
+              soundfile.SoundFile(str(temporary), "w", work_sample_rate, 1, TAKE_SUBTYPE, format="FLAC") as target):
             target.write(np.zeros(lead_frames, dtype=np.float32))
             target.write(np.clip(samples, -1.0, 1.0))
-        temporary.replace(path)
     except (OSError, RuntimeError) as error:
-        temporary.unlink(missing_ok=True)
         raise TakesError("takes-unsaveable", str(error), path=str(path)) from error
     video_file, video_start = "", 0.0
     if video is not None:

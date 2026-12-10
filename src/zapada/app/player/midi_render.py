@@ -9,6 +9,7 @@ from PySide6.QtCore import QObject, QProcess, Signal
 
 from zapada.audio.soundfont import build_render_command, failure_code, normalize_peak
 from zapada.errors import CodedError, ErrorInfo
+from zapada.files import partial_path
 from zapada.works.work import SCORE_NOTE_SOURCES, WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -59,7 +60,7 @@ class MidiRenderer(QObject):
             self.rendered.emit(source, str(final))
             return
         midi = paths.midi_file(source)
-        temporary = final.with_name(final.stem + ".partial.wav")
+        temporary = partial_path(final)
         if not midi.is_file():
             self._fail(ErrorInfo("midi-render-source-missing", {"path": str(midi)}))
             return
@@ -98,7 +99,11 @@ class MidiRenderer(QObject):
         except (OSError, RuntimeError) as error:
             self._fail(ErrorInfo("midi-render-normalize-failed", detail=str(error)))
             return
-        self._temporary.replace(self._final)
+        try:
+            self._temporary.replace(self._final)
+        except OSError as error:
+            self._fail(ErrorInfo("midi-render-write-failed", {"path": str(self._final)}, str(error)))
+            return
         source, final = self._source, self._final
         self._release()
         self.rendered.emit(source, str(final))

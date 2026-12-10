@@ -25,6 +25,7 @@ from zapada.audio.equalizer import EqChain, chain_from_text, chain_to_text
 from zapada.audio.mix_pipeline import MixPipeline
 from zapada.audio.track_mix import open_sources
 from zapada.errors import CodedError, ErrorInfo
+from zapada.files import atomic_destination
 from zapada.progress import PlannedStep, ProgressReporter, run_cancellable_job
 from zapada.separation.curated_tracks import CuratedTracks, read_curated_tracks
 from zapada.separation.stems import OTHERS_STEM, StemsManifest, read_manifest
@@ -157,17 +158,14 @@ def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: f
     total = max((source.frames for source in sources.values()), default=0)
     pipeline = MixPipeline(sources, manifest.sample_rate, total, speed, pitch_semitones, is_coupled, gains,
                           pans=pans, eqs=eqs)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    temporary = output.with_name(f".{output.name}.part")
     total_seconds = total / manifest.sample_rate
     try:
-        with soundfile.SoundFile(str(temporary), "w", manifest.sample_rate, 2, PROXY_SUBTYPE, format="FLAC") as target:
+        with (atomic_destination(output) as temporary,
+              soundfile.SoundFile(str(temporary), "w", manifest.sample_rate, 2, PROXY_SUBTYPE, format="FLAC") as target):
             write_mix_range(pipeline, target, 0, total, lambda seconds: reporter.update(
                 RENDER_STEP, min(seconds, total_seconds), total_seconds, "seconds"))
-        temporary.replace(output)
     finally:
         pipeline.close()
-        temporary.unlink(missing_ok=True)
 
 
 def write_mix_range(pipeline: MixPipeline, target, start_frame: int, end_frame: int,

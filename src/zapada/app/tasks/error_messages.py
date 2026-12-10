@@ -52,6 +52,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "sfizz-failed": lambda: translate("Errors", "sfizz failed to render the instrument (exit code {exit_code})"),
     "midi-render-source-missing": lambda: translate("Errors", "{path} does not exist: this source has no MIDI file"),
     "midi-render-normalize-failed": lambda: translate("Errors", "Could not normalize the rendered audio"),
+    "midi-render-write-failed": lambda: translate("Errors", "Could not save the rendered audio in {path}"),
     "notes-load-failed": lambda: translate("Errors", "Could not load the notes of the work"),
     "render-parts-failed": lambda: translate(
         "Errors", "Could not render the MIDI of the parts (exit code {exit_code})"),

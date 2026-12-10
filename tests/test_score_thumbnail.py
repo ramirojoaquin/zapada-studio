@@ -14,6 +14,7 @@ from zapada.app.library.score_thumbnail import (
     fit_to_card,
     make_score_thumbnail,
 )
+from zapada.files import is_partial_file
 from zapada.works import library
 from zapada.works.work import WorkPaths
 
@@ -105,7 +106,7 @@ def test_thumbnail_from_a_pdf(tmp_path):
     assert (thumbnail.width(), thumbnail.height()) == (480, 273)
     assert thumbnail.pixelColor(240, 3).lightness() < 40
     assert thumbnail.pixelColor(240, 150).lightness() > 240
-    assert not library.partial_thumbnail(target).exists()
+    assert not any(is_partial_file(path.name) for path in target.parent.iterdir())
 
 
 def test_thumbnail_from_an_image_with_transparency(tmp_path):

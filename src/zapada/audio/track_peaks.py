@@ -6,12 +6,12 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
+from zapada.files import atomic_destination
 from zapada.transcription.track_notes import UNIT_SEPARATOR
 from zapada.works.work import WorkPaths
 
@@ -81,10 +81,8 @@ def write_peaks(path: Path, peaks: TrackPeaks, stamp: dict) -> None:
     header = {"version": PEAKS_VERSION, "peaks_per_second": peaks.peaks_per_second,
               "peak_level": round(peaks.peak_level, 6), **stamp}
     scaled = np.round(np.clip(peaks.peaks, 0.0, 1.0) * PEAK_SCALE).astype(np.uint8)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(f".{path.stem}.partial.npz")
-    np.savez(temporary, peaks=scaled, header=np.array(json.dumps(header)))
-    os.replace(temporary, path)
+    with atomic_destination(path) as temporary:
+        np.savez(temporary, peaks=scaled, header=np.array(json.dumps(header)))
 
 
 def read_valid_peaks(path: Path, stamp: dict) -> TrackPeaks | None:
