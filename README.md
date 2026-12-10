@@ -40,94 +40,58 @@ notas, separa los instrumentos y te deja practicar con la obra a la velocidad y 
 
 ![La biblioteca de obras](docs/images/biblioteca.png)
 
-## Requisitos
+## Instalación
 
-- **Linux.** Se desarrolla y se prueba en Ubuntu 26.04 con Python 3.12. No hay versión para Windows ni macOS, pero el código ya no depende de Linux: un solo comando (`zapada-studio`), candados con `filelock`, `psutil` en vez de /proc y `os.nice`, y las bibliotecas nativas se buscan por plataforma (o con `ZAPADA_LIBRUBBERBAND` y `ZAPADA_LIBSFIZZ`). Diferencias conocidas en Windows: no existe el tope `RLIMIT_RTTIME` del audio en vivo, cancelar un trabajo termina el proceso del CLI sin reenviar la señal, `install-desktop` no aplica y `install-piano-sound` baja el piano pero deja la compilación de sfizz como paso manual (lo imprime).
-- **GPU (opcional).** Separar instrumentos, sacar la letra y transcribir aprovechan una GPU NVIDIA (CUDA), AMD
-  Radeon RX 7000 o 9000 en Linux (ROCm), Intel Arc (XPU) o Apple Silicon (MPS); se probaron con una GPU NVIDIA de 8 GB de
-  memoria (AMD e Intel, sin probar en hardware real todavía). Sin GPU todo funciona en CPU, más lento: la transcripción de
-  piano y el seguimiento de pulsos, unas 2 veces más rápido que el tiempo real con 8 hilos. Ver la tabla "Tu equipo".
-- **Espacio en disco.** El entorno completo pesa unos 8,8 GB con CUDA y unos 3,8 GB solo con CPU; los pesos de los modelos
-  de separación, unos 2,6 GB más.
-- [uv](https://docs.astral.sh/uv/) para los entornos de Python.
+Bajá el instalador de tu sistema de la [última versión](https://github.com/ramirojoaquin/zapada-studio/releases/latest).
+No hace falta Python ni nada más: el instalador trae todo lo que la app necesita para abrir obras, reproducirlas y
+practicar. La primera vez que abrís la app, Zapada Studio mira tu placa de video y baja solo su motor de IA (el que
+separa instrumentos, transcribe y saca la letra): te dice antes cuánto baja (de 0,5 GB sin placa a unos 4 GB con una
+NVIDIA) y podés dejarlo para más tarde con "Más tarde". Si la descarga se corta, sigue desde donde quedó.
 
-## Instalación paso a paso
+### Linux
 
-Los comandos son para Ubuntu; en otra distribución los paquetes tienen nombres parecidos.
+En una terminal, una sola línea (deja la app en `~/.local/bin` y en el menú de aplicaciones):
 
-1. **Paquetes del sistema** (reproductor, estiramiento de audio, audio y MIDI):
+```bash
+curl -fsSL https://github.com/ramirojoaquin/zapada-studio/releases/latest/download/install-linux.sh | sh
+```
 
-   ```bash
-   sudo apt install libmpv2 librubberband3 ffmpeg libportaudio2 fluidsynth fluid-soundfont-gm
-   ```
+O a mano: bajá `Zapada-Studio-<versión>-x86_64.AppImage`, dale permiso de ejecución (en Archivos, clic derecho >
+Propiedades > "Ejecutable como programa", o `chmod +x` en la terminal) y abrila con doble clic. La primera vez se agrega
+sola al menú de aplicaciones. Funciona en distribuciones con glibc 2.34 o más nueva (Ubuntu 22.04, Debian 12, Fedora
+35 y posteriores).
 
-2. **El código y la app:**
+### Windows
 
-   ```bash
-   git clone https://github.com/ramirojoaquin/zapada-studio.git
-   cd zapada-studio
-   uv sync
-   uv run zapada-studio app
-   ```
+Bajá `Zapada-Studio-<versión>-x64.msi` y abrilo con doble clic. Se instala para tu usuario, sin pedir permisos de
+administrador, y queda en el menú Inicio. Si Windows muestra "Windows protegió tu PC", elegí "Más información" y
+después "Ejecutar de todas formas".
 
-   Con esto ya se abre la app, se crean obras desde un video, un audio o un MIDI y se practica con ellas.
+### macOS (Apple Silicon)
 
-3. **Sonido del piano** (opcional, recomendado): baja el piano abierto Salamander Grand Piano V3 y compila sfizz.
-   Necesita `aria2`, `cmake`, `ninja-build` y `g++`. Sin esto, los MIDI suenan con el soundfont del sistema.
+En la Terminal, una sola línea (copia la app a Aplicaciones y macOS no pide nada más):
 
-   ```bash
-   zapada-studio install-piano-sound
-   ```
+```bash
+curl -fsSL https://github.com/ramirojoaquin/zapada-studio/releases/latest/download/install-macos.sh | sh
+```
 
-4. **Motores**: todos viven en el mismo entorno de Python que la app (un solo `uv.lock`), cada uno en su propio
-   subproceso. Instalá solo los extras que vayas a usar, más el PyTorch que corresponda a tu equipo:
+O a mano: bajá `Zapada-Studio-<versión>-arm64.dmg`, abrilo y arrastrá Zapada Studio a Aplicaciones. Como la app no
+está notarizada por Apple, la primera vez macOS no la deja abrir. Se destraba una sola vez:
 
-   | Extra | Para qué |
-   | --- | --- |
-   | `transkun` | Audio de piano a MIDI |
-   | `pitch` | Notas de una pista separada (SwiftF0 y Basic Pitch) |
-   | `yourmt3` | Notas del violín y la viola (YourMT3; los pesos se bajan en el primer uso) |
-   | `omr` | Partitura borrador y pulsos (music21, Beat This). Para leer partituras escaneadas además: Audiveris 5.11 en `engines/omr/vendor/audiveris` y `zapada-studio install-tessdata` (ver [docs/omr.md](docs/omr.md)); MuseScore 4 para el PDF |
-   | `separation` | Separación de instrumentos y detección del modo (audio-separator y CLAP) |
-   | `lyrics` | Letra de la voz principal (WhisperX) |
-   | `engines` | Todos los anteriores |
+1. Abrí Zapada Studio. Aparece un aviso de que Apple no pudo verificarla: tocá "Listo".
+2. Abrí Ajustes del Sistema > Privacidad y seguridad y bajá hasta el mensaje sobre Zapada Studio.
+3. Tocá "Abrir igualmente", confirmá en el segundo aviso con "Abrir igualmente" y poné tu contraseña de la Mac.
 
-   | Tu equipo | Comando | Qué acelera |
-   | --- | --- | --- |
-   | Linux o Windows con GPU NVIDIA | `uv sync --extra engines --extra cuda` (PyTorch con CUDA 12.6) | Todo (CUDA) |
-   | Linux con AMD Radeon RX 7000 o 9000 | `uv sync --extra engines --extra rocm` (PyTorch con ROCm 7.14) | Todo menos la transcripción de la letra, que corre en CPU (Whisper solo usa NVIDIA); la alineación de la letra sí va a la GPU |
-   | Windows con AMD | `uv sync --extra engines --extra cpu` | Por ahora solo CPU: PyTorch para ROCm todavía no se publica para Windows |
-   | Intel Arc, o Core Ultra con gráficos Arc (Linux o Windows) | `uv sync --extra engines --extra xpu` (PyTorch con XPU) | Todo menos la transcripción de la letra, que corre en CPU |
-   | macOS (Apple Silicon) | `uv sync --extra engines` (PyTorch de PyPI, usa MPS) | Todo menos lo que MPS no implementa, que cae a CPU |
-   | Sin GPU | `uv sync --extra engines --extra cpu` (PyTorch solo CPU, bastante más chico) | Nada: todo en CPU, más lento |
+Desde ahí abre normal, también después de cada actualización que baje la propia app.
 
-   Los extras `cpu`, `cuda`, `rocm` y `xpu` son excluyentes: se instala uno solo. Si la GPU no se detecta o el motor no la
-   soporta, ese paso cae a CPU sin fallar. `ZAPADA_DEVICE` fuerza el procesador (`auto`, `cpu`, `cuda`, `rocm`, `xpu`
-   o `mps`; ver [docs/app.md](docs/app.md)). Las ramas AMD e Intel están probadas con un PyTorch simulado y con el
-   `uv.lock`; todavía no se corrieron en una placa AMD o Intel real.
+### Requisitos
 
-   Con un motor suelto: `uv sync --extra transkun --extra cuda`. Sin Hugging Face: ninguna etapa pide token ni que
-   aceptes términos; los pesos se bajan solos de su origen oficial la primera vez y se verifican por sha256.
-
-   | Variable | Qué apunta |
-   | --- | --- |
-   | `ZAPADA_ENGINE_PYTHON` | Opcional: Python de otro entorno con que correr los motores, en vez del de la app |
-   | `ZAPADA_SEPARATOR_MODELS` | Carpeta de los pesos de separación (por omisión `<datos>/models/separation`) |
-   | `ZAPADA_LIBRUBBERBAND`, `ZAPADA_LIBSFIZZ` | Ruta de la biblioteca nativa si no está en el sistema |
-   | `ZAPADA_MUSESCORE_BIN` | Ejecutable de MuseScore 4 para armar el PDF de la partitura (por omisión, la AppImage en `<datos>/bin/MuseScore4.AppImage`) |
-   | `HF_HOME`, `TORCH_HOME` | Cachés de Hugging Face y de PyTorch |
-
-   **Dónde guarda Zapada Studio cada cosa** (valores por defecto que da `platformdirs`; se cambian desde los ajustes,
-   con `config.toml` o con las variables `ZAPADA_*`, ver [docs/formats.md](docs/formats.md)). Los programas
-   (`sfizz_render`) y las bibliotecas (`libsfizz`) que deja la instalación van a `<datos>/bin` y `<datos>/lib`:
-
-   | Sistema | Carpeta de la aplicación | Datos (`data`) | Configuración (`config.toml`) | Caché (`cache`) | Biblioteca (`library`) |
-   |---|---|---|---|---|---|
-   | Linux | `zapada-studio` | `~/.local/share/zapada-studio` | `~/.config/zapada-studio` | `~/.cache/zapada-studio` | `~/Documents/Zapada Studio` |
-   | Windows | `Zapada Studio` | `%LOCALAPPDATA%\Zapada Studio` | `%LOCALAPPDATA%\Zapada Studio` | `%LOCALAPPDATA%\Zapada Studio\Cache` | `%USERPROFILE%\Documents\Zapada Studio` |
-   | macOS | `Zapada Studio` | `~/Library/Application Support/Zapada Studio` | `~/Library/Application Support/Zapada Studio` | `~/Library/Caches/Zapada Studio` | `~/Documents/Zapada Studio` |
-
-5. **Acceso desde el menú de aplicaciones** (opcional): `zapada-studio install-desktop`.
+- **Placa de video (opcional).** Con una NVIDIA, una AMD Radeon RX 7000 o 9000 (Linux), una Intel Arc o una Mac con
+  Apple Silicon los motores de IA van mucho más rápido. Sin placa, o si la placa no responde, todo corre en el
+  procesador: funciona igual, más lento. La app elige sola y avisa si no pudo usar la placa.
+- **Espacio en disco.** El instalador ocupa unos 0,5 GB y el motor de IA de 1 a 9 GB según la placa (con CUDA, unos
+  7,5 GB); los modelos de separación, unos 2,6 GB más.
+- **Instalar desde el código** (para desarrollar o en otro sistema): ver [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Uso desde la terminal
 
