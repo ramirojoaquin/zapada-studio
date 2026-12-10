@@ -17,7 +17,8 @@ from test_curated_tracks_e2e import SECONDS, WORK_ID, english, process_pool, win
 from test_mix_integration_e2e import TONES, open_band_work
 from test_mix_ui_e2e import click
 
-from zapada.app.settings import AppSettings, SettingsDialog
+from zapada.app.dialogs.settings_dialog import SettingsDialog
+from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS_BY_ID
 from zapada.app.ui import brand, color_palettes, theme
 from zapada.app.viewers.drums.drum_viewer import OffscreenDrums

@@ -9,7 +9,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from zapada.app.i18n import install_language
-from zapada.app.ui import theme
+from zapada.app.ui import style_sheet, theme
 from zapada.app.viewers.score.score_graphics import OverlaySvgItem
 from zapada.app.viewers.score.score_loading import PartRow, ScoreSources, read_part_rows
 from zapada.app.viewers.score.score_view import ScoreView
@@ -125,7 +125,7 @@ def test_an_off_segment_looks_much_fainter_than_an_active_one(qtbot) -> None:
     view = ScoreView(PlaybackClock())
     qtbot.addWidget(view)
     view.set_unreliable_reason(REASON_TRANSCRIBED_AUDIO)
-    assert "#Segmented QToolButton:disabled" in theme.build_style_sheet()
+    assert "#Segmented QToolButton:disabled" in style_sheet.build_style_sheet()
     assert theme.TEXT_DISABLED.alpha() < 110
     enabled, disabled = view.layout_control.button("notes"), view.layout_control.button("pages")
     assert enabled.isEnabled() and not disabled.isEnabled()

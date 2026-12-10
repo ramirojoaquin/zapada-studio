@@ -73,6 +73,13 @@ def _shared_relay() -> _Relay:
     return _relay
 
 
+def _reject_qt_bound_method(function: Callable) -> None:
+    """A job that holds a bound method of a QObject keeps a reference to its Python wrapper in a worker thread; see
+    `_Relay` for why that can crash on exit."""
+    if isinstance(getattr(function, "__self__", None), QObject):
+        raise TypeError(f"{function!r} is bound to a Qt object: use a module function or a staticmethod")
+
+
 def post_to_main_thread(method_ref: weakref.WeakMethod, *arguments: object) -> None:
     """Desde cualquier hilo (el de eventos de mpv, por ejemplo): llama al método en el hilo de la interfaz si su
     dueño sigue vivo. Quien llama guarda solo un `WeakMethod`, nunca el objeto de Qt: la última referencia a un
@@ -131,6 +138,7 @@ class LatestTask(QObject):
         self.is_running = False
 
     def start(self, function: Callable, *args) -> None:
+        _reject_qt_bound_method(function)
         self._generation.value += 1
         self.is_running = True
         self.pool.start(_Job(self._owner_ref, self._generation, None, self._generation.value, self.description,
@@ -171,6 +179,7 @@ class KeyedTasks(QObject):
         return key in self._pending
 
     def submit(self, key: object, function: Callable, *args) -> bool:
+        _reject_qt_bound_method(function)
         if key in self._pending:
             return False
         self._pending.add(key)

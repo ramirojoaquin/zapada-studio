@@ -100,7 +100,7 @@ def open_editor(qtbot, window, paths: WorkPaths, monkeypatch):
     view.sidebar.show_page("work")
     enqueued = Enqueued()
     monkeypatch.setattr(view.runner, "run_stage", enqueued.run_stage)
-    view.task_requested.disconnect(window.start_task)
+    view.task_requested.disconnect(window.tasks.start_task)
     view.task_requested.connect(lambda request: request.enqueue())
     click(view.actions_panel.lyrics_source.edit_button)
     editor = view.lyrics_editor

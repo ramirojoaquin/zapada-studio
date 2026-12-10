@@ -7,7 +7,8 @@ import pytest
 from fake_torch import FakeTorch
 from PySide6.QtCore import QSettings
 
-from zapada.app.settings import AppSettings, SettingsDialog
+from zapada.app.dialogs.settings_dialog import SettingsDialog
+from zapada.app.settings import AppSettings
 from zapada.progress import PREFIX, ProgressReporter, ProtocolError, parse_line
 from zapada.runtime import device
 

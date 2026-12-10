@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-from PySide6.QtCore import QAbstractListModel, QModelIndex, QRectF, QSize, Qt
+from PySide6.QtCore import QAbstractListModel, QModelIndex, QObject, QRectF, QSize, Qt
 from PySide6.QtGui import QAction, QFontMetrics, QKeyEvent, QPainter
 from PySide6.QtWidgets import (
     QDialog,
@@ -32,7 +32,7 @@ class PaletteEntry:
     action_id: str
     label: str
     group: str
-    keys: str
+    keys: tuple[str, ...]
     action: QAction
 
 
@@ -73,7 +73,7 @@ def score(query: str, text: str) -> int:
 
 
 class PaletteModel(QAbstractListModel):
-    def __init__(self, entries: list[PaletteEntry], parent=None) -> None:
+    def __init__(self, entries: list[PaletteEntry], parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.all_entries = entries
         self.entries = list(entries)
@@ -124,7 +124,7 @@ class PaletteDelegate(QStyledItemDelegate):
             painter.setFont(keys_font)
             metrics = QFontMetrics(keys_font)
             right = rect.right() - 10
-            for key in reversed(entry.keys.split("  ")):
+            for key in reversed(entry.keys):
                 width = metrics.horizontalAdvance(key) + 12
                 chip = QRectF(right - width, rect.center().y() - 10, width, 20)
                 painter.setPen(theme.BORDER_STRONG)
@@ -164,12 +164,11 @@ class CommandPalette(QDialog):
             action = actions.get(spec.action_id)
             if action is None or not action.isEnabled() or spec.action_id == "command_palette":
                 continue
-            keys = "  ".join(spec.keys)
-            entries.append(PaletteEntry(spec.action_id, translated(spec.label), translated(spec.menu), keys, action))
+            entries.append(PaletteEntry(spec.action_id, translated(spec.label), translated(spec.menu), tuple(spec.keys), action))
         for command in commands:
             action = QAction(command.label, self)
             action.triggered.connect(lambda _checked=False, run=command.run: run())
-            entries.append(PaletteEntry(command.command_id, command.label, command.group, "", action))
+            entries.append(PaletteEntry(command.command_id, command.label, command.group, (), action))
         self.model = PaletteModel(entries, self)
         frame = QFrame()
         frame.setObjectName("Palette")

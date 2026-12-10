@@ -11,6 +11,7 @@ from zapada.app.main_window import MainWindow
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobQueue, JobStatus, StepStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner
+from zapada.app.tasks.task_coordinator import TaskCoordinator
 from zapada.app.tasks.task_progress import TaskProgressDialog
 from zapada.errors import ErrorInfo
 from zapada.works.modes import MODE_PIANO_SOLO
@@ -214,15 +215,15 @@ def ventana(qtbot, tmp_path, monkeypatch, obra):
     ventana = MainWindow(ajustes)
     qtbot.addWidget(ventana)
     monkeypatch.setattr(ventana.queue, "_schedule", lambda: None)
-    monkeypatch.setattr(MainWindow, "_target_folder", staticmethod(lambda request: obra.root))
+    monkeypatch.setattr(TaskCoordinator, "_target_folder", staticmethod(lambda request: obra.root))
     monkeypatch.setattr(QMessageBox, "question", lambda *argumentos, **opciones: QMessageBox.StandardButton.Yes)
     return ventana
 
 
 def importar_y_terminar_el_fetch(ventana):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    sesion = ventana.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
     assert sesion.pending_stages
-    assert ventana.task_dialogs[sesion].isVisible()
+    assert ventana.tasks.dialogs[sesion].isVisible()
     terminar(ventana.queue, sesion.fetch_job)
     return sesion
 
@@ -236,15 +237,15 @@ def test_el_pipeline_se_encola_solo_al_terminar_el_fetch(ventana):
 
 
 def test_si_el_fetch_falla_el_pipeline_no_se_encola(ventana):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    sesion = ventana.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
     terminar(ventana.queue, sesion.fetch_job, JobStatus.FAILED)
     assert [trabajo.stage for trabajo in sesion.jobs] == ["fetch"]
     assert sesion.is_blocked and not sesion.is_active
 
 
 def test_reabrir_el_dialogo_desde_la_tarjeta_de_la_biblioteca(ventana, obra):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
-    dialogo = ventana.task_dialogs[sesion]
+    sesion = ventana.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    dialogo = ventana.tasks.dialogs[sesion]
     dialogo.close()
     assert not dialogo.isVisible()
     ventana.library_view.import_requested.emit(obra.root)
@@ -252,8 +253,8 @@ def test_reabrir_el_dialogo_desde_la_tarjeta_de_la_biblioteca(ventana, obra):
 
 
 def test_el_boton_del_panel_de_trabajos_reabre_el_dialogo(ventana):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
-    dialogo = ventana.task_dialogs[sesion]
+    sesion = ventana.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    dialogo = ventana.tasks.dialogs[sesion]
     dialogo.close()
     ventana.jobs_panel.set_work(sesion.root, "Nocturno")
     boton = ventana.jobs_panel.pipeline_view.progress_button
@@ -267,7 +268,7 @@ def anunciar_audio(ventana, trabajo):
 
 
 def test_con_el_audio_listo_arrancan_solo_los_pasos_que_lo_necesitan(ventana):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    sesion = ventana.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
     empezar(ventana.queue, sesion.fetch_job)
     anunciar_audio(ventana, sesion.fetch_job)
     assert [trabajo.stage for trabajo in sesion.jobs] == ["fetch", "transcribe-audio", "analyze"]
@@ -277,7 +278,7 @@ def test_con_el_audio_listo_arrancan_solo_los_pasos_que_lo_necesitan(ventana):
 
 
 def test_otro_hito_o_un_aviso_repetido_no_encola_de_mas(ventana):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, False, mode=MODE_PIANO_SOLO))
+    sesion = ventana.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, False, mode=MODE_PIANO_SOLO))
     ventana.queue.job_milestone.emit(sesion.fetch_job, "otro")
     assert len(sesion.jobs) == 1
     anunciar_audio(ventana, sesion.fetch_job)
@@ -288,8 +289,8 @@ def test_otro_hito_o_un_aviso_repetido_no_encola_de_mas(ventana):
 def test_el_proyecto_sin_nombre_se_crea_cuando_no_queda_ningun_trabajo_de_la_importacion(ventana, monkeypatch, obra):
     destino = obra.root.parent / "proyecto"
     movidas = []
-    monkeypatch.setattr(MainWindow, "_promote_to_project", lambda self, origen: movidas.append(origen) or destino)
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "", False, False, mode=MODE_PIANO_SOLO))
+    monkeypatch.setattr(TaskCoordinator, "_promote_to_project", lambda self, origen: movidas.append(origen) or destino)
+    sesion = ventana.tasks.start_import(NewWorkRequest("https://example.com/v", "", False, False, mode=MODE_PIANO_SOLO))
     assert sesion.is_promotion_pending
     empezar(ventana.queue, sesion.fetch_job)
     anunciar_audio(ventana, sesion.fetch_job)
@@ -304,7 +305,32 @@ def test_el_proyecto_sin_nombre_se_crea_cuando_no_queda_ningun_trabajo_de_la_imp
 
 
 def test_con_nombre_no_hay_promocion_pendiente(ventana):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", False, False, mode=MODE_PIANO_SOLO))
+    sesion = ventana.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", False, False, mode=MODE_PIANO_SOLO))
     assert not sesion.is_promotion_pending
     terminar(ventana.queue, sesion.fetch_job)
     assert sesion.can_finish
+
+
+def test_forget_root_drops_the_sessions_and_dialogs_of_that_work(ventana, obra):
+    session = ventana.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    assert session in ventana.tasks.sessions
+    ventana.tasks.forget_root(obra.root)
+    assert ventana.tasks.sessions == []
+    assert session not in ventana.tasks.dialogs
+
+
+def test_a_failed_import_stays_so_its_error_can_be_reopened(ventana):
+    session = ventana.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    terminar(ventana.queue, session.fetch_job, JobStatus.FAILED)
+    ventana.tasks.dialogs[session].close()
+    assert session in ventana.tasks.dialogs
+
+
+def test_in_the_library_only_the_global_actions_are_enabled(ventana):
+    from zapada.app.shortcuts import SHORTCUTS_BY_ID
+
+    ventana.show_library()
+    for action_id, action in ventana.actions_by_id.items():
+        spec = SHORTCUTS_BY_ID.get(action_id)
+        if spec is not None and not spec.is_global:
+            assert not action.isEnabled(), action_id

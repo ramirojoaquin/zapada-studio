@@ -333,10 +333,11 @@ def test_picture_of_the_keyboard_with_the_feedback(tmp_path):
 def test_the_dialog_saves_the_chosen_midi_ports(qapp, tmp_path, monkeypatch):
     from PySide6.QtCore import QSettings
 
-    from zapada.app import settings as settings_module
-    from zapada.app.settings import AppSettings, SettingsDialog
+    from zapada.app.dialogs import settings_dialog as settings_dialog_module
+    from zapada.app.dialogs.settings_dialog import SettingsDialog
+    from zapada.app.settings import AppSettings
 
-    monkeypatch.setattr(settings_module, "list_ports", lambda: ([KEYBOARD_PORT], [OUTPUT_PORT]))
+    monkeypatch.setattr(settings_dialog_module, "list_ports", lambda: ([KEYBOARD_PORT], [OUTPUT_PORT]))
     app_settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     assert (app_settings.midi_input, app_settings.midi_output) == (AUTO_PORT, "")
     dialog = SettingsDialog(app_settings)

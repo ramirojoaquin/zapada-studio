@@ -24,9 +24,9 @@ from PySide6.QtWidgets import QComboBox, QHBoxLayout, QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ChipButton, FittedComboBox, SegmentedControl
-from zapada.app.ui.data_names import instrument_name, relabel_combo
+from zapada.app.ui.data_names import instrument_name
 from zapada.app.ui.gpu import LAYER_FORMAT, ImageSink, QuadBatch
-from zapada.app.ui.live_text import bind_call, bind_tooltip, on_language_change, translate
+from zapada.app.ui.live_text import bind_call, bind_tooltip, on_language_change, relabel_combo, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.roll_lane import FALLING, RollLane, RollNotes, build_roll_lane_notes, line_shades

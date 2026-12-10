@@ -47,3 +47,11 @@ def test_a_bad_folder_blocks_the_export(tmp_path, folder):
     dialog = AudioExportDialog(make_context(tmp_path))
     dialog.folder_edit.setText(folder)
     assert dialog.problem() and not dialog.export_button.isEnabled()
+
+
+def test_safe_file_stem_replaces_separators_and_falls_back():
+    from zapada.app.dialogs.export_common import safe_file_stem
+
+    assert safe_file_stem("a/b\\c") == "a b c"
+    assert safe_file_stem(" .. ") == "zapada"
+    assert safe_file_stem("", "chords") == "chords"

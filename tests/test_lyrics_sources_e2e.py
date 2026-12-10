@@ -25,6 +25,7 @@ from zapada.app import main_window
 from zapada.app.dialogs.command_palette import CommandPalette
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
+from zapada.app.tasks.task_session import TaskSession
 from zapada.app.work import work_loader
 from zapada.app.work.work_view import WorkView
 from zapada.lyrics.document import LyricsHeader, build_lyrics_document, write_lyrics_document
@@ -142,9 +143,9 @@ def opened(qtbot, window, tmp_path, monkeypatch):
         view.sidebar.show_page("work")
         enqueued = Enqueued()
         monkeypatch.setattr(view.runner, "run_stage", enqueued.run_stage)
-        monkeypatch.setattr(window, "ask_lyrics_replacement", enqueued.ask_lyrics_replacement)
-        monkeypatch.setattr(window, "_show_task_dialog", lambda _session: None)
-        monkeypatch.setattr(main_window.TaskSession, "from_request", lambda *_arguments: object())
+        monkeypatch.setattr(window.tasks, "ask_lyrics_replacement", enqueued.ask_lyrics_replacement)
+        monkeypatch.setattr(window.tasks, "_show_task_dialog", lambda _session: None)
+        monkeypatch.setattr(TaskSession, "from_request", lambda *_arguments: object())
         return view, paths, enqueued
     return open_work
 

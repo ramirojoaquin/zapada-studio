@@ -207,7 +207,7 @@ def dark_theme():
     application = QApplication.instance()
     style_name, palette, font, style_sheet = (application.style().name(), application.palette(), application.font(),
                                               application.styleSheet())
-    theme.apply_dark_theme(application)
+    theme.apply_theme(theme.DARK, application)
     yield
     application.setStyle(style_name)
     application.setPalette(palette)

@@ -1,4 +1,4 @@
-"""Lee las respuestas de un proceso auxiliar (mezclador, piano en vivo) en un hilo y las reenvía a una señal de Qt."""
+"""Reads the replies of an auxiliary process (mixer, live piano) in a thread and forwards them to a Qt signal."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -6,7 +6,7 @@ from multiprocessing.connection import Connection
 
 
 def read_replies(connection: Connection, emit: Callable[[tuple], None]) -> None:
-    """Reenvía cada respuesta de `connection` a `emit`; cuando el proceso se corta, emite ("ended",) y termina."""
+    """Forward each reply of `connection` to `emit`; when the process ends, emit ("ended",) and stop."""
     while True:
         try:
             reply = connection.recv()
