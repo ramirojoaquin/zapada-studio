@@ -1,13 +1,13 @@
-"""El dibujo de la batería (VIS-16) junto a los carriles: bombo, caja, toms, hi-hat, ride y crash vistos de frente
-desde el baterista, pintados con QPainter (vectorial, sin imágenes). Cada pieza se enciende en el instante de su golpe
-con un brillo que sale de la velocidad y se apaga con una caída corta.
+"""The drum kit drawing (VIS-16) beside the lanes: kick, snare, toms, hi-hat, ride and crash seen from the front from
+the drummer, painted with QPainter (vector, without images). Each piece lights at the instant of its hit with a
+brightness that comes from the velocity and goes out with a short decay.
 
-- `kit_state` dice qué tan encendida está cada pieza en un tiempo dado (lógica pura, sin pintar) y si el hi-hat suena
-  abierto.
-- `kit_shapes` pone las piezas en un lienzo virtual de `KIT_WIDTH` x `KIT_HEIGHT`; hay tantos toms como los que
-  detectó la obra, numerados como en los carriles (1 es el más agudo).
-- `paint_kit` dibuja el kit en un `QPainter` con ese estado. La escena lo pinta en una imagen que solo rehace
-  cuando cambia su `kit_key` (encendidos cuantizados, piezas ocultas, color o tamaño).
+- `kit_state` says how lit each piece is at a given time (pure logic, without painting) and whether the hi-hat sounds
+  open.
+- `kit_shapes` places the pieces on a virtual canvas of `KIT_WIDTH` x `KIT_HEIGHT`; there are as many toms as the work
+  detected, numbered as in the lanes (1 is the highest).
+- `paint_kit` draws the kit on a `QPainter` with that state. The scene paints it into an image it only redoes when
+  its `kit_key` changes (quantized lights, hidden pieces, color or size).
 """
 from __future__ import annotations
 
@@ -21,14 +21,15 @@ from zapada.app.ui import theme
 
 KIT_WIDTH = 100.0
 KIT_HEIGHT = 80.0
-# Cuánto dura encendida cada pieza desde su golpe: los platillos un poco más y el hi-hat abierto más que cerrado.
+# How long each piece stays lit after its hit: the cymbals a little longer and the open hi-hat longer than the closed
+# one.
 DECAY_SECONDS = {"kick": 0.18, "snare": 0.18, "toms": 0.22, "hihat": 0.15, "ride": 0.30, "crash": 0.45}
 HIHAT_OPEN_DECAY_SECONDS = 0.40
 MAX_DECAY_SECONDS = max(max(DECAY_SECONDS.values()), HIHAT_OPEN_DECAY_SECONDS)
 MAX_VELOCITY = 127
-# El brillo de un golpe a su máxima velocidad es 1; el más suave todavía se nota.
+# The brightness of a hit at its maximum velocity is 1; the softest one still shows.
 MIN_BRIGHTNESS = 0.25
-# Los encendidos se cuantizan para saber cuándo hay que repintar el dibujo.
+# The lights are quantized to know when the drawing must be repainted.
 LIGHT_STEPS = 8
 HIDDEN_OPACITY = 0.3
 SHELL_COLOR = theme.DRUM_SHELL
@@ -47,8 +48,8 @@ def tom_piece(number: int) -> str:
 
 @dataclass(frozen=True)
 class KitState:
-    """Qué tan encendida está cada pieza (de 0 a 1, por id de pieza: `kick`, `snare`, `tom1`, `hihat`, `ride`,
-    `crash`) y si el hi-hat suena abierto."""
+    """How lit each piece is (from 0 to 1, by piece id: `kick`, `snare`, `tom1`, `hihat`, `ride`, `crash`) and
+    whether the hi-hat sounds open."""
 
     levels: dict[str, float]
     is_hihat_open: bool = False
@@ -71,8 +72,8 @@ def decay_seconds(lane: str, is_open: bool) -> float:
 
 def kit_state(starts: np.ndarray, velocities: np.ndarray, lanes: np.ndarray, tom_numbers: np.ndarray,
               is_open: np.ndarray, now: float, lane_names: tuple[str, ...]) -> KitState:
-    """Los encendidos en `now`: cada golpe ya sonado aporta su brillo (de la velocidad) por lo que le queda de caída
-    lineal; de varios golpes de una pieza gana el más encendido. Los golpes del futuro no cuentan."""
+    """The lights at `now`: each hit already sounded adds its brightness (from the velocity) by what is left of its
+    linear decay; among several hits of a piece the brightest wins. Future hits do not count."""
     first = int(np.searchsorted(starts, now - MAX_DECAY_SECONDS, side="left"))
     last = int(np.searchsorted(starts, now, side="right"))
     levels: dict[str, float] = {}
@@ -95,8 +96,8 @@ def kit_state(starts: np.ndarray, velocities: np.ndarray, lanes: np.ndarray, tom
 
 @dataclass(frozen=True)
 class KitShape:
-    """Una pieza del dibujo en el lienzo virtual: su id, su carril, su tipo (`drum`, `kick` o `cymbal`), el centro,
-    los semiejes de su cabeza, el giro en grados y el alto de su casco."""
+    """A piece of the drawing on the virtual canvas: its id, its lane, its kind (`drum`, `kick` or `cymbal`), the
+    center, the semi-axes of its head, the rotation in degrees and the height of its shell."""
 
     piece: str
     lane: str
@@ -110,8 +111,8 @@ class KitShape:
 
 
 def kit_shapes(tom_count: int) -> list[KitShape]:
-    """Las piezas de atrás hacia adelante (el orden en que se pintan). Con 3 toms o más el último es el de piso, a
-    la derecha; los demás forman una fila sobre el bombo y se achican cuantos más son."""
+    """The pieces from back to front (the order they are painted in). With 3 toms or more the last one is the floor
+    tom, on the right; the others make a row over the kick and shrink the more there are."""
     shapes = [
         KitShape("crash", "crash", "cymbal", 28.0, 12.0, 14.0, 3.4, -9.0),
         KitShape("ride", "ride", "cymbal", 80.0, 20.0, 15.0, 3.6, 8.0),
@@ -133,13 +134,13 @@ def kit_shapes(tom_count: int) -> list[KitShape]:
 
 
 def light_levels(state: KitState, tom_count: int) -> tuple[int, ...]:
-    """Los encendidos de todas las piezas cuantizados en `LIGHT_STEPS`, en el orden de `kit_shapes`."""
+    """The lights of all the pieces quantized to `LIGHT_STEPS`, in the order of `kit_shapes`."""
     return tuple(round(min(1.0, state.level(shape.piece)) * LIGHT_STEPS) for shape in kit_shapes(tom_count))
 
 
 def kit_key(state: KitState, tom_count: int, hidden_lanes: frozenset[str], color: QColor, width: float,
             height: float, ratio: float) -> tuple:
-    """Lo que cambia el dibujo: si es igual al del cuadro anterior no hace falta pintarlo de nuevo."""
+    """What changes the drawing: if it equals the previous frame's there is no need to paint it again."""
     return (round(width * ratio), round(height * ratio), ratio, light_levels(state, tom_count),
             state.is_hihat_open, tuple(sorted(hidden_lanes)), tom_count, color.rgba(), theme.revision())
 
@@ -151,7 +152,7 @@ def _blend(base: QColor, lit: QColor, amount: float) -> QColor:
 
 
 def _glow(painter: QPainter, shape: KitShape, color: QColor, amount: float) -> None:
-    """El halo de una pieza encendida: un degradado radial más grande que la pieza."""
+    """The halo of a lit piece: a radial gradient larger than the piece."""
     reach = max(shape.rx, shape.ry * 2.2) * 1.5
     gradient = QRadialGradient(QPointF(shape.x, shape.y), reach)
     glow = QColor(color)
@@ -172,7 +173,7 @@ def _draw_ellipse(painter: QPainter, x: float, y: float, rx: float, ry: float, f
 
 
 def _paint_drum(painter: QPainter, shape: KitShape, amount: float, color: QColor) -> None:
-    """Un tambor visto desde arriba y de frente: el casco debajo y la parche como elipse."""
+    """A drum seen from above and from the front: the shell below and the head as an ellipse."""
     painter.setPen(QPen(OUTLINE_COLOR, 0.5))
     painter.setBrush(SHELL_COLOR)
     painter.drawRect(QRectF(shape.x - shape.rx, shape.y, shape.rx * 2, shape.shell))
@@ -181,7 +182,7 @@ def _paint_drum(painter: QPainter, shape: KitShape, amount: float, color: QColor
 
 
 def _paint_kick(painter: QPainter, shape: KitShape, amount: float, color: QColor) -> None:
-    """El bombo de frente: el aro y la parche."""
+    """The kick from the front: the hoop and the head."""
     _draw_ellipse(painter, shape.x, shape.y, shape.rx, shape.ry, SHELL_COLOR, OUTLINE_COLOR, 1.0)
     _draw_ellipse(painter, shape.x, shape.y, shape.rx * 0.82, shape.ry * 0.82, _blend(HEAD_COLOR, color, amount),
                   OUTLINE_COLOR)
@@ -190,7 +191,7 @@ def _paint_kick(painter: QPainter, shape: KitShape, amount: float, color: QColor
 
 
 def _paint_cymbal(painter: QPainter, shape: KitShape, amount: float, color: QColor, hihat_gap: float) -> None:
-    """Un platillo plano visto de frente, con su pie. El hi-hat son 2 platillos con un hueco que se abre."""
+    """A flat cymbal seen from the front, with its stand. The hi-hat is 2 cymbals with a gap that opens."""
     painter.save()
     painter.translate(shape.x, shape.y)
     painter.rotate(shape.rotation)
@@ -209,8 +210,8 @@ def _paint_cymbal(painter: QPainter, shape: KitShape, amount: float, color: QCol
 
 def paint_kit(painter: QPainter, width: float, height: float, state: KitState, tom_count: int,
               hidden_lanes: frozenset[str], color: QColor) -> None:
-    """Dibuja el kit centrado en `width` x `height` (la proporción del lienzo virtual no cambia). Una pieza
-    oculta se ve apagada y atenuada: nunca se enciende."""
+    """Draws the kit centered in `width` x `height` (the proportion of the virtual canvas does not change). A hidden
+    piece shows off and dimmed: it never lights."""
     scale = min(width / KIT_WIDTH, height / KIT_HEIGHT)
     painter.save()
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)

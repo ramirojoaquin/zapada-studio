@@ -1,4 +1,4 @@
-"""Cascada de notas: caen hacia el borde de abajo, donde se apoya el KeyboardWidget con la misma geometría de teclas."""
+"""Falling notes: they fall toward the bottom edge, where the KeyboardWidget rests with the same key geometry."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -58,7 +58,7 @@ MIN_MEASURE_LABEL_SPACING = 34
 
 @dataclass(frozen=True)
 class KeyColumns:
-    """Columna de cada tecla (índice = altura - 21) en arreglos, para ubicar todas las notas de una vez."""
+    """Column of each key (index = pitch - 21) in arrays, to place all the notes at once."""
 
     x: np.ndarray
     width: np.ndarray
@@ -74,7 +74,7 @@ class KeyColumns:
 
 @dataclass(frozen=True)
 class NoteColors:
-    """Colores premultiplicados: notas [fuente, mano, negra, tramo de fuerza, activa] y brillos [fuente, mano]."""
+    """Premultiplied colors: notes [source, hand, black, velocity step, active] and glows [source, hand]."""
 
     notes: np.ndarray
     glows: np.ndarray
@@ -87,17 +87,17 @@ class NoteQuads:
     radii: np.ndarray
     glow_rects: np.ndarray
     glow_colors: np.ndarray
-    kept: np.ndarray | None = None  # posición, entre las notas visibles, de cada rectángulo
+    kept: np.ndarray | None = None  # position, among the visible notes, of each rectangle
 
 
 def build_note_quads(visible: VisibleNotes, columns: KeyColumns, now: float, height: float, lookahead: float,
                      source: int, is_split: bool, colors: NoteColors, transpose: int = 0) -> NoteQuads | None:
-    """Rectángulos redondeados de las notas visibles y el brillo de las que suenan, sin bucles de Python.
+    """Rounded rectangles of the visible notes and the glow of the sounding ones, without Python loops.
 
-    Misma cuenta que el QPainter de antes: la nota apoya su comienzo en el borde de abajo menos NOTE_GAP, mide
-    al menos MIN_NOTE_HEIGHT, ocupa la columna de su tecla menos 1 px por lado (media columna por fuente si se
-    comparan dos) y toma el color de su mano, más claro mientras suena. `transpose` corre las notas esa cantidad de
-    semitonos y descarta las que salen de las 88 teclas."""
+    The note rests its start on the bottom edge minus NOTE_GAP, measures at least MIN_NOTE_HEIGHT, takes the column
+    of its key minus 1 px per side (half a column per source when two are compared) and takes the color of its hand,
+    lighter while it sounds. `transpose` shifts the notes that many semitones and drops the ones that leave the 88
+    keys."""
     if len(visible.starts) == 0:
         return None
     key, keep = transposed_key_index(visible.pitches, transpose)
@@ -129,8 +129,8 @@ def build_note_quads(visible: VisibleNotes, columns: KeyColumns, now: float, hei
 
 
 class FallingRollScene(VisualScene, NoteEditingScene):
-    """Notas que caen hacia el teclado, sin widget: se dibuja en su widget QRhi o fuera de pantalla (motor de
-    visores). Columnas idénticas a las del teclado con la misma configuración."""
+    """Notes falling toward the keyboard, without a widget: drawn in their QRhi widget or offscreen (viewer engine).
+    Columns identical to the keyboard's with the same configuration."""
 
     def _init_falling_roll(self) -> None:
         self._lookahead = DEFAULT_LOOKAHEAD_SECONDS
@@ -160,7 +160,7 @@ class FallingRollScene(VisualScene, NoteEditingScene):
         self.update()
 
     def _editable_quads(self, now: float) -> tuple[np.ndarray, NoteQuads | None]:
-        """Posiciones de las notas visibles de la primera fuente y sus rectángulos."""
+        """Positions of the visible notes of the first source and their rectangles."""
         index = self._index
         if self._editor is None or index is None or index is not self._editor.index or len(index) == 0:
             return np.zeros(0, dtype=np.int64), None
@@ -171,7 +171,7 @@ class FallingRollScene(VisualScene, NoteEditingScene):
         return positions, quads
 
     def note_at(self, point: QPointF) -> int | None:
-        """Posición en el índice de la nota bajo el punto, o None."""
+        """Index position of the note under the point, or None."""
         if not self.is_notes_visible:
             return None
         positions, quads = self._editable_quads(self.current_time())
@@ -192,7 +192,7 @@ class FallingRollScene(VisualScene, NoteEditingScene):
         return self._lookahead
 
     def set_measures(self, times: np.ndarray | list[float], numbers: np.ndarray | list[int] | None = None) -> None:
-        """Compases a marcar con una línea; sin argumentos útiles (lista vacía) se ocultan."""
+        """Measures to mark with a line; without useful arguments (empty list) they are hidden."""
         self._measure_times = np.asarray(times, dtype=np.float64)
         count = len(self._measure_times)
         self._measure_numbers = (np.asarray(numbers, dtype=np.int32) if numbers is not None
@@ -200,7 +200,7 @@ class FallingRollScene(VisualScene, NoteEditingScene):
         self.update()
 
     def set_spectrogram(self, tiles: SpectrogramTiles | None) -> None:
-        """Las teselas son las mismas (y el mismo caché) que usa el piano roll; no se cancela nada aquí."""
+        """The tiles are the same (and the same cache) the piano roll uses; nothing is cancelled here."""
         self._connect_tiles(tiles)
         self._bin_columns_key = None
         self.update()
@@ -211,8 +211,8 @@ class FallingRollScene(VisualScene, NoteEditingScene):
         super()._palette_changed()
 
     def _note_colors(self) -> NoteColors:
-        """Los mismos colores que los pinceles de antes: más claro si suena, más oscuro en las negras, opacidad
-        por velocidad en 16 tramos; el brillo es el color de la mano con alfa 120."""
+        """Lighter if it sounds, darker on the black keys, opacity by velocity in 16 steps; the glow is the hand
+        color with alpha 120."""
         if self._colors is not None:
             return self._colors
         table = np.zeros((2, 3, 2, ALPHA_BUCKETS, 2, 4), dtype=np.float32)
@@ -298,7 +298,7 @@ class FallingRollScene(VisualScene, NoteEditingScene):
         self._finger_labels.register(renderer)
 
     def _spectrogram_columns(self) -> tuple[np.ndarray, np.ndarray]:
-        """Izquierda y derecha de cada bin del espectrograma, recalculadas solo si las teclas cambian de lugar."""
+        """Left and right of each spectrogram bin, recomputed only if the keys move."""
         key = (self.geometry_version(), self.width(), id(self.spectrogram), self.transpose_semitones)
         if self._bin_columns_key != key:
             geometry = self.key_geometry()
@@ -310,8 +310,8 @@ class FallingRollScene(VisualScene, NoteEditingScene):
         return self._bin_columns
 
     def _add_spectrogram(self, batch: QuadBatch, renderer: ImageSink, now: float) -> None:
-        """Bajo las notas y las líneas: cada tesela se sube a la GPU sin girar y el shader la lee transpuesta, con
-        un rectángulo por bin en la columna de su altura. Las teselas que ya no se ven se liberan."""
+        """Under the notes and the lines: each tile goes to the GPU unrotated and the shader reads it transposed,
+        with one rectangle per bin in the column of its pitch. Tiles no longer visible are released."""
         drawn: set[str] = set()
         if self.is_spectrogram_visible and self.spectrogram is not None:
             tiles = self.spectrogram
@@ -385,7 +385,7 @@ class FallingRollScene(VisualScene, NoteEditingScene):
         self._add_fingers(batch, index, positions[quads.kept], quads.rects)
 
     def _add_fingers(self, batch: QuadBatch, index, positions: np.ndarray, rects: np.ndarray) -> None:
-        """El dedo sugerido en el borde de abajo de cada nota, donde se toca."""
+        """The suggested finger at the bottom edge of each note, where it is played."""
         if not self.is_fingering_visible:
             return
         fingers = fingers_at(index, positions)
@@ -403,7 +403,7 @@ class FallingRollScene(VisualScene, NoteEditingScene):
 
 
 class OffscreenFallingRoll(FallingRollScene, OffscreenSurface):
-    """La cascada fuera de pantalla (motor de visores), con su propio reloj detenido en el tiempo de cada cuadro."""
+    """The falling notes offscreen (viewer engine), with their own clock stopped at the time of each frame."""
 
     def __init__(self) -> None:
         self._init_offscreen()
@@ -415,7 +415,7 @@ class OffscreenFallingRoll(FallingRollScene, OffscreenSurface):
 
 
 class FallingRollWidget(FallingRollScene, VisualWidget):
-    """La cascada en su widget QRhi: rueda, arrastre, selección de notas y menú de manos."""
+    """The falling notes in their QRhi widget: wheel, drag, note selection and hands menu."""
 
     lookahead_changed = Signal(float)
     seek_requested = Signal(float)

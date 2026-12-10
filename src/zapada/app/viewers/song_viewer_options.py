@@ -1,6 +1,6 @@
-"""Las opciones de los visores de batería, voz, karaoke y la altura del pentagrama, en la barra de cada visor
-(VIS-16, VIS-17, VIS-18, LYR-07), y el diálogo de ajustes del karaoke. Cada control vuelve a su valor de omisión con
-el clic derecho."""
+"""The options of the drums, voice and karaoke viewers and the staff pitch, in the bar of each viewer (VIS-16,
+VIS-17, VIS-18, LYR-07), and the karaoke settings dialog. Each control goes back to its default value with a right
+click."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
@@ -31,13 +31,12 @@ from zapada.works.view_state import VOICE_MODE_AUTOMATIC
 STAFF_PITCH_WRITTEN = "written"
 STAFF_PITCH_CONCERT = "concert"
 SWATCH_SIZE = 18
-# Propiedad de un chip de opción que pasa a solo ícono después de los demás (ver ViewerBar.apply_compact_level).
+# Property of an option chip that becomes icon only after the others (see ViewerBar.apply_compact_level).
 COLLAPSES_LAST_PROPERTY = "collapses_last"
 
 
 class ZoomOptions(QWidget):
-    """Zoom del tiempo (menos y más) en la barra de los visores que pasan con el tiempo (rollo, tablatura, batería y
-    voz)."""
+    """Time zoom (out and in) in the bar of the viewers that move with time (roll, tablature, drums and voice)."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -51,8 +50,7 @@ class ZoomOptions(QWidget):
 
 
 class DrumOptions(QWidget):
-    """Carriles o Pentagrama, Kit (el dibujo de la batería), Mostrar piezas (un menú con un casillero por carril) y el
-    zoom."""
+    """Lanes or Staff, Kit (the drum drawing), Show pieces (a menu with a checkbox per lane) and the zoom."""
 
     layout_chosen = Signal(str)
     hidden_lanes_changed = Signal(tuple)
@@ -99,7 +97,7 @@ class DrumOptions(QWidget):
         return tuple(lane for lane, action in self.lane_actions.items() if not action.isChecked())
 
     def set_options(self, layout_name: str, hidden_lanes: tuple[str, ...], is_kit_visible: bool) -> None:
-        """Muestra las opciones guardadas sin avisar."""
+        """Shows the saved options without notifying."""
         self.layout_control.set_current(layout_name)
         self.kit_button.blockSignals(True)
         self.kit_button.setChecked(is_kit_visible)
@@ -121,8 +119,8 @@ class DrumOptions(QWidget):
 
 
 class VoiceOptions(QWidget):
-    """Rollo, Karaoke o Ambos; Letra, Curva original, Mi voz (la altura del micrófono, apagado al abrir) y el zoom.
-    Con solo el karaoke, lo del rollo se apaga."""
+    """Roll, Karaoke or Both; Lyrics, Original curve, My voice (the microphone pitch, off on opening) and the zoom.
+    With only the karaoke, the roll options are disabled."""
 
     lyrics_toggled = Signal(bool)
     curve_toggled = Signal(bool)
@@ -172,7 +170,7 @@ class VoiceOptions(QWidget):
             layout.addWidget(widget)
 
     def set_mode(self, mode: str) -> None:
-        """Marca el modo que se ve (sin avisar) y apaga lo del rollo si no se ve."""
+        """Marks the mode shown (without notifying) and disables the roll options if it is not shown."""
         self.mode_control.set_current(mode)
         is_roll_visible = mode != "karaoke"
         for widget in (self.lyrics_button, self.curve_button, self.my_voice_button, self.zoom):
@@ -181,8 +179,8 @@ class VoiceOptions(QWidget):
         self._refresh_my_voice_tooltip()
 
     def set_notes_mode(self, notes_mode: str) -> None:
-        """Mi voz solo se dibuja sobre las barras: en Scroll o Falling el chip se ve apagado, dice por qué y al tocarlo
-        el visor vuelve a Barras y Mi voz se prende. Al bloquearse se apaga, para soltar el micrófono."""
+        """My voice is only drawn over the bars: in Scroll or Falling the chip shows disabled, says why and touching
+        it takes the viewer back to Bars and turns My voice on. When blocked it turns off, to release the microphone."""
         is_blocked = bool(notes_mode)
         if is_blocked == self.is_my_voice_blocked:
             return
@@ -220,7 +218,7 @@ class VoiceOptions(QWidget):
 
 
 class StaffPitchOptions(QWidget):
-    """Altura escrita o real en el pentagrama (VIS-18): solo cambia algo en un instrumento transpositor."""
+    """Written or concert pitch on the staff (VIS-18): it only changes something for a transposing instrument."""
 
     pitch_chosen = Signal(str)
 
@@ -259,7 +257,7 @@ class StaffPitchOptions(QWidget):
 
 
 class KaraokeOptions(QWidget):
-    """El botón de los ajustes del karaoke."""
+    """The karaoke settings button."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -281,8 +279,8 @@ def color_label(name: str) -> str:
 
 
 class ColorButton(QPushButton):
-    """Un color: la muestra y su código. El clic abre el selector de color (no nativo, para que se vea igual en
-    todos los sistemas)."""
+    """A color: the swatch and its code. A click opens the color picker (not native, so it looks the same on every
+    system)."""
 
     color_chosen = Signal(str)
 
@@ -314,8 +312,8 @@ class ColorButton(QPushButton):
 
 
 class KaraokeSettingsDialog(QDialog):
-    """Ajustes del karaoke (LYR-07): líneas antes y después, tamaños y colores. Cada cambio se aplica y se guarda al
-    momento; Restablecer vuelve todo a fábrica y el clic derecho, un solo valor."""
+    """Karaoke settings (LYR-07): lines before and after, sizes and colors. Each change is applied and saved at once;
+    Reset takes everything back to factory and a right click, a single value."""
 
     style_changed = Signal(object)
 
@@ -372,7 +370,7 @@ class KaraokeSettingsDialog(QDialog):
         self.show_style(style)
 
     def show_style(self, style: KaraokeStyle) -> None:
-        """Pone los valores en los controles sin avisar."""
+        """Puts the values in the controls without notifying."""
         self.style = style
         for name, spin in self.spins.items():
             spin.blockSignals(True)

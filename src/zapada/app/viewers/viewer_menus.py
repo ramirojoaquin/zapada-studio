@@ -1,9 +1,9 @@
-"""Menús del escenario: Visor (VIS-04) y Parte (VIS-05).
+"""Stage menus: Viewer (VIS-04) and Part (VIS-05).
 
-El menú Visor lista primero el visor nativo de la parte y después, bajo "Read in another instrument", los demás; el
-que no sirve para esa parte sale apagado con su motivo. El menú Parte lista las pistas de la obra (`parts.Part`) con
-el ícono de su instrumento sugerido, el instrumento, si tiene notas y, si no las tiene y se puede, "Transcribe"; es un
-panel flotante como el de Yo toco.
+The Viewer menu lists first the native viewer of the part and then, under "Read in another instrument", the others;
+the one that does not fit that part shows disabled with its reason. The Part menu lists the tracks of the work
+(`parts.Part`) with the icon of their suggested instrument, the instrument, whether it has notes and, if it has none
+and it can, "Transcribe"; it is a floating panel like the I play one.
 """
 from __future__ import annotations
 
@@ -81,7 +81,7 @@ VIEWER_INSTRUMENTS = {PIANO_VIEWER: ("piano", "keyboard"), STAFF_VIEWER: ("staff
                       BANDONEON_VIEWER: ("bandoneon", "keyboard"),
                       BUTTON_ACCORDION_VIEWER: ("button-accordion", "keyboard"), DRUM_VIEWER: ("drum-kit", "percussion"),
                       VOICE_VIEWER: ("voice", "voice")}
-# Visores sin ficha de instrumento: su ícono es uno de la interfaz.
+# Viewers without an instrument sheet: their icon is one of the interface.
 VIEWER_ICON_NAMES = {KARAOKE_VIEWER: "ph.text-aa"}
 PART_ICON_SIZE = 22
 PART_MENU_WIDTH = 420
@@ -108,15 +108,15 @@ def viewer_reason_text(reason: str) -> str:
 
 
 def part_label(track: str) -> str:
-    """El nombre de una parte: la de una obra sin separar es "Full mix"; las demás, el nombre de su pista."""
+    """The name of a part: the one of an unseparated work is "Full mix"; the others, the name of their track."""
     if track == MIX_PART:
         return translate("Viewers", "Full mix")
     return track_label(track)
 
 
 def part_name(part: Part) -> str:
-    """El nombre de una parte en el idioma vigente: el de su unidad curada (el mismo que el panel Pistas) o el de su
-    pista. Una línea de una sección lleva el de la sección y su número ("Coros 1")."""
+    """The name of a part in the current language: that of its curated unit (the same as the Tracks panel) or that of
+    its track. A line of a section carries the section name and its number ("Backing vocals 1")."""
     if part.line:
         section = unit_name(part.section_unit) if part.section_unit is not None else part_label(part.section)
         return f"{section} {part.line}"
@@ -148,7 +148,8 @@ def part_icon(part: Part) -> QIcon:
 
 @dataclass(frozen=True)
 class PartRowState:
-    """Lo que muestra una fila del menú Parte: la parte, si es la que se ve y si ya hay un trabajo que la transcribe."""
+    """What a row of the Part menu shows: the part, whether it is the one shown and whether a job already transcribes
+    it."""
 
     part: Part
     is_current: bool
@@ -175,15 +176,15 @@ STAGE_PART_LABELS = {
 
 @dataclass(frozen=True)
 class StagePartChoice:
-    """Una parte del escenario que se puede cerrar con su X (el video, o el teclado o las notas del visor de piano) y
-    si se ve ahora."""
+    """A part of the stage that can be closed with its X (the video, or the keyboard or the notes of the piano
+    viewer) and whether it shows now."""
 
     part: str
     is_shown: bool
 
 
 class ViewerMenu(QMenu):
-    """Menú Visor de un lugar del escenario: los visores y, debajo, las partes del escenario que se muestran u ocultan."""
+    """Viewer menu of a stage slot: the viewers and, below, the parts of the stage that are shown or hidden."""
 
     viewer_chosen = Signal(str)
     part_toggled = Signal(str)
@@ -197,7 +198,7 @@ class ViewerMenu(QMenu):
         self.clear()
         for position, choice in enumerate(choices):
             if position == 1:
-                # Fusion dibuja las secciones de QMenu sin su texto: el título va como una opción apagada.
+                # Fusion draws QMenu sections without their text: the title goes as a disabled option.
                 self.addSeparator()
                 self.addAction(translate("Viewers", "Read in another instrument")).setEnabled(False)
             text = viewer_label(choice.viewer)
@@ -235,7 +236,7 @@ class ViewerMenu(QMenu):
 
 
 class PartRow(QFrame):
-    """Una parte en el menú Parte: clic para verla; "Transcribe" encola su transcripción."""
+    """A part in the Part menu: click to see it; "Transcribe" queues its transcription."""
 
     chosen = Signal(str)
     transcribe_requested = Signal(str)
@@ -290,8 +291,8 @@ class PartRow(QFrame):
 
 
 class PartMenu(QFrame):
-    """Menú Parte de un lugar del escenario: un panel flotante como el de Yo toco (filas con botón propio, que un
-    QMenu no deja abiertas), con el título y una fila por parte."""
+    """Part menu of a stage slot: a floating panel like the I play one (rows with their own button, which a QMenu
+    does not keep open), with the title and one row per part."""
 
     part_chosen = Signal(str)
     transcribe_requested = Signal(str)
@@ -328,7 +329,7 @@ class PartMenu(QFrame):
         self.adjustSize()
 
     def popup(self, position: QPoint) -> None:
-        """Se abre con la esquina de arriba a la izquierda en `position` (global), dentro de la pantalla."""
+        """Opens with its top left corner at `position` (global), inside the screen."""
         self.adjustSize()
         screen = self.screen().availableGeometry() if self.screen() is not None else None
         if screen is not None:

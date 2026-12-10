@@ -1,9 +1,9 @@
-"""Teclado de 88 teclas dibujado por GPU (gpu.py), y la base común de las visualizaciones.
+"""88 key keyboard drawn by the GPU (gpu.py), and the common base of the visualizations.
 
-`VisualPalette` reúne todos los colores (el shell los asigna a los tokens del diseño) y `VisualScene` junta reloj,
-notas y geometría de teclas, que comparten `KeyboardScene` y la cascada de notas (falling_roll.py) para que sus
-columnas coincidan exactamente. Una escena se dibuja en su propio widget QRhi (`VisualWidget`) o dentro de otro
-(`DetachedSurface`, el teclado sobre el video).
+`VisualPalette` gathers all the colors (the shell maps them to the design tokens) and `VisualScene` joins clock,
+notes and key geometry, shared by `KeyboardScene` and the falling notes (falling_roll.py) so their columns match
+exactly. A scene is drawn in its own QRhi widget (`VisualWidget`) or inside another one (`DetachedSurface`, the
+keyboard over the video).
 """
 from __future__ import annotations
 
@@ -55,20 +55,20 @@ from zapada.instruments.keyboard_geometry import (
     is_black_key,
 )
 
-# Códigos de "mano" que usa el modo de espera para colorear las teclas tocadas por el usuario.
+# "Hand" codes the wait mode uses to color the keys played by the user.
 FEEDBACK_CORRECT = 3
 FEEDBACK_WRONG = 4
 PULSE_RADIANS_PER_SECOND = 7.0
 PEDAL_BADGE_FONT_PIXELS = 12
 PEDAL_BADGE_TEXT = "Ped."
-PEDAL_BADGE_HEIGHT = 17.0  # alto de la etiqueta "Ped." en la franja de arriba, fuera de las teclas
+PEDAL_BADGE_HEIGHT = 17.0  # height of the "Ped." label in the top band, outside the keys
 PEDAL_BADGE_PADDING = 7.0
 PEDAL_BADGE_MARGIN = 6.0
 
 
 @dataclass
 class VisualPalette:
-    """Colores de las visualizaciones; los valores por omisión son copias de los tokens del tema vigente."""
+    """Colors of the visualizations; the default values are copies of the current theme tokens."""
 
     right_hand: QColor = field(default_factory=lambda: QColor(theme.ACCENT))
     left_hand: QColor = field(default_factory=lambda: QColor(theme.SKY))
@@ -108,7 +108,7 @@ class VisualPalette:
 
 
 def visual_palette() -> VisualPalette:
-    """Paleta de las visualizaciones con los tokens mismos del tema (no copias): un cambio de tema la alcanza."""
+    """Palette of the visualizations with the theme tokens themselves (not copies): a theme change reaches it."""
     return VisualPalette(
         right_hand=theme.RIGHT_HAND, left_hand=theme.LEFT_HAND, neutral=theme.TEXT_MUTED, compare=theme.VIOLET,
         correct=theme.SUCCESS, wrong=theme.DANGER, background=theme.BACKGROUND, lane_black=theme.LANE_BLACK,
@@ -122,16 +122,16 @@ def visual_palette() -> VisualPalette:
 
 
 def velocity_strength(velocity: int) -> float:
-    """Fuerza visual 0,45 a 1 según la velocidad MIDI; desconocida (0) es casi plena."""
+    """Visual strength 0.45 to 1 from the MIDI velocity; unknown (0) is almost full."""
     if velocity <= 0:
         return 0.92
     return 0.45 + 0.55 * min(velocity, 127) / 127
 
 
 class VisualScene:
-    """Estado común de KeyboardWidget y FallingRollWidget: reloj o tiempo propio, notas, paleta y geometría de
-    teclas. No es un widget: usa width(), height(), devicePixelRatioF() y update() de la superficie que la
-    dibuja, que puede ser su propio widget QRhi o, para el teclado sobre el video, el widget del video."""
+    """Common state of KeyboardWidget and FallingRollWidget: clock or own time, notes, palette and key geometry. Not
+    a widget: it uses width(), height(), devicePixelRatioF() and update() of the surface drawing it, which can be its
+    own QRhi widget or, for the keyboard over the video, the video widget."""
 
     def _init_visual(self, clock: PlaybackClock | None) -> None:
         self._clock = clock
@@ -152,7 +152,7 @@ class VisualScene:
         self.update()
 
     def set_time(self, seconds: float) -> None:
-        """Tiempo propio, usado si no hay reloj enlazado."""
+        """Own time, used if no clock is linked."""
         self._time = seconds
         self.update()
 
@@ -165,7 +165,7 @@ class VisualScene:
         self.data_changed()
 
     def set_transpose(self, semitones: int) -> None:
-        """Muestra todo `semitones` semitonos más arriba (o abajo), como suena; los datos no se tocan."""
+        """Shows everything `semitones` semitones higher (or lower), as it sounds; the data is not touched."""
         self.transpose_semitones = semitones
         self.update()
 
@@ -181,7 +181,7 @@ class VisualScene:
         self.update()
 
     def set_geometry_mode(self, mode: str) -> None:
-        """"full" o "manual" (referencias elegidas)."""
+        """"full" or "manual" (chosen references)."""
         if mode not in KEYBOARD_MODES:
             raise GeometryError(f"Modo de teclado desconocido: {mode}")
         self._mode = mode
@@ -198,7 +198,7 @@ class VisualScene:
         return self._manual
 
     def set_video_rect(self, video_rect: VideoRect | None) -> None:
-        """Rectángulo (en píxeles de esta superficie) donde se ve el video; solo importan su x y su ancho."""
+        """Rectangle (in pixels of this surface) where the video shows; only its x and its width matter."""
         self._video_rect = video_rect
         self._invalidate_geometry()
 
@@ -217,14 +217,14 @@ class VisualScene:
         return self._geometry
 
     def geometry_version(self) -> int:
-        """Cambia solo si las teclas quedan en otro lugar (o cambia la paleta): reabrir la misma obra o volver a
-        poner el mismo modo no repinta ni vuelve a subir las capas fijas."""
+        """Changes only if the keys end up somewhere else (or the palette changes): reopening the same work or
+        setting the same mode again does not repaint or upload the fixed layers again."""
         self.key_geometry()
         return self._geometry_version
 
 
 class VisualWidget(VisualScene, RhiCanvas):
-    """Widget QRhi de una escena visual; la geometría de teclas se rehace al cambiar de tamaño."""
+    """QRhi widget of a visual scene; the key geometry is redone on resize."""
 
     def __init__(self, clock: PlaybackClock | None = None, parent: QWidget | None = None) -> None:
         RhiCanvas.__init__(self, parent)
@@ -237,11 +237,11 @@ class VisualWidget(VisualScene, RhiCanvas):
 
 
 class DetachedSurface:
-    """Lugar dentro de otro widget (el anfitrión) donde se dibuja una escena sin widget propio.
+    """Place inside another widget (the host) where a scene without its own widget is drawn.
 
-    Imita la parte de QWidget que usan la escena y el escenario: geometría, visibilidad y update(). El anfitrión
-    guarda la escena para dibujarla, así que la escena lo mira por una referencia débil: una fuerte cerraría un
-    ciclo y el anfitrión cerrado quedaría esperando al recolector de basura."""
+    It imitates the part of QWidget the scene and the stage use: geometry, visibility and update(). The host keeps
+    the scene to draw it, so the scene sees it through a weak reference: a strong one would close a cycle and the
+    closed host would wait for the garbage collector."""
 
     def _init_surface(self, host: QWidget) -> None:
         self._host = weakref.proxy(host)
@@ -299,7 +299,7 @@ def pedal_badge_font() -> QFont:
     return font
 
 
-KEY_TOP_NORMAL = 22  # franja de arriba: la línea del pedal de la partitura y la etiqueta "Ped." en vivo
+KEY_TOP_NORMAL = 22  # top band: the pedal line of the score and the live "Ped." label
 RELEASE_SECONDS = 0.22
 HANDLE_RADIUS = 10
 HANDLE_HIT_DISTANCE = 12
@@ -315,11 +315,11 @@ def _mix(base: QColor, top: QColor, amount: float) -> QColor:
 
 
 class KeyboardScene(VisualScene):
-    """Teclado de 88 teclas; las pulsadas se iluminan con el color de su mano.
+    """88 key keyboard; the pressed keys light in the color of their hand.
 
-    Lo fijo (teclas en reposo) y las formas de las teclas (máscara: blancas alternadas en los canales rojo y
-    azul, caras de las negras en el verde) se pintan con QPainter en imágenes que solo se rehacen cuando cambia
-    la geometría; por cuadro solo se agregan cuadriláteros: uno por tecla encendida con su degradado."""
+    The fixed part (keys at rest) and the key shapes (mask: alternating whites in the red and blue channels, black
+    key faces in the green) are painted with QPainter into images only redone when the geometry changes; per frame
+    only quads are added: one per lit key with its gradient."""
 
     def _init_keyboard(self, texture_prefix: str) -> None:
         self._style = "normal"
@@ -341,12 +341,12 @@ class KeyboardScene(VisualScene):
         self._pedal_label = TextAtlas(pedal_badge_font(), texture_prefix + ".pedal")
 
     def set_fingering_visible(self, is_visible: bool) -> None:
-        """Muestra el dedo sugerido sobre las teclas que suenan (COMP-10)."""
+        """Shows the suggested finger over the sounding keys (COMP-10)."""
         self.is_fingering_visible = is_visible
         self.update()
 
     def set_style(self, style: str) -> None:
-        """"normal" (teclado opaco) u "overlay" (translúcido, para dibujar sobre el teclado del video)."""
+        """"normal" (opaque keyboard) or "overlay" (translucent, to draw over the video keyboard)."""
         if style not in ("normal", "overlay"):
             raise ValueError(f"Estilo de teclado desconocido: {style}")
         self._style = style
@@ -358,7 +358,7 @@ class KeyboardScene(VisualScene):
         self.update()
 
     def set_live_pedal(self, is_down: bool) -> None:
-        """Pedal de sostenido del teclado MIDI del usuario: mientras está pisado se ve "Ped." en una esquina."""
+        """Sustain pedal of the user's MIDI keyboard: while it is down "Ped." shows in a corner."""
         if is_down == self._is_live_pedal_down:
             return
         self._is_live_pedal_down = is_down
@@ -382,7 +382,7 @@ class KeyboardScene(VisualScene):
         return top + (self.height() - top) * BLACK_KEY_SHARE
 
     def _key_path(self, rect: KeyRect, is_black: bool, inset: float = 0.5) -> QPainterPath:
-        """Tecla con las esquinas de abajo redondeadas; arriba queda recta (sube hasta el borde del teclado)."""
+        """Key with the bottom corners rounded; the top stays straight (it rises to the edge of the keyboard)."""
         top = self._key_top()
         bottom = self._black_bottom() if is_black else float(self.height())
         radius = min(3.0, rect.width / 3)
@@ -395,7 +395,7 @@ class KeyboardScene(VisualScene):
         return new_layer(self.width(), self.height(), self.devicePixelRatioF())
 
     def _build_static(self) -> QImage:
-        """Teclas en reposo; en el estilo overlay no hay (se ven las del video)."""
+        """Keys at rest; in the overlay style there are none (the video's show)."""
         palette = self._palette
         image = self._new_layer()
         if self._style == "overlay":
@@ -441,7 +441,7 @@ class KeyboardScene(VisualScene):
         return image
 
     def _black_face_path(self, rect: KeyRect) -> QPainterPath:
-        """Cara superior de la tecla negra, más angosta que su borde para dar relieve."""
+        """Top face of the black key, narrower than its edge to give relief."""
         top = self._key_top()
         bottom = self._black_bottom() - 3.5
         side = min(1.5, rect.width / 6)
@@ -451,10 +451,10 @@ class KeyboardScene(VisualScene):
         return path
 
     def _build_mask(self) -> QImage:
-        """Forma iluminable de cada tecla: blancas alternadas en rojo y azul (vecinas en canales distintos, así el
-        borde suavizado de una no tiñe a la otra) y caras de las negras en verde. Ninguna forma pisa a otra (entre
-        blancas queda 1 px), así que alcanza con pintar encima; a las blancas se les borra la zona que tapan las
-        negras, que da la misma cobertura que restar trazos tecla por tecla y cuesta mucho menos."""
+        """Lightable shape of each key: whites alternating in red and blue (neighbors in different channels, so the
+        antialiased edge of one does not tint the other) and black key faces in green. No shape covers another (1 px
+        stays between whites), so painting on top is enough; the area the blacks cover is erased from the whites,
+        which gives the same coverage as subtracting paths key by key and costs much less."""
         image = self._new_layer()
         painter = QPainter(image)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -489,8 +489,8 @@ class KeyboardScene(VisualScene):
         renderer.set_image(self._texture_prefix + ".mask", self._mask_image, key)
 
     def set_feedback(self, pressed: dict[int, int], expected: dict[int, int]) -> None:
-        """Teclas del modo de espera: `pressed` (altura -> FEEDBACK_CORRECT o FEEDBACK_WRONG) son las que toca el
-        usuario y `expected` (altura -> mano) las que faltan del acorde, con un pulso. Alturas ya transpuestas."""
+        """Wait mode keys: `pressed` (pitch -> FEEDBACK_CORRECT or FEEDBACK_WRONG) are the ones the user plays and
+        `expected` (pitch -> hand) the missing ones of the chord, with a pulse. Pitches already transposed."""
         if pressed == self._feedback_pressed and not expected and not self._feedback_expected:
             return
         self._feedback_pressed = dict(pressed)
@@ -498,7 +498,7 @@ class KeyboardScene(VisualScene):
         self.update()
 
     def _lit_keys(self, now: float) -> dict[int, tuple[int, float]]:
-        """Altura -> (mano, intensidad 0 a 1) de las teclas sonando, esperadas o tocadas por el usuario."""
+        """Pitch -> (hand, intensity 0 to 1) of the keys sounding, expected or played by the user."""
         lit = self._playing_keys(now)
         if self._feedback_expected:
             pulse = 0.6 + 0.35 * math.sin(time.monotonic() * PULSE_RADIANS_PER_SECOND)
@@ -535,8 +535,8 @@ class KeyboardScene(VisualScene):
         return {pitch for pitch in shifted if LOWEST_PITCH <= pitch <= HIGHEST_PITCH}
 
     def lit_key_gradient(self, pitch: int, hand: int, intensity: float) -> tuple[QColor, QColor, QColor, float]:
-        """Degradado vertical de una tecla encendida: colores de arriba, del medio y de abajo, y la posición del
-        medio (0 a 1). Mismos colores que el QPainter de antes: cuerpo oscurecido, cuerpo y aclarado."""
+        """Vertical gradient of a lit key: top, middle and bottom colors, and the position of the middle (0 to 1):
+        darkened body, body and lightened."""
         palette = self._palette
         color = palette.hand_color(hand)
         is_black = is_black_key(pitch)
@@ -557,7 +557,7 @@ class KeyboardScene(VisualScene):
         if self._style == "normal":
             batch.add_image(self._texture_prefix + ".static", 0.0, 0.0, width, height)
         else:
-            # Sobre el video solo una línea muy tenue arriba: las teclas son las del propio video.
+            # Over the video only a very faint line on top: the keys are the video's own.
             batch.add_rect(0.0, 0.0, width, 1.0, QColor(255, 255, 255, 30))
         now = self.current_time()
         geometry = self.key_geometry()
@@ -584,7 +584,7 @@ class KeyboardScene(VisualScene):
             self._add_handles(batch, renderer)
 
     def _add_live_pedal_label(self, batch: QuadBatch, renderer: ImageSink) -> None:
-        """Etiqueta "Ped." con el relleno de acento, arriba a la derecha en la franja sobre las teclas."""
+        """"Ped." label with the accent fill, at the top right in the band over the keys."""
         metrics = QFontMetricsF(pedal_badge_font())
         text_width = metrics.horizontalAdvance(PEDAL_BADGE_TEXT)
         badge_width = text_width + 2 * PEDAL_BADGE_PADDING
@@ -597,7 +597,7 @@ class KeyboardScene(VisualScene):
         self._pedal_label.register(renderer)
 
     def _add_fingers(self, batch: QuadBatch, renderer: ImageSink, geometry: KeyGeometry, now: float) -> None:
-        """El dedo sugerido en el borde de abajo de cada tecla que suena."""
+        """The suggested finger at the bottom edge of each sounding key."""
         index = self._index
         if not self.is_fingering_visible or index is None or len(index) == 0:
             return
@@ -649,7 +649,7 @@ class KeyboardScene(VisualScene):
                         gradient, middle)
 
     def current_alignment(self) -> ManualAlignment:
-        """Alineación efectiva en coordenadas normalizadas del video, sea cual sea el modo actual."""
+        """Effective alignment in normalized video coordinates, whatever the current mode."""
         if self._mode == "manual" and self._manual is not None:
             return self._manual
         geometry = self.key_geometry()
@@ -667,7 +667,7 @@ class KeyboardScene(VisualScene):
         }
 
     def _add_handles(self, batch: QuadBatch, renderer: ImageSink) -> None:
-        """Tiradores de alineación: una imagen que se repinta solo cuando se mueven."""
+        """Alignment handles: an image repainted only when they move."""
         key = (self.width(), self.height(), self.devicePixelRatioF(), self.geometry_version(), theme.revision())
         if self._handles_key != key:
             self._handles_image = self._new_layer()
@@ -715,12 +715,12 @@ _MASK_CHANNELS = _build_mask_channels()
 
 
 def mask_channel(pitch: int) -> int:
-    """Canal de la máscara de una tecla: negras en el verde; blancas alternadas en rojo y azul."""
+    """Mask channel of a key: blacks in green; whites alternating in red and blue."""
     return _MASK_CHANNELS[pitch]
 
 
 class KeyboardWidget(KeyboardScene, VisualWidget):
-    """Teclado en su propio widget QRhi, con clic en las teclas y tiradores para alinearlo con el video."""
+    """Keyboard in its own QRhi widget, with clicks on the keys and handles to align it with the video."""
 
     key_clicked = Signal(int)
     alignment_changed = Signal(object)
@@ -812,8 +812,8 @@ class KeyboardWidget(KeyboardScene, VisualWidget):
 
 
 class OverlayKeyboard(KeyboardScene, DetachedSurface):
-    """Teclado translúcido sobre el teclado del video, dibujado por el propio widget del video en su misma
-    pasada (un widget QRhi propio sería opaco o quedaría encima de la barra y los avisos)."""
+    """Translucent keyboard over the video keyboard, drawn by the video widget itself in the same pass (its own QRhi
+    widget would be opaque or would sit over the bar and the notices)."""
 
     def __init__(self, clock: PlaybackClock | None, host: QWidget) -> None:
         self._init_surface(host)
@@ -823,7 +823,7 @@ class OverlayKeyboard(KeyboardScene, DetachedSurface):
 
 
 class OffscreenKeyboard(KeyboardScene, OffscreenSurface):
-    """El teclado fuera de pantalla (motor de visores), con su propio reloj detenido en el tiempo de cada cuadro."""
+    """The keyboard offscreen (viewer engine), with its own clock stopped at the time of each frame."""
 
     def __init__(self) -> None:
         self._init_offscreen()

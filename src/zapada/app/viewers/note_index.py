@@ -1,4 +1,4 @@
-"""Índice de notas ordenado por inicio para dibujar solo la ventana visible, con la mano de cada nota."""
+"""Index of notes sorted by start to draw only the visible window, with the hand of each note."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -40,8 +40,8 @@ def pitch_name(pitch: int) -> str:
 
 
 def transposed_key_index(pitches: np.ndarray, semitones: int) -> tuple[np.ndarray, np.ndarray]:
-    """Índice de tecla (0 es La0) de cada altura transpuesta y la máscara de las que siguen dentro de las 88
-    teclas; el índice se recorta para poder usarlo directo en arreglos de teclas."""
+    """Key index (0 is A0) of each transposed pitch and the mask of those still inside the 88 keys; the index is
+    clipped so it can be used directly on key arrays."""
     key = pitches.astype(np.int64) + semitones - LOWEST_PITCH
     is_inside = (key >= 0) & (key < KEY_COUNT)
     return np.clip(key, 0, KEY_COUNT - 1), is_inside
@@ -53,7 +53,7 @@ class VisibleNotes:
     ends: np.ndarray
     pitches: np.ndarray
     velocities: np.ndarray
-    # La mano de cada nota (HAND_*); None si el índice no la conserva (NoteIndex).
+    # The hand of each note (HAND_*); None if the index does not keep it (NoteIndex).
     hands: np.ndarray | None = None
 
     def __len__(self) -> int:
@@ -62,8 +62,8 @@ class VisibleNotes:
 
 @dataclass(frozen=True)
 class NoteArrays:
-    """Notas ordenadas por (inicio, altura) en arreglos: se arman una vez, en otro proceso si hace falta, y viajan
-    baratas de vuelta (numpy se copia de un saque, sin un objeto de Python por nota)."""
+    """Notes sorted by (start, pitch) in arrays: built once, in another process if needed, and cheap to send back
+    (numpy copies in one go, without a Python object per note)."""
 
     starts: np.ndarray
     ends: np.ndarray
@@ -73,7 +73,7 @@ class NoteArrays:
 
 
 def build_note_arrays(notes: list[dict]) -> NoteArrays:
-    """velocity 0 significa desconocida; la mano, HAND_UNKNOWN si la nota no la trae."""
+    """velocity 0 means unknown; the hand, HAND_UNKNOWN if the note does not carry it."""
     ordered = sorted(notes, key=lambda note: (note["start"], note["pitch"]))
     return NoteArrays(
         starts=np.array([note["start"] for note in ordered], dtype=np.float64),
@@ -86,7 +86,7 @@ def build_note_arrays(notes: list[dict]) -> NoteArrays:
 
 
 class NoteIndex:
-    """Notas en arreglos numpy ordenados por inicio; velocity 0 significa desconocida."""
+    """Notes in numpy arrays sorted by start; velocity 0 means unknown."""
 
     def __init__(self, notes: list[dict]) -> None:
         self._assign(build_note_arrays(notes))
@@ -108,8 +108,8 @@ class NoteIndex:
         return len(self.starts)
 
     def visible_positions(self, window_start: float, window_end: float) -> np.ndarray:
-        """Posiciones (en el orden del índice) de las notas que se solapan con [window_start, window_end]:
-        búsqueda binaria más filtro por fin."""
+        """Positions (in index order) of the notes overlapping [window_start, window_end]: binary search plus a
+        filter by end."""
         return overlapping_positions(self.starts, self.ends, self.longest_duration, window_start, window_end)
 
     def visible(self, window_start: float, window_end: float) -> VisibleNotes:
@@ -126,7 +126,7 @@ class NoteIndex:
 
 
 class HandNoteIndex(NoteIndex):
-    """NoteIndex que además conserva la mano; los widgets la usan para elegir el color."""
+    """NoteIndex that also keeps the hand; the widgets use it to choose the color."""
 
     def _assign(self, arrays: NoteArrays) -> None:
         super()._assign(arrays)
@@ -138,17 +138,17 @@ class HandNoteIndex(NoteIndex):
                             self.velocities[positions], self.hands[positions])
 
     def set_hands(self, positions: np.ndarray, codes: np.ndarray | int) -> None:
-        """Cambia la mano de las notas en esas posiciones, en el mismo arreglo (los dibujos la leen en cada cuadro)."""
+        """Changes the hand of the notes at those positions, in the same array (the drawings read it on every frame)."""
         self.hands[positions] = codes
         self._fingers = None
 
     def fingers(self) -> np.ndarray:
-        """Dedo sugerido (1 a 5; 0 sin dedo) de cada nota. Se calcula la primera vez que se pide y otra vez si cambia
-        la mano de alguna nota."""
+        """Suggested finger (1 to 5; 0 without finger) of each note. Computed the first time it is asked and again if
+        the hand of any note changes."""
         if self._fingers is None:
             self._fingers = suggest_fingering(self.starts, self.ends, self.pitches, self.hands)
         return self._fingers
 
     def hand_counts(self) -> tuple[int, int]:
-        """Notas de la mano izquierda y de la derecha."""
+        """Notes of the left and of the right hand."""
         return int(np.count_nonzero(self.hands == HAND_LEFT)), int(np.count_nonzero(self.hands == HAND_RIGHT))

@@ -1,15 +1,16 @@
-"""Anillos de aproximación (VIS-23, VIS-27): sobre el dibujo del bandoneón y del acordeón de botones, cada nota que
-viene muestra un anillo que se achica sobre su botón y llega al tamaño exacto del botón en el instante del ataque.
-Con un acorde hay varios a la vez.
+"""Approach rings (VIS-23, VIS-27): over the drawing of the bandoneon and the button accordion, each coming note shows a
+ring that shrinks over its button and reaches the exact size of the button at the instant of the attack. A chord has
+several at once.
 
-El anillo es una textura de un círculo hueco (una por color) que se escala en cada cuadro: los shaders del motor son
-binarios precompilados y no tienen un modo de trazo, y el panel es una imagen que se sube una vez por nota, así que
-los anillos, que cambian en cada cuadro, son formas del lote de la escena.
+The ring is a texture of a hollow circle (one per color) scaled on each frame: the engine shaders are precompiled
+binaries without a stroke mode, and the panel is an image uploaded once per note, so the rings, which change on every
+frame, are shapes of the scene batch.
 
-El adelanto (`RING_LEAD_SECONDS`) es de 1,5 s: entre 1 y 2 s, el tiempo que un ojo tarda en ir del carril al dibujo
-y un dedo en prepararse, y lo bastante corto para que en una melodía de 4 notas por segundo no haya más de 6 anillos
-a la vez (con 2 s serían 8 y el dibujo se llena). El anillo nace 3,2 veces más grande que el botón y aparece con la
-opacidad subiendo, para que no salte a la vista."""
+The lead (`RING_LEAD_SECONDS`) is 1.5 s: between 1 and 2 s, the time an eye takes to go from the lane to the drawing
+and a finger to get ready, and short enough that a melody of 4 notes per second never has more than 6 rings at once
+(with 2 s there would be 8 and the drawing fills up). The ring is born 3.2 times larger than the button and fades in,
+so it does not jump to the eye.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -29,23 +30,24 @@ RING_STROKE_FRACTION = 0.07
 
 def ring_scale(seconds_until: float, lead: float = RING_LEAD_SECONDS, start_scale: float = RING_START_SCALE
                ) -> float | None:
-    """El tamaño del anillo respecto del botón (1 es el tamaño del botón) a `seconds_until` del ataque: `start_scale`
-    al entrar en el adelanto y 1 en el ataque. None si todavía no entró o ya atacó (el botón está encendido)."""
+    """The size of the ring relative to the button (1 is the button size) `seconds_until` before the attack:
+    `start_scale` on entering the lead and 1 at the attack. None if it has not entered yet or already attacked (the
+    button is lit)."""
     if seconds_until <= 0 or seconds_until > lead:
         return None
     return 1.0 + (start_scale - 1.0) * seconds_until / lead
 
 
 def ring_opacity(seconds_until: float, lead: float = RING_LEAD_SECONDS) -> float:
-    """La opacidad: sube de `RING_MIN_OPACITY` a 1 desde que entra en el adelanto hasta el ataque."""
+    """The opacity: rises from `RING_MIN_OPACITY` to 1 from entering the lead until the attack."""
     progress = 1.0 - max(0.0, min(lead, seconds_until)) / lead
     return RING_MIN_OPACITY + (1.0 - RING_MIN_OPACITY) * progress
 
 
 @dataclass(frozen=True)
 class RingTargets:
-    """Las notas que pueden tener anillo: su inicio (segundos, de menor a mayor), el botón (la clave del diagrama) y
-    el color (RGBA)."""
+    """The notes that can have a ring: their start (seconds, ascending), the button (the diagram key) and the color
+    (RGBA)."""
 
     starts: np.ndarray = field(default_factory=lambda: np.zeros(0))
     places: tuple[tuple, ...] = ()
@@ -53,7 +55,7 @@ class RingTargets:
 
 
 def upcoming_rings(targets: RingTargets, now: float, lead: float = RING_LEAD_SECONDS) -> list[tuple[tuple, int, float]]:
-    """(botón, color, segundos hasta el ataque) de cada nota que ataca en (now, now + lead]."""
+    """(button, color, seconds until the attack) of each note attacking in (now, now + lead]."""
     first = int(np.searchsorted(targets.starts, now, side="right"))
     last = int(np.searchsorted(targets.starts, now + lead, side="right"))
     return [(targets.places[index], targets.colors[index], float(targets.starts[index]) - now)
@@ -61,7 +63,7 @@ def upcoming_rings(targets: RingTargets, now: float, lead: float = RING_LEAD_SEC
 
 
 def ring_image(rgba: int) -> QImage:
-    """El círculo hueco del color `rgba` que toca el borde de la imagen."""
+    """The hollow circle of color `rgba` touching the edge of the image."""
     image = QImage(RING_TEXTURE_SIZE, RING_TEXTURE_SIZE, LAYER_FORMAT)
     image.fill(Qt.GlobalColor.transparent)
     painter = QPainter(image)
@@ -76,7 +78,7 @@ def ring_image(rgba: int) -> QImage:
 
 
 class ApproachRings:
-    """Dibuja los anillos de una escena en un `QuadBatch`."""
+    """Draws the rings of a scene into a `QuadBatch`."""
 
     def __init__(self, key: str) -> None:
         self._key = key
@@ -84,7 +86,7 @@ class ApproachRings:
 
     def paint(self, batch: QuadBatch, renderer: ImageSink, targets: RingTargets,
               places: dict[tuple, tuple[QPointF, float]], now: float) -> int:
-        """Suma los anillos y devuelve cuántos dibujó."""
+        """Adds the rings and returns how many it drew."""
         count = 0
         for place, rgba, seconds_until in upcoming_rings(targets, now):
             scale = ring_scale(seconds_until)
