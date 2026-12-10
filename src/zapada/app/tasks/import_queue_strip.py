@@ -11,6 +11,7 @@ from zapada.app.library.import_session import ImportSession, NewWorkRequest
 from zapada.app.tasks.progress_track import ProgressTrack
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton
+from zapada.app.ui.display_format import format_percent
 from zapada.app.ui.live_text import translate
 from zapada.works.media_listing import title_from_url
 
@@ -76,7 +77,7 @@ class ImportQueueStrip(QWidget):
             return
         fraction = self._session.overall_fraction()
         self.progress_track.set_state(fraction)
-        self.progress_label.setText(f"{round(fraction * 100)} %")
+        self.progress_label.setText(format_percent(fraction))
 
     def _add_row(self, text: str, on_cancel, object_name: str, is_current: bool = False) -> None:
         row = QWidget()

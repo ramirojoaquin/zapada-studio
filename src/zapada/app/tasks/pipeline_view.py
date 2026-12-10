@@ -17,15 +17,10 @@ from zapada.app.tasks.job_widgets import LogView, StepList, make_label, set_prop
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
-from zapada.app.tasks.step_labels import (
-    REMAINING_STEPS_LABEL,
-    format_clock,
-    format_device,
-    format_remaining,
-    stage_label,
-)
+from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, format_device, format_remaining, stage_label
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton
+from zapada.app.ui.display_format import format_clock, format_percent
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_text, on_language_change, translate
 from zapada.lyrics.document import ALIGNMENT_VERSE, read_alignment
@@ -162,7 +157,7 @@ def describe_running(job: Job, now: float) -> str:
     elif fraction is None:
         text = translate("PipelineView", "Running")
     else:
-        text = translate("PipelineView", "Running {percent}%").format(percent=int(fraction * 100))
+        text = translate("PipelineView", "Running {percent}").format(percent=format_percent(fraction))
     device = format_device(next((step.device for step in job.steps if step.device), ""))
     remaining = format_remaining(job.remaining(now))
     return "  ·  ".join(part for part in (text, device, remaining) if part)

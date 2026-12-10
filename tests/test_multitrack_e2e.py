@@ -364,7 +364,7 @@ def test_the_4_lane_states_without_notes_follow_the_queue(qtbot, window, band_wo
     QTest.mouseClick(canvas, LEFT, NO_MODIFIER, buttons()["bass"])
     bass_job = window.queue.active_track_job(root, "bass")
     assert bass_job is not None
-    qtbot.waitUntil(lambda: lane_text("bass") == "Transcribing... 50 %", timeout=10000)
+    qtbot.waitUntil(lambda: lane_text("bass") == "Transcribing... 50%", timeout=10000)
     QTest.mouseClick(canvas, LEFT, NO_MODIFIER, buttons()["guitar"])
     guitar_job = window.queue.active_track_job(root, "guitar")
     assert guitar_job is not None and guitar_job.status == JobStatus.QUEUED
@@ -441,7 +441,7 @@ def test_a_part_finished_by_transcribe_tracks_shows_its_notes_while_the_job_stil
     assert section.contents["bass"].transcription.state == LaneNotes.HAS_NOTES
     qtbot.waitUntil(lambda: section.contents["bass"].notes is not None, timeout=10000)
     assert section.contents["guitar"].transcription.state == LaneNotes.RUNNING
-    assert lane_state_text(section.contents["guitar"].transcription) == "Transcribing... 25 %"
+    assert lane_state_text(section.contents["guitar"].transcription) == "Transcribing... 25%"
     paint(window)
     assert "guitar" not in [track for _rect, track in canvas.button_rects()]
     jobs_before = len(window.queue.jobs)

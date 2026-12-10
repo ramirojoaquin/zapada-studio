@@ -19,6 +19,7 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from zapada.app.ui import theme
+from zapada.app.ui.display_format import format_clock
 from zapada.app.ui.gpu import (
     ImageSink,
     QuadBatch,
@@ -83,11 +84,6 @@ class RollLayer:
 def source_label(names: str, metrics: QFontMetricsF) -> str:
     """The names of the sources that fit in the keyboard column; it only clips if several sources do not fit."""
     return metrics.elidedText(names, Qt.TextElideMode.ElideRight, int(KEYBOARD_WIDTH - 2 * SOURCE_LABEL_MARGIN))
-
-
-def format_time(seconds: float) -> str:
-    total = max(0, int(seconds))
-    return f"{total // 60}:{total % 60:02d}"
 
 
 def vertical_line(x: float, plot: QRectF, width: float = 1.0) -> tuple[float, float, float, float]:
@@ -397,7 +393,7 @@ class PianoRollScene(ScrollingScene, RollLaneScene, NoteEditingScene):
             # A beat whose line already passed the edge of the keyboard is not labeled: its label would be cut beside
             # the source name ("piano-stem 36") and would read as the first beat.
             if second >= 0 and x >= plot.left():
-                self._labels.add_text(batch, format_time(second), x + 3, HEADER_HEIGHT - 5, theme.TEXT_MUTED, ratio)
+                self._labels.add_text(batch, format_clock(second), x + 3, HEADER_HEIGHT - 5, theme.TEXT_MUTED, ratio)
             second += label_step
         # The sources go over the keyboard column, where there are no time labels.
         names = " + ".join(layer.name for layer in self.layers)

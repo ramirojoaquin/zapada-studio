@@ -29,6 +29,7 @@ from PySide6.QtWidgets import QMenu, QToolTip, QWidget
 from zapada.app.mixer.multitrack_lanes import LaneContent, LanePaintingMixin
 from zapada.app.mixer.section_names import section_text
 from zapada.app.ui import theme
+from zapada.app.ui.display_format import format_clock
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, premultiplied
 from zapada.app.ui.live_text import translate
 from zapada.audio.playback_clock import PlaybackClock
@@ -529,8 +530,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         for mark in np.arange(np.ceil(start / step) * step, end + step, step):
             x = round(self.x_of(float(mark))) + 0.5
             batch.add_rect(x, rect.height() - 6.0, 1.0, 6.0, theme.BORDER_STRONG)
-            total = int(mark)
-            self._text(self._bars, f"{total // 60}:{total % 60:02d}", x + 4.0, baseline, theme.TEXT_FAINT)
+            self._text(self._bars, format_clock(float(mark)), x + 4.0, baseline, theme.TEXT_FAINT)
 
     def _add_loop_handles(self, batch: QuadBatch, rect: QRectF) -> None:
         loop = self._shown_loop()

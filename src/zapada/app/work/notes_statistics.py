@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel
+from zapada.app.ui.display_format import format_clock
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, on_language_change
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
@@ -25,12 +26,6 @@ ICON_SIZE = 14
 def pitch_name(pitch: int) -> str:
     """Name of a MIDI pitch with the scientific octave: 60 is C4, 21 is A0."""
     return f"{NOTE_NAMES[pitch % 12]}{pitch // 12 - 1}"
-
-
-def format_duration(seconds: float) -> str:
-    total = round(seconds)
-    minutes, remainder = divmod(total, 60)
-    return f"{minutes}:{remainder:02d}"
 
 
 @dataclass(frozen=True)
@@ -198,7 +193,7 @@ class SourceStatisticsRow(QWidget):
             self.range.setText(self.tr("{lowest} to {highest}").format(
                 lowest=pitch_name(statistics.lowest_pitch), highest=pitch_name(statistics.highest_pitch)))
             self.range.setToolTip(self.tr("Lowest and highest note"))
-            self.duration.setText(format_duration(statistics.duration))
+            self.duration.setText(format_clock(statistics.duration))
             self.duration.setToolTip(self.tr("Duration of the notes"))
 
 

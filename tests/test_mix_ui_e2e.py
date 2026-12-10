@@ -407,9 +407,9 @@ def transcribe_bass_from_its_row(qtbot, window, root: Path) -> None:
     job.steps = [StepProgress("check-track", weight=1.0, status=StepStatus.DONE),
                  StepProgress("transcribe", weight=1.0, status=StepStatus.RUNNING)]
     window.queue.job_changed.emit(job)
-    assert button.state.fraction == pytest.approx(0.5) and button.toolTip() == "Transcribing: 50 %"
+    assert button.state.fraction == pytest.approx(0.5) and button.toolTip() == "Transcribing: 50%"
     install_language("es")
-    assert button.toolTip() == "Transcribiendo: 50 %"
+    assert button.toolTip() == "Transcribiendo: 50%"
     install_language("en")
     job.status, job.error = JobStatus.FAILED, ErrorInfo("track-silent", {"track": "bass"})
     job.finished_wall = datetime.now()

@@ -21,6 +21,7 @@ from zapada.app.player.controller import PlayerController
 from zapada.app.player.listening import VOLUME_CURVE_EXPONENT
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.pipeline_runner import CHORDS_STAGE, STRUCTURE_STAGE
+from zapada.app.ui.display_format import format_percent
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.workers import KeyedTasks, LatestTask
 from zapada.app.viewers.drums.drum_viewer import DrumHits
@@ -121,7 +122,7 @@ def load_lanes_notes(paths: WorkPaths, lanes: Sequence[Lane]) -> dict[str, LaneN
             notes_path = paths.notes_file(lane.notes_source)
             try:
                 source = read_note_source(lane.notes_source, notes_path,
-                                          paths.score_dir / f"{lane.notes_source}.tempo.json")
+                                          paths.tempo_file(lane.notes_source))
             except (CodedError, OSError, ValueError, KeyError, TypeError) as error:
                 logger.error("Work %s: could not read the notes of lane %s: %s", paths.root, lane.track, error)
             else:
@@ -160,10 +161,9 @@ def harmony_status_text(stage: str, job: Job) -> str:
     is_chords = stage == CHORDS_STAGE
     if job.status != JobStatus.RUNNING:
         return translate("Multitrack", "Chords queued") if is_chords else translate("Multitrack", "Sections queued")
-    percent = round((job.overall_fraction() or 0.0) * 100)
-    template = translate("Multitrack", "Reading chords... {percent} %") if is_chords else translate(
-        "Multitrack", "Finding sections... {percent} %")
-    return template.format(percent=percent)
+    template = translate("Multitrack", "Reading chords... {percent}") if is_chords else translate(
+        "Multitrack", "Finding sections... {percent}")
+    return template.format(percent=format_percent(job.overall_fraction() or 0.0))
 
 
 class MultitrackSection(QObject):

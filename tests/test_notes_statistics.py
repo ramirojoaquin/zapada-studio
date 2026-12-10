@@ -15,7 +15,7 @@ from zapada.app.i18n import install_language
 from zapada.app.ui import style_sheet
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
 from zapada.app.work import work_loader
-from zapada.app.work.notes_statistics import NotesStatisticsBar, compute_statistics, format_duration, pitch_name
+from zapada.app.work.notes_statistics import NotesStatisticsBar, compute_statistics, pitch_name
 from zapada.app.work.stage_bars import RollToolbar
 from zapada.works.view_state import DEFAULT_STATISTICS_VISIBLE, ViewSettings, read_view_file, write_view_file
 
@@ -80,9 +80,8 @@ def texts(bar: NotesStatisticsBar) -> dict[str, str]:
             "range": bar.primary.range.label.text(), "duration": bar.primary.duration.label.text()}
 
 
-def test_note_names_and_duration():
+def test_note_names():
     assert pitch_name(21) == "A0" and pitch_name(60) == "C4" and pitch_name(108) == "C8" and pitch_name(70) == "A#4"
-    assert format_duration(192.4) == "3:12" and format_duration(5) == "0:05"
 
 
 def test_compute_statistics_counts_by_hand_range_and_duration():

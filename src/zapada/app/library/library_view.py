@@ -46,6 +46,7 @@ from zapada.app.library.mode_decision_dialog import mode_name
 from zapada.app.library.thumbnails import ThumbnailMaker
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from zapada.app.ui import brand, theme
+from zapada.app.ui.display_format import format_clock, format_percent
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, on_language_change
 from zapada.app.ui.reset_default import enable_reset_on_right_click, reset_hint
@@ -68,11 +69,6 @@ ENTRY_ROLE = Qt.ItemDataRole.UserRole
 ACTIVITY_BAR_HEIGHT = 3
 MENU_BUTTON_SIZE = 28
 MENU_BUTTON_MARGIN = 6
-
-
-def format_duration(seconds: float) -> str:
-    minutes, rest = divmod(round(seconds), 60)
-    return f"{minutes}:{rest:02d}"
 
 
 def entry_matches(entry: library.WorkEntry, query: str) -> bool:
@@ -224,7 +220,7 @@ class WorkCardDelegate(QStyledItemDelegate):
             self._paint_activity(painter, thumb, fraction)
         if entry.duration > 0:
             painter.setFont(theme.tabular_font(theme.FONT_SIZE_SMALL, QFont.Weight.DemiBold))
-            text = format_duration(entry.duration)
+            text = format_clock(entry.duration)
             width = painter.fontMetrics().horizontalAdvance(text) + theme.SPACE_3
             badge = QRectF(thumb.right() - width - theme.SPACE_2, thumb.bottom() - 22 - theme.SPACE_2, width, 22)
             painter.setPen(Qt.PenStyle.NoPen)
@@ -254,13 +250,13 @@ class WorkCardDelegate(QStyledItemDelegate):
         translate = QCoreApplication.translate
         if self.model.is_pending(entry):
             text = translate("LibraryView", "Importing")
-            return f"{text}  ·  {fraction:.0%}" if fraction is not None else f"{text}..."
+            return f"{text}  ·  {format_percent(fraction)}" if fraction is not None else f"{text}..."
         kind = translate("LibraryView", "Quick") if entry.is_quick else translate("LibraryView", "Project")
         if entry.artist:
             kind = f"{entry.artist}  ·  {kind}"
         if is_active:
             status = translate("LibraryView", "working")
-            return f"{kind}  ·  {status} {fraction:.0%}" if fraction is not None else f"{kind}  ·  {status}..."
+            return f"{kind}  ·  {status} {format_percent(fraction)}" if fraction is not None else f"{kind}  ·  {status}..."
         sources = ", ".join(entry.sources) if entry.sources else translate("LibraryView", "not transcribed yet")
         return f"{kind}  ·  {sources}"
 

@@ -12,6 +12,7 @@ from PySide6.QtGui import QColor, QIcon
 
 from zapada.app.mixer.lane_transcription import LaneNotes, LaneTranscription
 from zapada.app.ui import theme
+from zapada.app.ui.display_format import format_percent
 from zapada.app.ui.gpu import QuadBatch, premultiplied
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.drums.drum_viewer import DRUM_LANES, DrumHits, lane_label
@@ -107,8 +108,8 @@ def lane_state_text(transcription: LaneTranscription) -> str:
     if transcription.state == LaneNotes.QUEUED:
         return translate("Multitrack", "Queued for transcription")
     if transcription.state == LaneNotes.RUNNING:
-        return translate("Multitrack", "Transcribing... {percent} %").format(
-            percent=round(transcription.fraction * 100))
+        return translate("Multitrack", "Transcribing... {percent}").format(
+            percent=format_percent(transcription.fraction))
     if transcription.state == LaneNotes.FAILED:
         return translate("Multitrack", "Could not transcribe")
     return translate("Multitrack", "No notes yet")

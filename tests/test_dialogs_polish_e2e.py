@@ -158,7 +158,7 @@ def test_the_import_queue_shows_the_progress_of_the_running_import(qtbot, import
     assert queue_strip.progress_track is not None
     session.overall_fraction = lambda: 0.4
     session.changed.emit()
-    assert queue_strip.progress_label.text() == "40 %"
+    assert queue_strip.progress_label.text() == "40%"
 
 
 def test_the_empty_library_offers_the_new_work_and_open_local_buttons(qtbot):

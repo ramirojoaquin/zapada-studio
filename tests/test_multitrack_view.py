@@ -208,7 +208,7 @@ def test_the_4_lane_states_without_notes_and_their_buttons(view, qtbot):
              make_lane("missing", state=LaneNotes.MISSING, has_notes=False)]
     view.set_lanes(lanes)
     assert [lane_state_text(lane.transcription) for lane in lanes] == [
-        "Queued for transcription", "Transcribing... 42 %", "Could not transcribe", "No notes yet"]
+        "Queued for transcription", "Transcribing... 42%", "Could not transcribe", "No notes yet"]
     assert [lane_action_text(lane.transcription) for lane in lanes] == ["", "", "Retry", "Transcribe"]
     paint(view)
     buttons = {track: rect for rect, track in view.canvas.button_rects() if not track.startswith("@")}

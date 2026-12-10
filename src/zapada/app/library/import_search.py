@@ -25,8 +25,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from zapada.app.tasks.step_labels import format_clock
 from zapada.app.ui import theme
+from zapada.app.ui.display_format import format_clock
 from zapada.app.ui.workers import KeyedTasks, LatestTask
 from zapada.works import media_listing
 from zapada.works.media_listing import ListedEntry, Listing

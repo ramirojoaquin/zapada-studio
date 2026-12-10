@@ -29,7 +29,6 @@ from zapada.app.tasks.step_groups import StepGroup, job_groups
 from zapada.app.tasks.step_labels import (
     byte_scale,
     format_bytes,
-    format_clock,
     format_device,
     format_progress_detail,
     format_remaining,
@@ -38,6 +37,7 @@ from zapada.app.tasks.step_labels import (
 )
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton
+from zapada.app.ui.display_format import format_clock
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_text, translate
 from zapada.errors import ErrorInfo

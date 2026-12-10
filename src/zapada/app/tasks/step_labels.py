@@ -7,6 +7,7 @@ import math
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 from zapada.app.ui.data_names import head_name, instrument_name
+from zapada.app.ui.display_format import format_clock
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.track_visuals import track_label
 from zapada.transcription.track_notes import UNIT_SEPARATOR, is_curated_unit, track_argument
@@ -236,14 +237,6 @@ def step_label(step: str) -> str:
     if step not in STEP_LABELS and STEP_SEPARATOR in step:
         step = step.rsplit(STEP_SEPARATOR, 1)[1]
     return QCoreApplication.translate("Steps", STEP_LABELS[step]) if step in STEP_LABELS else step
-
-
-def format_clock(seconds: float) -> str:
-    """1:05, 12:40 or 1:02:03 (digits, without units: it goes with a tabular font)."""
-    whole = max(0, round(seconds))
-    hours, rest = divmod(whole, 3600)
-    minutes, secs = divmod(rest, 60)
-    return f"{hours}:{minutes:02d}:{secs:02d}" if hours else f"{minutes}:{secs:02d}"
 
 
 def format_bytes(count: float, scale: tuple[int, str] | None = None) -> str:

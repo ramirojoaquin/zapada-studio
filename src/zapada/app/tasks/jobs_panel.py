@@ -18,6 +18,7 @@ from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.pipeline_view import PipelineView
 from zapada.app.tasks.step_labels import stage_label
 from zapada.app.ui import theme
+from zapada.app.ui.display_format import format_percent
 from zapada.app.ui.live_text import translate
 
 TICK_MILLISECONDS = 1000
@@ -62,7 +63,7 @@ class OtherWorksStrip(QWidget):
             return translate("JobsPanel", "Queued: {work} · {step}").format(work=title, step=step)
         fraction = job.overall_fraction() if job.steps else None
         text = translate("JobsPanel", "Also running: {work} · {step}").format(work=title, step=step)
-        return text if fraction is None else f"{text} {int(fraction * 100)}%"
+        return text if fraction is None else f"{text} {format_percent(fraction)}"
 
     def entries(self) -> dict[Path, Job]:
         """Per work other than the open one, the job that counts most: the running one before the waiting one."""
