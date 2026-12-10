@@ -5,11 +5,13 @@ import hashlib
 import io
 import sys
 import tarfile
+import tomllib
 from pathlib import Path
 
 import pytest
 
 from zapada.errors import CodedError
+from zapada.project import PROJECT_ROOT, read_description
 from zapada.runtime import installers, locations
 from zapada.runtime.model_downloads import ModelFile
 
@@ -111,6 +113,9 @@ def test_el_lanzador_de_escritorio_se_instala_en_linux_con_su_icono(tmp_path, mo
     entry = (tmp_path / "applications" / "zapada-studio.desktop").read_text(encoding="utf-8")
     assert f"Exec={sys.executable} -m zapada app" in entry
     assert "Icon=zapada\n" in entry
+    # La descripción sale del proyecto: no queda una vieja escrita a mano en el instalador.
+    assert f"Comment={read_description()}\n" in entry
+    assert "Keywords=" in entry
     assert (tmp_path / "icons" / "hicolor" / "scalable" / "apps" / "zapada.svg").is_file()
     for pixels in (16, 32, 48, 64, 128, 256, 512):
         assert (tmp_path / "icons" / "hicolor" / f"{pixels}x{pixels}" / "apps" / "zapada.png").is_file()
@@ -158,3 +163,9 @@ def test_la_raiz_del_piano_se_puede_cambiar_por_variable(monkeypatch, tmp_path):
     assert locations.piano_dir() == tmp_path / "data" / "sounds" / "piano"
     monkeypatch.setenv("ZAPADA_PIANO_ROOT", str(tmp_path))
     assert locations.piano_dir() == tmp_path
+
+
+def test_la_descripcion_del_proyecto_es_la_de_pyproject():
+    with (PROJECT_ROOT / "pyproject.toml").open("rb") as pyproject:
+        expected = tomllib.load(pyproject)["project"]["description"]
+    assert read_description() == expected

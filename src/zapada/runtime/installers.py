@@ -19,6 +19,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from zapada.errors import CodedError, run_cli
+from zapada.project import read_description
 from zapada.runtime import engines, locations
 from zapada.runtime.model_downloads import ModelFile, download_model_file, file_sha256
 
@@ -56,7 +57,9 @@ SFIZZ_WINDOWS_STEP = (
 DESKTOP_ENTRY = """[Desktop Entry]
 Type=Application
 Name=Zapada Studio
-Comment=Reproductor y transcripción de piano con piano roll
+GenericName=Práctica musical
+Comment={description}
+Keywords=música;tema;oído;transcripción;partitura;piano;guitarra;letra;metrónomo;práctica;
 Exec={command}
 Icon=zapada
 Terminal=false
@@ -247,7 +250,7 @@ def install_desktop() -> int:
         shutil.copyfile(png, sized_directory / "zapada.png")
     (entry.parent / "zapada.desktop").unlink(missing_ok=True)
     command = " ".join(f'"{part}"' if " " in part else part for part in (*engines.CLI_PROGRAM, "app"))
-    entry.write_text(DESKTOP_ENTRY.format(command=command), encoding="utf-8")
+    entry.write_text(DESKTOP_ENTRY.format(command=command, description=read_description()), encoding="utf-8")
     if shutil.which("update-desktop-database"):
         subprocess.run(["update-desktop-database", str(entry.parent)], check=False)
     say(f"Instalado: {entry}")
