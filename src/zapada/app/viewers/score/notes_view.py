@@ -65,7 +65,7 @@ def estimate_suggested_key(index: HandNoteIndex | None) -> Key | None:
 def build_divider() -> QFrame:
     divider = QFrame()
     divider.setFixedWidth(1)
-    divider.setStyleSheet(f"background: {theme.BORDER.name()}; margin: {DIVIDER_MARGIN}px 0;")
+    theme.bind_style_sheet(divider, lambda: f"background: {theme.BORDER.name()}; margin: {DIVIDER_MARGIN}px 0;")
     return divider
 
 

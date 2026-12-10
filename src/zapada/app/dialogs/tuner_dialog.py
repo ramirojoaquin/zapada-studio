@@ -64,7 +64,7 @@ class NeedleMeter(QWidget):
             return
         shown = max(-NEEDLE_RANGE_CENTS, min(NEEDLE_RANGE_CENTS, self.cents))
         x = left + (shown + NEEDLE_RANGE_CENTS) / (2 * NEEDLE_RANGE_CENTS) * (right - left)
-        color: QColor = theme.SUCCESS if abs(self.cents) <= IN_TUNE_CENTS else theme.ACCENT
+        color: QColor = theme.SUCCESS if abs(self.cents) <= IN_TUNE_CENTS else theme.ACCENT_TEXT
         painter.setPen(QPen(color, 4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
         painter.drawLine(QPointF(x, baseline + 2), QPointF(x, theme.SPACE_2))
         painter.setBrush(color)
@@ -283,7 +283,7 @@ class TunerDialog(QDialog):
         self.meter.set_cents(cents)
         self.cents_label.setText(self._cents_text(cents))
         self.hint_label.setText(self._direction_text(cents))
-        self.cents_label.setStyleSheet(f"color: {(theme.SUCCESS if abs(cents) <= IN_TUNE_CENTS else theme.ACCENT).name()};")
+        self.cents_label.setStyleSheet(f"color: {(theme.SUCCESS if abs(cents) <= IN_TUNE_CENTS else theme.ACCENT_TEXT).name()};")
 
     @staticmethod
     def _cents_text(cents: float) -> str:

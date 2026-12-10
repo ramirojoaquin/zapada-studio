@@ -78,7 +78,7 @@ class TrackNotesButton(IconButton):
         if status == NotesStatus.FAILED:
             self.setIcon(icon("ph.warning-circle", theme.DANGER, theme.DANGER, theme.DANGER))
         elif status == NotesStatus.TRANSCRIBING:
-            self.setIcon(icon("ph.music-notes", theme.ACCENT, theme.ACCENT, theme.ACCENT))
+            self.setIcon(icon("ph.music-notes", theme.ACCENT_TEXT, theme.ACCENT_TEXT, theme.ACCENT_TEXT))
         else:
             self.setIcon(icon("ph.music-notes"))
         self.setToolTip(self._tooltip())

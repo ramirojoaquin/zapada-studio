@@ -38,7 +38,7 @@ def make_link_label(html: str, tooltip: str = "") -> QLabel:
     label.setTextInteractionFlags(Qt.TextInteractionFlag.LinksAccessibleByMouse)
     label.setToolTip(tooltip)
     palette = label.palette()
-    palette.setColor(QPalette.ColorRole.Link, QColor(theme.ACCENT))
+    palette.setColor(QPalette.ColorRole.Link, QColor(theme.ACCENT_TEXT))
     label.setPalette(palette)
     return label
 
@@ -99,7 +99,7 @@ class AboutDialog(QDialog):
 
         divider = QFrame()
         divider.setFixedHeight(1)
-        divider.setStyleSheet(f"background: {theme.BORDER.name()}; border: none;")
+        theme.bind_style_sheet(divider, lambda: f"background: {theme.BORDER.name()}; border: none;")
         credits_heading = QLabel()
         credits_heading.setObjectName("Muted")
         bind_text(credits_heading, lambda: self.tr("Built with open source software, models and data"))

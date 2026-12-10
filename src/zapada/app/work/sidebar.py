@@ -62,7 +62,7 @@ class Sidebar(QWidget):
 
     def add_page(self, key: str, icon_name: str, title: Text, page: QWidget, tooltip: Text = "") -> None:
         button = IconButton(icon_name, tooltip or title, is_checkable=True)
-        button.setIcon(icon(icon_name, theme.TEXT_MUTED, theme.TEXT, theme.ACCENT))
+        button.setIcon(icon(icon_name, theme.TEXT_MUTED, theme.TEXT, theme.ACCENT_TEXT))
         button.setProperty("rail", True)
         button.clicked.connect(lambda _checked=False, name=key: self._on_rail_clicked(name))
         self._rail_layout.insertWidget(self._rail_layout.count() - 1, button)

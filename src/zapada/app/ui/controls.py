@@ -365,8 +365,7 @@ class Stepper(QFrame):
 
     def set_value_text(self, text: str, is_default: bool) -> None:
         self.value_label.setText(text)
-        color = theme.TEXT_MUTED if is_default else theme.ACCENT
-        self.value_label.setStyleSheet(f"color: {color.name()};")
+        theme.bind_style_sheet(self.value_label, lambda: f"color: {theme.value_color(is_default).name()};")
 
 
 class SpeedControl(QFrame):
@@ -451,8 +450,8 @@ class SpeedControl(QFrame):
         self.slider.setValue(percent)
         self.slider.blockSignals(False)
         self.value_button.setText(f"{percent}%")
-        color = theme.TEXT_MUTED if percent == DEFAULT_SPEED_PERCENT else theme.ACCENT
-        self.value_button.setStyleSheet(f"color: {color.name()};")
+        is_default = percent == DEFAULT_SPEED_PERCENT
+        theme.bind_style_sheet(self.value_button, lambda: f"color: {theme.value_color(is_default).name()};")
         self.minus_button.setEnabled(percent > MIN_SPEED_PERCENT)
         self.plus_button.setEnabled(percent < MAX_SPEED_PERCENT)
 

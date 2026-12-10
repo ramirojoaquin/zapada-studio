@@ -1,61 +1,227 @@
 """Tokens de diseño (colores, espaciado, radios, tipografía, tiempos) y la hoja de estilo completa de la app.
 
-Superficies tostadas casi negras en capas, bordes finos, un único acento ámbar (mano derecha) y celeste
-para la mano izquierda. Toda la interfaz toma los valores de acá: no hay colores sueltos en los widgets.
+Dos temas, oscuro (superficies tostadas casi negras en capas) y claro (el papel cálido de la marca), con un único
+acento ámbar (mano derecha) y celeste para la mano izquierda. Toda la interfaz toma los valores de acá: no hay colores
+sueltos en los widgets. Cada color es un objeto propio que `apply_theme` cambia en el lugar, así lo que ya lo
+referencia (vistas, pintores, constantes de los visores que son alias de estos) lo toma sin reiniciar.
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QObject, Signal
-from PySide6.QtGui import QColor, QFont, QPalette
-from PySide6.QtWidgets import QApplication
+from collections.abc import Callable
+
+from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QGuiApplication, QPalette
+from PySide6.QtWidgets import QApplication, QWidget
 
 from zapada.app.ui import color_palettes
 from zapada.app.ui.theme_images import write_indicator_marks, write_spin_arrows
 
-# Superficies, de la más profunda a la más elevada.
-BACKGROUND = QColor("#14100d")
-SURFACE = QColor("#1a1613")
-SURFACE_RAISED = QColor("#211d1a")
-SURFACE_HOVER = QColor("#292421")
-SURFACE_PRESSED = QColor("#302c28")
-OVERLAY = QColor(20, 16, 13, 214)
-BORDER = QColor("#2a2522")
-BORDER_STRONG = QColor("#3e3936")
+DARK = "dark"
+LIGHT = "light"
+SYSTEM = "system"
+THEMES = (DARK, LIGHT)
+THEME_CHOICES = (SYSTEM, DARK, LIGHT)
 
-# Texto (contraste AA sobre BACKGROUND y SURFACE).
-TEXT = QColor("#eee8e4")
-TEXT_MUTED = QColor("#afaaa5")
-TEXT_FAINT = QColor("#847f7b")
-TEXT_DISABLED = QColor(175, 170, 165, 90)  # lo apagado de verdad: el gris tenue a ~35 % de opacidad
+# Cada token: (oscuro, claro), como "#rrggbb" o (r, g, b, a). Los del oscuro son los de siempre; los del claro siguen
+# los tokens semánticos de la marca (assets/brand/tokens/tokens.json, `semantic.light`): papel graphite 100, tinta
+# graphite 950, enlaces y acento como texto en amber 700 y estructura en sky 700.
+INK = (27, 23, 21)  # la tinta del claro, para líneas y sombras translúcidas
+THEME_TOKENS: dict[str, tuple[str | tuple[int, ...], str | tuple[int, ...]]] = {
+    # Superficies, de la más profunda a la más elevada.
+    "BACKGROUND": ("#14100d", "#f9f3ef"),
+    "SURFACE": ("#1a1613", "#fef9f5"),
+    "SURFACE_RAISED": ("#211d1a", "#ffffff"),
+    "SURFACE_HOVER": ("#292421", "#eee8e4"),
+    "SURFACE_PRESSED": ("#302c28", "#e4ded9"),
+    "OVERLAY": ((20, 16, 13, 214), (249, 243, 239, 224)),
+    "BORDER": ("#2a2522", "#e2ddd9"),
+    "BORDER_STRONG": ("#3e3936", "#c8c3bf"),
+    # Texto (contraste AA sobre BACKGROUND y SURFACE en los dos temas).
+    "TEXT": ("#eee8e4", "#1b1715"),
+    "TEXT_MUTED": ("#afaaa5", "#56524e"),
+    "TEXT_FAINT": ("#847f7b", "#6d6864"),
+    "TEXT_DISABLED": ((175, 170, 165, 90), (86, 82, 78, 90)),  # lo apagado de verdad: el gris a ~35 % de opacidad
+    # Acento y estados. El ámbar de relleno es el mismo en los dos temas (con texto oscuro encima); como texto,
+    # borde de foco o ícono marcado, en claro va el amber 700 (ACCENT_TEXT), que contrasta 4,5:1 con el papel.
+    "ACCENT": ("#fa9b1d", "#fa9b1d"),
+    "ACCENT_HOVER": ("#ffb15f", "#ffb15f"),
+    "ACCENT_PRESSED": ("#de8705", "#de8705"),
+    "ACCENT_SOFT": ((250, 155, 29, 36), (250, 155, 29, 46)),
+    "ACCENT_TEXT": ("#fa9b1d", "#a16002"),
+    "ON_ACCENT": ("#1d1105", "#1d1105"),
+    "SKY": ("#56b4e9", "#0277a9"),
+    "PLAYHEAD": ("#fcf9f7", "#1b1715"),
+    "DOWNBEAT_COLOR": ((175, 149, 223, 190), (112, 84, 170, 170)),
+    "LOOP_FILL": ((250, 155, 29, 46), (250, 155, 29, 60)),
+    # Piano roll y teclado.
+    "ROLL_WHITE_ROW": ("#191411", "#fcf7f3"),
+    "ROLL_BLACK_ROW": ("#14100d", "#f3ede8"),
+    "ROLL_OCTAVE_LINE": ("#2a2522", "#e2ddd9"),
+    "ROLL_GRID": ((255, 255, 255, 18), (*INK, 20)),
+    "KEY_WHITE": ("#eee7e0", "#fffdfb"),
+    "KEY_WHITE_SHADE": ("#d3cdc6", "#e2ddd9"),
+    "KEY_BLACK": ("#1b1714", "#2a2522"),
+    "KEY_BLACK_TOP": ("#433e3b", "#4d4743"),
+    "KEY_EDGE": ("#0a0807", "#141110"),
+    "KEY_FALLBOARD": ("#000000", "#d9d2cc"),
+    "KEY_FALLBOARD_EDGE": ("#0a0807", "#bdb6af"),
+    "KEY_LABEL": ("#847f7b", "#6d6864"),
+    "KEY_GUIDE": ((255, 255, 255, 26), (*INK, 22)),
+    "KEY_MEASURE_LINE": ((255, 255, 255, 44), (*INK, 44)),
+    "LANE_BLACK": ((0, 0, 0, 70), (*INK, 14)),
+    "HANDLE_OUTLINE": ((0, 0, 0, 160), (249, 243, 239, 200)),
+    "HANDLE_GRIP": ("#14161c", "#f9f3ef"),
+    # Líneas y sombras de los visores, de la más tenue a la más marcada.
+    "GRID_FAINT": ((255, 255, 255, 8), (*INK, 10)),
+    "GRID_SOFT": ((255, 255, 255, 22), (*INK, 24)),
+    "GRID_LINE": ((255, 255, 255, 34), (*INK, 40)),
+    "GRID_STRONG": ((255, 255, 255, 60), (*INK, 64)),
+    "PAST_SHADE": ((20, 16, 13, 140), (249, 243, 239, 150)),
+    "OUT_OF_RANGE_SHADE": ((0, 0, 0, 90), (*INK, 26)),
+    "KEY_SEPARATOR": ((0, 0, 0, 40), (*INK, 30)),
+    "PITCH_CURVE": ((232, 234, 239, 200), (*INK, 190)),
+    # Cuerdas y tablatura.
+    "STRING_LINE": ((154, 161, 174, 190), (110, 104, 98, 200)),
+    "FRET": ("#443f3b", "#bdb6af"),
+    "FRETLESS_LINE": ((61, 67, 80, 90), (110, 104, 98, 70)),
+    "FRETBOARD": ("#1b1714", "#efe6dc"),
+    "INLAY": ("#302c28", "#d6cdc4"),
+    "TAB_LINE": ("#524c48", "#b9b2ab"),
+    # Batería dibujada.
+    "DRUM_SHELL": ("#2b2623", "#d9d1ca"),
+    "DRUM_HEAD": ("#443e3a", "#efe9e3"),
+    "DRUM_CYMBAL": ("#5b5340", "#d8c58f"),
+    "DRUM_STAND": ("#524c48", "#a59d96"),
+    # Vista multipista: carriles, regla, acordes y secciones.
+    "LANE_BACKGROUND": ("#17130f", "#fcf7f3"),
+    "LANE_BACKGROUND_ODD": ("#18140f", "#f9f3ee"),
+    "LANE_SELECTED": ("#1e1a17", "#f3ece6"),
+    "LANE_MINE": ("#16150f", "#fdf3e6"),
+    "LANE_OPEN_FILL": ((250, 155, 29, 26), (250, 155, 29, 40)),
+    "LANE_MEASURE_LINE": ((175, 149, 223, 46), (112, 84, 170, 46)),
+    "LANE_LOOP_FILL": ((250, 155, 29, 14), (250, 155, 29, 22)),
+    "LOOP_EDGE": ((250, 155, 29, 140), (161, 96, 2, 170)),
+    "DRUM_LABEL_BACKGROUND": ((20, 23, 28, 217), (254, 249, 245, 224)),
+    "BADGE_FILL": ((250, 155, 29, 41), (250, 155, 29, 60)),
+    "NOTE_GLOW": ("#ffffff", "#1b1715"),  # lo que suena se aclara en oscuro y se oscurece en claro
+    "ANNOTATION": ((96, 165, 250, 255), (2, 119, 169, 255)),
+    "ANNOTATION_FILL": ((96, 165, 250, 64), (2, 119, 169, 48)),
+    "CHORD_CELL": ((255, 255, 255, 11), (*INK, 10)),
+    "CHORD_CELL_ODD": ((255, 255, 255, 6), (*INK, 5)),
+    "CHORD_CELL_CURRENT": ((250, 155, 29, 31), (250, 155, 29, 46)),
+    "SECTION_1": ((96, 165, 250, 52), (96, 165, 250, 70)),
+    "SECTION_2": ((52, 211, 153, 52), (52, 211, 153, 70)),
+    "SECTION_3": ((244, 114, 182, 52), (244, 114, 182, 70)),
+    "SECTION_4": ((175, 149, 223, 52), (175, 149, 223, 70)),
+    "SECTION_5": ((251, 191, 36, 52), (251, 191, 36, 70)),
+    "SECTION_6": ((236, 93, 75, 52), (236, 93, 75, 70)),
+}
 
-# Acento y estados.
-ACCENT = QColor("#fa9b1d")
-ACCENT_HOVER = QColor("#ffb15f")
-ACCENT_PRESSED = QColor("#de8705")
-ACCENT_SOFT = QColor(250, 155, 29, 36)
-ON_ACCENT = QColor("#1d1105")
-SKY = QColor("#56b4e9")
+
+def _color(value: str | tuple[int, ...]) -> QColor:
+    return QColor(value) if isinstance(value, str) else QColor(*value)
+
+
+_tokens: dict[str, QColor] = {name: _color(dark) for name, (dark, _light) in THEME_TOKENS.items()}
+
+BACKGROUND = _tokens["BACKGROUND"]
+SURFACE = _tokens["SURFACE"]
+SURFACE_RAISED = _tokens["SURFACE_RAISED"]
+SURFACE_HOVER = _tokens["SURFACE_HOVER"]
+SURFACE_PRESSED = _tokens["SURFACE_PRESSED"]
+OVERLAY = _tokens["OVERLAY"]
+BORDER = _tokens["BORDER"]
+BORDER_STRONG = _tokens["BORDER_STRONG"]
+TEXT = _tokens["TEXT"]
+TEXT_MUTED = _tokens["TEXT_MUTED"]
+TEXT_FAINT = _tokens["TEXT_FAINT"]
+TEXT_DISABLED = _tokens["TEXT_DISABLED"]
+ACCENT = _tokens["ACCENT"]
+ACCENT_HOVER = _tokens["ACCENT_HOVER"]
+ACCENT_PRESSED = _tokens["ACCENT_PRESSED"]
+ACCENT_SOFT = _tokens["ACCENT_SOFT"]
+ACCENT_TEXT = _tokens["ACCENT_TEXT"]
+ON_ACCENT = _tokens["ON_ACCENT"]
+SKY = _tokens["SKY"]
+PLAYHEAD = _tokens["PLAYHEAD"]
+DOWNBEAT_COLOR = _tokens["DOWNBEAT_COLOR"]
+LOOP_FILL = _tokens["LOOP_FILL"]
+ROLL_WHITE_ROW = _tokens["ROLL_WHITE_ROW"]
+ROLL_BLACK_ROW = _tokens["ROLL_BLACK_ROW"]
+ROLL_OCTAVE_LINE = _tokens["ROLL_OCTAVE_LINE"]
+ROLL_GRID = _tokens["ROLL_GRID"]
+KEY_WHITE = _tokens["KEY_WHITE"]
+KEY_WHITE_SHADE = _tokens["KEY_WHITE_SHADE"]
+KEY_BLACK = _tokens["KEY_BLACK"]
+KEY_BLACK_TOP = _tokens["KEY_BLACK_TOP"]
+KEY_EDGE = _tokens["KEY_EDGE"]
+KEY_FALLBOARD = _tokens["KEY_FALLBOARD"]
+KEY_FALLBOARD_EDGE = _tokens["KEY_FALLBOARD_EDGE"]
+KEY_LABEL = _tokens["KEY_LABEL"]
+KEY_GUIDE = _tokens["KEY_GUIDE"]
+KEY_MEASURE_LINE = _tokens["KEY_MEASURE_LINE"]
+LANE_BLACK = _tokens["LANE_BLACK"]
+HANDLE_OUTLINE = _tokens["HANDLE_OUTLINE"]
+HANDLE_GRIP = _tokens["HANDLE_GRIP"]
+GRID_FAINT = _tokens["GRID_FAINT"]
+GRID_SOFT = _tokens["GRID_SOFT"]
+GRID_LINE = _tokens["GRID_LINE"]
+GRID_STRONG = _tokens["GRID_STRONG"]
+PAST_SHADE = _tokens["PAST_SHADE"]
+OUT_OF_RANGE_SHADE = _tokens["OUT_OF_RANGE_SHADE"]
+KEY_SEPARATOR = _tokens["KEY_SEPARATOR"]
+PITCH_CURVE = _tokens["PITCH_CURVE"]
+STRING_LINE = _tokens["STRING_LINE"]
+FRET = _tokens["FRET"]
+FRETLESS_LINE = _tokens["FRETLESS_LINE"]
+FRETBOARD = _tokens["FRETBOARD"]
+INLAY = _tokens["INLAY"]
+TAB_LINE = _tokens["TAB_LINE"]
+DRUM_SHELL = _tokens["DRUM_SHELL"]
+DRUM_HEAD = _tokens["DRUM_HEAD"]
+DRUM_CYMBAL = _tokens["DRUM_CYMBAL"]
+DRUM_STAND = _tokens["DRUM_STAND"]
+LANE_BACKGROUND = _tokens["LANE_BACKGROUND"]
+LANE_BACKGROUND_ODD = _tokens["LANE_BACKGROUND_ODD"]
+LANE_SELECTED = _tokens["LANE_SELECTED"]
+LANE_MINE = _tokens["LANE_MINE"]
+LANE_OPEN_FILL = _tokens["LANE_OPEN_FILL"]
+LANE_MEASURE_LINE = _tokens["LANE_MEASURE_LINE"]
+LANE_LOOP_FILL = _tokens["LANE_LOOP_FILL"]
+LOOP_EDGE = _tokens["LOOP_EDGE"]
+DRUM_LABEL_BACKGROUND = _tokens["DRUM_LABEL_BACKGROUND"]
+BADGE_FILL = _tokens["BADGE_FILL"]
+NOTE_GLOW = _tokens["NOTE_GLOW"]
+ANNOTATION = _tokens["ANNOTATION"]
+ANNOTATION_FILL = _tokens["ANNOTATION_FILL"]
+CHORD_CELL = _tokens["CHORD_CELL"]
+CHORD_CELL_ODD = _tokens["CHORD_CELL_ODD"]
+CHORD_CELL_CURRENT = _tokens["CHORD_CELL_CURRENT"]
+SECTION_COLORS = tuple(_tokens[f"SECTION_{index}"] for index in range(1, 7))
+
+# Iguales en los dos temas: el velo negro sobre las tapas de la biblioteca y los mensajes sobre el video, y la tinta
+# de los textos que van sobre un color de datos (los puntos de las cuerdas).
+SCRIM = QColor(0, 0, 0, 170)
+SCRIM_SOFT = QColor(0, 0, 0, 150)
+ON_DATA = QColor("#10130c")
+
+# Colores de datos (manos, fuentes, comparar, pistas, familias, aciertos y errores): objetos propios que
+# `apply_palette` y `apply_theme` cambian en el lugar con la paleta de datos elegida y su variante del tema.
 DANGER = QColor("#ec5d4b")
 SUCCESS = QColor("#67d283")
 VIOLET = QColor("#af95df")
-
-# Colores de datos (manos, fuentes, comparar): objetos propios que `apply_palette` cambia en el lugar, así todo lo que
-# los referencia los toma sin reiniciar. SUCCESS, DANGER y VIOLET también son de datos (aciertos, errores, comparar).
 ACCENT_WARM = ACCENT
 RIGHT_HAND = QColor(ACCENT)
-LEFT_HAND = QColor(SKY)
+LEFT_HAND = QColor("#56b4e9")
 RIGHT_HAND_SOUNDING = QColor("#ffbf7f")
 LEFT_HAND_SOUNDING = QColor("#7bcdfe")
-PLAYHEAD = QColor("#fcf9f7")
 SOURCE_COLORS = {
     "audio": RIGHT_HAND,
     "notation": RIGHT_HAND,
     "omr": RIGHT_HAND,
     "midi": RIGHT_HAND,
 }
-COMPARE_SECOND_COLOR = QColor(SKY)
-DOWNBEAT_COLOR = QColor(175, 149, 223, 190)
-LOOP_FILL = QColor(250, 155, 29, 46)
+COMPARE_SECOND_COLOR = QColor("#56b4e9")
 
 # Pistas del mezclador: un color por pista, el mismo en el panel Pistas, Yo toco y el encabezado. Las piezas de la
 # batería van en violetas y los coros en el rosa claro de la voz.
@@ -72,16 +238,6 @@ FAMILY_COLORS = {
     "percussion": QColor("#7679de"), "voice": QColor("#e170a0"), "generic": QColor("#7e726a"),
 }
 TRACK_METER_HEIGHT = 3
-
-# Piano roll y teclado.
-ROLL_WHITE_ROW = QColor("#191411")
-ROLL_BLACK_ROW = QColor("#14100d")
-ROLL_OCTAVE_LINE = QColor("#2a2522")
-ROLL_GRID = QColor(255, 255, 255, 18)
-KEY_WHITE = QColor("#eee7e0")
-KEY_WHITE_SHADE = QColor("#d3cdc6")
-KEY_BLACK = QColor("#1b1714")
-KEY_LABEL = QColor("#847f7b")
 
 # Espaciado (grilla de 4 y 8 px), radios y tamaños.
 SPACE_1 = 4
@@ -134,30 +290,54 @@ TEXT_HELD = mix_colors(TEXT, SURFACE, 0.7)
 
 
 def _refresh_held_colors() -> None:
-    """Los tonos apagados de las manos se rehacen con los colores vigentes (en el mismo objeto)."""
-    for held, hand, amount in ((RIGHT_HAND_HELD, RIGHT_HAND, 0.4), (LEFT_HAND_HELD, LEFT_HAND, 0.4),
-                               (RIGHT_HAND_HELD_TEXT, RIGHT_HAND, 0.7), (LEFT_HAND_HELD_TEXT, LEFT_HAND, 0.7)):
-        held.setRgb(mix_colors(hand, SURFACE, amount).rgb())
+    """Los tonos apagados se rehacen con los colores vigentes (en el mismo objeto)."""
+    for held, top, amount in ((RIGHT_HAND_HELD, RIGHT_HAND, 0.4), (LEFT_HAND_HELD, LEFT_HAND, 0.4),
+                              (RIGHT_HAND_HELD_TEXT, RIGHT_HAND, 0.7), (LEFT_HAND_HELD_TEXT, LEFT_HAND, 0.7),
+                              (TEXT_HELD, TEXT, 0.7)):
+        held.setRgb(mix_colors(top, SURFACE, amount).rgb())
 
 
 class _PaletteNotifier(QObject):
-    """Avisa a las vistas que guardaron un color (íconos, estilos, caches) que la paleta de datos cambió."""
+    """Avisa a las vistas que guardaron un color (íconos, estilos, caches) que la paleta de datos o el tema
+    cambiaron."""
 
     changed = Signal()
 
 
 palette_notifier = _PaletteNotifier()
 _active_palette = color_palettes.STANDARD
+_active_theme = DARK
+_theme_choice = DARK
+_is_following_system = False
+_revision = 0
+
+
+def revision() -> int:
+    """Sube con cada cambio de tema o de paleta: las cachés de dibujo que pintan con tokens la suman a su clave."""
+    return _revision
 
 
 def active_palette() -> str:
     return _active_palette
 
 
-def apply_palette(name: str) -> None:
-    """Pone la paleta de datos `name` (color_palettes.PALETTE_NAMES) en los colores del tema y avisa del cambio."""
-    global _active_palette
-    palette = color_palettes.PALETTES[name]
+def active_theme() -> str:
+    """El tema que se ve (DARK o LIGHT), ya resuelto si se eligió seguir al sistema."""
+    return _active_theme
+
+
+def theme_choice() -> str:
+    """Lo elegido en Ajustes (THEME_CHOICES)."""
+    return _theme_choice
+
+
+def is_light() -> bool:
+    return _active_theme == LIGHT
+
+
+def _set_data_colors(name: str) -> None:
+    palettes = color_palettes.LIGHT_PALETTES if is_light() else color_palettes.PALETTES
+    palette = palettes[name]
     targets = [(RIGHT_HAND, palette.right_hand), (LEFT_HAND, palette.left_hand),
                (RIGHT_HAND_SOUNDING, palette.right_hand_sounding), (LEFT_HAND_SOUNDING, palette.left_hand_sounding),
                (COMPARE_SECOND_COLOR, palette.compare_second), (VIOLET, palette.compare),
@@ -167,8 +347,60 @@ def apply_palette(name: str) -> None:
     for color, value in targets:
         color.setRgb(QColor(value).rgb())
     _refresh_held_colors()
+    global _revision
+    _revision += 1
+
+
+def apply_palette(name: str) -> None:
+    """Pone la paleta de datos `name` (color_palettes.PALETTE_NAMES), en su variante del tema vigente, en los colores
+    del tema y avisa del cambio."""
+    global _active_palette
+    _set_data_colors(name)
     _active_palette = name
     palette_notifier.changed.emit()
+
+
+def system_theme() -> str:
+    """El tema del sistema (`QStyleHints.colorScheme`); si el sistema no dice, oscuro, el de siempre."""
+    scheme = QGuiApplication.styleHints().colorScheme()
+    return LIGHT if scheme == Qt.ColorScheme.Light else DARK
+
+
+def resolve_theme(choice: str) -> str:
+    return system_theme() if choice == SYSTEM else choice
+
+
+def apply_theme(choice: str, application: QApplication | None = None) -> None:
+    """Pone el tema `choice` (THEME_CHOICES) en vivo: cambia cada token en el mismo objeto, la variante de la paleta
+    de datos, la paleta de Qt y la hoja de estilo, repinta todo y avisa por `palette_notifier`. Con SYSTEM sigue los
+    cambios del sistema mientras siga elegido."""
+    global _active_theme, _theme_choice, _is_following_system
+    application = application or QApplication.instance()
+    if choice not in THEME_CHOICES:
+        raise ValueError(f"Tema desconocido: {choice}")
+    _theme_choice = choice
+    _active_theme = resolve_theme(choice)
+    if not _is_following_system:
+        QGuiApplication.styleHints().colorSchemeChanged.connect(_follow_system_scheme)
+        _is_following_system = True
+    index = THEMES.index(_active_theme)
+    for name, values in THEME_TOKENS.items():
+        _tokens[name].setRgba(_color(values[index]).rgba())
+    _set_data_colors(_active_palette)
+    _apply_to_application(application)
+    palette_notifier.changed.emit()
+    for widget in application.allWidgets():
+        widget.update()
+
+
+def _follow_system_scheme(_scheme: Qt.ColorScheme) -> None:
+    if _theme_choice == SYSTEM and resolve_theme(SYSTEM) != _active_theme:
+        apply_theme(SYSTEM)
+
+
+def value_color(is_default: bool) -> QColor:
+    """Un valor de control: apagado en su valor por omisión y en el acento (como texto) cuando se cambió."""
+    return TEXT_MUTED if is_default else ACCENT_TEXT
 
 
 def with_alpha(color: QColor, alpha: int) -> QColor:
@@ -200,14 +432,45 @@ def tabular_font(pixel_size: int = FONT_SIZE, weight: QFont.Weight = QFont.Weigh
     return font
 
 
-def style_label(label, font: QFont, color: QColor, extra_rules: str = "") -> None:
+class _StyleBinding(QObject):
+    """La hoja de estilo propia de un widget armada con los tokens: se rehace con cada cambio de tema o paleta. Es
+    hija del widget, así la conexión se corta sola cuando el widget se destruye."""
+
+    def __init__(self, widget: QWidget, build: Callable[[], str]) -> None:
+        super().__init__(widget)
+        self.widget = widget
+        self.build = build
+        palette_notifier.changed.connect(self.apply)
+        self.apply()
+
+    def apply(self) -> None:
+        self.widget.setStyleSheet(self.build())
+
+
+def bind_style_sheet(widget: QWidget, build: Callable[[], str]) -> None:
+    """Pone en `widget` la hoja que arma `build` y la vuelve a armar cuando cambian el tema o la paleta (reemplaza la
+    atadura anterior del mismo widget)."""
+    previous = widget.findChild(_StyleBinding, options=Qt.FindChildOption.FindDirectChildrenOnly)
+    if previous is not None:
+        palette_notifier.changed.disconnect(previous.apply)
+        previous.setParent(None)
+        previous.deleteLater()
+    _StyleBinding(widget, build)
+
+
+def style_label(label, font: QFont, color: QColor | Callable[[], QColor], extra_rules: str = "") -> None:
     """Fuente y color de un QLabel que no usa la letra de la hoja de estilos: la regla general `*` le ganaría a
     setFont, así que la familia, el tamaño y el peso van también en su propia hoja (el espaciado y las cifras
-    tabulares quedan del QFont)."""
+    tabulares quedan del QFont). El color es un token (o una función que lo calcula con los tokens): la hoja se rehace
+    cuando cambia el tema."""
     label.setFont(font)
-    label.setStyleSheet(f'font-family: "{font.family()}"; font-size: {font.pixelSize()}px; '
-                        f"font-weight: {font.weight().value}; "
-                        f"color: {color.name()}; {extra_rules}")
+
+    def build() -> str:
+        current = color() if callable(color) else color
+        return (f'font-family: "{font.family()}"; font-size: {font.pixelSize()}px; '
+                f"font-weight: {font.weight().value}; color: {current.name()}; {extra_rules}")
+
+    bind_style_sheet(label, build)
 
 
 def build_style_sheet() -> str:
@@ -219,9 +482,9 @@ def build_style_sheet() -> str:
         "hover": SURFACE_HOVER.name(), "pressed": SURFACE_PRESSED.name(), "border": BORDER.name(),
         "border_strong": BORDER_STRONG.name(), "text": TEXT.name(), "muted": TEXT_MUTED.name(),
         "faint": TEXT_FAINT.name(), "disabled": rgba(TEXT_DISABLED), "accent": ACCENT.name(), "accent_hover": ACCENT_HOVER.name(),
-        "accent_pressed": ACCENT_PRESSED.name(), "accent_soft": rgba(ACCENT_SOFT), "on_accent": ON_ACCENT.name(),
-        "danger": DANGER.name(), "danger_hover": DANGER.lighter(115).name(), "danger_line": rgba(with_alpha(DANGER, 110)), "danger_soft": rgba(with_alpha(DANGER, 22)),
-        "accent_line": rgba(with_alpha(ACCENT, 120)), "accent_faint": rgba(with_alpha(ACCENT, 16)),
+        "accent_pressed": ACCENT_PRESSED.name(), "accent_text": ACCENT_TEXT.name(), "accent_soft": rgba(ACCENT_SOFT), "on_accent": ON_ACCENT.name(),
+        "danger": DANGER.name(), "danger_hover": (DANGER.darker(115) if is_light() else DANGER.lighter(115)).name(), "danger_line": rgba(with_alpha(DANGER, 110)), "danger_soft": rgba(with_alpha(DANGER, 22)),
+        "accent_line": rgba(with_alpha(ACCENT_TEXT, 120)), "accent_faint": rgba(with_alpha(ACCENT, 16)),
         "success": SUCCESS.name(), "success_soft": rgba(with_alpha(SUCCESS, 28)), "overlay": rgba(OVERLAY),
         "radius": RADIUS, "radius_small": RADIUS_SMALL,
         "font": FONT_FAMILY, "size": FONT_SIZE, "small": FONT_SIZE_SMALL, "caption": FONT_SIZE_CAPTION,
@@ -256,7 +519,7 @@ QToolTip {{
 #SelectionBar {{ background: {raised}; border: 1px solid {border}; border-radius: {radius}px; }}
 #RollToolbar {{ background: {surface}; border-top: 1px solid {border}; border-bottom: 1px solid {border}; }}
 #ViewerBar {{ background: {bg}; border-top: 1px solid {border}; }}
-QLabel#ViewerNotice {{ color: {accent}; font-size: {caption}px; }}
+QLabel#ViewerNotice {{ color: {accent_text}; font-size: {caption}px; }}
 #NotesStatistics {{ background: {surface}; border-top: 1px solid {border}; }}
 #StatisticsSeparator {{ background: {border_strong}; border: none; }}
 QLabel#StatisticsMessage {{ color: {muted}; font-size: {caption}px; }}
@@ -288,7 +551,7 @@ QPushButton {{
 }}
 QPushButton:hover {{ background: {hover}; }}
 QPushButton:pressed {{ background: {pressed}; }}
-QPushButton:focus {{ border: 1px solid {accent}; }}
+QPushButton:focus {{ border: 1px solid {accent_text}; }}
 QPushButton:disabled {{ color: {faint}; background: {surface}; border-color: {border}; }}
 QPushButton[variant="primary"] {{
     background: {accent}; color: {on_accent}; border: 1px solid {accent}; font-weight: 600;
@@ -310,25 +573,25 @@ QToolButton {{
 }}
 QToolButton:hover {{ background: {hover}; color: {text}; }}
 QToolButton:pressed {{ background: {pressed}; }}
-QToolButton:checked {{ background: {accent_soft}; color: {accent}; }}
-QToolButton:focus {{ border: 1px solid {accent}; }}
+QToolButton:checked {{ background: {accent_soft}; color: {accent_text}; }}
+QToolButton:focus {{ border: 1px solid {accent_text}; }}
 QToolButton:disabled {{ color: {faint}; }}
 QToolButton[chip="true"] {{
     background: {raised}; border: 1px solid {border_strong}; color: {text}; padding: 5px 10px; font-weight: 500;
 }}
 QToolButton[chip="true"]:hover {{ background: {hover}; }}
-QToolButton[chip="true"]:checked {{ background: {accent_soft}; border-color: {accent}; color: {accent}; }}
+QToolButton[chip="true"]:checked {{ background: {accent_soft}; border-color: {accent_text}; color: {accent_text}; }}
 QToolButton#RecordTake:checked {{ background: {danger_soft}; border-color: {danger}; color: {danger}; }}
 QToolButton[chip="true"][blocked="true"] {{ background: transparent; border-color: {border}; color: {faint}; }}
 QToolButton[chip="true"][blocked="true"]:hover {{ background: {hover}; color: {muted}; }}
 
 /* Chip partido: el chip y su flecha en una sola forma */
 #SplitChip {{ background: {raised}; border: 1px solid {border_strong}; border-radius: {radius}px; }}
-#SplitChip[on="true"] {{ background: {accent_soft}; border-color: {accent}; }}
+#SplitChip[on="true"] {{ background: {accent_soft}; border-color: {accent_text}; }}
 #SplitChip QToolButton, #SplitChip QToolButton[chip="true"], #SplitChip QToolButton[chip="true"]:checked {{
     background: transparent; border: none; border-radius: 0; color: {text};
 }}
-#SplitChip[on="true"] QToolButton[chip="true"]:checked {{ color: {accent}; }}
+#SplitChip[on="true"] QToolButton[chip="true"]:checked {{ color: {accent_text}; }}
 #SplitChip QToolButton:hover {{ background: {hover}; }}
 #SplitChip QToolButton#MetronomeOptions {{ border-left: 1px solid {border_strong}; padding: 0; }}
 #SplitChip[on="true"] QToolButton#MetronomeOptions {{ border-left-color: {accent_line}; }}
@@ -360,25 +623,25 @@ QToolButton#CrumbLink:hover {{ background: {hover}; color: {text}; }}
 QPushButton#UseSuggestedKey {{
     padding: 0 12px; border-radius: {radius_small}px; font-size: {size}px; font-weight: 500;
 }}
-QPushButton#UseSuggestedKey:focus {{ border: 1px solid {accent}; }}
+QPushButton#UseSuggestedKey:focus {{ border: 1px solid {accent_text}; }}
 QPushButton#KeySelect {{
     background: {raised}; border: 1px solid {border_strong}; border-radius: {radius_small}px; padding: 0;
 }}
 QPushButton#KeySelect:hover {{ background: {hover}; }}
-QPushButton#KeySelect:focus {{ border: 1px solid {accent}; }}
+QPushButton#KeySelect:focus {{ border: 1px solid {accent_text}; }}
 #KeyPopup {{ background: {hover}; border: 1px solid {border_strong}; border-radius: {radius}px; }}
 #KeyPopup QPushButton#KeyOption {{
     background: transparent; border: 1px solid transparent; border-radius: {radius_small}px; padding: 0 8px;
     text-align: left; font-weight: 400; color: {text};
 }}
 #KeyPopup QPushButton#KeyOption:hover, #KeyPopup QPushButton#KeyOption[selected="true"] {{ background: {pressed}; }}
-#KeyPopup QPushButton#KeyOption:focus {{ border: 1px solid {accent}; }}
+#KeyPopup QPushButton#KeyOption:focus {{ border: 1px solid {accent_text}; }}
 #KeyPopup QPushButton#KeyPopupUse {{
     background: transparent; border: 1px solid {border_strong}; border-radius: {radius_small}px; padding: 0 12px;
     color: {text}; font-weight: 500;
 }}
 #KeyPopup QPushButton#KeyPopupUse:hover {{ background: {pressed}; }}
-#KeyPopup QPushButton#KeyPopupUse:focus {{ border: 1px solid {accent}; }}
+#KeyPopup QPushButton#KeyPopupUse:focus {{ border: 1px solid {accent_text}; }}
 QLabel#SuggestedTag {{
     color: {muted}; border: 1px solid {border_strong}; border-radius: 4px; padding: 0 4px; font-size: {caption}px;
 }}
@@ -394,7 +657,7 @@ QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QPlainTextEdit, QTextEdit {{
 }}
 QLineEdit:hover, QSpinBox:hover, QDoubleSpinBox:hover, QComboBox:hover {{ border-color: {faint}; }}
 QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus, QPlainTextEdit:focus {{
-    border: 1px solid {accent};
+    border: 1px solid {accent_text};
 }}
 QLineEdit#Search {{ padding-left: 32px; background: {surface}; }}
 QLineEdit#PaletteInput {{
@@ -465,7 +728,7 @@ QMenu#ViewerMenu::item:disabled {{ color: {faint}; }}
 QProgressBar {{ background: {pressed}; border: none; border-radius: 3px; max-height: 6px; text-align: center; color: transparent; }}
 QProgressBar::chunk {{ background: {accent}; border-radius: 3px; }}
 QCheckBox, QRadioButton {{ spacing: 8px; }}
-QCheckBox:focus, QRadioButton:focus {{ color: {accent}; }}
+QCheckBox:focus, QRadioButton:focus {{ color: {accent_text}; }}
 /* El indicador lleva su borde en todos los estados (sin tildar se ve sobre el fondo oscuro); tildado conserva la
    tilde o el punto claro de siempre, sin relleno. */
 QCheckBox::indicator, QRadioButton::indicator, QListView::indicator {{
@@ -475,7 +738,7 @@ QCheckBox::indicator, QListView::indicator {{ border-radius: 4px; }}
 QRadioButton::indicator {{ border-radius: 8px; }}
 QCheckBox::indicator:unchecked, QRadioButton::indicator:unchecked, QListView::indicator:unchecked {{ image: none; }}
 QCheckBox::indicator:hover, QRadioButton::indicator:hover {{ border-color: {muted}; }}
-QCheckBox::indicator:focus, QRadioButton::indicator:focus {{ border-color: {accent}; }}
+QCheckBox::indicator:focus, QRadioButton::indicator:focus {{ border-color: {accent_text}; }}
 QCheckBox::indicator:checked, QListView::indicator:checked {{ image: url({check}); }}
 QRadioButton::indicator:checked {{ image: url({dot}); }}
 QCheckBox::indicator:disabled, QRadioButton::indicator:disabled {{ background: transparent; border-color: {border_strong}; }}
@@ -534,7 +797,7 @@ QLabel#TaskBadge {{
     color: {muted}; background: {raised}; font-size: {caption}px; font-weight: 600; padding: 2px 8px;
     border-radius: 9px;
 }}
-QLabel#TaskBadge[state="running"] {{ color: {accent}; background: {accent_soft}; }}
+QLabel#TaskBadge[state="running"] {{ color: {accent_text}; background: {accent_soft}; }}
 QLabel#TaskBadge[state="done"] {{ color: {success}; background: {success_soft}; }}
 QLabel#TaskBadge[state="failed"] {{ color: {danger}; background: {danger_soft}; }}
 QLabel#TaskBadge[state="pending"], QLabel#TaskBadge[state="skipped"], QLabel#TaskBadge[state="cancelled"] {{
@@ -552,7 +815,7 @@ QLabel#TrackName {{ font-weight: 600; }}
 QLabel#TrackName[dimmed="true"] {{ color: {faint}; }}
 QLabel#TrackDetail {{ color: {muted}; font-size: {caption}px; }}
 QLabel#MineBadge {{
-    color: {accent}; background: {accent_soft}; font-size: {caption}px; font-weight: 600; padding: 0 6px;
+    color: {accent_text}; background: {accent_soft}; font-size: {caption}px; font-weight: 600; padding: 0 6px;
     border-radius: 7px;
 }}
 QToolButton#MuteButton, QToolButton#SoloButton {{
@@ -561,7 +824,7 @@ QToolButton#MuteButton, QToolButton#SoloButton {{
 }}
 QToolButton#MuteButton:hover, QToolButton#SoloButton:hover {{ color: {text}; }}
 QToolButton#MuteButton:checked {{ background: {danger_soft}; border-color: {danger}; color: {danger}; }}
-QToolButton#SoloButton:checked {{ background: {accent_soft}; border-color: {accent}; color: {accent}; }}
+QToolButton#SoloButton:checked {{ background: {accent_soft}; border-color: {accent_text}; color: {accent_text}; }}
 QToolButton#MuteButton[inherited="true"] {{ border-style: dashed; color: {danger}; }}
 QToolButton#ExpandButton, QToolButton#TrackOptions {{ border: none; padding: 0; }}
 
@@ -596,9 +859,9 @@ QToolButton#StripEq {{
     font-size: {caption}px; font-weight: 600;
 }}
 QToolButton#StripEq:hover {{ color: {text}; }}
-QToolButton#StripEq[active="true"] {{ background: {accent_soft}; border-color: {accent}; color: {accent}; }}
+QToolButton#StripEq[active="true"] {{ background: {accent_soft}; border-color: {accent_text}; color: {accent_text}; }}
 QToolButton#StripMine:hover {{ color: {text}; }}
-QToolButton#StripMine:checked {{ background: {accent_soft}; border-color: {accent}; color: {accent}; }}
+QToolButton#StripMine:checked {{ background: {accent_soft}; border-color: {accent_text}; color: {accent_text}; }}
 #MultitrackCorner {{ background: {surface}; border-bottom: 1px solid {border}; border-right: 1px solid {border}; }}
 QLabel#CornerLabel {{ color: {faint}; font-size: {caption}px; }}
 QLabel#CornerTitle {{ color: {muted}; font-size: {caption}px; font-weight: 600; }}
@@ -636,7 +899,7 @@ QToolButton#PlayAlongButton {{
     color: {text}; font-weight: 600;
 }}
 QToolButton#PlayAlongButton:hover {{ background: {hover}; }}
-QToolButton#PlayAlongButton[active="true"] {{ border-color: {accent}; }}
+QToolButton#PlayAlongButton[active="true"] {{ border-color: {accent_text}; }}
 QLabel#PlayAlongLabel {{ color: {muted}; font-size: {small}px; font-weight: 600; }}
 QLineEdit#PartSearch {{ background: {bg}; }}
 QLabel#PartGroup {{ color: {faint}; font-size: {caption}px; font-weight: 600; padding-top: 4px; }}
@@ -654,7 +917,8 @@ QLabel#PartName {{ font-weight: 500; }}
 """
 
 
-def apply_dark_theme(application: QApplication) -> None:
+def _apply_to_application(application: QApplication) -> None:
+    """La paleta de Qt, la letra y la hoja de estilo con los tokens vigentes."""
     application.setStyle("Fusion")
     palette = QPalette()
     roles = {
@@ -665,7 +929,7 @@ def apply_dark_theme(application: QApplication) -> None:
         QPalette.ColorRole.HighlightedText: ON_ACCENT, QPalette.ColorRole.ToolTipBase: SURFACE_HOVER,
         QPalette.ColorRole.ToolTipText: TEXT, QPalette.ColorRole.PlaceholderText: TEXT_FAINT,
         QPalette.ColorRole.Light: BORDER_STRONG, QPalette.ColorRole.Mid: BORDER,
-        QPalette.ColorRole.Dark: BACKGROUND, QPalette.ColorRole.Link: ACCENT,
+        QPalette.ColorRole.Dark: BACKGROUND, QPalette.ColorRole.Link: ACCENT_TEXT,
     }
     for role, color in roles.items():
         palette.setColor(role, color)
@@ -675,3 +939,8 @@ def apply_dark_theme(application: QApplication) -> None:
     application.setPalette(palette)
     application.setFont(ui_font())
     application.setStyleSheet(build_style_sheet())
+
+
+def apply_dark_theme(application: QApplication) -> None:
+    """El tema oscuro, el de siempre (lo usan las pruebas y el arranque antes de leer los ajustes)."""
+    apply_theme(DARK, application)

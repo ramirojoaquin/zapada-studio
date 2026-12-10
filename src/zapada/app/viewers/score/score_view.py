@@ -462,7 +462,7 @@ class ScoreView(QWidget):
         self.notes_view.chord_options_changed.connect(self.chord_options_changed)
         self.bar_separator = QFrame()
         self.bar_separator.setFixedSize(1, BAR_SEPARATOR_HEIGHT)
-        self.bar_separator.setStyleSheet(f"background: {theme.BORDER.name()};")
+        theme.bind_style_sheet(self.bar_separator, lambda: f"background: {theme.BORDER.name()};")
         self._build_sync_chip()
         bar = ScoreBar(self.layout_control, self.sync_chip, self.sync_label)
         self.bar_layout = bar.bar_layout

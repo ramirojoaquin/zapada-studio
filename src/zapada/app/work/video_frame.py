@@ -26,12 +26,16 @@ CORNER_FADE_MS = 160
 
 
 def visual_palette() -> VisualPalette:
-    """Paleta de las visualizaciones a partir de los tokens del tema."""
+    """Paleta de las visualizaciones con los tokens mismos del tema (no copias): un cambio de tema la alcanza."""
     return VisualPalette(
-        right_hand=theme.RIGHT_HAND, left_hand=theme.LEFT_HAND, compare=theme.VIOLET,
-        correct=theme.SUCCESS, wrong=theme.DANGER, background=theme.BACKGROUND,
-        text_muted=theme.TEXT_MUTED, white_key=theme.KEY_WHITE, white_key_shade=theme.KEY_WHITE_SHADE,
-        black_key=theme.KEY_BLACK, key_label=theme.KEY_LABEL, pedal=theme.TEXT_FAINT,
+        right_hand=theme.RIGHT_HAND, left_hand=theme.LEFT_HAND, neutral=theme.TEXT_MUTED, compare=theme.VIOLET,
+        correct=theme.SUCCESS, wrong=theme.DANGER, background=theme.BACKGROUND, lane_black=theme.LANE_BLACK,
+        guide=theme.KEY_GUIDE, measure_line=theme.KEY_MEASURE_LINE, text_muted=theme.TEXT_MUTED,
+        white_key=theme.KEY_WHITE, white_key_shade=theme.KEY_WHITE_SHADE, black_key=theme.KEY_BLACK,
+        black_key_top=theme.KEY_BLACK_TOP, key_edge=theme.KEY_EDGE, fallboard=theme.KEY_FALLBOARD,
+        fallboard_edge=theme.KEY_FALLBOARD_EDGE, key_label=theme.KEY_LABEL, pedal=theme.TEXT_FAINT,
+        handle=theme.PLAYHEAD, handle_outline=theme.HANDLE_OUTLINE, handle_grip=theme.HANDLE_GRIP,
+        pedal_off=theme.GRID_SOFT,
     )
 
 
@@ -53,7 +57,7 @@ class VideoFrame(QWidget):
         super().__init__(parent)
         self.video = video
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
-        self.setStyleSheet(f"background: {theme.BACKGROUND.name()};")
+        theme.bind_style_sheet(self, lambda: f"background: {theme.BACKGROUND.name()};")
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(video)
@@ -99,7 +103,7 @@ class VideoFrame(QWidget):
         self.placeholder = QLabel(self)
         self.placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.placeholder.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        self.placeholder.setStyleSheet(f"background: {theme.BACKGROUND.name()}; color: {theme.TEXT_FAINT.name()};")
+        theme.bind_style_sheet(self.placeholder, lambda: f"background: {theme.BACKGROUND.name()}; color: {theme.TEXT_FAINT.name()};")
         bind_text(self.placeholder, lambda: self.tr("Audio only: this work has no video"))
         self.placeholder.hide()
 

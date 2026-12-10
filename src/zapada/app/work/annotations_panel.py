@@ -138,7 +138,7 @@ class AnnotationsPanel(QWidget):
             summary = annotation.text.replace("\n", " ") or self.tr("(no text)")
             owner = " · ".join(filter(None, (annotation.author, names.get(annotation.part, annotation.part))))
             item = QListWidgetItem(f"{describe_time_range(annotation)}   {summary}" + (f"\n{owner}" if owner else ""))
-            item.setIcon(icon("ph.note-pencil", theme.ACCENT))
+            item.setIcon(icon("ph.note-pencil", theme.ACCENT_TEXT))
             item.setData(Qt.ItemDataRole.UserRole, annotation.id)
             self.annotation_list.addItem(item)
             if annotation.id == selected:

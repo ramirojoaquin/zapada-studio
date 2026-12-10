@@ -37,7 +37,7 @@ from zapada.works.work import WorkPaths
 MAX_LISTED_FILES = 4
 STAGE_ICONS = {
     StageStatus.DONE: ("ph.check-circle-fill", theme.SUCCESS),
-    StageStatus.OUTDATED: ("ph.warning-circle-fill", theme.ACCENT),
+    StageStatus.OUTDATED: ("ph.warning-circle-fill", theme.ACCENT_TEXT),
     StageStatus.NOT_APPLICABLE: ("ph.minus-circle", theme.TEXT_FAINT),
     "failed": ("ph.x-circle-fill", theme.DANGER),
 }

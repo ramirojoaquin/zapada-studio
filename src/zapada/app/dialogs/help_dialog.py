@@ -23,7 +23,7 @@ def build_shortcuts_html() -> str:
             if current_menu:
                 parts.append("</table>")
             current_menu = spec.menu
-            parts.append(f"<h3 style='color:{theme.ACCENT.name()}'>{escape(translated(spec.menu))}</h3>"
+            parts.append(f"<h3 style='color:{theme.ACCENT_TEXT.name()}'>{escape(translated(spec.menu))}</h3>"
                          "<table cellpadding='4' cellspacing='0' width='100%'>")
         parts.append(f"<tr><td width='38%'><span style='{key_style}'>{escape(display_keys(spec))}</span></td>"
                      f"<td>{escape(translated(spec.label))}</td></tr>")

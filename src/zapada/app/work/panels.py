@@ -223,7 +223,7 @@ class MarkersPanel(QWidget):
         self.list_area.set_empty(not markers)
         for marker in markers:
             item = QListWidgetItem(f"{format_precise_time(marker.time)}   {marker.label or self.tr('(untitled)')}")
-            item.setIcon(icon("ph.flag", theme.ACCENT))
+            item.setIcon(icon("ph.flag", theme.ACCENT_TEXT))
             item.setData(Qt.ItemDataRole.UserRole, marker.id)
             self.marker_list.addItem(item)
             if marker.id == selected:

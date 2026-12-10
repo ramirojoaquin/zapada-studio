@@ -257,7 +257,7 @@ class PartRow(QFrame):
         self.status_label.setObjectName("Caption")
         self.check_label = QLabel()
         if state.is_current:
-            self.check_label.setPixmap(icon("ph.check", theme.ACCENT).pixmap(QSize(16, 16)))
+            self.check_label.setPixmap(icon("ph.check", theme.ACCENT_TEXT).pixmap(QSize(16, 16)))
         self.check_label.setFixedWidth(18)
         self.transcribe_button = small_button(lambda: QCoreApplication.translate("Viewers", "Transcribe"),
                                               "ph.music-notes")

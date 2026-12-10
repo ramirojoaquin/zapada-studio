@@ -22,7 +22,6 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import (
     QAction,
-    QColor,
     QDesktopServices,
     QFont,
     QImage,
@@ -251,7 +250,7 @@ class WorkCardDelegate(QStyledItemDelegate):
             width = painter.fontMetrics().horizontalAdvance(text) + theme.SPACE_3
             badge = QRectF(thumb.right() - width - theme.SPACE_2, thumb.bottom() - 22 - theme.SPACE_2, width, 22)
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QColor(0, 0, 0, 170))
+            painter.setBrush(theme.SCRIM)
             painter.drawRoundedRect(badge, 4, 4)
             painter.setPen(theme.TEXT)
             painter.drawText(badge, Qt.AlignmentFlag.AlignCenter, text)
@@ -291,7 +290,7 @@ class WorkCardDelegate(QStyledItemDelegate):
     def _paint_menu_button(painter: QPainter, rect: QRect) -> None:
         """Círculo oscuro translúcido con los tres puntos, legible sobre cualquier miniatura."""
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(0, 0, 0, 170))
+        painter.setBrush(theme.SCRIM)
         painter.drawEllipse(QRectF(rect))
         icon("ph.dots-three-vertical", theme.TEXT, theme.TEXT).paint(painter, rect.adjusted(4, 4, -4, -4))
 
@@ -301,7 +300,7 @@ class WorkCardDelegate(QStyledItemDelegate):
         entera se repintaría en cada cuadro)."""
         track = QRectF(thumb.left(), thumb.bottom() - ACTIVITY_BAR_HEIGHT, thumb.width(), ACTIVITY_BAR_HEIGHT)
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(0, 0, 0, 150))
+        painter.setBrush(theme.SCRIM_SOFT)
         painter.drawRect(track)
         if fraction is None:
             painter.setBrush(theme.with_alpha(theme.ACCENT, 110))

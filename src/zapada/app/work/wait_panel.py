@@ -101,7 +101,7 @@ class WaitPanel(QWidget):
         self.error_label = QLabel()
         self.error_label.setObjectName("Muted")
         self.error_label.setWordWrap(True)
-        self.error_label.setStyleSheet(f"color: {theme.DANGER.name()};")
+        theme.bind_style_sheet(self.error_label, lambda: f"color: {theme.DANGER.name()};")
         self.reset_button = make_button(lambda: self.tr("Reset counts"), lambda: self.tr("Clear hits and wrong notes."),
                                         "ph.arrow-counter-clockwise")
         self.lights_panel = KeyLightsPanel(session)

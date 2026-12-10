@@ -111,8 +111,8 @@ class ChordPoster(QWidget):
         theme.style_label(self.empty_label, theme.display_font(EMPTY_TITLE_SIZE), theme.TEXT_MUTED)
         self.hint_label = QLabel()
         self.hint_label.setWordWrap(True)
-        theme.style_label(self.hint_label, theme.ui_font(), theme.mix_colors(theme.TEXT_MUTED, theme.SURFACE, HINT_OPACITY),
-                          f"margin-top: {EMPTY_HINT_MARGIN}px;")
+        theme.style_label(self.hint_label, theme.ui_font(),
+                          lambda: theme.mix_colors(theme.TEXT_MUTED, theme.SURFACE, HINT_OPACITY), f"margin-top: {EMPTY_HINT_MARGIN}px;")
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)

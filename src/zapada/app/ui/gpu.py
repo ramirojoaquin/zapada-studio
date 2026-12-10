@@ -567,7 +567,7 @@ class RhiCanvas(QRhiWidget):
             label = QLabel(message, self)
             label.setWordWrap(True)
             label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            label.setStyleSheet(f"color: {theme.DANGER.name()}; background: rgba(0, 0, 0, 170); padding: 12px;")
+            label.setStyleSheet(f"color: {theme.DANGER.name()}; background: {theme.rgba(theme.SCRIM)}; padding: 12px;")
             label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
             self._error_label = label
         self._error_label.setGeometry(self.rect())

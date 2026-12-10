@@ -145,7 +145,7 @@ def icon(name: str, color: QColor | None = None, active: QColor | None = None, c
     """Ícono con colores por estado: apagado tenue, hover claro, activo (checked) en acento."""
     color = color or theme.TEXT_MUTED
     active = active or theme.TEXT
-    checked = checked or theme.ACCENT
+    checked = checked or theme.ACCENT_TEXT
     if not name:
         return QIcon()
     if name in PAINTERS:
