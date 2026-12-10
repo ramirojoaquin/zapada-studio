@@ -9,7 +9,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from zapada.app.i18n import install_language
-from zapada.app.ui import theme
+from zapada.app.ui import style_sheet, theme
 from zapada.app.viewers.score.score_view import OverlaySvgItem, ScoreSources, ScoreView
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.score.score_reliability import REASON_TRANSCRIBED_AUDIO
@@ -128,7 +128,7 @@ def test_segmento_apagado_se_ve_mucho_mas_tenue_que_uno_activo(qtbot) -> None:
     view = ScoreView(PlaybackClock())
     qtbot.addWidget(view)
     view.set_unreliable_reason(REASON_TRANSCRIBED_AUDIO)
-    assert "#Segmented QToolButton:disabled" in theme.build_style_sheet()
+    assert "#Segmented QToolButton:disabled" in style_sheet.build_style_sheet()
     assert theme.TEXT_DISABLED.alpha() < 110
     enabled, disabled = view.layout_control.button("notes"), view.layout_control.button("pages")
     assert enabled.isEnabled() and not disabled.isEnabled()

@@ -13,7 +13,7 @@ from PySide6.QtGui import QColor
 
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
-from zapada.app.ui import theme
+from zapada.app.ui import style_sheet
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
 from zapada.app.work import work_loader
 from zapada.app.work.notes_statistics import NotesStatisticsBar, compute_statistics, format_duration, pitch_name
@@ -202,7 +202,7 @@ def rule_properties(sheet: str, widget: str, pseudo: str = "") -> set[str]:
 
 
 def test_los_spin_boxes_tienen_las_mismas_reglas_entre_si(qtbot):
-    sheet = theme.build_style_sheet()
+    sheet = style_sheet.build_style_sheet()
     for pseudo in ("", ":hover", ":focus", "::up-button", "::down-button", "::up-arrow", "::down-arrow",
                    "::up-button:hover", "::down-button:hover"):
         assert rule_properties(sheet, "QSpinBox", pseudo), pseudo
@@ -213,7 +213,7 @@ def test_los_spin_boxes_tienen_las_mismas_reglas_entre_si(qtbot):
 
 
 def test_las_flechas_de_los_spin_boxes_existen_en_disco(qtbot):
-    paths = [path for path in re.findall(r"url\(([^)]+)\)", theme.build_style_sheet()) if "/spin-arrows/" in path]
+    paths = [path for path in re.findall(r"url\(([^)]+)\)", style_sheet.build_style_sheet()) if "/spin-arrows/" in path]
     assert len(paths) == 2 and all(Path(path).is_file() for path in paths)
 
 

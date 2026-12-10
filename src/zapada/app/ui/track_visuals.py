@@ -74,7 +74,7 @@ def track_color(track: str) -> QColor:
 
 def source_color(name: str, is_second: bool) -> QColor:
     """Color de una fuente de notas de la obra en el rollo: la de Comparar en su color fijo, la principal en el suyo."""
-    return theme.COMPARE_SECOND_COLOR if is_second else theme.SOURCE_COLORS.get(name, theme.ACCENT)
+    return theme.COMPARE_SECOND_COLOR if is_second else theme.RIGHT_HAND
 
 
 def instrument_icon(instrument_id: str, family: str, color: QColor) -> QIcon:
