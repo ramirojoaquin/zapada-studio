@@ -585,6 +585,7 @@ class WorkView(PracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, WorkE
             "add_downbeat": self.add_downbeat_here,
             "undo_downbeat": self.undo_downbeat,
             "clear_downbeats": self.markers_panel.clear_downbeats,
+            "tap_next_measure": self.tap_next_measure,
             "previous_marker": self.jump_previous_marker,
             "next_marker": self.jump_next_marker,
             "cycle_loop": controller.cycle_loop_point,

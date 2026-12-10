@@ -140,6 +140,13 @@ class WorkEditingMixin:
         if self.markers.undo_downbeat() is None:
             self.message_posted.emit(translate("WorkView", "There are no marked bars to undo."))
 
+    def tap_next_measure(self) -> None:
+        """Key D: marks the next measure of the staff viewer as starting now, only while its sync mode is on."""
+        if not (self.score_view.isVisible() and self.score_view.is_syncing):
+            self.message_posted.emit(translate("WorkView", "Turn on Sync in the staff viewer to mark the measures."))
+            return
+        self.score_view.tap_next_measure()
+
     def jump_previous_marker(self) -> None:
         target = None if self.markers is None else self.markers.previous_marker_time(self.controller.current_time())
         self.controller.seek(0.0 if target is None else target)
