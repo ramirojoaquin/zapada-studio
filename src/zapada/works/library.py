@@ -20,7 +20,6 @@ from zapada.works.work import (
     VIDEO_DIR_NAME,
     WORK_FILE_NAME,
     WorkPaths,
-    legacy_mix_proxies,
     mix_proxies,
     read_work_document,
     update_work_document,
@@ -281,8 +280,7 @@ def trash_work(root: Path, move_to_trash: Callable[[Path], bool]) -> None:
     if not WorkPaths(root).work_file.is_file():
         raise LibraryError("work-file-missing", path=str(root))
     work_id = work_id_of(root)
-    proxies = ([proxy for proxy in [proxy_of(root)] if proxy is not None] + mix_proxies(root, work_id)
-               + legacy_mix_proxies(work_id))
+    proxies = [proxy for proxy in [proxy_of(root)] if proxy is not None] + mix_proxies(root, work_id)
     for path in owned_paths(root):
         if not move_to_trash(path):
             raise LibraryError("trash-failed", path=str(path))

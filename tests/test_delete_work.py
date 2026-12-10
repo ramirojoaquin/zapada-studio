@@ -228,12 +228,11 @@ def test_sends_the_optimize_proxies_of_the_work_to_the_trash(tmp_path, proxies, 
     (root / "Transcripcion" / "obra.json").write_text(json.dumps({**document, "id": "abc"}))
     proxies.mkdir()
     own_files = [work.mix_proxy_path(root, "abc", "111111111111"), work.mix_proxy_path(root, "abc", "222222222222")]
-    old = proxies / "abc-mix-333333333333.flac"
-    foreign_files = [proxies / "otra-mix-444444444444.flac",
+    foreign_files = [proxies / "abc-mix-333333333333.flac", proxies / "otra-mix-444444444444.flac",
                      work.mix_proxy_path(tmp_path / "otra" / "q1", "abc", "555555555555")]
-    for path in [*own_files, old, *foreign_files]:
+    for path in [*own_files, *foreign_files]:
         path.write_text("mezcla")
     trash = FakeTrash(tmp_path / "trash")
     library.trash_work(root, trash)
-    assert trash.moved == [root.resolve(), *sorted(own_files), old]
+    assert trash.moved == [root.resolve(), *sorted(own_files)]
     assert all(path.is_file() for path in foreign_files)

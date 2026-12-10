@@ -55,12 +55,6 @@ def mix_proxies(root: Path, work_id: str) -> list[Path]:
     return _proxies_matching(pattern)
 
 
-def legacy_mix_proxies(work_id: str) -> list[Path]:
-    """Optimize proxies named only after the id (`<id>-mix-<key>.flac`). The app no longer reads them: they are dead
-    files of any work with that id, deleted together with the current proxies."""
-    return _proxies_matching(re.compile(rf"{re.escape(work_id)}-mix-{MIX_PROXY_KEY_PATTERN}\.flac"))
-
-
 def _proxies_matching(pattern: re.Pattern) -> list[Path]:
     proxies = locations.proxies_dir()
     if not proxies.is_dir():

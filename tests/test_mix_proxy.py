@@ -53,15 +53,12 @@ def test_two_works_with_the_same_id_keep_their_own_proxies(tmp_path, monkeypatch
     first, second = tmp_path / "a" / "cancion", tmp_path / "b" / "cancion"
     first_proxy = work.mix_proxy_path(first, "cancion", "111111111111")
     second_proxy = work.mix_proxy_path(second, "cancion", "222222222222")
-    legacy = proxies / "cancion-mix-333333333333.flac"
     unrelated = [proxies / "cancion-mix-x.flac", proxies / "otra-mix-444444444444.flac"]
-    for path in (first_proxy, second_proxy, legacy, *unrelated):
+    for path in (first_proxy, second_proxy, *unrelated):
         path.write_text("mezcla")
     assert first_proxy != second_proxy
     assert work.mix_proxies(first, "cancion") == [first_proxy]
     assert work.mix_proxies(second, "cancion") == [second_proxy]
-    assert work.legacy_mix_proxies("cancion") == [legacy]
-    assert work.legacy_mix_proxies("otra") == [proxies / "otra-mix-444444444444.flac"]
 
 
 def test_render_writes_the_stretched_mix_and_reports_progress(tmp_path):
