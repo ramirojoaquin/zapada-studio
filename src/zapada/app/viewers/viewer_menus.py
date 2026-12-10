@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from PySide6.QtCore import QCoreApplication, QPoint, QSize, Qt, Signal
+from PySide6.QtCore import QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QIcon, QMouseEvent
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QVBoxLayout, QWidget
 
@@ -20,7 +20,7 @@ from zapada.app.ui import theme
 from zapada.app.ui.data_names import instrument_name as translated_instrument_name
 from zapada.app.ui.data_names import unit_name
 from zapada.app.ui.icons import icon
-from zapada.app.ui.live_text import bind_text, bind_tooltip
+from zapada.app.ui.live_text import bind_text, bind_tooltip, translate
 from zapada.app.ui.track_visuals import instrument_icon, track_color, track_label
 from zapada.app.viewers.viewer_catalog import (
     BASS_VIEWER,
@@ -54,23 +54,23 @@ from zapada.errors import ErrorInfo
 from zapada.works.parts import MIX_PART, Part
 
 VIEWER_LABELS = {
-    PIANO_VIEWER: lambda: QCoreApplication.translate("Viewers", "Piano"),
-    STAFF_VIEWER: lambda: QCoreApplication.translate("Viewers", "Staff"),
-    ROLL_VIEWER: lambda: QCoreApplication.translate("Viewers", "Roll"),
-    TABLATURE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Tablature"),
-    GUITAR_VIEWER: lambda: QCoreApplication.translate("Viewers", "Guitar"),
-    BASS_VIEWER: lambda: QCoreApplication.translate("Viewers", "Bass"),
-    UKULELE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Ukulele"),
-    BOWED_VIEWER: lambda: QCoreApplication.translate("Viewers", "Bowed strings"),
-    WOODWIND_VIEWER: lambda: QCoreApplication.translate("Viewers", "Keys"),
-    VALVES_VIEWER: lambda: QCoreApplication.translate("Viewers", "Valves"),
-    SLIDE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Slide"),
-    HARMONICA_VIEWER: lambda: QCoreApplication.translate("Viewers", "Harmonica"),
-    BANDONEON_VIEWER: lambda: QCoreApplication.translate("Viewers", "Bandoneon"),
-    BUTTON_ACCORDION_VIEWER: lambda: QCoreApplication.translate("Viewers", "Button accordion"),
-    DRUM_VIEWER: lambda: QCoreApplication.translate("Viewers", "Drums"),
-    VOICE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Voice"),
-    KARAOKE_VIEWER: lambda: QCoreApplication.translate("Viewers", "Karaoke"),
+    PIANO_VIEWER: lambda: translate("Viewers", "Piano"),
+    STAFF_VIEWER: lambda: translate("Viewers", "Staff"),
+    ROLL_VIEWER: lambda: translate("Viewers", "Roll"),
+    TABLATURE_VIEWER: lambda: translate("Viewers", "Tablature"),
+    GUITAR_VIEWER: lambda: translate("Viewers", "Guitar"),
+    BASS_VIEWER: lambda: translate("Viewers", "Bass"),
+    UKULELE_VIEWER: lambda: translate("Viewers", "Ukulele"),
+    BOWED_VIEWER: lambda: translate("Viewers", "Bowed strings"),
+    WOODWIND_VIEWER: lambda: translate("Viewers", "Keys"),
+    VALVES_VIEWER: lambda: translate("Viewers", "Valves"),
+    SLIDE_VIEWER: lambda: translate("Viewers", "Slide"),
+    HARMONICA_VIEWER: lambda: translate("Viewers", "Harmonica"),
+    BANDONEON_VIEWER: lambda: translate("Viewers", "Bandoneon"),
+    BUTTON_ACCORDION_VIEWER: lambda: translate("Viewers", "Button accordion"),
+    DRUM_VIEWER: lambda: translate("Viewers", "Drums"),
+    VOICE_VIEWER: lambda: translate("Viewers", "Voice"),
+    KARAOKE_VIEWER: lambda: translate("Viewers", "Karaoke"),
 }
 VIEWER_INSTRUMENTS = {PIANO_VIEWER: ("piano", "keyboard"), STAFF_VIEWER: ("staff", "generic"),
                       ROLL_VIEWER: ("roll", "generic"), TABLATURE_VIEWER: ("tablature", "generic"),
@@ -100,9 +100,9 @@ def viewer_icon(viewer: str) -> QIcon:
 
 def viewer_reason_text(reason: str) -> str:
     texts = {
-        REASON_NEEDS_PITCHES: lambda: QCoreApplication.translate("Viewers", "this part has no pitches to read here"),
-        REASON_NEEDS_HITS: lambda: QCoreApplication.translate("Viewers", "this part has no drum hits to read here"),
-        REASON_ALREADY_SHOWN: lambda: QCoreApplication.translate("Viewers", "already on the stage"),
+        REASON_NEEDS_PITCHES: lambda: translate("Viewers", "this part has no pitches to read here"),
+        REASON_NEEDS_HITS: lambda: translate("Viewers", "this part has no drum hits to read here"),
+        REASON_ALREADY_SHOWN: lambda: translate("Viewers", "already on the stage"),
     }
     return texts[reason]()
 
@@ -110,7 +110,7 @@ def viewer_reason_text(reason: str) -> str:
 def part_label(track: str) -> str:
     """El nombre de una parte: la de una obra sin separar es "Full mix"; las demás, el nombre de su pista."""
     if track == MIX_PART:
-        return QCoreApplication.translate("Viewers", "Full mix")
+        return translate("Viewers", "Full mix")
     return track_label(track)
 
 
@@ -158,18 +158,18 @@ class PartRowState:
 def part_status_text(state: PartRowState) -> str:
     part = state.part
     if state.is_transcribing:
-        return QCoreApplication.translate("Viewers", "Transcribing...")
+        return translate("Viewers", "Transcribing...")
     if part.has_notes:
-        return QCoreApplication.translate("Viewers", "Has notes")
+        return translate("Viewers", "Has notes")
     if part.reason:
         return error_text(ErrorInfo(part.reason, {"track": part_name(part)}))
-    return QCoreApplication.translate("Viewers", "No notes yet")
+    return translate("Viewers", "No notes yet")
 
 
 STAGE_PART_LABELS = {
-    "video": lambda: QCoreApplication.translate("Viewers", "Video"),
-    "keyboard": lambda: QCoreApplication.translate("Viewers", "Keyboard"),
-    "roll": lambda: QCoreApplication.translate("Viewers", "Notes"),
+    "video": lambda: translate("Viewers", "Video"),
+    "keyboard": lambda: translate("Viewers", "Keyboard"),
+    "roll": lambda: translate("Viewers", "Notes"),
 }
 
 
@@ -199,10 +199,10 @@ class ViewerMenu(QMenu):
             if position == 1:
                 # Fusion dibuja las secciones de QMenu sin su texto: el título va como una opción apagada.
                 self.addSeparator()
-                self.addAction(QCoreApplication.translate("Viewers", "Read in another instrument")).setEnabled(False)
+                self.addAction(translate("Viewers", "Read in another instrument")).setEnabled(False)
             text = viewer_label(choice.viewer)
             if choice.is_native:
-                text = QCoreApplication.translate("Viewers", "{viewer} (its own viewer)").format(viewer=text)
+                text = translate("Viewers", "{viewer} (its own viewer)").format(viewer=text)
             if choice.reason:
                 text = f"{text}: {viewer_reason_text(choice.reason)}"
             action = self.addAction(viewer_icon(choice.viewer), text)
@@ -217,7 +217,7 @@ class ViewerMenu(QMenu):
             action.triggered.connect(lambda _checked=False, viewer=choice.viewer: self.viewer_chosen.emit(viewer))
         if parts:
             self.addSeparator()
-            self.addAction(QCoreApplication.translate("Viewers", "Parts on the stage")).setEnabled(False)
+            self.addAction(translate("Viewers", "Parts on the stage")).setEnabled(False)
         for choice in parts:
             keys = display_keys(SHORTCUTS_BY_ID[f"toggle_{choice.part}"])
             action = self.addAction(icon(SHORTCUTS_BY_ID[f"toggle_{choice.part}"].icon, theme.TEXT),
@@ -267,9 +267,9 @@ class PartRow(QFrame):
         if state.is_current:
             self.check_label.setPixmap(icon("ph.check", theme.ACCENT_TEXT).pixmap(QSize(16, 16)))
         self.check_label.setFixedWidth(18)
-        self.transcribe_button = small_button(lambda: QCoreApplication.translate("Viewers", "Transcribe"),
+        self.transcribe_button = small_button(lambda: translate("Viewers", "Transcribe"),
                                               "ph.music-notes")
-        bind_tooltip(self.transcribe_button, lambda: QCoreApplication.translate(
+        bind_tooltip(self.transcribe_button, lambda: translate(
             "Viewers", "Transcribe this part (it runs in the Jobs panel)"))
         self.transcribe_button.setVisible(not part.has_notes and part.can_transcribe and not state.is_transcribing)
         self.transcribe_button.clicked.connect(lambda: self.transcribe_requested.emit(self.track))
@@ -304,7 +304,7 @@ class PartMenu(QFrame):
         self.rows: dict[str, PartRow] = {}
         self.title = QLabel()
         self.title.setObjectName("SectionTitle")
-        bind_text(self.title, lambda: QCoreApplication.translate("Viewers", "Part"))
+        bind_text(self.title, lambda: translate("Viewers", "Part"))
         self.rows_layout = QVBoxLayout()
         self.rows_layout.setContentsMargins(0, 0, 0, 0)
         self.rows_layout.setSpacing(1)

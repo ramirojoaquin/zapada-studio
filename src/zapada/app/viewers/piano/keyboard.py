@@ -13,7 +13,7 @@ import weakref
 from dataclasses import dataclass, field
 
 import numpy as np
-from PySide6.QtCore import QCoreApplication, QPointF, QRect, QRectF, QSize, Qt, Signal
+from PySide6.QtCore import QPointF, QRect, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import (
     QColor,
     QFont,
@@ -29,7 +29,7 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, new_layer, premultiplied
-from zapada.app.ui.live_text import on_language_change
+from zapada.app.ui.live_text import on_language_change, translate
 from zapada.app.viewers.note_index import BLACK_KEY_SHARE, HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN, NoteIndex, pitch_name
 from zapada.app.viewers.piano.finger_labels import (
     DIGIT_WIDTH,
@@ -59,10 +59,6 @@ from zapada.instruments.keyboard_geometry import (
 FEEDBACK_CORRECT = 3
 FEEDBACK_WRONG = 4
 PULSE_RADIANS_PER_SECOND = 7.0
-def tr(text: str, context: str = "Visualization") -> str:
-    return QCoreApplication.translate(context, text)
-
-
 PEDAL_BADGE_FONT_PIXELS = 12
 PEDAL_BADGE_TEXT = "Ped."
 PEDAL_BADGE_HEIGHT = 17.0  # alto de la etiqueta "Ped." en la franja de arriba, fuera de las teclas
@@ -753,7 +749,7 @@ class KeyboardWidget(KeyboardScene, VisualWidget):
 
     def _apply_alignment_tooltip(self) -> None:
         self.setToolTip(
-            tr("Drag the handles to align the keyboard with the video. Double click a handle to reset.")
+            translate("Visualization", "Drag the handles to align the keyboard with the video. Double click a handle to reset.")
             if self._is_editing else ""
         )
 

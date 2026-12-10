@@ -2,12 +2,12 @@
 pentagrama y los 4 datos (fundamental, bajo, posición y cuántas notas suenan) a la derecha."""
 from __future__ import annotations
 
-from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, Qt
+from PySide6.QtCore import QT_TRANSLATE_NOOP, Qt
 from PySide6.QtGui import QFont, QFontMetricsF
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from zapada.app.ui import theme
-from zapada.app.ui.live_text import bind_call
+from zapada.app.ui.live_text import bind_call, translate
 from zapada.score.harmony import INTERVAL_NAMES, ChordReading
 
 # Tamaño del símbolo (px) según el alto y el ancho del panel; se achica si no entra en el ancho del cartel.
@@ -62,7 +62,7 @@ assert set(INTERVAL_LABELS) == set(INTERVAL_NAMES.values())
 
 
 def translate_chord_text(labels: dict, key) -> str:
-    return QCoreApplication.translate("ChordPanel", labels[key])
+    return translate("ChordPanel", labels[key])
 
 
 def describe_position(reading: ChordReading) -> str:
@@ -84,12 +84,12 @@ def describe_sounding(played: int, held: int) -> str:
     """ "1 tocada · 4 con pedal", "7 tocadas" o "4 con pedal"; sin forma plural de Qt, se elige el texto según la
     cantidad."""
     if played == 1:
-        text = QCoreApplication.translate("ChordPanel", "{count} played", "one").format(count=played)
+        text = translate("ChordPanel", "{count} played", "one").format(count=played)
     else:
-        text = QCoreApplication.translate("ChordPanel", "{count} played", "many").format(count=played)
+        text = translate("ChordPanel", "{count} played", "many").format(count=played)
     if not held:
         return text
-    with_pedal = QCoreApplication.translate("ChordPanel", "{count} with pedal").format(count=held)
+    with_pedal = translate("ChordPanel", "{count} with pedal").format(count=held)
     return with_pedal if played == 0 else f"{text} \u00b7 {with_pedal}"
 
 

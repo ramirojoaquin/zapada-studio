@@ -23,12 +23,13 @@ import itertools
 from dataclasses import dataclass, field
 
 import numpy as np
-from PySide6.QtCore import QCoreApplication, QRectF
+from PySide6.QtCore import QRectF
 from PySide6.QtGui import QColor, QFont, QPainter
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, TextAtlas, new_layer, premultiplied
+from zapada.app.ui.live_text import translate
 from zapada.app.viewers.drums.drum_kit import KIT_HEIGHT, KIT_WIDTH, kit_key, kit_state, paint_kit, velocity_share
 from zapada.app.viewers.roll_lane import FALLING
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
@@ -82,19 +83,19 @@ FALLING_HIT_FILL = 0.7
 
 def lane_label(lane: str) -> str:
     labels = {
-        "crash": lambda: QCoreApplication.translate("DrumViewer", "Crash"),
-        "ride": lambda: QCoreApplication.translate("DrumViewer", "Ride"),
-        "hihat": lambda: QCoreApplication.translate("DrumViewer", "Hi-hat"),
-        "toms": lambda: QCoreApplication.translate("DrumViewer", "Toms"),
-        "snare": lambda: QCoreApplication.translate("DrumViewer", "Snare"),
-        "kick": lambda: QCoreApplication.translate("DrumViewer", "Kick"),
+        "crash": lambda: translate("DrumViewer", "Crash"),
+        "ride": lambda: translate("DrumViewer", "Ride"),
+        "hihat": lambda: translate("DrumViewer", "Hi-hat"),
+        "toms": lambda: translate("DrumViewer", "Toms"),
+        "snare": lambda: translate("DrumViewer", "Snare"),
+        "kick": lambda: translate("DrumViewer", "Kick"),
     }
     return labels[lane]()
 
 
 def and_label() -> str:
     """La corchea entre dos tiempos al contar "1 y 2 y"."""
-    return QCoreApplication.translate("DrumViewer", "&", "the off-beat eighth when counting 1 & 2 &")
+    return translate("DrumViewer", "&", "the off-beat eighth when counting 1 & 2 &")
 
 
 @dataclass(frozen=True)
@@ -461,7 +462,7 @@ class DrumScene(ScrollingScene):
         cuadro, los textos ya puestos quedarían con coordenadas viejas."""
         for lane in DRUM_LANES:
             self._labels.entry(lane_label(lane), theme.TEXT_MUTED, ratio)
-        self._labels.entry(QCoreApplication.translate("DrumViewer", "Drums"), theme.TEXT_MUTED, ratio)
+        self._labels.entry(translate("DrumViewer", "Drums"), theme.TEXT_MUTED, ratio)
         self._labels.entry(and_label(), theme.TEXT_FAINT, ratio)
         for beat in range(1, BEATS_PER_MEASURE + 1):
             for color in (theme.TEXT, theme.TEXT_MUTED):
@@ -495,7 +496,7 @@ class DrumScene(ScrollingScene):
         clef_top, clef_bottom = bottom_line - 6 * step, bottom_line - 2 * step
         for offset in (0.0, 7.0):
             batch.add_rect(self.plot_rect().left() - 26.0 + offset, clef_top, 4.0, clef_bottom - clef_top, theme.TEXT_MUTED)
-        self._labels.add_text(batch, QCoreApplication.translate("DrumViewer", "Drums"),
+        self._labels.add_text(batch, translate("DrumViewer", "Drums"),
                               self.kit_width() + theme.SPACE_3, bottom_line - 4 * step + 4.0, theme.TEXT_MUTED, ratio)
 
     def _add_ruler(self, batch: QuadBatch, plot: QRectF, start: float, end: float, seconds_to_x: float,

@@ -18,12 +18,13 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
-from PySide6.QtCore import QCoreApplication, QRectF, QSize
+from PySide6.QtCore import QRectF, QSize
 from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, TextAtlas, premultiplied
+from zapada.app.ui.live_text import translate
 from zapada.app.viewers.note_index import overlapping_positions, pitch_class_name, pitch_name
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes
 from zapada.app.viewers.score.chord_panel import QUALITY_LABELS
@@ -109,7 +110,6 @@ ORDINALS = {1: "1st", 2: "2nd", 3: "3rd"}
 
 
 # Con el contexto escrito en cada llamada, pyside6-lupdate extrae los textos de la escena.
-translate = QCoreApplication.translate
 
 
 def english_ordinal(number: int) -> str:
@@ -800,7 +800,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene):
         self._big.add_text(batch, self._chord_text(chord.symbol), left, top + 40, theme.TEXT, ratio)
         quality = QUALITY_LABELS.get(chord.quality)
         if quality:
-            self._caption.add_text(batch, QCoreApplication.translate("ChordPanel", quality), left, top + 64,
+            self._caption.add_text(batch, translate("ChordPanel", quality), left, top + 64,
                                    theme.TEXT_MUTED, ratio)
         shape = self._shape_of([int(index) for index in sounding]) or self._event_shape(notes.current_event(now))
         self._paint_chord_box(batch, left + 12, top + 104, 100, 104, shape, True, ratio)

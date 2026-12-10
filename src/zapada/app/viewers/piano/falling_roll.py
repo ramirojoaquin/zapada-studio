@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, TextAtlas, new_layer, premultiplied
-from zapada.app.ui.live_text import bind_tooltip
+from zapada.app.ui.live_text import bind_tooltip, translate
 from zapada.app.viewers.note_index import HAND_UNKNOWN, VisibleNotes, transposed_key_index
 from zapada.app.viewers.piano.finger_labels import (
     DIGIT_WIDTH,
@@ -21,7 +21,7 @@ from zapada.app.viewers.piano.finger_labels import (
     fingers_at,
 )
 from zapada.app.viewers.piano.hand_editing import NoteEditingScene, finish_gesture, select_for_context_menu
-from zapada.app.viewers.piano.keyboard import VisualScene, VisualWidget, tr
+from zapada.app.viewers.piano.keyboard import VisualScene, VisualWidget
 from zapada.app.viewers.piano.note_selection import (
     GESTURE_BOX,
     GESTURE_SCRUB,
@@ -428,7 +428,8 @@ class FallingRollWidget(FallingRollScene, VisualWidget):
         self._drag_start_time = 0.0
         self._gesture = PointerGesture()
         self.setMinimumHeight(120)
-        bind_tooltip(self, lambda: tr(
+        bind_tooltip(self, lambda: translate(
+            "Visualization",
             "Wheel: seek. Ctrl+wheel: change how much of the future is visible. Drag: scrub. "
             "Click: select a note. Shift+click: add or remove. Ctrl+drag: select a box. Right click: change hand."))
 

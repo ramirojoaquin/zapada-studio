@@ -1,8 +1,9 @@
 """Nombres de las 24 tonalidades en el idioma de la interfaz ("E minor" se lee "Mi menor") y su transposición."""
 from __future__ import annotations
 
-from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
+from PySide6.QtCore import QT_TRANSLATE_NOOP
 
+from zapada.app.ui.live_text import translate
 from zapada.score.harmony import ALL_KEYS, Key
 
 # Cada etiqueta de `Key.label()` es su propia clave de traducción; el español usa notas latinas (Sib, Reb, Fa#).
@@ -24,7 +25,7 @@ KEY_LABELS = (
 
 def key_display_name(key: Key) -> str:
     """El nombre de la tonalidad en el idioma vigente."""
-    return QCoreApplication.translate("KeyNames", key.label())
+    return translate("KeyNames", key.label())
 
 
 def transpose_key(key: Key | None, semitones: int) -> Key | None:
