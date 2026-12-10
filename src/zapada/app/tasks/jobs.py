@@ -15,7 +15,7 @@ import itertools
 import logging
 import time
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
@@ -390,11 +390,18 @@ def process_name(job: Job) -> str:
 class PassReading:
     """The machine reading one scheduling pass decides with, or none yet. Reading the machine takes tens of
     milliseconds (nvidia-smi), so it never happens in the UI thread: a pass that needs a reading it does not have
-    starts nothing that depends on it and asks for one, and its arrival runs the pass again."""
+    starts nothing that depends on it and asks for one, and its arrival runs the pass again. The peaks observed on
+    this machine are read from disk once per pass, the first time a cost needs them."""
 
     def __init__(self, machine: resource_budget.Machine | None) -> None:
         self.machine = machine
         self.is_missing = False
+        self._peaks: Mapping[str, observed_costs.ObservedPeak] | None = None
+
+    def observed_peaks(self) -> Mapping[str, observed_costs.ObservedPeak]:
+        if self._peaks is None:
+            self._peaks = observed_costs.read_observed_peaks()
+        return self._peaks
 
     def read(self) -> resource_budget.Machine:
         if self.machine is None:
@@ -604,15 +611,17 @@ class JobQueue(QObject):
         """An AI step (the queue's GPU resource) that will run on the CPU: no GPU, or "CPU only"."""
         return self._resource_of(job) == Resource.GPU and device.resolves_to_cpu(preference, self.has_gpu())
 
-    def _cost_of(self, job: Job) -> tuple[resource_budget.StepCost, bool]:
+    def _cost_of(self, job: Job, reading: PassReading) -> tuple[resource_budget.StepCost, bool]:
         """What the step asks of the machine, and whether it is an AI step (the queue's GPU resource)."""
         is_gpu_resource = self._resource_of(job) == Resource.GPU
         is_on_cpu = self._is_cpu_transcription(job, self.device_preference())
-        return resource_budget.step_cost(job.stage, is_gpu_resource, is_on_cpu, job.mega_pass_size), is_gpu_resource
+        cost = resource_budget.step_cost(job.stage, is_gpu_resource, is_on_cpu, job.mega_pass_size,
+                                         reading.observed_peaks() if is_gpu_resource and not is_on_cpu else None)
+        return cost, is_gpu_resource
 
-    def _running_steps(self, running: list[Job]) -> list[resource_budget.RunningStep]:
+    def _running_steps(self, running: list[Job], reading: PassReading) -> list[resource_budget.RunningStep]:
         now = self.clock()
-        return [resource_budget.RunningStep(*self._cost_of(other), now - (other.started_at or now))
+        return [resource_budget.RunningStep(*self._cost_of(other, reading), now - (other.started_at or now))
                 for other in running]
 
     def _is_gpu_job(self, job: Job) -> bool:
@@ -634,7 +643,7 @@ class JobQueue(QObject):
                        reading: PassReading) -> bool:
         if self._is_held_for_exclusive(job, running):
             return False
-        cost, is_gpu_resource = self._cost_of(job)
+        cost, is_gpu_resource = self._cost_of(job, reading)
         return resource_budget.has_room(cost, is_gpu_resource, steps, reading.read, self.parallel_setting(),
                                         any(other.is_cpu_transcription for other in running))
 
@@ -684,7 +693,7 @@ class JobQueue(QObject):
     def _next_launch(self, running: list[Job], reading: PassReading) -> tuple[Job, LaunchSizes] | None:
         """The first queued job that can start now, with the sizes it starts with; None if there is none or the
         next decision needs the machine reading that has not arrived yet."""
-        steps = self._running_steps(running)
+        steps = self._running_steps(running, reading)
         for job in self._queue_order():
             if job.status != JobStatus.QUEUED or self._is_blocked(job):
                 continue
@@ -709,7 +718,8 @@ class JobQueue(QObject):
                 pass_size = resource_budget.mega_pass_size_for_queue(reading.read(), steps)
             return LaunchSizes({resource_budget.MEGA_PASS_SIZE_ENV: str(pass_size)}, pass_size)
         if job.stage == TRACKS_TRANSCRIPTION_STAGE:
-            base_ram_mb = resource_budget.step_cost(TRACKS_TRANSCRIPTION_STAGE, True, False).ram_mb
+            base_ram_mb = resource_budget.step_cost(TRACKS_TRANSCRIPTION_STAGE, True, False,
+                                                    observed=reading.observed_peaks()).ram_mb
             parts = resource_budget.pick_track_parts(reading.read(), base_ram_mb)
             return LaunchSizes({resource_budget.TRACK_PARTS_ENV: str(parts)})
         return LaunchSizes({})
