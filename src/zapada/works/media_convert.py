@@ -7,7 +7,6 @@ import logging
 import os
 import subprocess
 import threading
-from collections.abc import Callable
 from pathlib import Path
 
 from zapada.errors import CodedError, tail_lines
@@ -47,17 +46,6 @@ def run_command(command: list[str], operation: str) -> subprocess.CompletedProce
         raise FetchError("command-failed", tail_lines(completed.stderr, 5), operation=operation,
                          exit_code=completed.returncode)
     return completed
-
-
-def write_through_temporary(final_path: Path, write: Callable[[Path], None]) -> None:
-    """Escribe contra un temporal y lo renombra recién cuando `write` terminó bien."""
-    final_path.parent.mkdir(parents=True, exist_ok=True)
-    temporary_path = final_path.with_name(f".{final_path.stem}.part{final_path.suffix}")
-    try:
-        write(temporary_path)
-        os.replace(temporary_path, final_path)
-    finally:
-        temporary_path.unlink(missing_ok=True)
 
 
 def parse_ffmpeg_progress_line(line: str) -> float | None:

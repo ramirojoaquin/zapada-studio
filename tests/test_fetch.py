@@ -146,17 +146,10 @@ def test_decode_error_lines_ignores_known_opus_warning():
     assert media_convert.decode_error_lines(stderr) == ["real failure"]
 
 
-def test_write_json_atomically_leaves_no_temporary(tmp_path):
-    target = tmp_path / "obra.json"
-    fetch.write_json_atomically(target, {"a": "ñ"})
-    assert json.loads(target.read_text(encoding="utf-8")) == {"a": "ñ"}
-    assert [entry.name for entry in tmp_path.iterdir()] == ["obra.json"]
-
-
-def test_write_through_temporary_cleans_up_on_failure(tmp_path):
+def test_a_failed_conversion_leaves_no_temporary(tmp_path):
     final = tmp_path / "out.mp4"
-    with pytest.raises(FetchError):
-        media_convert.write_through_temporary(final, lambda destination: media_convert.run_command(["false"], "prueba"))
+    with pytest.raises(FetchError), fetch.atomic_destination(final):
+        media_convert.run_command(["false"], "test")
     assert list(tmp_path.iterdir()) == []
 
 
@@ -273,13 +266,17 @@ def test_url_import_extracts_the_audio_and_announces_it_before_the_video_finishe
 
     def fake_extract(paths, source, duration, force, reporter):
         order.append("audio-wav")
-        reporter.ready(fetch.AUDIO_READY_MILESTONE)
+        reporter.ready(fetch.AUDIO_MILESTONE)
         video_released.set()
 
     monkeypatch.setattr(fetch, "download_stream", fake_download)
     monkeypatch.setattr(fetch, "extract_audio_wav", fake_extract)
-    monkeypatch.setattr(fetch, "run_ffmpeg_checked", lambda *args, **kwargs: None)
-    monkeypatch.setattr(fetch, "write_through_temporary", lambda final, write: order.append("merge"))
+
+    def fake_ffmpeg(command, operation, *args, **kwargs):
+        order.append(operation)
+        Path(command[-1]).write_bytes(b"x")
+
+    monkeypatch.setattr(fetch, "run_ffmpeg_checked", fake_ffmpeg)
     fetch.create_original_from_url("https://youtu.be/x", paths, 2.0, False, reporter)
     assert order == ["audio-downloaded", "audio-wav", "video-downloaded", "merge"]
     assert not (paths.video_dir / ".descarga").exists()
@@ -292,3 +289,30 @@ def test_plans_group_their_steps_and_have_no_verify_step():
     assert {step.group for step in fetch.URL_PLAN} == {"download", "prepare-video"}
     assert [step.id for step in fetch.URL_PLAN if step.group == "download"] == [
         "metadata", "download-video", "download-audio", "audio-wav", "merge"]
+
+
+def test_redoing_fetch_keeps_what_the_user_chose(tmp_path):
+    paths = fetch.WorkPaths(tmp_path)
+    paths.transcription_dir.mkdir(parents=True)
+    chosen = {"title": "My title", "artist": "Edited artist", "created": "2020-01-01T00:00:00+00:00",
+              "mode": {"value": "band"}, "mix": {"version": 1, "tracks": {}}, "lyrics_language": "es"}
+    paths.work_file.write_text(json.dumps({"version": 1, "id": "old", "duration": 10.0, **chosen}), encoding="utf-8")
+    identity = {"id": "new", "title": "Site title", "source_url": "https://example.com/v", "uploader": "Site",
+                "artist": "Site artist"}
+    summary = {"duration": 61.5, "fps": 30.0, "width": 640, "height": 360}
+    fetch.save_work_file(paths, identity, summary, None, fetch.MediaKind.VIDEO, paths.video_dir / "original.mkv",
+                         True, ProgressReporter(io.StringIO()))
+    document = json.loads(paths.work_file.read_text(encoding="utf-8"))
+    assert {key: document[key] for key in chosen} == chosen
+    assert document["duration"] == 61.5 and document["id"] == "new" and document["uploader"] == "Site"
+
+
+def test_redoing_fetch_replaces_an_unreadable_obra_json(tmp_path):
+    paths = fetch.WorkPaths(tmp_path)
+    paths.transcription_dir.mkdir(parents=True)
+    paths.work_file.write_text("[]", encoding="utf-8")
+    identity = {"id": "new", "title": "Site title", "source_url": "", "uploader": ""}
+    summary = {"duration": 1.0, "fps": 0.0, "width": 0, "height": 0}
+    fetch.save_work_file(paths, identity, summary, None, fetch.MediaKind.AUDIO, paths.video_dir / "original.flac",
+                         True, ProgressReporter(io.StringIO()))
+    assert json.loads(paths.work_file.read_text(encoding="utf-8"))["title"] == "Site title"
