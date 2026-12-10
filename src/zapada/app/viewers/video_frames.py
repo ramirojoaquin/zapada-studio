@@ -59,7 +59,7 @@ class WorkNotes:
     """Las notas de la obra que necesitan los visores del video, leídas una vez por proceso y por fuente."""
 
     def __init__(self, plan) -> None:
-        from zapada.app.viewers.piano.keyboard import HandNoteIndex
+        from zapada.app.viewers.note_index import HandNoteIndex
 
         self.plan = plan
         self.paths = WorkPaths(Path(plan.work_root))

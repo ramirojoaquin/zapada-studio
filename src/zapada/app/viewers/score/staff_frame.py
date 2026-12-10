@@ -15,7 +15,7 @@ from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
-from zapada.app.viewers.piano.keyboard import HandNoteIndex
+from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.score.notes_view import NotesView
 from zapada.score.harmony import Key
 

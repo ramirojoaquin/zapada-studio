@@ -44,7 +44,7 @@ from zapada.app.ui.live_text import on_language_change, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.workers import LatestTask
 from zapada.app.viewers.note_choice_options import NoteChoiceController
-from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT, HandNoteIndex
+from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HandNoteIndex
 from zapada.app.viewers.song_viewers import SongViewers
 from zapada.app.viewers.sounding_notes import TRANSCRIBED_SOURCES
 from zapada.app.viewers.viewer_catalog import (

@@ -12,8 +12,7 @@ from PySide6.QtTest import QTest
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS_BY_ID
-from zapada.app.viewers.note_index import build_note_arrays
-from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT, HandNoteIndex
+from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HandNoteIndex, build_note_arrays
 from zapada.app.work import work_loader
 from zapada.app.work.hand_editing import HandEditor
 from zapada.transcription.hand_overrides import HandOverrideSet

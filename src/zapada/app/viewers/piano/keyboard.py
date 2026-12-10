@@ -1,9 +1,9 @@
 """Teclado de 88 teclas dibujado por GPU (gpu.py), y la base común de las visualizaciones.
 
-`VisualPalette` reúne todos los colores (el shell los asigna a los tokens del diseño), `HandNoteIndex` suma la
-mano a `NoteIndex` y `VisualScene` junta reloj, notas y geometría de teclas, que comparten `KeyboardScene`
-y la cascada de notas (falling_roll.py) para que sus columnas coincidan exactamente. Una escena se dibuja en
-su propio widget QRhi (`VisualWidget`) o dentro de otro (`DetachedSurface`, el teclado sobre el video).
+`VisualPalette` reúne todos los colores (el shell los asigna a los tokens del diseño) y `VisualScene` junta reloj,
+notas y geometría de teclas, que comparten `KeyboardScene` y la cascada de notas (falling_roll.py) para que sus
+columnas coincidan exactamente. Una escena se dibuja en su propio widget QRhi (`VisualWidget`) o dentro de otro
+(`DetachedSurface`, el teclado sobre el video).
 """
 from __future__ import annotations
 
@@ -36,10 +36,9 @@ from zapada.app.viewers.note_index import (
     HAND_UNKNOWN,
     HIGHEST_PITCH,
     LOWEST_PITCH,
-    NoteArrays,
     NoteIndex,
-    VisibleNotes,
     is_black_key,
+    pitch_name,
 )
 from zapada.app.viewers.piano.finger_labels import (
     DIGIT_WIDTH,
@@ -60,19 +59,11 @@ from zapada.app.viewers.piano.key_geometry import (
 )
 from zapada.app.viewers.viewer_engine import OffscreenSurface
 from zapada.audio.playback_clock import PlaybackClock
-from zapada.instruments.piano_fingering import suggest_fingering
 
 # Códigos de "mano" que usa el modo de espera para colorear las teclas tocadas por el usuario.
 FEEDBACK_CORRECT = 3
 FEEDBACK_WRONG = 4
 PULSE_RADIANS_PER_SECOND = 7.0
-NOTE_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
-
-
-def pitch_name(pitch: int) -> str:
-    return f"{NOTE_NAMES[pitch % 12]}{pitch // 12 - 1}"
-
-
 def tr(text: str, context: str = "Visualization") -> str:
     return QCoreApplication.translate(context, text)
 
@@ -123,49 +114,6 @@ class VisualPalette:
         if hand == FEEDBACK_WRONG:
             return self.wrong
         return self.neutral
-
-
-class HandVisibleNotes(VisibleNotes):
-    """VisibleNotes con la mano de cada nota (0 desconocida, 1 derecha, 2 izquierda)."""
-
-    hands: np.ndarray
-
-    def __init__(self, base: VisibleNotes, hands: np.ndarray) -> None:
-        super().__init__(base.starts, base.ends, base.pitches, base.velocities)
-        object.__setattr__(self, "hands", hands)
-
-
-class HandNoteIndex(NoteIndex):
-    """NoteIndex que además conserva la mano; los widgets la usan para elegir el color."""
-
-    def _assign(self, arrays: NoteArrays) -> None:
-        super()._assign(arrays)
-        self.hands = arrays.hands
-        self._fingers: np.ndarray | None = None
-
-    def take(self, positions: np.ndarray) -> HandVisibleNotes:
-        return HandVisibleNotes(super().take(positions), self.hands[positions])
-
-    def set_hands(self, positions: np.ndarray, codes: np.ndarray | int) -> None:
-        """Cambia la mano de las notas en esas posiciones, en el mismo arreglo (los dibujos la leen en cada cuadro)."""
-        self.hands[positions] = codes
-        self._fingers = None
-
-    def fingers(self) -> np.ndarray:
-        """Dedo sugerido (1 a 5; 0 sin dedo) de cada nota. Se calcula la primera vez que se pide y otra vez si cambia
-        la mano de alguna nota."""
-        if self._fingers is None:
-            self._fingers = suggest_fingering(self.starts, self.ends, self.pitches, self.hands)
-        return self._fingers
-
-    def hand_counts(self) -> tuple[int, int]:
-        """Notas de la mano izquierda y de la derecha."""
-        return int(np.count_nonzero(self.hands == HAND_LEFT)), int(np.count_nonzero(self.hands == HAND_RIGHT))
-
-
-def visible_hands(visible: VisibleNotes) -> list[int] | None:
-    hands = getattr(visible, "hands", None)
-    return None if hands is None else hands.tolist()
 
 
 def velocity_strength(velocity: int) -> float:
@@ -562,7 +510,7 @@ class KeyboardScene(VisualScene):
         if self._index is None or len(self._index) == 0:
             return lit
         visible = self._index.visible(now - RELEASE_SECONDS, now)
-        hands = visible_hands(visible)
+        hands = None if visible.hands is None else visible.hands.tolist()
         for position, (start, end, pitch, velocity) in enumerate(zip(
             visible.starts.tolist(), visible.ends.tolist(), visible.pitches.tolist(), visible.velocities.tolist(), strict=True
         )):

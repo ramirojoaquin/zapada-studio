@@ -20,7 +20,16 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, clip_rects, new_layer, premultiplied, snap_rects
-from zapada.app.viewers.note_index import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, NoteIndex, VisibleNotes, is_black_key
+from zapada.app.viewers.note_index import (
+    HAND_LEFT,
+    HAND_RIGHT,
+    HIGHEST_PITCH,
+    KEY_COUNT,
+    LOWEST_PITCH,
+    NoteIndex,
+    VisibleNotes,
+    is_black_key,
+)
 from zapada.app.viewers.piano.finger_labels import (
     DIGIT_WIDTH,
     FINGER_COLOR,
@@ -30,7 +39,6 @@ from zapada.app.viewers.piano.finger_labels import (
     finger_font,
     fingers_at,
 )
-from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT
 from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
 from zapada.app.work.hand_editing import (
@@ -426,7 +434,7 @@ class PianoRollScene(RollLaneScene):
         if len(positions) == 0:
             return
         visible = layer.index.take(positions)
-        hands = getattr(visible, "hands", None) if layer.is_hand_colored else None
+        hands = visible.hands if layer.is_hand_colored else None
         rects, colors = build_roll_notes(visible, hands, layer.color, plot, start, seconds_to_x, row_height,
                                          self.transpose_semitones)
         editor = self._editor

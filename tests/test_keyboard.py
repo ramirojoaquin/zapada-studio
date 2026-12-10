@@ -6,19 +6,14 @@ from PySide6.QtGui import QColor, QImage
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 
-from zapada.app.viewers.note_index import NoteIndex
+from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN, HandNoteIndex, NoteIndex, pitch_name
 from zapada.app.viewers.piano.key_geometry import KeyGeometry, ManualAlignment, VideoRect
 from zapada.app.viewers.piano.keyboard import (
-    HAND_LEFT,
-    HAND_RIGHT,
-    HAND_UNKNOWN,
     RELEASE_SECONDS,
-    HandNoteIndex,
     KeyboardWidget,
     OverlayKeyboard,
     VisualPalette,
     mask_channel,
-    pitch_name,
     velocity_strength,
 )
 from zapada.audio.playback_clock import PlaybackClock

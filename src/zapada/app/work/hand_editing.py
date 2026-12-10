@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 from PySide6.QtCore import QObject, QPointF, QRectF, Qt, Signal
 
-from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT, HandNoteIndex
+from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HandNoteIndex
 from zapada.transcription.hand_overrides import HandOverrideSet
 from zapada.transcription.notes_io import save_hand_overrides
 

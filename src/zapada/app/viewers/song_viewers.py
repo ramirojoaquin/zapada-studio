@@ -17,7 +17,7 @@ from zapada.app.tasks.error_messages import error_text, exception_text
 from zapada.app.ui import theme
 from zapada.app.ui.track_visuals import track_color
 from zapada.app.viewers.drums.drum_viewer import DrumHits, build_drum_hits
-from zapada.app.viewers.piano.keyboard import HandNoteIndex
+from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.song_viewer_options import STAFF_PITCH_CONCERT, KaraokeSettingsDialog
 from zapada.app.viewers.viewer_catalog import (
     DRUM_VIEWER,

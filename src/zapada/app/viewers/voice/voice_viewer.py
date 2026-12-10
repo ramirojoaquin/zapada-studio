@@ -35,7 +35,7 @@ from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, TextAtlas, premultiplied
-from zapada.app.viewers.piano.keyboard import pitch_name
+from zapada.app.viewers.note_index import pitch_name
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes, line_shades
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene

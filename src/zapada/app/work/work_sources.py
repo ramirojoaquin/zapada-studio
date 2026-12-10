@@ -14,7 +14,7 @@ from zapada.app.ui import theme
 from zapada.app.ui.data_names import note_source_name
 from zapada.app.ui.live_text import Text, translate
 from zapada.app.ui.track_visuals import source_color
-from zapada.app.viewers.piano.keyboard import HandNoteIndex
+from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.piano.piano_roll import RollLayer
 from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
 from zapada.app.viewers.sounding_notes import TRANSCRIBED_SOURCES

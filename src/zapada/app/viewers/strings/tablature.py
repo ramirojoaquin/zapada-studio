@@ -22,7 +22,7 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, premultiplied
-from zapada.app.viewers.piano.keyboard import NOTE_NAMES
+from zapada.app.viewers.note_index import NOTE_NAMES
 from zapada.app.viewers.piano.piano_roll import window_bounds
 from zapada.app.viewers.roll_lane import RollLane, build_roll_lane_notes
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene

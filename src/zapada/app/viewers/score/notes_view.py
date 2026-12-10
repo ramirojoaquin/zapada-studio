@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton, QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import bind_call
-from zapada.app.viewers.piano.keyboard import HAND_UNKNOWN, HandNoteIndex
+from zapada.app.viewers.note_index import HAND_UNKNOWN, HandNoteIndex
 from zapada.app.viewers.score.chord_controls import ChordControls
 from zapada.app.viewers.score.chord_panel import (
     FACT_VALUE_SIZE,

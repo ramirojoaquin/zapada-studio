@@ -109,8 +109,7 @@ def test_piano_roll_colorea_por_mano_y_si_no_usa_el_color_de_la_capa():
     from PySide6.QtGui import QColor
 
     from zapada.app.ui import theme
-    from zapada.app.viewers.note_index import VisibleNotes
-    from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
+    from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN, VisibleNotes
     from zapada.app.viewers.piano.piano_roll import UNKNOWN_VELOCITY_ALPHA, build_roll_notes
     capa = QColor("#af95df")
     visibles = VisibleNotes(np.array([1.0, 1.0, 1.0, 2.0]), np.array([2.0, 2.0, 2.0, 2.5]), np.array([60, 62, 64, 65]),

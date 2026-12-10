@@ -13,7 +13,8 @@ import numpy as np
 from PySide6.QtCore import QObject, QTimer, Signal
 
 from zapada.app.player.controller import PlayerController
-from zapada.app.viewers.piano.keyboard import FEEDBACK_CORRECT, FEEDBACK_WRONG, HandNoteIndex
+from zapada.app.viewers.note_index import HandNoteIndex
+from zapada.app.viewers.piano.keyboard import FEEDBACK_CORRECT, FEEDBACK_WRONG
 from zapada.app.work.key_lights import DEFAULT_GUIDE_CHANNEL, KeyLightScheduler, guide_wire_channel
 from zapada.app.work.wait_mode import (
     DEFAULT_TOLERANCE_SECONDS,

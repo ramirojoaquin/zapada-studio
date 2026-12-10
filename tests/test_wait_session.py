@@ -12,13 +12,8 @@ from PySide6.QtCore import QObject, Signal
 from test_midi_io import FakeBackend
 
 from zapada.app.ui import theme
-from zapada.app.viewers.piano.keyboard import (
-    FEEDBACK_CORRECT,
-    FEEDBACK_WRONG,
-    HAND_RIGHT,
-    HandNoteIndex,
-    KeyboardWidget,
-)
+from zapada.app.viewers.note_index import HAND_RIGHT, HandNoteIndex
+from zapada.app.viewers.piano.keyboard import FEEDBACK_CORRECT, FEEDBACK_WRONG, KeyboardWidget
 from zapada.app.work.panels import PracticePanel
 from zapada.app.work.wait_mode import HandChoice
 from zapada.app.work.wait_panel import WaitPanel

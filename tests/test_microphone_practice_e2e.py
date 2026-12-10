@@ -13,7 +13,7 @@ from test_wait_session import KEYBOARD_PORT, NOTES, FakeBackend, FakeController
 
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobQueue
-from zapada.app.viewers.piano.keyboard import HAND_RIGHT, HandNoteIndex
+from zapada.app.viewers.note_index import HAND_RIGHT, HandNoteIndex
 from zapada.app.viewers.viewer_catalog import find_instrument
 from zapada.app.viewers.voice.voice_viewer import build_voice_notes
 from zapada.app.work.wait_mode import HandChoice

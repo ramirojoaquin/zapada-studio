@@ -1,9 +1,11 @@
-"""Índice de notas ordenado por inicio para dibujar solo la ventana visible."""
+"""Índice de notas ordenado por inicio para dibujar solo la ventana visible, con la mano de cada nota."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 
 import numpy as np
+
+from zapada.instruments.piano_fingering import suggest_fingering
 
 LOWEST_PITCH = 21
 HIGHEST_PITCH = 108
@@ -13,6 +15,11 @@ HAND_UNKNOWN = 0
 HAND_RIGHT = 1
 HAND_LEFT = 2
 HAND_CODES = {"R": HAND_RIGHT, "L": HAND_LEFT}
+NOTE_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+
+
+def pitch_name(pitch: int) -> str:
+    return f"{NOTE_NAMES[pitch % 12]}{pitch // 12 - 1}"
 
 
 def transposed_key_index(pitches: np.ndarray, semitones: int) -> tuple[np.ndarray, np.ndarray]:
@@ -33,6 +40,8 @@ class VisibleNotes:
     ends: np.ndarray
     pitches: np.ndarray
     velocities: np.ndarray
+    # La mano de cada nota (HAND_*); None si el índice no la conserva (NoteIndex).
+    hands: np.ndarray | None = None
 
     def __len__(self) -> int:
         return len(self.starts)
@@ -105,3 +114,32 @@ class NoteIndex:
         found = self.visible(at_seconds, at_seconds)
         mask = (found.starts <= at_seconds) & (found.ends > at_seconds)
         return {int(pitch) for pitch in found.pitches[mask]}
+
+
+class HandNoteIndex(NoteIndex):
+    """NoteIndex que además conserva la mano; los widgets la usan para elegir el color."""
+
+    def _assign(self, arrays: NoteArrays) -> None:
+        super()._assign(arrays)
+        self.hands = arrays.hands
+        self._fingers: np.ndarray | None = None
+
+    def take(self, positions: np.ndarray) -> VisibleNotes:
+        return VisibleNotes(self.starts[positions], self.ends[positions], self.pitches[positions],
+                            self.velocities[positions], self.hands[positions])
+
+    def set_hands(self, positions: np.ndarray, codes: np.ndarray | int) -> None:
+        """Cambia la mano de las notas en esas posiciones, en el mismo arreglo (los dibujos la leen en cada cuadro)."""
+        self.hands[positions] = codes
+        self._fingers = None
+
+    def fingers(self) -> np.ndarray:
+        """Dedo sugerido (1 a 5; 0 sin dedo) de cada nota. Se calcula la primera vez que se pide y otra vez si cambia
+        la mano de alguna nota."""
+        if self._fingers is None:
+            self._fingers = suggest_fingering(self.starts, self.ends, self.pitches, self.hands)
+        return self._fingers
+
+    def hand_counts(self) -> tuple[int, int]:
+        """Notas de la mano izquierda y de la derecha."""
+        return int(np.count_nonzero(self.hands == HAND_LEFT)), int(np.count_nonzero(self.hands == HAND_RIGHT))

@@ -15,8 +15,7 @@ from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.jobs import JobStatus
 from zapada.app.tasks.pipeline_view import ask_score_file
 from zapada.app.ui.live_text import translate
-from zapada.app.viewers.note_index import build_note_arrays
-from zapada.app.viewers.piano.keyboard import HandNoteIndex
+from zapada.app.viewers.note_index import HandNoteIndex, build_note_arrays
 from zapada.app.work.score_actions import ScoreFormat
 from zapada.app.work.work_loader import assign_hands
 from zapada.audio.takes import take_videos

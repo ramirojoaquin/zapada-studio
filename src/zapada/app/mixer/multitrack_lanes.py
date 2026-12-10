@@ -15,8 +15,7 @@ from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, premultiplied
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.drums.drum_viewer import DRUM_LANES, DrumHits, lane_label
-from zapada.app.viewers.note_index import NoteIndex
-from zapada.app.viewers.piano.keyboard import HAND_LEFT
+from zapada.app.viewers.note_index import HAND_LEFT, NoteIndex
 from zapada.app.viewers.voice.voice_viewer import PitchCurve
 from zapada.audio.track_peaks import TrackPeaks
 from zapada.works.multitrack import DRAWING_DRUMS, DRAWING_GUITAR, DRAWING_KEYS, DRAWING_VOICE, ChordSpan, Strums
@@ -324,7 +323,7 @@ class LanePaintingMixin:
     def _add_hand_notes(self, batch: QuadBatch, lane: LaneContent, roll: QRectF, now: float, opacity: float) -> None:
         _positions, visible = self._visible_notes(lane)
         sounding = (visible.starts <= now) & (visible.ends > now)
-        hands = getattr(visible, "hands", None)
+        hands = visible.hands
         is_left = np.zeros(len(visible.starts), dtype=bool) if hands is None else hands == HAND_LEFT
         colors = self._pick_colors([(sounding & is_left, LEFT_HAND_SOUNDING), (sounding, RIGHT_HAND_SOUNDING),
                                     (is_left, theme.LEFT_HAND)], theme.RIGHT_HAND, len(visible.starts), opacity)

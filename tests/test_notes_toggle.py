@@ -13,8 +13,8 @@ from PySide6.QtWidgets import QApplication
 
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID
+from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.piano.falling_roll import FallingRollWidget
-from zapada.app.viewers.piano.keyboard import HandNoteIndex
 from zapada.app.viewers.piano.piano_roll import PianoRollWidget, RollLayer
 from zapada.app.work import work_loader
 from zapada.app.work.stage_bars import RollToolbar

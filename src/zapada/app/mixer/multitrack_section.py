@@ -23,7 +23,7 @@ from zapada.app.tasks.pipeline_runner import CHORDS_STAGE, STRUCTURE_STAGE
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.workers import KeyedTasks, LatestTask
 from zapada.app.viewers.drums.drum_viewer import DrumHits
-from zapada.app.viewers.piano.keyboard import HandNoteIndex
+from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.song_viewers import build_part_drum_hits
 from zapada.app.viewers.viewer_menus import instrument_name, part_color, part_icon, part_name
 from zapada.app.viewers.voice.lyrics_timeline import read_lyric_lines
