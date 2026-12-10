@@ -1,4 +1,4 @@
-"""Lectura de las fuentes de notas en procesos aparte: datos correctos y errores informados, nunca tragados."""
+"""Reading the note sources in separate processes: correct data and errors reported, never swallowed."""
 from __future__ import annotations
 
 import json
@@ -31,13 +31,13 @@ NOTES = [
 ]
 
 
-def test_los_procesos_dejan_margen_en_la_maquina():
+def test_the_processes_leave_room_on_the_machine():
     assert background_process_count(24) == 2
     assert background_process_count(8) == 1
     assert background_process_count(None) == 1
 
 
-def test_los_arreglos_dan_el_mismo_indice_que_las_notas():
+def test_the_arrays_give_the_same_index_as_the_notes():
     notes = [dict(note, hand=hand) for note, hand in zip(NOTES, ("L", "R"), strict=True)]
     direct = HandNoteIndex(notes)
     rebuilt = HandNoteIndex.from_arrays(build_note_arrays(notes))
@@ -47,7 +47,7 @@ def test_los_arreglos_dan_el_mismo_indice_que_las_notas():
     assert len(NoteIndex.from_arrays(build_note_arrays(NOTES))) == 2
 
 
-def test_carga_fuentes_buenas_y_avisa_las_rotas(tmp_path):
+def test_loads_good_sources_and_reports_the_broken_ones(tmp_path):
     good = tmp_path / "midi" / "audio.notes.json"
     broken = tmp_path / "midi" / "omr.notes.json"
     tempo = tmp_path / "score" / "audio.tempo.json"
@@ -67,7 +67,7 @@ def test_carga_fuentes_buenas_y_avisa_las_rotas(tmp_path):
     assert loaded.failures[0].modified_ns == broken.stat().st_mtime_ns
 
 
-def test_una_fuente_que_desaparece_es_una_falla(tmp_path):
+def test_a_source_that_disappears_is_a_failure(tmp_path):
     missing = tmp_path / "midi" / "omr.notes.json"
     loaded = load_work_sources([("omr", missing, tmp_path / "omr.tempo.json")])
     assert loaded.sources == []

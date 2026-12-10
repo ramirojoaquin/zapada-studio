@@ -7,12 +7,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 from gpu_raster import render_scene
-from PySide6.QtCore import QPoint, QPointF, QRectF, QSettings, Qt
+from PySide6.QtCore import QPoint, QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtTest import QTest
 
 from zapada.app.i18n import install_language
-from zapada.app.settings import AppSettings
 from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.piano.falling_roll import FallingRollWidget, build_note_quads
 from zapada.app.viewers.piano.keyboard import KeyboardWidget
@@ -203,17 +202,8 @@ def make_work(root: Path) -> Path:
 
 
 @pytest.fixture
-def view(qtbot, tmp_path):
-    from zapada.app.tasks.jobs import JobQueue
-    from zapada.app.work.work_view import WorkView
-
-    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
-    widget = WorkView(JobQueue(), settings)
-    qtbot.addWidget(widget)
-    widget.resize(1400, 900)
-    widget.show()
-    yield widget
-    widget.shutdown()
+def view(work_view_factory):
+    return work_view_factory(size=(1400, 900), is_shown=True)
 
 
 def open_work(qtbot, view, root: Path) -> None:

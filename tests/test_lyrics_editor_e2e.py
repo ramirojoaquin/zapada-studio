@@ -1,8 +1,8 @@
-"""Editor de la letra con clics reales (COMP-17): elegir un verso, corregir su texto, arrastrar el verso, un borde y una
-palabra en la tira de tiempo, unir y partir versos, pedir alinear uno de nuevo, deshacer (botón y Ctrl+Z), la paleta
-y que lo corregido siga ahí al reabrir la obra.
+"""Lyrics editor with real clicks (COMP-17): choose a line, correct its text, drag the line, an edge and a word on the
+time strip, join and split lines, ask to align one again, undo (button and Ctrl+Z), the palette and that the
+corrections stay when the work opens again.
 
-Nada corre el motor: `runner.run_stage` queda anotado. El reproductor de la mezcla es un doble."""
+Nothing runs the engine: `runner.run_stage` is recorded. The player of the mix is a double."""
 from __future__ import annotations
 
 import functools
@@ -70,7 +70,7 @@ class Enqueued:
 
 
 def make_work(root: Path) -> WorkPaths:
-    """Obra de banda con una letra de Whisper de 3 versos de 5 palabras, separados por pausas largas."""
+    """Band work with Whisper lyrics of 3 lines of 5 words, separated by long pauses."""
     paths = make_mix_work(root, seconds=SECONDS, tones={"lead_vocals": 220.0, "bass": 110.0})
     write_tone(paths.audio_file, 220.0, SECONDS)
     document = json.loads(paths.work_file.read_text(encoding="utf-8"))
@@ -109,7 +109,7 @@ def open_editor(qtbot, window, paths: WorkPaths, monkeypatch):
 
 
 def drag(widget: QWidget, start: QPointF, delta_x: float) -> None:
-    """Agarra en `start`, se mueve `delta_x` píxeles con el botón apretado y suelta."""
+    """Grabs at `start`, moves `delta_x` pixels with the button pressed and releases."""
     origin = start.toPoint()
     QTest.mousePress(widget, LEFT, NO_MODIFIER, origin)
     for step in range(1, 5):
@@ -137,7 +137,7 @@ def type_text(editor, text: str) -> None:
     QTest.keyClick(editor.text_edit, Qt.Key.Key_Return)
 
 
-def test_el_editor_muestra_los_versos_y_se_abre_con_el_primero(qtbot, window, tmp_path, monkeypatch):
+def test_the_editor_shows_the_lines_and_opens_with_the_first(qtbot, window, tmp_path, monkeypatch):
     paths = make_work(tmp_path / "obra")
     _view, editor, _enqueued = open_editor(qtbot, window, paths, monkeypatch)
     assert editor.verse_list.count() == 3 and editor.verse_list.currentRow() == 0
@@ -147,7 +147,7 @@ def test_el_editor_muestra_los_versos_y_se_abre_con_el_primero(qtbot, window, tm
     assert editor.text_edit.text().startswith("Todo") and not editor.merge_button.isEnabled()
 
 
-def test_corregir_el_texto_lo_guarda_marca_la_letra_corregida_y_se_deshace(qtbot, window, tmp_path, monkeypatch):
+def test_correcting_the_text_saves_it_marks_the_lyrics_corrected_and_undoes(qtbot, window, tmp_path, monkeypatch):
     paths = make_work(tmp_path / "obra")
     view, editor, _enqueued = open_editor(qtbot, window, paths, monkeypatch)
     select_row(editor, 1)
@@ -160,27 +160,27 @@ def test_corregir_el_texto_lo_guarda_marca_la_letra_corregida_y_se_deshace(qtbot
     assert stored_texts(paths)[1] == before and not editor.undo_button.isEnabled()
 
 
-def test_arrastrar_el_verso_un_borde_y_una_palabra_mueve_los_tiempos(qtbot, window, tmp_path, monkeypatch):
+def test_dragging_the_line_an_edge_and_a_word_moves_the_times(qtbot, window, tmp_path, monkeypatch):
     paths = make_work(tmp_path / "obra")
     _view, editor, _enqueued = open_editor(qtbot, window, paths, monkeypatch)
     select_row(editor, 1)
     timeline = editor.timeline
     start, end = editor.session.verse_span(1)
 
-    # El verso entero: se agarra por su fila y se corre a la derecha.
+    # The whole line: grabbed by its row and moved right.
     rect = timeline.verse_rect()
     drag(timeline, QPointF(rect.center().x(), rect.center().y()), 60)
     moved_start, moved_end = editor.session.verse_span(1)
     assert moved_start > start + 0.3 and moved_end - moved_start == pytest.approx(end - start, abs=0.01)
     assert stored_verses(paths)[1]["start"] == pytest.approx(moved_start)
 
-    # El borde derecho: se agarra por su extremo y se achica el verso.
+    # The right edge: grabbed by its end and the line shrinks.
     rect = timeline.verse_rect()
     drag(timeline, QPointF(rect.right() - 1, rect.center().y()), -40)
     resized_start, resized_end = editor.session.verse_span(1)
     assert resized_start == pytest.approx(moved_start, abs=0.01) and resized_end < moved_end - 0.2
 
-    # Una palabra: se agarra en su fila.
+    # A word: grabbed on its row.
     word_before = editor.session.verses[1]["words"][2]["start"]
     rect = timeline.word_rect(2)
     drag(timeline, QPointF(rect.center().x(), rect.center().y()), 25)
@@ -189,7 +189,7 @@ def test_arrastrar_el_verso_un_borde_y_una_palabra_mueve_los_tiempos(qtbot, wind
         editor.session.verses[1]["words"][2]["start"])
 
 
-def test_deshacer_con_boton_y_con_ctrl_z_vuelve_cada_arrastre(qtbot, window, tmp_path, monkeypatch):
+def test_undo_with_the_button_and_ctrl_z_reverts_each_drag(qtbot, window, tmp_path, monkeypatch):
     paths = make_work(tmp_path / "obra")
     _view, editor, _enqueued = open_editor(qtbot, window, paths, monkeypatch)
     timeline = editor.timeline
@@ -209,7 +209,7 @@ def test_deshacer_con_boton_y_con_ctrl_z_vuelve_cada_arrastre(qtbot, window, tmp
     assert stored_verses(paths)[0]["start"] == pytest.approx(original[0])
 
 
-def test_unir_y_partir_versos(qtbot, window, tmp_path, monkeypatch):
+def test_joining_and_splitting_lines(qtbot, window, tmp_path, monkeypatch):
     paths = make_work(tmp_path / "obra")
     _view, editor, _enqueued = open_editor(qtbot, window, paths, monkeypatch)
     click(editor.merge_button)
@@ -225,7 +225,7 @@ def test_unir_y_partir_versos(qtbot, window, tmp_path, monkeypatch):
     assert stored_texts(paths) == VERSE_TEXTS
 
 
-def test_alinear_de_nuevo_un_verso_encola_el_motor_con_su_indice(qtbot, window, tmp_path, monkeypatch):
+def test_realigning_a_line_queues_the_engine_with_its_index(qtbot, window, tmp_path, monkeypatch):
     paths = make_work(tmp_path / "obra")
     _view, editor, enqueued = open_editor(qtbot, window, paths, monkeypatch)
     select_row(editor, 2)
@@ -233,7 +233,7 @@ def test_alinear_de_nuevo_un_verso_encola_el_motor_con_su_indice(qtbot, window, 
     assert enqueued.calls == [("lyrics", ("--realign-verse", "2"))]
 
 
-def test_cambiar_el_texto_deja_el_verso_marcado_para_alinear(qtbot, window, tmp_path, monkeypatch):
+def test_changing_the_text_marks_the_line_to_align(qtbot, window, tmp_path, monkeypatch):
     paths = make_work(tmp_path / "obra")
     _view, editor, _enqueued = open_editor(qtbot, window, paths, monkeypatch)
     type_text(editor, "Una frase totalmente distinta de siempre")
@@ -242,7 +242,7 @@ def test_cambiar_el_texto_deja_el_verso_marcado_para_alinear(qtbot, window, tmp_
     assert "realign" in editor.status.text()
 
 
-def test_lo_corregido_sigue_al_cerrar_el_editor_y_reabrir_la_obra(qtbot, window, tmp_path, monkeypatch):
+def test_corrections_stay_after_closing_the_editor_and_reopening_the_work(qtbot, window, tmp_path, monkeypatch):
     paths = make_work(tmp_path / "obra")
     view, editor, _enqueued = open_editor(qtbot, window, paths, monkeypatch)
     select_row(editor, 2)
@@ -262,7 +262,7 @@ def test_lo_corregido_sigue_al_cerrar_el_editor_y_reabrir_la_obra(qtbot, window,
     assert [verse_text(verse) for verse in reopened.lyrics_editor.session.verses][:2] == VERSE_TEXTS[:2]
 
 
-def test_la_paleta_ofrece_deshacer_y_alinear_con_el_editor_abierto(qtbot, window, tmp_path, monkeypatch):
+def test_the_palette_offers_undo_and_align_with_the_editor_open(qtbot, window, tmp_path, monkeypatch):
     paths = make_work(tmp_path / "obra")
     view, editor, enqueued = open_editor(qtbot, window, paths, monkeypatch)
     commands = {command.command_id: command for command in view.lyrics_palette_commands()}

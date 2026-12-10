@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from PySide6.QtCore import QPoint, QPointF, QSettings, Qt
 from PySide6.QtTest import QTest
+from work_view_support import wait_for_notes
 
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
@@ -51,17 +52,8 @@ def make_work(root: Path) -> Path:
 
 
 @pytest.fixture
-def view(qtbot, tmp_path):
-    from zapada.app.tasks.jobs import JobQueue
-    from zapada.app.work.work_view import WorkView
-
-    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
-    widget = WorkView(JobQueue(), settings)
-    qtbot.addWidget(widget)
-    widget.resize(1400, 900)
-    widget.show()
-    yield widget
-    widget.shutdown()
+def view(work_view_factory):
+    return work_view_factory(size=(1400, 900), is_shown=True)
 
 
 def choose_audio(qtbot, view) -> None:
@@ -72,7 +64,7 @@ def choose_audio(qtbot, view) -> None:
 
 def open_work(qtbot, view, root: Path) -> None:
     view.open_work(root)
-    qtbot.waitUntil(lambda: not view.sources_task.is_running and bool(view.roll.layers), timeout=15000)
+    wait_for_notes(qtbot, view)
     choose_audio(qtbot, view)
     view.controller.clock.jump(2.0)
 
@@ -192,7 +184,7 @@ def test_atajos_barra_estadisticas_y_persistencia(qtbot, view, tmp_path):
     saved = root / "Transcripcion" / "midi" / "audio.hands.json"
     assert [(entry.pitch, entry.hand) for entry in read_hand_overrides(saved).entries()] == [(60, "R")]
     view.open_work(root)
-    qtbot.waitUntil(lambda: not view.sources_task.is_running and bool(view.roll.layers), timeout=15000)
+    wait_for_notes(qtbot, view)
     choose_audio(qtbot, view)
     assert hands(view) == [HAND_LEFT, HAND_RIGHT, HAND_RIGHT]
 

@@ -1,4 +1,4 @@
-"""Adaptador del historial de práctica: mide el tiempo que suena la obra y lo guarda por tramos en practice.json."""
+"""Adapter of the practice history: measures the time the work plays and saves it in spans in practice.json."""
 from datetime import date, timedelta
 
 from PySide6.QtCore import QObject, Signal
@@ -47,37 +47,37 @@ class FakeWaitSession(QObject):
         return Stats()
 
 
-def test_la_tolerancia_de_un_loop_hace_ida_y_vuelta_en_markers_json():
-    datos = MarkersData(loops=[SavedLoop("l-1", 1.0, 2.0, "a", tolerance_ms=45), SavedLoop("l-2", 3.0, 4.0, "b")])
-    documento = build_markers_document(datos)
-    assert documento["loops"][0]["tolerance_ms"] == 45
-    assert "tolerance_ms" not in documento["loops"][1]
-    leido = parse_markers_document(documento)
-    assert [loop.tolerance_ms for loop in leido.loops] == [45, None]
+def test_the_tolerance_of_a_loop_round_trips_in_markers_json():
+    journal_data = MarkersData(loops=[SavedLoop("l-1", 1.0, 2.0, "a", tolerance_ms=45), SavedLoop("l-2", 3.0, 4.0, "b")])
+    document = build_markers_document(journal_data)
+    assert document["loops"][0]["tolerance_ms"] == 45
+    assert "tolerance_ms" not in document["loops"][1]
+    read_back = parse_markers_document(document)
+    assert [loop.tolerance_ms for loop in read_back.loops] == [45, None]
 
 
-def test_el_historial_suma_solo_el_tiempo_que_suena_y_lo_guarda(tmp_path):
+def test_the_history_adds_only_the_playing_time_and_saves_it(tmp_path):
     controller = FakeController()
-    reloj = FakeClock()
-    diario = PracticeJournal(controller, FakeWaitSession(), today=lambda: HOY, clock=reloj)
-    ruta = tmp_path / "Transcripcion" / "practice.json"
-    diario.open(ruta)
+    work_clock = FakeClock()
+    journal = PracticeJournal(controller, FakeWaitSession(), today=lambda: HOY, clock=work_clock)
+    path = tmp_path / "Transcripcion" / "practice.json"
+    journal.open(path)
     controller.clock.is_playing = True
-    diario.tick()
-    reloj.now = 10.0
-    diario.tick()
+    journal.tick()
+    work_clock.now = 10.0
+    journal.tick()
     controller.clock.is_playing = False
-    reloj.now = 25.0
-    diario.tick()
-    assert diario.total_seconds() == 10.0
-    diario.close()
-    assert read_practice_file(ruta).entries == [PracticeEntry(HOY, 10.0, controller.speed_percent, None, 0, 0, 0, 0)]
+    work_clock.now = 25.0
+    journal.tick()
+    assert journal.total_seconds() == 10.0
+    journal.close()
+    assert read_practice_file(path).entries == [PracticeEntry(HOY, 10.0, controller.speed_percent, None, 0, 0, 0, 0)]
 
 
-def test_la_racha_y_la_semana_salen_del_historial_guardado(tmp_path):
+def test_the_streak_and_the_week_come_from_the_saved_history(tmp_path):
     controller = FakeController()
-    diario = PracticeJournal(controller, FakeWaitSession(), today=lambda: HOY, clock=FakeClock())
-    diario.data.entries = [PracticeEntry(HOY - timedelta(days=dias), 60.0, 100, None) for dias in (0, 1, 2, 9)]
-    assert diario.day_streak() == 3 and diario.week_seconds() == 180.0 and diario.total_seconds() == 240.0
-    diario.clear_history()
-    assert diario.total_seconds() == 0.0
+    journal = PracticeJournal(controller, FakeWaitSession(), today=lambda: HOY, clock=FakeClock())
+    journal.data.entries = [PracticeEntry(HOY - timedelta(days=dias), 60.0, 100, None) for dias in (0, 1, 2, 9)]
+    assert journal.day_streak() == 3 and journal.week_seconds() == 180.0 and journal.total_seconds() == 240.0
+    journal.clear_history()
+    assert journal.total_seconds() == 0.0

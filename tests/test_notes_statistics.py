@@ -1,5 +1,5 @@
-"""Barra de estadísticas del panel de notas: cuentas, reparto por mano, rango, duración, estados, guardado de su
-visibilidad y las hojas de estilo de los spin boxes."""
+"""Statistics bar of the notes panel: counts, split by hand, range, duration, states, saving its visibility and the
+style sheets of the spin boxes."""
 from __future__ import annotations
 
 import json
@@ -8,11 +8,10 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from PySide6.QtCore import QSettings
 from PySide6.QtGui import QColor
+from work_view_support import wait_for_notes
 
 from zapada.app.i18n import install_language
-from zapada.app.settings import AppSettings
 from zapada.app.ui import theme
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
 from zapada.app.work import work_loader
@@ -55,20 +54,12 @@ def make_work(root: Path) -> Path:
 
 
 @pytest.fixture
-def view(qtbot, tmp_path):
-    from zapada.app.tasks.jobs import JobQueue
-    from zapada.app.work.work_view import WorkView
-
-    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
-    widget = WorkView(JobQueue(), settings)
-    qtbot.addWidget(widget)
-    widget.resize(1400, 800)
-    yield widget
-    widget.shutdown()
+def view(work_view_factory):
+    return work_view_factory(size=(1400, 800))
 
 
 def choose(combo, name: str) -> None:
-    """Elige una fuente como lo hace el usuario (la señal activated)."""
+    """Chooses a source as the user does (the activated signal)."""
     combo.setCurrentIndex(combo.findData(name))
     combo.activated.emit(combo.currentIndex())
 
@@ -76,7 +67,7 @@ def choose(combo, name: str) -> None:
 def open_audio(qtbot, view, tmp_path) -> Path:
     root = make_work(tmp_path / "obra")
     view.open_work(root)
-    qtbot.waitUntil(lambda: not view.sources_task.is_running and bool(view.roll.layers), timeout=15000)
+    wait_for_notes(qtbot, view)
     choose(view.source_combo, "audio")
     qtbot.waitUntil(lambda: texts(view.statistics_bar)["source"] == "Audio" and not view.statistics_bar.shows_message(),
                     timeout=15000)
@@ -89,12 +80,12 @@ def texts(bar: NotesStatisticsBar) -> dict[str, str]:
             "range": bar.primary.range.label.text(), "duration": bar.primary.duration.label.text()}
 
 
-def test_los_nombres_de_nota_y_la_duracion():
+def test_note_names_and_duration():
     assert pitch_name(21) == "A0" and pitch_name(60) == "C4" and pitch_name(108) == "C8" and pitch_name(70) == "A#4"
     assert format_duration(192.4) == "3:12" and format_duration(5) == "0:05"
 
 
-def test_compute_statistics_cuenta_por_mano_rango_y_duracion():
+def test_compute_statistics_counts_by_hand_range_and_duration():
     arrays = (np.array([1.0, 2.0, 3.0]), np.array([2.0, 5.0, 4.0]), np.array([40, 90, 60]),
               np.array([HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN]))
     statistics = compute_statistics("audio", QColor("red"), *arrays)
@@ -104,7 +95,7 @@ def test_compute_statistics_cuenta_por_mano_rango_y_duracion():
     assert empty.total == 0 and empty.lowest_pitch is None and empty.duration == 0.0
 
 
-def test_la_barra_muestra_cuentas_manos_rango_y_duracion(qtbot, view, tmp_path):
+def test_the_bar_shows_counts_hands_range_and_duration(qtbot, view, tmp_path):
     open_audio(qtbot, view, tmp_path)
     bar = view.statistics_bar
     assert not bar.shows_message()
@@ -113,7 +104,7 @@ def test_la_barra_muestra_cuentas_manos_rango_y_duracion(qtbot, view, tmp_path):
     assert not bar.primary.unassigned.isVisibleTo(bar)
 
 
-def test_una_sola_nota_usa_el_singular(qtbot):
+def test_a_single_note_uses_the_singular(qtbot):
     bar = NotesStatisticsBar()
     qtbot.addWidget(bar)
     bar.set_statistics([compute_statistics("audio", QColor("red"), np.array([0.0]), np.array([1.0]),
@@ -121,7 +112,7 @@ def test_una_sola_nota_usa_el_singular(qtbot):
     assert bar.primary.total.label.text() == "1 note"
 
 
-def test_la_barra_se_actualiza_al_cambiar_de_fuente_y_al_comparar(qtbot, view, tmp_path):
+def test_the_bar_updates_when_the_source_changes_and_when_comparing(qtbot, view, tmp_path):
     open_audio(qtbot, view, tmp_path)
     choose(view.source_combo, "omr")
     qtbot.waitUntil(lambda: texts(view.statistics_bar)["source"] == "Score (OMR)", timeout=15000)
@@ -137,7 +128,7 @@ def test_la_barra_se_actualiza_al_cambiar_de_fuente_y_al_comparar(qtbot, view, t
     qtbot.waitUntil(lambda: not bar.secondary.isVisibleTo(bar), timeout=15000)
 
 
-def test_refresh_statistics_recalcula_con_las_manos_actuales(qtbot, view, tmp_path):
+def test_refresh_statistics_recomputes_with_the_current_hands(qtbot, view, tmp_path):
     open_audio(qtbot, view, tmp_path)
     view._note_cache["audio"].index.hands[:] = HAND_RIGHT
     view.refresh_statistics()
@@ -145,7 +136,7 @@ def test_refresh_statistics_recalcula_con_las_manos_actuales(qtbot, view, tmp_pa
     assert texts(view.statistics_bar)["right"] == "Right 6"
 
 
-def test_los_errores_y_estados_se_muestran_en_la_barra(qtbot, view, tmp_path):
+def test_errors_and_states_show_in_the_bar(qtbot, view, tmp_path):
     open_audio(qtbot, view, tmp_path)
     view._on_sources_failed("boom")
     bar = view.statistics_bar
@@ -158,13 +149,13 @@ def test_los_errores_y_estados_se_muestran_en_la_barra(qtbot, view, tmp_path):
     assert not bar.shows_message()
 
 
-def test_el_estado_de_carga_va_en_la_barra(qtbot, view, tmp_path):
+def test_the_loading_state_goes_in_the_bar(qtbot, view, tmp_path):
     view.open_work(make_work(tmp_path / "obra"))
     assert view.statistics_bar.shows_message()
     assert view.statistics_bar.message_label.text() == "Loading notes..."
 
 
-def test_la_visibilidad_de_la_barra_se_guarda_por_obra(qtbot, view, tmp_path):
+def test_the_visibility_of_the_bar_is_saved_per_work(qtbot, view, tmp_path):
     root = open_audio(qtbot, view, tmp_path)
     toolbar = view.stage.roll_toolbar
     assert view.statistics_bar.isVisibleTo(view.stage.roll_part)
@@ -173,19 +164,19 @@ def test_la_visibilidad_de_la_barra_se_guarda_por_obra(qtbot, view, tmp_path):
     assert read_view_file(root / "Transcripcion" / "view.json").is_statistics_visible is False
     view.close_work()
     view.open_work(root)
-    qtbot.waitUntil(lambda: not view.sources_task.is_running and bool(view.roll.layers), timeout=15000)
+    wait_for_notes(qtbot, view)
     assert toolbar.statistics_action.isChecked() is False
     assert not view.statistics_bar.isVisibleTo(view.stage.roll_part)
 
 
-def test_view_json_lee_y_guarda_la_barra_y_su_omision(tmp_path):
+def test_view_json_reads_and_saves_the_bar_and_its_default(tmp_path):
     path = tmp_path / "view.json"
     assert DEFAULT_STATISTICS_VISIBLE is True and read_view_file(path).is_statistics_visible is True
     write_view_file(path, ViewSettings(is_statistics_visible=False))
     assert json.loads(path.read_text())["roll"]["statistics_visible"] is False
 
 
-def test_el_estado_de_las_notas_ya_no_esta_en_la_barra_de_herramientas(qtbot):
+def test_the_state_of_the_notes_is_not_in_the_toolbar(qtbot):
     toolbar = RollToolbar()
     qtbot.addWidget(toolbar)
     assert not hasattr(toolbar, "status_label")
@@ -193,7 +184,7 @@ def test_el_estado_de_las_notas_ya_no_esta_en_la_barra_de_herramientas(qtbot):
 
 
 def rule_properties(sheet: str, widget: str, pseudo: str = "") -> set[str]:
-    """Propiedades que alguna regla de la hoja da a `widget` con ese pseudo-estado."""
+    """Properties some rule of the sheet gives to `widget` in that pseudo-state."""
     properties: set[str] = set()
     for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", sheet):
         if any(selector.strip() == f"{widget}{pseudo}" for selector in selectors.split(",")):
@@ -201,7 +192,7 @@ def rule_properties(sheet: str, widget: str, pseudo: str = "") -> set[str]:
     return properties
 
 
-def test_los_spin_boxes_tienen_las_mismas_reglas_entre_si(qtbot):
+def test_the_spin_boxes_share_the_same_rules(qtbot):
     sheet = theme.build_style_sheet()
     for pseudo in ("", ":hover", ":focus", "::up-button", "::down-button", "::up-arrow", "::down-arrow",
                    "::up-button:hover", "::down-button:hover"):
@@ -212,12 +203,12 @@ def test_los_spin_boxes_tienen_las_mismas_reglas_entre_si(qtbot):
     assert "border" in rule_properties(sheet, "QDoubleSpinBox", ":focus")
 
 
-def test_las_flechas_de_los_spin_boxes_existen_en_disco(qtbot):
+def test_the_arrows_of_the_spin_boxes_exist_on_disk(qtbot):
     paths = [path for path in re.findall(r"url\(([^)]+)\)", theme.build_style_sheet()) if "/spin-arrows/" in path]
     assert len(paths) == 2 and all(Path(path).is_file() for path in paths)
 
 
-def test_note_source_name_nunca_muestra_el_identificador_crudo():
+def test_note_source_name_never_shows_the_raw_identifier():
     from zapada.app.ui.data_names import note_source_name
 
     install_language("es")
@@ -230,7 +221,7 @@ def test_note_source_name_nunca_muestra_el_identificador_crudo():
     assert note_source_name("piano-stem") == "Separated piano"
 
 
-def test_los_combos_de_fuente_muestran_nombres_y_guardan_el_identificador(qtbot, view, tmp_path):
+def test_the_source_combos_show_names_and_keep_the_identifier(qtbot, view, tmp_path):
     open_audio(qtbot, view, tmp_path)
     names = [view.source_combo.itemText(index) for index in range(view.source_combo.count())]
     ids = [view.source_combo.itemData(index) for index in range(view.source_combo.count())]

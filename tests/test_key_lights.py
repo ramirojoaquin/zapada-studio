@@ -1,5 +1,5 @@
-"""Iluminar teclas (COMP-09) con un backend MIDI falso: solo sale por el puerto elegido, por el canal de guía, apaga a
-tiempo y no manda nada sin salida elegida. Sin puertos reales."""
+"""Light keys (COMP-09) with a fake MIDI backend: it only goes out through the chosen port, on the guide channel, turns
+off in time and sends nothing without a chosen output. No real ports."""
 from __future__ import annotations
 
 import numpy as np
@@ -35,41 +35,41 @@ def scene(qtbot):
     scene.session.set_enabled(False)
 
 
-def test_el_canal_de_la_interfaz_es_el_del_cable_menos_uno() -> None:
+def test_the_channel_of_the_interface_is_the_wire_one_minus_one() -> None:
     assert [guide_wire_channel(channel) for channel in (1, 2, 16)] == [0, 1, 15]
     assert guide_wire_channel(0) == 0 and guide_wire_channel(99) == 15
 
 
-def test_prende_las_notas_de_la_mano_que_se_practica_y_las_apaga_al_terminar() -> None:
+def test_lights_the_notes_of_the_practiced_hand_and_turns_them_off_when_they_end() -> None:
     lights = build_scheduler(HandChoice.RIGHT)
     assert lights.update(0.5, 0) == []
     assert [(event.is_on, event.pitch) for event in lights.update(1.0, 0)] == [(True, 60)]
-    assert lights.update(1.5, 0) == []  # no repite lo que ya está prendido
+    assert lights.update(1.5, 0) == []  # it does not repeat what is already lit
     assert [(event.is_on, event.pitch) for event in lights.update(1.9, 0)] == [(False, 60)]
     assert [(event.is_on, event.pitch) for event in lights.update(2.0, 0)] == [(True, 64), (True, 67)]
     assert sorted(lights.lit_pitches()) == [64, 67]
 
 
-def test_sigue_el_instante_del_reloj_aunque_la_reproduccion_este_parada() -> None:
+def test_follows_the_instant_of_the_clock_even_while_playback_is_stopped() -> None:
     lights = build_scheduler(HandChoice.RIGHT)
     lights.update(2.2, 0)
     assert lights.update(2.2, 0) == []
     assert sorted(lights.lit_pitches()) == [64, 67]
 
 
-def test_la_transposicion_mueve_las_luces_y_silenciar_apaga_todo() -> None:
+def test_transposition_moves_the_lights_and_silencing_turns_everything_off() -> None:
     lights = build_scheduler(HandChoice.RIGHT)
     assert [event.pitch for event in lights.update(1.0, 2)] == [62]
     assert lights.silence() == [NoteEvent(False, 62, 0)]
     assert lights.lit_pitches() == set()
 
 
-def test_ambas_manos_prenden_todas_las_notas() -> None:
+def test_both_hands_light_every_note() -> None:
     lights = build_scheduler(HandChoice.BOTH)
     assert sorted(event.pitch for event in lights.update(1.0, 0)) == [48, 60]
 
 
-def test_por_omision_esta_apagado_y_no_se_abre_ningun_puerto(scene) -> None:
+def test_off_by_default_and_no_port_opens(scene) -> None:
     assert scene.session.is_lighting is False
     assert scene.session.guide_channel == DEFAULT_GUIDE_CHANNEL
     scene.controller.play_to(1.2)
@@ -77,7 +77,7 @@ def test_por_omision_esta_apagado_y_no_se_abre_ningun_puerto(scene) -> None:
     assert scene.backend.sent == []
 
 
-def test_las_luces_salen_solo_por_el_puerto_y_el_canal_de_guia(scene) -> None:
+def test_the_lights_go_out_only_through_the_guide_port_and_channel(scene) -> None:
     scene.session.set_hand_choice(HandChoice.RIGHT)
     scene.session.set_guide_channel(4)
     scene.session.set_lights_enabled(True)
@@ -92,7 +92,7 @@ def test_las_luces_salen_solo_por_el_puerto_y_el_canal_de_guia(scene) -> None:
     assert any(message[0] == 0xB3 and message[1] == 123 for _port, message in scene.backend.sent)
 
 
-def test_cambiar_el_canal_apaga_lo_prendido_en_el_anterior(scene) -> None:
+def test_changing_the_channel_turns_off_what_was_lit_on_the_previous_one(scene) -> None:
     scene.session.set_hand_choice(HandChoice.RIGHT)
     scene.session.set_lights_enabled(True)
     scene.controller.clock.position = 1.2
@@ -103,7 +103,7 @@ def test_cambiar_el_canal_apaga_lo_prendido_en_el_anterior(scene) -> None:
     assert lights_sent(scene, 6) == [[0x96, 60, 80]]
 
 
-def test_las_luces_siguen_prendidas_mientras_el_modo_espera_detiene_la_reproduccion(scene, qtbot) -> None:
+def test_the_lights_stay_on_while_the_wait_mode_stops_playback(scene, qtbot) -> None:
     scene.session.set_hand_choice(HandChoice.RIGHT)
     scene.session.set_lights_enabled(True)
     scene.session.set_enabled(True)
@@ -116,18 +116,18 @@ def test_las_luces_siguen_prendidas_mientras_el_modo_espera_detiene_la_reproducc
     assert not [message for message in lights_sent(scene, 0) if message[0] == 0x80 and message[1] in (64, 67)]
 
 
-def test_sin_salida_elegida_no_se_manda_nada_ni_se_abre_un_puerto(qtbot) -> None:
-    sin_salida = Scene(output="")
-    sin_salida.session.set_hand_choice(HandChoice.RIGHT)
-    sin_salida.session.set_lights_enabled(True)
-    sin_salida.controller.clock.position = 1.2
-    sin_salida.session.on_tick()
-    assert sin_salida.backend.sent == []
-    sin_salida.session.set_lights_enabled(False)
-    assert sin_salida.backend.sent == []
+def test_without_a_chosen_output_nothing_is_sent_and_no_port_opens(qtbot) -> None:
+    without_output = Scene(output="")
+    without_output.session.set_hand_choice(HandChoice.RIGHT)
+    without_output.session.set_lights_enabled(True)
+    without_output.controller.clock.position = 1.2
+    without_output.session.on_tick()
+    assert without_output.backend.sent == []
+    without_output.session.set_lights_enabled(False)
+    assert without_output.backend.sent == []
 
 
-def test_con_dos_salidas_solo_se_usa_la_elegida(qtbot) -> None:
+def test_with_two_outputs_only_the_chosen_one_is_used(qtbot) -> None:
     backend = FakeBackend([], ["Otra:Otra 31:0", OUTPUT_PORT])
     midi = MidiService(lambda: backend)
     midi.configure("", "Salida de prueba:Salida de prueba")

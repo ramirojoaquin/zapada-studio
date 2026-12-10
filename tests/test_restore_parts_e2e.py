@@ -1,6 +1,7 @@
-"""Volver a mostrar lo que se cerró con su X, con clics reales sobre la ventana entera: el video y, en el visor de
-piano, el teclado y las notas vuelven con el menú Visor (marcables, con su atajo) y con la franja del borde donde
-estaban; un visor cerrado vuelve con la franja "Mostrar un visor". El estado se guarda en view.json como siempre."""
+"""Showing again what was closed with its X, with real clicks on the whole window: the video and, in the piano viewer,
+the keyboard and the notes come back with the Viewer menu (checkable, with their shortcut) and with the strip at the
+edge where they were; a closed viewer comes back with the "Show a viewer" strip. The state is saved in view.json as
+always."""
 from __future__ import annotations
 
 import pytest
@@ -35,7 +36,7 @@ CLOSE_BUTTONS = {"keyboard": lambda stage: stage.keyboard_strip.close_button,
 
 
 def click_close_video(qtbot, stage) -> None:
-    """La X del video aparece con el mouse encima del cuadro."""
+    """The X of the video appears with the mouse over the frame."""
     stage.video_frame.show_corner_button()
     qtbot.waitUntil(stage.video_frame.close_button.isVisible)
     click(stage.video_frame.close_button)
@@ -62,7 +63,7 @@ def open_visor_menu(qtbot, window):
 
 @pytest.mark.parametrize("language", ["en", "es"])
 @pytest.mark.parametrize("part", ["keyboard", "roll"])
-def test_una_parte_del_visor_de_piano_vuelve_con_su_franja_y_con_el_menu_visor(qtbot, window, tmp_path, part,
+def test_a_part_of_the_piano_viewer_comes_back_with_its_strip_and_the_viewer_menu(qtbot, window, tmp_path, part,
                                                                                 language):
     root, view = open_piano(qtbot, window, tmp_path)
     install_language(language)
@@ -97,7 +98,7 @@ def test_una_parte_del_visor_de_piano_vuelve_con_su_franja_y_con_el_menu_visor(q
     menu.hide()
 
 
-def test_las_franjas_quedan_en_el_borde_de_cada_parte_en_scroll_y_en_falling(qtbot, window, tmp_path):
+def test_the_strips_stay_at_the_edge_of_each_part_in_scroll_and_falling(qtbot, window, tmp_path):
     _root, view = open_piano(qtbot, window, tmp_path)
     stage = view.stage
     splitter_top = lambda: stage.piano_splitter.mapToGlobal(QPoint(0, 0)).y()
@@ -119,7 +120,7 @@ def test_las_franjas_quedan_en_el_borde_de_cada_parte_en_scroll_y_en_falling(qtb
     close_and_restore("keyboard", False)
 
 
-def test_ocultar_la_ultima_parte_saca_el_piano_y_el_menu_lo_vuelve_con_sus_2_partes(qtbot, window, tmp_path):
+def test_hiding_the_last_part_removes_the_piano_and_the_menu_brings_it_back_with_both_parts(qtbot, window, tmp_path):
     _root, view = open_piano(qtbot, window, tmp_path)
     stage = view.stage
     click(stage.keyboard_strip.close_button)
@@ -138,7 +139,7 @@ def test_ocultar_la_ultima_parte_saca_el_piano_y_el_menu_lo_vuelve_con_sus_2_par
     assert not stage.viewer_restore_button.isVisible()
 
 
-def test_el_video_cerrado_vuelve_con_su_franja_y_con_el_menu_visor(qtbot, window, tmp_path):
+def test_the_closed_video_comes_back_with_its_strip_and_the_viewer_menu(qtbot, window, tmp_path):
     root, view = open_piano(qtbot, window, tmp_path)
     stage = view.stage
     button = stage.restore_buttons["video"]
@@ -156,7 +157,7 @@ def test_el_video_cerrado_vuelve_con_su_franja_y_con_el_menu_visor(qtbot, window
     assert stage.visible_parts["video"] and not button.isVisible()
 
 
-def test_las_franjas_no_se_ofrecen_en_pantalla_completa(qtbot, window, tmp_path):
+def test_the_strips_are_not_offered_in_full_screen(qtbot, window, tmp_path):
     _root, view = open_piano(qtbot, window, tmp_path)
     stage = view.stage
     click_close_video(qtbot, stage)
@@ -167,7 +168,7 @@ def test_las_franjas_no_se_ofrecen_en_pantalla_completa(qtbot, window, tmp_path)
     assert stage.restore_buttons["video"].isVisible()
 
 
-def test_las_partes_del_piano_no_se_ofrecen_en_el_menu_de_otro_visor(qtbot, window, tmp_path):
+def test_the_piano_parts_are_not_offered_in_the_menu_of_another_viewer(qtbot, window, tmp_path):
     _root, view = open_piano(qtbot, window, tmp_path)
     menu = open_visor_menu(qtbot, window)
     click_menu_action(qtbot, menu, menu.action_for("roll"))
@@ -178,7 +179,7 @@ def test_las_partes_del_piano_no_se_ofrecen_en_el_menu_de_otro_visor(qtbot, wind
     menu.hide()
 
 
-def test_una_pista_de_organo_en_el_visor_de_piano_tambien_vuelve(qtbot, window, tmp_path):
+def test_an_organ_track_in_the_piano_viewer_also_comes_back(qtbot, window, tmp_path):
     root = make_band_work(tmp_path / "banda")
     write_curation(WorkPaths(root), 2.0)
     open_work(qtbot, window, root)
@@ -200,7 +201,7 @@ def test_una_pista_de_organo_en_el_visor_de_piano_tambien_vuelve(qtbot, window, 
 
 
 @pytest.mark.parametrize("viewer", [viewer for viewer in VIEWERS if viewer != "drum-kit"])
-def test_cada_visor_cerrado_con_su_x_vuelve_con_la_franja_y_el_menu_visor(qtbot, window, tmp_path, viewer):
+def test_each_viewer_closed_with_its_x_comes_back_with_the_strip_and_the_viewer_menu(qtbot, window, tmp_path, viewer):
     open_work(qtbot, window, make_piano_solo_work(tmp_path / "solo"))
     view = window.work_view
     stage = view.stage

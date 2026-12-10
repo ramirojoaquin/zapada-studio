@@ -14,10 +14,9 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from PySide6.QtCore import QSettings, Qt
+from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 
-from zapada.app.settings import AppSettings
 from zapada.app.work import work_loader
 from zapada.audio.live_piano_host import serve_piano
 from zapada.errors import CodedError
@@ -101,18 +100,12 @@ def start_in_thread(loader):
     return start
 
 
-def make_view(qtbot, tmp_path, loader):
+def make_view(work_view_factory, loader):
     from zapada.app.player.live_piano import LivePiano
-    from zapada.app.tasks.jobs import JobQueue
-    from zapada.app.work.work_view import WorkView
 
-    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
-    widget = WorkView(JobQueue(), settings,
-                      live_piano_factory=lambda clock, parent: LivePiano(clock, parent, start_in_thread(loader)))
-    qtbot.addWidget(widget)
-    widget.resize(1280, 800)
-    widget.show()
-    return widget
+    return work_view_factory(
+        size=(1280, 800), is_shown=True,
+        live_piano_factory=lambda clock, parent: LivePiano(clock, parent, start_in_thread(loader)))
 
 
 @pytest.fixture
@@ -122,8 +115,8 @@ def synth():
 
 
 @needs_ffmpeg
-def test_midi_y_velocidad_con_clics_tocan_el_piano_en_vivo(qtbot, tmp_path, synth):
-    view = make_view(qtbot, tmp_path, lambda: synth)
+def test_midi_y_velocidad_con_clics_tocan_el_piano_en_vivo(qtbot, tmp_path, synth, work_view_factory):
+    view = make_view(work_view_factory, lambda: synth)
     try:
         view.live_piano.start_loading()
         qtbot.waitUntil(view.live_piano.is_ready, timeout=5000)
@@ -174,8 +167,8 @@ def test_midi_y_velocidad_con_clics_tocan_el_piano_en_vivo(qtbot, tmp_path, synt
 
 
 @needs_ffmpeg
-def test_una_obra_midi_sin_wav_suena_con_el_piano_en_vivo_sobre_silencio(qtbot, tmp_path, synth):
-    view = make_view(qtbot, tmp_path, lambda: synth)
+def test_una_obra_midi_sin_wav_suena_con_el_piano_en_vivo_sobre_silencio(qtbot, tmp_path, synth, work_view_factory):
+    view = make_view(work_view_factory, lambda: synth)
     messages: list[str] = []
     view.message_posted.connect(messages.append)
     try:
@@ -191,11 +184,11 @@ def test_una_obra_midi_sin_wav_suena_con_el_piano_en_vivo_sobre_silencio(qtbot, 
         view.shutdown()
 
 
-def test_si_el_piano_en_vivo_falla_avisa_una_vez_y_sigue_el_wav(qtbot, tmp_path):
+def test_si_el_piano_en_vivo_falla_avisa_una_vez_y_sigue_el_wav(qtbot, tmp_path, work_view_factory):
     def missing():
         raise CodedError("live-piano-library-missing")
 
-    view = make_view(qtbot, tmp_path, missing)
+    view = make_view(work_view_factory, missing)
     messages: list[str] = []
     view.message_posted.connect(messages.append)
     try:
