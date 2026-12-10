@@ -9,7 +9,9 @@ from PySide6.QtWidgets import QSplitter, QWidget
 from zapada.app.viewers.voice.karaoke import KaraokeWidget
 from zapada.app.viewers.voice.voice_viewer import VOICE_BOTH_WEIGHTS, VoiceWidget
 from zapada.audio.playback_clock import PlaybackClock
+from zapada.works.view_state import VOICE_MODES
 
+VOICE_ROLL, VOICE_KARAOKE, VOICE_BOTH = VOICE_MODES
 SPLITTER_REFERENCE_WIDTH = 1000
 
 
@@ -24,16 +26,16 @@ class VoicePanel(QSplitter):
         self.karaoke = KaraokeWidget(clock)
         self.addWidget(self.voice)
         self.addWidget(self.karaoke)
-        self.mode = "roll"
-        self.set_mode("both")
+        self.mode = VOICE_ROLL
+        self.set_mode(VOICE_BOTH)
 
     def set_mode(self, mode: str) -> None:
         """Rollo, karaoke o los dos. Al pasar a los dos vuelve la proporción de siempre."""
         if mode == self.mode:
             return
         self.mode = mode
-        self.voice.setVisible(mode != "karaoke")
-        self.karaoke.setVisible(mode != "roll")
-        if mode == "both":
+        self.voice.setVisible(mode != VOICE_KARAOKE)
+        self.karaoke.setVisible(mode != VOICE_ROLL)
+        if mode == VOICE_BOTH:
             self.setSizes([round(SPLITTER_REFERENCE_WIDTH * weight / sum(VOICE_BOTH_WEIGHTS))
                            for weight in VOICE_BOTH_WEIGHTS])

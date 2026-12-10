@@ -27,6 +27,7 @@ from zapada.app.viewers.viewer_catalog import (
 )
 from zapada.app.viewers.viewer_menus import part_notes_color
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
+from zapada.app.viewers.voice.voice_panel import VOICE_ROLL
 from zapada.app.viewers.voice.voice_viewer import PitchCurve, VoiceNotes, build_voice_notes, read_pitch_curve
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.errors import CodedError
@@ -373,7 +374,7 @@ class SongViewers(QObject):
     def notice(self, viewer: str) -> str:
         """El aviso de la barra de uno de estos visores (vacío si no hay)."""
         is_missing_lyrics = not self.lines and (viewer == KARAOKE_VIEWER
-                                                or (viewer == VOICE_VIEWER and self.voice_mode() != "roll"))
+                                                or (viewer == VOICE_VIEWER and self.voice_mode() != VOICE_ROLL))
         if viewer == VOICE_VIEWER and self.voice_notes.octave_shift:
             return self.tr("Octave shift {octaves:+d}: the part does not fit this voice").format(
                 octaves=self.voice_notes.octave_shift)

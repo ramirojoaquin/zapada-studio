@@ -70,6 +70,7 @@ from zapada.app.viewers.viewer_engine import QuadFrame, SplitFrame, ViewerFrame,
 from zapada.app.viewers.viewer_menus import part_color, part_name, part_notes_color
 from zapada.app.viewers.voice.karaoke import OffscreenKaraoke
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle, style_with
+from zapada.app.viewers.voice.voice_panel import VOICE_KARAOKE, VOICE_ROLL
 from zapada.app.viewers.voice.voice_viewer import VOICE_BOTH_WEIGHTS, OffscreenVoice, read_pitch_curve
 from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
 from zapada.app.viewers.winds.fingering_viewers import OffscreenFingering, build_fingering
@@ -295,10 +296,10 @@ def build_voice_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     scene.set_note_color(part_notes_color(part))
     show_notes_mode(scene, VOICE_VIEWER, notes)
     mode = resolve_voice_mode(song_viewer_option(plan.viewer_options, VOICE_VIEWER, "mode"), bool(lines))
-    if mode == "roll":
+    if mode == VOICE_ROLL:
         return QuadFrame(scene)
     karaoke = QuadFrame(build_karaoke_scene(notes, lines))
-    if mode == "karaoke":
+    if mode == VOICE_KARAOKE:
         return karaoke
     return SplitFrame([QuadFrame(scene), karaoke], list(VOICE_BOTH_WEIGHTS), is_vertical=False)
 

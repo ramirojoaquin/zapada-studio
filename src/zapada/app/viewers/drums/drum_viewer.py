@@ -39,7 +39,8 @@ from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.percussion import LANES, piece_for_gm_note
 
 # De arriba abajo, como se leen en una partitura de batería (los platillos arriba, el bombo abajo).
-DRUM_LANES = ("crash", "ride", "hihat", "toms", "snare", "kick")
+# Drawn from top to bottom: the cymbals over the drums, the reverse of the kit order.
+DRUM_LANES = tuple(reversed(LANES))
 CYMBAL_LANES = frozenset({"crash", "ride", "hihat"})
 DRUM_LAYOUT_LANES = "lanes"
 DRUM_LAYOUT_STAFF = "staff"
