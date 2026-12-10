@@ -94,20 +94,20 @@ UPCOMING_NOTES = 3
 TAB_NOTE_HEIGHT = 18
 TAB_NOTE_PADDING = 5
 CHORD_BOX_FRETS = 4
-DOT_INK = QColor("#10130c")
+DOT_INK = theme.ON_DATA
 # Tramo que vibra: de dónde se pisa hasta el puente. Intensidad por velocity (0, desconocida, cuenta como media) y
 # caída en el último tramo de la nota. La ondulación se probó y se descartó: 6 cuerdas sonando sumaban unos 5 ms
 # por cuadro (350 rectángulos más) contra 0,3 ms del tramo liso.
 UNKNOWN_VELOCITY = 80
 MIN_VIBRATION_STRENGTH = 0.4
 VIBRATION_FADE_SECONDS = 0.4
-STRING_COLOR = QColor(154, 161, 174, 190)
-FRET_COLOR = QColor("#443f3b")
-FRETLESS_LINE_COLOR = QColor(61, 67, 80, 90)
-BOARD_COLOR = QColor("#1b1714")
-INLAY_COLOR = theme.SURFACE_PRESSED
-PAST_SHADE = QColor(20, 16, 13, 140)
-TAB_LINE = QColor("#524c48")
+STRING_COLOR = theme.STRING_LINE
+FRET_COLOR = theme.FRET
+FRETLESS_LINE_COLOR = theme.FRETLESS_LINE
+BOARD_COLOR = theme.FRETBOARD
+INLAY_COLOR = theme.INLAY
+PAST_SHADE = theme.PAST_SHADE
+TAB_LINE = theme.TAB_LINE
 BEAD_ANGLES = 2 * np.pi * np.arange(NEXT_DOT_BEADS) / NEXT_DOT_BEADS
 BEAD_COS, BEAD_SIN = np.cos(BEAD_ANGLES), np.sin(BEAD_ANGLES)
 ORDINALS = {1: "1st", 2: "2nd", 3: "3rd"}

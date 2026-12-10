@@ -61,11 +61,11 @@ CURVE_THICKNESS = 2.0
 SYLLABLE_ONSET_TOLERANCE = 0.15
 SYLLABLE_GAP = 3.0
 BLACK_KEYS = frozenset({1, 3, 6, 8, 10})
-OUT_OF_RANGE_SHADE = QColor(0, 0, 0, 90)
-KEY_SEPARATOR = QColor(0, 0, 0, 40)
+OUT_OF_RANGE_SHADE = theme.OUT_OF_RANGE_SHADE
+KEY_SEPARATOR = theme.KEY_SEPARATOR
 # Anchos del rollo y del karaoke cuando se ven juntos (el karaoke al costado, a la derecha).
 VOICE_BOTH_WEIGHTS = (62, 38)
-CURVE_COLOR = QColor(232, 234, 239, 200)
+CURVE_COLOR = theme.PITCH_CURVE
 MY_VOICE_THICKNESS = 3.5
 # Cuántas lecturas se guardan (60 s a 20 por segundo), cuánto puede haber entre 2 para unirlas con una línea y cuánto
 # hacia atrás puede saltar el tiempo (un loop, un clic en la línea de tiempo) sin que se dé por una toma nueva.
@@ -331,7 +331,7 @@ class VoiceScene(ScrollingScene, RollLaneScene):
         # El teclado va encima: lo que ya pasó se esconde debajo.
         batch.add_rect(0.0, 0.0, LABEL_COLUMN_WIDTH, height, theme.SURFACE)
         self._add_keyboard(batch, ratio, self._sounding_pitches(now))
-        batch.add_rect(0.0, height - 1.0, width, 1.0, QColor(255, 255, 255, 34))
+        batch.add_rect(0.0, height - 1.0, width, 1.0, theme.GRID_LINE)
         self._labels.register(renderer)
         self._lyrics.register(renderer)
 
@@ -506,7 +506,7 @@ class VoiceScene(ScrollingScene, RollLaneScene):
         for syllable in self.syllables[first:last]:
             x = plot.left() + (syllable.start - start) * seconds_to_x
             is_current = syllable.start <= now < syllable.end
-            color = theme.ACCENT if is_current else theme.TEXT_MUTED
+            color = theme.ACCENT_TEXT if is_current else theme.TEXT_MUTED
             position = int(np.searchsorted(notes.starts, syllable.start + SYLLABLE_ONSET_TOLERANCE, side="right")) - 1
             is_on_bar = is_on_bars and position >= 0 and syllable.start < notes.ends[position]
             baseline = (self.pitch_y(int(notes.pitches[position])) - bar_height / 2 - 4.0) if is_on_bar \

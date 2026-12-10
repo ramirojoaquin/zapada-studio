@@ -68,9 +68,9 @@ MAX_STAFF_STEP = 12.0
 STAFF_HEAD_STEPS = 1.7
 LEDGER_STEPS = 3.2
 STAFF_LINE_THICKNESS = 1.0
-BEAT_LINE = QColor(255, 255, 255, 22)
-MEASURE_LINE = QColor(255, 255, 255, 60)
-LANE_STRIPE = QColor(255, 255, 255, 8)
+BEAT_LINE = theme.GRID_SOFT
+MEASURE_LINE = theme.GRID_STRONG
+LANE_STRIPE = theme.GRID_FAINT
 # Falling: el kit abajo con esta parte del alto (entre un mínimo y un máximo), la franja de rótulos sobre él y los
 # golpes con este ancho máximo.
 FALLING_KIT_SHARE = 0.38
@@ -356,7 +356,7 @@ class DrumScene(ScrollingScene):
             self._add_staff_labels(batch, ratio)
         else:
             self._add_lane_labels(batch, ratio)
-        batch.add_rect(0.0, height - 1.0, width, 1.0, QColor(255, 255, 255, 34))
+        batch.add_rect(0.0, height - 1.0, width, 1.0, theme.GRID_LINE)
         for atlas in (self._labels, self._numbers):
             atlas.register(renderer)
 

@@ -30,11 +30,11 @@ MIN_BRIGHTNESS = 0.25
 # Los encendidos se cuantizan para saber cuándo hay que repintar el dibujo.
 LIGHT_STEPS = 8
 HIDDEN_OPACITY = 0.3
-SHELL_COLOR = QColor("#2b2623")
-HEAD_COLOR = QColor("#443e3a")
-CYMBAL_COLOR = QColor("#5b5340")
-OUTLINE_COLOR = QColor(theme.TEXT_FAINT)
-STAND_COLOR = QColor("#524c48")
+SHELL_COLOR = theme.DRUM_SHELL
+HEAD_COLOR = theme.DRUM_HEAD
+CYMBAL_COLOR = theme.DRUM_CYMBAL
+OUTLINE_COLOR = theme.TEXT_FAINT
+STAND_COLOR = theme.DRUM_STAND
 HIHAT_GAP_CLOSED = 1.2
 HIHAT_GAP_OPEN = 5.0
 KICK_RADIUS = 17.0
@@ -133,7 +133,7 @@ def kit_key(state: KitState, tom_count: int, hidden_lanes: frozenset[str], color
             height: float, ratio: float) -> tuple:
     """Lo que cambia el dibujo: si es igual al del cuadro anterior no hace falta pintarlo de nuevo."""
     return (round(width * ratio), round(height * ratio), ratio, light_levels(state, tom_count),
-            state.is_hihat_open, tuple(sorted(hidden_lanes)), tom_count, color.rgba())
+            state.is_hihat_open, tuple(sorted(hidden_lanes)), tom_count, color.rgba(), theme.revision())
 
 
 def _blend(base: QColor, lit: QColor, amount: float) -> QColor:

@@ -236,7 +236,7 @@ class FloatingKeyboard(QWidget):
         body.addRect(QRectF(0, HANDLE_HEIGHT, self.width(), self.height() - HANDLE_HEIGHT))
         painter.setBrush(background)
         painter.drawPath(handle.united(body))
-        painter.setBrush(QColor(255, 255, 255, 190 if self.is_hovered else 140))
+        painter.setBrush(theme.with_alpha(theme.TEXT, 190 if self.is_hovered else 140))
         center_x, center_y = self.width() / 2, HANDLE_HEIGHT / 2
         for column in range(-2, 3):
             for row in (-1, 1):

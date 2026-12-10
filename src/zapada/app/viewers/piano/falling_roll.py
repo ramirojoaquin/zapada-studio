@@ -9,6 +9,7 @@ from PySide6.QtGui import QColor, QContextMenuEvent, QFont, QImage, QMouseEvent,
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.player.clock import PlaybackClock
+from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, TextAtlas, new_layer, premultiplied
 from zapada.app.ui.live_text import bind_tooltip
 from zapada.app.viewers.note_index import HIGHEST_PITCH, LOWEST_PITCH, VisibleNotes, transposed_key_index
@@ -271,7 +272,7 @@ class FallingRollScene(VisualScene):
         return self._columns
 
     def _background_image(self) -> QImage:
-        key = (self.width(), self.height(), self.devicePixelRatioF(), self.geometry_version())
+        key = (self.width(), self.height(), self.devicePixelRatioF(), self.geometry_version(), theme.revision())
         if self._background_key == key:
             return self._background
         palette = self._palette
@@ -321,7 +322,7 @@ class FallingRollScene(VisualScene):
         clear = QColor(self._palette.background)
         clear.setAlpha(0)
         batch.add_gradient(0.0, 0.0, width, fade_height, self._palette.background, clear)
-        batch.add_rect(0.0, height - 1, width, 1.0, QColor(255, 255, 255, 34))
+        batch.add_rect(0.0, height - 1, width, 1.0, theme.GRID_LINE)
 
     def _spectrogram_columns(self) -> tuple[np.ndarray, np.ndarray]:
         """Izquierda y derecha de cada bin del espectrograma, recalculadas solo si las teclas cambian de lugar."""

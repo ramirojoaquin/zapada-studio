@@ -37,19 +37,19 @@ DRUM_FULL_VELOCITY = 110
 STATE_TEXT_LEFT = 14.0
 BUTTON_HEIGHT = 22.0
 BUTTON_PADDING = 10.0
-LANE_BACKGROUND = QColor("#17130f")
-LANE_BACKGROUND_ODD = QColor("#18140f")
-LANE_SELECTED = QColor("#1e1a17")
-MINE_BACKGROUND = QColor("#16150f")
-OPEN_FILL = QColor(250, 155, 29, 26)
-MEASURE_LINE = QColor(175, 149, 223, 46)
-DRUM_ROW_LINE = QColor(255, 255, 255, 8)
-DRUM_LABEL_BACKGROUND = QColor(20, 23, 28, 217)
-BADGE_FILL = QColor(250, 155, 29, 41)
+LANE_BACKGROUND = theme.LANE_BACKGROUND
+LANE_BACKGROUND_ODD = theme.LANE_BACKGROUND_ODD
+LANE_SELECTED = theme.LANE_SELECTED
+MINE_BACKGROUND = theme.LANE_MINE
+OPEN_FILL = theme.LANE_OPEN_FILL
+MEASURE_LINE = theme.LANE_MEASURE_LINE
+DRUM_ROW_LINE = theme.GRID_FAINT
+DRUM_LABEL_BACKGROUND = theme.DRUM_LABEL_BACKGROUND
+BADGE_FILL = theme.BADGE_FILL
 PITCH_CURVE_ALPHA = 0.75
 RIGHT_HAND_SOUNDING = theme.RIGHT_HAND_SOUNDING
 LEFT_HAND_SOUNDING = theme.LEFT_HAND_SOUNDING
-WHITE = QColor("#ffffff")
+NOTE_GLOW = theme.NOTE_GLOW
 STRUM_FILL_ALPHA = 0.16
 STRUM_EDGE_ALPHA = 0.85
 DRUM_ROW_TRACKS = {"crash": "crash", "ride": "ride", "hihat": "hi_hat", "toms": "toms", "snare": "snare",
@@ -281,7 +281,7 @@ class LanePaintingMixin:
         _positions, visible = self._visible_notes(lane)
         sounding = (visible.starts <= now) & (visible.ends > now)
         played = visible.ends <= now
-        colors = self._pick_colors([(sounding, theme.mix_colors(WHITE, lane.color, 0.7)),
+        colors = self._pick_colors([(sounding, theme.mix_colors(NOTE_GLOW, lane.color, 0.7)),
                                     (played, tinted(lane.color, 0.55))], lane.color, len(visible.starts), opacity)
         self._add_notes(batch, self._note_rects(lane, roll, visible.starts, visible.ends, visible.pitches), colors)
 
@@ -334,7 +334,7 @@ class LanePaintingMixin:
                            opacity: float) -> None:
         _positions, visible = self._visible_notes(lane)
         sounding = (visible.starts <= now) & (visible.ends > now)
-        colors = self._pick_colors([(sounding, theme.mix_colors(WHITE, lane.color, 0.7))], lane.color,
+        colors = self._pick_colors([(sounding, theme.mix_colors(NOTE_GLOW, lane.color, 0.7))], lane.color,
                                    len(visible.starts), opacity)
         self._add_notes(batch, self._note_rects(lane, roll, visible.starts, visible.ends, visible.pitches), colors)
 
@@ -358,7 +358,7 @@ class LanePaintingMixin:
         batch.add_shapes(blocks, with_opacity(tinted(lane.color, STRUM_FILL_ALPHA), opacity), radius=2.0)
         sounding = (starts <= now) & (ends > now)
         edges = np.column_stack([x0, y0, np.full(len(x0), 2.0), y1 - y0])
-        colors = self._pick_colors([(sounding, theme.mix_colors(WHITE, lane.color, 0.7))],
+        colors = self._pick_colors([(sounding, theme.mix_colors(NOTE_GLOW, lane.color, 0.7))],
                                    tinted(lane.color, STRUM_EDGE_ALPHA), len(x0), opacity)
         batch.add_shapes(edges, colors)
 
@@ -389,7 +389,7 @@ class LanePaintingMixin:
                               dtype=np.float32)
         colors = row_colors[rows_of_hits] if len(rows_of_hits) else np.zeros((0, 4), dtype=np.float32)
         is_lit = (now - times >= 0) & (now - times < STRIKE_SECONDS)
-        colors[is_lit] = with_opacity(WHITE, opacity)
+        colors[is_lit] = with_opacity(NOTE_GLOW, opacity)
         if len(dots):
             batch.add_shapes(dots, colors, radius=radii)
         if row_height < 7:

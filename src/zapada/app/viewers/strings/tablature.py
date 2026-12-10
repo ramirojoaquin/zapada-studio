@@ -313,7 +313,7 @@ class TablatureScene(RollLaneScene):
             self._frets.add_text(batch, string_label(midi), 12.0, self.lane_y(string) + 4.0, theme.TEXT_MUTED, ratio)
         playhead_x = plot.left() + (now - start) * seconds_to_x
         batch.add_rect(playhead_x - 1.0, 0.0, 2.0, height, theme.DANGER)
-        batch.add_rect(0.0, height - 1.0, width, 1.0, QColor(255, 255, 255, 34))
+        batch.add_rect(0.0, height - 1.0, width, 1.0, theme.GRID_LINE)
         self._frets.register(renderer)
 
     def _add_notes(self, batch: QuadBatch, plot: QRectF, now: float, start: float, end: float, seconds_to_x: float,

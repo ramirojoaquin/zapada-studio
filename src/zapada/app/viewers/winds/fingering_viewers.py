@@ -201,7 +201,7 @@ class FingeringPanel:
               seconds: float) -> QImage:
         """El panel del instante `seconds`: de la caché si ya se pintó ese paso en ese tamaño."""
         step, is_next = panel_state(viewer, line, seconds)
-        key = (step, is_next, width, height, ratio, context, QLocale().name())
+        key = (step, is_next, width, height, ratio, context, QLocale().name(), theme.revision())
         if key == self._shown:
             return self._image
         image = self._cache.get(key)

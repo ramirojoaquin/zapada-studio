@@ -86,25 +86,30 @@ PEDAL_BADGE_MARGIN = 6.0
 
 @dataclass
 class VisualPalette:
-    """Colores de las visualizaciones; los valores por omisión son un tema oscuro."""
+    """Colores de las visualizaciones; los valores por omisión son copias de los tokens del tema vigente."""
 
     right_hand: QColor = field(default_factory=lambda: QColor(theme.ACCENT))
     left_hand: QColor = field(default_factory=lambda: QColor(theme.SKY))
     neutral: QColor = field(default_factory=lambda: QColor(theme.TEXT_MUTED))
     compare: QColor = field(default_factory=lambda: QColor(theme.VIOLET))
     background: QColor = field(default_factory=lambda: QColor(theme.BACKGROUND))
-    lane_black: QColor = field(default_factory=lambda: QColor(0, 0, 0, 70))
-    guide: QColor = field(default_factory=lambda: QColor(255, 255, 255, 26))
-    measure_line: QColor = field(default_factory=lambda: QColor(255, 255, 255, 44))
+    lane_black: QColor = field(default_factory=lambda: QColor(theme.LANE_BLACK))
+    guide: QColor = field(default_factory=lambda: QColor(theme.KEY_GUIDE))
+    measure_line: QColor = field(default_factory=lambda: QColor(theme.KEY_MEASURE_LINE))
     text_muted: QColor = field(default_factory=lambda: QColor(theme.TEXT_FAINT))
     white_key: QColor = field(default_factory=lambda: QColor(theme.KEY_WHITE))
     white_key_shade: QColor = field(default_factory=lambda: QColor(theme.KEY_WHITE_SHADE))
     black_key: QColor = field(default_factory=lambda: QColor(theme.KEY_BLACK))
-    black_key_top: QColor = field(default_factory=lambda: QColor("#433e3b"))
-    key_edge: QColor = field(default_factory=lambda: QColor("#0a0807"))
+    black_key_top: QColor = field(default_factory=lambda: QColor(theme.KEY_BLACK_TOP))
+    key_edge: QColor = field(default_factory=lambda: QColor(theme.KEY_EDGE))
+    fallboard: QColor = field(default_factory=lambda: QColor(theme.KEY_FALLBOARD))
+    fallboard_edge: QColor = field(default_factory=lambda: QColor(theme.KEY_FALLBOARD_EDGE))
     key_label: QColor = field(default_factory=lambda: QColor(theme.KEY_LABEL))
     pedal: QColor = field(default_factory=lambda: QColor(theme.TEXT_MUTED))
     handle: QColor = field(default_factory=lambda: QColor(theme.PLAYHEAD))
+    handle_outline: QColor = field(default_factory=lambda: QColor(theme.HANDLE_OUTLINE))
+    handle_grip: QColor = field(default_factory=lambda: QColor(theme.HANDLE_GRIP))
+    pedal_off: QColor = field(default_factory=lambda: QColor(theme.GRID_SOFT))
     correct: QColor = field(default_factory=lambda: QColor(theme.SUCCESS))
     wrong: QColor = field(default_factory=lambda: QColor(theme.DANGER))
 
@@ -449,8 +454,8 @@ class KeyboardScene(VisualScene):
         height = float(self.height())
         top = self._key_top()
         fallboard = QLinearGradient(0, 0, 0, top)
-        fallboard.setColorAt(0, QColor(0, 0, 0))
-        fallboard.setColorAt(1, palette.key_edge)
+        fallboard.setColorAt(0, palette.fallboard)
+        fallboard.setColorAt(1, palette.fallboard_edge)
         painter.fillRect(QRectF(0, 0, self.width(), top), fallboard)
         shade = QLinearGradient(0, top, 0, height)
         shade.setColorAt(0, palette.white_key)
@@ -521,7 +526,8 @@ class KeyboardScene(VisualScene):
         return image
 
     def _static_layers(self, renderer) -> None:
-        key = (self.width(), self.height(), self.devicePixelRatioF(), self.geometry_version(), self._style)
+        key = (self.width(), self.height(), self.devicePixelRatioF(), self.geometry_version(), self._style,
+               theme.revision())
         if self._layers_key != key:
             self._static_image = self._build_static()
             self._mask_image = self._build_mask()
@@ -617,7 +623,7 @@ class KeyboardScene(VisualScene):
             batch.add_shapes(np.array(rects), premultiplied(self._palette.compare))
         self._add_fingers(batch, renderer, geometry, now)
         if self._pedal and self._style == "normal":
-            color = QColor(self._palette.pedal) if self.is_pedal_down(now) else QColor(255, 255, 255, 22)
+            color = QColor(self._palette.pedal) if self.is_pedal_down(now) else QColor(self._palette.pedal_off)
             batch.add_rect(0.0, 0.0, width, 1.0, color)
         if self._is_live_pedal_down and self._style == "normal":
             self._add_live_pedal_label(batch, renderer)
@@ -709,7 +715,7 @@ class KeyboardScene(VisualScene):
 
     def _add_handles(self, batch: QuadBatch, renderer) -> None:
         """Tiradores de alineación: una imagen que se repinta solo cuando se mueven."""
-        key = (self.width(), self.height(), self.devicePixelRatioF(), self.geometry_version())
+        key = (self.width(), self.height(), self.devicePixelRatioF(), self.geometry_version(), theme.revision())
         if self._handles_key != key:
             self._handles_image = self._new_layer()
             painter = QPainter(self._handles_image)
@@ -728,11 +734,11 @@ class KeyboardScene(VisualScene):
             x = min(max(edge, HANDLE_RADIUS), self.width() - HANDLE_RADIUS)
             painter.setPen(QPen(palette.handle, 2))
             painter.drawLine(QPointF(x, 0), QPointF(x, height))
-            painter.setPen(QPen(QColor(0, 0, 0, 160), 1))
+            painter.setPen(QPen(palette.handle_outline, 1))
             painter.setBrush(palette.handle)
             center = QPointF(x, height / 2)
             painter.drawEllipse(center, HANDLE_RADIUS, HANDLE_RADIUS)
-            painter.setPen(QPen(QColor(20, 22, 28), 1.5))
+            painter.setPen(QPen(palette.handle_grip, 1.5))
             painter.drawLine(QPointF(x - 2, height / 2 - 3), QPointF(x - 2, height / 2 + 3))
             painter.drawLine(QPointF(x + 2, height / 2 - 3), QPointF(x + 2, height / 2 + 3))
 

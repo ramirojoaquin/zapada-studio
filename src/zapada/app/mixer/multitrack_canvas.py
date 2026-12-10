@@ -61,15 +61,15 @@ MIN_LABEL_SPACING = 22.0
 TIME_LABEL_SPACING = 60.0
 TIME_LABEL_STEPS = (1, 2, 5, 10, 15, 30, 60, 120)
 
-RULER_MEASURE_LINE = QColor(175, 149, 223, 190)
-RULER_LOOP_FILL = QColor(250, 155, 29, 46)
-LANE_LOOP_FILL = QColor(250, 155, 29, 14)
-LOOP_EDGE = QColor(250, 155, 29, 140)
-HANDLE_TEXT = QColor(theme.ON_ACCENT)
+RULER_MEASURE_LINE = theme.DOWNBEAT_COLOR
+RULER_LOOP_FILL = theme.LOOP_FILL
+LANE_LOOP_FILL = theme.LANE_LOOP_FILL
+LOOP_EDGE = theme.LOOP_EDGE
+HANDLE_TEXT = theme.ON_ACCENT
 # Anotaciones en la regla: una marca del alto de la fila de compases con las primeras palabras de su texto si entran;
 # un tramo suma un relleno translúcido. Un punto se agarra en ANNOTATION_POINT_WIDTH y se dibuja más fino.
-ANNOTATION_COLOR = QColor(96, 165, 250)
-ANNOTATION_FILL = QColor(96, 165, 250, 64)
+ANNOTATION_COLOR = theme.ANNOTATION
+ANNOTATION_FILL = theme.ANNOTATION_FILL
 ANNOTATION_POINT_WIDTH = 7.0
 ANNOTATION_MARK_WIDTH = 3.0
 ANNOTATION_LABEL_INSET = 6.0
@@ -79,12 +79,11 @@ CHORDS_ROW_KEY = "@chords"
 SECTIONS_ROW_KEY = "@structure"
 HARMONY_ROW_KEYS = (CHORDS_ROW_KEY, SECTIONS_ROW_KEY)
 HARMONY_BUTTON_LEFT = 6.0
-CHORD_CELL = QColor(255, 255, 255, 11)
-CHORD_CELL_ODD = QColor(255, 255, 255, 6)
-CHORD_CELL_CURRENT = QColor(250, 155, 29, 31)
+CHORD_CELL = theme.CHORD_CELL
+CHORD_CELL_ODD = theme.CHORD_CELL_ODD
+CHORD_CELL_CURRENT = theme.CHORD_CELL_CURRENT
 # Las secciones que suenan igual (misma letra de grupo) comparten color; se reparten estos por orden de aparición.
-SECTION_COLORS = (QColor(96, 165, 250, 52), QColor(52, 211, 153, 52), QColor(244, 114, 182, 52),
-                  QColor(175, 149, 223, 52), QColor(251, 191, 36, 52), QColor(236, 93, 75, 52))
+SECTION_COLORS = theme.SECTION_COLORS
 
 
 @dataclass
@@ -338,7 +337,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
             x = max(rect.x() + 4.0, x0 + 5.0)
             if x < last_end + 6 or (x + width > x1 + 30 and x1 - x0 < width * 0.6):
                 continue
-            color = theme.ACCENT if is_current else (theme.TEXT if has_cells else theme.TEXT_MUTED)
+            color = theme.ACCENT_TEXT if is_current else (theme.TEXT if has_cells else theme.TEXT_MUTED)
             self._text(atlas, label, x, baseline, color)
             last_end = x + width
         if cells and batch is not None:

@@ -296,7 +296,7 @@ class PianoRollScene(RollLaneScene):
 
     def _static_layers(self, renderer) -> None:
         """Fondo con las filas: se pinta con QPainter solo cuando cambia el tamaño."""
-        key = (self.width(), self.height(), self.devicePixelRatioF())
+        key = (self.width(), self.height(), self.devicePixelRatioF(), theme.revision())
         if self._layers_key != key:
             plot = self.plot_rect()
             row_height = plot.height() / KEY_COUNT
@@ -323,7 +323,7 @@ class PianoRollScene(RollLaneScene):
         sounding = tuple(frozenset(pitch + self.transpose_semitones for pitch in layer.index.sounding_pitches(now))
                          for layer in self.layers)
         colors = tuple(layer.color.rgba() for layer in self.layers)
-        key = (self.height(), self.devicePixelRatioF(), sounding, colors)
+        key = (self.height(), self.devicePixelRatioF(), sounding, colors, theme.revision())
         if self._keyboard_key != key:
             self._keyboard_image_cache = new_layer(KEYBOARD_WIDTH + 1, self.height(), self.devicePixelRatioF())
             painter = QPainter(self._keyboard_image_cache)
