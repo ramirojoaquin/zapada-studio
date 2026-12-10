@@ -1,7 +1,7 @@
-"""Piezas del panel de trabajos: la fila de un paso del plan, la lista de pasos de un trabajo y su log.
+"""Pieces of the jobs panel: the row of a plan step, the step list of a job and its log.
 
-Todo se actualiza con `refresh(now)`: los textos solo se reasignan si cambiaron y las barras solo se repintan
-si cambia su píxel, para no forzar cuadros de más en la ventana dibujada por GPU.
+Everything updates with `refresh(now)`: texts are only reassigned if they changed and bars only repaint if their
+pixel changes, so the GPU drawn window does not render extra frames.
 """
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def set_text(label: QLabel, text: str) -> None:
 
 
 def set_property(widget: QWidget, name: str, value) -> None:
-    """Cambia una propiedad que usa la hoja de estilo y vuelve a aplicar el estilo solo si cambió."""
+    """Changes a property the style sheet uses and reapplies the style only if it changed."""
     if widget.property(name) == value:
         return
     widget.setProperty(name, value)
@@ -102,8 +102,8 @@ def step_detail(step: StepProgress, now: float) -> str:
 
 
 def group_detail(group: StepGroup, now: float) -> str:
-    """Detalle de una fila de grupo: lo que separa o lee (su subject), y los bytes de las descargas juntas o el avance
-    del paso que corre."""
+    """Detail of a group row: what it separates or reads (its subject), and the bytes of the downloads together or the
+    progress of the running step."""
     subject = format_subject(group.subject)
     return "  ·  ".join(part for part in (subject, group_progress_detail(group, now)) if part)
 
@@ -130,8 +130,8 @@ def group_progress_detail(group: StepGroup, now: float) -> str:
 
 
 class StepRow(QFrame):
-    """Un paso: glifo de estado, etiqueta, detalle del avance y su duración; el que corre lleva su barra fina y
-    el que falló, su error debajo."""
+    """A step: state glyph, label, progress detail and its duration; the running one carries its thin bar and the failed
+    one, its error below."""
 
     def __init__(self, step_id: str, parent: QWidget | None = None, label: str = "") -> None:
         super().__init__(parent)
@@ -203,8 +203,8 @@ class StepRow(QFrame):
 
 
 class GroupRow(QFrame):
-    """Una fila de grupo de pasos: glifo, nombre, detalle, duración, barra y error; si el grupo tiene más de un paso
-    visible se despliega en ellos (StepRow). Un paso que falla muestra su error también en la fila del grupo."""
+    """A row of a group of steps: glyph, name, detail, duration, bar and error; if the group has more than one visible
+    step it expands into them (StepRow). A failing step also shows its error on the group row."""
 
     def __init__(self, group: StepGroup, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -251,7 +251,7 @@ class GroupRow(QFrame):
 
 
 class StepList(QWidget):
-    """Las filas de grupo del plan de un trabajo, en orden; se rearma solo si el plan cambia."""
+    """The group rows of a job's plan, in order; rebuilt only if the plan changes."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -281,8 +281,8 @@ class StepList(QWidget):
 
 
 class LogView(QWidget):
-    """El log crudo del último trabajo del paso, plegado (el QPlainTextEdit se crea recién al abrirlo), y el botón
-    para guardarlo en un archivo."""
+    """The raw log of the step's last job, folded (the QPlainTextEdit is only created when it is opened), and the button
+    to save it to a file."""
 
     def __init__(self, job: Job, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -309,7 +309,7 @@ class LogView(QWidget):
         return self.editor is not None and self.editor.isVisible()
 
     def set_job(self, job: Job) -> None:
-        """Pasa a mostrar el log de otro trabajo (el paso corrió de nuevo)."""
+        """Switches to the log of another job (the step ran again)."""
         if job is self.job:
             return
         self.job = job
@@ -337,7 +337,7 @@ class LogView(QWidget):
             self.editor.setVisible(is_open)
 
     def download(self) -> Path | None:
-        """Pide dónde guardar el log completo y lo escribe; devuelve el archivo, o None si se canceló o falló."""
+        """Asks where to save the whole log and writes it; returns the file, or None if cancelled or failed."""
         name = f"{self.job.stage}-{self.job.id}.log"
         chosen, _filter = QFileDialog.getSaveFileName(self, translate("Jobs", "Download log"),
                                                       str(Path.home() / name), "Log (*.log *.txt)")
@@ -347,7 +347,7 @@ class LogView(QWidget):
         try:
             target.write_text(self.job.log, encoding="utf-8")
         except OSError as error:
-            logger.error("No se pudo guardar el log en %s: %s", target, error)
+            logger.error("Could not save the log in %s: %s", target, error)
             QMessageBox.warning(self, translate("Jobs", "Download log"),
                                 translate("Jobs", "Could not save the log:\n{error}").format(error=exception_text(error)))
             return None

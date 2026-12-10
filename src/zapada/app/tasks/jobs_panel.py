@@ -1,8 +1,8 @@
-"""Panel de trabajos: una sola columna con los pasos de la obra (pipeline_view.py) y, arriba, una franja
-compacta con lo que corre o espera de otras obras; un clic en la franja pasa el panel a esa obra.
+"""Jobs panel: a single column with the steps of the work (pipeline_view.py) and, on top, a compact strip with what runs
+or waits for other works; a click on the strip switches the panel to that work.
 
-Los pasos se actualizan con las señales de la cola; un temporizador de 1 Hz, que corre únicamente con el panel a
-la vista y algo en marcha, avanza los tiempos.
+The steps update with the queue signals; a 1 Hz timer, which runs only with the panel in view and something running,
+advances the times.
 """
 from __future__ import annotations
 
@@ -30,8 +30,8 @@ def job_work_title(job: Job) -> str:
 
 
 class OtherWorksStrip(QWidget):
-    """Una línea por cada otra obra con algo corriendo o en cola: "Also running: <obra> · <paso> 40%". Las
-    corridas terminadas de otras obras no se listan."""
+    """One line per other work with something running or queued: "Also running: <work> · <step> 40%". Finished runs of
+    other works are not listed."""
 
     work_requested = Signal(object, str)
 
@@ -65,7 +65,7 @@ class OtherWorksStrip(QWidget):
         return text if fraction is None else f"{text} {int(fraction * 100)}%"
 
     def entries(self) -> dict[Path, Job]:
-        """Por obra distinta de la abierta, el trabajo que más cuenta: el que corre antes que el que espera."""
+        """Per work other than the open one, the job that counts most: the running one before the waiting one."""
         chosen: dict[Path, Job] = {}
         for job in self.queue.jobs:
             root = job.work_root
@@ -105,7 +105,7 @@ class OtherWorksStrip(QWidget):
 
 
 class JobsPanel(QWidget):
-    """Lo que va dentro del dock de trabajos."""
+    """What goes inside the jobs dock."""
 
     task_requested = Signal(object)
     import_requested = Signal(object)
@@ -120,8 +120,8 @@ class JobsPanel(QWidget):
         self.pipeline_view.task_requested.connect(self.task_requested)
         self.pipeline_view.import_requested.connect(self.import_requested)
         self.other_works.work_requested.connect(self.set_work)
-        # Márgenes de arriba y abajo justos: abierto con el escenario dividido, el panel entra en una ventana de 1000 px
-        # de alto sin agrandarla (los pasos se desplazan dentro de su lista).
+        # Tight top and bottom margins: open with the split stage, the panel fits in a 1000 px tall window without
+        # enlarging it (the steps scroll inside their list).
         layout = QVBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_4, theme.SPACE_2, theme.SPACE_3, theme.SPACE_2)
         layout.setSpacing(theme.SPACE_2)
@@ -134,7 +134,7 @@ class JobsPanel(QWidget):
         queue.job_finished.connect(self._sync_timer)
 
     def set_batch(self, batch: ImportBatch) -> None:
-        """Muestra arriba la cola de importación (lo que corre y lo que espera, con su "Cancelar")."""
+        """Shows the import queue on top (what runs and what waits, with its "Cancel")."""
         self.import_queue = ImportQueueStrip(batch)
         self.layout().insertWidget(0, self.import_queue)
         self.import_queue.refresh()
@@ -144,7 +144,7 @@ class JobsPanel(QWidget):
         self.other_works.set_current_root(root)
 
     def reveal_job(self, job: Job | None, open_log: bool = False) -> None:
-        """Muestra el paso de un trabajo, pasando antes el panel a su obra si era otra."""
+        """Shows the step of a job, switching the panel to its work first if it was another one."""
         if job is None:
             return
         if job.work_root is not None and job.work_root != self.pipeline_view.root:

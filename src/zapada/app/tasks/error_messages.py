@@ -1,10 +1,10 @@
-"""Catálogo de los errores de los procesos de fondo: el texto que ve el usuario sale de acá, a partir del código y los
-parámetros de `ErrorInfo` (zapada.errors). Los módulos sin Qt no traducen nada; la app arma el mensaje en el idioma
-vigente cada vez que lo muestra, así un error que ya está en pantalla sigue un cambio de idioma.
+"""Catalog of the background process errors: the text the user sees comes from here, from the code and the parameters of
+`ErrorInfo` (zapada.errors). The modules without Qt translate nothing; the app builds the message in the current
+language every time it shows it, so an error already on screen follows a language change.
 
-Cada código tiene su frase en inglés con marcadores `{param}`; la traducción vive en i18n/zapada_es.ts. El texto
-crudo de la herramienta (`detail`) se muestra tal cual, debajo del mensaje y en un tono secundario. Un código
-desconocido o ausente cae en el mensaje genérico. Contrato de los códigos en docs/formats.md.
+Each code has its English sentence with `{param}` placeholders; the translation lives in i18n/zapada_es.ts. The raw
+text of the tool (`detail`) is shown as is, below the message and in a secondary tone. An unknown or missing code
+falls back to the generic message. Contract of the codes in docs/formats.md.
 """
 from __future__ import annotations
 
@@ -15,8 +15,8 @@ from zapada.app.ui.live_text import translate
 from zapada.app.ui.theme import TEXT_MUTED
 from zapada.errors import CodedError, ErrorInfo
 
-# Cada frase se arma al pedirla (no al importar) para que salga en el idioma vigente; translate() recibe el texto
-# literal para que lupdate lo extraiga.
+# Each sentence is built when asked for (not on import) so it comes out in the current language; translate() receives
+# the literal text so lupdate extracts it.
 MESSAGES: dict[str, Callable[[], str]] = {
     "invalid-work-id": lambda: translate("Errors", "The work folder name \"{name}\" is not valid"),
     "invalid-frame-rate": lambda: translate("Errors", "The video frame rate \"{value}\" is not valid"),
@@ -255,7 +255,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
         "Errors", "Could not read the saved transcriptions of a part {path}"),
 }
 
-# Una orden externa que falló dice qué hacía; los ids son los pasos de fetch y las consultas previas.
+# A failed external command says what it was doing; the ids are the fetch steps and the previous queries.
 OPERATIONS: dict[str, Callable[[], str]] = {
     "metadata": lambda: translate("Errors", "Could not read the video information (exit code {exit_code})"),
     "thumbnail": lambda: translate("Errors", "Could not get the thumbnail (exit code {exit_code})"),
@@ -287,8 +287,8 @@ def _template(info: ErrorInfo) -> Callable[[], str] | None:
 
 
 def error_message(info: ErrorInfo) -> str:
-    """El mensaje traducido de un error, sin el detalle crudo; sin código conocido (o con parámetros que no
-    alcanzan), el mensaje genérico."""
+    """The translated message of an error, without the raw detail; without a known code (or with parameters that fall
+    short), the generic message."""
     template = _template(info)
     if template is None:
         return GENERIC_MESSAGE()
@@ -299,14 +299,14 @@ def error_message(info: ErrorInfo) -> str:
 
 
 def error_text(info: ErrorInfo) -> str:
-    """Texto plano: el mensaje y, en otra línea, el detalle crudo. Sin código solo queda el detalle."""
+    """Plain text: the message and, on another line, the raw detail. Without a code only the detail is left."""
     if not info.code:
         return info.detail
     return f"{error_message(info)}\n{info.detail}" if info.detail else error_message(info)
 
 
 def error_html(info: ErrorInfo) -> str:
-    """Igual que `error_text` pero para una etiqueta de texto enriquecido: el detalle va en un tono secundario."""
+    """Like `error_text` but for a rich text label: the detail goes in a secondary tone."""
     if not info.code:
         return html.escape(info.detail).replace("\n", "<br>")
     message = html.escape(error_message(info))
@@ -317,7 +317,7 @@ def error_html(info: ErrorInfo) -> str:
 
 
 def exception_text(error: BaseException) -> str:
-    """El texto de una excepción para un aviso: un error con código se traduce, cualquier otra muestra su texto."""
+    """The text of an exception for a notice: an error with a code is translated, any other shows its text."""
     if isinstance(error, CodedError):
         return error_text(error.info)
     return str(error)

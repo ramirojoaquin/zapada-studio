@@ -1,7 +1,7 @@
-"""Encola pasos del pipeline de una obra: uno solo (correr o rehacer), lo que falta o los pasos de la obra.
+"""Queues pipeline steps of a work: a single one (run or redo), what is missing or the steps of the work.
 
-Lo usan el panel de trabajos, el panel Work de la obra y el diálogo que sigue a una importación, así los
-argumentos, las copias de respaldo y la opción "video de notas que caen" salen de un solo lugar.
+The jobs panel, the Work panel of the work and the dialog that follows an import use it, so the arguments, the backup
+copies and the "falling notes video" option come from a single place.
 """
 from __future__ import annotations
 
@@ -37,13 +37,13 @@ STRUCTURE_STAGE = "structure"
 
 
 def make_backup_hook(paths: WorkPaths, stage: str):
-    """Antes de arrancar, copia a backups/ lo que el paso va a reemplazar (si hay algo); un OSError hace fallar el
-    trabajo sin correrlo."""
+    """Before starting, copies to backups/ what the step is going to replace (if there is anything); an OSError fails
+    the job without running it."""
     def back_up(job: Job) -> None:
         target = pipeline.backup_outputs(paths, stage)
         if target is not None:
             job.log += translate("PipelineRunner", "Previous results copied to {path}").format(path=target) + "\n"
-            logger.info("Trabajo %s: copia previa en %s", job.id, target)
+            logger.info("Job %s: backup copy in %s", job.id, target)
 
     return back_up
 
@@ -94,15 +94,15 @@ class PipelineRunner(QObject):
 
     def stage_task(self, root: Path, stage: str, title: str, score_file: Path | None = None,
                    extra_arguments: tuple[str, ...] = ()) -> TaskRequest:
-        """La acción de correr o rehacer un paso, lista para el diálogo de progreso."""
+        """The action of running or redoing a step, ready for the progress dialog."""
         is_redo = self._is_redo(WorkPaths(root), stage, self.work_kind(root))
         return TaskRequest(root, title, lambda: task_heading(stage, is_redo),
                            lambda: [self.run_stage(root, stage, score_file=score_file, extra_arguments=extra_arguments)],
                            stages=() if "--realign-verse" in extra_arguments else (stage,))
 
     def tempo_task(self, root: Path, title: str, bpm: float, on_finish=None) -> TaskRequest:
-        """Cambiar el tempo de una obra de partitura: reescribe el MIDI y las notas y vuelve a renderizar el audio. El
-        trabajo cuenta como una importación de partitura para la cola (usa los mismos archivos)."""
+        """Changing the tempo of a score work: rewrites the MIDI and the notes and renders the audio again. For the
+        queue the job counts as a score import (it uses the same files)."""
         label = stage_label("import-score")
         return TaskRequest(
             root, title, lambda: translate("TaskProgress", "Changing the tempo to {bpm} beats per minute").format(
@@ -113,7 +113,7 @@ class PipelineRunner(QObject):
             finishes_itself=True)
 
     def remaining_task(self, root: Path, title: str) -> TaskRequest:
-        """La acción de completar lo que falta de la obra, lista para el diálogo de progreso."""
+        """The action of completing what is missing of the work, ready for the progress dialog."""
         def enqueue() -> list[Job]:
             group = self.run_remaining(root)
             return group.jobs if group is not None else []
@@ -122,8 +122,8 @@ class PipelineRunner(QObject):
                            stages=tuple(self.remaining_plan(root).steps))
 
     def separate_task(self, root: Path, title: str) -> TaskRequest:
-        """La acción "Separar instrumentos": la obra pasa a banda (lo anota obra.json) y se encola la separación, la
-        transcripción del piano separado y la partitura."""
+        """The "Separate instruments" action: the work becomes a band (obra.json records it) and the separation, the
+        transcription of the separated piano and the score are queued."""
         def enqueue() -> list[Job]:
             paths = WorkPaths(root)
             pipeline.record_mode(paths, ModeChoice(MODE_BAND, CHOSEN_BY_USER))
@@ -145,9 +145,9 @@ class PipelineRunner(QObject):
 
     def run_full_pipeline(self, root: Path, stages: list[str] | None = None, title: str = "",
                           label: str = IMPORT_WORK_LABEL) -> JobGroup:
-        """El pipeline en orden aunque haya pasos hechos (los rehechos se copian antes a backups/). `stages` encola solo
-        esos pasos (la importación encola primero los que solo necesitan el audio); `title` es el de la obra mientras
-        obra.json todavía no existe."""
+        """The pipeline in order even with steps done (redone ones are copied to backups/ first). `stages` queues only
+        those steps (the import first queues the ones that only need the audio); `title` is the work's while
+        obra.json does not exist yet."""
         document = pipeline.read_work_document(WorkPaths(root))
         if not document and title:
             document = {"title": title}

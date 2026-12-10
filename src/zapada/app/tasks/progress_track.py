@@ -1,9 +1,9 @@
-"""Barras y glifos de progreso de los trabajos, pensados para la ventana dibujada por GPU.
+"""Progress bars and glyphs of the jobs, designed for the GPU drawn window.
 
-Cada repintado de un widget común sube toda la ventana a la GPU (docs/app.md, Rendimiento), así que:
-la barra determinada se anima con easing y solo se repinta cuando su relleno cambia de píxel; el anillo de un
-paso, cuando su arco cambia de grado; y lo indeterminado (barrido y anillo girando) se mueve con un único reloj
-de ANIMATION_FPS cuadros por segundo que corre solo mientras haya algo indeterminado a la vista.
+Each repaint of a plain widget sends the whole window up to the GPU (docs/app.md, Performance), so: the determinate
+bar animates with easing and repaints only when its fill changes by a pixel; the ring of a step, when its arc changes
+by a degree; and the indeterminate ones (sweep and spinning ring) move with a single clock of ANIMATION_FPS frames
+per second that runs only while something indeterminate is in view.
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ TONES = {
 
 
 class AnimationClock(QObject):
-    """Un solo temporizador para todo lo indeterminado: Qt junta los update() de un tic en un único cuadro."""
+    """A single timer for everything indeterminate: Qt merges the update() calls of one tick into a single frame."""
 
     _instance: AnimationClock | None = None
 
@@ -66,7 +66,7 @@ class AnimationClock(QObject):
         return self._timer.isActive()
 
     def _tick(self) -> None:
-        """Un widget borrado sin esconderse antes (su padre se destruyó) se descarta acá."""
+        """A widget deleted without being hidden first (its parent was destroyed) is dropped here."""
         for widget in list(self._widgets):
             if shiboken6.isValid(widget):
                 widget.update()
@@ -75,7 +75,7 @@ class AnimationClock(QObject):
 
 
 class AnimatedWidget(QWidget):
-    """Se anota en el reloj solo mientras es indeterminado y visible."""
+    """It registers on the clock only while it is indeterminate and visible."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -108,7 +108,7 @@ class AnimatedWidget(QWidget):
 
 
 class ProgressTrack(AnimatedWidget):
-    """Barra fina: determinada con avance suavizado, o un barrido cuando el paso no sabe su total."""
+    """Thin bar: determinate with smoothed progress, or a sweep when the step does not know its total."""
 
     def __init__(self, height: int = 4, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -125,7 +125,7 @@ class ProgressTrack(AnimatedWidget):
         self._animation.valueChanged.connect(self._on_animated)
 
     def set_state(self, fraction: float | None, tone: str = "active") -> None:
-        """fraction None es indeterminado (solo se anima con tono activo); el retroceso es inmediato."""
+        """fraction None is indeterminate (it only animates with an active tone); going back is immediate."""
         if tone != self.tone:
             self.tone = tone
             self._painted_pixels = -1
@@ -204,8 +204,8 @@ GLYPH_ICONS = {
 
 
 class StatusGlyph(AnimatedWidget):
-    """Estado de un paso o trabajo: pendiente (círculo tenue), corriendo (anillo con su fracción, o girando si
-    es indeterminado), o el ícono de hecho, falló, salteado o cancelado. También acepta íconos propios."""
+    """State of a step or job: pending (faint circle), running (ring with its fraction, or spinning if indeterminate),
+    or the done, failed, skipped or cancelled icon. It also accepts custom icons."""
 
     def __init__(self, size: int = 16, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -228,7 +228,7 @@ class StatusGlyph(AnimatedWidget):
         self.update()
 
     def set_icon(self, name: str, color: QColor) -> None:
-        """Un ícono fijo (para los estados del pipeline que no son de un trabajo)."""
+        """A fixed icon (for the pipeline states that are not a job's)."""
         key = (name, color.name(QColor.NameFormat.HexArgb))
         if key == self._icon_key:
             return

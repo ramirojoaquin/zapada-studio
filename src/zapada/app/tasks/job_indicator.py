@@ -1,9 +1,9 @@
-"""Indicador de trabajos de la barra superior: el nombre corto del trabajo que corre, su porcentaje y una barra fina,
-con "+N" si hay más en cola. Aparece solo mientras hay algo en cola o corriendo; un trabajo que falla queda en rojo con
-el motivo hasta que se lo cierra o se abre el panel de trabajos. Un clic abre el panel.
+"""Jobs indicator of the top bar: the short name of the running job, its percentage and a thin bar, with "+N" if more
+are queued. It only shows while something is queued or running; a job that fails stays red with the reason until it
+is closed or the jobs panel is opened. A click opens the panel.
 
-No tiene temporizador: la ventana lo actualiza con las señales de la cola (cada evento de progreso que llega), y la
-barra se repinta solo cuando cambia el porcentaje entero.
+It has no timer: the window updates it with the queue signals (each progress event that arrives), and the bar
+repaints only when the whole percentage changes.
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ TONE_FAILED = "failed"
 
 
 class ProgressChip(QToolButton):
-    """Chip con una barra fina de progreso en su borde inferior; la barra se pinta a mano para no sumar un widget."""
+    """Chip with a thin progress bar on its bottom edge; the bar is painted by hand so it does not add a widget."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -65,7 +65,7 @@ class ProgressChip(QToolButton):
 
 
 class JobIndicator(QWidget):
-    """El chip y, solo con una falla, el botón que la cierra. Oculto mientras no hay nada que mostrar."""
+    """The chip and, only with a failure, the button that closes it. Hidden while there is nothing to show."""
 
     open_requested = Signal()
     dismissed = Signal()
@@ -88,8 +88,8 @@ class JobIndicator(QWidget):
         on_language_change(self, self._retranslate)
 
     def show_active(self, job: Job, fraction: float | None, waiting_count: int) -> None:
-        """El trabajo que corre (o, sin ninguno corriendo, el primero en cola) con su avance general; `waiting_count` son
-        los demás activos."""
+        """The running job (or, with none running, the first queued) with its overall progress; `waiting_count` is the
+        other active ones."""
         self._last = (TONE_ACTIVE, job, fraction, waiting_count)
         percent = None if fraction is None else round(max(0.0, min(1.0, fraction)) * 100)
         state = (TONE_ACTIVE, job.id, percent, waiting_count)
@@ -144,7 +144,7 @@ class JobIndicator(QWidget):
 
 
 def failure_reason(job: Job) -> str:
-    """Por qué falló: el mensaje traducido del error del trabajo, o lo último que dijo el programa."""
+    """Why it failed: the translated message of the job's error, or the last thing the program said."""
     if job.error.code:
         return error_message(job.error)
     return job.error.detail or last_log_line(job.log)
