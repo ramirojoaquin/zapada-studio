@@ -85,6 +85,7 @@ logger = logging.getLogger(__name__)
 
 TILE_PIXELS = 768
 MAX_CACHED_TILES = 48
+MAX_LOADED_SCORES = 6
 READABLE_STAFF_SPACE_PIXELS = 12.0  # tamaño de la partitura con el zoom en 1
 ZOOM_STEP = 1.2
 MIN_ZOOM = 0.5
@@ -159,11 +160,9 @@ def read_anchors(sources: ScoreSources, measure_count: int) -> tuple[SyncAnchor,
 
 
 def build_clock(timemap, sources: ScoreSources) -> QuarterClock:
-    measure_quarters = [float(entry["qstamp"]) for entry in timemap if "measureOn" in entry]
     end_quarter = max(float(timemap[-1]["qstamp"]), 1.0) if timemap else 1.0
     if sources.tempo is not None and sources.tempo.is_file():
-        from zapada.score.score_timing import read_tempo_grid
-        return grid_clock(measure_quarters, end_quarter, read_tempo_grid(sources.tempo))
+        return grid_clock(measure_quarters(timemap), end_quarter, read_tempo_grid(sources.tempo))
     if sources.midi is not None and sources.midi.is_file():
         return midi_clock(sources.midi, end_quarter)
     return QuarterClock([0.0, end_quarter], [0.0, end_quarter / DEFAULT_TEMPO_QUARTERS_PER_SECOND])
@@ -404,13 +403,13 @@ class ScoreView(QWidget):
         self.is_generating_possible = True
         self._state = "empty"
         self._error = ErrorInfo()
-        self._loaded: dict[tuple, LoadedScore] = {}
+        # Each layout, transposition and part selection keeps its engraved SVG; only the latest few stay in memory.
+        self._loaded: OrderedDict[tuple, LoadedScore] = OrderedDict()
         self._requested_key: tuple | None = None
         self.part_rows: list[dict] = []
         self.part_index: int | None = None  # fila de parts.json elegida; None es toda la partitura
         self._current: LoadedScore | None = None
         self._geometry: dict[int, _PageGeometry] = {}
-        self._note_pages: dict[str, int] = {}
         self._page_starts: list[float] = []
         self._page_index = 0
         self._shown_page = -1
@@ -741,6 +740,7 @@ class ScoreView(QWidget):
         self._requested_key = key
         cached = self._loaded.get(key)
         if cached is not None:
+            self._loaded.move_to_end(key)
             self._adopt(cached)
             return
         if self._current is None:
@@ -758,6 +758,9 @@ class ScoreView(QWidget):
         if self._table is not None and result.anchors != self._table.anchors:
             result = self._retimed(result)
         self._loaded[key] = result
+        self._loaded.move_to_end(key)
+        while len(self._loaded) > MAX_LOADED_SCORES:
+            self._loaded.popitem(last=False)
         if self._requested_key == key:
             self._adopt(result)
 
@@ -780,8 +783,6 @@ class ScoreView(QWidget):
         if self._table is None:
             self._table = SyncTable(len(loaded.timing.measures), loaded.anchors)
         self._geometry.clear()
-        self._note_pages = {note_id: index for index, page in enumerate(loaded.engraved.pages)
-                            for note_id in page.notes}
         self._build_anchors()
         self._shown_page = -1
         self._active = frozenset()
@@ -1172,7 +1173,7 @@ class ScoreView(QWidget):
     def _apply_sync(self) -> bool:
         """Rehace el tiempo de la partitura con las anclas de ahora y lo guarda: se mueven el cursor y las asas, sin
         volver a grabar el SVG. Un archivo que no se puede guardar se avisa, pero el cambio queda en la sesión."""
-        self._loaded = {key: self._retimed(loaded) for key, loaded in self._loaded.items()}
+        self._loaded = OrderedDict((key, self._retimed(loaded)) for key, loaded in self._loaded.items())
         if self._current is not None:
             self._current = self._loaded.get(self._requested_key) or self._retimed(self._current)
             self._build_anchors()
