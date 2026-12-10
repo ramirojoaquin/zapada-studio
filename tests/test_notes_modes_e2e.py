@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QApplication
 from test_song_viewers_e2e import choose_part, choose_viewer, make_song_work, window  # noqa: F401
 from test_stage_e2e import bar, english, open_work_in_part, process_pool  # noqa: F401 (fixtures autouse del módulo)
 
-from zapada.app.work.view_state import VIEW_FILE_NAME, read_view_file
+from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
 
 # El visor, la parte que lo alimenta y desde qué visor se llega a él (el escenario abre en el piano).
 VIEWERS = (("roll", "piano"), ("tablature", "other"), ("guitar", "other"), ("woodwind", "other"),

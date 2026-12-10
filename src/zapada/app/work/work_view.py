@@ -26,8 +26,8 @@ from zapada.app.library.import_quality import read_quality
 from zapada.app.mixer.mix_view import MixPlayer, MixSection
 from zapada.app.mixer.multitrack_section import MultitrackSection
 from zapada.app.mixer.takes_strip import TakesStrip
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.player.controller import DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, PlayerController
+from zapada.app.player.input_services import MicrophoneService, MidiService
 from zapada.app.player.listening import ListeningMode
 from zapada.app.player.live_piano import LivePiano
 from zapada.app.player.midi_render import MidiRenderer
@@ -45,7 +45,7 @@ from zapada.app.ui.live_text import on_language_change, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.workers import LatestTask
 from zapada.app.viewers.note_choice_options import NoteChoiceController
-from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT, HandNoteIndex
+from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HandNoteIndex
 from zapada.app.viewers.song_viewers import SongViewers
 from zapada.app.viewers.sounding_notes import TRANSCRIBED_SOURCES
 from zapada.app.viewers.viewer_catalog import (
@@ -71,21 +71,8 @@ from zapada.app.work.stage_slots import StageSlots
 from zapada.app.work.take_camera import CameraBackend
 from zapada.app.work.takes_session import TakesSession
 from zapada.app.work.video_frame import KEYBOARD_MODES
-from zapada.app.work.view_state import (
-    DEFAULT_PARTS_VISIBLE,
-    NOTES_OWN,
-    ROLL_MODES,
-    VIEW_FILE_NAME,
-    VOICE_MODES,
-    ViewSettings,
-    ViewStateError,
-    clamp_lookahead,
-    merge_viewer_options,
-    read_view_file,
-    write_view_file,
-)
 from zapada.app.work.wait_panel import WaitPanel
-from zapada.app.work.wait_session import DEFAULT_TOLERANCE_MS, INPUT_MIDI, MicrophoneService, MidiService, WaitSession
+from zapada.app.work.wait_session import DEFAULT_TOLERANCE_MS, INPUT_MIDI, WaitSession
 from zapada.app.work.work_actions import WorkActionsMixin
 from zapada.app.work.work_annotations import WorkAnnotationsMixin
 from zapada.app.work.work_editing import HANDS_HISTORY, MIX_HISTORY, WorkEditingMixin
@@ -99,12 +86,26 @@ from zapada.audio.audio_input import AudioInput
 from zapada.audio.click import build_click_grid
 from zapada.audio.live_piano import PianoEvents
 from zapada.audio.mix_state import MixPreset
+from zapada.audio.playback_clock import PlaybackClock
 from zapada.errors import CodedError
 from zapada.score.harmony import Key, find_key
 from zapada.score.score_reliability import find_unreliable_reason
 from zapada.works import library
 from zapada.works.media import MediaKind
 from zapada.works.parts import MIX_PART
+from zapada.works.view_state import (
+    DEFAULT_PARTS_VISIBLE,
+    NOTES_OWN,
+    ROLL_MODES,
+    VIEW_FILE_NAME,
+    VOICE_MODES,
+    ViewSettings,
+    ViewStateError,
+    clamp_lookahead,
+    merge_viewer_options,
+    read_view_file,
+    write_view_file,
+)
 from zapada.works.work import WorkPaths, load_work
 
 logger = logging.getLogger(__name__)

@@ -17,8 +17,8 @@ from zapada.app.viewers.viewer_catalog import (
     viewer_block_reason,
     viewer_choices,
 )
-from zapada.app.work.view_state import StageSlot
 from zapada.works.parts import Part
+from zapada.works.view_state import StageSlot
 
 
 def part(track: str, instrument: str, has_notes: bool = True) -> Part:

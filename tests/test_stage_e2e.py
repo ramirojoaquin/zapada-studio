@@ -28,10 +28,10 @@ from zapada.app.tasks import jobs as jobs_module
 from zapada.app.tasks.jobs import JobStatus
 from zapada.app.work import work_loader
 from zapada.app.work import work_view as work_view_module
-from zapada.app.work.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 from zapada.app.work.work_view import WorkView
 from zapada.instruments.catalog import load_catalog
 from zapada.transcription.notes_io import write_notes_file
+from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SOURCE_ROOT = Path(__file__).resolve().parents[1] / "src"

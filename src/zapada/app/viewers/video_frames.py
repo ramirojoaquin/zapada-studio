@@ -24,6 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
+from zapada.app.viewers.note_sources import NoteSourceData, read_note_source
 from zapada.app.viewers.viewer_catalog import (
     DRUM_VIEWER,
     KARAOKE_VIEWER,
@@ -38,16 +39,10 @@ from zapada.app.viewers.viewer_catalog import (
 )
 from zapada.app.viewers.viewer_engine import QuadFrame, SideBySideFrame, StackedFrame, ViewerFrame
 from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
-from zapada.app.work.view_state import (
-    STRING_VIEWERS,
-    VIEWERS,
-    resolve_voice_mode,
-    song_viewer_option,
-    viewer_notes_mode,
-)
-from zapada.app.work.work_loader import NoteSourceData, read_note_source
 from zapada.errors import CodedError
+from zapada.runtime.processes import exit_with_parent
 from zapada.works.parts import Part, available_parts
+from zapada.works.view_state import STRING_VIEWERS, VIEWERS, resolve_voice_mode, song_viewer_option, viewer_notes_mode
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -59,7 +54,7 @@ class WorkNotes:
     """Las notas de la obra que necesitan los visores del video, leídas una vez por proceso y por fuente."""
 
     def __init__(self, plan) -> None:
-        from zapada.app.viewers.piano.keyboard import HandNoteIndex
+        from zapada.app.viewers.note_index import HandNoteIndex
 
         self.plan = plan
         self.paths = WorkPaths(Path(plan.work_root))
@@ -100,7 +95,7 @@ class WorkNotes:
     def measure_times(self) -> np.ndarray:
         """Los compases para la regla de la batería, como en pantalla: los marcados a mano o, si no hay, los del mapa
         de tempo de la fuente principal."""
-        from zapada.app.work.markers_store import read_markers_file
+        from zapada.works.markers import read_markers_file
 
         downbeats = [beat.time for beat in read_markers_file(self.paths.markers_file).downbeats]
         if downbeats:
@@ -110,7 +105,7 @@ class WorkNotes:
 
     def lyric_lines(self) -> list:
         """La letra de la obra (vacía si todavía no se transcribió)."""
-        from zapada.app.viewers.voice.lyrics_timeline import read_lyric_lines
+        from zapada.lyrics.timeline import read_lyric_lines
 
         return read_lyric_lines(self.paths.lyrics_file)
 
@@ -133,9 +128,8 @@ class WorkNotes:
 def build_piano_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     """El visor de piano: el teclado y el rollo (Scroll) o la cascada (Falling) en el orden y la proporción del modo."""
     from zapada.app.viewers.piano.falling_roll import OffscreenFallingRoll
-    from zapada.app.viewers.piano.keyboard import OffscreenKeyboard
+    from zapada.app.viewers.piano.keyboard import OffscreenKeyboard, visual_palette
     from zapada.app.viewers.piano.piano_roll import OffscreenPianoRoll
-    from zapada.app.work.video_frame import visual_palette
 
     plan = notes.plan
     if is_main_part(part):
@@ -185,7 +179,8 @@ def build_roll_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
 
 def build_tablature_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     """La tablatura de la parte con la ficha elegida (o la de la parte), transpuesta como suena (VIS-06, TRK-13)."""
-    from zapada.app.viewers.strings.tablature import OffscreenTablature, TabNotes, build_tab_notes
+    from zapada.app.viewers.strings.tablature import OffscreenTablature
+    from zapada.instruments.tablature import TabNotes, build_tab_notes
 
     index = notes.part_index(part)
     instrument = find_instrument(notes.plan.tablature_instrument) or tablature_instrument(part.instrument)
@@ -215,7 +210,7 @@ def build_string_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFrame
         show_string_settings,
     )
     from zapada.app.viewers.viewer_catalog import string_viewer_instrument
-    from zapada.app.work.view_state import string_viewer_settings
+    from zapada.works.view_state import string_viewer_settings
 
     settings = string_viewer_settings(viewer, notes.plan.viewer_options.get(viewer, {}))
     instrument = string_viewer_instrument(viewer, part.instrument, settings.instrument)
@@ -407,9 +402,7 @@ def start_offscreen_application():
 def run_frame_worker(plan, buffer, tasks, results) -> None:
     """Proceso de dibujo: arma el escenario una vez y dibuja los cuadros que llegan por `tasks` (índice y lugar del
     búfer); avisa cada uno por `results`. Un error se avisa con su traza y termina el proceso."""
-    from zapada.app.work.work_loader import _exit_with_parent
-
-    _exit_with_parent(os.getppid())
+    exit_with_parent(os.getppid())
     application = start_offscreen_application()
     if plan.language:
         from zapada.app.i18n import install_language

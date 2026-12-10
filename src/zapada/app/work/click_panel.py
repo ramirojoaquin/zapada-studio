@@ -10,8 +10,7 @@ from zapada.app.player.transport import format_precise_time
 from zapada.app.ui import theme
 from zapada.app.ui.controls import IconButton, SegmentedControl
 from zapada.app.ui.live_text import bind_call, bind_tooltip, on_language_change
-from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.work.panels import (
+from zapada.app.ui.panel_widgets import (
     SwitchRow,
     make_button,
     make_caption,
@@ -19,6 +18,7 @@ from zapada.app.work.panels import (
     make_section_title,
     set_caption_text,
 )
+from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.work.practice_journal import PracticeJournal
 from zapada.audio.click import MAX_BPM, MAX_COUNT_IN_BARS, MIN_BPM
 

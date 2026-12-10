@@ -10,9 +10,10 @@ from collections.abc import Sequence
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton, QWidget
 
+from zapada.app.player.input_services import MidiService
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import bind_call
-from zapada.app.viewers.piano.keyboard import HAND_UNKNOWN, HandNoteIndex
+from zapada.app.viewers.note_index import HAND_UNKNOWN, HandNoteIndex
 from zapada.app.viewers.score.chord_controls import ChordControls
 from zapada.app.viewers.score.chord_panel import (
     FACT_VALUE_SIZE,
@@ -33,11 +34,10 @@ from zapada.app.viewers.sounding_notes import (
     find_sounding_notes,
     sort_pedal_spans,
 )
-from zapada.app.work.view_state import DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE
-from zapada.app.work.wait_session import MidiService
 from zapada.chords.document import ChordsDocument, document_key, find_chord_at
 from zapada.score.harmony import Key, chord_label
 from zapada.works.multitrack import estimate_notes_key
+from zapada.works.view_state import DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE
 
 logger = logging.getLogger(__name__)
 

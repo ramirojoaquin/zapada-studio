@@ -11,13 +11,14 @@ from PySide6.QtGui import QImage, QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui.gpu import QuadBatch
+from zapada.app.viewers.note_index import HandNoteIndex
+from zapada.app.viewers.note_sources import load_measure_times
 from zapada.app.viewers.piano.falling_roll import FallingRollWidget
-from zapada.app.viewers.piano.key_geometry import ManualAlignment
-from zapada.app.viewers.piano.keyboard import HandNoteIndex, KeyboardWidget, VisualPalette
-from zapada.app.work.work_loader import load_measure_times
+from zapada.app.viewers.piano.keyboard import KeyboardWidget, VisualPalette
+from zapada.audio.playback_clock import PlaybackClock
 from zapada.errors import CodedError
+from zapada.instruments.keyboard_geometry import ManualAlignment
 
 # Teclado de un video de 1920 px: centro de La0 en 3,4 px y paso de 37,35 px por tecla blanca.
 MANUAL = ManualAlignment(-15.275 / 1920, (-15.275 + 52 * 37.35) / 1920)

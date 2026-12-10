@@ -5,7 +5,7 @@ import math
 import numpy as np
 import pytest
 
-from zapada.app.viewers.score.score_sync import (
+from zapada.score.score_sync import (
     MIN_GAP_SECONDS,
     ORIGIN_AUTO,
     ORIGIN_MANUAL,
@@ -16,12 +16,12 @@ from zapada.app.viewers.score.score_sync import (
     arm_from_grid,
     drag_seconds,
     measure_position,
-    read_downbeats,
     read_sync_file,
     sync_clock,
     write_sync_file,
 )
-from zapada.app.viewers.score.score_timing import QuarterClock, TempoGrid
+from zapada.score.score_timing import QuarterClock, TempoGrid
+from zapada.works.markers import read_downbeats
 
 MEASURES = 64
 QUARTERS_PER_MEASURE = 4

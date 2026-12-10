@@ -19,7 +19,6 @@ import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QImage, QLinearGradient, QPainter, QTransform
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import (
     COLOR0,
@@ -35,6 +34,7 @@ from zapada.app.ui.gpu import (
     UV,
     QuadBatch,
 )
+from zapada.audio.playback_clock import PlaybackClock
 
 FRAME_FORMAT = QImage.Format.Format_ARGB32_Premultiplied
 

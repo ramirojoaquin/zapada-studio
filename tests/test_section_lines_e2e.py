@@ -27,10 +27,10 @@ from test_stage_e2e import (
 
 from zapada.app import main_window
 from zapada.app.settings import AppSettings
-from zapada.app.work.view_state import StageSlot
 from zapada.app.work.work_view import WorkView
 from zapada.transcription.section_split import split_section
 from zapada.transcription.track_notes import record_track, track_notes_file, write_track_notes
+from zapada.works.view_state import StageSlot
 from zapada.works.work import WorkPaths
 
 # Las fixtures de test_stage_e2e (la ventana y el inglés automático), que pytest encuentra por nombre en el módulo.
@@ -43,7 +43,7 @@ LINES = {"other~1": SECTION, "other~2": SECTION}
 
 
 def make_trumpets_work(root: Path) -> Path:
-    """La obra de banda con `other` transcripta como trompeta a 2 voces y ya partida en sus 2 líneas."""
+    """La obra sintética de banda con `other` transcripta como trompeta a 2 voces y ya partida en sus 2 líneas."""
     make_band_work(root)
     paths = WorkPaths(root)
     audio = tone(72, 4.0) + tone(64, 4.0)

@@ -8,12 +8,12 @@ import numpy as np
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui.gpu import QuadBatch
-from zapada.app.viewers.strings.string_notes import build_fretted_notes
 from zapada.app.viewers.strings.string_viewer import GUITAR_KIND, StringScene, StringSceneError, StringViewerWidget
-from zapada.app.viewers.strings.tablature import instrument_neck
+from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.catalog import load_catalog
+from zapada.instruments.string_notes import build_fretted_notes
+from zapada.instruments.tablature import instrument_neck
 
 CATALOG = load_catalog()
 

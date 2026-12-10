@@ -7,9 +7,9 @@ from PySide6.QtCore import QRectF, QSize, Signal
 from PySide6.QtGui import QMouseEvent, QWheelEvent
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui.gpu import RhiCanvas
 from zapada.app.viewers.piano.piano_roll import window_bounds
+from zapada.audio.playback_clock import PlaybackClock
 
 ZOOM_FACTOR = 0.85
 

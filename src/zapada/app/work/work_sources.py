@@ -14,12 +14,11 @@ from zapada.app.ui import theme
 from zapada.app.ui.data_names import note_source_name
 from zapada.app.ui.live_text import Text, translate
 from zapada.app.ui.track_visuals import source_color
-from zapada.app.viewers.piano.keyboard import HandNoteIndex
+from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.piano.piano_roll import RollLayer
 from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
 from zapada.app.viewers.sounding_notes import TRANSCRIBED_SOURCES
 from zapada.app.viewers.strings.string_viewer import FAILED_STATUS, LOADING_STATUS, NO_NOTES_STATUS
-from zapada.app.viewers.strings.tablature import TabNotes, build_tab_notes
 from zapada.app.viewers.viewer_catalog import (
     DRUM_VIEWER,
     PIANO_VIEWER,
@@ -34,13 +33,14 @@ from zapada.app.viewers.viewer_catalog import (
 from zapada.app.viewers.viewer_menus import part_color, part_name
 from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
 from zapada.app.work.notes_statistics import compute_statistics
-from zapada.app.work.view_state import STRING_VIEWERS
 from zapada.app.work.work_loader import WorkSources, load_work_sources
 from zapada.audio.live_piano import build_piano_events
+from zapada.instruments.tablature import TabNotes, build_tab_notes
 from zapada.score.score_reliability import REASON_TRANSCRIBED_AUDIO
 from zapada.transcription.hand_overrides import HandOverrideSet
 from zapada.works import library
 from zapada.works.parts import Part, section_line_parts
+from zapada.works.view_state import STRING_VIEWERS
 
 logger = logging.getLogger(__name__)
 

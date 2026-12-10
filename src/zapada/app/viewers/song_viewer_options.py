@@ -26,7 +26,7 @@ from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translat
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.drums.drum_viewer import DRUM_LANES, DRUM_LAYOUT_LANES, DRUM_LAYOUT_STAFF, lane_label
 from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, LIMITS, KaraokeStyle, style_with
-from zapada.app.work.view_state import VOICE_MODE_AUTOMATIC
+from zapada.works.view_state import VOICE_MODE_AUTOMATIC
 
 STAFF_PITCH_WRITTEN = "written"
 STAFF_PITCH_CONCERT = "concert"

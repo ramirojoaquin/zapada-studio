@@ -15,7 +15,8 @@ from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.song_viewer_options import COLLAPSES_LAST_PROPERTY, ZoomOptions
-from zapada.app.work.view_state import (
+from zapada.instruments.catalog import load_catalog as load_instrument_catalog
+from zapada.works.view_state import (
     DEFAULT_FINGERING_VISIBLE,
     DEFAULT_LOOKAHEAD_SECONDS,
     DEFAULT_NOTES_VISIBLE,
@@ -25,7 +26,6 @@ from zapada.app.work.view_state import (
     MAX_LOOKAHEAD_SECONDS,
     MIN_LOOKAHEAD_SECONDS,
 )
-from zapada.instruments.catalog import load_catalog as load_instrument_catalog
 
 
 class SelectionBar(QFrame):

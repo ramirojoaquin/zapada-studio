@@ -12,10 +12,10 @@ from pathlib import Path
 from PySide6.QtCore import QObject, QTimer, Signal
 
 from zapada.app.player.controller import PlayerController
-from zapada.app.work import practice_log
-from zapada.app.work.practice_log import LoopSummary, PracticeData, PracticeEntry, PracticeLogError
 from zapada.app.work.wait_session import WaitSession
 from zapada.audio.click import ClickSettings
+from zapada.works import practice_log
+from zapada.works.practice_log import LoopSummary, PracticeData, PracticeEntry, PracticeLogError
 
 logger = logging.getLogger(__name__)
 

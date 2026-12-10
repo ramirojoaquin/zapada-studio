@@ -18,7 +18,7 @@ from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
 from zapada.app.work import work_loader
 from zapada.app.work.notes_statistics import NotesStatisticsBar, compute_statistics, format_duration, pitch_name
 from zapada.app.work.stage_bars import RollToolbar
-from zapada.app.work.view_state import DEFAULT_STATISTICS_VISIBLE, ViewSettings, read_view_file, write_view_file
+from zapada.works.view_state import DEFAULT_STATISTICS_VISIBLE, ViewSettings, read_view_file, write_view_file
 
 AUDIO_NOTES = [
     {"pitch": 33, "start": 1.0, "end": 2.0, "velocity": 80, "hand": "L"},

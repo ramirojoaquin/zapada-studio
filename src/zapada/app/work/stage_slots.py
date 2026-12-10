@@ -40,10 +40,10 @@ from zapada.app.viewers.viewer_menus import (
     viewer_label,
 )
 from zapada.app.work.stage import PIANO_PARTS, Stage
-from zapada.app.work.view_state import MAX_STAGE_SLOTS, StageSlot
 from zapada.errors import CodedError, ErrorInfo
 from zapada.works.parts import Part, available_parts, mix_part
 from zapada.works.pipeline import TRACK_TRANSCRIPTION_STAGE, TRACKS_TRANSCRIPTION_STAGE
+from zapada.works.view_state import MAX_STAGE_SLOTS, StageSlot
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)

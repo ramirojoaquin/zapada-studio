@@ -9,10 +9,10 @@ from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from zapada.app.player.clock import PlaybackClock
-from zapada.app.viewers.score.score_sync import ORIGIN_AUTO, ORIGIN_MANUAL, drag_seconds, read_sync_file
 from zapada.app.viewers.score.score_view import ScoreSources, ScoreView
 from zapada.app.work.undo_order import UndoOrder
+from zapada.audio.playback_clock import PlaybackClock
+from zapada.score.score_sync import ORIGIN_AUTO, ORIGIN_MANUAL, drag_seconds, read_sync_file
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tempo-changes.musicxml"
 MEASURE_STARTS = [0.0, 3.0, 7.0, 9.0]  # el tempo real de la grabación, que el de 120 por minuto no sigue

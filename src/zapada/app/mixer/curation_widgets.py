@@ -13,7 +13,7 @@ from zapada.app.ui.controls import ElidedLabel, IconButton
 from zapada.app.ui.data_names import candidate_name, discarded_name, unit_name, unit_question
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call, bind_text
-from zapada.app.work.panels import make_button
+from zapada.app.ui.panel_widgets import make_button
 from zapada.separation.curated_tracks import REMOVED_KIND, CuratedTracks, CuratedUnit, DiscardedHead
 
 # Tipos de descarte de la curación (docs/formats.md) y el que deja el usuario al sacar una unidad.

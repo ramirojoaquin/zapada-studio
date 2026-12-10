@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 import soundfile
 
-from zapada.app.player.mix_output import AUDIO_DEVICE_ENV, MixOutput, NullStream, open_output_stream
+from zapada.audio.mix_output import AUDIO_DEVICE_ENV, MixOutput, NullStream, open_output_stream
 from zapada.audio.mix_pipeline import MixPipeline
 from zapada.audio.track_mix import StemSource
 
@@ -201,7 +201,7 @@ class ThreadedDeviceStream:
 def test_every_start_raises_the_priority_of_the_current_callback_thread(tmp_path, monkeypatch):
     """Pausa y play repetidos (cerrar y volver a abrir la salida): cada arranque pasa a tiempo real el hilo del callback
     de ese flujo, no el del anterior, que ya no existe (ProcessLookupError que mató al mezclador)."""
-    import zapada.app.player.mix_output as mix_output
+    import zapada.audio.mix_output as mix_output
 
     requested: list[int] = []
 

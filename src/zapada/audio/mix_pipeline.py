@@ -2,7 +2,7 @@
 
 En el modo independiente la etapa es una instancia de Rubber Band R3 (velocidad y transposición por separado); en el
 acoplado es un remuestreo con soxr (la velocidad arrastra la altura, como en un tocadiscos), sin ningún R3. Sin Qt ni
-dispositivo: `read` devuelve bloques estéreo float32 y la salida de audio (app/player/mix_output.py) los pide desde su
+dispositivo: `read` devuelve bloques estéreo float32 y la salida de audio (audio/mix_output.py) los pide desde su
 callback.
 
 La posición de medio (la muestra de la obra que corresponde al próximo cuadro que se entrega) sale de un ancla: la

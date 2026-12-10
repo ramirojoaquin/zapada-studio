@@ -2,7 +2,7 @@
 después del final real de las líneas, sin que ninguna pase por debajo."""
 import pytest
 
-from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT
+from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
 from zapada.app.viewers.score.static_staff import CHORD_GAP, StaffChord, StaticStaff
 from zapada.score.harmony import find_key
 

@@ -1,9 +1,8 @@
 """Miniatura de una obra de partitura: la parte de arriba de la primera página (título y primeros sistemas).
 
 Según el original: un PDF se rasteriza con pdftoppm, una imagen se lee tal cual y la notación digital se graba con
-Verovio a partir de su MusicXML. Corre en un hilo de fondo de la app o en el CLI de importación: usa solo QImage,
-QPainter y QSvgRenderer (sin widgets ni QPixmap). Dibujar texto pide una QGuiApplication; el CLI no tiene una y
-crea una fuera de pantalla.
+Verovio a partir de su MusicXML. La arma la biblioteca en un hilo de fondo para cada obra de partitura que todavía no
+la tiene: usa solo QImage, QPainter y QSvgRenderer (sin widgets ni QPixmap).
 """
 from __future__ import annotations
 
@@ -14,7 +13,7 @@ from enum import Enum
 from pathlib import Path
 
 from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QColor, QGuiApplication, QImage, QImageReader, QPainter
+from PySide6.QtGui import QColor, QImage, QImageReader, QPainter
 from PySide6.QtSvg import QSvgRenderer
 
 from zapada.errors import CodedError
@@ -31,7 +30,6 @@ JPEG_QUALITY = 88
 PAPER = QColor("white")
 INK = "#000000"
 PDFTOPPM = "pdftoppm"
-_headless_application: QGuiApplication | None = None
 
 
 class ScoreThumbnailError(CodedError):
@@ -100,17 +98,8 @@ def read_image(path: Path, name: str) -> QImage:
     return image
 
 
-def ensure_gui_application() -> None:
-    """QtSvg consulta la base de fuentes al dibujar texto: sin QGuiApplication (el CLI de importación) aborta."""
-    global _headless_application
-    if QGuiApplication.instance() is None:
-        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-        _headless_application = QGuiApplication(["zapada"])
-
-
 def rasterize_notation(musicxml: Path) -> QImage:
     """Página 1 grabada con Verovio (con título) y dibujada con QtSvg sobre papel blanco."""
-    ensure_gui_application()
     from zapada.app.viewers.score.score_engraving import engrave_cover
     page = engrave_cover(musicxml, INK)
     width = library.THUMBNAIL_WIDTH * SUPERSAMPLING

@@ -34,7 +34,6 @@ from PySide6.QtWidgets import (
 )
 
 from zapada.app.dialogs.command_palette import PaletteCommand
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ChipButton, IconButton, PanelCloseButton, SegmentedControl
@@ -54,19 +53,22 @@ from zapada.app.viewers.score.score_engraving import (
     engrave,
     tint_notes,
 )
-from zapada.app.viewers.score.score_sync import (
+from zapada.app.viewers.sounding_notes import DEFAULT_MINIMUM_FIGURE_SECONDS, minimum_figure_seconds
+from zapada.audio.playback_clock import PlaybackClock
+from zapada.errors import CodedError, ErrorInfo
+from zapada.score.score_reliability import REASON_LIVE_MIDI, REASON_TRANSCRIBED_AUDIO
+from zapada.score.score_sync import (
     ScoreSyncError,
     SyncAnchor,
     SyncTable,
     arm_from_downbeats,
     arm_from_grid,
     drag_seconds,
-    read_downbeats,
     read_sync_file,
     sync_clock,
     write_sync_file,
 )
-from zapada.app.viewers.score.score_timing import (
+from zapada.score.score_timing import (
     QuarterClock,
     ScoreTiming,
     ScoreTimingError,
@@ -76,10 +78,8 @@ from zapada.app.viewers.score.score_timing import (
     read_tempo_grid,
     strip_repeat_suffix,
 )
-from zapada.app.viewers.sounding_notes import DEFAULT_MINIMUM_FIGURE_SECONDS, minimum_figure_seconds
-from zapada.errors import CodedError, ErrorInfo
-from zapada.score.score_reliability import REASON_LIVE_MIDI, REASON_TRANSCRIBED_AUDIO
 from zapada.transcription.notes_io import read_notes_file
+from zapada.works.markers import read_downbeats
 
 logger = logging.getLogger(__name__)
 
@@ -162,7 +162,7 @@ def build_clock(timemap, sources: ScoreSources) -> QuarterClock:
     measure_quarters = [float(entry["qstamp"]) for entry in timemap if "measureOn" in entry]
     end_quarter = max(float(timemap[-1]["qstamp"]), 1.0) if timemap else 1.0
     if sources.tempo is not None and sources.tempo.is_file():
-        from zapada.app.viewers.score.score_timing import read_tempo_grid
+        from zapada.score.score_timing import read_tempo_grid
         return grid_clock(measure_quarters, end_quarter, read_tempo_grid(sources.tempo))
     if sources.midi is not None and sources.midi.is_file():
         return midi_clock(sources.midi, end_quarter)

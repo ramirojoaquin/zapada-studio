@@ -20,12 +20,12 @@ from zapada.app.mixer.multitrack_canvas import (
 )
 from zapada.app.mixer.multitrack_lanes import LaneContent, lane_action_text, lane_state_text
 from zapada.app.mixer.multitrack_view import MultitrackView
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import COLOR0, RECT, QuadBatch, premultiplied
 from zapada.app.viewers.drums.drum_viewer import DrumHits
 from zapada.app.viewers.note_index import NoteIndex
 from zapada.app.viewers.viewer_engine import OffscreenImages
+from zapada.audio.playback_clock import PlaybackClock
 from zapada.audio.track_peaks import TrackPeaks
 from zapada.score.harmony import find_key
 from zapada.works.multitrack import ChordSpan

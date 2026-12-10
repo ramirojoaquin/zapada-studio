@@ -3,7 +3,6 @@ import pytest
 from gpu_raster import video_stand_in
 from PySide6.QtCore import QPointF, QSettings
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.settings import AppSettings
 from zapada.app.viewers.piano.floating_keyboard import (
     MIN_HEIGHT,
@@ -17,6 +16,7 @@ from zapada.app.viewers.piano.floating_keyboard import (
     resize_rect,
     snap_rect,
 )
+from zapada.audio.playback_clock import PlaybackClock
 
 
 @pytest.fixture(autouse=True)

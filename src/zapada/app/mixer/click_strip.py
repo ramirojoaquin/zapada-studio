@@ -5,9 +5,9 @@ from __future__ import annotations
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
-from zapada.app.mixer.play_along import ToggleSwitch
 from zapada.app.mixer.tracks_panel import TrackVolume, make_toggle_letter
 from zapada.app.ui import theme
+from zapada.app.ui.controls import ToggleSwitch
 from zapada.app.ui.live_text import bind_call, bind_text, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.audio.click import DEFAULT_CLICK_VOLUME_PERCENT, ClickSettings

@@ -5,9 +5,9 @@ from PySide6.QtCore import QCoreApplication, QSettings
 
 from zapada.app.dialogs.command_palette import matches, score
 from zapada.app.i18n import install_language
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, tooltip_for
+from zapada.audio.playback_clock import PlaybackClock
 
 
 @pytest.fixture(autouse=True)
@@ -109,8 +109,7 @@ def test_piano_roll_colorea_por_mano_y_si_no_usa_el_color_de_la_capa():
     from PySide6.QtGui import QColor
 
     from zapada.app.ui import theme
-    from zapada.app.viewers.note_index import VisibleNotes
-    from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
+    from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN, VisibleNotes
     from zapada.app.viewers.piano.piano_roll import UNKNOWN_VELOCITY_ALPHA, build_roll_notes
     capa = QColor("#af95df")
     visibles = VisibleNotes(np.array([1.0, 1.0, 1.0, 2.0]), np.array([2.0, 2.0, 2.0, 2.5]), np.array([60, 62, 64, 65]),
@@ -153,8 +152,8 @@ def test_teclado_superpuesto_no_dibuja_teclas_en_reposo(qtbot):
 
 
 def test_la_linea_de_tiempo_repinta_solo_si_el_cabezal_cambia_de_pixel(qtbot, monkeypatch):
-    from zapada.app.player.clock import PlaybackClock
     from zapada.app.player.timeline import TimelineWidget
+    from zapada.audio.playback_clock import PlaybackClock
 
     clock = PlaybackClock(duration=1000.0)
     timeline = TimelineWidget(clock)

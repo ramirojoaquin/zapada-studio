@@ -18,7 +18,7 @@ from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from zapada.app.ui import theme
-from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT
+from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
 from zapada.app.viewers.score.score_engraving import EngravingError
 from zapada.app.viewers.score.staff_mei import StaffDrawing, StaffNote, render_staff
 from zapada.score.harmony import ChordReading, Key, read_chord

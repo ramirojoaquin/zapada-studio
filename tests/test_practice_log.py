@@ -4,7 +4,8 @@ from datetime import date, timedelta
 
 import pytest
 
-from zapada.app.work.practice_log import (
+from zapada.audio.click import ClickSettings
+from zapada.works.practice_log import (
     PracticeData,
     PracticeEntry,
     PracticeLogError,
@@ -16,7 +17,6 @@ from zapada.app.work.practice_log import (
     week_seconds,
     write_practice_file,
 )
-from zapada.audio.click import ClickSettings
 
 HOY = date(2026, 12, 8)
 

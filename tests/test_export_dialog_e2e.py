@@ -28,9 +28,9 @@ from zapada.app.tasks.jobs import JobStatus
 from zapada.app.ui import theme
 from zapada.app.work import work_actions, work_loader
 from zapada.app.work import work_view as work_view_module
-from zapada.app.work.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 from zapada.app.work.work_view import WorkView
 from zapada.works.video_export import build_arguments
+from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 
 LEFT = Qt.MouseButton.LeftButton
 STAGE = [{"viewer": "piano", "part": ""}, {"viewer": "tablature", "part": "bass"}]

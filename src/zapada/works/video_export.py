@@ -31,14 +31,6 @@ from pathlib import Path
 
 import numpy as np
 
-from zapada.app.work.view_state import (
-    MAX_STAGE_SLOTS,
-    ROLL_MODES,
-    VIEW_FILE_NAME,
-    VIEWERS,
-    clamp_lookahead,
-    read_view_file,
-)
 from zapada.audio.equalizer import EqChain
 from zapada.audio.mix_pipeline import MixPipeline, mix_speed
 from zapada.audio.mix_proxy import eq_arguments, mix_source_paths, parse_eq, parse_gain, write_mix_range
@@ -52,6 +44,14 @@ from zapada.separation.stems import OTHERS_STEM, read_manifest_or_none
 from zapada.works import library
 from zapada.works.parts import Part, available_parts
 from zapada.works.pipeline import EXPORT_VIDEO_STAGE
+from zapada.works.view_state import (
+    MAX_STAGE_SLOTS,
+    ROLL_MODES,
+    VIEW_FILE_NAME,
+    VIEWERS,
+    clamp_lookahead,
+    read_view_file,
+)
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)

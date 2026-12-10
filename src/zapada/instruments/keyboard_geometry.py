@@ -12,14 +12,20 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-from zapada.app.viewers.note_index import HIGHEST_PITCH, LOWEST_PITCH, is_black_key
-
+LOWEST_PITCH = 21
+HIGHEST_PITCH = 108
+KEY_COUNT = HIGHEST_PITCH - LOWEST_PITCH + 1
+BLACK_KEY_REMAINDERS = frozenset({1, 3, 6, 8, 10})
 BLACK_KEY_WIDTH_RATIO = 0.6
 WHITE_KEY_COUNT = 52
 # Posición del centro de la tecla negra respecto al límite entre sus dos blancas, en anchos de blanca.
 BLACK_OFFSET_FRACTIONS = {1: -0.083, 3: 0.096, 6: -0.141, 8: -0.006, 10: 0.134}
 
 KEYBOARD_MODES: tuple[str, ...] = ("full", "manual")
+
+
+def is_black_key(pitch: int) -> bool:
+    return pitch % 12 in BLACK_KEY_REMAINDERS
 
 
 class GeometryError(ValueError):

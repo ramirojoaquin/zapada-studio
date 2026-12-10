@@ -14,8 +14,8 @@ from pathlib import Path
 import mpv
 from PySide6.QtCore import QObject, QTimer, Signal
 
-from zapada.app.player.mix_output import AUDIO_DEVICE_ENV, NULL_AUDIO_DEVICE
 from zapada.app.player.mpv_video import install_cycle_free_mpv_errors, is_headless, log_mpv_message
+from zapada.audio.mix_output import AUDIO_DEVICE_ENV, NULL_AUDIO_DEVICE
 
 logger = logging.getLogger(__name__)
 

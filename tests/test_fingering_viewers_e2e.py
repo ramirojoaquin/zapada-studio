@@ -2,7 +2,7 @@
 menú Parte abre el saxo en Llaves con sus notas, el menú Visor lo lee en Pistones, Vara, Armónica y Bandoneón, y
 las opciones (la ficha, Escrita o Altura real) se guardan por obra y vuelven a su valor con clic derecho.
 
-Usa la ventana, la obra de banda y los clics de test_stage_e2e (reproductor doble, sin audio ni modelos)."""
+Usa la ventana, la obra sintética de banda y los clics de test_stage_e2e (reproductor doble, sin audio ni modelos)."""
 from __future__ import annotations
 
 import json
@@ -26,9 +26,9 @@ from test_stage_e2e import (  # noqa: F401 (las fixtures se usan por nombre)
 )
 
 from zapada.app.viewers.winds.fingering_lines import OPTION_INSTRUMENT, OPTION_PITCH, PITCH_CONCERT, PITCH_WRITTEN
-from zapada.app.work.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 from zapada.instruments.notes import parse_note
 from zapada.transcription.notes_io import write_notes_file
+from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 
 SAX_NOTES = [{"pitch": parse_note(name), "start": 0.5 + index * 0.5, "end": 0.9 + index * 0.5, "velocity": 90,
               "hand": None} for index, name in enumerate(("C#4", "E4", "G4", "A4", "C5"))]
@@ -38,7 +38,7 @@ OTHER_VIEWERS = {"valves": "trumpet-bb", "slide": "trombone-tenor", "harmonica":
 
 
 def make_sax_work(root: Path) -> Path:
-    """La obra de banda con la pista `other` ya transcrita como saxo alto (tracks.json y sus notas)."""
+    """La obra sintética de banda con la pista `other` ya transcrita como saxo alto (tracks.json y sus notas)."""
     make_band_work(root)
     midi = root / "Transcripcion" / "midi"
     (midi / "tracks.json").write_text(json.dumps({"version": 1, "tracks": {"other": {"instrument": "alto-sax"}}}),

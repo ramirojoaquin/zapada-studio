@@ -22,8 +22,8 @@ import itertools
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-from zapada.app.viewers.voice.lyrics_timeline import LyricLine
 from zapada.chords.document import ChordSegment, find_chord_at
+from zapada.lyrics.timeline import LyricLine
 from zapada.score.harmony import Key, find_key, roman_degree, simplified_symbol, spell_root, transpose_symbol
 from zapada.structure.document import Section
 

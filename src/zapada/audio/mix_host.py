@@ -19,10 +19,10 @@ from pathlib import Path
 
 import numpy as np
 
-from zapada.app.player.mix_output import MixOutput, open_output_stream
 from zapada.audio.audio_output import limit_realtime_cpu
 from zapada.audio.click import ClickGrid
 from zapada.audio.equalizer import EqChain
+from zapada.audio.mix_output import MixOutput, open_output_stream
 from zapada.audio.mix_pipeline import MixPipeline, ProxyPipeline
 from zapada.audio.track_mix import open_sources, track_levels
 from zapada.errors import CodedError

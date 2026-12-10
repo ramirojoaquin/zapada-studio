@@ -8,11 +8,10 @@ from PySide6.QtCore import QPoint, QPointF, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QContextMenuEvent, QFont, QImage, QMouseEvent, QPainter, QPen, QWheelEvent
 from PySide6.QtWidgets import QWidget
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, TextAtlas, new_layer, premultiplied
 from zapada.app.ui.live_text import bind_tooltip
-from zapada.app.viewers.note_index import HIGHEST_PITCH, LOWEST_PITCH, VisibleNotes, transposed_key_index
+from zapada.app.viewers.note_index import HAND_UNKNOWN, VisibleNotes, transposed_key_index
 from zapada.app.viewers.piano.finger_labels import (
     DIGIT_WIDTH,
     FINGER_COLOR,
@@ -21,23 +20,24 @@ from zapada.app.viewers.piano.finger_labels import (
     finger_font,
     fingers_at,
 )
-from zapada.app.viewers.piano.key_geometry import KeyGeometry
-from zapada.app.viewers.piano.keyboard import HAND_UNKNOWN, VisualScene, VisualWidget, tr
-from zapada.app.viewers.piano.spectrogram import SpectrogramTiles, bin_columns, falling_tiles, key_centers
-from zapada.app.viewers.viewer_engine import OffscreenSurface
-from zapada.app.work.hand_editing import (
+from zapada.app.viewers.piano.hand_editing import HandEditor
+from zapada.app.viewers.piano.keyboard import VisualScene, VisualWidget, tr
+from zapada.app.viewers.piano.note_selection import (
     BAND_BORDER_ALPHA,
     BAND_FILL_ALPHA,
     HALO_ALPHA,
     HALO_MARGIN,
-    HandEditor,
     PointerGesture,
     halo_rects,
     lighten,
     rect_at_point,
     rects_in_box,
 )
-from zapada.app.work.view_state import (
+from zapada.app.viewers.piano.spectrogram import SpectrogramTiles, bin_columns, falling_tiles, key_centers
+from zapada.app.viewers.viewer_engine import OffscreenSurface
+from zapada.audio.playback_clock import PlaybackClock
+from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, LOWEST_PITCH, KeyGeometry
+from zapada.works.view_state import (
     DEFAULT_LOOKAHEAD_SECONDS,
     DEFAULT_NOTES_VISIBLE,
     DEFAULT_SPECTROGRAM_OPACITY_PERCENT,
@@ -113,7 +113,7 @@ def build_note_quads(visible: VisibleNotes, columns: KeyColumns, now: float, hei
     top = height - (visible.ends - now) * pixels_per_second
     top = np.where(bottom - top < MIN_NOTE_HEIGHT, bottom - MIN_NOTE_HEIGHT, top)
     is_active = visible.starts <= now
-    hands = getattr(visible, "hands", None)
+    hands = visible.hands
     hand = np.full(len(key), HAND_UNKNOWN, dtype=np.int64) if hands is None else hands.astype(np.int64)
     velocity = visible.velocities.astype(np.float64)
     strength = np.where(velocity <= 0, 0.92, 0.45 + 0.55 * np.minimum(velocity, 127) / 127)

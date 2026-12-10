@@ -7,7 +7,7 @@ import sys
 import time
 from pathlib import Path
 
-from zapada.app.player.mix_output import AUDIO_DEVICE_ENV, NULL_AUDIO_DEVICE
+from zapada.audio.mix_output import AUDIO_DEVICE_ENV, NULL_AUDIO_DEVICE
 
 STARTUP_LIMIT_SECONDS = 60
 POLL_SECONDS = 0.2

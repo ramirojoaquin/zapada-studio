@@ -56,6 +56,7 @@ from PySide6.QtWidgets import (
 
 from zapada.app.library.import_search import ImportSearchPanel, looks_like_url
 from zapada.app.library.import_session import NewWorkRequest
+from zapada.app.library.score_thumbnail import make_score_thumbnail
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from zapada.app.ui import brand, theme
 from zapada.app.ui.icons import icon
@@ -63,7 +64,6 @@ from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, on_langu
 from zapada.app.ui.reset_default import enable_reset_on_right_click, reset_hint
 from zapada.app.ui.workers import KeyedTasks, LatestTask
 from zapada.runtime import locations
-from zapada.score.score_thumbnail import make_score_thumbnail
 from zapada.works import library
 from zapada.works.media import MediaKind, guess_media_kind, has_media_suffix
 from zapada.works.media_listing import ListedEntry

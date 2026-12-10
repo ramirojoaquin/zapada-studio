@@ -1,4 +1,4 @@
-"""Multipista de punta a punta con clics reales sobre la ventana entera (MTK-01 a MTK-09): la obra de banda abre en
+"""Multipista de punta a punta con clics reales sobre la ventana entera (MTK-01 a MTK-09): la obra sintética de banda abre en
 la multipista con el reproductor real (mpv con ao=null), cada control de las cabeceras cambia la misma mezcla que el
 panel Pistas (Ctrl+Z incluido), la regla lleva el cabezal y arma el loop, zoom, alto y seguir cabezal; abrir una parte
 (Abrir, doble clic, franja), la ruta, el menú Visor, Dividir, Escape y la parte abierta guardada en view.json; los 4
@@ -32,12 +32,12 @@ from zapada.app.ui.gpu import QuadBatch
 from zapada.app.viewers.viewer_engine import OffscreenImages
 from zapada.app.work import work_loader
 from zapada.app.work import work_view as work_view_module
-from zapada.app.work.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 from zapada.audio.mix_state import PartMode
 from zapada.score.harmony import find_key
 from zapada.transcription.notes_io import write_notes_file
 from zapada.works.multitrack import ChordSpan
 from zapada.works.pipeline import TRACKS_TRANSCRIPTION_STAGE
+from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 
 SECONDS = 20.0
 TONES = {name: 110.0 + 40.0 * index for index, name in enumerate(

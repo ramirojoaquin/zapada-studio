@@ -12,13 +12,13 @@ import numpy as np
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QColor
 
-from zapada.app.player.clock import PlaybackClock
+from zapada.app.player.input_services import VOICE_INPUT_OWNER, MicrophoneService
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.error_messages import error_text, exception_text
 from zapada.app.ui import theme
 from zapada.app.ui.track_visuals import track_color
 from zapada.app.viewers.drums.drum_viewer import DrumHits, build_drum_hits
-from zapada.app.viewers.piano.keyboard import HandNoteIndex
+from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.song_viewer_options import STAFF_PITCH_CONCERT, KaraokeSettingsDialog
 from zapada.app.viewers.viewer_catalog import (
     DRUM_VIEWER,
@@ -29,9 +29,13 @@ from zapada.app.viewers.viewer_catalog import (
     is_main_part,
 )
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
-from zapada.app.viewers.voice.lyrics_timeline import LyricLine, read_lyric_lines
 from zapada.app.viewers.voice.voice_viewer import PitchCurve, VoiceNotes, build_voice_notes, read_pitch_curve
-from zapada.app.work.view_state import (
+from zapada.audio.playback_clock import PlaybackClock
+from zapada.errors import CodedError
+from zapada.instruments.model import Instrument
+from zapada.lyrics.timeline import LyricLine, read_lyric_lines
+from zapada.works.parts import Part
+from zapada.works.view_state import (
     NOTES_OPTION,
     NOTES_OWN,
     SONG_VIEWER_OPTIONS,
@@ -40,10 +44,6 @@ from zapada.app.work.view_state import (
     song_viewer_option,
     song_viewer_options,
 )
-from zapada.app.work.wait_session import VOICE_INPUT_OWNER, MicrophoneService
-from zapada.errors import CodedError
-from zapada.instruments.model import Instrument
-from zapada.works.parts import Part
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)

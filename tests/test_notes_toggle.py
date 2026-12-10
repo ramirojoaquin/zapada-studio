@@ -11,21 +11,15 @@ from PySide6.QtCore import QPoint, QSettings
 from PySide6.QtGui import QColor, QContextMenuEvent
 from PySide6.QtWidgets import QApplication
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID
+from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.piano.falling_roll import FallingRollWidget
-from zapada.app.viewers.piano.keyboard import HandNoteIndex
 from zapada.app.viewers.piano.piano_roll import PianoRollWidget, RollLayer
 from zapada.app.work import work_loader
 from zapada.app.work.stage_bars import RollToolbar
-from zapada.app.work.view_state import (
-    DEFAULT_NOTES_VISIBLE,
-    ViewSettings,
-    ViewStateError,
-    read_view_file,
-    write_view_file,
-)
+from zapada.audio.playback_clock import PlaybackClock
+from zapada.works.view_state import DEFAULT_NOTES_VISIBLE, ViewSettings, ViewStateError, read_view_file, write_view_file
 
 NOTES = [{"pitch": 60, "start": 2.0, "end": 3.0, "velocity": 100, "hand": "R"}]
 

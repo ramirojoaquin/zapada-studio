@@ -7,9 +7,9 @@ import json
 import numpy as np
 import pytest
 
-from zapada.app.viewers.piano.keyboard import HAND_LEFT, HandNoteIndex
+from zapada.app.viewers.note_index import HAND_LEFT, HandNoteIndex
 from zapada.app.work.stage_bars import RollToolbar
-from zapada.app.work.view_state import (
+from zapada.works.view_state import (
     DEFAULT_FINGERING_VISIBLE,
     ViewSettings,
     ViewStateError,

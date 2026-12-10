@@ -8,9 +8,9 @@ from PySide6.QtWidgets import QComboBox, QFormLayout, QLabel, QSpinBox, QVBoxLay
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import bind_call, bind_tooltip, on_language_change
+from zapada.app.ui.panel_widgets import SwitchRow, make_button, make_caption, make_label, set_caption_text
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
-from zapada.app.work.panels import SwitchRow, make_button, make_caption, make_label, set_caption_text
 from zapada.app.work.wait_mode import MAX_TOLERANCE_SECONDS, MIN_TOLERANCE_SECONDS, HandChoice, Stats
 from zapada.app.work.wait_session import (
     DEFAULT_TOLERANCE_MS,

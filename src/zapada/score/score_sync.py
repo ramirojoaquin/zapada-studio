@@ -9,18 +9,14 @@ Formato del archivo en docs/formats.md ("score/<fuente>.sync.json").
 from __future__ import annotations
 
 import json
-import logging
 import os
 from bisect import bisect_right
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from zapada.app.viewers.score.score_timing import QuarterClock, TempoGrid
-from zapada.app.work.markers_store import read_markers_file
 from zapada.errors import CodedError
-
-logger = logging.getLogger(__name__)
+from zapada.score.score_timing import QuarterClock, TempoGrid
 
 SYNC_VERSION = 1
 ORIGIN_AUTO = "auto"
@@ -73,17 +69,6 @@ def write_sync_file(path: Path, measure_count: int, anchors: Iterable[SyncAnchor
         os.replace(temporary, path)
     except OSError as error:
         raise ScoreSyncError("score-sync-unsaveable", str(error), path=str(path)) from error
-
-
-def read_downbeats(path: Path | None) -> list[float]:
-    """Los tiempos fuertes (segundos) marcados en `markers.json`; vacío si no hay archivo o no se puede leer (se registra)."""
-    if path is None:
-        return []
-    try:
-        return sorted(downbeat.time for downbeat in read_markers_file(Path(path)).downbeats)
-    except CodedError as error:
-        logger.warning("No se pudieron leer los tiempos fuertes de %s: %s", path, error)
-        return []
 
 
 def arm_from_grid(measure_count: int, grid: TempoGrid) -> tuple[SyncAnchor, ...]:

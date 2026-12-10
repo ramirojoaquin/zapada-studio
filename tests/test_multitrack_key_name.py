@@ -3,7 +3,7 @@ import pytest
 
 from zapada.app.i18n import install_language
 from zapada.app.mixer.multitrack_view import MultitrackView
-from zapada.app.player.clock import PlaybackClock
+from zapada.audio.playback_clock import PlaybackClock
 from zapada.score.harmony import find_key
 from zapada.works.multitrack import ChordSpan
 

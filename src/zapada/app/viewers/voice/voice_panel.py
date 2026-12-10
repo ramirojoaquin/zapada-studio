@@ -6,9 +6,9 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QSplitter, QWidget
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.viewers.voice.karaoke import KaraokeWidget
 from zapada.app.viewers.voice.voice_viewer import VOICE_BOTH_WEIGHTS, VoiceWidget
+from zapada.audio.playback_clock import PlaybackClock
 
 SPLITTER_REFERENCE_WIDTH = 1000
 

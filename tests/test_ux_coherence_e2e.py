@@ -12,12 +12,13 @@ from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID
 from zapada.app.tasks.jobs import JobQueue
-from zapada.app.viewers.piano.keyboard import HandNoteIndex, KeyboardWidget
+from zapada.app.viewers.note_index import HandNoteIndex
+from zapada.app.viewers.piano.keyboard import KeyboardWidget
 from zapada.app.viewers.song_viewer_options import COLLAPSES_LAST_PROPERTY
 from zapada.app.viewers.viewer_catalog import VOICE_VIEWER
-from zapada.app.work.view_state import NOTES_MODES, NOTES_OWN
 from zapada.app.work.work_view import WorkView
 from zapada.audio.midi_io import PedalEvent
+from zapada.works.view_state import NOTES_MODES, NOTES_OWN
 
 
 @pytest.fixture(autouse=True)

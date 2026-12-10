@@ -2,7 +2,6 @@
 import numpy as np
 import pytest
 
-from zapada.app.viewers.piano.key_geometry import KeyGeometry, ManualAlignment, VideoRect
 from zapada.app.viewers.piano.spectrogram import (
     SpectrogramInfo,
     bin_columns,
@@ -11,6 +10,7 @@ from zapada.app.viewers.piano.spectrogram import (
     key_centers,
     time_to_y,
 )
+from zapada.instruments.keyboard_geometry import KeyGeometry, ManualAlignment, VideoRect
 
 INFO = SpectrogramInfo(duration=120.0, pixels_per_second=40.0, tile_seconds=60.0, tiles=("a.png", "b.png"))
 # Teclado de un video de 1920 px: centro de La0 en 3,4 px y paso de 37,35 px por tecla blanca.

@@ -11,7 +11,7 @@ from collections.abc import Sequence
 
 import numpy as np
 
-from zapada.app.viewers.piano.keyboard import HandNoteIndex
+from zapada.app.viewers.note_index import HandNoteIndex
 
 # Fuentes que salen de transcribir audio: traen notas casi inaudibles que el visor descarta si suenan con otras.
 TRANSCRIBED_SOURCES = frozenset({"audio", "piano-stem"})

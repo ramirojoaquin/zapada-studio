@@ -18,10 +18,9 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, clip_rects, new_layer, premultiplied, snap_rects
-from zapada.app.viewers.note_index import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, NoteIndex, VisibleNotes, is_black_key
+from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, NoteIndex, VisibleNotes
 from zapada.app.viewers.piano.finger_labels import (
     DIGIT_WIDTH,
     FINGER_COLOR,
@@ -31,21 +30,22 @@ from zapada.app.viewers.piano.finger_labels import (
     finger_font,
     fingers_at,
 )
-from zapada.app.viewers.piano.keyboard import HAND_LEFT, HAND_RIGHT
-from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
-from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
-from zapada.app.work.hand_editing import (
+from zapada.app.viewers.piano.hand_editing import HandEditor
+from zapada.app.viewers.piano.note_selection import (
     BAND_BORDER_ALPHA,
     BAND_FILL_ALPHA,
     HALO_ALPHA,
-    HandEditor,
     PointerGesture,
     halo_rects,
     lighten,
     rect_at_point,
     rects_in_box,
 )
-from zapada.app.work.view_state import DEFAULT_NOTES_VISIBLE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT
+from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
+from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
+from zapada.audio.playback_clock import PlaybackClock
+from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, is_black_key
+from zapada.works.view_state import DEFAULT_NOTES_VISIBLE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT
 
 # Ancho de la columna del teclado: cabe entero el nombre de una fuente ("Separated piano", "Piano separado") a 10 px.
 KEYBOARD_WIDTH = 90
@@ -426,7 +426,7 @@ class PianoRollScene(RollLaneScene):
         if len(positions) == 0:
             return
         visible = layer.index.take(positions)
-        hands = getattr(visible, "hands", None) if layer.is_hand_colored else None
+        hands = visible.hands if layer.is_hand_colored else None
         rects, colors = build_roll_notes(visible, hands, layer.color, plot, start, seconds_to_x, row_height,
                                          self.transpose_semitones)
         editor = self._editor

@@ -315,7 +315,7 @@ def score_tablature(reference: Reference, instrument: Instrument) -> dict[str, i
     ficha (la pastilla a veces marca una nota más grave que la cuerda al aire: un error de seguimiento)."""
     # Importan Qt: solo cuando hay guitarra.
     from zapada.app.viewers.strings.string_viewer_controls import position_zone
-    from zapada.app.viewers.strings.tablature import build_tab_notes, instrument_neck
+    from zapada.instruments.tablature import build_tab_notes, instrument_neck
 
     tuning = instrument.strings
     all_pitches = np.round(reference.pitches).astype(int)
