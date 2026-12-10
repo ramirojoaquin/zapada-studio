@@ -15,7 +15,7 @@ STEP_IDS = (
     "separate-drums", "separate-others", "lyrics", "transcribe-audio", "transcribe-piano-stem", "transcribe-track",
     "transcribe-tracks", "export-video", "export-audio", "export-work", "clean-audio", "render-parts", "detect-mode",
     "install-piano-sound", "install-tessdata", "install-desktop", "update-translations", "chords", "structure",
-    "install-addon", "install-engines", "check-engines",
+    "install-addon", "install-engines", "check-engines", "self-test",
 )
 
 

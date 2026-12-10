@@ -738,6 +738,7 @@ class MainWindow(QMainWindow):
         dialog = EngineSetupDialog(self.queue, self)
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.show()
+        logger.info("First start: the AI engine window is open")
         return dialog
 
     def check_for_updates(self) -> None:

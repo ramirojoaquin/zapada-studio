@@ -142,6 +142,9 @@ COMMANDS: dict[str, Command] = {
     "check-engines": Command("check-engines [--variant V]",
                              "Checks that PyTorch computes on the device and every engine imports",
                              engine_setup.run_check_engines),
+    "self-test": module_command("self-test [--show-first-start]",
+                                "Checks an installed app without a window: Qt, libmpv, Rubber Band, sfizz, PortAudio, "
+                                "FFmpeg and FluidSynth", "zapada.app.self_test"),
     "update-translations": Command("update-translations", "Extrae los textos de la interfaz y compila el .qm (desarrollo)",
                                    installers.run_update_translations),
 }

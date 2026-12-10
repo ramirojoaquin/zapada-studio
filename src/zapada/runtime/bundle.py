@@ -29,7 +29,7 @@ ENGINE_MANIFESTS_FOLDER = Path("share") / "engines"
 # on Windows and macOS PortAudio comes inside the sounddevice wheel.
 BUNDLED_LIBRARIES: dict[str, dict[str, tuple[str, ...]]] = {
     "linux": {"mpv": ("libmpv.so.2",), "rubberband": ("librubberband.so.3",), "sfizz": ("libsfizz.so.1",),
-              "fluidsynth": ("libfluidsynth.so.3",), "portaudio": ("libportaudio.so.2",)},
+              "fluidsynth": ("libfluidsynth.so.3",), "portaudio": ("libportaudio.so",)},
     "darwin": {"mpv": ("libmpv.2.dylib",), "rubberband": ("librubberband.3.dylib",), "sfizz": ("libsfizz.1.dylib",),
                "fluidsynth": ("libfluidsynth.3.dylib",)},
     "win32": {"mpv": ("libmpv-2.dll",), "rubberband": ("librubberband-3.dll",), "sfizz": ("sfizz.dll",),
