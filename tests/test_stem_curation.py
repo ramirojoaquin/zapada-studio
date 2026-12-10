@@ -24,6 +24,7 @@ from zapada.separation.stem_curation import (
     SKIP_DISCARDED_DRUMS,
     SKIP_DOUBTFUL_DRUMS,
     SKIP_PERCUSSION,
+    STEM_LEAK_CEILING_DB,
     Thresholds,
     classify_drums,
     read_stem_curation,
@@ -31,6 +32,7 @@ from zapada.separation.stem_curation import (
     stem_curation_from_payload,
     stem_key,
     stem_of_key,
+    stem_thresholds_for,
     thresholds_for,
 )
 from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
@@ -96,38 +98,75 @@ def test_the_mega_keeps_every_head_the_most_permissive_level_could_keep(monkeypa
     assert min(thresholds_for(level).empty_level_db for level in SENSITIVITIES) >= mega_others.HEAD_LEVEL_FLOOR_DB
 
 
-# Curación de las pistas de SW.
+# Curación de las pistas de SW: su propia escala, contra la mezcla.
 
-def test_a_track_below_the_mix_level_threshold_goes_to_discarded_as_empty():
+def curate_sw(heads, level: str = DEFAULT_SENSITIVITY) -> list[dict]:
+    return curation.curate_stems(heads, stem_thresholds_for(level), STEM_LEAK_CEILING_DB)
+
+
+def test_the_sw_scale_is_its_own_and_the_mega_one_does_not_change():
+    floors = [stem_thresholds_for(level).empty_level_db for level in SENSITIVITIES]
+    assert floors == [-30.0, -40.0, -50.0, -60.0]
+    for level in SENSITIVITIES:
+        sw, mega = stem_thresholds_for(level), thresholds_for(level)
+        assert (sw.shadow_containment, sw.shadow_gap_db) == (mega.shadow_containment, mega.shadow_gap_db)
+    assert thresholds_for(DEFAULT_SENSITIVITY).empty_level_db == -15.0
+
+
+def test_a_real_track_at_minus_15_db_with_sustained_activity_stays_in_normal():
+    """Regresión: la guitarra de un quinteto suena 15 dB bajo la mezcla y es una pista real."""
     heads = {stem_key("vocals"): stem_head("vocals", -3.0, band(1, 0, 10)),
-             stem_key("piano"): stem_head("piano", -18.0, band(2, 20, 30))}
-    discarded = curation.curate_stems(heads, Thresholds())
+             stem_key("guitar"): stem_head("guitar", -15.0, band(2, 20, 30), active_pct=85.0)}
+    assert curate_sw(heads) == []
+
+
+def test_a_track_below_the_floor_goes_to_discarded_as_empty_until_a_higher_level():
+    heads = {stem_key("vocals"): stem_head("vocals", -3.0, band(1, 0, 10)),
+             stem_key("piano"): stem_head("piano", -35.0, band(2, 20, 30))}
+    discarded = curate_sw(heads)
     assert [(entry["key"], entry["kind"]) for entry in discarded] == [("mix/piano", "empty")]
-    assert "-15" in discarded[0]["reason"]
-    assert curation.curate_stems(heads, thresholds_for("high")) == []
+    assert "-30" in discarded[0]["reason"]
+    assert curate_sw(heads, "high") == []
 
 
-def test_a_track_active_for_too_little_of_the_song_is_empty():
-    heads = {stem_key("guitar"): stem_head("guitar", -10.0, band(3, 0, 10), active_pct=2.0)}
-    assert curation.curate_stems(heads, Thresholds())[0]["kind"] == "empty"
-    assert curation.curate_stems(heads, thresholds_for("high")) == []
+def test_a_track_with_almost_no_activity_is_empty():
+    heads = {stem_key("guitar"): stem_head("guitar", -10.0, band(3, 0, 10), active_pct=0.8)}
+    assert curate_sw(heads)[0]["kind"] == "empty"
+    assert curate_sw(heads, "high") == []
 
 
-def test_a_quiet_copy_of_a_louder_track_is_a_leak_and_different_instruments_are_not():
+def test_only_a_track_quieter_than_the_ceiling_can_be_a_leak():
     power = band(4, 0, 20)
     heads = {stem_key("vocals"): stem_head("vocals", -2.0, power),
-             stem_key("guitar"): stem_head("guitar", -12.0, power * 0.1),
-             stem_key("bass"): stem_head("bass", -12.0, band(5, 30, 40))}
-    discarded = curation.curate_stems(heads, Thresholds())
+             stem_key("guitar"): stem_head("guitar", -20.0, power * 0.1),
+             stem_key("piano"): stem_head("piano", -12.0, power * 0.3),
+             stem_key("bass"): stem_head("bass", -20.0, band(5, 30, 40))}
+    discarded = curate_sw(heads)
     assert [(entry["key"], entry["kind"], entry["of"]) for entry in discarded] == [("mix/guitar", "leak", "mix/vocals")]
-    assert discarded[0]["containment"] >= 0.9 and discarded[0]["gap_db"] == pytest.approx(10.0)
+    assert discarded[0]["containment"] >= 0.9 and discarded[0]["gap_db"] == pytest.approx(18.0)
 
 
 def test_the_highest_level_keeps_a_leak_that_is_only_a_little_lower():
     power = band(6, 0, 20)
-    heads = {stem_key("vocals"): stem_head("vocals", -2.0, power), stem_key("guitar"): stem_head("guitar", -6.0, power)}
-    assert [entry["key"] for entry in curation.curate_stems(heads, thresholds_for("very-high"))] == ["mix/guitar"]
-    assert curation.curate_stems(heads, thresholds_for("highest")) == []
+    heads = {stem_key("vocals"): stem_head("vocals", -16.0, power),
+             stem_key("guitar"): stem_head("guitar", -20.0, power)}
+    assert [entry["key"] for entry in curate_sw(heads, "very-high")] == ["mix/guitar"]
+    assert curate_sw(heads, "highest") == []
+
+
+def test_a_higher_level_never_drops_a_track_that_a_lower_one_keeps():
+    """Niveles monótonos: lo que descarta cada nivel está dentro de lo que descarta el anterior."""
+    power = band(7, 0, 20)
+    tracks = [("vocals", -2.0, power, 80.0), ("drums", -17.0, power, 60.0), ("bass", -24.0, band(8, 30, 40), 0.7),
+              ("guitar", -33.0, band(9, 20, 30), 40.0), ("piano", -45.0, power, 20.0),
+              ("other", -58.0, band(10, 10, 15), 0.4)]
+    for seed in range(20):
+        rng = np.random.default_rng(seed)
+        heads = {stem_key(name): stem_head(name, level + rng.uniform(-4, 4), values * rng.uniform(0.2, 1.0),
+                                           active_pct=pct * rng.uniform(0.5, 1.5))
+                 for name, level, values, pct in tracks}
+        discarded = [{entry["key"] for entry in curate_sw(heads, level)} for level in SENSITIVITIES]
+        assert all(looser <= stricter for stricter, looser in pairwise(discarded)), (seed, discarded)
 
 
 def test_the_sw_keys_are_their_own_pass():
@@ -189,8 +228,9 @@ def write_tone(path: Path, frequency: float, level_db: float, seconds: float = 4
 
 
 # Pista a (frecuencia, nivel en dBFS); la mezcla queda en -14 dBFS.
-SW_TONES = {"vocals": (220.0, -16.0), "drums": (3000.0, -20.0), "bass": (60.0, -18.0), "guitar": (1200.0, -26.0),
-            "piano": (500.0, -33.0), "other": (8000.0, -60.0)}
+# La guitarra queda 15 dB bajo la mezcla (una pista real), el piano 36 dB y otros 46 dB.
+SW_TONES = {"vocals": (220.0, -16.0), "drums": (3000.0, -20.0), "bass": (60.0, -18.0), "guitar": (1200.0, -29.0),
+            "piano": (500.0, -50.0), "other": (8000.0, -60.0)}
 
 
 @pytest.fixture
@@ -221,7 +261,8 @@ def test_curate_stems_measures_against_the_mix_and_saves_the_envelopes(sw_work):
     payload = curate(sw_work)
     levels = {stem["stem"]: stem["level_db"] for stem in payload["mix"]["stems"]}
     assert payload["mix"]["input_db"] == pytest.approx(-14.0, abs=0.1)
-    assert levels["vocals"] == pytest.approx(-2.0, abs=0.1) and levels["piano"] == pytest.approx(-19.0, abs=0.1)
+    assert levels["vocals"] == pytest.approx(-2.0, abs=0.1) and levels["piano"] == pytest.approx(-36.0, abs=0.1)
+    assert levels["guitar"] == pytest.approx(-15.0, abs=0.1)
     assert payload["version"] == curation.CURATION_VERSION and payload["sensitivity"] == DEFAULT_SENSITIVITY
     assert kept(sw_work) == {"vocals", "drums", "bass", "guitar"}
     assert set(recuration.read_features(recuration.stem_features_file(sw_work.stems_dir))) == {
@@ -237,6 +278,7 @@ def test_changing_the_sensitivity_recurates_without_the_audio_and_keeps_the_deci
     assert kept(sw_work) == {"vocals", "drums", "bass", "guitar", "piano", "other"}
     payload = json.loads(sw_work.curation_file.read_text(encoding="utf-8"))
     assert payload["sensitivity"] == "high" and payload["thresholds"]["empty_level_db"] == -22.0
+    assert payload["mix"]["thresholds"]["empty_level_db"] == -40.0
     assert payload["user_decisions"][0]["key"] == "mix/other"
     recuration.recurate_work(sw_work.stems_dir, DEFAULT_SENSITIVITY)
     assert kept(sw_work) == {"vocals", "drums", "bass", "guitar", "other"}

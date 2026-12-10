@@ -46,10 +46,35 @@ MOST_PERMISSIVE_SENSITIVITY = SENSITIVITIES[-1]
 
 
 def thresholds_for(sensitivity: str) -> Thresholds:
-    """The thresholds of a sensitivity level; an unknown level is a programming error (ValueError)."""
+    """The thresholds of the Mega heads at a sensitivity level; an unknown level is a programming error
+    (ValueError)."""
     if sensitivity not in SENSITIVITY_OVERRIDES:
         raise ValueError(f"unknown sensitivity {sensitivity!r}")
     return replace(Thresholds(), **SENSITIVITY_OVERRIDES[sensitivity])
+
+
+# The SW tracks have their own scale: they are measured against the whole mix, the Mega heads against their pass.
+# Measured without listening on 10 works, the real SW tracks sit between -4 and -24 dB from the mix (a guitar at -15
+# and drums at -17 in a quintet, a guitar at -24 in a film score) and the clearly empty ones below -45 (-47 to -111).
+# Normal hides a SW track only below -30 dB or with almost no activity, as close as it gets to the old absolute rule
+# (-50 dBFS); each higher level lowers that floor and never drops a track that a lower level keeps.
+STEM_EMPTY_LEVEL_DB = {SENSITIVITY_NORMAL: -30.0, "high": -40.0, "very-high": -50.0, "highest": -60.0}
+# A frame of a SW track is active if it is above the level floor minus this margin (from the mix): a track right at
+# the floor still counts as active where it plays.
+STEM_ACTIVE_MARGIN_DB = 10.0
+STEM_EMPTY_ACTIVE_PCT = {SENSITIVITY_NORMAL: 1.0, "high": 0.5, "very-high": 0.5, "highest": 0.5}
+# A SW track at or above this level from the mix is never a leak of another one: only the quieter ones (between the
+# floor and here) can be a shadow of a louder track.
+STEM_LEAK_CEILING_DB = -15.0
+
+
+def stem_thresholds_for(sensitivity: str) -> Thresholds:
+    """The thresholds of the 6 SW tracks at a sensitivity level: their own emptiness scale (STEM_EMPTY_LEVEL_DB) and
+    the leak rule of the Mega heads at that level."""
+    mega = thresholds_for(sensitivity)
+    floor = STEM_EMPTY_LEVEL_DB[sensitivity]
+    return replace(mega, empty_level_db=floor, active_floor_db=STEM_ACTIVE_MARGIN_DB - floor,
+                   empty_active_pct=STEM_EMPTY_ACTIVE_PCT[sensitivity])
 
 
 # The SW tracks enter the curation as heads of the "mix" pass: their keys are "mix/<track>".

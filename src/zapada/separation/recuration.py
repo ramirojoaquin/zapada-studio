@@ -23,11 +23,13 @@ from zapada.separation.stem_curation import (
     DRUMS_EMPTY_LEVEL_DB,
     FEATURES_FILE_NAME,
     MIX_PASS,
+    STEM_LEAK_CEILING_DB,
     Thresholds,
     classify_drums,
     drums_empty_reason,
     stem_curation_from_payload,
     stem_key,
+    stem_thresholds_for,
     thresholds_for,
 )
 from zapada.separation.stems import OTHERS_STEM, STEM_FORMAT, STEMS_FROM_MIX, StemsManifest, read_manifest
@@ -188,10 +190,11 @@ def recurate_payload(payload: dict, stems_dir: Path, manifest: StemsManifest, se
     classifier's empty drums too), and, if the Mega ran, its tracks, folds (written to folded/) and discards. The
     heads a kept SW track covers fold into it. The user's decisions are kept as they are."""
     th = thresholds_for(sensitivity)
+    stem_th = stem_thresholds_for(sensitivity)
     payload = {**payload, "version": curation.CURATION_VERSION, "sensitivity": sensitivity, "thresholds": th.__dict__}
     mix = payload.get("mix")
     if mix:
-        discarded = curation.curate_stems(stem_heads(mix, stem_features, th), th)
+        discarded = curation.curate_stems(stem_heads(mix, stem_features, stem_th), stem_th, STEM_LEAK_CEILING_DB)
         drums = payload.get("drums")
         drums_key = stem_key("drums")
         if drums and all(entry["key"] != drums_key for entry in discarded):
@@ -200,7 +203,7 @@ def recurate_payload(payload: dict, stems_dir: Path, manifest: StemsManifest, se
                 discarded.append({"key": drums_key, "head": "drums", "stem": MIX_PASS, "kind": "empty",
                                   "reason": drums_empty_reason(verdict, float(drums["level_db"])),
                                   "level_db": float(drums["level_db"])})
-        payload["mix"] = {**mix, "discarded": discarded}
+        payload["mix"] = {**mix, "discarded": discarded, "thresholds": stem_th.__dict__}
     if "heads" not in payload:
         return payload
     stems = stem_curation_from_payload(payload)

@@ -411,10 +411,11 @@ def is_same_track(first: str, second: str) -> bool:
     return first == second
 
 
-def curate_stems(heads: dict[str, Head], th: Thresholds) -> list[dict]:
-    """The SW tracks that go to Discarded, with the rules of the Mega heads: empty (level or activity below the
-    thresholds, relative to the mix) or a leak of a louder track. `heads` are the SW tracks as heads of the "mix"
-    pass. There is no fusion by similarity nor families: the 6 tracks are always different instruments."""
+def curate_stems(heads: dict[str, Head], th: Thresholds, leak_ceiling_db: float) -> list[dict]:
+    """The SW tracks that go to Discarded, with the rules of the Mega heads on their own scale (`th`, from
+    stem_curation.stem_thresholds_for): empty (level or activity below the thresholds, relative to the mix) or, below
+    `leak_ceiling_db`, a leak of a louder track. `heads` are the SW tracks as heads of the "mix" pass. There is no
+    fusion by similarity nor families: the 6 tracks are always different instruments."""
     discarded = []
     candidates = {}
     for key, head in heads.items():
@@ -425,6 +426,8 @@ def curate_stems(heads: dict[str, Head], th: Thresholds) -> list[dict]:
         elif head.band is not None:
             candidates[key] = head
     for key, head in candidates.items():
+        if head.level_db >= leak_ceiling_db:
+            continue
         shadow = find_shadow(key, candidates, th, is_same_track)
         if shadow:
             discarded.append({"key": key, "head": head.head, "stem": head.stem, "kind": "leak",
