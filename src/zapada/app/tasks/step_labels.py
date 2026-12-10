@@ -127,26 +127,18 @@ STEP_LABELS = {
     "labels": QT_TRANSLATE_NOOP("Steps", "Name the sections by their repetitions"),
 }
 
-# Filas que ve el usuario: los grupos de pasos que declara cada CLI en su plan (docs/formats.md, campo `group`).
+# Rows the user sees: the step groups each CLI declares in its plan (docs/formats.md, `group` field). Most groups are
+# a whole stage and take its label; these 4 are groups of their own.
 GROUP_LABELS = {
     "download": QT_TRANSLATE_NOOP("Groups", "Download"),
     "read-file": QT_TRANSLATE_NOOP("Groups", "Read the file"),
     "read-score": QT_TRANSLATE_NOOP("Groups", "Read the score"),
     "prepare-video": QT_TRANSLATE_NOOP("Groups", "Prepare video"),
-    "transcribe-audio": QT_TRANSLATE_NOOP("Groups", "Transcribe audio"),
-    "analyze": QT_TRANSLATE_NOOP("Groups", "Analyze spectrogram"),
-    "chords": QT_TRANSLATE_NOOP("Groups", "Read the chords from the audio"),
-    "structure": QT_TRANSLATE_NOOP("Groups", "Find the song sections"),
-    "detect-mode": QT_TRANSLATE_NOOP("Groups", "Detect the kind of work"),
-    "separate-stems": QT_TRANSLATE_NOOP("Groups", "Separate instruments"),
-    "transcribe-piano-stem": QT_TRANSLATE_NOOP("Groups", "Transcribe the separated piano"),
-    "separate-vocals": QT_TRANSLATE_NOOP("Groups", "Separate the lead and backing vocals"),
-    "lyrics": QT_TRANSLATE_NOOP("Groups", "Transcribe the lyrics"),
-    "separate-drums": QT_TRANSLATE_NOOP("Groups", "Separate the drum kit"),
-    "separate-others": QT_TRANSLATE_NOOP("Groups", "Separate the other instruments"),
-    "transcribe-track": QT_TRANSLATE_NOOP("Groups", "Transcribe a part"),
-    "transcribe-tracks": QT_TRANSLATE_NOOP("Groups", "Transcribe the notes"),
 }
+STAGE_GROUPS = frozenset({
+    "transcribe-audio", "analyze", "chords", "structure", "detect-mode", "separate-stems", "transcribe-piano-stem",
+    "separate-vocals", "lyrics", "separate-drums", "separate-others", "transcribe-track", "transcribe-tracks",
+})
 # Motores de notas que nombra el evento subject (docs/formats.md): nombres propios, salvo los golpes de batería.
 ENGINE_NAMES = {"transkun": "Transkun", "swift-f0": "SwiftF0", "basic-pitch": "Basic Pitch", "yourmt3": "YourMT3"}
 DRUM_HITS_ENGINE = "drum-hits"
@@ -181,7 +173,9 @@ def group_label(group: str, subject: dict | None = None) -> str:
     parte de transcribe-tracks, el nombre de la parte (con `subject`, el evento que dice qué instrumento lee)."""
     if group.startswith(GROUP_PREFIX):
         return part_label(group.removeprefix(GROUP_PREFIX), subject or {})
-    return QCoreApplication.translate("Groups", GROUP_LABELS[group]) if group in GROUP_LABELS else step_label(group)
+    if group in GROUP_LABELS:
+        return QCoreApplication.translate("Groups", GROUP_LABELS[group])
+    return stage_label(group) if group in STAGE_GROUPS else step_label(group)
 
 
 def part_label(key: str, subject: dict) -> str:
