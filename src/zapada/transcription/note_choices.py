@@ -212,7 +212,8 @@ def chosen_fields(candidates: NoteCandidates, choice: NoteChoice, sensitivity: i
 
 
 def has_candidates(entry: dict | None) -> bool:
-    """Si una entrada de tracks.json se puede ajustar (tiene candidatos); las de antes de la sensibilidad y el motor por pista, no."""
+    """Whether a tracks.json entry can be adjusted: it has candidates. An entry without a `candidates` object (written
+    when every transcription kept only its active notes) cannot."""
     return isinstance(entry, dict) and isinstance(entry.get("candidates"), dict) and bool(entry["candidates"])
 
 
