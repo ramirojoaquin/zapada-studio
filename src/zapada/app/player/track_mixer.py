@@ -12,7 +12,7 @@ from multiprocessing.connection import Connection
 
 from PySide6.QtCore import QObject, Signal
 
-from zapada.app.ui.process_replies import read_replies
+from zapada.app.player.process_replies import read_replies
 from zapada.audio.mix_host import run_mix_process
 
 logger = logging.getLogger(__name__)

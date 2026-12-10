@@ -24,6 +24,7 @@ from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.audio.audio_input import AudioInput
 from zapada.audio.audio_output import SoundDeviceOutput
+from zapada.audio.midi_io import NoteEvent
 from zapada.audio.tap_calibration import (
     CLICK_COUNT,
     CLICK_PERIOD_SECONDS,
@@ -42,7 +43,7 @@ MIDI_OWNER = "tap-calibration"
 FINISH_POLL_MS = 100
 
 
-def open_sound_output(render: Callable[[np.ndarray, float], None], sample_rate: int, block_frames: int):
+def open_sound_output(render: Callable[[np.ndarray, float], None], sample_rate: int, block_frames: int) -> SoundDeviceOutput:
     return SoundDeviceOutput(render, sample_rate, block_frames)
 
 
@@ -181,8 +182,8 @@ class TapCalibrationDialog(QDialog):
         if self.audio_input is not None:
             self.audio_input.unsubscribe(self._microphone_hits.on_block)
 
-    def _on_midi_note(self, event: object) -> None:
-        if getattr(event, "is_on", False) and getattr(event, "velocity", 0) > 0:
+    def _on_midi_note(self, event: NoteEvent) -> None:
+        if event.is_on and event.velocity > 0:
             self.register_tap(self._clock())
 
     def _finish_if_done(self) -> None:

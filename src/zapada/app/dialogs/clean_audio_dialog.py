@@ -4,6 +4,8 @@ descartar la limpieza. La vista de obra encola el trabajo `clean-audio` (zapada.
 termina con `refresh()`."""
 from __future__ import annotations
 
+from pathlib import Path
+
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QCheckBox, QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
@@ -174,7 +176,7 @@ class CleanAudioDialog(QDialog):
 
     # A/B y descarte --------------------------------------------------------------------------------------------------
 
-    def side_file(self):
+    def side_file(self) -> Path:
         return self.paths.clean_audio_file if self.ab.current() == SIDE_CLEAN else self.paths.audio_file
 
     def toggle_listening(self) -> None:

@@ -21,10 +21,10 @@ SYSTEM = "system"
 THEMES = (DARK, LIGHT)
 THEME_CHOICES = (SYSTEM, DARK, LIGHT)
 
-# Cada token: (oscuro, claro), como "#rrggbb" o (r, g, b, a). Los del oscuro son los de siempre; los del claro siguen
-# los tokens semánticos de la marca (assets/brand/tokens/tokens.json, `semantic.light`): papel graphite 100, tinta
-# graphite 950, enlaces y acento como texto en amber 700 y estructura en sky 700.
-INK = (27, 23, 21)  # la tinta del claro, para líneas y sombras translúcidas
+# Each token: (dark, light), as "#rrggbb" or (r, g, b, a). The light values follow the semantic tokens of the brand
+# (assets/brand/tokens/tokens.json, `semantic.light`): graphite 100 paper, graphite 950 ink, links and accent as text in
+# amber 700 and structure in sky 700.
+INK = (27, 23, 21)  # the ink of the light theme, for lines and translucent shadows
 THEME_TOKENS: dict[str, tuple[str | tuple[int, ...], str | tuple[int, ...]]] = {
     # Superficies, de la más profunda a la más elevada.
     "BACKGROUND": ("#14100d", "#f9f3ef"),
@@ -359,7 +359,7 @@ def apply_palette(name: str) -> None:
 
 
 def system_theme() -> str:
-    """El tema del sistema (`QStyleHints.colorScheme`); si el sistema no dice, oscuro, el de siempre."""
+    """The system theme (`QStyleHints.colorScheme`); if the system does not say, dark."""
     scheme = QGuiApplication.styleHints().colorScheme()
     return LIGHT if scheme == Qt.ColorScheme.Light else DARK
 
