@@ -58,8 +58,6 @@ def build_mpv_options(headless: bool) -> dict:
         # de render costaba unos 180 ms de interfaz congelada al abrir.
         "gpu_hwdec_interop": "no",
         "vo": "null" if headless else "libmpv",
-        "log_handler": log_mpv_message,
-        "loglevel": "warn",
     }
     if headless:
         options["ao"] = "null"
@@ -85,11 +83,17 @@ def install_cycle_free_mpv_errors() -> None:
             function.errcheck = raise_mpv_error
 
 
-def create_mpv(headless: bool) -> mpv.MPV:
-    """Crea el mpv de la app; libmpv exige el locale numérico C o termina el proceso."""
+def create_mpv_with(options: dict) -> mpv.MPV:
+    """An mpv with `options`, its warnings in the app log and the conditions libmpv needs: the C numeric locale (or
+    it ends the process) and python-mpv's error check without its reference cycle."""
     locale.setlocale(locale.LC_NUMERIC, "C")
     install_cycle_free_mpv_errors()
-    return mpv.MPV(**build_mpv_options(headless))
+    return mpv.MPV(**options, log_handler=log_mpv_message, loglevel="warn")
+
+
+def create_mpv(headless: bool) -> mpv.MPV:
+    """The player of the app."""
+    return create_mpv_with(build_mpv_options(headless))
 
 
 def log_mpv_message(level: str, prefix: str, text: str) -> None:

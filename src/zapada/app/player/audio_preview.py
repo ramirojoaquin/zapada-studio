@@ -6,7 +6,6 @@ así las pruebas nunca suenan en la placa.
 """
 from __future__ import annotations
 
-import locale
 import logging
 import os
 from pathlib import Path
@@ -14,7 +13,7 @@ from pathlib import Path
 import mpv
 from PySide6.QtCore import QObject, QTimer, Signal
 
-from zapada.app.player.mpv_video import install_cycle_free_mpv_errors, is_headless, log_mpv_message
+from zapada.app.player.mpv_video import create_mpv_with, is_headless
 from zapada.audio.mix_output import AUDIO_DEVICE_ENV, NULL_AUDIO_DEVICE
 
 logger = logging.getLogger(__name__)
@@ -55,14 +54,11 @@ class AudioPreview(QObject):
         """Reproduce PREVIEW_SECONDS del centro de `audio_file`; si ya sonaba, vuelve a empezar."""
         self.stop()
         options = {"config": False, "video": False, "idle": True, "start": f"{centered_start(duration):.3f}",
-                   "length": f"{PREVIEW_SECONDS:.3f}", "log_handler": log_mpv_message, "loglevel": "warn"}
+                   "length": f"{PREVIEW_SECONDS:.3f}"}
         if is_null_output():
             options["ao"] = "null"
-        # libmpv exige el locale numérico C o termina el proceso.
-        locale.setlocale(locale.LC_NUMERIC, "C")
-        install_cycle_free_mpv_errors()
         try:
-            player = mpv.MPV(**options)
+            player = create_mpv_with(options)
             player.play(str(audio_file))
         except (OSError, SystemError, mpv.ShutdownError) as error:
             logger.error("No se pudo reproducir la escucha de %s: %s", audio_file, error)
