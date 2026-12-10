@@ -13,15 +13,15 @@ from dataclasses import dataclass, replace
 
 from zapada.audio.mix_state import MixPreset, MixState, TrackSettings
 from zapada.separation.curated_tracks import CuratedTracks, CuratedUnit
-from zapada.separation.stems import STEMS_FROM_DRUMS, STEMS_FROM_VOCALS, StemsManifest
+from zapada.separation.stems import OTHERS_STEM, STEM_CHILDREN, STEMS_FROM_MIX, StemsManifest
 from zapada.transcription.section_split import LINE_SEPARATOR
 
 VOCALS = "vocals"
-DRUMS = "drums"
-OTHER = "other"
-# Orden de las pistas de primer nivel en el panel (el de la maqueta aprobada).
-TOP_LEVEL_ORDER = ("vocals", "drums", "bass", "guitar", "piano", "other")
-CHILDREN_OF = {VOCALS: STEMS_FROM_VOCALS, DRUMS: STEMS_FROM_DRUMS}
+OTHER = OTHERS_STEM
+# Order of the top-level tracks in the panel (the approved mockup's): vocals and drums first, then the rest of the
+# stems of the mix.
+TOP_LEVEL_ORDER = (VOCALS, "drums", *(stem for stem in STEMS_FROM_MIX if stem not in (VOCALS, "drums")))
+CHILDREN_OF = STEM_CHILDREN
 # Ficha del catálogo de instrumentos (F3) que dibuja el ícono de cada pista, con su familia.
 TRACK_INSTRUMENTS = {
     "vocals": ("soprano", "voice"), "lead_vocals": ("soprano", "voice"), "backing_vocals": ("choir", "voice"),
