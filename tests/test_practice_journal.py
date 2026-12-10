@@ -3,9 +3,9 @@ from datetime import date, timedelta
 
 from PySide6.QtCore import QObject, Signal
 
-from zapada.app.work.markers_store import MarkersData, SavedLoop, build_markers_document, parse_markers_document
 from zapada.app.work.practice_journal import PracticeJournal
 from zapada.app.work.practice_log import PracticeEntry, read_practice_file
+from zapada.works.markers import MarkersData, SavedLoop, build_markers_document, parse_markers_document
 
 HOY = date(2026, 12, 8)
 

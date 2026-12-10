@@ -100,7 +100,7 @@ class WorkNotes:
     def measure_times(self) -> np.ndarray:
         """Los compases para la regla de la batería, como en pantalla: los marcados a mano o, si no hay, los del mapa
         de tempo de la fuente principal."""
-        from zapada.app.work.markers_store import read_markers_file
+        from zapada.works.markers import read_markers_file
 
         downbeats = [beat.time for beat in read_markers_file(self.paths.markers_file).downbeats]
         if downbeats:
