@@ -1,4 +1,4 @@
-"""Modo de práctica progresiva: sube la velocidad cada cierto número de repeticiones del loop."""
+"""Progressive practice mode: raises the speed every given number of loop repetitions."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -12,11 +12,11 @@ WRAP_START_MARGIN_SECONDS = 0.6
 
 
 class PracticeSession:
-    """Secuencia de velocidades: inicio, inicio+paso, ... hasta 100 %, con N repeticiones en cada una."""
+    """Sequence of speeds: start, start+step, ... up to 100 %, with N repetitions at each one."""
 
     def __init__(self, start_percent: int, step_percent: int, repetitions: int) -> None:
         if step_percent <= 0 or repetitions <= 0:
-            raise ValueError("El paso y las repeticiones deben ser positivos")
+            raise ValueError("The step and the repetitions must be positive")
         if not 0 < start_percent <= PRACTICE_TARGET_PERCENT:
             raise ValueError("La velocidad inicial debe estar entre 1 y 100")
         self.step_percent = step_percent
@@ -26,7 +26,7 @@ class PracticeSession:
         self.is_finished = False
 
     def complete_repetition(self) -> bool:
-        """Cuenta una vuelta del loop; devuelve True si cambió la velocidad o terminó la sesión."""
+        """Counts one pass of the loop; returns True if the speed changed or the session ended."""
         if self.is_finished:
             return False
         self.repetition += 1
@@ -47,7 +47,7 @@ class LoopBounds:
 
 
 def has_loop_wrapped(previous_time: float, current_time: float, bounds: LoopBounds) -> bool:
-    """True si entre dos lecturas de time-pos el loop A-B volvió de B a A."""
+    """True if between two time-pos readings the A-B loop went back from B to A."""
     return (
         previous_time >= bounds.end - WRAP_END_MARGIN_SECONDS
         and current_time < previous_time

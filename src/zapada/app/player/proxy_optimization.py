@@ -1,5 +1,5 @@
-"""Optimizar (TRK-07) desde el controlador del reproductor: encola el proxy de la mezcla actual, lo activa cuando
-queda listo y lo descarta cuando la mezcla cambia."""
+"""Optimize (TRK-07) from the player controller: it queues the proxy of the current mix, switches to it when it is ready
+and drops it when the mix changes."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -23,7 +23,7 @@ class ProxyOptimizationMixin:
         self._active_proxy: tuple[str, Path] | None = None
 
     def attach_job_queue(self, queue: JobQueue) -> None:
-        """La cola donde corre el render del proxy de Optimizar."""
+        """The queue where the Optimize proxy render runs."""
         self._job_queue = queue
         queue.job_finished.connect(self._on_job_finished)
 
@@ -33,14 +33,14 @@ class ProxyOptimizationMixin:
                          self._mixer_eqs())
 
     def is_optimized(self) -> bool:
-        """Suena el proxy de Optimizar (la mezcla ya renderizada) en lugar de la mezcla en vivo."""
+        """The Optimize proxy (the already rendered mix) sounds instead of the live mix."""
         return self._active_proxy is not None
 
     def start_optimize(self) -> bool:
-        """Renderiza la mezcla actual a un proxy (trabajo de CPU con progreso y cancelación en el panel de trabajos) y
-        al terminar la reproduce desde ahí: `optimize_ready`. Si ese proxy ya existe, se usa enseguida. Devuelve False
-        si no hay nada que optimizar (sin pistas, sin cola, o suena el original) o si suena el audio MIDI de las partes
-        (Optimizar renderiza las pistas grabadas), también el de las líneas hermanas de una línea no limpia."""
+        """Renders the current mix to a proxy (a CPU job with progress and cancel in the jobs panel) and plays from it
+        when done: `optimize_ready`. If that proxy already exists, it is used at once. Returns False if there is
+        nothing to optimize (no tracks, no queue, or the original sounds) or if the MIDI audio of the parts sounds
+        (Optimize renders the recorded tracks), including that of the sister lines of a line that is not clean."""
         if self._job_queue is None or self._mix_paths is None or not self._is_mix_loaded or self.is_original_active():
             return False
         if self.is_part_midi_wanted() or self.needs_line_fallback():
@@ -90,8 +90,8 @@ class ProxyOptimizationMixin:
             self._job_queue.cancel(job)
 
     def _invalidate_stale_proxy(self) -> None:
-        """Cualquier cambio de la configuración deja viejo al proxy (o al que se está renderizando): se vuelve a la
-        mezcla en vivo y se avisa."""
+        """Any change of the settings makes the proxy (or the one being rendered) stale: it goes back to the live mix
+        and reports it."""
         key = self.current_proxy_key()
         is_stale_job = self._optimize_job is not None and self._optimize_key != key
         is_stale_proxy = self._active_proxy is not None and self._active_proxy[0] != key

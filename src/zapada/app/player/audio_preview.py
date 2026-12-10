@@ -1,8 +1,8 @@
-"""Escucha corta de la grabación de una obra ("Escuchar 10 s" cuando la detección de modo duda) con un mpv propio,
-sin video, que no toca al reproductor de la obra.
+"""Short listen of a work's recording ("Listen 10 s" when the mode detection hesitates) with an mpv of its own, without
+video, that does not touch the work's player.
 
-Salida: la del sistema en uso normal; ninguna (`ao=null`) con la plataforma offscreen o con ZAPADA_AUDIO_DEVICE=null,
-así las pruebas nunca suenan en la placa.
+Output: the system one in normal use; none (`ao=null`) with the offscreen platform or with ZAPADA_AUDIO_DEVICE=null,
+so the tests never sound on the sound card.
 """
 from __future__ import annotations
 
@@ -22,8 +22,8 @@ PREVIEW_SECONDS = 10.0
 
 
 def centered_start(duration: float, length: float = PREVIEW_SECONDS) -> float:
-    """Dónde empieza la escucha: el tramo de `length` segundos del centro de la pieza (desde el principio si la pieza
-    es más corta o no se sabe cuánto dura)."""
+    """Where the listen starts: the stretch of `length` seconds at the center of the piece (from the start if the piece
+    is shorter or its length is unknown)."""
     return max(0.0, (duration - length) / 2)
 
 
@@ -32,8 +32,8 @@ def is_null_output() -> bool:
 
 
 class AudioPreview(QObject):
-    """`playing_changed` avisa cuando empieza y cuando termina (sola a los PREVIEW_SECONDS o con `stop`); `failed`
-    trae el detalle si mpv no pudo arrancar."""
+    """`playing_changed` reports when it starts and when it ends (on its own after PREVIEW_SECONDS or with `stop`);
+    `failed` carries the detail if mpv could not start."""
 
     playing_changed = Signal(bool)
     failed = Signal(str)
@@ -51,7 +51,7 @@ class AudioPreview(QObject):
         return self.player is not None
 
     def play(self, audio_file: Path, duration: float) -> None:
-        """Reproduce PREVIEW_SECONDS del centro de `audio_file`; si ya sonaba, vuelve a empezar."""
+        """Plays PREVIEW_SECONDS from the center of `audio_file`; if it was already sounding, starts again."""
         self.stop()
         options = {"config": False, "video": False, "idle": True, "start": f"{centered_start(duration):.3f}",
                    "length": f"{PREVIEW_SECONDS:.3f}"}
@@ -61,7 +61,7 @@ class AudioPreview(QObject):
             player = create_mpv_with(options)
             player.play(str(audio_file))
         except (OSError, SystemError, mpv.ShutdownError) as error:
-            logger.error("No se pudo reproducir la escucha de %s: %s", audio_file, error)
+            logger.error("Could not play the preview of %s: %s", audio_file, error)
             self.failed.emit(str(error))
             return
         self.player = player

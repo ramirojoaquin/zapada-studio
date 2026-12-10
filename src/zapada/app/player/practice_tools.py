@@ -1,7 +1,7 @@
-"""Herramientas de tocar en el transporte (COMP-01, 02, 04): el metrónomo, la cuenta previa, grabarse y el afinador, a 1
-clic desde la pantalla de trabajo. Cada una muestra su estado; cuando no se puede, dice por qué y ofrece el arreglo
-(separar los instrumentos, fijar un tempo, volver a 100 %). Solo muestra y pide: quien la usa (WorkView) habla con el
-reproductor."""
+"""Playing tools in the transport (COMP-01, 02, 04): the metronome, the count-in, recording yourself and the tuner, 1
+click away from the work screen. Each one shows its state; when it cannot be used, it says why and offers the fix
+(separate the instruments, set a tempo, go back to 100 %). It only shows and asks: whoever uses it (WorkView) talks
+to the player."""
 from __future__ import annotations
 
 import time
@@ -25,7 +25,7 @@ POPUP_WIDTH = 280
 
 
 class ClickBlock(Enum):
-    """Por qué el clic no puede sonar (NONE: puede)."""
+    """Why the click cannot sound (NONE: it can)."""
 
     NONE = "none"
     NEEDS_TRACKS = "needs-tracks"
@@ -34,8 +34,8 @@ class ClickBlock(Enum):
 
 
 def click_block(has_recording: bool, is_mix_loaded: bool, has_click_grid: bool) -> ClickBlock:
-    """El motivo por el que el clic no suena, en el orden en que se arregla: sin audio no hay nada que hacer; sin
-    pistas separadas se separan; con pistas pero sin pulso se fija un tempo."""
+    """The reason the click does not sound, in the order it is fixed: without audio there is nothing to do; without
+    separated tracks they are separated; with tracks but no beat a tempo is set."""
     if not has_recording:
         return ClickBlock.NEEDS_AUDIO
     if not is_mix_loaded:
@@ -46,7 +46,7 @@ def click_block(has_recording: bool, is_mix_loaded: bool, has_click_grid: bool) 
 
 
 def click_block_text(block: ClickBlock) -> str:
-    """El motivo, en una línea, para el cuadro del metrónomo y la tira Clic del mezclador."""
+    """The reason, in one line, for the metronome box and the Click strip of the mixer."""
     if block is ClickBlock.NEEDS_TRACKS:
         return translate("PracticeTools", "The metronome plays over the separated instruments, and this work has "
                                           "none yet.")
@@ -74,7 +74,7 @@ def make_popup_button(text: str) -> QPushButton:
 
 
 def show_above(popup: QWidget, anchor: QWidget) -> None:
-    """El transporte está abajo: la ventanita se abre sobre el control."""
+    """The transport is at the bottom: the popup opens above the control."""
     popup.setFixedHeight(popup.layout().totalHeightForWidth(popup.width()))
     corner = anchor.mapToGlobal(QPoint(0, 0))
     popup.move(corner.x(), corner.y() - popup.height() - theme.SPACE_1)
@@ -82,7 +82,7 @@ def show_above(popup: QWidget, anchor: QWidget) -> None:
 
 
 class ReasonBox(QWidget):
-    """Por qué algo está bloqueado y los botones que lo arreglan; sin motivo queda oculta."""
+    """Why something is blocked and the buttons that fix it; without a reason it stays hidden."""
 
     separate_requested = Signal()
     fixed_tempo_requested = Signal()
@@ -115,7 +115,7 @@ class ReasonBox(QWidget):
 
 
 class ClickPopup(QFrame):
-    """Ventanita del metrónomo: tempo fijo (Auto por omisión), volumen y, si no puede sonar, el motivo con su arreglo."""
+    """Metronome popup: fixed tempo (Auto by default), volume and, if it cannot sound, the reason with its fix."""
 
     bpm_requested = Signal(object)
     volume_requested = Signal(int)
@@ -171,7 +171,7 @@ class ClickPopup(QFrame):
         self.volume_slider.blockSignals(False)
 
     def _step_bpm(self, direction: int) -> None:
-        """De Auto el primer + arranca en el tempo fijo de partida; bajar del mínimo vuelve a Auto."""
+        """From Auto the first + starts at the default fixed tempo; going below the minimum goes back to Auto."""
         if self.bpm is None:
             if direction > 0:
                 self.bpm_requested.emit(float(DEFAULT_FIXED_BPM))
@@ -181,7 +181,7 @@ class ClickPopup(QFrame):
 
 
 class ReasonPopup(QFrame):
-    """Ventanita con solo un motivo y su arreglo (grabar sin pistas separadas)."""
+    """Popup with only a reason and its fix (recording without separated tracks)."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent, Qt.WindowType.Popup)
@@ -195,8 +195,8 @@ class ReasonPopup(QFrame):
 
 
 class PracticeTools(QWidget):
-    """Metrónomo (un chip partido con la flecha de sus ajustes), cuenta previa, grabar y afinador. Con poco lugar los
-    rótulos pasan a solo ícono de a poco y, en el último nivel, los cuatro pasan a un menú."""
+    """Metronome (a split chip with the arrow of its settings), count-in, record and tuner. With little room the labels
+    turn into icons only, step by step, and at the last level the four go into a menu."""
 
     click_toggled = Signal(bool)
     count_in_requested = Signal(int)
@@ -265,7 +265,7 @@ class PracticeTools(QWidget):
         self.click_popup.volume_requested.connect(self.click_volume_requested)
 
     def apply_click(self, settings: ClickSettings, block: ClickBlock, can_separate: bool) -> None:
-        """Pone el chip, la cuenta y la ventanita al día con el reproductor sin emitir pedidos."""
+        """Brings the chip, the count and the popup up to date with the player without emitting requests."""
         self._block = block
         self._can_separate = can_separate
         self._count_in_bars = settings.count_in_bars
@@ -286,7 +286,7 @@ class PracticeTools(QWidget):
         widget.style().polish(widget)
 
     def set_record_state(self, is_recording: bool, has_mix: bool, is_normal_speed: bool) -> None:
-        """Grabar necesita las pistas separadas y la obra a 100 % sin transponer."""
+        """Recording needs the separated tracks and the work at 100 % without transposing."""
         if is_recording and not self._is_recording:
             self._recording_started = time.monotonic()
             self._record_timer.start()
@@ -298,17 +298,17 @@ class PracticeTools(QWidget):
         self._refresh_record_time()
 
     def set_record_available(self, is_available: bool) -> None:
-        """Sin entrada de audio no hay tomas: el botón no se muestra."""
+        """Without an audio input there are no takes: the button is not shown."""
         self.record_button.setVisible(is_available)
 
     def set_label_level(self, level: int) -> None:
-        """Cuántos rótulos pasan a solo ícono, de derecha a izquierda: 1 el afinador, 2 también grabar, 3 también la
-        cuenta previa (que conserva su número), 4 también el metrónomo. Las herramientas nunca salen de la barra."""
+        """How many labels turn into icons only, from right to left: 1 the tuner, 2 also record, 3 also the count-in
+        (which keeps its number), 4 also the metronome. The tools never leave the bar."""
         self._label_level = level
         self._refresh_texts()
 
     def set_tight(self, is_tight: bool) -> None:
-        """En los niveles más compactos de la barra, los controles van más juntos."""
+        """At the most compact levels of the bar, the controls sit closer together."""
         self._row.setSpacing(0 if is_tight else theme.SPACE_1)
 
     def toggle_click_popup(self) -> None:
@@ -342,7 +342,7 @@ class PracticeTools(QWidget):
         self.record_button.set_elapsed_text(format_record_time(time.monotonic() - self._recording_started))
 
     def _refresh_texts(self) -> None:
-        """Rótulos y tooltips según el estado y el nivel de compactación (también al cambiar de idioma)."""
+        """Labels and tooltips by state and compaction level (also when the language changes)."""
         level = self._label_level
         has_metronome_label = level < 4
         self.metronome_chip.setText(translate("PracticeTools", "Metronome") if has_metronome_label else "")

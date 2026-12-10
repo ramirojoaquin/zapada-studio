@@ -1,5 +1,5 @@
-"""Controlador del reproductor sobre mpv: transporte, velocidad y altura, loops y práctica, modos de escucha y volumen.
-La mezcla de pistas está en mix_control.py, Optimizar en proxy_optimization.py y el widget de video en mpv_video.py."""
+"""Player controller over mpv: transport, speed and pitch, loops and practice, listening modes and volume. The track mix
+is in mix_control.py, Optimize in proxy_optimization.py and the video widget in mpv_video.py."""
 from __future__ import annotations
 
 import logging
@@ -67,12 +67,12 @@ def clamp_speed_percent(percent: int) -> int:
 
 
 def silent_source_url(duration: float) -> str:
-    """Fuente de silencio de mpv para una obra sin audio: mpv sigue llevando el reloj (velocidad, saltos, loops)."""
+    """mpv silence source for a work without audio: mpv still drives the clock (speed, seeks, loops)."""
     return f"av://lavfi:anullsrc=r={SILENT_SAMPLE_RATE}:cl=mono:d={duration:.3f}"
 
 
 class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixin, QObject):
-    """Envuelve una instancia de mpv: transporte, velocidad, transposición, loop A-B y práctica."""
+    """Wraps an mpv instance: transport, speed, transposition, A-B loop and practice."""
 
     position_changed = Signal(float)
     pause_changed = Signal(bool)
@@ -87,19 +87,19 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
     click_changed = Signal()
     error_occurred = Signal(str)
     listening_changed = Signal()
-    # Mezclador de pistas (API para la interfaz, docs/app.md): el estado nuevo tras cada cambio, el nivel de cada pista
-    # de 0 a 1 unas 30 veces por segundo mientras suena la mezcla, y el proxy de Optimizar listo, invalidado o detenido
-    # sin proxy (el trabajo falló o se canceló).
+    # Track mixer (API for the interface, docs/app.md): the new state after each change, the level of each track from 0
+    # to 1 about 30 times a second while the mix sounds, and the Optimize proxy ready, invalidated or stopped without a
+    # proxy (the job failed or was cancelled).
     mix_state_changed = Signal(object)
     track_levels_changed = Signal(dict)
-    # El nivel por canal de cada pista, {pista: (izquierdo, derecho)}, y el de la salida general (izquierdo, derecho).
+    # The level per channel of each track, {track: (left, right)}, and that of the main output (left, right).
     track_stereo_levels_changed = Signal(dict)
     master_levels_changed = Signal(tuple)
     levels_cleared = Signal()
-    # Cambió la curación de Otros de la obra abierta (se recuperó, sacó, contestó o confirmó una unidad): las pistas
-    # del panel se rearman con `curated_tracks()`.
+    # The Other curation of the open work changed (a unit was recovered, removed, answered or confirmed): the panel
+    # tracks are rebuilt with `curated_tracks()`.
     curation_changed = Signal()
-    # El usuario hizo un cambio nuevo en el mezclador (un paso nuevo para deshacer, TRK-04).
+    # The user made a new change in the mixer (a new step to undo, TRK-04).
     mix_edited = Signal()
     optimize_ready = Signal()
     optimize_invalidated = Signal()
@@ -111,7 +111,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self.player = player
         self.clock = PlaybackClock()
         self.speed_percent = DEFAULT_SPEED_PERCENT
-        # La velocidad propia del usuario: vale en el modo independiente y se recupera al desacoplar.
+        # The user's own speed: it applies in independent mode and comes back when uncoupling.
         self.independent_speed_percent = DEFAULT_SPEED_PERCENT
         self.is_coupled = False
         self.transpose_semitones = DEFAULT_TRANSPOSE_SEMITONES
@@ -150,8 +150,8 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         player.register_event_callback(self._mpv_event_callback)
 
     def _bridge_to_main_thread(self, method_name: str):
-        """Función que mpv llama desde su hilo de eventos: pasa la llamada al hilo de la interfaz sin guardar al
-        controlador (soltar en el hilo de mpv la última referencia a un objeto de Qt rompe el registro de Shiboken)."""
+        """Function mpv calls from its event thread: it passes the call to the UI thread without holding the controller
+        (releasing the last reference to a Qt object in the mpv thread breaks the Shiboken registry)."""
         method_ref = weakref.WeakMethod(getattr(self, method_name))
 
         def callback(*arguments: object) -> None:
@@ -167,8 +167,8 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
             self._release_mix_hold()
 
     def _forget_mpv_observers(self) -> None:
-        """mpv guarda los métodos que lo observan y el controlador guarda a mpv: soltarlos al cerrar corta ese ciclo,
-        y el controlador se libera en el acto, en el hilo principal (no cuando pase el recolector de basura)."""
+        """mpv holds the methods that observe it and the controller holds mpv: releasing them on close breaks that
+        cycle, and the controller is freed at once, in the main thread (not whenever the garbage collector runs)."""
         for name, callback in self._mpv_property_callbacks:
             self.player.unobserve_property(name, callback)
         self.player.unregister_event_callback(self._mpv_event_callback)
@@ -178,8 +178,8 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
             return
         position = float(value)
         self._mpv_time = (position, time.monotonic())
-        # Con la mezcla sonando el reloj sigue al motor de audio (_on_mix_position); en pausa sigue a mpv (cuadro a
-        # cuadro, saltos).
+        # With the mix sounding the clock follows the audio engine (_on_mix_position); paused, it follows mpv (frame by
+        # frame, seeks).
         if not self.is_mix_sounding or not self.clock.is_playing:
             self.clock.observe(position)
         self._count_loop_repetition(position)
@@ -198,7 +198,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
             elif self._is_mix_started_by_count_in:
                 self._is_mix_started_by_count_in = False
             else:
-                # La mezcla arranca donde quedó el reloj en la pausa (mpv lo llevó, cuadro a cuadro incluido).
+                # The mix starts where the clock stayed during the pause (mpv moved it, frame steps included).
                 self.track_mixer.send("seek", self.clock.now(), False)
                 self.track_mixer.send("play", True)
         self.pause_changed.emit(is_paused)
@@ -232,7 +232,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         return float(value) if isinstance(value, (int, float)) else None
 
     def _run(self, description: str, action) -> None:
-        """Ejecuta una orden de mpv; una falla se informa a la interfaz y queda en el log."""
+        """Runs an mpv command; a failure is reported to the interface and logged."""
         if self.is_terminated:
             return
         try:
@@ -241,8 +241,8 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
             self._report_failure(description, str(error))
 
     def _run_async(self, description: str, *command: str) -> None:
-        """Orden de mpv sin esperar su respuesta: un salto mientras mpv carga o decodifica tardaba hasta 100 ms
-        en volver y congelaba la interfaz. La falla llega desde el hilo de eventos de mpv por una señal."""
+        """mpv command without waiting for its answer: a seek while mpv loads or decodes took up to 100 ms to return and
+        froze the interface. The failure arrives from the mpv event thread through a signal."""
         report_ref = weakref.WeakMethod(self._report_failure)
 
         def on_reply(error: Exception | None, _result: object) -> None:
@@ -252,7 +252,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self._run(description, lambda: self.player.command_async(*command, callback=on_reply))
 
     def _report_failure(self, description: str, error: str) -> None:
-        logger.error("mpv: falló %s: %s", description, error)
+        logger.error("mpv: %s failed: %s", description, error)
         message = QCoreApplication.translate("Player", "Could not {action}: {error}")
         self.error_occurred.emit(message.format(action=QCoreApplication.translate("Player", description),
                                                 error=error))
@@ -262,8 +262,8 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self._run(QT_TRANSLATE_NOOP("Player", "load the video"), lambda: self.player.loadfile(str(video)))
 
     def load_silence(self, duration: float) -> None:
-        """Una obra sin audio con el piano en vivo: mpv reproduce silencio de esa duración para llevar el reloj.
-        La duración que informa mpv de esa fuente es una estimación, así que vale la de la obra."""
+        """A work without audio with the live piano: mpv plays silence of that length to drive the clock. The length mpv
+        reports for that source is an estimate, so the work's length is used."""
         self._fixed_duration = duration
         self.clock.duration = duration
         self._run(QT_TRANSLATE_NOOP("Player", "load the video"),
@@ -271,7 +271,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self.duration_changed.emit(duration)
 
     def attach_live_piano(self, live_piano: LivePiano) -> None:
-        """El piano en vivo reemplaza al WAV renderizado apenas está listo; si falla, sigue el WAV."""
+        """The live piano replaces the rendered WAV as soon as it is ready; if it fails, the WAV stays."""
         self.live_piano = live_piano
         live_piano.ready.connect(self.apply_listening_mode)
         live_piano.failed.connect(lambda _info: self.apply_listening_mode())
@@ -308,12 +308,12 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self._run(QT_TRANSLATE_NOOP("Player", "play"), lambda: setattr(self.player, "pause", False))
 
     def seek(self, seconds: float) -> None:
-        """Posición absoluta y exacta (hr-seek); el reloj salta enseguida para que la interfaz no espere a mpv."""
+        """Absolute and exact position (hr-seek); the clock jumps at once so the interface does not wait for mpv."""
         target = max(0.0, min(seconds, self.clock.duration or seconds))
         self.clock.jump(target)
         self._previous_time = target
         if self.is_mix_sounding:
-            # Sonando, la mezcla espera callada en el destino a que mpv muestre el cuadro nuevo.
+            # While sounding, the mix waits muted at the target until mpv shows the new frame.
             self._is_waiting_for_restart = self.clock.is_playing
             self.track_mixer.send("seek", target, self._is_waiting_for_restart)
             if self._is_waiting_for_restart:
@@ -329,8 +329,8 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self._run_async(QT_TRANSLATE_NOOP("Player", "step a frame"), command)
 
     def set_speed_percent(self, percent: int) -> None:
-        """Velocidad propia (modo independiente). Acoplada, la velocidad sigue a la transposición: se recuerda el
-        valor para cuando se desacople, pero no se aplica."""
+        """Own speed (independent mode). When coupled, the speed follows the transposition: the value is remembered for
+        when it is uncoupled, but not applied."""
         self.independent_speed_percent = clamp_speed_percent(percent)
         if self.is_coupled:
             return
@@ -348,19 +348,20 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
 
     @property
     def pitch_shift_semitones(self) -> float:
-        """La altura que se le pide al audio: los semitonos enteros más la afinación fina (cents y La). Los visores
-        usan solo `transpose_semitones`."""
+        """The pitch asked of the audio: the whole semitones plus the fine tuning (cents and reference A). The viewers
+        use only `transpose_semitones`."""
         return self.transpose_semitones + fine_tuning_semitones(self.fine_cents, self.reference_hz)
 
     def set_fine_tuning(self, cents: int, reference_hz: int) -> None:
-        """Afinación fina (COMP-03): cents de -50 a +50 y La de referencia de 415 a 466 Hz. Solo mueve el audio."""
+        """Fine tuning (COMP-03): cents from -50 to +50 and reference A from 415 to 466 Hz. It only moves the audio."""
         self.fine_cents = clamp_fine_cents(cents)
         self.reference_hz = clamp_reference_hz(reference_hz)
         self._apply_audio()
         self.tuning_changed.emit(self.fine_cents, self.reference_hz)
 
     def set_coupled(self, is_coupled: bool) -> None:
-        """Acopla (o desacopla) altura y tempo. El cambio no mueve la posición: solo cambian velocidad y altura."""
+        """Couples (or uncouples) pitch and tempo. The change does not move the position: only speed and pitch change.
+        """
         if is_coupled == self.is_coupled:
             return
         if is_coupled:
@@ -370,7 +371,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self.coupling_changed.emit(is_coupled)
 
     def _apply_audio(self) -> None:
-        """Velocidad y altura que corresponden al modo vigente, en mpv, en el reloj visual y en la interfaz."""
+        """Speed and pitch of the current mode, in mpv, in the visual clock and in the interface."""
         settings = plan_audio(self.is_coupled, self.independent_speed_percent, self.pitch_shift_semitones)
         self.speed_percent = (coupled_speed_percent(self.pitch_shift_semitones) if self.is_coupled
                               else self.independent_speed_percent)
@@ -382,8 +383,8 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self.speed_changed.emit(self.speed_percent)
 
     def _apply_mpv_audio(self) -> None:
-        """Lo que estira mpv. Con la mezcla sonando, nada: el único R3 es el del mezclador y mpv solo remuestrea su
-        audio callado a la velocidad (lleva el reloj del video)."""
+        """What mpv stretches. With the mix sounding, nothing: the only R3 is the mixer's, and mpv only resamples its
+        muted audio to the speed (it drives the video clock)."""
         settings = plan_audio(self.is_coupled, self.independent_speed_percent, self.pitch_shift_semitones)
         if self.is_mix_sounding:
             settings = AudioSettings(speed=settings.speed, pitch_ratio=1.0, is_pitch_corrected=False)
@@ -397,7 +398,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self._run(QT_TRANSLATE_NOOP("Player", "set the loop"), apply)
 
     def cycle_loop_point(self) -> None:
-        """L: la primera vez marca A, la segunda marca B y la tercera borra el loop."""
+        """L: the first time sets A, the second sets B and the third clears the loop."""
         position = self.clock.now()
         if self.loop_start is None:
             self.set_loop(position, None)
@@ -429,7 +430,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self._run(QT_TRANSLATE_NOOP("Player", "play"), lambda: setattr(self.player, "pause", False))
 
     def start_practice(self, session: PracticeSession) -> bool:
-        """Empieza la práctica progresiva sobre el loop actual; devuelve False si no hay loop."""
+        """Starts the progressive practice over the current loop; returns False if there is no loop."""
         if not self.has_loop():
             return False
         self.set_coupled(False)
@@ -460,7 +461,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self.practice_changed.emit()
 
     def _audio_track_ids(self) -> tuple[int | None, int | None]:
-        """Id de la pista de audio original y de la agregada (la transcripción), si existen."""
+        """Id of the original audio track and of the added one (the transcription), if they exist."""
         original = transcription = None
         for track in self.player.track_list:
             if track.get("type") != "audio":
@@ -472,7 +473,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         return original, transcription
 
     def attach_transcription(self, wav: Path) -> None:
-        """Agrega el WAV renderizado como pista extra (sigue velocidad, loops y seeks) y lo deja disponible."""
+        """Adds the rendered WAV as an extra track (it follows speed, loops and seeks) and leaves it available."""
         def apply() -> None:
             self.player.lavfi_complex = ""
             _, previous = self._audio_track_ids()
@@ -525,8 +526,8 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self.listening_changed.emit()
 
     def _apply_live_listening(self) -> None:
-        """Con el piano en vivo mpv solo da el audio original (o el silencio que lleva el reloj): el MIDI lo toca
-        el piano a la velocidad elegida, sin estirar nada."""
+        """With the live piano, mpv only gives the original audio (or the silence that drives the clock): the piano
+        plays the MIDI at the chosen speed, without stretching anything."""
         def apply() -> None:
             self.player.lavfi_complex = ""
             original, _ = self._audio_track_ids()
@@ -539,8 +540,8 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self.listening_changed.emit()
 
     def listening_gains(self) -> tuple[float, float]:
-        """Ganancia vigente del audio de mpv (o de la mezcla) y del piano en vivo (0 si no está listo). Con el audio
-        MIDI de las partes en el mezclador, la mezcla lleva todo y el piano en vivo calla."""
+        """Current gain of the mpv audio (or of the mix) and of the live piano (0 if it is not ready). With the MIDI
+        audio of the parts in the mixer, the mix carries everything and the live piano is silent."""
         if not self.is_live_piano_ready() or self.is_part_midi_wanted():
             return 1.0, 0.0
         return listening_gains(self.listening_mode, self.mix_balance, self.has_recording)
@@ -566,13 +567,13 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self._apply_mute()
 
     def set_silenced(self, is_silenced: bool) -> None:
-        """El modo de espera calla la grabación sin tocar el silencio que eligió el usuario."""
+        """The waiting mode silences the recording without touching the mute the user chose."""
         self.is_silenced = is_silenced
         self._apply_mute()
 
     def _apply_mute(self) -> None:
-        """mpv calla con el silencio del usuario, el del modo de espera, y mientras suena la mezcla (o se pasa de ella al
-        original)."""
+        """mpv is muted by the user's mute, by the waiting mode's, and while the mix sounds (or while switching from it
+        to the original)."""
         is_mute = self.is_muted or self.is_silenced or self.is_mix_sounding or self._is_switching_to_original
         self._run(QT_TRANSLATE_NOOP("Player", "mute"), lambda: setattr(self.player, "mute", is_mute))
         self._apply_levels()
@@ -589,6 +590,6 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
             self._forget_mpv_observers()
             self.player.terminate()
         except (mpv.ShutdownError, SystemError) as error:
-            logger.error("mpv: falló al cerrar: %s", error)
+            logger.error("mpv: closing failed: %s", error)
 
 
