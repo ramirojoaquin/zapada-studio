@@ -12,7 +12,7 @@ sílaba actual marcada sobre su barra y el rango de la ficha.
   de la grilla; las teclas de las notas que suenan ahora se encienden con el color de la parte. El do va rotulado en
   su tecla (y todas las naturales si el renglón es alto) y la franja celeste del rango queda a su derecha.
 - **Modo** (Rollo, Karaoke o Ambos): lo elige y lo guarda `song_viewers`; la escena solo dibuja el rollo. El karaoke
-  es el de `karaoke.py`, al costado (`voice_panel.py` en pantalla y `viewer_engine.SideBySideFrame` en el video).
+  es el de `karaoke.py`, al costado (`voice_panel.py` en pantalla y `viewer_engine.SplitFrame` en el video).
 - **Mi voz** (COMP-05): la altura del micrófono en vivo, como una línea gruesa sobre las barras en la grilla. Se
   ubica en el tiempo en que se cantó (latencia calibrada ya descontada por `MicrophoneService`) y en la octava de la
   barra que suena (la melodía vale igual una octava arriba o abajo); verde a menos de 50 cents de la nota, rojo si no,

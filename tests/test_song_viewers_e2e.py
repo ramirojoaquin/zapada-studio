@@ -367,7 +367,7 @@ def test_karaoke_keeps_the_current_line_centered_and_the_syllable_fills_with_tim
     clock = view.controller.clock
     view.controller.seek(5.8)
     assert clock.now() == pytest.approx(5.8, abs=0.05)
-    fill = KaraokeStyle().color("fill_color")
+    fill = QColor(KaraokeStyle().fill_color)
     early = scene_image(karaoke)
     rows = fill_rows(early, fill)
     assert rows and abs((min(rows) + max(rows)) / 2 - karaoke.height() / 2) < 10

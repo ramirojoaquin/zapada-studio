@@ -37,7 +37,7 @@ from zapada.app.viewers.viewer_catalog import (
     is_main_part,
     tablature_instrument,
 )
-from zapada.app.viewers.viewer_engine import QuadFrame, SideBySideFrame, StackedFrame, ViewerFrame
+from zapada.app.viewers.viewer_engine import QuadFrame, SplitFrame, ViewerFrame
 from zapada.app.viewers.viewer_menus import part_notes_color
 from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
 from zapada.errors import CodedError
@@ -159,7 +159,8 @@ def build_piano_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     roll.set_transpose(plan.transpose)
     scenes = {"keyboard": QuadFrame(keyboard), "roll": QuadFrame(roll)}
     order = PIANO_PART_ORDER[plan.roll_mode]
-    return StackedFrame([scenes[name] for name in order], [float(size) for size in plan.piano_sizes])
+    return SplitFrame([scenes[name] for name in order], [float(size) for size in plan.piano_sizes],
+                      is_vertical=True)
 
 
 def show_notes_mode(scene, viewer: str, notes: WorkNotes) -> None:
@@ -295,7 +296,7 @@ def build_voice_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     karaoke = QuadFrame(build_karaoke_scene(notes, lines))
     if mode == "karaoke":
         return karaoke
-    return SideBySideFrame([QuadFrame(scene), karaoke], list(VOICE_BOTH_WEIGHTS))
+    return SplitFrame([QuadFrame(scene), karaoke], list(VOICE_BOTH_WEIGHTS), is_vertical=False)
 
 
 def build_karaoke_scene(notes: WorkNotes, lines: list):
@@ -369,7 +370,7 @@ class StageFrames:
         top = plan.stage_top()
         if self.frames and top < plan.height:
             painter = QPainter(image)
-            StackedFrame(self.frames, self.weights).paint_frame(
+            SplitFrame(self.frames, self.weights, is_vertical=True).paint_frame(
                 painter, QRectF(0, top, plan.width, plan.height - top), plan.media_seconds(frame_index))
             painter.end()
         return image

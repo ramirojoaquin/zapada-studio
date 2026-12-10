@@ -138,12 +138,12 @@ def karaoke_frame(seconds: float, style: KaraokeStyle = KaraokeStyle()) -> QImag
 def test_la_linea_actual_queda_en_el_centro_y_la_silaba_avanza():
     style = KaraokeStyle()
     early, late = karaoke_frame(4.6), karaoke_frame(5.5)
-    unsung = colored_rows(early, style.color("unsung_color"))
+    unsung = colored_rows(early, QColor(style.unsung_color))
     assert len(unsung) and abs((unsung.min() + unsung.max()) / 2 - HEIGHT / 2) < 8
-    fill = style.color("fill_color")
+    fill = QColor(style.fill_color)
     assert colored_count(late, fill) > colored_count(early, fill) > 0
-    assert len(colored_rows(early, style.color("past_color"), bottom=HEIGHT // 2 - 20))
-    assert len(colored_rows(early, style.color("upcoming_color"), top=HEIGHT // 2 + 20))
+    assert len(colored_rows(early, QColor(style.past_color), bottom=HEIGHT // 2 - 20))
+    assert len(colored_rows(early, QColor(style.upcoming_color), top=HEIGHT // 2 + 20))
     assert render_frame(QuadFrame(OffscreenKaraoke()), WIDTH, HEIGHT, 4.6).size().width() == WIDTH
     assert karaoke_frame(4.6) == early
 
@@ -151,9 +151,9 @@ def test_la_linea_actual_queda_en_el_centro_y_la_silaba_avanza():
 def test_sin_lineas_antes_ni_despues_queda_solo_la_actual():
     style = KaraokeStyle(lines_before=0, lines_after=0)
     image = karaoke_frame(4.6, style)
-    assert not len(colored_rows(image, style.color("past_color"), bottom=HEIGHT // 2 - 20))
-    assert not len(colored_rows(image, style.color("upcoming_color"), top=HEIGHT // 2 + 20))
-    assert image.pixelColor(2, 2) == style.color("background_color")
+    assert not len(colored_rows(image, QColor(style.past_color), bottom=HEIGHT // 2 - 20))
+    assert not len(colored_rows(image, QColor(style.upcoming_color), top=HEIGHT // 2 + 20))
+    assert image.pixelColor(2, 2) == QColor(style.background_color)
 
 
 def test_el_estilo_respeta_sus_limites_y_se_guarda_en_los_ajustes(tmp_path):

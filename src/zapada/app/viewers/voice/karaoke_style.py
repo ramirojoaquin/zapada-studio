@@ -32,9 +32,6 @@ class KaraokeStyle:
     upcoming_color: str = "#aab2c5"
     background_color: str = "#12141a"
 
-    def color(self, name: str) -> QColor:
-        return QColor(getattr(self, name))
-
 
 def is_color_text(value: str) -> bool:
     return isinstance(value, str) and value.startswith("#") and len(value) == 7 and QColor.isValidColorName(value)

@@ -14,7 +14,7 @@ from zapada.app.viewers.score.staff_frame import OffscreenStaff
 from zapada.app.viewers.song_viewers import build_part_voice_notes, staff_pitch_offset
 from zapada.app.viewers.time_window import window_bounds
 from zapada.app.viewers.viewer_catalog import find_instrument
-from zapada.app.viewers.viewer_engine import QuadFrame, SideBySideFrame, render_frame
+from zapada.app.viewers.viewer_engine import QuadFrame, SplitFrame, render_frame
 from zapada.app.viewers.voice.voice_viewer import (
     OffscreenVoice,
     build_voice_notes,
@@ -141,11 +141,11 @@ def test_los_cuadros_del_costado_se_reparten_el_ancho_segun_sus_pesos():
             painter.fillRect(rect, self.color)
 
     red, blue = QColor(200, 0, 0), QColor(0, 0, 200)
-    image = render_frame(SideBySideFrame([Solid(red), Solid(blue)], [62, 38]), 1000, 100, 0.0)
+    image = render_frame(SplitFrame([Solid(red), Solid(blue)], [62, 38], is_vertical=False), 1000, 100, 0.0)
     assert image.pixelColor(600, 50) == red and image.pixelColor(640, 50) == blue
     assert image.pixelColor(999, 50) == blue
     with pytest.raises(ValueError):
-        SideBySideFrame([Solid(red)], [1, 2])
+        SplitFrame([Solid(red)], [1, 2], is_vertical=False)
 
 
 def part(instrument: str) -> Part:

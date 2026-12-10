@@ -103,7 +103,7 @@ class KaraokeScene:
         self.update()
 
     def clear_color(self) -> QColor:
-        return self.style.color("background_color")
+        return QColor(self.style.background_color)
 
     def line_pitch(self) -> float:
         return (self.style.current_size + self.style.other_size) / 2 * LINE_SPACING
@@ -117,7 +117,7 @@ class KaraokeScene:
             if syllable.is_word_start and index:
                 cursor += space
             lefts.append(cursor)
-            cursor += self._atlas.entry(syllable.text, self.style.color("unsung_color"), ratio).logical_width
+            cursor += self._atlas.entry(syllable.text, QColor(self.style.unsung_color), ratio).logical_width
         return lefts, cursor
 
     def paint_scene(self, batch: QuadBatch, renderer) -> None:
@@ -153,10 +153,10 @@ class KaraokeScene:
         """Color base de la línea y, si es la actual, el de relleno."""
         style = self.style
         if index < current:
-            return style.color("past_color"), None
+            return QColor(style.past_color), None
         if index == current:
-            return style.color("unsung_color"), style.color("fill_color")
-        return style.color("upcoming_color"), None
+            return QColor(style.unsung_color), QColor(style.fill_color)
+        return QColor(style.upcoming_color), None
 
     def _line_pieces(self, line: LyricLine, index: int, current: int, now: float, size: float, center_y: float,
                      width: float, opacity: float, ratio: float) -> list[TextPiece]:

@@ -259,54 +259,38 @@ class QuadFrame:
         painter.restore()
 
 
-class StackedFrame:
-    """Varios visores fuera de pantalla apilados de arriba abajo con alturas relativas (el piano: notas y teclado)."""
+class SplitFrame:
+    """Several offscreen viewers sharing a frame with relative sizes: stacked from top to bottom (the piano: notes and
+    keyboard) or side by side from left to right (the voice roll with its karaoke)."""
 
-    def __init__(self, frames: list[ViewerFrame], weights: list[float]) -> None:
+    def __init__(self, frames: list[ViewerFrame], weights: list[float], is_vertical: bool) -> None:
         if not frames or len(frames) != len(weights) or sum(weights) <= 0:
-            raise ValueError("cada visor apilado necesita su peso y alguno tiene que ser positivo")
+            raise ValueError("each viewer of a split frame needs its weight and one of them must be positive")
         self.frames = frames
         self.weights = weights
+        self.is_vertical = is_vertical
 
     def paint_frame(self, painter: QPainter, rect: QRectF, seconds: float) -> None:
-        for frame, part in zip(self.frames, stacked_rects(rect, self.weights), strict=False):
-            if part.height() >= 1:
+        for frame, part in zip(self.frames, split_rects(rect, self.weights, self.is_vertical), strict=True):
+            if min(part.width(), part.height()) >= 1:
                 frame.paint_frame(painter, part, seconds)
 
 
-class SideBySideFrame:
-    """Varios visores fuera de pantalla uno al lado del otro, de izquierda a derecha, con anchos relativos (el rollo de
-    la voz con su karaoke)."""
-
-    def __init__(self, frames: list[ViewerFrame], weights: list[float]) -> None:
-        if not frames or len(frames) != len(weights) or sum(weights) <= 0:
-            raise ValueError("cada visor del costado necesita su peso y alguno tiene que ser positivo")
-        self.frames = frames
-        self.weights = weights
-
-    def paint_frame(self, painter: QPainter, rect: QRectF, seconds: float) -> None:
-        total = float(sum(self.weights))
-        left = rect.left()
-        accumulated = 0.0
-        for frame, weight in zip(self.frames, self.weights, strict=False):
-            accumulated += weight
-            right = rect.left() + round(rect.width() * accumulated / total)
-            if right - left >= 1:
-                frame.paint_frame(painter, QRectF(left, rect.top(), right - left, rect.height()), seconds)
-            left = right
-
-
-def stacked_rects(rect: QRectF, weights: list[float]) -> list[QRectF]:
-    """Rectángulos de arriba abajo con alturas proporcionales a los pesos, en píxeles enteros y sin huecos."""
+def split_rects(rect: QRectF, weights: list[float], is_vertical: bool) -> list[QRectF]:
+    """Rectangles with sizes proportional to the weights, from top to bottom or from left to right, in whole pixels
+    and without gaps."""
     total = float(sum(weights))
+    start = rect.top() if is_vertical else rect.left()
+    length = rect.height() if is_vertical else rect.width()
     rects = []
-    top = rect.top()
+    begin = start
     accumulated = 0.0
     for weight in weights:
         accumulated += weight
-        bottom = rect.top() + round(rect.height() * accumulated / total)
-        rects.append(QRectF(rect.left(), top, rect.width(), bottom - top))
-        top = bottom
+        end = start + round(length * accumulated / total)
+        rects.append(QRectF(rect.left(), begin, rect.width(), end - begin) if is_vertical
+                     else QRectF(begin, rect.top(), end - begin, rect.height()))
+        begin = end
     return rects
 
 
