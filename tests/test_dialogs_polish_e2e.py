@@ -153,7 +153,7 @@ def test_the_import_queue_shows_the_progress_of_the_running_import(qtbot, import
         check_result(dialog, 2)
 
     drive_dialog(import_window, qtbot, steps)
-    session = import_window.task_sessions[0]
+    session = import_window.tasks.sessions[0]
     queue_strip = import_window.jobs_panel.import_queue
     assert queue_strip.progress_track is not None
     session.overall_fraction = lambda: 0.4
