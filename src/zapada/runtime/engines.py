@@ -1,8 +1,9 @@
-"""Los motores de IA y de partituras de Zapada Studio: qué intérprete y qué script corre cada uno, el entorno que
-necesitan y los pasos de la línea de comandos que los lanzan (separación, letra, Transkun y OMR).
+"""The AI and score engines of Zapada Studio: which interpreter and script runs each one, the environment they need
+and the command line steps that launch them (separation, lyrics, Transkun and OMR).
 
-La tabla `ENGINES` es el único lugar que dice dónde vive cada motor; todos corren con el intérprete de la app (un solo
-entorno de Python, `uv sync --extra engines`). Sin Qt ni torch: lo importan la app, el CLI y las pruebas.
+The `ENGINES` table is the only place that says where each engine lives; all of them run with the app's interpreter
+(a single Python environment, `uv sync --extra engines`, or the AI engine an installed app downloads). Without Qt or
+torch: the app, the CLI and the tests import it.
 """
 from __future__ import annotations
 
@@ -23,7 +24,7 @@ from zapada.progress import ProgressReporter
 from zapada.runtime import addons, engine_environment, locations
 from zapada.transcription import notes_io
 
-# El CLI (`zapada-studio`) se lanza con el mismo Python que la app: no depende de que el script esté en el PATH.
+# The CLI (`zapada-studio`) runs with the app's own Python: it does not depend on the script being on PATH.
 CLI_PROGRAM = (sys.executable, "-m", "zapada")
 SOURCE_DIR = Path(__file__).resolve().parents[2]
 REPOSITORY_DIR = SOURCE_DIR.parent
@@ -49,17 +50,17 @@ SYSTEM_TESSDATA = Path("/usr/share/tesseract-ocr/5/tessdata")
 
 
 def engine_interpreter(environ: Mapping[str, str] | None = None) -> Path:
-    """El Python de los motores: el de la app, o el de ENGINE_INTERPRETER_VARIABLE si está definida (corre los motores en
-    otro entorno, y las pruebas lo usan para poner un motor de mentira)."""
+    """The engines' Python: the app's, or ENGINE_INTERPRETER_VARIABLE's if set (it runs the engines in another
+    environment, and the tests use it to put in a fake engine)."""
     override = (os.environ if environ is None else environ).get(ENGINE_INTERPRETER_VARIABLE)
     return Path(override) if override else Path(sys.executable)
 
 
 @dataclass(frozen=True)
 class Engine:
-    """Un motor: la carpeta de sus scripts y los módulos de Python que necesita (el extra de `pyproject.toml` que los
-    instala lleva su nombre). Todos corren con el mismo entorno de Python que la app, cada uno en su propio subproceso
-    (así liberan la memoria de la GPU al terminar)."""
+    """An engine: the folder of its scripts and the Python modules it needs (the `pyproject.toml` extra that installs
+    them has its name). All run with the app's Python environment, each in its own subprocess (so they free the GPU
+    memory when they end)."""
 
     directory: Path
     required_modules: tuple[str, ...]
@@ -68,8 +69,8 @@ class Engine:
         return engine_interpreter(environ)
 
     def is_available(self, environ: Mapping[str, str] | None = None) -> bool:
-        """Si el motor puede correr acá: con otro intérprete, que exista; con el de la app, que estén instalados sus
-        módulos (sin importarlos: importar torch tarda segundos)."""
+        """Whether the engine can run here: with another interpreter, that it exists; with the app's, that its modules
+        are installed (without importing them: importing torch takes seconds)."""
         if (os.environ if environ is None else environ).get(ENGINE_INTERPRETER_VARIABLE):
             return self.interpreter(environ).is_file()
         return all(importlib.util.find_spec(module) is not None for module in self.required_modules)
@@ -88,19 +89,19 @@ ENGINES: dict[str, Engine] = {
 
 @dataclass(frozen=True)
 class Invocation:
-    """Una orden lista para lanzar: el comando completo y el entorno con el que corre."""
+    """An order ready to launch: the full command and the environment it runs with."""
 
     command: list[str]
     environment: dict[str, str]
 
 
 def cli_command(step: str, *arguments: str) -> list[str]:
-    """La orden que corre un paso del CLI con este mismo Python: `python -m zapada <paso> ...`."""
+    """The order that runs a CLI step with this same Python: `python -m zapada <step> ...`."""
     return [*CLI_PROGRAM, step, *arguments]
 
 
 def prepend_path(first: Path, *others: Path, environ: Mapping[str, str] | None = None) -> str:
-    """PYTHONPATH con las carpetas dadas al principio de lo que ya había."""
+    """PYTHONPATH with the given folders before what was already there."""
     existing = (os.environ if environ is None else environ).get("PYTHONPATH")
     return os.pathsep.join(filter(None, (*map(str, (first, *others)), existing)))
 
@@ -118,7 +119,7 @@ def model_environment(environ: Mapping[str, str] | None = None) -> dict[str, str
 
 def script_invocation(engine_name: str, script: str, arguments: Sequence[str],
                       environment: dict[str, str] | None = None) -> Invocation:
-    """Un script de la carpeta del motor, con el intérprete de la tabla y el entorno de los motores de IA."""
+    """A script of the engine's folder, with the table's interpreter and the AI engines' environment."""
     engine = ENGINES[engine_name]
     return Invocation([str(engine.interpreter()), str(engine.directory / script), *arguments],
                       model_environment() if environment is None else environment)
@@ -164,7 +165,7 @@ def omr_environment(environ: Mapping[str, str] | None = None) -> dict[str, str]:
 
 
 def omr_invocation(module: str, arguments: Sequence[str]) -> Invocation:
-    """Un módulo de omr_tools corrido con el intérprete del motor OMR y su entorno."""
+    """An omr_tools module run with the OMR engine's interpreter and its environment."""
     return Invocation([str(ENGINES["omr"].interpreter()), "-m", f"omr_tools.{module}", *arguments], omr_environment())
 
 
@@ -221,7 +222,7 @@ def _new_group_options() -> dict[str, Any]:
 
 
 def work_argument(arguments: Sequence[str], usage: str) -> Path | None:
-    """La carpeta de la obra de unos argumentos que deben ser exactamente 1; None (con el uso en stderr) si no."""
+    """The work folder of arguments that must be exactly 1; None (with the usage on stderr) otherwise."""
     if len(arguments) != 1:
         print(f"Uso: {usage}", file=sys.stderr)
         return None
@@ -236,8 +237,8 @@ def require_file(path: Path, first_step: str) -> bool:
 
 
 def run_transkun(arguments: Sequence[str]) -> int:
-    """transcribe-audio y transcribe-piano-stem: audio a notas con Transkun y después a MIDI. `audio` transcribe la
-    mezcla; `piano-stem`, la pista de piano que dejó la separación."""
+    """transcribe-audio and transcribe-piano-stem: audio to notes with Transkun and then to MIDI. `audio` transcribes
+    the mix; `piano-stem`, the piano track the separation left."""
     if not 1 <= len(arguments) <= 2:
         print("Uso: transcribe-audio <carpeta-obra> [audio|piano-stem]", file=sys.stderr)
         return EXIT_FAILURE
@@ -262,7 +263,7 @@ def run_transkun(arguments: Sequence[str]) -> int:
 
 
 def run_transkun_piano_stem(arguments: Sequence[str]) -> int:
-    """transcribe-piano-stem: Transkun sobre la pista de piano separada de la obra."""
+    """transcribe-piano-stem: Transkun on the work's separated piano track."""
     if not arguments:
         print("Uso: transcribe-piano-stem <carpeta-obra>", file=sys.stderr)
         return EXIT_FAILURE
@@ -270,7 +271,7 @@ def run_transkun_piano_stem(arguments: Sequence[str]) -> int:
 
 
 def write_midi(notes_file: Path, midi_file: Path) -> int:
-    """El último paso de Transkun: el plan lo anunció transcribe_audio.py, este paso lo informa con el protocolo."""
+    """Transkun's last step: transcribe_audio.py announced it in its plan, this step reports it with the protocol."""
     reporter = ProgressReporter()
     reporter.start(WRITE_MIDI_STEP)
     try:
@@ -285,7 +286,7 @@ def write_midi(notes_file: Path, midi_file: Path) -> int:
 
 
 def run_separation(stage: str, arguments: Sequence[str]) -> int:
-    """separate-stems (la mezcla), separate-vocals y separate-drums (después de los stems) y separate-others."""
+    """separate-stems (the mix), separate-vocals and separate-drums (after the stems) and separate-others."""
     work_root = work_argument(arguments, f"{stage} <carpeta-obra>")
     if work_root is None:
         return EXIT_FAILURE
@@ -303,12 +304,12 @@ def run_separation(stage: str, arguments: Sequence[str]) -> int:
 
 
 def clap_invocation(audio: Path, output: Path) -> Invocation:
-    """Las puntuaciones de CLAP (el entorno de etiquetado) de un audio, en un JSON."""
+    """The CLAP scores (the tagging environment) of an audio, in a JSON."""
     return script_invocation("tagging", "clap_scores.py", [str(audio), str(output)])
 
 
 def excerpt_invocation(audio: Path, start: str, seconds: str, output: Path) -> Invocation:
-    """La energía de cada familia en un tramo del audio, separado en el entorno de separación, en un JSON."""
+    """The energy of each family in a stretch of the audio, separated in the separation environment, in a JSON."""
     return script_invocation("separation", SEPARATION_SCRIPT, ["excerpt", str(audio), start, seconds, str(output)])
 
 
@@ -343,7 +344,7 @@ def run_lyrics(arguments: Sequence[str]) -> int:
 
 
 def run_import_score(arguments: Sequence[str]) -> int:
-    """import-score: partitura (PDF, imagen o notación digital) a MusicXML, MIDI, notes.json y PDF."""
+    """import-score: a score (PDF, image or digital notation) to MusicXML, MIDI, notes.json and PDF."""
     if len(arguments) < 2:
         print("Uso: import-score <archivo> <carpeta-salida> [--work-folder]", file=sys.stderr)
         return EXIT_FAILURE
@@ -351,7 +352,7 @@ def run_import_score(arguments: Sequence[str]) -> int:
 
 
 def run_score(arguments: Sequence[str]) -> int:
-    """score: notes.json a borrador MusicXML y PDF."""
+    """score: notes.json to a draft MusicXML and PDF."""
     if not arguments:
         print("Uso: score <carpeta-obra> [fuente]", file=sys.stderr)
         return EXIT_FAILURE

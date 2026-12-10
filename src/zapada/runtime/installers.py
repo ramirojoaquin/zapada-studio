@@ -1,10 +1,10 @@
-"""Instaladores de lo que no viaja con el repositorio: el piano abierto, el modelo de texto de Audiveris, el lanzador del
-escritorio, el entorno de Transkun solo para CPU y las traducciones.
+"""Installers of what does not travel with the repository in a checkout: the open piano, Audiveris's text model, the
+desktop launcher and the translations.
 
-Reemplazan a los scripts de bash: corren igual en Linux, Windows y macOS. Las descargas usan el descargador de
-zapada.runtime.model_downloads (varias conexiones por rangos, reintentos, `.part` que se retoma y sha256 antes de dejar el
-archivo en su lugar), sin aria2c ni curl. Compilar sfizz necesita cmake y un compilador de C++, y solo se hace en Linux
-y macOS: en Windows se imprime el paso manual.
+They run the same on Linux, Windows and macOS. Downloads use zapada.runtime.model_downloads (several ranged
+connections, retries, a resumable `.part` and sha256 before the file takes its place), without aria2c or curl.
+Building sfizz needs cmake and a C++ compiler and only happens on Linux and macOS: on Windows the manual step is
+printed. The installed app brings sfizz, its desktop entry and its translations already built.
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ PROGRESS_STEP_PERCENT = 10
 
 SALAMANDER_FILE = ModelFile(
     name="SalamanderGrandPianoV3_48khz24bit.tar.bz2",
-    # El autor no publica un sha256: este es propio. El sha1 es el que archive.org publica en los metadatos del ítem.
+    # The author publishes no sha256: this one is ours. The sha1 is the one archive.org publishes in the item metadata.
     sha256="04a4442f2432d846f7a6aaf7156e83e06a84342f4d7475e6e070587b3b28ef21", size=1448107335,
     urls=("https://archive.org/download/SalamanderGrandPianoV3/SalamanderGrandPianoV3_48khz24bit.tar.bz2",))
 SALAMANDER_SHA1 = "90dfa11fa1f812a1cd956f38e66bc82820c918aa"
@@ -39,7 +39,7 @@ SALAMANDER_SFZ = "SalamanderGrandPianoV3.sfz"
 SFIZZ_VERSION = "1.2.3"
 SFIZZ_FILE = ModelFile(
     name=f"sfizz-{SFIZZ_VERSION}.tar.gz",
-    # El proyecto no publica un sha256: este es propio.
+    # The project publishes no sha256: this one is ours.
     sha256="a9339eac7620d7f0f6b44bdfe860680fab73e66efad4b5f15b21198dd9436822", size=19102967,
     urls=(f"https://github.com/sfztools/sfizz/releases/download/{SFIZZ_VERSION}/sfizz-{SFIZZ_VERSION}.tar.gz",))
 SFIZZ_COMMON_OPTIONS = ("-DCMAKE_BUILD_TYPE=Release", "-DSFIZZ_JACK=OFF", "-DSFIZZ_LV2=OFF", "-DSFIZZ_VST=OFF",
@@ -67,7 +67,7 @@ TRANSLATION_EXTRA_SOURCE = Path("i18n") / "visualization_strings.py"
 
 
 class InstallError(RuntimeError):
-    """Una instalación que no pudo terminar; el mensaje (en español) se muestra tal cual en la terminal."""
+    """An installation that could not finish; its message is printed as is in the terminal."""
 
 
 def say(message: str) -> None:
@@ -75,7 +75,7 @@ def say(message: str) -> None:
 
 
 def progress_printer(label: str) -> Callable[[int, int], None]:
-    """Imprime el avance de una descarga cada PROGRESS_STEP_PERCENT por ciento."""
+    """Prints the progress of a download every PROGRESS_STEP_PERCENT percent."""
     last_step = -1
 
     def report(done: int, total: int) -> None:
@@ -89,7 +89,7 @@ def progress_printer(label: str) -> Callable[[int, int], None]:
 
 
 def download(model_file: ModelFile, directory: Path, connections: int = DOWNLOAD_CONNECTIONS) -> Path:
-    """Baja y verifica un archivo en `directory`; sale con el CodedError del descargador si no se puede."""
+    """Downloads and checks a file into `directory`; raises the downloader's CodedError if it cannot."""
     return download_model_file(model_file, directory, progress_printer(model_file.name), connections)
 
 
@@ -106,7 +106,7 @@ def executable_name(name: str) -> str:
 
 
 def strip_first_component(members: Sequence[tarfile.TarInfo]) -> list[tarfile.TarInfo]:
-    """Los miembros del tar sin su primera carpeta (como `tar --strip-components=1`); descarta la carpeta raíz."""
+    """The tar members without their first folder (like `tar --strip-components=1`); drops the root folder."""
     stripped = []
     for member in members:
         parts = Path(member.name).parts[1:]
@@ -117,7 +117,7 @@ def strip_first_component(members: Sequence[tarfile.TarInfo]) -> list[tarfile.Ta
 
 
 def extract_piano(archive: Path, piano_directory: Path) -> None:
-    """Descomprime el piano a una carpeta `.partial` y recién entonces la deja en su lugar."""
+    """Unpacks the piano into a `.partial` folder and only then moves it into place."""
     partial = piano_directory.with_name(f"{piano_directory.name}.partial")
     shutil.rmtree(partial, ignore_errors=True)
     partial.mkdir(parents=True)
@@ -148,7 +148,7 @@ def run_tool(command: Sequence[str | Path]) -> None:
 
 
 def build_sfizz(work: Path, build_options: Sequence[str], target: str | None) -> Path:
-    """Baja sfizz, lo compila con cmake (Ninja si está) y devuelve la carpeta de la compilación."""
+    """Downloads sfizz, builds it with cmake (Ninja if present) and returns the build folder."""
     archive = download(SFIZZ_FILE, work)
     with tarfile.open(archive, "r:gz") as tar:
         tar.extractall(work, filter="data")
@@ -174,7 +174,7 @@ def install_sfizz_render(root: Path) -> Path:
 
 
 def install_libsfizz(root: Path) -> Path:
-    """La biblioteca compartida para el piano en vivo de la app (la carga por ctypes; ZAPADA_LIBSFIZZ apunta a otra)."""
+    """The shared library of the app's live piano (loaded with ctypes; ZAPADA_LIBSFIZZ points to another one)."""
     from zapada.audio.sfizz_library import libsfizz_candidates
 
     destination = libsfizz_candidates()[0]
@@ -192,9 +192,10 @@ def install_libsfizz(root: Path) -> Path:
 
 
 def install_piano_sound(root: Path | None = None) -> int:
-    """Salamander Grand Piano V3 (SFZ, CC-BY 3.0) en la carpeta del piano (zapada.runtime.locations), el renderizador sfizz_render (BSD-2-Clause,
-    compilado de las fuentes oficiales) en la carpeta de programas y libsfizz en la de bibliotecas (zapada.runtime.locations). Idempotente. Necesita cmake y un
-    compilador de C++ (y Ninja si está) en Linux y macOS; en Windows solo baja el piano y explica el resto."""
+    """Salamander Grand Piano V3 (SFZ, CC-BY 3.0) in the piano folder, the sfizz_render renderer (BSD-2-Clause, built
+    from the official sources) in the programs folder and libsfizz in the libraries folder (zapada.runtime.locations).
+    Idempotent. Needs cmake and a C++ compiler (and Ninja if present) on Linux and macOS; on Windows it only downloads
+    the piano and explains the rest."""
     root = root or locations.piano_dir()
     root.mkdir(parents=True, exist_ok=True)
     piano = install_salamander(root)
@@ -277,8 +278,8 @@ def ensure_appimage_desktop_entry(environ: Mapping[str, str] | None = None) -> b
 
 
 def translation_sources(application_directory: Path) -> list[Path]:
-    """Los .py de la app y de sus subpaquetes cuyos textos se extraen: keyboard.py y falling_roll.py usan su propia
-    tr() y se extraen de i18n/visualization_strings.py, que va al final."""
+    """The .py files of the app and its subpackages whose texts are extracted: keyboard.py and falling_roll.py use
+    their own tr() and are extracted from i18n/visualization_strings.py, which goes last."""
     extra = application_directory / TRANSLATION_EXTRA_SOURCE
     sources = sorted(path for path in application_directory.rglob("*.py")
                      if path.name not in TRANSLATION_EXCLUDED_SOURCES and path != extra)
@@ -287,8 +288,8 @@ def translation_sources(application_directory: Path) -> list[Path]:
 
 def update_translations(translations_directory: Path | None = None,
                         targets: Mapping[str, str] = TRANSLATION_TARGETS) -> int:
-    """Extrae los textos de la interfaz (inglés) a un zapada_<código>.ts por idioma y compila cada uno a .qm. Después de
-    editar textos hay que completar las traducciones nuevas en cada .ts."""
+    """Extracts the interface texts (English) to one zapada_<code>.ts per language and compiles each to .qm. After
+    editing texts, the new translations have to be completed in each .ts."""
     application_directory = engines.SOURCE_DIR / "zapada" / "app"
     directory = translations_directory or application_directory / "i18n"
     scripts = Path(sys.executable).parent
@@ -302,8 +303,8 @@ def update_translations(translations_directory: Path | None = None,
 
 
 def run_installer(install: Callable[[], int]) -> int:
-    """Corre un instalador como comando: los errores esperados (descarga, compilación, instalación) salen como una línea
-    en stderr y código 1, no como un traceback."""
+    """Runs an installer as a command: the expected errors (download, build, installation) come out as one line on
+    stderr and exit code 1, not as a traceback."""
     try:
         return run_cli(install)
     except InstallError as error:

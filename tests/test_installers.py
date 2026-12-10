@@ -1,4 +1,4 @@
-"""Los instaladores que reemplazan a los scripts de shell: descargas verificadas, piano, lanzador y traducciones."""
+"""The installers of a checkout: verified downloads, piano, desktop launcher, AppImage menu entry and translations."""
 from __future__ import annotations
 
 import io
@@ -22,12 +22,12 @@ def make_tar(path: Path, mode: str, files: dict[str, bytes]) -> None:
             tar.addfile(info, io.BytesIO(content))
 
 
-def test_el_primer_componente_se_descarta_como_strip_components_1():
+def test_the_first_component_is_dropped_like_strip_components_1():
     members = [tarfile.TarInfo("raiz"), tarfile.TarInfo("raiz/a.sfz"), tarfile.TarInfo("raiz/sub/b.flac")]
     assert [member.name for member in installers.strip_first_component(members)] == ["a.sfz", "sub/b.flac"]
 
 
-def test_el_piano_se_descomprime_a_su_carpeta_sin_dejar_el_partial(tmp_path):
+def test_the_piano_unpacks_into_its_folder_without_leaving_the_partial(tmp_path):
     archive = tmp_path / "piano.tar.bz2"
     make_tar(archive, "w:bz2", {"Salamander/piano.sfz": b"sfz", "Salamander/samples/a.flac": b"audio"})
     destination = tmp_path / "salamander"
@@ -48,7 +48,7 @@ def test_piano_extraction_replaces_a_folder_left_by_an_interrupted_install(tmp_p
     assert not (destination / "old.sfz").exists()
 
 
-def test_el_piano_con_otro_sha1_se_rechaza(tmp_path, monkeypatch):
+def test_a_piano_with_another_sha1_is_rejected(tmp_path, monkeypatch):
     def fake_download(requested, directory, connections=0):
         (directory / requested.name).write_bytes(b"otro archivo")
         return directory / requested.name
@@ -60,7 +60,7 @@ def test_el_piano_con_otro_sha1_se_rechaza(tmp_path, monkeypatch):
     assert not (tmp_path / installers.SALAMANDER_FOLDER).exists()
 
 
-def test_el_piano_ya_instalado_no_se_vuelve_a_bajar(tmp_path, monkeypatch, capsys):
+def test_an_installed_piano_is_not_downloaded_again(tmp_path, monkeypatch, capsys):
     folder = tmp_path / installers.SALAMANDER_FOLDER
     folder.mkdir()
     (folder / installers.SALAMANDER_SFZ).write_text("sfz", encoding="utf-8")
@@ -69,7 +69,7 @@ def test_el_piano_ya_instalado_no_se_vuelve_a_bajar(tmp_path, monkeypatch, capsy
     assert "ya instalado" in capsys.readouterr().out
 
 
-def test_en_windows_solo_baja_el_piano_y_explica_el_paso_manual_de_sfizz(tmp_path, monkeypatch, capsys):
+def test_on_windows_it_only_downloads_the_piano_and_explains_the_manual_sfizz_step(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(sys, "platform", "win32")
     monkeypatch.setattr(installers, "install_salamander", lambda root: root / installers.SALAMANDER_FOLDER)
     monkeypatch.setattr(installers, "build_sfizz", lambda *arguments: pytest.fail("no se compila en Windows"))
@@ -78,7 +78,7 @@ def test_en_windows_solo_baja_el_piano_y_explica_el_paso_manual_de_sfizz(tmp_pat
 
 
 @pytest.mark.parametrize("platform", ["linux", "darwin"])
-def test_sin_cmake_en_linux_y_macos_pide_instalarlo(platform, tmp_path, monkeypatch, capsys):
+def test_without_cmake_on_linux_and_macos_it_asks_to_install_it(platform, tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(sys, "platform", platform)
     monkeypatch.setattr(installers, "install_salamander", lambda root: root / installers.SALAMANDER_FOLDER)
     monkeypatch.setattr(installers.shutil, "which", lambda name, **keywords: None)
@@ -87,7 +87,7 @@ def test_sin_cmake_en_linux_y_macos_pide_instalarlo(platform, tmp_path, monkeypa
 
 
 @pytest.mark.parametrize("platform", ["win32", "darwin"])
-def test_el_lanzador_de_escritorio_no_aplica_fuera_de_linux(platform, tmp_path, monkeypatch, capsys):
+def test_the_desktop_launcher_does_not_apply_outside_linux(platform, tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(sys, "platform", platform)
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
     assert installers.install_desktop() == 0
@@ -95,7 +95,7 @@ def test_el_lanzador_de_escritorio_no_aplica_fuera_de_linux(platform, tmp_path, 
     assert not list(tmp_path.iterdir())
 
 
-def test_el_lanzador_de_escritorio_se_instala_en_linux_con_su_icono(tmp_path, monkeypatch):
+def test_the_desktop_launcher_installs_on_linux_with_its_icon(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "platform", "linux")
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
     monkeypatch.setattr(installers.shutil, "which", lambda name, **keywords: None)
@@ -103,7 +103,7 @@ def test_el_lanzador_de_escritorio_se_instala_en_linux_con_su_icono(tmp_path, mo
     entry = (tmp_path / "applications" / "zapada-studio.desktop").read_text(encoding="utf-8")
     assert f"Exec={sys.executable} -m zapada app" in entry
     assert "Icon=zapada\n" in entry
-    # La descripción sale del proyecto: no queda una vieja escrita a mano en el instalador.
+    # The description comes from the project: no old copy is written by hand in the installer.
     assert f"Comment={read_description()}\n" in entry
     assert "Keywords=" in entry
     assert (tmp_path / "icons" / "hicolor" / "scalable" / "apps" / "zapada.svg").is_file()
@@ -132,14 +132,14 @@ def test_an_appimage_without_fuse_keeps_running_extracted_from_the_menu():
     assert installers.desktop_command(environ) == "env APPIMAGE_EXTRACT_AND_RUN=1 /home/ana/.local/bin/Zapada-Studio.AppImage"
 
 
-def test_las_fuentes_a_traducir_excluyen_las_de_su_propia_tr_y_suman_las_visualizaciones(tmp_path):
+def test_translation_sources_skip_those_with_their_own_tr_and_add_the_visualizations(tmp_path):
     for name in ("main_window.py", "keyboard.py", "falling_roll.py", "jobs.py"):
         (tmp_path / name).write_text("", encoding="utf-8")
     names = [path.name for path in installers.translation_sources(tmp_path)]
     assert names == ["jobs.py", "main_window.py", "visualization_strings.py"]
 
 
-def test_las_fuentes_a_traducir_incluyen_los_subpaquetes_una_sola_vez(tmp_path):
+def test_translation_sources_include_the_subpackages_once(tmp_path):
     for relative in ("main_window.py", "work/work_view.py", "viewers/piano/keyboard.py",
                      "i18n/visualization_strings.py"):
         (tmp_path / relative).parent.mkdir(parents=True, exist_ok=True)
@@ -148,7 +148,7 @@ def test_las_fuentes_a_traducir_incluyen_los_subpaquetes_una_sola_vez(tmp_path):
     assert sources == ["main_window.py", "work/work_view.py", "i18n/visualization_strings.py"]
 
 
-def test_el_avance_de_una_descarga_se_imprime_cada_10_por_ciento(capsys):
+def test_download_progress_is_printed_every_10_percent(capsys):
     report = installers.progress_printer("modelo")
     for done in (1, 5, 9, 10, 15, 100):
         report(done, 100)
@@ -156,7 +156,7 @@ def test_el_avance_de_una_descarga_se_imprime_cada_10_por_ciento(capsys):
     assert lines == ["modelo: 0 %", "modelo: 10 %", "modelo: 100 %"]
 
 
-def test_los_comandos_del_cli_llaman_a_cada_instalador(monkeypatch):
+def test_the_cli_commands_call_each_installer(monkeypatch):
     calls = []
     monkeypatch.setattr(installers, "install_piano_sound", lambda: calls.append("piano") or 0)
     monkeypatch.setattr(installers.addons, "install_tessdata", lambda on_bytes: calls.append("tessdata"))
@@ -167,7 +167,7 @@ def test_los_comandos_del_cli_llaman_a_cada_instalador(monkeypatch):
     assert calls == ["piano", "tessdata", "desktop", "translations"]
 
 
-def test_la_raiz_del_piano_se_puede_cambiar_por_variable(monkeypatch, tmp_path):
+def test_the_piano_root_can_be_changed_with_a_variable(monkeypatch, tmp_path):
     monkeypatch.delenv("ZAPADA_PIANO_ROOT", raising=False)
     monkeypatch.delenv("ZAPADA_SOUNDS_DIR", raising=False)
     monkeypatch.setenv("ZAPADA_DATA_DIR", str(tmp_path / "data"))
@@ -176,7 +176,7 @@ def test_la_raiz_del_piano_se_puede_cambiar_por_variable(monkeypatch, tmp_path):
     assert locations.piano_dir() == tmp_path
 
 
-def test_la_descripcion_del_proyecto_es_la_de_pyproject():
+def test_the_project_description_is_the_one_in_pyproject():
     with (PROJECT_ROOT / "pyproject.toml").open("rb") as pyproject:
         expected = tomllib.load(pyproject)["project"]["description"]
     assert read_description() == expected

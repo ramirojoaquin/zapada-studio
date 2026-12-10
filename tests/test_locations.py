@@ -1,5 +1,5 @@
-"""Ubicaciones de la app (zapada.runtime.locations): prioridad variable, archivo y defecto; claves derivadas; escritura atómica y
-entorno de los motores. Contrato en docs/formats.md, "Ubicaciones y configuración". Todo en carpetas temporales."""
+"""The app's locations (zapada.runtime.locations): variable, file and default priority; derived keys; atomic writing
+and the engines' environment. Contract in docs/formats.md, "Ubicaciones y configuración". All in temporary folders."""
 from __future__ import annotations
 
 import json
@@ -14,7 +14,7 @@ from zapada.runtime import locations
 
 @pytest.fixture
 def environment(tmp_path) -> dict[str, str]:
-    """Un entorno vacío salvo la carpeta de configuración: ni variables ni config.toml de la máquina."""
+    """An environment empty except for the settings folder: no variables and no config.toml of the machine."""
     return {locations.CONFIG_DIR_VARIABLE: str(tmp_path / "config")}
 
 
@@ -24,7 +24,7 @@ def write_config(environment: dict[str, str], text: str) -> None:
     (folder / locations.CONFIG_FILE_NAME).write_text(text, encoding="utf-8")
 
 
-def test_la_variable_gana_al_archivo_y_el_archivo_al_defecto(environment, tmp_path):
+def test_the_variable_wins_over_the_file_and_the_file_over_the_default(environment, tmp_path):
     default = locations.resolve(locations.PROXIES, environment)
     write_config(environment, f"[paths]\nproxies = {json.dumps(str(tmp_path / 'archivo'))}\n")
     assert locations.resolve(locations.PROXIES, environment) == tmp_path / "archivo" != default
@@ -32,7 +32,7 @@ def test_la_variable_gana_al_archivo_y_el_archivo_al_defecto(environment, tmp_pa
     assert locations.resolve(locations.PROXIES, environment) == tmp_path / "variable"
 
 
-def test_las_carpetas_derivadas_siguen_a_la_carpeta_de_la_que_salen(environment, tmp_path):
+def test_derived_folders_follow_the_folder_they_come_from(environment, tmp_path):
     environment["ZAPADA_LIBRARY_DIR"] = str(tmp_path / "biblioteca")
     assert locations.projects_dir(environment) == tmp_path / "biblioteca" / locations.PROJECTS_FOLDER_NAME
     assert locations.quick_dir(environment) == tmp_path / "biblioteca" / locations.QUICK_FOLDER_NAME
@@ -45,13 +45,13 @@ def test_las_carpetas_derivadas_siguen_a_la_carpeta_de_la_que_salen(environment,
     assert locations.observed_costs_file(environment) == tmp_path / "cache" / "observed-costs.json"
 
 
-def test_la_carpeta_de_sonidos_se_cambia_sola_sin_mover_la_de_datos(environment, tmp_path):
+def test_the_sounds_folder_changes_alone_without_moving_the_data_folder(environment, tmp_path):
     environment["ZAPADA_SOUNDS_DIR"] = str(tmp_path / "sonidos")
     assert locations.piano_dir(environment) == tmp_path / "sonidos" / "piano"
     assert locations.models_dir(environment).is_relative_to(locations.resolve(locations.DATA, environment))
 
 
-def test_una_entrada_invalida_del_archivo_se_ignora_y_se_avisa(environment, tmp_path, caplog):
+def test_an_invalid_entry_of_the_file_is_ignored_with_a_warning(environment, tmp_path, caplog):
     write_config(environment, f'[paths]\nproxies = "relativa/carpeta"\nclave_que_no_existe = "{tmp_path}"\n'
                               f'quick = 3\ncache = "{tmp_path / "cache"}"\n')
     with caplog.at_level("WARNING"):
@@ -60,18 +60,18 @@ def test_una_entrada_invalida_del_archivo_se_ignora_y_se_avisa(environment, tmp_
     assert len(caplog.records) == 3
 
 
-def test_un_archivo_ilegible_se_ignora_entero_y_se_avisa(environment, caplog):
+def test_an_unreadable_file_is_ignored_whole_with_a_warning(environment, caplog):
     write_config(environment, "esto no es [toml")
     with caplog.at_level("WARNING"):
         assert locations.read_configured_paths(environment) == {}
     assert "ilegible" in caplog.text
 
 
-def test_sin_archivo_la_configuracion_esta_vacia(environment):
+def test_without_a_file_the_settings_are_empty(environment):
     assert locations.read_configured_paths(environment) == {}
 
 
-def test_se_escribe_un_toml_valido_con_rutas_con_comillas_y_acentos(environment, tmp_path):
+def test_a_valid_toml_is_written_with_quotes_and_accents_in_paths(environment, tmp_path):
     awkward = tmp_path / 'Música "en vivo" \\ 1'
     target = locations.write_configured_paths({locations.LIBRARY: awkward}, environment)
     assert tomllib.loads(target.read_text(encoding="utf-8")) == {"paths": {"library": str(awkward)}}
@@ -79,7 +79,7 @@ def test_se_escribe_un_toml_valido_con_rutas_con_comillas_y_acentos(environment,
     assert [path.name for path in target.parent.iterdir()] == [locations.CONFIG_FILE_NAME]
 
 
-def test_no_se_escriben_claves_desconocidas_ni_rutas_relativas(environment, tmp_path):
+def test_unknown_keys_and_relative_paths_are_not_written(environment, tmp_path):
     with pytest.raises(KeyError):
         locations.write_configured_paths({"nada": tmp_path}, environment)
     with pytest.raises(ValueError):
@@ -87,7 +87,7 @@ def test_no_se_escriben_claves_desconocidas_ni_rutas_relativas(environment, tmp_
     assert not locations.config_file(environment).exists()
 
 
-def test_actualizar_cambia_unas_claves_y_none_vuelve_al_defecto(environment, tmp_path):
+def test_updating_changes_some_keys_and_none_returns_to_the_default(environment, tmp_path):
     locations.update_configured_paths({locations.LIBRARY: tmp_path / "a", locations.CACHE: tmp_path / "c"}, environment)
     locations.update_configured_paths({locations.LIBRARY: tmp_path / "b", locations.CACHE: None}, environment)
     assert locations.read_configured_paths(environment) == {locations.LIBRARY: tmp_path / "b"}
@@ -95,14 +95,14 @@ def test_actualizar_cambia_unas_claves_y_none_vuelve_al_defecto(environment, tmp
     assert locations.read_configured_paths(environment) == {}
 
 
-def test_la_tilde_se_expande_en_variables_y_archivo(environment):
+def test_the_tilde_is_expanded_in_variables_and_file(environment):
     environment["ZAPADA_CACHE_DIR"] = "~/cache-de-prueba"
     assert locations.resolve(locations.CACHE, environment) == Path("~/cache-de-prueba").expanduser()
     write_config(environment, '[paths]\nquick = "~/rapidas"\n')
     assert locations.quick_dir(environment) == Path("~/rapidas").expanduser()
 
 
-def test_los_motores_reciben_cada_ubicacion_resuelta_y_los_hogares_de_torch_y_huggingface(environment, tmp_path):
+def test_engines_receive_every_resolved_location_and_the_torch_and_hugging_face_homes(environment, tmp_path):
     environment["ZAPADA_DATA_DIR"] = str(tmp_path / "datos")
     exported = locations.environment_for_engines(environment)
     assert {location.variable for location in locations.LOCATIONS} <= set(exported)
@@ -111,7 +111,7 @@ def test_los_motores_reciben_cada_ubicacion_resuelta_y_los_hogares_de_torch_y_hu
     assert exported["ZAPADA_ALIGN_MODELS"] == str(tmp_path / "datos" / "models" / "align")
 
 
-def test_un_motor_con_ese_entorno_resuelve_lo_mismo_sin_config_toml(environment, tmp_path):
+def test_an_engine_with_that_environment_resolves_the_same_without_config_toml(environment, tmp_path):
     write_config(environment, f'[paths]\nlibrary = {json.dumps(str(tmp_path / "biblioteca"))}\n')
     exported = locations.environment_for_engines(environment)
     exported[locations.CONFIG_DIR_VARIABLE] = str(tmp_path / "otra-carpeta-vacia")
@@ -119,13 +119,13 @@ def test_un_motor_con_ese_entorno_resuelve_lo_mismo_sin_config_toml(environment,
         assert locations.resolve(location.key, exported) == locations.resolve(location.key, environment)
 
 
-def test_programas_y_bibliotecas_viven_bajo_la_carpeta_de_datos(environment, tmp_path):
+def test_programs_and_libraries_live_under_the_data_folder(environment, tmp_path):
     environment[locations.LOCATIONS_BY_KEY[locations.DATA].variable] = str(tmp_path / "datos")
     assert locations.bin_dir(environment) == tmp_path / "datos" / "bin"
     assert locations.lib_dir(environment) == tmp_path / "datos" / "lib"
 
 
-def test_el_nombre_de_la_carpeta_sigue_la_costumbre_del_sistema():
+def test_the_folder_name_follows_the_system_convention():
     expected = "zapada-studio" if sys.platform.startswith("linux") else "Zapada Studio"
     assert expected == locations.APPLICATION_NAME
     assert expected != locations.OTHER_APPLICATION_NAME

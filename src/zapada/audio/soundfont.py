@@ -1,6 +1,6 @@
-"""Render de un .mid a WAV: el único lugar que decide con qué piano suena. Primero el piano abierto (Salamander Grand
-Piano V3, SFZ, con sfizz_render) y, si no está instalado, un soundfont General MIDI del sistema con FluidSynth.
-Lo usan la app (en segundo plano, con QProcess) y el fetch de una obra MIDI (sincrónico). Sin Qt."""
+"""Rendering a .mid to WAV: the only place that decides which piano it sounds with. First the open piano (Salamander
+Grand Piano V3, SFZ, with sfizz_render) and, if it is not installed, a General MIDI soundfont with FluidSynth.
+Used by the app (in the background, with QProcess) and by the fetch of a MIDI work (synchronous). Without Qt."""
 from __future__ import annotations
 
 import os
@@ -18,8 +18,8 @@ from zapada.runtime import bundle, locations
 
 PIANO_SFZ_ENV = "ZAPADA_PIANO_SFZ"
 SFIZZ_PROGRAM = "sfizz_render.exe" if sys.platform == "win32" else "sfizz_render"
-# GeneralUser GS, en la carpeta de sonidos, es el General MIDI preferido (docs/licencias.md); si no está instalado se
-# usan los del sistema.
+# GeneralUser GS, in the sounds folder, is the preferred General MIDI (docs/licencias.md); without it, the one an
+# installed app brings and then the system ones.
 GENERALUSER_SOUNDFONT = "gm/generaluser-gs/GeneralUser-GS.sf2"
 SOUNDFONT_CANDIDATES = (
     Path("/usr/share/sounds/sf2/FluidR3_GM.sf2"),
@@ -27,9 +27,9 @@ SOUNDFONT_CANDIDATES = (
     Path("/usr/share/sounds/sf2/TimGM6mb.sf2"),
 )
 SAMPLE_RATE = 44100
-# Las muestras de Salamander están a 48 kHz: se renderiza a esa tasa para no remuestrear.
+# Salamander's samples are at 48 kHz: rendering at that rate avoids resampling.
 PIANO_SAMPLE_RATE = 48000
-# Un piano con pedal sostenido superpone muchas notas con sus capas de resonancia; el tope por defecto (64) las corta.
+# A piano with the sustain pedal overlaps many notes with their resonance layers; the default cap (64) cuts them.
 PIANO_POLYPHONY = 256
 PIANO_RESAMPLING_QUALITY = 3
 OUTPUT_GAIN = 0.7
@@ -38,7 +38,7 @@ PEAK_TARGET = 10 ** (PEAK_TARGET_DBFS / 20)
 
 
 def find_piano_sfz(environ: dict[str, str] | None = None) -> Path | None:
-    """El SFZ del piano abierto: el de ZAPADA_PIANO_SFZ si está definida, si no el de la carpeta de sonidos."""
+    """The SFZ of the open piano: ZAPADA_PIANO_SFZ if set, otherwise the one in the sounds folder."""
     configured = (os.environ if environ is None else environ).get(PIANO_SFZ_ENV)
     candidate = Path(configured).expanduser() if configured else sounds_dir(environ) / PIANO_SAMPLED_SOUND
     return candidate if candidate.is_file() else None
@@ -85,15 +85,15 @@ def missing_fallback_reason() -> str | None:
 
 
 def missing_renderer_reason() -> str | None:
-    """Código de por qué no se puede renderizar un MIDI en esta máquina; None si se puede."""
+    """The code of why a MIDI cannot be rendered on this machine; None if it can."""
     if find_sfizz_render() is not None and find_piano_sfz() is not None:
         return None
     return missing_fallback_reason()
 
 
 def build_render_command(midi: Path, output: Path) -> list[str]:
-    """Comando que renderiza `midi` a `output`: el piano abierto con sfizz si está instalado, si no FluidSynth con el
-    soundfont del sistema. Lanza CodedError con el motivo si no hay con qué."""
+    """The command that renders `midi` to `output`: the open piano with sfizz if installed, otherwise FluidSynth with
+    a General MIDI soundfont. Raises CodedError with the reason if there is nothing to render with."""
     sfizz_render, sfz = find_sfizz_render(), find_piano_sfz()
     if sfizz_render is not None and sfz is not None:
         return build_sfizz_command(sfizz_render, sfz, midi, output)
@@ -122,8 +122,8 @@ def run_renderer(command: list[str], output: Path, **params: str | int | float) 
 
 
 def normalize_peak(wav: Path) -> None:
-    """Escala el WAV para que su pico quede en PEAK_TARGET_DBFS: el piano abierto y el soundfont salen con niveles
-    muy distintos según las notas, y así ninguno recorta ni queda bajo."""
+    """Scales the WAV so its peak lands on PEAK_TARGET_DBFS: the open piano and the soundfont come out at very
+    different levels depending on the notes, and this way neither clips nor stays quiet."""
     samples, sample_rate = soundfile.read(wav, dtype="float32", always_2d=True)
     peak = float(numpy.max(numpy.abs(samples))) if samples.size else 0.0
     if peak <= 0.0:
@@ -133,6 +133,6 @@ def normalize_peak(wav: Path) -> None:
 
 
 def render_midi_to_wav(midi: Path, output: Path) -> None:
-    """Renderiza `midi` a `output` (WAV normalizado a -1 dBFS); lanza CodedError con el motivo si no se puede."""
+    """Renders `midi` to `output` (WAV normalized to -1 dBFS); raises CodedError with the reason if it cannot."""
     run_renderer(build_render_command(midi, output), output)
     normalize_peak(output)
