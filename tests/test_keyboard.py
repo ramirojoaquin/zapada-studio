@@ -7,7 +7,6 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN, HandNoteIndex, NoteIndex, pitch_name
-from zapada.app.viewers.piano.key_geometry import KeyGeometry, ManualAlignment, VideoRect
 from zapada.app.viewers.piano.keyboard import (
     RELEASE_SECONDS,
     KeyboardWidget,
@@ -17,6 +16,7 @@ from zapada.app.viewers.piano.keyboard import (
     velocity_strength,
 )
 from zapada.audio.playback_clock import PlaybackClock
+from zapada.instruments.keyboard_geometry import KeyGeometry, ManualAlignment, VideoRect
 
 # Teclado de un video de 1920 px: centro de La0 en 3,4 px y paso de 37,35 px por tecla blanca.
 MANUAL = ManualAlignment(-15.275 / 1920, (-15.275 + 52 * 37.35) / 1920)

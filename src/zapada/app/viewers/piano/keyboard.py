@@ -30,16 +30,7 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, new_layer, premultiplied
 from zapada.app.ui.live_text import on_language_change
-from zapada.app.viewers.note_index import (
-    HAND_LEFT,
-    HAND_RIGHT,
-    HAND_UNKNOWN,
-    HIGHEST_PITCH,
-    LOWEST_PITCH,
-    NoteIndex,
-    is_black_key,
-    pitch_name,
-)
+from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN, NoteIndex, pitch_name
 from zapada.app.viewers.piano.finger_labels import (
     DIGIT_WIDTH,
     FINGER_COLOR,
@@ -48,17 +39,20 @@ from zapada.app.viewers.piano.finger_labels import (
     finger_font,
     fingers_at,
 )
-from zapada.app.viewers.piano.key_geometry import (
+from zapada.app.viewers.viewer_engine import OffscreenSurface
+from zapada.audio.playback_clock import PlaybackClock
+from zapada.instruments.keyboard_geometry import (
+    HIGHEST_PITCH,
     KEYBOARD_MODES,
+    LOWEST_PITCH,
     GeometryError,
     KeyGeometry,
     KeyRect,
     ManualAlignment,
     VideoRect,
     build_geometry,
+    is_black_key,
 )
-from zapada.app.viewers.viewer_engine import OffscreenSurface
-from zapada.audio.playback_clock import PlaybackClock
 
 # Códigos de "mano" que usa el modo de espera para colorear las teclas tocadas por el usuario.
 FEEDBACK_CORRECT = 3

@@ -5,12 +5,9 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from zapada.instruments.keyboard_geometry import KEY_COUNT, LOWEST_PITCH
 from zapada.instruments.piano_fingering import suggest_fingering
 
-LOWEST_PITCH = 21
-HIGHEST_PITCH = 108
-KEY_COUNT = HIGHEST_PITCH - LOWEST_PITCH + 1
-BLACK_KEY_REMAINDERS = frozenset({1, 3, 6, 8, 10})
 HAND_UNKNOWN = 0
 HAND_RIGHT = 1
 HAND_LEFT = 2
@@ -28,10 +25,6 @@ def transposed_key_index(pitches: np.ndarray, semitones: int) -> tuple[np.ndarra
     key = pitches.astype(np.int64) + semitones - LOWEST_PITCH
     is_inside = (key >= 0) & (key < KEY_COUNT)
     return np.clip(key, 0, KEY_COUNT - 1), is_inside
-
-
-def is_black_key(pitch: int) -> bool:
-    return pitch % 12 in BLACK_KEY_REMAINDERS
 
 
 @dataclass(frozen=True)

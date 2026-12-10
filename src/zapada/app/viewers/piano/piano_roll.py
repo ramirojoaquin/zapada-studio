@@ -20,16 +20,7 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, clip_rects, new_layer, premultiplied, snap_rects
-from zapada.app.viewers.note_index import (
-    HAND_LEFT,
-    HAND_RIGHT,
-    HIGHEST_PITCH,
-    KEY_COUNT,
-    LOWEST_PITCH,
-    NoteIndex,
-    VisibleNotes,
-    is_black_key,
-)
+from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, NoteIndex, VisibleNotes
 from zapada.app.viewers.piano.finger_labels import (
     DIGIT_WIDTH,
     FINGER_COLOR,
@@ -54,6 +45,7 @@ from zapada.app.work.hand_editing import (
 )
 from zapada.app.work.view_state import DEFAULT_NOTES_VISIBLE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT
 from zapada.audio.playback_clock import PlaybackClock
+from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, is_black_key
 
 # Ancho de la columna del teclado: cabe entero el nombre de una fuente ("Separated piano", "Piano separado") a 10 px.
 KEYBOARD_WIDTH = 90

@@ -6,8 +6,8 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from zapada.app.viewers.piano.key_geometry import KEYBOARD_MODES, GeometryError, ManualAlignment
 from zapada.errors import CodedError
+from zapada.instruments.keyboard_geometry import KEYBOARD_MODES, GeometryError, ManualAlignment
 from zapada.score.harmony import CHORD_STYLES, find_key
 
 FORMAT_VERSION = 1

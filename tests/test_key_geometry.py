@@ -3,14 +3,14 @@ import itertools
 
 import pytest
 
-from zapada.app.viewers.note_index import is_black_key
-from zapada.app.viewers.piano.key_geometry import (
+from zapada.instruments.keyboard_geometry import (
     GeometryError,
     KeyGeometry,
     ManualAlignment,
     VideoRect,
     build_geometry,
     fit_video_rect,
+    is_black_key,
 )
 
 # Teclado de un video de 1920 px: centro de La0 en 3,4 px y paso de 37,35 px por tecla blanca.

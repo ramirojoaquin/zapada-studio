@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QWidget
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, TextAtlas, new_layer, premultiplied
 from zapada.app.ui.live_text import bind_tooltip
-from zapada.app.viewers.note_index import HAND_UNKNOWN, HIGHEST_PITCH, LOWEST_PITCH, VisibleNotes, transposed_key_index
+from zapada.app.viewers.note_index import HAND_UNKNOWN, VisibleNotes, transposed_key_index
 from zapada.app.viewers.piano.finger_labels import (
     DIGIT_WIDTH,
     FINGER_COLOR,
@@ -20,7 +20,6 @@ from zapada.app.viewers.piano.finger_labels import (
     finger_font,
     fingers_at,
 )
-from zapada.app.viewers.piano.key_geometry import KeyGeometry
 from zapada.app.viewers.piano.keyboard import VisualScene, VisualWidget, tr
 from zapada.app.viewers.piano.spectrogram import SpectrogramTiles, bin_columns, falling_tiles, key_centers
 from zapada.app.viewers.viewer_engine import OffscreenSurface
@@ -43,6 +42,7 @@ from zapada.app.work.view_state import (
     clamp_lookahead,
 )
 from zapada.audio.playback_clock import PlaybackClock
+from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, LOWEST_PITCH, KeyGeometry
 
 LOOKAHEAD_WHEEL_FACTOR = 1.15
 SEEK_FRACTION_PER_NOTCH = 0.08

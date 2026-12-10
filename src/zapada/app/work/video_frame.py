@@ -13,9 +13,9 @@ from zapada.app.ui.controls import IconButton, PanelCloseButton
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_text, bind_tooltip
 from zapada.app.viewers.piano.floating_keyboard import FloatingKeyboard, PanelRect, default_rect, denormalize_rect
-from zapada.app.viewers.piano.key_geometry import VideoRect
 from zapada.app.viewers.piano.keyboard import KeyboardWidget, OverlayKeyboard, VisualPalette
 from zapada.audio.playback_clock import PlaybackClock
+from zapada.instruments.keyboard_geometry import VideoRect
 
 KEYBOARD_MODES = ("full", "manual")
 OVERLAY_KEYBOARD_FALLBACK = 0.18

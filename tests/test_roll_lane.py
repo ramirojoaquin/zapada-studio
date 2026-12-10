@@ -9,7 +9,6 @@ from PySide6.QtGui import QColor, QFont, QFontMetricsF
 from PySide6.QtWidgets import QApplication
 
 from zapada.app.ui.gpu import QuadBatch
-from zapada.app.viewers.note_index import HIGHEST_PITCH, LOWEST_PITCH
 from zapada.app.viewers.piano.piano_roll import source_label
 from zapada.app.viewers.roll_lane import (
     FALLING,
@@ -22,6 +21,7 @@ from zapada.app.viewers.roll_lane import (
     pitch_range,
 )
 from zapada.app.viewers.viewer_engine import OffscreenImages
+from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, LOWEST_PITCH
 
 RECT = QRectF(0, 0, 800, 300)
 
