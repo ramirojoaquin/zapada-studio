@@ -177,3 +177,30 @@ def test_una_descarga_escribe_por_trozos_sin_pwrite(tmp_path, monkeypatch):
         target = download_model_file(model_file, tmp_path, lambda done, total: None, 4)
         server.shutdown()
     assert target.read_bytes() == content
+
+
+def test_the_realtime_cpu_limit_is_clamped_to_the_hard_limit_and_failures_do_not_kill_the_process(monkeypatch):
+    calls: list[tuple[int, int]] = []
+
+    class FakeResource:
+        RLIMIT_RTTIME = 15
+        RLIM_INFINITY = -1
+        hard = 100_000
+
+        @classmethod
+        def getrlimit(cls, _limit):
+            return (0, cls.hard)
+
+        @classmethod
+        def setrlimit(cls, _limit, values):
+            calls.append(values)
+
+    monkeypatch.setitem(sys.modules, "resource", FakeResource)
+    assert audio_output.limit_realtime_cpu(500_000) is True
+    assert calls == [(100_000, 100_000)]
+
+    def refuse(_limit, _values):
+        raise ValueError("current limit exceeds maximum limit")
+
+    monkeypatch.setattr(FakeResource, "setrlimit", staticmethod(refuse))
+    assert audio_output.limit_realtime_cpu() is False

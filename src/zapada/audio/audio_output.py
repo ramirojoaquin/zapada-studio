@@ -39,7 +39,13 @@ def limit_realtime_cpu(microseconds: int = REALTIME_CPU_LIMIT_MICROSECONDS) -> b
         limit = resource.RLIMIT_RTTIME
     except (ImportError, AttributeError):
         return False
-    resource.setrlimit(limit, (microseconds, microseconds))
+    try:
+        hard_limit = resource.getrlimit(limit)[1]
+        wanted = microseconds if hard_limit == resource.RLIM_INFINITY else min(microseconds, hard_limit)
+        resource.setrlimit(limit, (wanted, wanted))
+    except (ValueError, OSError) as error:
+        logger.warning("No se pudo fijar el tope de CPU de tiempo real: %s", error)
+        return False
     return True
 
 

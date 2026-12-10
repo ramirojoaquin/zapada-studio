@@ -7,7 +7,7 @@ bloques llegan desde el hilo de audio del backend y quien los recibe tiene que s
 """
 from __future__ import annotations
 
-import threading
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
@@ -18,10 +18,10 @@ from zapada.errors import CodedError
 
 # Elegir este nombre es usar el micrófono por omisión del sistema.
 SYSTEM_DEFAULT_DEVICE = ""
-# Frecuencia pedida al dispositivo; si no la admite, PortAudio abre la suya y el flujo la informa.
-REQUESTED_SAMPLE_RATE = 48_000
 # Bloque de captura: 1024 muestras (unos 21 ms a 48 kHz), un buen punto entre latencia y costo de los callbacks.
 BLOCK_FRAMES = 1024
+
+logger = logging.getLogger(__name__)
 
 BlockListener = Callable[[np.ndarray, int], None]
 
@@ -121,8 +121,13 @@ class _SoundDeviceStream:
             raise CodedError("audio-input-device-failed", str(error)) from error
 
     def stop(self) -> None:
-        self._stream.stop()
-        self._stream.close()
+        """Stops and closes the stream. A device unplugged mid-capture makes PortAudio fail on both calls: that is
+        logged, not raised, because the stream is gone either way."""
+        for close_step in (self._stream.stop, self._stream.close):
+            try:
+                close_step()
+            except sounddevice_error() as error:
+                logger.warning("PortAudio failed to %s the input stream: %s", close_step.__name__, error)
 
 
 class AudioInput:
@@ -134,7 +139,6 @@ class AudioInput:
         self._device_name = device_name
         self._listeners: list[BlockListener] = []
         self._stream: InputStream | None = None
-        self._lock = threading.Lock()
 
     @property
     def device_name(self) -> str:
@@ -155,10 +159,20 @@ class AudioInput:
         """Elige el dispositivo; si hay un flujo abierto lo cierra y abre el nuevo. Lanza CodedError si no abre."""
         if device_name == self._device_name:
             return
+        previous_name = self._device_name
         self._device_name = device_name
-        if self._stream is not None:
-            self._close_stream()
+        if self._stream is None:
+            return
+        self._close_stream()
+        try:
             self._open_stream()
+        except CodedError:
+            self._device_name = previous_name
+            try:
+                self._open_stream()
+            except CodedError as reopen_error:
+                logger.error("Could not reopen the previous input device %r: %s", previous_name, reopen_error)
+            raise
 
     def subscribe(self, listener: BlockListener) -> None:
         """Empieza a repartirle bloques a `listener` (abre el dispositivo si era el primero). Si no abre, no queda
@@ -190,7 +204,11 @@ class AudioInput:
             return self.backend.record_loopback(self._device_name, signal, sample_rate)
         finally:
             if was_open and self._listeners:
-                self._open_stream()
+                try:
+                    self._open_stream()
+                except CodedError as error:
+                    logger.error("Could not reopen the input device %r after the measurement: %s",
+                                 self._device_name, error)
 
     def _open_stream(self) -> None:
         stream = self.backend.open_stream(self._device_name, BLOCK_FRAMES, self._deliver)
