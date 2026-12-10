@@ -14,7 +14,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import partial
 
-from zapada.runtime import addons, engines, installers
+from zapada.runtime import addons, engine_environment, engine_setup, engines, installers
 
 DESCRIPTION = "zapada-studio: sacar temas de oído desde videos, audios, MIDI y partituras"
 # Todo motor de PyTorch en la GPU reserva memoria en segmentos expandibles: menos fragmentación y menos fallos por falta
@@ -136,6 +136,12 @@ COMMANDS: dict[str, Command] = {
     "install-addon": Command("install-addon <audiveris|musescore>",
                              "Installs Audiveris (with its tessdata) or MuseScore 4 in the data folder",
                              addons.run_install_addon),
+    "install-engines": Command("install-engines [--variant auto|cpu|cuda|cuda13|rocm|xpu|mps] [--plan]",
+                               "Downloads and installs the AI engine of the installed app (first start)",
+                               engine_setup.run_install_engines),
+    "check-engines": Command("check-engines [--variant V]",
+                             "Checks that PyTorch computes on the device and every engine imports",
+                             engine_setup.run_check_engines),
     "update-translations": Command("update-translations", "Extrae los textos de la interfaz y compila el .qm (desarrollo)",
                                    installers.run_update_translations),
 }
@@ -166,6 +172,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
         print(f"Comando desconocido: {received[0]}", file=sys.stderr)
         parser.print_help(sys.stderr)
         return EXIT_USAGE
+    engine_environment.activate()
     os.environ.setdefault(CUDA_ALLOCATOR_VARIABLE, CUDA_ALLOCATOR_DEFAULT)
     os.environ.setdefault(MPS_FALLBACK_VARIABLE, "1")
     return COMMANDS[received[0]].run(received[1:])
