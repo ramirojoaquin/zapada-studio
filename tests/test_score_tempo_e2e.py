@@ -115,7 +115,7 @@ def test_aceptar_el_tempo_encola_el_cambio_y_el_motor_lo_deja_manual(qtbot, wind
     assert window.tasks.dialogs[session].isVisible()
     run_engine_set_tempo(root, job.arguments[2])
     window.queue._finish(job, JobStatus.DONE, exit_code=0)
-    assert session.has_finished and not window.tasks.dialogs[session].isVisible()
+    assert session.has_finished and session not in window.tasks.dialogs
     report = read_work_report(root)
     assert report["tempo"] == {"bpm": 90.0, "source": "manual"} and report["repair"] == {"notes_cut": 1}
 
